@@ -1,0 +1,131 @@
+import { describe, expect, it } from "vitest"
+import { droppedFrameThresholdMs, frameBudgetMs } from "../../src/game/systems/Performance/FramePacing"
+import { FrameSampleBuffer } from "../../src/game/systems/Performance/FrameSampleBuffer"
+import { measured, metricNumber, ResourceCounts } from "../../src/game/systems/Performance/PerformanceMetrics"
+import {
+    GAME_POST_RENDER_EVENT,
+    GAME_PRE_RENDER_EVENT,
+    PacingSourceLike,
+    PerformanceMonitor,
+    PerformanceMonitorHost,
+} from "../../src/game/systems/Performance/PerformanceMonitor"
+
+type Fn = (...args: never[]) => void
+
+class FakeEmitter {
+    private readonly map = new Map<string, Fn[]>()
+    on(event: string, fn: Fn) {
+        this.map.set(event, [...(this.map.get(event) ?? []), fn])
+        return this
+    }
+    off(event: string, fn?: Fn) {
+        this.map.set(event, (this.map.get(event) ?? []).filter((entry) => entry !== fn))
+        return this
+    }
+    emit(event: string) {
+        for (const fn of [...(this.map.get(event) ?? [])]) fn()
+    }
+}
+
+const counts = (): ResourceCounts => {
+    const one = measured(1)
+    const keys = [
+        "creatures", "playerCreatures", "enemyCreatures", "projectiles", "displayObjects", "updateListObjects", "physicsBodies", "colliders",
+        "timers", "tweens", "preUpdateListeners", "updateListeners", "postUpdateListeners", "eventBusListeners", "lights", "textures", "inventoryItems",
+    ] as const
+    return Object.fromEntries(keys.map((key) => [key, one])) as unknown as ResourceCounts
+}
+
+function makeMonitor(pacing?: PacingSourceLike) {
+    const gameEvents = new FakeEmitter()
+    const loop = { rawDelta: 0, actualFps: 0 }
+    let now = 0
+    const host: PerformanceMonitorHost = {
+        gameEvents,
+        loop,
+        pacing: pacing ? () => pacing : undefined,
+        collectCounts: counts,
+        collectTextureSources: () => [],
+        readState: () => ({ gameState: "idle", gameSpeed: 1 }),
+        now: () => now,
+    }
+    const monitor = new PerformanceMonitor(host, { frameCapacity: 32, sampleIntervalMs: 1_000_000 })
+    const frame = (intervalMs: number) => {
+        loop.rawDelta = intervalMs
+        gameEvents.emit(GAME_PRE_RENDER_EVENT)
+        now += intervalMs
+        gameEvents.emit(GAME_POST_RENDER_EVENT)
+    }
+    return { monitor, frame }
+}
+
+describe("FrameSampleBuffer.countAbove", () => {
+    it("counts only samples strictly above the threshold in the window", () => {
+        const buffer = new FrameSampleBuffer(4)
+        for (const value of [1, 5, 9, 5, 12]) buffer.push(value)
+        // Oldest sample (1) was overwritten: window is 5, 9, 5, 12.
+        expect(buffer.countAbove(5)).toBe(2)
+        buffer.clear()
+        expect(buffer.countAbove(0)).toBe(0)
+    })
+})
+
+describe("PerformanceMonitor pacing", () => {
+    it("reports budget and dropped frames from the estimated refresh rate and raw intervals", () => {
+        const hz = 144
+        const { monitor, frame } = makeMonitor({ refreshHz: hz, physicsHz: hz })
+        monitor.enable()
+
+        const slow = droppedFrameThresholdMs(hz) + 1
+        const fast = frameBudgetMs(hz)
+        const pattern = [fast, fast, slow, fast]
+        for (let index = 0; index < 16; index++) frame(pattern[index % pattern.length])
+
+        const { pacing } = monitor.capture()
+        expect(metricNumber(pacing.refreshRate)).toBe(hz)
+        expect(metricNumber(pacing.budget)).toBeCloseTo(frameBudgetMs(hz))
+        expect(metricNumber(pacing.droppedFrames)).toBe(4)
+        expect(metricNumber(pacing.droppedRatio)).toBeCloseTo(4 / 16)
+        expect(metricNumber(pacing.physicsRate)).toBe(hz)
+    })
+
+    it("uses the threshold of the reported rate (the same frame is a drop at 144 Hz, not at 60 Hz)", () => {
+        const interval = (droppedFrameThresholdMs(144) + droppedFrameThresholdMs(60)) / 2
+        for (const [hz, dropped] of [[144, 1], [60, 0]] as const) {
+            const { monitor, frame } = makeMonitor({ refreshHz: hz, physicsHz: hz })
+            monitor.enable()
+            frame(interval)
+            expect(metricNumber(monitor.capture().pacing.droppedFrames)).toBe(dropped)
+        }
+    })
+
+    it("clears dropped frames with the frame window", () => {
+        const { monitor, frame } = makeMonitor({ refreshHz: 144, physicsHz: 144 })
+        monitor.enable()
+        frame(droppedFrameThresholdMs(144) * 2)
+        monitor.resetFrameWindow()
+        expect(monitor.capture().pacing.droppedFrames.status).toBe("unavailable")
+    })
+
+    it("reports unavailable instead of guessing while the rate is unknown or there is no controller", () => {
+        const measuring = makeMonitor({ refreshHz: null, physicsHz: 60 })
+        measuring.monitor.enable()
+        measuring.frame(10)
+        const pacing = measuring.monitor.capture().pacing
+        expect(pacing.refreshRate.status).toBe("unavailable")
+        expect(pacing.droppedFrames.status).toBe("unavailable")
+        expect(metricNumber(pacing.physicsRate)).toBe(60)
+
+        const none = makeMonitor()
+        none.monitor.enable()
+        expect(none.monitor.capture().pacing.physicsRate.status).toBe("unavailable")
+    })
+
+    it("shows the pacing rows in the debug panel", async () => {
+        const { readFileSync } = await import("node:fs")
+        const panel = readFileSync("src/ui/DebugMenu/PerformancePanel.tsx", "utf8")
+        for (const field of ["pacing.refreshRate", "pacing.budget", "pacing.droppedFrames", "pacing.droppedRatio", "pacing.physicsRate"]) {
+            expect(panel).toContain(field)
+        }
+    })
+})

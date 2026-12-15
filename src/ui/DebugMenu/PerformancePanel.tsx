@@ -41,7 +41,7 @@ const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title
 )
 
 const SnapshotView: React.FC<{ snapshot: PerformanceSnapshot }> = ({ snapshot }) => {
-    const { frame, phases, counts, memory } = snapshot
+    const { frame, pacing, phases, counts, memory } = snapshot
 
     return (
         <>
@@ -53,6 +53,17 @@ const SnapshotView: React.FC<{ snapshot: PerformanceSnapshot }> = ({ snapshot })
                 <Row label="p99" metric={frame.p99} unit="ms" />
                 <Row label="max" metric={frame.max} unit="ms" />
                 <Row label="samples" unit="count" text={String(frame.samples)} />
+            </Section>
+            <Section title="pacing">
+                <Row label="display" metric={pacing.refreshRate} unit="hz" />
+                <Row label="budget" metric={pacing.budget} unit="ms" />
+                <Row
+                    label="dropped frames"
+                    metric={pacing.droppedFrames}
+                    unit="count"
+                    text={`${formatMetric(pacing.droppedFrames, "count")} (${formatMetric(pacing.droppedRatio, "percent")})`}
+                />
+                <Row label="physics step" metric={pacing.physicsRate} unit="hz" />
             </Section>
             <Section title="phases (avg / p95)">
                 <Row label="logic + physics" unit="ms" text={`${formatMetric(phases.logic.average, "ms")} / ${formatMetric(phases.logic.p95, "ms")}`} />

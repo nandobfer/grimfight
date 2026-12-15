@@ -10,10 +10,13 @@
  * Phaser-free: engine and browser state come from an injected host.
  */
 
+import { DROPPED_FRAME_BUDGET_RATIO, droppedFrameThresholdMs, frameBudgetMs } from "./FramePacing"
 import { FrameSampleBuffer, fpsFromFrameTime } from "./FrameSampleBuffer"
 import {
     GPU_UNAVAILABLE_REASON,
+    estimated,
     MemoryMetrics,
+    PacingMetrics,
     PerformanceSnapshot,
     PhaseMetric,
     ResourceCounts,
@@ -42,6 +45,12 @@ export interface PhysicsTimingLike {
     takeFrameTime(): number
 }
 
+/** Display and physics rates reported by the physics rate controller. */
+export interface PacingSourceLike {
+    readonly refreshHz: number | null
+    readonly physicsHz: number
+}
+
 export interface PerformanceMonitorHost {
     gameEvents: GameEventsLike
     /**
@@ -50,6 +59,8 @@ export interface PerformanceMonitorHost {
      */
     loop: { rawDelta: number; actualFps: number }
     physicsTiming?: PhysicsTimingLike
+    /** Current pacing source (the controller is recreated on scene restarts). */
+    pacing?: () => PacingSourceLike | undefined
     collectCounts(): ResourceCounts
     collectTextureSources(): Iterable<TextureSourceSize>
     readState(): { gameState: string; gameSpeed: number }
@@ -77,6 +88,8 @@ export interface PerformanceMonitorState {
 
 const DISABLED_STATE: PerformanceMonitorState = Object.freeze({ enabled: false, snapshot: null })
 const NO_SAMPLES_REASON = "no frames sampled yet"
+const NO_PACING_REASON = "physics rate controller not installed"
+const MEASURING_REFRESH_REASON = "display refresh rate still being measured"
 
 export class PerformanceMonitor {
     private readonly host: PerformanceMonitorHost
@@ -198,6 +211,7 @@ export class PerformanceMonitor {
                 max: frameStats ? measured(frameStats.max) : unavailable(NO_SAMPLES_REASON),
                 samples: frameStats?.count ?? 0,
             },
+            pacing: this.capturePacing(),
             phases: {
                 logic: phaseMetric(this.logicTimes),
                 physics: this.host.physicsTiming
@@ -208,6 +222,33 @@ export class PerformanceMonitor {
             },
             counts: this.host.collectCounts(),
             memory,
+        }
+    }
+
+    /** Budget and dropped frames derived from the estimated refresh rate and the raw frame window. */
+    private capturePacing(): PacingMetrics {
+        const source = this.host.pacing?.()
+        if (!source) {
+            const missing = unavailable(NO_PACING_REASON)
+            return { refreshRate: missing, budget: missing, droppedFrames: missing, droppedRatio: missing, physicsRate: missing }
+        }
+
+        const physicsRate = measured(source.physicsHz, "Arcade fixed steps per second")
+        const hz = source.refreshHz
+        if (hz === null) {
+            const measuring = unavailable(MEASURING_REFRESH_REASON)
+            return { refreshRate: measuring, budget: measuring, droppedFrames: measuring, droppedRatio: measuring, physicsRate }
+        }
+
+        const samples = this.frameTimes.length
+        const dropNote = `frames over ${DROPPED_FRAME_BUDGET_RATIO}× the budget (raw interval)`
+        const dropped = this.frameTimes.countAbove(droppedFrameThresholdMs(hz))
+        return {
+            refreshRate: estimated(hz, "median raw frame interval snapped to a common refresh rate"),
+            budget: estimated(frameBudgetMs(hz), "1000 / refresh rate"),
+            droppedFrames: samples ? measured(dropped, dropNote) : unavailable(NO_SAMPLES_REASON),
+            droppedRatio: samples ? measured(dropped / samples, dropNote) : unavailable(NO_SAMPLES_REASON),
+            physicsRate,
         }
     }
 

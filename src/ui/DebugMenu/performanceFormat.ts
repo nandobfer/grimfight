@@ -1,7 +1,7 @@
 import type { MetricValue } from "../../game/systems/Performance/PerformanceMetrics"
 import type { SoakReport } from "../../game/systems/Performance/SoakRunner"
 
-export type MetricUnit = "ms" | "fps" | "count" | "bytes" | "speed"
+export type MetricUnit = "ms" | "fps" | "count" | "bytes" | "speed" | "hz" | "percent"
 
 export const UNAVAILABLE_LABEL = "n/a"
 export const ESTIMATED_PREFIX = "~"
@@ -31,6 +31,10 @@ export function formatNumber(value: number, unit: MetricUnit): string {
             return `${value.toFixed(2)}×`
         case "count":
             return String(Math.round(value))
+        case "hz":
+            return `${Math.round(value)} Hz`
+        case "percent":
+            return `${(value * 100).toFixed(1)}%`
     }
 }
 

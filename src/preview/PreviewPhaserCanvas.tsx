@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react"
 import * as Phaser from "phaser"
 import type { PreviewAsset } from "./previewAssets"
+import { gameFpsConfig } from "../game/systems/Performance/FramePacing"
 import { creaturePreviewAnimations, creaturePreviewDirections, creaturePreviewTotalFramesPerRow, fxPreviewFrameCount } from "./previewAnimations"
 
 interface PreviewPhaserCanvasProps {
@@ -134,7 +135,7 @@ export function PreviewPhaserCanvas({ asset }: PreviewPhaserCanvasProps) {
                 autoCenter: Phaser.Scale.CENTER_BOTH,
             },
             render: { antialias: true },
-            fps: { target: 60, smoothStep: true },
+            fps: gameFpsConfig(),
         })
 
         return () => {

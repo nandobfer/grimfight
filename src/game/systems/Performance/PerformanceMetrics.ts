@@ -47,6 +47,20 @@ export interface FrameMetrics {
     samples: number
 }
 
+/** Frame pacing against the display (GRI-23). */
+export interface PacingMetrics {
+    /** Display refresh rate estimated from raw frame intervals. */
+    refreshRate: MetricValue
+    /** Time available per frame at that rate. */
+    budget: MetricValue
+    /** Frames in the window that took longer than the drop threshold. */
+    droppedFrames: MetricValue
+    /** Dropped frames as a fraction of the window (0..1). */
+    droppedRatio: MetricValue
+    /** Arcade physics steps per second currently applied. */
+    physicsRate: MetricValue
+}
+
 export interface ResourceCounts {
     creatures: MetricValue
     playerCreatures: MetricValue
@@ -81,6 +95,7 @@ export interface PerformanceSnapshot {
     gameState: string
     gameSpeed: number
     frame: FrameMetrics
+    pacing: PacingMetrics
     phases: PhaseTimings
     counts: ResourceCounts
     memory: MemoryMetrics
