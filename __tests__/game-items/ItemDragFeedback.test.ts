@@ -44,14 +44,22 @@ function fakeObject() {
         originY: 0.5,
         rotation: 0,
         depth: 0,
+        visible: true,
+        setVisible: (value: boolean) => {
+            object.visible = value
+            return proxy
+        },
     }
     // Every other Phaser setter (`setScale`, `setDepth`, ...) just chains.
     const proxy: Record<string, unknown> = new Proxy(object, {
         get: (target, prop) => (prop in target ? target[prop as string] : () => proxy),
     })
 
-    return proxy as unknown as { emit: (event: string, ...args: unknown[]) => void }
+    return proxy as unknown as { emit: (event: string, ...args: unknown[]) => void; visible: boolean }
 }
+
+/** The hover border of an item (private in `Item`). */
+const border = (item: Item) => (item as unknown as { border: { visible: boolean } }).border
 
 interface FakeBag {
     slot?: Item
@@ -175,6 +183,33 @@ describe("Item drag over the backpack", () => {
 
         expect(shown.at(-1)).toBeNull()
         expect(bag.highlightSlot).toHaveBeenLastCalledWith(undefined)
+    })
+
+    it("hides the hover border of another item left mid-drag without dropping the recipe", () => {
+        const { scene, bag } = createWorld()
+        const dragged = ItemRegistry.create("sword", scene)
+        const neighbour = ItemRegistry.create("bow", scene)
+        bag.slot = neighbour
+
+        // The neighbour lights up by regular hover before the drag threshold is met.
+        sprite(neighbour).emit("pointerover", pointer())
+        expect(border(neighbour).visible).toBe(true)
+
+        sprite(dragged).emit("dragstart", pointer())
+        sprite(dragged).emit("drag", pointer(), 10, 10)
+        const recipe = shown.at(-1)
+        expect(recipe).toBe(creaturePreview(dragged, neighbour))
+
+        sprite(neighbour).emit("pointerout", pointer())
+        expect(border(neighbour).visible).toBe(false)
+        expect(shown.at(-1)).toBe(recipe)
+        // The dragged item keeps its own drag border.
+        sprite(dragged).emit("pointerout", pointer())
+        expect(border(dragged).visible).toBe(true)
+        expect(shown.at(-1)).toBe(recipe)
+
+        sprite(dragged).emit("dragend", pointer())
+        expect(border(neighbour).visible).toBe(false)
     })
 
     it("restores hover tooltips after the drag ends", () => {

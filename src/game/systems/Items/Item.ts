@@ -38,6 +38,7 @@ export class Item {
     private preDrag?: { x: number; y: number }
     private emittingMerge = false
     private dragFeedback?: DragFeedback
+    private dragging = false
     private readonly mergePreview = new ItemMergePreview((draggedKey, targetKey) => ItemRegistry.combinationResultFor(draggedKey, targetKey))
 
     private big_scale = 0.34
@@ -271,11 +272,13 @@ export class Item {
         })
 
         this.sprite.on("pointerout", () => {
-            if (this.hoverSuspended()) return
-
             // Items only ever live in the backpack or equipped to a creature, so
-            // leaving hover always hides the highlight border.
-            this.hideBorder()
+            // leaving hover always hides the highlight border, even mid-drag of
+            // another item. Only the dragged item keeps its own drag border.
+            if (!this.dragging) this.hideBorder()
+
+            // The tooltip belongs to the drag in progress: leave its recipe alone.
+            if (this.hoverSuspended()) return
 
             this.resetTooltip()
         })
@@ -284,6 +287,7 @@ export class Item {
             if (this.scene.state !== "idle") return
 
             this.scene.inventoryBag?.beginItemDrag(this, pointer)
+            this.dragging = true
             this.showHoverBorder()
             this.dragFeedback = undefined
 
@@ -302,6 +306,7 @@ export class Item {
 
         this.sprite.on("dragend", (pointer: Phaser.Input.Pointer) => {
             this.scene.inventoryBag?.endItemDrag(this)
+            this.dragging = false
 
             if (pointer.wasCanceled) {
                 this.cancelDrag()
