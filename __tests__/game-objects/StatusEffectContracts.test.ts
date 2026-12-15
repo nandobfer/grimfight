@@ -50,10 +50,9 @@ describe("Condition contracts", () => {
     it("stores and restores modified attributes", () => {
         const source = readSource(condPath)
         expect(source).toContain("onApply()")
-        expect(source).toContain("this.target.conditionsValues.set(key, this.target[key])")
+        expect(source).toContain("this.target.conditions.apply(this, key, this.target[key], this.values[index])")
         expect(source).toContain("onExpire()")
-        expect(source).toContain("const originalValue = this.target.conditionsValues.get(attribute)")
-        expect(source).toContain("this.target.conditionsValues.delete(attribute)")
+        expect(source).toContain("this.target.conditions.release(this, attribute)")
     })
 })
 
@@ -98,7 +97,8 @@ describe("FireEmpowerment contracts", () => {
         expect(source).toContain("this.user.calculateDamage(this.user.abilityPower * this.damageApRatio)")
         expect(source).toContain("victim.takeDamage(value, this.target, \"fire\", crit, false")
         expect(source).toContain("this.target.off(\"afterAttack\", this.onAfterAttack)")
-        expect(source).toContain("this.target.scene.events.off(\"gamestate\", this.onGameState)")
+        // the battle ending expires it through the common path; no private round listener
+        expect(source).not.toContain("gamestate")
         expect(source).toContain("this.aura?.destroy()")
     })
 })

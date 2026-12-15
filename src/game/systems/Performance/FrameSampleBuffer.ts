@@ -62,6 +62,15 @@ export class FrameSampleBuffer {
         return result
     }
 
+    /** Samples strictly above a threshold (e.g. frames over budget). Does not allocate. */
+    countAbove(threshold: number): number {
+        let count = 0
+        for (let index = 0; index < this.size; index++) {
+            if (this.samples[index] > threshold) count += 1
+        }
+        return count
+    }
+
     /** Average, nearest-rank P95/P99 and max, or null when there are no samples. */
     stats(): FrameSampleStats | null {
         if (this.size === 0) return null

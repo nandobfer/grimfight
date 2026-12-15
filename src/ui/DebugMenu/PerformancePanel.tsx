@@ -4,7 +4,7 @@ import { Close } from "@mui/icons-material"
 import { Game } from "../../game/scenes/Game"
 import type { MetricValue, PerformanceSnapshot } from "../../game/systems/Performance/PerformanceMetrics"
 import { defaultSoakConfig } from "../../game/systems/Performance/SoakRunner"
-import { downloadSoakReport, formatMetric, formatNumber, metricHint, MetricUnit } from "./performanceFormat"
+import { applyDeclaredRefreshRateInput, downloadSoakReport, formatMetric, formatNumber, metricHint, MetricUnit } from "./performanceFormat"
 import { useLastSoakReport, usePerformanceMonitorState, useSoakRunnerState } from "./usePerformanceTools"
 
 interface PerformancePanelProps {
@@ -40,8 +40,32 @@ const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title
     </Box>
 )
 
+/** Lets the person measuring declare the monitor rate the budget and drops are measured against. */
+const ReferenceRateInput: React.FC<{ game: Game }> = ({ game }) => {
+    const [value, setValue] = useState(() => (game.performanceMonitor.declaredReferenceHz ? String(game.performanceMonitor.declaredReferenceHz) : ""))
+    const [error, setError] = useState<string>()
+    const apply = (next: string) => {
+        setValue(next)
+        const result = applyDeclaredRefreshRateInput(next, game.performanceMonitor)
+        setError(result.kind === "invalid" ? `not applied: ${result.reason}` : undefined)
+    }
+
+    return (
+        <TextField
+            label="monitor Hz (empty = observed)"
+            value={value}
+            onChange={(ev) => apply(ev.target.value)}
+            error={Boolean(error)}
+            helperText={error}
+            slotProps={{ htmlInput: { inputMode: "decimal" } }}
+            size="small"
+            variant="standard"
+        />
+    )
+}
+
 const SnapshotView: React.FC<{ snapshot: PerformanceSnapshot }> = ({ snapshot }) => {
-    const { frame, phases, counts, memory } = snapshot
+    const { frame, pacing, phases, counts, memory } = snapshot
 
     return (
         <>
@@ -53,6 +77,18 @@ const SnapshotView: React.FC<{ snapshot: PerformanceSnapshot }> = ({ snapshot })
                 <Row label="p99" metric={frame.p99} unit="ms" />
                 <Row label="max" metric={frame.max} unit="ms" />
                 <Row label="samples" unit="count" text={String(frame.samples)} />
+            </Section>
+            <Section title="pacing">
+                <Row label="display (reference)" metric={pacing.refreshRate} unit="hz" />
+                <Row label="cadence" metric={pacing.cadence} unit="hz" />
+                <Row label="budget" metric={pacing.budget} unit="ms" />
+                <Row
+                    label="dropped frames"
+                    metric={pacing.droppedFrames}
+                    unit="count"
+                    text={`${formatMetric(pacing.droppedFrames, "count")} (${formatMetric(pacing.droppedRatio, "percent")})`}
+                />
+                <Row label="physics step" metric={pacing.physicsRate} unit="hz" />
             </Section>
             <Section title="phases (avg / p95)">
                 <Row label="logic + physics" unit="ms" text={`${formatMetric(phases.logic.average, "ms")} / ${formatMetric(phases.logic.p95, "ms")}`} />
@@ -138,6 +174,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({ game }) => {
             </Box>
 
             {monitor.snapshot ? <SnapshotView snapshot={monitor.snapshot} /> : <Typography variant="caption">waiting for samples…</Typography>}
+            <ReferenceRateInput game={game} />
 
             <Divider />
             <Section title="soak test">

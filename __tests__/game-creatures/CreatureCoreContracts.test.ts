@@ -71,9 +71,14 @@ describe("Creature construction and refresh contracts", () => {
         expect(source).toContain("this.frozen = false")
         expect(source).toContain("this.resetUi()")
         expect(source).toContain("this.items.forEach((item) => item.syncPosition(this))")
+        expect(source).toContain("this.expireStatusEffects()")
         expect(source).toContain("this.statusEffects.clear()")
-        expect(source).toContain("this.conditionsValues.clear()")
+        expect(source).toContain("this.conditions.clear()")
+        expect(source).toContain("this.canBeTargeted = true")
         expect(source).toContain("this.target = undefined")
+        // effects end before the stats are rebuilt, so their restorations never overwrite fresh values
+        const reset = source.slice(source.indexOf("    reset() {"))
+        expect(reset.indexOf("this.expireStatusEffects()")).toBeLessThan(reset.indexOf("this.calculateStats()"))
     })
 
     it("refreshStats prevents reentry and reapplies modifiers in a finally-safe flow", () => {
@@ -296,7 +301,7 @@ describe("Creature mana, death, item, aura, and update contracts", () => {
 
         expect(source).toContain("revive()")
         expect(source).toContain("die()")
-        expect(source).toContain("this.statusEffects.clear()")
+        expect(source).toContain("this.expireStatusEffects()")
         expect(source).toContain("this.stopMoving()")
         expect(source).toContain("this.anims.stop()")
         expect(source).toContain("this.active = false")

@@ -35,8 +35,9 @@ export class ProgressBar extends UiElement {
 
         this.width = 40 * target.scale
         this.height = 4
-        this.offsetX -= this.width / 2
-        this.offsetY = options.offsetY * target.scale
+        // The base constructor already placed the children with the raw offsets.
+        this.setOffset(this.offsetX - this.width / 2, options.offsetY * target.scale)
+        this.updatePosition()
         this.borderColor = 0x000000
         this.borderWidth = 1
         this.bgColor = 0x222222

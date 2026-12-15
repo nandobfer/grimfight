@@ -7,6 +7,7 @@ import { CreatureGroup } from "./CreatureGroup"
 import { Heal } from "../fx/Heal"
 import { burstBlood } from "../fx/Blood"
 import { StatusEffect } from "../objects/StatusEffect/StatusEffect"
+import { ConditionLedger } from "../objects/StatusEffect/ConditionLedger"
 import { Item } from "../systems/Items/Item"
 import type { ItemDeposit } from "../systems/Items/ItemDeposit"
 import { ItemRegistry } from "../systems/Items/ItemRegistry"
@@ -58,7 +59,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     minDamageMultiplier = 0.8
     maxDamageMultiplier = 1.2
     statusEffects = new Set<StatusEffect>()
-    conditionsValues = new Map<keyof Creature, any>()
+    conditions = new ConditionLedger<keyof Creature>()
     items = new Set<Item>()
     master?: Creature
     /** Temporary clone spawned during combat (e.g. a slime split copy), not part of the encounter. */
@@ -175,6 +176,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     reset() {
+        // Effects end before the stats are rebuilt, so their restorations never overwrite fresh values.
+        this.expireStatusEffects()
         this.calculateStats()
         this.setScale(this.baseScale)
 
@@ -196,10 +199,22 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.idle()
         this.updateDepth()
         this.items.forEach((item) => item.syncPosition(this))
-        this.statusEffects.clear()
-        this.conditionsValues.clear()
+        this.canBeTargeted = true
 
         this.target = undefined
+    }
+
+    /**
+     * Single path that ends every status effect on this creature: each one expires (restoring
+     * attributes, releasing listeners and FX) before the collections are emptied.
+     */
+    expireStatusEffects() {
+        for (const effect of [...this.statusEffects]) {
+            effect.expire()
+        }
+
+        this.statusEffects.clear()
+        this.conditions.clear()
     }
 
     refreshStats() {
@@ -722,7 +737,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
         if (untargetable) {
             this.canBeTargeted = false
-            this.scene.time.delayedCall(untargetable, () => {
+            this.scene.scheduleRoundCall(untargetable, () => {
                 if (this) this.canBeTargeted = true
             })
         }
@@ -1006,6 +1021,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     gainShield(value: number, plot?: { healer: Creature; source: string }) {
+        if (this.isOutOfBattle()) return
+
         this.shield = Phaser.Math.Clamp(this.shield + value, 0, this.maxHealth)
         this.healthBar.setShield(this.shield, this.health, this.maxHealth)
 
@@ -1034,7 +1051,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     heal(value: number, plot?: { healer: Creature; source: string }) {
-        if (!this.active) return
+        if (!this.active || this.isOutOfBattle()) return
 
         const beforeHealingHealth = this.health
         this.health = Math.min(this.maxHealth, this.health + value)
@@ -1050,7 +1067,14 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         }
     }
 
+    /** Between battles no leftover callback may damage, heal or shield a creature. */
+    isOutOfBattle() {
+        return this.scene?.state === "idle"
+    }
+
     takeDamage(damage: number, attacker: Creature, type: DamageType, crit = false, emit = true, source = "Attack") {
+        if (this.isOutOfBattle()) return 0
+
         const incomingDamage = damage
         const resistanceMultiplier = 1 - this.armor / 100
         let finalDamage = type === "true" ? damage : Math.max(0, incomingDamage * resistanceMultiplier)
@@ -1137,7 +1161,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             this.setRotation(-1.571)
         }
 
-        this.statusEffects.clear()
+        this.expireStatusEffects()
         this.stopMoving()
         this.idle()
         this.anims.stop()

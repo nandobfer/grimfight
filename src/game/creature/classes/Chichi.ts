@@ -155,7 +155,7 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
             this.scene.perRoundFx.add(razor)
             // const tween = this.scene.tweens.add({ targets: razor, duration: 45, angle: 360, repeat: -1, yoyo: false })
 
-            this.scene.time.delayedCall(Phaser.Math.FloatBetween(200, 800), () => {
+            this.scene.scheduleRoundCall(Phaser.Math.FloatBetween(200, 800), () => {
                 if (!this.clone?.target) {
                     razor.destroy(true)
                     return

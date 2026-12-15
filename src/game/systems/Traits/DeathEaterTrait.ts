@@ -40,20 +40,22 @@ export class DeathEaterTrait extends Trait {
             const deadY = creature.y
             new DeathSkullFx(creature.scene, deadX, deadY, 0.75)
 
+            // Owned by the trait (removing it cancels the revive) and bound to the battle
+            // (any battle ending cancels it, via scheduleRoundCall).
+            const scene = creature.scene
+            if (!scene) return
             const revive = creature.resourceScopes.renew(this.reviveScopeKey())
-            revive.addTimer(
-                creature.scene.time.delayedCall(1000, () => {
-                    if (creature?.scene?.state === "fighting") {
-                        new SoulParticles(creature.scene, deadX, deadY, 0.75)
-                        creature.gainShield(creature.maxHealth * values.hpMultiplier, { healer: creature, source: "Death Eater Trait" })
-                        creature.revive()
-                        creature.removeFromEnemyTarget(1000)
-                        creature.attackDamage += creature.baseAttackDamage * values.statsMultiplier
-                        creature.abilityPower += creature.baseAbilityPower * values.statsMultiplier
-                        creature.teleportTo(deadX, deadY)
-                    }
-                })
-            )
+            revive.delayedCall({ delayedCall: (delayMs, callback) => scene.scheduleRoundCall(delayMs, callback) }, 1000, () => {
+                if (creature?.scene?.state === "fighting") {
+                    new SoulParticles(creature.scene, deadX, deadY, 0.75)
+                    creature.gainShield(creature.maxHealth * values.hpMultiplier, { healer: creature, source: "Death Eater Trait" })
+                    creature.revive()
+                    creature.removeFromEnemyTarget(1000)
+                    creature.attackDamage += creature.baseAttackDamage * values.statsMultiplier
+                    creature.abilityPower += creature.baseAbilityPower * values.statsMultiplier
+                    creature.teleportTo(deadX, deadY)
+                }
+            })
         }
 
 

@@ -15,7 +15,9 @@ O modo data-only permite criar entidades sem inicializar objetos Phaser pesados,
 ### Stats And Refresh
 `calculateStats` deriva os stats atuais a partir dos valores base e reseta shield. `calculateSpeeds` mantém velocidade e attack speed separados para permitir overrides por subclasses.
 
-`reset` recalcula stats, restaura vida e mana, limpa locks, status effects, conditions, alvo, rotação, alpha e estado de movimento. Também reposiciona itens equipados e reseta a UI interna.
+`reset` começa expirando os status effects pelo caminho único `expireStatusEffects` e só depois recalcula stats, para que restaurações de atributos nunca sobrescrevam os valores recém-calculados. Em seguida restaura vida e mana, limpa locks, alvo, rotação, alpha e estado de movimento, devolve a possibilidade de ser alvo e reposiciona itens equipados e a UI interna.
+
+`expireStatusEffects` percorre uma cópia dos status ativos e expira cada um (restauração de atributos, FX e ouvintes de vida liberados) antes de esvaziar a coleção e o registro de conditions. É usado por `reset`, por `die` e pelo encerramento de batalha da cena.
 
 `refreshStats` protege contra reentrada com `isRefreshing`, executa reset e reaplica itens, augments e auras dentro de um bloco com cleanup garantido do estado de refresh.
 
@@ -53,6 +55,8 @@ Os locks também são respeitados por movimento, ataque, regeneração de mana e
 ### Damage Healing And Shield
 `takeDamage` resolve armor, true damage, block, shield, dano em vida, damage text, hit FX, lifesteal, morte e eventos de dano. Quando shield é consumido completamente, emite `shield-broken`.
 
+Entre batalhas (estado `idle`), `takeDamage`, `heal` e `gainShield` ignoram a chamada (`isOutOfBattle`): nenhum callback que sobrou da batalha anterior altera vida ou escudo.
+
 `heal` respeita criaturas inativas, limita a vida ao máximo, atualiza UI e emite evento quando existe fonte de cura. `gainShield` limita o shield ao máximo de vida, atualiza UI, registra cura de shield no damage chart quando aplicável e emite evento.
 
 ### Mana And Casting
@@ -66,7 +70,7 @@ Mana é o recurso padrão de toda criatura. Criaturas específicas podem trocar 
 Rage é abastecida por dano recebido enquanto a criatura está nesse modo. Energy regenera passivamente durante combate enquanto a criatura não está conjurando. Ganhos de mana são ignorados fora do modo de mana para evitar loops entre recursos e casts automáticos indevidos.
 
 ### Death And Wipe
-`die` ajusta pose final, limpa status effects, para movimento/animação, desativa a criatura, reduz depth, executa FX de morte, esconde UI e emite eventos de morte para time e listeners locais.
+`die` ajusta pose final, expira os status effects pelo caminho único, para movimento/animação, desativa a criatura, reduz depth, executa FX de morte, esconde UI e emite eventos de morte para time e listeners locais.
 
 `wipeCheck` encerra a rodada quando o time relevante foi eliminado, considerando o caso de minions vinculados a master. `revive` restaura estado ativo mínimo e ressincroniza UI e depth.
 
@@ -96,4 +100,5 @@ O contrato central é manter regra de combate em `src/game`, preservar o ciclo `
 
 ## Fixes
 
+- Fim de status no reset e na morte: `reset` e `die` esvaziavam a coleção de status sem expirá-los, deixando ouvintes de vida, FX de conditions e bônus aplicados vivos; na rodada seguinte a morte da criatura disparava a expiração antiga e restaurava valores velhos. Agora ambos expiram tudo antes de limpar.
 - Liberação de efeitos temporários: o tween de brilho criado por `addGlow` não era guardado nem parado; `clearFX` removia o FX mas o tween infinito permanecia no `TweenManager`, acumulando um tween a cada chefe criado e destruído.

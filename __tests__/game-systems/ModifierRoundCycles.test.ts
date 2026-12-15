@@ -54,7 +54,7 @@ function createTeam(scene: FakeScene) {
     const children: CharacterInstance[] = []
     Object.assign(team, {
         // Board placement is outside these flows: without a grid, normalization is a no-op.
-        scene: { grid: undefined, time: scene.time },
+        scene: { grid: undefined, time: scene.time, invalidateCharacterCount: () => {} },
         children,
         activeTraits: [],
         augments: new Set(),
@@ -65,6 +65,7 @@ function createTeam(scene: FakeScene) {
         reset: PlayerTeam.prototype.reset,
         normalizeBoardPlacements: PlayerTeam.prototype.normalizeBoardPlacements,
         emitArray: PlayerTeam.prototype.emitArray,
+        boardChanged: PlayerTeam.prototype.boardChanged,
         cancelDrags: PlayerTeam.prototype.cancelDrags,
         refreshAllStats: CreatureGroup.prototype.refreshAllStats,
         resetTraits: PlayerTeam.prototype.resetTraits,
@@ -142,7 +143,7 @@ function createCharacter(scene: FakeScene, team: ReturnType<typeof createTeam>, 
         auras: new Set(),
         buffs: new Set(),
         statusEffects: new Set(),
-        conditionsValues: new Map(),
+        conditions: { clear: () => {} },
         resourceScopes: new ResourceScopes(),
         pendingAttackBonuses: new Map(),
         inputListeners: new Lifetime(),

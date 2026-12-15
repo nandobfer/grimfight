@@ -15,6 +15,13 @@ Componentes de UI que precisam de estado da cena atual devem receber a instânci
 A cena transita entre dois estados globais (`GameState`): `idle` e `fighting`. No estado `idle`, o jogador prepara a equipe e itens. `startRound` inicia o combate chamando reset nos times e alterando o estado para `fighting`. 
 O término de um round utiliza `endRoundSoon`, que defere a resolução de vitória ou derrota para evitar inconsistências durante a iteração de update de atores.
 
+### Battle Ending Cleanup
+Todo encerramento de batalha passa por `disposeRoundResources`, chamado por `clearFloor` e `resetFloor`: vitória, derrota, fim de partida, reinício pelo menu de debug e reconstrução do soak. Ele é idempotente e, nessa ordem, expira os status effects de todas as criaturas dos dois times (invocações incluídas, vivas ou mortas), cancela os timers de combate da rodada e destrói `projectiles` e `perRoundFx`. Em `clearFloor` os status expiram antes de os inimigos serem destruídos, e os grupos são varridos depois, pegando FX criados pela própria destruição. Na derrota, poças de sangue e gráficos da rodada perdida também somem.
+
+Callbacks de combate com atraso usam `scheduleRoundCall`, que registra o timer no `Lifetime` da rodada: qualquer encerramento o cancela, então ele nunca dispara entre batalhas nem na seguinte. Efeitos que têm ciclo de vida próprio (`Lifetime`, `FxLifecycle`, projéteis) e timers puramente visuais e curtos continuam com o próprio cleanup. No `SHUTDOWN` da cena só timers e status da rodada são encerrados; os objetos de exibição vão junto com a cena. Como o `UpdateList` do Phaser escuta o `SHUTDOWN` desde o boot, ele destrói os grupos (e, pelo `destroy` das criaturas, os status delas) antes do cleanup da cena; por isso a varredura de criaturas ignora grupos já destruídos em vez de ler a lista de membros deles.
+
+O tempo esgotado não encerra a batalha: ele só acelera o jogo, e a batalha termina depois por vitória ou derrota, passando pelo mesmo caminho.
+
 ### Battle Time And Overtime
 Cada batalha possui um tempo limite de combate ativo gerenciado por `BattleTimer`. A cena alimenta o cronometro apenas enquanto o estado e `fighting`; pausar o jogo ou entrar em `idle` interrompe a contagem.
 
@@ -61,6 +68,13 @@ Os itens guardados pertencem a bolsa (`ItemInventory`) e sao persistidos por `pr
 
 ### Performance Monitor And Soak Session
 The scene installs the physics timing dispatcher at the start of `create` and owns the debug `PerformanceMonitor` and `SoakRunner` (see `game-performance-monitor.md`). Round resolution emits the scene event `round-resolved` with the outcome as soon as it is decided, before rewards or penalties change the floor. While `soakSession` is set, loot, milestone prompts, enemy augments and run records are skipped and Space does not start rounds; the soak helpers rebuild the base floor, refill lives and force a round outcome through the normal death path. Run saves go through the suspendable run storage writer.
+
+### Frame Pacing And Per-Change UI
+Rendering follows the display (requestAnimationFrame) with no frame limiter; the loop settings come only from `FramePacing` (see `game-performance-monitor.md`). Right after the physics timing dispatcher, `create` installs a `PhysicsRateController` that matches the Arcade fixed step to the measured display rate. It listens on the game emitter, so it is removed on the scene's SHUTDOWN/DESTROY; the refresh rate estimator is a scene instance field, so a restarted scene starts at the rate already measured. `create` also installs `TweenClockResync`, so a menu pause or a hidden tab does not fast-forward tweens on return.
+
+The board counter refresh is a `CharacterCountRefresh` (starts stale; `flush` applies once per change); `resetRuntimeRunState` replaces it so a restarted scene shows the reloaded board on its first frame.
+
+The board counter is not rebuilt every frame. Every change that can alter it calls `invalidateCharacterCount` (units entering or leaving the player team through `add`/`remove`/`clear`/`reset`, benching, the bench ghost entering, level ups, `changeState`, hiding the drop overlay, the first character and `create`), and `update` refreshes it once through `flushCharacterCount`. `Grid.updateCharacterCount` derives the view with the pure `characterCountView` and `CharacterCountLabel` only touches the Phaser text when the text, colour or visibility changed (`Text.setColor` re-uploads the texture). Creature bars and badges (`UiElement`) keep the last applied position and only move their children when the target moved or after `invalidatePosition`/`setOffset`/`reset`.
 
 Because a scene restart reuses the same instance, `create` first resets runtime run state (state, floor, gold, lives, inventory, claimed item floors) to the defaults and re-enables run writes before loading progress, and publishes the loaded progress at the end so overlay components that stayed mounted show the rehydrated values.
 

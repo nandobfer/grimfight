@@ -357,6 +357,11 @@ export class FakeScene {
 
     readonly grid = { worldToCell: () => undefined }
 
+    /** Mirrors Game.scheduleRoundCall for units that schedule combat callbacks on their scene. */
+    scheduleRoundCall(delayMs: number, callback: () => void) {
+        return this.time.delayedCall(delayMs, callback)
+    }
+
     readonly physics = {
         world: this.world,
         add: {

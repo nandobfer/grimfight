@@ -12,6 +12,7 @@ import {
     worldToCell as boardWorldToCell,
 } from "../creature/character/BoardPlacement"
 import { convertColorToString, RarityColors } from "./RarityColors"
+import { CharacterCountColors, CharacterCountLabel, characterCountView } from "../ui/characterCountView"
 
 type Insets = { left: number; right: number; top: number; bottom: number }
 export type PreferredPosition = "front" | "middle" | "back" // one of the 3 available rows. For enemies are the top 3, for player characters are the bottom 3
@@ -34,6 +35,11 @@ export class Grid {
     private overlay!: Phaser.GameObjects.Graphics
     private allowedRowStart!: number
     private characterCountText!: Phaser.GameObjects.Text
+    private characterCountLabel!: CharacterCountLabel
+    private readonly characterCountColors: CharacterCountColors = {
+        available: convertColorToString(RarityColors.uncommon),
+        full: "#ffffff",
+    }
     private boardGeometry?: BoardGeometry
 
     constructor(scene: Game, arena: Phaser.GameObjects.Image) {
@@ -93,6 +99,7 @@ export class Grid {
             .setOrigin(0.5)
             .setDepth(arena.depth + this.depthOverArena + 1)
             .setVisible(false)
+        this.characterCountLabel = new CharacterCountLabel(this.characterCountText)
     }
 
     private redrawOverlay() {
@@ -224,6 +231,8 @@ export class Grid {
     hideDropOverlay() {
         this.overlay.setVisible(false)
         this.hideCharacterCount()
+        // The drop that follows may change the board; the counter is recomputed on the next frame.
+        this.scene.invalidateCharacterCount()
     }
 
     showDropOverlay() {
@@ -231,29 +240,22 @@ export class Grid {
         this.updateCharacterCount()
     }
 
+    /** Applies the counter for the current board; the text object is only touched when a field changes. */
     updateCharacterCount() {
-        const current = this.scene.playerTeam.countActive()
-        const max = this.scene.max_characters_in_board
-        const text = `${current} / ${max}`
-
-        // Show in center with green color when idle and not at max
-        if (this.scene.state === "idle" && current < max) {
-            this.characterCountText.setText(text)
-            this.characterCountText.setColor(convertColorToString(RarityColors.uncommon))
-            this.characterCountText.setVisible(true)
-        }
-        // Show white when grid overlay is visible
-        else if (this.overlay.visible) {
-            this.characterCountText.setText(text)
-            this.characterCountText.setColor(current === max ? "#ffffff" : convertColorToString(RarityColors.uncommon))
-            this.characterCountText.setVisible(true)
-        } else {
-            this.characterCountText.setVisible(false)
-        }
+        const view = characterCountView(
+            {
+                current: this.scene.playerTeam.countActive(),
+                max: this.scene.max_characters_in_board,
+                state: this.scene.state,
+                overlayVisible: this.overlay.visible,
+            },
+            this.characterCountColors
+        )
+        this.characterCountLabel.apply(view)
     }
 
     hideCharacterCount() {
-        this.characterCountText.setVisible(false)
+        this.characterCountLabel.hide()
     }
 
     getBandForRow(row: number, side: "player" | "enemy"): PreferredPosition | null {

@@ -35,8 +35,12 @@ import { Tavern } from "../systems/Tavern"
 import { ArtifactAndCompletedAnvilAugment } from "../systems/Augment/ArtifactAndCompletedAnvilAugment"
 import { BattleTimer, BattleTimerSnapshot, defaultBattleTimerOptions } from "../systems/BattleTimer"
 import { BattleTimerHud } from "../ui/BattleTimerHud"
+import { CharacterCountRefresh } from "../ui/characterCountView"
 import { PhysicsTimingDispatcher } from "../systems/Performance/PhysicsTimingDispatcher"
 import { PerformanceMonitor } from "../systems/Performance/PerformanceMonitor"
+import { PhysicsRateController } from "../systems/Performance/PhysicsRateController"
+import { RefreshRateEstimator } from "../systems/Performance/RefreshRateEstimator"
+import { TweenClockResync } from "../systems/Performance/TweenClockResync"
 import { createGamePerformanceHost } from "../systems/Performance/GamePerformanceProbe"
 import { ROUND_RESOLVED_EVENT, SoakRunner, SoakOutcome } from "../systems/Performance/SoakRunner"
 import { GameSoakPort } from "../systems/Performance/GameSoakPort"
@@ -96,6 +100,12 @@ export class Game extends Scene {
 
     /** Times Arcade physics in its original slot of the scene loop (see PhysicsTimingDispatcher). */
     private physicsTiming?: PhysicsTimingDispatcher
+    /** Matches the Arcade step to the display refresh rate (see PhysicsRateController). */
+    physicsRate?: PhysicsRateController
+    /** Kept across scene restarts so a restarted scene starts at the measured rate. */
+    private readonly refreshRateEstimator = new RefreshRateEstimator()
+    /** Set by every change that can alter the board counter; consumed once by `update`. */
+    private characterCountRefresh?: CharacterCountRefresh
     /** Debug performance monitor; disabled by default. */
     performanceMonitor: PerformanceMonitor
     soakRunner: SoakRunner
@@ -129,6 +139,8 @@ export class Game extends Scene {
     private onBenchCancel?: ({ id }: { id: string }) => void
 
     perRoundFx: Phaser.GameObjects.Group
+    /** Combat timers of the current battle; disposed by every battle ending. */
+    private roundLifetime?: Lifetime
 
     constructor() {
         super("Game")
@@ -148,6 +160,8 @@ export class Game extends Scene {
         this.sceneBindingsDisposed = false
         // Must run before any game listener is registered so physics keeps its place in the loop.
         this.installPhysicsTiming()
+        this.installPhysicsRate()
+        this.installTweenClockResync()
         this.resetRuntimeRunState()
         this.camera = this.cameras.main
 
@@ -162,7 +176,7 @@ export class Game extends Scene {
         this.tavern = new Tavern(this)
         this.battleTimer = new BattleTimer(defaultBattleTimerOptions)
         this.battleTimerHud = new BattleTimerHud(this)
-        this.performanceMonitor = new PerformanceMonitor(createGamePerformanceHost(this, this.physicsTiming))
+        this.performanceMonitor = new PerformanceMonitor(createGamePerformanceHost(this, this.physicsTiming, () => this.physicsRate))
         this.soakRunner = new SoakRunner(new GameSoakPort(this))
         this.soakSession = undefined
 
@@ -245,6 +259,9 @@ export class Game extends Scene {
         if (this.onBenchDrop) EventBus.off("bench-drop", this.onBenchDrop)
         if (this.onBenchCancel) EventBus.off("bench-cancel", this.onBenchCancel)
 
+        // Display objects go with the scene itself; only the round's timers and status effects are ended here.
+        this.endRoundTimersAndStatuses()
+
         this.inventoryBag?.dispose()
         this.inventoryBag = undefined
 
@@ -275,6 +292,7 @@ export class Game extends Scene {
         this.pendingItemChoiceFloor = undefined
         this.endingRound = false
         this.fastVictory = false
+        this.characterCountRefresh = new CharacterCountRefresh()
         // A soak that ended with a restart kept run writes suspended until the save was reloaded.
         setRunStorageWritesSuspended(false)
     }
@@ -289,6 +307,25 @@ export class Game extends Scene {
         dispatcher.bindLifecycle(this.sys.events, () => {
             if (this.physicsTiming === dispatcher) this.physicsTiming = undefined
         })
+    }
+
+    private installPhysicsRate() {
+        const controller = new PhysicsRateController(
+            { gameEvents: this.game.events, loop: this.game.loop, world: this.physics.world },
+            this.refreshRateEstimator
+        )
+        this.physicsRate = controller
+
+        // Listens on the game (not the scene) emitter, so it must go away with the scene.
+        controller.bindLifecycle(this.sys.events, () => {
+            if (this.physicsRate === controller) this.physicsRate = undefined
+        })
+    }
+
+    /** Pausing or hiding the tab must not fast-forward tweens on return (see TweenClockResync). */
+    private installTweenClockResync() {
+        const resync = new TweenClockResync(this.game.events, () => this.tweens)
+        resync.bindLifecycle(this.sys.events)
     }
 
     private hasLivePlayerTeam() {
@@ -430,7 +467,7 @@ export class Game extends Scene {
                 plan: () => this.grid.planCharacterDrop(ghost, x, y, true),
                 cellCenter: (cell) => this.grid.cellToCenter(cell.col, cell.row),
             })
-            if (outcome === "entered") this.grid.updateCharacterCount()
+            if (outcome === "entered") this.invalidateCharacterCount()
         }
         EventBus.on("ui-drag-end", this.onUiDragEnd)
     }
@@ -481,7 +518,7 @@ export class Game extends Scene {
                 return
             }
 
-            this.grid.updateCharacterCount()
+            this.invalidateCharacterCount()
         }
         EventBus.on("bench-drop", this.onBenchDrop)
 
@@ -538,10 +575,27 @@ export class Game extends Scene {
             this.inventoryBag?.close()
         }
 
-        // Update character count display when entering idle state
-        if (state === "idle") {
-            this.grid.updateCharacterCount()
-        }
+        // The counter's colour and visibility depend on the state.
+        this.invalidateCharacterCount()
+    }
+
+    /**
+     * Marks the board counter as stale. Every change that can alter it (units entering or
+     * leaving the board, levels, state, drop overlay) calls this; `update` refreshes the
+     * counter once on the next frame instead of rebuilding it every frame.
+     */
+    invalidateCharacterCount() {
+        this.countRefresh.invalidate()
+    }
+
+    private get countRefresh(): CharacterCountRefresh {
+        return (this.characterCountRefresh ??= new CharacterCountRefresh())
+    }
+
+    /** Applies a pending counter refresh. Returns whether the counter was refreshed. */
+    flushCharacterCount(): boolean {
+        if (!this.grid || !this.hasLivePlayerTeam()) return false
+        return this.countRefresh.flush(() => this.grid.updateCharacterCount())
     }
 
     /**
@@ -654,9 +708,62 @@ export class Game extends Scene {
     }
 
     clearFloor() {
+        // statuses expire while their creatures still exist; FX spawned by the teardown are swept after it
+        this.endRoundTimersAndStatuses()
         this.enemyTeam.clear(true, true)
-        this.perRoundFx.clear(true, true)
-        this.projectiles.clear(true, true)
+        this.disposeRoundResources()
+    }
+
+    /**
+     * Common ending of a battle (victory, defeat, game over, restart, soak rebuild): status effects
+     * of every creature expire, combat timers are cancelled and per-round projectiles and FX are
+     * destroyed, so nothing from the previous battle can act on the next one. Idempotent.
+     */
+    disposeRoundResources() {
+        this.endRoundTimersAndStatuses()
+        this.projectiles?.clear(true, true)
+        this.perRoundFx?.clear(true, true)
+    }
+
+    private endRoundTimersAndStatuses() {
+        this.roundLifetime?.dispose()
+        this.roundLifetime = new Lifetime()
+
+        for (const creature of this.roundCreatures()) {
+            creature.expireStatusEffects()
+        }
+    }
+
+    /**
+     * Every creature of both teams and their summons, tolerating groups already destroyed: on scene
+     * shutdown Phaser's UpdateList destroys the groups (and, through their creatures' `destroy`, their
+     * status effects) before the scene's own SHUTDOWN cleanup runs, leaving `children` undefined.
+     */
+    private roundCreatures(): Creature[] {
+        const creatures: Creature[] = []
+        for (const team of [this.playerTeam, this.enemyTeam]) {
+            for (const group of [team, team?.minions]) {
+                if (!group?.children) continue
+                creatures.push(...(group.getChildren() as Creature[]))
+            }
+        }
+        return creatures
+    }
+
+    /**
+     * Schedules a combat callback bound to the current battle: any battle ending cancels it, so it
+     * never fires between battles or in the next one.
+     */
+    scheduleRoundCall(delayMs: number, callback: () => void) {
+        const lifetime = (this.roundLifetime ??= new Lifetime())
+        let dispose: (() => void) | undefined
+        const timer = this.time.delayedCall(delayMs, () => {
+            if (dispose) lifetime.release(dispose)
+            callback()
+        })
+        dispose = () => timer.remove(false)
+        lifetime.add(dispose)
+        return timer
     }
 
     buildFloor() {
@@ -752,6 +859,7 @@ export class Game extends Scene {
 
     resetFloor() {
         this.changeState("idle") // wait for player to start
+        this.disposeRoundResources()
         this.enemyTeam.reset()
         this.playerTeam.reset()
         this.resetBattleTimer()
@@ -1012,7 +1120,7 @@ export class Game extends Scene {
         this.playerTeam.add(randomCharacter)
         this.playerTeam.reset()
         this.playerTeam.damageChart.emitDamageArray()
-        this.grid.updateCharacterCount()
+        this.invalidateCharacterCount()
     }
 
     onHitFx(damageType: DamageType, _x: number, _y: number, target?: Creature) {
@@ -1169,11 +1277,10 @@ export class Game extends Scene {
     }
 
     update(_time: number, delta: number): void {
-        // Update character count display when in idle state
-        if (this.state === "idle") {
-            this.grid.updateCharacterCount()
-            return
-        }
+        // Only when something changed: rebuilding the counter text every frame re-uploads its texture.
+        this.flushCharacterCount()
+
+        if (this.state === "idle") return
 
         if (this.state === "fighting") {
             if (this.battleTimer.tick(delta)) {

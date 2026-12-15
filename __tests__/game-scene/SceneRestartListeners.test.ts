@@ -45,6 +45,7 @@ const { Crownguard } = await import("../../src/game/systems/Items/completed/Crow
 const { ResourceScopes } = await import("../../src/game/tools/ResourceScopes")
 const { Lifetime } = await import("../../src/game/tools/Lifetime")
 const { ItemInventory } = await import("../../src/game/systems/Items/ItemInventory")
+const { RefreshRateEstimator } = await import("../../src/game/systems/Performance/RefreshRateEstimator")
 
 vi.spyOn(console, "log").mockImplementation(() => {})
 
@@ -62,13 +63,15 @@ const eventBusCounts = () => counts(EventBus as unknown as FakeEmitter)
  */
 function createSceneSystems() {
     const scene = new FakeScene()
-    const world = { update() {}, postUpdate() {} }
+    const world = { update() {}, postUpdate() {}, fps: 60, setFPS() {} }
     scene.events.on("update", world.update, world)
     scene.events.on("postupdate", world.postUpdate, world)
     return {
         scene,
         world,
         keyboard: new FakeEmitter(),
+        // The game-level emitter outlives scenes: listeners the scene puts there must leave with it.
+        gameEvents: new FakeEmitter(),
         displayList: [] as Array<{ destroy(fromScene?: boolean): void }>,
     }
 }
@@ -89,7 +92,9 @@ function createGame(systems: SceneSystems) {
         cameras: { main: {} },
         add: { group: () => new FakeGroup() },
         input: { keyboard: systems.keyboard },
-        game: { resume: () => {} },
+        game: { resume: () => {}, events: systems.gameEvents, loop: { rawDelta: 16 } },
+        tweens: systems.scene.tweens,
+        refreshRateEstimator: new RefreshRateEstimator(),
         time: systems.scene.time,
         inventory: new ItemInventory(),
         dragFromBoard: new Map(),
@@ -162,11 +167,13 @@ describe("scene shutdown and recreation", () => {
         const firstEventBus = eventBusCounts()
         const firstScene = counts(systems.scene.events)
         const firstKeyboard = counts(systems.keyboard)
+        const firstGameEvents = counts(systems.gameEvents)
 
         for (let restart = 0; restart < 10; restart++) {
             shutdown(systems)
             expect(eventBusCounts()).toEqual(before)
             expect(counts(systems.keyboard)).toEqual({})
+            expect(counts(systems.gameEvents)).toEqual({})
 
             game.create()
             addEquippedUnit(game, systems)
@@ -175,6 +182,7 @@ describe("scene shutdown and recreation", () => {
         expect(eventBusCounts()).toEqual(firstEventBus)
         expect(counts(systems.scene.events)).toEqual(firstScene)
         expect(counts(systems.keyboard)).toEqual(firstKeyboard)
+        expect(counts(systems.gameEvents)).toEqual(firstGameEvents)
 
         // Bindings answer once, and the units of previous runs no longer react to the scene's rounds.
         game.progressEmits = 0
