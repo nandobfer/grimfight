@@ -37,13 +37,16 @@ import { Bramblevest } from "../../src/game/systems/Items/completed/Bramblevest"
 import { Nightedge } from "../../src/game/systems/Items/completed/Nightedge"
 import { PowerfulAugment } from "../../src/game/systems/Augment/PowerfulAugment"
 import { permissive } from "../support/phaserRuntimeStub"
+import { FakeAnimationManager } from "../support/fakeAnimationManager"
+import type { CreatureProfileOverrides } from "../../src/game/creature/CreatureProfile"
 
 type Timer = { at: number; callback: () => void; removed: boolean }
 
 class Striker extends Monster {
+    static override readonly profile: CreatureProfileOverrides = { baseMaxHealth: 1_000_000 }
+
     constructor(scene: Game) {
         super(scene, "striker")
-        this.baseMaxHealth = 1_000_000
     }
 }
 
@@ -61,6 +64,8 @@ function createArena() {
         floor: 1,
         battleTimer: new BattleTimer(),
         battleTimerHud: { update() {} },
+        // Shared creature animations live in the game-wide manager.
+        anims: new FakeAnimationManager(),
         grid: permissive({ cols: 7, worldToCell: () => undefined, cellToCenter: () => ({ x: 0, y: 0 }), updateCharacterCount() {} }),
         time: permissive({
             timeScale: 1,

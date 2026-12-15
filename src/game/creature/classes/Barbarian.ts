@@ -1,15 +1,19 @@
 import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Barbarian extends Character {
-    baseMaxHealth = 550
-    baseAttackDamage = 25
-    baseMaxMana = 0
-    manaLocked: boolean = true
-    baseAttackSpeed: number = 1.15
-    baseArmor: number = 10
+    static override readonly profile: CreatureProfileOverrides = {
+        baseMaxHealth: 550,
+        baseAttackDamage: 25,
+        baseMaxMana: 0,
+        baseAttackSpeed: 1.15,
+        baseArmor: 10,
+        abilityName: "Berserker",
+    }
 
-    abilityName: string = "Berserker"
+    manaLocked: boolean = true
 
     bonusAttackSpeed = 0
     bonusSpeed = 0
@@ -19,7 +23,7 @@ export class Barbarian extends Character {
         super(scene, "grok", id)
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(_sheet: CharacterSheet): string {
         return `Gains [warning.main:1%] attack speed for each percentage of health missing.`
     }
 

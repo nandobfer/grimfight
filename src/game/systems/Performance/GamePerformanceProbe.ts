@@ -8,7 +8,7 @@ import type { Game } from "../../scenes/Game"
 import { Creature } from "../../creature/Creature"
 import { EventBus } from "../../tools/EventBus"
 import { countClockTimers, countEmitterListeners, measured, MetricValue, ResourceCounts, TextureSourceSize, unavailable } from "./PerformanceMetrics"
-import type { PerformanceMonitorHost, PhysicsTimingLike } from "./PerformanceMonitor"
+import type { PacingSourceLike, PerformanceMonitorHost, PhysicsTimingLike } from "./PerformanceMonitor"
 
 const safeCount = (read: () => number, reason: string): MetricValue => {
     try {
@@ -61,11 +61,12 @@ export function* collectTextureSources(scene: Game): Generator<TextureSourceSize
     }
 }
 
-export function createGamePerformanceHost(scene: Game, physicsTiming?: PhysicsTimingLike): PerformanceMonitorHost {
+export function createGamePerformanceHost(scene: Game, physicsTiming?: PhysicsTimingLike, pacing?: () => PacingSourceLike | undefined): PerformanceMonitorHost {
     return {
         gameEvents: scene.game.events,
         loop: scene.game.loop,
         physicsTiming,
+        pacing,
         collectCounts: () => collectGameCounts(scene),
         collectTextureSources: () => collectTextureSources(scene),
         readState: () => ({ gameState: scene.state, gameSpeed: scene.time.timeScale }),

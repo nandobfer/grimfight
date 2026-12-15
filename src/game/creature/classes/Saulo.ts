@@ -24,6 +24,8 @@ import {
     SAULO_OVERDRIVE_DURATION_MS,
 } from "./SauloPoisonGas"
 import type { SauloGridMetrics, SauloPoint, SauloVector } from "./SauloPoisonGas"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 interface GasCloud {
     x: number
@@ -40,17 +42,18 @@ const sauloGasGreen = 0x22c55e
 const sauloGasBright = 0xbaff70
 
 export class Saulo extends Character {
-    baseAttackSpeed = 0.5
-    baseAttackDamage = 0
-    baseAttackRange = 1
-    baseMaxHealth = 460
-    baseArmor = 10
-    baseSpeed = 110
-    baseMaxMana = 80
-    baseManaPerSecond = 12.5
-    baseManaPerAttack = 0
-
-    abilityName = "Toxic Overdrive"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.5,
+        baseAttackDamage: 0,
+        baseAttackRange: 1,
+        baseMaxHealth: 460,
+        baseArmor: 10,
+        baseSpeed: 110,
+        baseMaxMana: 80,
+        baseManaPerSecond: 12.5,
+        baseManaPerAttack: 0,
+        abilityName: "Toxic Overdrive",
+    }
 
     private readonly gasClouds: GasCloud[] = []
     private gasEmitElapsed = 0
@@ -92,16 +95,16 @@ export class Saulo extends Character {
         scene.events.on("update", this.onGasLifecycle)
     }
 
-    override getAbilityDescription(): string {
-        const tickDamage = calculateSauloPoisonGasTickDamage(this.abilityPower)
-        const healing = calculateSauloOverdriveHealing(this.maxHealth)
-        const speedBoost = calculateSauloSpeedBoost(this.speed)
+    static override describeAbility(sheet: CharacterSheet): string {
+        const tickDamage = calculateSauloPoisonGasTickDamage(sheet.abilityPower)
+        const healing = calculateSauloOverdriveHealing(sheet.maxHealth)
+        const speedBoost = calculateSauloSpeedBoost(sheet.speed)
 
         return `Saulo não ataca. Ele atravessa o combate perseguindo sempre o inimigo mais distante e deixa para trás nuvens de gás venenoso que permanecem por [primary.main:${SAULO_GAS_CLOUD_DURATION_MS / 1000} segundos], aplicando veneno em inimigos dentro da área por [info.main:${Math.round(
             tickDamage
         )} (11% AP)] de dano por tick.
 
-Ao conjurar [primary.main:${this.abilityName}], Saulo cura a si mesmo em [success.main:${Math.round(
+Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [success.main:${Math.round(
             healing
         )} (22% vida máxima)] ao longo de 5 segundos, ganha [primary.main:${Math.round(speedBoost)} de velocidade] temporária e provoca o alvo atual.`
     }

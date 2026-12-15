@@ -36,7 +36,7 @@ export class DeathEaterTrait extends Trait {
             const deadX = creature.x
             const deadY = creature.y
             new DeathSkullFx(creature.scene, deadX, deadY, 0.75)
-            creature.scene?.time.delayedCall(1000, () => {
+            creature.scene?.scheduleRoundCall(1000, () => {
                 if (creature?.scene?.state === "fighting") {
                     new SoulParticles(creature.scene, deadX, deadY, 0.75)
                     creature.gainShield(creature.maxHealth * values.hpMultiplier, { healer: creature, source: "Death Eater Trait" })

@@ -26,6 +26,8 @@ import {
     type MaricuriBounds,
     type MaricuriPoint,
 } from "./MaricuriAlchemy"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 type RoundFxObject = Phaser.GameObjects.GameObject & { scene?: Phaser.Scene }
 
@@ -315,16 +317,17 @@ class MaricuriGasCloud {
 }
 
 export class Maricuri extends Character {
-    baseAttackSpeed = 0.9
-    baseAttackDamage = 0
-    baseAttackRange = 4
-    baseMaxHealth = 300
-    baseArmor = 0
-    baseMaxMana = 85
-    baseManaPerSecond = 10
-    baseAbilityPower = 50
-
-    abilityName = "Alchemical Detonation"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.9,
+        baseAttackDamage: 0,
+        baseAttackRange: 4,
+        baseMaxHealth: 300,
+        baseArmor: 0,
+        baseMaxMana: 85,
+        baseManaPerSecond: 10,
+        baseAbilityPower: 50,
+        abilityName: "Alchemical Detonation",
+    }
 
     private readonly attackFlaskSource = "Acid Flask"
     private readonly effectCleanups = new Set<() => void>()
@@ -347,14 +350,14 @@ export class Maricuri extends Character {
         super(scene, "maricuri", id)
     }
 
-    override getAbilityDescription(): string {
-        const flaskDamage = Math.round(calculateMaricuriFlaskTotalRawDamage(this.abilityPower))
+    static override describeAbility(sheet: CharacterSheet): string {
+        const flaskDamage = Math.round(calculateMaricuriFlaskTotalRawDamage(sheet.abilityPower))
         const flaskRatio = Math.round(MARICURI_FLASK_AP_RATIO_PER_TICK * (MARICURI_FLASK_DOT_DURATION_MS / MARICURI_FLASK_DOT_TICK_RATE_MS) * 100)
-        const cloudDamage = Math.round(calculateMaricuriCloudDotTotalRawDamage(this.abilityPower))
+        const cloudDamage = Math.round(calculateMaricuriCloudDotTotalRawDamage(sheet.abilityPower))
         const cloudRatio = Math.round(MARICURI_BIG_FLASK_AP_RATIO_PER_TICK * (MARICURI_BIG_FLASK_DOT_DURATION_MS / MARICURI_BIG_FLASK_DOT_TICK_RATE_MS) * 100)
         const cloudSeconds = MARICURI_BIG_FLASK_CLOUD_DURATION_MS / 1000
 
-        return `Attacks lob a small alchemy flask that detonates after a moment into a [primary.main:poison cloud], dealing no direct damage but applying [info.main:${flaskDamage} poison damage] over time ([info.main:${flaskRatio}% AP]) to enemies inside. When casting [primary.main:${this.abilityName}], Maricuri lobs a large flask into the surroundings of a random enemy. It primes, then detonates into a much larger [primary.main:poison cloud] that lingers for [primary.main:${cloudSeconds} seconds], applying [info.main:${cloudDamage} poison damage] over time ([info.main:${cloudRatio}% AP]) to enemies inside.`
+        return `Attacks lob a small alchemy flask that detonates after a moment into a [primary.main:poison cloud], dealing no direct damage but applying [info.main:${flaskDamage} poison damage] over time ([info.main:${flaskRatio}% AP]) to enemies inside. When casting [primary.main:${sheet.abilityName}], Maricuri lobs a large flask into the surroundings of a random enemy. It primes, then detonates into a much larger [primary.main:poison cloud] that lingers for [primary.main:${cloudSeconds} seconds], applying [info.main:${cloudDamage} poison damage] over time ([info.main:${cloudRatio}% AP]) to enemies inside.`
     }
 
     override landAttack(): void {

@@ -1,6 +1,7 @@
 // src/game/characters/monsters/MonsterRegistry.ts
 import { Game } from "../../scenes/Game"
 import { Monster } from "./Monster"
+import { MonsterDefinition, type MonsterClass } from "./MonsterDefinition"
 import { Skeleton } from "./Skeleton"
 import { Zombie } from "./Zombie"
 import { Demonic } from "./Demonic"
@@ -32,16 +33,37 @@ const CR_1_MONSTER: Record<string, StatsLike> = {
     },
 }
 
-type Ctor = new (scene: Game) => Monster
+type Ctor = MonsterClass
 
 export class MonsterRegistry {
     private static registry: Map<string, Ctor> = new Map()
     private static normalRegistry: Map<string, Ctor> = new Map()
+    private static definitionRegistry: Map<string, MonsterDefinition> = new Map()
 
     static register(name: string, cls: Ctor, normal = true, visual?: CreatureVisualDefinition) {
         this.registry.set(name, cls)
         if (normal) this.normalRegistry.set(name, cls)
+        this.definitionRegistry.set(name, new MonsterDefinition(name, cls, normal))
         CreatureVisualRegistry.register(name, visual ?? SpritesheetCreatureVisualDefinition.monster(name))
+    }
+
+    /** Lightweight data (base stats, CR) for every registered monster, in registration order. */
+    static definitions(): MonsterDefinition[] {
+        return [...this.definitionRegistry.values()]
+    }
+
+    static normalDefinitions(): MonsterDefinition[] {
+        return this.definitions().filter((definition) => definition.normal)
+    }
+
+    static definition(name: string): MonsterDefinition {
+        const definition = this.definitionRegistry.get(name)
+        if (!definition) throw new Error(`Monster not found: ${name}`)
+        return definition
+    }
+
+    static invalidateChallengeRatings(): void {
+        for (const definition of this.definitionRegistry.values()) definition.invalidateChallengeRating()
     }
 
     static preloadVisuals(scene: Phaser.Scene): void {

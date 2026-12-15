@@ -92,12 +92,8 @@ export class Bench {
             } else {
                 const donors = [...matchingCharsInBench, dto]
                 donors.forEach((donor) => this.remove(donor.id))
-                const character = CharacterRegistry.create(name, this.scene, dto.id)
-                character.id = RNG.uuid()
-                character.levelUpTo(dto.level)
-                character.levelUp()
-                this.add(character.getDto())
-                character.destroy(true)
+                // The merged unit only exists as data until it is summoned.
+                this.add(CharacterRegistry.definition(name).offerDto(RNG.uuid(), dto.level + 1))
                 this.save()
             }
         }

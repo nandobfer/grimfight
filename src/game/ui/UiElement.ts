@@ -15,6 +15,9 @@ export class UiElement {
     offsetX: number
     offsetY: number
     elements: UiElementChildren[]
+    /** Last position applied to the children; NaN forces the next update. */
+    private appliedX = Number.NaN
+    private appliedY = Number.NaN
 
     constructor(target: Creature, opts: Opts = {}, elements: UiElementChildren[]) {
         this.scene = target.scene
@@ -28,10 +31,33 @@ export class UiElement {
         this.updatePosition()
     }
 
+    /**
+     * Follows the target. Called every frame by the creature, so the children are only
+     * moved when the resulting position changed (units standing still cost a comparison).
+     */
     updatePosition() {
+        if (!this.target) return
         const x = this.target.x + this.offsetX
         const y = this.target.y + this.offsetY
-        this.elements.forEach((item) => item.setPosition(x, y))
+        if (x === this.appliedX && y === this.appliedY) return
+
+        this.appliedX = x
+        this.appliedY = y
+        for (const item of this.elements) item.setPosition(x, y)
+    }
+
+    /** Forces the next `updatePosition` to move the children (offsets or children changed). */
+    invalidatePosition() {
+        this.appliedX = Number.NaN
+        this.appliedY = Number.NaN
+    }
+
+    /** Changes the offsets from the target; the children follow on the next update. */
+    setOffset(offsetX: number, offsetY: number) {
+        if (offsetX === this.offsetX && offsetY === this.offsetY) return
+        this.offsetX = offsetX
+        this.offsetY = offsetY
+        this.invalidatePosition()
     }
 
     setDepth(d: number) {
@@ -69,5 +95,6 @@ export class UiElement {
     reset() {
         this.setAlpha(1)
         this.setVisible(true)
+        this.invalidatePosition()
     }
 }
