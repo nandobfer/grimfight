@@ -41,6 +41,7 @@ import { createGamePerformanceHost } from "../systems/Performance/GamePerformanc
 import { ROUND_RESOLVED_EVENT, SoakRunner, SoakOutcome } from "../systems/Performance/SoakRunner"
 import { GameSoakPort } from "../systems/Performance/GameSoakPort"
 import { setRunStorageWritesSuspended, writeRunStorage } from "../tools/RunStorage"
+import { Lifetime } from "../tools/Lifetime"
 
 export type GameState = "fighting" | "idle"
 
@@ -212,9 +213,16 @@ export class Game extends Scene {
         // Overlay components stay mounted across a scene restart; push the rehydrated progress to them.
         this.emitProgress()
 
-        // clean up listeners on shutdown so hot-reloads or scene restarts don't leak
-        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.disposeSceneBindings())
-        this.events.once(Phaser.Scenes.Events.DESTROY, () => this.disposeSceneBindings())
+        // Clean up listeners on shutdown or destroy, whichever comes first, so hot-reloads or
+        // scene restarts don't leak. Both subscriptions go together: a restart must not leave
+        // the unused one behind and stack another on the next create.
+        const sceneLifecycle = new Lifetime()
+        const disposeOnSceneEnd = () => {
+            sceneLifecycle.dispose()
+            this.disposeSceneBindings()
+        }
+        sceneLifecycle.once(this.events, Phaser.Scenes.Events.SHUTDOWN, disposeOnSceneEnd)
+        sceneLifecycle.once(this.events, Phaser.Scenes.Events.DESTROY, disposeOnSceneEnd)
     }
 
     disposeSceneBindings() {

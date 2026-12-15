@@ -61,6 +61,10 @@ export class FakeEmitter {
         return this.listenersMap.get(event)?.length ?? 0
     }
 
+    listeners(event: string) {
+        return (this.listenersMap.get(event) ?? []).map((listener) => listener.fn)
+    }
+
     eventNames() {
         return [...this.listenersMap.entries()].filter(([, list]) => list.length > 0).map(([event]) => event)
     }
@@ -419,6 +423,7 @@ const Phaser = new Proxy(
         Physics: { Arcade: { Sprite: FakeSprite } },
         GameObjects: new Proxy({ Sprite: FakeSprite } as Record<PropertyKey, unknown>, fallback),
         Events: { EventEmitter: FakeEmitter },
+        Scenes: { Events: { SHUTDOWN: "shutdown", DESTROY: "destroy", UPDATE: "update", POST_UPDATE: "postupdate" } },
         Math: {
             FloatBetween: (min: number, max: number) => min + (max - min) / 2,
             Between: (min: number, max: number) => Math.round(min + (max - min) / 2),

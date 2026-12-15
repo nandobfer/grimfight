@@ -23,6 +23,7 @@ const { Titanresolve } = await import("../../src/game/systems/Items/completed/Ti
 const { SorcererTrait } = await import("../../src/game/systems/Traits/SorcererTrait")
 const { ResourceScopes } = await import("../../src/game/tools/ResourceScopes")
 const { Lifetime } = await import("../../src/game/tools/Lifetime")
+const { BattleTimer } = await import("../../src/game/systems/BattleTimer")
 const { RNG } = await import("../../src/game/tools/RNG")
 const { bindItemSpriteLifecycle } = await import("../../src/game/systems/Items/ItemSpriteLifecycle")
 
@@ -52,15 +53,19 @@ function createTeam(scene: FakeScene) {
     const team = new FakeEmitter() as FakeEmitter & Record<string, unknown>
     const children: CharacterInstance[] = []
     Object.assign(team, {
-        scene,
+        // Board placement is outside these flows: without a grid, normalization is a no-op.
+        scene: { grid: undefined, time: scene.time },
         children,
         activeTraits: [],
         augments: new Set(),
         auras: new Set(),
         minions: { clear: () => {} },
         getChildren: () => [...children],
-        // The real team flows under test: round reset, stat refresh and trait rebuild.
-        reset: CreatureGroup.prototype.reset,
+        // The real team flows under test: round reset, stat refresh, trait rebuild and drag cancel.
+        reset: PlayerTeam.prototype.reset,
+        normalizeBoardPlacements: PlayerTeam.prototype.normalizeBoardPlacements,
+        emitArray: PlayerTeam.prototype.emitArray,
+        cancelDrags: PlayerTeam.prototype.cancelDrags,
         refreshAllStats: CreatureGroup.prototype.refreshAllStats,
         resetTraits: PlayerTeam.prototype.resetTraits,
     })
@@ -70,6 +75,35 @@ function createTeam(scene: FakeScene) {
         reset(): void
         resetTraits(): void
     }
+}
+
+/**
+ * A real Game scene instance whose round methods (`changeState`, `resetFloor`) run untouched; only
+ * collaborators outside the modifier flow (grid overlays, shopkeeper glow, enemy team, HUD) are doubles.
+ */
+function createGame(scene: FakeScene, team: ReturnType<typeof createTeam>) {
+    const game = Object.create(Game.prototype) as InstanceType<typeof Game>
+    Object.assign(game, {
+        state: "idle",
+        floor: 1,
+        manualGameSpeed: 1,
+        fastVictory: false,
+        battleTimer: new BattleTimer(),
+        battleTimerHud: { update: () => undefined },
+        grid: { updateCharacterCount: () => undefined, hideHighlight: () => undefined, hideDropOverlay: () => undefined },
+        shopkeeper: { onCharacterDragGlow: () => undefined, hideCharacterCost: () => undefined },
+        inventory: [],
+        dragFromBoard: new Map(),
+        anims: { globalTimeScale: 1 },
+        children: { list: [] },
+        time: scene.time,
+        tweens: scene.tweens,
+        physics: scene.physics,
+        events: scene.events,
+        enemyTeam: { reset: () => undefined },
+        playerTeam: team,
+    })
+    return game
 }
 
 /** Real Character (stat refresh, traits, items, auras, destroy) without its UI, physics or animations. */
@@ -113,6 +147,7 @@ function createCharacter(scene: FakeScene, team: ReturnType<typeof createTeam>, 
         pendingAttackBonuses: new Map(),
         inputListeners: new Lifetime(),
         levelBadge: { reset: () => {} },
+        dragSession: { cancel: () => {} },
         shields: [] as number[],
         extraCasts: 0,
         gainShield(this: { shields: number[] }, value: number) {
@@ -137,7 +172,7 @@ function createCharacter(scene: FakeScene, team: ReturnType<typeof createTeam>, 
 
 function createItem<T extends ItemInstance>(ItemClass: { prototype: T; metadata?: { name: string } }, scene: FakeScene, id: string): T {
     const item = Object.create(ItemClass.prototype) as T
-    Object.assign(item, { id, scene, name: ItemClass.metadata?.name ?? id, stacks: 0, sprite: chain(), border: chain() })
+    Object.assign(item, { id, scene, name: ItemClass.metadata?.name ?? id, stacks: 0, sprite: chain(), border: chain(), dragSession: { cancel: () => false } })
     return item
 }
 
@@ -154,19 +189,23 @@ function buildBoard() {
     equip(melo, createItem(Crownguard, scene, "crown"))
     equip(melo, createItem(LichBane, scene, "lich"))
     equip(melo, createItem(Titanresolve, scene, "titan"))
-    return { scene, team, characters, melo }
+    const game = createGame(scene, team)
+    // Preparation before the first round, exactly like after a floor is built.
+    game.resetFloor()
+    return { scene, team, characters, melo, game }
 }
 
-/** One round through the normal entry points: board reset, combat start, casts, attacks, combat end. */
-function playRound(scene: FakeScene, team: ReturnType<typeof createTeam>, characters: CharacterInstance[]) {
+type Board = ReturnType<typeof buildBoard>
+
+/**
+ * One round through the scene's own entry points: `changeState("fighting")` starts the combat (scene
+ * events and EventBus), casts, attacks and damage happen, and `resetFloor()` returns to preparation
+ * (`changeState("idle")`, team reset with stat refresh and trait rebuild, battle timer reset).
+ */
+function playRound({ scene, characters, game }: Board) {
     const victim = createVictim()
-    team.resetTraits()
-    team.reset()
 
-    scene.state = "fighting"
-    scene.events.emit("gamestate", "fighting")
-    EventBus.emit("gamestate", "fighting")
-
+    game.changeState("fighting")
     for (const character of characters) character.emit("cast")
     scene.time.advance(1000)
     for (const character of characters) {
@@ -174,9 +213,7 @@ function playRound(scene: FakeScene, team: ReturnType<typeof createTeam>, charac
         character.emit("damage-taken", 1)
     }
 
-    scene.state = "idle"
-    scene.events.emit("gamestate", "idle")
-    EventBus.emit("gamestate", "idle")
+    game.resetFloor()
     return victim
 }
 
@@ -202,21 +239,23 @@ function roundTriggers(characters: Array<CharacterInstance & { shields: number[]
 
 describe("fixed composition and equipment over 100 rounds", () => {
     it("listeners on creatures, team, scene and EventBus, timers and scopes return to the warm-up level, and each source triggers once per round", () => {
-        const { scene, team, characters } = buildBoard()
+        const board = buildBoard()
+        const { scene, team, characters } = board
 
         const reset = () => characters.forEach((character) => Object.assign(character, { shields: [], extraCasts: 0 }))
-        const warmUpVictim = playRound(scene, team, characters)
+        const warmUpVictim = playRound(board)
         const warmUp = snapshot(scene, team, characters)
         const warmUpTriggers = roundTriggers(characters, warmUpVictim)
 
         let lastVictim = warmUpVictim
         for (let round = 0; round < 100; round++) {
             reset()
-            lastVictim = playRound(scene, team, characters)
+            lastVictim = playRound(board)
         }
 
         expect(snapshot(scene, team, characters)).toEqual(warmUp)
         expect(roundTriggers(characters, lastVictim)).toEqual(warmUpTriggers)
+        expect(board.game.state).toBe("idle")
         // One shield per Crown Guard, one extra cast per Sorcerer and one Lich Bane hit per round.
         expect(warmUpTriggers.shields).toEqual([1, 0, 0, 0])
         expect(warmUpTriggers.extraCasts).toEqual([1, 1, 0, 0])
@@ -224,15 +263,16 @@ describe("fixed composition and equipment over 100 rounds", () => {
     })
 
     it("a trait that leaves the composition stops acting on the remaining units", () => {
-        const { scene, team, characters } = buildBoard()
-        playRound(scene, team, characters)
+        const board = buildBoard()
+        const { scene, team, characters } = board
+        playRound(board)
         const zairon = characters[1]
         const jacrost = characters[2]
         expect(zairon.resourceScopes.has("trait:Deatheater")).toBe(true)
 
         // arthas leaves the board: Deatheater and Winter fall below their first stage.
         team.children.splice(3, 1)
-        team.resetTraits()
+        board.game.resetFloor()
 
         zairon.emit("died")
         expect(scene.time.pending).toBe(0)
@@ -240,10 +280,11 @@ describe("fixed composition and equipment over 100 rounds", () => {
         expect(jacrost.tryCrit).toBe(Character.prototype.tryCrit)
     })
 
-    it("restarting the run leaves no functional reference to the previous units", () => {
+    it("tearing the floor down leaves no functional reference to the previous units", () => {
         const sceneBaseline = { eventBus: counts(EventBus as unknown as FakeEmitter) }
-        const { scene, team, characters } = buildBoard()
-        for (let round = 0; round < 5; round++) playRound(scene, team, characters)
+        const board = buildBoard()
+        const { scene, team, characters } = board
+        for (let round = 0; round < 5; round++) playRound(board)
 
         // A sorcerer cast and a revive are still pending when the floor is torn down.
         characters[1].emit("cast")
