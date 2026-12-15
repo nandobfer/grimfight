@@ -10,8 +10,9 @@
 // - nothing is requested from the original frames (particles/fx1);
 // - there are no page errors, failed requests or Phaser warnings about missing frames or
 //   texture keys already in use;
-// - in a real combat (two Megumin spawned through the debug menu, Space to fight), a Fireball
-//   is launched and a FireHit plays on its impact, and every animation of the manifest
+// - in a real combat (two Megumin spawned through the debug menu, Space to fight, abilities
+//   held back by keeping their mana empty), a Fireball is launched and a FireHit plays on its
+//   impact (same step the Fireball ends, next to its last position), and every animation of the manifest
 //   (fireball, fire-hit, fire-burning) exists in Phaser with exactly the expected frames, all
 //   present in the loaded texture (no __MISSING frame).
 //
@@ -106,24 +107,55 @@ const combat = await page.evaluate((sequences) => {
     const game = window.__gri24Game
     const scene = game.scene.getScene("Game")
     const seen = Object.fromEntries(sequences.map((sequence) => [sequence.key, 0]))
-    const scan = () => {
+    const fireballs = new Map() // live Fireball sprite -> last position
+    const knownHits = new WeakSet()
+    const correlatedImpacts = []
+    const uncorrelatedFireHits = []
+    const IMPACT_RADIUS = 80 // FireHit spawns on the struck creature (or the wall point) next to the projectile
+    const collect = () => {
+        const objects = []
         const visit = (object) => {
             if (object?.list) object.list.forEach(visit)
-            if (object?.active && object.texture && object.texture.key in seen && object.anims?.isPlaying) seen[object.texture.key] += 1
+            if (object?.active && object.texture && object.texture.key in seen && object.anims?.isPlaying) objects.push(object)
         }
         scene.children.list.forEach(visit)
+        return objects
     }
+    // Only basic attacks while sampling: Megumin's ability also deals fire damage (and spawns a
+    // FireHit) without a projectile, so mana is kept empty and every fire impact must come from
+    // a Fireball. A FireHit only counts when it appears in the same step a Fireball ended, near
+    // the Fireball's last position.
+    const drainMana = () => scene.playerTeam.getChildren().forEach((creature) => (creature.mana = 0))
     game.loop.sleep()
     let time = performance.now()
     let steps = 0
     const delta = 1000 / 60
     const maxSteps = 60 * 120
     try {
-        while (steps < maxSteps && scene.state === "fighting" && !(seen["fx-fireball"] && seen["fx-firehit"])) {
+        while (steps < maxSteps && scene.state === "fighting" && correlatedImpacts.length === 0) {
+            drainMana()
             time += delta
             game.headlessStep(time, delta)
             steps += 1
-            scan()
+
+            const objects = collect()
+            for (const object of objects) seen[object.texture.key] += 1
+            const ended = []
+            for (const [fireball, last] of fireballs) {
+                if (!fireball.active || !fireball.scene) {
+                    ended.push(last)
+                    fireballs.delete(fireball)
+                }
+            }
+            for (const object of objects) {
+                if (object.texture.key === "fx-fireball") fireballs.set(object, { x: object.x, y: object.y })
+                if (object.texture.key !== "fx-firehit" || knownHits.has(object)) continue
+                knownHits.add(object)
+                const source = ended.find((last) => Math.hypot(last.x - object.x, last.y - object.y) <= IMPACT_RADIUS)
+                const entry = { step: steps, x: Math.round(object.x), y: Math.round(object.y) }
+                if (source) correlatedImpacts.push({ ...entry, fireballLast: { x: Math.round(source.x), y: Math.round(source.y) }, distance: Math.round(Math.hypot(source.x - object.x, source.y - object.y)) })
+                else uncorrelatedFireHits.push(entry)
+            }
         }
     } finally {
         game.loop.wake()
@@ -143,13 +175,13 @@ const combat = await page.evaluate((sequences) => {
             allPresentInTexture: !!texture && frames.every((frame) => texture.has(frame.textureFrame) && frame.frame?.name === frame.textureFrame),
         }
     })
-    return { steps, gameSeconds: Math.round((steps * delta) / 100) / 10, state: scene.state, spritesSeen: seen, animations }
+    return { steps, gameSeconds: Math.round((steps * delta) / 100) / 10, state: scene.state, spritesSeen: seen, fireballImpacts: correlatedImpacts, uncorrelatedFireHits, animations }
 }, sequencesInPage)
 await sleep(1500)
 await page.screenshot({ path: join(OUT, `preview-${LABEL}-combat.png`), clip: box ?? undefined, timeout: 120000 })
 
 if (!combat.spritesSeen["fx-fireball"]) problems.push("no Fireball was launched in combat")
-if (!combat.spritesSeen["fx-firehit"]) problems.push("no FireHit played on an impact in combat")
+if (!combat.fireballImpacts.length) problems.push("no FireHit played on the impact of a Fireball in combat")
 for (const animation of combat.animations) {
     if (!animation.exists || !animation.allFromAtlas || !animation.namesMatch || !animation.allPresentInTexture) {
         problems.push(`animation ${animation.animation}: ${JSON.stringify(animation)}`)

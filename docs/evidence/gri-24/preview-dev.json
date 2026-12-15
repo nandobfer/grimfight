@@ -1,7 +1,7 @@
 {
   "label": "dev",
   "url": "http://127.0.0.1:7155/",
-  "checkedAt": "2026-12-15T23:27:52.435Z",
+  "checkedAt": "2026-12-15T23:31:37.779Z",
   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
   "pages": [
     {
@@ -42,14 +42,27 @@
     }
   ],
   "combat": {
-    "steps": 115,
+    "steps": 112,
     "gameSeconds": 1.9,
     "state": "fighting",
     "spritesSeen": {
       "fx-fireball": 20,
       "fx-firehit": 1,
-      "fx-torch": 460
+      "fx-torch": 448
     },
+    "fireballImpacts": [
+      {
+        "step": 112,
+        "x": 313,
+        "y": 432,
+        "fireballLast": {
+          "x": 313,
+          "y": 451
+        },
+        "distance": 19
+      }
+    ],
+    "uncorrelatedFireHits": [],
     "animations": [
       {
         "animation": "fireball",
