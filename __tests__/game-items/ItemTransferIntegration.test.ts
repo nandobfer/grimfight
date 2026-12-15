@@ -166,6 +166,7 @@ import { Game } from "../../src/game/scenes/Game"
 import { Item } from "../../src/game/systems/Items/Item"
 import { ItemInventory } from "../../src/game/systems/Items/ItemInventory"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
+import { EventBus } from "../../src/game/tools/EventBus"
 
 type FakeImage = InstanceType<typeof doubles.FakeImage>
 type Pointer = { x: number; y: number; worldX: number; worldY: number; wasCanceled: boolean }
@@ -342,6 +343,44 @@ describe("item transfers through the real equipment adapters", () => {
 
         const reloaded = world.reload()
         expect(reloaded.map(keys)).toEqual([["gloves"], ["deathblade", "gloves"]])
+    })
+
+    it("previews a combination only when the drop would perform it", () => {
+        const world = createWorld()
+        const tooltips: string[] = []
+        const onTooltip = (item: Item | null) => {
+            if (item) tooltips.push(item.key)
+        }
+        EventBus.on("item-tooltip", onTooltip)
+
+        try {
+            // Refused: Thief's Gloves would sit next to another item on the target.
+            const a = world.spawn("a", "gloves")
+            const b = world.spawn("b", "gloves", "deathblade")
+            const gloves = itemOf(a, "gloves")
+            const refusedKey = ItemRegistry.getCombinationResult([gloves, itemOf(b, "gloves")])
+
+            world.drag(gloves)
+            world.move(gloves, world.pointerAt(b), 0, 0)
+            expect(refusedKey).toBeTruthy()
+            expect(tooltips).not.toContain(refusedKey)
+            world.drop(gloves, world.pointerAt(b))
+            expect(gloves.user).toBe(a)
+
+            // Allowed: the same preview path announces the result that the drop creates.
+            const c = world.spawn("c", "sword")
+            const d = world.spawn("d", "sword")
+            const sword = itemOf(c, "sword")
+            const allowedKey = ItemRegistry.getCombinationResult([sword, itemOf(d, "sword")])
+
+            world.drag(sword)
+            world.move(sword, world.pointerAt(d), 0, 0)
+            expect(tooltips).toContain(allowedKey)
+            world.drop(sword, world.pointerAt(d))
+            expect(keys(d)).toEqual([allowedKey])
+        } finally {
+            EventBus.off("item-tooltip", onTooltip)
+        }
     })
 
     it("returns an item refused by a full target to its character", () => {

@@ -10,7 +10,7 @@ import { StatusEffect } from "../objects/StatusEffect/StatusEffect"
 import { Item } from "../systems/Items/Item"
 import type { ItemDeposit } from "../systems/Items/ItemDeposit"
 import { ItemRegistry } from "../systems/Items/ItemRegistry"
-import { applyItemTransfer, planItemTransfer } from "../systems/Items/ItemTransfer"
+import { applyItemTransfer, planItemTransfer, type ItemTransferRules } from "../systems/Items/ItemTransfer"
 import { RNG } from "../tools/RNG"
 import { Aura } from "../systems/Aura/Aura"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
@@ -1179,14 +1179,26 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         return missingHealthPercent
     }
 
+    /**
+     * Combination preview for dropping `item` here. It uses the same transfer plan as
+     * the drop, so the tooltip only announces combinations that will happen.
+     */
     getMergeResult(item: Item) {
-        if (!ItemRegistry.isComponent(item) || this.items.has(item)) return
+        const plan = planItemTransfer<Item>(item, item.user, this, this.itemTransferRules())
+        if (plan.kind !== "merge") return
 
-        for (const component of this.items) {
-            if (ItemRegistry.isComponent(component)) {
-                const mergeResult = Item.getMergeResult(this.scene, [item, component])
-                if (mergeResult) return { component, result: mergeResult }
-            }
+        const mergeResult = Item.getMergeResult(this.scene, [item, plan.component])
+        if (mergeResult) return { component: plan.component, result: mergeResult }
+    }
+
+    /** Item rules shared by the combination preview and the actual transfer. */
+    private itemTransferRules(fromThiefsGloves = false): ItemTransferRules<Item> {
+        return {
+            isComponent: (candidate) => ItemRegistry.isComponent(candidate),
+            isThiefsGloves: (candidate) => Item.isThiefsGloves(candidate),
+            isThiefsGlovesKey: (key) => Item.isThiefsGlovesKey(key),
+            combine: (first, second) => ItemRegistry.getCombinationResult([first, second]),
+            ignoreThiefsGlovesRestriction: fromThiefsGloves,
         }
     }
 
@@ -1208,13 +1220,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
      */
     equipItem(item: Item, fromThiefsGloves = false): Item | undefined {
         const source = item.user
-        const plan = planItemTransfer<Item>(item, source, this, {
-            isComponent: (candidate) => ItemRegistry.isComponent(candidate),
-            isThiefsGloves: (candidate) => Item.isThiefsGloves(candidate),
-            isThiefsGlovesKey: (key) => Item.isThiefsGlovesKey(key),
-            combine: (first, second) => ItemRegistry.getCombinationResult([first, second]),
-            ignoreThiefsGlovesRestriction: fromThiefsGloves,
-        })
+        const plan = planItemTransfer<Item>(item, source, this, this.itemTransferRules(fromThiefsGloves))
 
         const owned = applyItemTransfer<Item>(item, source, this, plan, {
             bag: this.scene.availableItems,
