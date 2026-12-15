@@ -1,0 +1,395 @@
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+// Real Slime, Monster, Creature, EnemyTeam, items and augments run here. Only the Phaser
+// engine is replaced by a permissive runtime (see __tests__/support/phaserRuntimeStub.ts).
+const phaser = await vi.hoisted(async () => {
+    const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
+    const runtime = createPhaserRuntimeStub()
+    ;(globalThis as Record<string, unknown>).Phaser = runtime
+    return { runtime }
+})
+
+vi.mock("phaser", () => {
+    const runtime = phaser.runtime
+    return new Proxy(
+        { __esModule: true },
+        {
+            get: (target, key) => (key === "default" ? runtime : key in target ? Reflect.get(target, key) : runtime[key]),
+            has: () => true,
+        }
+    )
+})
+
+// The scene goes first so modules load in the same order as in the app (avoids import cycles).
+import { Game } from "../../src/game/scenes/Game"
+import { CreatureGroup } from "../../src/game/creature/CreatureGroup"
+import { EnemyTeam } from "../../src/game/creature/monsters/EnemyTeam"
+import { Monster } from "../../src/game/creature/monsters/Monster"
+import { Slime, slimeSplitHealthThreshold } from "../../src/game/creature/monsters/Slime"
+import {
+    SLIME_MAX_ACTIVE_SPLIT_CLONES,
+    SLIME_MAX_SPLIT_GENERATIONS,
+    maxSplitClonesPerLineage,
+} from "../../src/game/creature/monsters/SlimeSplitPolicy"
+import { BattleTimer } from "../../src/game/systems/BattleTimer"
+import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
+import { Bramblevest } from "../../src/game/systems/Items/completed/Bramblevest"
+import { Nightedge } from "../../src/game/systems/Items/completed/Nightedge"
+import { PowerfulAugment } from "../../src/game/systems/Augment/PowerfulAugment"
+import { permissive } from "../support/phaserRuntimeStub"
+import { FakeAnimationManager } from "../support/fakeAnimationManager"
+import type { CreatureProfileOverrides } from "../../src/game/creature/CreatureProfile"
+
+type Timer = { at: number; callback: () => void; removed: boolean }
+
+class Striker extends Monster {
+    static override readonly profile: CreatureProfileOverrides = { baseMaxHealth: 1_000_000 }
+
+    constructor(scene: Game) {
+        super(scene, "striker")
+    }
+}
+
+function createArena() {
+    const timers: Timer[] = []
+    const outcomes: string[] = []
+    let now = 0
+
+    const scene = permissive(Object.create(Game.prototype) as Game & Record<string, unknown>)
+    Object.assign(scene, {
+        state: "fighting",
+        endingRound: false,
+        manualGameSpeed: 1,
+        fastVictory: false,
+        floor: 1,
+        battleTimer: new BattleTimer(),
+        battleTimerHud: { update() {} },
+        // Shared creature animations live in the game-wide manager.
+        anims: new FakeAnimationManager(),
+        grid: permissive({ cols: 7, worldToCell: () => undefined, cellToCenter: () => ({ x: 0, y: 0 }), updateCharacterCount() {} }),
+        time: permissive({
+            timeScale: 1,
+            delayedCall: (delay: number, callback: () => void) => {
+                const timer: Timer = { at: now + delay, callback, removed: false }
+                timers.push(timer)
+                return { remove: () => (timer.removed = true) }
+            },
+        }),
+        onHitFx() {},
+        onFloorDefeated: () => outcomes.push("floor-defeated"),
+        onPlayerDefeated: () => outcomes.push("player-defeated"),
+    })
+    scene.battleTimer.start()
+
+    const playerTeam = new CreatureGroup(scene, true) as CreatureGroup & { activeTraits: unknown[] }
+    playerTeam.activeTraits = []
+    const enemyTeam = new EnemyTeam(scene, true)
+    Object.assign(scene, { playerTeam, enemyTeam })
+
+    const striker = new Striker(scene)
+    playerTeam.add(striker)
+    striker.refreshStats()
+
+    const advance = (delta: number) => {
+        now += delta
+        for (const timer of timers.filter((item) => !item.removed && item.at <= now)) {
+            timer.removed = true
+            timer.callback()
+        }
+    }
+
+    const addSlime = (prepare?: (slime: Slime) => void) => {
+        const slime = new Slime(scene)
+        prepare?.(slime)
+        enemyTeam.add(slime)
+        slime.refreshStats()
+        return slime
+    }
+
+    const slimes = () => enemyTeam.getChildren().filter((monster): monster is Slime => monster instanceof Slime)
+    const clones = () => slimes().filter((slime) => slime.isClone)
+    const activeClones = () => clones().filter((slime) => slime.active)
+
+    /** Ends every split splash so the halves can cast or split again. */
+    const settle = () => advance(10_000)
+
+    /** Every active Slime casts Ooze Bloom, then the splash ends. */
+    const castAll = () => {
+        for (const slime of slimes()) if (slime.active) slime.castAbility()
+        settle()
+    }
+
+    /** Pushes one Slime just across its split threshold without killing it. */
+    const crossThreshold = (slime: Slime) => {
+        slime.health = slime.maxHealth * slimeSplitHealthThreshold + 1
+        slime.takeDamage(2, striker, "true")
+    }
+
+    return { scene, striker, playerTeam, enemyTeam, outcomes, advance, settle, addSlime, slimes, clones, activeClones, castAll, crossThreshold }
+}
+
+afterEach(() => {
+    vi.restoreAllMocks()
+})
+
+describe("Slime split limit (real Slime)", () => {
+    it("repeated casts of one lineage never exceed the generation limit and the size stops growing", () => {
+        const arena = createArena()
+        const root = arena.addSlime()
+        const casts = SLIME_MAX_SPLIT_GENERATIONS * 4
+
+        for (let i = 0; i < casts; i++) arena.castAll()
+
+        expect(arena.clones().length).toBe(maxSplitClonesPerLineage())
+        expect(arena.slimes().every((slime) => slime.splitGeneration <= SLIME_MAX_SPLIT_GENERATIONS)).toBe(true)
+
+        const scalesAtLimit = arena.slimes().map((slime) => slime.baseScale)
+        arena.castAll()
+        expect(arena.slimes().map((slime) => slime.baseScale)).toEqual(scalesAtLimit)
+        expect(arena.clones().length).toBe(maxSplitClonesPerLineage())
+        expect(root.active).toBe(true)
+    })
+
+    it("splits by damage respect the same lineage limit", () => {
+        const arena = createArena()
+        // a large Slime, so only the generation limit (not the size floor) can stop it
+        arena.addSlime((slime) => (slime.baseScale = 2 ** (SLIME_MAX_SPLIT_GENERATIONS + 3)))
+
+        for (let round = 0; round < SLIME_MAX_SPLIT_GENERATIONS * 3; round++) {
+            for (const slime of arena.slimes()) if (slime.active) arena.crossThreshold(slime)
+            arena.settle()
+        }
+
+        expect(arena.clones().length).toBe(maxSplitClonesPerLineage())
+        expect(arena.slimes().every((slime) => slime.splitGeneration === SLIME_MAX_SPLIT_GENERATIONS)).toBe(true)
+    })
+
+    it("several lineages splitting together never pass the active clone cap", () => {
+        const arena = createArena()
+        const lineages = Math.ceil(SLIME_MAX_ACTIVE_SPLIT_CLONES / maxSplitClonesPerLineage()) + 2
+        for (let i = 0; i < lineages; i++) arena.addSlime()
+
+        for (let i = 0; i < SLIME_MAX_SPLIT_GENERATIONS * 4; i++) {
+            for (const slime of arena.slimes()) {
+                if (!slime.active) continue
+                slime.castAbility()
+                expect(arena.activeClones().length).toBeLessThanOrEqual(SLIME_MAX_ACTIVE_SPLIT_CLONES)
+            }
+            arena.settle()
+        }
+
+        expect(arena.activeClones().length).toBe(SLIME_MAX_ACTIVE_SPLIT_CLONES)
+    })
+
+    it("damage splits compete for the same active clone cap: refused while full, allowed again once a slot frees up", () => {
+        const arena = createArena()
+        fillCloneCap(arena)
+
+        const eligible = findEligible(arena)
+        expect(eligible).toBeDefined()
+        const members = arena.enemyTeam.getChildren().length
+        const delayedCall = vi.spyOn(arena.scene.time, "delayedCall")
+
+        arena.crossThreshold(eligible!)
+
+        expect(arena.enemyTeam.getChildren().length).toBe(members)
+        expect(delayedCall).not.toHaveBeenCalled()
+        expect(eligible!.canBeTargeted).toBe(true)
+
+        const freed = arena.activeClones().find((clone) => clone !== eligible)!
+        freed.takeDamage(freed.health * 10, arena.striker, "true")
+        expect(freed.active).toBe(false)
+        expect(arena.activeClones().length).toBe(SLIME_MAX_ACTIVE_SPLIT_CLONES - 1)
+
+        arena.crossThreshold(eligible!)
+
+        expect(arena.enemyTeam.getChildren().length).toBe(members + 1)
+        expect(delayedCall).toHaveBeenCalled()
+        expect(arena.activeClones().length).toBe(SLIME_MAX_ACTIVE_SPLIT_CLONES)
+    })
+
+    it("a lethal basic attack that fills the victim's mana at the cap does not revive it nor spawn a clone", () => {
+        const arena = createArena()
+        fillCloneCap(arena)
+
+        const victim = arena.activeClones().find((clone) => clone.splitGeneration < SLIME_MAX_SPLIT_GENERATIONS)
+        expect(victim).toBeDefined()
+        expect(victim!.manaOnHit).toBeGreaterThan(0)
+        victim!.mana = victim!.maxMana - victim!.manaOnHit
+        victim!.health = 1
+        const members = arena.enemyTeam.getChildren().length
+        const kills: unknown[] = []
+        arena.striker.on("kill", (killed: unknown) => kills.push(killed))
+        const casts = vi.fn()
+        victim!.on("cast", casts)
+
+        arena.striker.onAttackLand("true", victim)
+        arena.settle()
+
+        expect(victim!.active).toBe(false)
+        expect(victim!.health).toBeLessThanOrEqual(0)
+        expect(arena.enemyTeam.getChildren().length).toBe(members)
+        expect(arena.activeClones().length).toBe(SLIME_MAX_ACTIVE_SPLIT_CLONES - 1)
+        expect(casts).not.toHaveBeenCalled()
+        expect(kills).toEqual([victim])
+    })
+
+    it("thorns that kill the last player unit on the threshold-crossing hit end the round without a split", () => {
+        const arena = createArena()
+        const slime = arena.addSlime((created) => created.equipItem(new Bramblevest(arena.scene), true))
+        const members = arena.enemyTeam.getChildren().length
+        const generation = slime.splitGeneration
+        const scale = slime.baseScale
+        // the last player unit dies to the Bramble Vest reply of its own hit
+        arena.striker.health = 1
+        const delayedCall = vi.spyOn(arena.scene.time, "delayedCall")
+
+        arena.crossThreshold(slime)
+
+        expect(arena.striker.active).toBe(false)
+        expect(arena.scene.state).toBe("idle")
+        expect(slime.active).toBe(true)
+        expect(slime.health).toBeGreaterThan(0)
+        expect(slime.health).toBeLessThanOrEqual(slime.maxHealth * slimeSplitHealthThreshold)
+        expect(arena.enemyTeam.getChildren().length).toBe(members)
+        expect(arena.clones()).toHaveLength(0)
+        expect(slime.splitGeneration).toBe(generation)
+        expect(slime.baseScale).toBe(scale)
+        expect(slime.canBeTargeted).toBe(true)
+        // only the deferred round resolution is scheduled, no split splash
+        expect(delayedCall.mock.calls.every(([delay]) => delay === 0)).toBe(true)
+
+        arena.settle()
+        expect(arena.outcomes).toEqual(["player-defeated"])
+    })
+
+    it("a refused split leaves the parent untouched and creates nothing", () => {
+        const arena = createArena()
+        const root = arena.addSlime()
+        root.equipItem(new Bramblevest(arena.scene), true)
+        root.refreshStats()
+        for (let i = 0; i < SLIME_MAX_SPLIT_GENERATIONS; i++) arena.castAll()
+
+        const atLimit = arena.slimes()
+        const members = arena.enemyTeam.getChildren().length
+        const parent = atLimit[0]
+        const before = { health: 0, maxHealth: parent.maxHealth, scale: parent.baseScale, items: parent.items.size }
+        parent.health = parent.maxHealth * slimeSplitHealthThreshold + 1
+        before.health = parent.health
+        const create = vi.spyOn(ItemRegistry, "create")
+        const delayedCall = vi.spyOn(arena.scene.time, "delayedCall")
+
+        parent.takeDamage(2, arena.striker, "true")
+        expect(parent.health).toBe(before.health - 2)
+        parent.castAbility()
+
+        expect(arena.enemyTeam.getChildren().length).toBe(members)
+        expect(create).not.toHaveBeenCalled()
+        expect(delayedCall).not.toHaveBeenCalled()
+        expect(parent.active).toBe(true)
+        expect(parent.canBeTargeted).toBe(true)
+        expect(parent.attackLocked).toBe(false)
+        expect(parent.moveLocked).toBe(false)
+        expect(parent.maxHealth).toBe(before.maxHealth)
+        expect(parent.baseScale).toBe(before.scale)
+        expect(parent.items.size).toBe(before.items)
+        // the cast at the limit still heals
+        expect(parent.health).toBeGreaterThan(before.health - 2)
+    })
+
+    it("before the limit, the clone inherits the scaled encounter stats, items and augments of its parent", () => {
+        const arena = createArena()
+        arena.enemyTeam.augments.add(new PowerfulAugment())
+        const fresh = new Slime(arena.scene)
+        const parent = arena.addSlime((slime) => {
+            slime.makeBoss(50)
+            slime.equipItem(new Bramblevest(arena.scene), true)
+            slime.equipItem(new Nightedge(arena.scene), true)
+        })
+        const parentStats = { attackDamage: parent.attackDamage, abilityPower: parent.abilityPower, armor: parent.armor, maxMana: parent.maxMana }
+        expect(parent.baseAttackDamage).toBeGreaterThan(fresh.baseAttackDamage)
+
+        crossAndSettle(arena, parent)
+
+        const [clone] = arena.clones()
+        expect(clone).toBeDefined()
+        expect(clone.baseAttackDamage).toBe(parent.baseAttackDamage)
+        expect(clone.baseAbilityPower).toBe(parent.baseAbilityPower)
+        expect(clone.baseMaxMana).toBe(parent.baseMaxMana)
+        expect(clone.baseManaOnHit).toBe(parent.baseManaOnHit)
+        expect({ attackDamage: clone.attackDamage, abilityPower: clone.abilityPower, armor: clone.armor, maxMana: clone.maxMana }).toEqual(parentStats)
+        expect(clone.boss).toBe(false)
+        expect(clone.isClone).toBe(true)
+        expect(clone.splitGeneration).toBe(parent.splitGeneration)
+        expect(clone.maxHealth).toBe(parent.maxHealth)
+        expect(clone.baseScale).toBe(parent.baseScale)
+
+        const parentItems = [...parent.items]
+        const cloneItems = [...clone.items]
+        expect(cloneItems.map((item) => item.key).sort()).toEqual(parentItems.map((item) => item.key).sort())
+        expect(cloneItems.every((item) => !parentItems.includes(item) && item.user === clone)).toBe(true)
+    })
+
+    it("the fight still ends: every unit dies once, the floor is defeated once", () => {
+        const arena = createArena()
+        for (let i = 0; i < 3; i++) arena.addSlime()
+        const kills: unknown[] = []
+        arena.striker.on("kill", (victim: unknown) => kills.push(victim))
+
+        let peak = 0
+        for (let step = 0; step < 10_000 && arena.scene.state === "fighting"; step++) {
+            const alive = arena.slimes().filter((slime) => slime.active)
+            peak = Math.max(peak, alive.length)
+            // enemies cast regularly while the striker hits the first targetable Slime
+            if (step % 5 === 0) for (const slime of alive) if (slime.canBeTargeted) slime.castAbility()
+            const target = alive.find((slime) => slime.canBeTargeted)
+            target?.takeDamage(target.maxHealth * 0.3, arena.striker, "true")
+            arena.advance(100)
+        }
+        arena.settle()
+
+        expect(arena.scene.state).toBe("idle")
+        expect(arena.outcomes).toEqual(["floor-defeated"])
+        expect(arena.slimes().every((slime) => !slime.active)).toBe(true)
+        expect(peak).toBeLessThanOrEqual(3 + SLIME_MAX_ACTIVE_SPLIT_CLONES)
+        expect(arena.clones().length).toBeLessThanOrEqual(3 * maxSplitClonesPerLineage())
+        expect(kills.length).toBe(arena.slimes().length)
+        expect(new Set(kills).size).toBe(kills.length)
+    })
+
+    it("a new round starts clean: clones removed, the root back to generation zero and able to split again", () => {
+        const arena = createArena()
+        const root = arena.addSlime()
+        const originalScale = root.baseScale
+        for (let i = 0; i < SLIME_MAX_SPLIT_GENERATIONS + 1; i++) arena.castAll()
+        expect(root.splitGeneration).toBe(SLIME_MAX_SPLIT_GENERATIONS)
+
+        arena.enemyTeam.reset()
+
+        expect(arena.clones()).toHaveLength(0)
+        expect(arena.slimes()).toEqual([root])
+        expect(root.splitGeneration).toBe(0)
+        expect(root.baseScale).toBe(originalScale)
+
+        arena.castAll()
+        expect(arena.clones()).toHaveLength(1)
+    })
+})
+
+/** Several lineages cast until the shared active clone cap is reached. */
+function fillCloneCap(arena: ReturnType<typeof createArena>) {
+    const lineages = Math.ceil(SLIME_MAX_ACTIVE_SPLIT_CLONES / maxSplitClonesPerLineage()) + 2
+    for (let i = 0; i < lineages; i++) arena.addSlime()
+    for (let i = 0; i < SLIME_MAX_SPLIT_GENERATIONS * 4 && arena.activeClones().length < SLIME_MAX_ACTIVE_SPLIT_CLONES; i++) arena.castAll()
+    expect(arena.activeClones().length).toBe(SLIME_MAX_ACTIVE_SPLIT_CLONES)
+}
+
+/** An active Slime that only the clone cap keeps from splitting by damage. */
+function findEligible(arena: ReturnType<typeof createArena>) {
+    return arena.slimes().find((slime) => slime.active && slime.canBeTargeted && slime.splitGeneration < SLIME_MAX_SPLIT_GENERATIONS && slime.scale * 64 > 16)
+}
+
+function crossAndSettle(arena: ReturnType<typeof createArena>, slime: Slime) {
+    arena.crossThreshold(slime)
+    arena.settle()
+}
