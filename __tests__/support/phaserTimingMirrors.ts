@@ -1,3 +1,5 @@
+import { createRequire } from "node:module"
+
 /**
  * Line-for-line mirrors of the two Phaser 3.90 timing loops the combat clock has to stay in
  * sync with. Phaser itself cannot run in Node (no canvas/window), so tests drive these
@@ -75,11 +77,11 @@ export interface MirrorTweenConfig {
     [prop: string]: unknown
 }
 
-/** Phaser 3.90 ease functions used by gameplay tweens (Math/easing). */
-const EASES: Record<string, (v: number) => number> = {
-    Linear: (v) => v,
-    "Expo.easeOut": (v) => (v === 1 ? 1 : 1 - Math.pow(2, -10 * v)),
-}
+/**
+ * The installed Phaser's own ease map (math/easing/EaseMap.js, plain functions with no engine
+ * dependency), so mirrored tweens interpolate exactly like Phaser's TweenData.
+ */
+export const PHASER_EASES = createRequire(import.meta.url)("phaser/src/math/easing/EaseMap.js") as Record<string, (v: number) => number>
 
 const TWEEN_CONFIG_KEYS = new Set(["targets", "duration", "ease", "onComplete", "repeat", "yoyo", "delay"])
 
@@ -112,10 +114,15 @@ export class TweenManagerMirror {
         const props: MirrorTween["props"] = {}
         for (const [key, value] of Object.entries(config)) {
             if (TWEEN_CONFIG_KEYS.has(key) || typeof value !== "number") continue
-            props[key] = { from: targets.map((target) => target[key]), to: value }
+            const from = targets.map((target) => target[key])
+            // Phaser reads numeric start values; a non-numeric one means the double lacks the property.
+            if (from.some((start) => typeof start !== "number" || !Number.isFinite(start))) {
+                throw new Error(`tween target has no numeric "${key}"`)
+            }
+            props[key] = { from, to: value }
         }
-        // Timing is exact for every tween; only the eases asserted on (dashTo) are mirrored, others interpolate linearly.
-        const ease = EASES[config.ease ?? "Linear"] ?? EASES.Linear
+        const ease = PHASER_EASES[config.ease ?? "Linear"]
+        if (!ease) throw new Error(`unknown Phaser ease: ${config.ease}`)
         const tween: MirrorTween = { durationMs: config.duration, elapsedMs: 0, done: false, onComplete: config.onComplete, targets, props, ease }
         this.tweens.push(tween)
         return tween
@@ -140,8 +147,10 @@ export class TweenManagerMirror {
         this.progressMs += delta * this.timeScale
         for (const tween of this.tweens) {
             if (tween.done) continue
-            tween.elapsedMs += delta * this.timeScale
-            const value = tween.ease(Math.min(1, tween.elapsedMs / tween.durationMs))
+            // TweenData.update: elapsed is clamped to the duration and the eased value is applied as is.
+            // A property tween (not a number tween) is NOT forced to its end value on completion.
+            tween.elapsedMs = Math.min(tween.durationMs, tween.elapsedMs + delta * this.timeScale)
+            const value = tween.ease(Math.min(1, Math.max(0, tween.elapsedMs / tween.durationMs)))
             for (const [key, { from, to }] of Object.entries(tween.props)) {
                 tween.targets.forEach((target, index) => (target[key] = from[index] + (to - from[index]) * value))
             }

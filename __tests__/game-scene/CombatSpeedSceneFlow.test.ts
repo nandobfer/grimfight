@@ -33,7 +33,7 @@ import { BattleTimer, defaultBattleTimerOptions } from "../../src/game/systems/B
 import { CombatClock } from "../../src/game/systems/CombatClock"
 import { TweenPauseCompensator } from "../../src/game/systems/TweenPauseCompensator"
 import { permissive } from "../support/phaserRuntimeStub"
-import { ArcadeWorldMirror, TweenManagerMirror } from "../support/phaserTimingMirrors"
+import { ArcadeWorldMirror, PHASER_EASES, TweenManagerMirror } from "../support/phaserTimingMirrors"
 
 class TestMonster extends Monster {
     constructor(scene: Game, baseMaxHealth: number) {
@@ -144,8 +144,9 @@ function createArena(hz: number, battleDurationMs: number) {
     return { scene, playerTeam, enemyTeam, world, tweens, time, phaserGame, hud, outcomes, raw, frame, wait: (ms: number) => (wall += ms) }
 }
 
-/** Value of Phaser's Expo.easeOut, the ease of Creature.dashTo. */
-const expoOut = (v: number) => (v >= 1 ? 1 : 1 - Math.pow(2, -10 * v))
+/** The installed Phaser's Expo.easeOut, the ease of Creature.dashTo (its value at the end is not exactly 1). */
+const expoOut = PHASER_EASES["Expo.easeOut"]
+const sineIn = PHASER_EASES["Sine.easeIn"]
 
 describe("combat speed through the real scene, creatures and dash", () => {
     it.each([60, 144])(
@@ -217,7 +218,8 @@ describe("combat speed through the real scene, creatures and dash", () => {
 
             // A real dash (tween on the creature) that spans a menu pause.
             const dashStartX = fighter.x
-            fighter.dashTo(dashStartX + DASH_DISTANCE, fighter.y, undefined, DASH_MS)
+            const dashCompleted = vi.fn()
+            fighter.dashTo(dashStartX + DASH_DISTANCE, fighter.y, dashCompleted, DASH_MS)
             const dashStart = scene.combatClock.nowMs
             runCombat(DASH_MS / 4)
 
@@ -237,10 +239,11 @@ describe("combat speed through the real scene, creatures and dash", () => {
             const since = scene.combatClock.nowMs - dashStart
             const tolerance = raw * manual * 2
             const lowest = dashStartX + DASH_DISTANCE * expoOut(Math.max(0, since - tolerance) / DASH_MS)
-            const highest = dashStartX + DASH_DISTANCE * expoOut((since + tolerance) / DASH_MS)
+            const highest = dashStartX + DASH_DISTANCE * expoOut(Math.min(1, (since + tolerance) / DASH_MS))
             expect(fighter.x).toBeGreaterThanOrEqual(lowest - 1e-6)
             expect(fighter.x).toBeLessThanOrEqual(highest + 1e-6)
-            expect(fighter.x).toBeLessThan(dashStartX + DASH_DISTANCE)
+            expect(fighter.x).toBeLessThan(dashStartX + DASH_DISTANCE * expoOut(1))
+            expect(dashCompleted).not.toHaveBeenCalled()
             expect(pulses - paused.pulses).toBeLessThanOrEqual(1)
 
             while (!scene.battleTimer.isExpired) {
@@ -250,7 +253,9 @@ describe("combat speed through the real scene, creatures and dash", () => {
             runCombat(battleDurationMs / 8)
             expect(scene.combatClock.speed).toBe(manual * defaultBattleTimerOptions.overtimeSpeedMultiplier)
             expect(tweens.tweens.every((tween) => tween.done)).toBe(true)
-            expect(fighter.x).toBeCloseTo(dashStartX + DASH_DISTANCE, 6)
+            // Phaser applies the eased end value to a property tween without forcing the destination.
+            expect(fighter.x).toBeCloseTo(dashStartX + DASH_DISTANCE * expoOut(1), 9)
+            expect(dashCompleted).toHaveBeenCalledTimes(1)
 
             // Lethal collision inside World.update: real takeDamage -> die -> wipeCheck -> finishRound.
             world.colliders.push(() => {
@@ -283,6 +288,12 @@ describe("combat speed through the real scene, creatures and dash", () => {
             for (let i = 0; i < hz / 4; i++) frame()
 
             expect(pulses).toBe(pulsesAtDeath)
+            expect(dashCompleted).toHaveBeenCalledTimes(1)
+            // The real death FX ran: its blood pool faded in through the tween clock to its eased end value.
+            const bloodPool = tweens.tweens.find((tween) => "alpha" in tween.props)
+            expect(bloodPool?.done).toBe(true)
+            const poolAlpha = (bloodPool!.targets[0] as { alpha: number }).alpha
+            expect(poolAlpha).toBeCloseTo(bloodPool!.props.alpha.to * sineIn(1), 9)
             expect(outcomes).toEqual(["victory"])
             expect(scene.state).toBe("idle")
             expect(scene.combatClock.speed).toBe(manual)

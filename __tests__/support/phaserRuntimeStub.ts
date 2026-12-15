@@ -110,6 +110,16 @@ class StubSprite extends StubBase {
     }
 }
 
+/** Image keeps the numeric state FX tweens read and write (e.g. Creature.onDieFx fades its blood pool in). */
+class StubImage extends StubSprite {
+    alpha = 1
+
+    setAlpha(value: number) {
+        this.alpha = value
+        return this
+    }
+}
+
 class StubGroup extends StubBase {
     private children: unknown[] = []
     runChildUpdate = false
@@ -153,6 +163,7 @@ const between = (min: number, max: number) => (min + max) / 2
 const knownMembers: Record<string, unknown> = {
     "Physics.Arcade.Sprite": StubSprite,
     "GameObjects.Sprite": StubSprite,
+    "GameObjects.Image": StubImage,
     "GameObjects.Group": StubGroup,
     "Events.EventEmitter": EventEmitter,
     Math: {
