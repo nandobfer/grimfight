@@ -8,12 +8,15 @@
 Cada unidade pode ser uma criatura de encontro, uma invocação vinculada a um master ou uma cópia temporária de clone. O flag `isClone` marca clones de combate, como as cópias de divisão de slime, e `master` marca invocações e minions. Regras que contam apenas criaturas de encontro devem ignorar unidades com master ou com `isClone` ativo.
 
 ### Construction
-O construtor consulta `CreatureVisualRegistry` para decidir textura e frame inicial. Quando a instância não é apenas de dados, ela registra sprite e physics na cena, cria animações, inicializa barras de vida e mana, configura corpo físico e aplica pipeline visual.
+O construtor consulta `CreatureVisualRegistry` para decidir textura e frame inicial, copia o perfil estático resolvido da classe (`resolveCreatureProfile(new.target)`) para os atributos base da instância e só então registra sprite e physics na cena, cria animações, inicializa barras de vida e mana, configura corpo físico e aplica pipeline visual. Toda instância é um combatente completo; não existe mais modo data-only.
 
-O modo data-only permite criar entidades sem inicializar objetos Phaser pesados, útil para operações de registro, seleção ou cálculo que não precisam de sprite real.
+### Static Profile
+Os atributos base (`base*`) e o `abilityName` de cada classe ficam em `static profile` (`src/game/creature/CreatureProfile.ts`). Cada classe declara só os valores que muda, e o perfil resolvido junta a cadeia de herança de `Creature` até a classe concreta (por exemplo `Creature` → `Monster` → `Skeleton` → `SkeletonPyromancer`). Subclasses não declaram esses atributos como campos de instância: um inicializador de campo rodaria depois do construtor de `Creature` e sobrescreveria o perfil.
+
+As fórmulas puras do mesmo módulo são a fonte única usada pela instância viva e pelas definições leves: cálculo dos stats de round a partir da base, passo de nível de personagem (aplicado nível a nível) e escala de monstro para CR (atributos e tamanho). Consultas de dados (loja, fusão no banco, CR, planejamento de encontro) usam `CharacterDefinition` e `MonsterDefinition` e não constroem combatentes.
 
 ### Stats And Refresh
-`calculateStats` deriva os stats atuais a partir dos valores base e reseta shield. `calculateSpeeds` mantém velocidade e attack speed separados para permitir overrides por subclasses.
+`calculateStats` deriva os stats atuais a partir dos valores base (via `computeCreatureStats`) e reseta shield. `calculateSpeeds` mantém velocidade e attack speed separados para permitir overrides por subclasses.
 
 `reset` recalcula stats, restaura vida e mana, limpa locks, status effects, conditions, alvo, rotação, alpha e estado de movimento. Também reposiciona itens equipados e reseta a UI interna.
 
@@ -41,7 +44,9 @@ Os locks também são respeitados por movimento, ataque, regeneração de mana e
 ### Facing And Animation
 `updateFacingDirection` calcula a direção visual a partir do alvo. `getOppositeDirection` fornece a direção inversa para posicionamentos ao redor de alvos.
 
-`createAnimations` usa uma definição visual registrada quando existir; caso contrário, extrai animações do spritesheet padrão. `onAnimationFrame` executa callbacks no frame configurado da animação e remove listeners ao completar ou parar.
+`createAnimations` usa uma definição visual registrada quando existir; caso contrário, extrai animações do spritesheet padrão. As animações de criatura são definições compartilhadas por visual: `extractAnimationsFromSpritesheet` (e as definições Atlas, procedural e `RagnarokMonster`) registram cada ação e direção uma única vez no gerenciador global da cena (`scene.anims`) por `CreatureAnimationLibrary`, com chave `<identificador>-<ação>-<direção>`. Cópias do mesmo visual reutilizam a definição; variantes (formas da Helyna, texturas de ataque especiais) usam identificadores próprios, e uma chave repetida com outra configuração lança erro.
+
+`onAnimationFrame` resolve a animação no sprite ou no gerenciador global e a toca com configuração própria da instância (frameRate pela velocidade de ataque, sem repetição); progresso, velocidade e eventos ficam no `AnimationState` de cada sprite. Nenhum código altera o objeto de animação compartilhado. Se a animação não existir, o callback e a limpeza rodam na hora para a unidade não ficar presa atacando.
 
 ### Combat
 `startAttack` valida estado de ataque, casting, alvo, locks e frozen antes de iniciar a animação de ataque. O impacto chama `landAttack`, que por padrão delega para `onAttackLand`.

@@ -103,6 +103,9 @@ class StubSprite extends StubBase {
         this.body.velocity = { x, y }
         return this
     }
+    clearFX() {
+        return this
+    }
     destroy() {
         this.emit("destroy", this)
         this.active = false
@@ -152,6 +155,11 @@ const knownMembers: Record<string, unknown> = {
         Vector2: StubVector2,
         Between: (min: number, max: number) => Math.round(between(min, max)),
         FloatBetween: between,
+        Linear: (from: number, to: number, amount: number) => from + (to - from) * amount,
+        RND: {
+            pick: <T>(array: T[]) => array[0],
+            weightedPick: <T>(array: T[]) => array[0],
+        },
         Clamp: (value: number, min: number, max: number) => Math.max(min, Math.min(max, value)),
         RadToDeg: (value: number) => (value * 180) / Math.PI,
         DegToRad: (value: number) => (value * Math.PI) / 180,

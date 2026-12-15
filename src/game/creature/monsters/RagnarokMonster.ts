@@ -1,5 +1,6 @@
 import { Game } from "../../scenes/Game"
 import { Monster } from "./Monster"
+import { creatureAnimationKey, ensureCreatureAnimation } from "../visual/CreatureAnimationLibrary"
 
 export class RagnarokMonster extends Monster {
     constructor(scene: Game, texture: string) {
@@ -20,18 +21,19 @@ export class RagnarokMonster extends Monster {
         const directions = ["down-right", "up-left"]
         let currentFrameCount = startingFrame - 1
         const animations: Phaser.Animations.Animation[] = []
+        const manager = this.scene.anims
 
         for (const duoDirection of directions) {
             const splitedDirections = duoDirection.split("-")
             for (const direction of splitedDirections) {
-                const animation = this.anims.create({
-                    key: `${identifier}-${key}-${direction}`,
-                    frames: this.anims.generateFrameNumbers(texture, { start: currentFrameCount, end: currentFrameCount + usedFramesPerRow - 1 }),
+                const animation = ensureCreatureAnimation(manager, {
+                    key: creatureAnimationKey(identifier, key, direction),
+                    frames: manager.generateFrameNumbers(texture, { start: currentFrameCount, end: currentFrameCount + usedFramesPerRow - 1 }),
                     frameRate: usedFramesPerRow + 1,
                     repeat: -1,
-                    yoyo: yoyo,
+                    yoyo: yoyo ?? false,
                 })
-                if (animation) animations.push(animation)
+                animations.push(animation)
             }
             currentFrameCount += usedFramesPerRow + totalFramesPerRow - usedFramesPerRow
         }

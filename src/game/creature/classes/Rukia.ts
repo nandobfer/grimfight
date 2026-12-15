@@ -1,16 +1,19 @@
 import { Game } from "../../scenes/Game"
 import { RNG } from "../../tools/RNG"
 import { Character } from "../character/Character"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Rukia extends Character {
-    baseAttackSpeed = 1.5
-    baseSpeed = 130
-    baseAttackDamage = 15
-    baseCritChance = 20
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 1.5,
+        baseSpeed: 130,
+        baseAttackDamage: 15,
+        baseCritChance: 20,
+        abilityName: "Frozen Blades",
+    }
 
-    abilityName: string = "Frozen Blades"
-
-    abilityAttacksCount = 5
+    static readonly abilityAttacksCount = 5
 
     constructor(scene: Game, id: string) {
         super(scene, "rukia", id)
@@ -28,12 +31,12 @@ export class Rukia extends Character {
         this.target.takeDamage(damage.value, this, "cold", damage.crit, false, `${this.abilityName}: Passive`)
     }
 
-    override getAbilityDescription(): string {
-        return `Passive: Attacks deal [info.main:${Math.round(this.abilityPower * 0.1)}] additional damage.
+    static override describeAbility(sheet: CharacterSheet): string {
+        return `Passive: Attacks deal [info.main:${Math.round(sheet.abilityPower * 0.1)}] additional damage.
 
-Quickly dashes attacking a random enemy [warning.main:${this.abilityAttacksCount} times], dealing [error.main:${Math.round(
-            this.attackDamage
-        )} (100%AD)] + [info.main:${Math.round(this.abilityPower * 0.1)} (10% AP)] with each attack.`
+Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCount} times], dealing [error.main:${Math.round(
+            sheet.attackDamage
+        )} (100%AD)] + [info.main:${Math.round(sheet.abilityPower * 0.1)} (10% AP)] with each attack.`
     }
 
     override castAbility(): void {
@@ -78,7 +81,7 @@ Quickly dashes attacking a random enemy [warning.main:${this.abilityAttacksCount
             },
         })
 
-        for (let count = 1; count <= this.abilityAttacksCount; count++) {
+        for (let count = 1; count <= Rukia.abilityAttacksCount; count++) {
             const target = RNG.pick(enemies)
             if (!target) continue
 

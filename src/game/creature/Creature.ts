@@ -16,6 +16,8 @@ import { Aura } from "../systems/Aura/Aura"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { calculateRageFromDamageTaken } from "./CreatureResources"
 import { Lifetime } from "../tools/Lifetime"
+import { creatureAnimationKey, ensureCreatureAnimation } from "./visual/CreatureAnimationLibrary"
+import { computeCreatureSpeeds, computeCreatureStats, resolveCreatureProfile, type CreatureProfileOverrides } from "./CreatureProfile"
 
 export type Direction = "left" | "up" | "down" | "right"
 export type CreatureResourceType = "mana" | "rage" | "energy"
@@ -64,19 +66,40 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     isClone = false
     canBeTargeted = true
 
+    /** Root of the static profile chain; subclasses declare only the values they change. */
+    static readonly profile: CreatureProfileOverrides = {
+        baseScale: 1,
+        baseMaxHealth: 500,
+        baseAttackSpeed: 1,
+        baseAttackDamage: 10,
+        baseAbilityPower: 50,
+        baseAttackRange: 1,
+        baseMaxMana: 100,
+        baseManaPerSecond: 10,
+        baseManaPerAttack: 10,
+        baseManaOnHit: 2,
+        baseArmor: 0,
+        baseSpeed: 50,
+        baseCritChance: 10,
+        baseCritDamageMultiplier: 2,
+        baseLifesteal: 0,
+        abilityName: "Ability",
+    }
+
     level = 1
     health = 0
-    baseScale = 1
-    baseMaxHealth = 500
-    baseAttackSpeed = 1
-    baseAttackDamage = 10
-    baseAbilityPower = 50
-    baseAttackRange = 1
+    // Base attributes come from the resolved static profile (see the constructor).
+    baseScale!: number
+    baseMaxHealth!: number
+    baseAttackSpeed!: number
+    baseAttackDamage!: number
+    baseAbilityPower!: number
+    baseAttackRange!: number
     mana = 0
-    baseMaxMana = 100
-    baseManaPerSecond = 10
-    baseManaPerAttack = 10
-    baseManaOnHit = 2
+    baseMaxMana!: number
+    baseManaPerSecond!: number
+    baseManaPerAttack!: number
+    baseManaOnHit!: number
     resourceType: CreatureResourceType = "mana"
     rage = 0
     maxRage = 100
@@ -84,13 +107,13 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     maxEnergy = 100
     energyPerSecond = 10
     /** incremental, base + x + y */
-    baseArmor = 0
-    baseSpeed = 50
+    baseArmor!: number
+    baseSpeed!: number
     /** incremental, base + x + y */
-    baseCritChance = 10
-    baseCritDamageMultiplier = 2
+    baseCritChance!: number
+    baseCritDamageMultiplier!: number
     /** incremental, base + x + y */
-    baseLifesteal = 0
+    baseLifesteal!: number
 
     maxHealth = 0
     attackSpeed = 0
@@ -124,7 +147,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     shield = 0
 
-    abilityName = "Ability"
+    abilityName!: string
 
     declare scene: Game
     declare body: Phaser.Physics.Arcade.Body
@@ -143,27 +166,26 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     buffs: Set<string> = new Set()
     auras = new Set<Aura>()
 
-    constructor(scene: Game, name: string, id: string, dataOnly = false) {
+    constructor(scene: Game, name: string, id: string) {
         const visual = CreatureVisualRegistry.get(name)
         super(scene, -1000, -1000, visual?.textureKey ?? name, visual?.initialFrame)
 
+        Object.assign(this, resolveCreatureProfile(new.target))
         this.id = id
         this.name = name
 
-        if (!dataOnly) {
-            this.scene.add.existing(this)
-            this.scene.physics.add.existing(this)
-            this.setCollideWorldBounds(true)
-            this.body.pushable = false
-            this.setOrigin(0.5, 0.75)
+        this.scene.add.existing(this)
+        this.scene.physics.add.existing(this)
+        this.setCollideWorldBounds(true)
+        this.body.pushable = false
+        this.setOrigin(0.5, 0.75)
 
-            this.createAnimations()
-            this.anims.play(`${this.name}-idle-down`)
-            this.healthBar = new ProgressBar(this, { color: 0x2ecc71, offsetY: -50, interpolateColor: true })
-            this.manaBar = new ProgressBar(this, { color: 0x3498db, offsetY: -45 })
+        this.createAnimations()
+        this.anims.play(`${this.name}-idle-down`)
+        this.healthBar = new ProgressBar(this, { color: 0x2ecc71, offsetY: -50, interpolateColor: true })
+        this.manaBar = new ProgressBar(this, { color: 0x3498db, offsetY: -45 })
 
-            this.setPipeline("Light2D")
-        }
+        this.setPipeline("Light2D")
     }
 
     reset() {
@@ -227,24 +249,11 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     calculateSpeeds() {
-        this.attackSpeed = this.baseAttackSpeed
-        this.speed = this.baseSpeed
+        Object.assign(this, computeCreatureSpeeds(this))
     }
 
     calculateStats() {
-        this.maxHealth = this.baseMaxHealth
-        this.attackDamage = this.baseAttackDamage
-        this.attackRange = this.baseAttackRange
-        this.abilityPower = this.baseAbilityPower
-        this.maxMana = this.baseMaxMana
-        this.manaPerSecond = this.baseManaPerSecond
-        this.manaPerAttack = this.baseManaPerAttack
-        this.armor = this.baseArmor
-        this.critChance = this.baseCritChance
-        this.critDamageMultiplier = this.baseCritDamageMultiplier
-        this.lifesteal = this.baseLifesteal
-        this.manaOnHit = this.baseManaOnHit
-        this.shield = 0
+        Object.assign(this, computeCreatureStats(this))
         this.calculateSpeeds()
     }
 
@@ -452,16 +461,18 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         let currentFrameCount = startingFrame
         const offsetFrames = totalFramesPerRow - usedFramesPerRow
         const animations: Phaser.Animations.Animation[] = []
+        const manager = this.scene.anims
 
+        // Shared by every copy of this visual: registered once per action and direction.
         for (const direction of directions) {
-            const animation = this.anims.create({
-                key: `${identifier}-${key}-${direction}`,
-                frames: this.anims.generateFrameNumbers(texture, { start: currentFrameCount, end: currentFrameCount + usedFramesPerRow - 1 }),
+            const animation = ensureCreatureAnimation(manager, {
+                key: creatureAnimationKey(identifier, key, direction),
+                frames: manager.generateFrameNumbers(texture, { start: currentFrameCount, end: currentFrameCount + usedFramesPerRow - 1 }),
                 frameRate: usedFramesPerRow + 1,
                 repeat: -1,
             })
             currentFrameCount += usedFramesPerRow + offsetFrames
-            if (animation) animations.push(animation)
+            animations.push(animation)
         }
 
         return animations
@@ -889,8 +900,20 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         return this.attackSpeed
     }
 
+    /** Local animation of this sprite, or the shared one registered for its visual. */
+    getAnimation(key: string): Phaser.Animations.Animation | undefined {
+        return this.anims.get(key) ?? (this.scene.anims.exists(key) ? this.scene.anims.get(key) : undefined)
+    }
+
     onAnimationFrame(key: string, executeOnFrame: number, callback: Function, onCleanup?: Function, override?: boolean) {
-        const anim = this.anims.get(key)
+        const anim = this.getAnimation(key)
+        if (!anim) {
+            // A missing animation must not leave the unit stuck mid-attack.
+            console.warn(`Missing creature animation: ${key}`)
+            callback()
+            onCleanup?.()
+            return
+        }
 
         const onUpdate = (animation: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) => {
             if (animation.key !== key) return

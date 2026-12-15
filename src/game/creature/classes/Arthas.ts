@@ -4,15 +4,18 @@ import { IceSpike } from "../../fx/IceSpike"
 import { Game } from "../../scenes/Game"
 import { RNG } from "../../tools/RNG"
 import { Character } from "../character/Character"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Arthas extends Character {
-    baseAttackSpeed = 0.75
-    baseAttackDamage = 40
-    baseMaxMana: number = 80
-    baseMaxHealth: number = 475
-    baseLifesteal: number = 20
-
-    abilityName: string = "Frost Strike"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.75,
+        baseAttackDamage: 40,
+        baseMaxMana: 80,
+        baseMaxHealth: 475,
+        baseLifesteal: 20,
+        abilityName: "Frost Strike",
+    }
 
     castsCount = 0
 
@@ -29,17 +32,17 @@ export class Arthas extends Character {
         })
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Passive: Steals [primary.main:20%] of all damage dealt.
 
 1st cast: Strikes the current target with a frost strike, dealing [error.main:${Math.round(
-            this.attackDamage * 2 + this.abilityPower * 0.3
+            sheet.attackDamage * 2 + sheet.abilityPower * 0.3
         )} (200% AD)] [info.main: (30% AP)] damage.
 2nd cast: Strikes the area in front of you, dealing [error.main:${Math.round(
-            this.attackDamage + this.abilityPower * 0.3
+            sheet.attackDamage + sheet.abilityPower * 0.3
         )} (100% AD)] [info.main: (30% AP)] damage to hit enemies.
 3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:${Math.round(
-            this.attackDamage * 0.75 + this.abilityPower * 0.3
+            sheet.attackDamage * 0.75 + sheet.abilityPower * 0.3
         )} (75% AD)] [info.main: (30% AP)] damage to each one.`
     }
 

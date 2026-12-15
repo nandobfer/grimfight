@@ -1,26 +1,29 @@
 import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Frank extends Character {
-    baseAttackSpeed = 1.25
-    baseAttackDamage = 13
-    baseAttackRange = 1
-    baseMaxHealth = 500
-    baseArmor: number = 10
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 1.25,
+        baseAttackDamage: 13,
+        baseAttackRange: 1,
+        baseMaxHealth: 500,
+        baseArmor: 10,
+        baseMaxMana: 0,
+        abilityName: "Life Drain",
+    }
 
-    baseMaxMana: number = 0
     manaLocked: boolean = true
     attacksCount = 0
-
-    abilityName: string = "Life Drain"
 
     constructor(scene: Game, id: string) {
         super(scene, "frank", id)
     }
 
-    override getAbilityDescription(): string {
-        return `Every [primary.main:3rd attack] drains [info.main:${Math.round(this.abilityPower * 0.4)} (40% AP)] health from the target.`
+    static override describeAbility(sheet: CharacterSheet): string {
+        return `Every [primary.main:3rd attack] drains [info.main:${Math.round(sheet.abilityPower * 0.4)} (40% AP)] health from the target.`
     }
 
     override extractAttackingAnimation() {

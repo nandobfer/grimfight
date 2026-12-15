@@ -12,6 +12,8 @@ import {
     ROKMORA_CONSTELLATION_DURATION_MS,
     RokmoraConstellation,
 } from "./RokmoraConstellations"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 interface ConstellationStarDefinition {
     angle: number
@@ -62,14 +64,16 @@ const constellationStars: ConstellationStarDefinition[] = [
 ]
 
 export class Rokmora extends Character {
-    baseAttackSpeed = 0.75
-    baseAttackDamage = 25
-    baseMaxMana = 0
-    baseMaxHealth = 400
-    baseArmor = 10
-    manaLocked = true
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.75,
+        baseAttackDamage: 25,
+        baseMaxMana: 0,
+        baseMaxHealth: 400,
+        baseArmor: 10,
+        abilityName: "Círculo das Estrelas",
+    }
 
-    abilityName = "Círculo das Estrelas"
+    manaLocked = true
 
     private activeConstellation: RokmoraConstellation = "archer"
     private constellationElapsed = 0
@@ -90,21 +94,21 @@ export class Rokmora extends Character {
         this.createConstellationFx()
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Rokmora é um golias de pedra, andarilho e eremita, que lê o céu para manter o equilíbrio da natureza. Sob suas mãos antigas, os pequenos e indefesos encontram abrigo.
 
 Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelação dura [primary.main:3 segundos].
 
         [primary.main:Constelação do Arqueiro]: cada ataque adiciona uma estrela à constelação. Após um breve intervalo, ela se desprende e avança brilhando contra o alvo atual, causando [info.main:${Math.round(
-            calculateRokmoraArcherDamage(this.maxHealth, this.abilityPower)
+            calculateRokmoraArcherDamage(sheet.maxHealth, sheet.abilityPower)
         )} (10% vida máxima + 50% AP)] de dano radiante.
 
 [primary.main:Constelação do Dragão]: ao receber dano, ganha escudo equivalente ao dano pré-mitigação multiplicado por sua armadura atual. Com [primary.main:${Math.round(
-            this.armor
-        )}%] de armadura, cada golpe recebido gera [success.main:${Math.round(Math.max(0, this.armor))}%] do dano como escudo.
+            sheet.armor
+        )}%] de armadura, cada golpe recebido gera [success.main:${Math.round(Math.max(0, sheet.armor))}%] do dano como escudo.
 
         [primary.main:Constelação da Taça]: a cada segundo, uma aura verde suave emana de Rokmora. Ela distribui [success.main:${Math.round(
-            this.maxHealth * 0.1
+            sheet.maxHealth * 0.1
         )} (10% da vida máxima)] de cura entre todos os aliados feridos, incluindo Rokmora.`
     }
 

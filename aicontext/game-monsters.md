@@ -3,7 +3,7 @@
 ## Features
 
 ### Monster
-`Monster` é a base de inimigos combatentes. Ele estende `Creature`, calcula challenge rating pelo sistema de CR, permite escalonamento para encounters e bosses, e mantém a posição preferencial usada pelo `EnemyTeam`.
+`Monster` é a base de inimigos combatentes. Ele estende `Creature`, calcula challenge rating pelo sistema de CR uma vez no construtor (a partir do perfil estático; subclasses não repetem esse cálculo), permite escalonamento para encounters e bosses, e mantém a posição preferencial usada pelo `EnemyTeam`.
 
 Monstros podem receber itens gerados pelo encounter. Ao equipar, o item perde handlers de drag e é reposicionado no monstro. Ao desequipar, o sprite do item é destruído para evitar persistência visual indevida no time inimigo.
 
@@ -18,17 +18,17 @@ FX criados por monstros, como glow, partículas, smoke e timers auxiliares, deve
 Ao receber augment, o time inimigo aplica `onPick` no próprio grupo e emite eventos para a UI. O grupo também expõe emissão de augments e mantém acesso tipado aos filhos como `Monster`.
 
 ### MonsterRegistry
-`MonsterRegistry` centraliza criação e listagem dos monstros disponíveis para encounters e summons. `create` instancia pela chave registrada, `entries` fornece os construtores para geração de encounter e `getBaseStats` retorna uma cópia dos stats de referência para o sistema de CR.
+`MonsterRegistry` centraliza criação e listagem dos monstros disponíveis para encounters e summons. `create` instancia pela chave registrada, `entries` fornece os construtores, `definitions`/`normalDefinitions`/`definition` expõem `MonsterDefinition` (perfil estático, stats base e CR em cache, sem construir o monstro) e `getBaseStats` retorna uma cópia dos stats de referência para o sistema de CR.
 
 O registry também conecta cada monstro ao `CreatureVisualRegistry`. Por padrão, monstros usam `spritesheets/monsters/<name>.png`; quando um SVG gerado por IA existir, o registro do monstro pode receber `SvgSpritesheetCreatureVisualDefinition.monster(name)` para carregar `spritesheets/monsters/<name>.svg` sem criar um registry visual separado.
 
 ### Encounters
-`generateEncounter` usa `MonsterRegistry`, RNG determinístico por floor, challenge rating e itemização local para montar o time inimigo. Floors de boss escolhem um monstro, aplicam escalonamento de boss e equipam itens conforme CR.
+`generateEncounter` primeiro planeja o encontro com `planEncounter` (`src/game/tools/EncounterPlan.ts`), só com as definições de monstro e o RNG determinístico por floor: escolha de boss, quantidade, divisão do CR alvo, pesos, diversidade, ajuste do último e descarte do menor acontecem sem construir monstros. Depois instancia apenas os monstros finais, repete neles os passos de escala planejados (ou `makeBoss` no floor de boss) e equipa itens conforme CR com o mesmo RNG, então o mesmo floor e seed geram o mesmo encontro.
 
-Encontros comuns escolhem monstros do registry, distribuem o CR alvo entre os inimigos e escalam monstros quando necessário. O cache de CR por construtor pode ser invalidado para refletir alterações de balanceamento.
+`planFloorEncounter` expõe o plano de um floor para consultas. `invalidateEncounterCRCache` limpa os parâmetros de CR e o CR em cache de cada definição para refletir alterações de balanceamento.
 
 ### Challenge Rating
-`ChallengeRating` calcula a força relativa de monstros a partir dos stats base e de parâmetros derivados de uma referência registrada. O cache de parâmetros pode ser invalidado, e `computeCR` garante que o resultado permaneça dentro de um domínio válido para o gerador de encounters.
+`ChallengeRating` calcula a força relativa de monstros a partir dos stats base e de parâmetros derivados de uma referência registrada. O cache de parâmetros pode ser invalidado, e `computeCR` (que recebe apenas os stats base, servindo tanto ao monstro vivo quanto à definição) garante que o resultado permaneça dentro de um domínio válido para o gerador de encounters.
 
 ### Skeleton
 `Skeleton` é o monstro base da família de esqueletos. Ele atua na linha frontal, possui uma habilidade de golpe direto no alvo atual e usa um FX próprio de impacto sem sangue.
