@@ -4,10 +4,37 @@ import { mkdirSync, writeFileSync } from "node:fs"
 
 const URL = process.env.GF_URL ?? "http://127.0.0.1:7155/"
 const OUT = process.env.GF_OUT ?? "/pw/two-tabs"
-mkdirSync(OUT, { recursive: true })
 const log = (...args) => console.log(new Date().toISOString(), ...args)
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
+/** Every failed check as "scenario.check"; the run exits non-zero when this is not empty. */
+function failedChecks(result) {
+    return ["complete", "cancel"].flatMap((scenario) => {
+        const checks = result[scenario]?.checks
+        if (!checks) return [`${scenario}: scenario did not produce checks`]
+        return Object.entries(checks)
+            .filter(([, passed]) => passed !== true)
+            .map(([check]) => `${scenario}.${check}`)
+    })
+}
+
+function exitOnFailures(result) {
+    const failures = failedChecks(result)
+    if (failures.length) {
+        console.error(`two-tabs evidence FAILED: ${failures.join(", ")}`)
+        process.exit(1)
+    }
+    log("all two-tabs checks passed")
+}
+
+// GF_VERIFY_ONLY=<two-tabs.json>: re-check a saved result without a browser.
+if (process.env.GF_VERIFY_ONLY) {
+    const { readFileSync } = await import("node:fs")
+    exitOnFailures(JSON.parse(readFileSync(process.env.GF_VERIFY_ONLY, "utf8")))
+    process.exit(0)
+}
+
+mkdirSync(OUT, { recursive: true })
 const browser = await chromium.launch({ args: ["--disable-webgl", "--disable-3d-apis"] })
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
 
@@ -123,6 +150,8 @@ await setup.close()
 
 const result = { startedAt: new Date().toISOString(), complete: await scenario("complete", "complete"), cancel: await scenario("cancel", "cancel") }
 result.finishedAt = new Date().toISOString()
+// The JSON is always written first, so a failing run keeps its diagnostics.
 writeFileSync(`${OUT}/two-tabs.json`, JSON.stringify(result, null, 2))
 log(JSON.stringify(result, null, 2))
 await browser.close()
+exitOnFailures(result)

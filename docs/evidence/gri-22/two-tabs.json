@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-15T21:55:46.400Z",
+  "startedAt": "2026-12-15T21:59:37.251Z",
   "complete": {
     "atSoakStart": {
       "floor": 2,
@@ -7,24 +7,24 @@
       "lives": 10
     },
     "tabBSaved": {
-      "floor": 3,
-      "gold": 7,
-      "lives": 10
+      "floor": 2,
+      "gold": 5,
+      "lives": 9
     },
     "storageAfterSoak": {
-      "floor": 3,
-      "gold": 7,
-      "lives": 10
+      "floor": 2,
+      "gold": 5,
+      "lives": 9
     },
     "hudAfterSoak": {
-      "floor": 3,
-      "gold": 7,
-      "lives": 10
+      "floor": 2,
+      "gold": 5,
+      "lives": 9
     },
     "tabAAfterRound": {
-      "floor": 3,
-      "gold": 8,
-      "lives": 9
+      "floor": 2,
+      "gold": 6,
+      "lives": 8
     },
     "checks": {
       "storageKeepsTabBProgress": true,
@@ -35,29 +35,29 @@
   },
   "cancel": {
     "atSoakStart": {
-      "floor": 3,
-      "gold": 8,
-      "lives": 9
+      "floor": 2,
+      "gold": 6,
+      "lives": 8
     },
     "tabBSaved": {
-      "floor": 3,
-      "gold": 9,
-      "lives": 8
+      "floor": 2,
+      "gold": 7,
+      "lives": 7
     },
     "storageAfterSoak": {
-      "floor": 3,
-      "gold": 9,
-      "lives": 8
+      "floor": 2,
+      "gold": 7,
+      "lives": 7
     },
     "hudAfterSoak": {
-      "floor": 3,
-      "gold": 9,
-      "lives": 8
+      "floor": 2,
+      "gold": 7,
+      "lives": 7
     },
     "tabAAfterRound": {
-      "floor": 3,
-      "gold": 10,
-      "lives": 7
+      "floor": 2,
+      "gold": 8,
+      "lives": 6
     },
     "checks": {
       "storageKeepsTabBProgress": true,
@@ -66,5 +66,5 @@
       "tabAContinuesFromTabB": true
     }
   },
-  "finishedAt": "2026-12-15T21:57:49.260Z"
+  "finishedAt": "2026-12-15T22:01:27.619Z"
 }

@@ -184,11 +184,13 @@ completing and once with **cancel and reload save**:
 
 | scenario | save at soak start | tab B saved | storage after the soak | tab A HUD after the soak | tab A after its next round |
 | --- | --- | --- | --- | --- | --- |
-| complete | floor 2, gold 4, lives 10 | floor 3, gold 7, lives 10 | floor 3, gold 7, lives 10 | floor 3, gold 7, lives 10 | floor 3, gold 8, lives 9 (saved) |
-| cancel | floor 3, gold 8, lives 9 | floor 3, gold 9, lives 8 | floor 3, gold 9, lives 8 | floor 3, gold 9, lives 8 | floor 3, gold 10, lives 7 (saved) |
+| complete | floor 2, gold 4, lives 10 | floor 2, gold 5, lives 9 | floor 2, gold 5, lives 9 | floor 2, gold 5, lives 9 | floor 2, gold 6, lives 8 (saved) |
+| cancel | floor 2, gold 6, lives 8 | floor 2, gold 7, lives 7 | floor 2, gold 7, lives 7 | floor 2, gold 7, lives 7 | floor 2, gold 8, lives 6 (saved) |
 
 In both cases tab B's progress survives, tab A rehydrates from it, and tab A's writes work
-again after the restart. The same flow is covered in Vitest by `SoakTwoTabs.test.ts`
+again after the restart. The script writes `two-tabs.json` first and then exits non-zero,
+naming the scenario and check, if any check fails; `GF_VERIFY_ONLY=<two-tabs.json>`
+re-checks a saved result without a browser. The same flow is covered in Vitest by `SoakTwoTabs.test.ts`
 (real `SoakRunner`, `GameSoakPort` and run writer over a shared storage).
 
 Persistent growth flagged by the report:
