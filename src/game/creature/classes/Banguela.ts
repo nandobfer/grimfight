@@ -76,7 +76,7 @@ export class Banguela extends Character {
         }
 
         const orb = new FireEffect(this.scene, x, y)
-        orb.setScale(0.075)
+        orb.setApparentScale(0.075)
         orb.setOrigin(0.5, 0.5)
         this.scene.perRoundFx.add(orb)
         lifetime.add(() => {

@@ -1,0 +1,482 @@
+{
+  "frames": {
+    "fire-hit_00": {
+      "frame": {
+        "x": 587,
+        "y": 830,
+        "w": 33,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 119,
+        "y": 174,
+        "w": 33,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_01": {
+      "frame": {
+        "x": 536,
+        "y": 830,
+        "w": 49,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 111,
+        "y": 154,
+        "w": 49,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_02": {
+      "frame": {
+        "x": 468,
+        "y": 830,
+        "w": 66,
+        "h": 89
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 102,
+        "y": 130,
+        "w": 66,
+        "h": 89
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_03": {
+      "frame": {
+        "x": 373,
+        "y": 830,
+        "w": 93,
+        "h": 126
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 87,
+        "y": 106,
+        "w": 93,
+        "h": 126
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_04": {
+      "frame": {
+        "x": 346,
+        "y": 667,
+        "w": 107,
+        "h": 154
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 80,
+        "y": 87,
+        "w": 107,
+        "h": 154
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_05": {
+      "frame": {
+        "x": 310,
+        "y": 481,
+        "w": 107,
+        "h": 175
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 80,
+        "y": 72,
+        "w": 107,
+        "h": 175
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_06": {
+      "frame": {
+        "x": 519,
+        "y": 260,
+        "w": 107,
+        "h": 194
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 80,
+        "y": 58,
+        "w": 107,
+        "h": 194
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_07": {
+      "frame": {
+        "x": 131,
+        "y": 260,
+        "w": 107,
+        "h": 215
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 80,
+        "y": 43,
+        "w": 107,
+        "h": 215
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_08": {
+      "frame": {
+        "x": 342,
+        "y": 2,
+        "w": 107,
+        "h": 236
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 80,
+        "y": 28,
+        "w": 107,
+        "h": 236
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_09": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 108,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 80,
+        "y": 13,
+        "w": 108,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_10": {
+      "frame": {
+        "x": 112,
+        "y": 2,
+        "w": 110,
+        "h": 255
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 79,
+        "y": 12,
+        "w": 110,
+        "h": 255
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_11": {
+      "frame": {
+        "x": 224,
+        "y": 2,
+        "w": 116,
+        "h": 242
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 77,
+        "y": 18,
+        "w": 116,
+        "h": 242
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_12": {
+      "frame": {
+        "x": 451,
+        "y": 2,
+        "w": 120,
+        "h": 231
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 76,
+        "y": 23,
+        "w": 120,
+        "h": 231
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_13": {
+      "frame": {
+        "x": 2,
+        "y": 260,
+        "w": 127,
+        "h": 219
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 74,
+        "y": 29,
+        "w": 127,
+        "h": 219
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_14": {
+      "frame": {
+        "x": 240,
+        "y": 260,
+        "w": 134,
+        "h": 208
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 72,
+        "y": 34,
+        "w": 134,
+        "h": 208
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_15": {
+      "frame": {
+        "x": 376,
+        "y": 260,
+        "w": 141,
+        "h": 195
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 71,
+        "y": 40,
+        "w": 141,
+        "h": 195
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_16": {
+      "frame": {
+        "x": 2,
+        "y": 481,
+        "w": 149,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 69,
+        "y": 45,
+        "w": 149,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_17": {
+      "frame": {
+        "x": 153,
+        "y": 481,
+        "w": 155,
+        "h": 175
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 66,
+        "y": 47,
+        "w": 155,
+        "h": 175
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_18": {
+      "frame": {
+        "x": 419,
+        "y": 481,
+        "w": 161,
+        "h": 169
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 62,
+        "y": 47,
+        "w": 161,
+        "h": 169
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_19": {
+      "frame": {
+        "x": 2,
+        "y": 667,
+        "w": 167,
+        "h": 161
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 58,
+        "y": 47,
+        "w": 167,
+        "h": 161
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_20": {
+      "frame": {
+        "x": 171,
+        "y": 667,
+        "w": 173,
+        "h": 154
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 53,
+        "y": 47,
+        "w": 173,
+        "h": 154
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_21": {
+      "frame": {
+        "x": 2,
+        "y": 830,
+        "w": 180,
+        "h": 147
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 49,
+        "y": 47,
+        "w": 180,
+        "h": 147
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    },
+    "fire-hit_22": {
+      "frame": {
+        "x": 184,
+        "y": 830,
+        "w": 187,
+        "h": 140
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 47,
+        "w": 187,
+        "h": 140
+      },
+      "sourceSize": {
+        "w": 279,
+        "h": 280
+      }
+    }
+  },
+  "meta": {
+    "app": "grimfight scripts/build-fire-atlases.ts",
+    "image": "firehit.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 628,
+      "h": 979
+    },
+    "scale": "1",
+    "textureScale": 0.3,
+    "oversample": 2,
+    "originalFrameSize": {
+      "w": 930,
+      "h": 934
+    },
+    "source": "assets-src/particles/fx1/flame8/png",
+    "uniqueFrames": 23
+  }
+}

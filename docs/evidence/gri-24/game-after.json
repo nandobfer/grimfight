@@ -1,0 +1,188 @@
+{
+  "label": "after",
+  "url": "http://127.0.0.1:7155/",
+  "startedAt": "2026-12-15T22:39:35.965Z",
+  "speed": 1,
+  "viewport": "1280x900",
+  "deviceScaleFactor": 1,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "screenRefresh": 9,
+  "inventory": {
+    "textureKeys": 303,
+    "allTexturesBytes": 590535612,
+    "legacyKeys": 0,
+    "atlasKeys": [
+      {
+        "key": "fx-fireball",
+        "sources": [
+          "1096x358"
+        ],
+        "frames": 41
+      },
+      {
+        "key": "fx-firehit",
+        "sources": [
+          "628x979"
+        ],
+        "frames": 23
+      },
+      {
+        "key": "fx-torch",
+        "sources": [
+          "418x1528"
+        ],
+        "frames": 53
+      }
+    ],
+    "sequences": {
+      "fireball": {
+        "textures": 1,
+        "bytes": 1569472,
+        "mib": 1.5
+      },
+      "fireHit": {
+        "textures": 1,
+        "bytes": 2459248,
+        "mib": 2.35
+      },
+      "torch": {
+        "textures": 1,
+        "bytes": 2554816,
+        "mib": 2.44
+      }
+    },
+    "fireBytes": 6583536,
+    "fireMiB": 6.28
+  },
+  "idleSprites": [
+    {
+      "kind": "torch",
+      "animation": "fire-burning",
+      "animationFrames": 53,
+      "frameRate": 30,
+      "displayWidth": 50.85,
+      "displayHeight": 60.6,
+      "originX": 0.5,
+      "originY": 1,
+      "body": null
+    },
+    {
+      "kind": "torch",
+      "animation": "fire-burning",
+      "animationFrames": 53,
+      "frameRate": 30,
+      "displayWidth": 50.85,
+      "displayHeight": 60.6,
+      "originX": 0.5,
+      "originY": 1,
+      "body": null
+    },
+    {
+      "kind": "torch",
+      "animation": "fire-burning",
+      "animationFrames": 53,
+      "frameRate": 30,
+      "displayWidth": 50.85,
+      "displayHeight": 60.6,
+      "originX": 0.5,
+      "originY": 1,
+      "body": null
+    },
+    {
+      "kind": "torch",
+      "animation": "fire-burning",
+      "animationFrames": 53,
+      "frameRate": 30,
+      "displayWidth": 50.85,
+      "displayHeight": 60.6,
+      "originX": 0.5,
+      "originY": 1,
+      "body": null
+    }
+  ],
+  "idleMonitor": {
+    "state": "idle",
+    "speed": 1,
+    "fps": 0.38,
+    "loopFps": 1.2,
+    "frameAvgMs": 2633.23,
+    "frameP95Ms": 3616.5,
+    "frameP99Ms": 3616.5,
+    "samples": 3,
+    "texturesRgbaMiB": 563.19
+  },
+  "forcedSpawn": {
+    "fireball": true,
+    "fireHit": true
+  },
+  "combatMonitor": {
+    "state": "fighting",
+    "speed": 1,
+    "fps": 0.26,
+    "loopFps": 1,
+    "frameAvgMs": 3773.76,
+    "frameP95Ms": 5599.7,
+    "frameP99Ms": 5799.8,
+    "samples": 23,
+    "texturesRgbaMiB": 563.19
+  },
+  "combatSprites": [
+    {
+      "kind": "torch",
+      "animation": "fire-burning",
+      "animationFrames": 53,
+      "frameRate": 30,
+      "displayWidth": 50.85,
+      "displayHeight": 60.6,
+      "originX": 0.5,
+      "originY": 1,
+      "body": null
+    },
+    {
+      "kind": "fireHit",
+      "animation": "fire-hit",
+      "animationFrames": 23,
+      "frameRate": 45,
+      "displayWidth": 139.5,
+      "displayHeight": 140.1,
+      "originX": 0.5,
+      "originY": 0.5,
+      "body": {
+        "width": 139.5,
+        "height": 140.1
+      }
+    },
+    {
+      "kind": "fireball",
+      "animation": "fireball",
+      "animationFrames": 41,
+      "frameRate": 30,
+      "displayWidth": 124.95,
+      "displayHeight": 80.25,
+      "originX": 0.5,
+      "originY": 0.5,
+      "body": {
+        "width": 8.75,
+        "height": 5.62
+      }
+    }
+  ],
+  "combatShots": [
+    {
+      "path": "combat-after-1.png",
+      "fireball": true,
+      "fireHit": true
+    }
+  ],
+  "kindsSeenInCombat": [
+    "torch",
+    "fireHit",
+    "fireball"
+  ],
+  "problems": [],
+  "otherConsoleErrors": [
+    "React does not recognize the `%s` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `%s` instead. If you accidentally passed it from"
+  ],
+  "ok": true
+}

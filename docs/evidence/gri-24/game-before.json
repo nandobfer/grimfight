@@ -1,0 +1,166 @@
+{
+  "label": "before",
+  "url": "http://127.0.0.1:7155/",
+  "startedAt": "2026-12-15T22:43:25.365Z",
+  "speed": 1,
+  "viewport": "1280x900",
+  "deviceScaleFactor": 1,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "screenRefresh": 9.5,
+  "inventory": {
+    "textureKeys": 428,
+    "allTexturesBytes": 1023468748,
+    "legacyKeys": 128,
+    "atlasKeys": [],
+    "sequences": {
+      "fireball": {
+        "textures": 41,
+        "bytes": 292349680,
+        "mib": 278.81
+      },
+      "fireHit": {
+        "textures": 34,
+        "bytes": 118132320,
+        "mib": 112.66
+      },
+      "torch": {
+        "textures": 53,
+        "bytes": 29034672,
+        "mib": 27.69
+      }
+    },
+    "fireBytes": 439516672,
+    "fireMiB": 419.16
+  },
+  "idleSprites": [
+    {
+      "kind": "torch",
+      "animation": "fire-burning",
+      "animationFrames": 53,
+      "frameRate": 30,
+      "displayWidth": 50.85,
+      "displayHeight": 60.6,
+      "originX": 0.5,
+      "originY": 1,
+      "body": null
+    },
+    {
+      "kind": "torch",
+      "animation": "fire-burning",
+      "animationFrames": 53,
+      "frameRate": 30,
+      "displayWidth": 50.85,
+      "displayHeight": 60.6,
+      "originX": 0.5,
+      "originY": 1,
+      "body": null
+    },
+    {
+      "kind": "torch",
+      "animation": "fire-burning",
+      "animationFrames": 53,
+      "frameRate": 30,
+      "displayWidth": 50.85,
+      "displayHeight": 60.6,
+      "originX": 0.5,
+      "originY": 1,
+      "body": null
+    },
+    {
+      "kind": "torch",
+      "animation": "fire-burning",
+      "animationFrames": 53,
+      "frameRate": 30,
+      "displayWidth": 50.85,
+      "displayHeight": 60.6,
+      "originX": 0.5,
+      "originY": 1,
+      "body": null
+    }
+  ],
+  "idleMonitor": {
+    "state": "idle",
+    "speed": 1,
+    "fps": 0.42,
+    "loopFps": 1.08,
+    "frameAvgMs": 2405.43,
+    "frameP95Ms": 3499.9,
+    "frameP99Ms": 3499.9,
+    "samples": 3,
+    "texturesRgbaMiB": 976.06
+  },
+  "forcedSpawn": {
+    "fireball": true,
+    "fireHit": true
+  },
+  "combatMonitor": {
+    "state": "fighting",
+    "speed": 1,
+    "fps": 0.3,
+    "loopFps": 1,
+    "frameAvgMs": 3343.52,
+    "frameP95Ms": 3949.8,
+    "frameP99Ms": 5216.5,
+    "samples": 21,
+    "texturesRgbaMiB": 976.06
+  },
+  "combatSprites": [
+    {
+      "kind": "torch",
+      "animation": "fire-burning",
+      "animationFrames": 53,
+      "frameRate": 30,
+      "displayWidth": 50.85,
+      "displayHeight": 60.6,
+      "originX": 0.5,
+      "originY": 1,
+      "body": null
+    },
+    {
+      "kind": "fireHit",
+      "animation": "fire-hit",
+      "animationFrames": 23,
+      "frameRate": 45,
+      "displayWidth": 139.5,
+      "displayHeight": 140.1,
+      "originX": 0.5,
+      "originY": 0.5,
+      "body": {
+        "width": 139.5,
+        "height": 140.1
+      }
+    },
+    {
+      "kind": "fireball",
+      "animation": "fireball",
+      "animationFrames": 41,
+      "frameRate": 30,
+      "displayWidth": 124.95,
+      "displayHeight": 80.25,
+      "originX": 0.5,
+      "originY": 0.5,
+      "body": {
+        "width": 8.75,
+        "height": 5.62
+      }
+    }
+  ],
+  "combatShots": [
+    {
+      "path": "combat-before-1.png",
+      "fireball": true,
+      "fireHit": true
+    }
+  ],
+  "kindsSeenInCombat": [
+    "torch",
+    "fireHit",
+    "fireball"
+  ],
+  "problems": [],
+  "otherConsoleErrors": [
+    "React does not recognize the `%s` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `%s` instead. If you accidentally passed it from"
+  ],
+  "ok": true
+}

@@ -1,0 +1,67 @@
+{
+  "method": "width x height x 4 per loaded texture page (RGBA, empty space included, each texture counted once); excludes mipmaps and driver memory",
+  "budgetBytes": 31457280,
+  "budgetMiB": 30,
+  "sequences": [
+    {
+      "texture": "fx-fireball",
+      "animation": "fireball",
+      "before": {
+        "textures": 41,
+        "perTexture": "1666x1070x4",
+        "bytes": 292349680,
+        "mib": 278.81
+      },
+      "after": {
+        "textures": 1,
+        "animationFrames": 41,
+        "uniqueFrames": 40,
+        "page": "1096x358x4",
+        "bytes": 1569472,
+        "mib": 1.5
+      }
+    },
+    {
+      "texture": "fx-firehit",
+      "animation": "fire-hit",
+      "before": {
+        "textures": 34,
+        "perTexture": "930x934x4",
+        "bytes": 118132320,
+        "mib": 112.66
+      },
+      "after": {
+        "textures": 1,
+        "animationFrames": 23,
+        "uniqueFrames": 23,
+        "page": "628x979x4",
+        "bytes": 2459248,
+        "mib": 2.35
+      }
+    },
+    {
+      "texture": "fx-torch",
+      "animation": "fire-burning",
+      "before": {
+        "textures": 53,
+        "perTexture": "339x404x4",
+        "bytes": 29034672,
+        "mib": 27.69
+      },
+      "after": {
+        "textures": 1,
+        "animationFrames": 53,
+        "uniqueFrames": 52,
+        "page": "418x1528x4",
+        "bytes": 2554816,
+        "mib": 2.44
+      }
+    }
+  ],
+  "total": {
+    "beforeBytes": 439516672,
+    "beforeMiB": 419.16,
+    "afterBytes": 6583536,
+    "afterMiB": 6.28
+  }
+}
