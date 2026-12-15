@@ -108,7 +108,7 @@ describe("aura FX and cleanup contracts", () => {
         expect(source).toContain("new FxLifecycle(EventBus, () => this.cleanup())")
         expect(source).toContain("this.lifecycle.start()")
         expect(methodBody(source, "override destroy(")).toContain("this.lifecycle.release()")
-        expect(methodBody(source, "addLightEffect(")).toContain("this.lifecycle.addDisposer(")
+        expect(methodBody(source, "addLightEffect(")).toContain("registerLightResources(this.lifecycle, this.scene, light, lightTween, handleUpdate")
     })
 
     it("Projectile.fire removes the previous watchdog before creating a new one", () => {

@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events"
 import { describe, expect, it } from "vitest"
-import { FxLifecycle } from "../../src/game/fx/FxLifecycle"
+import { FxLifecycle, registerLightResources } from "../../src/game/fx/FxLifecycle"
 
 class FakeClock {
     timers: Array<{ at: number; callback: () => void; removed: boolean }> = []
@@ -90,6 +90,51 @@ describe("FxLifecycle", () => {
         fx.bus.emit("gamestate", "idle")
         fx.clock.advance(5000)
         expect(fx.ended()).toBe(0)
+    })
+
+    it("round end releases the production light resources: update listener, tween and light", () => {
+        const bus = new EventEmitter()
+        const lifecycle: FxLifecycle = new FxLifecycle(bus, () => lifecycle.release())
+        lifecycle.start()
+
+        const light = { id: "light" }
+        const tween = { stopped: 0, stop() { this.stopped += 1 } }
+        const removedTweens: unknown[] = []
+        const removedLights: unknown[] = []
+        const events = new EventEmitter()
+        let released = 0
+        let followed = 0
+
+        registerLightResources(
+            lifecycle,
+            {
+                events,
+                tweens: { remove: (value: typeof tween) => removedTweens.push(value) },
+                lights: { removeLight: (value: typeof light) => removedLights.push(value) },
+            },
+            light,
+            tween,
+            () => (followed += 1),
+            () => (released += 1)
+        )
+
+        events.emit("update")
+        expect(followed).toBe(1)
+        expect(events.listenerCount("update")).toBe(1)
+
+        bus.emit("gamestate", "fighting")
+        expect(events.listenerCount("update")).toBe(1)
+
+        bus.emit("gamestate", "idle")
+        events.emit("update")
+
+        expect(events.listenerCount("update")).toBe(0)
+        expect(followed).toBe(1)
+        expect(tween.stopped).toBe(1)
+        expect(removedTweens).toEqual([tween])
+        expect(removedLights).toEqual([light])
+        expect(released).toBe(1)
+        expect(bus.listenerCount("gamestate")).toBe(0)
     })
 
     it("resetting the lifetime keeps a single timer", () => {

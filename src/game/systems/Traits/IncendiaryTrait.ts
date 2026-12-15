@@ -49,7 +49,7 @@ export class IncendiaryTrait extends Trait {
         character.eventHandlers.incendiaryTrait = addBurn
 
         character.on("cast", addBurn)
-        character.once("destroy", () => this.cleanup(character))
+        this.cleanupOnDestroy(character)
     }
 
     override cleanup(character: Character) {

@@ -2,6 +2,7 @@ import { Creature } from "../../creature/Creature"
 import { Game } from "../../scenes/Game"
 import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
+import { bindDestroyCleanup } from "../../tools/destroyCleanup"
 import { ItemRegistry } from "./ItemRegistry"
 import { ITEM_DRAG_BORDER_DEPTH, ITEM_DRAG_DEPTH, ITEM_EQUIPPED_BORDER_DEPTH, ITEM_EQUIPPED_DEPTH } from "./InventoryDepths"
 import type { ItemDeposit } from "./ItemDeposit"
@@ -48,6 +49,11 @@ export class Item {
 
     static isThiefsGloves(item: Item) {
         return item.key === "thiefsgloves"
+    }
+
+    /** Runs `cleanup` when the holder is destroyed; reapplying the item keeps a single hook. */
+    protected cleanupOnDestroy(creature: Creature) {
+        bindDestroyCleanup(creature, `item_${this.id}`, () => this.cleanup(creature))
     }
 
     constructor(scene: Game, texture: string, dataOnly = false) {

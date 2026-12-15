@@ -71,3 +71,35 @@ export class FxLifecycle {
         }
     }
 }
+
+export interface LightResourceScene<L, T> {
+    events: {
+        on(event: "update", handler: () => void): unknown
+        off(event: "update", handler: () => void): unknown
+    }
+    tweens: { remove(tween: T): unknown }
+    lights?: { removeLight(light: L): unknown } | null
+}
+
+/**
+ * Wires an FX light: follows the FX on every scene update and, when the lifecycle is released
+ * (animation end, round end, max lifetime or destroy), stops and removes the tween, removes the
+ * light and the update listener.
+ */
+export function registerLightResources<L, T extends { stop(): unknown }>(
+    lifecycle: FxLifecycle,
+    scene: LightResourceScene<L, T>,
+    light: L,
+    tween: T,
+    onUpdate: () => void,
+    onReleased?: () => void
+) {
+    scene.events.on("update", onUpdate)
+    lifecycle.addDisposer(() => {
+        scene.events.off("update", onUpdate)
+        tween.stop()
+        scene.tweens.remove(tween)
+        scene.lights?.removeLight(light)
+        onReleased?.()
+    })
+}

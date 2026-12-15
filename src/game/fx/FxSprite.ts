@@ -2,7 +2,7 @@
 import Phaser from "phaser"
 import { Game } from "../scenes/Game"
 import { EventBus } from "../tools/EventBus"
-import { FxLifecycle } from "./FxLifecycle"
+import { FxLifecycle, registerLightResources } from "./FxLifecycle"
 import { Creature } from "../creature/Creature"
 import { EffectVisualRegistry } from "./visual/EffectVisualRegistry"
 
@@ -133,15 +133,9 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
                     this.light.setPosition(this.x, this.y)
                 }
             }
-            const scene = this.scene
             const light = this.light
             const lightTween = this.lightTween
-            scene.events.on("update", handleUpdate)
-            this.lifecycle.addDisposer(() => {
-                scene.events.off("update", handleUpdate)
-                lightTween.stop()
-                scene.tweens.remove(lightTween)
-                scene.lights?.removeLight(light)
+            registerLightResources(this.lifecycle, this.scene, light, lightTween, handleUpdate, () => {
                 if (this.lightTween === lightTween) this.lightTween = undefined
                 if (this.light === light) this.light = undefined
             })

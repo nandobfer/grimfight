@@ -43,7 +43,7 @@ export class HolyTrait extends Trait {
         character.eventHandlers.holyTrait = castHandler
 
         character.on("cast", castHandler)
-        character.once("destroy", () => this.cleanup(character))
+        this.cleanupOnDestroy(character)
     }
 
     override cleanup(character: Character) {
