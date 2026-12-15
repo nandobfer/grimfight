@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { hydrateOrDiscard } from "../../src/game/creature/character/CharacterHydration"
 import { benchBridgeEvent, isCancelEventType, isCancelledDragEvent } from "../../src/game/creature/character/DragEnd"
 
@@ -37,6 +39,23 @@ describe("drag end outcome", () => {
         }
         expect(isCancelledDragEvent(undefined)).toBe(true)
         expect(isCancelEventType(undefined)).toBe(false)
+    })
+
+    it("finishes a cancelled drag on the global event, without waiting for a Phaser dragend", () => {
+        // Character loads Phaser, so this contract is checked on the source (repo convention).
+        const source = readFileSync(join(process.cwd(), "src/game/creature/character/Character.ts"), "utf8")
+        const finish = source.slice(source.indexOf("const finish = "), source.indexOf("window.addEventListener(\"pointermove\""))
+        const cancelDrag = source.slice(source.indexOf("private cancelDrag()"), source.indexOf("private finishDragVisuals()"))
+
+        expect(finish).toContain("if (cancelled) this.cancelDrag()")
+        expect(cancelDrag).toContain("this.dragging = false")
+        expect(cancelDrag).toContain("this.finishDragVisuals()")
+        expect(cancelDrag).toContain("this.setVisible(true)")
+        expect(cancelDrag).toContain("this.body.enable = true")
+        expect(cancelDrag).toContain("this.returnToBoardPosition()")
+        // After cancelling, late drag/dragend events commit nothing.
+        expect(source).toContain('if (!this.dragging || this.scene.state !== "idle") return')
+        expect(source).toContain("if (!this.scene || !this.dragging) return")
     })
 
     it("stores in the bench only on a real release inside the bench area", () => {

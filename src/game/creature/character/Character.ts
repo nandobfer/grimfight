@@ -198,6 +198,8 @@ export class Character extends Creature {
                 }
                 EventBus.emit("ph-drag-end", payload)
                 ctrl.abort()
+                // Blur or a release outside the game may never produce a dragend: finish here.
+                if (cancelled) this.cancelDrag()
             }
 
             window.addEventListener("pointermove", onMove, { signal: ctrl.signal, passive: true })
@@ -223,7 +225,7 @@ export class Character extends Creature {
         })
 
         this.on("drag", (pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
-            if (this.scene.state !== "idle") return
+            if (!this.dragging || this.scene.state !== "idle") return
             this.setPosition(dragX, dragY)
             this.scene.grid.showHighlightAtWorld(pointer.worldX, pointer.worldY)
             // Debug: log when emitting the move event
@@ -311,6 +313,19 @@ export class Character extends Creature {
         this.off("dragend")
         this.globalDragCtrl?.abort()
         this.globalDragCtrl = undefined
+    }
+
+    /**
+     * Ends a cancelled drag on its own: back to the confirmed cell, visible and with a body,
+     * drag feedback cleared. `dragging` goes false, so a late dragend or drag commits nothing.
+     */
+    private cancelDrag() {
+        if (!this.scene || !this.dragging) return
+        this.dragging = false
+        this.finishDragVisuals()
+        this.setVisible(true)
+        if (this.body) this.body.enable = true
+        this.returnToBoardPosition()
     }
 
     /** Restores everything a drag changed on screen, whatever the drop outcome. */

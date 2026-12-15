@@ -322,6 +322,9 @@ export class PlayerTeam extends CreatureGroup {
         character.destroy(true)
         this.resetTraits()
         this.saveAndEmit()
+        // The returned items live in the backpack now: persist it explicitly, because a detached
+        // occupant (swap from the bench) no longer persists progress when unequipping.
+        this.scene.saveProgress()
         this.scene.grid?.updateCharacterCount()
         this.bench.add(dto)
     }
@@ -359,8 +362,10 @@ export class PlayerTeam extends CreatureGroup {
             this.add(character)
         } catch (error) {
             console.error("Error placing bench character:", error)
-            this.discardCharacter(character)
-            if (occupant) this.restoreDetached(occupant)
+            // Restore the original link directly (its cell and items never changed) instead of
+            // repeating the add/merge/persist flow that just failed.
+            if (occupant) super.add(occupant)
+            this.rollbackEntry(character)
             return false
         }
 
@@ -369,11 +374,14 @@ export class PlayerTeam extends CreatureGroup {
         return true
     }
 
-    private restoreDetached(occupant: Character) {
+    /** Removes a failed entering unit and re-persists the restored board, never throwing. */
+    private rollbackEntry(character: Character) {
+        character.discard()
         try {
-            this.add(occupant)
+            this.resetTraits()
+            this.saveAndEmit()
         } catch (error) {
-            console.error("Error restoring board character:", error)
+            console.error("Error restoring board after a failed entry:", error)
         }
     }
 

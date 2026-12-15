@@ -73,7 +73,11 @@ function item(key: string, temporarySource?: string): FakeItem {
 function makeScene() {
     const storage = new Map<string, string>()
     const bag: FakeItem[] = []
+    const tweenQueue: Array<{ onComplete?: () => void }> = []
     const scene = {
+        tweenQueue,
+        tweens: { add: vi.fn((config: { onComplete?: () => void }) => void tweenQueue.push(config)) },
+        input: { setDraggable: vi.fn() },
         state: "idle" as "idle" | "fighting",
         isHydratingSavedRun: false,
         max_bench_size: Infinity,
@@ -94,10 +98,31 @@ function makeScene() {
         },
         changePlayerGold: vi.fn((gold: number) => void (scene.playerGold = gold)),
         savePlayerCharacters: vi.fn((dtos: CharacterDto[]) => void storage.set("characters", JSON.stringify(dtos))),
-        saveProgress: vi.fn(),
+        // Mirrors Game.saveProgress: the backpack is persisted as `availableItems` keys.
+        saveProgress: vi.fn(() => void storage.set("progress", JSON.stringify({ availableItems: bag.map((entry) => entry.key) }))),
         storage,
     }
     return scene
+}
+
+/** Runs queued tweens (and the ones they queue) to completion. */
+function flushTweens(scene: Scene) {
+    while (scene.tweenQueue.length > 0) scene.tweenQueue.shift()!.onComplete?.()
+}
+
+/** What a reload would see: board DTOs, bench DTOs and backpack keys. */
+function persisted(scene: Scene) {
+    return {
+        board: JSON.parse(scene.storage.get("characters") ?? "[]") as CharacterDto[],
+        bench: JSON.parse(localData.get("bench") ?? "[]") as CharacterDto[],
+        bag: (JSON.parse(scene.storage.get("progress") ?? "{}").availableItems ?? []) as string[],
+    }
+}
+
+function persistedItemCount(scene: Scene, key: string) {
+    const state = persisted(scene)
+    const onUnits = [...state.board, ...state.bench].flatMap((dto) => dto.items).filter((entry) => entry === key).length
+    return onUnits + state.bag.filter((entry) => entry === key).length
 }
 
 type Scene = ReturnType<typeof makeScene>
@@ -114,6 +139,10 @@ function makeUnit(scene: Scene, options: { id: string; name?: string; level?: nu
         y: position.y,
         active: true,
         merging: false,
+        scale: 1,
+        levelUp() {
+            unit.level += 1
+        },
         failOnReset: false,
         scene: scene as Scene | undefined,
         team: undefined as unknown,
@@ -167,11 +196,10 @@ function makeUnit(scene: Scene, options: { id: string; name?: string; level?: nu
     return unit
 }
 
-function setup() {
+function setup(offers: StoreItem[] = [{ character: dtoFor("offer", "offered"), cost: 1, sold: false }]) {
     const scene = makeScene()
     // A saved store keeps CharacterStore from shuffling through the registry.
-    const offer: StoreItem = { character: dtoFor("offer", "offered"), cost: 1, sold: false }
-    storage().setItem("store", JSON.stringify([offer]))
+    storage().setItem("store", JSON.stringify(offers))
     const team = new PlayerTeam(scene as never, true)
     scene.team = team
     return { scene, team }
@@ -264,6 +292,30 @@ describe("entering from the bench onto an occupied cell", () => {
         expect(team.bench.getCharacter("occupant")?.items).toEqual([])
         expect(scene.bag).toEqual([sword])
         expect(savedBoard(scene).map((dto) => dto.id)).toEqual(["incoming"])
+
+        // A reload right after the swap finds the occupant's item exactly once (in the backpack).
+        const reloaded = persisted(scene)
+        expect(reloaded.bag).toEqual(["sword"])
+        expect(persistedItemCount(scene, "sword")).toBe(1)
+    })
+
+    it("restores the occupant even when every add call fails", () => {
+        const { scene, team, sword, occupant, ghost, target } = swapSetup()
+        const saved = persisted(scene)
+        vi.spyOn(team, "add").mockImplementation(() => {
+            throw new Error("add always fails")
+        })
+
+        expect(team.enterFromBench(ghost as never, target, occupant as never)).toBe(false)
+
+        expect(team.getChildren().map((unit) => unit.id)).toEqual(["occupant"])
+        expect(worldToCell(geometry, occupant.boardX, occupant.boardY)).toEqual(cells[0])
+        expect(occupant.items.has(sword)).toBe(true)
+        expect(scene.bag).toEqual([])
+        expect(ghost.scene).toBeUndefined()
+        expect(team.bench.characters.map((dto) => dto.id)).toEqual(["incoming"])
+        expect(persisted(scene).board.map((dto) => dto.id)).toEqual(saved.board.map((dto) => dto.id))
+        expect(persistedItemCount(scene, "sword")).toBe(1)
     })
 
     it("restores the occupant with its equipment and keeps the bench untouched when joining fails", () => {
@@ -289,6 +341,55 @@ describe("entering from the bench onto an occupied cell", () => {
 
         expect(team.maxBoardWith({ adding: incoming as never, removing: top as never })).toBe(calculateMaxCharactersInBoard(1))
         expect(team.maxBoardWith({ adding: incoming as never })).toBe(calculateMaxCharactersInBoard(3))
+    })
+})
+
+describe("sell, rebuy and automatic merge", () => {
+    it("ends with one leveled unit on a unique allowed cell, donors gone and the result persisted", () => {
+        const offers: StoreItem[] = [
+            { character: dtoFor("copy-a", "dracula"), cost: 1, sold: false },
+            { character: dtoFor("copy-b", "dracula"), cost: 1, sold: false },
+        ]
+        const { scene, team } = setup(offers)
+        registry.load.mockImplementation((dto: CharacterDto) => makeUnit(scene, { id: dto.id, name: dto.name, level: dto.level }))
+        const sword = item("sword")
+        const first = addToBoard(team, makeUnit(scene, { id: "first", name: "dracula", cell: 0 }))
+        const sold = addToBoard(team, makeUnit(scene, { id: "sold", name: "dracula", cell: 1, items: [sword] }))
+
+        // Sell one copy: its item returns to the backpack once.
+        team.store.sell(sold as never)
+        expect(team.contains(sold as never)).toBe(false)
+        expect(scene.bag).toEqual([sword])
+
+        // Rebuy a copy: it is summoned automatically while there is room.
+        expect(team.getMaxBoardCharacters()).toBeGreaterThan(team.countActive())
+        team.store.buy(team.store.items[0])
+        expect(team.getChildren().map((unit) => unit.id)).toEqual(["first", "copy-a"])
+
+        // Buying the third copy summons it and starts the merge animation.
+        team.store.buy(team.store.items[1])
+        flushTweens(scene)
+
+        const units = team.getChildren()
+        expect(units).toHaveLength(1)
+        const [keeper] = units
+        expect(keeper.level).toBeGreaterThan(1)
+        expect(keeper.merging).toBe(false)
+        const keeperCell = worldToCell(geometry, keeper.boardX, keeper.boardY)
+        expect(keeperCell && cells.some((cell) => cell.col === keeperCell.col && cell.row === keeperCell.row)).toBe(true)
+
+        const donors = [first, ...registry.load.mock.results.map((result) => result.value as Fake)].filter((unit) => unit !== (keeper as unknown))
+        expect(donors).toHaveLength(2)
+        for (const donor of donors) {
+            expect(team.contains(donor as never)).toBe(false)
+            expect(donor.scene).toBeUndefined()
+        }
+
+        const state = persisted(scene)
+        expect(state.board).toHaveLength(1)
+        expect(state.board[0]).toMatchObject({ id: keeper.id, level: keeper.level })
+        expect(state.bench).toEqual([])
+        expect(persistedItemCount(scene, "sword")).toBe(1)
     })
 })
 
