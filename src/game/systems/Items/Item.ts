@@ -358,6 +358,9 @@ export class Item {
             const pointerPosition: PointerPosition = this.scene.grid.pointerToClient(pointer)
             EventBus.emit("item-tooltip", mergeResult, pointerPosition)
             this.emittingMerge = true
+        } else if (this.emittingMerge) {
+            // This target would not combine: drop the preview left by the previous one.
+            this.resetTooltip()
         }
     }
 

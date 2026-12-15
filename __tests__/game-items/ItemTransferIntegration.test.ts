@@ -383,6 +383,34 @@ describe("item transfers through the real equipment adapters", () => {
         }
     })
 
+    it("clears the preview when the pointer moves from a valid target straight to a refused one", () => {
+        const world = createWorld()
+        const emitted: (string | null)[] = []
+        const onTooltip = (item: Item | null) => emitted.push(item ? item.key : null)
+        EventBus.on("item-tooltip", onTooltip)
+
+        try {
+            const a = world.spawn("a", "gloves")
+            const c = world.spawn("c", "gloves")
+            const b = world.spawn("b", "gloves", "deathblade")
+            const gloves = itemOf(a, "gloves")
+            const resultKey = ItemRegistry.getCombinationResult([gloves, itemOf(c, "gloves")])
+
+            world.drag(gloves)
+            world.move(gloves, world.pointerAt(c), 0, 0)
+            expect(emitted.at(-1)).toBe(resultKey)
+
+            world.move(gloves, world.pointerAt(b), 0, 0)
+            expect(emitted.at(-1)).not.toBe(resultKey)
+            expect(emitted.at(-1)).toBe(gloves.key)
+
+            world.drop(gloves, world.pointerAt(b))
+            expect(gloves.user).toBe(a)
+        } finally {
+            EventBus.off("item-tooltip", onTooltip)
+        }
+    })
+
     it("returns an item refused by a full target to its character", () => {
         const world = createWorld()
         const a = world.spawn("a", "rod")
