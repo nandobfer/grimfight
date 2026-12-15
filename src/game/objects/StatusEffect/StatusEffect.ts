@@ -1,5 +1,7 @@
 import type { Creature } from "../../creature/Creature"
 
+import { periodicTickOffsets } from "../../tools/PeriodicTicks"
+
 export interface StatusEffectParams {
     target: Creature
     user: Creature
@@ -40,16 +42,59 @@ export class StatusEffect {
         }
     }
 
+    /**
+     * Advance the effect by the combat (simulated) delta of the frame. Periodic work for
+     * the part of the frame that still fits in the effect's lifetime runs first, each pulse at
+     * its own instant; the expiration comes after it.
+     */
     update(delta: number) {
         if (!this.active) return
 
-        this.totalTimePassed += delta
-        if (this.totalTimePassed >= this.duration) {
+        const safeDelta = Number.isFinite(delta) && delta > 0 ? delta : 0
+        const frameStart = this.totalTimePassed
+        const activeDelta = Math.max(0, Math.min(safeDelta, this.duration - frameStart))
+
+        this.advance(activeDelta)
+        this.totalTimePassed = frameStart + safeDelta
+
+        // A pulse may have ended the effect already (for example by killing the target).
+        if (this.active && this.totalTimePassed >= this.duration) {
             this.expire()
-            return
         }
     }
 
+    /** Whether periodic work may still run this frame. */
+    protected get canPulse(): boolean {
+        return this.active && this.target.active !== false
+    }
+
+    /** Periodic work over the part of the frame that still fits in the effect's lifetime. */
+    protected advance(_activeDeltaMs: number): void {}
+
+    /**
+     * Runs the pulses of the frame (see `periodicTickOffsets`), keeping the leftover time. While
+     * a pulse runs, `totalTimePassed` is the instant it falls on. A pulse that would land on or
+     * after the expiration belongs to an effect that already ended, and so do the pulses that
+     * follow one that ends the effect (for example by killing the target).
+     *
+     * @returns the time left over after the pulses, to carry into the next frame.
+     */
+    protected runPulses(accumulatedMs: number, activeDeltaMs: number, periodMs: number, onPulse: () => void): number {
+        const { offsetsMs, remainderMs } = periodicTickOffsets(accumulatedMs, activeDeltaMs, periodMs)
+        const frameStart = this.totalTimePassed
+
+        for (const offset of offsetsMs) {
+            if (!this.canPulse) break
+            const instant = frameStart + offset
+            if (instant >= this.duration) break
+            this.totalTimePassed = instant
+            onPulse()
+        }
+
+        return remainderMs
+    }
+
+    /** Idempotent: the expiration callbacks run once however many paths end the effect. */
     expire() {
         if (!this.active) return
         this.active = false

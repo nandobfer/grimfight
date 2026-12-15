@@ -119,6 +119,16 @@ class StubSprite extends StubBase {
     }
 }
 
+/** Image keeps the numeric state FX tweens read and write (e.g. Creature.onDieFx fades its blood pool in). */
+class StubImage extends StubSprite {
+    alpha = 1
+
+    setAlpha(value: number) {
+        this.alpha = value
+        return this
+    }
+}
+
 class StubGroup extends StubBase {
     private children: unknown[] = []
     runChildUpdate = false
@@ -144,6 +154,13 @@ class StubGroup extends StubBase {
     getLength() {
         return this.children.length
     }
+    /** Phaser 3.90 Group.preUpdate: active children update with the time and delta the group receives. */
+    preUpdate(time: number, delta: number) {
+        if (!this.runChildUpdate || this.children.length === 0) return
+        for (const item of this.children.slice() as { active: boolean; update(time: number, delta: number): void }[]) {
+            if (item.active) item.update(time, delta)
+        }
+    }
 }
 
 class StubVector2 {
@@ -155,6 +172,7 @@ const between = (min: number, max: number) => (min + max) / 2
 const knownMembers: Record<string, unknown> = {
     "Physics.Arcade.Sprite": StubSprite,
     "GameObjects.Sprite": StubSprite,
+    "GameObjects.Image": StubImage,
     "GameObjects.Group": StubGroup,
     "Events.EventEmitter": EventEmitter,
     Math: {
@@ -174,6 +192,19 @@ const knownMembers: Record<string, unknown> = {
     },
     "Utils.String.UUID": () => `uuid-${Math.random().toString(36).slice(2)}`,
     BlendModes: { ADD: 1, NORMAL: 0, MULTIPLY: 2, SCREEN: 3 },
+    // Event-name constants: Phaser's values are the key lowercased without underscores
+    // (PRE_UPDATE -> "preupdate", PAUSE -> "pause"), so real emitters can use them.
+    "Scenes.Events": eventNames(),
+    "Core.Events": eventNames(),
+}
+
+function eventNames(): unknown {
+    return new Proxy(
+        {},
+        {
+            get: (_target, key) => (typeof key === "symbol" || skippedKeys.has(key) ? undefined : String(key).toLowerCase().replace(/_/g, "")),
+        }
+    )
 }
 
 function namespace(path: string): unknown {

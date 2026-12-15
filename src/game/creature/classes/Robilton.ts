@@ -1,4 +1,5 @@
 import { Game } from "../../scenes/Game"
+import { combatDelta, combatNow } from "../../systems/CombatClock"
 import { Projectile } from "../../objects/Projectile/Projectile"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
@@ -410,7 +411,8 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
             }
 
             trail.unshift({ x: hitbox.x, y: hitbox.y, age: 0 })
-            for (const point of trail) point.age += delta
+            const combatFrameDelta = combatDelta(this.scene, delta)
+            for (const point of trail) point.age += combatFrameDelta
             while (trail.length > 12 || trail[trail.length - 1]?.age > 280) trail.pop()
             this.drawNeutronProjectile(graphic, hitbox.x, hitbox.y, starRadius, trail)
         }
@@ -549,13 +551,16 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         const graphic = this.scene.add.graphics().setDepth(this.depth + 12).setBlendMode(Phaser.BlendModes.ADD)
         const radius = calculateRobiltonBlackHoleRadius(this.abilityPower)
         const pullStrength = calculateRobiltonBlackHolePullStrength(this.abilityPower)
-        const startedAt = this.scene.time.now
+        const startedAt = combatNow(this.scene, this.scene.time.now)
         let cleaned = false
         let timer: Phaser.Time.TimerEvent | undefined
 
         this.trackRoundFx(graphic)
 
-        const updateBlackHole = (time: number, delta: number) => {
+        const updateBlackHole = (rawTime: number, rawDelta: number) => {
+            // Same clock as the black hole's lifespan timer: both follow the game speed.
+            const time = combatNow(this.scene, rawTime)
+            const delta = combatDelta(this.scene, rawDelta)
             const progress = Phaser.Math.Clamp((time - startedAt) / ROBILTON_BLACK_HOLE_DURATION_MS, 0, 1)
             this.pullEnemiesToBlackHole(x, y, pullStrength, delta)
             this.pullProjectilesToBlackHole(x, y, pullStrength, delta)

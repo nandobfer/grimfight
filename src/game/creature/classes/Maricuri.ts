@@ -1,5 +1,7 @@
 import { Dot } from "../../objects/StatusEffect/Dot"
 import { Game } from "../../scenes/Game"
+import { combatDelta, combatNow } from "../../systems/CombatClock"
+import { consumePeriodicTicks } from "../../tools/PeriodicTicks"
 import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
 import { Character } from "../character/Character"
@@ -66,12 +68,13 @@ class MaricuriFlaskThrow {
     private readonly onOwnerDestroy = () => this.cleanup()
     private readonly onRoundStateChange = () => this.cleanup()
 
-    private readonly update = (_time: number, delta: number) => {
+    private readonly update = (_time: number, rawDelta: number) => {
         if (this.cleaned || !this.graphic.active || this.owner.scene.state !== "fighting") {
             this.cleanup()
             return
         }
 
+        const delta = combatDelta(this.scene, rawDelta)
         this.elapsed += delta
         this.advance(delta)
         if (this.cleaned) return
@@ -219,21 +222,25 @@ class MaricuriGasCloud {
     private readonly onOwnerDestroy = () => this.cleanup()
     private readonly onRoundStateChange = () => this.cleanup()
 
-    private readonly update = (time: number, delta: number) => {
+    private readonly update = (time: number, rawDelta: number) => {
         if (this.cleaned || !this.graphic.active || this.owner.scene.state !== "fighting") {
             this.cleanup()
             return
         }
 
+        const delta = combatDelta(this.scene, rawDelta)
+        // Pulses that fit before the cloud expires still happen in its last frame.
+        const activeDelta = Math.max(0, Math.min(delta, this.config.cloudDurationMs - this.age))
         this.age += delta
+        this.applyDamage(activeDelta)
+        if (this.cleaned) return
+
         if (this.age >= this.config.cloudDurationMs) {
             this.cleanup()
             return
         }
 
-        this.damageElapsed += delta
-        this.applyDamage()
-        this.draw(time)
+        this.draw(combatNow(this.scene, time))
     }
 
     constructor(
@@ -253,7 +260,7 @@ class MaricuriGasCloud {
 
         // First application happens on the first tick after the cloud appears.
         this.damageElapsed = this.config.cloudTickRateMs
-        this.draw(scene.time.now)
+        this.draw(combatNow(scene, scene.time.now))
     }
 
     cleanup(): void {
@@ -268,10 +275,16 @@ class MaricuriGasCloud {
         this.onCleanup()
     }
 
-    private applyDamage(): void {
-        if (this.damageElapsed < this.config.cloudTickRateMs) return
-        this.damageElapsed %= this.config.cloudTickRateMs
+    private applyDamage(delta: number): void {
+        const { ticks, remainderMs } = consumePeriodicTicks(this.damageElapsed, delta, this.config.cloudTickRateMs)
+        this.damageElapsed = remainderMs
 
+        for (let pulse = 0; pulse < ticks; pulse++) {
+            this.applyDamagePulse()
+        }
+    }
+
+    private applyDamagePulse(): void {
         for (const enemy of this.owner.getValidEnemies()) {
             if (Phaser.Math.Distance.Between(this.x, this.y, enemy.x, enemy.y) > this.config.radius) continue
 

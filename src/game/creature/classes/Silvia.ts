@@ -1,4 +1,5 @@
 import { Game } from "../../scenes/Game"
+import { combatDelta, combatNow } from "../../systems/CombatClock"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import type { Direction } from "../Creature"
@@ -217,7 +218,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
             this.createChainState(-1, target),
             this.createChainState(1, target),
         ]
-        const startedAt = this.scene.time.now
+        const startedAt = combatNow(this.scene, this.scene.time.now)
         let cleaned = false
         let lifespanTimer: Phaser.Time.TimerEvent | undefined
 
@@ -238,7 +239,9 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
             }
             cleanup()
         }
-        const updateChains = (time: number, delta: number) => {
+        const updateChains = (rawTime: number, rawDelta: number) => {
+            const time = combatNow(this.scene, rawTime)
+            const delta = combatDelta(this.scene, rawDelta)
             if (!graphic.active || !this.active || !target.active || this.scene.state !== "fighting") {
                 cleanup()
                 return

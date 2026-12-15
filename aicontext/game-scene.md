@@ -9,11 +9,11 @@ Iniciar uma nova run limpa apenas as chaves locais da sessão atual, preservando
 
 O menu in-game pode emitir `quit-to-menu` pelo `EventBus`. Antes de sair, a cena salva o progresso atual e, quando está em `idle`, também persiste a composição atual do jogador. Ao voltar para o menu principal, o React desmonta a instância Phaser; ao continuar, uma nova instância é criada e a cena carrega o estado local existente.
 
-Componentes de UI que precisam de estado da cena atual devem receber a instância ativa de `Game` em vez de solicitar dados por eventos globais genéricos. O `Recount`, por exemplo, inicializa o medidor diretamente pelo `DamageChart` da `playerTeam` atual para evitar que listeners de cenas destruídas respondam após sair e entrar novamente no jogo.
+Componentes de UI que precisam de estado da cena atual devem receber a instância ativa de `Game` em vez de solicitar dados por eventos globais genéricos. O `Recount`, por exemplo, assina diretamente o `DamageChart` da `playerTeam` atual (via `useSceneStore`, que troca de store em `game-ready`) para evitar que listeners de cenas destruídas respondam após sair e entrar novamente no jogo. Ver `ui-recount.md`.
 
 ### State And Round Lifecycle
 A cena transita entre dois estados globais (`GameState`): `idle` e `fighting`. No estado `idle`, o jogador prepara a equipe e itens. `startRound` inicia o combate chamando reset nos times e alterando o estado para `fighting`. 
-O término de um round utiliza `endRoundSoon`, que defere a resolução de vitória ou derrota para evitar inconsistências durante a iteração de update de atores.
+O término de um round utiliza `endRoundSoon`, que defere a resolução de vitória ou derrota para evitar inconsistências durante a iteração de update de atores. A resolução diferida publica primeiro os totais finais do Recount (`damageChart.flush()`), já com tudo o que a ação letal registrou ao retornar; `startRound` zera o medidor (`damageChart.reset()`) antes de entrar em `fighting`, e o game over não o zera.
 
 ### Battle Ending Cleanup
 Todo encerramento de batalha passa por `disposeRoundResources`, chamado por `clearFloor` e `resetFloor`: vitória, derrota, fim de partida, reinício pelo menu de debug e reconstrução do soak. Ele é idempotente e, nessa ordem, expira os status effects de todas as criaturas dos dois times (invocações incluídas, vivas ou mortas), cancela os timers de combate da rodada e destrói `projectiles` e `perRoundFx`. Em `clearFloor` os status expiram antes de os inimigos serem destruídos, e os grupos são varridos depois, pegando FX criados pela própria destruição. Na derrota, poças de sangue e gráficos da rodada perdida também somem.
@@ -32,6 +32,19 @@ A velocidade efetiva combina a velocidade manual de debug (`setManualGameSpeed`)
 A leitura do cronometro e desenhada pela propria cena Phaser: o HUD acompanha o estado do `BattleTimer` e projeta o tempo restante ou o multiplicador de overtime em um texto, sem overlay React e sem emissao de eventos por segundo. O cronometro e um estado transitorio: nao entra na persistencia local.
 
 O HUD e criado junto do controlador, atualizado durante o combate, ocultado fora dele e destruido no cleanup da cena. A cena nao recria o HUD a cada round.
+
+O cronometro conta tempo real de combate: recebe o delta do quadro sem a escala de velocidade, de modo que a velocidade manual de debug nao antecipa o overtime.
+
+### Combat Clock
+A cena e dona de um `CombatClock` (Phaser-free, em `src/game/systems/CombatClock.ts`), a unica fonte de tempo simulado das regras por quadro. No inicio de cada quadro, em `PRE_UPDATE`, a cena avanca o relogio com o mesmo delta suavizado que o Phaser entrega aos proprios sistemas, multiplicado pela velocidade efetiva. O relogio nao aplica limite proprio ao delta, para nao se separar dos timers e da fisica.
+
+`setGameSpeed` continua escalando timers da cena, fisica Arcade, tweens, animacoes e emissores de particulas pelo Phaser, e repassa a mesma velocidade ao relogio. A troca vale a partir do quadro seguinte para todos esses sistemas. Nada e escalado duas vezes: o que o Phaser ja escala continua com ele, e as regras que integram tempo por conta propria leem o relogio em vez do delta bruto.
+
+Leem o relogio: `CreatureGroup.preUpdate`, que repassa o tempo e o delta simulados a todas as criaturas e minions (regeneracao de recursos, status effects, canalizacoes e overrides de `update`), e os ouvintes de `update` de habilidades e efeitos, que ignoram o delta do Phaser e usam `combatDelta`/`combatNow`. Recargas e progressos medidos por instante usam `combatNow`, nunca `scene.time.now`, que e o relogio real do loop e continua andando durante a pausa.
+
+Ao trocar a velocidade, a fracao de passo pendente da fisica Arcade (guardada em tempo real) e convertida para manter o mesmo tempo simulado (`applyPhysicsTimeScale`, em `src/game/systems/PhysicsSpeedTransition.ts`); sem isso, o tempo ja contado pelo relogio na velocidade antiga seria reexecutado na nova e os corpos se adiantariam. `setGameSpeed` nao toca a fisica na hora: guarda a nova escala e a cena a aplica, junto com a conversao, no `PRE_UPDATE` do quadro seguinte, a mesma fronteira em que o relogio de combate passa a usar a nova velocidade. Assim uma troca disparada dentro de `World.update` (por exemplo, um golpe letal em colisao que encerra a batalha e restaura a velocidade manual) nao altera o acumulador que o Arcade ainda esta consumindo com o passo que ja leu.
+
+Com o jogo pausado nao ha quadro, entao o relogio nao avanca e nenhuma recarga, pulso ou expiracao consome tempo. O gerenciador de tweens mede o proprio tempo pelo relogio de parede; a cena escuta a retomada do jogo e a volta da aba (`TweenClockResync`, em `src/game/systems/Performance/`) e, ao retomar, desloca as referencias de tempo dele pelo intervalo suspenso, para que um tween de combate (como um dash que aplica dano ao terminar) nao consuma a pausa. A escala de velocidade dos tweens nao e tocada. O relogio e reiniciado ao recriar a cena e seu ouvinte e removido no shutdown ou destroy da cena, nao em `disposeSceneBindings`, porque as criaturas ainda atualizam ate a cena sair.
 
 ### Fast Victory Reward
 Vencer antes do tempo concede um bonus de ouro sobre a recompensa normal do floor. O calculo fica em helpers puros (`floorReward`), e `PlayerTeam.grantFloorReward` recebe se a vitoria foi rapida. Vidas extras de floors de boss, loot e a consolacao de derrota nao sao afetados pelo bonus.
