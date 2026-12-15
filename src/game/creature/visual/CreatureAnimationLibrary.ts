@@ -32,8 +32,13 @@ export function creatureAnimationKey(identifier: string, action: string, directi
     return `${identifier}-${action}-${direction}`
 }
 
-/** Signatures of the animations this library registered, per animation manager (game). */
-const registered = new WeakMap<object, Map<string, string>>()
+interface RegisteredAnimation {
+    animation: Phaser.Animations.Animation
+    signature: string
+}
+
+/** Animations this library registered (instance and signature), per animation manager (game). */
+const registered = new WeakMap<object, Map<string, RegisteredAnimation>>()
 
 function signature(frames: readonly CreatureAnimationFrame[], frameRate: number, repeat: number, yoyo: boolean): string {
     return JSON.stringify({
@@ -74,10 +79,12 @@ export function ensureCreatureAnimation(manager: CreatureAnimationManager, confi
 
     if (manager.exists(config.key)) {
         const existing = manager.get(config.key)
-        // Registered here: compare with what was asked (missing textures shorten the frames).
-        // Created elsewhere (FX, another game build): compare with the live definition.
-        if ((recorded ?? animationSignature(existing)) !== expected) throw conflict(config.key)
-        known.set(config.key, expected)
+        // The same instance this library registered: compare with what was asked then
+        // (missing textures shorten the live frames). Any other instance under the key (created
+        // elsewhere, or replaced after a removal): compare with the live definition itself.
+        const signature = recorded?.animation === existing ? recorded.signature : animationSignature(existing)
+        if (signature !== expected) throw conflict(config.key)
+        known.set(config.key, { animation: existing, signature: expected })
         return existing
     }
 
@@ -90,6 +97,6 @@ export function ensureCreatureAnimation(manager: CreatureAnimationManager, confi
     })
     if (!animation) throw conflict(config.key)
 
-    known.set(config.key, expected)
+    known.set(config.key, { animation, signature: expected })
     return animation
 }

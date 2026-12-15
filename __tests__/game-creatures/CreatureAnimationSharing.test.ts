@@ -24,6 +24,8 @@ import { Game } from "../../src/game/scenes/Game"
 import type { Creature } from "../../src/game/creature/Creature"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
+import { EvilFanatic } from "../../src/game/creature/monsters/EvilFanatic"
+import { Mantis } from "../../src/game/creature/monsters/Mantis"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { createCreatureScene } from "../support/creatureWorld"
 import type { FakeAnimationManager } from "../support/fakeAnimationManager"
@@ -84,7 +86,7 @@ describe("copies of a visual share its animation definitions", () => {
         expect(anims.createCalls).toBe(afterFirstWave)
     })
 
-    it("special variants keep their own keys (Helyna forms, Statikk/Freud/Arthas/Lalatina attacks, slime, Ragnarok monsters)", () => {
+    it("special variants keep their own keys (Helyna forms, Statikk/Freud/Arthas/Lalatina attacks, slime, monster attack alias)", () => {
         const { scene, anims } = createCreatureScene()
         for (const name of ["helyna", "statikk", "freud", "arthas", "lalatina"]) CharacterRegistry.create(name, scene, name)
         for (const name of ["slime", "demonic", "skeleton_pyromancer"]) MonsterRegistry.create(name, scene)
@@ -99,8 +101,53 @@ describe("copies of a visual share its animation definitions", () => {
         expect(anims.get(creatureAnimationKey("freud", "attacking1", "down")).frames[0].textureKey).toBe("freud_attacking")
         expect(anims.get(creatureAnimationKey("arthas", "attacking", "down")).frames[0].textureKey).toBe("arthas_attacking")
         expect(anims.get(creatureAnimationKey("lalatina", "attacking", "down")).frames[0].textureKey).toBe("lalatina_attacking")
-        expect(anims.get(creatureAnimationKey("demonic", "attacking", "right")).yoyo).toBe(false)
         expect(anims.exists(creatureAnimationKey("skeleton_pyromancer", "attacking", "down"))).toBe(true)
+    })
+
+    // Mantis and EvilFanatic are the RagnarokMonster subclasses; they are built here directly
+    // (their registration stays commented out, so they never join the encounter pool).
+    it.each([
+        ["mantis", (scene: Game) => new Mantis(scene), [["idle", 9, true], ["walking", 9, false], ["attacking", 9, false]]],
+        ["evil_fanatic", (scene: Game) => new EvilFanatic(scene), [["idle", 7, true], ["walking", 7, false], ["attacking1", 7, false]]],
+    ] as const)("Ragnarok %s: paired directions, yoyo and shared definitions", (name, build, actions) => {
+        const { scene, anims } = createCreatureScene()
+
+        build(scene)
+        const afterFirst = anims.createCalls
+        build(scene)
+
+        expect(afterFirst).toBeGreaterThan(0)
+        expect(anims.createCalls).toBe(afterFirst)
+        for (const [action, totalFramesPerRow, yoyo] of actions) {
+            const frames = (direction: string) => anims.get(creatureAnimationKey(name, action, direction)).frames
+            // Each spritesheet row serves a pair of directions (flipped at runtime).
+            expect(frames("right")).toEqual(frames("down"))
+            expect(frames("left")).toEqual(frames("up"))
+            expect(Number(frames("up")[0].textureFrame)).toBe(Number(frames("down")[0].textureFrame) + totalFramesPerRow)
+            for (const direction of directions) expect(anims.get(creatureAnimationKey(name, action, direction)).yoyo).toBe(yoyo)
+        }
+    })
+
+    it("after a scene restart, new creatures reuse the game-wide definitions and keep playing them", () => {
+        // Phaser hands every scene the game's AnimationManager: a restart keeps it.
+        const { scene: before, anims } = createCreatureScene()
+        const veterans = [MonsterRegistry.create("skeleton", before), CharacterRegistry.create(characters[0], before, "veteran")]
+        const definitions = snapshot(anims)
+        const created = anims.createCalls
+        for (const creature of veterans) creature.destroy()
+
+        const { scene: after } = createCreatureScene({ anims })
+        const fresh = MonsterRegistry.create("skeleton", after)
+        CharacterRegistry.create(characters[0], after, "fresh")
+        const plays = observePlays(fresh)
+        const key = creatureAnimationKey("skeleton", "attacking1", "down")
+        fresh.onAnimationFrame(key, 1, () => undefined)
+
+        expect(anims.createCalls).toBe(created)
+        expect(snapshot(anims)).toEqual(definitions)
+        expect(plays).toHaveLength(1)
+        expect(plays[0].key).toBe(key)
+        expect(plays[0].frameRate).toBe(anims.get(key).frames.length * fresh.getAttackingSpeed())
     })
 
     it("destroying one copy keeps the definitions for the others", () => {

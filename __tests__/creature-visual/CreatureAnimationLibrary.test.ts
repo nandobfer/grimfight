@@ -83,6 +83,32 @@ describe("shared creature animations", () => {
         expect(inNewGame).not.toBe(before)
     })
 
+    it("detects a key replaced by another system after a removal, instead of trusting the old signature", () => {
+        const manager = new FakeAnimationManager()
+        walking(manager)
+        manager.remove("nala-walking-down")
+        manager.create({ key: "nala-walking-down", frames: [{ key: "fx", frame: 3 }], frameRate: 10, repeat: -1 })
+
+        expect(() => walking(manager)).toThrow(/different configuration/)
+    })
+
+    it("accepts a compatible replacement after a removal and hands out the live instance", () => {
+        const manager = new FakeAnimationManager()
+        const original = walking(manager)
+        manager.remove("nala-walking-down")
+        manager.create({
+            key: "nala-walking-down",
+            frames: manager.generateFrameNumbers("nala", { start: 36, end: 44 }),
+            frameRate: 10,
+            repeat: -1,
+        })
+
+        const current = walking(manager)
+
+        expect(current).not.toBe(original)
+        expect(current).toBe(manager.get("nala-walking-down"))
+    })
+
     it("recreates a definition that was removed from the manager", () => {
         const manager = new FakeAnimationManager()
         walking(manager)

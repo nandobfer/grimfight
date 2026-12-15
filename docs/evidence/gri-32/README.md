@@ -27,18 +27,18 @@ O mesmo script rodou de novo depois de cada etapa: perfil estático, descriçõe
 
 | Teste | O que garante |
 | --- | --- |
-| `creature-visual/CreatureAnimationLibrary.test.ts` | Uma criação por chave; a mesma chave com outra configuração lança erro; uma chave criada por outro sistema com configuração diferente é recusada; variantes ganham chaves próprias; reinício de cena reaproveita, jogo novo registra de novo e definição removida é recriada. As definições Procedural e Atlas registram no gerenciador global. |
-| `game-creatures/CreatureAnimationSharing.test.ts` | Para **cada** personagem e monstro registrado (PNG, SVG, procedural e Ragnarok), construir mais cópias não cria mais definições; todas as criaturas cabem num mesmo jogo sem conflito de chave. Variantes especiais (formas da Helyna, ataques de Statikk, Freud, Arthas e Lalatina, slime, Ragnarok) mantêm chaves próprias. Destruir uma cópia não remove definições. Duas cópias tocam o mesmo ataque com velocidades diferentes sem alterar a definição compartilhada, e cada cópia recebe só os próprios eventos de animação. Animação ausente não deixa a unidade presa atacando. |
+| `creature-visual/CreatureAnimationLibrary.test.ts` | Uma criação por chave; a mesma chave com outra configuração lança erro; uma chave criada por outro sistema com configuração diferente é recusada, inclusive quando substitui, depois de uma remoção, uma definição que a biblioteca registrou (a assinatura guardada vale só para a mesma instância); variantes ganham chaves próprias; jogo novo registra de novo e definição removida é recriada. As definições Procedural e Atlas registram no gerenciador global. |
+| `game-creatures/CreatureAnimationSharing.test.ts` | Para **cada** personagem e monstro registrado (PNG, SVG e procedural), construir mais cópias não cria mais definições; todas as criaturas cabem num mesmo jogo sem conflito de chave. Variantes especiais (formas da Helyna, ataques de Statikk, Freud, Arthas e Lalatina, slime, alias `attacking` dos monstros) mantêm chaves próprias. Os monstros Ragnarok (Mantis e EvilFanatic, as únicas subclasses de `RagnarokMonster`; o registro deles segue comentado, então são construídos direto no teste) usam uma linha da folha para cada par de direções, mantêm o yoyo do idle e reaproveitam as definições. Depois de um reinício de cena (nova cena com o mesmo gerenciador de animações do jogo, como o Phaser faz), as criaturas novas reaproveitam as definições sem recriá-las e tocam o ataque compartilhado com a própria velocidade. Destruir uma cópia não remove definições. Duas cópias tocam o mesmo ataque com velocidades diferentes sem alterar a definição compartilhada, e cada cópia recebe só os próprios eventos de animação. Animação ausente não deixa a unidade presa atacando. |
 | `game-creatures/CreatureDataContracts.test.ts` | Nenhum `anims.create(` em `src/game/creature` fora da biblioteca e nenhuma alteração de `frameRate`/`repeat`/`duration` em animação compartilhada. |
 
 ## 3. Formatos, reinício de cena e fluxos de jogo
 
-- **PNG, SVG, procedural e Ragnarok:** cobertos pelos testes acima com todas as criaturas registradas.
+- **PNG, SVG e procedural:** cobertos pelos testes acima com todas as criaturas registradas. **Ragnarok:** coberto pelo teste dedicado de Mantis e EvilFanatic, já que nenhum monstro registrado estende `RagnarokMonster` (Demonic estende `Monster`).
 - **Atlas:** nenhuma criatura registrada usa Atlas hoje; o formato é coberto pelo teste unitário da biblioteca com um JSON de atlas falso.
-- **Reinício de cena:** o gerenciador de animações é do jogo e sobrevive ao reinício de cena. A biblioteca reaproveita a definição registrada e recria uma definição removida (teste da biblioteca).
+- **Reinício de cena:** no Phaser, `scene.anims` é o `AnimationManager` do jogo (`Phaser.Game#anims`), que sobrevive a `scene.restart()`. O teste de compartilhamento reproduz o reinício: destrói as criaturas da cena anterior, cria uma cena nova com o mesmo gerenciador e confirma que as criaturas novas tocam as animações sem recriar definições.
 - **Compra, fusão e montagem de encontro:** a suíte completa continua verde, incluindo os fluxos reais de `PlayerTeam`, `Bench` e `CharacterStore` (`PlayerTeamBenchFlows`) e de combate (`DranhoCombatFlow`, `ItemTransferIntegration`).
 
-Resultado final: `pnpm test` com 98 arquivos e 1652 testes, todos passando. `tsc --noEmit` não tem nenhum erro novo em relação à `main`.
+Resultado final: `pnpm test` com 98 arquivos e 1657 testes, todos passando. `tsc --noEmit` não tem nenhum erro novo em relação à `main`.
 
 ## Pendência: validação manual na prévia
 
@@ -46,7 +46,7 @@ O ambiente desta implementação não tinha navegador, então a conferência vis
 
 1. **Loja:** sortear várias vezes; comprar; fundir no tabuleiro e no banco. Conferir tooltip, custo e nível.
 2. **Encontros:** avançar andares, incluindo um andar de boss (múltiplo de 10).
-3. **Criaturas:** personagem PNG (mordred), personagem SVG (nala), monstros PNG e Ragnarok (demonic) e o slime procedural com divisão em clones.
+3. **Criaturas:** personagem PNG (mordred), personagem SVG (nala), monstros PNG (por exemplo demonic e skeleton_archer) e o slime procedural com divisão em clones. Nenhum monstro Ragnarok está registrado no jogo; esse caminho é coberto só pelo teste automatizado.
 4. **Animações especiais:** Statikk, Freud, Arthas e Lalatina; formas da Helyna; esqueletos do Necromancer invocados em sequência.
-5. **Reinício:** reset pelo menu de debug ou fim de jogo e nova partida; as animações continuam tocando.
+5. **Reinício real de cena:** o reset do menu de debug e o fim de jogo (`gameOver`) reconstroem o andar na mesma cena e **não** reiniciam a cena. Para exercitar `scene.restart()`, rode um soak curto no painel de performance do menu de debug (por exemplo `rounds = 2`, **start** em idle). Ao concluir ou cancelar, o soak chama `GameSoakPort.reloadScene()` → `scene.restart()`. Depois do reinício, confira que personagens e monstros andam, atacam e conjuram, que a loja e o banco continuam funcionando e que o console não mostra `Missing creature animation` nem erro de chave de animação.
 6. **Velocidade:** o overtime acelera as animações de todas as cópias.

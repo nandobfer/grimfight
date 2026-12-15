@@ -55,6 +55,12 @@ class StubBase extends EventEmitter {
         if (scene && typeof scene === "object") (this as AnyRecord).scene = scene
         return permissive(this)
     }
+
+    /** Phaser's `off(event)` without a listener removes every listener of that event. */
+    override off(event: string | symbol, listener?: (...args: unknown[]) => void): this {
+        if (!listener) return this.removeAllListeners(event)
+        return super.off(event, listener)
+    }
 }
 
 class StubSprite extends StubBase {
