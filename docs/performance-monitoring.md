@@ -177,6 +177,20 @@ the original), was identical after the soak, and a page reload in the middle of 
 soak left it untouched (no cleanup ran). The HUD showed the soak's gold (7) during the run
 and the restored gold (4), floor (2) and lives (10) after the restart.
 
+**Two tabs of the same origin** (`two-tabs.json`, script `two-tabs.mjs`, run with
+`GF_SCRIPT=two-tabs.mjs`). Tab A starts a soak; tab B (shared `localStorage`) continues the
+same run and plays a normal round, which saves. Then the soak in tab A ends, once by
+completing and once with **cancel and reload save**:
+
+| scenario | save at soak start | tab B saved | storage after the soak | tab A HUD after the soak | tab A after its next round |
+| --- | --- | --- | --- | --- | --- |
+| complete | floor 2, gold 4, lives 10 | floor 3, gold 7, lives 10 | floor 3, gold 7, lives 10 | floor 3, gold 7, lives 10 | floor 3, gold 8, lives 9 (saved) |
+| cancel | floor 3, gold 8, lives 9 | floor 3, gold 9, lives 8 | floor 3, gold 9, lives 8 | floor 3, gold 9, lives 8 | floor 3, gold 10, lives 7 (saved) |
+
+In both cases tab B's progress survives, tab A rehydrates from it, and tab A's writes work
+again after the restart. The same flow is covered in Vitest by `SoakTwoTabs.test.ts`
+(real `SoakRunner`, `GameSoakPort` and run writer over a shared storage).
+
 Persistent growth flagged by the report:
 
 | series | flagged | first → last |

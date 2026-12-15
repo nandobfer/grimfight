@@ -1,0 +1,70 @@
+{
+  "startedAt": "2026-12-15T21:55:46.400Z",
+  "complete": {
+    "atSoakStart": {
+      "floor": 2,
+      "gold": 4,
+      "lives": 10
+    },
+    "tabBSaved": {
+      "floor": 3,
+      "gold": 7,
+      "lives": 10
+    },
+    "storageAfterSoak": {
+      "floor": 3,
+      "gold": 7,
+      "lives": 10
+    },
+    "hudAfterSoak": {
+      "floor": 3,
+      "gold": 7,
+      "lives": 10
+    },
+    "tabAAfterRound": {
+      "floor": 3,
+      "gold": 8,
+      "lives": 9
+    },
+    "checks": {
+      "storageKeepsTabBProgress": true,
+      "hudShowsTabBProgress": true,
+      "tabAWritesAgain": true,
+      "tabAContinuesFromTabB": true
+    }
+  },
+  "cancel": {
+    "atSoakStart": {
+      "floor": 3,
+      "gold": 8,
+      "lives": 9
+    },
+    "tabBSaved": {
+      "floor": 3,
+      "gold": 9,
+      "lives": 8
+    },
+    "storageAfterSoak": {
+      "floor": 3,
+      "gold": 9,
+      "lives": 8
+    },
+    "hudAfterSoak": {
+      "floor": 3,
+      "gold": 9,
+      "lives": 8
+    },
+    "tabAAfterRound": {
+      "floor": 3,
+      "gold": 10,
+      "lives": 7
+    },
+    "checks": {
+      "storageKeepsTabBProgress": true,
+      "hudShowsTabBProgress": true,
+      "tabAWritesAgain": true,
+      "tabAContinuesFromTabB": true
+    }
+  },
+  "finishedAt": "2026-12-15T21:57:49.260Z"
+}
