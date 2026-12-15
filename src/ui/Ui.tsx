@@ -14,6 +14,7 @@ import { ItemTooltip } from "./ItemTooltip"
 import { ItemAnvilModal } from "./ItemAnvilModal/ItemAnvilModal"
 import { TavernDrawer } from "./Tavern/TavernDrawer"
 import { DebugMenu } from "./DebugMenu/DebugMenu"
+import { PerformancePanel } from "./DebugMenu/PerformancePanel"
 import { Menu } from "@mui/icons-material"
 
 export const Ui: React.FC = () => {
@@ -63,6 +64,8 @@ export const Ui: React.FC = () => {
                         </Box>
 
                         <GameMenu game={game} />
+
+                        <PerformancePanel game={game} />
 
                         <ItemTooltip />
                     </>

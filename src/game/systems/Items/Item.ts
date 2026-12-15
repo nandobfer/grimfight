@@ -9,6 +9,7 @@ import type { ItemDeposit } from "./ItemDeposit"
 import { ItemDragSession } from "./ItemDragSession"
 import { ItemMergePreview } from "./ItemMergePreview"
 import type { ItemMetadata } from "./ItemMetadata"
+import { bindItemSpriteLifecycle } from "./ItemSpriteLifecycle"
 
 export interface PointerPosition {
     x: number
@@ -101,8 +102,8 @@ export class Item {
 
             this.handleMouseEvents()
 
-            this.sprite.once("destroy", () => this.border?.destroy(true))
-            scene.events.once("gameover", () => this.sprite.destroy(true))
+            // Destroys the sprite on game over, and the border plus that subscription when the sprite goes.
+            bindItemSpriteLifecycle(this.sprite, scene.events, () => this.border?.destroy(true))
         }
     }
 

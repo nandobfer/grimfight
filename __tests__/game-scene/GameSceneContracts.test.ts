@@ -130,7 +130,7 @@ describe("Game Scene contracts", () => {
 
         expect(source).toContain("saveProgress()")
         expect(source).toContain("if (this.isHydratingSavedRun) return")
-        expect(source).toContain("localStorage.setItem(\"progress\"")
+        expect(source).toContain("writeRunStorage(\"progress\"")
         expect(source).toContain("loadProgress()")
         expect(source).toContain("localStorage.getItem(\"progress\"")
         expect(source).toContain("claimedItemChoiceFloors")

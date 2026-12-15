@@ -13,6 +13,8 @@ Toda subclasse de item recebe `(scene, _texture?, dataOnly = false)` e repassa `
 
 A aparência do item é alterada só por métodos do próprio `Item`: `setDragFeedback` (solto ou encaixado numa criatura, idempotente e com um único tween de borda por vez), `moveToWorldLayer` (volta à camada de item equipado, sem máscara da bolsa), `store` e `showInSlot`.
 
+O sprite do item é destruído no fim da run (`gameover` da cena). Essa inscrição é removida assim que o sprite é destruído por qualquer outro motivo (andar reconstruído, item consumido), via `bindItemSpriteLifecycle`, para que itens criados e descartados ao longo da run não acumulem listeners na cena.
+
 Itens possuem hooks de regra como `applyModifier`, `afterApplying` e `cleanup`. Qualquer item que registre listeners, timers ou efeitos persistentes deve remover esses recursos no cleanup ou quando o sprite for destruído.
 
 ### Inventory

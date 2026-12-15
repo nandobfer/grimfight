@@ -30,6 +30,8 @@ Lightweight 2D action built with Phaser + React, shipped as a static web build.
 
 (Dev only) D: toggle physics debug.
 
+(Debug) The debug menu has an optional performance monitor and a soak script for comparing sessions: [docs/performance-monitoring.md](docs/performance-monitoring.md).
+
 ## Recipes (Quick Peek)
 
 Components combine 2-by-2 into completed items. Examples:
