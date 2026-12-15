@@ -53,7 +53,10 @@ export interface DropRequest {
     occupied: boolean
     fromBench: boolean
     boardCount: number
-    maxBoard: number
+    /** Board limit if the unit is added without replacing anyone. */
+    maxBoardIfAdded: number
+    /** Board limit if the unit replaces the occupant (only used for bench drops on an occupied cell). */
+    maxBoardIfReplaced: number
 }
 
 const POSITION_TOLERANCE = 0.01
@@ -159,8 +162,12 @@ export function planDrop(request: DropRequest): DropPlan {
     if (!cell) return { kind: "reject", reason: "outside" }
 
     if (request.fromBench) {
-        if (request.occupied) return { kind: "benchOccupant", cell }
-        if (request.boardCount >= request.maxBoard) return { kind: "reject", reason: "board-full" }
+        if (request.occupied) {
+            // Same unit count, but the resulting composition may allow fewer units.
+            if (request.boardCount > request.maxBoardIfReplaced) return { kind: "reject", reason: "board-full" }
+            return { kind: "benchOccupant", cell }
+        }
+        if (request.boardCount + 1 > request.maxBoardIfAdded) return { kind: "reject", reason: "board-full" }
         return { kind: "move", cell }
     }
 

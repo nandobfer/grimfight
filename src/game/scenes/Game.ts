@@ -9,6 +9,7 @@ import { generateEncounter } from "../tools/Encounter"
 import { PlayerTeam } from "../creature/character/PlayerTeam"
 import { Character, CharacterDto } from "../creature/character/Character"
 import { toBenchDto } from "../creature/character/BenchDto"
+import { hydrateOrDiscard } from "../creature/character/CharacterHydration"
 import { RNG } from "../tools/RNG"
 import { DamageType } from "../ui/DamageNumbers"
 import { ColdHit } from "../fx/ColdHit"
@@ -303,13 +304,12 @@ export class Game extends Scene {
             if (!benchDto) return
 
             // Build a character instance WITHOUT adding to the team yet
-            let ghost: Character | undefined
+            let ghost: Character
             try {
-                ghost = CharacterRegistry.create(benchDto.name, this, benchDto.id, 0, 0)
-                ghost.loadFromDto(toBenchDto(benchDto)) // level etc.
+                // hydrateOrDiscard destroys the partial ghost itself if loading fails.
+                ghost = hydrateOrDiscard(CharacterRegistry.create(benchDto.name, this, benchDto.id, 0, 0), toBenchDto(benchDto))
             } catch (error) {
                 console.error("Error creating bench drag ghost:", error)
-                if (ghost) this.playerTeam.discardCharacter(ghost)
                 return
             }
             if (ghost.body) ghost.body.enable = false // no physics until we drop
@@ -361,26 +361,21 @@ export class Game extends Scene {
                 return
             }
 
-            const stillStored = () => Boolean(bench.getCharacter(ghost.id)) && !this.playerTeam.getById(ghost.id)
-
-            // snapCharacter validates cell and capacity before touching the board.
-            if (this.state !== "idle" || !stillStored() || !this.grid.snapCharacter(ghost, x, y, true) || !stillStored()) {
+            const stillStored = Boolean(bench.getCharacter(ghost.id)) && !this.playerTeam.getById(ghost.id)
+            // Cell and capacity of the resulting composition are validated before anything changes.
+            const drop = this.grid.planCharacterDrop(ghost, x, y, true)
+            if (this.state !== "idle" || !stillStored || drop.plan.kind === "reject") {
                 this.playerTeam.discardCharacter(ghost) // cancel: nothing on the board changes
                 return
             }
 
-            try {
-                if (ghost.body) ghost.body.enable = true
-                ghost.resetMouseEvents()
-                this.playerTeam.add(ghost) // keeps the cell confirmed by snapCharacter
-            } catch (error) {
-                console.error("Error placing bench character:", error)
-                this.playerTeam.discardCharacter(ghost)
-                return
+            if (ghost.body) ghost.body.enable = true
+            ghost.resetMouseEvents()
+            // One operation: on failure the occupant stays with its items and the bench is untouched.
+            const occupant = drop.plan.kind === "benchOccupant" ? drop.occupant : undefined
+            if (this.playerTeam.enterFromBench(ghost, this.grid.cellToCenter(drop.plan.cell.col, drop.plan.cell.row), occupant)) {
+                this.grid.updateCharacterCount()
             }
-
-            bench.remove(ghost.id)
-            this.grid.updateCharacterCount()
         }
         EventBus.on("ui-drag-end", this.onUiDragEnd)
     }
@@ -776,12 +771,12 @@ export class Game extends Scene {
                         repaired = true
                     }
                     seenIds.add(character.id)
-                    character.loadFromDto(dto)
+                    hydrateOrDiscard(character, dto)
                     this.playerTeam.add(character)
                 } catch (error) {
                     console.error("Error creating character:", error)
                     // Never leave a partial sprite behind (it would drift to the corner).
-                    if (character) this.playerTeam.discardCharacter(character)
+                    if (character?.scene) this.playerTeam.discardCharacter(character)
                 }
             }
 

@@ -266,12 +266,7 @@ export class PlayerTeam extends CreatureGroup {
     discardCharacter(character: Character) {
         const wasMember = this.contains(character)
 
-        for (const item of Array.from(character.items)) {
-            character.items.delete(item)
-            item.user = undefined
-            item.sprite.destroy(true)
-        }
-        character.destroy(true)
+        character.discard()
 
         if (wasMember) {
             this.reset()
@@ -305,10 +300,19 @@ export class PlayerTeam extends CreatureGroup {
      * and the stored DTO carries no items, so summoning it again never recreates copies.
      */
     benchCharacter(character: Character): boolean {
+        if (!this.canBench(character)) return false
+        this.storeInBench(character)
+        return true
+    }
+
+    canBench(character: Character): boolean {
         if (this.scene.state !== "idle") return false
         if (!this.contains(character) || character.merging) return false
-        if (this.bench.isFull()) return false
+        return !this.bench.isFull()
+    }
 
+    /** Body of `benchCharacter`, also used for an occupant already detached by `enterFromBench`. */
+    private storeInBench(character: Character) {
         for (const item of Array.from(character.items)) {
             if (item.temporarySource) continue
             character.unequipItem(item)
@@ -320,7 +324,57 @@ export class PlayerTeam extends CreatureGroup {
         this.saveAndEmit()
         this.scene.grid?.updateCharacterCount()
         this.bench.add(dto)
+    }
+
+    /**
+     * Board limit of the composition that would result from adding and/or removing a unit.
+     * The limit follows the highest level on the board, so replacing the top unit can lower it.
+     */
+    maxBoardWith({ adding, removing }: { adding?: Character; removing?: Character } = {}): number {
+        const levels = this.getChildren()
+            .filter((character) => character !== removing)
+            .map((character) => character.level)
+        if (adding) levels.push(adding.level)
+        return calculateMaxCharactersInBoard(levels.reduce((highest, level) => Math.max(highest, level), 0))
+    }
+
+    /**
+     * Commits a unit built from a bench DTO onto `point`, swapping with `occupant` when given.
+     * The swap is one operation: the occupant is only detached (items still equipped) until the
+     * new unit has joined; if joining fails, the new unit is discarded, the occupant comes back
+     * to its cell untouched and the bench is unchanged. Only after success does the new unit's
+     * DTO leave the bench and the occupant go through the benching path.
+     */
+    enterFromBench(character: Character, point: BoardPoint, occupant?: Character): boolean {
+        if (this.scene.state !== "idle" || (occupant && !this.canBench(occupant))) {
+            this.discardCharacter(character)
+            return false
+        }
+
+        if (occupant) this.remove(occupant)
+        character.boardX = point.x
+        character.boardY = point.y
+
+        try {
+            this.add(character)
+        } catch (error) {
+            console.error("Error placing bench character:", error)
+            this.discardCharacter(character)
+            if (occupant) this.restoreDetached(occupant)
+            return false
+        }
+
+        this.bench.remove(character.id)
+        if (occupant) this.storeInBench(occupant)
         return true
+    }
+
+    private restoreDetached(occupant: Character) {
+        try {
+            this.add(occupant)
+        } catch (error) {
+            console.error("Error restoring board character:", error)
+        }
     }
 
     isBoardFull(): boolean {

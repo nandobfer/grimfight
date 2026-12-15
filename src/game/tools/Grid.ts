@@ -7,6 +7,7 @@ import {
     BoardGeometry,
     cellToCenter as boardCellToCenter,
     confirmedCell,
+    DropPlan,
     planDrop,
     worldToCell as boardWorldToCell,
 } from "../creature/character/BoardPlacement"
@@ -173,33 +174,43 @@ export class Grid {
     }
 
     /**
-     * Validates the drop first and only then touches the board: a rejected drop changes
-     * nothing. From the bench, an occupied cell sends its occupant to the bench; on the
-     * board, an occupied cell swaps with the dragged unit's confirmed cell.
+     * Decides a drop without touching the board. For units coming from the bench, capacity is
+     * checked against the composition that would result (the board limit follows the highest
+     * level, so replacing the top unit may lower it).
      */
-    snapCharacter(character: Character, wx: number, wy: number, fromBench = false) {
+    planCharacterDrop(character: Character, wx: number, wy: number, fromBench = false): { plan: DropPlan; occupant?: Character } {
         const team = this.scene.playerTeam
         const geometry = this.geometry()
         const target = allowedCellAt(geometry, wx, wy)
-        const occupant = target ? (team.getCreatureInCell(target.col, target.row) as Character | undefined) : undefined
-        const other = occupant && occupant !== character ? occupant : undefined
+        const found = target ? (team.getCreatureInCell(target.col, target.row) as Character | undefined) : undefined
+        const occupant = found && found !== character ? found : undefined
 
         const plan = planDrop({
             geometry,
             x: wx,
             y: wy,
             previousCell: fromBench ? null : confirmedCell(geometry, character.boardX, character.boardY),
-            occupied: Boolean(other),
+            occupied: Boolean(occupant),
             fromBench,
             boardCount: team.countActive(),
-            maxBoard: this.scene.max_characters_in_board,
+            maxBoardIfAdded: fromBench ? team.maxBoardWith({ adding: character }) : this.scene.max_characters_in_board,
+            maxBoardIfReplaced: fromBench ? team.maxBoardWith({ adding: character, removing: occupant }) : this.scene.max_characters_in_board,
         })
 
-        if (plan.kind === "reject") return false
+        return { plan, occupant }
+    }
 
-        if (plan.kind === "benchOccupant" && other) {
-            if (!team.benchCharacter(other)) return false
-        }
+    /**
+     * Board drags only: validates the drop first and only then touches the board, so a
+     * rejected drop changes nothing. An occupied cell swaps with the dragged unit's confirmed
+     * cell. Units coming from the bench enter through `PlayerTeam.enterFromBench`.
+     */
+    snapCharacter(character: Character, wx: number, wy: number) {
+        const team = this.scene.playerTeam
+        const geometry = this.geometry()
+        const { plan, occupant: other } = this.planCharacterDrop(character, wx, wy)
+
+        if (plan.kind === "reject" || plan.kind === "benchOccupant") return false
 
         if (plan.kind === "swap" && other) {
             team.placeAt(other, boardCellToCenter(geometry, plan.previousCell))

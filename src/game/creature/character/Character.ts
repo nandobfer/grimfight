@@ -8,6 +8,7 @@ import { maxOfRolls } from "../../tools/Destiny"
 import { EventBus } from "../../tools/EventBus"
 import { LevelBadge } from "../../ui/LevelBadge"
 import { Creature } from "../Creature"
+import { DragEndPayload, isCancelEventType, isCancelledDragEvent } from "./DragEnd"
 import { PlayerTeam } from "./PlayerTeam"
 
 export interface CharacterDto {
@@ -29,6 +30,7 @@ export class Character extends Creature {
     private preDrag?: { x: number; y: number }
     /** True only for drags that started while idle; dragend ignores any other. */
     private dragging = false
+    private dragCancelled = false
     private destroyCleanupRegistered = false
 
     /** Set while the unit takes part in a merge animation (as keeper or donor). */
@@ -153,6 +155,7 @@ export class Character extends Creature {
             if (this.merging) return
 
             this.dragging = true
+            this.dragCancelled = false
             this.items.forEach((item) => item.sprite.setVisible(false))
 
             // remember original pos in case drop is invalid
@@ -184,11 +187,16 @@ export class Character extends Creature {
             const finish = (ev?: PointerEvent | Event) => {
                 // tell React we ended; it will decide bench-drop vs bench-cancel
                 const pe = ev as PointerEvent | undefined
-                EventBus.emit("ph-drag-end", {
+                const cancelled = isCancelledDragEvent(ev)
+                // A late dragend must not commit a cancelled gesture either.
+                if (cancelled) this.dragCancelled = true
+                const payload: DragEndPayload = {
                     id: this.id,
                     clientX: pe?.clientX ?? 0,
                     clientY: pe?.clientY ?? 0,
-                })
+                    cancelled,
+                }
+                EventBus.emit("ph-drag-end", payload)
                 ctrl.abort()
             }
 
@@ -229,6 +237,13 @@ export class Character extends Creature {
 
             // The round started mid-drag: commit nothing, the round reset owns the position.
             if (this.scene.state !== "idle") return
+
+            // Cancelled gesture: restore the confirmed cell and commit nothing.
+            if (this.dragCancelled || isCancelEventType((pointer.event as Event | undefined)?.type)) {
+                this.dragCancelled = false
+                this.returnToBoardPosition()
+                return
+            }
 
             const shopkeeperBounds = this.scene.shopkeeper.getBounds()
             if (shopkeeperBounds.contains(pointer.worldX, pointer.worldY)) {
@@ -439,6 +454,20 @@ export class Character extends Creature {
      */
     isTeamMember(): boolean {
         return Boolean(this.team?.contains(this))
+    }
+
+    /**
+     * Destroys a unit that never finished loading or joining the board: sprite, body, UI and
+     * the item sprites it created. Idempotent, so every failure path may call it safely.
+     */
+    discard() {
+        if (!this.scene) return
+        for (const item of Array.from(this.items)) {
+            this.items.delete(item)
+            item.user = undefined
+            item.sprite.destroy(true)
+        }
+        this.destroy(true)
     }
 
     /** Bench drawer drop: delegates to the single benching path. */

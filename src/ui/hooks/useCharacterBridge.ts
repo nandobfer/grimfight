@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { CharacterDto } from "../../game/creature/character/Character"
 import { EventBus } from "../../game/tools/EventBus"
+import { benchBridgeEvent, DragEndPayload } from "../../game/creature/character/DragEnd"
 
 export const useCharacterBridge = () => {
     const [preview, setPreview] = useState<CharacterDto | null>(null)
@@ -40,17 +41,11 @@ export const useCharacterBridge = () => {
             }
         }
 
-        const onEnd = ({ clientX, clientY }: { clientX: number; clientY: number }) => {
+        const onEnd = ({ clientX, clientY, cancelled }: DragEndPayload) => {
             const dto = lastDtoRef.current
             if (!dto) return
-            const isIn = inside(clientX, clientY)
-            if (isIn) {
-                // commit
-                EventBus.emit("bench-drop", { id: dto.id, dto })
-            } else {
-                // cancel
-                EventBus.emit("bench-cancel", { id: dto.id })
-            }
+            // A cancelled gesture never stores the unit, even with the pointer over the drawer.
+            EventBus.emit(benchBridgeEvent({ inside: inside(clientX, clientY), cancelled }), { id: dto.id })
             setPreview(null)
             hoveringRef.current = false
             lastDtoRef.current = null

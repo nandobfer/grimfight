@@ -109,7 +109,17 @@ describe("planDrop", () => {
     const target = allowedCells[0]
     const targetPoint = cellToCenter(geometry, target)
     const previousCell = allowedCells[1]
-    const base = { geometry, x: targetPoint.x, y: targetPoint.y, previousCell, occupied: false, fromBench: false, boardCount: 1, maxBoard: 2 }
+    const base = {
+        geometry,
+        x: targetPoint.x,
+        y: targetPoint.y,
+        previousCell,
+        occupied: false,
+        fromBench: false,
+        boardCount: 1,
+        maxBoardIfAdded: 2,
+        maxBoardIfReplaced: 2,
+    }
 
     it("rejects drops outside the grid or on a forbidden row", () => {
         expect(planDrop({ ...base, x: geometry.left - 1, y: geometry.top - 1 }).kind).toBe("reject")
@@ -128,8 +138,18 @@ describe("planDrop", () => {
 
     it("validates capacity for bench drops before any side effect", () => {
         const fromBench = { ...base, fromBench: true, previousCell: null }
-        expect(planDrop({ ...fromBench, boardCount: base.maxBoard })).toEqual({ kind: "reject", reason: "board-full" })
-        expect(planDrop({ ...fromBench, boardCount: base.maxBoard - 1 })).toEqual({ kind: "move", cell: target })
-        expect(planDrop({ ...fromBench, occupied: true, boardCount: base.maxBoard })).toEqual({ kind: "benchOccupant", cell: target })
+        const max = base.maxBoardIfAdded
+        expect(planDrop({ ...fromBench, boardCount: max })).toEqual({ kind: "reject", reason: "board-full" })
+        expect(planDrop({ ...fromBench, boardCount: max - 1 })).toEqual({ kind: "move", cell: target })
+        expect(planDrop({ ...fromBench, occupied: true, boardCount: max })).toEqual({ kind: "benchOccupant", cell: target })
+    })
+
+    it("rejects a bench swap whose resulting composition allows fewer units than are on the board", () => {
+        // Replacing the unit that grants the current limit lowers it below the unit count.
+        const boardCount = base.maxBoardIfAdded
+        const swap = { ...base, fromBench: true, previousCell: null, occupied: true, boardCount }
+
+        expect(planDrop({ ...swap, maxBoardIfReplaced: boardCount - 1 })).toEqual({ kind: "reject", reason: "board-full" })
+        expect(planDrop({ ...swap, maxBoardIfReplaced: boardCount })).toEqual({ kind: "benchOccupant", cell: target })
     })
 })
