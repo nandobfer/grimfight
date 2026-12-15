@@ -895,7 +895,7 @@ export class Game extends Scene {
             // Saved positions may be outside the grid, on a forbidden row or shared.
             if (this.playerTeam.normalizeBoardPlacements()) repaired = true
             this.playerTeam.reset()
-            this.playerTeam.damageChart.emitDamageArray()
+            this.playerTeam.damageChart.reset()
         } finally {
             this.isHydratingSavedRun = false
         }
@@ -1001,7 +1001,7 @@ export class Game extends Scene {
         const randomCharacter = CharacterRegistry.random(this)
         this.playerTeam.add(randomCharacter)
         this.playerTeam.reset()
-        this.playerTeam.damageChart.emitDamageArray()
+        this.playerTeam.damageChart.reset()
         this.grid.updateCharacterCount()
     }
 
@@ -1071,6 +1071,8 @@ export class Game extends Scene {
         this.endingRound = true
         // capture whether the battle ended within the time limit before leaving fighting
         this.stopBattleTimer()
+        // the Recount shows the final totals even when the fight ends mid-batch
+        this.playerTeam.damageChart.flush()
         // flip to idle immediately so actors stop doing combat logic
         this.changeState("idle")
 

@@ -1,23 +1,18 @@
 import React from "react"
 import { Badge, Box, capitalize, Divider, Typography } from "@mui/material"
-import { DamageMeter, HealingMeter } from "../../game/tools/DamageChart"
+import type { DamageMeterSnapshot, DamageSourceSnapshot, HealingMeterSnapshot, HealingSourceSnapshot } from "../../game/tools/DamageChart"
 import { CharacterAvatar } from "../CharacterSheet/CharacterAvatar"
 import { TftDamageBar } from "./RecountChart"
 
 interface DetailedChartProps {
-    meter: DamageMeter | HealingMeter
+    meter: DamageMeterSnapshot | HealingMeterSnapshot
     highest_damage: number
     levelColor: string
 }
 
 export const DetailedChart: React.FC<DetailedChartProps> = (props) => {
     const character = props.meter.character
-
-    // @ts-expect-error
-    const details = Array.from(props.meter.details.values()).map((detail) => {
-        const { physical = 0, magical = 0, true: trueDmg = 0, healed = 0, shielded = 0, total, name } = detail as any
-        return { physical, magical, true: trueDmg, healed, shielded, total, name }
-    })
+    const details: readonly (DamageSourceSnapshot | HealingSourceSnapshot)[] = props.meter.details
 
     const highestAbility = details.reduce((h, a) => (a.total > h ? a.total : h), 0) || 0
 
@@ -34,6 +29,7 @@ export const DetailedChart: React.FC<DetailedChartProps> = (props) => {
             </Box>
 
             {details
+                .slice()
                 .sort((a, b) => b.total - a.total)
                 .map((ability) => (
                     <Box key={ability.name} sx={{ flexDirection: "column" }}>
@@ -49,8 +45,7 @@ export const DetailedChart: React.FC<DetailedChartProps> = (props) => {
                                     healed={"healed" in ability ? ability.healed : 0}
                                     shielded={"shielded" in ability ? ability.shielded : 0}
                                     highest={highestAbility}
-                                    total={ability.total} // optional; keeps scaling consistent with your total
-                                    // colors={{ physical: theme.palette.error.main, magical: theme.palette.info.main, trueDmg: theme.palette.secondary.main }}
+                                    total={ability.total}
                                 />
                             </Box>
 

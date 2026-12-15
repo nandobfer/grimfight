@@ -39,7 +39,8 @@ describe("performance monitor wiring", () => {
     })
 
     it("reads monitor state through useSyncExternalStore and unsubscribes", () => {
-        const hooks = read("src/ui/DebugMenu/usePerformanceTools.ts")
+        expect(read("src/ui/DebugMenu/usePerformanceTools.ts")).toContain('from "../hooks/useSceneStore"')
+        const hooks = read("src/ui/hooks/useSceneStore.ts")
         expect(hooks).toContain("useSyncExternalStore")
         expect(hooks).toContain('EventBus.off("game-ready"')
         expect(hooks).toContain("unsubscribeStore()")
