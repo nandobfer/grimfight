@@ -6,7 +6,8 @@ import {
     calculateDranhoChannelDamage,
     DRANHO_CHANNEL_SELF_AP_RATIO,
     DRANHO_CHANNEL_TEAM_AP_RATIO,
-    DRANHO_CHANNEL_TICK_MS,
+    DranhoChannelController,
+    isDranhoChannelTargetValid,
 } from "./DranhoChannel"
 
 const maxAlliedApFlowSources = 5
@@ -24,10 +25,10 @@ export class Dranho extends Character {
     abilityName = "Arcane Communion"
 
     private channelGraphic?: Phaser.GameObjects.Graphics
-    private channelTickElapsed = 0
+    private channeling = false
     private lastUpdateTime = 0
     private lastUpdateDelta = 0
-    private channelTarget?: Creature
+    private readonly channel = new DranhoChannelController<Creature>()
 
     constructor(scene: Game, id: string) {
         super(scene, "dranho", id)
@@ -59,12 +60,26 @@ export class Dranho extends Character {
         }
 
         if (this.isInAttackRange()) {
+            const target = this.target
             this.stopMoving()
             this.updateFacingDirection()
-            this.channelTarget = this.target
             this.ensureChanneling()
-            this.updateChannelDamage(this.target)
-            this.drawChannelFx(this.target)
+
+            const step = this.channel.advance(target, this.lastUpdateDelta, {
+                dealDamage: (channelTarget) => this.dealChannelDamage(channelTarget),
+                isCurrentTarget: (channelTarget) => this.target === channelTarget,
+                isCasterAlive: () => this.active && this.health > 0,
+            })
+
+            if (step.status === "lost") {
+                this.cleanupChannel()
+                if (this.active && this.health > 0 && this.scene.state === "fighting") {
+                    this.newTarget()
+                }
+                return
+            }
+
+            this.drawChannelFx(step.target)
             return
         }
 
@@ -82,6 +97,11 @@ export class Dranho extends Character {
         this.manaLocked = true
     }
 
+    override die(): void {
+        this.cleanupChannel()
+        super.die()
+    }
+
     override update(time: number, delta: number): void {
         this.lastUpdateTime = time
         this.lastUpdateDelta = delta
@@ -94,8 +114,9 @@ export class Dranho extends Character {
     }
 
     private ensureChanneling(): void {
-        if (!this.attackLocked || !this.moveLocked || !this.manaLocked) {
+        if (!this.channeling || !this.attackLocked || !this.moveLocked || !this.manaLocked) {
             this.startChanneling()
+            this.channeling = true
         }
 
         const animationKey = `${this.getAnimationTextureName()}-casting-${this.facing}`
@@ -103,22 +124,12 @@ export class Dranho extends Character {
             this.play({ key: animationKey, frameRate: 8, repeat: -1 }, true)
         }
 
-        if (!this.channelGraphic) {
+        if (!this.channelGraphic && this.scene.state === "fighting") {
             this.channelGraphic = this.scene.add.graphics().setDepth(this.depth + 8).setBlendMode(Phaser.BlendModes.ADD)
         }
     }
 
-    private updateChannelDamage(target: Creature): void {
-        if (this.channelTarget !== target) {
-            this.channelTickElapsed = 0
-            this.channelTarget = target
-        }
-
-        this.channelTickElapsed += this.lastUpdateDelta
-        if (this.channelTickElapsed < DRANHO_CHANNEL_TICK_MS) return
-
-        this.channelTickElapsed %= DRANHO_CHANNEL_TICK_MS
-
+    private dealChannelDamage(target: Creature): void {
         const rawDamage = calculateDranhoChannelDamage(this.abilityPower, this.getAlliedAverageAbilityPowerExcludingSelf())
         const { value, crit } = this.calculateDamage(rawDamage)
         target.takeDamage(value, this, "dark", crit, true, this.abilityName)
@@ -141,7 +152,7 @@ export class Dranho extends Character {
 
     private drawChannelFx(target: Creature): void {
         const graphic = this.channelGraphic
-        if (!graphic) return
+        if (!graphic || !isDranhoChannelTargetValid(target)) return
 
         graphic.clear()
         graphic.setDepth(Math.max(this.depth, target.depth) + 8)
@@ -279,13 +290,13 @@ export class Dranho extends Character {
     }
 
     private cleanupChannel(): void {
-        if (this.attackLocked || this.moveLocked || this.manaLocked) {
+        if (this.channeling) {
             this.stopChanneling()
+            this.channeling = false
         }
 
         this.manaLocked = true
-        this.channelTickElapsed = 0
-        this.channelTarget = undefined
+        this.channel.reset()
 
         if (this.channelGraphic) {
             this.channelGraphic.destroy()

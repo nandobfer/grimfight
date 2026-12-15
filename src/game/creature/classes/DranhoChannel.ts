@@ -15,3 +15,66 @@ export function calculateDranhoChannelDamage(selfAbilityPower: number, alliedAve
 
     return Math.max(0, (selfContribution + teamContribution) * multiplier)
 }
+
+export type DranhoChannelTarget = { active: boolean; canBeTargeted: boolean }
+
+export type DranhoChannelStep<T> = { status: "channeling"; target: T; ticked: boolean } | { status: "lost" }
+
+export type DranhoChannelHooks<T> = {
+    dealDamage(target: T): void
+    isCurrentTarget(target: T): boolean
+    isCasterAlive(): boolean
+}
+
+export function isDranhoChannelTargetValid<T extends DranhoChannelTarget>(target?: T | null): target is T {
+    return !!target && target.active && target.canBeTargeted
+}
+
+/**
+ * Owns the channel cadence and target identity. The damage hook may change the
+ * world (split, untargetable, death, round end), so the target is revalidated
+ * after every tick before anyone draws or keeps channeling on it.
+ */
+export class DranhoChannelController<T extends DranhoChannelTarget> {
+    private channelTarget?: T
+    private elapsed = 0
+
+    get target(): T | undefined {
+        return this.channelTarget
+    }
+
+    advance(target: T, delta: number, hooks: DranhoChannelHooks<T>): DranhoChannelStep<T> {
+        if (!isDranhoChannelTargetValid(target) || !hooks.isCasterAlive()) {
+            this.reset()
+            return { status: "lost" }
+        }
+
+        if (this.channelTarget !== target) {
+            this.channelTarget = target
+            this.elapsed = 0
+        }
+
+        if (Number.isFinite(delta) && delta > 0) {
+            this.elapsed += delta
+        }
+
+        if (this.elapsed < DRANHO_CHANNEL_TICK_MS) {
+            return { status: "channeling", target, ticked: false }
+        }
+
+        this.elapsed %= DRANHO_CHANNEL_TICK_MS
+        hooks.dealDamage(target)
+
+        if (!hooks.isCasterAlive() || !isDranhoChannelTargetValid(target) || !hooks.isCurrentTarget(target)) {
+            this.reset()
+            return { status: "lost" }
+        }
+
+        return { status: "channeling", target, ticked: true }
+    }
+
+    reset(): void {
+        this.channelTarget = undefined
+        this.elapsed = 0
+    }
+}
