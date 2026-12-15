@@ -1,8 +1,6 @@
 import { Creature } from "../creature/Creature"
-import { Condition } from "../objects/StatusEffect/Condition"
 import { Dot } from "../objects/StatusEffect/Dot"
 import { Freeze } from "../objects/StatusEffect/Freeze"
-import { Frozen } from "./Frozen"
 import { FxSprite } from "./FxSprite"
 
 export class Blizzard extends FxSprite {
@@ -13,6 +11,8 @@ export class Blizzard extends FxSprite {
     damageDuration = 0
     freezeDuration = 0
     damageInstances = 5
+    private expiryTimer?: Phaser.Time.TimerEvent
+    private casterReleased = false
 
     constructor(caster: Creature, target: Creature, tickDamage: number, scaleFactor: number, damageDuration = 2500, freezeDuration = 1000) {
         super(target.scene, target.x, target.y, "blizzard", scaleFactor)
@@ -35,20 +35,34 @@ export class Blizzard extends FxSprite {
             yoyo: true,
         })
 
-        this.scene.physics.add.overlap(this, this.target.team, (_explosion, enemyObj) => {
-            const enemy = enemyObj as Creature
-            if (this.damagedEnemies.has(enemy) || !enemy.active) return
+        this.addOverlap(this.target.team, (_blizzard, enemyObj) => this.onOverlap(enemyObj as Creature))
+        this.addOverlap(this.target.team.minions, (_blizzard, enemyObj) => this.onOverlap(enemyObj as Creature))
 
-            this.damagedEnemies.add(enemy)
-            this.hit(enemy)
-        })
-        this.scene.physics.add.overlap(this, this.target.team.minions, (_explosion, enemyObj) => {
-            const enemy = enemyObj as Creature
-            if (this.damagedEnemies.has(enemy) || !enemy.active) return
+        // The storm has its own lifespan, independent of the damage effects applied to whoever it hits.
+        this.expiryTimer = this.scene.time.delayedCall(this.damageDuration, () => this.cleanup())
+    }
 
-            this.damagedEnemies.add(enemy)
-            this.hit(enemy)
-        })
+    private onOverlap(enemy: Creature) {
+        if (this.damagedEnemies.has(enemy) || !enemy.active) return
+
+        this.damagedEnemies.add(enemy)
+        this.hit(enemy)
+    }
+
+    /** Ends the caster's channel exactly once, whichever path ends the storm. */
+    private releaseCaster() {
+        if (this.casterReleased) return
+        this.casterReleased = true
+        if (this.caster?.scene) this.caster.stopChanneling()
+    }
+
+    override destroy(fromScene = true): void {
+        if (this.expiryTimer) {
+            this.expiryTimer.remove(false)
+            this.expiryTimer = undefined
+        }
+        this.releaseCaster()
+        super.destroy(fromScene)
     }
 
     override initAnimation() {
@@ -74,11 +88,6 @@ export class Blizzard extends FxSprite {
             tickDamage: this.tickDamage,
             tickRate: 490,
             user: this.caster,
-            onExpire: () => {
-                if (!this.caster) return
-                this.caster.stopChanneling()
-                this.cleanup()
-            },
             abilityName: this.caster.abilityName,
         }).start()
 

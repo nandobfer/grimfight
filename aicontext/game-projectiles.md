@@ -22,4 +22,11 @@ O comportamento legado permanece como padrão. Classes existentes que criam anim
 *   **Bounce:** Projéteis saltitantes (`LightningBolt`, `HolyShield`) controlam ricochetes varrendo os remanescentes em `getRemainingTargets()` após o impacto, redirecionando o voo para o inimigo ativo mais próximo, diminuindo o número de bounces. `LightningBolt` em particular aplica decréscimo ao seu poder a cada ricochete sucessivo.
 *   **Status Imbuement:** Alguns projéteis aplicam debuffs paralelos ao acerto. Por exemplo, versões aprimoradas do `HolyShield` geram e aplicam um `Dot` passivo nos alvos atingidos.
 
+### FX Sprites And Area Effects
+`FxSprite` é a base dos efeitos animados. Ele se limpa quando a rodada volta a `idle` por meio de um listener de `gamestate` no EventBus que é removido no `destroy`, mesmo quando o efeito termina antes. Overlaps de área devem ser criados com `addOverlap`, que registra o collider em `colliders` para que seja destruído junto com o efeito; overlaps criados diretamente pela física ficam no mundo após o efeito sumir.
+
+`Blizzard` usa `addOverlap` para o time e para as invocações do alvo, aplica a cada inimigo atingido um `Dot` frio e um `Freeze` independentes, e tem expiração própria baseada na duração do dano configurada pelo conjurador, contada a partir da criação. O fim da tempestade não depende dos efeitos aplicados nos alvos: ela termina mesmo sem atingir ninguém, devolve os colliders do mundo ao valor anterior e libera o channeling ou os locks do conjurador uma única vez. Como efeito persistente, continua ativa se o conjurador morrer até expirar ou a rodada terminar.
+
 ## Fixes
+
+- Liberação de efeitos temporários: `Blizzard` não registrava seus overlaps no ciclo do `FxSprite` e só terminava quando um `Dot` aplicado expirava; sem alvos atingidos, o efeito, os colliders e o channeling do conjurador ficavam ativos. Também foi corrigido o listener de `gamestate` do `FxSprite`, que era consumido pela primeira mudança de estado e não era removido no `destroy`.
