@@ -54,6 +54,11 @@ class FakeUnit extends FakeEmitter {
     get totalDamage() {
         return this.damageTaken.reduce((sum, hit) => sum + hit.value, 0)
     }
+    /** Mirrors Creature.expireStatusEffects, called by every battle ending. */
+    expireStatusEffects() {
+        for (const effect of [...this.statusEffects]) (effect as { expire?: () => void }).expire?.()
+        this.statusEffects.clear()
+    }
 }
 
 function createTeam() {
@@ -124,6 +129,7 @@ function createGame(scene: FakeScene, enemies: FakeGroup, outcome: "victory" | "
         augments: new Map(),
         isWiped: () => outcome === "defeat",
         reset: vi.fn(),
+        getChildren: () => [],
         grantFloorReward: vi.fn(),
         grantDefeatConsolation: vi.fn(),
     }

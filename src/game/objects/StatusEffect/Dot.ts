@@ -49,7 +49,10 @@ export class Dot extends StatusEffect {
     }
 
     override update(delta: number): void {
+        if (!this.isActive) return
         super.update(delta)
+        // the tick that would land on the expiring frame belongs to an effect that already ended
+        if (!this.isActive) return
 
         this.timeSinceLastTick += delta
 

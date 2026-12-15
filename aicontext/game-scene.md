@@ -15,6 +15,13 @@ Componentes de UI que precisam de estado da cena atual devem receber a instânci
 A cena transita entre dois estados globais (`GameState`): `idle` e `fighting`. No estado `idle`, o jogador prepara a equipe e itens. `startRound` inicia o combate chamando reset nos times e alterando o estado para `fighting`. 
 O término de um round utiliza `endRoundSoon`, que defere a resolução de vitória ou derrota para evitar inconsistências durante a iteração de update de atores.
 
+### Battle Ending Cleanup
+Todo encerramento de batalha passa por `disposeRoundResources`, chamado por `clearFloor` e `resetFloor`: vitória, derrota, fim de partida, reinício pelo menu de debug e reconstrução do soak. Ele é idempotente e, nessa ordem, expira os status effects de todas as criaturas dos dois times (invocações incluídas, vivas ou mortas), cancela os timers de combate da rodada e destrói `projectiles` e `perRoundFx`. Em `clearFloor` os status expiram antes de os inimigos serem destruídos, e os grupos são varridos depois, pegando FX criados pela própria destruição. Na derrota, poças de sangue e gráficos da rodada perdida também somem.
+
+Callbacks de combate com atraso usam `scheduleRoundCall`, que registra o timer no `Lifetime` da rodada: qualquer encerramento o cancela, então ele nunca dispara entre batalhas nem na seguinte. Efeitos que têm ciclo de vida próprio (`Lifetime`, `FxLifecycle`, projéteis) e timers puramente visuais e curtos continuam com o próprio cleanup. No `SHUTDOWN` da cena só timers e status da rodada são encerrados; os objetos de exibição vão junto com a cena. Como o `UpdateList` do Phaser escuta o `SHUTDOWN` desde o boot, ele destrói os grupos (e, pelo `destroy` das criaturas, os status delas) antes do cleanup da cena; por isso a varredura de criaturas ignora grupos já destruídos em vez de ler a lista de membros deles.
+
+O tempo esgotado não encerra a batalha: ele só acelera o jogo, e a batalha termina depois por vitória ou derrota, passando pelo mesmo caminho.
+
 ### Battle Time And Overtime
 Cada batalha possui um tempo limite de combate ativo gerenciado por `BattleTimer`. A cena alimenta o cronometro apenas enquanto o estado e `fighting`; pausar o jogo ou entrar em `idle` interrompe a contagem.
 

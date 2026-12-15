@@ -1,5 +1,5 @@
-import { Creature } from "../../creature/Creature"
-import { FxSprite } from "../../fx/FxSprite"
+import type { Creature } from "../../creature/Creature"
+import type { FxSprite } from "../../fx/FxSprite"
 import { StatusEffect, StatusEffectParams } from "./StatusEffect"
 
 export interface HotParams extends StatusEffectParams {
@@ -39,7 +39,10 @@ export class Hot extends StatusEffect {
     }
 
     override update(delta: number): void {
+        if (!this.isActive) return
         super.update(delta)
+        // the tick that would land on the expiring frame belongs to an effect that already ended
+        if (!this.isActive) return
 
         this.timeSinceLastTick += delta
 

@@ -41,6 +41,7 @@ import { createGamePerformanceHost } from "../systems/Performance/GamePerformanc
 import { ROUND_RESOLVED_EVENT, SoakRunner, SoakOutcome } from "../systems/Performance/SoakRunner"
 import { GameSoakPort } from "../systems/Performance/GameSoakPort"
 import { setRunStorageWritesSuspended, writeRunStorage } from "../tools/RunStorage"
+import { Lifetime } from "../tools/Lifetime"
 
 export type GameState = "fighting" | "idle"
 
@@ -128,6 +129,8 @@ export class Game extends Scene {
     private onBenchCancel?: ({ id }: { id: string }) => void
 
     perRoundFx: Phaser.GameObjects.Group
+    /** Combat timers of the current battle; disposed by every battle ending. */
+    private roundLifetime?: Lifetime
 
     constructor() {
         super("Game")
@@ -236,6 +239,9 @@ export class Game extends Scene {
         if (this.onBenchHoverLeave) EventBus.off("bench-hover-leave", this.onBenchHoverLeave)
         if (this.onBenchDrop) EventBus.off("bench-drop", this.onBenchDrop)
         if (this.onBenchCancel) EventBus.off("bench-cancel", this.onBenchCancel)
+
+        // Display objects go with the scene itself; only the round's timers and status effects are ended here.
+        this.endRoundTimersAndStatuses()
 
         this.inventoryBag?.dispose()
         this.inventoryBag = undefined
@@ -646,9 +652,62 @@ export class Game extends Scene {
     }
 
     clearFloor() {
+        // statuses expire while their creatures still exist; FX spawned by the teardown are swept after it
+        this.endRoundTimersAndStatuses()
         this.enemyTeam.clear(true, true)
-        this.perRoundFx.clear(true, true)
-        this.projectiles.clear(true, true)
+        this.disposeRoundResources()
+    }
+
+    /**
+     * Common ending of a battle (victory, defeat, game over, restart, soak rebuild): status effects
+     * of every creature expire, combat timers are cancelled and per-round projectiles and FX are
+     * destroyed, so nothing from the previous battle can act on the next one. Idempotent.
+     */
+    disposeRoundResources() {
+        this.endRoundTimersAndStatuses()
+        this.projectiles?.clear(true, true)
+        this.perRoundFx?.clear(true, true)
+    }
+
+    private endRoundTimersAndStatuses() {
+        this.roundLifetime?.dispose()
+        this.roundLifetime = new Lifetime()
+
+        for (const creature of this.roundCreatures()) {
+            creature.expireStatusEffects()
+        }
+    }
+
+    /**
+     * Every creature of both teams and their summons, tolerating groups already destroyed: on scene
+     * shutdown Phaser's UpdateList destroys the groups (and, through their creatures' `destroy`, their
+     * status effects) before the scene's own SHUTDOWN cleanup runs, leaving `children` undefined.
+     */
+    private roundCreatures(): Creature[] {
+        const creatures: Creature[] = []
+        for (const team of [this.playerTeam, this.enemyTeam]) {
+            for (const group of [team, team?.minions]) {
+                if (!group?.children) continue
+                creatures.push(...(group.getChildren() as Creature[]))
+            }
+        }
+        return creatures
+    }
+
+    /**
+     * Schedules a combat callback bound to the current battle: any battle ending cancels it, so it
+     * never fires between battles or in the next one.
+     */
+    scheduleRoundCall(delayMs: number, callback: () => void) {
+        const lifetime = (this.roundLifetime ??= new Lifetime())
+        let dispose: (() => void) | undefined
+        const timer = this.time.delayedCall(delayMs, () => {
+            if (dispose) lifetime.release(dispose)
+            callback()
+        })
+        dispose = () => timer.remove(false)
+        lifetime.add(dispose)
+        return timer
     }
 
     buildFloor() {
@@ -744,6 +803,7 @@ export class Game extends Scene {
 
     resetFloor() {
         this.changeState("idle") // wait for player to start
+        this.disposeRoundResources()
         this.enemyTeam.reset()
         this.playerTeam.reset()
         this.resetBattleTimer()
