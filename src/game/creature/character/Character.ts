@@ -8,6 +8,8 @@ import { maxOfRolls } from "../../tools/Destiny"
 import { EventBus } from "../../tools/EventBus"
 import { LevelBadge } from "../../ui/LevelBadge"
 import { Creature } from "../Creature"
+import { applyCharacterLevelUp, type CreatureProfileOverrides } from "../CreatureProfile"
+import { characterSheetFrom, DEFAULT_DESTINY_ROLLS, type CharacterSheet } from "./CharacterSheet"
 import { DragEndPayload, isCancelEventType, isCancelledDragEvent } from "./DragEnd"
 import { DragSession } from "./DragSession"
 import { PlayerTeam } from "./PlayerTeam"
@@ -48,15 +50,17 @@ export class Character extends Creature {
     /** Set while the unit takes part in a merge animation (as keeper or donor). */
     merging = false
 
-    baseSpeed = 100
-    baseMaxHealth = 300
-    baseAbilityPower: number = 50
+    static override readonly profile: CreatureProfileOverrides = {
+        baseSpeed: 100,
+        baseMaxHealth: 300,
+        baseAbilityPower: 50,
+        abilityName: "",
+    }
 
     /** How many fate rolls an effect makes, keeping the highest. Raised by the Destiny trait. */
     destinyRolls = 1
 
     abilityDescription: string = ""
-    abilityName: string = ""
 
     public dropToBench = false
     private globalDragCtrl?: AbortController
@@ -101,7 +105,7 @@ export class Character extends Creature {
     override calculateStats() {
         super.calculateStats()
 
-        this.destinyRolls = 1
+        this.destinyRolls = DEFAULT_DESTINY_ROLLS
     }
 
     /** Rolls fate `destinyRolls` times, keeping the highest value. */
@@ -380,11 +384,11 @@ export class Character extends Creature {
         this.level += 1
         this.levelBadge.setValue(this.level)
 
-        this.baseMaxHealth *= 1.5
-        this.baseAttackDamage *= 1.5
-        this.baseAbilityPower *= 1.5
+        applyCharacterLevelUp(this)
         this.reset()
         this.emitSelf()
+        // The board limit follows the highest level on the board.
+        this.scene?.invalidateCharacterCount()
     }
 
     levelUpTo(quantity: number) {
@@ -395,6 +399,7 @@ export class Character extends Creature {
 
     override resetUi(): void {
         super.resetUi()
+        this.levelBadge?.invalidatePosition()
     }
 
     updateCharUi(): void {
@@ -421,9 +426,21 @@ export class Character extends Creature {
         return data
     }
 
-    // to be overriden
-    getAbilityDescription() {
+    /**
+     * Ability text for a sheet. Subclasses override this static method so the same text is
+     * produced for a live character and for a lightweight definition (store offers).
+     */
+    static describeAbility(_sheet: CharacterSheet): string {
         return ""
+    }
+
+    /** Current stats read by the description; subclasses add their own live context. */
+    abilitySheet(): CharacterSheet {
+        return characterSheetFrom(this)
+    }
+
+    getAbilityDescription(): string {
+        return (this.constructor as typeof Character).describeAbility(this.abilitySheet())
     }
 
     override calculateAttackRange() {

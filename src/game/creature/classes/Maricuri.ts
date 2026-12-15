@@ -1,5 +1,7 @@
 import { Dot } from "../../objects/StatusEffect/Dot"
 import { Game } from "../../scenes/Game"
+import { combatDelta, combatNow } from "../../systems/CombatClock"
+import { consumePeriodicTicks } from "../../tools/PeriodicTicks"
 import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
 import { Character } from "../character/Character"
@@ -26,6 +28,8 @@ import {
     type MaricuriBounds,
     type MaricuriPoint,
 } from "./MaricuriAlchemy"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 type RoundFxObject = Phaser.GameObjects.GameObject & { scene?: Phaser.Scene }
 
@@ -64,12 +68,13 @@ class MaricuriFlaskThrow {
     private readonly onOwnerDestroy = () => this.cleanup()
     private readonly onRoundStateChange = () => this.cleanup()
 
-    private readonly update = (_time: number, delta: number) => {
+    private readonly update = (_time: number, rawDelta: number) => {
         if (this.cleaned || !this.graphic.active || this.owner.scene.state !== "fighting") {
             this.cleanup()
             return
         }
 
+        const delta = combatDelta(this.scene, rawDelta)
         this.elapsed += delta
         this.advance(delta)
         if (this.cleaned) return
@@ -217,21 +222,25 @@ class MaricuriGasCloud {
     private readonly onOwnerDestroy = () => this.cleanup()
     private readonly onRoundStateChange = () => this.cleanup()
 
-    private readonly update = (time: number, delta: number) => {
+    private readonly update = (time: number, rawDelta: number) => {
         if (this.cleaned || !this.graphic.active || this.owner.scene.state !== "fighting") {
             this.cleanup()
             return
         }
 
+        const delta = combatDelta(this.scene, rawDelta)
+        // Pulses that fit before the cloud expires still happen in its last frame.
+        const activeDelta = Math.max(0, Math.min(delta, this.config.cloudDurationMs - this.age))
         this.age += delta
+        this.applyDamage(activeDelta)
+        if (this.cleaned) return
+
         if (this.age >= this.config.cloudDurationMs) {
             this.cleanup()
             return
         }
 
-        this.damageElapsed += delta
-        this.applyDamage()
-        this.draw(time)
+        this.draw(combatNow(this.scene, time))
     }
 
     constructor(
@@ -251,7 +260,7 @@ class MaricuriGasCloud {
 
         // First application happens on the first tick after the cloud appears.
         this.damageElapsed = this.config.cloudTickRateMs
-        this.draw(scene.time.now)
+        this.draw(combatNow(scene, scene.time.now))
     }
 
     cleanup(): void {
@@ -266,10 +275,16 @@ class MaricuriGasCloud {
         this.onCleanup()
     }
 
-    private applyDamage(): void {
-        if (this.damageElapsed < this.config.cloudTickRateMs) return
-        this.damageElapsed %= this.config.cloudTickRateMs
+    private applyDamage(delta: number): void {
+        const { ticks, remainderMs } = consumePeriodicTicks(this.damageElapsed, delta, this.config.cloudTickRateMs)
+        this.damageElapsed = remainderMs
 
+        for (let pulse = 0; pulse < ticks; pulse++) {
+            this.applyDamagePulse()
+        }
+    }
+
+    private applyDamagePulse(): void {
         for (const enemy of this.owner.getValidEnemies()) {
             if (Phaser.Math.Distance.Between(this.x, this.y, enemy.x, enemy.y) > this.config.radius) continue
 
@@ -315,16 +330,17 @@ class MaricuriGasCloud {
 }
 
 export class Maricuri extends Character {
-    baseAttackSpeed = 0.9
-    baseAttackDamage = 0
-    baseAttackRange = 4
-    baseMaxHealth = 300
-    baseArmor = 0
-    baseMaxMana = 85
-    baseManaPerSecond = 10
-    baseAbilityPower = 50
-
-    abilityName = "Alchemical Detonation"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.9,
+        baseAttackDamage: 0,
+        baseAttackRange: 4,
+        baseMaxHealth: 300,
+        baseArmor: 0,
+        baseMaxMana: 85,
+        baseManaPerSecond: 10,
+        baseAbilityPower: 50,
+        abilityName: "Alchemical Detonation",
+    }
 
     private readonly attackFlaskSource = "Acid Flask"
     private readonly effectCleanups = new Set<() => void>()
@@ -347,14 +363,14 @@ export class Maricuri extends Character {
         super(scene, "maricuri", id)
     }
 
-    override getAbilityDescription(): string {
-        const flaskDamage = Math.round(calculateMaricuriFlaskTotalRawDamage(this.abilityPower))
+    static override describeAbility(sheet: CharacterSheet): string {
+        const flaskDamage = Math.round(calculateMaricuriFlaskTotalRawDamage(sheet.abilityPower))
         const flaskRatio = Math.round(MARICURI_FLASK_AP_RATIO_PER_TICK * (MARICURI_FLASK_DOT_DURATION_MS / MARICURI_FLASK_DOT_TICK_RATE_MS) * 100)
-        const cloudDamage = Math.round(calculateMaricuriCloudDotTotalRawDamage(this.abilityPower))
+        const cloudDamage = Math.round(calculateMaricuriCloudDotTotalRawDamage(sheet.abilityPower))
         const cloudRatio = Math.round(MARICURI_BIG_FLASK_AP_RATIO_PER_TICK * (MARICURI_BIG_FLASK_DOT_DURATION_MS / MARICURI_BIG_FLASK_DOT_TICK_RATE_MS) * 100)
         const cloudSeconds = MARICURI_BIG_FLASK_CLOUD_DURATION_MS / 1000
 
-        return `Attacks lob a small alchemy flask that detonates after a moment into a [primary.main:poison cloud], dealing no direct damage but applying [info.main:${flaskDamage} poison damage] over time ([info.main:${flaskRatio}% AP]) to enemies inside. When casting [primary.main:${this.abilityName}], Maricuri lobs a large flask into the surroundings of a random enemy. It primes, then detonates into a much larger [primary.main:poison cloud] that lingers for [primary.main:${cloudSeconds} seconds], applying [info.main:${cloudDamage} poison damage] over time ([info.main:${cloudRatio}% AP]) to enemies inside.`
+        return `Attacks lob a small alchemy flask that detonates after a moment into a [primary.main:poison cloud], dealing no direct damage but applying [info.main:${flaskDamage} poison damage] over time ([info.main:${flaskRatio}% AP]) to enemies inside. When casting [primary.main:${sheet.abilityName}], Maricuri lobs a large flask into the surroundings of a random enemy. It primes, then detonates into a much larger [primary.main:poison cloud] that lingers for [primary.main:${cloudSeconds} seconds], applying [info.main:${cloudDamage} poison damage] over time ([info.main:${cloudRatio}% AP]) to enemies inside.`
     }
 
     override landAttack(): void {

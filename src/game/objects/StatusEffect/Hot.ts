@@ -1,5 +1,5 @@
-import { Creature } from "../../creature/Creature"
-import { FxSprite } from "../../fx/FxSprite"
+import type { Creature } from "../../creature/Creature"
+import type { FxSprite } from "../../fx/FxSprite"
 import { StatusEffect, StatusEffectParams } from "./StatusEffect"
 
 export interface HotParams extends StatusEffectParams {
@@ -38,14 +38,7 @@ export class Hot extends StatusEffect {
         }
     }
 
-    override update(delta: number): void {
-        super.update(delta)
-
-        this.timeSinceLastTick += delta
-
-        if (this.timeSinceLastTick >= this.tickRate) {
-            this.tick()
-            this.timeSinceLastTick = 0
-        }
+    protected override advance(activeDeltaMs: number): void {
+        this.timeSinceLastTick = this.runPulses(this.timeSinceLastTick, activeDeltaMs, this.tickRate, () => this.tick())
     }
 }

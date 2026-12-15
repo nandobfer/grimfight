@@ -6,15 +6,19 @@ import { LeavesFx } from "../../fx/LeavesFx"
 import { WindRazor } from "../../objects/Projectile/WindRazor"
 import { WindBreeze } from "../../fx/WindBreezeFx"
 import { RenewingMistChannel } from "../../fx/RenewingMistChannel"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Chichi extends Character {
-    baseAttackSpeed = 1
-    baseAttackDamage = 30
-    baseMaxMana = 150
-    baseAttackRange = 1
-    baseMaxHealth: number = 500
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 1,
+        baseAttackDamage: 30,
+        baseMaxMana: 150,
+        baseAttackRange: 1,
+        baseMaxHealth: 500,
+        abilityName: "Ki Clone",
+    }
 
-    abilityName = "Ki Clone"
     clone: Chichi | undefined = undefined
     soothingMist?: RenewingMistChannel
     renewingMist: Hot | undefined = undefined
@@ -24,19 +28,19 @@ export class Chichi extends Character {
         // this.createAnimations()
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Summons a ki clone to fight by your side. The clone has 50% of your health, but cannot use abilities. Lasts for 5 seconds.
 
-Front: The clone taunts your target and your attacks heals it for [success.main:${Math.round(this.abilityPower * 0.1)} (10% AP) (Enveloping Mist)].
+Front: The clone taunts your target and your attacks heals it for [success.main:${Math.round(sheet.abilityPower * 0.1)} (10% AP) (Enveloping Mist)].
 
 Middle: The clone dashes towards the fartest enemy, targeting it. Your attacks makes it launch a Ki Orb at your target, dealing [error.main:${Math.round(
-            this.abilityPower * 0.5 + this.attackDamage * 1
+            sheet.abilityPower * 0.5 + sheet.attackDamage * 1
         )} (100% AD)] [info.main:(50% AP)] damage.
 
 Back: The clone channels [success.main:Renewing Mist] at the ally with the lowest health, healing them for [success.main:${Math.round(
-            this.abilityPower * 1.75
+            sheet.abilityPower * 1.75
         )}] [info.main:(175% AP)] over 5 seconds. Your attacks triggers [success.main:Vivify] on that ally, instantly healing them for [success.main:${Math.round(
-            this.abilityPower * 0.25
+            sheet.abilityPower * 0.25
         )}] [info.main:(25% AP)].`
     }
 
@@ -155,7 +159,7 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
             this.scene.perRoundFx.add(razor)
             // const tween = this.scene.tweens.add({ targets: razor, duration: 45, angle: 360, repeat: -1, yoyo: false })
 
-            this.scene.time.delayedCall(Phaser.Math.FloatBetween(200, 800), () => {
+            this.scene.scheduleRoundCall(Phaser.Math.FloatBetween(200, 800), () => {
                 if (!this.clone?.target) {
                     razor.destroy(true)
                     return

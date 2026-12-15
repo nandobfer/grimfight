@@ -2,21 +2,23 @@ import { Blizzard } from "../../fx/Blizzard"
 import { IceShard } from "../../objects/Projectile/IceShard"
 import { Game } from "../../scenes/Game"
 import { Monster } from "./Monster"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
 
 export class IceDemonic extends Monster {
-    baseMaxHealth = 2500
-    baseAttackDamage = 40
-    baseAttackSpeed = 1
-    baseAttackRange = 3
-    baseMaxMana = 150
-    baseManaPerAttack = 0
-    baseManaPerSecond = 20
+    static override readonly profile: CreatureProfileOverrides = {
+        baseMaxHealth: 2500,
+        baseAttackDamage: 40,
+        baseAttackSpeed: 1,
+        baseAttackRange: 3,
+        baseMaxMana: 150,
+        baseManaPerAttack: 0,
+        baseManaPerSecond: 20,
+    }
 
     constructor(scene: Game) {
         super(scene, "ice_demonic")
         this.preferredPosition = "back"
         this.attackAnimationImpactFrame = 9
-        this.challengeRating = this.calculateCR()
         this.setTint(0x6666ff)
     }
 

@@ -2,6 +2,7 @@ import { Creature } from "../creature/Creature"
 import { Dot } from "../objects/StatusEffect/Dot"
 import { Freeze } from "../objects/StatusEffect/Freeze"
 import { FxSprite } from "./FxSprite"
+import { combatDelta } from "../systems/CombatClock"
 
 /** Interval between the cold damage ticks applied to each enemy caught by the storm. */
 export const BLIZZARD_DOT_TICK_RATE_MS = 490
@@ -14,7 +15,7 @@ export class Blizzard extends FxSprite {
     damageDuration = 0
     freezeDuration = 0
     damageInstances = 5
-    /** Raw combat time the storm has been active, on the same clock that advances the Dot it applies. */
+    /** Combat time the storm has been active, on the same clock that advances the Dot it applies. */
     elapsed = 0
     private casterReleased = false
 
@@ -43,15 +44,15 @@ export class Blizzard extends FxSprite {
         this.addOverlap(this.target.team.minions, (_blizzard, enemyObj) => this.onOverlap(enemyObj as Creature))
 
         // The storm has its own lifespan, independent of the damage effects applied to whoever it hits.
-        // It advances with the raw frame delta (like status effects in Creature.selfUpdate) instead of the
-        // scene clock, so overtime speed-ups do not shorten the hit window relative to the damage.
+        // It advances with the combat clock, like status effects in Creature.selfUpdate, so the hit window
+        // and the damage it applies follow the same game speed.
         this.scene.events.on("update", this.onSceneUpdate, this)
     }
 
     private onSceneUpdate(_time: number, delta: number) {
         if (!this.active) return
 
-        this.elapsed += delta
+        this.elapsed += combatDelta(this.scene, delta)
         if (this.elapsed >= this.damageDuration) {
             this.cleanup()
         }

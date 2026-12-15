@@ -167,6 +167,7 @@ import { Item } from "../../src/game/systems/Items/Item"
 import { ItemInventory } from "../../src/game/systems/Items/ItemInventory"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { EventBus } from "../../src/game/tools/EventBus"
+import { FakeAnimationManager } from "../support/fakeAnimationManager"
 
 type FakeImage = InstanceType<typeof doubles.FakeImage>
 type Pointer = { x: number; y: number; worldX: number; worldY: number; wasCanceled: boolean }
@@ -198,6 +199,8 @@ function createWorld() {
         isHydratingSavedRun: false,
         inventory: new ItemInventory(),
         inventoryBag: undefined,
+        // Shared creature animations live in the game-wide manager.
+        anims: new FakeAnimationManager(),
         events: new doubles.Emitter(),
         add: Object.assign(doubles.chain() as object, { image: (x: number, y: number) => new doubles.FakeImage(x, y) }),
         grid: Object.assign(doubles.chain() as object, {

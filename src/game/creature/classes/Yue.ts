@@ -4,23 +4,26 @@ import { RNG } from "../../tools/RNG"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import { calculateYueFireRayDamage, YUE_FIRE_RAY_DURATION_MS } from "./YueFireRay"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Yue extends Character {
-    baseAttackSpeed = 0.5
-    baseAttackRange = 5
-    baseManaPerSecond = 10
-    baseMaxMana = 30
-    baseMaxHealth = 200
-
-    abilityName = "Fire Ray"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.5,
+        baseAttackRange: 5,
+        baseManaPerSecond: 10,
+        baseMaxMana: 30,
+        baseMaxHealth: 200,
+        abilityName: "Fire Ray",
+    }
 
     constructor(scene: Game, id: string) {
         super(scene, "yue", id)
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Draws a fire ray to a random enemy over [warning.main:${YUE_FIRE_RAY_DURATION_MS}ms], then deals [info.main:${Math.round(
-            calculateYueFireRayDamage(this.abilityPower)
+            calculateYueFireRayDamage(sheet.abilityPower)
         )} (125% AP)] fire damage.`
     }
 

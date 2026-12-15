@@ -35,17 +35,13 @@ export class CharacterStore {
         this.items = []
         const highestPossibleLevel = Math.max(1, this.team.getHighestLevelChar(), this.team.bench.getHighestLevelChar())
 
+        // Offers come from lightweight definitions: no combatant is built to price or describe them.
         for (let index = 1; index <= MAX_ITEMS_IN_STORE; index++) {
-            const character = CharacterRegistry.random(this.scene)
+            const definition = CharacterRegistry.randomDefinition()
+            const id = RNG.uuid()
             const targetLevel = RNG.characterLevel(highestPossibleLevel)
-            character.levelUpTo(targetLevel)
-
-            if (character.level === 1) {
-                character.calculateStats()
-            }
-            const dto = character.getDto()
+            const dto = definition.offerDto(id, targetLevel)
             this.items.push({ character: dto, cost: this.getCost(dto.level), sold: false })
-            character.destroy(true)
         }
 
         if (!free) {

@@ -3,19 +3,20 @@
 import { IceShard } from "../../objects/Projectile/IceShard"
 import { Game } from "../../scenes/Game"
 import { Skeleton } from "./Skeleton"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
 
 export class SkeletonCryomancer extends Skeleton {
-    baseMaxHealth = 375
-    baseAttackDamage = 30
-    baseAttackSpeed = 0.8
-    baseAttackRange = 3
-
-    abilityName = "Frost Barrage"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseMaxHealth: 375,
+        baseAttackDamage: 30,
+        baseAttackSpeed: 0.8,
+        baseAttackRange: 3,
+        abilityName: "Frost Barrage",
+    }
 
     constructor(scene: Game) {
         super(scene, "skeleton_cryomancer")
         this.preferredPosition = "middle"
-        this.challengeRating = this.calculateCR()
     }
 
     override getAttackingAnimation(): string {
@@ -55,7 +56,7 @@ export class SkeletonCryomancer extends Skeleton {
                 shard.destroy(true)
             }
 
-            this.scene.time.delayedCall(Phaser.Math.FloatBetween(200, 1500), () => {
+            this.scene.scheduleRoundCall(Phaser.Math.FloatBetween(200, 1500), () => {
                 if (!this.target) {
                     shard.destroy(true)
                     return

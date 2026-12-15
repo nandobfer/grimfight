@@ -3,6 +3,8 @@ import { Snowball } from "../../objects/Projectile/Snowball"
 import { Freeze } from "../../objects/StatusEffect/Freeze"
 import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 const protectiveFrostDuration = 1800
 const protectiveFrostImpactProgress = 0.5
@@ -10,13 +12,14 @@ const protectiveFrostShieldApRatio = 0.45
 const protectiveFrostFreezeDuration = 2000
 
 export class Jacrost extends Character {
-    baseAttackSpeed = 0.5
-    baseAttackRange = 3
-    baseManaPerSecond = 10
-    baseMaxMana = 140
-    baseMaxHealth = 220
-
-    abilityName = "Geada Protetora"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.5,
+        baseAttackRange: 3,
+        baseManaPerSecond: 10,
+        baseMaxMana: 140,
+        baseMaxHealth: 220,
+        abilityName: "Geada Protetora",
+    }
 
     constructor(scene: Game, id: string) {
         super(scene, "jacrost", id)
@@ -27,9 +30,9 @@ export class Jacrost extends Character {
         this.gainMana(this.maxMana * 0.8)
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Sends protective frost across the board. Midway through the storm, allies gain a shield for [success.main:${Math.round(
-            this.abilityPower * protectiveFrostShieldApRatio
+            sheet.abilityPower * protectiveFrostShieldApRatio
         )} (45% AP)] that can critically shield, and enemies are frozen for [info.main:2 seconds].`
     }
 

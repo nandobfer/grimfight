@@ -1,14 +1,17 @@
 import { Game } from "../../scenes/Game"
+import { combatNow } from "../../systems/CombatClock"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import {
     calculateRagnarosLavaRetaliationDamage,
     getRagnarosLavaConePoints,
     isPointInsideRagnarosLavaCone,
-    RAGNAROS_LAVA_RETALIATION_COOLDOWN_MS,
+    isRagnarosLavaRetaliationReady,
     RAGNAROS_LAVA_RETALIATION_FX_DURATION_MS,
     RAGNAROS_LAVA_RETALIATION_RANGE,
 } from "./RagnarosLavaRetaliation"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 interface LavaDrip {
     angle: number
@@ -19,14 +22,16 @@ interface LavaDrip {
 }
 
 export class Ragnaros extends Character {
-    baseAttackSpeed = 0.75
-    baseAttackDamage = 25
-    baseMaxMana = 30
-    baseMaxHealth = 400
-    baseArmor = 10
-    manaLocked = true
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.75,
+        baseAttackDamage: 25,
+        baseMaxMana: 30,
+        baseMaxHealth: 400,
+        baseArmor: 10,
+        abilityName: "Retaliação de Lava",
+    }
 
-    abilityName = "Retaliação de Lava"
+    manaLocked = true
 
     private lastLavaRetaliationAt = Number.NEGATIVE_INFINITY
     private lavaGraphic?: Phaser.GameObjects.Graphics
@@ -38,11 +43,11 @@ export class Ragnaros extends Character {
         this.createLavaFx()
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Ragnaros é um colosso flamejante de lava viva, moldado para segurar a linha de frente e punir quem ousa atacá-lo.
 
 Passiva: ao receber dano em combate, Ragnaros cospe lava em um cone na direção do atacante, causando [error.main:${Math.round(
-            calculateRagnarosLavaRetaliationDamage(this.abilityPower)
+            calculateRagnarosLavaRetaliationDamage(sheet.abilityPower)
         )} (80% AP)] de dano de fogo aos inimigos atingidos. Esse efeito tem [primary.main:2 segundos] de recarga.
 
 Cada erupção conta como uma conjuração contra o atacante, ativando Incendiary e outros efeitos que disparam quando Ragnaros conjura.`
@@ -75,8 +80,9 @@ Cada erupção conta como uma conjuração contra o atacante, ativando Incendiar
         if (!this.active || !attacker?.active || !attacker.canBeTargeted) return
         if (this.scene.state !== "fighting") return
 
-        const now = this.scene.time.now
-        if (now - this.lastLavaRetaliationAt < RAGNAROS_LAVA_RETALIATION_COOLDOWN_MS) return
+        // Combat time: the cooldown follows the game speed and does not run during a pause.
+        const now = combatNow(this.scene, this.scene.time.now)
+        if (!isRagnarosLavaRetaliationReady(now, this.lastLavaRetaliationAt)) return
 
         this.lastLavaRetaliationAt = now
         this.triggerCastAgainst(attacker)

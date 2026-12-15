@@ -56,6 +56,7 @@ function createGame(outcome: "victory" | "defeat", playerLives = 3) {
         endingRound: false,
         fastVictory: false,
         manualGameSpeed: 1,
+        combatClock: scene.combatClock,
         claimedItemChoiceFloors: new Set<number>(),
         inventory: new Set(),
         battleTimer: new BattleTimer(),
