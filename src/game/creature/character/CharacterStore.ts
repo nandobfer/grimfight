@@ -99,6 +99,9 @@ export class CharacterStore {
     }
 
     sell(character: Character) {
+        // Only units really on the board can be sold here (bench units use `Bench.sell`).
+        if (!this.team.contains(character) || character.merging) return
+
         const refund = this.getCost(character.level)
         this.scene.changePlayerGold(this.scene.playerGold + refund)
 

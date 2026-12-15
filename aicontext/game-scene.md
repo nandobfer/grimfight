@@ -44,7 +44,9 @@ O tamanho permitido do board do jogador nao progride pelo `floor`; a cena expoe 
 
 ### UI Drag Bridge
 A integração entre o canvas do Phaser e as interfaces overlay React ocorre ouvindo intenções do `EventBus`.
-Ao receber eventos como `ui-drag-start`, a cena gera uma representação visual (ghost) e ativa o modo de drop no grid. `ui-drag-end` confirma a ação engatilhando o encaixe no board ou vendendo o personagem/enviando ao bench caso seja dropado sobre áreas específicas (Shopkeeper ou Tavern).
+Ao receber eventos como `ui-drag-start`, a cena gera uma representação visual (ghost) a partir do DTO guardado no bench (sem itens) e ativa o modo de drop no grid. Um novo início descarta o ghost anterior, e falha ao montar o ghost o destrói sem deixar sprite parcial. `ui-drag-end` vende a entrada do bench quando o drop é no Shopkeeper; fora de `idle`, se o DTO saiu do bench ou se `snapCharacter` recusar o drop (célula proibida, board cheio), o ghost é descartado sem mudar o board. Só depois de confirmado na célula e no time o DTO sai do bench.
+
+O `bench-drop` da gaveta do bench usa a unidade viva e o caminho único `onBenchDrop` → `PlayerTeam.benchCharacter`; o DTO enviado pelo React é ignorado. Se o benching for recusado, a unidade volta a ficar visível e com corpo, como num cancelamento.
 
 A bolsa nao usa bridge de DOM: `InventoryBag` vive dentro da cena, nasce em um canto aleatorio do mapa, pode ser arrastada e abre um painel Phaser com divisores e slots. Arrastar um item do painel reaproveita o drag nativo do `Item` para equipar na criatura sob o ponteiro, e o painel tem prioridade sobre o board enquanto o ponteiro esta sobre ele.
 
@@ -52,6 +54,8 @@ A bolsa nao usa bridge de DOM: `InventoryBag` vive dentro da cena, nasce em um c
 O estado global da run (ouro, andar, vidas, augments ativos, itens disponíveis) é mantido sincronizado com `localStorage` através das funções `saveProgress` e `loadProgress`. O histórico de runs é registrado em `saveRecord`.
 
 Itens temporarios ou efeitos de hidratacao nao fazem parte da persistencia permanente da run.
+
+Ao hidratar personagens, `loadPlayerCharacters` descarta unidades que falharem ao carregar (sem sprite parcial), troca o id de unidades repetidas mantendo as duas, normaliza posicoes salvas invalidas ou repetidas, remove do bench ids que ja estao no board e grava o board uma vez quando houve reparo.
 
 Os itens guardados pertencem a bolsa (`ItemInventory`) e sao persistidos por `progress.availableItems` como a lista de chaves na ordem exibida. O icone da bolsa e fixo no canto superior direito do mapa, sem posicao persistida; chaves de posicao de saves antigos sao ignoradas.
 

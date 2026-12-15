@@ -72,7 +72,8 @@ export class CharacterRegistry {
     }
 
     static load(dto: CharacterDto, scene: Game) {
-        const character = CharacterRegistry.create(dto.name, scene, RNG.uuid(), dto.boardX, dto.boardY)
+        // Same identity on the bench and on the board.
+        const character = CharacterRegistry.create(dto.name, scene, dto.id, dto.boardX, dto.boardY)
         character.loadFromDto(dto)
         return character
     }

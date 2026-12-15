@@ -8,6 +8,8 @@ import { FireEffect } from "../fx/FireEffect"
 import { generateEncounter } from "../tools/Encounter"
 import { PlayerTeam } from "../creature/character/PlayerTeam"
 import { Character, CharacterDto } from "../creature/character/Character"
+import { toBenchDto } from "../creature/character/BenchDto"
+import { RNG } from "../tools/RNG"
 import { DamageType } from "../ui/DamageNumbers"
 import { ColdHit } from "../fx/ColdHit"
 import { FireHit } from "../fx/FireHit"
@@ -101,7 +103,7 @@ export class Game extends Scene {
     private onPhDragStart?: ({ id }: { id: string }) => void
     private onBenchHoverEnter?: ({ id }: { id: string }) => void
     private onBenchHoverLeave?: ({ id }: { id: string }) => void
-    private onBenchDrop?: ({ id, dto }: { id: string; dto: CharacterDto }) => void
+    private onBenchDrop?: ({ id }: { id: string }) => void
     private onBenchCancel?: ({ id }: { id: string }) => void
 
     perRoundFx: Phaser.GameObjects.Group
@@ -293,9 +295,23 @@ export class Game extends Scene {
             if (this.state === "fighting") return
             const { dto, clientX, clientY } = payload
 
+            // A second start (pointer + touch) must never orphan the previous ghost.
+            this.discardUiGhost()
+
+            // The bench entry is the source of truth, not the UI copy.
+            const benchDto = this.playerTeam.bench.getCharacter(dto.id)
+            if (!benchDto) return
+
             // Build a character instance WITHOUT adding to the team yet
-            const ghost = CharacterRegistry.create(dto.name, this, dto.id, 0, 0)
-            ghost.loadFromDto(dto) // level etc.
+            let ghost: Character | undefined
+            try {
+                ghost = CharacterRegistry.create(benchDto.name, this, benchDto.id, 0, 0)
+                ghost.loadFromDto(toBenchDto(benchDto)) // level etc.
+            } catch (error) {
+                console.error("Error creating bench drag ghost:", error)
+                if (ghost) this.playerTeam.discardCharacter(ghost)
+                return
+            }
             if (ghost.body) ghost.body.enable = false // no physics until we drop
             ghost.setAlpha(0.95).setDepth(9999)
             ghost.disableInteractive() // we control it manually
@@ -331,31 +347,40 @@ export class Game extends Scene {
 
             const { x, y } = this.clientToWorld(clientX, clientY)
 
-            // Try to snap; if success, add to team (CharacterGroup.add will respect boardX/Y)
-            const snapped = this.grid.snapCharacter(ghost, x, y, true)
             this.grid.hideHighlight()
             this.grid.hideDropOverlay()
             this.shopkeeper.onCharacterDragGlow(false)
             this.shopkeeper.hideCharacterCost()
 
+            const bench = this.playerTeam.bench
             const shopkeeperBounds = this.shopkeeper.getBounds()
             if (shopkeeperBounds.contains(x, y)) {
-                EventBus.emit("sell-character-shopkeeper", ghost)
-                ghost.destroy(true)
+                // The ghost is a bench unit: sell the bench entry, never the ghost itself.
+                bench.sell(ghost.id)
+                this.playerTeam.discardCharacter(ghost)
                 return
             }
 
-            if (snapped && !this.playerTeam.isBoardFull()) {
-                // snapCharacter already set boardX/boardY on the ghost
-                if (ghost.body) ghost.body.enable = true
-                this.playerTeam.add(ghost) // will NOT auto-reposition because boardX/boardY are set
-                ghost.resetMouseEvents()
-                this.playerTeam.saveAndEmit()
-                this.playerTeam.bench.remove(ghost.id)
-                this.grid.updateCharacterCount()
-            } else {
-                ghost.destroy(true) // cancel: didn't drop in a valid tile
+            const stillStored = () => Boolean(bench.getCharacter(ghost.id)) && !this.playerTeam.getById(ghost.id)
+
+            // snapCharacter validates cell and capacity before touching the board.
+            if (this.state !== "idle" || !stillStored() || !this.grid.snapCharacter(ghost, x, y, true) || !stillStored()) {
+                this.playerTeam.discardCharacter(ghost) // cancel: nothing on the board changes
+                return
             }
+
+            try {
+                if (ghost.body) ghost.body.enable = true
+                ghost.resetMouseEvents()
+                this.playerTeam.add(ghost) // keeps the cell confirmed by snapCharacter
+            } catch (error) {
+                console.error("Error placing bench character:", error)
+                this.playerTeam.discardCharacter(ghost)
+                return
+            }
+
+            bench.remove(ghost.id)
+            this.grid.updateCharacterCount()
         }
         EventBus.on("ui-drag-end", this.onUiDragEnd)
     }
@@ -389,14 +414,23 @@ export class Game extends Scene {
         }
         EventBus.on("bench-hover-leave", this.onBenchHoverLeave)
 
-        // Commit: destroy in-world and add to bench
-        this.onBenchDrop = ({ id, dto }: { id: string; dto: CharacterDto }) => {
+        // Commit: the live unit goes through the single benching path (the UI DTO is ignored)
+        this.onBenchDrop = ({ id }: { id: string }) => {
             if (this.sceneBindingsDisposed || !this.hasLivePlayerTeam()) return
             const character = this.dragFromBoard.get(id)
             if (!character) return
-            character.onBenchDrop()
-            this.playerTeam.bench.add(dto) // your Bench.add will emit to UI
             this.dragFromBoard.delete(id)
+
+            const benched = this.state === "idle" && this.playerTeam.contains(character) && character.onBenchDrop()
+            if (!benched) {
+                // Refused: behave like a cancel so the unit never stays hidden or bodiless.
+                if (character.scene) {
+                    character.setVisible(true)
+                    if (character.body) character.body.enable = true
+                }
+                return
+            }
+
             this.grid.updateCharacterCount()
         }
         EventBus.on("bench-drop", this.onBenchDrop)
@@ -411,6 +445,13 @@ export class Game extends Scene {
             this.dragFromBoard.delete(id)
         }
         EventBus.on("bench-cancel", this.onBenchCancel)
+    }
+
+    private discardUiGhost() {
+        if (!this.uiGhost) return
+        const ghost = this.uiGhost
+        this.uiGhost = undefined
+        this.playerTeam.discardCharacter(ghost)
     }
 
     // Map browser client coords -> world coords under the camera, robust to CSS scaling + DPR
@@ -718,26 +759,42 @@ export class Game extends Scene {
     }
 
     loadPlayerCharacters() {
+        let repaired = false
         this.isHydratingSavedRun = true
         try {
             this.playerTeam.clear(true, true)
             const characters = this.getSavedCharacters()
+            const seenIds = new Set<string>()
 
             for (const dto of characters) {
+                let character: Character | undefined
                 try {
-                    const character = CharacterRegistry.create(dto.name, this, dto.id, dto.boardX, dto.boardY)
+                    character = CharacterRegistry.create(dto.name, this, dto.id, dto.boardX, dto.boardY)
+                    // Old saves may hold two units with one id: keep both, give the copy a new id.
+                    if (seenIds.has(character.id)) {
+                        character.id = RNG.uuid()
+                        repaired = true
+                    }
+                    seenIds.add(character.id)
                     character.loadFromDto(dto)
                     this.playerTeam.add(character)
                 } catch (error) {
                     console.error("Error creating character:", error)
+                    // Never leave a partial sprite behind (it would drift to the corner).
+                    if (character) this.playerTeam.discardCharacter(character)
                 }
             }
 
+            // Saved positions may be outside the grid, on a forbidden row or shared.
+            if (this.playerTeam.normalizeBoardPlacements()) repaired = true
             this.playerTeam.reset()
             this.playerTeam.damageChart.emitDamageArray()
         } finally {
             this.isHydratingSavedRun = false
         }
+
+        this.playerTeam.bench.reconcileWithBoard(this.playerTeam.getChildren().map((character) => character.id))
+        if (repaired) this.playerTeam.saveCurrentCharacters()
 
         if (this.playerTeam.getLength() === 0) {
             this.generateFirstCharacter()

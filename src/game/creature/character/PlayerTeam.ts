@@ -6,6 +6,8 @@ import { DamageChart } from "../../tools/DamageChart"
 import { EventBus } from "../../tools/EventBus"
 import { CreatureGroup } from "../CreatureGroup"
 import { Bench } from "./Bench"
+import { toBenchDto } from "./BenchDto"
+import { BoardPoint, cellKey, cellToCenter, confirmedCell, findOpenCell, normalizePlacements } from "./BoardPlacement"
 import { calculateMaxCharactersInBoard } from "./boardLimit"
 import { Character } from "./Character"
 import { CharacterStore } from "./CharacterStore"
@@ -39,52 +41,27 @@ export class PlayerTeam extends CreatureGroup {
 
     reset() {
         super.reset()
-        this.deleteFuckedUpCharacter()
+        this.normalizeBoardPlacements()
         this.resetTraits()
         this.emitArray()
     }
 
+    /**
+     * Adds a unit to the board. While a saved run is hydrating, saved coordinates are kept
+     * as-is and `normalizeBoardPlacements` fixes them all at once afterwards. Otherwise the
+     * unit keeps its confirmed cell only when it is allowed and free, else it takes the next
+     * free cell; with no free cell the add throws so the caller can roll it back.
+     */
     add(child: Character, addToScene?: boolean): this {
         super.add(child, addToScene)
 
-        if (child.boardX !== 0 && child.boardY !== 0) {
+        if (this.scene.isHydratingSavedRun) {
             child.reset()
-            this.resetTraits()
-            this.refreshAllStats()
             return this
         }
 
-        const grid = this.scene.grid
-        if (!grid) return this
-
-        // bottom 3 rows for player
-        const rows = [grid.rows - 1, grid.rows - 2, grid.rows - 3].filter((r) => r >= 0)
-
-        const centeredCols = (n: number) => {
-            const mid = Math.floor((n - 1) / 2)
-            const out = [mid]
-            for (let d = 1; out.length < n; d++) {
-                if (mid + d < n) out.push(mid + d)
-                if (mid - d >= 0) out.push(mid - d)
-            }
-            return out
-        }
-        const colOrder = centeredCols(grid.cols)
-
-        outer: for (const row of rows) {
-            for (const col of colOrder) {
-                const { x, y } = grid.cellToCenter(col, row)
-                // consider the cell taken if any character is at that cell center
-                const taken = this.getChildren().some((c) => c !== child && c.boardX === x && c.boardY === y)
-                if (!taken) {
-                    child.boardX = x
-                    child.boardY = y
-                    child.setPosition(x, y)
-                    child.body?.reset(x, y)
-                    child.reset()
-                    break outer
-                }
-            }
+        if (!this.placeCharacter(child)) {
+            throw new Error(`No free board cell for ${child.name}`)
         }
 
         this.tryMerge(child)
@@ -94,8 +71,38 @@ export class PlayerTeam extends CreatureGroup {
         return this
     }
 
+    /** Confirms the unit on its own cell when allowed and free, otherwise on the next free cell. */
+    placeCharacter(child: Character): boolean {
+        const grid = this.scene.grid
+        if (!grid) return true
+
+        const geometry = grid.geometry()
+        const occupied = new Set<string>()
+        for (const other of this.getChildren()) {
+            if (other === child) continue
+            const cell = confirmedCell(geometry, other.boardX, other.boardY)
+            if (cell) occupied.add(cellKey(cell))
+        }
+
+        const current = confirmedCell(geometry, child.boardX, child.boardY)
+        const cell = current && !occupied.has(cellKey(current)) ? current : findOpenCell(geometry, occupied)
+        if (!cell) return false
+
+        this.placeAt(child, cellToCenter(geometry, cell))
+        return true
+    }
+
+    /** Single place where a unit's confirmed board position, sprite and body are updated together. */
+    placeAt(character: Character, { x, y }: BoardPoint) {
+        character.boardX = x
+        character.boardY = y
+        character.setPosition(x, y)
+        character.body?.reset(x, y)
+        character.reset()
+    }
+
     getMatchingCharacters(name: string, level: number) {
-        return this.getChildren(false, true).filter((character) => character.name === name && character.level === level)
+        return this.getChildren(false, true).filter((character) => !character.merging && character.name === name && character.level === level)
     }
 
     tryMerge(pivot: Character) {
@@ -140,6 +147,9 @@ export class PlayerTeam extends CreatureGroup {
 
         disable(keep)
         donors.forEach(disable)
+        // Units in flight can't be matched, benched or sold again until the merge settles.
+        keep.merging = true
+        donors.forEach((donor) => (donor.merging = true))
 
         // Simple tween helper
         const tweenToKeep = (donor: Character, delay: number) => {
@@ -175,6 +185,7 @@ export class PlayerTeam extends CreatureGroup {
                     yoyo: true,
                     ease: "Sine.easeOut",
                     onComplete: () => {
+                        keep.merging = false
                         keep.levelUp()
                         enable(keep)
                         this.resetTraits()
@@ -220,53 +231,51 @@ export class PlayerTeam extends CreatureGroup {
         this.scene.savePlayerCharacters(characters.map((char) => char.getDto()))
     }
 
-    deleteFuckedUpCharacter() {
+    /**
+     * Puts every unit on an allowed, unique cell: units outside the grid, on a forbidden row
+     * or sharing a cell move to a free one, and off-center units snap to their cell center.
+     * Returns whether any confirmed position changed (used to persist repaired saves).
+     */
+    normalizeBoardPlacements(): boolean {
         const grid = this.scene.grid
-        if (!grid) return
+        if (!grid) return false
 
-        for (const character of this.getChildren()) {
-            if (!(character.boardX > 0 && character.boardY > 0)) {
-                this.placeInOpenCell(character)
-                continue
-            }
+        const characters = this.getChildren()
+        const placements = normalizePlacements(characters, grid.geometry())
+        let changed = false
 
-            const cell = grid.worldToCell(character.boardX, character.boardY)
-            if (!cell) {
-                this.placeInOpenCell(character)
-                continue
-            }
-
-            // snap slightly off-center characters to exact center (no reflow)
-            const center = grid.cellToCenter(cell.col, cell.row)
-            if (Math.abs(character.x - center.x) > 1 || Math.abs(character.y - center.y) > 1) {
-                character.setPosition(center.x, center.y)
-                character.body?.reset(center.x, center.y)
-                character.boardX = center.x
-                character.boardY = center.y
-                character.reset()
-            }
-        }
-    }
-
-    private placeInOpenCell(character: Character) {
-        const grid = this.scene.grid
-        if (!grid) return
-
-        const rows = [grid.rows - 1, grid.rows - 2, grid.rows - 3].filter((row) => row >= 0)
-
-        for (const row of rows) {
-            for (let col = 0; col < grid.cols; col++) {
-                const { x, y } = grid.cellToCenter(col, row)
-                const taken = this.getChildren().some((candidate) => candidate !== character && candidate.boardX === x && candidate.boardY === y)
-                if (taken) continue
-
-                character.boardX = x
-                character.boardY = y
-                character.setPosition(x, y)
-                character.body?.reset(x, y)
-                character.reset()
+        placements.forEach((placement, index) => {
+            const character = characters[index]
+            if (!placement.position) {
+                console.warn(`No free board cell left for ${character.name}`)
                 return
             }
+
+            if (placement.moved) changed = true
+            const offCenter = Math.abs(character.x - placement.position.x) > 1 || Math.abs(character.y - placement.position.y) > 1
+            if (placement.moved || offCenter) this.placeAt(character, placement.position)
+        })
+
+        return changed
+    }
+
+    /**
+     * Rolls back a unit that failed to load or to join the board: destroys its sprite, body,
+     * UI and the item sprites it created, and restores the team if it had already joined.
+     */
+    discardCharacter(character: Character) {
+        const wasMember = this.contains(character)
+
+        for (const item of Array.from(character.items)) {
+            character.items.delete(item)
+            item.user = undefined
+            item.sprite.destroy(true)
+        }
+        character.destroy(true)
+
+        if (wasMember) {
+            this.reset()
+            this.saveAndEmit()
         }
     }
 
@@ -290,13 +299,28 @@ export class PlayerTeam extends CreatureGroup {
         EventBus.emit("augments-change", Array.from(this.augments.values()))
     }
 
-    benchCharacter(id: string) {
-        const character = this.getById(id)
-        if (character && !this.bench.isFull()) {
-            const dto = character.getDto()
-            character.destroy(true)
-            this.bench.add(dto)
+    /**
+     * The only way a board unit is stored in the bench (tavern, bench drawer and drops from
+     * the bench onto an occupied cell). Permanent items go back to the backpack exactly once
+     * and the stored DTO carries no items, so summoning it again never recreates copies.
+     */
+    benchCharacter(character: Character): boolean {
+        if (this.scene.state !== "idle") return false
+        if (!this.contains(character) || character.merging) return false
+        if (this.bench.isFull()) return false
+
+        for (const item of Array.from(character.items)) {
+            if (item.temporarySource) continue
+            character.unequipItem(item)
         }
+
+        const dto = toBenchDto(character.getDto())
+        character.destroy(true)
+        this.resetTraits()
+        this.saveAndEmit()
+        this.scene.grid?.updateCharacterCount()
+        this.bench.add(dto)
+        return true
     }
 
     isBoardFull(): boolean {

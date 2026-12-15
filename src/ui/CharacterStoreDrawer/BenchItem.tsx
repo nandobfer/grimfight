@@ -18,6 +18,8 @@ export function usePhaserDragBridge() {
     useEffect(() => () => ctrlRef.current?.abort(), [])
 
     const startFromPoint = (dto: CharacterDto, clientX: number, clientY: number) => {
+        // pointerdown and touchstart both fire on touch screens: only one drag may run.
+        if (ctrlRef.current && !ctrlRef.current.signal.aborted) return
         setDragging(true)
         EventBus.emit("ui-drag-start", { dto, clientX, clientY })
 
