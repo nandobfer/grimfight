@@ -1,7 +1,7 @@
 {
   "label": "dev",
   "url": "http://127.0.0.1:7155/",
-  "checkedAt": "2026-12-15T23:16:40.042Z",
+  "checkedAt": "2026-12-15T23:27:52.435Z",
   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
   "pages": [
     {
@@ -41,6 +41,45 @@
       "framesMatch": true
     }
   ],
+  "combat": {
+    "steps": 115,
+    "gameSeconds": 1.9,
+    "state": "fighting",
+    "spritesSeen": {
+      "fx-fireball": 20,
+      "fx-firehit": 1,
+      "fx-torch": 460
+    },
+    "animations": [
+      {
+        "animation": "fireball",
+        "exists": true,
+        "frames": 41,
+        "expectedFrames": 41,
+        "allFromAtlas": true,
+        "namesMatch": true,
+        "allPresentInTexture": true
+      },
+      {
+        "animation": "fire-hit",
+        "exists": true,
+        "frames": 23,
+        "expectedFrames": 23,
+        "allFromAtlas": true,
+        "namesMatch": true,
+        "allPresentInTexture": true
+      },
+      {
+        "animation": "fire-burning",
+        "exists": true,
+        "frames": 53,
+        "expectedFrames": 53,
+        "allFromAtlas": true,
+        "namesMatch": true,
+        "allPresentInTexture": true
+      }
+    ]
+  },
   "problems": [],
   "ok": true
 }

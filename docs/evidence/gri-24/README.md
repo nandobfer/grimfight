@@ -97,15 +97,23 @@ prévia ou build de produção publicados. Ele abre o jogo, inicia uma masmorra 
 - tamanho do PNG igual ao da página declarada no JSON;
 - frames do JSON iguais aos que as animações do manifesto tocam;
 - nenhuma requisição a `particles/fx1`;
-- nenhum erro de página, requisição com falha ou aviso do Phaser de frame ausente ou chave repetida.
+- nenhum erro de página, requisição com falha ou aviso do Phaser de frame ausente ou chave repetida;
+- um combate real com lançamento e impacto de fogo:
+  - duas Megumin entram pelo menu de debug (o mesmo caminho de UI da produção) e Espaço inicia a luta;
+  - um `Fireball` precisa ser lançado e um `FireHit` precisa tocar no impacto;
+  - as animações `fireball`, `fire-hit` e `fire-burning` precisam existir no Phaser com exatamente os frames do manifesto, na ordem, todos vindos do atlas e presentes na textura carregada (nenhum `__MISSING`).
+
+Como o script obtém o jogo e avança o combate:
+- o build de produção não expõe o Phaser global, então o `Phaser.Game` é capturado por um setter pontual em `Object.prototype.removeCanvas` (propriedade que só o `Game` atribui);
+- o combate avança com `Game.headlessStep` (lógica sem renderização), sem depender da GPU.
 
 Resultado no servidor de desenvolvimento (`preview-dev.json`, `ok: true`):
 
-| Atlas | Página | Frames / esperados |
-|---|---|---|
-| `fx-fireball` | 1096×358 | 41 / 41 |
-| `fx-firehit` | 628×979 | 23 / 23 |
-| `fx-torch` | 418×1528 | 53 / 53 |
+| Atlas | Página | Frames / esperados | Animação no Phaser (frames, todos no atlas) | Instâncias vistas no combate |
+|---|---|---|---|---|
+| `fx-fireball` | 1096×358 | 41 / 41 | `fireball`: 41 / 41, sim | Fireball lançado |
+| `fx-firehit` | 628×979 | 23 / 23 | `fire-hit`: 23 / 23, sim | FireHit no impacto |
+| `fx-torch` | 418×1528 | 53 / 53 | `fire-burning`: 53 / 53, sim | tochas |
 
 A prévia publicada ainda não existe nesta mesa. Quando existir, valide com
 `GF_URL=<url da prévia> GF_LABEL=preview node preview-check.mjs`.

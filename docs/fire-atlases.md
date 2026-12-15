@@ -71,4 +71,7 @@ For every sequence in `FIRE_SEQUENCES`:
   keep the body on the sprite and, with `GF_COMPARE_WITH`, match the run recorded before the change.
 - `docs/evidence/gri-24/preview-check.mjs`: normal game flow only (no `/src` imports), for the dev
   server or a published preview: each atlas PNG/JSON served once, page size and frame names as in
-  the manifest, no request to the original frames, no load errors or duplicated keys.
+  the manifest, no request to the original frames, no load errors or duplicated keys. It also
+  fights a real round (two Megumin spawned through the debug menu, advanced with
+  `Game.headlessStep`) and requires a launched Fireball, a FireHit on impact and every manifest
+  animation registered in Phaser with exactly the expected frames, all present in the texture.

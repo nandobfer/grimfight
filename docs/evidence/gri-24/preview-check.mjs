@@ -9,7 +9,16 @@
 //   matches the JSON page size;
 // - nothing is requested from the original frames (particles/fx1);
 // - there are no page errors, failed requests or Phaser warnings about missing frames or
-//   texture keys already in use.
+//   texture keys already in use;
+// - in a real combat (two Megumin spawned through the debug menu, Space to fight), a Fireball
+//   is launched and a FireHit plays on its impact, and every animation of the manifest
+//   (fireball, fire-hit, fire-burning) exists in Phaser with exactly the expected frames, all
+//   present in the loaded texture (no __MISSING frame).
+//
+// The Phaser.Game instance is captured without app code: production bundles do not expose a
+// Phaser global, so a one-shot setter on Object.prototype catches the Game constructor when it
+// assigns `removeCanvas` (a property only Phaser.Game sets). Combat is advanced with
+// Game.headlessStep (logic without rendering), so it does not depend on the GPU frame rate.
 import { chromium } from "playwright"
 import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -52,14 +61,101 @@ page.on("response", (response) => {
     }
 })
 
+await page.addInitScript(() => {
+    // React may mount the game twice in development (the first instance is destroyed): keep
+    // every instance and expose the one whose canvas is still in the page.
+    const games = []
+    Object.defineProperty(Object.prototype, "removeCanvas", {
+        configurable: true,
+        set(value) {
+            Object.defineProperty(this, "removeCanvas", { value, writable: true, configurable: true, enumerable: true })
+            if (this.textures && this.anims && this.scene) games.push(this)
+        },
+    })
+    Object.defineProperty(window, "__gri24Game", { get: () => games.filter((game) => game.canvas?.isConnected).at(-1) })
+})
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
 log("open", URL)
 await page.goto(URL)
 await page.getByRole("button", { name: "Nova Masmorra" }).click()
 await page.getByRole("button", { name: "Open debug menu" }).waitFor({ timeout: 180000 })
-await new Promise((resolve) => setTimeout(resolve, 5000))
+await page.waitForFunction(() => window.__gri24Game?.scene?.getScene("Game")?.sys?.isActive(), null, { timeout: 60000 })
+await sleep(3000)
 await Promise.all(pending)
 const box = await page.locator("canvas").first().boundingBox()
 await page.screenshot({ path: join(OUT, `preview-${LABEL}.png`), clip: box ?? undefined, timeout: 120000 })
+
+// Fireball casters through the debug menu (normal UI path, works in production builds).
+for (let copy = 0; copy < 2; copy++) {
+    await page.getByRole("button", { name: "Open debug menu" }).click()
+    await page.getByLabel("character").fill("megumin")
+    await page.getByRole("option", { name: "megumin", exact: true }).click()
+    await page.locator("form").filter({ has: page.getByLabel("character") }).getByRole("button", { name: "spawn" }).click()
+    await page.keyboard.press("Escape")
+    await page.mouse.click(5, 895)
+    await sleep(500)
+}
+
+await page.keyboard.press("Space")
+await page.waitForFunction(() => window.__gri24Game.scene.getScene("Game").state === "fighting", null, { timeout: 60000 })
+
+const sequencesInPage = FIRE_SEQUENCE_LIST.map((sequence) => ({ key: sequence.key, animationKey: sequence.animationKey, frames: fireFrameNames(sequence) }))
+const combat = await page.evaluate((sequences) => {
+    const game = window.__gri24Game
+    const scene = game.scene.getScene("Game")
+    const seen = Object.fromEntries(sequences.map((sequence) => [sequence.key, 0]))
+    const scan = () => {
+        const visit = (object) => {
+            if (object?.list) object.list.forEach(visit)
+            if (object?.active && object.texture && object.texture.key in seen && object.anims?.isPlaying) seen[object.texture.key] += 1
+        }
+        scene.children.list.forEach(visit)
+    }
+    game.loop.sleep()
+    let time = performance.now()
+    let steps = 0
+    const delta = 1000 / 60
+    const maxSteps = 60 * 120
+    try {
+        while (steps < maxSteps && scene.state === "fighting" && !(seen["fx-fireball"] && seen["fx-firehit"])) {
+            time += delta
+            game.headlessStep(time, delta)
+            steps += 1
+            scan()
+        }
+    } finally {
+        game.loop.wake()
+    }
+
+    const animations = sequences.map((sequence) => {
+        const animation = game.anims.get(sequence.animationKey)
+        const texture = game.textures.exists(sequence.key) ? game.textures.get(sequence.key) : null
+        const frames = animation?.frames ?? []
+        return {
+            animation: sequence.animationKey,
+            exists: !!animation,
+            frames: frames.length,
+            expectedFrames: sequence.frames.length,
+            allFromAtlas: frames.every((frame) => frame.textureKey === sequence.key),
+            namesMatch: frames.length === sequence.frames.length && frames.every((frame, index) => frame.textureFrame === sequence.frames[index]),
+            allPresentInTexture: !!texture && frames.every((frame) => texture.has(frame.textureFrame) && frame.frame?.name === frame.textureFrame),
+        }
+    })
+    return { steps, gameSeconds: Math.round((steps * delta) / 100) / 10, state: scene.state, spritesSeen: seen, animations }
+}, sequencesInPage)
+await sleep(1500)
+await page.screenshot({ path: join(OUT, `preview-${LABEL}-combat.png`), clip: box ?? undefined, timeout: 120000 })
+
+if (!combat.spritesSeen["fx-fireball"]) problems.push("no Fireball was launched in combat")
+if (!combat.spritesSeen["fx-firehit"]) problems.push("no FireHit played on an impact in combat")
+for (const animation of combat.animations) {
+    if (!animation.exists || !animation.allFromAtlas || !animation.namesMatch || !animation.allPresentInTexture) {
+        problems.push(`animation ${animation.animation}: ${JSON.stringify(animation)}`)
+    }
+}
+log("combat", JSON.stringify(combat))
 
 const pages = FIRE_SEQUENCE_LIST.map((sequence) => {
     const png = fireResponses.filter((entry) => entry.path === sequence.texturePath)
@@ -85,7 +181,7 @@ const pages = FIRE_SEQUENCE_LIST.map((sequence) => {
     return result
 })
 
-const evidence = { label: LABEL, url: URL, checkedAt: new Date().toISOString(), userAgent: await page.evaluate(() => navigator.userAgent), pages, problems, ok: problems.length === 0 }
+const evidence = { label: LABEL, url: URL, checkedAt: new Date().toISOString(), userAgent: await page.evaluate(() => navigator.userAgent), pages, combat, problems, ok: problems.length === 0 }
 writeFileSync(join(OUT, `preview-${LABEL}.json`), `${JSON.stringify(evidence, null, 2)}\n`)
 log("pages", JSON.stringify(pages))
 log("ok", evidence.ok, "problems", problems.length)
