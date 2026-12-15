@@ -15,7 +15,7 @@ The floating panel (bottom-left) refreshes at a limited rate and shows:
 | --- | --- | --- | --- |
 | frame | fps, avg, p95, p99, max | Phaser loop `rawDelta` (real interval between frames, not the smoothed `delta` that hides spikes), fixed-size window, nearest-rank percentiles | measured |
 | frame | loop fps | `game.loop.actualFps` (Phaser's smoothed rate) | measured |
-| pacing | display (reference) | highest confirmed cadence: median raw frame interval snapped to a common refresh rate (`RefreshRateEstimator`); never lowered while the page lives | **estimated** |
+| pacing | display (reference) | the monitor rate declared in the panel (`monitor Hz`), otherwise the highest confirmed cadence: median raw frame interval snapped to a common refresh rate (`RefreshRateEstimator`), never lowered while the page lives | measured (declared) / **estimated** (observed) |
 | pacing | cadence | last confirmed delivered cadence (what the physics step follows) | **estimated** |
 | pacing | budget | 1000 / reference display rate (drops use it, so half-rate delivery still counts) | **estimated** |
 | pacing | dropped frames (share) | raw intervals above the drop ratio × budget, same window as the frame percentiles | measured |
@@ -159,7 +159,9 @@ unit stands still; dropped frames use the threshold of the measured rate.
    `chrome://gpu` (which GPU WebGL uses: integrated or dedicated; `powerPreference` is
    `high-performance`).
 2. Keep the tab visible and focused. Open the debug menu and turn on the performance monitor.
-   Speed 1×.
+   Speed 1×. Type the monitor refresh rate in `monitor Hz` (144, or 60 in step 5): without it the
+   reference is the highest cadence the game reached, and a session that never reaches the
+   display rate would hide its drops.
 3. Idle: wait until `samples` fills, then record fps, avg, p95, p99, max, dropped frames (share),
    display, physics step, logic + physics and render cpu.
 4. Combat: press Space and record the same rows in the middle of the fight.

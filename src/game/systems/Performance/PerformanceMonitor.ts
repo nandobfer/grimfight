@@ -104,6 +104,7 @@ export class PerformanceMonitor {
     private readonly subscribers = new Set<() => void>()
 
     private enabled = false
+    private declaredReference: number | null = null
     private disposed = false
     private state: PerformanceMonitorState = DISABLED_STATE
     private stepStart = -1
@@ -228,31 +229,51 @@ export class PerformanceMonitor {
         }
     }
 
-    /** Budget and dropped frames derived from the estimated refresh rate and the raw frame window. */
+    /** Monitor refresh rate declared for the measurement, or null to use the highest observed cadence. */
+    get declaredReferenceHz(): number | null {
+        return this.declaredReference
+    }
+
+    /**
+     * Declare the monitor refresh rate (e.g. 144 on the reference notebook). The page cannot read
+     * it, and a session that never reaches the display rate would otherwise take its own slower
+     * cadence as the reference and hide every drop. `null` goes back to the observed reference.
+     * Kept across enable/disable; a new scene starts without it.
+     */
+    setDeclaredReferenceHz(hz: number | null): void {
+        this.declaredReference = hz !== null && Number.isFinite(hz) && hz > 0 ? hz : null
+        if (this.enabled) this.publish({ enabled: true, snapshot: this.capture() })
+    }
+
+    /** Budget and dropped frames derived from the reference refresh rate and the raw frame window. */
     private capturePacing(): PacingMetrics {
         const source = this.host.pacing?.()
-        if (!source) {
-            const missing = unavailable(NO_PACING_REASON)
-            return { refreshRate: missing, cadence: missing, budget: missing, droppedFrames: missing, droppedRatio: missing, physicsRate: missing }
-        }
+        const missing = unavailable(NO_PACING_REASON)
+        const physicsRate = source ? measured(source.physicsHz, "Arcade fixed steps per second") : missing
+        const cadence = !source
+            ? missing
+            : source.refreshHz === null
+              ? unavailable(MEASURING_REFRESH_REASON)
+              : estimated(source.refreshHz, "median raw frame interval of the last confirmed window")
 
-        const physicsRate = measured(source.physicsHz, "Arcade fixed steps per second")
-        const cadence =
-            source.refreshHz === null
-                ? unavailable(MEASURING_REFRESH_REASON)
-                : estimated(source.refreshHz, "median raw frame interval of the last confirmed window")
-        // The reference, not the delivered cadence: delivering every other refresh must count as drops.
-        const hz = source.referenceHz
+        // The reference, never the delivered cadence: delivering every other refresh must count as drops.
+        // A declared monitor rate wins over the observed one, which cannot exceed what the game delivered.
+        const declared = this.declaredReference
+        const hz = declared ?? source?.referenceHz ?? null
         if (hz === null) {
-            const measuring = unavailable(MEASURING_REFRESH_REASON)
-            return { refreshRate: measuring, cadence, budget: measuring, droppedFrames: measuring, droppedRatio: measuring, physicsRate }
+            const reason = source ? unavailable(MEASURING_REFRESH_REASON) : missing
+            return { refreshRate: reason, cadence, budget: reason, droppedFrames: reason, droppedRatio: reason, physicsRate }
         }
+        const refreshRate =
+            declared !== null
+                ? measured(declared, "declared monitor refresh rate")
+                : estimated(hz, "highest confirmed cadence (median raw frame interval snapped to a common refresh rate); declare the monitor rate if the game never reached it")
 
         const samples = this.frameTimes.length
         const dropNote = `frames over ${DROPPED_FRAME_BUDGET_RATIO}× the budget (raw interval)`
         const dropped = this.frameTimes.countAbove(droppedFrameThresholdMs(hz))
         return {
-            refreshRate: estimated(hz, "highest confirmed cadence (median raw frame interval snapped to a common refresh rate)"),
+            refreshRate,
             cadence,
             budget: estimated(frameBudgetMs(hz), "1000 / refresh rate"),
             droppedFrames: samples ? measured(dropped, dropNote) : unavailable(NO_SAMPLES_REASON),

@@ -170,6 +170,82 @@ describe("PerformanceMonitor pacing", () => {
         expect(metricNumber(pacing.droppedRatio)).toBe(1)
     })
 
+    it("counts drops in a session that starts and stays at every other refresh when the monitor rate is declared", () => {
+        const display = 144
+        const gameEvents = new FakeEmitter()
+        const loop = { rawDelta: 0, actualFps: 0 }
+        const world = { fps: 60, setFPS: (hz: number) => void (world.fps = hz) }
+        const controller = new PhysicsRateController({ gameEvents, loop, world })
+        let now = 0
+        const monitor = new PerformanceMonitor(
+            {
+                gameEvents,
+                loop,
+                pacing: () => controller,
+                collectCounts: counts,
+                collectTextureSources: () => [],
+                readState: () => ({ gameState: "idle", gameSpeed: 1 }),
+                now: () => now,
+            },
+            { frameCapacity: 64, sampleIntervalMs: 1_000_000 }
+        )
+        const frame = (intervalMs: number) => {
+            loop.rawDelta = intervalMs
+            gameEvents.emit(GAME_POST_STEP_EVENT)
+            gameEvents.emit(GAME_PRE_RENDER_EVENT)
+            now += intervalMs
+            gameEvents.emit(GAME_POST_RENDER_EVENT)
+        }
+        const { warmupFrames, window: windowSize, confirmations } = defaultRefreshRateEstimatorOptions
+
+        // From the very first frame the game only delivers every other refresh.
+        monitor.enable()
+        for (let index = 0; index < warmupFrames + windowSize * (confirmations + 1); index++) frame(frameBudgetMs(display) * 2)
+
+        // Observed only: the session never reached the display rate, so the reference is the slow
+        // cadence itself and the drops are hidden. The panel says where the reference comes from.
+        const observed = monitor.capture().pacing
+        expect(metricNumber(observed.refreshRate)).toBeLessThan(display)
+        expect(observed.refreshRate.status).toBe("estimated")
+        expect(metricNumber(observed.droppedFrames)).toBe(0)
+
+        // Declared monitor rate: every delivered frame is a drop against its budget.
+        monitor.setDeclaredReferenceHz(display)
+        const declared = monitor.capture()
+        expect(metricNumber(declared.pacing.refreshRate)).toBe(display)
+        expect(declared.pacing.refreshRate.status).toBe("measured")
+        expect(metricNumber(declared.pacing.budget)).toBeCloseTo(frameBudgetMs(display))
+        expect(metricNumber(declared.pacing.droppedFrames)).toBe(declared.frame.samples)
+        expect(metricNumber(declared.pacing.droppedRatio)).toBe(1)
+        // The delivered cadence is still reported separately.
+        expect(metricNumber(declared.pacing.cadence)).toBe(controller.refreshHz)
+
+        // Clearing it goes back to the observed reference; invalid values are ignored.
+        monitor.setDeclaredReferenceHz(Number.NaN)
+        expect(monitor.declaredReferenceHz).toBeNull()
+        monitor.setDeclaredReferenceHz(display)
+        monitor.setDeclaredReferenceHz(null)
+        expect(metricNumber(monitor.capture().pacing.droppedFrames)).toBe(0)
+    })
+
+    it("uses a declared monitor rate even without a physics rate controller", () => {
+        const { monitor, frame } = makeMonitor()
+        monitor.enable()
+        monitor.setDeclaredReferenceHz(144)
+        frame(frameBudgetMs(144) * 2)
+        frame(frameBudgetMs(144))
+        const { pacing } = monitor.capture()
+        expect(metricNumber(pacing.droppedFrames)).toBe(1)
+        expect(pacing.physicsRate.status).toBe("unavailable")
+    })
+
+    it("lets the debug panel declare the monitor rate", async () => {
+        const { readFileSync } = await import("node:fs")
+        const panel = readFileSync("src/ui/DebugMenu/PerformancePanel.tsx", "utf8")
+        expect(panel).toContain("game.performanceMonitor.setDeclaredReferenceHz(")
+        expect(panel).toContain("<ReferenceRateInput game={game} />")
+    })
+
     it("shows the pacing rows in the debug panel", async () => {
         const { readFileSync } = await import("node:fs")
         const panel = readFileSync("src/ui/DebugMenu/PerformancePanel.tsx", "utf8")

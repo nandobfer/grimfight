@@ -62,6 +62,7 @@ const { Game } = await import("../../src/game/scenes/Game")
 const { Grid } = await import("../../src/game/tools/Grid")
 const { PlayerTeam } = await import("../../src/game/creature/character/PlayerTeam")
 const { CharacterCountLabel, CharacterCountRefresh } = await import("../../src/game/ui/characterCountView")
+const { Character } = await import("../../src/game/creature/character/Character")
 
 const geometry: BoardGeometry = { left: 0, top: 0, cellW: 10, cellH: 10, cols: 5, rows: 6, allowedRowStart: 3 }
 const cells = playerCellOrder(geometry)
@@ -79,8 +80,14 @@ function makeUnit(scene: unknown, options: { id: string; name?: string; level?: 
         active: true,
         merging: false,
         scale: 1,
+        baseMaxHealth: 1,
+        baseAttackDamage: 1,
+        baseAbilityPower: 1,
+        levelBadge: { setValue: vi.fn() },
+        emitSelf: vi.fn(),
+        /** The real Character.levelUp (level, stats, reset and board counter invalidation). */
         levelUp() {
-            unit.level += 1
+            Character.prototype.levelUp.call(unit as never)
         },
         scene: scene as unknown,
         team: undefined as unknown,
@@ -177,9 +184,12 @@ function setup(offers: StoreItem[] = [{ character: dtoFor("offer", "offered"), c
     const flushTweens = () => {
         while (tweenQueue.length > 0) tweenQueue.shift()!.onComplete?.()
     }
+    /** Completes only the oldest queued tween (tweens it queues wait for the next call). */
+    const runNextTween = () => tweenQueue.shift()!.onComplete?.()
+    const pendingTweens = () => tweenQueue.length
     const writes = () => text.setText.mock.calls.length + text.setColor.mock.calls.length + text.setVisible.mock.calls.length
 
-    return { game, grid, team, text, overlay, frame, flushTweens, writes }
+    return { game, grid, team, text, overlay, frame, flushTweens, runNextTween, pendingTweens, writes }
 }
 
 beforeEach(() => {
@@ -254,6 +264,33 @@ describe("board counter refreshed by the real game flows", () => {
         for (const [index, id] of ["a", "b", "c"].entries()) team.add(makeUnit(game, { id, name: "dracula", cell: index }) as never)
         flushTweens()
         expect(team.getChildren()).toHaveLength(1)
+
+        frame()
+        expect(text.value).toBe(`1 / ${game.max_characters_in_board}`)
+    })
+
+    it("the keeper levelling up at the end of a merge raises the limit on the next frame, with no board change", () => {
+        const { team, game, text, frame, runNextTween, pendingTweens } = setup()
+        for (const [index, id] of ["a", "b", "c"].entries()) team.add(makeUnit(game, { id, name: "dracula", cell: index }) as never)
+
+        // Donors fly into the keeper and leave the board.
+        const donorTweens = pendingTweens()
+        for (let index = 0; index < donorTweens; index++) runNextTween()
+        expect(team.getChildren()).toHaveLength(1)
+        const [keeper] = team.getChildren()
+        const levelBefore = keeper.level
+        const limitBefore = game.max_characters_in_board
+
+        // A frame between the donors leaving and the keeper's pop animation ending.
+        frame()
+        expect(text.value).toBe(`1 / ${limitBefore}`)
+        frame()
+
+        // The pop animation ends: the real Character.levelUp runs; the composition does not change.
+        expect(pendingTweens()).toBe(1)
+        runNextTween()
+        expect(keeper.level).toBeGreaterThan(levelBefore)
+        expect(game.max_characters_in_board).toBeGreaterThan(limitBefore)
 
         frame()
         expect(text.value).toBe(`1 / ${game.max_characters_in_board}`)

@@ -40,6 +40,26 @@ const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title
     </Box>
 )
 
+/** Lets the person measuring declare the monitor rate the budget and drops are measured against. */
+const ReferenceRateInput: React.FC<{ game: Game }> = ({ game }) => {
+    const [value, setValue] = useState(() => (game.performanceMonitor.declaredReferenceHz ? String(game.performanceMonitor.declaredReferenceHz) : ""))
+    const apply = (next: string) => {
+        setValue(next)
+        game.performanceMonitor.setDeclaredReferenceHz(next ? Number(next) : null)
+    }
+
+    return (
+        <TextField
+            type="number"
+            label="monitor Hz (empty = observed)"
+            value={value}
+            onChange={(ev) => apply(ev.target.value.replace(/\D/g, ""))}
+            size="small"
+            variant="standard"
+        />
+    )
+}
+
 const SnapshotView: React.FC<{ snapshot: PerformanceSnapshot }> = ({ snapshot }) => {
     const { frame, pacing, phases, counts, memory } = snapshot
 
@@ -147,6 +167,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({ game }) => {
             </Box>
 
             {monitor.snapshot ? <SnapshotView snapshot={monitor.snapshot} /> : <Typography variant="caption">waiting for samples…</Typography>}
+            <ReferenceRateInput game={game} />
 
             <Divider />
             <Section title="soak test">
