@@ -14,6 +14,8 @@ import { FrameSampleBuffer, fpsFromFrameTime } from "./FrameSampleBuffer"
 import {
     GPU_UNAVAILABLE_REASON,
     MemoryMetrics,
+    MovementCounterTotals,
+    MovementMetrics,
     PerformanceSnapshot,
     PhaseMetric,
     ResourceCounts,
@@ -53,6 +55,8 @@ export interface PerformanceMonitorHost {
     collectCounts(): ResourceCounts
     collectTextureSources(): Iterable<TextureSourceSize>
     readState(): { gameState: string; gameSpeed: number }
+    /** Cumulative movement counters; read every frame, so it must not allocate. */
+    readMovementTotals?(): Readonly<MovementCounterTotals>
     /** The page `performance` object (read for the non-standard heap info). */
     performance?: unknown
     now(): number
@@ -85,6 +89,12 @@ export class PerformanceMonitor {
     private readonly logicTimes: FrameSampleBuffer
     private readonly physicsTimes: FrameSampleBuffer
     private readonly renderTimes: FrameSampleBuffer
+    private readonly movementQueries: FrameSampleBuffer
+    private readonly movementPairs: FrameSampleBuffer
+    private readonly movementRebuilds: FrameSampleBuffer
+    private readonly movementAllocations: FrameSampleBuffer
+    /** Movement totals at the previous frame, to push per-frame deltas. */
+    private lastMovement = { queries: 0, pairs: 0, rebuilds: 0, allocations: 0 }
     private readonly subscribers = new Set<() => void>()
 
     private enabled = false
@@ -101,6 +111,10 @@ export class PerformanceMonitor {
         this.logicTimes = new FrameSampleBuffer(options.frameCapacity)
         this.physicsTimes = new FrameSampleBuffer(options.frameCapacity)
         this.renderTimes = new FrameSampleBuffer(options.frameCapacity)
+        this.movementQueries = new FrameSampleBuffer(options.frameCapacity)
+        this.movementPairs = new FrameSampleBuffer(options.frameCapacity)
+        this.movementRebuilds = new FrameSampleBuffer(options.frameCapacity)
+        this.movementAllocations = new FrameSampleBuffer(options.frameCapacity)
     }
 
     get isEnabled(): boolean {
@@ -208,7 +222,41 @@ export class PerformanceMonitor {
             },
             counts: this.host.collectCounts(),
             memory,
+            ...(this.host.readMovementTotals ? { movement: this.movementMetrics(this.host.readMovementTotals().strategy) } : {}),
         }
+    }
+
+    private movementMetrics(strategy: string): MovementMetrics {
+        return {
+            strategy,
+            queries: phaseMetric(this.movementQueries, "neighbor queries per frame"),
+            pairs: phaseMetric(this.movementPairs, "unit pairs examined per frame (index candidates + steering checks)"),
+            rebuilds: phaseMetric(this.movementRebuilds, "proximity index rebuilds per frame"),
+            allocations: phaseMetric(this.movementAllocations, "objects created by the avoidance code per frame (legacy algorithm only; the indexed path creates none)"),
+        }
+    }
+
+    private primeMovement() {
+        const totals = this.host.readMovementTotals?.()
+        if (!totals) return
+        this.lastMovement.queries = totals.queries
+        this.lastMovement.pairs = totals.pairs
+        this.lastMovement.rebuilds = totals.rebuilds
+        this.lastMovement.allocations = totals.allocations
+    }
+
+    private sampleMovement() {
+        const totals = this.host.readMovementTotals?.()
+        if (!totals) return
+        const last = this.lastMovement
+        this.movementQueries.push(totals.queries - last.queries)
+        this.movementPairs.push(totals.pairs - last.pairs)
+        this.movementRebuilds.push(totals.rebuilds - last.rebuilds)
+        this.movementAllocations.push(totals.allocations - last.allocations)
+        last.queries = totals.queries
+        last.pairs = totals.pairs
+        last.rebuilds = totals.rebuilds
+        last.allocations = totals.allocations
     }
 
     private resetBuffers() {
@@ -216,6 +264,11 @@ export class PerformanceMonitor {
         this.logicTimes.clear()
         this.physicsTimes.clear()
         this.renderTimes.clear()
+        this.movementQueries.clear()
+        this.movementPairs.clear()
+        this.movementRebuilds.clear()
+        this.movementAllocations.clear()
+        this.primeMovement()
         this.stepStart = -1
         this.renderStart = -1
         this.host.physicsTiming?.takeFrameTime()
@@ -250,6 +303,7 @@ export class PerformanceMonitor {
         }
 
         this.frameTimes.push(this.host.loop.rawDelta)
+        this.sampleMovement()
         if (this.host.physicsTiming) this.physicsTimes.push(this.host.physicsTiming.takeFrameTime())
 
         if (now - this.lastSampleAt < this.options.sampleIntervalMs) return

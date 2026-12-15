@@ -19,7 +19,8 @@ export class GameSoakPort implements SoakGamePort {
     }
 
     isIdle(): boolean {
-        return this.scene.state === "idle"
+        // the crowd scenario owns the run while it builds its crowd (in idle)
+        return this.scene.state === "idle" && !this.scene.crowdSession
     }
 
     isFighting(): boolean {

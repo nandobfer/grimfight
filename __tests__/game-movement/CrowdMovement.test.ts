@@ -1,0 +1,109 @@
+import { describe, expect, it } from "vitest"
+import { CROWD_LAYOUTS, CROWD_SIZES, crowdLayout, crowdTeamSizes } from "../../src/game/systems/Movement/CrowdLayouts"
+import { CrowdSimulation, CrowdSimulationResult, DEFAULT_CROWD_ARENA, runCrowdSimulation, SimAgent } from "../../src/game/systems/Movement/CrowdSimulation"
+import { PROXIMITY_CELL_SIZE } from "../../src/game/systems/Movement/CombatProximity"
+
+/** Long enough for units spread over the whole arena to meet. */
+const STEPS = 1200
+
+const arenaCells = (Math.ceil(DEFAULT_CROWD_ARENA.width / PROXIMITY_CELL_SIZE) + 1) * (Math.ceil(DEFAULT_CROWD_ARENA.height / PROXIMITY_CELL_SIZE) + 1)
+
+describe("crowd layouts", () => {
+    it("are deterministic, inside the arena and split between both teams", () => {
+        for (const layout of CROWD_LAYOUTS) {
+            for (const units of CROWD_SIZES) {
+                const spawns = crowdLayout(layout, units, DEFAULT_CROWD_ARENA)
+                expect(crowdLayout(layout, units, DEFAULT_CROWD_ARENA)).toEqual(spawns)
+                expect(spawns).toHaveLength(units)
+                const sizes = crowdTeamSizes(units)
+                expect(spawns.filter((spawn) => spawn.team === "player")).toHaveLength(sizes.player)
+                for (const spawn of spawns) {
+                    expect(spawn.x).toBeGreaterThanOrEqual(DEFAULT_CROWD_ARENA.left)
+                    expect(spawn.x).toBeLessThanOrEqual(DEFAULT_CROWD_ARENA.left + DEFAULT_CROWD_ARENA.width)
+                    expect(spawn.y).toBeGreaterThanOrEqual(DEFAULT_CROWD_ARENA.top)
+                    expect(spawn.y).toBeLessThanOrEqual(DEFAULT_CROWD_ARENA.top + DEFAULT_CROWD_ARENA.height)
+                }
+            }
+        }
+    })
+})
+
+describe("crowd movement (headless)", () => {
+    const results = new Map<string, { legacy: CrowdSimulationResult; indexed: CrowdSimulationResult }>()
+    const run = (layout: (typeof CROWD_LAYOUTS)[number], units: number) => {
+        const key = `${layout}-${units}`
+        let pair = results.get(key)
+        if (!pair) {
+            pair = {
+                legacy: runCrowdSimulation({ layout, units, strategy: "legacy", steps: STEPS }),
+                indexed: runCrowdSimulation({ layout, units, strategy: "indexed", steps: STEPS }),
+            }
+            results.set(key, pair)
+        }
+        return pair
+    }
+
+    for (const layout of CROWD_LAYOUTS) {
+        for (const units of CROWD_SIZES) {
+            it(`${layout} × ${units}: everyone reaches a target, stays inside the walls and does not jitter more than before`, () => {
+                const { legacy, indexed } = run(layout, units)
+
+                expect(indexed.reachedRange).toBe(indexed.agents)
+                expect(indexed.outsideArena).toBe(0)
+                expect(indexed.nonFinite).toBe(0)
+                expect(indexed.reversals).toBeLessThanOrEqual(legacy.reversals)
+                // allocations only come from index buckets created the first time a cell is touched
+                expect(indexed.allocations).toBeLessThanOrEqual(arenaCells)
+                expect(indexed.allocations).toBeLessThan(legacy.allocations)
+            })
+        }
+    }
+
+    it("examines fewer pairs than the whole-field scan in dispersed groups, more so as the crowd grows", () => {
+        const ratios = CROWD_SIZES.map((units) => {
+            const { legacy, indexed } = run("dispersed", units)
+            expect(indexed.pairsExamined).toBeLessThan(legacy.pairsExamined)
+            return indexed.pairsExamined / legacy.pairsExamined
+        })
+        expect(ratios[ratios.length - 1]).toBeLessThan(ratios[0])
+    })
+
+    it("keeps neighbor queries exact while units are summoned, split, teleported and removed mid-fight", () => {
+        const checks: string[] = []
+        const verify = (simulation: CrowdSimulation, step: number) => {
+            for (const agent of simulation.agents.filter((candidate) => candidate.active).slice(0, 8)) {
+                const radius = 150
+                const found = simulation.proximity
+                    .queryCircle(agent.x, agent.y, radius, [])
+                    .map((unit: SimAgent) => unit.id)
+                    .sort()
+                const expected = simulation.agents
+                    .filter((unit) => unit.active && Math.hypot(unit.x - agent.x, unit.y - agent.y) <= radius)
+                    .map((unit) => unit.id)
+                    .sort()
+                if (found.join() !== expected.join()) checks.push(`step ${step}: ${agent.id}`)
+            }
+        }
+
+        let summoned: SimAgent | undefined
+        const simulation = new CrowdSimulation({
+            layout: "dense",
+            units: 25,
+            strategy: "indexed",
+            steps: 300,
+            beforeStep: (step, sim) => {
+                if (step === 40) summoned = sim.addAgent("player", 300, 300)
+                if (step === 60) sim.addAgent("enemy", sim.agents[3].x + 5, sim.agents[3].y) // split clone
+                if (step === 80) sim.teleport(sim.agents[0], 800, 100)
+                if (step === 100) sim.removeAgent(sim.agents[1])
+                if (step === 120 && summoned) sim.removeAgent(summoned)
+                if (step >= 40 && step % 10 === 0) verify(sim, step)
+            },
+        })
+        const result = simulation.run()
+
+        expect(checks).toEqual([])
+        expect(result.nonFinite).toBe(0)
+        expect(simulation.proximity.queryCircle(simulation.agents[1].x, simulation.agents[1].y, 1, []).includes(simulation.agents[1])).toBe(false)
+    })
+})

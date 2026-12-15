@@ -1,0 +1,1024 @@
+{
+  "task": "GRI-30",
+  "appVersion": "1.14.6",
+  "generatedAt": "2026-12-15T23:18:11.755Z",
+  "environment": {
+    "runtime": "node v25.9.0",
+    "platform": "linux 7.0.0-44-generic",
+    "cpu": "AMD EPYC 9355P 32-Core Processor"
+  },
+  "scenario": {
+    "steps": 1200,
+    "stepMs": 16.666666666666668,
+    "arena": {
+      "left": 0,
+      "top": 0,
+      "width": 960,
+      "height": 512
+    },
+    "bodySize": 40,
+    "speed": 60,
+    "decisionIntervalMs": 80,
+    "notes": "agents deal no damage (constant population); movement time = avoidance + target choice of every agent per step"
+  },
+  "summary": [
+    {
+      "layout": "dispersed",
+      "units": 10,
+      "pairsPerStep": {
+        "legacy": 30.2,
+        "indexed": 8.2,
+        "ratio": 0.272
+      },
+      "allocations": {
+        "legacy": 100995,
+        "indexed": 27,
+        "indexedSteadyState": 12
+      },
+      "movementMsP95": {
+        "legacy": 0.0263,
+        "indexed": 0.0276
+      },
+      "movementMsAverage": {
+        "legacy": 0.0137,
+        "indexed": 0.0078
+      },
+      "reachedRange": {
+        "legacy": "10/10",
+        "indexed": "10/10"
+      },
+      "reversals": {
+        "legacy": 148,
+        "indexed": 28
+      },
+      "decisions": {
+        "indexed": 312
+      },
+      "outsideArena": {
+        "legacy": 0,
+        "indexed": 0
+      }
+    },
+    {
+      "layout": "dispersed",
+      "units": 25,
+      "pairsPerStep": {
+        "legacy": 208.2,
+        "indexed": 40.3,
+        "ratio": 0.193
+      },
+      "allocations": {
+        "legacy": 603583,
+        "indexed": 54,
+        "indexedSteadyState": 16
+      },
+      "movementMsP95": {
+        "legacy": 0.029,
+        "indexed": 0.0263
+      },
+      "movementMsAverage": {
+        "legacy": 0.0171,
+        "indexed": 0.0094
+      },
+      "reachedRange": {
+        "legacy": "25/25",
+        "indexed": "25/25"
+      },
+      "reversals": {
+        "legacy": 16,
+        "indexed": 9
+      },
+      "decisions": {
+        "indexed": 772
+      },
+      "outsideArena": {
+        "legacy": 0,
+        "indexed": 0
+      }
+    },
+    {
+      "layout": "dispersed",
+      "units": 50,
+      "pairsPerStep": {
+        "legacy": 926.6,
+        "indexed": 147.6,
+        "ratio": 0.159
+      },
+      "allocations": {
+        "legacy": 2517873,
+        "indexed": 83,
+        "indexedSteadyState": 17
+      },
+      "movementMsP95": {
+        "legacy": 0.11,
+        "indexed": 0.0529
+      },
+      "movementMsAverage": {
+        "legacy": 0.0734,
+        "indexed": 0.0199
+      },
+      "reachedRange": {
+        "legacy": "50/50",
+        "indexed": "50/50"
+      },
+      "reversals": {
+        "legacy": 370,
+        "indexed": 90
+      },
+      "decisions": {
+        "indexed": 1353
+      },
+      "outsideArena": {
+        "legacy": 0,
+        "indexed": 0
+      }
+    },
+    {
+      "layout": "dense",
+      "units": 10,
+      "pairsPerStep": {
+        "legacy": 14.5,
+        "indexed": 5.8,
+        "ratio": 0.402
+      },
+      "allocations": {
+        "legacy": 53987,
+        "indexed": 7,
+        "indexedSteadyState": 1
+      },
+      "movementMsP95": {
+        "legacy": 0.0027,
+        "indexed": 0.0031
+      },
+      "movementMsAverage": {
+        "legacy": 0.0007,
+        "indexed": 0.0007
+      },
+      "reachedRange": {
+        "legacy": "10/10",
+        "indexed": "10/10"
+      },
+      "reversals": {
+        "legacy": 116,
+        "indexed": 16
+      },
+      "decisions": {
+        "indexed": 79
+      },
+      "outsideArena": {
+        "legacy": 0,
+        "indexed": 0
+      }
+    },
+    {
+      "layout": "dense",
+      "units": 25,
+      "pairsPerStep": {
+        "legacy": 228.1,
+        "indexed": 80.7,
+        "ratio": 0.354
+      },
+      "allocations": {
+        "legacy": 785146,
+        "indexed": 12,
+        "indexedSteadyState": 0
+      },
+      "movementMsP95": {
+        "legacy": 0.0336,
+        "indexed": 0.019
+      },
+      "movementMsAverage": {
+        "legacy": 0.0065,
+        "indexed": 0.0037
+      },
+      "reachedRange": {
+        "legacy": "25/25",
+        "indexed": "25/25"
+      },
+      "reversals": {
+        "legacy": 315,
+        "indexed": 83
+      },
+      "decisions": {
+        "indexed": 441
+      },
+      "outsideArena": {
+        "legacy": 0,
+        "indexed": 0
+      }
+    },
+    {
+      "layout": "dense",
+      "units": 50,
+      "pairsPerStep": {
+        "legacy": 1088.1,
+        "indexed": 398.2,
+        "ratio": 0.366
+      },
+      "allocations": {
+        "legacy": 3663292,
+        "indexed": 21,
+        "indexedSteadyState": 4
+      },
+      "movementMsP95": {
+        "legacy": 0.1718,
+        "indexed": 0.0671
+      },
+      "movementMsAverage": {
+        "legacy": 0.0809,
+        "indexed": 0.0149
+      },
+      "reachedRange": {
+        "legacy": "50/50",
+        "indexed": "50/50"
+      },
+      "reversals": {
+        "legacy": 793,
+        "indexed": 311
+      },
+      "decisions": {
+        "indexed": 1147
+      },
+      "outsideArena": {
+        "legacy": 0,
+        "indexed": 0
+      }
+    },
+    {
+      "layout": "corridor",
+      "units": 10,
+      "pairsPerStep": {
+        "legacy": 10.7,
+        "indexed": 4.6,
+        "ratio": 0.426
+      },
+      "allocations": {
+        "legacy": 41863,
+        "indexed": 9,
+        "indexedSteadyState": 0
+      },
+      "movementMsP95": {
+        "legacy": 0.0025,
+        "indexed": 0.0028
+      },
+      "movementMsAverage": {
+        "legacy": 0.0005,
+        "indexed": 0.0005
+      },
+      "reachedRange": {
+        "legacy": "10/10",
+        "indexed": "10/10"
+      },
+      "reversals": {
+        "legacy": 16,
+        "indexed": 0
+      },
+      "decisions": {
+        "indexed": 65
+      },
+      "outsideArena": {
+        "legacy": 0,
+        "indexed": 0
+      }
+    },
+    {
+      "layout": "corridor",
+      "units": 25,
+      "pairsPerStep": {
+        "legacy": 239.6,
+        "indexed": 83.7,
+        "ratio": 0.349
+      },
+      "allocations": {
+        "legacy": 833951,
+        "indexed": 17,
+        "indexedSteadyState": 0
+      },
+      "movementMsP95": {
+        "legacy": 0.0299,
+        "indexed": 0.0219
+      },
+      "movementMsAverage": {
+        "legacy": 0.0062,
+        "indexed": 0.0464
+      },
+      "reachedRange": {
+        "legacy": "25/25",
+        "indexed": "25/25"
+      },
+      "reversals": {
+        "legacy": 125,
+        "indexed": 56
+      },
+      "decisions": {
+        "indexed": 503
+      },
+      "outsideArena": {
+        "legacy": 0,
+        "indexed": 0
+      }
+    },
+    {
+      "layout": "corridor",
+      "units": 50,
+      "pairsPerStep": {
+        "legacy": 1560.1,
+        "indexed": 483.9,
+        "ratio": 0.31
+      },
+      "allocations": {
+        "legacy": 5369066,
+        "indexed": 28,
+        "indexedSteadyState": 5
+      },
+      "movementMsP95": {
+        "legacy": 0.231,
+        "indexed": 0.0613
+      },
+      "movementMsAverage": {
+        "legacy": 0.0869,
+        "indexed": 0.0154
+      },
+      "reachedRange": {
+        "legacy": "50/50",
+        "indexed": "50/50"
+      },
+      "reversals": {
+        "legacy": 1025,
+        "indexed": 284
+      },
+      "decisions": {
+        "indexed": 1544
+      },
+      "outsideArena": {
+        "legacy": 0,
+        "indexed": 0
+      }
+    },
+    {
+      "layout": "edges",
+      "units": 10,
+      "pairsPerStep": {
+        "legacy": 40.5,
+        "indexed": 8.3,
+        "ratio": 0.204
+      },
+      "allocations": {
+        "legacy": 111032,
+        "indexed": 44,
+        "indexedSteadyState": 23
+      },
+      "movementMsP95": {
+        "legacy": 0.0067,
+        "indexed": 0.0129
+      },
+      "movementMsAverage": {
+        "legacy": 0.0021,
+        "indexed": 0.0036
+      },
+      "reachedRange": {
+        "legacy": "10/10",
+        "indexed": "10/10"
+      },
+      "reversals": {
+        "legacy": 9,
+        "indexed": 2
+      },
+      "decisions": {
+        "indexed": 470
+      },
+      "outsideArena": {
+        "legacy": 0,
+        "indexed": 0
+      }
+    },
+    {
+      "layout": "edges",
+      "units": 25,
+      "pairsPerStep": {
+        "legacy": 384.3,
+        "indexed": 73,
+        "ratio": 0.19
+      },
+      "allocations": {
+        "legacy": 925937,
+        "indexed": 77,
+        "indexedSteadyState": 40
+      },
+      "movementMsP95": {
+        "legacy": 0.0205,
+        "indexed": 0.0249
+      },
+      "movementMsAverage": {
+        "legacy": 0.0071,
+        "indexed": 0.0084
+      },
+      "reachedRange": {
+        "legacy": "25/25",
+        "indexed": "25/25"
+      },
+      "reversals": {
+        "legacy": 148,
+        "indexed": 62
+      },
+      "decisions": {
+        "indexed": 1426
+      },
+      "outsideArena": {
+        "legacy": 0,
+        "indexed": 0
+      }
+    },
+    {
+      "layout": "edges",
+      "units": 50,
+      "pairsPerStep": {
+        "legacy": 2295.7,
+        "indexed": 332,
+        "ratio": 0.145
+      },
+      "allocations": {
+        "legacy": 5432089,
+        "indexed": 104,
+        "indexedSteadyState": 48
+      },
+      "movementMsP95": {
+        "legacy": 0.1891,
+        "indexed": 0.0711
+      },
+      "movementMsAverage": {
+        "legacy": 0.1503,
+        "indexed": 0.0812
+      },
+      "reachedRange": {
+        "legacy": "50/50",
+        "indexed": "50/50"
+      },
+      "reversals": {
+        "legacy": 1107,
+        "indexed": 205
+      },
+      "decisions": {
+        "indexed": 3143
+      },
+      "outsideArena": {
+        "legacy": 0,
+        "indexed": 0
+      }
+    }
+  ],
+  "runs": [
+    {
+      "legacy": {
+        "layout": "dispersed",
+        "units": 10,
+        "strategy": "legacy",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 36225,
+        "pairsPerStep": 30.1875,
+        "allocations": 100995,
+        "steadyAllocations": 74264,
+        "movementMs": {
+          "average": 0.013695824166668823,
+          "p95": 0.026299999999991996,
+          "max": 9.007489000000078
+        },
+        "decisions": 0,
+        "reversals": 148,
+        "reachedRange": 10,
+        "agents": 10,
+        "outsideArena": 0,
+        "nonFinite": 0
+      },
+      "indexed": {
+        "layout": "dispersed",
+        "units": 10,
+        "strategy": "indexed",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 9868,
+        "pairsPerStep": 8.223333333333333,
+        "allocations": 27,
+        "steadyAllocations": 12,
+        "movementMs": {
+          "average": 0.0077703516666675415,
+          "p95": 0.027642000000014377,
+          "max": 2.8437549999999874
+        },
+        "decisions": 312,
+        "reversals": 28,
+        "reachedRange": 10,
+        "agents": 10,
+        "outsideArena": 0,
+        "nonFinite": 0
+      }
+    },
+    {
+      "legacy": {
+        "layout": "dispersed",
+        "units": 25,
+        "strategy": "legacy",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 249811,
+        "pairsPerStep": 208.17583333333334,
+        "allocations": 603583,
+        "steadyAllocations": 378879,
+        "movementMs": {
+          "average": 0.017078285833334615,
+          "p95": 0.02904399999999896,
+          "max": 8.889883000000054
+        },
+        "decisions": 0,
+        "reversals": 16,
+        "reachedRange": 25,
+        "agents": 25,
+        "outsideArena": 0,
+        "nonFinite": 0
+      },
+      "indexed": {
+        "layout": "dispersed",
+        "units": 25,
+        "strategy": "indexed",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 48312,
+        "pairsPerStep": 40.26,
+        "allocations": 54,
+        "steadyAllocations": 16,
+        "movementMs": {
+          "average": 0.009376889166665023,
+          "p95": 0.026340000000004693,
+          "max": 2.904706000000033
+        },
+        "decisions": 772,
+        "reversals": 9,
+        "reachedRange": 25,
+        "agents": 25,
+        "outsideArena": 0,
+        "nonFinite": 0
+      }
+    },
+    {
+      "legacy": {
+        "layout": "dispersed",
+        "units": 50,
+        "strategy": "legacy",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 1111974,
+        "pairsPerStep": 926.645,
+        "allocations": 2517873,
+        "steadyAllocations": 1626584,
+        "movementMs": {
+          "average": 0.07338103583333255,
+          "p95": 0.1099859999999353,
+          "max": 49.89172600000006
+        },
+        "decisions": 0,
+        "reversals": 370,
+        "reachedRange": 50,
+        "agents": 50,
+        "outsideArena": 0,
+        "nonFinite": 0
+      },
+      "indexed": {
+        "layout": "dispersed",
+        "units": 50,
+        "strategy": "indexed",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 177130,
+        "pairsPerStep": 147.60833333333332,
+        "allocations": 83,
+        "steadyAllocations": 17,
+        "movementMs": {
+          "average": 0.01989400999999589,
+          "p95": 0.05287899999984802,
+          "max": 5.126856999999973
+        },
+        "decisions": 1353,
+        "reversals": 90,
+        "reachedRange": 50,
+        "agents": 50,
+        "outsideArena": 0,
+        "nonFinite": 0
+      }
+    },
+    {
+      "legacy": {
+        "layout": "dense",
+        "units": 10,
+        "strategy": "legacy",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 17434,
+        "pairsPerStep": 14.528333333333334,
+        "allocations": 53987,
+        "steadyAllocations": 21817,
+        "movementMs": {
+          "average": 0.000721185000005562,
+          "p95": 0.002664000000095257,
+          "max": 0.03696500000000924
+        },
+        "decisions": 0,
+        "reversals": 116,
+        "reachedRange": 10,
+        "agents": 10,
+        "outsideArena": 0,
+        "nonFinite": 0
+      },
+      "indexed": {
+        "layout": "dense",
+        "units": 10,
+        "strategy": "indexed",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 7008,
+        "pairsPerStep": 5.84,
+        "allocations": 7,
+        "steadyAllocations": 1,
+        "movementMs": {
+          "average": 0.0006651750000024019,
+          "p95": 0.0030639999999948486,
+          "max": 0.03234999999995125
+        },
+        "decisions": 79,
+        "reversals": 16,
+        "reachedRange": 10,
+        "agents": 10,
+        "outsideArena": 0,
+        "nonFinite": 0
+      }
+    },
+    {
+      "legacy": {
+        "layout": "dense",
+        "units": 25,
+        "strategy": "legacy",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 273702,
+        "pairsPerStep": 228.085,
+        "allocations": 785146,
+        "steadyAllocations": 507327,
+        "movementMs": {
+          "average": 0.0065448975000019045,
+          "p95": 0.033599999999978536,
+          "max": 0.27432199999998375
+        },
+        "decisions": 0,
+        "reversals": 315,
+        "reachedRange": 25,
+        "agents": 25,
+        "outsideArena": 0,
+        "nonFinite": 0
+      },
+      "indexed": {
+        "layout": "dense",
+        "units": 25,
+        "strategy": "indexed",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 96829,
+        "pairsPerStep": 80.69083333333333,
+        "allocations": 12,
+        "steadyAllocations": 0,
+        "movementMs": {
+          "average": 0.0037228208333357315,
+          "p95": 0.019048000000111642,
+          "max": 0.2517080000000078
+        },
+        "decisions": 441,
+        "reversals": 83,
+        "reachedRange": 25,
+        "agents": 25,
+        "outsideArena": 0,
+        "nonFinite": 0
+      }
+    },
+    {
+      "legacy": {
+        "layout": "dense",
+        "units": 50,
+        "strategy": "legacy",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 1305768,
+        "pairsPerStep": 1088.14,
+        "allocations": 3663292,
+        "steadyAllocations": 2565221,
+        "movementMs": {
+          "average": 0.08087463666666546,
+          "p95": 0.17184799999995448,
+          "max": 49.96138999999994
+        },
+        "decisions": 0,
+        "reversals": 793,
+        "reachedRange": 50,
+        "agents": 50,
+        "outsideArena": 0,
+        "nonFinite": 0
+      },
+      "indexed": {
+        "layout": "dense",
+        "units": 50,
+        "strategy": "indexed",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 477846,
+        "pairsPerStep": 398.205,
+        "allocations": 21,
+        "steadyAllocations": 4,
+        "movementMs": {
+          "average": 0.01494801333333612,
+          "p95": 0.06710999999995693,
+          "max": 0.3647190000001501
+        },
+        "decisions": 1147,
+        "reversals": 311,
+        "reachedRange": 50,
+        "agents": 50,
+        "outsideArena": 0,
+        "nonFinite": 0
+      }
+    },
+    {
+      "legacy": {
+        "layout": "corridor",
+        "units": 10,
+        "strategy": "legacy",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 12834,
+        "pairsPerStep": 10.695,
+        "allocations": 41863,
+        "steadyAllocations": 11675,
+        "movementMs": {
+          "average": 0.0005153766666622535,
+          "p95": 0.0024639999999180873,
+          "max": 0.012578999999959706
+        },
+        "decisions": 0,
+        "reversals": 16,
+        "reachedRange": 10,
+        "agents": 10,
+        "outsideArena": 0,
+        "nonFinite": 0
+      },
+      "indexed": {
+        "layout": "corridor",
+        "units": 10,
+        "strategy": "indexed",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 5470,
+        "pairsPerStep": 4.558333333333334,
+        "allocations": 9,
+        "steadyAllocations": 0,
+        "movementMs": {
+          "average": 0.0005325558333328218,
+          "p95": 0.002783999999792286,
+          "max": 0.01474200000006931
+        },
+        "decisions": 65,
+        "reversals": 0,
+        "reachedRange": 10,
+        "agents": 10,
+        "outsideArena": 0,
+        "nonFinite": 0
+      }
+    },
+    {
+      "legacy": {
+        "layout": "corridor",
+        "units": 25,
+        "strategy": "legacy",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 287479,
+        "pairsPerStep": 239.56583333333333,
+        "allocations": 833951,
+        "steadyAllocations": 563546,
+        "movementMs": {
+          "average": 0.0061672599999991464,
+          "p95": 0.02994499999999789,
+          "max": 0.15361200000006647
+        },
+        "decisions": 0,
+        "reversals": 125,
+        "reachedRange": 25,
+        "agents": 25,
+        "outsideArena": 0,
+        "nonFinite": 0
+      },
+      "indexed": {
+        "layout": "corridor",
+        "units": 25,
+        "strategy": "indexed",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 100413,
+        "pairsPerStep": 83.6775,
+        "allocations": 17,
+        "steadyAllocations": 0,
+        "movementMs": {
+          "average": 0.046389603333331406,
+          "p95": 0.021852999999964595,
+          "max": 48.86659400000008
+        },
+        "decisions": 503,
+        "reversals": 56,
+        "reachedRange": 25,
+        "agents": 25,
+        "outsideArena": 0,
+        "nonFinite": 0
+      }
+    },
+    {
+      "legacy": {
+        "layout": "corridor",
+        "units": 50,
+        "strategy": "legacy",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 1872060,
+        "pairsPerStep": 1560.05,
+        "allocations": 5369066,
+        "steadyAllocations": 4085848,
+        "movementMs": {
+          "average": 0.08689225499999699,
+          "p95": 0.23099600000000464,
+          "max": 49.855681000000004
+        },
+        "decisions": 0,
+        "reversals": 1025,
+        "reachedRange": 50,
+        "agents": 50,
+        "outsideArena": 0,
+        "nonFinite": 0
+      },
+      "indexed": {
+        "layout": "corridor",
+        "units": 50,
+        "strategy": "indexed",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 580707,
+        "pairsPerStep": 483.9225,
+        "allocations": 28,
+        "steadyAllocations": 5,
+        "movementMs": {
+          "average": 0.015412658333335306,
+          "p95": 0.061251999999967666,
+          "max": 0.3443369999999959
+        },
+        "decisions": 1544,
+        "reversals": 284,
+        "reachedRange": 50,
+        "agents": 50,
+        "outsideArena": 0,
+        "nonFinite": 0
+      }
+    },
+    {
+      "legacy": {
+        "layout": "edges",
+        "units": 10,
+        "strategy": "legacy",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 48586,
+        "pairsPerStep": 40.48833333333334,
+        "allocations": 111032,
+        "steadyAllocations": 85280,
+        "movementMs": {
+          "average": 0.002129372499999249,
+          "p95": 0.006699999999909778,
+          "max": 0.404397999999901
+        },
+        "decisions": 0,
+        "reversals": 9,
+        "reachedRange": 10,
+        "agents": 10,
+        "outsideArena": 0,
+        "nonFinite": 0
+      },
+      "indexed": {
+        "layout": "edges",
+        "units": 10,
+        "strategy": "indexed",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 9927,
+        "pairsPerStep": 8.2725,
+        "allocations": 44,
+        "steadyAllocations": 23,
+        "movementMs": {
+          "average": 0.0036486066666676226,
+          "p95": 0.012868999999909647,
+          "max": 0.36999600000012833
+        },
+        "decisions": 470,
+        "reversals": 2,
+        "reachedRange": 10,
+        "agents": 10,
+        "outsideArena": 0,
+        "nonFinite": 0
+      }
+    },
+    {
+      "legacy": {
+        "layout": "edges",
+        "units": 25,
+        "strategy": "legacy",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 461149,
+        "pairsPerStep": 384.29083333333335,
+        "allocations": 925937,
+        "steadyAllocations": 745923,
+        "movementMs": {
+          "average": 0.007069134999999657,
+          "p95": 0.020510999999942214,
+          "max": 0.291007000000036
+        },
+        "decisions": 0,
+        "reversals": 148,
+        "reachedRange": 25,
+        "agents": 25,
+        "outsideArena": 0,
+        "nonFinite": 0
+      },
+      "indexed": {
+        "layout": "edges",
+        "units": 25,
+        "strategy": "indexed",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 87581,
+        "pairsPerStep": 72.98416666666667,
+        "allocations": 77,
+        "steadyAllocations": 40,
+        "movementMs": {
+          "average": 0.008428089166663237,
+          "p95": 0.0248980000001211,
+          "max": 0.545180000000073
+        },
+        "decisions": 1426,
+        "reversals": 62,
+        "reachedRange": 25,
+        "agents": 25,
+        "outsideArena": 0,
+        "nonFinite": 0
+      }
+    },
+    {
+      "legacy": {
+        "layout": "edges",
+        "units": 50,
+        "strategy": "legacy",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 2754861,
+        "pairsPerStep": 2295.7175,
+        "allocations": 5432089,
+        "steadyAllocations": 4452199,
+        "movementMs": {
+          "average": 0.15028934333332983,
+          "p95": 0.18913399999996727,
+          "max": 50.916124999999965
+        },
+        "decisions": 0,
+        "reversals": 1107,
+        "reachedRange": 50,
+        "agents": 50,
+        "outsideArena": 0,
+        "nonFinite": 0
+      },
+      "indexed": {
+        "layout": "edges",
+        "units": 50,
+        "strategy": "indexed",
+        "steps": 1200,
+        "stepMs": 16.666666666666668,
+        "pairsExamined": 398427,
+        "pairsPerStep": 332.0225,
+        "allocations": 104,
+        "steadyAllocations": 48,
+        "movementMs": {
+          "average": 0.08122025166666313,
+          "p95": 0.07114799999999377,
+          "max": 51.91851200000019
+        },
+        "decisions": 3143,
+        "reversals": 205,
+        "reachedRange": 50,
+        "agents": 50,
+        "outsideArena": 0,
+        "nonFinite": 0
+      }
+    }
+  ]
+}

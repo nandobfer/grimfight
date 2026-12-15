@@ -1,11 +1,16 @@
 import React, { useState } from "react"
-import { Box, Button, Divider, IconButton, LinearProgress, Paper, TextField, Tooltip, Typography } from "@mui/material"
+import { Box, Button, Divider, IconButton, LinearProgress, MenuItem, Paper, TextField, Tooltip, Typography } from "@mui/material"
 import { Close } from "@mui/icons-material"
 import { Game } from "../../game/scenes/Game"
 import type { MetricValue, PerformanceSnapshot } from "../../game/systems/Performance/PerformanceMetrics"
 import { defaultSoakConfig } from "../../game/systems/Performance/SoakRunner"
-import { downloadSoakReport, formatMetric, formatNumber, metricHint, MetricUnit } from "./performanceFormat"
-import { useLastSoakReport, usePerformanceMonitorState, useSoakRunnerState } from "./usePerformanceTools"
+import { defaultCrowdScenarioConfig } from "../../game/systems/Performance/CrowdScenario"
+import { CROWD_LAYOUTS, CROWD_SIZES, CrowdLayoutKind } from "../../game/systems/Movement/CrowdLayouts"
+import type { MovementStrategy } from "../../game/systems/Movement/CombatProximity"
+import { downloadCrowdReport, downloadSoakReport, formatMetric, formatNumber, metricHint, MetricUnit } from "./performanceFormat"
+import { useCrowdScenarioState, useLastCrowdReport, useLastSoakReport, usePerformanceMonitorState, useSoakRunnerState } from "./usePerformanceTools"
+
+const MOVEMENT_STRATEGIES: readonly MovementStrategy[] = ["indexed", "legacy"]
 
 interface PerformancePanelProps {
     game: Game
@@ -60,6 +65,14 @@ const SnapshotView: React.FC<{ snapshot: PerformanceSnapshot }> = ({ snapshot })
                 <Row label="render cpu" metric={phases.renderCpu.average} unit="ms" text={`${formatMetric(phases.renderCpu.average, "ms")} / ${formatMetric(phases.renderCpu.p95, "ms")}`} />
                 <Row label="gpu" metric={phases.gpu} unit="ms" />
             </Section>
+            {snapshot.movement && (
+                <Section title={`movement · ${snapshot.movement.strategy} (avg / p95 per frame)`}>
+                    <Row label="neighbor queries" metric={snapshot.movement.queries.average} unit="count" text={`${formatMetric(snapshot.movement.queries.average, "count")} / ${formatMetric(snapshot.movement.queries.p95, "count")}`} />
+                    <Row label="pairs examined" metric={snapshot.movement.pairs.average} unit="count" text={`${formatMetric(snapshot.movement.pairs.average, "count")} / ${formatMetric(snapshot.movement.pairs.p95, "count")}`} />
+                    <Row label="index rebuilds" metric={snapshot.movement.rebuilds.average} unit="count" text={`${formatMetric(snapshot.movement.rebuilds.average, "count")} / ${formatMetric(snapshot.movement.rebuilds.p95, "count")}`} />
+                    <Row label="allocations" metric={snapshot.movement.allocations.average} unit="count" text={`${formatMetric(snapshot.movement.allocations.average, "count")} / ${formatMetric(snapshot.movement.allocations.p95, "count")}`} />
+                </Section>
+            )}
             <Section title="scene">
                 <Row label="state / speed" unit="count" text={`${snapshot.gameState} / ${formatNumber(snapshot.gameSpeed, "speed")}`} />
                 <Row label="creatures" metric={counts.creatures} unit="count" />
@@ -98,14 +111,25 @@ const SnapshotView: React.FC<{ snapshot: PerformanceSnapshot }> = ({ snapshot })
 export const PerformancePanel: React.FC<PerformancePanelProps> = ({ game }) => {
     const monitor = usePerformanceMonitorState(game)
     const soak = useSoakRunnerState(game)
+    const crowd = useCrowdScenarioState(game)
     const lastReport = useLastSoakReport()
+    const lastCrowdReport = useLastCrowdReport()
     const [rounds, setRounds] = useState(String(defaultSoakConfig.rounds))
+    const [crowdUnits, setCrowdUnits] = useState(defaultCrowdScenarioConfig.units)
+    const [crowdLayout, setCrowdLayout] = useState<CrowdLayoutKind>(defaultCrowdScenarioConfig.layout)
+    const [crowdStrategy, setCrowdStrategy] = useState<MovementStrategy>(defaultCrowdScenarioConfig.strategy)
 
     if (!monitor.enabled) return null
 
-    const running = soak.status === "running"
+    const soakRunning = soak.status === "running"
+    const crowdRunning = crowd.status === "running"
+    const running = soakRunning || crowdRunning
+    const idle = (monitor.snapshot?.gameState ?? game.state) === "idle"
     const startSoak = () => {
         game.soakRunner.start({ rounds: Number(rounds) })
+    }
+    const startCrowd = () => {
+        game.crowdScenario.start({ units: crowdUnits, layout: crowdLayout, strategy: crowdStrategy })
     }
 
     return (
@@ -138,7 +162,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({ game }) => {
 
             <Divider />
             <Section title="soak test">
-                {running ? (
+                {soakRunning ? (
                     <>
                         <Typography variant="caption">
                             round {soak.round}/{soak.totalRounds} · wins {soak.victories} · losses {soak.defeats}
@@ -159,7 +183,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({ game }) => {
                             variant="standard"
                             sx={{ width: 64 }}
                         />
-                        <Button size="small" variant="outlined" disabled={(monitor.snapshot?.gameState ?? game.state) !== "idle" || !Number(rounds)} onClick={startSoak}>
+                        <Button size="small" variant="outlined" disabled={!idle || crowdRunning || !Number(rounds)} onClick={startSoak}>
                             start
                         </Button>
                     </Box>
@@ -172,6 +196,60 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({ game }) => {
                         {lastReport.reason && (
                             <Typography variant="caption" color="warning.main">
                                 {lastReport.reason}
+                            </Typography>
+                        )}
+                    </>
+                )}
+            </Section>
+
+            <Divider />
+            <Section title="crowd test">
+                {crowdRunning ? (
+                    <>
+                        <Typography variant="caption">
+                            {crowd.config?.units} units · {crowd.config?.layout} · {crowd.config?.strategy}
+                        </Typography>
+                        <LinearProgress />
+                        <Button size="small" color="error" onClick={() => game.crowdScenario.cancel()}>
+                            cancel and reload save
+                        </Button>
+                    </>
+                ) : (
+                    <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: 1 }}>
+                        <TextField select label="units" value={crowdUnits} onChange={(ev) => setCrowdUnits(Number(ev.target.value))} size="small" variant="standard" sx={{ width: 56 }}>
+                            {CROWD_SIZES.map((size) => (
+                                <MenuItem key={size} value={size}>
+                                    {size}
+                                </MenuItem>
+                            ))}
+                        </TextField>
+                        <TextField select label="layout" value={crowdLayout} onChange={(ev) => setCrowdLayout(ev.target.value as CrowdLayoutKind)} size="small" variant="standard" sx={{ width: 88 }}>
+                            {CROWD_LAYOUTS.map((layout) => (
+                                <MenuItem key={layout} value={layout}>
+                                    {layout}
+                                </MenuItem>
+                            ))}
+                        </TextField>
+                        <TextField select label="strategy" value={crowdStrategy} onChange={(ev) => setCrowdStrategy(ev.target.value as MovementStrategy)} size="small" variant="standard" sx={{ width: 80 }}>
+                            {MOVEMENT_STRATEGIES.map((strategy) => (
+                                <MenuItem key={strategy} value={strategy}>
+                                    {strategy}
+                                </MenuItem>
+                            ))}
+                        </TextField>
+                        <Button size="small" variant="outlined" disabled={!idle || soakRunning} onClick={startCrowd}>
+                            start crowd
+                        </Button>
+                    </Box>
+                )}
+                {lastCrowdReport && !running && (
+                    <>
+                        <Button size="small" onClick={() => downloadCrowdReport(lastCrowdReport)}>
+                            export report ({lastCrowdReport.status}, {lastCrowdReport.config.units} {lastCrowdReport.config.layout} {lastCrowdReport.config.strategy})
+                        </Button>
+                        {lastCrowdReport.reason && (
+                            <Typography variant="caption" color="warning.main">
+                                {lastCrowdReport.reason}
                             </Typography>
                         )}
                     </>

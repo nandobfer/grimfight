@@ -16,6 +16,7 @@ import { DamageType } from "../ui/DamageNumbers"
 import { ColdHit } from "../fx/ColdHit"
 import { FireHit } from "../fx/FireHit"
 import { Creature } from "../creature/Creature"
+import type { CreatureGroup } from "../creature/CreatureGroup"
 import { PoisonHit } from "../fx/PoisonHit"
 import { AugmentsRegistry } from "../systems/Augment/AugmentsRegistry"
 import { Augment } from "../systems/Augment/Augment"
@@ -41,12 +42,21 @@ import { createGamePerformanceHost } from "../systems/Performance/GamePerformanc
 import { ROUND_RESOLVED_EVENT, SoakRunner, SoakOutcome } from "../systems/Performance/SoakRunner"
 import { GameSoakPort } from "../systems/Performance/GameSoakPort"
 import { setRunStorageWritesSuspended, writeRunStorage } from "../tools/RunStorage"
+import { CombatProximity, MovementStrategy } from "../systems/Movement/CombatProximity"
+import type { LegacyAvoidanceCounters } from "../creature/LegacyAvoidance"
+import { CrowdScenario } from "../systems/Performance/CrowdScenario"
+import { GameCrowdPort } from "../systems/Performance/GameCrowdPort"
 
 export type GameState = "fighting" | "idle"
 
 /** Active while the debug soak script runs: keeps rounds comparable and the history clean. */
 export interface SoakSession {
     baseFloor: number
+}
+
+/** Active while the debug crowd scenario runs: same isolation as the soak session. */
+export interface CrowdSession {
+    units: number
 }
 
 export interface GameProgressDto {
@@ -99,6 +109,15 @@ export class Game extends Scene {
     performanceMonitor: PerformanceMonitor
     soakRunner: SoakRunner
     soakSession?: SoakSession
+    /** Debug crowd scenario (10/25/50 units) used to measure movement cost. */
+    crowdScenario: CrowdScenario
+    crowdSession?: CrowdSession
+    /** Neighbor queries of the combatants (rebuilt at most once per frame). */
+    combatProximity: CombatProximity<Creature>
+    /** Avoidance algorithm; only the debug crowd scenario switches it to `legacy`. */
+    movementStrategy: MovementStrategy = "indexed"
+    /** Cost of the legacy avoidance while the crowd scenario compares it (cumulative). */
+    readonly legacyMovementCounters: LegacyAvoidanceCounters = { pairs: 0, allocations: 0 }
 
     playerGold = starting_player_gold
     playerLives = starting_player_lives
@@ -148,6 +167,10 @@ export class Game extends Scene {
         // Must run before any game listener is registered so physics keeps its place in the loop.
         this.installPhysicsTiming()
         this.resetRuntimeRunState()
+        this.combatProximity = new CombatProximity<Creature>({
+            currentFrame: () => this.game.loop.frame,
+            forEachCombatant: (visit) => this.forEachCombatant(visit),
+        })
         this.camera = this.cameras.main
 
         this.createBackground()
@@ -164,6 +187,8 @@ export class Game extends Scene {
         this.performanceMonitor = new PerformanceMonitor(createGamePerformanceHost(this, this.physicsTiming))
         this.soakRunner = new SoakRunner(new GameSoakPort(this))
         this.soakSession = undefined
+        this.crowdScenario = new CrowdScenario(new GameCrowdPort(this))
+        this.crowdSession = undefined
 
         this.configurePhysics()
         this.createLight()
@@ -185,8 +210,8 @@ export class Game extends Scene {
             console.log(`Physics debug: ${nextDebugState}`)
         }
         this.onKeySpace = () => {
-            // The soak script starts its own rounds.
-            if (this.state === "idle" && !this.soakSession) {
+            // The soak script and the crowd scenario start their own rounds.
+            if (this.state === "idle" && !this.isDebugSessionActive()) {
                 this.startRound()
             }
         }
@@ -246,8 +271,11 @@ export class Game extends Scene {
         this.battleTimer?.reset()
         this.battleTimerHud?.destroy()
         this.soakRunner?.dispose()
+        this.crowdScenario?.dispose()
         this.performanceMonitor?.dispose()
         this.soakSession = undefined
+        this.crowdSession = undefined
+        this.combatProximity?.clear()
         this.dragFromBoard.clear()
         this.uiGhost = undefined
     }
@@ -267,6 +295,7 @@ export class Game extends Scene {
         this.pendingItemChoiceFloor = undefined
         this.endingRound = false
         this.fastVictory = false
+        this.movementStrategy = "indexed"
         // A soak that ended with a restart kept run writes suspended until the save was reloaded.
         setRunStorageWritesSuspended(false)
     }
@@ -340,13 +369,36 @@ export class Game extends Scene {
             .refreshBody()
     }
 
+    /**
+     * Units do not physically push each other (avoidance steers them apart), so there are no
+     * team-vs-team overlaps: without callbacks they only cost CPU. Every combatant group,
+     * summons included, collides with the arena walls.
+     */
     configurePhysics() {
-        this.physics.add.overlap(this.playerTeam, this.playerTeam)
-        this.physics.add.overlap(this.playerTeam, this.enemyTeam)
-        this.physics.add.overlap(this.enemyTeam, this.enemyTeam)
-
         this.physics.add.collider(this.walls, this.playerTeam, undefined, this.shouldCollideWithArenaWall, this)
         this.physics.add.collider(this.walls, this.enemyTeam, undefined, this.shouldCollideWithArenaWall, this)
+        this.physics.add.collider(this.walls, this.playerTeam.minions, undefined, this.shouldCollideWithArenaWall, this)
+        this.physics.add.collider(this.walls, this.enemyTeam.minions, undefined, this.shouldCollideWithArenaWall, this)
+    }
+
+    /** Every unit of both teams, minions included, without building arrays (alive or not). */
+    forEachCombatant(visit: (creature: Creature) => void) {
+        this.visitCombatants(this.playerTeam, visit)
+        this.visitCombatants(this.playerTeam?.minions, visit)
+        this.visitCombatants(this.enemyTeam, visit)
+        this.visitCombatants(this.enemyTeam?.minions, visit)
+    }
+
+    private visitCombatants(group: CreatureGroup | undefined, visit: (creature: Creature) => void) {
+        // a destroyed group has no children list
+        if (!group?.children) return
+        const creatures = group.getChildren()
+        for (let index = 0; index < creatures.length; index++) visit(creatures[index])
+    }
+
+    /** The soak script or the crowd scenario owns the run: no manual rounds, rewards or records. */
+    isDebugSessionActive() {
+        return Boolean(this.soakSession || this.crowdSession)
     }
 
     private shouldCollideWithArenaWall(_wall: unknown, object: unknown): boolean {
@@ -520,6 +572,8 @@ export class Game extends Scene {
         if (state === "fighting") this.cancelPendingDrags()
 
         this.state = state
+        // a new phase never sees neighbors indexed during the previous one
+        this.combatProximity?.clear()
         this.events.emit("gamestate", this.state)
         EventBus.emit("gamestate", this.state)
 
@@ -612,7 +666,7 @@ export class Game extends Scene {
     }
 
     handleLootReward() {
-        if (this.soakSession) return
+        if (this.isDebugSessionActive()) return
 
         if (this.floor === 1) {
             this.spawnItems(3, true)
@@ -646,6 +700,7 @@ export class Game extends Scene {
     }
 
     clearFloor() {
+        this.combatProximity?.clear()
         this.enemyTeam.clear(true, true)
         this.perRoundFx.clear(true, true)
         this.projectiles.clear(true, true)
@@ -667,7 +722,7 @@ export class Game extends Scene {
     }
 
     handleEnemiesAugments() {
-        if (this.soakSession) return
+        if (this.isDebugSessionActive()) return
         if (this.floor === 1 || (this.floor - 1) % 5 !== 0) {
             return
         }
@@ -681,7 +736,7 @@ export class Game extends Scene {
     }
 
     handleAugmentsFloor() {
-        if (this.soakSession) return
+        if (this.isDebugSessionActive()) return
         if (this.floor % 5 !== 0 || this.floor % 10 === 0) {
             return
         }
@@ -695,7 +750,7 @@ export class Game extends Scene {
     }
 
     handleArtifactsFloor() {
-        if (this.soakSession) return
+        if (this.isDebugSessionActive()) return
         if (this.floor % 10 !== 0) {
             return
         }
@@ -799,7 +854,7 @@ export class Game extends Scene {
 
     saveRecord() {
         // The soak script plays throwaway rounds that must never reach the run history.
-        if (this.soakSession) return
+        if (this.isDebugSessionActive()) return
 
         const progress = this.getProgress()
         this.currentRecord = this.getCurrentRecord(progress)

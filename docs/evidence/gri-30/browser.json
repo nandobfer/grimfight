@@ -1,0 +1,1062 @@
+{
+  "startedAt": "2026-12-15T23:01:38.838Z",
+  "url": "http://127.0.0.1:7155/",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+  "runs": [
+    {
+      "units": 10,
+      "layout": "dispersed",
+      "strategy": "legacy",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 5,
+          "enemy": 5
+        },
+        "end": {
+          "player": 5,
+          "enemy": 5
+        }
+      },
+      "samples": 238,
+      "fps": 9.52038081523261,
+      "frameAvgMs": 105.03781512605042,
+      "frameP95Ms": 366.59999999999854,
+      "frameP99Ms": 500,
+      "logicAvgMs": 4.876371311236031,
+      "logicP95Ms": 23.799999952316284,
+      "physicsAvgMs": 1.5222689113697083,
+      "pairsPerFrameAvg": 25.68487394957983,
+      "pairsPerFrameP95": 214,
+      "queriesPerFrameAvg": 0,
+      "allocationsPerFrameAvg": 69.89495798319328,
+      "windowTotals": {
+        "strategy": "legacy",
+        "queries": 0,
+        "pairs": 6113,
+        "rebuilds": 0,
+        "allocations": 16635
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 10,
+      "layout": "dispersed",
+      "strategy": "indexed",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 5,
+          "enemy": 5
+        },
+        "end": {
+          "player": 5,
+          "enemy": 5
+        }
+      },
+      "samples": 268,
+      "fps": 13.289827331422506,
+      "frameAvgMs": 75.24552238805971,
+      "frameP95Ms": 233.3000000000029,
+      "frameP99Ms": 433.40000000000873,
+      "logicAvgMs": 3.1138576800457103,
+      "logicP95Ms": 8.700000047683716,
+      "physicsAvgMs": 0.6522388084610896,
+      "pairsPerFrameAvg": 18.111940298507463,
+      "pairsPerFrameP95": 121,
+      "queriesPerFrameAvg": 0.746268656716418,
+      "allocationsPerFrameAvg": 0,
+      "windowTotals": {
+        "strategy": "indexed",
+        "queries": 200,
+        "pairs": 4854,
+        "rebuilds": 54,
+        "allocations": 0
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 25,
+      "layout": "dispersed",
+      "strategy": "legacy",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 13,
+          "enemy": 12
+        },
+        "end": {
+          "player": 13,
+          "enemy": 12
+        }
+      },
+      "samples": 210,
+      "fps": 7.3730259600733055,
+      "frameAvgMs": 135.62952380952387,
+      "frameP95Ms": 433.30000000001746,
+      "frameP99Ms": 1200,
+      "logicAvgMs": 9.79760765915282,
+      "logicP95Ms": 59.799999952316284,
+      "physicsAvgMs": 2.5947618961334227,
+      "pairsPerFrameAvg": 210.27142857142857,
+      "pairsPerFrameP95": 1573,
+      "queriesPerFrameAvg": 0,
+      "allocationsPerFrameAvg": 556.0142857142857,
+      "windowTotals": {
+        "strategy": "legacy",
+        "queries": 0,
+        "pairs": 44157,
+        "rebuilds": 0,
+        "allocations": 116763
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 25,
+      "layout": "dispersed",
+      "strategy": "indexed",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 13,
+          "enemy": 12
+        },
+        "end": {
+          "player": 13,
+          "enemy": 12
+        }
+      },
+      "samples": 234,
+      "fps": 11.749347258485638,
+      "frameAvgMs": 85.11111111111111,
+      "frameP95Ms": 283.3999999999942,
+      "frameP99Ms": 533.3000000000175,
+      "logicAvgMs": 6.314592278566483,
+      "logicP95Ms": 52.39999985694885,
+      "physicsAvgMs": 0.8760683801439073,
+      "pairsPerFrameAvg": 90.64957264957265,
+      "pairsPerFrameP95": 650,
+      "queriesPerFrameAvg": 1.6324786324786325,
+      "allocationsPerFrameAvg": 0,
+      "windowTotals": {
+        "strategy": "indexed",
+        "queries": 382,
+        "pairs": 21212,
+        "rebuilds": 45,
+        "allocations": 0
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 50,
+      "layout": "dispersed",
+      "strategy": "legacy",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 25,
+          "enemy": 25
+        },
+        "end": {
+          "player": 25,
+          "enemy": 25
+        }
+      },
+      "samples": 273,
+      "fps": 16.546156503609257,
+      "frameAvgMs": 60.436996336996295,
+      "frameP95Ms": 150,
+      "frameP99Ms": 283.30000000001746,
+      "logicAvgMs": 7.476102935040698,
+      "logicP95Ms": 53.700000047683716,
+      "physicsAvgMs": 1.656043957441281,
+      "pairsPerFrameAvg": 1290.032967032967,
+      "pairsPerFrameP95": 6642,
+      "queriesPerFrameAvg": 0,
+      "allocationsPerFrameAvg": 3361.084249084249,
+      "windowTotals": {
+        "strategy": "legacy",
+        "queries": 0,
+        "pairs": 352179,
+        "rebuilds": 0,
+        "allocations": 917576
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 50,
+      "layout": "dispersed",
+      "strategy": "indexed",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 25,
+          "enemy": 25
+        },
+        "end": {
+          "player": 25,
+          "enemy": 25
+        }
+      },
+      "samples": 214,
+      "fps": 8.431072046268467,
+      "frameAvgMs": 118.60887850467284,
+      "frameP95Ms": 383.29999999998836,
+      "frameP99Ms": 800,
+      "logicAvgMs": 8.05164318465291,
+      "logicP95Ms": 54.299999952316284,
+      "physicsAvgMs": 1.8154205618617691,
+      "pairsPerFrameAvg": 639.4719626168225,
+      "pairsPerFrameP95": 3690,
+      "queriesPerFrameAvg": 4.668224299065421,
+      "allocationsPerFrameAvg": 0,
+      "windowTotals": {
+        "strategy": "indexed",
+        "queries": 999,
+        "pairs": 136847,
+        "rebuilds": 92,
+        "allocations": 0
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 10,
+      "layout": "dense",
+      "strategy": "legacy",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 5,
+          "enemy": 5
+        },
+        "end": {
+          "player": 5,
+          "enemy": 5
+        }
+      },
+      "samples": 283,
+      "fps": 11.702774343217952,
+      "frameAvgMs": 85.44982332155493,
+      "frameP95Ms": 299.9000000000233,
+      "frameP99Ms": 583.2000000000116,
+      "logicAvgMs": 2.2886524851440537,
+      "logicP95Ms": 6,
+      "physicsAvgMs": 0.349469959104019,
+      "pairsPerFrameAvg": 28.120141342756185,
+      "pairsPerFrameP95": 138,
+      "queriesPerFrameAvg": 0,
+      "allocationsPerFrameAvg": 87.57950530035336,
+      "windowTotals": {
+        "strategy": "legacy",
+        "queries": 0,
+        "pairs": 7958,
+        "rebuilds": 0,
+        "allocations": 24785
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 10,
+      "layout": "dense",
+      "strategy": "indexed",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 5,
+          "enemy": 5
+        },
+        "end": {
+          "player": 5,
+          "enemy": 5
+        }
+      },
+      "samples": 316,
+      "fps": 18.90404402967217,
+      "frameAvgMs": 52.89873417721519,
+      "frameP95Ms": 183.29999999998836,
+      "frameP99Ms": 283.29999999998836,
+      "logicAvgMs": 1.6657142911638532,
+      "logicP95Ms": 4,
+      "physicsAvgMs": 0.33734178014948396,
+      "pairsPerFrameAvg": 17.585443037974684,
+      "pairsPerFrameP95": 83,
+      "queriesPerFrameAvg": 0.6170886075949367,
+      "allocationsPerFrameAvg": 0,
+      "windowTotals": {
+        "strategy": "indexed",
+        "queries": 195,
+        "pairs": 5557,
+        "rebuilds": 104,
+        "allocations": 0
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 25,
+      "layout": "dense",
+      "strategy": "legacy",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 13,
+          "enemy": 12
+        },
+        "end": {
+          "player": 13,
+          "enemy": 12
+        }
+      },
+      "samples": 236,
+      "fps": 11.080280387434193,
+      "frameAvgMs": 90.2504237288137,
+      "frameP95Ms": 283.4000000000233,
+      "frameP99Ms": 416.5999999999767,
+      "logicAvgMs": 4.692340431822108,
+      "logicP95Ms": 10.5,
+      "physicsAvgMs": 1.0110169457176985,
+      "pairsPerFrameAvg": 320.95762711864404,
+      "pairsPerFrameP95": 1815,
+      "queriesPerFrameAvg": 0,
+      "allocationsPerFrameAvg": 932.4152542372881,
+      "windowTotals": {
+        "strategy": "legacy",
+        "queries": 0,
+        "pairs": 75746,
+        "rebuilds": 0,
+        "allocations": 220050
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 25,
+      "layout": "dense",
+      "strategy": "indexed",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 13,
+          "enemy": 12
+        },
+        "end": {
+          "player": 13,
+          "enemy": 12
+        }
+      },
+      "samples": 250,
+      "fps": 10.359559594402526,
+      "frameAvgMs": 96.52919999999996,
+      "frameP95Ms": 300,
+      "frameP99Ms": 433.4000000000233,
+      "logicAvgMs": 3.665461850453572,
+      "logicP95Ms": 10.100000143051147,
+      "physicsAvgMs": 0.9428000078201294,
+      "pairsPerFrameAvg": 226.108,
+      "pairsPerFrameP95": 1225,
+      "queriesPerFrameAvg": 2.82,
+      "allocationsPerFrameAvg": 0,
+      "windowTotals": {
+        "strategy": "indexed",
+        "queries": 705,
+        "pairs": 56527,
+        "rebuilds": 102,
+        "allocations": 0
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 50,
+      "layout": "dense",
+      "strategy": "legacy",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 25,
+          "enemy": 25
+        },
+        "end": {
+          "player": 25,
+          "enemy": 25
+        }
+      },
+      "samples": 201,
+      "fps": 7.691630663967585,
+      "frameAvgMs": 130.01144278606958,
+      "frameP95Ms": 433.29999999998836,
+      "frameP99Ms": 900,
+      "logicAvgMs": 8.425500000715255,
+      "logicP95Ms": 57.700000047683716,
+      "physicsAvgMs": 1.6800994956078221,
+      "pairsPerFrameAvg": 1515.1641791044776,
+      "pairsPerFrameP95": 6888,
+      "queriesPerFrameAvg": 0,
+      "allocationsPerFrameAvg": 4267.691542288557,
+      "windowTotals": {
+        "strategy": "legacy",
+        "queries": 0,
+        "pairs": 304548,
+        "rebuilds": 0,
+        "allocations": 857806
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 50,
+      "layout": "dense",
+      "strategy": "indexed",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 25,
+          "enemy": 25
+        },
+        "end": {
+          "player": 25,
+          "enemy": 25
+        }
+      },
+      "samples": 205,
+      "fps": 8.674531575294925,
+      "frameAvgMs": 115.28000000000011,
+      "frameP95Ms": 333.30000000004657,
+      "frameP99Ms": 499.9000000000233,
+      "logicAvgMs": 7.133333330060921,
+      "logicP95Ms": 50.69999980926514,
+      "physicsAvgMs": 1.4204878027846173,
+      "pairsPerFrameAvg": 1131.009756097561,
+      "pairsPerFrameP95": 4874,
+      "queriesPerFrameAvg": 6.975609756097561,
+      "allocationsPerFrameAvg": 0,
+      "windowTotals": {
+        "strategy": "indexed",
+        "queries": 1430,
+        "pairs": 231857,
+        "rebuilds": 108,
+        "allocations": 0
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 10,
+      "layout": "corridor",
+      "strategy": "legacy",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 5,
+          "enemy": 5
+        },
+        "end": {
+          "player": 5,
+          "enemy": 5
+        }
+      },
+      "samples": 297,
+      "fps": 15.402487216454233,
+      "frameAvgMs": 64.92457912457904,
+      "frameP95Ms": 200.09999999997672,
+      "frameP99Ms": 416.5999999999767,
+      "logicAvgMs": 1.8050675698228784,
+      "logicP95Ms": 4.5,
+      "physicsAvgMs": 0.3424242417820375,
+      "pairsPerFrameAvg": 9.138047138047138,
+      "pairsPerFrameP95": 92,
+      "queriesPerFrameAvg": 0,
+      "allocationsPerFrameAvg": 29.707070707070706,
+      "windowTotals": {
+        "strategy": "legacy",
+        "queries": 0,
+        "pairs": 2714,
+        "rebuilds": 0,
+        "allocations": 8823
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 10,
+      "layout": "corridor",
+      "strategy": "indexed",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 5,
+          "enemy": 5
+        },
+        "end": {
+          "player": 5,
+          "enemy": 5
+        }
+      },
+      "samples": 310,
+      "fps": 13.64688894954177,
+      "frameAvgMs": 73.27677419354816,
+      "frameP95Ms": 283.30000000004657,
+      "frameP99Ms": 516.7000000000698,
+      "logicAvgMs": 2.3721682917338747,
+      "logicP95Ms": 4.700000047683716,
+      "physicsAvgMs": 0.44483871536870156,
+      "pairsPerFrameAvg": 5.2,
+      "pairsPerFrameP95": 38,
+      "queriesPerFrameAvg": 0.19032258064516128,
+      "allocationsPerFrameAvg": 0,
+      "windowTotals": {
+        "strategy": "indexed",
+        "queries": 59,
+        "pairs": 1612,
+        "rebuilds": 22,
+        "allocations": 0
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 25,
+      "layout": "corridor",
+      "strategy": "legacy",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 13,
+          "enemy": 12
+        },
+        "end": {
+          "player": 13,
+          "enemy": 12
+        }
+      },
+      "samples": 338,
+      "fps": 21.059977320024394,
+      "frameAvgMs": 47.48343195266279,
+      "frameP95Ms": 133.40000000002328,
+      "frameP99Ms": 200,
+      "logicAvgMs": 3.796735900092196,
+      "logicP95Ms": 9.399999856948853,
+      "physicsAvgMs": 0.5269230794624464,
+      "pairsPerFrameAvg": 248.801775147929,
+      "pairsPerFrameP95": 1331,
+      "queriesPerFrameAvg": 0,
+      "allocationsPerFrameAvg": 737.0976331360947,
+      "windowTotals": {
+        "strategy": "legacy",
+        "queries": 0,
+        "pairs": 84095,
+        "rebuilds": 0,
+        "allocations": 249139
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 25,
+      "layout": "corridor",
+      "strategy": "indexed",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 13,
+          "enemy": 12
+        },
+        "end": {
+          "player": 13,
+          "enemy": 12
+        }
+      },
+      "samples": 411,
+      "fps": 24.53833891565611,
+      "frameAvgMs": 40.75255474452566,
+      "frameP95Ms": 116.59999999997672,
+      "frameP99Ms": 216.69999999995343,
+      "logicAvgMs": 1.7753658544726487,
+      "logicP95Ms": 3.799999952316284,
+      "physicsAvgMs": 0.4158150790091559,
+      "pairsPerFrameAvg": 115.41849148418491,
+      "pairsPerFrameP95": 812,
+      "queriesPerFrameAvg": 1.7980535279805352,
+      "allocationsPerFrameAvg": 0,
+      "windowTotals": {
+        "strategy": "indexed",
+        "queries": 739,
+        "pairs": 47437,
+        "rebuilds": 109,
+        "allocations": 0
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 50,
+      "layout": "corridor",
+      "strategy": "legacy",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 25,
+          "enemy": 25
+        },
+        "end": {
+          "player": 25,
+          "enemy": 25
+        }
+      },
+      "samples": 285,
+      "fps": 17.16939870958421,
+      "frameAvgMs": 58.2431578947366,
+      "frameP95Ms": 149.90000000002328,
+      "frameP99Ms": 266.69999999995343,
+      "logicAvgMs": 4.890140858334555,
+      "logicP95Ms": 10.5,
+      "physicsAvgMs": 1.5536842170514558,
+      "pairsPerFrameAvg": 1458.7368421052631,
+      "pairsPerFrameP95": 6396,
+      "queriesPerFrameAvg": 0,
+      "allocationsPerFrameAvg": 4200.526315789473,
+      "windowTotals": {
+        "strategy": "legacy",
+        "queries": 0,
+        "pairs": 415740,
+        "rebuilds": 0,
+        "allocations": 1197150
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 50,
+      "layout": "corridor",
+      "strategy": "indexed",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 25,
+          "enemy": 25
+        },
+        "end": {
+          "player": 25,
+          "enemy": 25
+        }
+      },
+      "samples": 295,
+      "fps": 17.595133007276633,
+      "frameAvgMs": 56.833898305084745,
+      "frameP95Ms": 183.40000000002328,
+      "frameP99Ms": 383.29999999993015,
+      "logicAvgMs": 4.015306127314665,
+      "logicP95Ms": 9.800000190734863,
+      "physicsAvgMs": 0.7806779618990624,
+      "pairsPerFrameAvg": 694.5796610169491,
+      "pairsPerFrameP95": 3555,
+      "queriesPerFrameAvg": 4.742372881355932,
+      "allocationsPerFrameAvg": 0,
+      "windowTotals": {
+        "strategy": "indexed",
+        "queries": 1399,
+        "pairs": 204901,
+        "rebuilds": 120,
+        "allocations": 0
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 10,
+      "layout": "edges",
+      "strategy": "legacy",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 5,
+          "enemy": 5
+        },
+        "end": {
+          "player": 5,
+          "enemy": 5
+        }
+      },
+      "samples": 378,
+      "fps": 22.47859181731684,
+      "frameAvgMs": 44.48677248677249,
+      "frameP95Ms": 116.70000000006985,
+      "frameP99Ms": 200,
+      "logicAvgMs": 1.303183023113787,
+      "logicP95Ms": 3.0999999046325684,
+      "physicsAvgMs": 0.1462962886013051,
+      "pairsPerFrameAvg": 30.034391534391535,
+      "pairsPerFrameP95": 130,
+      "queriesPerFrameAvg": 0,
+      "allocationsPerFrameAvg": 76.73015873015873,
+      "windowTotals": {
+        "strategy": "legacy",
+        "queries": 0,
+        "pairs": 11353,
+        "rebuilds": 0,
+        "allocations": 29004
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 10,
+      "layout": "edges",
+      "strategy": "indexed",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 5,
+          "enemy": 5
+        },
+        "end": {
+          "player": 5,
+          "enemy": 5
+        }
+      },
+      "samples": 376,
+      "fps": 20.87045332178795,
+      "frameAvgMs": 47.91462765957453,
+      "frameP95Ms": 150,
+      "frameP99Ms": 333.30000000004657,
+      "logicAvgMs": 1.6805333296457927,
+      "logicP95Ms": 3.4000000953674316,
+      "physicsAvgMs": 0.6077127577142513,
+      "pairsPerFrameAvg": 9.837765957446809,
+      "pairsPerFrameP95": 54,
+      "queriesPerFrameAvg": 0.7526595744680851,
+      "allocationsPerFrameAvg": 0,
+      "windowTotals": {
+        "strategy": "indexed",
+        "queries": 283,
+        "pairs": 3699,
+        "rebuilds": 149,
+        "allocations": 0
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 25,
+      "layout": "edges",
+      "strategy": "legacy",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 13,
+          "enemy": 12
+        },
+        "end": {
+          "player": 13,
+          "enemy": 12
+        }
+      },
+      "samples": 264,
+      "fps": 11.4787100364797,
+      "frameAvgMs": 87.11780303030294,
+      "frameP95Ms": 283.30000000004657,
+      "frameP99Ms": 483.30000000004657,
+      "logicAvgMs": 3.9532319284663906,
+      "logicP95Ms": 12.399999856948853,
+      "physicsAvgMs": 0.9621212003809033,
+      "pairsPerFrameAvg": 360.5265151515151,
+      "pairsPerFrameP95": 1380,
+      "queriesPerFrameAvg": 0,
+      "allocationsPerFrameAvg": 836.2613636363636,
+      "windowTotals": {
+        "strategy": "legacy",
+        "queries": 0,
+        "pairs": 95179,
+        "rebuilds": 0,
+        "allocations": 220773
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 25,
+      "layout": "edges",
+      "strategy": "indexed",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 13,
+          "enemy": 12
+        },
+        "end": {
+          "player": 13,
+          "enemy": 12
+        }
+      },
+      "samples": 261,
+      "fps": 13.316870076329598,
+      "frameAvgMs": 75.09272030651368,
+      "frameP95Ms": 216.59999999997672,
+      "frameP99Ms": 333.29999999993015,
+      "logicAvgMs": 3.5365384597044724,
+      "logicP95Ms": 7.5,
+      "physicsAvgMs": 1.339846735256385,
+      "pairsPerFrameAvg": 118.59386973180077,
+      "pairsPerFrameP95": 490,
+      "queriesPerFrameAvg": 3.0766283524904217,
+      "allocationsPerFrameAvg": 0,
+      "windowTotals": {
+        "strategy": "indexed",
+        "queries": 803,
+        "pairs": 30953,
+        "rebuilds": 121,
+        "allocations": 0
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 50,
+      "layout": "edges",
+      "strategy": "legacy",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 25,
+          "enemy": 25
+        },
+        "end": {
+          "player": 25,
+          "enemy": 25
+        }
+      },
+      "samples": 235,
+      "fps": 12.68042627815999,
+      "frameAvgMs": 78.86170212765957,
+      "frameP95Ms": 200,
+      "frameP99Ms": 333.39999999990687,
+      "logicAvgMs": 6.217948729156429,
+      "logicP95Ms": 12.899999856948853,
+      "physicsAvgMs": 1.076170218244512,
+      "pairsPerFrameAvg": 1679.1446808510639,
+      "pairsPerFrameP95": 7380,
+      "queriesPerFrameAvg": 0,
+      "allocationsPerFrameAvg": 3619.8382978723403,
+      "windowTotals": {
+        "strategy": "legacy",
+        "queries": 0,
+        "pairs": 394599,
+        "rebuilds": 0,
+        "allocations": 850662
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    },
+    {
+      "units": 50,
+      "layout": "edges",
+      "strategy": "indexed",
+      "status": "completed",
+      "endedEarly": false,
+      "alive": {
+        "start": {
+          "player": 25,
+          "enemy": 25
+        },
+        "end": {
+          "player": 25,
+          "enemy": 25
+        }
+      },
+      "samples": 257,
+      "fps": 13.586525550069222,
+      "frameAvgMs": 73.60233463035037,
+      "frameP95Ms": 200,
+      "frameP99Ms": 400,
+      "logicAvgMs": 5.488671874627471,
+      "logicP95Ms": 14.5,
+      "physicsAvgMs": 1.505836570309294,
+      "pairsPerFrameAvg": 569.6887159533073,
+      "pairsPerFrameP95": 2408,
+      "queriesPerFrameAvg": 7.01556420233463,
+      "allocationsPerFrameAvg": 0,
+      "windowTotals": {
+        "strategy": "indexed",
+        "queries": 1803,
+        "pairs": 146410,
+        "rebuilds": 171,
+        "allocations": 0
+      },
+      "gameSpeed": 1,
+      "environment": {
+        "appVersion": "1.14.6",
+        "renderer": "Canvas",
+        "devicePixelRatio": 1,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+      }
+    }
+  ],
+  "notes": [],
+  "screen": {
+    "width": 1280,
+    "height": 900,
+    "devicePixelRatio": 1
+  },
+  "saveBefore": {
+    "progress": null,
+    "characters": "[{\"level\":1,\"boardX\":383,\"boardY\":535.96,\"id\":\"005df4be-d3eb-4504-a87a-615aac23bda0\",\"name\":\"dranho\",\"abilityDescription\":\"[primary.main:Passiva]: Dranho [warning.main:não ataca] nem conjura. Enquanto tiver um alvo válido em alcance, canaliza energia arcana continuamente, causando [info.main:14 (28% AP + 28% da média de AP dos aliados)] de dano sombrio periodicamente.\",\"baseCritDamageMultiplier\":2,\"items\":[]}]",
+    "bench": null,
+    "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"6f9abfd3-d679-4b8f-82a0-24088064a939\",\"name\":\"edno\",\"abilityDescription\":\"Rolls a [primary.main:d4] of fate and raises a [primary.main:Spectral Aegis]. Each pip conjures a wide spectral shield in front of him that intercepts enemy projectiles, stacked one before the other, and grants him a shield for [success.main:64] health at the lowest face up to [success.main:255] at the highest, built from [success.main:15% max health] per pip. The shield fades with the aegis. While it holds, his mana stays sealed.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"8b08bbff-310f-4e11-8757-9b9c74164fc3\",\"name\":\"ymir\",\"abilityDescription\":\"Passive: When attacked, has a 10% chance to freeze the attacker for 1 second.\\n\\nEmits a freezing wave that expands around you. For each enemy hit and frozen, gains a shield that absorbs [success.main:38] [info.main:(75% AP)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"498b31f7-cd66-4a43-a8a8-406c73c48ff9\",\"name\":\"antonio\",\"abilityDescription\":\"Passiva: cada ataque básico injeta [primary.main:ovos de formiga] no alvo atingido. Acertos críticos injetam mais ovos, de acordo com o multiplicador de crítico.\\n\\nAtiva: morde o alvo, injetando um ovo extra antes de chocar a ninhada. Consome todos os ovos, cura [success.main:5 por ovo (vida máxima)] e invoca uma formiguinha por ovo consumido. As formiguinhas duram alguns segundos, perseguem o alvo e causam [info.main:8 de veneno por tick] ([error.main:13% AD] + [info.main:10% AP]).\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"e580e08e-a54c-40d2-9294-f39489ebd442\",\"name\":\"maximus\",\"abilityDescription\":\"Gains a shield that absorbs [success.main:93][info.main: (100% AP)] + [success.main:(10% HP)] damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"4b425cfc-3241-4cbf-95e1-4c291daffc01\",\"name\":\"statikk\",\"abilityDescription\":\"Passive: Every [primary.main:3rd attack] launches a chain lightning at the target, dealing [info.main:50 (75% AP)] damage and propagates 5 times, dealing reduced damage with each propagation\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]"
+  },
+  "saveAfter": {
+    "progress": null,
+    "characters": "[{\"level\":1,\"boardX\":383,\"boardY\":535.96,\"id\":\"005df4be-d3eb-4504-a87a-615aac23bda0\",\"name\":\"dranho\",\"abilityDescription\":\"[primary.main:Passiva]: Dranho [warning.main:não ataca] nem conjura. Enquanto tiver um alvo válido em alcance, canaliza energia arcana continuamente, causando [info.main:14 (28% AP + 28% da média de AP dos aliados)] de dano sombrio periodicamente.\",\"baseCritDamageMultiplier\":2,\"items\":[]}]",
+    "bench": null,
+    "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"6f9abfd3-d679-4b8f-82a0-24088064a939\",\"name\":\"edno\",\"abilityDescription\":\"Rolls a [primary.main:d4] of fate and raises a [primary.main:Spectral Aegis]. Each pip conjures a wide spectral shield in front of him that intercepts enemy projectiles, stacked one before the other, and grants him a shield for [success.main:64] health at the lowest face up to [success.main:255] at the highest, built from [success.main:15% max health] per pip. The shield fades with the aegis. While it holds, his mana stays sealed.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"8b08bbff-310f-4e11-8757-9b9c74164fc3\",\"name\":\"ymir\",\"abilityDescription\":\"Passive: When attacked, has a 10% chance to freeze the attacker for 1 second.\\n\\nEmits a freezing wave that expands around you. For each enemy hit and frozen, gains a shield that absorbs [success.main:38] [info.main:(75% AP)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"498b31f7-cd66-4a43-a8a8-406c73c48ff9\",\"name\":\"antonio\",\"abilityDescription\":\"Passiva: cada ataque básico injeta [primary.main:ovos de formiga] no alvo atingido. Acertos críticos injetam mais ovos, de acordo com o multiplicador de crítico.\\n\\nAtiva: morde o alvo, injetando um ovo extra antes de chocar a ninhada. Consome todos os ovos, cura [success.main:5 por ovo (vida máxima)] e invoca uma formiguinha por ovo consumido. As formiguinhas duram alguns segundos, perseguem o alvo e causam [info.main:8 de veneno por tick] ([error.main:13% AD] + [info.main:10% AP]).\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"e580e08e-a54c-40d2-9294-f39489ebd442\",\"name\":\"maximus\",\"abilityDescription\":\"Gains a shield that absorbs [success.main:93][info.main: (100% AP)] + [success.main:(10% HP)] damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"4b425cfc-3241-4cbf-95e1-4c291daffc01\",\"name\":\"statikk\",\"abilityDescription\":\"Passive: Every [primary.main:3rd attack] launches a chain lightning at the target, dealing [info.main:50 (75% AP)] damage and propagates 5 times, dealing reduced damage with each propagation\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]"
+  },
+  "saveUntouched": true,
+  "consoleErrors": [
+    "React does not recognize the `%s` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `%s` instead. If you accidentally passed it from a parent component, remove it from the DOM element. keepMounted keepmounted"
+  ],
+  "finishedAt": "2026-12-15T23:17:53.572Z"
+}

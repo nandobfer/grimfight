@@ -1,0 +1,277 @@
+import { describe, expect, it } from "vitest"
+import {
+    AVOIDANCE_DECISION_INTERVAL_MS,
+    AVOIDANCE_TUNING,
+    AvoidanceController,
+    avoidancePhase,
+    avoidanceQueryRadius,
+    createAvoidanceDecision,
+    createSteeringResult,
+    feelerClearance,
+    nextAvoidanceDecisionAt,
+    obstacleRadius,
+    SteeringObstacle,
+    steerAround,
+} from "../../src/game/creature/CreatureSteering"
+import { LegacyCombatant, legacyAvoidance } from "../../src/game/creature/LegacyAvoidance"
+import { RNG } from "../../src/game/tools/RNG"
+
+const SELF_RADIUS = 20
+const SPEED = 60
+
+const obstacle = (x: number, y: number, avoidanceRadius = SELF_RADIUS): LegacyCombatant => ({ x, y, avoidanceRadius, active: true })
+
+function steer(obstacles: SteeringObstacle[], targetX = 300, targetY = 0, velocityAngle?: number) {
+    const self = obstacle(0, 0)
+    return steerAround({ x: 0, y: 0, targetX, targetY, speed: SPEED, velocityAngle }, obstacles, self, createAvoidanceDecision(), createSteeringResult())
+}
+
+function speedOf(result: { vx: number; vy: number }) {
+    return Math.hypot(result.vx, result.vy)
+}
+
+describe("CreatureSteering decision", () => {
+    it("walks straight at full speed toward the target while the line is clear", () => {
+        const result = steer([obstacle(0, 200), obstacle(-100, 0)], 300, 300)
+        expect(result.side).toBe("straight")
+        expect(speedOf(result)).toBeCloseTo(SPEED, 9)
+        expect(Math.atan2(result.vy, result.vx)).toBeCloseTo(Math.PI / 4, 9)
+    })
+
+    it("detours to the side with more clearance", () => {
+        // blocker ahead, slightly above the line (the left feeler goes up on screen)
+        const result = steer([obstacle(30, -12), obstacle(50, -60)])
+        expect(result.side).toBe("right")
+        expect(result.vy).toBeGreaterThan(0)
+
+        const mirrored = steer([obstacle(30, 12), obstacle(50, 60)])
+        expect(mirrored.side).toBe("left")
+        expect(mirrored.vy).toBeLessThan(0)
+    })
+
+    it("breaks equal clearance by the smaller turn from the current heading", () => {
+        const blocker = [obstacle(30, 0)]
+        expect(steer(blocker, 300, 0, 0).side).toBe("left")
+        expect(steer(blocker, 300, 0, 0.5).side).toBe("right")
+        expect(steer(blocker, 300, 0, -0.5).side).toBe("left")
+    })
+
+    it("adds separation away from units that are too close", () => {
+        const neighbor = obstacle(-5, -AVOIDANCE_TUNING.SEP_RANGE / 2)
+        const decision = createAvoidanceDecision()
+        steerAround({ x: 0, y: 0, targetX: 300, targetY: 0, speed: SPEED }, [obstacle(30, 0), neighbor], {}, decision, createSteeringResult())
+        // pushed away from the neighbor (which is above): separation points down
+        expect(decision.sepY).toBeGreaterThan(0)
+        expect(Math.hypot(decision.sepX, decision.sepY)).toBeCloseTo(1, 9)
+    })
+
+    it("is finite and deterministic", () => {
+        const scene = [obstacle(30, 0), obstacle(25, 10), obstacle(10, -20)]
+        const a = steer(scene)
+        const b = steer(scene)
+        expect(a).toEqual(b)
+        expect(Number.isFinite(a.vx) && Number.isFinite(a.vy)).toBe(true)
+        expect(speedOf(a)).toBeLessThanOrEqual(SPEED * (1 + AVOIDANCE_TUNING.SEP_WEIGHT) + 1e-9)
+    })
+
+    it("writes into the caller's objects instead of creating new ones", () => {
+        const decision = createAvoidanceDecision()
+        const out = createSteeringResult()
+        const result = steerAround({ x: 0, y: 0, targetX: 100, targetY: 0, speed: SPEED }, [obstacle(30, 0)], {}, decision, out)
+        expect(result).toBe(out)
+    })
+
+    it("caps a feeler's clearance at its own length", () => {
+        const probe = AVOIDANCE_TUNING.SIDE_PROBE
+        expect(feelerClearance(0, 0, 0, probe, [], {})).toBe(probe)
+        expect(feelerClearance(0, 0, 0, probe, [obstacle(1000, 0)], {})).toBe(probe)
+        expect(feelerClearance(0, 0, 0, probe, [obstacle(40, 0)], {})).toBeLessThan(0)
+    })
+
+    it("uses the body size of each obstacle, with the original default without a body", () => {
+        expect(obstacleRadius({ width: 30, height: 50 })).toBe(25)
+        expect(obstacleRadius(undefined)).toBeGreaterThan(0)
+    })
+})
+
+describe("CreatureSteering vs the legacy algorithm", () => {
+    it("decides exactly like the legacy scan when every obstacle is within the side feeler length", () => {
+        const rng = new RNG(42)
+        const probe = AVOIDANCE_TUNING.SIDE_PROBE
+        let detours = 0
+
+        for (let scene = 0; scene < 500; scene++) {
+            const self = obstacle(0, 0)
+            const field: LegacyCombatant[] = [self]
+            const count = 1 + rng.int(8)
+            for (let index = 0; index < count; index++) {
+                const angle = rng.next() * Math.PI * 2
+                const distance = 2 + rng.next() * (probe - 2)
+                field.push(obstacle(Math.cos(angle) * distance, Math.sin(angle) * distance, 12 + rng.next() * 16))
+            }
+            const targetAngle = rng.next() * Math.PI * 2
+            const input = { x: 0, y: 0, targetX: Math.cos(targetAngle) * 400, targetY: Math.sin(targetAngle) * 400, speed: SPEED, velocityAngle: rng.next() * Math.PI * 2 }
+
+            const legacy = legacyAvoidance(self, input, field, { pairs: 0, allocations: 0 })
+            const indexed = steerAround(input, field, self, createAvoidanceDecision(), createSteeringResult())
+
+            expect(indexed.side).toBe(legacy.side)
+            expect(indexed.vx).toBeCloseTo(legacy.vx, 9)
+            expect(indexed.vy).toBeCloseTo(legacy.vy, 9)
+            if (legacy.side !== "straight") detours += 1
+        }
+
+        // the sample must exercise detours, not only straight lines
+        expect(detours).toBeGreaterThan(50)
+    })
+
+    it("ignores dead units and itself, like the legacy scan", () => {
+        const self = obstacle(0, 0)
+        const dead = { ...obstacle(30, 0), active: false }
+        const input = { x: 0, y: 0, targetX: 300, targetY: 0, speed: SPEED }
+        expect(legacyAvoidance(self, input, [self, dead], { pairs: 0, allocations: 0 }).side).toBe("straight")
+        expect(steerAround(input, [self], self, createAvoidanceDecision(), createSteeringResult()).side).toBe("straight")
+    })
+
+    it("decides like the legacy whole-field scan while only looking at the units inside the query radius", () => {
+        const rng = new RNG(99)
+        for (let scene = 0; scene < 400; scene++) {
+            const self = obstacle(0, 0)
+            const field: LegacyCombatant[] = [self]
+            let largest = SELF_RADIUS
+            for (let index = 0; index < 2 + rng.int(20); index++) {
+                const radius = 10 + rng.next() * 30
+                largest = Math.max(largest, radius)
+                const angle = rng.next() * Math.PI * 2
+                // a mix of close units and units far across the arena
+                const distance = rng.next() < 0.5 ? rng.next() * 100 : 100 + rng.next() * 800
+                field.push(obstacle(Math.cos(angle) * distance, Math.sin(angle) * distance, radius))
+            }
+            const reach = avoidanceQueryRadius(largest)
+            const neighbors = field.filter((unit) => unit !== self && Math.hypot(unit.x, unit.y) <= reach)
+            const targetAngle = rng.next() * Math.PI * 2
+            const input = { x: 0, y: 0, targetX: Math.cos(targetAngle) * 400, targetY: Math.sin(targetAngle) * 400, speed: SPEED, velocityAngle: rng.next() * Math.PI * 2 }
+
+            const legacy = legacyAvoidance(self, input, field, { pairs: 0, allocations: 0 })
+            const indexed = steerAround(input, neighbors, self, createAvoidanceDecision(), createSteeringResult())
+            expect(indexed.side).toBe(legacy.side)
+            expect(indexed.vx).toBeCloseTo(legacy.vx, 9)
+            expect(indexed.vy).toBeCloseTo(legacy.vy, 9)
+        }
+    })
+
+    it("never changes its decision because of obstacles beyond the query radius", () => {
+        const rng = new RNG(7)
+        for (let scene = 0; scene < 300; scene++) {
+            const near: LegacyCombatant[] = []
+            let largest = 0
+            for (let index = 0; index < 1 + rng.int(6); index++) {
+                const radius = 10 + rng.next() * 30
+                largest = Math.max(largest, radius)
+                const angle = rng.next() * Math.PI * 2
+                const distance = rng.next() * 120
+                near.push(obstacle(Math.cos(angle) * distance, Math.sin(angle) * distance, radius))
+            }
+            const reach = avoidanceQueryRadius(largest)
+            const far: LegacyCombatant[] = []
+            for (let index = 0; index < 6; index++) {
+                const angle = rng.next() * Math.PI * 2
+                const distance = reach + 1 + rng.next() * 300
+                far.push(obstacle(Math.cos(angle) * distance, Math.sin(angle) * distance, 10 + rng.next() * largest))
+            }
+            const targetAngle = rng.next() * Math.PI * 2
+            const input = { x: 0, y: 0, targetX: Math.cos(targetAngle) * 500, targetY: Math.sin(targetAngle) * 500, speed: SPEED, velocityAngle: rng.next() * 6 }
+
+            const local = steerAround(input, near, {}, createAvoidanceDecision(), createSteeringResult())
+            const everything = steerAround(input, [...near, ...far], {}, createAvoidanceDecision(), createSteeringResult())
+            expect(everything).toEqual(local)
+        }
+    })
+
+    it("examines far fewer pairs than the legacy whole-field scan", () => {
+        const counters = { pairs: 0, allocations: 0 }
+        const self = obstacle(0, 0)
+        const field = [self, obstacle(30, 0), ...Array.from({ length: 50 }, (_, index) => obstacle(500 + index * 40, 400))]
+        legacyAvoidance(self, { x: 0, y: 0, targetX: 300, targetY: 0, speed: SPEED }, field, counters)
+        expect(counters.pairs).toBeGreaterThan(field.length)
+        expect(counters.allocations).toBeGreaterThan(field.length)
+    })
+})
+
+describe("Avoidance cadence", () => {
+    const blockers = [obstacle(30, 0), obstacle(40, -30)]
+    const target = { x: 300, y: 0 }
+
+    function step(controller: AvoidanceController, frame: number, now: number, neighbors: SteeringObstacle[] = blockers, aim = target) {
+        return controller.steer({}, 0, 0, aim, SPEED, 0, neighbors, now, frame, "unit-a")
+    }
+
+    it("takes at most one full decision per interval while nothing changes", () => {
+        const controller = new AvoidanceController()
+        const frameMs = 1000 / 144
+        const frames = Math.ceil((AVOIDANCE_DECISION_INTERVAL_MS * 10) / frameMs)
+        for (let frame = 1; frame <= frames; frame++) step(controller, frame, frame * frameMs)
+
+        expect(controller.decisions).toBeGreaterThan(1)
+        expect(controller.decisions).toBeLessThanOrEqual(Math.ceil((frames * frameMs) / AVOIDANCE_DECISION_INTERVAL_MS) + 1)
+        expect(controller.decisions).toBeLessThan(frames)
+    })
+
+    it("decides again right away when the target changes, after moving outside physics or after a pause", () => {
+        const controller = new AvoidanceController()
+        step(controller, 1, 0)
+        step(controller, 2, 1)
+        const settled = controller.decisions
+
+        step(controller, 3, 2, blockers, { x: 300, y: 1 })
+        expect(controller.decisions).toBe(settled + 1)
+
+        controller.markMoved()
+        step(controller, 4, 3, blockers, { x: 300, y: 1 })
+        expect(controller.decisions).toBe(settled + 2)
+
+        // skipped frame 5: the unit was attacking, locked or frozen
+        step(controller, 6, 4, blockers, { x: 300, y: 1 })
+        expect(controller.decisions).toBe(settled + 3)
+    })
+
+    it("switches to the straight line as soon as it opens, and back to a detour as soon as it closes", () => {
+        const controller = new AvoidanceController()
+        expect(step(controller, 1, 0).side).not.toBe("straight")
+        expect(step(controller, 2, 1, []).side).toBe("straight")
+        expect(step(controller, 3, 2).side).not.toBe("straight")
+    })
+
+    it("follows a moving target every frame between decisions", () => {
+        const controller = new AvoidanceController()
+        const first = { ...step(controller, 1, 0) }
+        const decisions = controller.decisions
+        const moved = { ...step(controller, 2, 1, blockers, target) }
+        const aimElsewhere = { x: 300, y: 0 }
+        const keep = { ...controller.steer({}, 0, 0, aimElsewhere, SPEED, 0, blockers, 2, 3, "unit-a") }
+        expect(controller.decisions).toBe(decisions + 1) // a different target object is a new target
+        expect(moved.vx).toBeCloseTo(first.vx, 9)
+
+        // same target object moving: no new decision, but the velocity turns with it
+        const moving = { x: 300, y: 0 }
+        controller.steer({}, 0, 0, moving, SPEED, 0, blockers, 3, 4, "unit-a")
+        const before = controller.decisions
+        moving.y = 200
+        const turned = controller.steer({}, 0, 0, moving, SPEED, 0, blockers, 4, 5, "unit-a")
+        expect(controller.decisions).toBe(before)
+        expect(Math.atan2(turned.vy, turned.vx)).not.toBeCloseTo(Math.atan2(keep.vy, keep.vx), 3)
+    })
+
+    it("schedules the next decision on a per-unit phase within one interval", () => {
+        const phaseA = avoidancePhase("unit-a")
+        const phaseB = avoidancePhase("unit-b")
+        expect(phaseA).not.toBe(phaseB)
+        for (const now of [0, 13.7, 1000, 12345.6]) {
+            for (const phase of [phaseA, phaseB]) {
+                const next = nextAvoidanceDecisionAt(now, phase)
+                expect(next).toBeGreaterThan(now)
+                expect(next).toBeLessThanOrEqual(now + AVOIDANCE_DECISION_INTERVAL_MS + 1e-9)
+            }
+        }
+    })
+})

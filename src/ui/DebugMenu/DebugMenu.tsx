@@ -9,7 +9,7 @@ import { DebugItems } from "./DebugItems"
 import { DebugSpeed } from "./DebugSpeed"
 import { debugMenuVersionLabel } from "./debugMenuVersion"
 import { DebugPerformance } from "./DebugPerformance"
-import { useSoakRunnerState } from "./usePerformanceTools"
+import { useCrowdScenarioState, useSoakRunnerState } from "./usePerformanceTools"
 
 interface DebugMenuProps {
     game: Game
@@ -18,8 +18,10 @@ interface DebugMenuProps {
 export const DebugMenu: React.FC<DebugMenuProps> = (props) => {
     const game = props.game
     const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
-    // Manual commands would invalidate the soak's rounds; the soak is cancelled from its panel.
-    const soakRunning = useSoakRunnerState(game).status === "running"
+    // Manual commands would invalidate the soak's rounds (and the crowd scenario); both are cancelled from their panel.
+    const soakStatus = useSoakRunnerState(game).status
+    const crowdStatus = useCrowdScenarioState(game).status
+    const soakRunning = soakStatus === "running" || crowdStatus === "running"
 
     const resetGame = () => {
         game.gameOver(false)

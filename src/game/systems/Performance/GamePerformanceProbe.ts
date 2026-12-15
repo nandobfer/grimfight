@@ -7,7 +7,7 @@
 import type { Game } from "../../scenes/Game"
 import { Creature } from "../../creature/Creature"
 import { EventBus } from "../../tools/EventBus"
-import { countClockTimers, countEmitterListeners, measured, MetricValue, ResourceCounts, TextureSourceSize, unavailable } from "./PerformanceMetrics"
+import { countClockTimers, countEmitterListeners, measured, MetricValue, MovementCounterTotals, ResourceCounts, TextureSourceSize, unavailable } from "./PerformanceMetrics"
 import type { PerformanceMonitorHost, PhysicsTimingLike } from "./PerformanceMonitor"
 
 const safeCount = (read: () => number, reason: string): MetricValue => {
@@ -61,7 +61,20 @@ export function* collectTextureSources(scene: Game): Generator<TextureSourceSize
     }
 }
 
+/** Fill `out` with the scene's cumulative movement counters (read every frame: no allocation). */
+export function readGameMovementTotals(scene: Game, out: MovementCounterTotals): MovementCounterTotals {
+    const stats = scene.combatProximity?.stats
+    const legacy = scene.legacyMovementCounters
+    out.strategy = scene.movementStrategy
+    out.queries = stats?.queries ?? 0
+    out.pairs = (stats?.candidates ?? 0) + (scene.combatProximity?.steeringCounter.pairs ?? 0) + legacy.pairs
+    out.rebuilds = stats?.rebuilds ?? 0
+    out.allocations = legacy.allocations
+    return out
+}
+
 export function createGamePerformanceHost(scene: Game, physicsTiming?: PhysicsTimingLike): PerformanceMonitorHost {
+    const movementTotals: MovementCounterTotals = { strategy: "indexed", queries: 0, pairs: 0, rebuilds: 0, allocations: 0 }
     return {
         gameEvents: scene.game.events,
         loop: scene.game.loop,
@@ -69,6 +82,7 @@ export function createGamePerformanceHost(scene: Game, physicsTiming?: PhysicsTi
         collectCounts: () => collectGameCounts(scene),
         collectTextureSources: () => collectTextureSources(scene),
         readState: () => ({ gameState: scene.state, gameSpeed: scene.time.timeScale }),
+        readMovementTotals: () => readGameMovementTotals(scene, movementTotals),
         performance: typeof performance === "undefined" ? undefined : performance,
         now: () => performance.now(),
     }

@@ -75,6 +75,29 @@ export interface MemoryMetrics {
     heapLimitBytes: MetricValue
 }
 
+/** Cumulative movement counters exposed by the scene (monotonic). */
+export interface MovementCounterTotals {
+    /** Avoidance algorithm in use (`indexed` or `legacy`). */
+    strategy: string
+    /** Neighbor queries answered by the proximity index. */
+    queries: number
+    /** Unit pairs examined: index candidates + steering obstacle checks (+ legacy scans). */
+    pairs: number
+    /** Proximity index rebuilds. */
+    rebuilds: number
+    /** Objects created by the avoidance code (counted for the legacy algorithm). */
+    allocations: number
+}
+
+/** Per-frame movement cost (average / p95 over the frame window). */
+export interface MovementMetrics {
+    strategy: string
+    queries: PhaseMetric
+    pairs: PhaseMetric
+    rebuilds: PhaseMetric
+    allocations: PhaseMetric
+}
+
 export interface PerformanceSnapshot {
     /** Wall-clock timestamp (performance.now) of the sample. */
     timestamp: number
@@ -84,6 +107,8 @@ export interface PerformanceSnapshot {
     phases: PhaseTimings
     counts: ResourceCounts
     memory: MemoryMetrics
+    /** Present when the host exposes movement counters. */
+    movement?: MovementMetrics
 }
 
 export const GPU_UNAVAILABLE_REASON = "GPU timing is not exposed to the page; use the DevTools Performance GPU track"

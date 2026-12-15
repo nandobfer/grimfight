@@ -24,6 +24,7 @@ The floating panel (bottom-left) refreshes at a limited rate and shows:
 | scene | pre/update/post listeners, EventBus listeners | listener counts | measured |
 | memory | textures RGBA (est.) | width × height × 4 per texture source | **estimated** (`~`) |
 | memory | heap used/total/limit | `performance.memory` (Chromium only, quantized) | measured / **n/a** |
+| movement | neighbor queries, pairs examined, index rebuilds, allocations (avg / p95 per frame) | cumulative counters of the proximity index and the steering code, turned into per-frame deltas; allocations are counted for the `legacy` strategy only (the indexed path creates none) | measured |
 
 `n/a` always means the browser or engine does not expose the value; hover a row to see the
 reason or how it was measured. Nothing is guessed. The RGBA figure ignores mipmaps, driver
@@ -223,3 +224,29 @@ interruption, save isolation (no write-back, other-tab progress kept), last-roun
 suppression, cancel/dispose, seeded rebuilds, item `gameover` listeners released on sprite
 destroy across rebuilds, and the UI wiring
 contracts.
+
+## 7. Crowd scenario (GRI-30)
+
+Measures the movement and avoidance cost with many units. In the panel, **crowd test**:
+pick `units` (10, 25, 50), `layout` (`dispersed`, `dense`, `corridor`, `edges`) and
+`strategy` (`indexed` = the game, `legacy` = the algorithm before GRI-30, for a before/after
+in the same build and browser), then **start crowd** (idle only, not during a soak).
+
+The scenario suspends run writes like the soak, replaces both teams with the crowd in a fixed
+disposition (same positions every time), makes the units sturdy so the whole window is a
+fight, locks mana so spells do not dominate, starts the round, measures a fixed game-time
+window and restarts the scene from the untouched save. **export report** downloads the JSON:
+`config`, `environment`, `alive` (start/end), `endedEarly`, the end `snapshot` (frame window =
+the fight) and `movement` (queries, pairs, rebuilds and allocations counted in the window).
+
+The panel's **movement** group shows, per frame (avg / p95): neighbor queries, unit pairs
+examined, proximity index rebuilds and objects allocated by the avoidance code (legacy only).
+To compare: same layout, units, speed and browser; record the monitor's refresh rate (the
+144 FPS target needs a 144 Hz display and WebGL).
+
+Evidence recorded for GRI-30 (headless simulation and browser runs, all 24 combinations) is in
+[`docs/evidence/gri-30/`](evidence/gri-30/README.md). Headless simulation: the indexed avoidance
+examines 14–43% of the legacy pairs and creates no objects per step; units reach their targets
+in every disposition with fewer heading reversals. In the browser (no GPU, Canvas) the pairs
+per frame drop to 25–75% and allocations to zero, while frame time is dominated by software
+rendering on that machine.

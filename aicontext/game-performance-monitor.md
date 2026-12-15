@@ -27,5 +27,13 @@ Rebuilding an equipped encounter every round creates and destroys item copies re
 
 The report compares equivalent checkpoints with `ResourceTrend`: idle with idle, combat with combat, and round ends split by outcome. A metric is flagged with persistent growth when its last window of checkpoints is entirely above its first window. Heap metrics carry a noisy note.
 
+### Movement Metrics
+When the host exposes `readMovementTotals` (the Game does, through `GamePerformanceProbe.readGameMovementTotals`), the monitor turns the cumulative movement counters into per-frame values every frame (neighbor queries, unit pairs examined, proximity index rebuilds, objects created by the legacy avoidance) and reports their average and P95 in `snapshot.movement`, with the active strategy. The read fills a reused object, so it allocates nothing per frame. Restarting the frame window restarts the deltas.
+
+### Crowd Scenario
+`CrowdScenario` is a Phaser-free controller that talks to the scene through `GameCrowdPort`, with the same isolation as the soak: starting it (idle only, never during a soak, and the soak refuses to start during it) suspends run storage writes, saves the random state, turns on `Game.crowdSession` and sets `Game.movementStrategy`. `Game.isDebugSessionActive()` covers both sessions for the reward, milestone and record guards and for Space.
+
+The port re-seeds the random generator, clears both teams and fills the arena with the configured number of units in a fixed disposition from `CrowdLayouts` (player characters and monsters from fixed rosters, made sturdy so the window keeps them fighting). After a settle time it starts the round, puts every unit back on its spawn point, optionally locks mana so the window measures movement, restarts the frame window and records the movement counters. At the end of the fixed game-time window it captures a snapshot, stores the report (config, environment, snapshot, movement counted in the window, alive units, whether the fight ended early) in an in-memory store, ends the session and restarts the scene, which rehydrates the untouched save. Cancelling does the same without a snapshot; a scene shutdown ends the session without restarting. The debug menu locks its run commands while it runs.
+
 ### Run Storage Keys
 `src/game/tools/RunStorage.ts` owns the list of run keys shared by the main menu (saved run detection and new run cleanup) and the single run writer. Run history is not part of it. Every run write (scene progress and characters, character store, bench) goes through `writeRunStorage`, which drops writes while they are suspended; the flag is module state, so a page reload always starts with writes enabled and the untouched save.

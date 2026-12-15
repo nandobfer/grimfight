@@ -32,9 +32,9 @@ Os locks também são respeitados por movimento, ataque, regeneração de mana e
 ### Targeting And Movement
 `getEnemyTeam` escolhe o time adversário com base no time da criatura ou do master. `newTarget` limpa movimento, entra em idle, escolhe o inimigo mais próximo e atualiza direção.
 
-`getClosestEnemy` e `getFartestEnemy` ignoram inimigos inativos ou não alvejáveis. `moveToTarget` caminha em direção ao alvo quando a criatura pode se mover. `avoidOtherCharacters` ajusta o deslocamento para reduzir colisões e aglomeração.
+`getClosestEnemy` e `getFartestEnemy` ignoram inimigos inativos ou não alvejáveis e percorrem o time e as invocações sem criar listas, comparando distâncias ao quadrado (`TargetDistance`); `isInAttackRange` também compara ao quadrado. `moveToTarget` caminha em direção ao alvo quando a criatura pode se mover. `avoidOtherCharacters` ajusta o deslocamento para reduzir colisões e aglomeração consultando só os vizinhos do índice de proximidade da cena; o contrato completo está em `aicontext/game-movement.md`.
 
-`teleportTo` sincroniza sprite, body e evento de movimento. `dashTo` usa tween e emite movimento ao completar. `removeFromEnemyTarget` limpa referências de inimigos que estavam mirando a criatura e pode torná-la temporariamente não alvejável.
+`teleportTo` sincroniza sprite, body e evento de movimento. `dashTo` usa tween e emite movimento ao completar. Teleporte, dash, salto (`pounceToTarget`), morte, revive e reset chamam `markMovedOutsidePhysics`, que reindexa a proximidade e força uma nova decisão de desvio. `removeFromEnemyTarget` limpa referências de inimigos que estavam mirando a criatura e pode torná-la temporariamente não alvejável.
 
 `taunt` força uma criatura ativa a mirar a própria criatura que provocou o efeito, desde que essa origem esteja ativa e alvejável. O método também interrompe o movimento atual do alvo e recalcula a direção visual para reutilização por habilidades de controle.
 

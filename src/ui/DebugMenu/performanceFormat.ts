@@ -1,5 +1,6 @@
 import type { MetricValue } from "../../game/systems/Performance/PerformanceMetrics"
 import type { SoakReport } from "../../game/systems/Performance/SoakRunner"
+import type { CrowdReport } from "../../game/systems/Performance/CrowdScenario"
 
 export type MetricUnit = "ms" | "fps" | "count" | "bytes" | "speed"
 
@@ -54,14 +55,29 @@ export function soakReportFileName(report: SoakReport): string {
     return `grimfight-soak-${report.environment.appVersion}-${stamp}.json`
 }
 
-/** Download the soak report as JSON (browser only; nothing is persisted). */
-export function downloadSoakReport(report: SoakReport): void {
-    const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" })
+export function crowdReportFileName(report: CrowdReport): string {
+    const stamp = report.finishedAt.replace(/[:.]/g, "-")
+    const { units, layout, strategy } = report.config
+    return `grimfight-crowd-${units}-${layout}-${strategy}-${report.environment.appVersion}-${stamp}.json`
+}
+
+function downloadJson(data: unknown, fileName: string): void {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })
     const url = URL.createObjectURL(blob)
     const anchor = document.createElement("a")
     anchor.href = url
-    anchor.download = soakReportFileName(report)
+    anchor.download = fileName
     anchor.click()
     // Revoke on the next task so the download has started.
     window.setTimeout(() => URL.revokeObjectURL(url), 0)
+}
+
+/** Download the soak report as JSON (browser only; nothing is persisted). */
+export function downloadSoakReport(report: SoakReport): void {
+    downloadJson(report, soakReportFileName(report))
+}
+
+/** Download the crowd scenario report as JSON (browser only; nothing is persisted). */
+export function downloadCrowdReport(report: CrowdReport): void {
+    downloadJson(report, crowdReportFileName(report))
 }
