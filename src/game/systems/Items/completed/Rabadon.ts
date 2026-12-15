@@ -7,8 +7,8 @@ export class Rabadon extends Item {
     name = "Rabadon's Death Cap"
     descriptionLines = ["+50% AP"]
 
-    constructor(scene: Game) {
-        super(scene, "item-rabadon")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-rabadon", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

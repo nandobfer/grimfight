@@ -8,8 +8,8 @@ export class Dragonclaw extends Item {
     name = "Dragon Claw"
     descriptionLines = ["+5% max health", "+15% armor", "Passive: Heals 5% of max health every 2 seconds"]
 
-    constructor(scene: Game) {
-        super(scene, "item-dragonclaw")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-dragonclaw", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

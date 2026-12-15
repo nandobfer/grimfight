@@ -7,8 +7,8 @@ export class Rod extends Item {
     name = "Rod"
     descriptionLines = ["+10% AP"]
 
-    constructor(scene: Game) {
-        super(scene, "item-rod")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-rod", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

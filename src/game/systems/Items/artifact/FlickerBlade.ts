@@ -7,8 +7,8 @@ export class FlickerBlade extends Item {
     name = "Flicker Blade"
     descriptionLines = ["+30% AD", "+30% AP", "+40% AS", "Passive: Gain 1% AS, 1% AD and 1% AP when attacking."]
 
-    constructor(scene: Game) {
-        super(scene, "item-flickerblade")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-flickerblade", dataOnly)
         this.smallImage()
     }
 

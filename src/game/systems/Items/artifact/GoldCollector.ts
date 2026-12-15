@@ -7,8 +7,8 @@ export class GoldCollector extends Item {
     name = "Gold Collector"
     descriptionLines = ["+40% AD", "+40% crit chance", "Passive: Attacking an enemy under 10% health instantly kills them."]
 
-    constructor(scene: Game) {
-        super(scene, "item-goldcollector")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-goldcollector", dataOnly)
         this.smallImage()
     }
 

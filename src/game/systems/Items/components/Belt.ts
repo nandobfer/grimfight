@@ -7,8 +7,8 @@ export class Belt extends Item {
     name = "Belt"
     descriptionLines = ["+10% max health"]
 
-    constructor(scene: Game) {
-        super(scene, "item-belt")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-belt", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

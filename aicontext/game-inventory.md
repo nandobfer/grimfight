@@ -29,6 +29,15 @@ O grid visível cresce com o conteúdo até o limite de colunas e de linhas; qua
 
 Com a bolsa aberta, cada item guardado fica visível no seu slot usando a escala do slot. O painel tem prioridade sobre o board: enquanto o ponteiro está sobre a área do painel, criaturas e itens atrás dele não são considerados. Soltar um item sobre um slot da mesma categoria reordena; soltar sobre qualquer outro lugar devolve o item para a bolsa. Itens nunca ficam soltos no mapa.
 
+`slotAt` resolve o item do slot visível sob um ponto do mundo: só com o painel aberto, só dentro da janela de rolagem (linhas roladas para fora nunca respondem, nem sob o cabeçalho), só em células ocupadas e nunca o item em arraste ou em voo para a bolsa. A reordenação usa a mesma leitura da janela.
+
+### Prévia de receita nos slots
+Arrastar um componente sobre outro na bolsa mostra no tooltip o mesmo resultado de combinação mostrado sobre um personagem, vindo da mesma consulta de receitas do registry (como metadados, sem criar item). A prévia acompanha o alvo: passar para outro slot compatível troca o resultado na hora, inclusive entre itens do mesmo tipo e em slots que só ficaram visíveis depois da rolagem; rolar a bolsa durante o arraste faz o item reavaliar o slot sob o ponteiro.
+
+Enquanto há receita, o slot alvo recebe um contorno desenhado por um único `Graphics` persistente dentro do conteúdo mascarado; ele é redesenhado só quando o alvo muda, limpo ao fechar o painel e destruído no `dispose`. Repetir o hover não cria sprites, bordas, tweens acumulados nem listeners. No próprio slot, em slot incompatível, em célula vazia, fora do painel e no fim do arraste não sobra receita nem contorno.
+
+Soltar na bolsa nunca combina: apenas reordena, sem consumir componentes. A nova ordem é gravada no progresso na hora (só quando a ordem muda), então recarregar a página logo depois mantém a ordem.
+
 A bolsa e os itens que ela mostra desenham acima das barras de vida das criaturas; um item arrastado sobe para a camada mais alta e volta para a camada correta ao terminar o gesto. Um arraste de item limpa o recorte enquanto dura, para poder alcançar personagens fora do painel.
 
 Durante o combate apenas a consulta é permitida: o painel fecha ao entrar em `fighting`, impedindo reordenar ou equipar.
@@ -55,6 +64,15 @@ São guardados sem animação: a reidratação do save (restaurar estado não é
 A cópia em voo fica acima de todas as outras camadas (`ITEM_FLY_DEPTH`), não recebe input e é destruída ao pousar. Reiniciar a run (`cancelFlights`) e o `dispose` da bolsa removem cópias e tweens pendentes.
 
 ### Persistence
-Os itens guardados são persistidos junto do progresso da run. O DTO `progress` mantém `availableItems` como a lista de chaves na ordem exibida.
+Os itens guardados são persistidos junto do progresso da run. O DTO `progress` mantém `availableItems` como a lista de chaves na ordem exibida. `ItemInventory.reorder` informa se a ordem mudou e a bolsa grava o progresso em seguida; o formato do DTO não mudou, então saves existentes não precisam de migração.
+
+### Pendências de conferência visual da prévia de receita
+Os testes cobrem a resolução de slots, o destaque, a reordenação com gravação e a máquina de estados da prévia, mas o jogo não foi aberto no navegador nesta entrega. Falta conferir na prévia, em desktop largo e em retrato no celular:
+
+- espada sobre espada e depois sobre arco, inclusive depois de rolar a bolsa: o tooltip troca na hora e coincide com o mostrado sobre um personagem com o componente equipado;
+- passar pelo próprio slot, por um slot incompatível, por uma célula vazia, sair do painel e soltar fora do canvas: nenhuma receita ou contorno fica na tela;
+- personagem atrás do painel não é destacado nem recebe o item;
+- soltar no slot só reordena, sem consumir componentes, e recarregar a página logo depois mantém a ordem;
+- repetir o hover várias vezes não altera a contagem de objetos da cena (`scene.children.length`).
 
 Saves antigos são reidratados diretamente na bolsa, sem espalhar itens na arena; chaves de posição de versões anteriores são ignoradas, já que o ícone agora é fixo no canto superior direito. Itens temporários de Thiefsgloves continuam fora da persistência permanente.

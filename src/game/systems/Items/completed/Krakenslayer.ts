@@ -7,8 +7,8 @@ export class Krakenslayer extends Item {
     name = "Krakenslayer"
     descriptionLines = ["+10% AD", "+15% AS", "Passive: Gains 2% AD when attacking"]
 
-    constructor(scene: Game) {
-        super(scene, "item-krakenslayer")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-krakenslayer", dataOnly)
         this.smallImage()
     }
 

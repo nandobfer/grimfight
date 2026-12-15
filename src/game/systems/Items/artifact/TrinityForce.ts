@@ -7,8 +7,8 @@ export class TrinityForce extends Item {
     name = "Trinity's Force"
     descriptionLines = ["+50% AD", "+50% AP", "+50% AS"]
 
-    constructor(scene: Game) {
-        super(scene, "item-trinityforce")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-trinityforce", dataOnly)
         this.smallImage()
     }
 

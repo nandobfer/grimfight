@@ -10,8 +10,8 @@ export class LichBane extends Item {
     private readonly pendingAttackLandOriginals = new WeakMap<Creature, Creature["onAttackLand"]>()
     private readonly pendingAttackLandHandlers = new WeakMap<Creature, Creature["onAttackLand"]>()
 
-    constructor(scene: Game) {
-        super(scene, "item-lichbane")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-lichbane", dataOnly)
         this.smallImage()
     }
 

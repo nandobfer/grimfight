@@ -7,8 +7,8 @@ export class RapidFireCannon extends Item {
     name = "Rapid Fire Cannon"
     descriptionLines = ["+50% AS", "Passive: Infinite attack range."]
 
-    constructor(scene: Game) {
-        super(scene, "item-rapidfirecannon")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-rapidfirecannon", dataOnly)
         this.smallImage()
     }
 

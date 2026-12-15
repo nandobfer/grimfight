@@ -7,8 +7,8 @@ export class Gargoylestoneplate extends Item {
     name = "Gargoyle Stoneplate"
     descriptionLines = ["+25% armor"]
 
-    constructor(scene: Game) {
-        super(scene, "item-gargoylestoneplate")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-gargoylestoneplate", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

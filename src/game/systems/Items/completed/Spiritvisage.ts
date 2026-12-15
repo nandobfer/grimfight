@@ -8,8 +8,8 @@ export class Spiritvisage extends Item {
     name = "Spirit Visage"
     descriptionLines = ["+10% max health", "+5% armor", "+3 mana/s", "Passive: Heals 5% of missing health every second"]
 
-    constructor(scene: Game) {
-        super(scene, "item-spiritvisage")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-spiritvisage", dataOnly)
         this.smallImage()
     }
 

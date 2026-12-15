@@ -13,8 +13,8 @@ export class Sunfire extends Item {
     ]
     burns = new WeakMap<Creature, Dot>()
 
-    constructor(scene: Game) {
-        super(scene, "item-sunfire")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-sunfire", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

@@ -7,8 +7,8 @@ export class Shojin extends Item {
     name = "Shojin's Spear"
     descriptionLines = ["+15% AD", "+5 mana /attack"]
 
-    constructor(scene: Game) {
-        super(scene, "item-shojin")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-shojin", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

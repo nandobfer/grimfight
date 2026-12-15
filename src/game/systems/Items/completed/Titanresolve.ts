@@ -12,8 +12,8 @@ export class Titanresolve extends Item {
 ]
     stacks = 0
 
-    constructor(scene: Game) {
-        super(scene, "item-titanresolve")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-titanresolve", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

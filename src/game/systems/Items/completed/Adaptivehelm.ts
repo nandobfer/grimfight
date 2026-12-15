@@ -13,8 +13,8 @@ export class Adaptivehelm extends Item {
         "Back: +10% AD and AP and +2 mana per attack",
     ]
 
-    constructor(scene: Game) {
-        super(scene, "item-adaptivehelm")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-adaptivehelm", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

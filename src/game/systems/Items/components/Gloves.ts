@@ -7,8 +7,8 @@ export class Gloves extends Item {
     name = "Gloves"
     descriptionLines = ["+10% critical chance"]
 
-    constructor(scene: Game) {
-        super(scene, "item-gloves")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-gloves", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

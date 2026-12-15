@@ -7,8 +7,8 @@ export class Infinityedge extends Item {
     name = "Infinity Edge"
     descriptionLines = ["+30% AD", "+25% critical chance", "+35% critical damage multiplier"]
 
-    constructor(scene: Game) {
-        super(scene, "item-infinityedge")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-infinityedge", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

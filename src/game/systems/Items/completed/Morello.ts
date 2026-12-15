@@ -13,8 +13,8 @@ export class Morello extends Item {
     ]
     burns = new WeakMap<Creature, Dot>()
 
-    constructor(scene: Game) {
-        super(scene, "item-morello")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-morello", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

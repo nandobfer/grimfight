@@ -7,8 +7,8 @@ export class Bramblevest extends Item {
     name = "Bramble Vest"
     descriptionLines = ["+5% max health", "+15% armor", "Passive: When hit, deals damage equals to (10 + floor) to attacker."]
 
-    constructor(scene: Game) {
-        super(scene, "item-bramblevest")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-bramblevest", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

@@ -9,8 +9,8 @@ export class LudensTempest extends Item {
     name = "Ludens Tempest"
     descriptionLines = ["+30% AP", "+3 mana per second", "Passive: When cast, deal 200% AP as damage splitted your target and nearby enemies."]
 
-    constructor(scene: Game) {
-        super(scene, "item-ludenstempest")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-ludenstempest", dataOnly)
         this.smallImage()
     }
 

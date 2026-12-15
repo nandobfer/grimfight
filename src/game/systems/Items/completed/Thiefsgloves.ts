@@ -13,8 +13,8 @@ export class Thiefsgloves extends Item {
     ]
     items = new Set<Item>()
 
-    constructor(scene: Game) {
-        super(scene, "item-thiefsgloves")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-thiefsgloves", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

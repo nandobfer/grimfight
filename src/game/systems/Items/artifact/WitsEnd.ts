@@ -7,8 +7,8 @@ export class WitsEnd extends Item {
     name = "Wit's End"
     descriptionLines = ["+30% AS", "+30% AP", "Passive: Deals 20% of AP when attacking and heals for the same amount."]
 
-    constructor(scene: Game) {
-        super(scene, "item-witsend")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-witsend", dataOnly)
         this.smallImage()
     }
 

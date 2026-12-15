@@ -7,8 +7,8 @@ export class Sword extends Item {
     name = "Sword"
     descriptionLines = ["+10% AD"]
 
-    constructor(scene: Game) {
-        super(scene, "item-sword")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-sword", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

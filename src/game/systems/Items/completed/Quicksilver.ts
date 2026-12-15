@@ -7,8 +7,8 @@ export class Quicksilver extends Item {
     name = "Quicksilver Band"
     descriptionLines = ["+10% armor", "+15% critical chance", "Passive: Gains hit critical chance equivalent to your armor"]
 
-    constructor(scene: Game) {
-        super(scene, "item-quicksilver")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-quicksilver", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

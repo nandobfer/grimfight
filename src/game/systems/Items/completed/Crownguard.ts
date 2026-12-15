@@ -7,8 +7,8 @@ export class Crownguard extends Item {
     name = "Crown Guard"
     descriptionLines = ["+15% AP", "+10% armor", "Passive: Starts combat with a shield equal to 200% AP"]
 
-    constructor(scene: Game) {
-        super(scene, "item-crownguard")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-crownguard", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

@@ -11,8 +11,8 @@ export class Sterak extends Item {
         "Passive: Upon falling to 50% health for the first time, receives a shield equal to 40% of max health",
     ]
 
-    constructor(scene: Game) {
-        super(scene, "item-sterak")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-sterak", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

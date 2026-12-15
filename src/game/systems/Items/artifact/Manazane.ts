@@ -7,8 +7,8 @@ export class Manazane extends Item {
     name = "Manazane"
     descriptionLines = ['+30% AD',"+3 mana /attack", "Passive: When casting for the first time, regenerates 200 mana over 5 seconds."]
 
-    constructor(scene: Game) {
-        super(scene, "item-manazane")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-manazane", dataOnly)
         this.smallImage()
     }
 

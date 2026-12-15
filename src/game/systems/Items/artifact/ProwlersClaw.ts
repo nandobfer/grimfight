@@ -11,8 +11,8 @@ export class ProwlersClaw extends Item {
         "Passive: After killing an enemy, dashes to the most injured enemy and attack once for 100% AD damage.",
     ]
 
-    constructor(scene: Game) {
-        super(scene, "item-prowlersclaw")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-prowlersclaw", dataOnly)
         this.smallImage()
     }
 

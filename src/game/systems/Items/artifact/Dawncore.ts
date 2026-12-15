@@ -7,8 +7,8 @@ export class Dawncore extends Item {
     name = "Dawncore"
     descriptionLines = ["+5 mana/s", "Passive: Maximum mana reduced by 15", "Passive: When cast, reduces maximum by 5. Minimum of 15."]
 
-    constructor(scene: Game) {
-        super(scene, "item-dawncore")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-dawncore", dataOnly)
         this.smallImage()
     }
 

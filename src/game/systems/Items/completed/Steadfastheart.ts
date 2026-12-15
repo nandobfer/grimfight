@@ -11,8 +11,8 @@ export class Steadfastheart extends Item {
         "Passive: When receiving damage, has a chance equivalent to critical hit chance to receive a shield equal to half the damage taken.",
     ]
 
-    constructor(scene: Game) {
-        super(scene, "item-steadfastheart")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-steadfastheart", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

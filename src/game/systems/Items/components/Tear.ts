@@ -7,8 +7,8 @@ export class Tear extends Item {
     name = "Tear"
     descriptionLines = ["+2 mana/s"]
 
-    constructor(scene: Game) {
-        super(scene, "item-tear")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-tear", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

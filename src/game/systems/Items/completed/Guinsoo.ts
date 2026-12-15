@@ -8,8 +8,8 @@ export class Guinsoo extends Item {
     descriptionLines = ["+35% AS", "Passive: Gains 1% AS when attacking"]
     attackSpeedMultiplier = 0.01
 
-    constructor(scene: Game) {
-        super(scene, "item-guinsoo")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-guinsoo", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

@@ -8,8 +8,8 @@ export class Nightedge extends Item {
     name = "Night Edge"
     descriptionLines = ["+15% AD", "+5% armor", "Passive: Upon falling to 60% health for the first time, becomes briefly untargetable"]
 
-    constructor(scene: Game) {
-        super(scene, "item-nightedge")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-nightedge", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

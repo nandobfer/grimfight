@@ -7,8 +7,8 @@ export class Ionicspark extends Item {
     name = "Ionic Spark"
     descriptionLines = ["+25% AP", "+10% armor"]
 
-    constructor(scene: Game) {
-        super(scene, "item-ionicspark")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-ionicspark", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

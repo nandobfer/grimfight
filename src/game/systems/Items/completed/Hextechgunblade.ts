@@ -7,8 +7,8 @@ export class Hextechgunblade extends Item {
     name = "Hextech Gun Blade"
     descriptionLines = ["+20% AD", "+20% AP", "Passive: Heals the ally with the lowest health percentage for 20% of damage dealt"]
 
-    constructor(scene: Game) {
-        super(scene, "item-hextechgunblade")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-hextechgunblade", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

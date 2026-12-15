@@ -7,8 +7,8 @@ export class Giantslayer extends Item {
     name = "Giantslayer"
     descriptionLines = ["+20 AD", "+20 AS"]
 
-    constructor(scene: Game) {
-        super(scene, "item-giantslayer")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-giantslayer", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

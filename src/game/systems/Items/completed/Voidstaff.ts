@@ -7,8 +7,8 @@ export class Voidstaff extends Item {
     name = "Void Staff"
     descriptionLines = ["+10% AS", "+3 mana/s", "Passive: Drains 2 mana from the enemy when attacking."]
 
-    constructor(scene: Game) {
-        super(scene, "item-voidstaff")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-voidstaff", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

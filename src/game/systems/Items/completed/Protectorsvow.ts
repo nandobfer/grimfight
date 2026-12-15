@@ -12,8 +12,8 @@ export class Protectorsvow extends Item {
         "Passive: Gains a shield equal to 15% of health at the start of combat",
     ]
 
-    constructor(scene: Game) {
-        super(scene, "item-protectorsvow")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-protectorsvow", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

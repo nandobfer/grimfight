@@ -14,8 +14,8 @@ export class UnendingDespair extends Item {
 
     shieldValue = 0
 
-    constructor(scene: Game) {
-        super(scene, "item-unendingdespair")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-unendingdespair", dataOnly)
         this.smallImage()
     }
 

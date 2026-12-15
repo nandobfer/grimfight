@@ -7,6 +7,10 @@
 
 Itens guardados usam `store`, que esconde o sprite e o mantém fora do board até serem equipados.
 
+Toda subclasse de item recebe `(scene, _texture?, dataOnly = false)` e repassa `dataOnly` ao `super`. Um item só de dados guarda a cena que recebeu (para o tooltip), mas não cria sprite, borda nem listeners; `smallImage` é ignorado quando não há sprite. As opções da bigorna e a leitura de metadados usam esse modo.
+
+A aparência do item é alterada só por métodos do próprio `Item`: `setDragFeedback` (solto ou encaixado numa criatura, idempotente e com um único tween de borda por vez), `moveToWorldLayer` (volta à camada de item equipado, sem máscara da bolsa), `store` e `showInSlot`.
+
 Itens possuem hooks de regra como `applyModifier`, `afterApplying` e `cleanup`. Qualquer item que registre listeners, timers ou efeitos persistentes deve remover esses recursos no cleanup ou quando o sprite for destruído.
 
 ### Inventory
@@ -14,12 +18,16 @@ Itens possuem hooks de regra como `applyModifier`, `afterApplying` e `cleanup`. 
 
 `ItemInventoryLayout` concentra as regras puras de layout: categorização em artefato, completo e componente, agrupamento e reordenação dentro da própria categoria. `ItemRegistry.categoryOf` define a categoria de cada item.
 
-A bolsa propriamente dita e desenhada em Phaser por `InventoryBag`: um sprite de bolsa que nasce em um canto aleatorio do mapa, pode ser arrastado e abre um painel com os tres divisores e um slot por item. O painel tem prioridade sobre o board enquanto o ponteiro esta sobre ele, reordena quando o item e solto em um slot da mesma categoria e fecha ao entrar em combate.
+A bolsa propriamente dita é desenhada em Phaser por `InventoryBag` (ver `aicontext/game-inventory.md`): um ícone fixo no canto superior direito da arena abre um painel com os três divisores e um slot por item. O painel tem prioridade sobre o board enquanto o ponteiro está sobre ele, mostra a receita ao arrastar um componente sobre outro, reordena quando o item é solto em um slot da mesma categoria e fecha ao entrar em combate.
 
 ### ItemRegistry
 `ItemRegistry` centraliza registros de componentes, itens completos, artifacts e receitas. O registry cria itens por chave, lista categorias, sorteia itens respeitando exclusões, resolve receitas e expõe receitas relacionadas a componentes.
 
 Receitas ficam exclusivamente no registry. O merge consulta os componentes equipados ou arrastados e cria o item resultante pelo registry, mantendo sprites antigos e tooltip limpos pelo fluxo de item e criatura.
+
+`ItemRegistry.describe(key)` devolve os metadados de um item (`ItemMetadata`: chave, nome e descrição) como objeto simples e congelado, guardado em cache por chave. A leitura usa uma instância só de dados que é descartada: o cache nunca guarda cena, sprite ou item. `combinationResultFor` resolve uma receita a partir das duas chaves, em qualquer ordem.
+
+`Item.getMergeResult` devolve esses metadados para o par de itens, e é a mesma consulta usada pela prévia sobre personagens (`Creature.getMergeResult`) e sobre slots da bolsa; a fusão real (`Creature.tryMerge`) cria o item completo pela chave do resultado.
 
 ### Components
 Componentes são itens simples registrados por `registerComponent`. Cada componente estende `Item`, define chave, nome, descrição e aplica um modificador direto em stats da criatura.
@@ -38,6 +46,8 @@ Consulte `aicontext/game-items-artifacts.md` para o detalhamento aprofundado das
 
 ### Drag Tooltip And Snap
 O drag de item só deve alterar regra de jogo por intenção explícita do usuário. Durante drag, o item mostra tooltip próprio ou tooltip de resultado de merge, detecta criaturas em células do grid e reposiciona o sprite para preview de equipamento.
+
+Todo o feedback do arraste passa por `Item.refreshDragFeedback`. A bolsa aberta é resolvida primeiro: com o ponteiro sobre o painel, o item sai do encaixe de criatura e a prévia vem do slot visível sob o ponteiro; criaturas atrás do painel não são consideradas. Fora do painel vale a criatura da célula. O estado da prévia sobre a bolsa fica em `ItemMergePreview` (sem Phaser, com a combinação injetada), que informa quando o alvo ou o resultado mudam. A prévia e o destaque do slot são limpos no fim do arraste, ao destruir o sprite e sempre que o ponteiro deixa de estar sobre um par compatível.
 
 Ao equipar, a criatura assume o item e registra sync no evento de movimento. Ao desequipar, cleanup é executado, o usuário é removido e o listener de movimento é desligado.
 

@@ -7,8 +7,8 @@ export class Archangelstaff extends Item {
     name = "Archangel's Staff"
     descriptionLines = ["+20% AP", "+3 mana/s", "Passive: Gains 5% AP every 5 seconds"]
 
-    constructor(scene: Game) {
-        super(scene, "item-archangelstaff")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-archangelstaff", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

@@ -7,8 +7,8 @@ export class Cloak extends Item {
     name = "Cloak"
     descriptionLines = ["+5% armor"]
 
-    constructor(scene: Game) {
-        super(scene, "item-cloak")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-cloak", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

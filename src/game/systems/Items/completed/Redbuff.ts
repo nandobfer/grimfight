@@ -13,8 +13,8 @@ export class Redbuff extends Item {
     ]
     burns = new WeakMap<Creature, Dot>()
 
-    constructor(scene: Game) {
-        super(scene, "item-redbuff")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-redbuff", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

@@ -7,8 +7,8 @@ export class Handofjustice extends Item {
     name = "Hand of Justice"
     descriptionLines = ["+15% AD", "+15% AP", "+20% critical chance", "+10% life steal"]
 
-    constructor(scene: Game) {
-        super(scene, "item-handofjustice")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-handofjustice", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

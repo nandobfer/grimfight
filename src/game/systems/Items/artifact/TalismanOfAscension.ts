@@ -15,8 +15,8 @@ export class TalismanOfAscension extends Item {
         "Passive: After 20 seconds in combat, triple this bonuses.",
     ]
 
-    constructor(scene: Game) {
-        super(scene, "item-talismanofascension")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-talismanofascension", dataOnly)
         this.smallImage()
     }
 

@@ -7,8 +7,8 @@ export class Deathblade extends Item {
     name = "Death Blade"
     descriptionLines = ["+50% AD"]
 
-    constructor(scene: Game) {
-        super(scene, "item-deathblade")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-deathblade", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

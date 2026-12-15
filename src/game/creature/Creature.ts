@@ -1183,7 +1183,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
         for (const component of this.items) {
             if (ItemRegistry.isComponent(component)) {
-                const mergeResult = Item.getMergeResult(this.scene, [item, component])
+                const mergeResult = Item.getMergeResult([item, component])
                 if (mergeResult) return { component, result: mergeResult }
             }
         }

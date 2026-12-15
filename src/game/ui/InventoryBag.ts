@@ -33,8 +33,6 @@ import {
 import {
     BAG_BADGE_DEPTH,
     BAG_DEPTH,
-    ITEM_EQUIPPED_BORDER_DEPTH,
-    ITEM_EQUIPPED_DEPTH,
     ITEM_FLY_DEPTH,
     ITEM_SLOT_DEPTH,
     PANEL_BLOCKER_DEPTH,
@@ -91,6 +89,7 @@ const DIVIDER_COLOR = 0x6b5636
 const SCROLLBAR_TRACK = 0x2b2218
 const SCROLLBAR_THUMB = 0x8a6f42
 const SCROLLBAR_THUMB_HOVER = 0xc0a06a
+const SLOT_HIGHLIGHT = 0xffd98a
 
 const TEXT_COLOR = "#f2e2c4"
 const MUTED_COLOR = "#b7a184"
@@ -142,6 +141,10 @@ export class InventoryBag {
     private readonly emptyText: Phaser.GameObjects.Text
     private readonly content: Phaser.GameObjects.Container
     private readonly contentGraphics: Phaser.GameObjects.Graphics
+    // Outline of the slot targeted by a recipe preview. One persistent object,
+    // redrawn only when the target changes and masked with the rest of the content.
+    private readonly highlightGraphics: Phaser.GameObjects.Graphics
+    private highlighted?: Item
     private readonly categoryLabels: Phaser.GameObjects.Text[] = []
     private readonly scrollTrack: Phaser.GameObjects.Rectangle
     private readonly scrollThumb: Phaser.GameObjects.Rectangle
@@ -235,6 +238,7 @@ export class InventoryBag {
         this.panelGraphics = scene.add.graphics()
         this.content = scene.add.container(0, 0)
         this.contentGraphics = scene.add.graphics()
+        this.highlightGraphics = scene.add.graphics()
 
         this.titleText = scene.add.text(PANEL_PADDING, PANEL_PADDING, "Bolsa", {
             fontSize: "15px",
@@ -270,7 +274,7 @@ export class InventoryBag {
             )
         }
 
-        this.content.add([this.contentGraphics])
+        this.content.add([this.contentGraphics, this.highlightGraphics])
         this.panel.add([this.panelGraphics, this.titleText, this.closeText, this.emptyText, this.content, ...this.categoryLabels])
 
         this.scrollTrack = scene.add.rectangle(0, 0, SCROLLBAR_WIDTH, 1, SCROLLBAR_TRACK, 0.7).setOrigin(0, 0).setDepth(PANEL_UI_DEPTH)
@@ -399,6 +403,7 @@ export class InventoryBag {
         if (!this.opened) return
 
         this.opened = false
+        this.highlightSlot(undefined)
         this.panel.setVisible(false)
         this.blocker.disableInteractive()
         this.scrollTrack.setVisible(false)
@@ -427,9 +432,7 @@ export class InventoryBag {
         if (this.disposed) return
 
         if (!this.inventory.has(item)) {
-            item.sprite.clearMask()
-            item.sprite.setDepth(ITEM_EQUIPPED_DEPTH)
-            item.border.setDepth(ITEM_EQUIPPED_BORDER_DEPTH)
+            item.moveToWorldLayer()
             return
         }
 
@@ -507,16 +510,84 @@ export class InventoryBag {
         if (!target) return
         if (target.category !== this.inventory.categoryOf(item)) return
 
-        this.inventory.reorder(item.id, target.index)
+        // The new order is persisted right away so a reload keeps it.
+        if (this.inventory.reorder(item.id, target.index)) this.scene.saveProgress()
     }
 
+    /**
+     * Occupied cell under a world point, only inside the visible scroll window:
+     * rows scrolled out of view never resolve, even behind the panel header.
+     */
     private cellUnderPointer(worldX: number, worldY: number): { category: InventoryCategory; index: number } | undefined {
-        if (!this.opened) return undefined
+        if (this.disposed || !this.opened) return undefined
+        if (!this.containsContentWindow(worldX, worldY)) return undefined
 
         const cell = cellAt(worldX - this.content.x, worldY - this.content.y, this.layout, this.metrics)
         if (!cell) return undefined
 
         return categoryIndexAt(this.layout, cell.row, cell.column)
+    }
+
+    /**
+     * Item shown in the visible slot under a world point. The dragged item and
+     * items still flying into the bag are never a target.
+     */
+    slotAt(worldX: number, worldY: number): { item: Item; category: InventoryCategory; index: number } | undefined {
+        const target = this.cellUnderPointer(worldX, worldY)
+        if (!target) return undefined
+
+        const item = this.inventory.snapshot()[target.category][target.index]
+        if (!item || this.isPending(item)) return undefined
+
+        return { item, ...target }
+    }
+
+    /** Outlines the slot holding `item`, or clears the outline when `undefined`. */
+    highlightSlot(item: Item | undefined) {
+        if (this.disposed) return
+
+        this.highlighted = item
+        this.drawHighlight()
+    }
+
+    private drawHighlight() {
+        this.highlightGraphics.clear()
+
+        const rect = this.highlighted && this.opened ? this.cellRectOf(this.highlighted) : undefined
+        if (!rect) return
+
+        this.highlightGraphics.lineStyle(2, SLOT_HIGHLIGHT, 1).strokeRoundedRect(rect.x, rect.y, rect.width, rect.height, 6)
+    }
+
+    /** Content-local rect of the cell holding `item` in the current layout. */
+    private cellRectOf(item: Item): Rect | undefined {
+        const groups = this.inventory.snapshot()
+        const layout = this.layout
+
+        for (const run of layout.runs) {
+            const index = groups[run.category].indexOf(item)
+            if (index < 0) continue
+
+            const row = run.startRow + Math.floor(index / layout.columns)
+            return cellRect(index % layout.columns, layout.rowTops[row], { x: 0, y: 0 }, this.metrics)
+        }
+
+        return undefined
+    }
+
+    /** Re-resolves the recipe preview of the dragged item after the grid moved under it. */
+    private refreshDraggedItem() {
+        if (!this.draggingSprite) return
+
+        const pointer = this.scene.input.activePointer
+        if (!pointer) return
+
+        for (const item of this.inventory) {
+            if (item.sprite !== this.draggingSprite) continue
+
+            item.refreshDragFeedback(pointer)
+            return
+        }
     }
 
     /** Recomputes the grid for the current inventory and redraws the panel. */
@@ -546,6 +617,7 @@ export class InventoryBag {
         this.drawPanel()
         this.drawContent()
         this.placeItems(groups)
+        this.drawHighlight()
         this.updateScrollbar()
     }
 
@@ -743,6 +815,7 @@ export class InventoryBag {
 
         this.placeItems(this.inventory.snapshot())
         this.updateScrollbar()
+        this.refreshDraggedItem()
     }
 
     private updateBadge() {
@@ -763,6 +836,7 @@ export class InventoryBag {
         this.scene.input.off("wheel", this.onWheel)
 
         this.cancelFlights()
+        this.highlighted = undefined
 
         for (const item of this.inventory) {
             item.sprite.clearMask()

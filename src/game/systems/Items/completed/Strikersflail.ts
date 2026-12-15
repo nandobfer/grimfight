@@ -7,8 +7,8 @@ export class Strikersflail extends Item {
     name = "Striker's Flail"
     descriptionLines = ["+10% max health", "+10% critical chance", "Passive: Gains bonus max health equivalent to critical hit chance"]
 
-    constructor(scene: Game) {
-        super(scene, "item-strikersflail")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-strikersflail", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

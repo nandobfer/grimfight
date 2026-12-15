@@ -7,8 +7,8 @@ export class Lastwhisper extends Item {
     name = "Lastwhisper"
     descriptionLines = ["+15% AS", "+60% critical damage multiplier"]
 
-    constructor(scene: Game) {
-        super(scene, "item-lastwhisper")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-lastwhisper", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

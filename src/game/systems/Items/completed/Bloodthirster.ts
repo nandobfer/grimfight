@@ -12,8 +12,8 @@ export class Bloodthirster extends Item {
         "Passive: Upon falling to 40% health for the first time, receives a shield for 25% of max health",
     ]
 
-    constructor(scene: Game) {
-        super(scene, "item-bloodthirster")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-bloodthirster", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {
