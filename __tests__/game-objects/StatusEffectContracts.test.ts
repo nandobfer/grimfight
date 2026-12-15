@@ -35,6 +35,14 @@ describe("StatusEffect Base contracts", () => {
         expect(source).toContain("this.target.statusEffects.delete(this)")
     })
 
+    it("runs periodic work for the part of the frame inside its lifetime before expiring", () => {
+        const source = readSource(basePath)
+        const update = source.slice(source.indexOf("update(delta: number)"), source.indexOf("protected advance("))
+        expect(update).toContain("Math.min(safeDelta, this.duration - frameStart)")
+        expect(update.indexOf("this.advance(activeDelta)")).toBeGreaterThan(-1)
+        expect(update.indexOf("this.advance(activeDelta)")).toBeLessThan(update.indexOf("this.expire()"))
+    })
+
     it("registers and cleans up target destruction listeners", () => {
         const source = readSource(basePath)
         expect(source).toContain("this.target.once(\"died\", this.expire, this)")
@@ -64,8 +72,8 @@ describe("Dot and Hot contracts", () => {
         expect(source).toContain("emitDamageEvents?: boolean")
         expect(source).toContain("this.emitDamageEvents = params.emitDamageEvents ?? true")
         expect(source).toContain("this.target.takeDamage(damage, this.user, this.damageType, crit, this.emitDamageEvents")
-        expect(source).toContain("update(delta: number)")
-        expect(source).toContain("this.timeSinceLastTick >= this.tickRate")
+        expect(source).toContain("protected override advance(activeDeltaMs: number)")
+        expect(source).toContain("this.runPulses(this.timeSinceLastTick, activeDeltaMs, this.tickRate, () => this.tick())")
     })
 
     it("Hot implements temporal healing ticking", () => {
@@ -73,8 +81,8 @@ describe("Dot and Hot contracts", () => {
         expect(source).toContain("tick()")
         expect(source).toContain("this.user.calculateDamage")
         expect(source).toContain("this.target.heal(value")
-        expect(source).toContain("update(delta: number)")
-        expect(source).toContain("this.timeSinceLastTick >= this.tickRate")
+        expect(source).toContain("protected override advance(activeDeltaMs: number)")
+        expect(source).toContain("this.runPulses(this.timeSinceLastTick, activeDeltaMs, this.tickRate, () => this.tick())")
     })
 })
 

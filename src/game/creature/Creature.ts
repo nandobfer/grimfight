@@ -15,7 +15,7 @@ import { applyItemTransfer, planItemTransfer, type ItemTransferRules } from "../
 import { RNG } from "../tools/RNG"
 import { Aura } from "../systems/Aura/Aura"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
-import { calculateRageFromDamageTaken } from "./CreatureResources"
+import { calculateRageFromDamageTaken, calculateResourceRegen } from "./CreatureResources"
 import { Lifetime } from "../tools/Lifetime"
 import { creatureAnimationKey, ensureCreatureAnimation } from "./visual/CreatureAnimationLibrary"
 import { computeCreatureSpeeds, computeCreatureStats, resolveCreatureProfile, type CreatureProfileOverrides } from "./CreatureProfile"
@@ -1228,17 +1228,14 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         if (this.casting) return
         if (this.resourceType !== "mana") return
 
-        const passedSeconds = delta / 1000
-        const manaGained = this.manaPerSecond * passedSeconds
-        this.gainMana(manaGained)
+        this.gainMana(calculateResourceRegen(this.manaPerSecond, delta))
     }
 
     regenEnergy(delta: number) {
         if (this.resourceType !== "energy") return
         if (this.casting) return
 
-        const passedSeconds = delta / 1000
-        this.gainEnergy(this.energyPerSecond * passedSeconds)
+        this.gainEnergy(calculateResourceRegen(this.energyPerSecond, delta))
     }
 
     getMissingHealthFraction() {

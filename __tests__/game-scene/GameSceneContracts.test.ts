@@ -101,6 +101,51 @@ describe("Game Scene contracts", () => {
         expect(playerTeamSource).toContain("calculateFloorVictoryReward(floor, fastVictory)")
     })
 
+    it("drives per-frame rules from one combat clock scaled with the game speed", () => {
+        const source = readSource(join(sceneDir, "Game.ts"))
+        const groupSource = readSource(join(root, "src/game/creature/CreatureGroup.ts"))
+
+        expect(source).toContain("combatClock = new CombatClock()")
+        expect(source).toContain("events.on(Phaser.Scenes.Events.PRE_UPDATE, advance)")
+        expect(source).toContain("events.off(Phaser.Scenes.Events.PRE_UPDATE, advance)")
+        expect(source).toContain("events.once(Phaser.Scenes.Events.SHUTDOWN, uninstall)")
+        expect(source).toContain("events.once(Phaser.Scenes.Events.DESTROY, uninstall)")
+        expect(source).toContain("this.combatClock.advance(delta)")
+        expect(source).toContain("this.combatClock.setSpeed(safeFactor)")
+        // Phaser keeps scaling its own systems; the clock never multiplies them again.
+        expect(source).toContain("this.time.timeScale = safeFactor")
+        expect(source).toContain("this.pendingPhysicsTimeScale = 1 / safeFactor")
+        expect(source).toContain("applyPhysicsTimeScale(this.physics.world as unknown as ArcadeWorldTimingLike, this.pendingPhysicsTimeScale)")
+        expect(source).not.toContain("this.physics.world.timeScale =")
+        // The tween manager keeps its own wall clock: the paused interval is excluded by TweenClockResync.
+        expect(source).toContain("this.installTweenClockResync()")
+        expect(source).not.toContain("\"ParticleEmitterManager\"")
+        // The battle timer keeps its contract: it counts real combat time.
+        expect(source).toContain("this.battleTimer.tick(delta)")
+
+        expect(groupSource).toContain("override preUpdate(time: number, delta: number)")
+        expect(groupSource).toContain("super.preUpdate(combatNow(this.scene, time), combatDelta(this.scene, delta))")
+    })
+
+    it("does not time combat rules with the real loop clock", () => {
+        const audited = [
+            "src/game/creature/classes/Ragnaros.ts",
+            "src/game/creature/classes/Robilton.ts",
+            "src/game/creature/classes/Silvia.ts",
+            "src/game/creature/classes/Maricuri.ts",
+            "src/game/fx/EdnoSpectralShield.ts",
+            "src/game/fx/RenewingMistChannel.ts",
+            "src/game/fx/VitalDrainChannel.ts",
+            "src/game/systems/Traits/FeralTrait.ts",
+        ]
+
+        for (const path of audited) {
+            const source = readSource(join(root, path))
+            const withoutClockFallback = source.replace(/combatNow\([^()]*\.time\.now\)/g, "")
+            expect(withoutClockFallback, path).not.toContain("time.now")
+        }
+    })
+
     it("renders the battle timer through Phaser instead of the React overlay", () => {
         const source = readSource(join(sceneDir, "Game.ts"))
         const hudSource = readSource(join(root, "src/game/ui/BattleTimerHud.ts"))

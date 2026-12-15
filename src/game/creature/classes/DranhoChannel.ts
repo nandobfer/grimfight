@@ -1,3 +1,5 @@
+import { consumePeriodicTicks } from "../../tools/PeriodicTicks"
+
 export const DRANHO_CHANNEL_TICK_MS = 650
 export const DRANHO_CHANNEL_SELF_AP_RATIO = 0.28
 export const DRANHO_CHANNEL_TEAM_AP_RATIO = 0.28
@@ -54,20 +56,22 @@ export class DranhoChannelController<T extends DranhoChannelTarget> {
             this.elapsed = 0
         }
 
-        if (Number.isFinite(delta) && delta > 0) {
-            this.elapsed += delta
-        }
+        // Every whole tick period of the frame deals its damage, keeping the leftover time, so
+        // the tick count depends only on combat time (not on frame rate or game speed).
+        const { ticks, remainderMs } = consumePeriodicTicks(this.elapsed, delta, DRANHO_CHANNEL_TICK_MS)
+        this.elapsed = remainderMs
 
-        if (this.elapsed < DRANHO_CHANNEL_TICK_MS) {
+        if (ticks === 0) {
             return { status: "channeling", target, ticked: false }
         }
 
-        this.elapsed %= DRANHO_CHANNEL_TICK_MS
-        hooks.dealDamage(target)
+        for (let tick = 0; tick < ticks; tick++) {
+            hooks.dealDamage(target)
 
-        if (!hooks.isCasterAlive() || !isDranhoChannelTargetValid(target) || !hooks.isCurrentTarget(target)) {
-            this.reset()
-            return { status: "lost" }
+            if (!hooks.isCasterAlive() || !isDranhoChannelTargetValid(target) || !hooks.isCurrentTarget(target)) {
+                this.reset()
+                return { status: "lost" }
+            }
         }
 
         return { status: "channeling", target, ticked: true }

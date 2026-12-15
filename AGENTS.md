@@ -85,6 +85,7 @@ Antes de implementar, leia nesta ordem:
 - Não deixe physics debug, logs ruidosos ou instrumentação pesada ativos por padrão.
 - Ao adicionar assets ou animações, evite recriar animações já existentes: verifique `scene.anims.exists` antes de `create`. Animações de criatura passam exclusivamente por `ensureCreatureAnimation` (`src/game/creature/visual/CreatureAnimationLibrary.ts`): uma definição global por visual, ação e direção, com chave própria para cada variante; nunca altere o objeto `Animation` compartilhado (velocidade e repetição por instância vão na configuração do `play`).
 - Evite vazamento em hot reload e restart de cena. Se registrar no `create`, remova no shutdown ou destroy.
+- Toda regra de combate que integra tempo por quadro (regeneração, duração, pulso periódico, deslocamento manual, recarga) usa o tempo de combate de `scene.combatClock` (`combatDelta`/`combatNow` de `src/game/systems/CombatClock.ts`). Não use o `delta` bruto de ouvintes `update` nem `scene.time.now` em combate, e não multiplique de novo pela velocidade o que o Phaser já escala (timers, física, tweens, animações). Pulsos periódicos usam `consumePeriodicTicks`, que guarda o resto do quadro.
 
 ## 7. Gameplay e balanceamento
 

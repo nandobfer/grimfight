@@ -1,6 +1,7 @@
 import { Dot } from "../../objects/StatusEffect/Dot"
 import { Hot } from "../../objects/StatusEffect/Hot"
 import { Game } from "../../scenes/Game"
+import { combatDelta, combatNow } from "../../systems/CombatClock"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import {
@@ -13,6 +14,7 @@ import {
     getSauloMovementBounds,
     hasSauloReachedMovementPoint,
     getSauloRunawayWallPoint,
+    planSauloGasPulses,
     getSauloSingleTargetPatrolEndpoints,
     getSauloTargetCellCrossingEndpoints,
     SAULO_GAS_CLOUD_DURATION_MS,
@@ -82,9 +84,11 @@ export class Saulo extends Character {
             return
         }
 
-        this.gasDamageElapsed += delta
-        this.updateGasClouds(time, delta)
-        this.applyGasDamage()
+        // Scene listeners receive Phaser's raw frame delta; the clouds age in combat time.
+        // Pulses run first, each against the clouds alive at its own instant; then the clouds age.
+        const combatFrameDelta = combatDelta(this.scene, delta)
+        this.applyGasDamage(combatFrameDelta)
+        this.updateGasClouds(combatNow(this.scene, time), combatFrameDelta)
     }
 
     constructor(scene: Game, id: string) {
@@ -514,7 +518,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
             !this.lastGasPosition || Phaser.Math.Distance.Between(this.x, this.y, this.lastGasPosition.x, this.lastGasPosition.y) >= SAULO_GAS_EMIT_DISTANCE
         if (!movedEnough && this.gasClouds.length > 0) return
 
-        this.gasEmitElapsed = 0
+        this.gasEmitElapsed %= SAULO_GAS_EMIT_INTERVAL_MS
         this.lastGasPosition = { x: this.x, y: this.y }
         this.createGasCloud(this.x, this.y)
     }
@@ -555,13 +559,27 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
         cloud.graphic.fillCircle(cloud.x + Math.sin(time * 0.011 + cloud.seed) * 10, cloud.y - 10, 4 + pulse * 3)
     }
 
-    private applyGasDamage(): void {
-        if (this.gasDamageElapsed < SAULO_GAS_DOT_TICK_RATE_MS) return
-        this.gasDamageElapsed %= SAULO_GAS_DOT_TICK_RATE_MS
-        if (this.gasClouds.length === 0) return
+    private applyGasDamage(delta: number): void {
+        const clouds = [...this.gasClouds]
+        const plan = planSauloGasPulses(
+            clouds.map((cloud) => cloud.age),
+            this.gasDamageElapsed,
+            delta
+        )
+        this.gasDamageElapsed = plan.remainderMs
+
+        for (const aliveIndexes of plan.pulses) {
+            this.applyGasPulse(aliveIndexes.map((index) => clouds[index]))
+        }
+    }
+
+    private applyGasPulse(clouds: GasCloud[]): void {
+        // A pulse can end the round and clear the clouds; only clouds still drawn take part.
+        const aliveClouds = clouds.filter((cloud) => cloud.graphic.active)
+        if (aliveClouds.length === 0) return
 
         for (const enemy of this.getValidEnemies()) {
-            if (!this.isEnemyInsideGas(enemy)) continue
+            if (!this.isEnemyInsideGas(enemy, aliveClouds)) continue
 
             new Dot({
                 abilityName: "Poison Gas",
@@ -575,8 +593,8 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
         }
     }
 
-    private isEnemyInsideGas(enemy: Creature): boolean {
-        for (const cloud of this.gasClouds) {
+    private isEnemyInsideGas(enemy: Creature, clouds: GasCloud[]): boolean {
+        for (const cloud of clouds) {
             if (Phaser.Math.Distance.Between(cloud.x, cloud.y, enemy.x, enemy.y) <= SAULO_GAS_RADIUS) return true
         }
 
