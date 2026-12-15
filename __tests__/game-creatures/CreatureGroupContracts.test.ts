@@ -261,7 +261,9 @@ describe("Character contracts", () => {
         expect(source).toContain("getDto()")
         expect(source).toContain(".filter((item) => !item.temporarySource)")
         expect(source).toContain("override equipItem")
-        expect(source).toContain("this.scene.availableItems.delete(item)")
+        // Refused items stay with their owner; only unowned items fall back to the bag.
+        expect(source).toContain("const unowned = !item.user && !this.scene.availableItems.has(item) && !item.temporarySource")
+        expect(source).toContain("this.scene.availableItems.add(item, this.characterDeposit())")
         expect(source).toContain("!this.scene.isHydratingSavedRun && !fromThiefsGloves")
         expect(source).toContain("this.team.saveCurrentCharacters()")
         expect(source).toContain("this.scene.saveProgress()")
