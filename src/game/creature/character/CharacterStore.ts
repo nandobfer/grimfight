@@ -74,11 +74,28 @@ export class CharacterStore {
         }
     }
 
+    /** An offer whose unit id is already owned (board or bench) was consumed by an earlier purchase. */
+    isConsumed(item: StoreItem) {
+        const id = item.character.id
+        return Boolean(this.team.getById(id) || this.team.bench.getCharacter(id))
+    }
+
     buy(item: StoreItem) {
         if (item.sold) return
 
+        // A reload before the store was persisted could show an offer already bought: mark it
+        // sold without charging instead of creating a second unit with the same id.
+        if (this.isConsumed(item)) {
+            item.sold = true
+            this.save()
+            EventBus.emit("character-store", this.items)
+            return
+        }
+
         this.scene.changePlayerGold(this.scene.playerGold - item.cost)
         item.sold = true
+        // Persist the purchase before anything else can fail or the page can reload.
+        this.save()
         this.team.bench.add(item.character)
 
         // auto summon if empty slot on the board
@@ -99,6 +116,9 @@ export class CharacterStore {
     }
 
     sell(character: Character) {
+        // Only units really on the board can be sold here (bench units use `Bench.sell`).
+        if (!this.team.contains(character) || character.merging) return
+
         const refund = this.getCost(character.level)
         this.scene.changePlayerGold(this.scene.playerGold + refund)
 

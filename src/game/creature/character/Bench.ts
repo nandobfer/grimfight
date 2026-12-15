@@ -2,7 +2,8 @@ import { Game } from "../../scenes/Game"
 import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
 import { CharacterRegistry } from "../CharacterRegistry"
-import { CharacterDto } from "./Character"
+import { sanitizeBenchDtos, toBenchDto } from "./BenchDto"
+import { Character, CharacterDto } from "./Character"
 import { PlayerTeam } from "./PlayerTeam"
 
 export class Bench {
@@ -46,14 +47,26 @@ export class Bench {
         try {
             const data = localStorage.getItem("bench")
             if (data) {
-                this.characters = JSON.parse(data)
+                // Old saves kept the item list of stored units, although those items had
+                // already been returned to the backpack: strip them instead of recreating copies.
+                const { characters, changed } = sanitizeBenchDtos(JSON.parse(data))
+                this.characters = characters
                 if (this.characters.length > this.scene.max_bench_size) {
                     this.characters.pop()
                 }
+                if (changed) this.save()
             }
         } catch (error) {
             console.error("Error loading saved bench:", error)
         }
+    }
+
+    /** Drops bench entries whose unit already stands on the board (same id): never keep two copies. */
+    reconcileWithBoard(boardIds: Iterable<string>) {
+        const { characters, changed } = sanitizeBenchDtos(this.characters, boardIds)
+        if (!changed) return
+        this.characters = characters
+        this.save()
     }
 
     add(dto: CharacterDto) {
@@ -62,13 +75,17 @@ export class Bench {
 
         const { matchingCharsInBench, matchingCharsInBoard, wouldLevelUp } = this.wouldLevelUp(name, level, dto.id)
 
-        this.characters.push(dto)
+        this.characters.push(toBenchDto(dto))
         this.save()
 
         if (wouldLevelUp) {
             const shouldSummon = matchingCharsInBoard.length > 0
 
             if (shouldSummon) {
+                // Board units can't change mid-fight: the copies wait in the bench and merge
+                // once one of them is summoned while idle.
+                if (this.scene.state !== "idle") return
+
                 matchingCharsInBench.forEach((item) => this.summon(item.id, true))
                 this.summon(dto.id, true)
             } else {
@@ -90,16 +107,32 @@ export class Bench {
         this.save()
     }
 
-    summon(id: string, force = false) {
+    /**
+     * Moves a stored unit to the board as a transaction: validates state, identity and
+     * capacity, builds the unit, confirms its cell, and only then removes it from the bench.
+     * Any failure destroys the partial unit and keeps the bench entry untouched.
+     */
+    summon(id: string, force = false): boolean {
+        if (this.scene.state !== "idle") return false
+
         const dto = this.getCharacter(id)
-        if (dto && (this.team.countActive() < this.scene.max_characters_in_board || force)) {
-            const character = CharacterRegistry.load(dto, this.scene)
-            character.boardX = 0
-            character.boardY = 0
+        if (!dto) return false
+        if (this.team.getById(dto.id)) return false
+        if (!force && this.team.countActive() >= this.scene.max_characters_in_board) return false
+
+        let character: Character | undefined
+        try {
+            character = CharacterRegistry.load(toBenchDto(dto), this.scene)
             this.team.add(character)
-            this.remove(id)
-            EventBus.emit("select-char", character)
+        } catch (error) {
+            console.error("Error summoning character:", error)
+            if (character) this.team.discardCharacter(character)
+            return false
         }
+
+        this.remove(id)
+        EventBus.emit("select-char", character)
+        return true
     }
 
     sell(id: string) {

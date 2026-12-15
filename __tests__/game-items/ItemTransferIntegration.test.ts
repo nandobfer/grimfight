@@ -192,6 +192,9 @@ function createWorld() {
 
     const own: Record<PropertyKey, unknown> = {
         state: "idle",
+        // No unit drag is in progress in these scenarios (combat start cancels unit drags first).
+        uiGhost: undefined,
+        dragFromBoard: new Map(),
         isHydratingSavedRun: false,
         inventory: new ItemInventory(),
         inventoryBag: undefined,
@@ -209,6 +212,7 @@ function createWorld() {
     own.playerTeam = {
         getChildren: () => characters,
         getCreatureInCell: (col: number) => cells.get(col),
+        cancelDrags: () => undefined,
     }
 
     const scene = new Proxy(Object.assign(Object.create(Game.prototype), own) as Game, {
@@ -222,6 +226,7 @@ function createWorld() {
         activeTraits: [],
         augments: new Set(),
         auras: new Set(),
+        contains: (candidate: Character) => characters.includes(candidate),
         saveCurrentCharacters: () => scene.savePlayerCharacters(characters.map((character) => character.getDto())),
     }
 

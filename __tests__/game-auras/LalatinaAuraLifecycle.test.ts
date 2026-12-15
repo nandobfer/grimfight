@@ -38,36 +38,34 @@ describe("Lalatina aura sync entry points", () => {
     })
 
     it("PlayerTeam.add relocates through the shared helper on the auto-placement path (team reset refreshes after)", () => {
-        const body = methodBody(readSource("src/game/creature/character/PlayerTeam.ts"), "add(child: Character")
-        const autoPlacement = body.slice(body.indexOf("outer: for"))
-        expectOrder(autoPlacement, "relocateBoardUnit(child, x, y, { refreshStats: false })", "this.reset()")
+        const source = readSource("src/game/creature/character/PlayerTeam.ts")
+        const body = methodBody(source, "add(child: Character")
+        // The auto-placement goes through placeCharacter -> placeAt -> relocateBoardUnit, before the team reset.
+        expectOrder(body, "this.placeCharacter(child)", "this.reset()")
+        expect(methodBody(source, "    placeCharacter(child: Character)")).toContain("this.placeAt(child, ")
+        expect(source).toContain("relocateBoardUnit(character, x, y, { refreshStats: options.refreshStats ?? false })")
     })
 
-    it("PlayerTeam.deleteFuckedUpCharacter relocates through the shared helper", () => {
-        const body = methodBody(readSource("src/game/creature/character/PlayerTeam.ts"), "    deleteFuckedUpCharacter() {")
-        expect(body).toContain("relocateBoardUnit(character, center.x, center.y, { refreshStats: false })")
+    it("PlayerTeam.normalizeBoardPlacements relocates through the shared placement point", () => {
+        const body = methodBody(readSource("src/game/creature/character/PlayerTeam.ts"), "    normalizeBoardPlacements()")
+        expect(body).toContain("this.placeAt(character, placement.position)")
     })
 
     it("PlayerTeam.reset refreshes stats after relocating units", () => {
         const body = methodBody(readSource("src/game/creature/character/PlayerTeam.ts"), "    reset() {")
-        expectOrder(body, "this.deleteFuckedUpCharacter()", "this.resetTraits()")
-    })
-
-    it("PlayerTeam.placeInOpenCell relocates through the shared helper", () => {
-        const body = methodBody(readSource("src/game/creature/character/PlayerTeam.ts"), "private placeInOpenCell(")
-        expect(body).toContain("relocateBoardUnit(character, x, y, { refreshStats: false })")
+        expectOrder(body, "this.normalizeBoardPlacements()", "this.resetTraits()")
     })
 
     it("Grid.snapCharacter relocates the displaced unit and refreshes its stats (nothing refreshes it later)", () => {
         const body = methodBody(readSource("src/game/tools/Grid.ts"), "snapCharacter(")
-        const swapBranch = body.slice(body.indexOf("// Swap positions"))
-        expect(swapBranch).toContain("relocateBoardUnit(other, prevX, prevY, { refreshStats: true })")
+        expect(body).toContain("team.placeAt(other, boardCellToCenter(geometry, plan.previousCell), { refreshStats: true })")
     })
 
-    it("Character dragend syncs the dragged unit after confirming its board cell", () => {
+    it("Character dragend syncs the dragged unit after the grid confirmed its board cell", () => {
         const source = readSource("src/game/creature/character/Character.ts")
         const dragEnd = source.slice(source.indexOf('this.on("dragend"'))
-        expectOrder(dragEnd, "this.boardY = this.y", "this.onPlacementChange()")
+        expectOrder(dragEnd, "this.scene.grid.snapCharacter(", "this.onPlacementChange()")
+        expect(methodBody(readSource("src/game/tools/Grid.ts"), "snapCharacter(")).toContain("team.placeAt(character, ")
     })
 })
 

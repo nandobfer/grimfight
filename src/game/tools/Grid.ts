@@ -1,10 +1,17 @@
 // src/game/grid/Grid.ts
 import Phaser from "phaser"
 import { Game } from "../scenes/Game"
-import { Creature } from "../creature/Creature"
 import { Character } from "../creature/character/Character"
+import {
+    allowedCellAt,
+    BoardGeometry,
+    cellToCenter as boardCellToCenter,
+    confirmedCell,
+    DropPlan,
+    planDrop,
+    worldToCell as boardWorldToCell,
+} from "../creature/character/BoardPlacement"
 import { convertColorToString, RarityColors } from "./RarityColors"
-import { relocateBoardUnit } from "./boardRelocation"
 
 type Insets = { left: number; right: number; top: number; bottom: number }
 export type PreferredPosition = "front" | "middle" | "back" // one of the 3 available rows. For enemies are the top 3, for player characters are the bottom 3
@@ -27,6 +34,7 @@ export class Grid {
     private overlay!: Phaser.GameObjects.Graphics
     private allowedRowStart!: number
     private characterCountText!: Phaser.GameObjects.Text
+    private boardGeometry?: BoardGeometry
 
     constructor(scene: Game, arena: Phaser.GameObjects.Image) {
         this.scene = scene
@@ -126,26 +134,33 @@ export class Grid {
         return { x: rect.left + sx, y: rect.top + sy }
     }
 
+    /** Plain geometry consumed by the pure placement rules (cached: lookups run every frame). */
+    geometry(): BoardGeometry {
+        if (!this.boardGeometry) {
+            this.boardGeometry = {
+                left: this.left,
+                top: this.top,
+                cellW: this.cellW,
+                cellH: this.cellH,
+                cols: this.cols,
+                rows: this.rows,
+                allowedRowStart: this.allowedRowStart,
+            }
+        }
+        return this.boardGeometry
+    }
+
     worldToCell(wx: number, wy: number) {
-        const col = Math.floor((wx - this.left) / this.cellW)
-        const row = Math.floor((wy - this.top) / this.cellH)
-        if (col < 0 || row < 0 || col >= this.cols || row >= this.rows) return null
-        return { col, row }
+        return boardWorldToCell(this.geometry(), wx, wy)
     }
 
     cellToCenter(col: number, row: number) {
-        const x = this.left + (col + 0.5) * this.cellW
-        const y = this.top + (row + 0.5) * this.cellH
-        return { x, y }
-    }
-
-    private isDroppableRow(row: number) {
-        return row >= this.allowedRowStart
+        return boardCellToCenter(this.geometry(), { col, row })
     }
 
     showHighlightAtWorld(wx: number, wy: number) {
-        const cell = this.worldToCell(wx, wy)
-        if (!cell || !this.isDroppableRow(cell.row)) {
+        const cell = allowedCellAt(this.geometry(), wx, wy)
+        if (!cell) {
             this.hi.setVisible(false)
             return null
         }
@@ -158,52 +173,51 @@ export class Grid {
         this.hi.setVisible(false)
     }
 
-    snapCharacter(character: Creature, wx: number, wy: number, fromBench = false) {
-        const cell = this.worldToCell(wx, wy)
-        if (!cell || !this.isDroppableRow(cell.row)) return false
+    /**
+     * Decides a drop without touching the board. For units coming from the bench, capacity is
+     * checked against the composition that would result (the board limit follows the highest
+     * level, so replacing the top unit may lower it).
+     */
+    planCharacterDrop(character: Character, wx: number, wy: number, fromBench = false): { plan: DropPlan; occupant?: Character } {
+        const team = this.scene.playerTeam
+        const geometry = this.geometry()
+        const target = allowedCellAt(geometry, wx, wy)
+        const found = target ? (team.getCreatureInCell(target.col, target.row) as Character | undefined) : undefined
+        const occupant = found && found !== character ? found : undefined
 
-        const { x, y } = this.cellToCenter(cell.col, cell.row)
+        const plan = planDrop({
+            geometry,
+            x: wx,
+            y: wy,
+            previousCell: fromBench ? null : confirmedCell(geometry, character.boardX, character.boardY),
+            occupied: Boolean(occupant),
+            fromBench,
+            boardCount: team.countActive(),
+            maxBoardIfAdded: fromBench ? team.maxBoardWith({ adding: character }) : this.scene.max_characters_in_board,
+            maxBoardIfReplaced: fromBench ? team.maxBoardWith({ adding: character, removing: occupant }) : this.scene.max_characters_in_board,
+        })
 
-        // If already in this cell, just snap to the exact center and update board coords
-        const currentCell = character.boardX > 0 && character.boardY > 0 ? this.worldToCell(character.boardX, character.boardY) : null
-        if (currentCell && currentCell.col === cell.col && currentCell.row === cell.row) {
-            character.boardX = x
-            character.boardY = y
-            character.setPosition(x, y)
-            character.body?.reset(x, y)
-            return true
+        return { plan, occupant }
+    }
+
+    /**
+     * Board drags only: validates the drop first and only then touches the board, so a
+     * rejected drop changes nothing. An occupied cell swaps with the dragged unit's confirmed
+     * cell. Units coming from the bench enter through `PlayerTeam.enterFromBench`.
+     */
+    snapCharacter(character: Character, wx: number, wy: number) {
+        const team = this.scene.playerTeam
+        const geometry = this.geometry()
+        const { plan, occupant: other } = this.planCharacterDrop(character, wx, wy)
+
+        if (plan.kind === "reject" || plan.kind === "benchOccupant") return false
+
+        if (plan.kind === "swap" && other) {
+            // Indirect move: nothing else refreshes the displaced unit, so reapply its bonuses.
+            team.placeAt(other, boardCellToCenter(geometry, plan.previousCell), { refreshStats: true })
         }
 
-        // Find any existing character at the destination cell
-        const other = this.scene.playerTeam.getCreatureInCell(cell.col, cell.row) as Character | undefined
-
-        if (other && other !== character) {
-            if (fromBench) {
-                // move other to bench
-                other.x = 0
-                other.y = 0
-                const dto = other.getDto()
-                other.onBenchDrop()
-                other.team.bench.add(dto)
-            } else {
-                // Swap positions if the dragged character had a valid previous cell
-                if (character.boardX > 0 && character.boardY > 0) {
-                    const prevX = character.boardX
-                    const prevY = character.boardY
-
-                    // Move 'other' to our previous cell. It is an indirect move: sync its placement and,
-                    // since nothing else refreshes it afterwards, reapply its bonuses (items, traits, auras).
-                    relocateBoardUnit(other, prevX, prevY, { refreshStats: true })
-                }
-            }
-        }
-
-        // Place dragged character at destination (update board + body)
-        character.boardX = x
-        character.boardY = y
-        character.setPosition(x, y)
-        character.body?.reset(x, y)
-        character.reset()
+        team.placeAt(character, boardCellToCenter(geometry, plan.cell))
         return true
     }
 

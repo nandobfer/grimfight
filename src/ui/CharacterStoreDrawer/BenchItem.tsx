@@ -5,6 +5,7 @@ import { CharacterAvatar } from "../CharacterSheet/CharacterAvatar"
 import { colorFromLevel, convertColorToString } from "../../game/tools/RarityColors"
 import { Game } from "../../game/scenes/Game"
 import { EventBus } from "../../game/tools/EventBus"
+import { isCancelEventType, UiDragEndPayload } from "../../game/creature/character/DragEnd"
 
 interface BenchItemProps {
     character?: CharacterDto
@@ -18,6 +19,8 @@ export function usePhaserDragBridge() {
     useEffect(() => () => ctrlRef.current?.abort(), [])
 
     const startFromPoint = (dto: CharacterDto, clientX: number, clientY: number) => {
+        // pointerdown and touchstart both fire on touch screens: only one drag may run.
+        if (ctrlRef.current && !ctrlRef.current.signal.aborted) return
         setDragging(true)
         EventBus.emit("ui-drag-start", { dto, clientX, clientY })
 
@@ -28,7 +31,8 @@ export function usePhaserDragBridge() {
         const onPointerMove = (ev: PointerEvent) => {
             EventBus.emit("ui-drag-move", { clientX: ev.clientX, clientY: ev.clientY })
         }
-        const onPointerUp = (ev: PointerEvent) => finish(ev.clientX, ev.clientY)
+        // Only a voluntary release may sell or place the unit; cancel events never do.
+        const onPointerUp = (ev: PointerEvent) => finish(ev.clientX, ev.clientY, isCancelEventType(ev.type))
 
         // IMPORTANT: non-passive touchmove so we can prevent scroll
         const onTouchMove = (ev: TouchEvent) => {
@@ -39,11 +43,12 @@ export function usePhaserDragBridge() {
         }
         const onTouchEnd = (ev: TouchEvent) => {
             const t = ev.changedTouches[0]
-            finish(t.clientX, t.clientY)
+            finish(t.clientX, t.clientY, isCancelEventType(ev.type))
         }
 
-        const finish = (cx: number, cy: number) => {
-            EventBus.emit("ui-drag-end", { clientX: cx, clientY: cy })
+        const finish = (cx: number, cy: number, cancelled: boolean) => {
+            const payload: UiDragEndPayload = { clientX: cx, clientY: cy, cancelled }
+            EventBus.emit("ui-drag-end", payload)
             ctrl.abort()
             setDragging(false)
         }
@@ -55,7 +60,7 @@ export function usePhaserDragBridge() {
         window.addEventListener("touchmove", onTouchMove, { signal, passive: false })
         window.addEventListener("touchend", onTouchEnd, { signal })
         window.addEventListener("touchcancel", onTouchEnd, { signal })
-        window.addEventListener("blur", () => finish(clientX, clientY), { signal })
+        window.addEventListener("blur", () => finish(clientX, clientY, true), { signal })
     }
 
     const startDrag = (dto: CharacterDto, e: React.PointerEvent) => {

@@ -1,6 +1,7 @@
 import { Game } from "../scenes/Game"
 import { RNG } from "../tools/RNG"
 import { Character, CharacterDto } from "./character/Character"
+import { hydrateOrDiscard } from "./character/CharacterHydration"
 import { Archer } from "./classes/Archer"
 import { Barbarian } from "./classes/Barbarian"
 import { Knight } from "./classes/Maximus"
@@ -72,9 +73,9 @@ export class CharacterRegistry {
     }
 
     static load(dto: CharacterDto, scene: Game) {
-        const character = CharacterRegistry.create(dto.name, scene, RNG.uuid(), dto.boardX, dto.boardY)
-        character.loadFromDto(dto)
-        return character
+        // Same identity on the bench and on the board.
+        const character = CharacterRegistry.create(dto.name, scene, dto.id, dto.boardX, dto.boardY)
+        return hydrateOrDiscard(character, dto)
     }
 
     static getAllRegistered(): string[] {
