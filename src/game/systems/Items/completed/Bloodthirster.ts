@@ -40,7 +40,7 @@ export class Bloodthirster extends Item {
         creature.eventHandlers[`bloodthirster_${this.id}`] = watchLife
 
         creature.on("damage-taken", watchLife)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

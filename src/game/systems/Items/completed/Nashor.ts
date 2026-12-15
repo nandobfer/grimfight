@@ -31,7 +31,7 @@ export class Nashor extends Item {
         creature.eventHandlers[`nashor_${this.id}`] = afterAttack
 
         creature.on("afterAttack", afterAttack)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

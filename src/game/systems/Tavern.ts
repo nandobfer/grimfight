@@ -43,10 +43,9 @@ export class Tavern extends Phaser.GameObjects.Image {
     handleMouseEvents(): void {
         this.setInteractive({ useHandCursor: true, dropZone: true })
 
+        // Single benching path: items return to the backpack once and the stored DTO has none.
         this.onBenchCharacter = (character: Character) => {
-            const dto = character.getDto()
-            character.onBenchDrop()
-            this.bench.add(dto)
+            this.scene.playerTeam.benchCharacter(character)
         }
 
         EventBus.on("bench-character-tavern", this.onBenchCharacter)

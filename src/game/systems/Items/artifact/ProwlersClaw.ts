@@ -40,7 +40,7 @@ export class ProwlersClaw extends Item {
         creature.eventHandlers[`prowlersclaw_${this.id}`] = onKill
 
         creature.on("kill", onKill)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

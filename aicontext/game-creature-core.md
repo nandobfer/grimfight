@@ -83,9 +83,15 @@ Rage é abastecida por dano recebido enquanto a criatura está nesse modo. Energ
 ### UI And FX
 `resetUi`, `updateCharUi` e `destroyUi` controlam barras internas de vida e mana. Hit FX, heal FX, glow temporário, aura glow e death FX ficam no lado Phaser da criatura e devem ter cleanup quando criam listeners, tweens ou objetos persistentes.
 
+`addGlow` (usado pela aura escura dos chefes) guarda o FX de glow e seu tween pulsante infinito em um `Lifetime` (`src/game/tools/Lifetime.ts`) ligado ao `destroy` da criatura. `removeAuraGlow` libera esse `Lifetime`, e chamar `addGlow` de novo libera o anterior antes de criar outro, então criar e destruir chefes repetidamente não acumula tweens.
+
+`Lifetime` é o utilitário puro (sem Phaser) para efeitos temporários: agrupa tweens, timers, sprites, colliders e listeners, libera tudo uma única vez em ordem inversa e pode se ligar a eventos do dono (`destroy`, `died`) ou de um emissor (`gamestate`), removendo os próprios listeners ao liberar.
+
 ### Update Loop
 `update` ignora lógica de combate durante `idle`. Durante combate, mantém UI posicionada, busca novo alvo quando necessário, executa lógica com alvo e roda `selfUpdate`.
 
 O contrato central é manter regra de combate em `src/game`, preservar o ciclo `idle` e `fighting`, e evitar trabalho desnecessário ou vazamentos no loop de update.
 
 ## Fixes
+
+- Liberação de efeitos temporários: o tween de brilho criado por `addGlow` não era guardado nem parado; `clearFX` removia o FX mas o tween infinito permanecia no `TweenManager`, acumulando um tween a cada chefe criado e destruído.

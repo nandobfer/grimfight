@@ -6,10 +6,13 @@ import { DamageChart } from "../../tools/DamageChart"
 import { EventBus } from "../../tools/EventBus"
 import { CreatureGroup } from "../CreatureGroup"
 import { Bench } from "./Bench"
+import { toBenchDto } from "./BenchDto"
+import { BoardCell, BoardPoint, cellKey, cellToCenter, confirmedCell, DropPlan, findOpenCell, normalizePlacements } from "./BoardPlacement"
 import { calculateMaxCharactersInBoard } from "./boardLimit"
 import { Character } from "./Character"
 import { CharacterStore } from "./CharacterStore"
 import { calculateFloorVictoryReward } from "./floorReward"
+import { relocateBoardUnit } from "../../tools/boardRelocation"
 
 export class PlayerTeam extends CreatureGroup {
     damageChart: DamageChart
@@ -39,52 +42,27 @@ export class PlayerTeam extends CreatureGroup {
 
     reset() {
         super.reset()
-        this.deleteFuckedUpCharacter()
+        this.normalizeBoardPlacements()
         this.resetTraits()
         this.emitArray()
     }
 
+    /**
+     * Adds a unit to the board. While a saved run is hydrating, saved coordinates are kept
+     * as-is and `normalizeBoardPlacements` fixes them all at once afterwards. Otherwise the
+     * unit keeps its confirmed cell only when it is allowed and free, else it takes the next
+     * free cell; with no free cell the add throws so the caller can roll it back.
+     */
     add(child: Character, addToScene?: boolean): this {
         super.add(child, addToScene)
 
-        if (child.boardX !== 0 && child.boardY !== 0) {
+        if (this.scene.isHydratingSavedRun) {
             child.reset()
-            this.resetTraits()
-            this.refreshAllStats()
             return this
         }
 
-        const grid = this.scene.grid
-        if (!grid) return this
-
-        // bottom 3 rows for player
-        const rows = [grid.rows - 1, grid.rows - 2, grid.rows - 3].filter((r) => r >= 0)
-
-        const centeredCols = (n: number) => {
-            const mid = Math.floor((n - 1) / 2)
-            const out = [mid]
-            for (let d = 1; out.length < n; d++) {
-                if (mid + d < n) out.push(mid + d)
-                if (mid - d >= 0) out.push(mid - d)
-            }
-            return out
-        }
-        const colOrder = centeredCols(grid.cols)
-
-        outer: for (const row of rows) {
-            for (const col of colOrder) {
-                const { x, y } = grid.cellToCenter(col, row)
-                // consider the cell taken if any character is at that cell center
-                const taken = this.getChildren().some((c) => c !== child && c.boardX === x && c.boardY === y)
-                if (!taken) {
-                    child.boardX = x
-                    child.boardY = y
-                    child.setPosition(x, y)
-                    child.body?.reset(x, y)
-                    child.reset()
-                    break outer
-                }
-            }
+        if (!this.placeCharacter(child)) {
+            throw new Error(`No free board cell for ${child.name}`)
         }
 
         this.tryMerge(child)
@@ -94,8 +72,38 @@ export class PlayerTeam extends CreatureGroup {
         return this
     }
 
+    /** Confirms the unit on its own cell when allowed and free, otherwise on the next free cell. */
+    placeCharacter(child: Character): boolean {
+        const grid = this.scene.grid
+        if (!grid) return true
+
+        const geometry = grid.geometry()
+        const occupied = new Set<string>()
+        for (const other of this.getChildren()) {
+            if (other === child) continue
+            const cell = confirmedCell(geometry, other.boardX, other.boardY)
+            if (cell) occupied.add(cellKey(cell))
+        }
+
+        const current = confirmedCell(geometry, child.boardX, child.boardY)
+        const cell = current && !occupied.has(cellKey(current)) ? current : findOpenCell(geometry, occupied)
+        if (!cell) return false
+
+        this.placeAt(child, cellToCenter(geometry, cell))
+        return true
+    }
+
+    /**
+     * Single place where a unit's confirmed board position, sprite and body are updated together
+     * (through `relocateBoardUnit`, which also syncs placement-based systems). Pass `refreshStats`
+     * for an indirect move (a unit displaced by a swap) that nothing else refreshes afterwards.
+     */
+    placeAt(character: Character, { x, y }: BoardPoint, options: { refreshStats?: boolean } = {}) {
+        relocateBoardUnit(character, x, y, { refreshStats: options.refreshStats ?? false })
+    }
+
     getMatchingCharacters(name: string, level: number) {
-        return this.getChildren(false, true).filter((character) => character.name === name && character.level === level)
+        return this.getChildren(false, true).filter((character) => !character.merging && character.name === name && character.level === level)
     }
 
     tryMerge(pivot: Character) {
@@ -140,6 +148,9 @@ export class PlayerTeam extends CreatureGroup {
 
         disable(keep)
         donors.forEach(disable)
+        // Units in flight can't be matched, benched or sold again until the merge settles.
+        keep.merging = true
+        donors.forEach((donor) => (donor.merging = true))
 
         // Simple tween helper
         const tweenToKeep = (donor: Character, delay: number) => {
@@ -175,6 +186,7 @@ export class PlayerTeam extends CreatureGroup {
                     yoyo: true,
                     ease: "Sine.easeOut",
                     onComplete: () => {
+                        keep.merging = false
                         keep.levelUp()
                         enable(keep)
                         this.resetTraits()
@@ -220,53 +232,46 @@ export class PlayerTeam extends CreatureGroup {
         this.scene.savePlayerCharacters(characters.map((char) => char.getDto()))
     }
 
-    deleteFuckedUpCharacter() {
+    /**
+     * Puts every unit on an allowed, unique cell: units outside the grid, on a forbidden row
+     * or sharing a cell move to a free one, and off-center units snap to their cell center.
+     * Returns whether any confirmed position changed (used to persist repaired saves).
+     */
+    normalizeBoardPlacements(): boolean {
         const grid = this.scene.grid
-        if (!grid) return
+        if (!grid) return false
 
-        for (const character of this.getChildren()) {
-            if (!(character.boardX > 0 && character.boardY > 0)) {
-                this.placeInOpenCell(character)
-                continue
-            }
+        const characters = this.getChildren()
+        const placements = normalizePlacements(characters, grid.geometry())
+        let changed = false
 
-            const cell = grid.worldToCell(character.boardX, character.boardY)
-            if (!cell) {
-                this.placeInOpenCell(character)
-                continue
-            }
-
-            // snap slightly off-center characters to exact center (no reflow)
-            const center = grid.cellToCenter(cell.col, cell.row)
-            if (Math.abs(character.x - center.x) > 1 || Math.abs(character.y - center.y) > 1) {
-                character.setPosition(center.x, center.y)
-                character.body?.reset(center.x, center.y)
-                character.boardX = center.x
-                character.boardY = center.y
-                character.reset()
-            }
-        }
-    }
-
-    private placeInOpenCell(character: Character) {
-        const grid = this.scene.grid
-        if (!grid) return
-
-        const rows = [grid.rows - 1, grid.rows - 2, grid.rows - 3].filter((row) => row >= 0)
-
-        for (const row of rows) {
-            for (let col = 0; col < grid.cols; col++) {
-                const { x, y } = grid.cellToCenter(col, row)
-                const taken = this.getChildren().some((candidate) => candidate !== character && candidate.boardX === x && candidate.boardY === y)
-                if (taken) continue
-
-                character.boardX = x
-                character.boardY = y
-                character.setPosition(x, y)
-                character.body?.reset(x, y)
-                character.reset()
+        placements.forEach((placement, index) => {
+            const character = characters[index]
+            if (!placement.position) {
+                console.warn(`No free board cell left for ${character.name}`)
                 return
             }
+
+            if (placement.moved) changed = true
+            const offCenter = Math.abs(character.x - placement.position.x) > 1 || Math.abs(character.y - placement.position.y) > 1
+            if (placement.moved || offCenter) this.placeAt(character, placement.position)
+        })
+
+        return changed
+    }
+
+    /**
+     * Rolls back a unit that failed to load or to join the board: destroys its sprite, body,
+     * UI and the item sprites it created, and restores the team if it had already joined.
+     */
+    discardCharacter(character: Character) {
+        const wasMember = this.contains(character)
+
+        character.discard()
+
+        if (wasMember) {
+            this.reset()
+            this.saveAndEmit()
         }
     }
 
@@ -290,13 +295,140 @@ export class PlayerTeam extends CreatureGroup {
         EventBus.emit("augments-change", Array.from(this.augments.values()))
     }
 
-    benchCharacter(id: string) {
-        const character = this.getById(id)
-        if (character && !this.bench.isFull()) {
-            const dto = character.getDto()
-            character.destroy(true)
-            this.bench.add(dto)
+    /**
+     * The only way a board unit is stored in the bench (tavern, bench drawer and drops from
+     * the bench onto an occupied cell). Permanent items go back to the backpack exactly once
+     * and the stored DTO carries no items, so summoning it again never recreates copies.
+     */
+    benchCharacter(character: Character): boolean {
+        if (!this.canBench(character)) return false
+        this.storeInBench(character)
+        return true
+    }
+
+    canBench(character: Character): boolean {
+        if (this.scene.state !== "idle") return false
+        if (!this.contains(character) || character.merging) return false
+        return !this.bench.isFull()
+    }
+
+    /** Body of `benchCharacter`, also used for an occupant already detached by `enterFromBench`. */
+    private storeInBench(character: Character) {
+        for (const item of Array.from(character.items)) {
+            if (item.temporarySource) continue
+            character.unequipItem(item)
         }
+
+        const dto = toBenchDto(character.getDto())
+        character.destroy(true)
+        this.resetTraits()
+        this.saveAndEmit()
+        // The returned items live in the backpack now: persist it explicitly, because a detached
+        // occupant (swap from the bench) no longer persists progress when unequipping.
+        this.scene.saveProgress()
+        this.scene.grid?.updateCharacterCount()
+        this.bench.add(dto)
+    }
+
+    /**
+     * Board limit of the composition that would result from adding and/or removing a unit.
+     * The limit follows the highest level on the board, so replacing the top unit can lower it.
+     */
+    maxBoardWith({ adding, removing }: { adding?: Character; removing?: Character } = {}): number {
+        const levels = this.getChildren()
+            .filter((character) => character !== removing)
+            .map((character) => character.level)
+        if (adding) levels.push(adding.level)
+        return calculateMaxCharactersInBoard(levels.reduce((highest, level) => Math.max(highest, level), 0))
+    }
+
+    /**
+     * Commits a unit built from a bench DTO onto `point`, swapping with `occupant` when given.
+     * The swap is one operation: the occupant is only detached (items still equipped) until the
+     * new unit has joined; if joining fails, the new unit is discarded, the occupant comes back
+     * to its cell untouched and the bench is unchanged. Only after success does the new unit's
+     * DTO leave the bench and the occupant go through the benching path.
+     */
+    enterFromBench(character: Character, point: BoardPoint, occupant?: Character): boolean {
+        if (this.scene.state !== "idle" || (occupant && !this.canBench(occupant))) {
+            this.discardCharacter(character)
+            return false
+        }
+
+        if (occupant) this.remove(occupant)
+        character.boardX = point.x
+        character.boardY = point.y
+
+        try {
+            this.add(character)
+        } catch (error) {
+            console.error("Error placing bench character:", error)
+            // Restore the original link directly (its cell and items never changed) instead of
+            // repeating the add/merge/persist flow that just failed.
+            if (occupant) super.add(occupant)
+            this.rollbackEntry(character)
+            return false
+        }
+
+        this.bench.remove(character.id)
+        if (occupant) this.storeInBench(occupant)
+        return true
+    }
+
+    /**
+     * Settles the end of a bench (UI) drag. A cancelled gesture is resolved first and only
+     * discards the ghost: no sale, no entry, no swap, whatever lies under the pointer.
+     * Destinations are evaluated lazily, only for a voluntary release.
+     */
+    settleBenchGhost(
+        ghost: Character,
+        drop: {
+            cancelled: boolean
+            overShopkeeper: () => boolean
+            plan: () => { plan: DropPlan; occupant?: Character }
+            cellCenter: (cell: BoardCell) => BoardPoint
+        }
+    ): "cancelled" | "sold" | "discarded" | "entered" {
+        if (drop.cancelled) {
+            this.discardCharacter(ghost)
+            return "cancelled"
+        }
+
+        if (drop.overShopkeeper()) {
+            // The ghost is a bench unit: sell the bench entry, never the ghost itself.
+            this.bench.sell(ghost.id)
+            this.discardCharacter(ghost)
+            return "sold"
+        }
+
+        const stillStored = Boolean(this.bench.getCharacter(ghost.id)) && !this.getById(ghost.id)
+        // Cell and capacity of the resulting composition are validated before anything changes.
+        const { plan, occupant } = drop.plan()
+        if (this.scene.state !== "idle" || !stillStored || plan.kind === "reject") {
+            this.discardCharacter(ghost)
+            return "discarded"
+        }
+
+        if (ghost.body) ghost.body.enable = true
+        ghost.resetMouseEvents()
+        const entered = this.enterFromBench(ghost, drop.cellCenter(plan.cell), plan.kind === "benchOccupant" ? occupant : undefined)
+        return entered ? "entered" : "discarded"
+    }
+
+    /** Removes a failed entering unit and re-persists the restored board, never throwing. */
+    private rollbackEntry(character: Character) {
+        character.discard()
+        try {
+            this.resetTraits()
+            this.saveAndEmit()
+        } catch (error) {
+            console.error("Error restoring board after a failed entry:", error)
+        }
+    }
+
+    /** Cancels every board drag in progress (called when combat starts). */
+    cancelDrags() {
+        for (const character of this.getChildren()) character.cancelPendingDrag()
     }
 
     isBoardFull(): boolean {

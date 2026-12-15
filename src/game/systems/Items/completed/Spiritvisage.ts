@@ -38,7 +38,7 @@ export class Spiritvisage extends Item {
 
         creature.timeEvents[`spiritvisage_${this.id}`] = this.scene.time.addEvent({ callback: regenLife, loop: true, delay: 1000 })
 
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

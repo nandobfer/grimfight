@@ -31,7 +31,7 @@ export class Hextechgunblade extends Item {
         creature.eventHandlers[`hextechgunblade_${this.id}`] = healFriend
 
         creature.on("dealt-damage", healFriend)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

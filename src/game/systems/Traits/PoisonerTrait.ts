@@ -44,7 +44,7 @@ export class PoisonerTrait extends Trait {
         character.eventHandlers.poisonerTrait = shockNervousSystem
 
         character.on("dealt-damage", shockNervousSystem)
-        character.once("destroy", () => this.cleanup(character))
+        this.cleanupOnDestroy(character)
     }
 
     override cleanup(character: Character) {

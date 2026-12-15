@@ -32,7 +32,7 @@ export class Voidstaff extends Item {
         creature.eventHandlers[`voidstaff_${this.id}`] = drainMana
 
         creature.on("afterAttack", drainMana)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

@@ -81,7 +81,7 @@ describe("Item base contracts", () => {
         expect(source).toContain("cleanup(_creature: Creature)")
         expect(source).toContain("handleMouseEvents(): void")
         expect(source).toContain("this.scene.input.setDraggable(this.sprite)")
-        expect(source).toContain("if (this.scene.state !== \"idle\") return")
+        expect(source).toContain("if (!this.dragSession.begin(this.scene.state)) return")
         expect(source).toContain("handleCreatureOnPoint")
         expect(source).toContain("handleItemOnPoint")
         expect(source).toContain("removeDragHandlers()")

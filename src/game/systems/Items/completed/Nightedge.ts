@@ -25,7 +25,7 @@ export class Nightedge extends Item {
             duration: 3000,
             source: this.name,
         })
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

@@ -2,9 +2,11 @@ import { Creature } from "../../creature/Creature"
 import { Game } from "../../scenes/Game"
 import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
+import { bindDestroyCleanup } from "../../tools/destroyCleanup"
 import { ItemRegistry } from "./ItemRegistry"
 import { ITEM_DRAG_BORDER_DEPTH, ITEM_DRAG_DEPTH, ITEM_EQUIPPED_BORDER_DEPTH, ITEM_EQUIPPED_DEPTH } from "./InventoryDepths"
 import type { ItemDeposit } from "./ItemDeposit"
+import { ItemDragSession } from "./ItemDragSession"
 import { ItemMergePreview } from "./ItemMergePreview"
 import type { ItemMetadata } from "./ItemMetadata"
 
@@ -38,7 +40,7 @@ export class Item {
     private preDrag?: { x: number; y: number }
     private emittingMerge = false
     private dragFeedback?: DragFeedback
-    private dragging = false
+    private readonly dragSession = new ItemDragSession()
     private readonly mergePreview = new ItemMergePreview((draggedKey, targetKey) => ItemRegistry.combinationResultFor(draggedKey, targetKey))
 
     private big_scale = 0.34
@@ -55,7 +57,16 @@ export class Item {
     }
 
     static isThiefsGloves(item: Item) {
-        return item.key === "thiefsgloves"
+        return Item.isThiefsGlovesKey(item.key)
+    }
+
+    static isThiefsGlovesKey(key: string) {
+        return key === "thiefsgloves"
+    }
+
+    /** Runs `cleanup` when the holder is destroyed; reapplying the item keeps a single hook. */
+    protected cleanupOnDestroy(creature: Creature) {
+        bindDestroyCleanup(creature, `item_${this.id}`, () => this.cleanup(creature))
     }
 
     constructor(scene: Game, texture: string, dataOnly = false) {
@@ -190,20 +201,6 @@ export class Item {
     }
 
     /**
-     * A canceled gesture (e.g. `touchcancel`) is not a drop: nothing is equipped,
-     * reordered or saved, and the item goes back to where it was.
-     */
-    private cancelDrag() {
-        this.dropMergePreview()
-        this.dragFeedback = undefined
-
-        if (this.user) this.snapToCreature(this.user)
-        else this.hideBorder()
-
-        this.scene.inventoryBag?.presentItem(this)
-    }
-
-    /**
      * Single entry point for everything shown while the item is dragged. The open
      * backpack is resolved first and owns the pointer: creatures behind it are
      * never snapped to. Elsewhere, the creature under the pointer is used.
@@ -275,7 +272,7 @@ export class Item {
             // Items only ever live in the backpack or equipped to a creature, so
             // leaving hover always hides the highlight border, even mid-drag of
             // another item. Only the dragged item keeps its own drag border.
-            if (!this.dragging) this.hideBorder()
+            if (!this.dragSession.isActive) this.hideBorder()
 
             // The tooltip belongs to the drag in progress: leave its recipe alone.
             if (this.hoverSuspended()) return
@@ -284,10 +281,10 @@ export class Item {
         })
 
         this.sprite.on("dragstart", (pointer: Phaser.Input.Pointer) => {
-            if (this.scene.state !== "idle") return
+            // Items cannot be rearranged during combat: the whole gesture is ignored.
+            if (!this.dragSession.begin(this.scene.state)) return
 
             this.scene.inventoryBag?.beginItemDrag(this, pointer)
-            this.dragging = true
             this.showHoverBorder()
             this.dragFeedback = undefined
 
@@ -299,6 +296,8 @@ export class Item {
         })
 
         this.sprite.on("drag", (pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
+            if (!this.dragSession.isActive) return
+
             this.sprite.setPosition(dragX, dragY)
             this.updateBorder()
             this.refreshDragFeedback(pointer)
@@ -306,10 +305,12 @@ export class Item {
 
         this.sprite.on("dragend", (pointer: Phaser.Input.Pointer) => {
             this.scene.inventoryBag?.endItemDrag(this)
-            this.dragging = false
 
-            if (pointer.wasCanceled) {
-                this.cancelDrag()
+            // A cancelled touch (TOUCH_CANCEL) also ends the drag: it restores, never drops.
+            const outcome = this.dragSession.finish(this.scene.state, pointer.wasCanceled)
+            if (outcome === "ignore") return
+            if (outcome === "cancel") {
+                this.restoreAfterDrag()
                 return
             }
 
@@ -319,8 +320,15 @@ export class Item {
 
             const character = this.handleCreatureOnPoint(pointer)
             if (character) {
-                character.equipItem(this)
+                const owned = character.requestEquip(this)
                 this.hideBorder()
+
+                // A refused item stays with its owner: back on its character, or
+                // flying back into the backpack it never left.
+                if (!owned) {
+                    if (this.user) this.restoreAfterDrag()
+                    else this.scene.availableItems.add(this, { from: { x: this.sprite.x, y: this.sprite.y } })
+                }
             } else {
                 // Items are never left loose on the board: return them to the
                 // backpack. Dropping straight onto the bag stores the item right away
@@ -329,7 +337,7 @@ export class Item {
                 const droppedOnBag = this.scene.inventoryBag?.blocksPoint(pointer.worldX, pointer.worldY) ?? false
                 const deposit: ItemDeposit = droppedOnBag ? { animate: false } : { from: { x: this.sprite.x, y: this.sprite.y } }
 
-                this.user?.unequipItem(this, false, deposit)
+                this.user?.requestUnequip(this, deposit)
                 this.scene.availableItems.add(this, deposit)
                 this.scene.inventoryBag?.handleSlotDrop(this, pointer)
             }
@@ -370,6 +378,33 @@ export class Item {
     resetTooltip() {
         this.emittingMerge = false
         Item.resetTooltip()
+    }
+
+    /**
+     * Aborts the drag in progress (the combat started mid-gesture): the item goes
+     * back to where it was and the release of the pointer is ignored.
+     */
+    cancelDrag() {
+        if (!this.dragSession.cancel()) return
+
+        this.restoreAfterDrag()
+    }
+
+    /** Puts the item back on its owner, or hidden in the backpack, after a drag. */
+    private restoreAfterDrag() {
+        // Nothing previewed during the drag survives it, and the bag stops tracking it.
+        this.scene.inventoryBag?.endItemDrag(this)
+        this.dropMergePreview()
+        this.dragFeedback = undefined
+        this.hideBorder()
+
+        if (this.user) {
+            this.snapToCreature(this.user)
+        } else if (this.scene.availableItems.has(this)) {
+            this.store()
+        }
+
+        this.scene.inventoryBag?.presentItem(this)
     }
 
     removeDragHandlers() {

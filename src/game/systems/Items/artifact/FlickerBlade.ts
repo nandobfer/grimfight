@@ -36,7 +36,7 @@ export class FlickerBlade extends Item {
         creature.eventHandlers[`flickerblade_${this.id}`] = onHit
 
         creature.on("afterAttack", onHit)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

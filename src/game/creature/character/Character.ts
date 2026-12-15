@@ -8,6 +8,8 @@ import { maxOfRolls } from "../../tools/Destiny"
 import { EventBus } from "../../tools/EventBus"
 import { LevelBadge } from "../../ui/LevelBadge"
 import { Creature } from "../Creature"
+import { DragEndPayload, isCancelEventType, isCancelledDragEvent } from "./DragEnd"
+import { DragSession } from "./DragSession"
 import { PlayerTeam } from "./PlayerTeam"
 
 export interface CharacterDto {
@@ -25,8 +27,26 @@ export class Character extends Creature {
     declare team: PlayerTeam
     private levelBadge!: LevelBadge
 
-    private glowFx: Phaser.FX.Glow
+    private glowFx?: Phaser.FX.Glow
     private preDrag?: { x: number; y: number }
+    private destroyCleanupRegistered = false
+    /** Board drag state: only drags started in `idle` exist; cancelled/ended drags commit nothing. */
+    private readonly dragSession = new DragSession({
+        isIdle: () => this.scene?.state === "idle",
+        clearFeedback: () => this.finishDragVisuals(),
+        restorePresence: () => {
+            this.setVisible(true)
+            if (this.body) this.body.enable = true
+        },
+        returnToBoard: () => this.returnToBoardPosition(),
+        notifyCancelled: () => {
+            const payload: DragEndPayload = { id: this.id, clientX: 0, clientY: 0, cancelled: true }
+            EventBus.emit("ph-drag-end", payload)
+        },
+    })
+
+    /** Set while the unit takes part in a merge animation (as keeper or donor). */
+    merging = false
 
     baseSpeed = 100
     baseMaxHealth = 300
@@ -115,8 +135,11 @@ export class Character extends Creature {
     handleMouseEvents(): void {
         super.handleMouseEvents()
 
-        this.glowFx = this.postFX.addGlow(0xffffff, 8, 0) // White glow
-        this.glowFx.outerStrength = 0
+        // Created once: resetMouseEvents re-runs this method and must not stack glows.
+        if (!this.glowFx) {
+            this.glowFx = this.postFX.addGlow(0xffffff, 8, 0) // White glow
+            this.glowFx.outerStrength = 0
+        }
 
         this.scene.input.setDraggable(this)
 
@@ -140,7 +163,8 @@ export class Character extends Creature {
         })
 
         this.on("dragstart", (pointer: Phaser.Input.Pointer) => {
-            if (this.scene.state !== "idle") return
+            if (this.merging) return
+            if (!this.dragSession.start()) return
 
             this.items.forEach((item) => item.sprite.setVisible(false))
 
@@ -173,12 +197,18 @@ export class Character extends Creature {
             const finish = (ev?: PointerEvent | Event) => {
                 // tell React we ended; it will decide bench-drop vs bench-cancel
                 const pe = ev as PointerEvent | undefined
-                EventBus.emit("ph-drag-end", {
+                const cancelled = isCancelledDragEvent(ev)
+                const payload: DragEndPayload = {
                     id: this.id,
                     clientX: pe?.clientX ?? 0,
                     clientY: pe?.clientY ?? 0,
-                })
+                    cancelled,
+                }
+                EventBus.emit("ph-drag-end", payload)
                 ctrl.abort()
+                // Blur or a release outside the game may never produce a dragend: finish here.
+                // The session also makes any late drag/dragend a no-op.
+                if (cancelled) this.dragSession.cancel({ notify: false })
             }
 
             window.addEventListener("pointermove", onMove, { signal: ctrl.signal, passive: true })
@@ -204,70 +234,51 @@ export class Character extends Creature {
         })
 
         this.on("drag", (pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
-            if (this.scene.state !== "idle") return
+            if (!this.dragSession.canMove()) return
             this.setPosition(dragX, dragY)
             this.scene.grid.showHighlightAtWorld(pointer.worldX, pointer.worldY)
             // Debug: log when emitting the move event
         })
 
         this.on("dragend", (pointer: Phaser.Input.Pointer) => {
-            if (this.scene?.state !== "idle") return
-            this.items.forEach((item) => item.sprite.setVisible(true))
+            // Destroyed meanwhile (sold or benched by the bench bridge) or never really dragged.
+            if (!this.scene) return
+            const outcome = this.dragSession.end({ cancelled: isCancelEventType((pointer.event as Event | undefined)?.type) })
+            // "ignore": no active drag (already cancelled/ended); "abort": combat started, the
+            // round owns the position; "revert": cancelled gesture, already back on its cell.
+            if (outcome !== "drop") return
 
-            // always cleanup window listeners
-            this.globalDragCtrl?.abort()
-            this.globalDragCtrl = undefined
-
-            this.scene.shopkeeper.onCharacterDragGlow(false)
-            this.scene.shopkeeper.hideCharacterCost()
             const shopkeeperBounds = this.scene.shopkeeper.getBounds()
             if (shopkeeperBounds.contains(pointer.worldX, pointer.worldY)) {
-                this.scene.grid.hideHighlight()
-                this.scene.grid.hideDropOverlay()
                 EventBus.emit("sell-character-shopkeeper", this)
-
-                this.items.forEach((item) => this.scene.availableItems.add(item, this.characterDeposit()))
+                // Still alive means the sale was refused: go back to the confirmed cell.
+                if (this.scene) this.returnToBoardPosition()
                 return
             }
 
-            this.scene.tavern.onCharacterDragGlow(false)
-            this.scene.tavern.hideStoreLabel()
             const tavernBounds = this.scene.tavern.getBounds()
             if (tavernBounds.contains(pointer.worldX, pointer.worldY)) {
-                this.scene.grid.hideHighlight()
-                this.scene.grid.hideDropOverlay()
                 EventBus.emit("bench-character-tavern", this)
-
+                if (this.scene) this.returnToBoardPosition()
                 return
             }
 
-            // React will set `dropToBench = true` via bench-drop → skip snapping
-            if (this.dropToBench) {
+            // Benched through the bench drawer (`dropToBench`), or hidden while the pointer is
+            // over the drawer: the bench bridge decides, so never snap under the drawer.
+            if (this.dropToBench || !this.visible) {
                 this.preDrag = undefined
-                this.scene.grid.hideHighlight()
-                this.scene.grid.hideDropOverlay()
-
+                this.returnToBoardPosition()
                 return
             }
 
-            // Snap to tile center at drop
             const snapped = this.scene.grid.snapCharacter(this, pointer.worldX, pointer.worldY)
             if (snapped) {
-                this.boardX = this.x
-                this.boardY = this.y
                 this.onPlacementChange()
                 this.refreshStats()
                 this.team.saveCurrentCharacters()
+            } else {
+                this.returnToBoardPosition()
             }
-
-            if (!snapped && this.preDrag) {
-                // revert if dropped outside allowed rows
-                this.setPosition(this.preDrag.x, this.preDrag.y)
-                this.body?.reset(this.preDrag.x, this.preDrag.y)
-            }
-
-            this.scene.grid.hideHighlight()
-            this.scene.grid.hideDropOverlay()
 
             this.updateDepth()
             this.emit("move", this)
@@ -281,16 +292,62 @@ export class Character extends Creature {
             EventBus.emit("select-char", this)
         })
 
-        this.once("destroy", () => {
-            this.off("pointerover")
-            this.off("pointerout")
-            this.off("dragstart")
-            this.off("drag")
-            this.off("dragend")
-            this.off("pointerup")
-            this.globalDragCtrl?.abort() // <---- add this
-            this.globalDragCtrl = undefined
-        })
+        if (!this.destroyCleanupRegistered) {
+            this.destroyCleanupRegistered = true
+            this.once("destroy", () => {
+                this.off("pointerover")
+                this.off("pointerout")
+                this.off("dragstart")
+                this.off("drag")
+                this.off("dragend")
+                this.off("pointerup")
+                this.globalDragCtrl?.abort()
+                this.globalDragCtrl = undefined
+                this.dragSession.dispose()
+            })
+        }
+    }
+
+    /** Also drops the drag handlers so `resetMouseEvents` never stacks duplicate drags. */
+    override clearMouseEvents(): void {
+        super.clearMouseEvents()
+        this.off("dragstart")
+        this.off("dragend")
+        this.globalDragCtrl?.abort()
+        this.globalDragCtrl = undefined
+    }
+
+    /**
+     * Ends a pending drag from outside (phase change to combat): the overlay is told it was
+     * cancelled, feedback is cleared and nothing is committed by later pointer events.
+     */
+    cancelPendingDrag() {
+        this.dragSession.cancel({ notify: true })
+    }
+
+    /** Restores everything a drag changed on screen, whatever the drop outcome. */
+    private finishDragVisuals() {
+        if (!this.scene) return
+        this.items.forEach((item) => item.sprite.setVisible(true))
+        this.globalDragCtrl?.abort()
+        this.globalDragCtrl = undefined
+
+        this.scene.shopkeeper.onCharacterDragGlow(false)
+        this.scene.shopkeeper.hideCharacterCost()
+        this.scene.tavern.onCharacterDragGlow(false)
+        this.scene.tavern.hideStoreLabel()
+        this.scene.grid.hideHighlight()
+        this.scene.grid.hideDropOverlay()
+        this.updateDepth()
+    }
+
+    /** Puts the sprite back on its confirmed cell (or where the drag started when it has none). */
+    private returnToBoardPosition() {
+        const target = this.boardX > 0 && this.boardY > 0 ? { x: this.boardX, y: this.boardY } : this.preDrag
+        if (!target) return
+        this.setPosition(target.x, target.y)
+        this.body?.reset(target.x, target.y)
+        this.updateDepth()
     }
 
     private animateGlow(targetStrength: number) {
@@ -346,10 +403,13 @@ export class Character extends Creature {
     }
 
     getDto() {
+        // Confirmed board coordinates, never the live sprite position (pointer while
+        // dragging, anywhere while fighting).
+        const placed = this.boardX > 0 && this.boardY > 0
         const data: CharacterDto = {
             level: this.level,
-            boardX: this.x,
-            boardY: this.y,
+            boardX: placed ? this.boardX : 0,
+            boardY: placed ? this.boardY : 0,
             id: this.id,
             name: this.name,
             abilityDescription: this.getAbilityDescription(),
@@ -372,11 +432,15 @@ export class Character extends Creature {
 
     override equipItem(item: Item, fromThiefsGloves = false): Item | undefined {
         const equipped = super.equipItem(item, fromThiefsGloves)
-        if (!fromThiefsGloves) {
-            if (equipped) this.scene.availableItems.delete(item)
-            else this.scene.availableItems.add(item, this.characterDeposit())
+
+        // A refused item stays with its owner (another character or the backpack).
+        // Only an item that belonged to nobody, like a saved item that no longer
+        // fits, falls back to the backpack.
+        const unowned = !item.user && !this.scene.availableItems.has(item) && !item.temporarySource
+        if (!equipped && !fromThiefsGloves && unowned) {
+            this.scene.availableItems.add(item, this.characterDeposit())
         }
-        if (!this.scene.isHydratingSavedRun && !fromThiefsGloves) {
+        if (!this.scene.isHydratingSavedRun && !fromThiefsGloves && this.isTeamMember()) {
             this.team.saveCurrentCharacters()
             this.scene.saveProgress()
         }
@@ -395,18 +459,39 @@ export class Character extends Creature {
         super.unequipItem(item, fromThiefsGloves, deposit)
         // Temporary items (Thief's Gloves) are round scoped and never stored.
         if (!fromThiefsGloves && !item.temporarySource) this.scene.availableItems.add(item, deposit)
-        if (!this.scene.isHydratingSavedRun && !fromThiefsGloves) {
+        if (!this.scene.isHydratingSavedRun && !fromThiefsGloves && this.isTeamMember()) {
             this.team.saveCurrentCharacters()
             this.scene.saveProgress()
         }
     }
 
-    onBenchDrop() {
-        this.dropToBench = true // tells dragend to skip snapping logic
-        this.items.forEach((item) => this.unequipItem(item))
+    /**
+     * Units under construction (summon, bench ghost) have no team yet: they must not
+     * persist the board, which is what turned a failed summon into a stray sprite.
+     */
+    isTeamMember(): boolean {
+        return Boolean(this.team?.contains(this))
+    }
+
+    /**
+     * Destroys a unit that never finished loading or joining the board: sprite, body, UI and
+     * the item sprites it created. Idempotent, so every failure path may call it safely.
+     */
+    discard() {
+        if (!this.scene) return
+        for (const item of Array.from(this.items)) {
+            this.items.delete(item)
+            item.user = undefined
+            item.sprite.destroy(true)
+        }
         this.destroy(true)
-        this.team.resetTraits()
-        this.team.saveAndEmit()
+    }
+
+    /** Bench drawer drop: delegates to the single benching path. */
+    onBenchDrop(): boolean {
+        if (!this.team?.benchCharacter(this)) return false
+        this.dropToBench = true // tells a late dragend to skip snapping logic
+        return true
     }
 
     override destroy(fromScene?: boolean): void {

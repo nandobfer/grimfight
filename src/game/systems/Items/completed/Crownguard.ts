@@ -32,7 +32,7 @@ export class Crownguard extends Item {
         creature.eventHandlers[`crownguard_${this.id}`] = shieldOnStart
 
         this.scene.events.on("gamestate", shieldOnStart)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

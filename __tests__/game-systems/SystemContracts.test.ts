@@ -144,6 +144,7 @@ function makeScene() {
             bench: {
                 add: vi.fn(),
             },
+            benchCharacter: vi.fn(() => true),
         },
     }
 }
@@ -233,22 +234,19 @@ describe("Tavern contracts", () => {
         const { Tavern } = await import("../../src/game/systems/Tavern")
         const scene = makeScene()
         const tavern = new Tavern(scene as never)
-        const dto = { id: "char-1", name: "dracula", level: 1 }
-        const character = {
-            getDto: vi.fn(() => dto),
-            onBenchDrop: vi.fn(),
-        }
+        const character = { id: "char-1", name: "dracula", level: 1 }
 
         EventBus.emit("bench-character-tavern", character)
 
-        expect(character.getDto).toHaveBeenCalledOnce()
-        expect(character.onBenchDrop).toHaveBeenCalledOnce()
-        expect(scene.playerTeam.bench.add).toHaveBeenCalledWith(dto)
+        // Single benching path: the team returns items and stores an item-free DTO.
+        expect(scene.playerTeam.benchCharacter).toHaveBeenCalledOnce()
+        expect(scene.playerTeam.benchCharacter).toHaveBeenCalledWith(character)
+        expect(scene.playerTeam.bench.add).not.toHaveBeenCalled()
 
         tavern.dispose()
         EventBus.emit("bench-character-tavern", character)
 
-        expect(scene.playerTeam.bench.add).toHaveBeenCalledTimes(1)
+        expect(scene.playerTeam.benchCharacter).toHaveBeenCalledTimes(1)
         expect(tavern.removeAllListeners).toHaveBeenCalledOnce()
     })
 

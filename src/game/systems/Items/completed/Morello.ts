@@ -53,7 +53,7 @@ export class Morello extends Item {
         creature.eventHandlers[`morello_${this.id}`] = applyBurn
 
         creature.on("dealt-damage", applyBurn)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

@@ -56,7 +56,7 @@ export class UnendingDespair extends Item {
 
         creature.on("gain-shield", onGainShield)
         creature.on("shield-broken", onShieldBroken)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

@@ -33,7 +33,7 @@ export class Dawncore extends Item {
         creature.eventHandlers[`dawncore_${this.id}`] = onCast
 
         creature.on("cast", onCast)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

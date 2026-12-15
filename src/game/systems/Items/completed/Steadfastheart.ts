@@ -37,7 +37,7 @@ export class Steadfastheart extends Item {
         creature.eventHandlers[`steadfastheart_${this.id}`] = critGuard
 
         creature.on("damage-taken", critGuard)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

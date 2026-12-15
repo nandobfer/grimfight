@@ -49,7 +49,7 @@ export class FeralTrait extends Trait {
         character.on("damage-taken", updateThreatenedBonus)
         character.on("healed", updateThreatenedBonus)
         character.on("died", updateThreatenedBonus)
-        character.once("destroy", () => this.cleanup(character))
+        this.cleanupOnDestroy(character)
 
         this.updateThreatenedBonus(character, values)
     }

@@ -53,7 +53,7 @@ export class SniperTrait extends Trait {
             source: this.name,
         })
 
-        character.once("destroy", () => this.cleanup(character))
+        this.cleanupOnDestroy(character)
     }
 
     override cleanup(character: Character) {

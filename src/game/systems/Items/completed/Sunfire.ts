@@ -53,7 +53,7 @@ export class Sunfire extends Item {
         creature.eventHandlers[`sunfire_${this.id}`] = applyBurn
 
         creature.on("damage-taken", applyBurn)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

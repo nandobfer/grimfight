@@ -99,7 +99,7 @@ function createWorld() {
         tweens: { add: vi.fn(), killTweensOf: vi.fn() },
         grid: { pointerToClient: () => ({ x: 0, y: 0 }), worldToCell: () => undefined },
         playerTeam: { getCreatureInCell: () => undefined },
-        availableItems: { add: vi.fn() },
+        availableItems: { add: vi.fn(), has: () => false },
         saveProgress: vi.fn(),
         inventoryBag: bag,
     }
@@ -112,8 +112,9 @@ const sprite = (item: Item) => item.sprite as unknown as { emit: (event: string,
 
 /** What the creature preview would show for `dragged` over a creature holding `equipped`. */
 function creaturePreview(dragged: Item, equipped: Item) {
-    const creature = { items: new Set([equipped]), scene: dragged.scene }
-    return Creature.prototype.getMergeResult.call(creature as unknown as Creature, dragged)?.result
+    // A bare creature (real prototype, so the shared transfer rules apply) holding one item.
+    const creature = Object.assign(Object.create(Creature.prototype), { items: new Set([equipped]), scene: dragged.scene }) as Creature
+    return creature.getMergeResult(dragged)?.result
 }
 
 describe("Item drag over the backpack", () => {

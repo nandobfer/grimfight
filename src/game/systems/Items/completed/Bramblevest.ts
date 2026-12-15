@@ -32,7 +32,7 @@ export class Bramblevest extends Item {
         creature.eventHandlers[`bramblevest_${this.id}`] = dealThorns
 
         creature.on("damage-taken", dealThorns)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

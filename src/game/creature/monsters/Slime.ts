@@ -5,7 +5,7 @@ import { DamageType } from "../../ui/DamageNumbers"
 import { Game } from "../../scenes/Game"
 import { Monster } from "./Monster"
 
-const slimeSplitHealthThreshold = 0.5
+export const slimeSplitHealthThreshold = 0.5
 const slimeMinimumDisplaySize = 16
 const slimeBaseFrameSize = 64
 const slimeGrowthPixelsPerCast = 16

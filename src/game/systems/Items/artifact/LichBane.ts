@@ -54,7 +54,7 @@ export class LichBane extends Item {
         creature.eventHandlers[`lichbane_${this.id}`] = onCast
 
         creature.on("cast", onCast)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

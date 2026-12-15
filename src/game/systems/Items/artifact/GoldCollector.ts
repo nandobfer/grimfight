@@ -33,7 +33,7 @@ export class GoldCollector extends Item {
         creature.eventHandlers[`goldcollector_${this.id}`] = onDamageDealt
 
         creature.on("dealt-damage", onDamageDealt)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

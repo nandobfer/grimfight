@@ -315,7 +315,10 @@ describe("Game scene inventory wiring", () => {
     it("closes the backpack when combat starts so items cannot be moved mid fight", () => {
         const source = readSource(join(root, "src/game/scenes/Game.ts"))
 
-        expect(source).toContain("if (state === \"fighting\") {\n            this.inventoryBag?.close()\n        }")
+        const fightingBranch = source.slice(source.indexOf("if (state === \"fighting\") {"), source.indexOf("if (state === \"idle\") {"))
+
+        expect(fightingBranch).toContain("this.inventoryBag?.close()")
+        expect(fightingBranch).toContain("this.cancelItemDrags()")
     })
 
     it("loads the bag texture through the preloader", () => {
