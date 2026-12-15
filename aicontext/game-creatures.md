@@ -86,9 +86,11 @@ Ao entrar em combate, Freud observa movimento dos inimigos para tentar retarget 
 ### Lalatina
 Lalatina é uma personagem jogável registrada como `lalatina`. Ela arremessa `HolyShield` no alvo atual e aplica um voto adicional conforme sua posição inicial.
 
-Na posição frontal, concede escudo a aliados próximos. Na posição do meio, configura o escudo para critar e aplicar burn. Na posição traseira, cura o aliado de menor vida. Sua passiva aplica uma aura de time por posição e substitui a aura anterior quando a posição muda.
+Na posição frontal, concede escudo a aliados próximos. Na posição do meio, configura o escudo para critar e aplicar burn. Na posição traseira, cura o aliado de menor vida. Sua passiva aplica uma aura de time por posição e substitui a aura anterior quando a posição muda. O voto segue a fileira da aura ativa, para que voto e aura nunca divirjam.
 
-Ao destruir Lalatina, a aura ativa deve ser removida do time. `applyAura` é responsável por remover aura antiga, criar a aura correta, adicionar ao time e atualizar stats do grupo.
+A posição considerada é a casa confirmada no tabuleiro (`boardX`/`boardY`), nunca o deslocamento durante o combate. `onPlacementChange` chama `syncAura`, que é idempotente: só recria a aura quando a fileira confirmada muda ou quando a aura não está registrada no time atual, e não troca a aura durante o combate. A sincronização é disparada em todos os pontos em que Lalatina entra no time ou muda de casa: `CreatureGroup.add`, o posicionamento automático de `PlayerTeam.add`, `PlayerTeam.deleteFuckedUpCharacter`/`placeInOpenCell`, o `dragend` do personagem arrastado e a troca indireta em `Grid.snapCharacter` (o personagem deslocado também sincroniza). `refreshStats` não sincroniza a aura.
+
+`applyAura` remove a aura antiga (FX e registro no time), cria a aura da fileira, adiciona ao time, atualiza stats do grupo e só então anuncia o FX. Ao destruir Lalatina, a aura ativa é removida do time, seus FX são encerrados e os aliados restantes recalculam stats para perder o bônus, exceto durante a hidratação do save ou com a cena inativa.
 
 ### Lizwan
 Lizwan é um personagem jogável registrado como `lizwan`. Ele aplica veneno a cada ataque e usa mana para catalisar venenos ativos no alvo atual.

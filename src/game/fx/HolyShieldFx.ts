@@ -2,7 +2,7 @@
 import { FxSprite } from "./FxSprite"
 import { Game } from "../scenes/Game"
 
-const animKey = "holy_shield"
+const animKey = "holy_shield-fx"
 const sprite = "holy_shield"
 
 export class HolyShieldFx extends FxSprite {

@@ -6,6 +6,13 @@
 A classe base `Projectile` estende Arcade Sprite e ignora a gravidade. Ela assegura que um mesmo alvo não receba danos múltiplos no mesmo frame de sobreposição mantendo um conjunto `alreadyOverlaped`. Se viajar além de seu tempo de vida útil ou limites, um timer de `watchdog` promove a autodestruição. 
 Seu `destroy` é explícito e garante a limpeza de timers, tweens, luzes (`lights`) e colliders.
 O listener de mudança de estado registrado no EventBus também é removido no destroy, inclusive quando o projétil termina antes do fim da rodada.
+Cada novo `fire` (como nos ricochetes) remove o `watchdog` anterior antes de criar outro, para não deixar timers em loop. Projéteis saltitantes não redisparam depois de destruídos ao esgotar os alvos.
+
+### Animation Keys
+Cada classe de projétil ou FX usa uma chave de animação própria, mesmo quando compartilha a textura com outra classe (por exemplo, `HolyShield` e `HolyShieldFx`). Como as animações são criadas uma única vez por cena (`anims.exists`), chaves compartilhadas fariam a configuração de quem roda primeiro (repetição, frames) valer para as duas classes.
+
+### FX Lifecycle
+`FxSprite` termina ao completar a animação e também quando a rodada volta para `idle`; o listener de `gamestate` no EventBus é removido no destroy. Efeitos que não podem depender só da animação usam `setMaxLifetime`, um timer da cena que encerra o FX e é removido no destroy.
 
 ### Combat Resolution
 Projéteis transferem a responsabilidade do cálculo final e da emissão de acerto para o atirador original através da chamada a `owner.onAttackLand(damageType, target)`. A emissão de acerto deve acontecer uma única vez por impacto, porque `onAttackLand` já executa o fluxo de `onHit` do atirador. Acertos em paredes desencadeiam efeitos visuais de parede através da cena.

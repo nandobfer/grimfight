@@ -4,7 +4,7 @@ import { Game } from "../../scenes/Game"
 import { Dot } from "../StatusEffect/Dot"
 import { Projectile } from "./Projectile"
 
-const animKey = "holy_shield"
+const animKey = "holy_shield-projectile"
 const sprite = "holy_shield"
 
 export class HolyShield extends Projectile {
@@ -63,6 +63,7 @@ export class HolyShield extends Projectile {
             let distanceToNextTarget = 0
 
             const remainingEnemies = this.getRemainingTargets()
+            if (!this.active) return
 
             for (const creature of remainingEnemies) {
                 if (creature === target || this.alreadyOverlaped.has(creature)) {

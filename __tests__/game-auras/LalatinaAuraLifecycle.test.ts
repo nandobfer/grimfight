@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+
+const root = process.cwd()
+
+function readSource(path: string) {
+    return readFileSync(join(root, path), "utf8")
+}
+
+/** Returns the body of the first method whose declaration starts with `signature`, using brace matching. */
+function methodBody(source: string, signature: string): string {
+    const start = source.indexOf(signature)
+    expect(start, `missing ${signature}`).toBeGreaterThanOrEqual(0)
+
+    const open = source.indexOf("{", start + signature.replace(/\{\s*$/, "").length)
+    let depth = 0
+    for (let index = open; index < source.length; index++) {
+        if (source[index] === "{") depth++
+        if (source[index] === "}") depth--
+        if (depth === 0) return source.slice(open, index + 1)
+    }
+    throw new Error(`unbalanced body for ${signature}`)
+}
+
+/** Asserts `after` appears after `before` inside `body`. */
+function expectOrder(body: string, before: string, after: string) {
+    const beforeIndex = body.indexOf(before)
+    const afterIndex = body.indexOf(after, beforeIndex)
+    expect(beforeIndex, `missing ${before}`).toBeGreaterThanOrEqual(0)
+    expect(afterIndex, `${after} must come after ${before}`).toBeGreaterThan(beforeIndex)
+}
+
+describe("Lalatina aura sync entry points", () => {
+    it("CreatureGroup.add syncs placement after assigning the team", () => {
+        const body = methodBody(readSource("src/game/creature/CreatureGroup.ts"), "override add(child: Creature")
+        expectOrder(body, "child.team = this", "child.onPlacementChange()")
+    })
+
+    it("PlayerTeam.add syncs after choosing the board cell on the auto-placement path", () => {
+        const body = methodBody(readSource("src/game/creature/character/PlayerTeam.ts"), "add(child: Character")
+        const autoPlacement = body.slice(body.indexOf("outer: for"))
+        expectOrder(autoPlacement, "child.boardY = y", "child.onPlacementChange()")
+    })
+
+    it("PlayerTeam.deleteFuckedUpCharacter syncs after snapping to the cell center", () => {
+        const body = methodBody(readSource("src/game/creature/character/PlayerTeam.ts"), "    deleteFuckedUpCharacter() {")
+        expectOrder(body, "character.boardY = center.y", "character.onPlacementChange()")
+    })
+
+    it("PlayerTeam.placeInOpenCell syncs after moving to an open cell", () => {
+        const body = methodBody(readSource("src/game/creature/character/PlayerTeam.ts"), "private placeInOpenCell(")
+        expectOrder(body, "character.boardY = y", "character.onPlacementChange()")
+    })
+
+    it("Grid.snapCharacter syncs the displaced unit on an indirect swap", () => {
+        const body = methodBody(readSource("src/game/tools/Grid.ts"), "snapCharacter(")
+        const swapBranch = body.slice(body.indexOf("// Swap positions"))
+        expectOrder(swapBranch, "other.boardY = prevY", "other.onPlacementChange()")
+    })
+
+    it("Character dragend syncs the dragged unit after confirming its board cell", () => {
+        const source = readSource("src/game/creature/character/Character.ts")
+        const dragEnd = source.slice(source.indexOf('this.on("dragend"'))
+        expectOrder(dragEnd, "this.boardY = this.y", "this.onPlacementChange()")
+    })
+})
+
+describe("Lalatina aura ownership", () => {
+    const source = readSource("src/game/creature/classes/Lalatina.ts")
+
+    it("syncs through the idempotent decision helper instead of a one-shot flag", () => {
+        expect(source).not.toContain("previousPlacement")
+        expect(methodBody(source, "override onPlacementChange()")).toContain("this.syncAura()")
+        expect(methodBody(source, "    syncAura() {")).toContain("resolvePaladinAuraSync(")
+        expect(methodBody(source, "override refreshStats()")).not.toContain("onPlacementChange")
+    })
+
+    it("announces the aura only after registering it and refreshing the team", () => {
+        const body = methodBody(source, "applyAura(placement: PaladinPlacement)")
+        expectOrder(body, "this.releaseAura(false)", "this.team.addAura(aura)")
+        expectOrder(body, "this.team.addAura(aura)", "this.team.refreshAllStats()")
+        expectOrder(body, "this.team.refreshAllStats()", "aura.announce(")
+    })
+
+    it("releasing the aura dismisses its FX and removes it from the team", () => {
+        const body = methodBody(source, "private releaseAura(")
+        expectOrder(body, "aura.dismissFx()", "team.removeAura(aura)")
+        expect(source).toContain('this.once("destroy", () => this.releaseAura(true))')
+    })
+
+    it("the vow follows the active aura's row", () => {
+        expect(methodBody(source, "override castAbility()")).toContain("this.aura?.placement")
+    })
+})
+
+describe("aura FX and cleanup contracts", () => {
+    it("PaladinAura.applyModifier only applies bonuses; FX lives in announce with a capped lifetime", () => {
+        const source = readSource("src/game/systems/Aura/PaladinAura.ts")
+        expect(methodBody(source, "applyModifier(")).not.toContain("new this.fx")
+        const announce = methodBody(source, "announce(creatures: Creature[])")
+        expectOrder(announce, "new this.fx", "fx.setMaxLifetime(")
+        expect(methodBody(source, "dismissFx()")).toContain("fx.cleanup()")
+    })
+
+    it("FxSprite releases its gamestate listener and lifetime timer on destroy", () => {
+        const source = readSource("src/game/fx/FxSprite.ts")
+        expect(source).not.toContain('EventBus.once("gamestate"')
+        const destroy = methodBody(source, "override destroy(")
+        expect(destroy).toContain('EventBus.off("gamestate", this.onGameState, this)')
+        expect(destroy).toContain("this.lifetimeTimer.remove(false)")
+    })
+
+    it("Projectile.fire removes the previous watchdog before creating a new one", () => {
+        const body = methodBody(readSource("src/game/objects/Projectile/Projectile.ts"), "fire(target: Creature")
+        expectOrder(body, "this.watchdog?.remove(false)", "this.watchdog = this.scene?.time.addEvent(")
+    })
+
+    it("CreatureGroup.removeAura cleans every child, including inactive ones", () => {
+        const body = methodBody(readSource("src/game/creature/CreatureGroup.ts"), "removeAura(aura: Aura)")
+        expect(body).toContain("this.getChildren(true)")
+        expect(body).not.toContain("this.getChildren(true, true)")
+    })
+})

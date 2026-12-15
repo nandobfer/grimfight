@@ -196,6 +196,8 @@ export class Grid {
                     other.setPosition(prevX, prevY)
                     other.body?.reset(prevX, prevY)
                     other.reset()
+                    // indirect move: the displaced unit changed rows too
+                    other.onPlacementChange()
                 }
             }
         }

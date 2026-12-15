@@ -113,7 +113,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
         this.scene?.physics.velocityFromRotation(angle, this.speed, this.body.velocity)
 
-        // clean up if it travels too far
+        // clean up if it travels too far; re-firing (bounces) must not leak the previous watchdog
+        this.watchdog?.remove(false)
         this.watchdog = this.scene?.time.addEvent({
             delay: 16,
             loop: true,

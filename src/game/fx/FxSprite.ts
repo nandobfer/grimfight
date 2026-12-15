@@ -27,6 +27,7 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
     declare scene: Game
     target?: Creature
     frameIndexCallback?: number
+    lifetimeTimer?: Phaser.Time.TimerEvent
 
     constructor(scene: Game, x: number, y: number, sprite: string, scale: number, target?: Creature) {
         super(scene, x, y, sprite)
@@ -47,17 +48,26 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
         this.setPipeline("Light2D")
 
         this.target?.on("move", this.followCharacter, this)
-        EventBus.once("gamestate", (state: GameState) => {
-            if (state === "idle") {
-                this.cleanup()
-            }
-        })
+        EventBus.on("gamestate", this.onGameState, this)
 
         this.once("animationcomplete", () => {
             this.onAnimationComplete()
         })
 
         this.on("animationupdate", this.onAnimationUpdate, this)
+    }
+
+    onGameState(state: GameState) {
+        if (state === "idle") {
+            this.cleanup()
+        }
+    }
+
+    /** Guarantees the FX ends by itself even if its animation never completes. */
+    setMaxLifetime(maxLifetimeMs: number) {
+        this.lifetimeTimer?.remove(false)
+        this.lifetimeTimer = this.scene.time.delayedCall(maxLifetimeMs, () => this.cleanup())
+        return this
     }
 
     onAnimationComplete() {
@@ -143,6 +153,11 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
     }
 
     override destroy(fromScene = true): void {
+        EventBus.off("gamestate", this.onGameState, this)
+        if (this.lifetimeTimer) {
+            this.lifetimeTimer.remove(false)
+            this.lifetimeTimer = undefined
+        }
         // destroy any tracked colliders first
         if (this.colliders.length) {
             for (const c of this.colliders) {

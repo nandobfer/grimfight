@@ -82,6 +82,7 @@ export class PlayerTeam extends CreatureGroup {
                     child.setPosition(x, y)
                     child.body?.reset(x, y)
                     child.reset()
+                    child.onPlacementChange()
                     break outer
                 }
             }
@@ -244,6 +245,7 @@ export class PlayerTeam extends CreatureGroup {
                 character.boardX = center.x
                 character.boardY = center.y
                 character.reset()
+                character.onPlacementChange()
             }
         }
     }
@@ -265,6 +267,7 @@ export class PlayerTeam extends CreatureGroup {
                 character.setPosition(x, y)
                 character.body?.reset(x, y)
                 character.reset()
+                character.onPlacementChange()
                 return
             }
         }

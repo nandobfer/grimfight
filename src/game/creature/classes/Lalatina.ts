@@ -4,6 +4,7 @@ import { HolyShield } from "../../objects/Projectile/HolyShield"
 import { Game } from "../../scenes/Game"
 import { GuardianAura } from "../../systems/Aura/GuardianAura"
 import { PaladinAura } from "../../systems/Aura/PaladinAura"
+import { confirmedPlacement, PaladinPlacement, resolvePaladinAuraSync } from "../../systems/Aura/PaladinAuraSync"
 import { ProtectionAura } from "../../systems/Aura/ProtectionAura"
 import { SmiteAura } from "../../systems/Aura/SmiteAura"
 import { Character } from "../character/Character"
@@ -15,18 +16,12 @@ export class Lalatina extends Character {
     baseMaxHealth: number = 500
 
     abilityName: string = "Avenging Shield"
-    aura: PaladinAura
-    previousPlacement: "front" | "middle" | "back" | null = null
+    aura?: PaladinAura
 
     constructor(scene: Game, id: string) {
         super(scene, "lalatina", id)
 
-        // Listen for move events to detect placement changes
-        this.once("destroy", () => {
-            if (this.team && this.aura) {
-                this.team.removeAura(this.aura)
-            }
-        })
+        this.once("destroy", () => this.releaseAura(true))
     }
 
     override getAbilityDescription(): string {
@@ -82,7 +77,8 @@ Back - Guardian Aura: When an ally is healed, they gain a shield equal to part o
 
         try {
             const shield = new HolyShield(this.scene, this.x, this.y, this).fire(this.target)
-            const placement = this.getPlacement()
+            // the vow follows the aura confirmed for her starting row
+            const placement = this.aura?.placement ?? this.getConfirmedPlacement()
 
             switch (placement) {
                 case "front":
@@ -111,46 +107,92 @@ Back - Guardian Aura: When an ally is healed, they gain a shield equal to part o
     }
 
     override onPlacementChange() {
-        const currentPlacement = this.getPlacement()
-        if (currentPlacement) {
-            this.previousPlacement = currentPlacement
-            this.applyAura(currentPlacement)
+        this.syncAura()
+    }
+
+    /** Row band of the confirmed board cell (where she was dropped), ignoring combat movement. */
+    getConfirmedPlacement(): PaladinPlacement | null {
+        const grid = this.scene?.grid
+        if (!grid) return null
+
+        return confirmedPlacement(this.boardX, this.boardY, (boardX, boardY) => {
+            const cell = grid.worldToCell(boardX, boardY)
+            if (!cell) return null
+            const onPlayerSide = this.scene.playerTeam?.contains(this) ?? false
+            return grid.getBandForRow(cell.row, onPlayerSide ? "player" : "enemy")
+        })
+    }
+
+    /** Idempotent: only (re)creates the aura when the confirmed row changes or it is missing from the team. */
+    syncAura() {
+        if (!this.team || !this.scene) return
+
+        const decision = resolvePaladinAuraSync({
+            placement: this.getConfirmedPlacement(),
+            activePlacement: this.aura?.placement ?? null,
+            registeredInTeam: !!this.aura && this.team.auras.has(this.aura),
+            state: this.scene.state,
+        })
+
+        if (decision.kind === "keep") return
+
+        if (decision.kind === "remove") {
+            this.releaseAura(false)
+            this.team.refreshAllStats()
+            return
+        }
+
+        this.applyAura(decision.placement)
+    }
+
+    applyAura(placement: PaladinPlacement) {
+        if (!this.team) return
+
+        this.releaseAura(false)
+
+        const aura = this.createAura(placement)
+        this.aura = aura
+        this.team.addAura(aura)
+        this.team.refreshAllStats()
+        aura.announce(this.team.getChildren(false, true))
+    }
+
+    private createAura(placement: PaladinPlacement): PaladinAura {
+        switch (placement) {
+            case "front":
+                return new ProtectionAura(this)
+            case "middle":
+                return new SmiteAura(this)
+            case "back":
+                return new GuardianAura(this)
         }
     }
 
-    applyAura(placement: "front" | "middle" | "back") {
-        if (!this.team) return
+    /** Removes the owned aura (FX, listeners, team registration). On destroy, allies drop its bonuses too. */
+    private releaseAura(destroying: boolean) {
+        const aura = this.aura
+        if (!aura) return
 
-        if (this.aura) {
-            this.team.removeAura(this.aura)
-        }
+        this.aura = undefined
+        aura.dismissFx()
 
-        switch (placement) {
-            case "front":
-                this.aura = new ProtectionAura(this)
-                break
-            case "middle":
-                this.aura = new SmiteAura(this)
-                break
-            case "back":
-                this.aura = new GuardianAura(this)
-                break
-        }
+        const team = this.team
+        if (!team?.scene || !team.auras) return
 
-        // Only add the aura if it exists
-        if (this.aura) {
-            this.team.addAura(this.aura)
-            this.team.refreshAllStats()
+        team.removeAura(aura)
+
+        if (!destroying) return
+
+        const scene = this.scene
+        if (!scene?.sys?.isActive() || scene.isHydratingSavedRun) return
+
+        for (const ally of team.getChildren()) {
+            if (ally !== this && ally.active) ally.refreshStats()
         }
     }
 
     override refreshStats(): void {
         super.refreshStats()
-
-        // Check placement on first refresh if not set yet
-        if (!this.previousPlacement) {
-            this.onPlacementChange()
-        }
 
         this.gainMana(this.maxMana * 0.65)
     }
