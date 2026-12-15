@@ -65,6 +65,13 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
         return this
     }
 
+    /** Overlap tracked in `colliders`, so it is destroyed together with the effect. */
+    protected addOverlap(other: Phaser.Types.Physics.Arcade.ArcadeColliderType, callback: Phaser.Types.Physics.Arcade.ArcadePhysicsCallback) {
+        const collider = this.scene.physics.add.overlap(this, other, callback)
+        this.colliders.push(collider)
+        return collider
+    }
+
     onAnimationComplete() {
         this.cleanup()
     }
@@ -107,10 +114,9 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
     }
 
     cleanup() {
-        if (this.scene) {
-            this.target?.off("move", this.followCharacter, this)
-            this.off("animationupdate", this.onAnimationUpdate, this)
-        }
+        if (!this.scene) return
+        this.target?.off("move", this.followCharacter, this)
+        this.off("animationupdate", this.onAnimationUpdate, this)
         this.destroy(true)
     }
 
@@ -144,6 +150,7 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
 
     override destroy(fromScene = true): void {
         this.lifecycle.release()
+        this.target?.off("move", this.followCharacter, this)
         // destroy any tracked colliders first
         if (this.colliders.length) {
             for (const c of this.colliders) {
