@@ -47,17 +47,26 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
         this.setPipeline("Light2D")
 
         this.target?.on("move", this.followCharacter, this)
-        EventBus.once("gamestate", (state: GameState) => {
-            if (state === "idle") {
-                this.cleanup()
-            }
-        })
+        EventBus.on("gamestate", this.onGameState, this)
 
         this.once("animationcomplete", () => {
             this.onAnimationComplete()
         })
 
         this.on("animationupdate", this.onAnimationUpdate, this)
+    }
+
+    private onGameState(state: GameState) {
+        if (state === "idle") {
+            this.cleanup()
+        }
+    }
+
+    /** Overlap tracked in `colliders`, so it is destroyed together with the effect. */
+    protected addOverlap(other: Phaser.Types.Physics.Arcade.ArcadeColliderType, callback: Phaser.Types.Physics.Arcade.ArcadePhysicsCallback) {
+        const collider = this.scene.physics.add.overlap(this, other, callback)
+        this.colliders.push(collider)
+        return collider
     }
 
     onAnimationComplete() {
@@ -102,10 +111,9 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
     }
 
     cleanup() {
-        if (this.scene) {
-            this.target?.off("move", this.followCharacter, this)
-            this.off("animationupdate", this.onAnimationUpdate, this)
-        }
+        if (!this.scene) return
+        this.target?.off("move", this.followCharacter, this)
+        this.off("animationupdate", this.onAnimationUpdate, this)
         this.destroy(true)
     }
 
@@ -143,6 +151,8 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
     }
 
     override destroy(fromScene = true): void {
+        EventBus.off("gamestate", this.onGameState, this)
+        this.target?.off("move", this.followCharacter, this)
         // destroy any tracked colliders first
         if (this.colliders.length) {
             for (const c of this.colliders) {

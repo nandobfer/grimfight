@@ -26,6 +26,8 @@ Banguela é um personagem jogável registrado como `banguela`. Ele usa `Fireball
 
 Cada fireball da habilidade define seu próprio `onHit`, aplica dano de fogo via cálculo padrão de dano e destrói o projétil ao acertar. Os orbes entram no grupo de FX por rodada para limpeza junto ao combate.
 
+Cada orbe preparado tem um `Lifetime` próprio (`src/game/tools/Lifetime.ts`) que reúne o sprite do orbe com sua luz, o tween de rotação, o fireball ainda oculto e o timer de disparo. No momento do disparo, `resolveBanguelaOrbTarget` (`BanguelaOrbs.ts`, sem Phaser) exige Banguela ativo e alvo atual ativo: sem isso o orbe é liberado inteiro sem disparar. Com alvo válido, o fireball sai do `Lifetime` e passa a seguir o ciclo de `Projectile`, enquanto orbe, rotação e timer são liberados. A morte ou destruição de Banguela e qualquer mudança de estado da rodada (vitória, derrota, volta a `idle`) também liberam os orbes ainda não disparados; fireballs já disparados seguem normalmente.
+
 ### Barbarian
 Barbarian é um personagem jogável registrado como `grok`. Ele não usa mana para conjurar e opera com uma passiva de berserker que escala velocidade e attack speed conforme sua vida muda.
 
@@ -219,7 +221,7 @@ Durante a habilidade, Rukia trava mana, se move por tween entre alvos, aplica da
 ### Sorcerer
 Sorcerer é uma personagem jogável registrada como `jadis`. Ela usa `IceShard` no ataque básico e canaliza `Blizzard` no alvo atual.
 
-`castAbility` inicia channeling, cria o efeito de blizzard com os parâmetros atuais da classe e libera o estado de casting. `refreshStats` garante que mana e ataque não permaneçam travados após resets de round.
+`castAbility` inicia channeling, cria o efeito de blizzard com os parâmetros atuais da classe e libera o estado de casting. A própria `Blizzard` encerra o channeling do conjurador uma única vez quando termina, por qualquer caminho (expiração própria, fim de rodada ou destruição), mesmo sem ter atingido ninguém. `refreshStats` garante que mana e ataque não permaneçam travados após resets de round.
 
 ### Statikk
 Statikk é um personagem jogável registrado como `statikk`. Ele não usa mana para conjurar e conta ataques para periodicamente disparar uma corrente elétrica.

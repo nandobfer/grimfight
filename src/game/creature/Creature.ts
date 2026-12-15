@@ -15,6 +15,7 @@ import { RNG } from "../tools/RNG"
 import { Aura } from "../systems/Aura/Aura"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { calculateRageFromDamageTaken } from "./CreatureResources"
+import { Lifetime } from "../tools/Lifetime"
 
 export type Direction = "left" | "up" | "down" | "right"
 export type CreatureResourceType = "mana" | "rage" | "energy"
@@ -495,20 +496,36 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         return { x: this.x + Math.cos(ang) * r, y: this.y + Math.sin(ang) * r }
     }
 
-    addGlow(color: number, maxIntensity: number) {
-        this.auraGlow = this.postFX.addGlow(color, 1, 0)
-        this.auraGlow.outerStrength = 6
-        this.auraGlow.innerStrength = 2
+    private auraGlowLifetime?: Lifetime
 
-        this.scene.tweens.add({
-            targets: this.auraGlow,
-            outerStrength: { from: 1, to: maxIntensity },
-            innerStrength: { from: 1, to: maxIntensity },
-            duration: 1500,
-            yoyo: true,
-            repeat: -1,
-            ease: "Sine.easeInOut",
+    /** Pulsing aura glow whose FX and tween live exactly as long as the creature (or until replaced/removed). */
+    addGlow(color: number, maxIntensity: number) {
+        this.removeAuraGlow()
+
+        const glow = this.postFX.addGlow(color, 1, 0)
+        glow.outerStrength = 6
+        glow.innerStrength = 2
+        this.auraGlow = glow
+
+        const lifetime = new Lifetime()
+        lifetime.add(() => {
+            this.postFX?.remove(glow)
+            glow.destroy()
+            if (this.auraGlow === glow) this.auraGlow = undefined
         })
+        lifetime.addTween(
+            this.scene.tweens.add({
+                targets: glow,
+                outerStrength: { from: 1, to: maxIntensity },
+                innerStrength: { from: 1, to: maxIntensity },
+                duration: 1500,
+                yoyo: true,
+                repeat: -1,
+                ease: "Sine.easeInOut",
+            })
+        )
+        lifetime.bindTo(this, ["destroy"])
+        this.auraGlowLifetime = lifetime
     }
 
     private tempGlow?: Phaser.FX.Glow
@@ -560,7 +577,12 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     // }
 
     removeAuraGlow() {
-        this.auraGlow?.destroy()
+        if (this.auraGlowLifetime) {
+            this.auraGlowLifetime.dispose()
+            this.auraGlowLifetime = undefined
+        } else {
+            this.auraGlow?.destroy()
+        }
         this.auraGlow = undefined
     }
 
