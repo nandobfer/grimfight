@@ -130,12 +130,23 @@ export class Monster extends Creature {
     override equipItem(item: Item, fromThiefsGloves = false): Item | undefined {
         const equipped = super.equipItem(item, fromThiefsGloves)
         if (!equipped) {
-            item.sprite.destroy(true)
+            // Monster items are always created for the monster itself: a refused one
+            // has no other owner and is discarded.
+            if (!item.user) item.sprite.destroy(true)
             return undefined
         }
         equipped.removeDragHandlers()
         equipped.snapToCreature(this)
         return equipped
+    }
+
+    /** Monster items are never rearranged by the player. */
+    override requestEquip(_item: Item): Item | undefined {
+        return undefined
+    }
+
+    override requestUnequip(_item: Item): boolean {
+        return false
     }
 
     override unequipItem(item: Item, fromThiefsGloves = false): void {

@@ -372,10 +372,15 @@ export class Character extends Creature {
 
     override equipItem(item: Item, fromThiefsGloves = false): Item | undefined {
         const equipped = super.equipItem(item, fromThiefsGloves)
-        if (!fromThiefsGloves) {
-            if (equipped) this.scene.availableItems.delete(item)
-            else this.scene.availableItems.add(item, this.characterDeposit())
+
+        // A refused item stays with its owner (another character or the backpack).
+        // Only an item that belonged to nobody, like a saved item that no longer
+        // fits, falls back to the backpack.
+        const unowned = !item.user && !this.scene.availableItems.has(item) && !item.temporarySource
+        if (!equipped && !fromThiefsGloves && unowned) {
+            this.scene.availableItems.add(item, this.characterDeposit())
         }
+
         if (!this.scene.isHydratingSavedRun && !fromThiefsGloves) {
             this.team.saveCurrentCharacters()
             this.scene.saveProgress()

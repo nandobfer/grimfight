@@ -5,6 +5,7 @@ import { RNG } from "../../tools/RNG"
 import { ItemRegistry } from "./ItemRegistry"
 import { ITEM_DRAG_BORDER_DEPTH, ITEM_DRAG_DEPTH, ITEM_EQUIPPED_BORDER_DEPTH, ITEM_EQUIPPED_DEPTH } from "./InventoryDepths"
 import type { ItemDeposit } from "./ItemDeposit"
+import { ItemDragSession } from "./ItemDragSession"
 
 export interface PointerPosition {
     x: number
@@ -25,6 +26,7 @@ export class Item {
     private border: Phaser.GameObjects.Rectangle
     private preDrag?: { x: number; y: number }
     private emittingMerge = false
+    private readonly dragSession = new ItemDragSession()
 
     private big_scale = 0.34
     private equiped_scale = 0.17
@@ -47,7 +49,11 @@ export class Item {
     }
 
     static isThiefsGloves(item: Item) {
-        return item.key === "thiefsgloves"
+        return Item.isThiefsGlovesKey(item.key)
+    }
+
+    static isThiefsGlovesKey(key: string) {
+        return key === "thiefsgloves"
     }
 
     constructor(scene: Game, texture: string, dataOnly = false) {
@@ -209,7 +215,8 @@ export class Item {
         })
 
         this.sprite.on("dragstart", () => {
-            if (this.scene.state !== "idle") return
+            // Items cannot be rearranged during combat: the whole gesture is ignored.
+            if (!this.dragSession.begin(this.scene.state)) return
 
             this.showHoverBorder()
 
@@ -221,6 +228,8 @@ export class Item {
         })
 
         this.sprite.on("drag", (pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
+            if (!this.dragSession.isActive) return
+
             this.sprite.setPosition(dragX, dragY)
             this.updateBorder()
             this.handleCreatureOnPoint(pointer)
@@ -230,10 +239,25 @@ export class Item {
         })
 
         this.sprite.on("dragend", (pointer: Phaser.Input.Pointer) => {
+            // A cancelled touch (TOUCH_CANCEL) also ends the drag: it restores, never drops.
+            const outcome = this.dragSession.finish(this.scene.state, pointer.wasCanceled)
+            if (outcome === "ignore") return
+            if (outcome === "cancel") {
+                this.restoreAfterDrag()
+                return
+            }
+
             const character = this.handleCreatureOnPoint(pointer)
             if (character) {
-                character.equipItem(this)
+                const owned = character.requestEquip(this)
                 this.hideBorder()
+
+                // A refused item stays with its owner: back on its character, or
+                // flying back into the backpack it never left.
+                if (!owned) {
+                    if (this.user) this.restoreAfterDrag()
+                    else this.scene.availableItems.add(this, { from: { x: this.sprite.x, y: this.sprite.y } })
+                }
             } else {
                 // Items are never left loose on the board: return them to the
                 // backpack. Dropping straight onto the bag stores the item right away;
@@ -241,7 +265,7 @@ export class Item {
                 const droppedOnBag = this.scene.inventoryBag?.blocksPoint(pointer.worldX, pointer.worldY) ?? false
                 const deposit: ItemDeposit = droppedOnBag ? { animate: false } : { from: { x: this.sprite.x, y: this.sprite.y } }
 
-                this.user?.unequipItem(this, false, deposit)
+                this.user?.requestUnequip(this, deposit)
                 this.scene.availableItems.add(this, deposit)
                 this.scene.inventoryBag?.handleSlotDrop(this, pointer)
             }
@@ -280,6 +304,30 @@ export class Item {
         Item.resetTooltip()
     }
 
+    /**
+     * Aborts the drag in progress (the combat started mid-gesture): the item goes
+     * back to where it was and the release of the pointer is ignored.
+     */
+    cancelDrag() {
+        if (!this.dragSession.cancel()) return
+
+        this.restoreAfterDrag()
+    }
+
+    /** Puts the item back on its owner, or hidden in the backpack, after a drag. */
+    private restoreAfterDrag() {
+        this.resetTooltip()
+        this.hideBorder()
+
+        if (this.user) {
+            this.snapToCreature(this.user)
+        } else if (this.scene.availableItems.has(this)) {
+            this.store()
+        }
+
+        this.scene.inventoryBag?.presentItem(this)
+    }
+
     removeDragHandlers() {
         this.sprite.off("dragstart")
         this.sprite.off("drag")
@@ -310,6 +358,9 @@ export class Item {
             const pointerPosition: PointerPosition = this.scene.grid.pointerToClient(pointer)
             EventBus.emit("item-tooltip", mergeResult, pointerPosition)
             this.emittingMerge = true
+        } else if (this.emittingMerge) {
+            // This target would not combine: drop the preview left by the previous one.
+            this.resetTooltip()
         }
     }
 
