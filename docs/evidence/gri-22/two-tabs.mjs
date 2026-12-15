@@ -1,5 +1,5 @@
 // GRI-22 evidence: soak in tab A while tab B (same origin, shared localStorage) keeps playing.
-import { chromium } from "playwright"
+// Playwright is imported only for the browser run, so the offline modes work with plain node.
 import { mkdirSync, writeFileSync } from "node:fs"
 
 const URL = process.env.GF_URL ?? "http://127.0.0.1:7155/"
@@ -7,14 +7,22 @@ const OUT = process.env.GF_OUT ?? "/pw/two-tabs"
 const log = (...args) => console.log(new Date().toISOString(), ...args)
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** Every failed check as "scenario.check"; the run exits non-zero when this is not empty. */
+const REQUIRED_SCENARIOS = ["complete", "cancel"]
+const REQUIRED_CHECKS = ["storageKeepsTabBProgress", "hudShowsTabBProgress", "tabAWritesAgain", "tabAContinuesFromTabB"]
+
+/**
+ * Every failed check as "scenario.check"; the run exits non-zero when this is not empty.
+ * Each required check must be present and exactly true in both scenarios: a missing key
+ * fails like a false one, so an empty or partial `checks` object cannot pass.
+ */
 function failedChecks(result) {
-    return ["complete", "cancel"].flatMap((scenario) => {
-        const checks = result[scenario]?.checks
-        if (!checks) return [`${scenario}: scenario did not produce checks`]
-        return Object.entries(checks)
-            .filter(([, passed]) => passed !== true)
-            .map(([check]) => `${scenario}.${check}`)
+    return REQUIRED_SCENARIOS.flatMap((scenario) => {
+        const checks = result?.[scenario]?.checks
+        if (!checks || typeof checks !== "object") return [`${scenario}: scenario did not produce checks`]
+        return REQUIRED_CHECKS.flatMap((check) => {
+            if (!Object.hasOwn(checks, check)) return [`${scenario}.${check} (missing)`]
+            return checks[check] === true ? [] : [`${scenario}.${check}`]
+        })
     })
 }
 
@@ -34,6 +42,34 @@ if (process.env.GF_VERIFY_ONLY) {
     process.exit(0)
 }
 
+// GF_SELF_TEST=1: prove the offline verifier rejects incomplete or failing results.
+if (process.env.GF_SELF_TEST) {
+    const passing = Object.fromEntries(REQUIRED_SCENARIOS.map((scenario) => [scenario, { checks: Object.fromEntries(REQUIRED_CHECKS.map((check) => [check, true])) }]))
+    const variant = (mutate) => {
+        const copy = structuredClone(passing)
+        mutate(copy)
+        return copy
+    }
+    const cases = [
+        { name: "all required checks true", result: passing, expected: [] },
+        { name: "missing key", result: variant((r) => delete r.complete.checks.storageKeepsTabBProgress), expected: ["complete.storageKeepsTabBProgress (missing)"] },
+        { name: "false value", result: variant((r) => (r.cancel.checks.hudShowsTabBProgress = false)), expected: ["cancel.hudShowsTabBProgress"] },
+        { name: "truthy but not true", result: variant((r) => (r.complete.checks.tabAWritesAgain = "yes")), expected: ["complete.tabAWritesAgain"] },
+        {
+            name: "empty checks in both scenarios",
+            result: variant((r) => REQUIRED_SCENARIOS.forEach((scenario) => (r[scenario].checks = {}))),
+            expected: REQUIRED_SCENARIOS.flatMap((scenario) => REQUIRED_CHECKS.map((check) => `${scenario}.${check} (missing)`)),
+        },
+        { name: "missing scenario", result: variant((r) => delete r.cancel), expected: ["cancel: scenario did not produce checks"] },
+    ]
+    const broken = cases.filter(({ result, expected }) => JSON.stringify(failedChecks(result)) !== JSON.stringify(expected))
+    for (const { name } of broken) console.error(`self-test FAILED: ${name}`)
+    if (broken.length) process.exit(1)
+    log(`verifier self-test passed (${cases.length} cases)`)
+    process.exit(0)
+}
+
+const { chromium } = await import("playwright")
 mkdirSync(OUT, { recursive: true })
 const browser = await chromium.launch({ args: ["--disable-webgl", "--disable-3d-apis"] })
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
