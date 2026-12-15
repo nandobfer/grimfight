@@ -4,7 +4,7 @@ import { Close } from "@mui/icons-material"
 import { Game } from "../../game/scenes/Game"
 import type { MetricValue, PerformanceSnapshot } from "../../game/systems/Performance/PerformanceMetrics"
 import { defaultSoakConfig } from "../../game/systems/Performance/SoakRunner"
-import { downloadSoakReport, formatMetric, formatNumber, metricHint, MetricUnit } from "./performanceFormat"
+import { applyDeclaredRefreshRateInput, downloadSoakReport, formatMetric, formatNumber, metricHint, MetricUnit } from "./performanceFormat"
 import { useLastSoakReport, usePerformanceMonitorState, useSoakRunnerState } from "./usePerformanceTools"
 
 interface PerformancePanelProps {
@@ -43,17 +43,21 @@ const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title
 /** Lets the person measuring declare the monitor rate the budget and drops are measured against. */
 const ReferenceRateInput: React.FC<{ game: Game }> = ({ game }) => {
     const [value, setValue] = useState(() => (game.performanceMonitor.declaredReferenceHz ? String(game.performanceMonitor.declaredReferenceHz) : ""))
+    const [error, setError] = useState<string>()
     const apply = (next: string) => {
         setValue(next)
-        game.performanceMonitor.setDeclaredReferenceHz(next ? Number(next) : null)
+        const result = applyDeclaredRefreshRateInput(next, game.performanceMonitor)
+        setError(result.kind === "invalid" ? `not applied: ${result.reason}` : undefined)
     }
 
     return (
         <TextField
-            type="number"
             label="monitor Hz (empty = observed)"
             value={value}
-            onChange={(ev) => apply(ev.target.value.replace(/\D/g, ""))}
+            onChange={(ev) => apply(ev.target.value)}
+            error={Boolean(error)}
+            helperText={error}
+            slotProps={{ htmlInput: { inputMode: "decimal" } }}
             size="small"
             variant="standard"
         />

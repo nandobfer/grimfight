@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest"
 import { droppedFrameThresholdMs, frameBudgetMs } from "../../src/game/systems/Performance/FramePacing"
 import { FrameSampleBuffer } from "../../src/game/systems/Performance/FrameSampleBuffer"
 import { PhysicsRateController } from "../../src/game/systems/Performance/PhysicsRateController"
+import {
+    applyDeclaredRefreshRateInput,
+    MAX_DECLARED_REFRESH_HZ,
+    MIN_DECLARED_REFRESH_HZ,
+    parseDeclaredRefreshRate,
+} from "../../src/ui/DebugMenu/performanceFormat"
 import { defaultRefreshRateEstimatorOptions } from "../../src/game/systems/Performance/RefreshRateEstimator"
 import { measured, metricNumber, ResourceCounts } from "../../src/game/systems/Performance/PerformanceMetrics"
 import {
@@ -242,8 +248,55 @@ describe("PerformanceMonitor pacing", () => {
     it("lets the debug panel declare the monitor rate", async () => {
         const { readFileSync } = await import("node:fs")
         const panel = readFileSync("src/ui/DebugMenu/PerformancePanel.tsx", "utf8")
-        expect(panel).toContain("game.performanceMonitor.setDeclaredReferenceHz(")
+        // The field goes through the tested input path, with the whole text (no character stripping).
+        expect(panel).toContain("applyDeclaredRefreshRateInput(next, game.performanceMonitor)")
+        expect(panel).toContain("onChange={(ev) => apply(ev.target.value)}")
+        const input = panel.slice(panel.indexOf("const ReferenceRateInput"), panel.indexOf("const SnapshotView"))
+        expect(input).not.toContain("replace(")
         expect(panel).toContain("<ReferenceRateInput game={game} />")
+    })
+
+    describe("monitor Hz input", () => {
+        const reference = (text: string, monitor = makeMonitor({ refreshHz: null, referenceHz: null, physicsHz: 60 }).monitor) => {
+            const result = applyDeclaredRefreshRateInput(text, monitor)
+            return { result, monitor, pacing: monitor.capture().pacing }
+        }
+
+        it.each(["143.98", "143,98", " 143.98 "])("keeps the decimals of %j, so the budget matches the monitor", (text) => {
+            const { result, monitor, pacing } = reference(text)
+            expect(result).toEqual({ kind: "declared", hz: 143.98 })
+            expect(monitor.declaredReferenceHz).toBe(143.98)
+            expect(metricNumber(pacing.budget)).toBeCloseTo(frameBudgetMs(143.98))
+        })
+
+        it("a normal frame at the declared rate is not a drop", () => {
+            const { monitor, frame } = makeMonitor({ refreshHz: null, referenceHz: null, physicsHz: 60 })
+            monitor.enable()
+            applyDeclaredRefreshRateInput("143.98", monitor)
+            for (let index = 0; index < 10; index++) frame(frameBudgetMs(143.98))
+            expect(metricNumber(monitor.capture().pacing.droppedFrames)).toBe(0)
+        })
+
+        it.each(["14398", "143.98.1", "abc", "144hz", "-144", "0", "1e3"])("rejects %j and keeps the current reference", (text) => {
+            const { monitor } = makeMonitor({ refreshHz: null, referenceHz: null, physicsHz: 60 })
+            applyDeclaredRefreshRateInput("144", monitor)
+
+            const { result, pacing } = reference(text, monitor)
+            expect(result.kind).toBe("invalid")
+            expect(monitor.declaredReferenceHz).toBe(144)
+            expect(metricNumber(pacing.budget)).toBeCloseTo(frameBudgetMs(144))
+        })
+
+        it("accepts the whole range of real displays and clears to the observed reference when empty", () => {
+            expect(parseDeclaredRefreshRate(String(MIN_DECLARED_REFRESH_HZ)).kind).toBe("declared")
+            expect(parseDeclaredRefreshRate(String(MAX_DECLARED_REFRESH_HZ)).kind).toBe("declared")
+            expect(parseDeclaredRefreshRate(String(MAX_DECLARED_REFRESH_HZ + 1)).kind).toBe("invalid")
+
+            const { monitor } = makeMonitor({ refreshHz: null, referenceHz: null, physicsHz: 60 })
+            applyDeclaredRefreshRateInput("144", monitor)
+            expect(reference("", monitor).result).toEqual({ kind: "observed" })
+            expect(monitor.declaredReferenceHz).toBeNull()
+        })
     })
 
     it("shows the pacing rows in the debug panel", async () => {
