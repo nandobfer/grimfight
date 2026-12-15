@@ -2,6 +2,7 @@ import { Boot } from "./scenes/Boot"
 import { Game as MainGame } from "./scenes/Game"
 import { AUTO, CANVAS, Game } from "phaser"
 import { Preloader } from "./scenes/Preloader"
+import { DEFAULT_PHYSICS_HZ, gameFpsConfig } from "./systems/Performance/FramePacing"
 
 type ArcadeDebugBody = {
     debugShowBody?: boolean
@@ -80,6 +81,8 @@ const config: Phaser.Types.Core.GameConfig = {
     scene: [Boot, Preloader, MainGame],
     physics: {
         default: "arcade",
+        // Starting step only: the Game scene matches it to the measured display rate.
+        arcade: { fps: DEFAULT_PHYSICS_HZ },
     },
     input: {
         // activePointers: 3,
@@ -92,7 +95,8 @@ const config: Phaser.Types.Core.GameConfig = {
         autoCenter: Phaser.Scale.CENTER_BOTH,
     },
     render: { powerPreference: "high-performance", antialias: true },
-    fps: { target: 60, smoothStep: true },
+    // No frame limiter: rendering follows the display (see FramePacing).
+    fps: gameFpsConfig(),
 }
 
 const StartGame = (parent: string) => {

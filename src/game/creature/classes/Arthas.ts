@@ -108,7 +108,7 @@ export class Arthas extends Character {
                 case 1:
                     const damage = (this.attackDamage * 2 + this.abilityPower * 0.3) / 2
                     new FrostStrike(this, this.target, damage, 0.5)
-                    this.scene.time.delayedCall(500, () => {
+                    this.scene.scheduleRoundCall(500, () => {
                         if (this.target) new FrostStrike(this, this.target, damage, 0.5)
                     })
                     break

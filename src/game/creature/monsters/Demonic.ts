@@ -43,7 +43,7 @@ export class Demonic extends Monster {
         const enemies = this.scene.playerTeam.getChildren(true, true)
 
         for (let i = 1; i <= targets; i++) {
-            this.scene.time.delayedCall(i * 200, () => {
+            this.scene.scheduleRoundCall(i * 200, () => {
                 const target = RNG.pick(enemies)
                 if (!target || !this?.active) return
                 const fireball = new Fireball(this.scene, this.x, this.y, this)
