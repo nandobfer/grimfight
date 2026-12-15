@@ -68,25 +68,28 @@ export interface Recipe {
     result: string
 }
 
+/** Item class as registered: constructible, with its static display definition. */
+export type ItemClass = (new (scene: Game, texture: string, dataOnly?: boolean) => Item) & { readonly metadata?: ItemMetadata }
+
 // Create a character registry
 export class ItemRegistry {
-    private static componentRegistry: Map<string, new (scene: Game, texture: string, dataOnly?: boolean) => Item> = new Map()
-    private static completedRegistry: Map<string, new (scene: Game, texture: string, dataOnly?: boolean) => Item> = new Map()
-    private static artifactRegistry: Map<string, new (scene: Game, texture: string, dataOnly?: boolean) => Item> = new Map()
-    private static registry: Map<string, new (scene: Game, texture: string, dataOnly?: boolean) => Item> = new Map()
+    private static componentRegistry: Map<string, ItemClass> = new Map()
+    private static completedRegistry: Map<string, ItemClass> = new Map()
+    private static artifactRegistry: Map<string, ItemClass> = new Map()
+    private static registry: Map<string, ItemClass> = new Map()
     private static recipes: Recipe[] = []
     // Plain descriptive data per key; never holds a scene, sprite or item instance.
     private static metadataCache: Map<string, ItemMetadata> = new Map()
 
-    static registerArtifact(name: string, itemClass: new (scene: Game, texture: string) => Item) {
+    static registerArtifact(name: string, itemClass: ItemClass) {
         this.artifactRegistry.set(name, itemClass)
         this.registry.set(name, itemClass)
     }
-    static registerComponent(name: string, itemClass: new (scene: Game, texture: string) => Item) {
+    static registerComponent(name: string, itemClass: ItemClass) {
         this.componentRegistry.set(name, itemClass)
         this.registry.set(name, itemClass)
     }
-    static registerCompleted(name: string, itemClass: new (scene: Game, texture: string) => Item, components: [string, string]) {
+    static registerCompleted(name: string, itemClass: ItemClass, components: [string, string]) {
         this.completedRegistry.set(name, itemClass)
         this.registry.set(name, itemClass)
 
@@ -104,8 +107,8 @@ export class ItemRegistry {
 
     /**
      * Name and description of a registered item, for tooltips and merge previews.
-     * The data-only instance used to read the fields has no scene, sprite or
-     * listeners and is discarded; only a frozen plain copy is cached.
+     * Read from the class' static definition: no item is constructed, and only a
+     * frozen plain copy is cached.
      */
     static describe(name: string): ItemMetadata {
         const cached = this.metadataCache.get(name)
@@ -116,8 +119,11 @@ export class ItemRegistry {
             throw new Error(`Item class not found: ${name}`)
         }
 
-        // Data-only items never touch the scene, so none is handed to them here.
-        const metadata = toItemMetadata(new ItemClass(undefined as unknown as Game, name, true))
+        if (!ItemClass.metadata) {
+            throw new Error(`Item metadata not found: ${name}`)
+        }
+
+        const metadata = toItemMetadata(ItemClass.metadata)
         this.metadataCache.set(name, metadata)
         return metadata
     }

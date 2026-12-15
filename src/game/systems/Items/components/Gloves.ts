@@ -1,11 +1,14 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Gloves extends Item {
-    key = "gloves"
-    name = "Gloves"
-    descriptionLines = ["+10% critical chance"]
+    static override readonly metadata: ItemMetadata = {
+        key: "gloves",
+        name: "Gloves",
+        descriptionLines: ["+10% critical chance"],
+    }
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
         super(scene, "item-gloves", dataOnly)

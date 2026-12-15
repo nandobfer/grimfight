@@ -1,16 +1,19 @@
 import { Creature } from "../../../creature/Creature"
 import { Game, GameState } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Protectorsvow extends Item {
-    key = "protectorsvow"
-    name = "Protector's Vow"
-    descriptionLines = [
-        "+10% armor",
-        "+3 mana/s",
-        "Passive: Gains 20 mana at the start of combat",
-        "Passive: Gains a shield equal to 15% of health at the start of combat",
-    ]
+    static override readonly metadata: ItemMetadata = {
+        key: "protectorsvow",
+        name: "Protector's Vow",
+        descriptionLines: [
+            "+10% armor",
+            "+3 mana/s",
+            "Passive: Gains 20 mana at the start of combat",
+            "Passive: Gains a shield equal to 15% of health at the start of combat",
+        ],
+    }
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
         super(scene, "item-protectorsvow", dataOnly)

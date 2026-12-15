@@ -2,11 +2,14 @@ import type { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { applyThresholdUntargetable, cleanupThresholdUntargetable } from "../../Combat/ThresholdUntargetable"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Nightedge extends Item {
-    key = "nightedge"
-    name = "Night Edge"
-    descriptionLines = ["+15% AD", "+5% armor", "Passive: Upon falling to 60% health for the first time, becomes briefly untargetable"]
+    static override readonly metadata: ItemMetadata = {
+        key: "nightedge",
+        name: "Night Edge",
+        descriptionLines: ["+15% AD", "+5% armor", "Passive: Upon falling to 60% health for the first time, becomes briefly untargetable"],
+    }
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
         super(scene, "item-nightedge", dataOnly)

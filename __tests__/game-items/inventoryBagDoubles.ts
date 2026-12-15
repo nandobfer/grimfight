@@ -116,6 +116,8 @@ export interface FakeGameObject {
     children: FakeGameObject[]
     /** Drawing calls recorded on graphics doubles, in order. */
     calls: string[]
+    /** Arguments of every `strokeRoundedRect` call: x, y, width, height, radius. */
+    strokes: number[][]
     hitArea?: { width: number; height: number }
     texture?: { key: string }
     depth: number
@@ -148,7 +150,7 @@ export interface FakeGameObject {
     setText(text: string): FakeGameObject
     setTint(): FakeGameObject
     setVisible(visible: boolean): FakeGameObject
-    strokeRoundedRect(): FakeGameObject
+    strokeRoundedRect(...args: number[]): FakeGameObject
 }
 
 /** Minimal chainable Phaser game object double. */
@@ -174,6 +176,7 @@ export function fakeGameObject(kind: FakeKind, x = 0, y = 0): FakeGameObject {
         masks: [],
         children: [],
         calls: [],
+        strokes: [],
         add: (children: FakeGameObject | FakeGameObject[]) => {
             for (const child of Array.isArray(children) ? children : [children]) object.children.push(child)
             return object
@@ -258,8 +261,9 @@ export function fakeGameObject(kind: FakeKind, x = 0, y = 0): FakeGameObject {
             object.visible = value
             return object
         },
-        strokeRoundedRect: () => {
+        strokeRoundedRect: (...args: number[]) => {
             object.calls.push("strokeRoundedRect")
+            object.strokes.push(args)
             return object
         },
     }
@@ -276,6 +280,7 @@ export interface FakeItem {
     stored: boolean
     slotPosition?: { x: number; y: number; maxSize: number; depth: number }
     refreshDragFeedback: ReturnType<typeof vi.fn>
+    dropMergePreview: ReturnType<typeof vi.fn>
     moveToWorldLayer: ReturnType<typeof vi.fn>
 }
 
@@ -288,6 +293,7 @@ export function fakeItem(key: string, index: number, category: InventoryCategory
         border: fakeGameObject("rectangle"),
         stored: false,
         refreshDragFeedback: vi.fn(),
+        dropMergePreview: vi.fn(),
         moveToWorldLayer: vi.fn(),
     }
 
@@ -456,6 +462,13 @@ export function scrollThumb(created: FakeGameObject[]) {
     if (!thumb) throw new Error("InventoryBag did not create its scrollbar thumb")
 
     return thumb
+}
+
+export function panelContainer(created: FakeGameObject[]) {
+    const panel = created.find((object) => object.kind === "container")
+    if (!panel) throw new Error("InventoryBag did not create its panel container")
+
+    return panel
 }
 
 export function contentContainer(created: FakeGameObject[]) {

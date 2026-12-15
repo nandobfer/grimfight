@@ -10,6 +10,7 @@ import {
     VIEWPORT,
     type FakeItem,
     contentContainer,
+    panelContainer,
     createInventoryDouble,
     createSceneDouble,
     fakeItem,
@@ -153,6 +154,28 @@ describe("InventoryBag slot highlight", () => {
         bag.dispose()
     })
 
+    it("draws the outline exactly over the slot sprite, before and after scrolling", () => {
+        const items = components(16)
+        const { bag, created } = openBag(items)
+        const graphics = highlight(created)
+        const panel = panelContainer(created)
+        const content = contentContainer(created)
+        // Phaser renders a container child at the sum of every parent transform.
+        const renderedCentre = () => {
+            const [x, y, width, height] = graphics.strokes[graphics.strokes.length - 1]
+            return { worldX: panel.x + content.x + x + width / 2, worldY: panel.y + content.y + y + height / 2 }
+        }
+
+        bag.highlightSlot(asItem(items[2]))
+        expect(renderedCentre()).toEqual(slotPoint(items[2]))
+
+        bag.scrollBy(VIEWPORT.height)
+        bag.highlightSlot(asItem(items[15]))
+        expect(renderedCentre()).toEqual(slotPoint(items[15]))
+
+        bag.dispose()
+    })
+
     it("clears the outline when the target goes away or the panel closes", () => {
         const items = components(3)
         const { bag, created } = openBag(items)
@@ -216,17 +239,81 @@ describe("InventoryBag.handleSlotDrop", () => {
     })
 })
 
-describe("InventoryBag scrolling during a drag", () => {
+describe("InventoryBag active item drag", () => {
+    const pointer = asPointer({ worldX: 0, worldY: 0 })
+
     it("asks the dragged item to re-resolve its preview after the grid moved", () => {
         const items = components(16)
-        const { bag, emitInput, activePointer } = openBag(items)
+        const { bag, emitInput } = openBag(items)
 
-        emitInput("dragstart", activePointer, items[0].sprite)
+        emitInput("dragstart", pointer, items[0].sprite)
+        bag.beginItemDrag(asItem(items[0]), pointer)
         bag.scrollBy(VIEWPORT.height)
 
-        expect(items[0].refreshDragFeedback).toHaveBeenCalledWith(activePointer)
+        expect(items[0].refreshDragFeedback).toHaveBeenCalledWith(pointer)
         expect(items[1].refreshDragFeedback).not.toHaveBeenCalled()
 
         bag.dispose()
+    })
+
+    it("re-resolves the preview of a component dragged from a creature when the bag scrolls", () => {
+        const items = components(16)
+        const { bag } = openBag(items)
+        // Still equipped while dragged: it is not part of the bag inventory.
+        const equipped = fakeItem("component", 99)
+
+        bag.beginItemDrag(asItem(equipped), pointer)
+        bag.scrollBy(VIEWPORT.height)
+
+        expect(equipped.refreshDragFeedback).toHaveBeenCalledWith(pointer)
+
+        bag.dispose()
+    })
+
+    it("drops the recipe when the panel closes mid-drag, without another pointer move", () => {
+        const items = components(3)
+        const { bag } = openBag(items)
+
+        bag.beginItemDrag(asItem(items[0]), pointer)
+        bag.close()
+
+        expect(items[0].dropMergePreview).toHaveBeenCalledTimes(1)
+
+        bag.dispose()
+    })
+
+    it("drops the recipe when the pointer leaves the canvas mid-drag", () => {
+        const items = components(3)
+        const { bag, emitInput } = openBag(items)
+
+        bag.beginItemDrag(asItem(items[0]), pointer)
+        emitInput("gameout")
+        expect(items[0].dropMergePreview).toHaveBeenCalledTimes(1)
+
+        // Once the drag is over, leaving the canvas has nothing to drop.
+        bag.endItemDrag(asItem(items[0]))
+        emitInput("gameout")
+        expect(items[0].dropMergePreview).toHaveBeenCalledTimes(1)
+
+        bag.dispose()
+    })
+
+    it("tracks the drag owner and releases the canvas listener on dispose", () => {
+        const items = components(2)
+        const { bag, emitInput, listenerCount } = openBag(items)
+
+        expect(bag.isDraggingItem()).toBe(false)
+        bag.beginItemDrag(asItem(items[0]), pointer)
+        expect(bag.isDraggingItem()).toBe(true)
+        // Another item ending its own gesture does not release the owner.
+        bag.endItemDrag(asItem(items[1]))
+        expect(bag.isDraggingItem()).toBe(true)
+
+        bag.dispose()
+        emitInput("gameout")
+
+        expect(items[0].dropMergePreview).not.toHaveBeenCalled()
+        expect(listenerCount()).toBe(0)
+        expect(bag.isDraggingItem()).toBe(false)
     })
 })

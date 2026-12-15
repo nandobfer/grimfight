@@ -7,7 +7,9 @@
 
 Itens guardados usam `store`, que esconde o sprite e o mantém fora do board até serem equipados.
 
-Toda subclasse de item recebe `(scene, _texture?, dataOnly = false)` e repassa `dataOnly` ao `super`. Um item só de dados guarda a cena que recebeu (para o tooltip), mas não cria sprite, borda nem listeners; `smallImage` é ignorado quando não há sprite. As opções da bigorna e a leitura de metadados usam esse modo.
+Chave, nome e descrição de cada item ficam numa definição estática da classe (`static override readonly metadata: ItemMetadata`); o construtor de `Item` copia essa definição para a instância, então a mesma definição serve ao item real e às consultas de metadados.
+
+Toda subclasse de item recebe `(scene, _texture?, dataOnly = false)` e repassa `dataOnly` ao `super`. Um item só de dados guarda a cena que recebeu (para o tooltip), mas não cria sprite, borda nem listeners; `smallImage` é ignorado quando não há sprite. As opções da bigorna usam esse modo.
 
 A aparência do item é alterada só por métodos do próprio `Item`: `setDragFeedback` (solto ou encaixado numa criatura, idempotente e com um único tween de borda por vez), `moveToWorldLayer` (volta à camada de item equipado, sem máscara da bolsa), `store` e `showInSlot`.
 
@@ -25,7 +27,7 @@ A bolsa propriamente dita é desenhada em Phaser por `InventoryBag` (ver `aicont
 
 Receitas ficam exclusivamente no registry. O merge consulta os componentes equipados ou arrastados e cria o item resultante pelo registry, mantendo sprites antigos e tooltip limpos pelo fluxo de item e criatura.
 
-`ItemRegistry.describe(key)` devolve os metadados de um item (`ItemMetadata`: chave, nome e descrição) como objeto simples e congelado, guardado em cache por chave. A leitura usa uma instância só de dados que é descartada: o cache nunca guarda cena, sprite ou item. `combinationResultFor` resolve uma receita a partir das duas chaves, em qualquer ordem.
+`ItemRegistry.describe(key)` devolve os metadados de um item (`ItemMetadata`: chave, nome e descrição) como objeto simples e congelado, guardado em cache por chave. A leitura vem da definição estática da classe, sem construir nenhum item: o cache nunca guarda cena, sprite ou item. `combinationResultFor` resolve uma receita a partir das duas chaves, em qualquer ordem.
 
 `Item.getMergeResult` devolve esses metadados para o par de itens, e é a mesma consulta usada pela prévia sobre personagens (`Creature.getMergeResult`) e sobre slots da bolsa; a fusão real (`Creature.tryMerge`) cria o item completo pela chave do resultado.
 
@@ -48,6 +50,10 @@ Consulte `aicontext/game-items-artifacts.md` para o detalhamento aprofundado das
 O drag de item só deve alterar regra de jogo por intenção explícita do usuário. Durante drag, o item mostra tooltip próprio ou tooltip de resultado de merge, detecta criaturas em células do grid e reposiciona o sprite para preview de equipamento.
 
 Todo o feedback do arraste passa por `Item.refreshDragFeedback`. A bolsa aberta é resolvida primeiro: com o ponteiro sobre o painel, o item sai do encaixe de criatura e a prévia vem do slot visível sob o ponteiro; criaturas atrás do painel não são consideradas. Fora do painel vale a criatura da célula. O estado da prévia sobre a bolsa fica em `ItemMergePreview` (sem Phaser, com a combinação injetada), que informa quando o alvo ou o resultado mudam. A prévia e o destaque do slot são limpos no fim do arraste, ao destruir o sprite e sempre que o ponteiro deixa de estar sobre um par compatível.
+
+O item arrastado é o dono do tooltip: ele se registra na bolsa (`beginItemDrag`/`endItemDrag`, qualquer que seja a origem, bolsa ou criatura) e, enquanto o arraste dura, o hover comum dos itens (inclusive o do próprio item e o do item sob o ponteiro, que o Phaser entrega depois do `drag`) não troca nem limpa o tooltip. `dropMergePreview` descarta a receita e o tooltip sem esperar outro movimento.
+
+Um arraste cancelado pelo sistema (`pointer.wasCanceled`, como o `touchcancel`) não é um drop: nada é equipado, reordenado, guardado ou gravado; a prévia é descartada e o item volta à criatura que o segura ou ao seu slot.
 
 Ao equipar, a criatura assume o item e registra sync no evento de movimento. Ao desequipar, cleanup é executado, o usuário é removido e o listener de movimento é desligado.
 

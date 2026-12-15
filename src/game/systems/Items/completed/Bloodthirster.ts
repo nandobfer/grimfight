@@ -1,16 +1,19 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Bloodthirster extends Item {
-    key = "bloodthirster"
-    name = "Bloodthirster"
-    descriptionLines = [
-        "+20% AD",
-        "+5% armor",
-        "+20% life steal",
-        "Passive: Upon falling to 40% health for the first time, receives a shield for 25% of max health",
-    ]
+    static override readonly metadata: ItemMetadata = {
+        key: "bloodthirster",
+        name: "Bloodthirster",
+        descriptionLines: [
+            "+20% AD",
+            "+5% armor",
+            "+20% life steal",
+            "Passive: Upon falling to 40% health for the first time, receives a shield for 25% of max health",
+        ],
+    }
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
         super(scene, "item-bloodthirster", dataOnly)

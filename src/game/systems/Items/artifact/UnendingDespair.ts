@@ -2,15 +2,18 @@ import { Creature } from "../../../creature/Creature"
 import { DarkSlashFx } from "../../../fx/DarkSlashFx"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class UnendingDespair extends Item {
-    key = "unendingdespair"
-    name = "Unending Despair"
-    descriptionLines = [
-        "+30% max health",
-        "+20% armor",
-        "Passive: When a shield is broken, deal 150% of the total shield value as damage to nearby enemies.",
-    ]
+    static override readonly metadata: ItemMetadata = {
+        key: "unendingdespair",
+        name: "Unending Despair",
+        descriptionLines: [
+            "+30% max health",
+            "+20% armor",
+            "Passive: When a shield is broken, deal 150% of the total shield value as damage to nearby enemies.",
+        ],
+    }
 
     shieldValue = 0
 

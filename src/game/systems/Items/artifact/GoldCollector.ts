@@ -1,11 +1,14 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class GoldCollector extends Item {
-    key = "goldcollector"
-    name = "Gold Collector"
-    descriptionLines = ["+40% AD", "+40% crit chance", "Passive: Attacking an enemy under 10% health instantly kills them."]
+    static override readonly metadata: ItemMetadata = {
+        key: "goldcollector",
+        name: "Gold Collector",
+        descriptionLines: ["+40% AD", "+40% crit chance", "Passive: Attacking an enemy under 10% health instantly kills them."],
+    }
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
         super(scene, "item-goldcollector", dataOnly)

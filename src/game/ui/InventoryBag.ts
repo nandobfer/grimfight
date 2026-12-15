@@ -145,6 +145,9 @@ export class InventoryBag {
     // redrawn only when the target changes and masked with the rest of the content.
     private readonly highlightGraphics: Phaser.GameObjects.Graphics
     private highlighted?: Item
+    // Item drag in progress, whatever its origin (bag slot or a creature), with the
+    // pointer driving it: it owns the tooltip until the gesture ends.
+    private activeDrag?: { item: Item; pointer: Phaser.Input.Pointer }
     private readonly categoryLabels: Phaser.GameObjects.Text[] = []
     private readonly scrollTrack: Phaser.GameObjects.Rectangle
     private readonly scrollThumb: Phaser.GameObjects.Rectangle
@@ -177,6 +180,8 @@ export class InventoryBag {
     private readonly onInventoryChange = () => this.refresh()
     private readonly onDeposit = (deposit: InventoryDeposit) => this.flyToBag(deposit.item, deposit.from)
     private readonly onScenePointerUp = () => this.handlePointerUp()
+    // Leaving the canvas mid-drag sends no further `drag`: drop the recipe now.
+    private readonly onGameOut = () => this.activeDrag?.item.dropMergePreview()
     private readonly onSceneDragStart = (_pointer: Phaser.Input.Pointer, gameObject: Phaser.GameObjects.GameObject) => {
         this.dragged = true
         this.draggingSprite = gameObject
@@ -337,6 +342,15 @@ export class InventoryBag {
         return x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height
     }
 
+    /**
+     * World position of the content's top-left corner. `content` lives inside the
+     * panel container, so its own position is panel-local; sprites placed in slots
+     * and pointer hit tests need the world position instead.
+     */
+    private contentOrigin(): { x: number; y: number } {
+        return { x: this.panel.x + this.content.x, y: this.panel.y + this.content.y }
+    }
+
     private panelRect(): Rect {
         return { x: this.panel.x, y: this.panel.y, width: this.panelWidth, height: this.panelHeight }
     }
@@ -375,6 +389,7 @@ export class InventoryBag {
         this.scene.input.on("dragstart", this.onSceneDragStart)
         this.scene.input.on("dragend", this.onSceneDragEnd)
         this.scene.input.on("wheel", this.onWheel)
+        this.scene.input.on("gameout", this.onGameOut)
     }
 
     private handlePointerUp() {
@@ -404,6 +419,8 @@ export class InventoryBag {
 
         this.opened = false
         this.highlightSlot(undefined)
+        // Closing (e.g. entering combat) never leaves the dragged item's recipe behind.
+        this.activeDrag?.item.dropMergePreview()
         this.panel.setVisible(false)
         this.blocker.disableInteractive()
         this.scrollTrack.setVisible(false)
@@ -522,7 +539,8 @@ export class InventoryBag {
         if (this.disposed || !this.opened) return undefined
         if (!this.containsContentWindow(worldX, worldY)) return undefined
 
-        const cell = cellAt(worldX - this.content.x, worldY - this.content.y, this.layout, this.metrics)
+        const origin = this.contentOrigin()
+        const cell = cellAt(worldX - origin.x, worldY - origin.y, this.layout, this.metrics)
         if (!cell) return undefined
 
         return categoryIndexAt(this.layout, cell.row, cell.column)
@@ -575,19 +593,28 @@ export class InventoryBag {
         return undefined
     }
 
+    /** Called by `Item` when it starts being dragged, from the bag or from a creature. */
+    beginItemDrag(item: Item, pointer: Phaser.Input.Pointer) {
+        if (this.disposed) return
+
+        this.activeDrag = { item, pointer }
+    }
+
+    /** Called by `Item` when its drag ends, is canceled or its sprite is destroyed. */
+    endItemDrag(item: Item) {
+        if (this.activeDrag?.item === item) this.activeDrag = undefined
+    }
+
+    /** True while an item drag owns the pointer and the tooltip. */
+    isDraggingItem(): boolean {
+        return !this.disposed && this.activeDrag !== undefined
+    }
+
     /** Re-resolves the recipe preview of the dragged item after the grid moved under it. */
     private refreshDraggedItem() {
-        if (!this.draggingSprite) return
+        if (!this.activeDrag) return
 
-        const pointer = this.scene.input.activePointer
-        if (!pointer) return
-
-        for (const item of this.inventory) {
-            if (item.sprite !== this.draggingSprite) continue
-
-            item.refreshDragFeedback(pointer)
-            return
-        }
+        this.activeDrag.item.refreshDragFeedback(this.activeDrag.pointer)
     }
 
     /** Recomputes the grid for the current inventory and redraws the panel. */
@@ -665,7 +692,8 @@ export class InventoryBag {
         this.scrollTrack
             .setPosition(this.panelWidth - PANEL_PADDING - SCROLLBAR_WIDTH + 2, window.y)
             .setSize(SCROLLBAR_WIDTH, window.height)
-        this.content.setPosition(position.x + window.x, position.y + window.y - this.scroll)
+        // `content` is a child of `panel`: its position is panel-local.
+        this.content.setPosition(window.x, window.y - this.scroll)
     }
 
     private updateMask() {
@@ -723,6 +751,7 @@ export class InventoryBag {
     private placeItems(groups: Record<InventoryCategory, Item[]>) {
         const placed = new Set<Item>()
         const layout = this.layout
+        const origin = this.contentOrigin()
 
         if (this.opened) {
             for (const run of layout.runs) {
@@ -741,7 +770,7 @@ export class InventoryBag {
                         return
                     }
 
-                    item.showInSlot(this.content.x + rect.x + rect.width / 2, this.content.y + rect.y + rect.height / 2, SLOT_SIZE - SLOT_ICON_INSET, ITEM_SLOT_DEPTH)
+                    item.showInSlot(origin.x + rect.x + rect.width / 2, origin.y + rect.y + rect.height / 2, SLOT_SIZE - SLOT_ICON_INSET, ITEM_SLOT_DEPTH)
                     item.sprite.setMask(this.contentMask)
                 })
             }
@@ -811,7 +840,7 @@ export class InventoryBag {
     /** Moves the content container and the slotted items to the current offset. */
     private applyScroll() {
         const window = this.contentWindow()
-        this.content.setPosition(this.panel.x + window.x, this.panel.y + window.y - this.scroll)
+        this.content.setPosition(window.x, window.y - this.scroll)
 
         this.placeItems(this.inventory.snapshot())
         this.updateScrollbar()
@@ -834,6 +863,8 @@ export class InventoryBag {
         this.scene.input.off("dragstart", this.onSceneDragStart)
         this.scene.input.off("dragend", this.onSceneDragEnd)
         this.scene.input.off("wheel", this.onWheel)
+        this.scene.input.off("gameout", this.onGameOut)
+        this.activeDrag = undefined
 
         this.cancelFlights()
         this.highlighted = undefined

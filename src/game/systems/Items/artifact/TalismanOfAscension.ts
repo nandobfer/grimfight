@@ -2,18 +2,21 @@ import { Creature } from "../../../creature/Creature"
 import { MagicCircleFx } from "../../../fx/MagicCircleFx"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class TalismanOfAscension extends Item {
-    key = "talismanofascension"
-    name = "Talisman Of Ascension"
-    descriptionLines = [
-        "+20% max health",
-        "+20% AD",
-        "+20% AP",
-        "+20% attack speed",
-        "+20% crit chance",
-        "Passive: After 20 seconds in combat, triple this bonuses.",
-    ]
+    static override readonly metadata: ItemMetadata = {
+        key: "talismanofascension",
+        name: "Talisman Of Ascension",
+        descriptionLines: [
+            "+20% max health",
+            "+20% AD",
+            "+20% AP",
+            "+20% attack speed",
+            "+20% crit chance",
+            "Passive: After 20 seconds in combat, triple this bonuses.",
+        ],
+    }
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
         super(scene, "item-talismanofascension", dataOnly)

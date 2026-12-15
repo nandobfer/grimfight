@@ -34,6 +34,10 @@ Com a bolsa aberta, cada item guardado fica visível no seu slot usando a escala
 ### Prévia de receita nos slots
 Arrastar um componente sobre outro na bolsa mostra no tooltip o mesmo resultado de combinação mostrado sobre um personagem, vindo da mesma consulta de receitas do registry (como metadados, sem criar item). A prévia acompanha o alvo: passar para outro slot compatível troca o resultado na hora, inclusive entre itens do mesmo tipo e em slots que só ficaram visíveis depois da rolagem; rolar a bolsa durante o arraste faz o item reavaliar o slot sob o ponteiro.
 
+A bolsa guarda o arraste de item ativo (item e ponteiro, vindo da bolsa ou de uma criatura). Rolar a bolsa reavalia a prévia desse item; fechar o painel (inclusive ao entrar em combate) e o ponteiro sair do canvas (`gameout`, ouvido pela bolsa e removido no `dispose`) descartam a receita e o tooltip na hora, sem depender de outro movimento. Um arraste cancelado pelo sistema não reordena nem grava.
+
+O contêiner de conteúdo é filho do painel e usa posição local ao painel; a posição mundial do conteúdo (painel + conteúdo) é usada para posicionar os sprites dos slots e para o hit test, então slots, contorno e sprites ficam alinhados antes e depois da rolagem.
+
 Enquanto há receita, o slot alvo recebe um contorno desenhado por um único `Graphics` persistente dentro do conteúdo mascarado; ele é redesenhado só quando o alvo muda, limpo ao fechar o painel e destruído no `dispose`. Repetir o hover não cria sprites, bordas, tweens acumulados nem listeners. No próprio slot, em slot incompatível, em célula vazia, fora do painel e no fim do arraste não sobra receita nem contorno.
 
 Soltar na bolsa nunca combina: apenas reordena, sem consumir componentes. A nova ordem é gravada no progresso na hora (só quando a ordem muda), então recarregar a página logo depois mantém a ordem.
@@ -70,7 +74,9 @@ Os itens guardados são persistidos junto do progresso da run. O DTO `progress` 
 Os testes cobrem a resolução de slots, o destaque, a reordenação com gravação e a máquina de estados da prévia, mas o jogo não foi aberto no navegador nesta entrega. Falta conferir na prévia, em desktop largo e em retrato no celular:
 
 - espada sobre espada e depois sobre arco, inclusive depois de rolar a bolsa: o tooltip troca na hora e coincide com o mostrado sobre um personagem com o componente equipado;
-- passar pelo próprio slot, por um slot incompatível, por uma célula vazia, sair do painel e soltar fora do canvas: nenhuma receita ou contorno fica na tela;
+- passar pelo próprio slot, por um slot incompatível, por uma célula vazia, sair do painel, sair do canvas com o botão pressionado, fechar a bolsa com Espaço sem mover o mouse e soltar fora do canvas: nenhuma receita ou contorno fica na tela;
+- contorno e fundo dos slots alinhados com os sprites dos itens, antes e depois de rolar;
+- cancelamento de toque (celular) sobre um slot não muda a ordem;
 - personagem atrás do painel não é destacado nem recebe o item;
 - soltar no slot só reordena, sem consumir componentes, e recarregar a página logo depois mantém a ordem;
 - repetir o hover várias vezes não altera a contagem de objetos da cena (`scene.children.length`).

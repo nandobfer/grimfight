@@ -1,15 +1,18 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class ProwlersClaw extends Item {
-    key = "prowlersclaw"
-    name = "Prowler's Claw"
-    descriptionLines = [
-        "+30% AD",
-        "+35% crit damage multiplier",
-        "Passive: After killing an enemy, dashes to the most injured enemy and attack once for 100% AD damage.",
-    ]
+    static override readonly metadata: ItemMetadata = {
+        key: "prowlersclaw",
+        name: "Prowler's Claw",
+        descriptionLines: [
+            "+30% AD",
+            "+35% crit damage multiplier",
+            "Passive: After killing an enemy, dashes to the most injured enemy and attack once for 100% AD damage.",
+        ],
+    }
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
         super(scene, "item-prowlersclaw", dataOnly)

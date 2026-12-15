@@ -1,15 +1,18 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Steadfastheart extends Item {
-    key = "steadfastheart"
-    name = "Steadfast Heart"
-    descriptionLines = [
-        "+10% armor",
-        "+15% critical chance",
-        "Passive: When receiving damage, has a chance equivalent to critical hit chance to receive a shield equal to half the damage taken.",
-    ]
+    static override readonly metadata: ItemMetadata = {
+        key: "steadfastheart",
+        name: "Steadfast Heart",
+        descriptionLines: [
+            "+10% armor",
+            "+15% critical chance",
+            "Passive: When receiving damage, has a chance equivalent to critical hit chance to receive a shield equal to half the damage taken.",
+        ],
+    }
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
         super(scene, "item-steadfastheart", dataOnly)

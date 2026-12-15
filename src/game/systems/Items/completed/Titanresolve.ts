@@ -1,15 +1,18 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Titanresolve extends Item {
-    key = "titanresolve"
-    name = "Titan's Resolve"
-    descriptionLines = [
-    "+10% AS",
-    "+5% armor",
-    "Passive: Gains 1% AD and AP when receiving damage, stacking up to 25 times. At maximum stacks, gains 10% armor."
-]
+    static override readonly metadata: ItemMetadata = {
+        key: "titanresolve",
+        name: "Titan's Resolve",
+        descriptionLines: [
+            "+10% AS",
+            "+5% armor",
+            "Passive: Gains 1% AD and AP when receiving damage, stacking up to 25 times. At maximum stacks, gains 10% armor."
+        ],
+    }
     stacks = 0
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {

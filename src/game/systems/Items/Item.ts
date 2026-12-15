@@ -17,6 +17,13 @@ export interface PointerPosition {
 export type DragFeedback = "loose" | "snapped"
 
 export class Item {
+    /**
+     * Display definition of the item class (key, name, description). It is plain
+     * static data, so tooltips and merge previews read it without constructing an
+     * item, and every instance copies it in the constructor.
+     */
+    static readonly metadata?: ItemMetadata
+
     key: string
     name: string
     descriptionLines: string[]
@@ -51,6 +58,13 @@ export class Item {
     }
 
     constructor(scene: Game, texture: string, dataOnly = false) {
+        const definition = (new.target as typeof Item).metadata
+        if (definition) {
+            this.key = definition.key
+            this.name = definition.name
+            this.descriptionLines = [...definition.descriptionLines]
+        }
+
         // Data-only items (anvil choices, metadata reads) keep the scene they were
         // given for tooltips, but never create sprites, borders or listeners.
         this.scene = scene
@@ -160,6 +174,35 @@ export class Item {
     }
 
     /**
+     * Invalidates every recipe shown for this drag (slot highlight and tooltip)
+     * without waiting for another pointer move: used when the bag closes or the
+     * pointer leaves the game canvas mid-drag.
+     */
+    dropMergePreview() {
+        this.clearMergePreview()
+        this.resetTooltip()
+    }
+
+    /** True while some item drag owns the tooltip: regular hover stays quiet. */
+    private hoverSuspended(): boolean {
+        return this.scene.inventoryBag?.isDraggingItem() ?? false
+    }
+
+    /**
+     * A canceled gesture (e.g. `touchcancel`) is not a drop: nothing is equipped,
+     * reordered or saved, and the item goes back to where it was.
+     */
+    private cancelDrag() {
+        this.dropMergePreview()
+        this.dragFeedback = undefined
+
+        if (this.user) this.snapToCreature(this.user)
+        else this.hideBorder()
+
+        this.scene.inventoryBag?.presentItem(this)
+    }
+
+    /**
      * Single entry point for everything shown while the item is dragged. The open
      * backpack is resolved first and owns the pointer: creatures behind it are
      * never snapped to. Elsewhere, the creature under the pointer is used.
@@ -218,12 +261,18 @@ export class Item {
         this.scene.input.dragTimeThreshold = 40
 
         this.sprite.on("pointerover", (pointer: Phaser.Input.Pointer) => {
+            // During a drag the dragged item owns the tooltip; hovering the item
+            // under it (or itself) must not replace or clear the recipe.
+            if (this.hoverSuspended()) return
+
             this.showHoverBorder()
 
             this.emitTooltip(pointer)
         })
 
         this.sprite.on("pointerout", () => {
+            if (this.hoverSuspended()) return
+
             // Items only ever live in the backpack or equipped to a creature, so
             // leaving hover always hides the highlight border.
             this.hideBorder()
@@ -231,9 +280,10 @@ export class Item {
             this.resetTooltip()
         })
 
-        this.sprite.on("dragstart", () => {
+        this.sprite.on("dragstart", (pointer: Phaser.Input.Pointer) => {
             if (this.scene.state !== "idle") return
 
+            this.scene.inventoryBag?.beginItemDrag(this, pointer)
             this.showHoverBorder()
             this.dragFeedback = undefined
 
@@ -251,6 +301,13 @@ export class Item {
         })
 
         this.sprite.on("dragend", (pointer: Phaser.Input.Pointer) => {
+            this.scene.inventoryBag?.endItemDrag(this)
+
+            if (pointer.wasCanceled) {
+                this.cancelDrag()
+                return
+            }
+
             // Nothing previewed during the drag survives its end.
             this.clearMergePreview()
             this.dragFeedback = undefined
@@ -287,6 +344,7 @@ export class Item {
         })
 
         this.sprite.once("destroy", () => {
+            this.scene.inventoryBag?.endItemDrag(this)
             this.clearMergePreview()
             this.sprite.off("pointerover")
             this.sprite.off("pointerout")

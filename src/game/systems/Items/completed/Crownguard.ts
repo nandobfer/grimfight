@@ -1,11 +1,14 @@
 import { Creature } from "../../../creature/Creature"
 import { Game, GameState } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Crownguard extends Item {
-    key = "crownguard"
-    name = "Crown Guard"
-    descriptionLines = ["+15% AP", "+10% armor", "Passive: Starts combat with a shield equal to 200% AP"]
+    static override readonly metadata: ItemMetadata = {
+        key: "crownguard",
+        name: "Crown Guard",
+        descriptionLines: ["+15% AP", "+10% armor", "Passive: Starts combat with a shield equal to 200% AP"],
+    }
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
         super(scene, "item-crownguard", dataOnly)

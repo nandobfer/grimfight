@@ -1,11 +1,14 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class SeekersArmGuard extends Item {
-    key = "seekersarmguard"
-    name = "Seeker's Arm Guard"
-    descriptionLines = ["+30% AP", "+10% Armor", "Passive: Killing an enemy grants 20% AP and 7% armor."]
+    static override readonly metadata: ItemMetadata = {
+        key: "seekersarmguard",
+        name: "Seeker's Arm Guard",
+        descriptionLines: ["+30% AP", "+10% Armor", "Passive: Killing an enemy grants 20% AP and 7% armor."],
+    }
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
         super(scene, "item-seekersarmguard", dataOnly)

@@ -1,11 +1,14 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Guinsoo extends Item {
-    key = "guinsoo"
-    name = "Guinsoo's Rage Blade"
-    descriptionLines = ["+35% AS", "Passive: Gains 1% AS when attacking"]
+    static override readonly metadata: ItemMetadata = {
+        key: "guinsoo",
+        name: "Guinsoo's Rage Blade",
+        descriptionLines: ["+35% AS", "Passive: Gains 1% AS when attacking"],
+    }
     attackSpeedMultiplier = 0.01
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
