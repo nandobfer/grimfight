@@ -385,6 +385,8 @@ export class Character extends Creature {
         this.baseAbilityPower *= 1.5
         this.reset()
         this.emitSelf()
+        // The board limit follows the highest level on the board.
+        this.scene?.invalidateCharacterCount()
     }
 
     levelUpTo(quantity: number) {
@@ -395,6 +397,7 @@ export class Character extends Creature {
 
     override resetUi(): void {
         super.resetUi()
+        this.levelBadge?.invalidatePosition()
     }
 
     updateCharUi(): void {
