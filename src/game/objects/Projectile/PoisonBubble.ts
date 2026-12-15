@@ -5,6 +5,7 @@ import {
     LUCIO_POISON_BUBBLE_TICK_RATE_MS,
 } from "../../creature/classes/LucioPoisonBubble"
 import { Game } from "../../scenes/Game"
+import { combatDelta } from "../../systems/CombatClock"
 import { Dot } from "../StatusEffect/Dot"
 import { Projectile } from "./Projectile"
 
@@ -36,7 +37,8 @@ export class PoisonBubble extends Projectile {
     private lastTrailY = 0
     private hasSplashed = false
 
-    private readonly updateVisual = (_time: number, delta: number) => {
+    private readonly updateVisual = (_time: number, rawDelta: number) => {
+        const delta = combatDelta(this.scene, rawDelta)
         if (!this.active || !this.graphic.active || !this.trailGraphic.active) return
 
         this.elapsed += delta

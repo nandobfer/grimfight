@@ -13,6 +13,8 @@ Uma subclasse especializada que aplica modificadores diretos aos atributos base 
 *   **Dot (Damage over Time):** Acumula contagem conforme um tick rate. Ao estourar, executa rotina de cálculo de dano provindo do usuário lançador (`user.calculateDamage`) e aplica o dano contínuo marcando a fonte primária. Também expõe o dano bruto restante por helper puro para habilidades que interagem com potencial pendente de dano ao longo do tempo.
 *   **Hot (Heal over Time):** De forma análoga ao Dot, invoca um tick de cura periódica, respeitando tetos e limites, curando a entidade alvo e delegando visualização.
 
+O tempo dos status effects é o tempo de combate (`CombatClock`), entregue por `Creature.selfUpdate`. `StatusEffect.update` primeiro executa o trabalho periódico (`advance`) referente à parte do quadro que ainda cabe na vida do efeito e só depois expira, então o último pulso não se perde e nenhum pulso acontece após a expiração. Dot e Hot pulsam na aplicação e a cada período completo, via `consumePeriodicTicks` (`src/game/tools/PeriodicTicks.ts`): o resto do quadro é guardado para o próximo e um quadro longo (velocidade alta) entrega todos os pulsos que cobre. Assim a quantidade de pulsos depende só do tempo simulado, não da taxa de quadros nem da velocidade.
+
 ### Freeze
 Opera como uma `Condition` estrutural, assinalando o modificador específico de `frozen` na criatura, o que, por padrão nos sistemas de core, interrompe sua capacidade de caminhar, atacar e acumular manas.
 

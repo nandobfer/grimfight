@@ -1,4 +1,5 @@
 import type { DamageType } from "../../ui/DamageNumbers"
+import { consumePeriodicTicks } from "../../tools/PeriodicTicks"
 import { calculateRemainingDotDamage } from "./DotDamage"
 import { StatusEffect, type StatusEffectParams } from "./StatusEffect"
 
@@ -48,14 +49,12 @@ export class Dot extends StatusEffect {
         })
     }
 
-    override update(delta: number): void {
-        super.update(delta)
+    protected override advance(activeDeltaMs: number): void {
+        const { ticks, remainderMs } = consumePeriodicTicks(this.timeSinceLastTick, activeDeltaMs, this.tickRate)
+        this.timeSinceLastTick = remainderMs
 
-        this.timeSinceLastTick += delta
-
-        if (this.timeSinceLastTick >= this.tickRate) {
+        for (let i = 0; i < ticks; i++) {
             this.tick()
-            this.timeSinceLastTick = 0
         }
     }
 }

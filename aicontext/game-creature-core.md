@@ -54,7 +54,7 @@ Os locks também são respeitados por movimento, ataque, regeneração de mana e
 `heal` respeita criaturas inativas, limita a vida ao máximo, atualiza UI e emite evento quando existe fonte de cura. `gainShield` limita o shield ao máximo de vida, atualiza UI, registra cura de shield no damage chart quando aplicável e emite evento.
 
 ### Mana And Casting
-`gainMana` respeita `manaLocked`, atualiza UI e inicia conjuração quando a mana chega ao máximo e a criatura pode castar. `regenMana` converte delta de update em ganho de mana e não roda durante casting.
+`gainMana` respeita `manaLocked`, atualiza UI e inicia conjuração quando a mana chega ao máximo e a criatura pode castar. `regenMana` converte delta de update em ganho de mana (helper puro `calculateResourceRegen`) e não roda durante casting.
 
 `startCastingAbility` zera mana, atualiza UI, chama `castAbility` e só emite o evento de cast quando a habilidade não aborta explicitamente. Subclasses implementam a habilidade concreta sobrescrevendo `castAbility` e podem sinalizar abortos sem publicar gatilhos de traits.
 
@@ -89,6 +89,8 @@ Rage é abastecida por dano recebido enquanto a criatura está nesse modo. Energ
 
 ### Update Loop
 `update` ignora lógica de combate durante `idle`. Durante combate, mantém UI posicionada, busca novo alvo quando necessário, executa lógica com alvo e roda `selfUpdate`.
+
+O `time` e o `delta` recebidos por `update` são tempo de combate: `CreatureGroup.preUpdate` troca o delta bruto do Phaser pelo do `CombatClock` da cena, então regeneração, status effects, canalizações e acúmulos de período nos overrides acompanham a velocidade do jogo junto com timers, física e animações. Pulsos periódicos em overrides usam `consumePeriodicTicks` para não perder nem acumular pulsos conforme a taxa de quadros.
 
 O contrato central é manter regra de combate em `src/game`, preservar o ciclo `idle` e `fighting`, e evitar trabalho desnecessário ou vazamentos no loop de update.
 

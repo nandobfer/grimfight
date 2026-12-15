@@ -26,6 +26,17 @@ A leitura do cronometro e desenhada pela propria cena Phaser: o HUD acompanha o 
 
 O HUD e criado junto do controlador, atualizado durante o combate, ocultado fora dele e destruido no cleanup da cena. A cena nao recria o HUD a cada round.
 
+O cronometro conta tempo real de combate: recebe o delta do quadro sem a escala de velocidade, de modo que a velocidade manual de debug nao antecipa o overtime.
+
+### Combat Clock
+A cena e dona de um `CombatClock` (Phaser-free, em `src/game/systems/CombatClock.ts`), a unica fonte de tempo simulado das regras por quadro. No inicio de cada quadro, em `PRE_UPDATE`, a cena avanca o relogio com o mesmo delta suavizado que o Phaser entrega aos proprios sistemas, multiplicado pela velocidade efetiva. O relogio nao aplica limite proprio ao delta, para nao se separar dos timers e da fisica.
+
+`setGameSpeed` continua escalando timers da cena, fisica Arcade, tweens, animacoes e emissores de particulas pelo Phaser, e repassa a mesma velocidade ao relogio. A troca vale a partir do quadro seguinte para todos esses sistemas. Nada e escalado duas vezes: o que o Phaser ja escala continua com ele, e as regras que integram tempo por conta propria leem o relogio em vez do delta bruto.
+
+Leem o relogio: `CreatureGroup.preUpdate`, que repassa o tempo e o delta simulados a todas as criaturas e minions (regeneracao de recursos, status effects, canalizacoes e overrides de `update`), e os ouvintes de `update` de habilidades e efeitos, que ignoram o delta do Phaser e usam `combatDelta`/`combatNow`. Recargas e progressos medidos por instante usam `combatNow`, nunca `scene.time.now`, que e o relogio real do loop e continua andando durante a pausa.
+
+Com o jogo pausado nao ha quadro, entao o relogio nao avanca e nenhuma recarga, pulso ou expiracao consome tempo. O gerenciador de tweens pode avancar um pequeno passo de compensacao ao retomar, dentro da tolerancia de um quadro. O relogio e reiniciado ao recriar a cena e seu ouvinte e removido no shutdown ou destroy da cena, nao em `disposeSceneBindings`, porque as criaturas ainda atualizam ate a cena sair.
+
 ### Fast Victory Reward
 Vencer antes do tempo concede um bonus de ouro sobre a recompensa normal do floor. O calculo fica em helpers puros (`floorReward`), e `PlayerTeam.grantFloorReward` recebe se a vitoria foi rapida. Vidas extras de floors de boss, loot e a consolacao de derrota nao sao afetados pelo bonus.
 

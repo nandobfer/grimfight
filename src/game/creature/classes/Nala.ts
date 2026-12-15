@@ -1,6 +1,7 @@
 import { Arrow } from "../../objects/Projectile/Arrow"
 import { Dot } from "../../objects/StatusEffect/Dot"
 import { Game } from "../../scenes/Game"
+import { combatDelta } from "../../systems/CombatClock"
 import { EventBus } from "../../tools/EventBus"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
@@ -31,7 +32,7 @@ class NalaHomingSerpent {
             return
         }
 
-        this.elapsed += delta
+        this.elapsed += combatDelta(this.scene, delta)
 
         if (this.elapsed >= NALA_SERPENT_HOMING_DELAY_MS) {
             const target = this.getHomingTarget()

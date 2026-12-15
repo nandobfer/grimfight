@@ -29,13 +29,25 @@ export class StatusEffect {
         }
     }
 
+    /**
+     * Advance the effect by the combat (simulated) delta of the frame. Periodic work for
+     * the part of the frame that still fits in the effect's lifetime runs first, so the
+     * final pulse is never lost; the expiration comes after it.
+     */
     update(delta: number) {
-        this.totalTimePassed += delta
+        const safeDelta = Number.isFinite(delta) && delta > 0 ? delta : 0
+        const activeDelta = Math.max(0, Math.min(safeDelta, this.duration - this.totalTimePassed))
+
+        this.totalTimePassed += safeDelta
+        this.advance(activeDelta)
+
         if (this.totalTimePassed >= this.duration) {
             this.expire()
-            return
         }
     }
+
+    /** Periodic work over the part of the frame that still fits in the effect's lifetime. */
+    protected advance(_activeDeltaMs: number): void {}
 
     expire() {
         this.target.statusEffects.delete(this)

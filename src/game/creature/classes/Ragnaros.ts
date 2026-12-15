@@ -1,11 +1,12 @@
 import { Game } from "../../scenes/Game"
+import { combatNow } from "../../systems/CombatClock"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import {
     calculateRagnarosLavaRetaliationDamage,
     getRagnarosLavaConePoints,
     isPointInsideRagnarosLavaCone,
-    RAGNAROS_LAVA_RETALIATION_COOLDOWN_MS,
+    isRagnarosLavaRetaliationReady,
     RAGNAROS_LAVA_RETALIATION_FX_DURATION_MS,
     RAGNAROS_LAVA_RETALIATION_RANGE,
 } from "./RagnarosLavaRetaliation"
@@ -75,8 +76,9 @@ Cada erupção conta como uma conjuração contra o atacante, ativando Incendiar
         if (!this.active || !attacker?.active || !attacker.canBeTargeted) return
         if (this.scene.state !== "fighting") return
 
-        const now = this.scene.time.now
-        if (now - this.lastLavaRetaliationAt < RAGNAROS_LAVA_RETALIATION_COOLDOWN_MS) return
+        // Combat time: the cooldown follows the game speed and does not run during a pause.
+        const now = combatNow(this.scene, this.scene.time.now)
+        if (!isRagnarosLavaRetaliationReady(now, this.lastLavaRetaliationAt)) return
 
         this.lastLavaRetaliationAt = now
         this.triggerCastAgainst(attacker)

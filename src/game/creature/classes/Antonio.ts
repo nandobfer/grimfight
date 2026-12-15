@@ -1,4 +1,5 @@
 import { Game } from "../../scenes/Game"
+import { consumePeriodicTicks } from "../../tools/PeriodicTicks"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import {
@@ -72,11 +73,12 @@ class AntonioAntling {
         this.x += Math.cos(this.angle) * step
         this.y += Math.sin(this.angle) * step
 
-        this.tickElapsed += delta
-        if (this.tickElapsed >= ANTONIO_ANT_TICK_RATE_MS) {
-            this.tickElapsed %= ANTONIO_ANT_TICK_RATE_MS
+        const { ticks, remainderMs } = consumePeriodicTicks(this.tickElapsed, delta, ANTONIO_ANT_TICK_RATE_MS)
+        this.tickElapsed = remainderMs
+        for (let pulse = 0; pulse < ticks && !this.cleaned; pulse++) {
             this.tick()
         }
+        if (this.cleaned) return
 
         this.draw()
     }

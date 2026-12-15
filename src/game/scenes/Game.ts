@@ -35,6 +35,7 @@ import { Tavern } from "../systems/Tavern"
 import { ArtifactAndCompletedAnvilAugment } from "../systems/Augment/ArtifactAndCompletedAnvilAugment"
 import { BattleTimer, BattleTimerSnapshot, defaultBattleTimerOptions } from "../systems/BattleTimer"
 import { BattleTimerHud } from "../ui/BattleTimerHud"
+import { CombatClock } from "../systems/CombatClock"
 import { PhysicsTimingDispatcher } from "../systems/Performance/PhysicsTimingDispatcher"
 import { PerformanceMonitor } from "../systems/Performance/PerformanceMonitor"
 import { createGamePerformanceHost } from "../systems/Performance/GamePerformanceProbe"
@@ -90,6 +91,8 @@ export class Game extends Scene {
 
     battleTimer: BattleTimer
     battleTimerHud: BattleTimerHud
+    /** Simulated time every per-frame game rule reads (see CombatClock). */
+    combatClock = new CombatClock()
     private manualGameSpeed = 1
     private fastVictory = false
 
@@ -147,6 +150,7 @@ export class Game extends Scene {
         this.sceneBindingsDisposed = false
         // Must run before any game listener is registered so physics keeps its place in the loop.
         this.installPhysicsTiming()
+        this.installCombatClock()
         this.resetRuntimeRunState()
         this.camera = this.cameras.main
 
@@ -161,6 +165,8 @@ export class Game extends Scene {
         this.tavern = new Tavern(this)
         this.battleTimer = new BattleTimer(defaultBattleTimerOptions)
         this.battleTimerHud = new BattleTimerHud(this)
+        // Fresh timing systems after a restart start in sync with the current speed.
+        this.applyGameSpeed()
         this.performanceMonitor = new PerformanceMonitor(createGamePerformanceHost(this, this.physicsTiming))
         this.soakRunner = new SoakRunner(new GameSoakPort(this))
         this.soakSession = undefined
@@ -281,6 +287,30 @@ export class Game extends Scene {
         dispatcher.bindLifecycle(this.sys.events, () => {
             if (this.physicsTiming === dispatcher) this.physicsTiming = undefined
         })
+    }
+
+    /**
+     * Advances the combat clock at the start of every frame, before groups, physics and
+     * update listeners read it. Removed only when the scene really goes away (like the
+     * physics dispatcher): disposeSceneBindings runs a few frames early when quitting and
+     * the creatures still update until then.
+     */
+    private installCombatClock() {
+        this.combatClock.reset()
+
+        const events = this.sys.events
+        const advance = (_time: number, delta: number) => {
+            this.combatClock.advance(delta)
+        }
+        const uninstall = () => {
+            events.off(Phaser.Scenes.Events.PRE_UPDATE, advance)
+            events.off(Phaser.Scenes.Events.SHUTDOWN, uninstall)
+            events.off(Phaser.Scenes.Events.DESTROY, uninstall)
+        }
+
+        events.on(Phaser.Scenes.Events.PRE_UPDATE, advance)
+        events.once(Phaser.Scenes.Events.SHUTDOWN, uninstall)
+        events.once(Phaser.Scenes.Events.DESTROY, uninstall)
     }
 
     private hasLivePlayerTeam() {
@@ -1103,14 +1133,18 @@ export class Game extends Scene {
     setGameSpeed(factor: number) {
         const safeFactor = Number.isFinite(factor) && factor > 0 ? factor : 1
 
+        // Phaser scales its own timers, physics, tweens and animations; the combat clock
+        // scales the per-frame rules (regen, status effects, channels, pulses). Nothing is
+        // scaled twice: rules read the clock instead of the raw frame delta.
         this.time.timeScale = safeFactor
         this.physics.world.timeScale = 1 / safeFactor
         this.tweens.timeScale = safeFactor
         // Global animation scale also covers creatures and FX created after the change.
         this.anims.globalTimeScale = safeFactor
+        this.combatClock.setSpeed(safeFactor)
 
         this.children.list.forEach((child) => {
-            if (child.type === "ParticleEmitterManager") {
+            if (child.type === "ParticleEmitter") {
                 ;(child as Phaser.GameObjects.Particles.ParticleEmitter).timeScale = safeFactor
             }
         })

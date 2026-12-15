@@ -2,8 +2,11 @@
  * Minimal Phaser stand-in for flow tests that instantiate real game classes in Node.
  * It tracks the resources the lifecycle fixes care about (tweens, lights, colliders, timers,
  * scene update listeners) and drives a scene clock scaled like `Game.setGameSpeed`, while
- * frame updates receive the raw delta, matching Phaser's scene update loop.
+ * frame updates receive the raw delta, matching Phaser's scene update loop. Game rules read
+ * the combat (simulated) time from `combatClock`, advanced at the start of every frame.
  */
+
+import { CombatClock } from "../../src/game/systems/CombatClock"
 
 type Listener = { fn: (...args: any[]) => unknown; context?: unknown; once: boolean }
 
@@ -374,15 +377,26 @@ export class FakeScene {
         },
     }
 
-    /** Mirrors `Game.setGameSpeed`: the scene clock and tweens speed up, frame deltas stay raw. */
+    /** Same combat clock the Game scene owns: per-frame rules read it instead of the raw delta. */
+    readonly combatClock = new CombatClock()
+
+    /**
+     * Mirrors `Game.setGameSpeed`: the scene clock, tweens and the combat clock speed up;
+     * the delta handed to scene listeners stays raw, as in Phaser.
+     */
     setGameSpeed(factor: number) {
         this.time.timeScale = factor
         this.tweens.timeScale = factor
         this.world.timeScale = 1 / factor
+        this.combatClock.setSpeed(factor)
     }
 
-    /** One frame: scaled timers fire, then scene `update` listeners receive the raw delta. */
+    /**
+     * One frame: the combat clock advances first (Game does it on PRE_UPDATE), scaled timers
+     * fire, then scene `update` listeners receive Phaser's raw delta.
+     */
     frame(rawDelta: number) {
+        this.combatClock.advance(rawDelta)
         this.time.advance(rawDelta * this.time.timeScale)
         this.events.emit("update", this.time.now, rawDelta)
     }

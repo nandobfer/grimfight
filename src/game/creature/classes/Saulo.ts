@@ -1,6 +1,8 @@
 import { Dot } from "../../objects/StatusEffect/Dot"
 import { Hot } from "../../objects/StatusEffect/Hot"
 import { Game } from "../../scenes/Game"
+import { combatDelta, combatNow } from "../../systems/CombatClock"
+import { consumePeriodicTicks } from "../../tools/PeriodicTicks"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import {
@@ -79,9 +81,10 @@ export class Saulo extends Character {
             return
         }
 
-        this.gasDamageElapsed += delta
-        this.updateGasClouds(time, delta)
-        this.applyGasDamage()
+        // Scene listeners receive Phaser's raw frame delta; the clouds age in combat time.
+        const combatFrameDelta = combatDelta(this.scene, delta)
+        this.updateGasClouds(combatNow(this.scene, time), combatFrameDelta)
+        this.applyGasDamage(combatFrameDelta)
     }
 
     constructor(scene: Game, id: string) {
@@ -511,7 +514,7 @@ Ao conjurar [primary.main:${this.abilityName}], Saulo cura a si mesmo em [succes
             !this.lastGasPosition || Phaser.Math.Distance.Between(this.x, this.y, this.lastGasPosition.x, this.lastGasPosition.y) >= SAULO_GAS_EMIT_DISTANCE
         if (!movedEnough && this.gasClouds.length > 0) return
 
-        this.gasEmitElapsed = 0
+        this.gasEmitElapsed %= SAULO_GAS_EMIT_INTERVAL_MS
         this.lastGasPosition = { x: this.x, y: this.y }
         this.createGasCloud(this.x, this.y)
     }
@@ -552,9 +555,16 @@ Ao conjurar [primary.main:${this.abilityName}], Saulo cura a si mesmo em [succes
         cloud.graphic.fillCircle(cloud.x + Math.sin(time * 0.011 + cloud.seed) * 10, cloud.y - 10, 4 + pulse * 3)
     }
 
-    private applyGasDamage(): void {
-        if (this.gasDamageElapsed < SAULO_GAS_DOT_TICK_RATE_MS) return
-        this.gasDamageElapsed %= SAULO_GAS_DOT_TICK_RATE_MS
+    private applyGasDamage(delta: number): void {
+        const { ticks, remainderMs } = consumePeriodicTicks(this.gasDamageElapsed, delta, SAULO_GAS_DOT_TICK_RATE_MS)
+        this.gasDamageElapsed = remainderMs
+
+        for (let pulse = 0; pulse < ticks; pulse++) {
+            this.applyGasPulse()
+        }
+    }
+
+    private applyGasPulse(): void {
         if (this.gasClouds.length === 0) return
 
         for (const enemy of this.getValidEnemies()) {
