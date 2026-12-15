@@ -16,16 +16,19 @@ vi.mock("../../src/game/objects/StatusEffect/Freeze", () => ({
         }
     },
 }))
+// Floor generation is outside this flow; the next floor is built empty so the round resolution runs for real.
+vi.mock("../../src/game/tools/Encounter", () => ({ generateEncounter: () => ({ monsters: [], isBoss: false }) }))
 
 // The creature, item and monster registries import each other; load them in an order that resolves the cycles.
 const { Banguela } = await import("../../src/game/creature/classes/Banguela")
 await import("../../src/game/systems/Items/ItemRegistry")
 await import("../../src/game/creature/monsters/MonsterRegistry")
 const { EventBus } = await import("../../src/game/tools/EventBus")
-const { Blizzard } = await import("../../src/game/fx/Blizzard")
+const { Blizzard, BLIZZARD_DOT_TICK_RATE_MS } = await import("../../src/game/fx/Blizzard")
+const { Game } = await import("../../src/game/scenes/Game")
 const { Dot } = await import("../../src/game/objects/StatusEffect/Dot")
 const { Monster } = await import("../../src/game/creature/monsters/Monster")
-const { defaultBattleTimerOptions } = await import("../../src/game/systems/BattleTimer")
+const { BattleTimer, defaultBattleTimerOptions } = await import("../../src/game/systems/BattleTimer")
 
 const FRAME_MS = 16
 const OVERTIME = defaultBattleTimerOptions.overtimeSpeedMultiplier
@@ -71,9 +74,13 @@ function runFor(scene: FakeScene, units: FakeUnit[], rawMs: number) {
     for (let elapsed = 0; elapsed < rawMs; elapsed += FRAME_MS) frame(scene, units)
 }
 
-function createBlizzardScenario(speed: number) {
+/** Values the scenario hands to the Blizzard constructor (test fixtures, not game balance). */
+const BLIZZARD_CONFIG = { tickDamage: 10, scale: 1, damageDuration: 900, freezeDuration: 300 }
+
+function createBlizzardScenario(speed: number, prepare?: (scene: FakeScene) => void) {
     const scene = new FakeScene()
     scene.setGameSpeed(speed)
+    prepare?.(scene)
     const enemies = createTeam()
     const target = Object.assign(new FakeUnit(scene), { team: enemies })
     const summon = new FakeUnit(scene)
@@ -88,10 +95,56 @@ function createBlizzardScenario(speed: number) {
 
     const baseline = scene.snapshot()
     const gameStateListeners = EventBus.listenerCount("gamestate")
-    const damageDuration = 900
-    const blizzard = new Blizzard(caster as never, target as never, 10, 1, damageDuration, 300)
+    const { tickDamage, scale, damageDuration, freezeDuration } = BLIZZARD_CONFIG
+    const blizzard = new Blizzard(caster as never, target as never, tickDamage, scale, damageDuration, freezeDuration)
 
     return { scene, enemies, target, summon, caster, blizzard, baseline, gameStateListeners, damageDuration }
+}
+
+/**
+ * A real Game scene instance (prototype and round-resolution methods untouched) wired to the fake scene systems.
+ * Only collaborators outside the round flow are doubles: the teams' rewards and persistence.
+ */
+function createGame(scene: FakeScene, enemies: FakeGroup, outcome: "victory" | "defeat") {
+    const game = Object.create(Game.prototype) as InstanceType<typeof Game>
+    const enemyTeam = Object.assign(enemies, {
+        augments: new Map(),
+        isWiped: () => outcome === "victory",
+        reset: vi.fn(),
+    })
+    const playerTeam = {
+        augments: new Map(),
+        isWiped: () => outcome === "defeat",
+        reset: vi.fn(),
+        grantFloorReward: vi.fn(),
+        grantDefeatConsolation: vi.fn(),
+    }
+
+    Object.assign(game, {
+        state: "fighting",
+        floor: 2,
+        playerLives: 3,
+        endingRound: false,
+        fastVictory: false,
+        manualGameSpeed: 1,
+        claimedItemChoiceFloors: new Set<number>(),
+        battleTimer: new BattleTimer(),
+        battleTimerHud: { update: () => undefined },
+        grid: { updateCharacterCount: () => undefined },
+        anims: { globalTimeScale: 1 },
+        children: { list: [] },
+        time: scene.time,
+        tweens: scene.tweens,
+        physics: scene.physics,
+        events: scene.events,
+        perRoundFx: scene.perRoundFx,
+        projectiles: scene.projectiles,
+        enemyTeam,
+        playerTeam,
+        saveProgress: vi.fn(),
+    })
+
+    return game as InstanceType<typeof Game> & { playerTeam: typeof playerTeam }
 }
 
 beforeEach(() => {
@@ -100,19 +153,21 @@ beforeEach(() => {
     EventBus.removeAllListeners("gamestate")
 })
 
-type DotLike = InstanceType<typeof Dot>
-
-/** Damage the same Dot deals when it runs its full course on its own, as the reference for "damage unchanged". */
-function referenceDotDamage(scene: FakeScene, dot: DotLike) {
+/**
+ * Damage a cold Dot built from the scenario configuration deals over its full course: the tick damage and
+ * duration handed to the Blizzard and the storm's tick interval. Nothing is copied from the Dot the storm produced,
+ * so any change to the damage the storm passes on shows up as a mismatch.
+ */
+function expectedStormDamage(scene: FakeScene) {
     const unit = new FakeUnit(scene)
     const reference = new Dot({
-        abilityName: dot.abilityName,
-        damageType: dot.damageType,
-        duration: dot.duration,
+        abilityName: "reference",
+        damageType: "cold",
+        duration: BLIZZARD_CONFIG.damageDuration,
         target: unit as never,
-        tickDamage: dot.tickDamage,
-        tickRate: dot.tickRate,
-        user: dot.user,
+        tickDamage: BLIZZARD_CONFIG.tickDamage,
+        tickRate: BLIZZARD_DOT_TICK_RATE_MS,
+        user: { calculateDamage: (value: number) => ({ value, crit: false }) } as never,
     })
     reference.start()
     for (let guard = 0; unit.statusEffects.size > 0 && guard < 10_000; guard++) reference.update(FRAME_MS)
@@ -147,14 +202,14 @@ describe("Blizzard lifecycle", () => {
             scene.world.overlap(enemies, target)
             scene.world.overlap(enemies.minions, summon)
 
-            expect(freezes.map((freeze) => freeze.target)).toEqual([target, summon])
-            const [targetDot] = [...target.statusEffects]
-            const [summonDot] = [...summon.statusEffects]
+            expect(freezes).toEqual([
+                { target, duration: BLIZZARD_CONFIG.freezeDuration },
+                { target: summon, duration: BLIZZARD_CONFIG.freezeDuration },
+            ])
             expect(target.statusEffects.size).toBe(1)
             expect(summon.statusEffects.size).toBe(1)
-            const expectedTargetDamage = referenceDotDamage(scene, targetDot as unknown as DotLike)
-            const expectedSummonDamage = referenceDotDamage(scene, summonDot as unknown as DotLike)
-            expect(expectedTargetDamage).toBeGreaterThan(0)
+            const expectedDamage = expectedStormDamage(scene)
+            expect(expectedDamage).toBeGreaterThan(BLIZZARD_CONFIG.tickDamage)
 
             let elapsed = 0
             while (blizzard.active && elapsed < damageDuration * 4) {
@@ -169,8 +224,8 @@ describe("Blizzard lifecycle", () => {
 
             expect(target.statusEffects.size).toBe(0)
             expect(summon.statusEffects.size).toBe(0)
-            expect(target.totalDamage).toBeCloseTo(expectedTargetDamage)
-            expect(summon.totalDamage).toBeCloseTo(expectedSummonDamage)
+            expect(target.totalDamage).toBeCloseTo(expectedDamage)
+            expect(summon.totalDamage).toBeCloseTo(expectedDamage)
             expect(target.damageTaken.every((hit) => hit.type === "cold" && hit.source === caster.abilityName)).toBe(true)
             expect(caster.stopChanneling).toHaveBeenCalledTimes(1)
             expect(scene.snapshot()).toEqual(baseline)
@@ -190,22 +245,41 @@ describe("Blizzard lifecycle", () => {
         })
     })
 
-    it.each(["victory", "defeat"])("returns colliders and releases the caster when the round goes back to idle after %s", () => {
-        const { scene, blizzard, caster, baseline, gameStateListeners, damageDuration } = createBlizzardScenario(1)
+    it.each(["victory", "defeat"] as const)("returns the colliders to the previous count when Game resolves a %s", (outcome) => {
+        let preexisting: unknown
+        const scenario = createBlizzardScenario(1, (scene) => {
+            // A collider owned by something else must survive the round resolution.
+            preexisting = scene.physics.add.overlap(new FakeGroup(), new FakeGroup())
+        })
+        const { scene, enemies, blizzard, caster, baseline, gameStateListeners, damageDuration } = scenario
+        expect(baseline.colliders).toBe(1)
+        expect(scene.snapshot().colliders).toBe(baseline.colliders + 2)
 
-        EventBus.emit("gamestate", "fighting")
-        expect(blizzard.active).toBe(true)
+        const game = createGame(scene, enemies, outcome)
+        const { floor, playerLives } = game
 
-        // Both Game.onFloorDefeated (victory) and Game.onPlayerDefeated (defeat) end in changeState("idle").
-        EventBus.emit("gamestate", "idle")
+        // Real path used by Creature.wipeCheck: finishRound -> endRoundSoon -> finishRoundNow -> onFloorDefeated/onPlayerDefeated.
+        game.finishRound()
+        scene.frame(FRAME_MS)
+
+        if (outcome === "victory") {
+            expect(game.floor).toBe(floor + 1)
+            expect(game.playerTeam.grantFloorReward).toHaveBeenCalledTimes(1)
+        } else {
+            expect(game.playerLives).toBe(playerLives - 1)
+            expect(game.playerTeam.grantDefeatConsolation).toHaveBeenCalledTimes(1)
+        }
+        expect(game.state).toBe("idle")
 
         expect(blizzard.active).toBe(false)
         expect(caster.stopChanneling).toHaveBeenCalledTimes(1)
         expect(scene.snapshot()).toEqual(baseline)
+        expect(scene.world.colliders).toEqual([preexisting])
         expect(EventBus.listenerCount("gamestate")).toBe(gameStateListeners)
 
         runFor(scene, [], damageDuration * 2)
         expect(caster.stopChanneling).toHaveBeenCalledTimes(1)
+        expect(scene.world.colliders).toEqual([preexisting])
     })
 
     it("keeps the storm alive after the caster dies until its own expiry", () => {

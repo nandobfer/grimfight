@@ -3,6 +3,9 @@ import { Dot } from "../objects/StatusEffect/Dot"
 import { Freeze } from "../objects/StatusEffect/Freeze"
 import { FxSprite } from "./FxSprite"
 
+/** Interval between the cold damage ticks applied to each enemy caught by the storm. */
+export const BLIZZARD_DOT_TICK_RATE_MS = 490
+
 export class Blizzard extends FxSprite {
     target: Creature
     caster: Creature
@@ -95,7 +98,7 @@ export class Blizzard extends FxSprite {
             duration: this.damageDuration,
             target: target,
             tickDamage: this.tickDamage,
-            tickRate: 490,
+            tickRate: BLIZZARD_DOT_TICK_RATE_MS,
             user: this.caster,
             abilityName: this.caster.abilityName,
         }).start()
