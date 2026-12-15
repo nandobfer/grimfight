@@ -338,8 +338,9 @@ function preparedResources(scene: FakeScene) {
     return { orbs, fireballs }
 }
 
-function runTimers(scene: FakeScene) {
-    for (let guard = 0; guard < 500 && scene.time.timers.some((timer) => timer.loopDelay === undefined); guard++) {
+/** Advances the scene until every prepared orb has reached its launch moment (fired or released). */
+function runTimers(scene: FakeScene, orbs: unknown[]) {
+    for (let guard = 0; guard < 500 && orbs.some((orb) => !(orb as { destroyed: boolean }).destroyed); guard++) {
         scene.frame(FRAME_MS)
     }
 }
@@ -372,7 +373,7 @@ describe("Banguela flaming orbs lifecycle", () => {
         const { orbs, fireballs } = preparedResources(scenario.scene)
 
         loseTarget(scenario)
-        runTimers(scenario.scene)
+        runTimers(scenario.scene, orbs)
 
         expect(orbs.every((orb) => (orb as { destroyed: boolean }).destroyed)).toBe(true)
         expect(fireballs.every((fireball) => fireball.destroyed && !fireball.visible)).toBe(true)
@@ -389,10 +390,11 @@ describe("Banguela flaming orbs lifecycle", () => {
     ])("releases every prepared orb immediately when %s", (_label, interrupt) => {
         const scenario = createBanguelaScenario()
 
+        const { orbs } = preparedResources(scenario.scene)
         interrupt(scenario)
 
         expectFullyReleased(scenario)
-        runTimers(scenario.scene)
+        runTimers(scenario.scene, orbs)
         expect(scenario.target.damageTaken).toHaveLength(0)
     })
 
@@ -401,7 +403,7 @@ describe("Banguela flaming orbs lifecycle", () => {
         const { scene, enemies, target, baseline } = scenario
         const { orbs, fireballs } = preparedResources(scene)
 
-        runTimers(scene)
+        runTimers(scene, orbs)
 
         expect(orbs.every((orb) => (orb as { destroyed: boolean }).destroyed)).toBe(true)
         expect(fireballs.every((fireball) => fireball.active && fireball.visible && fireball.body.velocity.x > 0)).toBe(true)

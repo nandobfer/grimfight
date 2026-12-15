@@ -23,6 +23,7 @@ const helperFiles = new Set([
     "FandralFlameSlash.ts",
     "HelynaForms.ts",
     "IagoDice.ts",
+    "LaherceVolley.ts",
     "LucioPoisonBubble.ts",
     "MaricuriAlchemy.ts",
     "NalaSerpents.ts",

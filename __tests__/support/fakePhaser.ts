@@ -298,6 +298,9 @@ export class FakeGroup {
     minions?: FakeGroup
     add(child: unknown) {
         this.children.add(child)
+        // Phaser groups drop a member when it is destroyed.
+        const emitter = child as Partial<FakeEmitter>
+        emitter.once?.("destroy", () => this.children.delete(child))
         return this
     }
     remove(child: unknown) {
@@ -317,6 +320,7 @@ export class FakeGroup {
 }
 
 export class FakeScene {
+    state = "fighting"
     readonly events = new FakeEmitter()
     readonly tweens = new FakeTweenManager()
     readonly lights = new FakeLights()
