@@ -55,7 +55,7 @@ export class SkeletonCryomancer extends Skeleton {
                 shard.destroy(true)
             }
 
-            this.scene.time.delayedCall(Phaser.Math.FloatBetween(200, 1500), () => {
+            this.scene.scheduleRoundCall(Phaser.Math.FloatBetween(200, 1500), () => {
                 if (!this.target) {
                     shard.destroy(true)
                     return
