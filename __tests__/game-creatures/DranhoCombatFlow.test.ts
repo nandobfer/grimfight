@@ -1,118 +1,58 @@
-import { afterAll, describe, expect, it, vi } from "vitest"
-import type { Game } from "../../src/game/scenes/Game"
+import { describe, expect, it, vi } from "vitest"
+
+// Real Dranho, Creature/Character/Monster, Slime, Night Edge, Bramble Vest and the
+// Game round-resolution methods run here. Only the Phaser engine is replaced by a
+// permissive runtime (see __tests__/support/phaserRuntimeStub.ts).
+// Several game modules use the `Phaser` global without importing it, so it must exist
+// before any of them is evaluated.
+const phaser = await vi.hoisted(async () => {
+    const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
+    const runtime = createPhaserRuntimeStub()
+    ;(globalThis as Record<string, unknown>).Phaser = runtime
+    return { runtime }
+})
+
+vi.mock("phaser", () => {
+    const runtime = phaser.runtime
+    return new Proxy(
+        { __esModule: true },
+        {
+            get: (target, key) => (key === "default" ? runtime : key in target ? Reflect.get(target, key) : runtime[key]),
+            has: () => true,
+        }
+    )
+})
+
+// The scene goes first so modules load in the same order as in the app (avoids import cycles).
+import { Game } from "../../src/game/scenes/Game"
 import type { Creature } from "../../src/game/creature/Creature"
-import { DRANHO_CHANNEL_TICK_MS } from "../../src/game/creature/classes/DranhoChannel"
-import { applyThresholdUntargetable } from "../../src/game/systems/Combat/ThresholdUntargetable"
-
-// Phaser boundary double for Character: mirrors the Creature contracts Dranho relies on
-// (update dispatch, channel locks, target search, damage and death).
-vi.mock("../../src/game/creature/character/Character", async () => {
-    const { EventEmitter } = await import("node:events")
-    return {
-        Character: class extends EventEmitter {
-            x = 0
-            y = 0
-            depth = 1
-            facing = "down"
-            active = true
-            health = 1000
-            maxHealth = 1000
-            abilityPower = 100
-            attackLocked = false
-            moveLocked = false
-            manaLocked = false
-            frozen = false
-            attacking = false
-            canBeTargeted = true
-            target?: Creature
-            anims: { currentAnim?: { key: string } } = {}
-            team = { getChildren: () => [this] }
-            constructor(public scene: { state: string; enemies: Creature[]; finishRound(): void }) {
-                super()
-            }
-            getAnimationTextureName() {
-                return "dranho"
-            }
-            play(config: { key: string } | string) {
-                this.anims.currentAnim = { key: typeof config === "string" ? config : config.key }
-                return this
-            }
-            idle() {
-                this.play(`dranho-idle-${this.facing}`)
-            }
-            stopMoving() {}
-            updateFacingDirection() {}
-            isInAttackRange() {
-                return true
-            }
-            moveToTarget() {}
-            avoidOtherCharacters() {}
-            startChanneling() {
-                this.attackLocked = true
-                this.manaLocked = true
-                this.moveLocked = true
-            }
-            stopChanneling() {
-                this.attackLocked = false
-                this.manaLocked = false
-                this.moveLocked = false
-            }
-            calculateDamage(value: number) {
-                return { value, crit: false }
-            }
-            newTarget() {
-                this.stopMoving()
-                this.idle()
-                this.target = this.scene.enemies.find((enemy) => enemy.active && enemy.canBeTargeted)
-            }
-            refreshStats() {}
-            takeDamage(damage: number) {
-                this.health -= damage
-                if (this.health <= 0) this.die()
-                return damage
-            }
-            die() {
-                this.active = false
-                this.scene.finishRound()
-            }
-            withTargetUpdate() {}
-            update() {
-                if (this.scene.state === "idle") return
-                if (this.target) this.withTargetUpdate()
-                else this.newTarget()
-            }
-        },
-    }
-})
-
+import { CreatureGroup } from "../../src/game/creature/CreatureGroup"
 import { Dranho } from "../../src/game/creature/classes/Dranho"
+import { DRANHO_CHANNEL_TICK_MS } from "../../src/game/creature/classes/DranhoChannel"
+import { Slime } from "../../src/game/creature/monsters/Slime"
+import { Monster } from "../../src/game/creature/monsters/Monster"
+import { BattleTimer } from "../../src/game/systems/BattleTimer"
+import { Nightedge } from "../../src/game/systems/Items/completed/Nightedge"
+import { Bramblevest } from "../../src/game/systems/Items/completed/Bramblevest"
+import { permissive } from "../support/phaserRuntimeStub"
 
-vi.stubGlobal("Phaser", {
-    BlendModes: { ADD: 1 },
-    Math: {
-        Vector2: class {
-            constructor(public x: number, public y: number) {}
-        },
-    },
-})
-afterAll(() => vi.unstubAllGlobals())
+type Timer = { at: number; callback: () => void; removed: boolean }
 
-type FakeGraphic = ReturnType<typeof createGraphic>
+type FakeGraphic = { destroyed: boolean; draws: number }
 
-function createGraphic() {
-    const graphic = {
+class TestMonster extends Monster {
+    constructor(scene: Game, baseMaxHealth: number) {
+        super(scene, "test-monster")
+        this.baseMaxHealth = baseMaxHealth
+    }
+}
+
+function createGraphic(): FakeGraphic & Record<string, unknown> {
+    const graphic = permissive({
         destroyed: false,
         draws: 0,
         setDepth: () => graphic,
         setBlendMode: () => graphic,
-        clear: () => {},
-        fillStyle: () => {},
-        fillCircle: () => {},
-        lineStyle: () => {},
-        strokeCircle: () => {},
-        beginPath: () => {},
-        moveTo: () => {},
-        lineTo: () => {},
         strokePath: () => {
             if (graphic.destroyed) throw new Error("drawing on a destroyed beam")
             graphic.draws++
@@ -120,291 +60,286 @@ function createGraphic() {
         destroy: () => {
             graphic.destroyed = true
         },
-    }
+    })
     return graphic
 }
 
-class FakeEnemy {
-    active = true
-    canBeTargeted = true
-    x = 100
-    y = 0
-    depth = 1
-    armor = 0
-    shield = 0
-    health: number
-    target?: unknown
-    damageTaken = 0
-    onDamaged?: (attacker: Dranho) => void
+/** A Game instance driven by its own prototype methods for round resolution. */
+function createScene() {
+    const timers: Timer[] = []
+    const graphics: FakeGraphic[] = []
+    const outcomes: string[] = []
+    let now = 0
+    let updatingDranho = false
 
-    constructor(public scene: FakeScene, public name: string, public maxHealth = 10_000) {
-        this.health = maxHealth
-    }
+    const scene = permissive(Object.create(Game.prototype) as Game & Record<string, unknown>)
+    Object.assign(scene, {
+        state: "fighting",
+        endingRound: false,
+        manualGameSpeed: 1,
+        fastVictory: false,
+        floor: 1,
+        battleTimer: new BattleTimer(),
+        battleTimerHud: { update() {} },
+        grid: permissive({ worldToCell: () => undefined, updateCharacterCount() {} }),
+        add: permissive({
+            // Dranho's beam is the bare `add.graphics()` created during his own update;
+            // bars, badges and splash FX are left out of the tracked list.
+            graphics: (...args: unknown[]) => {
+                const graphic = createGraphic()
+                if (updatingDranho && args.length === 0) graphics.push(graphic)
+                return graphic
+            },
+        }),
+        time: permissive({
+            timeScale: 1,
+            delayedCall: (delay: number, callback: () => void) => {
+                const timer: Timer = { at: now + delay, callback, removed: false }
+                timers.push(timer)
+                return { remove: () => (timer.removed = true) }
+            },
+        }),
+        onHitFx() {},
+        onFloorDefeated: () => outcomes.push("floor-defeated"),
+        onPlayerDefeated: () => outcomes.push("player-defeated"),
+    })
+    scene.battleTimer.start()
 
-    takeDamage(damage: number, attacker: Dranho) {
-        this.damageTaken += damage
-        this.health -= damage
-        if (this.health <= 0) {
-            this.die()
-            return damage
+    const playerTeam = new CreatureGroup(scene, true) as CreatureGroup & { activeTraits: unknown[] }
+    playerTeam.activeTraits = []
+    const enemyTeam = new CreatureGroup(scene, true)
+    Object.assign(scene, { playerTeam, enemyTeam })
+
+    const dranho = new Dranho(scene, "dranho-test")
+    playerTeam.add(dranho)
+    dranho.refreshStats()
+
+    /** Phaser runs due timers, then updates only active group members. */
+    const frame = (delta: number) => {
+        now += delta
+        for (const timer of timers.filter((item) => !item.removed && item.at <= now)) {
+            timer.removed = true
+            timer.callback()
         }
-        this.onDamaged?.(attacker)
-        return damage
-    }
-
-    /** Same contract as Creature.removeFromEnemyTarget */
-    removeFromEnemyTarget(untargetable?: number) {
-        for (const enemy of this.scene.players) {
-            if (enemy.target === (this as unknown as Creature)) enemy.target = undefined
-        }
-        if (untargetable) {
-            this.canBeTargeted = false
-            this.scene.time.delayedCall(untargetable, () => {
-                this.canBeTargeted = true
-            })
-        }
-    }
-
-    glowTemporarily() {}
-
-    die() {
-        this.active = false
-        this.scene.finishRound()
-    }
-}
-
-class FakeScene {
-    state: "idle" | "fighting" = "fighting"
-    enemies: FakeEnemy[] = []
-    players: Dranho[] = []
-    graphics: FakeGraphic[] = []
-    roundsFinished = 0
-    timers: { at: number; callback: () => void }[] = []
-    now = 0
-
-    add = {
-        graphics: () => {
-            const graphic = createGraphic()
-            this.graphics.push(graphic)
-            return graphic
-        },
-        particles: () => ({ explode: () => {}, destroy: () => {} }),
-    }
-
-    time = {
-        delayedCall: (delay: number, callback: () => void) => {
-            this.timers.push({ at: this.now + delay, callback })
-        },
-    }
-
-    /** Same shape as Game.finishRound → endRoundSoon: leave fighting once a side is wiped. */
-    finishRound() {
-        const enemiesWiped = this.enemies.every((enemy) => !enemy.active)
-        const playersWiped = this.players.every((player) => !player.active)
-        if (this.state === "fighting" && (enemiesWiped || playersWiped)) {
-            this.state = "idle"
-            this.roundsFinished++
+        for (const player of playerTeam.getChildren()) {
+            if (!player.active) continue
+            updatingDranho = player === dranho
+            try {
+                player.update(now, delta)
+            } finally {
+                updatingDranho = false
+            }
         }
     }
 
-    /** Phaser only updates active group members. */
-    frame(delta: number) {
-        this.now += delta
-        const due = this.timers.filter((timer) => timer.at <= this.now)
-        this.timers = this.timers.filter((timer) => timer.at > this.now)
-        due.forEach((timer) => timer.callback())
-        for (const player of this.players) {
-            if (player.active) player.update(this.now, delta)
-        }
+    const addEnemy = <T extends Monster>(enemy: T) => {
+        enemyTeam.add(enemy)
+        enemy.refreshStats()
+        enemy.teleportTo(dranho.x, dranho.y)
+        return enemy
     }
+
+    const startNextFight = () => {
+        scene.state = "fighting"
+        scene.battleTimer.start()
+        dranho.refreshStats()
+    }
+
+    return { scene, dranho, enemyTeam, graphics, outcomes, frame, addEnemy, startNextFight, flushTimers: () => frame(0) }
 }
 
-function setup(enemies: (scene: FakeScene) => FakeEnemy[]) {
-    const scene = new FakeScene()
-    const dranho = new Dranho(scene as unknown as Game, "test")
-    scene.players.push(dranho)
-    scene.enemies = enemies(scene)
-    return { scene, dranho }
+type Arena = ReturnType<typeof createScene>
+
+function expectChannelReleased(arena: Arena) {
+    expect(arena.graphics.every((graphic) => graphic.destroyed)).toBe(true)
+    expect(arena.dranho.attackLocked).toBe(false)
+    expect(arena.dranho.moveLocked).toBe(false)
 }
 
-function currentBeam(scene: FakeScene) {
-    return scene.graphics.at(-1)
+function currentBeam(arena: Arena) {
+    return arena.graphics.at(-1)
 }
 
-function expectChannelReleased(scene: FakeScene, dranho: Dranho) {
-    expect(scene.graphics.every((graphic) => graphic.destroyed)).toBe(true)
-    expect(dranho.attackLocked).toBe(false)
-    expect(dranho.moveLocked).toBe(false)
+function totalDamage(creature: Creature) {
+    return creature.maxHealth - creature.health
 }
 
-describe("Dranho combat flow when the channel target is lost", () => {
+describe("Dranho combat flow when the channel target is lost (real game classes)", () => {
     it("Slime split from the channel tick: no exception, beam and locks released, loop moves on and the round ends", () => {
-        const { scene, dranho } = setup((scene) => [new FakeEnemy(scene, "slime"), new FakeEnemy(scene, "other", 1)])
-        const [slime, other] = scene.enemies
-        slime.onDamaged = () => {
-            // Slime.trySplit → enterSplitSplashState
-            const clone = new FakeEnemy(scene, "slime-clone", 1)
-            clone.canBeTargeted = false
-            scene.time.delayedCall(DRANHO_CHANNEL_TICK_MS * 2, () => {
-                clone.canBeTargeted = true
-            })
-            scene.enemies.push(clone)
-            slime.removeFromEnemyTarget(DRANHO_CHANNEL_TICK_MS * 2)
-            slime.onDamaged = undefined
+        const arena = createScene()
+        const slime = arena.addEnemy(new Slime(arena.scene))
+        slime.health = slime.maxHealth * 0.5 + 1
+
+        arena.frame(0)
+        expect(arena.dranho.target).toBe(slime)
+
+        expect(() => arena.frame(DRANHO_CHANNEL_TICK_MS)).not.toThrow()
+
+        const clones = arena.enemyTeam.getChildren().filter((enemy) => enemy !== slime)
+        expect(clones).toHaveLength(1)
+        expect(slime.canBeTargeted).toBe(false)
+        expectChannelReleased(arena)
+        expect(arena.dranho.target).toBeUndefined()
+
+        for (let i = 0; i < 400 && arena.scene.state === "fighting"; i++) {
+            expect(() => arena.frame(DRANHO_CHANNEL_TICK_MS)).not.toThrow()
         }
+        arena.flushTimers()
 
-        scene.frame(0)
-        expect(dranho.target).toBe(slime)
-
-        expect(() => scene.frame(DRANHO_CHANNEL_TICK_MS)).not.toThrow()
-        expect(slime.damageTaken).toBeGreaterThan(0)
-        expectChannelReleased(scene, dranho)
-        expect(dranho.target).toBe(other)
-
-        expect(() => scene.frame(DRANHO_CHANNEL_TICK_MS)).not.toThrow()
-        expect(other.active).toBe(false)
-
-        for (let i = 0; i < 20 && scene.state === "fighting"; i++) {
-            for (const enemy of scene.enemies) enemy.health = Math.min(enemy.health, 1)
-            expect(() => scene.frame(DRANHO_CHANNEL_TICK_MS)).not.toThrow()
-        }
-
-        expect(scene.state).toBe("idle")
-        expect(scene.roundsFinished).toBe(1)
-        expectChannelReleased(scene, dranho)
+        expect(arena.enemyTeam.getChildren().every((enemy) => !enemy.active)).toBe(true)
+        expect(arena.scene.state).toBe("idle")
+        expect(arena.outcomes).toEqual(["floor-defeated"])
+        expectChannelReleased(arena)
     })
 
-    it("Night Edge from the channel tick: no exception, beam and locks released, no damage on the untargetable enemy", () => {
-        const { scene, dranho } = setup((scene) => [new FakeEnemy(scene, "nightedge", 100), new FakeEnemy(scene, "other")])
-        const [bearer, other] = scene.enemies
-        applyThresholdUntargetable(bearer as unknown as Creature, { key: "nightedge", threshold: 0.99, duration: DRANHO_CHANNEL_TICK_MS * 10, source: "Night Edge" })
+    it("Night Edge from the channel tick: no exception, beam and locks released, the round still ends", () => {
+        const arena = createScene()
+        const bearer = arena.addEnemy(new TestMonster(arena.scene, 60))
+        bearer.equipItem(new Nightedge(arena.scene), true)
+        bearer.refreshStats()
 
-        scene.frame(0)
-        expect(() => scene.frame(DRANHO_CHANNEL_TICK_MS)).not.toThrow()
+        arena.frame(0)
+        expect(arena.dranho.target).toBe(bearer)
 
-        expect(bearer.canBeTargeted).toBe(false)
-        expectChannelReleased(scene, dranho)
-        expect(dranho.target).toBe(other)
+        let triggered = false
+        for (let i = 0; i < 20 && !triggered; i++) {
+            expect(() => arena.frame(DRANHO_CHANNEL_TICK_MS)).not.toThrow()
+            triggered = !bearer.canBeTargeted
+        }
 
-        const bearerDamage = bearer.damageTaken
-        scene.frame(DRANHO_CHANNEL_TICK_MS)
-        scene.frame(DRANHO_CHANNEL_TICK_MS)
-        expect(bearer.damageTaken).toBe(bearerDamage)
-        expect(other.damageTaken).toBeGreaterThan(0)
-        expect(currentBeam(scene)?.destroyed).toBe(false)
+        expect(triggered).toBe(true)
+        expectChannelReleased(arena)
+        expect(arena.dranho.target).toBeUndefined()
+
+        const healthWhileUntargetable = bearer.health
+        arena.frame(DRANHO_CHANNEL_TICK_MS)
+        expect(bearer.health).toBe(healthWhileUntargetable)
+        expectChannelReleased(arena)
+
+        for (let i = 0; i < 400 && arena.scene.state === "fighting"; i++) {
+            expect(() => arena.frame(DRANHO_CHANNEL_TICK_MS)).not.toThrow()
+        }
+        arena.flushTimers()
+
+        expect(bearer.active).toBe(false)
+        expect(arena.scene.state).toBe("idle")
+        expect(arena.outcomes).toEqual(["floor-defeated"])
+        expectChannelReleased(arena)
     })
 
-    it("death of the target by the channel tick ends the round without drawing a beam on the corpse, and the next fight channels again", () => {
-        const { scene, dranho } = setup((scene) => [new FakeEnemy(scene, "last", 1)])
-        const [last] = scene.enemies
+    it("death of the target by the channel tick ends the round without drawing on the corpse, and the next fight channels again", () => {
+        const arena = createScene()
+        const last = arena.addEnemy(new TestMonster(arena.scene, 1))
 
-        scene.frame(0)
-        scene.frame(DRANHO_CHANNEL_TICK_MS / 2)
-        const beam = currentBeam(scene)
+        arena.frame(0)
+        arena.frame(DRANHO_CHANNEL_TICK_MS / 2)
+        const beam = currentBeam(arena)
+        expect(beam?.destroyed).toBe(false)
         const drawsBeforeKill = beam?.draws ?? 0
 
-        expect(() => scene.frame(DRANHO_CHANNEL_TICK_MS)).not.toThrow()
+        expect(() => arena.frame(DRANHO_CHANNEL_TICK_MS)).not.toThrow()
+        arena.flushTimers()
 
         expect(last.active).toBe(false)
-        expect(scene.state).toBe("idle")
-        expect(scene.roundsFinished).toBe(1)
+        expect(arena.scene.state).toBe("idle")
+        expect(arena.outcomes).toEqual(["floor-defeated"])
         expect(beam?.draws).toBe(drawsBeforeKill)
-        expectChannelReleased(scene, dranho)
+        expectChannelReleased(arena)
 
-        // next fight
-        const fresh = new FakeEnemy(scene, "fresh")
-        scene.enemies = [fresh]
-        dranho.refreshStats()
-        dranho.target = undefined
-        scene.state = "fighting"
+        const fresh = arena.addEnemy(new TestMonster(arena.scene, 100_000))
+        arena.startNextFight()
+        arena.frame(0)
+        arena.frame(DRANHO_CHANNEL_TICK_MS)
 
-        scene.frame(0)
-        scene.frame(DRANHO_CHANNEL_TICK_MS)
-        expect(fresh.damageTaken).toBeGreaterThan(0)
-        expect(currentBeam(scene)?.destroyed).toBe(false)
-        expect(dranho.attackLocked).toBe(true)
+        expect(arena.dranho.target).toBe(fresh)
+        expect(totalDamage(fresh)).toBeGreaterThan(0)
+        expect(currentBeam(arena)?.destroyed).toBe(false)
+        expect(arena.dranho.attackLocked).toBe(true)
     })
 
-    it("Dranho dying from thorns triggered by his own channel tick removes the beam and the locks", () => {
-        const { scene, dranho } = setup((scene) => [new FakeEnemy(scene, "thorny")])
-        const [thorny] = scene.enemies
-        thorny.onDamaged = (attacker) => {
-            attacker.takeDamage(attacker.health, thorny as unknown as Creature, "normal")
-        }
+    it("Dranho dying from Bramble Vest thorns triggered by his own channel tick removes the beam and the locks", () => {
+        const arena = createScene()
+        const thorny = arena.addEnemy(new TestMonster(arena.scene, 100_000))
+        thorny.equipItem(new Bramblevest(arena.scene), true)
+        thorny.refreshStats()
+        arena.dranho.health = 1
 
-        scene.frame(0)
-        expect(() => scene.frame(DRANHO_CHANNEL_TICK_MS)).not.toThrow()
+        arena.frame(0)
+        expect(() => arena.frame(DRANHO_CHANNEL_TICK_MS)).not.toThrow()
+        arena.flushTimers()
 
-        expect(dranho.active).toBe(false)
-        expect(scene.state).toBe("idle")
-        expectChannelReleased(scene, dranho)
+        expect(arena.dranho.active).toBe(false)
+        expect(arena.scene.state).toBe("idle")
+        expect(arena.outcomes).toEqual(["player-defeated"])
+        expectChannelReleased(arena)
     })
 
     it("Dranho killed by an enemy while channeling removes the beam at once, even though dead units stop updating", () => {
-        const { scene, dranho } = setup((scene) => [new FakeEnemy(scene, "killer")])
-        const [killer] = scene.enemies
+        const arena = createScene()
+        const killer = arena.addEnemy(new TestMonster(arena.scene, 100_000))
 
-        scene.frame(0)
-        scene.frame(DRANHO_CHANNEL_TICK_MS / 2)
-        expect(currentBeam(scene)?.destroyed).toBe(false)
+        arena.frame(0)
+        arena.frame(DRANHO_CHANNEL_TICK_MS / 2)
+        expect(currentBeam(arena)?.destroyed).toBe(false)
 
-        dranho.takeDamage(dranho.health, killer as unknown as Creature, "normal")
-        scene.frame(DRANHO_CHANNEL_TICK_MS)
+        arena.dranho.takeDamage(arena.dranho.health * 10, killer, "true")
+        arena.frame(DRANHO_CHANNEL_TICK_MS)
 
-        expect(dranho.active).toBe(false)
-        expectChannelReleased(scene, dranho)
+        expect(arena.dranho.active).toBe(false)
+        expectChannelReleased(arena)
     })
 
     it("round ending from outside while channeling removes the beam and the locks", () => {
-        const { scene, dranho } = setup((scene) => [new FakeEnemy(scene, "enemy")])
+        const arena = createScene()
+        arena.addEnemy(new TestMonster(arena.scene, 100_000))
 
-        scene.frame(0)
-        scene.frame(DRANHO_CHANNEL_TICK_MS / 2)
-        expect(currentBeam(scene)?.destroyed).toBe(false)
+        arena.frame(0)
+        arena.frame(DRANHO_CHANNEL_TICK_MS / 2)
+        expect(currentBeam(arena)?.destroyed).toBe(false)
 
-        scene.state = "idle"
-        scene.frame(DRANHO_CHANNEL_TICK_MS / 2)
+        arena.scene.changeState("idle")
+        arena.frame(DRANHO_CHANNEL_TICK_MS / 2)
 
-        expectChannelReleased(scene, dranho)
+        expectChannelReleased(arena)
     })
 })
 
-describe("Dranho combat flow when an ally invalidates the target between frames", () => {
+describe("Dranho combat flow when an ally invalidates the target between frames (real Night Edge)", () => {
     it("releases the beam and locks while no enemy is valid, then resumes on the same enemy with a fresh cadence", () => {
-        const { scene, dranho } = setup((scene) => [new FakeEnemy(scene, "nightedge", 100)])
-        const [bearer] = scene.enemies
-        const untargetableMs = DRANHO_CHANNEL_TICK_MS * 3
-        applyThresholdUntargetable(bearer as unknown as Creature, { key: "nightedge", threshold: 0.99, duration: untargetableMs, source: "Night Edge" })
+        const arena = createScene()
+        const bearer = arena.addEnemy(new TestMonster(arena.scene, 100_000))
+        bearer.equipItem(new Nightedge(arena.scene), true)
+        bearer.refreshStats()
 
-        scene.frame(0)
-        scene.frame(DRANHO_CHANNEL_TICK_MS * 0.9)
-        expect(currentBeam(scene)?.destroyed).toBe(false)
-        const damageBeforeAlly = bearer.damageTaken
+        arena.frame(0)
+        arena.frame(DRANHO_CHANNEL_TICK_MS * 0.9)
+        expect(currentBeam(arena)?.destroyed).toBe(false)
+        expect(totalDamage(bearer)).toBe(0)
 
-        // an ally's hit triggers Night Edge outside Dranho's update
-        bearer.takeDamage(2, dranho)
-        expect(dranho.target).toBeUndefined()
+        // an ally's hit drops the bearer below the Night Edge threshold outside Dranho's update
+        const ally = new TestMonster(arena.scene, 100)
+        bearer.takeDamage(bearer.maxHealth * 0.5, ally, "true")
+        expect(bearer.canBeTargeted).toBe(false)
+        expect(arena.dranho.target).toBeUndefined()
 
-        expect(() => scene.frame(DRANHO_CHANNEL_TICK_MS * 0.05)).not.toThrow()
-        expectChannelReleased(scene, dranho)
-        expect(dranho.target).toBeUndefined()
+        expect(() => arena.frame(DRANHO_CHANNEL_TICK_MS * 0.05)).not.toThrow()
+        expectChannelReleased(arena)
+        expect(arena.dranho.target).toBeUndefined()
 
-        // stays released while searching
-        scene.frame(DRANHO_CHANNEL_TICK_MS)
-        expectChannelReleased(scene, dranho)
+        arena.frame(DRANHO_CHANNEL_TICK_MS)
+        expectChannelReleased(arena)
 
-        // enemy targetable again: Dranho picks it up and channels from zero
-        while (!bearer.canBeTargeted) scene.frame(DRANHO_CHANNEL_TICK_MS)
-        scene.frame(0)
-        expect(dranho.target).toBe(bearer)
+        let guard = 0
+        while (!bearer.canBeTargeted && guard++ < 100) arena.frame(DRANHO_CHANNEL_TICK_MS)
+        arena.frame(0)
+        expect(arena.dranho.target).toBe(bearer)
 
-        const damageOnResume = bearer.damageTaken
-        scene.frame(DRANHO_CHANNEL_TICK_MS * 0.2)
-        expect(bearer.damageTaken).toBe(damageOnResume)
-        expect(currentBeam(scene)?.destroyed).toBe(false)
-        expect(damageOnResume).toBeGreaterThanOrEqual(damageBeforeAlly)
+        const healthOnResume = bearer.health
+        arena.frame(DRANHO_CHANNEL_TICK_MS * 0.2)
+        expect(bearer.health).toBe(healthOnResume)
+        expect(currentBeam(arena)?.destroyed).toBe(false)
 
-        scene.frame(DRANHO_CHANNEL_TICK_MS)
-        expect(bearer.damageTaken).toBeGreaterThan(damageOnResume)
+        arena.frame(DRANHO_CHANNEL_TICK_MS)
+        expect(bearer.health).toBeLessThan(healthOnResume)
     })
 })
