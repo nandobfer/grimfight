@@ -242,13 +242,46 @@ describe("Dranho channel cadence", () => {
         expect(damaged).toEqual([second])
     })
 
-    it("never ticks more than once per frame", () => {
+    it("deals every tick a long frame spans and keeps the leftover time (high game speed)", () => {
         const controller = new DranhoChannelController<FakeCreature>()
         const target = creature("target")
         const damaged: FakeCreature[] = []
 
-        controller.advance(target, DRANHO_CHANNEL_TICK_MS * 3, hooks(damaged))
+        controller.advance(target, DRANHO_CHANNEL_TICK_MS * 3.5, hooks(damaged))
+        expect(damaged).toHaveLength(3)
 
+        controller.advance(target, DRANHO_CHANNEL_TICK_MS * 0.5, hooks(damaged))
+        expect(damaged).toHaveLength(4)
+    })
+
+    it("ticks the same number of times for the same combat time at any frame rate", () => {
+        const total = DRANHO_CHANNEL_TICK_MS * 6
+        const counts = [1000 / 60, 1000 / 144, (1000 / 60) * 4].map((frame) => {
+            const controller = new DranhoChannelController<FakeCreature>()
+            const target = creature("target")
+            const damaged: FakeCreature[] = []
+            for (let elapsed = 0; elapsed + frame <= total + 1e-9; elapsed += frame) controller.advance(target, frame, hooks(damaged))
+            return damaged.length
+        })
+
+        for (const count of counts) expect(Math.abs(count - counts[0])).toBeLessThanOrEqual(1)
+    })
+
+    it("stops ticking inside a long frame once the target is lost", () => {
+        const controller = new DranhoChannelController<FakeCreature>()
+        const target = creature("target")
+        const damaged: FakeCreature[] = []
+        const lethal = {
+            ...hooks(damaged),
+            dealDamage: (victim: FakeCreature) => {
+                damaged.push(victim)
+                victim.active = false
+            },
+        }
+
+        const step = controller.advance(target, DRANHO_CHANNEL_TICK_MS * 3, lethal)
+
+        expect(step.status).toBe("lost")
         expect(damaged).toHaveLength(1)
     })
 

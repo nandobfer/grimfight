@@ -1,5 +1,5 @@
-import { Creature } from "../../creature/Creature"
-import { FxSprite } from "../../fx/FxSprite"
+import type { Creature } from "../../creature/Creature"
+import type { FxSprite } from "../../fx/FxSprite"
 import { StatusEffect, StatusEffectParams } from "./StatusEffect"
 
 export interface ConditionParams extends StatusEffectParams {
@@ -8,6 +8,11 @@ export interface ConditionParams extends StatusEffectParams {
     renderFx?: () => FxSprite
 }
 
+/**
+ * Overrides target attributes while active. Overlapping conditions on the same attribute are
+ * layered by the target's `ConditionLedger`: expiring one keeps the others' value, and the base
+ * value only comes back when the last one ends.
+ */
 export class Condition extends StatusEffect {
     attributes: (keyof Creature)[]
     values: any[]
@@ -27,11 +32,9 @@ export class Condition extends StatusEffect {
         super.onApply()
 
         for (const [index, key] of this.attributes.entries()) {
-            if (!this.target.conditionsValues.has(key)) {
-                this.target.conditionsValues.set(key, this.target[key])
-            }
-            // @ts-expect-error
-            this.target[key] = this.values[index]
+            const value = this.target.conditions.apply(this, key, this.target[key], this.values[index])
+            // @ts-expect-error attribute keys are typed loosely by design
+            this.target[key] = value
         }
 
         if (this.renderFx) {
@@ -47,16 +50,15 @@ export class Condition extends StatusEffect {
         super.onExpire()
 
         for (const attribute of this.attributes) {
-            const originalValue = this.target.conditionsValues.get(attribute)
-            if (originalValue !== undefined) {
-                // @ts-expect-error
-                this.target[attribute] = originalValue
-                this.target.conditionsValues.delete(attribute)
+            const released = this.target.conditions.release(this, attribute)
+            if (released) {
+                // @ts-expect-error attribute keys are typed loosely by design
+                this.target[attribute] = released.value
             }
         }
 
-        if (this.fxSprite) {
-            this.fxSprite.cleanup()
-        }
+        const fxSprite = this.fxSprite
+        this.fxSprite = undefined
+        fxSprite?.cleanup()
     }
 }

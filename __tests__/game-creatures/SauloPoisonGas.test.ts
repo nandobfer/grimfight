@@ -12,6 +12,7 @@ import {
     hasSauloReachedMovementPoint,
     getSauloSingleTargetPatrolEndpoints,
     getSauloTargetCellCrossingEndpoints,
+    planSauloGasPulses,
     SAULO_GAS_CLOUD_DURATION_MS,
     SAULO_GAS_DOT_DURATION_MS,
     SAULO_GAS_DOT_TICK_RATE_MS,
@@ -148,5 +149,49 @@ describe("Saulo poison gas", () => {
             expect(Number.isFinite(value)).toBe(true)
             expect(value).toBeGreaterThan(0)
         }
+    })
+})
+
+describe("Saulo gas pulses within a frame", () => {
+    const tick = SAULO_GAS_DOT_TICK_RATE_MS
+    const life = SAULO_GAS_CLOUD_DURATION_MS
+
+    it("a cloud expiring later in the frame still takes the pulse due before its expiration (reviewer scenario)", () => {
+        // Cloud: a short time left; pulse due sooner than that; one frame crosses both instants.
+        const lifeLeft = Math.min(tick, life) / 50
+        const pulseIn = lifeLeft / 2
+        const frame = lifeLeft * 1.4
+
+        const plan = planSauloGasPulses([life - lifeLeft], tick - pulseIn, frame)
+
+        expect(plan.pulses).toEqual([[0]])
+    })
+
+    it("gives the same result whether the frame is split or not", () => {
+        const lifeLeft = Math.min(tick, life) / 50
+        const ages = [life - lifeLeft, life / 3]
+        const accumulated = tick - lifeLeft / 2
+        const whole = planSauloGasPulses(ages, accumulated, lifeLeft * 1.4)
+
+        const first = planSauloGasPulses(ages, accumulated, lifeLeft * 0.7)
+        const agedHalf = ages.map((age) => age + lifeLeft * 0.7).filter((age) => age < life)
+        const second = planSauloGasPulses(agedHalf, first.remainderMs, lifeLeft * 0.7)
+
+        expect(first.pulses.length + second.pulses.length).toBe(whole.pulses.length)
+        expect([...first.pulses, ...second.pulses].map((alive) => alive.length)).toEqual(whole.pulses.map((alive) => alive.length))
+        expect(second.remainderMs).toBeCloseTo(whole.remainderMs)
+    })
+
+    it("excludes a cloud that expires before the pulse instant", () => {
+        const plan = planSauloGasPulses([life - 1], tick - 5, 14)
+
+        expect(plan.pulses).toEqual([[]])
+    })
+
+    it("evaluates every pulse of a long frame against the clouds alive at that instant", () => {
+        const plan = planSauloGasPulses([life - tick * 1.5, 0], 0, tick * 3)
+
+        expect(plan.pulses).toEqual([[0, 1], [1], [1]])
+        expect(plan.remainderMs).toBeCloseTo(0)
     })
 })

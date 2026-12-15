@@ -1,6 +1,7 @@
 import { Game } from "../scenes/Game"
 import { RNG } from "../tools/RNG"
 import { Character, CharacterDto } from "./character/Character"
+import { CharacterDefinition, type CharacterClass } from "./character/CharacterDefinition"
 import { hydrateOrDiscard } from "./character/CharacterHydration"
 import { Archer } from "./classes/Archer"
 import { Barbarian } from "./classes/Barbarian"
@@ -49,26 +50,38 @@ import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefini
 
 // Create a character registry
 export class CharacterRegistry {
-    private static registry: Map<
-        string,
-        new (scene: Game, name: string, id: string, boardX?: number, boardY?: number, dataOnly?: boolean) => Character
-    > = new Map()
+    private static registry: Map<string, CharacterClass> = new Map()
+    private static definitions: Map<string, CharacterDefinition> = new Map()
 
-    static register(name: string, characterClass: new (scene: Game, name: string, id: string) => Character, visual?: CreatureVisualDefinition) {
+    static register(name: string, characterClass: CharacterClass, visual?: CreatureVisualDefinition) {
         this.registry.set(name, characterClass)
+        this.definitions.set(name, new CharacterDefinition(name, characterClass))
         CreatureVisualRegistry.register(name, visual ?? SpritesheetCreatureVisualDefinition.character(name))
+    }
+
+    /** Lightweight data for a registered character: no combatant is built. */
+    static definition(name: string): CharacterDefinition {
+        const definition = this.definitions.get(name)
+        if (!definition) {
+            throw new Error(`Character class not found: ${name}`)
+        }
+        return definition
+    }
+
+    static randomDefinition(): CharacterDefinition {
+        return this.definition(this.randomName())
     }
 
     static preloadVisuals(scene: Phaser.Scene): void {
         CreatureVisualRegistry.preload(this.getAllRegistered(), scene)
     }
 
-    static create(name: string, scene: Game, id: string, boardX?: number, boardY?: number, dataOnly?: boolean): Character {
+    static create(name: string, scene: Game, id: string, boardX?: number, boardY?: number): Character {
         const CharacterClass = this.registry.get(name)
         if (!CharacterClass) {
             throw new Error(`Character class not found: ${name}`)
         }
-        const character = new CharacterClass(scene, id, id, boardX, boardY, dataOnly)
+        const character = new CharacterClass(scene, id, id, boardX, boardY)
         return character
     }
 
@@ -86,9 +99,9 @@ export class CharacterRegistry {
         return RNG.pick(this.getAllRegistered())
     }
 
-    static random(scene: Game, dataOnly?: boolean) {
+    static random(scene: Game) {
         const name = this.randomName()
-        const character = this.create(name, scene, RNG.uuid(), undefined, undefined, dataOnly)
+        const character = this.create(name, scene, RNG.uuid())
         return character
     }
 }

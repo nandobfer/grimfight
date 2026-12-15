@@ -35,6 +35,7 @@ import { BattleTimer } from "../../src/game/systems/BattleTimer"
 import { Nightedge } from "../../src/game/systems/Items/completed/Nightedge"
 import { Bramblevest } from "../../src/game/systems/Items/completed/Bramblevest"
 import { permissive } from "../support/phaserRuntimeStub"
+import { FakeAnimationManager } from "../support/fakeAnimationManager"
 
 type Timer = { at: number; callback: () => void; removed: boolean }
 
@@ -81,6 +82,8 @@ function createScene() {
         floor: 1,
         battleTimer: new BattleTimer(),
         battleTimerHud: { update() {} },
+        // Shared creature animations live in the game-wide manager.
+        anims: new FakeAnimationManager(),
         grid: permissive({ worldToCell: () => undefined, updateCharacterCount() {} }),
         add: permissive({
             // Dranho's beam is the bare `add.graphics()` created during his own update;

@@ -2,17 +2,20 @@ import { burstBlood } from "../../fx/Blood"
 import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Dracula extends Character {
-    baseAttackSpeed = 1
-    baseAttackDamage = 25
-    baseMaxMana: number = 80
-    baseMaxHealth: number = 385
-    baseLifesteal: number = 15
-    baseSpeed: number = 130
-    baseCritChance: number = 20
-
-    abilityName: string = "Caça Sangrenta"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 1,
+        baseAttackDamage: 25,
+        baseMaxMana: 80,
+        baseMaxHealth: 385,
+        baseLifesteal: 15,
+        baseSpeed: 130,
+        baseCritChance: 20,
+        abilityName: "Caça Sangrenta",
+    }
 
     targetObserver = new Map<Creature, Function>()
 
@@ -21,14 +24,14 @@ export class Dracula extends Character {
         this.once("destroy", () => this.clearTargetsObservers())
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Passive: Steals [primary.main:15%] of all damage dealt.
-Passive: Heals for [success.main:${Math.round(this.maxHealth * 0.2)} (20% HP)] and gains [error.main:${Math.round(
-            this.attackDamage * 0.2
+Passive: Heals for [success.main:${Math.round(sheet.maxHealth * 0.2)} (20% HP)] and gains [error.main:${Math.round(
+            sheet.attackDamage * 0.2
         )} (20% AD)] until the end of combat when its target dies.
 
 Active: Targets the enemy with the lowest health percentage and dashes to them, dealing [info.main:${Math.round(
-            this.abilityPower
+            sheet.abilityPower
         )} (100% AP)] extra damage on your next attack.`
     }
 

@@ -1,19 +1,18 @@
-import React, { useMemo } from "react"
+import { memo, useMemo } from "react"
 import { Badge, Box, MenuItem, Tooltip, Typography } from "@mui/material"
-import { useTheme } from "@mui/material/styles"
-import { DamageMeter, HealingMeter } from "../../game/tools/DamageChart"
+import type { DamageMeterSnapshot, HealingMeterSnapshot } from "../../game/tools/DamageChart"
 import { CharacterAvatar } from "../CharacterSheet/CharacterAvatar"
 import { colorFromLevel, convertColorToString } from "../../game/tools/RarityColors"
 import { TftDamageBar } from "./RecountChart"
 import { DetailedChart } from "./DetailedChart"
 
 interface MeterComponentProps {
-    meter: DamageMeter | HealingMeter
+    meter: DamageMeterSnapshot | HealingMeterSnapshot
     highest_damage: number
 }
 
-export const MeterComponent: React.FC<MeterComponentProps> = ({ meter, highest_damage }) => {
-    const theme = useTheme()
+// Snapshots are immutable and unchanged rows keep their reference, so shallow props comparison skips them.
+export const MeterComponent = memo(({ meter, highest_damage }: MeterComponentProps) => {
     const levelColor = useMemo(() => convertColorToString(colorFromLevel(meter.character.level)), [meter.character.level])
 
     return (
@@ -36,7 +35,6 @@ export const MeterComponent: React.FC<MeterComponentProps> = ({ meter, highest_d
                         shielded={"shielded" in meter ? meter.shielded : 0}
                         highest={highest_damage}
                         total={meter.total} // optional; keeps scaling consistent with your total
-                        // colors={{ physical: theme.palette.error.main, magical: theme.palette.info.main, trueDmg: theme.palette.secondary.main }}
                     />
                 </Box>
 
@@ -46,4 +44,4 @@ export const MeterComponent: React.FC<MeterComponentProps> = ({ meter, highest_d
             </MenuItem>
         </Tooltip>
     )
-}
+})

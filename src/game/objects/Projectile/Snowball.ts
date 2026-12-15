@@ -1,5 +1,6 @@
 import { Creature } from "../../creature/Creature"
 import { Game } from "../../scenes/Game"
+import { combatDelta } from "../../systems/CombatClock"
 import { Projectile } from "./Projectile"
 
 const snowballTextureKey = "snowball-projectile-hitbox"
@@ -14,7 +15,7 @@ export class Snowball extends Projectile {
     private readonly updateVisual = (_time: number, delta: number) => {
         if (!this.active || !this.graphic.active) return
 
-        this.visualRotation += delta * 0.012
+        this.visualRotation += combatDelta(this.scene, delta) * 0.012
         this.graphic.setPosition(this.x, this.y)
         this.graphic.setRotation(this.rotation + this.visualRotation)
     }

@@ -48,14 +48,8 @@ export class Dot extends StatusEffect {
         })
     }
 
-    override update(delta: number): void {
-        super.update(delta)
-
-        this.timeSinceLastTick += delta
-
-        if (this.timeSinceLastTick >= this.tickRate) {
-            this.tick()
-            this.timeSinceLastTick = 0
-        }
+    protected override advance(activeDeltaMs: number): void {
+        // A pulse can end the effect (lethal tick -> died -> expire); later pulses of the frame are dropped.
+        this.timeSinceLastTick = this.runPulses(this.timeSinceLastTick, activeDeltaMs, this.tickRate, () => this.tick())
     }
 }

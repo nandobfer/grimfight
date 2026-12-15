@@ -4,19 +4,20 @@ import { ExplosivePumpkinFx } from "../../fx/ExplosivePumpkinFx"
 import { Fireball } from "../../objects/Projectile/Fireball"
 import { Game } from "../../scenes/Game"
 import { Skeleton } from "./Skeleton"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
 
 export class SkeletonPyromancer extends Skeleton {
-    baseMaxHealth = 400
-    baseAttackDamage = 30
-    baseAttackSpeed = 0.75
-    baseAttackRange = 2
-
-    abilityName = "Explosive Pumpkin"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseMaxHealth: 400,
+        baseAttackDamage: 30,
+        baseAttackSpeed: 0.75,
+        baseAttackRange: 2,
+        abilityName: "Explosive Pumpkin",
+    }
 
     constructor(scene: Game) {
         super(scene, "skeleton_pyromancer")
         this.preferredPosition = "middle"
-        this.challengeRating = this.calculateCR()
     }
 
     override getAttackingAnimation(): string {
