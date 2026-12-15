@@ -209,7 +209,7 @@ const evidence = {
     runs: [],
 }
 
-for (const preset of PRESETS.length ? PRESETS : [null]) {
+for (const preset of process.env.GF_ONLY_FLASH ? [] : PRESETS.length ? PRESETS : [null]) {
     log("measure", preset ?? "base build")
     await seed(preset)
     evidence.userAgent = await page.evaluate(() => navigator.userAgent)
@@ -287,15 +287,17 @@ if (HYGIENE) {
     }
 }
 
-// Flash fallback (Econômico or Canvas): the ring must actually be drawn on the canvas.
+// Flash fallback (Econômico or Canvas): the white ring must actually be drawn on the canvas.
+// Compares the pixels around the unit before and during the flash: a pixel counts when it became
+// light (all channels high) and gained brightness. Software WebGL blends a little below pure white.
 if (PRESETS.includes("low")) {
     await seed("low")
     evidence.flashCheck = await page.evaluate(async () => {
         const game = window.__gfGame
         const scene = game.scene.getScene("Game")
         const unit = scene.playerTeam.getChildren()[0]
-        const box = { x: Math.round(unit.x - 48), y: Math.round(unit.y - 64), w: 96, h: 96 }
-        const brightPixels = () =>
+        const box = { x: Math.round(unit.x - 48), y: Math.round(unit.y - 72), w: 96, h: 112 }
+        const pixels = () =>
             new Promise((resolve) =>
                 game.renderer.snapshotArea(box.x, box.y, box.w, box.h, (image) => {
                     const canvas = document.createElement("canvas")
@@ -303,20 +305,29 @@ if (PRESETS.includes("low")) {
                     canvas.height = box.h
                     const context = canvas.getContext("2d")
                     context.drawImage(image, 0, 0)
-                    const data = context.getImageData(0, 0, box.w, box.h).data
-                    let bright = 0
-                    for (let index = 0; index < data.length; index += 4) if (data[index] > 235 && data[index + 1] > 235 && data[index + 2] > 235) bright += 1
-                    resolve(bright)
+                    resolve(context.getImageData(0, 0, box.w, box.h).data)
                 })
             )
-        const before = await brightPixels()
+        const before = await pixels()
         unit.glowTemporarily(0xffffff, 2, 4000)
-        await new Promise((resolve) => setTimeout(resolve, 150))
-        const during = await brightPixels()
-        const postFx = (unit.postPipelines?.length ?? 0) > 0
-        return { unit: unit.name, renderer: game.renderer.type === 2 ? "WebGL" : "Canvas", brightPixelsBefore: before, brightPixelsDuring: during, visible: during > before + 20, postFxAttached: postFx }
+        await new Promise((resolve) => setTimeout(resolve, 300))
+        const during = await pixels()
+        let lit = 0
+        for (let index = 0; index < during.length; index += 4) {
+            const now = Math.min(during[index], during[index + 1], during[index + 2])
+            const was = Math.min(before[index], before[index + 1], before[index + 2])
+            if (now >= 200 && now - was >= 60) lit += 1
+        }
+        return {
+            unit: unit.name,
+            renderer: game.renderer.type === 2 ? "WebGL" : "Canvas",
+            pixelsLitByFlash: lit,
+            visible: lit >= 40,
+            postFxAttached: (unit.postPipelines?.length ?? 0) > 0,
+        }
     })
     log("flash check", JSON.stringify(evidence.flashCheck))
+    await page.screenshot({ path: `${OUT}/${LABEL}-flash.png` })
 }
 
 evidence.consoleErrors = consoleErrors.slice(0, 50)

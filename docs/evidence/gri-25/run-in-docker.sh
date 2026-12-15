@@ -4,6 +4,8 @@
 # Example (from the repo root):
 #   docker run --rm --ipc=host -v "$PWD":/work -v /tmp/opencode/pw:/pw \
 #     -e GF_LABEL=after-canvas -e GF_NO_WEBGL=1 mcr.microsoft.com/playwright:v1.65.1-noble sh /pw/run-in-docker.sh
+# Base build ("before"): mount a worktree of the base commit as /work and pass GF_PRESETS= (empty).
+# Results are written to /pw/gri25/<GF_LABEL>.json (GF_OUT).
 set -e
 cd /work
 node node_modules/vite/bin/vite.js --config vite/config.dev.mjs --port 7155 --strictPort --host 127.0.0.1 > /pw/vite-gri25.log 2>&1 &

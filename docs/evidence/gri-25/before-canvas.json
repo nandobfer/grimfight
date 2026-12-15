@@ -1,6 +1,6 @@
 {
   "label": "before-canvas",
-  "startedAt": "2026-12-15T23:06:54.056Z",
+  "startedAt": "2026-12-15T23:41:12.958Z",
   "url": "http://127.0.0.1:7155/",
   "renderer": "Canvas (--disable-webgl)",
   "scenario": {
@@ -11,59 +11,105 @@
       "fandral",
       "yue",
       "vania"
-    ]
+    ],
+    "windowMs": 6000
   },
   "runs": [
     {
       "preset": "base",
       "idle": {
-        "state": "idle / 1.00×",
-        "fps": "10.0",
-        "avg": "100.00 ms",
-        "p95": "383.40 ms",
-        "p99": "883.40 ms",
-        "renderCpu": "34.67 ms / 90.40 ms",
-        "logic": "0.40 ms / 1.40 ms",
-        "displayObjects": "78",
-        "tweens": "7",
-        "timers": "2",
-        "listeners": "3 / 11 / 1",
-        "lights": "6"
+        "scene": {
+          "state": "idle",
+          "preset": null,
+          "renderer": "Canvas",
+          "boss": true,
+          "torches": 4,
+          "channelling": false,
+          "lights": 6,
+          "dynamicLights": null,
+          "postFxObjects": 0,
+          "emitters": 0,
+          "particles": 0,
+          "tweens": 7,
+          "updateListeners": 11,
+          "displayObjects": 78
+        },
+        "frames": {
+          "windowMs": 6000,
+          "canvasFps": 54.33,
+          "pageRafFps": 54.33,
+          "frameAvgMs": 18.24,
+          "frameP95Ms": 21.2,
+          "frameP99Ms": 70.7,
+          "renderCpuAvgMs": 8.63,
+          "drawnFrames": 326,
+          "channelFrames": 0,
+          "channelCoverage": 0,
+          "channelCommandsPerFrame": null
+        }
+      },
+      "channel": {
+        "ok": true,
+        "waitedMs": 9
       },
       "combat": {
-        "state": "fighting / 1.00×",
-        "fps": "7.9",
-        "avg": "125.80 ms",
-        "p95": "483.30 ms",
-        "p99": "583.30 ms",
-        "renderCpu": "40.06 ms / 99.00 ms",
-        "logic": "1.95 ms / 11.70 ms",
-        "displayObjects": "97",
-        "tweens": "21",
-        "timers": "4",
-        "listeners": "3 / 13 / 1",
-        "lights": "8"
-      },
-      "combatLate": {
-        "state": "fighting / 1.00×",
-        "fps": "7.3",
-        "avg": "137.07 ms",
-        "p95": "516.60 ms",
-        "p99": "883.30 ms",
-        "renderCpu": "41.50 ms / 105.50 ms",
-        "logic": "2.16 ms / 11.80 ms",
-        "displayObjects": "101",
-        "tweens": "23",
-        "timers": "6",
-        "listeners": "3 / 15 / 1",
-        "lights": "10"
+        "scene": {
+          "state": "fighting",
+          "preset": null,
+          "renderer": "Canvas",
+          "boss": true,
+          "torches": 4,
+          "channelling": true,
+          "lights": 6,
+          "dynamicLights": null,
+          "postFxObjects": 0,
+          "emitters": 0,
+          "particles": 0,
+          "tweens": 8,
+          "updateListeners": 11,
+          "displayObjects": 79
+        },
+        "frames": {
+          "windowMs": 6000,
+          "canvasFps": 59,
+          "pageRafFps": 59,
+          "frameAvgMs": 16.95,
+          "frameP95Ms": 19.5,
+          "frameP99Ms": 49.9,
+          "renderCpuAvgMs": 7.32,
+          "drawnFrames": 354,
+          "channelFrames": 325,
+          "channelCoverage": 0.92,
+          "channelCommandsPerFrame": 1291
+        },
+        "sceneAfter": {
+          "state": "fighting",
+          "preset": null,
+          "renderer": "Canvas",
+          "boss": true,
+          "torches": 4,
+          "channelling": false,
+          "lights": 10,
+          "dynamicLights": null,
+          "postFxObjects": 0,
+          "emitters": 4,
+          "particles": 40,
+          "tweens": 33,
+          "updateListeners": 15,
+          "displayObjects": 108
+        }
       }
     }
   ],
   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
-  "devicePixelRatio": 1,
+  "display": {
+    "devicePixelRatio": 1,
+    "screen": "1280x900",
+    "canvases": 1,
+    "canvasSize": "768x768 (css 900x900)"
+  },
   "consoleErrors": [
     "React does not recognize the `%s` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `%s` instead. If you accidentally passed it from a parent component, remove it from the DOM element. keepMounted keepmounted"
   ],
-  "finishedAt": "2026-12-15T23:08:05.475Z"
+  "finishedAt": "2026-12-15T23:41:35.763Z"
 }
