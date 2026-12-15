@@ -48,6 +48,9 @@ class FakePort implements CrowdGamePort {
     movementTotals() {
         return { ...this.totals }
     }
+    trajectory() {
+        return { samples: 10, units: { player: 13, enemy: 12 }, reachedRange: { player: 13, enemy: 12 }, reversals: 2, wallCrossings: 0 }
+    }
     reloadScene() {
         this.calls.push("reload")
     }
@@ -88,12 +91,14 @@ describe("CrowdScenario", () => {
     it("builds the crowd, fights for the configured window and reports the movement counted in it", () => {
         const { port, scenario, reports } = setup()
         expect(scenario.start({ units: 50, layout: "corridor", strategy: "legacy" })).toBe(true)
-        expect(port.calls).toEqual(["begin", "monitor", "setup"])
+        // the preparation window starts once the crowd is on the field
+        expect(port.calls).toEqual(["begin", "monitor", "setup", "window"])
         expect(scenario.getState().status).toBe("running")
 
         port.totals = { strategy: "legacy", queries: 5, pairs: 100, rebuilds: 1, allocations: 50 }
         port.advance(defaultCrowdScenarioConfig.settleMs)
-        expect(port.calls.slice(-2)).toEqual(["start", "window"])
+        // preparation checkpoint, then the combat window
+        expect(port.calls.slice(-3)).toEqual(["capture", "start", "window"])
 
         port.totals = { strategy: "legacy", queries: 25, pairs: 1100, rebuilds: 3, allocations: 950 }
         port.advance(defaultCrowdScenarioConfig.durationMs)
@@ -105,6 +110,9 @@ describe("CrowdScenario", () => {
         expect(report.movement).toEqual({ strategy: "legacy", queries: 20, pairs: 1000, rebuilds: 2, allocations: 900 })
         expect(report.endedEarly).toBe(false)
         expect(report.snapshot).not.toBeNull()
+        expect(report.preparation).not.toBeNull()
+        expect(report.preparation).not.toBe(report.snapshot)
+        expect(report.trajectory).toMatchObject({ reachedRange: { player: 13, enemy: 12 }, wallCrossings: 0 })
         expect(scenario.getState().status).toBe("completed")
     })
 

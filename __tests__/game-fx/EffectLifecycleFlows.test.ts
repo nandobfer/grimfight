@@ -29,6 +29,7 @@ const { Game } = await import("../../src/game/scenes/Game")
 const { Dot } = await import("../../src/game/objects/StatusEffect/Dot")
 const { Monster } = await import("../../src/game/creature/monsters/Monster")
 const { BattleTimer, defaultBattleTimerOptions } = await import("../../src/game/systems/BattleTimer")
+const { CombatClock } = await import("../../src/game/systems/CombatClock")
 
 const FRAME_MS = 16
 const OVERTIME = defaultBattleTimerOptions.overtimeSpeedMultiplier
@@ -137,6 +138,7 @@ function createGame(scene: FakeScene, enemies: FakeGroup, outcome: "victory" | "
         manualGameSpeed: 1,
         claimedItemChoiceFloors: new Set<number>(),
         battleTimer: new BattleTimer(),
+        combatClock: new CombatClock(),
         battleTimerHud: { update: () => undefined },
         grid: { updateCharacterCount: () => undefined },
         anims: { globalTimeScale: 1 },

@@ -322,23 +322,62 @@ export interface AvoidanceCadenceState {
     lastFrame: number
     /** Whether a decision is cached. */
     hasDecision: boolean
+    /** Position and game time of the last call, to notice a unit held in place (wall, crowd). */
+    lastX: number
+    lastY: number
+    lastNow: number
 }
 
 export function createAvoidanceCadence(): AvoidanceCadenceState {
-    return { nextDecisionAt: Number.NEGATIVE_INFINITY, decidedFor: undefined, forceDecision: true, lastFrame: Number.NEGATIVE_INFINITY, hasDecision: false }
+    return {
+        nextDecisionAt: Number.NEGATIVE_INFINITY,
+        decidedFor: undefined,
+        forceDecision: true,
+        lastFrame: Number.NEGATIVE_INFINITY,
+        hasDecision: false,
+        lastX: 0,
+        lastY: 0,
+        lastNow: 0,
+    }
+}
+
+/** Fraction of the expected walk below which a steering unit counts as held in place. */
+export const AVOIDANCE_BLOCKED_PROGRESS = 0.5
+
+/**
+ * The unit steered on the previous frame but covered much less ground than its speed
+ * allows (pressed against a wall or held by the crowd): its cached side no longer works.
+ */
+export function isHeldInPlace(state: AvoidanceCadenceState, x: number, y: number, now: number, frame: number, speed: number): boolean {
+    if (frame - state.lastFrame !== 1) return false
+    const elapsed = now - state.lastNow
+    if (!(elapsed > 0) || !(speed > 0)) return false
+    const expected = (speed * elapsed) / 1000 * AVOIDANCE_BLOCKED_PROGRESS
+    const dx = x - state.lastX
+    const dy = y - state.lastY
+    return dx * dx + dy * dy < expected * expected
 }
 
 /**
  * Whether the cached decision must be replaced now: no decision yet, forced (moved
  * outside physics), target changed, the unit did not steer on the previous frame
- * (it was attacking, locked or frozen), the straight line changed state, or the
- * scheduled time arrived.
+ * (it was attacking, locked or frozen), the straight line changed state, the unit is
+ * held in place, or the scheduled time arrived.
  */
-export function shouldRecomputeAvoidance(state: AvoidanceCadenceState, now: number, frame: number, target: unknown, cachedSide: SteeringSide, straightClear: boolean): boolean {
+export function shouldRecomputeAvoidance(
+    state: AvoidanceCadenceState,
+    now: number,
+    frame: number,
+    target: unknown,
+    cachedSide: SteeringSide,
+    straightClear: boolean,
+    heldInPlace = false
+): boolean {
     if (!state.hasDecision || state.forceDecision) return true
     if (state.decidedFor !== target) return true
     if (frame - state.lastFrame > 1) return true
     if ((cachedSide === "straight") !== straightClear) return true
+    if (heldInPlace) return true
     return now >= state.nextDecisionAt
 }
 
@@ -396,7 +435,8 @@ export class AvoidanceController {
         const straightClear = isStraightClear(x, y, angToTarget, neighbors, self, counter)
         const cadence = this.cadence
 
-        if (shouldRecomputeAvoidance(cadence, now, frame, target, this.decision.side, straightClear)) {
+        const held = isHeldInPlace(cadence, x, y, now, frame, speed)
+        if (shouldRecomputeAvoidance(cadence, now, frame, target, this.decision.side, straightClear, held)) {
             decideAvoidance(input, neighbors, self, this.decision, counter, straightClear)
             this.decisions += 1
             cadence.hasDecision = true
@@ -405,6 +445,9 @@ export class AvoidanceController {
             cadence.nextDecisionAt = nextAvoidanceDecisionAt(now, avoidancePhase(id))
         }
         cadence.lastFrame = frame
+        cadence.lastX = x
+        cadence.lastY = y
+        cadence.lastNow = now
 
         return applyAvoidanceDecision(input, this.decision, this.velocity)
     }

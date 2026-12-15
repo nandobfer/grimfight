@@ -15,6 +15,7 @@ import {
 } from "../../src/game/creature/CreatureSteering"
 import { LegacyCombatant, legacyAvoidance } from "../../src/game/creature/LegacyAvoidance"
 import { RNG } from "../../src/game/tools/RNG"
+import { CombatClock } from "../../src/game/systems/CombatClock"
 
 const SELF_RADIUS = 20
 const SPEED = 60
@@ -199,67 +200,101 @@ describe("CreatureSteering vs the legacy algorithm", () => {
 })
 
 describe("Avoidance cadence", () => {
+    // blockers stay in the same place relative to the walking unit, so the line stays blocked
     const blockers = [obstacle(30, 0), obstacle(40, -30)]
-    const target = { x: 300, y: 0 }
+    const target = { x: 3000, y: 0 }
 
-    function step(controller: AvoidanceController, frame: number, now: number, neighbors: SteeringObstacle[] = blockers, aim = target) {
-        return controller.steer({}, 0, 0, aim, SPEED, 0, neighbors, now, frame, "unit-a")
+    /** A unit that walks with the velocity it was given, like the physics step does. */
+    function walker(id = "unit-a") {
+        const controller = new AvoidanceController()
+        const position = { x: 0, y: 0 }
+        let lastNow: number | undefined
+        const step = (frame: number, now: number, relative: SteeringObstacle[] = blockers, aim: { x: number; y: number } = target, pinned = false) => {
+            if (lastNow !== undefined && !pinned) {
+                position.x += (controller.velocity.vx * (now - lastNow)) / 1000
+                position.y += (controller.velocity.vy * (now - lastNow)) / 1000
+            }
+            lastNow = now
+            const neighbors = relative.map((o) => obstacle(position.x + o.x, position.y + o.y))
+            return { ...controller.steer({}, position.x, position.y, aim, SPEED, 0, neighbors, now, frame, id) }
+        }
+        return { controller, step }
     }
 
     it("takes at most one full decision per interval while nothing changes", () => {
-        const controller = new AvoidanceController()
+        const { controller, step } = walker()
         const frameMs = 1000 / 144
         const frames = Math.ceil((AVOIDANCE_DECISION_INTERVAL_MS * 10) / frameMs)
-        for (let frame = 1; frame <= frames; frame++) step(controller, frame, frame * frameMs)
+        for (let frame = 1; frame <= frames; frame++) step(frame, frame * frameMs)
 
         expect(controller.decisions).toBeGreaterThan(1)
         expect(controller.decisions).toBeLessThanOrEqual(Math.ceil((frames * frameMs) / AVOIDANCE_DECISION_INTERVAL_MS) + 1)
         expect(controller.decisions).toBeLessThan(frames)
     })
 
+    it("keeps the same cadence per simulated second at any game speed (combat clock)", () => {
+        const decisionsAt = (speed: number) => {
+            const clock = new CombatClock()
+            clock.setSpeed(speed)
+            const { controller, step } = walker()
+            const rawFrameMs = 1000 / 144
+            const frames = Math.ceil((AVOIDANCE_DECISION_INTERVAL_MS * 20) / (rawFrameMs * speed))
+            for (let frame = 1; frame <= frames; frame++) {
+                clock.advance(rawFrameMs)
+                step(frame, clock.nowMs)
+            }
+            return controller.decisions
+        }
+        const normal = decisionsAt(1)
+        const fast = decisionsAt(2)
+        expect(Math.abs(fast - normal)).toBeLessThanOrEqual(1)
+    })
+
     it("decides again right away when the target changes, after moving outside physics or after a pause", () => {
-        const controller = new AvoidanceController()
-        step(controller, 1, 0)
-        step(controller, 2, 1)
+        const { controller, step } = walker()
+        step(1, 0)
+        step(2, 1)
         const settled = controller.decisions
 
-        step(controller, 3, 2, blockers, { x: 300, y: 1 })
+        const other = { x: 3000, y: 1 }
+        step(3, 2, blockers, other)
         expect(controller.decisions).toBe(settled + 1)
 
         controller.markMoved()
-        step(controller, 4, 3, blockers, { x: 300, y: 1 })
+        step(4, 3, blockers, other)
         expect(controller.decisions).toBe(settled + 2)
 
         // skipped frame 5: the unit was attacking, locked or frozen
-        step(controller, 6, 4, blockers, { x: 300, y: 1 })
+        step(6, 4, blockers, other)
         expect(controller.decisions).toBe(settled + 3)
     })
 
+    it("decides again every frame while it is held in place (wall, crowd)", () => {
+        const { controller, step } = walker()
+        step(1, 0)
+        const first = controller.decisions
+        for (let frame = 2; frame <= 5; frame++) step(frame, frame * 2, blockers, target, true)
+        expect(controller.decisions).toBe(first + 4)
+    })
+
     it("switches to the straight line as soon as it opens, and back to a detour as soon as it closes", () => {
-        const controller = new AvoidanceController()
-        expect(step(controller, 1, 0).side).not.toBe("straight")
-        expect(step(controller, 2, 1, []).side).toBe("straight")
-        expect(step(controller, 3, 2).side).not.toBe("straight")
+        const { step } = walker()
+        expect(step(1, 0).side).not.toBe("straight")
+        expect(step(2, 1, []).side).toBe("straight")
+        expect(step(3, 2).side).not.toBe("straight")
     })
 
     it("follows a moving target every frame between decisions", () => {
-        const controller = new AvoidanceController()
-        const first = { ...step(controller, 1, 0) }
+        const { controller, step } = walker()
+        const moving = { x: 3000, y: 0 }
+        const before = step(1, 0, blockers, moving)
         const decisions = controller.decisions
-        const moved = { ...step(controller, 2, 1, blockers, target) }
-        const aimElsewhere = { x: 300, y: 0 }
-        const keep = { ...controller.steer({}, 0, 0, aimElsewhere, SPEED, 0, blockers, 2, 3, "unit-a") }
-        expect(controller.decisions).toBe(decisions + 1) // a different target object is a new target
-        expect(moved.vx).toBeCloseTo(first.vx, 9)
 
         // same target object moving: no new decision, but the velocity turns with it
-        const moving = { x: 300, y: 0 }
-        controller.steer({}, 0, 0, moving, SPEED, 0, blockers, 3, 4, "unit-a")
-        const before = controller.decisions
-        moving.y = 200
-        const turned = controller.steer({}, 0, 0, moving, SPEED, 0, blockers, 4, 5, "unit-a")
-        expect(controller.decisions).toBe(before)
-        expect(Math.atan2(turned.vy, turned.vx)).not.toBeCloseTo(Math.atan2(keep.vy, keep.vx), 3)
+        moving.y = 2000
+        const turned = step(2, 1, blockers, moving)
+        expect(controller.decisions).toBe(decisions)
+        expect(Math.atan2(turned.vy, turned.vx)).not.toBeCloseTo(Math.atan2(before.vy, before.vx), 3)
     })
 
     it("schedules the next decision on a per-unit phase within one interval", () => {

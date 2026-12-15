@@ -21,12 +21,13 @@
 The query radius (`avoidanceQueryRadius`) is derived from the feeler lengths, the safety pad and the largest indexed unit, so every unit that can change the decision is examined. A feeler's clearance is capped at its own length; this never changes the choice of side, and the tests compare it with the original whole-field algorithm (`LegacyAvoidance`) on random scenes. Straight-line and separation checks use squared distances; results are written into objects owned by the creature (`AvoidanceController`), so steering allocates nothing per frame.
 
 ### Decision Cadence
-The full side decision (side + separation) is taken again at a fixed game-time interval, with a per-unit phase derived from its id so units do not all decide on the same frame. Between decisions the velocity is rebuilt every frame from the current direction to the target plus the cached side and separation, so movement stays fluid and follows moving targets. A decision is taken immediately when:
+The full side decision (side + separation) is taken again at a fixed interval of simulated combat time (`scene.combatClock`, `src/game/systems/CombatClock.ts`, which follows the game speed like physics and timers; `scene.time.now` does not), with a per-unit phase derived from its id so units do not all decide on the same frame. Between decisions the velocity is rebuilt every frame from the current direction to the target plus the cached side and separation, so movement stays fluid and follows moving targets. A decision is taken immediately when:
 
 - there is no decision yet, or the unit moved outside physics (`markMovedOutsidePhysics`);
 - the target changed;
 - the unit did not steer on the previous frame (it was attacking, locked, frozen or idle);
-- the straight line opened or closed (checked every frame on the neighbors).
+- the straight line opened or closed (checked every frame on the neighbors);
+- the unit is held in place: it steered on the previous frame but covered much less ground than its speed allows (pressed against a wall or held by the crowd).
 
 The interval is a named constant next to the steering code; tests derive their expectations from it.
 
@@ -36,10 +37,12 @@ The interval is a named constant next to the steering code; tests derive their e
 ### Physics
 Units do not push each other: there are no team-vs-team Arcade overlaps (they had no callback and only cost CPU). Every combatant group, `playerTeam.minions` and `enemyTeam.minions` included, collides with the arena walls through `shouldCollideWithArenaWall` (Saulo stays exempt).
 
+`Game.arenaBounds` holds the inner limits of the walls, read from their static bodies when the arena is built. `Summon.summon` keeps the spawn point inside them with room for the summon's body (`clampInsideArena`, `src/game/systems/Movement/ArenaBounds.ts`), so a summon cast by a master standing by a wall never appears beyond it.
+
 ### Legacy Strategy and Crowd Scenario
 `LegacyAvoidance` is a faithful Phaser-free copy of the original algorithm with counters for pairs examined and objects created. It is the oracle of the steering tests, the baseline of the headless benchmark and the `legacy` strategy of the debug crowd scenario. `Game.movementStrategy` is always `indexed` except while the crowd scenario runs with `legacy`; the runtime state reset puts it back to `indexed`.
 
-The headless benchmark (`CrowdSimulation`, `CrowdLayouts`) reproduces the movement loop for fixed dispositions (`dispersed`, `dense`, `corridor`, `edges`) and measures pairs examined, objects created, movement time per step (average / P95), decisions, heading reversals, units that reached range and units outside the arena. The debug crowd scenario (`CrowdScenario` + `GameCrowdPort`) runs the same dispositions in the real game; see `aicontext/game-performance-monitor.md` and `docs/performance-monitoring.md`.
+The headless benchmark (`CrowdSimulation`, `CrowdLayouts`) reproduces the movement loop for fixed dispositions (`dispersed`, `dense`, `corridor`, `edges`) and measures pairs examined, objects created, movement time per step (average / P95) and decisions. The `corridor` disposition has a real wall band with a single opening (`crowdObstacles`): the simulation pushes bodies out of it and the game scenario adds it as static wall bodies. `TrajectoryTracker` samples every frame: units of each team that reached attack range, heading reversals and wall crossings (outside the walls, inside a wall block or switching sides of one away from its opening). Without pathfinding, units pressed against the band may never pass it, in the legacy and the indexed version alike; the tests compare both over several dispositions. The debug crowd scenario (`CrowdScenario` + `GameCrowdPort`) runs the same dispositions in the real game; see `aicontext/game-performance-monitor.md` and `docs/performance-monitoring.md`.
 
 ## Tests
-`__tests__/game-movement/` covers the spatial hash against brute force, the steering against the legacy algorithm, the cadence triggers, the proximity lifecycle (summon, split, teleport, removal, restart), the crowd behaviour for 10, 25 and 50 units in every disposition, the crowd scenario flow, the movement metrics of the monitor and the source contracts. `CrowdEvidence.test.ts` is opt-in (`GF_CROWD_EVIDENCE=1`) and writes `docs/evidence/gri-30/headless.json`.
+`__tests__/game-movement/` covers the spatial hash against brute force, the steering against the legacy algorithm, the cadence triggers and the combat clock, the proximity lifecycle through the real `Creature`, `CreatureGroup` and `Summon` code (`MovementLifecycleFlows.test.ts`: teleport, dash, pounce, death, revive, summon, split clone, removal, team clear; each hook is caught if removed), the summon spawn next to a wall, the trajectory tracker, the crowd behaviour for 10, 25 and 50 units in every disposition, the crowd scenario flow, the movement metrics of the monitor and the source contracts. `CrowdEvidence.test.ts` is opt-in (`GF_CROWD_EVIDENCE=1`) and writes `docs/evidence/gri-30/headless.json`.

@@ -43,6 +43,19 @@ describe("movement contracts", () => {
         expect(avoid).toContain('this.scene.movementStrategy === "legacy"')
     })
 
+    it("measures the avoidance cadence on the combat clock, which follows the game speed", () => {
+        expect(methodBody(creature, "avoidOtherCharacters() {")).toContain("combatNow(this.scene)")
+        expect(methodBody(creature, "avoidOtherCharacters() {")).not.toContain("this.scene.time.now")
+        expect(methodBody(game, "private installCombatClock() {")).toContain("this.combatClock.advance(delta)")
+        expect(methodBody(game, "setGameSpeed(factor: number) {")).toContain("this.combatClock.setSpeed(safeFactor)")
+    })
+
+    it("keeps summons spawned inside the arena walls they collide with", () => {
+        const summon = read("src/game/systems/Summon.ts")
+        expect(summon).toContain("clampInsideArena(around.x, around.y, Summon.spawnRadius(summon), master.scene.arenaBounds)")
+        expect(methodBody(game, "createBackground() {")).toContain("this.arenaBounds = {")
+    })
+
     it("uses squared distances for range checks and target choice", () => {
         expect(methodBody(creature, "isInAttackRange(): boolean {")).toContain("isWithinRange(")
         const find = methodBody(creature, "private findEnemyByDistance(closest = true): Creature | undefined {")

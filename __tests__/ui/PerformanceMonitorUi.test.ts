@@ -107,7 +107,8 @@ describe("performance monitor wiring", () => {
         for (const control of ["resetGame", "resetRound", "<DebugFloor", "<DebugGold", "<DebugCharacter", "<DebugItems"]) {
             expect(controls).toContain(control)
         }
-        expect(read("src/game/scenes/Game.ts")).toContain('this.state === "idle" && !this.isDebugSessionActive()')
+        expect(read("src/game/scenes/Game.ts")).toContain("return requestManualRoundStart(this)")
+        expect(read("src/game/systems/ManualRoundStart.ts")).toContain('host.state === "idle" && !host.isDebugSessionActive()')
         expect(menu).toContain('soakStatus === "running" || crowdStatus === "running"')
     })
 

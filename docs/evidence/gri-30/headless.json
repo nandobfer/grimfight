@@ -1,7 +1,7 @@
 {
   "task": "GRI-30",
-  "appVersion": "1.14.6",
-  "generatedAt": "2026-12-15T23:18:11.755Z",
+  "appVersion": "1.15.0",
+  "generatedAt": "2026-12-15T23:48:01.825Z",
   "environment": {
     "runtime": "node v25.9.0",
     "platform": "linux 7.0.0-44-generic",
@@ -36,12 +36,12 @@
         "indexedSteadyState": 12
       },
       "movementMsP95": {
-        "legacy": 0.0263,
-        "indexed": 0.0276
+        "legacy": 0.0399,
+        "indexed": 0.039
       },
       "movementMsAverage": {
-        "legacy": 0.0137,
-        "indexed": 0.0078
+        "legacy": 0.0078,
+        "indexed": 0.0216
       },
       "reachedRange": {
         "legacy": "10/10",
@@ -73,12 +73,12 @@
         "indexedSteadyState": 16
       },
       "movementMsP95": {
-        "legacy": 0.029,
-        "indexed": 0.0263
+        "legacy": 0.0331,
+        "indexed": 0.04
       },
       "movementMsAverage": {
-        "legacy": 0.0171,
-        "indexed": 0.0094
+        "legacy": 0.0068,
+        "indexed": 0.0073
       },
       "reachedRange": {
         "legacy": "25/25",
@@ -101,8 +101,8 @@
       "units": 50,
       "pairsPerStep": {
         "legacy": 926.6,
-        "indexed": 147.6,
-        "ratio": 0.159
+        "indexed": 150.5,
+        "ratio": 0.162
       },
       "allocations": {
         "legacy": 2517873,
@@ -110,12 +110,12 @@
         "indexedSteadyState": 17
       },
       "movementMsP95": {
-        "legacy": 0.11,
-        "indexed": 0.0529
+        "legacy": 0.1378,
+        "indexed": 0.06
       },
       "movementMsAverage": {
-        "legacy": 0.0734,
-        "indexed": 0.0199
+        "legacy": 0.0256,
+        "indexed": 0.012
       },
       "reachedRange": {
         "legacy": "50/50",
@@ -123,10 +123,10 @@
       },
       "reversals": {
         "legacy": 370,
-        "indexed": 90
+        "indexed": 79
       },
       "decisions": {
-        "indexed": 1353
+        "indexed": 1436
       },
       "outsideArena": {
         "legacy": 0,
@@ -147,12 +147,12 @@
         "indexedSteadyState": 1
       },
       "movementMsP95": {
-        "legacy": 0.0027,
-        "indexed": 0.0031
+        "legacy": 0.0048,
+        "indexed": 0.005
       },
       "movementMsAverage": {
-        "legacy": 0.0007,
-        "indexed": 0.0007
+        "legacy": 0.0015,
+        "indexed": 0.0012
       },
       "reachedRange": {
         "legacy": "10/10",
@@ -175,8 +175,8 @@
       "units": 25,
       "pairsPerStep": {
         "legacy": 228.1,
-        "indexed": 80.7,
-        "ratio": 0.354
+        "indexed": 99,
+        "ratio": 0.434
       },
       "allocations": {
         "legacy": 785146,
@@ -184,12 +184,12 @@
         "indexedSteadyState": 0
       },
       "movementMsP95": {
-        "legacy": 0.0336,
-        "indexed": 0.019
+        "legacy": 0.0347,
+        "indexed": 0.0265
       },
       "movementMsAverage": {
-        "legacy": 0.0065,
-        "indexed": 0.0037
+        "legacy": 0.0068,
+        "indexed": 0.0075
       },
       "reachedRange": {
         "legacy": "25/25",
@@ -197,10 +197,10 @@
       },
       "reversals": {
         "legacy": 315,
-        "indexed": 83
+        "indexed": 116
       },
       "decisions": {
-        "indexed": 441
+        "indexed": 743
       },
       "outsideArena": {
         "legacy": 0,
@@ -212,8 +212,8 @@
       "units": 50,
       "pairsPerStep": {
         "legacy": 1088.1,
-        "indexed": 398.2,
-        "ratio": 0.366
+        "indexed": 492.4,
+        "ratio": 0.453
       },
       "allocations": {
         "legacy": 3663292,
@@ -221,12 +221,12 @@
         "indexedSteadyState": 4
       },
       "movementMsP95": {
-        "legacy": 0.1718,
-        "indexed": 0.0671
+        "legacy": 0.2045,
+        "indexed": 0.0725
       },
       "movementMsAverage": {
-        "legacy": 0.0809,
-        "indexed": 0.0149
+        "legacy": 0.0358,
+        "indexed": 0.0171
       },
       "reachedRange": {
         "legacy": "50/50",
@@ -234,10 +234,10 @@
       },
       "reversals": {
         "legacy": 793,
-        "indexed": 311
+        "indexed": 365
       },
       "decisions": {
-        "indexed": 1147
+        "indexed": 1892
       },
       "outsideArena": {
         "legacy": 0,
@@ -248,33 +248,33 @@
       "layout": "corridor",
       "units": 10,
       "pairsPerStep": {
-        "legacy": 10.7,
-        "indexed": 4.6,
-        "ratio": 0.426
+        "legacy": 58.8,
+        "indexed": 42.7,
+        "ratio": 0.727
       },
       "allocations": {
-        "legacy": 41863,
+        "legacy": 225794,
         "indexed": 9,
-        "indexedSteadyState": 0
+        "indexedSteadyState": 1
       },
       "movementMsP95": {
-        "legacy": 0.0025,
-        "indexed": 0.0028
+        "legacy": 0.0066,
+        "indexed": 0.0085
       },
       "movementMsAverage": {
-        "legacy": 0.0005,
-        "indexed": 0.0005
+        "legacy": 0.0029,
+        "indexed": 0.0044
       },
       "reachedRange": {
-        "legacy": "10/10",
-        "indexed": "10/10"
+        "legacy": "9/10",
+        "indexed": "9/10"
       },
       "reversals": {
-        "legacy": 16,
-        "indexed": 0
+        "legacy": 3,
+        "indexed": 3
       },
       "decisions": {
-        "indexed": 65
+        "indexed": 1185
       },
       "outsideArena": {
         "legacy": 0,
@@ -285,33 +285,33 @@
       "layout": "corridor",
       "units": 25,
       "pairsPerStep": {
-        "legacy": 239.6,
-        "indexed": 83.7,
-        "ratio": 0.349
+        "legacy": 722.3,
+        "indexed": 422.9,
+        "ratio": 0.585
       },
       "allocations": {
-        "legacy": 833951,
-        "indexed": 17,
-        "indexedSteadyState": 0
+        "legacy": 2580953,
+        "indexed": 23,
+        "indexedSteadyState": 3
       },
       "movementMsP95": {
-        "legacy": 0.0299,
-        "indexed": 0.0219
+        "legacy": 0.0627,
+        "indexed": 0.0298
       },
       "movementMsAverage": {
-        "legacy": 0.0062,
-        "indexed": 0.0464
+        "legacy": 0.0371,
+        "indexed": 0.0147
       },
       "reachedRange": {
-        "legacy": "25/25",
-        "indexed": "25/25"
+        "legacy": "21/25",
+        "indexed": "20/25"
       },
       "reversals": {
-        "legacy": 125,
-        "indexed": 56
+        "legacy": 205,
+        "indexed": 82
       },
       "decisions": {
-        "indexed": 503
+        "indexed": 4947
       },
       "outsideArena": {
         "legacy": 0,
@@ -322,33 +322,33 @@
       "layout": "corridor",
       "units": 50,
       "pairsPerStep": {
-        "legacy": 1560.1,
-        "indexed": 483.9,
-        "ratio": 0.31
+        "legacy": 4248.3,
+        "indexed": 1973,
+        "ratio": 0.464
       },
       "allocations": {
-        "legacy": 5369066,
-        "indexed": 28,
-        "indexedSteadyState": 5
+        "legacy": 14926340,
+        "indexed": 33,
+        "indexedSteadyState": 10
       },
       "movementMsP95": {
-        "legacy": 0.231,
-        "indexed": 0.0613
+        "legacy": 0.4174,
+        "indexed": 0.107
       },
       "movementMsAverage": {
-        "legacy": 0.0869,
-        "indexed": 0.0154
+        "legacy": 0.2216,
+        "indexed": 0.0945
       },
       "reachedRange": {
-        "legacy": "50/50",
-        "indexed": "50/50"
+        "legacy": "36/50",
+        "indexed": "37/50"
       },
       "reversals": {
-        "legacy": 1025,
-        "indexed": 284
+        "legacy": 629,
+        "indexed": 325
       },
       "decisions": {
-        "indexed": 1544
+        "indexed": 13048
       },
       "outsideArena": {
         "legacy": 0,
@@ -369,12 +369,12 @@
         "indexedSteadyState": 23
       },
       "movementMsP95": {
-        "legacy": 0.0067,
-        "indexed": 0.0129
+        "legacy": 0.007,
+        "indexed": 0.0147
       },
       "movementMsAverage": {
-        "legacy": 0.0021,
-        "indexed": 0.0036
+        "legacy": 0.0042,
+        "indexed": 0.0044
       },
       "reachedRange": {
         "legacy": "10/10",
@@ -397,8 +397,8 @@
       "units": 25,
       "pairsPerStep": {
         "legacy": 384.3,
-        "indexed": 73,
-        "ratio": 0.19
+        "indexed": 74.8,
+        "ratio": 0.195
       },
       "allocations": {
         "legacy": 925937,
@@ -406,12 +406,12 @@
         "indexedSteadyState": 40
       },
       "movementMsP95": {
-        "legacy": 0.0205,
-        "indexed": 0.0249
+        "legacy": 0.0294,
+        "indexed": 0.0295
       },
       "movementMsAverage": {
-        "legacy": 0.0071,
-        "indexed": 0.0084
+        "legacy": 0.0491,
+        "indexed": 0.0093
       },
       "reachedRange": {
         "legacy": "25/25",
@@ -419,10 +419,10 @@
       },
       "reversals": {
         "legacy": 148,
-        "indexed": 62
+        "indexed": 64
       },
       "decisions": {
-        "indexed": 1426
+        "indexed": 1501
       },
       "outsideArena": {
         "legacy": 0,
@@ -434,8 +434,8 @@
       "units": 50,
       "pairsPerStep": {
         "legacy": 2295.7,
-        "indexed": 332,
-        "ratio": 0.145
+        "indexed": 359.7,
+        "ratio": 0.157
       },
       "allocations": {
         "legacy": 5432089,
@@ -443,12 +443,12 @@
         "indexedSteadyState": 48
       },
       "movementMsP95": {
-        "legacy": 0.1891,
-        "indexed": 0.0711
+        "legacy": 0.1955,
+        "indexed": 0.0702
       },
       "movementMsAverage": {
-        "legacy": 0.1503,
-        "indexed": 0.0812
+        "legacy": 0.0931,
+        "indexed": 0.0222
       },
       "reachedRange": {
         "legacy": "50/50",
@@ -456,10 +456,10 @@
       },
       "reversals": {
         "legacy": 1107,
-        "indexed": 205
+        "indexed": 225
       },
       "decisions": {
-        "indexed": 3143
+        "indexed": 3771
       },
       "outsideArena": {
         "legacy": 0,
@@ -480,13 +480,23 @@
         "allocations": 100995,
         "steadyAllocations": 74264,
         "movementMs": {
-          "average": 0.013695824166668823,
-          "p95": 0.026299999999991996,
-          "max": 9.007489000000078
+          "average": 0.007818166666666333,
+          "p95": 0.03994000000000142,
+          "max": 0.8589900000000057
         },
         "decisions": 0,
         "reversals": 148,
         "reachedRange": 10,
+        "reachedByTeam": {
+          "player": 5,
+          "enemy": 5
+        },
+        "unitsByTeam": {
+          "player": 5,
+          "enemy": 5
+        },
+        "wallCrossings": 0,
+        "obstacles": 0,
         "agents": 10,
         "outsideArena": 0,
         "nonFinite": 0
@@ -502,13 +512,23 @@
         "allocations": 27,
         "steadyAllocations": 12,
         "movementMs": {
-          "average": 0.0077703516666675415,
-          "p95": 0.027642000000014377,
-          "max": 2.8437549999999874
+          "average": 0.021632809166666978,
+          "p95": 0.03895800000003646,
+          "max": 19.631861000000015
         },
         "decisions": 312,
         "reversals": 28,
         "reachedRange": 10,
+        "reachedByTeam": {
+          "player": 5,
+          "enemy": 5
+        },
+        "unitsByTeam": {
+          "player": 5,
+          "enemy": 5
+        },
+        "wallCrossings": 0,
+        "obstacles": 0,
         "agents": 10,
         "outsideArena": 0,
         "nonFinite": 0
@@ -526,13 +546,23 @@
         "allocations": 603583,
         "steadyAllocations": 378879,
         "movementMs": {
-          "average": 0.017078285833334615,
-          "p95": 0.02904399999999896,
-          "max": 8.889883000000054
+          "average": 0.0067522616666677495,
+          "p95": 0.033078999999986536,
+          "max": 0.3240680000000111
         },
         "decisions": 0,
         "reversals": 16,
         "reachedRange": 25,
+        "reachedByTeam": {
+          "player": 13,
+          "enemy": 12
+        },
+        "unitsByTeam": {
+          "player": 13,
+          "enemy": 12
+        },
+        "wallCrossings": 0,
+        "obstacles": 0,
         "agents": 25,
         "outsideArena": 0,
         "nonFinite": 0
@@ -548,13 +578,23 @@
         "allocations": 54,
         "steadyAllocations": 16,
         "movementMs": {
-          "average": 0.009376889166665023,
-          "p95": 0.026340000000004693,
-          "max": 2.904706000000033
+          "average": 0.00726075166666746,
+          "p95": 0.03998999999998887,
+          "max": 0.36369600000000446
         },
         "decisions": 772,
         "reversals": 9,
         "reachedRange": 25,
+        "reachedByTeam": {
+          "player": 13,
+          "enemy": 12
+        },
+        "unitsByTeam": {
+          "player": 13,
+          "enemy": 12
+        },
+        "wallCrossings": 0,
+        "obstacles": 0,
         "agents": 25,
         "outsideArena": 0,
         "nonFinite": 0
@@ -572,13 +612,23 @@
         "allocations": 2517873,
         "steadyAllocations": 1626584,
         "movementMs": {
-          "average": 0.07338103583333255,
-          "p95": 0.1099859999999353,
-          "max": 49.89172600000006
+          "average": 0.025605941666666326,
+          "p95": 0.13784700000002204,
+          "max": 0.6970780000000332
         },
         "decisions": 0,
         "reversals": 370,
         "reachedRange": 50,
+        "reachedByTeam": {
+          "player": 25,
+          "enemy": 25
+        },
+        "unitsByTeam": {
+          "player": 25,
+          "enemy": 25
+        },
+        "wallCrossings": 0,
+        "obstacles": 0,
         "agents": 50,
         "outsideArena": 0,
         "nonFinite": 0
@@ -589,18 +639,28 @@
         "strategy": "indexed",
         "steps": 1200,
         "stepMs": 16.666666666666668,
-        "pairsExamined": 177130,
-        "pairsPerStep": 147.60833333333332,
+        "pairsExamined": 180549,
+        "pairsPerStep": 150.4575,
         "allocations": 83,
         "steadyAllocations": 17,
         "movementMs": {
-          "average": 0.01989400999999589,
-          "p95": 0.05287899999984802,
-          "max": 5.126856999999973
+          "average": 0.012043936666665568,
+          "p95": 0.06003100000003769,
+          "max": 0.23737699999998085
         },
-        "decisions": 1353,
-        "reversals": 90,
+        "decisions": 1436,
+        "reversals": 79,
         "reachedRange": 50,
+        "reachedByTeam": {
+          "player": 25,
+          "enemy": 25
+        },
+        "unitsByTeam": {
+          "player": 25,
+          "enemy": 25
+        },
+        "wallCrossings": 0,
+        "obstacles": 0,
         "agents": 50,
         "outsideArena": 0,
         "nonFinite": 0
@@ -618,13 +678,23 @@
         "allocations": 53987,
         "steadyAllocations": 21817,
         "movementMs": {
-          "average": 0.000721185000005562,
-          "p95": 0.002664000000095257,
-          "max": 0.03696500000000924
+          "average": 0.0014686758333334164,
+          "p95": 0.004838000000006559,
+          "max": 0.3149020000000178
         },
         "decisions": 0,
         "reversals": 116,
         "reachedRange": 10,
+        "reachedByTeam": {
+          "player": 5,
+          "enemy": 5
+        },
+        "unitsByTeam": {
+          "player": 5,
+          "enemy": 5
+        },
+        "wallCrossings": 0,
+        "obstacles": 0,
         "agents": 10,
         "outsideArena": 0,
         "nonFinite": 0
@@ -640,13 +710,23 @@
         "allocations": 7,
         "steadyAllocations": 1,
         "movementMs": {
-          "average": 0.0006651750000024019,
-          "p95": 0.0030639999999948486,
-          "max": 0.03234999999995125
+          "average": 0.0011602791666665269,
+          "p95": 0.0050269999999841275,
+          "max": 0.03056600000002163
         },
         "decisions": 79,
         "reversals": 16,
         "reachedRange": 10,
+        "reachedByTeam": {
+          "player": 5,
+          "enemy": 5
+        },
+        "unitsByTeam": {
+          "player": 5,
+          "enemy": 5
+        },
+        "wallCrossings": 0,
+        "obstacles": 0,
         "agents": 10,
         "outsideArena": 0,
         "nonFinite": 0
@@ -664,13 +744,23 @@
         "allocations": 785146,
         "steadyAllocations": 507327,
         "movementMs": {
-          "average": 0.0065448975000019045,
-          "p95": 0.033599999999978536,
-          "max": 0.27432199999998375
+          "average": 0.006836352500000563,
+          "p95": 0.034652000000050975,
+          "max": 0.17343000000005304
         },
         "decisions": 0,
         "reversals": 315,
         "reachedRange": 25,
+        "reachedByTeam": {
+          "player": 13,
+          "enemy": 12
+        },
+        "unitsByTeam": {
+          "player": 13,
+          "enemy": 12
+        },
+        "wallCrossings": 0,
+        "obstacles": 0,
         "agents": 25,
         "outsideArena": 0,
         "nonFinite": 0
@@ -681,18 +771,28 @@
         "strategy": "indexed",
         "steps": 1200,
         "stepMs": 16.666666666666668,
-        "pairsExamined": 96829,
-        "pairsPerStep": 80.69083333333333,
+        "pairsExamined": 118843,
+        "pairsPerStep": 99.03583333333333,
         "allocations": 12,
         "steadyAllocations": 0,
         "movementMs": {
-          "average": 0.0037228208333357315,
-          "p95": 0.019048000000111642,
-          "max": 0.2517080000000078
+          "average": 0.007546119999998192,
+          "p95": 0.026529999999979736,
+          "max": 2.821670999999924
         },
-        "decisions": 441,
-        "reversals": 83,
+        "decisions": 743,
+        "reversals": 116,
         "reachedRange": 25,
+        "reachedByTeam": {
+          "player": 13,
+          "enemy": 12
+        },
+        "unitsByTeam": {
+          "player": 13,
+          "enemy": 12
+        },
+        "wallCrossings": 0,
+        "obstacles": 0,
         "agents": 25,
         "outsideArena": 0,
         "nonFinite": 0
@@ -710,13 +810,23 @@
         "allocations": 3663292,
         "steadyAllocations": 2565221,
         "movementMs": {
-          "average": 0.08087463666666546,
-          "p95": 0.17184799999995448,
-          "max": 49.96138999999994
+          "average": 0.035750690833331475,
+          "p95": 0.2044780000001083,
+          "max": 0.6061610000000428
         },
         "decisions": 0,
         "reversals": 793,
         "reachedRange": 50,
+        "reachedByTeam": {
+          "player": 25,
+          "enemy": 25
+        },
+        "unitsByTeam": {
+          "player": 25,
+          "enemy": 25
+        },
+        "wallCrossings": 0,
+        "obstacles": 0,
         "agents": 50,
         "outsideArena": 0,
         "nonFinite": 0
@@ -727,18 +837,28 @@
         "strategy": "indexed",
         "steps": 1200,
         "stepMs": 16.666666666666668,
-        "pairsExamined": 477846,
-        "pairsPerStep": 398.205,
+        "pairsExamined": 590905,
+        "pairsPerStep": 492.42083333333335,
         "allocations": 21,
         "steadyAllocations": 4,
         "movementMs": {
-          "average": 0.01494801333333612,
-          "p95": 0.06710999999995693,
-          "max": 0.3647190000001501
+          "average": 0.017136116666667266,
+          "p95": 0.07246899999995549,
+          "max": 1.8905919999999696
         },
-        "decisions": 1147,
-        "reversals": 311,
+        "decisions": 1892,
+        "reversals": 365,
         "reachedRange": 50,
+        "reachedByTeam": {
+          "player": 25,
+          "enemy": 25
+        },
+        "unitsByTeam": {
+          "player": 25,
+          "enemy": 25
+        },
+        "wallCrossings": 0,
+        "obstacles": 0,
         "agents": 50,
         "outsideArena": 0,
         "nonFinite": 0
@@ -751,18 +871,28 @@
         "strategy": "legacy",
         "steps": 1200,
         "stepMs": 16.666666666666668,
-        "pairsExamined": 12834,
-        "pairsPerStep": 10.695,
-        "allocations": 41863,
-        "steadyAllocations": 11675,
+        "pairsExamined": 70525,
+        "pairsPerStep": 58.770833333333336,
+        "allocations": 225794,
+        "steadyAllocations": 184284,
         "movementMs": {
-          "average": 0.0005153766666622535,
-          "p95": 0.0024639999999180873,
-          "max": 0.012578999999959706
+          "average": 0.0029498066666667454,
+          "p95": 0.0066100000000233194,
+          "max": 0.04252400000007128
         },
         "decisions": 0,
-        "reversals": 16,
-        "reachedRange": 10,
+        "reversals": 3,
+        "reachedRange": 9,
+        "reachedByTeam": {
+          "player": 5,
+          "enemy": 4
+        },
+        "unitsByTeam": {
+          "player": 5,
+          "enemy": 5
+        },
+        "wallCrossings": 0,
+        "obstacles": 2,
         "agents": 10,
         "outsideArena": 0,
         "nonFinite": 0
@@ -773,18 +903,28 @@
         "strategy": "indexed",
         "steps": 1200,
         "stepMs": 16.666666666666668,
-        "pairsExamined": 5470,
-        "pairsPerStep": 4.558333333333334,
+        "pairsExamined": 51248,
+        "pairsPerStep": 42.70666666666666,
         "allocations": 9,
-        "steadyAllocations": 0,
+        "steadyAllocations": 1,
         "movementMs": {
-          "average": 0.0005325558333328218,
-          "p95": 0.002783999999792286,
-          "max": 0.01474200000006931
+          "average": 0.004377192499999391,
+          "p95": 0.008512999999993554,
+          "max": 0.07317000000000462
         },
-        "decisions": 65,
-        "reversals": 0,
-        "reachedRange": 10,
+        "decisions": 1185,
+        "reversals": 3,
+        "reachedRange": 9,
+        "reachedByTeam": {
+          "player": 5,
+          "enemy": 4
+        },
+        "unitsByTeam": {
+          "player": 5,
+          "enemy": 5
+        },
+        "wallCrossings": 0,
+        "obstacles": 2,
         "agents": 10,
         "outsideArena": 0,
         "nonFinite": 0
@@ -797,18 +937,28 @@
         "strategy": "legacy",
         "steps": 1200,
         "stepMs": 16.666666666666668,
-        "pairsExamined": 287479,
-        "pairsPerStep": 239.56583333333333,
-        "allocations": 833951,
-        "steadyAllocations": 563546,
+        "pairsExamined": 866817,
+        "pairsPerStep": 722.3475,
+        "allocations": 2580953,
+        "steadyAllocations": 2229868,
         "movementMs": {
-          "average": 0.0061672599999991464,
-          "p95": 0.02994499999999789,
-          "max": 0.15361200000006647
+          "average": 0.03711234166666458,
+          "p95": 0.0627439999999524,
+          "max": 11.8164230000001
         },
         "decisions": 0,
-        "reversals": 125,
-        "reachedRange": 25,
+        "reversals": 205,
+        "reachedRange": 21,
+        "reachedByTeam": {
+          "player": 12,
+          "enemy": 9
+        },
+        "unitsByTeam": {
+          "player": 13,
+          "enemy": 12
+        },
+        "wallCrossings": 0,
+        "obstacles": 2,
         "agents": 25,
         "outsideArena": 0,
         "nonFinite": 0
@@ -819,18 +969,28 @@
         "strategy": "indexed",
         "steps": 1200,
         "stepMs": 16.666666666666668,
-        "pairsExamined": 100413,
-        "pairsPerStep": 83.6775,
-        "allocations": 17,
-        "steadyAllocations": 0,
+        "pairsExamined": 507494,
+        "pairsPerStep": 422.9116666666667,
+        "allocations": 23,
+        "steadyAllocations": 3,
         "movementMs": {
-          "average": 0.046389603333331406,
-          "p95": 0.021852999999964595,
-          "max": 48.86659400000008
+          "average": 0.014737740833333249,
+          "p95": 0.029805000000010295,
+          "max": 0.3750549999999748
         },
-        "decisions": 503,
-        "reversals": 56,
-        "reachedRange": 25,
+        "decisions": 4947,
+        "reversals": 82,
+        "reachedRange": 20,
+        "reachedByTeam": {
+          "player": 12,
+          "enemy": 8
+        },
+        "unitsByTeam": {
+          "player": 13,
+          "enemy": 12
+        },
+        "wallCrossings": 0,
+        "obstacles": 2,
         "agents": 25,
         "outsideArena": 0,
         "nonFinite": 0
@@ -843,18 +1003,28 @@
         "strategy": "legacy",
         "steps": 1200,
         "stepMs": 16.666666666666668,
-        "pairsExamined": 1872060,
-        "pairsPerStep": 1560.05,
-        "allocations": 5369066,
-        "steadyAllocations": 4085848,
+        "pairsExamined": 5097966,
+        "pairsPerStep": 4248.305,
+        "allocations": 14926340,
+        "steadyAllocations": 13469718,
         "movementMs": {
-          "average": 0.08689225499999699,
-          "p95": 0.23099600000000464,
-          "max": 49.855681000000004
+          "average": 0.22155828333333033,
+          "p95": 0.4173769999999877,
+          "max": 21.556974000000082
         },
         "decisions": 0,
-        "reversals": 1025,
-        "reachedRange": 50,
+        "reversals": 629,
+        "reachedRange": 36,
+        "reachedByTeam": {
+          "player": 19,
+          "enemy": 17
+        },
+        "unitsByTeam": {
+          "player": 25,
+          "enemy": 25
+        },
+        "wallCrossings": 0,
+        "obstacles": 2,
         "agents": 50,
         "outsideArena": 0,
         "nonFinite": 0
@@ -865,18 +1035,28 @@
         "strategy": "indexed",
         "steps": 1200,
         "stepMs": 16.666666666666668,
-        "pairsExamined": 580707,
-        "pairsPerStep": 483.9225,
-        "allocations": 28,
-        "steadyAllocations": 5,
+        "pairsExamined": 2367585,
+        "pairsPerStep": 1972.9875,
+        "allocations": 33,
+        "steadyAllocations": 10,
         "movementMs": {
-          "average": 0.015412658333335306,
-          "p95": 0.061251999999967666,
-          "max": 0.3443369999999959
+          "average": 0.0944651741666659,
+          "p95": 0.10698100000013255,
+          "max": 24.2648650000001
         },
-        "decisions": 1544,
-        "reversals": 284,
-        "reachedRange": 50,
+        "decisions": 13048,
+        "reversals": 325,
+        "reachedRange": 37,
+        "reachedByTeam": {
+          "player": 20,
+          "enemy": 17
+        },
+        "unitsByTeam": {
+          "player": 25,
+          "enemy": 25
+        },
+        "wallCrossings": 0,
+        "obstacles": 2,
         "agents": 50,
         "outsideArena": 0,
         "nonFinite": 0
@@ -894,13 +1074,23 @@
         "allocations": 111032,
         "steadyAllocations": 85280,
         "movementMs": {
-          "average": 0.002129372499999249,
-          "p95": 0.006699999999909778,
-          "max": 0.404397999999901
+          "average": 0.004152432500001737,
+          "p95": 0.007021000000122513,
+          "max": 1.343298999999888
         },
         "decisions": 0,
         "reversals": 9,
         "reachedRange": 10,
+        "reachedByTeam": {
+          "player": 5,
+          "enemy": 5
+        },
+        "unitsByTeam": {
+          "player": 5,
+          "enemy": 5
+        },
+        "wallCrossings": 0,
+        "obstacles": 0,
         "agents": 10,
         "outsideArena": 0,
         "nonFinite": 0
@@ -916,13 +1106,23 @@
         "allocations": 44,
         "steadyAllocations": 23,
         "movementMs": {
-          "average": 0.0036486066666676226,
-          "p95": 0.012868999999909647,
-          "max": 0.36999600000012833
+          "average": 0.00444178166666461,
+          "p95": 0.014722000000119806,
+          "max": 0.35664699999983895
         },
         "decisions": 470,
         "reversals": 2,
         "reachedRange": 10,
+        "reachedByTeam": {
+          "player": 5,
+          "enemy": 5
+        },
+        "unitsByTeam": {
+          "player": 5,
+          "enemy": 5
+        },
+        "wallCrossings": 0,
+        "obstacles": 0,
         "agents": 10,
         "outsideArena": 0,
         "nonFinite": 0
@@ -940,13 +1140,23 @@
         "allocations": 925937,
         "steadyAllocations": 745923,
         "movementMs": {
-          "average": 0.007069134999999657,
-          "p95": 0.020510999999942214,
-          "max": 0.291007000000036
+          "average": 0.049138499166670235,
+          "p95": 0.02938399999993635,
+          "max": 49.012615000000096
         },
         "decisions": 0,
         "reversals": 148,
         "reachedRange": 25,
+        "reachedByTeam": {
+          "player": 13,
+          "enemy": 12
+        },
+        "unitsByTeam": {
+          "player": 13,
+          "enemy": 12
+        },
+        "wallCrossings": 0,
+        "obstacles": 0,
         "agents": 25,
         "outsideArena": 0,
         "nonFinite": 0
@@ -957,18 +1167,28 @@
         "strategy": "indexed",
         "steps": 1200,
         "stepMs": 16.666666666666668,
-        "pairsExamined": 87581,
-        "pairsPerStep": 72.98416666666667,
+        "pairsExamined": 89705,
+        "pairsPerStep": 74.75416666666666,
         "allocations": 77,
         "steadyAllocations": 40,
         "movementMs": {
-          "average": 0.008428089166663237,
-          "p95": 0.0248980000001211,
-          "max": 0.545180000000073
+          "average": 0.009268560833335377,
+          "p95": 0.02951400000006288,
+          "max": 0.31616399999984424
         },
-        "decisions": 1426,
-        "reversals": 62,
+        "decisions": 1501,
+        "reversals": 64,
         "reachedRange": 25,
+        "reachedByTeam": {
+          "player": 13,
+          "enemy": 12
+        },
+        "unitsByTeam": {
+          "player": 13,
+          "enemy": 12
+        },
+        "wallCrossings": 0,
+        "obstacles": 0,
         "agents": 25,
         "outsideArena": 0,
         "nonFinite": 0
@@ -986,13 +1206,23 @@
         "allocations": 5432089,
         "steadyAllocations": 4452199,
         "movementMs": {
-          "average": 0.15028934333332983,
-          "p95": 0.18913399999996727,
-          "max": 50.916124999999965
+          "average": 0.09308663166666993,
+          "p95": 0.19547499999998763,
+          "max": 38.02208399999995
         },
         "decisions": 0,
         "reversals": 1107,
         "reachedRange": 50,
+        "reachedByTeam": {
+          "player": 25,
+          "enemy": 25
+        },
+        "unitsByTeam": {
+          "player": 25,
+          "enemy": 25
+        },
+        "wallCrossings": 0,
+        "obstacles": 0,
         "agents": 50,
         "outsideArena": 0,
         "nonFinite": 0
@@ -1003,18 +1233,28 @@
         "strategy": "indexed",
         "steps": 1200,
         "stepMs": 16.666666666666668,
-        "pairsExamined": 398427,
-        "pairsPerStep": 332.0225,
+        "pairsExamined": 431641,
+        "pairsPerStep": 359.7008333333333,
         "allocations": 104,
         "steadyAllocations": 48,
         "movementMs": {
-          "average": 0.08122025166666313,
-          "p95": 0.07114799999999377,
-          "max": 51.91851200000019
+          "average": 0.02221784499999406,
+          "p95": 0.07017599999994673,
+          "max": 0.5692759999999453
         },
-        "decisions": 3143,
-        "reversals": 205,
+        "decisions": 3771,
+        "reversals": 225,
         "reachedRange": 50,
+        "reachedByTeam": {
+          "player": 25,
+          "enemy": 25
+        },
+        "unitsByTeam": {
+          "player": 25,
+          "enemy": 25
+        },
+        "wallCrossings": 0,
+        "obstacles": 0,
         "agents": 50,
         "outsideArena": 0,
         "nonFinite": 0

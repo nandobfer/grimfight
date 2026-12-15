@@ -4,13 +4,16 @@
  *
  * - `dispersed`: each team spread over its half of the arena;
  * - `dense`: two tight clumps facing each other near the center;
- * - `corridor`: both teams lined up in a narrow central lane, so they must squeeze
- *   past each other;
+ * - `corridor`: a wall band crosses the arena with a single central opening
+ *   (`crowdObstacles`); both teams are lined up in a lane on each side of it and must
+ *   pass through the opening to meet;
  * - `edges`: units hugging the arena borders (player on the left/bottom edges, enemy on
  *   the right/top edges).
  */
 
 import { RNG } from "../../tools/RNG"
+import type { ArenaBounds } from "./ArenaBounds"
+import type { CrowdObstacle } from "./TrajectoryTracker"
 
 export type CrowdLayoutKind = "dispersed" | "dense" | "corridor" | "edges"
 export type CrowdTeam = "player" | "enemy"
@@ -23,6 +26,28 @@ export interface CrowdArena {
     top: number
     width: number
     height: number
+}
+
+export function arenaBoundsOf(arena: CrowdArena): ArenaBounds {
+    return { left: arena.left, top: arena.top, right: arena.left + arena.width, bottom: arena.top + arena.height }
+}
+
+/** Thickness of the corridor wall band (px). */
+export const CORRIDOR_WALL_THICKNESS = 48
+/** Width of the corridor opening (px), a few units wide. */
+export const CORRIDOR_OPENING = 160
+
+/** Wall blocks of a disposition (only the corridor has them). */
+export function crowdObstacles(kind: CrowdLayoutKind, arena: CrowdArena): CrowdObstacle[] {
+    if (kind !== "corridor") return []
+    const cx = arena.left + arena.width / 2
+    const top = arena.top + arena.height / 2 - CORRIDOR_WALL_THICKNESS / 2
+    const openingLeft = cx - CORRIDOR_OPENING / 2
+    const openingRight = cx + CORRIDOR_OPENING / 2
+    return [
+        { left: arena.left, top, width: openingLeft - arena.left, height: CORRIDOR_WALL_THICKNESS },
+        { left: openingRight, top, width: arena.left + arena.width - openingRight, height: CORRIDOR_WALL_THICKNESS },
+    ]
 }
 
 export interface CrowdSpawn {
@@ -95,11 +120,12 @@ export function crowdLayout(kind: CrowdLayoutKind, units: number, arena: CrowdAr
                     break
                 }
                 case "corridor": {
-                    // two files per team in a lane about two units wide
+                    // two files per team in a lane about two units wide, beyond the wall band
                     const lane = index % 2 === 0 ? -14 : 14
                     const rank = Math.floor(index / 2)
-                    const step = Math.min(28, (arena.height / 2 - 2 * m) / Math.max(1, Math.ceil(count / 2)))
-                    const y = playerSide ? cy + 24 + rank * step : cy - 24 - rank * step
+                    const start = CORRIDOR_WALL_THICKNESS / 2 + 24
+                    const step = Math.min(28, (arena.height / 2 - start - m) / Math.max(1, Math.ceil(count / 2)))
+                    const y = playerSide ? cy + start + rank * step : cy - start - rank * step
                     push(team, cx + lane + (rng.next() - 0.5) * 4, y)
                     break
                 }

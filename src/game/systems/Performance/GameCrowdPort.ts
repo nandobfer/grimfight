@@ -8,7 +8,8 @@ import { CharacterRegistry } from "../../creature/CharacterRegistry"
 import { MonsterRegistry } from "../../creature/monsters/MonsterRegistry"
 import { RNG } from "../../tools/RNG"
 import { setRunStorageWritesSuspended } from "../../tools/RunStorage"
-import { CrowdArena, crowdLayout, crowdSeed, CrowdSpawn } from "../Movement/CrowdLayouts"
+import { CrowdArena, crowdLayout, crowdObstacles, crowdSeed, CrowdSpawn } from "../Movement/CrowdLayouts"
+import { CrowdObstacle, TrajectorySummary, TrajectoryTracker } from "../Movement/TrajectoryTracker"
 import type { CrowdAlive, CrowdGamePort, CrowdScenarioConfig } from "./CrowdScenario"
 import { readGameMovementTotals } from "./GamePerformanceProbe"
 import type { MovementCounterTotals, PerformanceSnapshot } from "./PerformanceMetrics"
@@ -26,6 +27,8 @@ export class GameCrowdPort implements CrowdGamePort {
     private readonly scene: Game
     private randomStateBefore?: string
     private placements: Array<{ creature: Creature; spawn: CrowdSpawn }> = []
+    private obstacles: CrowdObstacle[] = []
+    private tracker?: TrajectoryTracker<Creature>
 
     constructor(scene: Game) {
         this.scene = scene
@@ -47,7 +50,9 @@ export class GameCrowdPort implements CrowdGamePort {
     }
 
     endSession(resumeWrites: boolean): void {
+        this.stopTracking()
         this.placements = []
+        this.obstacles = []
         this.scene.crowdSession = undefined
         this.scene.movementStrategy = "indexed"
         if (this.randomStateBefore !== undefined) Phaser.Math.RND.state(this.randomStateBefore)
@@ -101,16 +106,58 @@ export class GameCrowdPort implements CrowdGamePort {
         scene.enemyTeam.reset()
         scene.playerTeam.reset()
         this.place()
+        this.buildObstacles(config)
+    }
+
+    /**
+     * Real wall blocks for dispositions that have them (the corridor's wall band): static
+     * bodies in `scene.walls`, so every team and summon collides with them, plus a visible
+     * marker. The scene restart that ends the session removes them.
+     */
+    private buildObstacles(config: CrowdScenarioConfig) {
+        this.obstacles = crowdObstacles(config.layout, this.arena())
+        for (const obstacle of this.obstacles) {
+            const x = obstacle.left + obstacle.width / 2
+            const y = obstacle.top + obstacle.height / 2
+            this.scene.walls.create(x, y).setDisplaySize(obstacle.width, obstacle.height).setVisible(false).refreshBody()
+            this.scene.perRoundFx.add(this.scene.add.rectangle(x, y, obstacle.width, obstacle.height, 0x000000, 0.55).setStrokeStyle(2, 0xffffff, 0.6))
+        }
     }
 
     startRound(config: CrowdScenarioConfig): void {
         this.scene.startRound()
         // the round start puts enemies back on their rows: move everyone to the disposition
         this.place()
+        this.startTracking()
         if (!config.lockAbilities) return
         for (const { creature } of this.placements) {
             creature.mana = 0
             creature.manaLocked = true
+        }
+    }
+
+    trajectory(): TrajectorySummary | null {
+        return this.tracker?.summary() ?? null
+    }
+
+    /** Samples every crowd unit after each physics step while the fight lasts. */
+    private startTracking() {
+        this.stopTracking()
+        this.tracker = new TrajectoryTracker<Creature>(this.scene.arenaBounds, this.obstacles)
+        this.scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.sampleTrajectories, this)
+    }
+
+    private stopTracking() {
+        this.scene.events?.off(Phaser.Scenes.Events.POST_UPDATE, this.sampleTrajectories, this)
+    }
+
+    private sampleTrajectories() {
+        const tracker = this.tracker
+        if (!tracker || this.scene.state !== "fighting") return
+        for (const { creature, spawn } of this.placements) {
+            if (!creature.active || !creature.scene) continue
+            const velocity = creature.body?.velocity
+            tracker.sample(creature, spawn.team, creature.x, creature.y, velocity?.x ?? 0, velocity?.y ?? 0, creature.isInAttackRange())
         }
     }
 

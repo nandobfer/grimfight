@@ -232,7 +232,7 @@ export class PerformanceMonitor {
             queries: phaseMetric(this.movementQueries, "neighbor queries per frame"),
             pairs: phaseMetric(this.movementPairs, "unit pairs examined per frame (index candidates + steering checks)"),
             rebuilds: phaseMetric(this.movementRebuilds, "proximity index rebuilds per frame"),
-            allocations: phaseMetric(this.movementAllocations, "objects created by the avoidance code per frame (legacy algorithm only; the indexed path creates none)"),
+            allocations: phaseMetric(this.movementAllocations, "objects created by the movement code per frame: legacy vectors, arrays and closures; indexed proximity buckets (created the first time a cell is touched)"),
         }
     }
 

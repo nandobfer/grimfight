@@ -24,7 +24,7 @@ The floating panel (bottom-left) refreshes at a limited rate and shows:
 | scene | pre/update/post listeners, EventBus listeners | listener counts | measured |
 | memory | textures RGBA (est.) | width × height × 4 per texture source | **estimated** (`~`) |
 | memory | heap used/total/limit | `performance.memory` (Chromium only, quantized) | measured / **n/a** |
-| movement | neighbor queries, pairs examined, index rebuilds, allocations (avg / p95 per frame) | cumulative counters of the proximity index and the steering code, turned into per-frame deltas; allocations are counted for the `legacy` strategy only (the indexed path creates none) | measured |
+| movement | neighbor queries, pairs examined, index rebuilds, allocations (avg / p95 per frame) | cumulative counters of the proximity index and the steering code, turned into per-frame deltas; allocations = objects created by the movement code (legacy vectors/arrays/closures, plus proximity index buckets created the first time a cell is touched) | measured |
 
 `n/a` always means the browser or engine does not expose the value; hover a row to see the
 reason or how it was measured. Nothing is guessed. The RGBA figure ignores mipmaps, driver
@@ -233,20 +233,26 @@ pick `units` (10, 25, 50), `layout` (`dispersed`, `dense`, `corridor`, `edges`) 
 in the same build and browser), then **start crowd** (idle only, not during a soak).
 
 The scenario suspends run writes like the soak, replaces both teams with the crowd in a fixed
-disposition (same positions every time), makes the units sturdy so the whole window is a
-fight, locks mana so spells do not dominate, starts the round, measures a fixed game-time
-window and restarts the scene from the untouched save. **export report** downloads the JSON:
-`config`, `environment`, `alive` (start/end), `endedEarly`, the end `snapshot` (frame window =
-the fight) and `movement` (queries, pairs, rebuilds and allocations counted in the window).
+disposition (same positions every time; `corridor` also adds a real wall band with a single
+opening) and makes the units sturdy so the whole window is a fight. It measures a
+**preparation** window (idle, crowd on the field), then starts the round, locks mana so spells
+do not dominate, measures a fixed game-time **combat** window and restarts the scene from the
+untouched save. Space and the `fight` button do nothing while it runs. **export report**
+downloads the JSON: `config`, `environment`, `alive` (start/end), `endedEarly`, the
+`preparation` and combat `snapshot`, `trajectory` (units of each team that reached range,
+heading reversals and wall crossings, sampled every frame) and `movement` (queries, pairs,
+rebuilds and allocations counted in the combat window).
 
 The panel's **movement** group shows, per frame (avg / p95): neighbor queries, unit pairs
-examined, proximity index rebuilds and objects allocated by the avoidance code (legacy only).
-To compare: same layout, units, speed and browser; record the monitor's refresh rate (the
+examined, proximity index rebuilds and objects created by the movement code (legacy vectors,
+arrays and closures; proximity index buckets).
+To compare: same layout, units, speed and browser; write down the display refresh rate (the
 144 FPS target needs a 144 Hz display and WebGL).
 
 Evidence recorded for GRI-30 (headless simulation and browser runs, all 24 combinations) is in
-[`docs/evidence/gri-30/`](evidence/gri-30/README.md). Headless simulation: the indexed avoidance
-examines 14–43% of the legacy pairs and creates no objects per step; units reach their targets
-in every disposition with fewer heading reversals. In the browser (no GPU, Canvas) the pairs
-per frame drop to 25–75% and allocations to zero, while frame time is dominated by software
-rendering on that machine.
+[`docs/evidence/gri-30/`](evidence/gri-30/README.md). The indexed avoidance examines 16–73% of
+the legacy pairs in the headless simulation and about a quarter to a half of them in the game,
+with a few dozen objects created over a whole run instead of millions. Units reach their
+targets as before, with fewer heading reversals and no wall crossing. The agent machine has no
+GPU nor display, so the 144 FPS target in preparation and combat still has to be measured on a
+desktop browser with WebGL and a 144 Hz display.

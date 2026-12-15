@@ -4,23 +4,27 @@
  * It reproduces the per-frame movement of the combat loop without rendering: each
  * agent keeps or picks the closest enemy, stops inside its attack range, otherwise
  * walks toward it with the avoidance of the selected strategy; positions integrate
- * after every agent decided (as Arcade does) and the arena walls clamp them.
+ * after every agent decided (as Arcade does), the disposition's wall blocks push bodies
+ * out (they slide along them) and the arena walls clamp them.
  *
  * - `indexed`: CombatProximity + AvoidanceController, the same objects the game uses;
  * - `legacy`: LegacyAvoidance over the whole field, the pre-GRI-30 algorithm.
  *
  * Measured per run: unit pairs examined, objects created by the movement code, time
- * of the movement phase per step (average / P95), full avoidance decisions, heading
- * reversals ("tremor"), agents that reached attack range and agents outside the arena.
- * Agents do not deal damage: the population stays constant so runs are comparable.
+ * of the movement phase per step (average / P95), full avoidance decisions, and, sampled
+ * every step by `TrajectoryTracker`: heading reversals ("tremor"), agents of each team
+ * that reached attack range and wall crossings. Agents do not deal damage: the
+ * population stays constant so runs are comparable.
  */
 
 import { AvoidanceController, headingOf, obstacleRadius } from "../../creature/CreatureSteering"
 import { LegacyAvoidanceCounters, legacyAvoidance } from "../../creature/LegacyAvoidance"
 import { isWithinRange, pickTargetByDistance } from "../../creature/TargetDistance"
 import { FrameSampleBuffer } from "../Performance/FrameSampleBuffer"
+import { isInsideArena } from "./ArenaBounds"
 import { CombatProximity, MovementStrategy } from "./CombatProximity"
-import { CrowdArena, CrowdLayoutKind, crowdLayout, CrowdTeam } from "./CrowdLayouts"
+import { arenaBoundsOf, CrowdArena, CrowdLayoutKind, crowdLayout, crowdObstacles, CrowdTeam } from "./CrowdLayouts"
+import { CrowdObstacle, TrajectoryTracker } from "./TrajectoryTracker"
 
 export interface CrowdSimulationOptions {
     layout: CrowdLayoutKind
@@ -37,6 +41,8 @@ export interface CrowdSimulationOptions {
     /** Attack range of melee agents (px); every third agent is ranged. */
     meleeRange: number
     rangedRange: number
+    /** Disposition seed; defaults to the fixed seed of the layout and size. */
+    seed?: number
     /** Called before each step (step index, simulation), e.g. to remove or teleport agents. */
     beforeStep?: (step: number, simulation: CrowdSimulation) => void
 }
@@ -69,10 +75,8 @@ export class SimAgent {
     target?: SimAgent
     readonly avoidance = new AvoidanceController()
     readonly neighbors: SimAgent[] = []
-    reachedRange = false
-    reversals = 0
-    lastHeading: number | undefined
-    movedLastStep = false
+    /** In attack range of its target on the current step. */
+    inRange = false
 
     constructor(id: string, team: CrowdTeam, x: number, y: number, speed: number, range: number, bodySize: number) {
         this.id = id
@@ -104,8 +108,15 @@ export interface CrowdSimulationResult {
     steadyAllocations: number
     movementMs: { average: number; p95: number; max: number }
     decisions: number
+    /** Heading changes above 90° between consecutive moving steps (sampled every step). */
     reversals: number
+    /** Agents that were in attack range of their target at least once. */
     reachedRange: number
+    reachedByTeam: { player: number; enemy: number }
+    unitsByTeam: { player: number; enemy: number }
+    /** Samples where an agent was outside the walls, inside a wall block or tunneled through one. */
+    wallCrossings: number
+    obstacles: number
     agents: number
     outsideArena: number
     nonFinite: number
@@ -118,12 +129,17 @@ export class CrowdSimulation {
     readonly agents: SimAgent[] = []
     readonly proximity: CombatProximity<SimAgent>
     readonly legacyCounters: LegacyAvoidanceCounters = { pairs: 0, allocations: 0 }
+    /** Wall blocks of the disposition (the corridor's wall band). */
+    readonly obstacles: CrowdObstacle[]
+    readonly tracker: TrajectoryTracker<SimAgent>
     private frame = 0
     private now = 0
     private nextId = 0
 
     constructor(options: Pick<CrowdSimulationOptions, "layout" | "units" | "strategy"> & Partial<CrowdSimulationOptions>) {
         this.options = { ...defaultCrowdSimulationOptions, ...options }
+        this.obstacles = crowdObstacles(this.options.layout, this.options.arena)
+        this.tracker = new TrajectoryTracker<SimAgent>(arenaBoundsOf(this.options.arena), this.obstacles)
         this.proximity = new CombatProximity<SimAgent>({
             currentFrame: () => this.frame,
             forEachCombatant: (visit) => {
@@ -131,7 +147,7 @@ export class CrowdSimulation {
             },
         })
 
-        for (const spawn of crowdLayout(this.options.layout, this.options.units, this.options.arena)) {
+        for (const spawn of crowdLayout(this.options.layout, this.options.units, this.options.arena, this.options.seed)) {
             this.addAgent(spawn.team, spawn.x, spawn.y)
         }
     }
@@ -160,6 +176,7 @@ export class CrowdSimulation {
         agent.x = x
         agent.y = y
         agent.avoidance.markMoved()
+        this.tracker.relocate(agent, x, y)
         this.proximity.invalidate()
     }
 
@@ -198,11 +215,13 @@ export class CrowdSimulation {
             timings.push(performance.now() - started)
 
             this.integrate(stepMs)
+            this.sampleTrajectories()
         }
 
         const stats = timings.stats()
         const pairs = this.pairs()
         const allocations = this.allocations()
+        const trajectory = this.tracker.summary()
         return {
             layout: this.options.layout,
             units: this.options.units,
@@ -215,8 +234,12 @@ export class CrowdSimulation {
             steadyAllocations: allocations - steadyStartAllocations,
             movementMs: { average: stats?.average ?? 0, p95: stats?.p95 ?? 0, max: stats?.max ?? 0 },
             decisions: this.agents.reduce((total, agent) => total + agent.avoidance.decisions, 0),
-            reversals: this.agents.reduce((total, agent) => total + agent.reversals, 0),
-            reachedRange: this.agents.filter((agent) => agent.reachedRange).length,
+            reversals: trajectory.reversals,
+            reachedRange: trajectory.reachedRange.player + trajectory.reachedRange.enemy,
+            reachedByTeam: trajectory.reachedRange,
+            unitsByTeam: trajectory.units,
+            wallCrossings: trajectory.wallCrossings,
+            obstacles: this.obstacles.length,
             agents: this.agents.length,
             outsideArena: this.agents.filter((agent) => !this.isInsideArena(agent)).length,
             nonFinite: this.agents.filter((agent) => !Number.isFinite(agent.x) || !Number.isFinite(agent.y)).length,
@@ -234,25 +257,23 @@ export class CrowdSimulation {
     }
 
     isInsideArena(agent: SimAgent): boolean {
-        const { arena } = this.options
-        return agent.x >= arena.left && agent.x <= arena.left + arena.width && agent.y >= arena.top && agent.y <= arena.top + arena.height
+        return isInsideArena(agent.x, agent.y, arenaBoundsOf(this.options.arena))
     }
 
     private think(agent: SimAgent, enemies: SimAgent[], strategy: MovementStrategy) {
+        agent.inRange = false
         if (!agent.target?.active) agent.target = pickTargetByDistance(agent.x, agent.y, enemies, undefined, true)
         const target = agent.target
         if (!target) {
             agent.vx = 0
             agent.vy = 0
-            agent.movedLastStep = false
             return
         }
 
         if (isWithinRange(agent.x, agent.y, target.x, target.y, agent.range)) {
-            agent.reachedRange = true
+            agent.inRange = true
             agent.vx = 0
             agent.vy = 0
-            agent.movedLastStep = false
             return
         }
 
@@ -266,40 +287,70 @@ export class CrowdSimulation {
                 this.agents,
                 this.legacyCounters
             )
-            this.setVelocity(agent, result.vx, result.vy)
+            agent.vx = result.vx
+            agent.vy = result.vy
             return
         }
 
         const neighbors = this.proximity.queryAvoidanceNeighbors(agent.x, agent.y, agent.neighbors)
         const result = agent.avoidance.steer(agent, agent.x, agent.y, target, agent.speed, heading, neighbors, this.now, this.frame, agent.id, this.proximity.steeringCounter)
         neighbors.length = 0
-        this.setVelocity(agent, result.vx, result.vy)
+        agent.vx = result.vx
+        agent.vy = result.vy
     }
 
-    private setVelocity(agent: SimAgent, vx: number, vy: number) {
-        const heading = Math.atan2(vy, vx)
-        if (agent.movedLastStep && agent.lastHeading !== undefined) {
-            let turn = Math.abs(heading - agent.lastHeading)
-            if (turn > Math.PI) turn = Math.PI * 2 - turn
-            if (turn > Math.PI / 2) agent.reversals += 1
-        }
-        agent.lastHeading = heading
-        agent.movedLastStep = true
-        agent.vx = vx
-        agent.vy = vy
-    }
-
-    /** Arcade-like integration; the walls keep bodies inside the arena. */
+    /** Arcade-like integration; wall blocks push bodies out (they slide along them) and the walls clamp them. */
     private integrate(stepMs: number) {
         const { arena } = this.options
         const seconds = stepMs / 1000
         for (const agent of this.agents) {
             if (!agent.active) continue
             const half = agent.avoidanceRadius
-            agent.x = Math.min(arena.left + arena.width - half, Math.max(arena.left + half, agent.x + agent.vx * seconds))
-            agent.y = Math.min(arena.top + arena.height - half, Math.max(arena.top + half, agent.y + agent.vy * seconds))
+            let x = agent.x + agent.vx * seconds
+            let y = agent.y + agent.vy * seconds
+            for (const obstacle of this.obstacles) {
+                const pushed = pushOutOfObstacle(x, y, half, obstacle)
+                x = pushed.x
+                y = pushed.y
+            }
+            agent.x = Math.min(arena.left + arena.width - half, Math.max(arena.left + half, x))
+            agent.y = Math.min(arena.top + arena.height - half, Math.max(arena.top + half, y))
         }
     }
+
+    private sampleTrajectories() {
+        for (const agent of this.agents) {
+            if (!agent.active) continue
+            this.tracker.sample(agent, agent.team, agent.x, agent.y, agent.vx, agent.vy, agent.inRange)
+        }
+    }
+}
+
+/** Separates a circle from an axis-aligned block along the shortest way out. */
+export function pushOutOfObstacle(x: number, y: number, radius: number, obstacle: CrowdObstacle): { x: number; y: number } {
+    const right = obstacle.left + obstacle.width
+    const bottom = obstacle.top + obstacle.height
+    const closestX = Math.min(right, Math.max(obstacle.left, x))
+    const closestY = Math.min(bottom, Math.max(obstacle.top, y))
+    const dx = x - closestX
+    const dy = y - closestY
+    const distSq = dx * dx + dy * dy
+    if (distSq >= radius * radius) return { x, y }
+
+    if (distSq > 0) {
+        const distance = Math.sqrt(distSq)
+        return { x: closestX + (dx / distance) * radius, y: closestY + (dy / distance) * radius }
+    }
+
+    // center inside the block: leave through the nearest side
+    const exits = [
+        { gap: x - obstacle.left, x: obstacle.left - radius, y },
+        { gap: right - x, x: right + radius, y },
+        { gap: y - obstacle.top, x, y: obstacle.top - radius },
+        { gap: bottom - y, x, y: bottom + radius },
+    ]
+    exits.sort((a, b) => a.gap - b.gap)
+    return { x: exits[0].x, y: exits[0].y }
 }
 
 export function runCrowdSimulation(options: Pick<CrowdSimulationOptions, "layout" | "units" | "strategy"> & Partial<CrowdSimulationOptions>): CrowdSimulationResult {

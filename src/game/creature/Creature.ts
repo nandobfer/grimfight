@@ -19,6 +19,7 @@ import { Lifetime } from "../tools/Lifetime"
 import { isWithinRange, pickTargetByDistance } from "./TargetDistance"
 import { AvoidanceController, headingOf, obstacleRadius, SteeringResult } from "./CreatureSteering"
 import { legacyAvoidance } from "./LegacyAvoidance"
+import { combatNow } from "../systems/CombatClock"
 
 export type Direction = "left" | "up" | "down" | "right"
 export type CreatureResourceType = "mana" | "rage" | "energy"
@@ -793,7 +794,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             this.speed,
             heading,
             neighbors,
-            this.scene.time.now,
+            combatNow(this.scene),
             this.scene.game.loop.frame,
             this.id,
             proximity.steeringCounter

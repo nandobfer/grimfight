@@ -85,7 +85,7 @@ export interface MovementCounterTotals {
     pairs: number
     /** Proximity index rebuilds. */
     rebuilds: number
-    /** Objects created by the avoidance code (counted for the legacy algorithm). */
+    /** Objects created by the movement code: legacy vectors/arrays/closures + proximity index buckets. */
     allocations: number
 }
 

@@ -43,6 +43,9 @@ import { ROUND_RESOLVED_EVENT, SoakRunner, SoakOutcome } from "../systems/Perfor
 import { GameSoakPort } from "../systems/Performance/GameSoakPort"
 import { setRunStorageWritesSuspended, writeRunStorage } from "../tools/RunStorage"
 import { CombatProximity, MovementStrategy } from "../systems/Movement/CombatProximity"
+import { CombatClock } from "../systems/CombatClock"
+import type { ArenaBounds } from "../systems/Movement/ArenaBounds"
+import { requestManualRoundStart } from "../systems/ManualRoundStart"
 import type { LegacyAvoidanceCounters } from "../creature/LegacyAvoidance"
 import { CrowdScenario } from "../systems/Performance/CrowdScenario"
 import { GameCrowdPort } from "../systems/Performance/GameCrowdPort"
@@ -114,6 +117,10 @@ export class Game extends Scene {
     crowdSession?: CrowdSession
     /** Neighbor queries of the combatants (rebuilt at most once per frame). */
     combatProximity: CombatProximity<Creature>
+    /** Inner limits of the arena walls (where a body can stand), set when the walls are built. */
+    arenaBounds: ArenaBounds
+    /** Simulated time every per-frame game rule reads (see CombatClock). */
+    combatClock = new CombatClock()
     /** Avoidance algorithm; only the debug crowd scenario switches it to `legacy`. */
     movementStrategy: MovementStrategy = "indexed"
     /** Cost of the legacy avoidance while the crowd scenario compares it (cumulative). */
@@ -166,6 +173,7 @@ export class Game extends Scene {
         this.sceneBindingsDisposed = false
         // Must run before any game listener is registered so physics keeps its place in the loop.
         this.installPhysicsTiming()
+        this.installCombatClock()
         this.resetRuntimeRunState()
         this.combatProximity = new CombatProximity<Creature>({
             currentFrame: () => this.game.loop.frame,
@@ -210,10 +218,7 @@ export class Game extends Scene {
             console.log(`Physics debug: ${nextDebugState}`)
         }
         this.onKeySpace = () => {
-            // The soak script and the crowd scenario start their own rounds.
-            if (this.state === "idle" && !this.isDebugSessionActive()) {
-                this.startRound()
-            }
+            this.requestStartRound()
         }
         this.onKeyEsc = () => {
             this.onPause()
@@ -300,6 +305,27 @@ export class Game extends Scene {
         setRunStorageWritesSuspended(false)
     }
 
+    /**
+     * Advances the combat clock at the start of every frame (PRE_UPDATE), before groups,
+     * physics and update listeners read it. Removed only when the scene really goes away.
+     */
+    private installCombatClock() {
+        this.combatClock.reset()
+
+        const events = this.sys.events
+        const advance = (_time: number, delta: number) => {
+            this.combatClock.advance(delta)
+        }
+        const uninstall = () => {
+            events.off(Phaser.Scenes.Events.PRE_UPDATE, advance)
+            events.off(Phaser.Scenes.Events.SHUTDOWN, uninstall)
+            events.off(Phaser.Scenes.Events.DESTROY, uninstall)
+        }
+        events.on(Phaser.Scenes.Events.PRE_UPDATE, advance)
+        events.once(Phaser.Scenes.Events.SHUTDOWN, uninstall)
+        events.once(Phaser.Scenes.Events.DESTROY, uninstall)
+    }
+
     private installPhysicsTiming() {
         const dispatcher = new PhysicsTimingDispatcher(this.sys.events, this.physics)
         this.physicsTiming = dispatcher
@@ -341,32 +367,40 @@ export class Game extends Scene {
         this.walls = this.physics.add.staticGroup()
 
         // Top wall
-        this.walls
+        const topWall = this.walls
             .create(centerX, centerY + 68 - arenaHeight / 2)
             .setDisplaySize(arenaWidth, thickness)
             .setVisible(false)
             .refreshBody()
 
         // Bottom wall
-        this.walls
+        const bottomWall = this.walls
             .create(centerX, centerY - 90 + arenaHeight / 2)
             .setDisplaySize(arenaWidth, thickness)
             .setVisible(false)
             .refreshBody()
 
         // Left wall
-        this.walls
+        const leftWall = this.walls
             .create(centerX + 72 - arenaWidth / 2, centerY)
             .setDisplaySize(thickness, arenaHeight)
             .setVisible(false)
             .refreshBody()
 
         // Right wall
-        this.walls
+        const rightWall = this.walls
             .create(centerX - 72 + arenaWidth / 2, centerY)
             .setDisplaySize(thickness, arenaHeight)
             .setVisible(false)
             .refreshBody()
+
+        const inner = (wall: Phaser.Types.Physics.Arcade.SpriteWithStaticBody) => wall.body
+        this.arenaBounds = {
+            left: inner(leftWall).right,
+            top: inner(topWall).bottom,
+            right: inner(rightWall).left,
+            bottom: inner(bottomWall).top,
+        }
     }
 
     /**
@@ -394,6 +428,14 @@ export class Game extends Scene {
         if (!group?.children) return
         const creatures = group.getChildren()
         for (let index = 0; index < creatures.length; index++) visit(creatures[index])
+    }
+
+    /**
+     * Player's round start (Space, `fight` button): refused outside idle and while the soak
+     * script or the crowd scenario owns the run, which start their own rounds.
+     */
+    requestStartRound() {
+        return requestManualRoundStart(this)
     }
 
     /** The soak script or the crowd scenario owns the run: no manual rounds, rewards or records. */
@@ -1163,6 +1205,7 @@ export class Game extends Scene {
         this.tweens.timeScale = safeFactor
         // Global animation scale also covers creatures and FX created after the change.
         this.anims.globalTimeScale = safeFactor
+        this.combatClock.setSpeed(safeFactor)
 
         this.children.list.forEach((child) => {
             if (child.type === "ParticleEmitterManager") {

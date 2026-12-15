@@ -51,6 +51,23 @@ log("open", URL)
 await page.goto(URL)
 evidence.userAgent = await page.evaluate(() => navigator.userAgent)
 evidence.screen = await page.evaluate(() => ({ width: screen.width, height: screen.height, devicePixelRatio: window.devicePixelRatio }))
+// Display refresh estimate: median requestAnimationFrame interval over ~2 s (headless has no real display).
+evidence.refreshRate = await page.evaluate(
+    () =>
+        new Promise((resolve) => {
+            const stamps = []
+            const tick = (time) => {
+                stamps.push(time)
+                if (stamps.length < 120) requestAnimationFrame(tick)
+                else {
+                    const gaps = stamps.slice(1).map((value, index) => value - stamps[index]).sort((a, b) => a - b)
+                    const median = gaps[Math.floor(gaps.length / 2)]
+                    resolve({ medianFrameMs: median, estimatedHz: median > 0 ? 1000 / median : null, method: "median requestAnimationFrame interval" })
+                }
+            }
+            requestAnimationFrame(tick)
+        })
+)
 await page.getByRole("button", { name: "Nova Masmorra" }).click()
 await page.getByRole("button", { name: "Open debug menu" }).waitFor({ timeout: 120000 })
 await sleep(3000)
@@ -80,6 +97,7 @@ for (const layout of LAYOUTS) {
             await download.saveAs(file)
             const report = JSON.parse(readFileSync(file, "utf8"))
             const frame = report.snapshot?.frame ?? {}
+            const prep = report.preparation?.frame ?? {}
             const movement = report.snapshot?.movement ?? {}
             const value = (metric) => (metric && metric.status !== "unavailable" ? metric.value : null)
             const run = {
@@ -89,6 +107,8 @@ for (const layout of LAYOUTS) {
                 status: report.status,
                 endedEarly: report.endedEarly,
                 alive: report.alive,
+                preparation: { samples: prep.samples, fps: value(prep.fps), frameAvgMs: value(prep.average), frameP95Ms: value(prep.p95), frameP99Ms: value(prep.p99) },
+                trajectory: report.trajectory,
                 samples: frame.samples,
                 fps: value(frame.fps),
                 frameAvgMs: value(frame.average),

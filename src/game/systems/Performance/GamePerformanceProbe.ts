@@ -69,7 +69,9 @@ export function readGameMovementTotals(scene: Game, out: MovementCounterTotals):
     out.queries = stats?.queries ?? 0
     out.pairs = (stats?.candidates ?? 0) + (scene.combatProximity?.steeringCounter.pairs ?? 0) + legacy.pairs
     out.rebuilds = stats?.rebuilds ?? 0
-    out.allocations = legacy.allocations
+    // legacy: vectors, arrays and closures per call; indexed: index buckets, created the first
+    // time a cell is touched (the steering path itself creates nothing)
+    out.allocations = legacy.allocations + (stats?.bucketsCreated ?? 0)
     return out
 }
 

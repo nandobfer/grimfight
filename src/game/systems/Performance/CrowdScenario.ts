@@ -14,13 +14,14 @@
 import type { CrowdLayoutKind } from "../Movement/CrowdLayouts"
 import type { MovementStrategy } from "../Movement/CombatProximity"
 import type { MovementCounterTotals, PerformanceSnapshot } from "./PerformanceMetrics"
+import type { TrajectorySummary } from "../Movement/TrajectoryTracker"
 import type { SoakEnvironment } from "./SoakRunner"
 
 export interface CrowdScenarioConfig {
     units: number
     layout: CrowdLayoutKind
     strategy: MovementStrategy
-    /** Game time between building the crowd and starting the fight. */
+    /** Game time in preparation (idle) between building the crowd and starting the fight; measured as the preparation window. */
     settleMs: number
     /** Game time measured after the fight starts. */
     durationMs: number
@@ -32,7 +33,7 @@ export const defaultCrowdScenarioConfig: CrowdScenarioConfig = {
     units: 25,
     layout: "dispersed",
     strategy: "indexed",
-    settleMs: 1000,
+    settleMs: 4000,
     durationMs: 15000,
     lockAbilities: true,
 }
@@ -59,6 +60,8 @@ export interface CrowdGamePort {
     capture(): PerformanceSnapshot
     /** Copy of the cumulative movement counters. */
     movementTotals(): MovementCounterTotals
+    /** Trajectories sampled every frame since the fight started (null before it). */
+    trajectory(): TrajectorySummary | null
     reloadScene(): void
     schedule(delayMs: number, callback: () => void): () => void
     environment(): SoakEnvironment
@@ -87,8 +90,12 @@ export interface CrowdReport {
     /** The fight was no longer running when the window closed. */
     endedEarly: boolean
     alive: { start: CrowdAlive | null; end: CrowdAlive | null }
-    /** Monitor snapshot at the end of the window (frame window = the fight only). */
+    /** Monitor snapshot at the end of the preparation (idle) window, crowd already on the field. */
+    preparation: PerformanceSnapshot | null
+    /** Monitor snapshot at the end of the combat window (frame window = the fight only). */
     snapshot: PerformanceSnapshot | null
+    /** Reach per team, heading reversals and wall crossings sampled every combat frame. */
+    trajectory: TrajectorySummary | null
     /** Movement counters accumulated during the window. */
     movement: CrowdMovementDelta | null
 }
@@ -143,6 +150,7 @@ export class CrowdScenario {
     private startedAt = ""
     private startTotals: MovementCounterTotals | null = null
     private aliveAtStart: CrowdAlive | null = null
+    private preparation: PerformanceSnapshot | null = null
     private disposed = false
 
     constructor(port: CrowdGamePort, reportStore: Pick<CrowdReportStore, "set"> = crowdReportStore) {
@@ -174,10 +182,13 @@ export class CrowdScenario {
         this.startedAt = this.port.isoNow()
         this.startTotals = null
         this.aliveAtStart = null
+        this.preparation = null
 
         this.port.beginSession(this.config)
         this.port.enableMonitor()
         this.port.setup(this.config)
+        // the preparation window only holds idle frames with the crowd on the field
+        this.port.resetFrameWindow()
         this.setState({ status: "running", config: this.config })
 
         this.schedule(this.config.settleMs, () => this.startFight())
@@ -198,6 +209,7 @@ export class CrowdScenario {
     }
 
     private startFight() {
+        this.preparation = this.port.capture()
         this.port.startRound(this.config)
         this.port.resetFrameWindow()
         this.startTotals = this.port.movementTotals()
@@ -220,13 +232,16 @@ export class CrowdScenario {
             config: { ...this.config },
             endedEarly: snapshot !== null && !this.port.isFighting(),
             alive: { start: this.aliveAtStart, end: this.startTotals ? this.port.aliveCounts() : null },
+            preparation: this.preparation,
             snapshot,
+            trajectory: this.startTotals ? this.port.trajectory() : null,
             movement: this.startTotals && endTotals ? movementDelta(this.startTotals, endTotals) : null,
         }
 
         this.reportStore.set(report)
         this.setState({ status, config: this.config })
         this.startTotals = null
+        this.preparation = null
 
         this.port.endSession(!reload)
         if (reload) this.port.reloadScene()
