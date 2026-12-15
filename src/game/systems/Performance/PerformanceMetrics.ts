@@ -63,6 +63,12 @@ export interface ResourceCounts {
     postUpdateListeners: MetricValue
     eventBusListeners: MetricValue
     lights: MetricValue
+    /** Lights held by the FX/projectile budget of the graphics preset (torches excluded). */
+    dynamicLights: MetricValue
+    /** Display objects with at least one post pipeline (post FX such as glow) attached. */
+    postFxObjects: MetricValue
+    particleEmitters: MetricValue
+    aliveParticles: MetricValue
     textures: MetricValue
     inventoryItems: MetricValue
 }
@@ -80,6 +86,8 @@ export interface PerformanceSnapshot {
     timestamp: number
     gameState: string
     gameSpeed: number
+    /** Effective graphics preset when the sample was taken (absent outside the Game scene). */
+    graphicsPreset?: string
     frame: FrameMetrics
     phases: PhaseTimings
     counts: ResourceCounts

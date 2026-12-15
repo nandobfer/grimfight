@@ -76,7 +76,14 @@ const SnapshotView: React.FC<{ snapshot: PerformanceSnapshot }> = ({ snapshot })
                     text={`${formatMetric(counts.preUpdateListeners, "count")} / ${formatMetric(counts.updateListeners, "count")} / ${formatMetric(counts.postUpdateListeners, "count")}`}
                 />
                 <Row label="EventBus listeners" metric={counts.eventBusListeners} unit="count" />
-                <Row label="lights" metric={counts.lights} unit="count" />
+                <Row label="graphics preset" unit="count" text={snapshot.graphicsPreset ?? "n/a"} />
+                <Row label="lights / dynamic" unit="count" text={`${formatMetric(counts.lights, "count")} / ${formatMetric(counts.dynamicLights, "count")}`} />
+                <Row label="post FX objects" metric={counts.postFxObjects} unit="count" />
+                <Row
+                    label="emitters / particles"
+                    unit="count"
+                    text={`${formatMetric(counts.particleEmitters, "count")} / ${formatMetric(counts.aliveParticles, "count")}`}
+                />
                 <Row label="textures" metric={counts.textures} unit="count" />
                 <Row label="bag items" metric={counts.inventoryItems} unit="count" />
             </Section>

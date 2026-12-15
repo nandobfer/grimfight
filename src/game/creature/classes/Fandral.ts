@@ -1,6 +1,7 @@
 import { Dot } from "../../objects/StatusEffect/Dot"
 import { Game } from "../../scenes/Game"
-import type { LightParams } from "../../fx/FxSprite"
+import { FollowingLight } from "../../fx/FollowingLight"
+import type { GraphicsProfile } from "../../systems/Graphics/GraphicsQuality"
 import type { Direction } from "../Creature"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
@@ -32,13 +33,12 @@ export class Fandral extends Character {
 
     abilityName = "Flame Slash"
 
-    private light?: Phaser.GameObjects.Light
-    private lightTween?: Phaser.Tweens.Tween
+    private readonly signatureLight: FollowingLight
 
     constructor(scene: Game, id: string) {
         super(scene, "fandral", id)
 
-        this.addLightEffect({
+        this.signatureLight = new FollowingLight(this, {
             color: 0xff7a18,
             intensity: 0.32,
             minIntensity: 0.24,
@@ -50,42 +50,9 @@ export class Fandral extends Character {
         })
     }
 
-    private addLightEffect(lightParams: LightParams) {
-        if (!this.scene.lights) return
-
-        this.light = this.scene.lights.addLight(this.x, this.y, lightParams.radius, lightParams.color, lightParams.intensity)
-
-        this.lightTween = this.scene.tweens.add({
-            targets: this.light,
-            radius: { from: lightParams.minRadius ?? lightParams.radius, to: lightParams.maxRadius ?? lightParams.radius },
-            intensity: { from: lightParams.minIntensity ?? lightParams.intensity, to: lightParams.maxIntensity ?? lightParams.intensity },
-            duration: lightParams.duration ?? 1000,
-            yoyo: lightParams.yoyo ?? true,
-            repeat: lightParams.repeat ?? -1,
-            ease: "Sine.easeInOut",
-        })
-
-        const handleUpdate = () => {
-            if (this.active && this.light) {
-                this.light.setPosition(this.x, this.y)
-            }
-        }
-
-        this.scene.events.on("update", handleUpdate)
-        this.once("destroy", () => {
-            this.scene.events.off("update", handleUpdate)
-
-            if (this.lightTween) {
-                this.lightTween.stop()
-                this.scene.tweens.remove(this.lightTween)
-                this.lightTween = undefined
-            }
-
-            if (this.light) {
-                this.scene.lights?.removeLight(this.light)
-                this.light = undefined
-            }
-        })
+    override applyGraphicsProfile(profile: GraphicsProfile): void {
+        super.applyGraphicsProfile(profile)
+        this.signatureLight.refresh()
     }
 
     override getAbilityDescription(): string {

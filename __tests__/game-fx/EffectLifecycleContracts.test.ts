@@ -75,14 +75,16 @@ describe("Temporary effect lifecycle contracts", () => {
         const source = read("src/game/creature/Creature.ts")
 
         it("binds the glow tween to the creature lifetime", () => {
-            const addGlow = methodBody(source, "addGlow(color: number, maxIntensity: number)")
-            expect(addGlow).toContain("this.removeAuraGlow()")
-            expect(addGlow).toContain("lifetime.addTween(")
-            expect(addGlow).toContain('lifetime.bindTo(this, ["destroy"])')
+            expect(methodBody(source, "addGlow(color: number, maxIntensity: number)")).toContain("this.applyAuraGlow()")
+            const apply = methodBody(source, "private applyAuraGlow()")
+            expect(apply).toContain("this.removeAuraGlowFx()")
+            expect(apply).toContain("lifetime.addTween(")
+            expect(apply).toContain('lifetime.bindTo(this, ["destroy"])')
         })
 
         it("disposes the glow lifetime when the aura glow is removed", () => {
-            expect(methodBody(source, "removeAuraGlow() {")).toContain("this.auraGlowLifetime.dispose()")
+            expect(methodBody(source, "removeAuraGlow() {")).toContain("this.removeAuraGlowFx()")
+            expect(methodBody(source, "private removeAuraGlowFx() {")).toContain("this.auraGlowLifetime.dispose()")
         })
     })
 

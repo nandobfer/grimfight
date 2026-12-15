@@ -1,6 +1,7 @@
 // src/game/characters/monsters/Skeleton.ts
 
 import { Game } from "../../scenes/Game"
+import { BONE_BURST_PARTICLES, burstParticles } from "../../fx/Blood"
 import { Monster } from "./Monster"
 
 export class Skeleton extends Monster {
@@ -30,21 +31,7 @@ export class Skeleton extends Monster {
 
     // skeleton have no blood
     override onNormalHit() {
-        const particles = this.scene.add.particles(this.x, this.y, "blood", {
-            lifespan: 600,
-            speed: { min: 30, max: 80 },
-            scale: { start: 0.15, end: 0 },
-            quantity: 5,
-            // blendMode: "NORMAL",
-            frequency: -1,
-            tint: 0xfff,
-        })
-
-        particles.explode(3)
-
-        this.scene.time.delayedCall(600, () => {
-            particles.destroy()
-        })
+        burstParticles(this.scene, "bone", this.x, this.y, BONE_BURST_PARTICLES)
     }
     override onDieFx(): void {}
 

@@ -1,5 +1,6 @@
 import { FrostStrike } from "../../fx/FrostStrike"
-import { LightParams } from "../../fx/FxSprite"
+import { FollowingLight } from "../../fx/FollowingLight"
+import type { GraphicsProfile } from "../../systems/Graphics/GraphicsQuality"
 import { IceSpike } from "../../fx/IceSpike"
 import { Game } from "../../scenes/Game"
 import { RNG } from "../../tools/RNG"
@@ -16,17 +17,22 @@ export class Arthas extends Character {
 
     castsCount = 0
 
-    private light?: Phaser.GameObjects.Light
+    private readonly signatureLight: FollowingLight
 
     constructor(scene: Game, id: string) {
         super(scene, "arthas", id)
 
-        this.addLightEffect({
+        this.signatureLight = new FollowingLight(this, {
             color: 0x66ddff,
             intensity: 1,
             radius: 64,
             duration: 300,
         })
+    }
+
+    override applyGraphicsProfile(profile: GraphicsProfile): void {
+        super.applyGraphicsProfile(profile)
+        this.signatureLight.refresh()
     }
 
     override getAbilityDescription(): string {
@@ -43,32 +49,6 @@ export class Arthas extends Character {
         )} (75% AD)] [info.main: (30% AP)] damage to each one.`
     }
 
-    addLightEffect(lightParams: LightParams) {
-        if (this.scene.lights) {
-            this.light = this.scene.lights.addLight(this.x, this.y, lightParams.radius, lightParams.color, lightParams.intensity)
-
-            this.scene.tweens.add({
-                targets: this.light,
-                radius: { from: lightParams.minRadius, to: lightParams.maxRadius },
-                intensity: { from: lightParams.minIntensity, to: lightParams.maxIntensity },
-                duration: lightParams.duration,
-                yoyo: lightParams.yoyo ?? true,
-                repeat: lightParams.repeat ?? -1,
-                ease: "Sine.easeInOut",
-            })
-
-            const handleUpdate = () => {
-                if (this.active && this.light) {
-                    this.light.setPosition(this.x, this.y)
-                }
-            }
-            this.scene.events.on("update", handleUpdate)
-            this.once("destroy", () => {
-                this.scene.events.off("update", handleUpdate)
-                if (this.light) this.scene.lights?.removeLight(this.light)
-            })
-        }
-    }
 
     override getAttackingAnimation(): string {
         return `attacking`

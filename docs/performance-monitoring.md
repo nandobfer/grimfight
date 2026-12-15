@@ -223,3 +223,82 @@ interruption, save isolation (no write-back, other-tab progress kept), last-roun
 suppression, cancel/dispose, seeded rebuilds, item `gameover` listeners released on sprite
 destroy across rebuilds, and the UI wiring
 contracts.
+
+## 7. Graphics presets (GRI-25)
+
+The pause menu (Esc → **Qualidade gráfica**) switches between Econômico, Normal and Alto;
+see `aicontext/game-graphics-quality.md` for what each preset controls. The monitor panel
+shows the effective preset (`graphics preset`), the scene lights next to the FX/projectile
+lights held by the preset budget (`lights / dynamic`), the display objects with a post
+pipeline attached (`post FX objects`, i.e. glow passes) and the particle emitters with their
+alive particles (`emitters / particles`). The soak report records the preset in
+`environment.graphicsPreset`. Compare presets on the same scene, speed, browser and display.
+
+### Evidence GRI-25
+
+Recorded on 2026-12-15 by driving the real UI with Playwright (`docs/evidence/gri-25/evidence.mjs`,
+run with `run-in-docker.sh` inside `mcr.microsoft.com/playwright:v1.65.1-noble` against the Vite
+dev server). Every run seeds the same save before loading: boss floor 10 (artifact prompt
+already claimed), Dranho with Arthas, Fandral, Yue and Vania (level 2), and the four arena
+torches. The script reads the panel after 8–15 s in idle, presses Space and reads it again
+mid-fight. "Before" is the base commit (`af736f2`, no presets); "after" is this branch.
+Results: `before-*.json` / `after-*.json` in [`docs/evidence/gri-25/`](evidence/gri-25/).
+
+**Environment and limits.** Headless Chromium 159 (Linux, DPR 1, viewport 1280×900,
+768×768 game canvas scaled to fit, one canvas), speed 1×. The machine has **no GPU**: WebGL
+runs on SwiftShader (software) at a few frames per second, and the Canvas runs (`--disable-webgl`)
+are also software-rendered. The host was shared with other jobs (load average between about
+1 and 40 during the runs), so frame times swing far more with the host load than with the
+preset. **The 144 FPS target (combat and preparation, every preset) on a 144 Hz display with a
+real GPU is still unverified and remains an open item**: repeat the script, or the manual
+baseline of section 2, on that hardware. The numbers below support the work counts, not the
+frame-rate target.
+
+**WebGL (SwiftShader), work per frame.**
+
+| | before | Alto | Normal | Econômico |
+| --- | --- | --- | --- | --- |
+| frame avg, idle | 1635 ms | 228 ms | 229 ms | 178 ms |
+| frame avg, combat | 1982 ms | 317 ms | 268 ms | 227 ms |
+| lights (scene / budget), idle | 6 / – | 6 / 2 | 6 / 2 | 4 / 0 |
+| lights (scene / budget), combat | 6 / – | 6 / 2 | 9 / 5 | 4 / 0 |
+| post FX objects, idle → combat | not measured (see below) | 1 → 2 | 1 → 2 | 0 → 0 |
+| emitters / alive particles, combat | – | 1 / 30 | 1 / 6 | 1 / 9 |
+| tweens, idle | 7 | 7 | 2 | 0 |
+| scene update listeners, idle | 11 | 7 | 7 | 5 |
+
+The base build cannot report post FX objects. From the code, it kept one permanent glow pass
+on each of the 5 characters (hover glow at strength 0), on the tavern and on the shopkeeper,
+plus the boss aura: 8 post FX passes every frame. After the change, only the boss aura (Alto
+pulsing, Normal static) and transient flashes or hovers have a post FX, and Econômico has none.
+The torches no longer register one `update` listener each, and FX lights move with their sprite.
+At the WebGL frame rates of this machine the fights barely advance during the read window, so
+the combat column mainly shows the scene right after the round starts.
+
+**Canvas (software).** Lights and glow are not drawn in Canvas, so every preset uses the Canvas
+profile: 4 torch lights, no FX lights, no post FX, no light tweens (idle tweens 7 → 0, update
+listeners 11 → 5). Frame and render-CPU times in Canvas varied with the host load (render CPU
+avg in idle: before 34.7 ms, after 37.0–59.6 ms across presets measured minutes apart) and do
+not show a preset effect beyond that noise. Particles per burst follow the preset.
+
+**Switching presets and reloading (Canvas run, `hygiene` in `after-canvas.json`).** In one run,
+starting from Normal, the menu switched Econômico → Alto → Normal 5 times (15 switches). Lights
+(4 / 0), post FX objects (0), emitters (0 / 0), tweens (0), timers (2) and scene listeners
+(3 / 5 / 1) were identical before and after (`sameAsFresh: true`). After choosing Econômico and
+reloading the page, `graphics-preset` was `low` and the Econômico button was pressed in the menu.
+The Canvas note "Efeitos de luz e brilho indisponíveis neste dispositivo" was shown.
+
+**Repeated fights.** Three consecutive rounds in the same run: one shared particle emitter the
+whole time (emitters 1 after every round, 0 alive particles in idle). The display list still grows
+by 5 objects per round (107, 112, 117). This is the known GRI-22 per-round defect, not caused by
+the presets.
+
+**Gameplay unchanged.** Covered in Vitest. The same Dranho fight produces the same damage and the
+same tick frames in every preset (`DranhoCombatFlow.test.ts`). Every beam stroke ends on the
+current target, also after a target switch. Cheaper presets stroke fewer beam paths. The ally list
+of the decoration is rebuilt on an interval. The channel rules module never reads the profile
+(`DranhoChannelFx.test.ts`). Profiles, persistence and the Canvas resolution are covered by
+`GraphicsQuality.test.ts`. Light budget, controller, torches, NPC glow, following lights, particle
+pool and the "no direct `lights.addLight`" contract are covered by `GraphicsQualityController.test.ts`.
+FX light budget, boss aura and flash glow per preset are covered by `GraphicsPresetEffects.test.ts`.
+UI and scene wiring are covered by `GraphicsQualityUi.test.ts`.

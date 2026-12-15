@@ -5,6 +5,7 @@ import { EventBus } from "../tools/EventBus"
 import { FxLifecycle, registerLightResources } from "./FxLifecycle"
 import { Creature } from "../creature/Creature"
 import { EffectVisualRegistry } from "./visual/EffectVisualRegistry"
+import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../systems/Graphics/SceneGraphics"
 
 export interface LightParams {
     color: number
@@ -120,32 +121,36 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
         this.destroy(true)
     }
 
+    /** Dynamic light within the scene budget; without a slot the effect simply runs unlit. */
     addLightEffect(lightParams: LightParams) {
-        if (this.scene.lights) {
-            this.light = this.scene.lights.addLight(this.x, this.y, lightParams.radius, lightParams.color, lightParams.intensity)
-            // store tween so we can stop/remove it on destroy to avoid leaks
-            this.lightTween = this.scene.tweens.add({
-                targets: this.light,
-                radius: { from: lightParams.minRadius, to: lightParams.maxRadius },
-                intensity: { from: lightParams.minIntensity, to: lightParams.maxIntensity },
-                duration: lightParams.duration,
-                yoyo: lightParams.yoyo ?? true,
-                repeat: lightParams.repeat ?? -1,
-                ease: "Sine.easeInOut",
-            })
+        const light = acquireDynamicLight(this.scene, this.x, this.y, lightParams.radius, lightParams.color, lightParams.intensity)
+        if (!light) return
+        this.light = light
 
-            const handleUpdate = () => {
-                if (this.active && this.light) {
-                    this.light.setPosition(this.x, this.y)
-                }
-            }
-            const light = this.light
-            const lightTween = this.lightTween
-            registerLightResources(this.lifecycle, this.scene, light, lightTween, handleUpdate, () => {
-                if (this.lightTween === lightTween) this.lightTween = undefined
-                if (this.light === light) this.light = undefined
-            })
-        }
+        // store tween so we can stop/remove it on destroy to avoid leaks
+        const lightTween = shouldAnimateDynamicLights(this.scene)
+            ? this.scene.tweens.add({
+                  targets: light,
+                  radius: { from: lightParams.minRadius, to: lightParams.maxRadius },
+                  intensity: { from: lightParams.minIntensity, to: lightParams.maxIntensity },
+                  duration: lightParams.duration,
+                  yoyo: lightParams.yoyo ?? true,
+                  repeat: lightParams.repeat ?? -1,
+                  ease: "Sine.easeInOut",
+              })
+            : undefined
+        this.lightTween = lightTween
+
+        // The light follows the sprite in preUpdate, so no scene update listener is needed.
+        registerLightResources(this.lifecycle, this.scene, light, lightTween, undefined, () => {
+            if (this.lightTween === lightTween) this.lightTween = undefined
+            if (this.light === light) this.light = undefined
+        })
+    }
+
+    override preUpdate(time: number, delta: number): void {
+        super.preUpdate(time, delta)
+        if (this.light && this.active) this.light.setPosition(this.x, this.y)
     }
 
     override destroy(fromScene = true): void {
@@ -167,7 +172,7 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
             this.lightTween = undefined
         }
         if (this.light) {
-            this.scene?.lights.removeLight(this.light)
+            releaseDynamicLight(this.scene, this.light)
             this.light = undefined
         }
         super.destroy(fromScene)

@@ -1,3 +1,5 @@
+import { releaseDynamicLight } from "../systems/Graphics/SceneGraphics"
+
 /** Minimal event bus surface (Phaser's EventBus or a test emitter). */
 export interface FxStateBus {
     on(event: "gamestate", handler: (state: string) => void): unknown
@@ -82,24 +84,27 @@ export interface LightResourceScene<L, T> {
 }
 
 /**
- * Wires an FX light: follows the FX on every scene update and, when the lifecycle is released
- * (animation end, round end, max lifetime or destroy), stops and removes the tween, removes the
- * light and the update listener.
+ * Wires an FX light: optionally follows the FX on every scene update and, when the lifecycle is
+ * released (animation end, round end, max lifetime or destroy), stops and removes the tween (when
+ * the graphics profile animates lights), gives the light back to the scene budget and removes the
+ * update listener.
  */
 export function registerLightResources<L, T extends { stop(): unknown }>(
     lifecycle: FxLifecycle,
     scene: LightResourceScene<L, T>,
     light: L,
-    tween: T,
-    onUpdate: () => void,
+    tween: T | undefined,
+    onUpdate: (() => void) | undefined,
     onReleased?: () => void
 ) {
-    scene.events.on("update", onUpdate)
+    if (onUpdate) scene.events.on("update", onUpdate)
     lifecycle.addDisposer(() => {
-        scene.events.off("update", onUpdate)
-        tween.stop()
-        scene.tweens.remove(tween)
-        scene.lights?.removeLight(light)
+        if (onUpdate) scene.events.off("update", onUpdate)
+        if (tween) {
+            tween.stop()
+            scene.tweens.remove(tween)
+        }
+        releaseDynamicLight(scene, light as unknown as Phaser.GameObjects.Light)
         onReleased?.()
     })
 }

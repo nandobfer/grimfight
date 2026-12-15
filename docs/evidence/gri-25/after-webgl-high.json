@@ -1,0 +1,78 @@
+{
+  "label": "after-webgl-high",
+  "startedAt": "2026-12-15T23:27:56.260Z",
+  "url": "http://127.0.0.1:7155/",
+  "renderer": "WebGL (SwiftShader, no GPU)",
+  "scenario": {
+    "floor": 10,
+    "team": [
+      "dranho",
+      "arthas",
+      "fandral",
+      "yue",
+      "vania"
+    ]
+  },
+  "runs": [
+    {
+      "preset": "high",
+      "idle": {
+        "state": "idle / 1.00×",
+        "preset": "high",
+        "fps": "4.4",
+        "avg": "227.69 ms",
+        "p95": "366.70 ms",
+        "p99": "433.30 ms",
+        "renderCpu": "1.34 ms / 1.80 ms",
+        "logic": "0.48 ms / 1.20 ms",
+        "displayObjects": "78",
+        "tweens": "7",
+        "timers": "2",
+        "listeners": "3 / 7 / 1",
+        "lights": "6 / 2",
+        "postFx": "1",
+        "particles": "0 / 0"
+      },
+      "combat": {
+        "state": "fighting / 1.00×",
+        "preset": "high",
+        "fps": "3.2",
+        "avg": "317.14 ms",
+        "p95": "616.60 ms",
+        "p99": "716.60 ms",
+        "renderCpu": "1.73 ms / 4.70 ms",
+        "logic": "2.12 ms / 5.70 ms",
+        "displayObjects": "87",
+        "tweens": "12",
+        "timers": "3",
+        "listeners": "3 / 7 / 1",
+        "lights": "6 / 2",
+        "postFx": "2",
+        "particles": "1 / 30"
+      },
+      "combatLate": {
+        "state": "fighting / 1.00×",
+        "preset": "high",
+        "fps": "3.0",
+        "avg": "330.01 ms",
+        "p95": "600.00 ms",
+        "p99": "716.60 ms",
+        "renderCpu": "1.69 ms / 4.20 ms",
+        "logic": "2.24 ms / 5.80 ms",
+        "displayObjects": "96",
+        "tweens": "19",
+        "timers": "3",
+        "listeners": "3 / 7 / 1",
+        "lights": "12 / 8",
+        "postFx": "2",
+        "particles": "1 / 20"
+      }
+    }
+  ],
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+  "devicePixelRatio": 1,
+  "consoleErrors": [
+    "React does not recognize the `%s` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `%s` instead. If you accidentally passed it from a parent component, remove it from the DOM element. keepMounted keepmounted"
+  ],
+  "finishedAt": "2026-12-15T23:28:58.763Z"
+}

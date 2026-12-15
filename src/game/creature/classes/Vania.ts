@@ -1,5 +1,6 @@
 import { Arrow } from "../../objects/Projectile/Arrow"
 import { Game } from "../../scenes/Game"
+import { acquireDynamicLight } from "../../systems/Graphics/SceneGraphics"
 import { Character } from "../character/Character"
 
 export class Vania extends Character {
@@ -57,7 +58,7 @@ export class Vania extends Character {
 
     makeSilverBolt(arrow: Arrow) {
         arrow.setPipeline("Light2D")
-        arrow.light = this.scene.lights.addLight(this.x, this.y, 45, 0xffffff, 10)
+        arrow.light = acquireDynamicLight(this.scene, this.x, this.y, 45, 0xffffff, 10)
         // arrow.setScale(0.15, 0.15)
         arrow.onHit = (target) => {
             const { value, crit } = this.calculateDamage(this.attackDamage + this.abilityPower * 0.7)

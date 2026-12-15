@@ -37,6 +37,8 @@ export interface SoakEnvironment {
     renderer: string
     devicePixelRatio: number | null
     userAgent: string | null
+    /** Effective graphics preset of the session. */
+    graphicsPreset?: string
 }
 
 export interface SoakGamePort {

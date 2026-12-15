@@ -1,0 +1,69 @@
+{
+  "label": "before-webgl",
+  "startedAt": "2026-12-15T23:24:52.638Z",
+  "url": "http://127.0.0.1:7155/",
+  "renderer": "WebGL (SwiftShader, no GPU)",
+  "scenario": {
+    "floor": 10,
+    "team": [
+      "dranho",
+      "arthas",
+      "fandral",
+      "yue",
+      "vania"
+    ]
+  },
+  "runs": [
+    {
+      "preset": "base",
+      "idle": {
+        "state": "idle / 1.00×",
+        "fps": "0.6",
+        "avg": "1634.94 ms",
+        "p95": "2616.60 ms",
+        "p99": "2616.60 ms",
+        "renderCpu": "2.00 ms / 8.60 ms",
+        "logic": "0.38 ms / 0.60 ms",
+        "displayObjects": "78",
+        "tweens": "7",
+        "timers": "2",
+        "listeners": "3 / 11 / 1",
+        "lights": "6"
+      },
+      "combat": {
+        "state": "fighting / 1.00×",
+        "fps": "0.5",
+        "avg": "1981.50 ms",
+        "p95": "2783.30 ms",
+        "p99": "2783.30 ms",
+        "renderCpu": "2.54 ms / 8.70 ms",
+        "logic": "0.85 ms / 4.50 ms",
+        "displayObjects": "79",
+        "tweens": "8",
+        "timers": "2",
+        "listeners": "3 / 11 / 1",
+        "lights": "6"
+      },
+      "combatLate": {
+        "state": "fighting / 1.00×",
+        "fps": "0.5",
+        "avg": "2020.93 ms",
+        "p95": "2616.60 ms",
+        "p99": "2783.30 ms",
+        "renderCpu": "2.62 ms / 8.60 ms",
+        "logic": "0.84 ms / 2.10 ms",
+        "displayObjects": "79",
+        "tweens": "7",
+        "timers": "2",
+        "listeners": "3 / 11 / 1",
+        "lights": "6"
+      }
+    }
+  ],
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+  "devicePixelRatio": 1,
+  "consoleErrors": [
+    "React does not recognize the `%s` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `%s` instead. If you accidentally passed it from a parent component, remove it from the DOM element. keepMounted keepmounted"
+  ],
+  "finishedAt": "2026-12-15T23:27:20.864Z"
+}

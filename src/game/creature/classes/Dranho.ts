@@ -10,8 +10,8 @@ import {
     isDranhoChannelTargetValid,
 } from "./DranhoChannel"
 
-const maxAlliedApFlowSources = 5
-const alliedApFlowParticlesPerSource = 3
+import { DRANHO_ALLY_FLOW_REFRESH_MS, DranhoChannelFxPlan, isDranhoDecorDue, planDranhoChannelFx, quadraticPoint, writeQuadraticPath } from "./DranhoChannelFx"
+import { graphicsProfileOf } from "../../systems/Graphics/SceneGraphics"
 
 export class Dranho extends Character {
     baseAttackSpeed = 0.45
@@ -25,6 +25,15 @@ export class Dranho extends Character {
     abilityName = "Arcane Communion"
 
     private channelGraphic?: Phaser.GameObjects.Graphics
+    private channelDecorGraphic?: Phaser.GameObjects.Graphics
+    private decorDrawnAt?: number
+    private allyFlowSources: Creature[] = []
+    private allyFlowRefreshedAt?: number
+    /** How many times the ally AP-flow list was rebuilt (visual cache, observed by tests). */
+    allyFlowRefreshCount = 0
+    /** Reused path buffer: no point objects are allocated per frame. */
+    private readonly pathBuffer: number[] = []
+    private readonly flowPoint = { x: 0, y: 0 }
     private channeling = false
     private lastUpdateTime = 0
     private lastUpdateDelta = 0
@@ -127,7 +136,9 @@ export class Dranho extends Character {
         }
 
         if (!this.channelGraphic && this.scene.state === "fighting") {
+            this.channelDecorGraphic = this.scene.add.graphics().setDepth(this.depth + 8).setBlendMode(Phaser.BlendModes.ADD)
             this.channelGraphic = this.scene.add.graphics().setDepth(this.depth + 8).setBlendMode(Phaser.BlendModes.ADD)
+            this.decorDrawnAt = undefined
         }
     }
 
@@ -137,8 +148,10 @@ export class Dranho extends Character {
         target.takeDamage(value, this, "dark", crit, true, this.abilityName)
     }
 
+    /** Average AP of the other active allies; the order of the allies does not matter here. */
     private getAlliedAverageAbilityPowerExcludingSelf(): number {
-        const alliedAbilityPowers = this.getActiveAlliesExcludingSelf().map((ally) => ally.abilityPower)
+        const alliedAbilityPowers: number[] = []
+        for (const ally of this.getActiveAlliesExcludingSelf()) alliedAbilityPowers.push(ally.abilityPower)
 
         return calculateDranhoAlliedAverageAp(alliedAbilityPowers)
     }
@@ -146,37 +159,92 @@ export class Dranho extends Character {
     private getActiveAlliesExcludingSelf(): Creature[] {
         if (!this.team) return []
 
-        return this.team
-            .getChildren(false, true)
-            .filter((ally) => ally !== this && ally.active)
-            .sort((a, b) => b.abilityPower - a.abilityPower)
+        return this.team.getChildren(false, true).filter((ally) => ally !== this && ally.active)
     }
 
+    /**
+     * Allies feeding the AP-flow decoration, strongest first. Cached and refreshed at a fixed
+     * interval instead of filtering and sorting the team every frame.
+     */
+    private getAllyFlowSources(limit: number): Creature[] {
+        if (limit <= 0) return []
+
+        const now = this.lastUpdateTime
+        const due = this.allyFlowRefreshedAt === undefined || now - this.allyFlowRefreshedAt >= DRANHO_ALLY_FLOW_REFRESH_MS || now < this.allyFlowRefreshedAt
+        if (due || this.allyFlowSources.length > limit) {
+            this.allyFlowSources = this.getActiveAlliesExcludingSelf()
+                .sort((a, b) => b.abilityPower - a.abilityPower)
+                .slice(0, limit)
+            this.allyFlowRefreshedAt = now
+            this.allyFlowRefreshCount += 1
+        }
+
+        return this.allyFlowSources
+    }
+
+    /**
+     * Beam layer: redrawn every frame and always anchored to the current channel target.
+     * Decorative layer (halo, orbiting motes, ally AP flow): redrawn at most once per
+     * `decorIntervalMs` of the graphics profile.
+     */
     private drawChannelFx(target: Creature): void {
         const graphic = this.channelGraphic
         if (!graphic || !isDranhoChannelTargetValid(target)) return
 
-        graphic.clear()
-        graphic.setDepth(Math.max(this.depth, target.depth) + 8)
-
+        const plan = planDranhoChannelFx(graphicsProfileOf(this.scene))
         const time = this.lastUpdateTime
-        const start = new Phaser.Math.Vector2(this.x, this.y - 18)
-        const end = new Phaser.Math.Vector2(target.x, target.y - 18)
-        const dx = end.x - start.x
-        const dy = end.y - start.y
+        const depth = Math.max(this.depth, target.depth) + 8
+        const pulse = (Math.sin(time * 0.012) + 1) * 0.5
+
+        graphic.clear()
+        graphic.setDepth(depth)
+        this.drawBeam(graphic, target, plan, time, pulse)
+
+        const decor = this.channelDecorGraphic
+        if (decor && isDranhoDecorDue(this.decorDrawnAt, time, plan.decorIntervalMs)) {
+            decor.clear()
+            decor.setDepth(depth)
+            this.drawDecor(decor, plan, time, pulse)
+            this.decorDrawnAt = time
+        }
+    }
+
+    private drawBeam(graphic: Phaser.GameObjects.Graphics, target: Creature, plan: DranhoChannelFxPlan, time: number, pulse: number): void {
+        const startX = this.x
+        const startY = this.y - 18
+        const endX = target.x
+        const endY = target.y - 18
+        const dx = endX - startX
+        const dy = endY - startY
         const distance = Math.max(1, Math.hypot(dx, dy))
         const normalX = -dy / distance
         const normalY = dx / distance
-        const pulse = (Math.sin(time * 0.012) + 1) * 0.5
+        const strands = plan.beamStrands
+        const center = (strands - 1) / 2
 
+        for (let i = 0; i < strands; i++) {
+            const offset = (i - center) * 9
+            const jitter = Math.sin(time * 0.025 + i * 2.31) * 10
+            const controlX = (startX + endX) * 0.5 + normalX * (offset + jitter)
+            const controlY = (startY + endY) * 0.5 + normalY * (offset + jitter) - 22 - pulse * 10
+            const alpha = 0.18 + pulse * 0.12 + i * 0.025
+
+            writeQuadraticPath(this.pathBuffer, startX, startY, controlX, controlY, endX, endY, plan.pathSteps)
+            if (plan.beamLayers >= 3) this.strokeBuffer(graphic, 8, 0x4c1d95, alpha * 0.35)
+            if (plan.beamLayers >= 2) this.strokeBuffer(graphic, 4, 0x8b5cf6, alpha)
+            this.strokeBuffer(graphic, 1.4, 0xf8f4ff, Math.min(0.92, alpha + 0.18))
+        }
+    }
+
+    private drawDecor(graphic: Phaser.GameObjects.Graphics, plan: DranhoChannelFxPlan, time: number, pulse: number): void {
         graphic.fillStyle(0x7c3aed, 0.14 + pulse * 0.08)
         graphic.fillCircle(this.x, this.y - 18, 14 + pulse * 3)
         graphic.lineStyle(2, 0xc4b5fd, 0.36 + pulse * 0.2)
         graphic.strokeCircle(this.x, this.y - 18, 9 + pulse * 4)
 
-        this.drawAlliedApFlowFx(graphic, this.getActiveAlliesExcludingSelf(), time)
+        this.drawAlliedApFlowFx(graphic, plan, time)
 
-        for (let i = 0; i < 7; i++) {
+        for (let i = 0; i < plan.orbitMotes; i++) {
             const orbit = time * 0.004 + i * 0.9
             const radius = 16 + Math.sin(time * 0.006 + i) * 5
             const gather = (Math.sin(time * 0.008 + i * 1.7) + 1) * 0.5
@@ -185,27 +253,19 @@ export class Dranho extends Character {
             graphic.fillStyle(i % 2 === 0 ? 0xddd6fe : 0x8b5cf6, 0.36 + gather * 0.34)
             graphic.fillCircle(x, y, 1.6 + gather * 1.3)
         }
-
-        for (let i = 0; i < 5; i++) {
-            const offset = (i - 2) * 9
-            const jitter = Math.sin(time * 0.025 + i * 2.31) * 10
-            const controlX = (start.x + end.x) * 0.5 + normalX * (offset + jitter)
-            const controlY = (start.y + end.y) * 0.5 + normalY * (offset + jitter) - 22 - pulse * 10
-            const alpha = 0.18 + pulse * 0.12 + i * 0.025
-
-            this.drawArcBeam(graphic, start.x, start.y, controlX, controlY, end.x, end.y, 8, 0x4c1d95, alpha * 0.35)
-            this.drawArcBeam(graphic, start.x, start.y, controlX, controlY, end.x, end.y, 4, 0x8b5cf6, alpha)
-            this.drawArcBeam(graphic, start.x, start.y, controlX, controlY, end.x, end.y, 1.4, 0xf8f4ff, Math.min(0.92, alpha + 0.18))
-        }
     }
 
-    private drawAlliedApFlowFx(graphic: Phaser.GameObjects.Graphics, allies: Creature[], time: number): void {
+    private drawAlliedApFlowFx(graphic: Phaser.GameObjects.Graphics, plan: DranhoChannelFxPlan, time: number): void {
+        const visibleAllies = this.getAllyFlowSources(plan.allyFlowSources)
+        if (visibleAllies.length === 0) return
+
         const destinationX = this.x
         const destinationY = this.y - 20
-        const visibleAllies = allies.slice(0, maxAlliedApFlowSources)
+        const point = this.flowPoint
 
         for (let allyIndex = 0; allyIndex < visibleAllies.length; allyIndex++) {
             const ally = visibleAllies[allyIndex]
+            if (!ally.active) continue
             const sourceX = ally.x
             const sourceY = ally.y - 18
             const dx = destinationX - sourceX
@@ -217,12 +277,12 @@ export class Dranho extends Character {
             const controlX = (sourceX + destinationX) * 0.5 + normalX * arcOffset
             const controlY = (sourceY + destinationY) * 0.5 + normalY * arcOffset - 12
 
-            graphic.lineStyle(1.2, 0x8b5cf6, 0.1)
-            this.drawQuadraticPath(graphic, sourceX, sourceY, controlX, controlY, destinationX, destinationY, 7)
+            writeQuadraticPath(this.pathBuffer, sourceX, sourceY, controlX, controlY, destinationX, destinationY, Math.max(2, plan.pathSteps - 3))
+            this.strokeBuffer(graphic, 1.2, 0x8b5cf6, 0.1)
 
-            for (let particleIndex = 0; particleIndex < alliedApFlowParticlesPerSource; particleIndex++) {
+            for (let particleIndex = 0; particleIndex < plan.allyFlowParticles; particleIndex++) {
                 const progress = (time * 0.00042 + allyIndex * 0.19 + particleIndex * 0.31) % 1
-                const point = this.getQuadraticPoint(sourceX, sourceY, controlX, controlY, destinationX, destinationY, progress)
+                quadraticPoint(sourceX, sourceY, controlX, controlY, destinationX, destinationY, progress, point)
                 const shimmer = (Math.sin(time * 0.018 + allyIndex * 1.7 + particleIndex * 2.2) + 1) * 0.5
                 const alpha = 0.24 + progress * 0.46 + shimmer * 0.12
                 const radius = 1.25 + progress * 1.35 + shimmer * 0.35
@@ -237,58 +297,16 @@ export class Dranho extends Character {
         }
     }
 
-    private drawArcBeam(
-        graphic: Phaser.GameObjects.Graphics,
-        startX: number,
-        startY: number,
-        controlX: number,
-        controlY: number,
-        endX: number,
-        endY: number,
-        width: number,
-        color: number,
-        alpha: number
-    ): void {
+    /** Strokes the path currently held in `pathBuffer`. */
+    private strokeBuffer(graphic: Phaser.GameObjects.Graphics, width: number, color: number, alpha: number): void {
+        const path = this.pathBuffer
         graphic.lineStyle(width, color, alpha)
-        this.drawQuadraticPath(graphic, startX, startY, controlX, controlY, endX, endY, 10)
-    }
-
-    private drawQuadraticPath(
-        graphic: Phaser.GameObjects.Graphics,
-        startX: number,
-        startY: number,
-        controlX: number,
-        controlY: number,
-        endX: number,
-        endY: number,
-        steps: number
-    ): void {
         graphic.beginPath()
-        graphic.moveTo(startX, startY)
-        for (let i = 1; i <= steps; i++) {
-            const point = this.getQuadraticPoint(startX, startY, controlX, controlY, endX, endY, i / steps)
-            graphic.lineTo(point.x, point.y)
+        graphic.moveTo(path[0], path[1])
+        for (let i = 2; i < path.length; i += 2) {
+            graphic.lineTo(path[i], path[i + 1])
         }
         graphic.strokePath()
-    }
-
-    private getQuadraticPoint(
-        startX: number,
-        startY: number,
-        controlX: number,
-        controlY: number,
-        endX: number,
-        endY: number,
-        progress: number
-    ): { x: number; y: number } {
-        const inverse = 1 - progress
-        const inverseSquared = inverse * inverse
-        const progressSquared = progress * progress
-
-        return {
-            x: inverseSquared * startX + 2 * inverse * progress * controlX + progressSquared * endX,
-            y: inverseSquared * startY + 2 * inverse * progress * controlY + progressSquared * endY,
-        }
     }
 
     private cleanupChannel(): void {
@@ -304,5 +322,12 @@ export class Dranho extends Character {
             this.channelGraphic.destroy()
             this.channelGraphic = undefined
         }
+        if (this.channelDecorGraphic) {
+            this.channelDecorGraphic.destroy()
+            this.channelDecorGraphic = undefined
+        }
+        this.decorDrawnAt = undefined
+        this.allyFlowSources = []
+        this.allyFlowRefreshedAt = undefined
     }
 }

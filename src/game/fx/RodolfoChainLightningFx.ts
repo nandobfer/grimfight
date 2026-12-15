@@ -1,6 +1,7 @@
 import Phaser from "phaser"
 import { Creature } from "../creature/Creature"
 import { Game } from "../scenes/Game"
+import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../systems/Graphics/SceneGraphics"
 
 const chainColorDark = 0x1e3a8a
 const chainColorMid = 0x3b82f6
@@ -47,9 +48,9 @@ export class RodolfoChainLightningFx {
         this.graphic = this.scene.add.graphics().setDepth(depth).setBlendMode(Phaser.BlendModes.ADD)
         this.scene.perRoundFx.add(this.graphic)
 
-        if (this.scene.lights) {
-            const first = this.anchors[1] ?? this.anchors[0]
-            this.light = this.scene.lights.addLight(first.x, first.y, 90, chainColorMid, 5)
+        const first = this.anchors[1] ?? this.anchors[0]
+        this.light = acquireDynamicLight(this.scene, first.x, first.y, 90, chainColorMid, 5)
+        if (this.light && shouldAnimateDynamicLights(this.scene)) {
             this.lightTween = this.scene.tweens.add({
                 targets: this.light,
                 radius: { from: 40, to: 110 },
@@ -165,7 +166,7 @@ export class RodolfoChainLightningFx {
         }
 
         if (this.light) {
-            this.scene.lights?.removeLight(this.light)
+            releaseDynamicLight(this.scene, this.light)
             this.light = undefined
         }
 

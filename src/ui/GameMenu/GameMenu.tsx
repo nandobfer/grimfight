@@ -4,6 +4,7 @@ import { Game } from "../../game/scenes/Game"
 import { EventBus } from "../../game/tools/EventBus"
 import { Logo } from "../components/Logo"
 import { RecordHistory } from "./RecordHistory/RecordHistory"
+import { GraphicsQualitySelector } from "./GraphicsQualitySelector"
 
 interface GameMenuProps {
     game: Game
@@ -51,6 +52,7 @@ export const GameMenu: React.FC<GameMenuProps> = (props) => {
         >
             <Logo size={{ xs: 180, sm: 360 }} />
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1, width: { xs: 1, sm: "auto" } }}>
+                <GraphicsQualitySelector />
                 <RecordHistory game={props.game} buttonLabel="Histórico" />
                 <Button variant="outlined" color="secondary" onClick={quitToMenu}>
                     Sair

@@ -35,6 +35,9 @@ import { BattleTimer } from "../../src/game/systems/BattleTimer"
 import { Nightedge } from "../../src/game/systems/Items/completed/Nightedge"
 import { Bramblevest } from "../../src/game/systems/Items/completed/Bramblevest"
 import { permissive } from "../support/phaserRuntimeStub"
+import { GRAPHICS_PRESET_STORAGE_KEY, GRAPHICS_PRESETS, GRAPHICS_PROFILES } from "../../src/game/systems/Graphics/GraphicsQuality"
+import { GraphicsQualityController } from "../../src/game/systems/Graphics/GraphicsQualityController"
+import { DRANHO_ALLY_FLOW_REFRESH_MS } from "../../src/game/creature/classes/DranhoChannelFx"
 
 type Timer = { at: number; callback: () => void; removed: boolean }
 
@@ -360,5 +363,129 @@ describe("Dranho combat flow when an ally invalidates the target between frames 
 
         arena.frame(DRANHO_CHANNEL_TICK_MS)
         expect(bearer.health).toBeLessThan(healthOnResume)
+    })
+})
+
+type Preset = (typeof GRAPHICS_PRESETS)[number]
+
+function useGraphicsPreset(arena: Arena, preset: Preset) {
+    const store = new Map<string, string>([[GRAPHICS_PRESET_STORAGE_KEY, preset]])
+    const controller = new GraphicsQualityController({
+        capabilities: { webgl: true },
+        bus: { on() {}, off() {}, emit() {} },
+        storage: { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => void store.set(key, value), removeItem: (key) => void store.delete(key) },
+        lights: { add: () => undefined, remove() {} },
+    })
+    Object.assign(arena.scene, { graphicsQuality: controller })
+    return controller
+}
+
+/** Records the end point of every stroked path of the beam graphic. */
+function trackBeamEnds(arena: Arena) {
+    const ends: { x: number; y: number }[] = []
+    const beam = currentBeam(arena) as unknown as Record<string, unknown>
+    let last = { x: Number.NaN, y: Number.NaN }
+    beam.lineTo = (x: number, y: number) => {
+        last = { x, y }
+        return beam
+    }
+    beam.strokePath = () => {
+        ends.push(last)
+        return beam
+    }
+    return ends
+}
+
+describe("Dranho channel under graphics presets (visual only)", () => {
+    function runChannel(preset: Preset) {
+        const arena = createScene()
+        useGraphicsPreset(arena, preset)
+        const enemy = arena.addEnemy(new TestMonster(arena.scene, 1_000_000))
+        const ticks: number[] = []
+        let previous = totalDamage(enemy)
+        const frameMs = DRANHO_CHANNEL_TICK_MS / 13
+        for (let i = 0; i < 13 * 8; i++) {
+            arena.frame(frameMs)
+            const dealt = totalDamage(enemy)
+            if (dealt !== previous) ticks.push(i)
+            previous = dealt
+        }
+        return { damage: totalDamage(enemy), ticks, arena }
+    }
+
+    it("damage, cadence and tick timing are identical in every preset", () => {
+        const results = GRAPHICS_PRESETS.map((preset) => runChannel(preset))
+        const [reference] = results
+        expect(reference.ticks.length).toBeGreaterThan(0)
+        for (const result of results) {
+            expect(result.damage).toBe(reference.damage)
+            expect(result.ticks).toEqual(reference.ticks)
+        }
+    })
+
+    it.each(GRAPHICS_PRESETS)("%s: every beam stroke ends on the current target, also after a target switch", (preset) => {
+        const arena = createScene()
+        useGraphicsPreset(arena, preset)
+        const first = arena.addEnemy(new TestMonster(arena.scene, 1_000_000))
+        arena.frame(0)
+        arena.frame(16)
+        expect(arena.dranho.target).toBe(first)
+
+        let ends = trackBeamEnds(arena)
+        arena.frame(16)
+        expect(ends.length).toBeGreaterThanOrEqual(GRAPHICS_PROFILES[preset].dranho.beamStrands)
+        expect(ends.every((end) => end.x === first.x && end.y === first.y - 18)).toBe(true)
+
+        const second = arena.addEnemy(new TestMonster(arena.scene, 1_000_000))
+        second.teleportTo(first.x + 40, first.y + 30)
+        arena.dranho.target = second
+        arena.frame(16)
+        arena.frame(16)
+        ends = trackBeamEnds(arena)
+        arena.frame(16)
+        expect(ends.length).toBeGreaterThan(0)
+        expect(ends.every((end) => end.x === second.x && end.y === second.y - 18)).toBe(true)
+    })
+
+    it("cheaper presets stroke fewer beam paths per frame", () => {
+        const strokes = GRAPHICS_PRESETS.map((preset) => {
+            const arena = createScene()
+            useGraphicsPreset(arena, preset)
+            arena.addEnemy(new TestMonster(arena.scene, 1_000_000))
+            arena.frame(0)
+            arena.frame(16)
+            const ends = trackBeamEnds(arena)
+            arena.frame(16)
+            return ends.length
+        })
+        const [low, normal, high] = strokes
+        expect(low).toBeLessThanOrEqual(normal)
+        expect(normal).toBeLessThanOrEqual(high)
+        expect(low).toBeLessThan(high)
+    })
+
+    it("the ally AP-flow list is rebuilt on an interval, not every frame", () => {
+        const arena = createScene()
+        useGraphicsPreset(arena, "high")
+        arena.addEnemy(new TestMonster(arena.scene, 1_000_000))
+        const frameMs = 16
+        const frames = Math.ceil((DRANHO_ALLY_FLOW_REFRESH_MS * 4) / frameMs)
+        for (let i = 0; i < frames; i++) arena.frame(frameMs)
+
+        expect(arena.dranho.allyFlowRefreshCount).toBeGreaterThan(0)
+        expect(arena.dranho.allyFlowRefreshCount).toBeLessThanOrEqual(Math.ceil((frames * frameMs) / DRANHO_ALLY_FLOW_REFRESH_MS) + 1)
+        expect(arena.dranho.allyFlowRefreshCount).toBeLessThan(frames)
+    })
+
+    it("Econômico draws no ally AP flow and both channel graphics are released when the channel ends", () => {
+        const arena = createScene()
+        useGraphicsPreset(arena, "low")
+        const enemy = arena.addEnemy(new TestMonster(arena.scene, 1))
+        for (let i = 0; i < 40 && arena.scene.state === "fighting"; i++) arena.frame(DRANHO_CHANNEL_TICK_MS)
+        arena.flushTimers()
+
+        expect(enemy.active).toBe(false)
+        expect(arena.dranho.allyFlowRefreshCount).toBe(0)
+        expectChannelReleased(arena)
     })
 })

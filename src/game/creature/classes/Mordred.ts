@@ -1,4 +1,5 @@
 import { Game } from "../../scenes/Game"
+import { burstParticles, SMOKE_BURST_PARTICLES } from "../../fx/Blood"
 import { Character } from "../character/Character"
 
 export class Rogue extends Character {
@@ -41,25 +42,8 @@ export class Rogue extends Character {
 
     // Add this method for teleport smoke effect
     private createTeleportSmoke(): void {
-        const smokeParticles = this.scene.add.particles(this.x, this.y, "blood", {
-            lifespan: { min: 300, max: 600 },
-            speed: { min: 20, max: 60 },
-            scale: { start: 0.4, end: 0 },
-            alpha: { start: 0.8, end: 0 },
-            quantity: 8,
-            // blendMode: "NORMAL",
-            tint: 0xfff,
-            angle: { min: 0, max: 360 },
-            gravityY: -20,
-        })
-
-        // Explode the particles (one-time burst)
-        smokeParticles.explode(15)
-
-        // Auto-destroy after particles finish
-        this.scene.time.delayedCall(600, () => {
-            smokeParticles.destroy()
-        })
+        // One-time burst through the scene's shared, capped emitter
+        burstParticles(this.scene, "smoke", this.x, this.y, SMOKE_BURST_PARTICLES)
     }
 
     override refreshStats(): void {

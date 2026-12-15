@@ -1,5 +1,6 @@
 import { Heal } from "../../fx/Heal"
 import { Game } from "../../scenes/Game"
+import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../../systems/Graphics/SceneGraphics"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import {
@@ -293,7 +294,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         const hitbox = this.scene.add.zone(x, y, archerStarHitboxSize, archerStarHitboxSize)
         const starGraphic = this.scene.add.graphics().setPosition(x, y).setDepth(this.depth + 10).setBlendMode(Phaser.BlendModes.ADD)
         const color = this.getCurrentConstellationColor()
-        const light = this.scene.lights.addLight(x, y, 48, color, 3.5)
+        const light = acquireDynamicLight(this.scene, x, y, 48, color, 3.5)
         let cleaned = false
         let spinTween: Phaser.Tweens.Tween | undefined
         let pulseTween: Phaser.Tweens.Tween | undefined
@@ -310,7 +311,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         if (!body) {
             hitbox.destroy(true)
             starGraphic.destroy(true)
-            this.scene.lights.removeLight(light)
+            releaseDynamicLight(this.scene, light)
             return
         }
 
@@ -340,7 +341,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
                 pulseTween = undefined
             }
 
-            this.scene.lights.removeLight(light)
+            releaseDynamicLight(this.scene, light)
             if (destroyHitbox && hitbox.active) hitbox.destroy(true)
             if (destroyGraphic && starGraphic.active) starGraphic.destroy(true)
         }
@@ -362,11 +363,11 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
             }
 
             starGraphic.setPosition(hitbox.x, hitbox.y)
-            light.setPosition(hitbox.x, hitbox.y)
+            light?.setPosition(hitbox.x, hitbox.y)
         }
 
         spinTween = this.scene.tweens.add({ targets: starGraphic, duration: 120, angle: 360, repeat: -1, yoyo: false })
-        pulseTween = this.scene.tweens.add({ targets: light, radius: 64, intensity: 5, duration: 260, yoyo: true, repeat: -1, ease: "Sine.easeInOut" })
+        if (light && shouldAnimateDynamicLights(this.scene)) pulseTween = this.scene.tweens.add({ targets: light, radius: 64, intensity: 5, duration: 260, yoyo: true, repeat: -1, ease: "Sine.easeInOut" })
         overlap = this.scene.physics.add.overlap(hitbox, target, hitTarget)
         wallCollider = this.scene.physics.add.collider(hitbox, this.scene.walls, () => cleanup())
         lifespanTimer = this.scene.time.delayedCall(2200, () => cleanup())

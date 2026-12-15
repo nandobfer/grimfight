@@ -88,6 +88,10 @@ const counts = (): ResourceCounts => {
         postUpdateListeners: one,
         eventBusListeners: one,
         lights: one,
+        dynamicLights: one,
+        postFxObjects: one,
+        particleEmitters: one,
+        aliveParticles: one,
         textures: one,
         inventoryItems: one,
     }

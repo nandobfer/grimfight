@@ -1,0 +1,40 @@
+# Game Graphics Quality
+
+## Features
+
+### Presets
+The player picks a graphics preset in the pause menu (ESC → "Qualidade gráfica"): Econômico, Normal or Alto. Alto reproduces the full visual; Normal keeps it with post processing on demand and less decorative detail; Econômico is the minimum that keeps combat readable. Presets only change visuals. Damage, range, cadence, durations, targeting and the Dranho channel cycle never read the profile.
+
+`src/game/systems/Graphics/GraphicsQuality.ts` (pure, no Phaser) holds the presets, their labels, the `GraphicsProfile` of each one (light budget and animation, torch flicker mode, glow modes, particle scale and alive cap, Dranho detail) and the persistence. Budgets only decrease from Alto to Econômico. Concrete values live only in that file.
+
+`resolveGraphicsProfile(preset, { webgl })` returns the effective profile. In Canvas, lights and post FX are not drawn at all, so the Canvas profile turns off dynamic lights, torch animation and every glow whatever the preset, keeping particles and Dranho detail.
+
+### Persistence
+The preset is stored under its own `localStorage` key (`graphics-preset`), outside the run keys: starting a new run does not clear it and the soak script's run-write suspension does not block it. A missing or invalid value falls back to the default preset. It is not part of any run DTO, so saves need no migration.
+
+### Scene Controller
+`GraphicsQualityController` is created at the start of `Game.create` (before any visual consumer) with the renderer capability, the `EventBus`, the scene light manager and a callback that lists the current creatures. It loads the saved preset, owns the `LightBudget` and applies the profile in place to registered consumers: arena torches (`TorchLighting`), tavern and shopkeeper glows (`NpcGlow`) and the shared particle pool (`ParticleBurstPool`). On a switch it also calls `applyGraphicsProfile` on every creature (team and minions), which re-applies auras and signature lights. Nothing is recreated, so switching presets in the same run never stacks lights, glows, tweens or emitters.
+
+UI bridge: the pause menu selector (`src/ui/GameMenu/GraphicsQualitySelector.tsx`) only emits `ui-graphics-preset` and asks for the state with `get-graphics-preset`; the controller persists, applies and answers with `graphics-preset` (`{ preset, canvasLimited }`). The selector shows a note when the renderer is Canvas. The controller removes its EventBus listeners and every budget light in `disposeSceneBindings`.
+
+The `LightsManager` is never disabled by a preset: in WebGL, objects using the `Light2D` pipeline are not drawn at all while lights are off.
+
+### Dynamic Light Budget
+FX, projectiles and creatures never call `lights.addLight` directly. They use `acquireDynamicLight` / `releaseDynamicLight` / `shouldAnimateDynamicLights` from `SceneGraphics.ts`. The budget hands out a light only while there is room; without a slot the effect runs unlit and works normally. Lowering the cap removes the oldest lights at once. When the profile does not animate lights, no light tween is created. Scenes without a real controller (tests, other scenes) keep the unlimited Alto behaviour. `FxSprite` moves its light in `preUpdate` instead of a scene `update` listener. Long-lived character lights (Arthas, Fandral) use `FollowingLight`, which re-acquires its slot on a preset switch and releases light, tween and listener on destroy. The fixed arena torches are outside the budget.
+
+### Arena Torches
+`FireEffect` places its light once (torches do not move) and switches its flicker in place: a tween per torch (Alto), a single shared low-rate timer for every torch (`TorchLighting`, Normal) or a fixed intensity (Econômico and Canvas). There is always one light per torch.
+
+### Post FX On Demand
+`OnDemandGlow` attaches a glow to the post FX list only while it is visible and removes/destroys it when it fades back to zero or its owner is destroyed. Characters get the hover glow only while hovered; the tavern and shopkeeper glows (`NpcGlow`) exist only during hover/drag, plus a faint resting glow when the profile allows it. `Creature.glowTemporarily` attaches the flash glow only during the flash and restores the saved pipeline; without post FX it falls back to a timed tint flash that restores the previous tint. The boss aura (`Creature.addGlow`) keeps its request and is pulsing, static (no tween) or absent according to the profile; bosses stay recognizable by their scale. The Mantis enrage glow follows the same rule.
+
+### Shared Particles
+`ParticleBurstPool` keeps one reusable emitter per burst style (blood, bone, smoke) per scene, created on first use, with an alive-particle cap from the profile. Bursts are scaled by the profile and never drop to zero particles, so impacts stay visible. Normal hits, skeleton hits, Rogue teleport smoke and the threshold untargetable puff go through `burstParticles`; scenes without the pool fall back to a short-lived emitter. The pool is disposed with the scene bindings.
+
+### Dranho Channel Visuals
+`DranhoChannelFx.ts` (pure) turns the profile into a drawing plan (beam strands and layers, path steps, orbiting motes, ally AP flow) and writes curve points into a reused buffer. The beam is drawn every frame on its own `Graphics` and always ends on the current channel target; the decoration (halo, motes, ally flow) is drawn on a second `Graphics` at the profile's interval. The ally list used by the decoration is cached and rebuilt on a fixed interval instead of being filtered and sorted every frame. The beam always keeps at least one strand and its core layer. `cleanupChannel` destroys both graphics.
+
+### Measurement
+The performance monitor reports the effective preset, dynamic lights in use, objects with post FX, particle emitters and alive particles (see `game-performance-monitor.md`). The evidence script and results are in `docs/evidence/gri-25/` and `docs/performance-monitoring.md` (section 7).
+
+Pending: the 144 FPS target in combat and preparation, for every preset, was not measured on a real GPU with a 144 Hz display. The recorded runs used software rendering (SwiftShader WebGL and Canvas) on a shared host. The pause-menu selector layout was only checked in the headless 1280×900 viewport. Mobile widths (360 px, 390 px) were not inspected.

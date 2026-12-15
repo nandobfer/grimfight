@@ -1,6 +1,7 @@
 import Phaser from "phaser"
 import { Creature } from "../creature/Creature"
 import { Game } from "../scenes/Game"
+import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../systems/Graphics/SceneGraphics"
 
 const chargeMs = 320
 const totalMs = 620
@@ -40,8 +41,8 @@ export class RodolfoNukeFx {
         this.graphic = this.scene.add.graphics().setDepth(depth).setBlendMode(Phaser.BlendModes.ADD)
         this.scene.perRoundFx.add(this.graphic)
 
-        if (this.scene.lights) {
-            this.light = this.scene.lights.addLight(x, y, radius, 0xa855f7, 2)
+        this.light = acquireDynamicLight(this.scene, x, y, radius, 0xa855f7, 2)
+        if (this.light && shouldAnimateDynamicLights(this.scene)) {
             this.lightTween = this.scene.tweens.add({
                 targets: this.light,
                 radius: { from: radius * 0.3, to: radius * 1.2 },
@@ -141,7 +142,7 @@ export class RodolfoNukeFx {
         }
 
         if (this.light) {
-            this.scene.lights?.removeLight(this.light)
+            releaseDynamicLight(this.scene, this.light)
             this.light = undefined
         }
 
