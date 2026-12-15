@@ -62,6 +62,12 @@ export interface ResourceCounts {
     updateListeners: MetricValue
     postUpdateListeners: MetricValue
     eventBusListeners: MetricValue
+    /** Listeners on every scene event (gamestate, gameover...), not only the update phases. */
+    sceneEventListeners: MetricValue
+    /** Listeners registered on the creatures on the display list (combat events, input, destroy). */
+    creatureListeners: MetricValue
+    /** Modifier resource scopes (items, traits, auras) held by those creatures. */
+    modifierScopes: MetricValue
     lights: MetricValue
     textures: MetricValue
     inventoryItems: MetricValue

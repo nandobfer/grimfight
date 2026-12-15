@@ -63,6 +63,27 @@ export class Lifetime {
         return this.add(() => timer.remove(false))
     }
 
+    /**
+     * Subscribes `handler` and keeps the exact reference so dispose removes only this
+     * listener, never other listeners registered on the same event.
+     */
+    on(emitter: LifetimeEmitter, event: string, handler: (...args: never[]) => void, context?: unknown) {
+        if (this.isDisposed) return this
+        emitter.on(event, handler, context)
+        return this.add(() => {
+            emitter.off(event, handler, context)
+        })
+    }
+
+    /** Same as `on`, but the emitter drops the listener after the first call. */
+    once(emitter: LifetimeOwner, event: string, handler: (...args: never[]) => void, context?: unknown) {
+        if (this.isDisposed) return this
+        emitter.once(event, handler, context)
+        return this.add(() => {
+            emitter.off(event, handler, context)
+        })
+    }
+
     /** Disposes when the owner emits any of the events; listeners are removed on dispose. */
     bindTo(owner: LifetimeOwner, events: string[] = ["destroy"]) {
         const handler = () => this.dispose()

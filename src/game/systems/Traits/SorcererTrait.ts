@@ -22,10 +22,7 @@ export class SorcererTrait extends Trait {
         const values = this.stages.get(this.activeStage)
         if (!values) return
 
-        const previousHandler = character.eventHandlers.sorcererTrait
-        if (previousHandler) {
-            character.off("cast", previousHandler)
-        }
+        const scope = this.modifierScope(character)
 
         const castHandler = () => {
             character.scene?.time.delayedCall(500, () => {
@@ -33,17 +30,7 @@ export class SorcererTrait extends Trait {
             })
         }
 
-        character.eventHandlers.sorcererTrait = castHandler
 
-        character.on("cast", castHandler)
-        this.cleanupOnDestroy(character)
-    }
-
-    override cleanup(character: Character) {
-        const handler = character.eventHandlers.sorcererTrait
-        if (handler) {
-            character.off("cast", handler)
-            delete character.eventHandlers.sorcererTrait
-        }
+        scope.on(character, "cast", castHandler)
     }
 }

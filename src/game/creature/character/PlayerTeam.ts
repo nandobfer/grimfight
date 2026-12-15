@@ -439,6 +439,14 @@ export class PlayerTeam extends CreatureGroup {
         const characters = this.getChildren()
         const uniqueCharacters = new Set<string>(characters.map((char) => char.name))
 
+        // The previous instances stop acting before the new ones are built: a trait that
+        // left the composition must not keep listeners or effects on its former units.
+        for (const trait of this.activeTraits) {
+            for (const character of characters) {
+                if (trait.comp.includes(character.name)) trait.removeFrom(character)
+            }
+        }
+
         this.activeTraits = TraitsRegistry.compTraits(Array.from(uniqueCharacters))
         this.activeTraits.forEach((trait) => trait.startApplying(characters))
 

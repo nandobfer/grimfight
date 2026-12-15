@@ -27,14 +27,7 @@ export class UnendingDespair extends Item {
         creature.addStatPercent("health", 30)
         creature.addStatValue("armor", 20)
 
-        const shieldBrokenEvent = creature.eventHandlers[`unendingdespair_${this.id}_broken`]
-        const gainShieldEvent = creature.eventHandlers[`unendingdespair_${this.id}_gain`]
-        if (shieldBrokenEvent) {
-            creature.off("shield-broken", shieldBrokenEvent)
-        }
-        if (gainShieldEvent) {
-            creature.off("gain-shield", gainShieldEvent)
-        }
+        const scope = this.modifierScope(creature)
 
         const onGainShield = (value: number) => {
             this.shieldValue += value
@@ -51,27 +44,12 @@ export class UnendingDespair extends Item {
             this.shieldValue = 0
         }
 
-        creature.eventHandlers[`unendingdespair_${this.id}_broken`] = onShieldBroken
-        creature.eventHandlers[`unendingdespair_${this.id}_gain`] = onGainShield
 
-        creature.on("gain-shield", onGainShield)
-        creature.on("shield-broken", onShieldBroken)
-        this.cleanupOnDestroy(creature)
+        scope.on(creature, "gain-shield", onGainShield)
+        scope.on(creature, "shield-broken", onShieldBroken)
     }
 
-    override cleanup(creature: Creature): void {
-        const brokenUnendingDespairHandler = creature.eventHandlers[`unendingdespair_${this.id}_broken`]
-        if (brokenUnendingDespairHandler) {
-            creature.off("shield-broken", brokenUnendingDespairHandler)
-            delete creature.eventHandlers[`unendingdespair_${this.id}_broken`]
-        }
-
-        const gainUnendingDespairHandler = creature.eventHandlers[`unendingdespair_${this.id}_gain`]
-        if (gainUnendingDespairHandler) {
-            creature.off("gain-shield", gainUnendingDespairHandler)
-            delete creature.eventHandlers[`unendingdespair_${this.id}_gain`]
-        }
-
+    override cleanup(_creature: Creature): void {
         this.shieldValue = 0
     }
 }

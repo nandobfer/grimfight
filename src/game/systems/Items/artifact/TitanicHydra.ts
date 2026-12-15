@@ -21,10 +21,7 @@ export class TitanicHydra extends Item {
         creature.addStatPercent("health", 35)
         creature.addStatPercent("attackDamage", 35)
 
-        const previousHandler = creature.eventHandlers[`titanichydra_${this.id}`]
-        if (previousHandler) {
-            creature.off("afterAttack", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const afterAttack = (victim: Creature) => {
             const targets = victim.getAlliesInRange(64)
@@ -37,17 +34,7 @@ export class TitanicHydra extends Item {
             }
         }
 
-        creature.eventHandlers[`titanichydra_${this.id}`] = afterAttack
 
-        creature.on("afterAttack", afterAttack)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`titanichydra_${this.id}`]
-        if (handler) {
-            creature.off("afterAttack", handler)
-            delete creature.eventHandlers[`titanichydra_${this.id}`]
-        }
+        scope.on(creature, "afterAttack", afterAttack)
     }
 }

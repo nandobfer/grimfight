@@ -28,10 +28,7 @@ export class SniperTrait extends Trait {
         const values = this.stages.get(this.activeStage)
         if (!values) return
 
-        const previousHandler = character.eventHandlers.sniperTrait
-        if (previousHandler) {
-            character.off("dealt-damage", previousHandler)
-        }
+        const scope = this.modifierScope(character)
 
         const amplifyDamageByDistance = (target: Creature, damage: number) => {
             if (!target.active || damage <= 0) return
@@ -43,8 +40,7 @@ export class SniperTrait extends Trait {
             target.takeDamage(damage * damageMultiplier, character, "true", false, false, this.name)
         }
 
-        character.eventHandlers.sniperTrait = amplifyDamageByDistance
-        character.on("dealt-damage", amplifyDamageByDistance)
+        scope.on(character, "dealt-damage", amplifyDamageByDistance)
 
         applyThresholdUntargetable(character, {
             key: this.thresholdKey,
@@ -52,17 +48,9 @@ export class SniperTrait extends Trait {
             duration: values.untargetableDuration,
             source: this.name,
         })
-
-        this.cleanupOnDestroy(character)
     }
 
     override cleanup(character: Character) {
-        const handler = character.eventHandlers.sniperTrait
-        if (handler) {
-            character.off("dealt-damage", handler)
-            delete character.eventHandlers.sniperTrait
-        }
-
         cleanupThresholdUntargetable(character, this.thresholdKey)
     }
 

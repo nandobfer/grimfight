@@ -18,10 +18,7 @@ export class Guinsoo extends Item {
     override applyModifier(creature: Creature): void {
         creature.addStatPercent("attackSpeed", 35)
 
-        const previousHandler = creature.eventHandlers[`guinsoo_${this.id}`]
-        if (previousHandler) {
-            creature.off("afterAttack", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const onHit = (victim: Creature) => {
             creature.addStatPercent("attackSpeed", 1)
@@ -29,17 +26,7 @@ export class Guinsoo extends Item {
             if (creature.bonusAttackSpeed) creature.bonusAttackSpeed += creature.baseAttackSpeed * 0.01
         }
 
-        creature.eventHandlers[`guinsoo_${this.id}`] = onHit
 
-        creature.on("afterAttack", onHit)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`guinsoo_${this.id}`]
-        if (handler) {
-            creature.off("afterAttack", handler)
-            delete creature.eventHandlers[`guinsoo_${this.id}`]
-        }
+        scope.on(creature, "afterAttack", onHit)
     }
 }

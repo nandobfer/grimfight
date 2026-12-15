@@ -18,10 +18,7 @@ export class Crownguard extends Item {
         creature.abilityPower += creature.baseAbilityPower * 0.15
         creature.armor += 10
 
-        const previousHandler = creature.eventHandlers[`crownguard_${this.id}`]
-        if (previousHandler) {
-            this.scene.events.off("gamestate", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const shieldOnStart = (state: GameState) => {
             if (state === "fighting") {
@@ -29,17 +26,7 @@ export class Crownguard extends Item {
             }
         }
 
-        creature.eventHandlers[`crownguard_${this.id}`] = shieldOnStart
 
-        this.scene.events.on("gamestate", shieldOnStart)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`crownguard_${this.id}`]
-        if (handler) {
-            this.scene.events.off("gamestate", handler)
-            delete creature.eventHandlers[`crownguard_${this.id}`]
-        }
+        scope.on(this.scene.events, "gamestate", shieldOnStart)
     }
 }

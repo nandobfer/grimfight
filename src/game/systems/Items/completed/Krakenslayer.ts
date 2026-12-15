@@ -19,26 +19,13 @@ export class Krakenslayer extends Item {
         creature.attackDamage += creature.baseAttackDamage * 0.1
         creature.attackSpeed += creature.baseAttackSpeed * 0.15
 
-        const previousHandler = creature.eventHandlers[`krakenslayer_${this.id}`]
-        if (previousHandler) {
-            creature.off("afterAttack", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const onHit = (victim: Creature) => {
             creature.attackDamage += creature.baseAttackDamage * 0.02
         }
 
-        creature.eventHandlers[`krakenslayer_${this.id}`] = onHit
 
-        creature.on("afterAttack", onHit)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`krakenslayer_${this.id}`]
-        if (handler) {
-            creature.off("afterAttack", handler)
-            delete creature.eventHandlers[`krakenslayer_${this.id}`]
-        }
+        scope.on(creature, "afterAttack", onHit)
     }
 }

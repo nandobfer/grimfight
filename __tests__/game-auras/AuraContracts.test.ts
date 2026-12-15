@@ -14,7 +14,7 @@ function readSource(path: string) {
 
 function concreteAuraFiles() {
     return readdirSync(auraDir)
-        .filter((file) => file.endsWith(".ts") && !["Aura.ts", "PaladinAura.ts", "PaladinAuraSync.ts", "PaladinAuraController.ts", "auraListeners.ts"].includes(file))
+        .filter((file) => file.endsWith(".ts") && !["Aura.ts", "PaladinAura.ts", "PaladinAuraSync.ts", "PaladinAuraController.ts"].includes(file))
         .sort()
 }
 
@@ -45,10 +45,14 @@ describe("Aura base contracts", () => {
         expect(source).toContain("constructor(params: AuraParams)")
         expect(source).toContain("applyModifier(creature: Creature)")
         expect(source).toContain("tryApply(creature: Creature)")
-        expect(source).toContain("this.cleanup(creature)")
+        expect(source).toContain("this.removeFrom(creature)")
         expect(source).toContain("this.applyModifier(creature)")
+        expect(source).toContain("this.cleanup(creature)")
+        expect(source).toContain("creature.resourceScopes.release(this.scopeKey)")
+        expect(source).toContain("creature.resourceScopes.renew(this.scopeKey)")
+        expect(source).toContain("return `aura:${this.id}`")
         expect(source).toContain("afterApplying(creatures: Creature[])")
-        expect(source).toContain("cleanup(creature: Creature)")
+        expect(source).toContain("cleanup(_creature: Creature)")
     })
 
     it("PaladinAura stores caster, FX and row, and plays visual feedback only on announce", () => {
@@ -78,21 +82,15 @@ describe("individual aura contracts", () => {
         expect(source).toContain("this.id = `")
     })
 
-    it.each(concreteAuraFiles())("%s cleans registered listeners when it owns event handlers", (file) => {
+    it.each(concreteAuraFiles())("%s registers listeners only through its resource scope", (file) => {
         const source = readSource(join(auraDir, file))
-        const ownsHandlers = source.includes("eventHandlers") || source.includes(".on(") || source.includes("bindAuraListener(")
 
-        if (!ownsHandlers) {
-            expect(source).toBeTruthy()
-            return
-        }
+        expect(source).not.toMatch(/\bcreature\.(on|once)\(/)
+        expect(source).not.toContain("eventHandlers")
+        expect(source).not.toContain("bindAuraListener")
 
-        expect(source).toContain("cleanup")
-        if (source.includes("bindAuraListener(")) {
-            expect(source).toContain("unbindAuraListener(creature, this.id")
-            return
+        if (source.includes("scope.on(")) {
+            expect(source).toContain("this.modifierScope(creature)")
         }
-        expect(source).toContain(".off(")
-        expect(source).toContain("once(\"destroy\"")
     })
 })

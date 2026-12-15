@@ -106,12 +106,14 @@ describe("Creature construction and refresh contracts", () => {
 })
 
 describe("Creature modifier contracts", () => {
-    it("applies item cleanup before item modifiers", () => {
+    it("reapplies items through the item, which removes the previous application first", () => {
         const source = creatureSource()
+        const itemSource = readFileSync(join(process.cwd(), "src/game/systems/Items/Item.ts"), "utf8")
 
         expect(source).toContain("applyItems()")
-        expect(source).toContain("item.cleanup(this)")
-        expect(source).toContain("item.applyModifier(this)")
+        expect(source).toContain("this.items.forEach((item) => item.reapply(this))")
+        expect(itemSource).toMatch(/reapply\(creature: Creature\) \{\n\s*this\.removeFrom\(creature\)\n\s*this\.applyModifier\(creature\)/)
+        expect(itemSource).toMatch(/removeFrom\(creature: Creature\) \{\n\s*this\.cleanup\(creature\)\n\s*creature\.resourceScopes\.release\(this\.scopeKey\)/)
     })
 
     it("applies auras from self, team, and master team", () => {
@@ -324,7 +326,7 @@ describe("Creature mana, death, item, aura, and update contracts", () => {
         expect(source).toContain("this.items.add(item)")
         expect(source).toContain("this.on(\"move\", item.syncPosition, item)")
         expect(source).toContain("unequipItem(item: Item")
-        expect(source).toContain("item.cleanup(this)")
+        expect(source).toContain("item.removeFrom(this)")
         expect(source).toContain("this.off(\"move\", item.syncPosition, item)")
     })
 
@@ -335,7 +337,7 @@ describe("Creature mana, death, item, aura, and update contracts", () => {
         expect(source).toContain("this.auras.add(aura)")
         expect(source).toContain("aura.tryApply(this)")
         expect(source).toContain("removeAura(aura: Aura)")
-        expect(source).toContain("aura.cleanup(this)")
+        expect(source).toContain("aura.removeFrom(this)")
         expect(source).toContain("this.auras.delete(aura)")
     })
 

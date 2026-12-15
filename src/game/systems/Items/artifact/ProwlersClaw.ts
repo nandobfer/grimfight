@@ -23,10 +23,7 @@ export class ProwlersClaw extends Item {
         creature.addStatValue("attackDamage", 30)
         creature.addStatValue("critDamageMultiplier", 0.35)
 
-        const previousHandler = creature.eventHandlers[`prowlersclaw_${this.id}`]
-        if (previousHandler) {
-            creature.off("kill", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const onKill = (victim: Creature) => {
             const position = victim.randomPointAround()
@@ -37,17 +34,7 @@ export class ProwlersClaw extends Item {
             })
         }
 
-        creature.eventHandlers[`prowlersclaw_${this.id}`] = onKill
 
-        creature.on("kill", onKill)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`prowlersclaw_${this.id}`]
-        if (handler) {
-            creature.off("kill", handler)
-            delete creature.eventHandlers[`prowlersclaw_${this.id}`]
-        }
+        scope.on(creature, "kill", onKill)
     }
 }

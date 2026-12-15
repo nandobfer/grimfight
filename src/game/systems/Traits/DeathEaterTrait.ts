@@ -1,3 +1,4 @@
+import type { Character } from "../../creature/character/Character"
 import { Creature } from "../../creature/Creature"
 import { DeathSkullFx } from "../../fx/DeathSkullFx"
 import { SoulParticles } from "../../fx/SoulParticles"
@@ -14,21 +15,23 @@ export class DeathEaterTrait extends Trait {
         [4, { hpMultiplier: 0.45, statsMultiplier: 1.25, descriptionParams: ["45%", "125%"] }],
     ])
 
-    private dead = new Set<Creature>()
+    private dead = new WeakSet<Creature>()
 
     constructor(comp: string[]) {
         super(comp)
         this.setMaxStage()
     }
 
+    /** Separate key: a stat refresh during the revive delay must not cancel the revive. */
+    private reviveScopeKey() {
+        return `${this.scopeKey}:revive`
+    }
+
     override applyModifier(creature: Creature): void {
         const values = this.stages.get(this.activeStage)
         if (!values) return
 
-        const previousHandler = creature.eventHandlers.deathEaterTrait
-        if (previousHandler) {
-            creature.off("died", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const diedHandler = () => {
             if (this.dead.has(creature)) return
@@ -36,32 +39,34 @@ export class DeathEaterTrait extends Trait {
             const deadX = creature.x
             const deadY = creature.y
             new DeathSkullFx(creature.scene, deadX, deadY, 0.75)
-            creature.scene?.time.delayedCall(1000, () => {
-                if (creature?.scene?.state === "fighting") {
-                    new SoulParticles(creature.scene, deadX, deadY, 0.75)
-                    creature.gainShield(creature.maxHealth * values.hpMultiplier, { healer: creature, source: "Death Eater Trait" })
-                    creature.revive()
-                    creature.removeFromEnemyTarget(1000)
-                    creature.attackDamage += creature.baseAttackDamage * values.statsMultiplier
-                    creature.abilityPower += creature.baseAbilityPower * values.statsMultiplier
-                    creature.teleportTo(deadX, deadY)
-                }
-            })
+
+            const revive = creature.resourceScopes.renew(this.reviveScopeKey())
+            revive.addTimer(
+                creature.scene.time.delayedCall(1000, () => {
+                    if (creature?.scene?.state === "fighting") {
+                        new SoulParticles(creature.scene, deadX, deadY, 0.75)
+                        creature.gainShield(creature.maxHealth * values.hpMultiplier, { healer: creature, source: "Death Eater Trait" })
+                        creature.revive()
+                        creature.removeFromEnemyTarget(1000)
+                        creature.attackDamage += creature.baseAttackDamage * values.statsMultiplier
+                        creature.abilityPower += creature.baseAbilityPower * values.statsMultiplier
+                        creature.teleportTo(deadX, deadY)
+                    }
+                })
+            )
         }
 
-        creature.eventHandlers.deathEaterTrait = diedHandler
 
-        creature.on("died", diedHandler)
-        this.cleanupOnDestroy(creature)
+        scope.on(creature, "died", diedHandler)
     }
 
     override cleanup(creature: Creature) {
-        const handler = creature.eventHandlers.deathEaterTrait
-        if (handler) {
-            creature.off("died", handler)
-            delete creature.eventHandlers.deathEaterTrait
-        }
-
         this.dead.delete(creature)
+    }
+
+    /** Leaving the composition (or the unit going away) also cancels a pending revive. */
+    override removeFrom(character: Character) {
+        super.removeFrom(character)
+        if (!character.isRefreshing) character.resourceScopes.release(this.reviveScopeKey())
     }
 }

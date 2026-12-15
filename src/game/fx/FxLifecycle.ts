@@ -1,8 +1,7 @@
+import { Lifetime, type LifetimeEmitter } from "../tools/Lifetime"
+
 /** Minimal event bus surface (Phaser's EventBus or a test emitter). */
-export interface FxStateBus {
-    on(event: "gamestate", handler: (state: string) => void): unknown
-    off(event: "gamestate", handler: (state: string) => void): unknown
-}
+export type FxStateBus = LifetimeEmitter
 
 /** Minimal scene clock surface (Phaser's `scene.time` or a test clock). */
 export interface FxClock {
@@ -17,9 +16,9 @@ export interface FxClock {
  */
 export class FxLifecycle {
     private timer?: { remove(dispatchCallback?: boolean): void }
-    private disposers: Array<() => void> = []
+    /** Owned resources, released once and in reverse order through the shared `Lifetime`. */
+    private readonly resources = new Lifetime()
     private started = false
-    private released = false
 
     constructor(
         private readonly bus: FxStateBus,
@@ -31,44 +30,34 @@ export class FxLifecycle {
     }
 
     get isReleased() {
-        return this.released
+        return this.resources.disposed
     }
 
     start() {
-        if (this.started || this.released) return
+        if (this.started || this.isReleased) return
         this.started = true
-        this.bus.on("gamestate", this.onGameState)
+        this.resources.on(this.bus, "gamestate", this.onGameState)
     }
 
     setMaxLifetime(clock: FxClock, maxLifetimeMs: number) {
-        if (this.released) return
-        this.timer?.remove(false)
+        if (this.isReleased) return
+        if (this.timer) {
+            this.timer.remove(false)
+        } else {
+            this.resources.add(() => {
+                this.timer?.remove(false)
+                this.timer = undefined
+            })
+        }
         this.timer = clock.delayedCall(maxLifetimeMs, () => this.end())
     }
 
     addDisposer(dispose: () => void) {
-        if (this.released) {
-            dispose()
-            return
-        }
-        this.disposers.push(dispose)
+        this.resources.add(dispose)
     }
 
     release() {
-        if (this.released) return
-        this.released = true
-
-        this.bus.off("gamestate", this.onGameState)
-        this.timer?.remove(false)
-        this.timer = undefined
-
-        const disposers = this.disposers
-        this.disposers = []
-        for (const dispose of disposers) {
-            try {
-                dispose()
-            } catch {}
-        }
+        this.resources.dispose()
     }
 }
 

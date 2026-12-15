@@ -25,6 +25,8 @@ Finishing or cancelling cancels the runner's timers and listeners, stores the re
 
 Rebuilding an equipped encounter every round creates and destroys item copies repeatedly; each item releases its scene `gameover` subscription when its sprite is destroyed (`ItemSpriteLifecycle`), so rebuilds do not accumulate listeners.
 
+The resource counts also report `sceneEventListeners` (every scene event, not only the update phases), `creatureListeners` (listeners on the Creature objects of the display list: combat events, input, destroy) and `modifierScopes` (item, trait and aura resource scopes held by those creatures, `Creature.resourceScopes`). With a fixed team and equipment, these stay flat across soak rounds; persistent growth means a modifier is stacking registrations instead of renewing its scope.
+
 The report compares equivalent checkpoints with `ResourceTrend`: idle with idle, combat with combat, and round ends split by outcome. A metric is flagged with persistent growth when its last window of checkpoints is entirely above its first window. Heap metrics carry a noisy note.
 
 ### Run Storage Keys

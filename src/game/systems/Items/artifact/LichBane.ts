@@ -21,10 +21,7 @@ export class LichBane extends Item {
     override applyModifier(creature: Creature): void {
         creature.addStatPercent("abilityPower", 40)
 
-        const previousHandler = creature.eventHandlers[`lichbane_${this.id}`]
-        if (previousHandler) {
-            creature.off("cast", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const onCast = () => {
             if (this.pendingAttackLandOriginals.has(creature)) return
@@ -51,19 +48,11 @@ export class LichBane extends Item {
             creature.onAttackLand = empoweredAttack
         }
 
-        creature.eventHandlers[`lichbane_${this.id}`] = onCast
 
-        creature.on("cast", onCast)
-        this.cleanupOnDestroy(creature)
+        scope.on(creature, "cast", onCast)
     }
 
     override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`lichbane_${this.id}`]
-        if (handler) {
-            creature.off("cast", handler)
-            delete creature.eventHandlers[`lichbane_${this.id}`]
-        }
-
         this.restoreAttackLand(creature)
     }
 

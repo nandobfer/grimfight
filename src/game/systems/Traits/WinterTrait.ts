@@ -27,10 +27,7 @@ export class WinterTrait extends Trait {
         const values = this.stages.get(this.activeStage)
         if (!values) return
 
-        const previousHandler = character.eventHandlers.winterTrait
-        if (previousHandler) {
-            character.off("dealt-damage", previousHandler)
-        }
+        const scope = this.modifierScope(character)
 
         const onAttack = (target: Creature) => {
             if (RNG.chance() <= values.freezeChance) {
@@ -38,10 +35,8 @@ export class WinterTrait extends Trait {
             }
         }
 
-        character.eventHandlers.winterTrait = onAttack
 
-        character.on("dealt-damage", onAttack)
-        this.cleanupOnDestroy(character)
+        scope.on(character, "dealt-damage", onAttack)
 
         this.resetCharacterTryCrit(character)
         const originalTryCrit = character.tryCrit.bind(character)
@@ -57,11 +52,6 @@ export class WinterTrait extends Trait {
     }
 
     override cleanup(character: Character) {
-        const handler = character.eventHandlers.winterTrait
-        if (handler) {
-            character.off("dealt-damage", handler)
-            delete character.eventHandlers.winterTrait
-        }
         this.resetCharacterTryCrit(character)
     }
 

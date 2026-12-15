@@ -49,11 +49,20 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
 
         this.setPipeline("Light2D")
 
-        this.target?.on("move", this.followCharacter, this)
+        if (this.target) {
+            const target = this.target
+            target.on("move", this.followCharacter, this)
+            this.lifecycle.addDisposer(() => target.off("move", this.followCharacter, this))
+        }
         this.lifecycle.start()
 
         this.once("animationcomplete", () => {
             this.onAnimationComplete()
+        })
+        // An animation stopped before completing never fires `animationcomplete`: end the
+        // effect right away instead of waiting for the round end or the max lifetime.
+        this.once("animationstop", () => {
+            this.onAnimationInterrupted()
         })
 
         this.on("animationupdate", this.onAnimationUpdate, this)
@@ -73,6 +82,10 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
     }
 
     onAnimationComplete() {
+        this.cleanup()
+    }
+
+    onAnimationInterrupted() {
         this.cleanup()
     }
 

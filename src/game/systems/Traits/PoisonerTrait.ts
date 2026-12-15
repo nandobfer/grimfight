@@ -29,10 +29,7 @@ export class PoisonerTrait extends Trait {
         const values = this.stages.get(this.activeStage)
         if (!values) return
 
-        const previousHandler = character.eventHandlers.poisonerTrait
-        if (previousHandler) {
-            character.off("dealt-damage", previousHandler)
-        }
+        const scope = this.modifierScope(character)
 
         const shockNervousSystem = (target: Creature, damage: number, damageType: DamageType) => {
             if (damageType !== "poison") return
@@ -41,17 +38,7 @@ export class PoisonerTrait extends Trait {
             target.takeDamage(extraDamage, character, "true", false, false, nervousSystemShockSource)
         }
 
-        character.eventHandlers.poisonerTrait = shockNervousSystem
 
-        character.on("dealt-damage", shockNervousSystem)
-        this.cleanupOnDestroy(character)
-    }
-
-    override cleanup(character: Character) {
-        const handler = character.eventHandlers.poisonerTrait
-        if (handler) {
-            character.off("dealt-damage", handler)
-            delete character.eventHandlers.poisonerTrait
-        }
+        scope.on(character, "dealt-damage", shockNervousSystem)
     }
 }

@@ -11,7 +11,9 @@ Quando a trait alcança seus estágios ativos, cada unidade Arcanist ganha AP du
 Incendiary é uma trait jogável registrada como `Incendiary`, composta por personagens de fogo como `banguela`, `megumin`, `yue`, `fandral`, `melisandre` e `ragnaros`. Ao alcançar estágio ativo, personagens Incendiary aplicam queimadura ao alvo atual quando castam suas habilidades, usando dano baseado no estágio, floor atual e mana máxima do caster. O alvo é capturado no momento do gatilho e precisa continuar ativo e alvo válido para receber a queimadura.
 
 ### Trait
-`Trait` é a base de sinergias de composição. Ela mantém composição válida, stages, composição ativa e stage ativo. `startApplying` calcula personagens ativos da composição, `tryApply` executa cleanup antes de aplicar modificador e `getActiveStage` escolhe o stage disponível pela composição atual.
+`Trait` é a base de sinergias de composição. Ela mantém composição válida, stages, composição ativa e stage ativo. `startApplying` calcula personagens ativos da composição, `tryApply` executa `removeFrom` (cleanup e liberação do escopo) antes de aplicar modificador e `getActiveStage` escolhe o stage disponível pela composição atual.
+
+Listeners, timers e efeitos visuais de uma trait são registrados pelo escopo devolvido por `modifierScope`, chamado uma vez no início de `applyModifier`. A chave do escopo é o nome da trait (`trait:<nome>` em `Creature.resourceScopes`), não a instância: a instância reconstruída por `PlayerTeam.resetTraits` substitui tudo o que a anterior deixou, inclusive efeitos que só a instância antiga conhecia. Antes de reconstruir as traits, `resetTraits` chama `removeFrom` das instâncias anteriores em cada personagem da composição, então uma trait que saiu da composição deixa de agir. A destruição do personagem também remove as traits ativas dele. `cleanup` reverte apenas estado fora do escopo.
 
 ### TraitsRegistry
 `TraitsRegistry` registra traits por nome e composição, cria instâncias, restaura dados serializados, lista entries e calcula traits aplicáveis a uma composição de personagens únicos.
@@ -23,13 +25,13 @@ Attacker é uma trait de personagens ofensivos. Quando ativa, aplica bônus de a
 Assassin é uma trait de personagens assassinos. Quando ativa, aumenta a eficiência crítica dos personagens da composição e registra comportamento em dano causado para punir alvos feridos com dano adicional de execução. O dano adicional não deve reemitir o próprio evento de dano para evitar recursão, e o listener deve ser limpo ao reaplicar ou destruir a criatura.
 
 ### Cleric
-Cleric é uma trait de suporte composta por personagens como `melo`, `jacrost`, `melisandre`, `dranho` e `saulo`. Quando ativa, escuta mortes no time para acionar cura e remove o listener no cleanup.
+Cleric é uma trait de suporte composta por personagens como `melo`, `jacrost`, `melisandre`, `dranho` e `saulo`. Quando ativa, escuta mortes no time para acionar cura. O listener é registrado no próprio emissor do time pelo escopo, então é removido desse mesmo time mesmo que o personagem mude de time depois.
 
 ### Colossi
 Colossi é uma trait de personagens resistentes, incluindo `ragnaros`. Quando ativa, aplica bônus defensivos conforme stage atual.
 
 ### Deatheater
-Deatheater é uma trait de personagens ligados a morte e revive. Quando ativa, escuta morte da criatura, executa revive condicional em combate e limpa listener e estado interno no cleanup.
+Deatheater é uma trait de personagens ligados a morte e revive. Quando ativa, escuta morte da criatura e executa revive condicional em combate. O revive agendado fica num escopo próprio da trait, que sobrevive a um recálculo de atributos durante a espera, mas é cancelado quando a trait sai da composição ou o personagem é destruído.
 
 ### Destiny
 Destiny é uma trait de personagens ligados ao destino, ativada a partir de duas unidades distintas. Quando ativa, qualquer efeito do personagem que role o destino passa a rolar múltiplas vezes e a usar o maior valor obtido. Cada estágio eleva o número de rolagens. A trait expõe a contagem de rolagens ao personagem e a limpa ao reaplicar, sair da composição ou destruir a criatura.

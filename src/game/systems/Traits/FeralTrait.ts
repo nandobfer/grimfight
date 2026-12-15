@@ -39,40 +39,22 @@ export class FeralTrait extends Trait {
         if (!values) return
 
         this.cleanup(character)
+        const scope = this.modifierScope(character)
         this.applyBonus(character, values, false)
 
         const updateThreatenedBonus = () => this.updateThreatenedBonus(character, values)
 
-        character.eventHandlers.feralTraitDamageTaken = updateThreatenedBonus
-        character.eventHandlers.feralTraitHealed = updateThreatenedBonus
-        character.eventHandlers.feralTraitDied = updateThreatenedBonus
-        character.on("damage-taken", updateThreatenedBonus)
-        character.on("healed", updateThreatenedBonus)
-        character.on("died", updateThreatenedBonus)
-        this.cleanupOnDestroy(character)
+        scope.on(character, "damage-taken", updateThreatenedBonus)
+        scope.on(character, "healed", updateThreatenedBonus)
+        scope.on(character, "died", updateThreatenedBonus)
+        // The threatened visual belongs to this scope: a rebuilt trait instance (or the unit
+        // going away) stops it even though only this instance knows about it.
+        scope.add(() => this.stopThreatenedEffect(character))
 
         this.updateThreatenedBonus(character, values)
     }
 
     override cleanup(character: Character): void {
-        const damageTakenHandler = character.eventHandlers.feralTraitDamageTaken
-        if (damageTakenHandler) {
-            character.off("damage-taken", damageTakenHandler)
-            delete character.eventHandlers.feralTraitDamageTaken
-        }
-
-        const healedHandler = character.eventHandlers.feralTraitHealed
-        if (healedHandler) {
-            character.off("healed", healedHandler)
-            delete character.eventHandlers.feralTraitHealed
-        }
-
-        const diedHandler = character.eventHandlers.feralTraitDied
-        if (diedHandler) {
-            character.off("died", diedHandler)
-            delete character.eventHandlers.feralTraitDied
-        }
-
         const values = this.stages.get(this.activeStage)
         if (values && this.threatenedCharacters.has(character)) {
             this.removeThreatenedBonus(character, values)

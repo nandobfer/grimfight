@@ -16,6 +16,7 @@ import { Aura } from "../systems/Aura/Aura"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { calculateRageFromDamageTaken } from "./CreatureResources"
 import { Lifetime } from "../tools/Lifetime"
+import { ResourceScopes } from "../tools/ResourceScopes"
 
 export type Direction = "left" | "up" | "down" | "right"
 export type CreatureResourceType = "mana" | "rage" | "energy"
@@ -138,8 +139,10 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     auraGlow?: Phaser.FX.Glow
     // tempGlow?: Phaser.FX.Glow
 
-    eventHandlers: Record<string, Function> = {}
-    timeEvents: Record<string, Phaser.Time.TimerEvent> = {}
+    /** Listeners, timers and effects registered by items, traits and auras, one scope per source. */
+    readonly resourceScopes = new ResourceScopes()
+    /** Pointer and drag listeners installed by `handleMouseEvents`, released by `clearMouseEvents`. */
+    protected inputListeners = new Lifetime()
     buffs: Set<string> = new Set()
     auras = new Set<Aura>()
 
@@ -209,10 +212,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     applyItems() {
-        this.items.forEach((item) => {
-            item.cleanup(this)
-            item.applyModifier(this)
-        })
+        this.items.forEach((item) => item.reapply(this))
     }
 
     applyAuras() {
@@ -595,12 +595,13 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.handleMouseEvents()
     }
 
+    /**
+     * Removes only the input listeners this creature installed itself (`inputListeners`),
+     * never listeners other systems registered on the same events.
+     */
     clearMouseEvents() {
-        this.off("pointerover")
-        this.off("pointerout")
-        this.off("drag")
-        this.off("pointerup")
-        this.off("pointerdown")
+        this.inputListeners.dispose()
+        this.inputListeners = new Lifetime()
     }
 
     handleMouseEvents() {
@@ -1288,7 +1289,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     detachItem(item: Item) {
         this.items.delete(item)
         item.user = undefined
-        item.cleanup(this)
+        item.removeFrom(this)
 
         this.off("move", item.syncPosition, item)
         this.items.forEach((item) => item.syncPosition(this))
@@ -1384,8 +1385,24 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     removeAura(aura: Aura) {
-        aura.cleanup(this)
+        aura.removeFrom(this)
         this.auras.delete(aura)
+    }
+
+    /** Undoes every modifier still applied (items, auras) when the creature goes away. */
+    protected releaseModifiers() {
+        this.items?.forEach((item) => item.removeFrom(this))
+        this.auras?.forEach((aura) => aura.removeFrom(this))
+    }
+
+    /** Releases every modifier resource exactly once, before Phaser drops the object. */
+    override destroy(fromScene?: boolean): void {
+        // Phaser ignores a second destroy (the scene is gone by then): so do we.
+        if (this.scene) {
+            this.releaseModifiers()
+            this.resourceScopes?.releaseAll()
+        }
+        super.destroy(fromScene)
     }
 
     destroyUi() {

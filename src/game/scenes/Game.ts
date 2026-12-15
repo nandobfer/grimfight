@@ -789,12 +789,14 @@ export class Game extends Scene {
 
         this.resetProgress()
         this.clearFloor()
+        // Teardown of the finished run (item sprites...) before the new floor exists, so
+        // nothing created for the next run reacts to the previous run's end.
+        this.events.emit("gameover")
         this.buildFloor()
         this.playerTeam.bench.clear()
         this.playerTeam.store.shuffle()
 
         EventBus.emit("gameover")
-        this.events.emit("gameover")
     }
 
     saveRecord() {

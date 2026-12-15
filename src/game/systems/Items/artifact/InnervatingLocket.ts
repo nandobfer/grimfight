@@ -20,26 +20,13 @@ export class InnervatingLocket extends Item {
         creature.addStatPercent("health", 30)
         creature.addStatValue("manaOnHit", 3)
 
-        const previousHandler = creature.eventHandlers[`innervatinglocket_${this.id}`]
-        if (previousHandler) {
-            creature.off("cast", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const onCast = () => {
             creature.heal(creature.maxHealth * 0.2, { healer: creature, source: this.name })
         }
 
-        creature.eventHandlers[`innervatinglocket_${this.id}`] = onCast
 
-        creature.on("cast", onCast)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`innervatinglocket_${this.id}`]
-        if (handler) {
-            creature.off("cast", handler)
-            delete creature.eventHandlers[`innervatinglocket_${this.id}`]
-        }
+        scope.on(creature, "cast", onCast)
     }
 }

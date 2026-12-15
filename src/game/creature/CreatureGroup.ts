@@ -137,7 +137,7 @@ export class CreatureGroup extends Phaser.GameObjects.Group {
             // inactive (dead) creatures may still hold the aura's listeners
             const creatures = this.getChildren(true)
             for (const creature of creatures) {
-                aura.cleanup(creature)
+                aura.removeFrom(creature)
             }
             this.auras.delete(aura)
         }
