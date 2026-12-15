@@ -1,14 +1,17 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Manazane extends Item {
-    key = "manazane"
-    name = "Manazane"
-    descriptionLines = ['+30% AD',"+3 mana /attack", "Passive: When casting for the first time, regenerates 200 mana over 5 seconds."]
+    static override readonly metadata: ItemMetadata = {
+        key: "manazane",
+        name: "Manazane",
+        descriptionLines: ['+30% AD',"+3 mana /attack", "Passive: When casting for the first time, regenerates 200 mana over 5 seconds."],
+    }
 
-    constructor(scene: Game) {
-        super(scene, "item-manazane")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-manazane", dataOnly)
         this.smallImage()
     }
 

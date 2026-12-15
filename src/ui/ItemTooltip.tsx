@@ -2,12 +2,13 @@ import React, { useEffect, useState } from "react"
 import { Popper } from "@mui/material"
 import { Item, PointerPosition } from "../game/systems/Items/Item"
 import { EventBus } from "../game/tools/EventBus"
+import type { ItemMetadata } from "../game/systems/Items/ItemMetadata"
 import { ItemTooltipContent } from "./components/ItemTooltipContent"
 
 interface ItemTooltipProps {}
 
 export const ItemTooltip: React.FC<ItemTooltipProps> = (props) => {
-    const [item, setItem] = useState<Item | null>(null)
+    const [item, setItem] = useState<Item | ItemMetadata | null>(null)
     const [position, setPosition] = useState<PointerPosition | null>(null)
     const [anchorEl, setAnchorEl] = useState<null | (() => HTMLElement)>(null)
 
@@ -15,7 +16,7 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = (props) => {
     // If your event gives pageX/pageY, convert: client = page - scroll.
 
     useEffect(() => {
-        const handle = (item: Item | null, pos?: PointerPosition & { clientX?: number; clientY?: number }) => {
+        const handle = (item: Item | ItemMetadata | null, pos?: PointerPosition & { clientX?: number; clientY?: number }) => {
             setItem(item)
             if (item && pos) {
                 const left = pos.clientX ?? pos.x // ensure these are CLIENT coords

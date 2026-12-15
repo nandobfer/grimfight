@@ -1,14 +1,17 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Archangelstaff extends Item {
-    key = "archangelstaff"
-    name = "Archangel's Staff"
-    descriptionLines = ["+20% AP", "+3 mana/s", "Passive: Gains 5% AP every 5 seconds"]
+    static override readonly metadata: ItemMetadata = {
+        key: "archangelstaff",
+        name: "Archangel's Staff",
+        descriptionLines: ["+20% AP", "+3 mana/s", "Passive: Gains 5% AP every 5 seconds"],
+    }
 
-    constructor(scene: Game) {
-        super(scene, "item-archangelstaff")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-archangelstaff", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

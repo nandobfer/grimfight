@@ -2,19 +2,22 @@ import { Creature } from "../../../creature/Creature"
 import { Dot } from "../../../objects/StatusEffect/Dot"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Redbuff extends Item {
-    key = "redbuff"
-    name = "Red Buff"
-    descriptionLines = [
-        "+15% AS",
-        "+10% max health",
-        "Passive: When attacking, applies a burn that deals 1% of the enemy's max health per second, lasts 5 seconds.",
-    ]
+    static override readonly metadata: ItemMetadata = {
+        key: "redbuff",
+        name: "Red Buff",
+        descriptionLines: [
+            "+15% AS",
+            "+10% max health",
+            "Passive: When attacking, applies a burn that deals 1% of the enemy's max health per second, lasts 5 seconds.",
+        ],
+    }
     burns = new WeakMap<Creature, Dot>()
 
-    constructor(scene: Game) {
-        super(scene, "item-redbuff")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-redbuff", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

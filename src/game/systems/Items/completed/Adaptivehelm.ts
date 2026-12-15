@@ -1,20 +1,23 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Adaptivehelm extends Item {
-    key = "adaptivehelm"
-    name = "Adaptive Elm"
-    descriptionLines = [
-        "+3 mana/s",
-        "Passive: Gains a bonus based on the starting position:",
-        "Front: +10% armor and +2 mana when attacked",
-        "Middle: +5% AD and AP, +5% armor and +1 mana per attack and when attacked",
-        "Back: +10% AD and AP and +2 mana per attack",
-    ]
+    static override readonly metadata: ItemMetadata = {
+        key: "adaptivehelm",
+        name: "Adaptive Elm",
+        descriptionLines: [
+            "+3 mana/s",
+            "Passive: Gains a bonus based on the starting position:",
+            "Front: +10% armor and +2 mana when attacked",
+            "Middle: +5% AD and AP, +5% armor and +1 mana per attack and when attacked",
+            "Back: +10% AD and AP and +2 mana per attack",
+        ],
+    }
 
-    constructor(scene: Game) {
-        super(scene, "item-adaptivehelm")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-adaptivehelm", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

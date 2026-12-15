@@ -1,18 +1,21 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Sterak extends Item {
-    key = "sterak"
-    name = "Sterak's Gauge"
-    descriptionLines = [
-        "+20% AD",
-        "+20% max health",
-        "Passive: Upon falling to 50% health for the first time, receives a shield equal to 40% of max health",
-    ]
+    static override readonly metadata: ItemMetadata = {
+        key: "sterak",
+        name: "Sterak's Gauge",
+        descriptionLines: [
+            "+20% AD",
+            "+20% max health",
+            "Passive: Upon falling to 50% health for the first time, receives a shield equal to 40% of max health",
+        ],
+    }
 
-    constructor(scene: Game) {
-        super(scene, "item-sterak")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-sterak", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

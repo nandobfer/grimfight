@@ -1,14 +1,17 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Nashor extends Item {
-    key = "nashor"
-    name = "Nashor's Tooth"
-    descriptionLines = ["+15% AS", "+20% AP", "Passive: Deals 15% of AP when attacking."]
+    static override readonly metadata: ItemMetadata = {
+        key: "nashor",
+        name: "Nashor's Tooth",
+        descriptionLines: ["+15% AS", "+20% AP", "Passive: Deals 15% of AP when attacking."],
+    }
 
-    constructor(scene: Game) {
-        super(scene, "item-nashor")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-nashor", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

@@ -95,14 +95,20 @@ export class ItemInventory implements Iterable<Item> {
         return groups
     }
 
-    /** Moves an item to `targetIndex` inside its own category. */
-    reorder(id: string, targetIndex: number): void {
+    /**
+     * Moves an item to `targetIndex` inside its own category. Returns true when the
+     * order actually changed, so callers persist only real moves.
+     */
+    reorder(id: string, targetIndex: number): boolean {
         const entries = this.items.map((item) => ({ id: item.id, category: this.categoryOf(item) }))
         const ordered = reorderWithinCategory(entries, id, targetIndex)
         const byId = new Map(this.items.map((item) => [item.id, item]))
+        const next = ordered.map((entry) => byId.get(entry.id) as Item)
+        const changed = next.some((item, index) => item !== this.items[index])
 
-        this.items = ordered.map((entry) => byId.get(entry.id) as Item)
+        this.items = next
         this.emit()
+        return changed
     }
 
     /**

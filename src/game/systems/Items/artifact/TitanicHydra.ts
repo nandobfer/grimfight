@@ -2,14 +2,17 @@ import { Creature } from "../../../creature/Creature"
 import { DarkSlashFx } from "../../../fx/DarkSlashFx"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class TitanicHydra extends Item {
-    key = "titanichydra"
-    name = "Titanic Hydra"
-    descriptionLines = ["+35% max health", "+35% AD", "Passive: Deals 3% of max health as bonus physical damage on hit to nearby enemies."]
+    static override readonly metadata: ItemMetadata = {
+        key: "titanichydra",
+        name: "Titanic Hydra",
+        descriptionLines: ["+35% max health", "+35% AD", "Passive: Deals 3% of max health as bonus physical damage on hit to nearby enemies."],
+    }
 
-    constructor(scene: Game) {
-        super(scene, "item-titanichydra")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-titanichydra", dataOnly)
         this.smallImage()
     }
 

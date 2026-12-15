@@ -1,14 +1,17 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Hullcrusher extends Item {
-    key = "hullcrusher"
-    name = "Hullcrusher"
-    descriptionLines = ["+30% AD", "+20% Max health", "+10% armor", "Passive: If there is no character adjacent to you, this item grants double bonuses."]
+    static override readonly metadata: ItemMetadata = {
+        key: "hullcrusher",
+        name: "Hullcrusher",
+        descriptionLines: ["+30% AD", "+20% Max health", "+10% armor", "Passive: If there is no character adjacent to you, this item grants double bonuses."],
+    }
 
-    constructor(scene: Game) {
-        super(scene, "item-hullcrusher")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-hullcrusher", dataOnly)
         this.smallImage()
     }
 

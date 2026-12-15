@@ -1,14 +1,17 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class FlickerBlade extends Item {
-    key = "flickerblade"
-    name = "Flicker Blade"
-    descriptionLines = ["+30% AD", "+30% AP", "+40% AS", "Passive: Gain 1% AS, 1% AD and 1% AP when attacking."]
+    static override readonly metadata: ItemMetadata = {
+        key: "flickerblade",
+        name: "Flicker Blade",
+        descriptionLines: ["+30% AD", "+30% AP", "+40% AS", "Passive: Gain 1% AS, 1% AD and 1% AP when attacking."],
+    }
 
-    constructor(scene: Game) {
-        super(scene, "item-flickerblade")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-flickerblade", dataOnly)
         this.smallImage()
     }
 

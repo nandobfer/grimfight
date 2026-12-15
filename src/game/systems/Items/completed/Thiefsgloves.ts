@@ -1,20 +1,23 @@
 import { Creature } from "../../../creature/Creature"
 import { Game, GameState } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 import { ItemRegistry } from "../ItemRegistry"
 
 export class Thiefsgloves extends Item {
-    key = "thiefsgloves"
-    name = "Thief's Gloves"
-    descriptionLines = [
-        "+30% chance de crítico",
-        "Passiva: Equipa 2 itens completos aleatórios a cada rodada.",
-        "Restrição: Não pode ser equipado com outros itens que não tenham sido gerados a partir deste.",
-    ]
+    static override readonly metadata: ItemMetadata = {
+        key: "thiefsgloves",
+        name: "Thief's Gloves",
+        descriptionLines: [
+            "+30% chance de crítico",
+            "Passiva: Equipa 2 itens completos aleatórios a cada rodada.",
+            "Restrição: Não pode ser equipado com outros itens que não tenham sido gerados a partir deste.",
+        ],
+    }
     items = new Set<Item>()
 
-    constructor(scene: Game) {
-        super(scene, "item-thiefsgloves")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-thiefsgloves", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

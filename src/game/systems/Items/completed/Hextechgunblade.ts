@@ -1,14 +1,17 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Hextechgunblade extends Item {
-    key = "hextechgunblade"
-    name = "Hextech Gun Blade"
-    descriptionLines = ["+20% AD", "+20% AP", "Passive: Heals the ally with the lowest health percentage for 20% of damage dealt"]
+    static override readonly metadata: ItemMetadata = {
+        key: "hextechgunblade",
+        name: "Hextech Gun Blade",
+        descriptionLines: ["+20% AD", "+20% AP", "Passive: Heals the ally with the lowest health percentage for 20% of damage dealt"],
+    }
 
-    constructor(scene: Game) {
-        super(scene, "item-hextechgunblade")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-hextechgunblade", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {

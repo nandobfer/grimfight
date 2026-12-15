@@ -1209,7 +1209,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         const plan = planItemTransfer<Item>(item, item.user, this, this.itemTransferRules())
         if (plan.kind !== "merge") return
 
-        const mergeResult = Item.getMergeResult(this.scene, [item, plan.component])
+        const mergeResult = Item.getMergeResult([item, plan.component])
         if (mergeResult) return { component: plan.component, result: mergeResult }
     }
 

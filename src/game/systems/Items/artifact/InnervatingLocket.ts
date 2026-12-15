@@ -1,14 +1,17 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class InnervatingLocket extends Item {
-    key = "innervatinglocket"
-    name = "Innervating Locket"
-    descriptionLines = ["+30% Max health", "+3 mana on hit taken", 'Passive: When cast, heal for 20% health.']
+    static override readonly metadata: ItemMetadata = {
+        key: "innervatinglocket",
+        name: "Innervating Locket",
+        descriptionLines: ["+30% Max health", "+3 mana on hit taken", 'Passive: When cast, heal for 20% health.'],
+    }
 
-    constructor(scene: Game) {
-        super(scene, "item-innervatinglocket")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-innervatinglocket", dataOnly)
         this.smallImage()
     }
 
