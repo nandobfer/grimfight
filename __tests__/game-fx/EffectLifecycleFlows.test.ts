@@ -139,6 +139,7 @@ function createGame(scene: FakeScene, enemies: FakeGroup, outcome: "victory" | "
         getChildren: () => [],
         grantFloorReward: vi.fn(),
         grantDefeatConsolation: vi.fn(),
+        damageChart: { flush: vi.fn(), reset: vi.fn() },
     }
 
     Object.assign(game, {

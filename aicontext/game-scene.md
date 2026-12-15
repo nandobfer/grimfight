@@ -9,11 +9,11 @@ Iniciar uma nova run limpa apenas as chaves locais da sessão atual, preservando
 
 O menu in-game pode emitir `quit-to-menu` pelo `EventBus`. Antes de sair, a cena salva o progresso atual e, quando está em `idle`, também persiste a composição atual do jogador. Ao voltar para o menu principal, o React desmonta a instância Phaser; ao continuar, uma nova instância é criada e a cena carrega o estado local existente.
 
-Componentes de UI que precisam de estado da cena atual devem receber a instância ativa de `Game` em vez de solicitar dados por eventos globais genéricos. O `Recount`, por exemplo, inicializa o medidor diretamente pelo `DamageChart` da `playerTeam` atual para evitar que listeners de cenas destruídas respondam após sair e entrar novamente no jogo.
+Componentes de UI que precisam de estado da cena atual devem receber a instância ativa de `Game` em vez de solicitar dados por eventos globais genéricos. O `Recount`, por exemplo, assina diretamente o `DamageChart` da `playerTeam` atual (via `useSceneStore`, que troca de store em `game-ready`) para evitar que listeners de cenas destruídas respondam após sair e entrar novamente no jogo. Ver `ui-recount.md`.
 
 ### State And Round Lifecycle
 A cena transita entre dois estados globais (`GameState`): `idle` e `fighting`. No estado `idle`, o jogador prepara a equipe e itens. `startRound` inicia o combate chamando reset nos times e alterando o estado para `fighting`. 
-O término de um round utiliza `endRoundSoon`, que defere a resolução de vitória ou derrota para evitar inconsistências durante a iteração de update de atores.
+O término de um round utiliza `endRoundSoon`, que defere a resolução de vitória ou derrota para evitar inconsistências durante a iteração de update de atores. A resolução diferida publica primeiro os totais finais do Recount (`damageChart.flush()`), já com tudo o que a ação letal registrou ao retornar; `startRound` zera o medidor (`damageChart.reset()`) antes de entrar em `fighting`, e o game over não o zera.
 
 ### Battle Ending Cleanup
 Todo encerramento de batalha passa por `disposeRoundResources`, chamado por `clearFloor` e `resetFloor`: vitória, derrota, fim de partida, reinício pelo menu de debug e reconstrução do soak. Ele é idempotente e, nessa ordem, expira os status effects de todas as criaturas dos dois times (invocações incluídas, vivas ou mortas), cancela os timers de combate da rodada e destrói `projectiles` e `perRoundFx`. Em `clearFloor` os status expiram antes de os inimigos serem destruídos, e os grupos são varridos depois, pegando FX criados pela própria destruição. Na derrota, poças de sangue e gráficos da rodada perdida também somem.

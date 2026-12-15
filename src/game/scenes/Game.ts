@@ -196,6 +196,8 @@ export class Game extends Scene {
 
         this.loadProgress()
         this.loadPlayerCharacters()
+        // The meter is new with this scene: start it with one empty row per hydrated unit.
+        this.playerTeam.damageChart.reset()
         this.inventoryBag = new InventoryBag(this, this.inventory)
         this.createArenaTorches()
         this.buildFloor()
@@ -1048,7 +1050,6 @@ export class Game extends Scene {
             // Saved positions may be outside the grid, on a forbidden row or shared.
             if (this.playerTeam.normalizeBoardPlacements()) repaired = true
             this.playerTeam.reset()
-            this.playerTeam.damageChart.emitDamageArray()
         } finally {
             this.isHydratingSavedRun = false
         }
@@ -1154,7 +1155,6 @@ export class Game extends Scene {
         const randomCharacter = CharacterRegistry.random(this)
         this.playerTeam.add(randomCharacter)
         this.playerTeam.reset()
-        this.playerTeam.damageChart.emitDamageArray()
         this.invalidateCharacterCount()
     }
 
@@ -1228,6 +1228,10 @@ export class Game extends Scene {
         this.changeState("idle")
 
         this.time.delayedCall(0, () => {
+            // Publish the fight's final totals once the lethal action and its synchronous follow-ups
+            // (e.g. a shield granted after the killing blow) have been counted, before the outcome
+            // can change the team.
+            this.playerTeam.damageChart.flush()
             this.finishRoundNow()
             this.endingRound = false
         })
