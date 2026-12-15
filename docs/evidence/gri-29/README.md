@@ -60,9 +60,9 @@ Os candidatos foram simulados no mesmo ambiente, com cast forçado a cada 5 s e 
 | Teste | O que garante |
 | --- | --- |
 | `game-monsters/SlimeSplitPolicy.test.ts` | Limites, fronteiras e ordem dos motivos de recusa, derivados das constantes exportadas. |
-| `game-monsters/SlimeSplitFlow.test.ts` | Com o Slime real: casts e dano respeitam o limite de gerações; várias linhagens não passam do teto; a divisão por dano disputa o mesmo teto (recusada com o time cheio e aceita quando uma vaga é liberada); golpe letal que enche a mana da vítima no teto não a reativa, não cria clone e gera um único `kill`; divisão recusada não cria nada e não altera o pai; o clone herda stats escalonados, itens e augments; a luta termina; nova rodada começa limpa. |
+| `game-monsters/SlimeSplitFlow.test.ts` | Com o Slime real: casts e dano respeitam o limite de gerações; várias linhagens não passam do teto; a divisão por dano disputa o mesmo teto (recusada com o time cheio e aceita quando uma vaga é liberada); golpe letal que enche a mana da vítima no teto não a reativa, não cria clone e gera um único `kill`; espinhos do Bramble Vest que matam a última unidade do jogador no golpe que cruza o limiar encerram a rodada (`idle`, derrota) sem clone, splash ou avanço de geração; divisão recusada não cria nada e não altera o pai; o clone herda stats escalonados, itens e augments; a luta termina; nova rodada começa limpa. |
 
-Para cada guarda (limite de gerações, teto, unidade inativa, herança, cálculo de stats do clone), removê-la de propósito deixa vermelhos os testes correspondentes.
+Para cada guarda (limite de gerações, teto, unidade inativa, estado de combate, herança, cálculo de stats do clone), removê-la de propósito deixa vermelhos os testes correspondentes.
 
 ## 4. Pendência: FPS no navegador
 

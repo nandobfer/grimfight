@@ -234,6 +234,35 @@ describe("Slime split limit (real Slime)", () => {
         expect(kills).toEqual([victim])
     })
 
+    it("thorns that kill the last player unit on the threshold-crossing hit end the round without a split", () => {
+        const arena = createArena()
+        const slime = arena.addSlime((created) => created.equipItem(new Bramblevest(arena.scene), true))
+        const members = arena.enemyTeam.getChildren().length
+        const generation = slime.splitGeneration
+        const scale = slime.baseScale
+        // the last player unit dies to the Bramble Vest reply of its own hit
+        arena.striker.health = 1
+        const delayedCall = vi.spyOn(arena.scene.time, "delayedCall")
+
+        arena.crossThreshold(slime)
+
+        expect(arena.striker.active).toBe(false)
+        expect(arena.scene.state).toBe("idle")
+        expect(slime.active).toBe(true)
+        expect(slime.health).toBeGreaterThan(0)
+        expect(slime.health).toBeLessThanOrEqual(slime.maxHealth * slimeSplitHealthThreshold)
+        expect(arena.enemyTeam.getChildren().length).toBe(members)
+        expect(arena.clones()).toHaveLength(0)
+        expect(slime.splitGeneration).toBe(generation)
+        expect(slime.baseScale).toBe(scale)
+        expect(slime.canBeTargeted).toBe(true)
+        // only the deferred round resolution is scheduled, no split splash
+        expect(delayedCall.mock.calls.every(([delay]) => delay === 0)).toBe(true)
+
+        arena.settle()
+        expect(arena.outcomes).toEqual(["player-defeated"])
+    })
+
     it("a refused split leaves the parent untouched and creates nothing", () => {
         const arena = createArena()
         const root = arena.addSlime()
