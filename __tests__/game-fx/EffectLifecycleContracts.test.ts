@@ -47,9 +47,10 @@ describe("Temporary effect lifecycle contracts", () => {
         })
 
         it("expires on its own lifespan even when it hits nobody", () => {
-            expect(source).toMatch(/this\.expiryTimer = this\.scene\.time\.delayedCall\(this\.damageDuration, \(\) => this\.cleanup\(\)\)/)
+            expect(source).toContain('this.scene.events.on("update", this.onSceneUpdate, this)')
+            expect(source).not.toContain("time.delayedCall")
             const destroy = methodBody(source, "override destroy(")
-            expect(destroy).toContain("this.expiryTimer.remove(false)")
+            expect(destroy).toContain('events.off("update", this.onSceneUpdate, this)')
             expect(destroy).toContain("this.releaseCaster()")
             expect(destroy).toContain("super.destroy(")
         })

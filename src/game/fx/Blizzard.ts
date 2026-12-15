@@ -11,7 +11,8 @@ export class Blizzard extends FxSprite {
     damageDuration = 0
     freezeDuration = 0
     damageInstances = 5
-    private expiryTimer?: Phaser.Time.TimerEvent
+    /** Raw combat time the storm has been active, on the same clock that advances the Dot it applies. */
+    elapsed = 0
     private casterReleased = false
 
     constructor(caster: Creature, target: Creature, tickDamage: number, scaleFactor: number, damageDuration = 2500, freezeDuration = 1000) {
@@ -39,7 +40,18 @@ export class Blizzard extends FxSprite {
         this.addOverlap(this.target.team.minions, (_blizzard, enemyObj) => this.onOverlap(enemyObj as Creature))
 
         // The storm has its own lifespan, independent of the damage effects applied to whoever it hits.
-        this.expiryTimer = this.scene.time.delayedCall(this.damageDuration, () => this.cleanup())
+        // It advances with the raw frame delta (like status effects in Creature.selfUpdate) instead of the
+        // scene clock, so overtime speed-ups do not shorten the hit window relative to the damage.
+        this.scene.events.on("update", this.onSceneUpdate, this)
+    }
+
+    private onSceneUpdate(_time: number, delta: number) {
+        if (!this.active) return
+
+        this.elapsed += delta
+        if (this.elapsed >= this.damageDuration) {
+            this.cleanup()
+        }
     }
 
     private onOverlap(enemy: Creature) {
@@ -57,10 +69,7 @@ export class Blizzard extends FxSprite {
     }
 
     override destroy(fromScene = true): void {
-        if (this.expiryTimer) {
-            this.expiryTimer.remove(false)
-            this.expiryTimer = undefined
-        }
+        this.scene?.events.off("update", this.onSceneUpdate, this)
         this.releaseCaster()
         super.destroy(fromScene)
     }
