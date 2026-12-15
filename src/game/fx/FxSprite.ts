@@ -1,7 +1,8 @@
 // src/game/FireHit.ts
 import Phaser from "phaser"
-import { Game, GameState } from "../scenes/Game"
+import { Game } from "../scenes/Game"
 import { EventBus } from "../tools/EventBus"
+import { FxLifecycle } from "./FxLifecycle"
 import { Creature } from "../creature/Creature"
 import { EffectVisualRegistry } from "./visual/EffectVisualRegistry"
 
@@ -27,7 +28,8 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
     declare scene: Game
     target?: Creature
     frameIndexCallback?: number
-    lifetimeTimer?: Phaser.Time.TimerEvent
+    /** End conditions (round end, max lifetime) and owned resources, released once on destroy. */
+    readonly lifecycle = new FxLifecycle(EventBus, () => this.cleanup())
 
     constructor(scene: Game, x: number, y: number, sprite: string, scale: number, target?: Creature) {
         super(scene, x, y, sprite)
@@ -48,7 +50,7 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
         this.setPipeline("Light2D")
 
         this.target?.on("move", this.followCharacter, this)
-        EventBus.on("gamestate", this.onGameState, this)
+        this.lifecycle.start()
 
         this.once("animationcomplete", () => {
             this.onAnimationComplete()
@@ -57,16 +59,9 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
         this.on("animationupdate", this.onAnimationUpdate, this)
     }
 
-    onGameState(state: GameState) {
-        if (state === "idle") {
-            this.cleanup()
-        }
-    }
-
     /** Guarantees the FX ends by itself even if its animation never completes. */
     setMaxLifetime(maxLifetimeMs: number) {
-        this.lifetimeTimer?.remove(false)
-        this.lifetimeTimer = this.scene.time.delayedCall(maxLifetimeMs, () => this.cleanup())
+        this.lifecycle.setMaxLifetime(this.scene.time, maxLifetimeMs)
         return this
     }
 
@@ -138,26 +133,23 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
                     this.light.setPosition(this.x, this.y)
                 }
             }
-            this.scene.events.on("update", handleUpdate)
-            this.once("destroy", () => {
-                this.scene.events.off("update", handleUpdate)
-                // stop tweening orphaned objects
-                if (this.lightTween) {
-                    this.lightTween.stop()
-                    this.scene.tweens.remove(this.lightTween)
-                    this.lightTween = undefined
-                }
-                this.light = undefined
+            const scene = this.scene
+            const light = this.light
+            const lightTween = this.lightTween
+            scene.events.on("update", handleUpdate)
+            this.lifecycle.addDisposer(() => {
+                scene.events.off("update", handleUpdate)
+                lightTween.stop()
+                scene.tweens.remove(lightTween)
+                scene.lights?.removeLight(light)
+                if (this.lightTween === lightTween) this.lightTween = undefined
+                if (this.light === light) this.light = undefined
             })
         }
     }
 
     override destroy(fromScene = true): void {
-        EventBus.off("gamestate", this.onGameState, this)
-        if (this.lifetimeTimer) {
-            this.lifetimeTimer.remove(false)
-            this.lifetimeTimer = undefined
-        }
+        this.lifecycle.release()
         // destroy any tracked colliders first
         if (this.colliders.length) {
             for (const c of this.colliders) {

@@ -37,26 +37,31 @@ describe("Lalatina aura sync entry points", () => {
         expectOrder(body, "child.team = this", "child.onPlacementChange()")
     })
 
-    it("PlayerTeam.add syncs after choosing the board cell on the auto-placement path", () => {
+    it("PlayerTeam.add relocates through the shared helper on the auto-placement path (team reset refreshes after)", () => {
         const body = methodBody(readSource("src/game/creature/character/PlayerTeam.ts"), "add(child: Character")
         const autoPlacement = body.slice(body.indexOf("outer: for"))
-        expectOrder(autoPlacement, "child.boardY = y", "child.onPlacementChange()")
+        expectOrder(autoPlacement, "relocateBoardUnit(child, x, y, { refreshStats: false })", "this.reset()")
     })
 
-    it("PlayerTeam.deleteFuckedUpCharacter syncs after snapping to the cell center", () => {
+    it("PlayerTeam.deleteFuckedUpCharacter relocates through the shared helper", () => {
         const body = methodBody(readSource("src/game/creature/character/PlayerTeam.ts"), "    deleteFuckedUpCharacter() {")
-        expectOrder(body, "character.boardY = center.y", "character.onPlacementChange()")
+        expect(body).toContain("relocateBoardUnit(character, center.x, center.y, { refreshStats: false })")
     })
 
-    it("PlayerTeam.placeInOpenCell syncs after moving to an open cell", () => {
+    it("PlayerTeam.reset refreshes stats after relocating units", () => {
+        const body = methodBody(readSource("src/game/creature/character/PlayerTeam.ts"), "    reset() {")
+        expectOrder(body, "this.deleteFuckedUpCharacter()", "this.resetTraits()")
+    })
+
+    it("PlayerTeam.placeInOpenCell relocates through the shared helper", () => {
         const body = methodBody(readSource("src/game/creature/character/PlayerTeam.ts"), "private placeInOpenCell(")
-        expectOrder(body, "character.boardY = y", "character.onPlacementChange()")
+        expect(body).toContain("relocateBoardUnit(character, x, y, { refreshStats: false })")
     })
 
-    it("Grid.snapCharacter syncs the displaced unit on an indirect swap", () => {
+    it("Grid.snapCharacter relocates the displaced unit and refreshes its stats (nothing refreshes it later)", () => {
         const body = methodBody(readSource("src/game/tools/Grid.ts"), "snapCharacter(")
         const swapBranch = body.slice(body.indexOf("// Swap positions"))
-        expectOrder(swapBranch, "other.boardY = prevY", "other.onPlacementChange()")
+        expect(swapBranch).toContain("relocateBoardUnit(other, prevX, prevY, { refreshStats: true })")
     })
 
     it("Character dragend syncs the dragged unit after confirming its board cell", () => {
@@ -69,24 +74,17 @@ describe("Lalatina aura sync entry points", () => {
 describe("Lalatina aura ownership", () => {
     const source = readSource("src/game/creature/classes/Lalatina.ts")
 
-    it("syncs through the idempotent decision helper instead of a one-shot flag", () => {
+    it("delegates sync and release to the PaladinAuraController (exercised in PaladinAuraController.test.ts)", () => {
         expect(source).not.toContain("previousPlacement")
-        expect(methodBody(source, "override onPlacementChange()")).toContain("this.syncAura()")
-        expect(methodBody(source, "    syncAura() {")).toContain("resolvePaladinAuraSync(")
+        expect(source).toContain("new PaladinAuraController<PaladinAura, Creature>(")
+        expect(methodBody(source, "override onPlacementChange()")).toContain("this.auraController?.sync()")
         expect(methodBody(source, "override refreshStats()")).not.toContain("onPlacementChange")
+        expect(source).toContain('this.once("destroy", () => this.auraController.release(true))')
     })
 
-    it("announces the aura only after registering it and refreshing the team", () => {
-        const body = methodBody(source, "applyAura(placement: PaladinPlacement)")
-        expectOrder(body, "this.releaseAura(false)", "this.team.addAura(aura)")
-        expectOrder(body, "this.team.addAura(aura)", "this.team.refreshAllStats()")
-        expectOrder(body, "this.team.refreshAllStats()", "aura.announce(")
-    })
-
-    it("releasing the aura dismisses its FX and removes it from the team", () => {
-        const body = methodBody(source, "private releaseAura(")
-        expectOrder(body, "aura.dismissFx()", "team.removeAura(aura)")
-        expect(source).toContain('this.once("destroy", () => this.releaseAura(true))')
+    it("defers the announcement to the next tick and only refreshes allies while the scene runs outside hydration", () => {
+        expect(source).toContain("this.scene?.time.delayedCall(0, task)")
+        expect(source).toContain("canRefreshAllies: () => !!this.scene?.sys?.isActive() && !this.scene.isHydratingSavedRun")
     })
 
     it("the vow follows the active aura's row", () => {
@@ -99,16 +97,18 @@ describe("aura FX and cleanup contracts", () => {
         const source = readSource("src/game/systems/Aura/PaladinAura.ts")
         expect(methodBody(source, "applyModifier(")).not.toContain("new this.fx")
         const announce = methodBody(source, "announce(creatures: Creature[])")
+        expectOrder(announce, "announcementAnchor(creature)", "new this.fx")
         expectOrder(announce, "new this.fx", "fx.setMaxLifetime(")
         expect(methodBody(source, "dismissFx()")).toContain("fx.cleanup()")
     })
 
-    it("FxSprite releases its gamestate listener and lifetime timer on destroy", () => {
+    it("FxSprite delegates round end, lifetime and light/tween release to FxLifecycle (exercised in FxLifecycle.test.ts)", () => {
         const source = readSource("src/game/fx/FxSprite.ts")
         expect(source).not.toContain('EventBus.once("gamestate"')
-        const destroy = methodBody(source, "override destroy(")
-        expect(destroy).toContain('EventBus.off("gamestate", this.onGameState, this)')
-        expect(destroy).toContain("this.lifetimeTimer.remove(false)")
+        expect(source).toContain("new FxLifecycle(EventBus, () => this.cleanup())")
+        expect(source).toContain("this.lifecycle.start()")
+        expect(methodBody(source, "override destroy(")).toContain("this.lifecycle.release()")
+        expect(methodBody(source, "addLightEffect(")).toContain("this.lifecycle.addDisposer(")
     })
 
     it("Projectile.fire removes the previous watchdog before creating a new one", () => {

@@ -14,7 +14,7 @@ function readSource(path: string) {
 
 function concreteAuraFiles() {
     return readdirSync(auraDir)
-        .filter((file) => file.endsWith(".ts") && !["Aura.ts", "PaladinAura.ts", "PaladinAuraSync.ts", "auraListeners.ts"].includes(file))
+        .filter((file) => file.endsWith(".ts") && !["Aura.ts", "PaladinAura.ts", "PaladinAuraSync.ts", "PaladinAuraController.ts", "auraListeners.ts"].includes(file))
         .sort()
 }
 

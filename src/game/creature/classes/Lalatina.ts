@@ -4,10 +4,12 @@ import { HolyShield } from "../../objects/Projectile/HolyShield"
 import { Game } from "../../scenes/Game"
 import { GuardianAura } from "../../systems/Aura/GuardianAura"
 import { PaladinAura } from "../../systems/Aura/PaladinAura"
-import { confirmedPlacement, PaladinPlacement, resolvePaladinAuraSync } from "../../systems/Aura/PaladinAuraSync"
+import { PaladinAuraController, PaladinAuraTeam } from "../../systems/Aura/PaladinAuraController"
+import { confirmedPlacement, PaladinPlacement } from "../../systems/Aura/PaladinAuraSync"
 import { ProtectionAura } from "../../systems/Aura/ProtectionAura"
 import { SmiteAura } from "../../systems/Aura/SmiteAura"
 import { Character } from "../character/Character"
+import { Creature } from "../Creature"
 
 export class Lalatina extends Character {
     baseAttackSpeed = 0.75
@@ -16,12 +18,27 @@ export class Lalatina extends Character {
     baseMaxHealth: number = 500
 
     abilityName: string = "Avenging Shield"
-    aura?: PaladinAura
+    readonly auraController = new PaladinAuraController<PaladinAura, Creature>({
+        self: this,
+        getTeam: () => this.getAuraTeam(),
+        getConfirmedPlacement: () => this.getConfirmedPlacement(),
+        getGameState: () => this.scene.state,
+        createAura: (placement) => this.createAura(placement),
+        schedule: (task) => {
+            const timer = this.scene?.time.delayedCall(0, task)
+            return { cancel: () => timer?.remove(false) }
+        },
+        canRefreshAllies: () => !!this.scene?.sys?.isActive() && !this.scene.isHydratingSavedRun,
+    })
 
     constructor(scene: Game, id: string) {
         super(scene, "lalatina", id)
 
-        this.once("destroy", () => this.releaseAura(true))
+        this.once("destroy", () => this.auraController.release(true))
+    }
+
+    get aura(): PaladinAura | undefined {
+        return this.auraController.aura
     }
 
     override getAbilityDescription(): string {
@@ -107,7 +124,7 @@ Back - Guardian Aura: When an ally is healed, they gain a shield equal to part o
     }
 
     override onPlacementChange() {
-        this.syncAura()
+        this.auraController?.sync()
     }
 
     /** Row band of the confirmed board cell (where she was dropped), ignoring combat movement. */
@@ -123,38 +140,19 @@ Back - Guardian Aura: When an ally is healed, they gain a shield equal to part o
         })
     }
 
-    /** Idempotent: only (re)creates the aura when the confirmed row changes or it is missing from the team. */
-    syncAura() {
-        if (!this.team || !this.scene) return
+    /** Live team view for the aura controller; undefined when there is no team or it is being torn down. */
+    private getAuraTeam(): PaladinAuraTeam<PaladinAura, Creature> | undefined {
+        const team = this.team
+        if (!this.scene || !team?.scene || !team.auras) return undefined
 
-        const decision = resolvePaladinAuraSync({
-            placement: this.getConfirmedPlacement(),
-            activePlacement: this.aura?.placement ?? null,
-            registeredInTeam: !!this.aura && this.team.auras.has(this.aura),
-            state: this.scene.state,
-        })
-
-        if (decision.kind === "keep") return
-
-        if (decision.kind === "remove") {
-            this.releaseAura(false)
-            this.team.refreshAllStats()
-            return
+        return {
+            hasAura: (aura) => team.auras.has(aura),
+            addAura: (aura) => team.addAura(aura),
+            removeAura: (aura) => team.removeAura(aura),
+            refreshAllStats: () => team.refreshAllStats(),
+            members: () => team.getChildren(false, true),
+            allMembers: () => team.getChildren(),
         }
-
-        this.applyAura(decision.placement)
-    }
-
-    applyAura(placement: PaladinPlacement) {
-        if (!this.team) return
-
-        this.releaseAura(false)
-
-        const aura = this.createAura(placement)
-        this.aura = aura
-        this.team.addAura(aura)
-        this.team.refreshAllStats()
-        aura.announce(this.team.getChildren(false, true))
     }
 
     private createAura(placement: PaladinPlacement): PaladinAura {
@@ -165,29 +163,6 @@ Back - Guardian Aura: When an ally is healed, they gain a shield equal to part o
                 return new SmiteAura(this)
             case "back":
                 return new GuardianAura(this)
-        }
-    }
-
-    /** Removes the owned aura (FX, listeners, team registration). On destroy, allies drop its bonuses too. */
-    private releaseAura(destroying: boolean) {
-        const aura = this.aura
-        if (!aura) return
-
-        this.aura = undefined
-        aura.dismissFx()
-
-        const team = this.team
-        if (!team?.scene || !team.auras) return
-
-        team.removeAura(aura)
-
-        if (!destroying) return
-
-        const scene = this.scene
-        if (!scene?.sys?.isActive() || scene.isHydratingSavedRun) return
-
-        for (const ally of team.getChildren()) {
-            if (ally !== this && ally.active) ally.refreshStats()
         }
     }
 

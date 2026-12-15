@@ -44,3 +44,12 @@ export function resolvePaladinAuraSync(input: PaladinAuraSyncInput): PaladinAura
 
     return { kind: "activate", placement }
 }
+
+/**
+ * Where an announcement FX is anchored: the unit's confirmed board cell when it has one
+ * (sprites may not be positioned yet while a team is being assembled), else its sprite position.
+ */
+export function announcementAnchor(unit: { x: number; y: number; boardX: number; boardY: number }) {
+    if (unit.boardX > 0 && unit.boardY > 0) return { x: unit.boardX, y: unit.boardY }
+    return { x: unit.x, y: unit.y }
+}

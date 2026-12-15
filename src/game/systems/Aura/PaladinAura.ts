@@ -3,7 +3,7 @@ import { Creature } from "../../creature/Creature"
 import { FxSprite } from "../../fx/FxSprite"
 import { HolyCrossFx } from "../../fx/HolyCrossFx"
 import { Aura } from "./Aura"
-import { PaladinPlacement } from "./PaladinAuraSync"
+import { announcementAnchor, PaladinPlacement } from "./PaladinAuraSync"
 
 /** Safety cap so an announcement FX always ends by itself, even if its animation never completes. */
 const PALADIN_AURA_FX_MAX_LIFETIME_MS = 3000
@@ -32,7 +32,8 @@ export class PaladinAura extends Aura {
         for (const creature of creatures) {
             if (!creature.active) continue
 
-            const fx = new this.fx(scene, creature.x + 32, creature.y - 64)
+            const anchor = announcementAnchor(creature)
+            const fx = new this.fx(scene, anchor.x + 32, anchor.y - 64)
             fx.setMaxLifetime(PALADIN_AURA_FX_MAX_LIFETIME_MS)
             this.activeFx.add(fx)
             fx.once("destroy", () => this.activeFx.delete(fx))
