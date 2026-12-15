@@ -673,11 +673,25 @@ export class Game extends Scene {
         this.roundLifetime?.dispose()
         this.roundLifetime = new Lifetime()
 
+        for (const creature of this.roundCreatures()) {
+            creature.expireStatusEffects()
+        }
+    }
+
+    /**
+     * Every creature of both teams and their summons, tolerating groups already destroyed: on scene
+     * shutdown Phaser's UpdateList destroys the groups (and, through their creatures' `destroy`, their
+     * status effects) before the scene's own SHUTDOWN cleanup runs, leaving `children` undefined.
+     */
+    private roundCreatures(): Creature[] {
+        const creatures: Creature[] = []
         for (const team of [this.playerTeam, this.enemyTeam]) {
-            for (const creature of team?.getChildren(true) ?? []) {
-                creature.expireStatusEffects()
+            for (const group of [team, team?.minions]) {
+                if (!group?.children) continue
+                creatures.push(...(group.getChildren() as Creature[]))
             }
         }
+        return creatures
     }
 
     /**

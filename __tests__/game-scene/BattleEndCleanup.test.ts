@@ -302,6 +302,43 @@ describe("Battle endings release every round resource", () => {
     })
 })
 
+/** Mirrors Phaser's UpdateList shutdown: groups destroy their members and drop their `children` list. */
+function destroyGroupLikePhaser(group: FakeGroup) {
+    group.clear(true, true)
+    ;(group as unknown as { children?: unknown }).children = undefined
+}
+
+describe("Scene restart", () => {
+    it("ends the round's timers and statuses after Phaser already destroyed the groups", () => {
+        const scenario = createScenario()
+        const armed = armBattle(scenario)
+        const { scene, units, game } = scenario
+        Object.assign(game, { dragFromBoard: new Map(), battleTimerHud: { update: () => undefined, destroy: vi.fn() } })
+
+        // Same order as a real restart: the UpdateList listens to SHUTDOWN since boot, before `create`
+        // registers the scene's own cleanup.
+        scene.events.once("shutdown", () => {
+            for (const team of [game.playerTeam, game.enemyTeam] as unknown as FakeGroup[]) {
+                destroyGroupLikePhaser(team.minions!)
+                destroyGroupLikePhaser(team)
+            }
+        })
+        scene.events.once("shutdown", () => game.disposeSceneBindings())
+
+        expect(() => scene.events.emit("shutdown")).not.toThrow()
+        expect(game.battleTimerHud.destroy).toHaveBeenCalledTimes(1)
+
+        for (const unit of [units.player, units.enemy, units.summon]) {
+            expect(unit.statusEffects.size).toBe(0)
+            expect(unit.conditions.size).toBe(0)
+        }
+        for (const fx of armed.fxs) expect(fx.cleanup).toHaveBeenCalledTimes(1)
+
+        scene.frame(EFFECT_MS)
+        expect(armed.timerCallback).not.toHaveBeenCalled()
+    })
+})
+
 describe("Creature between battles", () => {
     function idleCreature() {
         return { scene: { state: "idle" }, active: true, health: 10, shield: 0, isOutOfBattle: Creature.prototype.isOutOfBattle }
