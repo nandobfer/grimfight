@@ -113,6 +113,14 @@ export class Character extends Creature {
         return maxOfRolls(this.destinyRolls, () => Phaser.Math.Between(1, max))
     }
 
+    /** Traits are released together with items and auras when the unit goes away. */
+    protected override releaseModifiers() {
+        super.releaseModifiers()
+        for (const trait of this.team?.activeTraits ?? []) {
+            if (trait.comp.includes(this.name)) trait.removeFrom(this)
+        }
+    }
+
     reapplyTraits() {
         if (this.team) {
             for (const trait of this.team.activeTraits) {
@@ -156,17 +164,17 @@ export class Character extends Creature {
             this.scene.input.dragTimeThreshold *= 2
         }
 
-        this.on("pointerover", () => {
+        this.inputListeners.on(this, "pointerover", () => {
             // if (this.scene.state === "idle") {
             this.animateGlow(5)
             // }
         })
 
-        this.on("pointerout", () => {
+        this.inputListeners.on(this, "pointerout", () => {
             this.animateGlow(0)
         })
 
-        this.on("dragstart", (pointer: Phaser.Input.Pointer) => {
+        this.inputListeners.on(this, "dragstart", (pointer: Phaser.Input.Pointer) => {
             if (this.merging) return
             if (!this.dragSession.start()) return
 
@@ -237,14 +245,14 @@ export class Character extends Creature {
             })
         })
 
-        this.on("drag", (pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
+        this.inputListeners.on(this, "drag", (pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
             if (!this.dragSession.canMove()) return
             this.setPosition(dragX, dragY)
             this.scene.grid.showHighlightAtWorld(pointer.worldX, pointer.worldY)
             // Debug: log when emitting the move event
         })
 
-        this.on("dragend", (pointer: Phaser.Input.Pointer) => {
+        this.inputListeners.on(this, "dragend", (pointer: Phaser.Input.Pointer) => {
             // Destroyed meanwhile (sold or benched by the bench bridge) or never really dragged.
             if (!this.scene) return
             const outcome = this.dragSession.end({ cancelled: isCancelEventType((pointer.event as Event | undefined)?.type) })
@@ -288,7 +296,7 @@ export class Character extends Creature {
             this.emit("move", this)
         })
 
-        this.on("pointerup", () => {
+        this.inputListeners.on(this, "pointerup", () => {
             if (this.preDrag) {
                 this.preDrag = undefined
                 return
@@ -299,12 +307,7 @@ export class Character extends Creature {
         if (!this.destroyCleanupRegistered) {
             this.destroyCleanupRegistered = true
             this.once("destroy", () => {
-                this.off("pointerover")
-                this.off("pointerout")
-                this.off("dragstart")
-                this.off("drag")
-                this.off("dragend")
-                this.off("pointerup")
+                this.inputListeners.dispose()
                 this.globalDragCtrl?.abort()
                 this.globalDragCtrl = undefined
                 this.dragSession.dispose()
@@ -312,11 +315,9 @@ export class Character extends Creature {
         }
     }
 
-    /** Also drops the drag handlers so `resetMouseEvents` never stacks duplicate drags. */
+    /** Drag handlers live in `inputListeners` too, so `resetMouseEvents` never stacks duplicate drags. */
     override clearMouseEvents(): void {
         super.clearMouseEvents()
-        this.off("dragstart")
-        this.off("dragend")
         this.globalDragCtrl?.abort()
         this.globalDragCtrl = undefined
     }

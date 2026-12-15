@@ -24,8 +24,13 @@ export function collectGameCounts(scene: Game): ResourceCounts {
     const sceneEvents = scene.sys.events
 
     let creatureObjects = 0
+    let creatureListeners = 0
+    let modifierScopes = 0
     for (const child of displayList) {
-        if (child instanceof Creature) creatureObjects += 1
+        if (!(child instanceof Creature)) continue
+        creatureObjects += 1
+        creatureListeners += countEmitterListeners(child)
+        modifierScopes += child.resourceScopes.size
     }
 
     const playerCreatures = safeCount(() => scene.playerTeam.getChildren(true, true).length, "player team not ready")
@@ -46,6 +51,9 @@ export function collectGameCounts(scene: Game): ResourceCounts {
         updateListeners: measured(sceneEvents.listenerCount("update")),
         postUpdateListeners: measured(sceneEvents.listenerCount("postupdate")),
         eventBusListeners: measured(countEmitterListeners(EventBus)),
+        sceneEventListeners: measured(countEmitterListeners(sceneEvents)),
+        creatureListeners: measured(creatureListeners, "listeners on Creature objects of the display list"),
+        modifierScopes: measured(modifierScopes, "item, trait and aura resource scopes held by those creatures"),
         lights: safeCount(() => scene.lights.getLightCount(), "lights plugin not available"),
         textures: safeCount(() => scene.textures.getTextureKeys().length, "texture manager not available"),
         inventoryItems: measured(scene.inventory.size),

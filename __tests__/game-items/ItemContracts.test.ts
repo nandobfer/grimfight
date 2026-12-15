@@ -202,39 +202,19 @@ describe("individual item file contracts", () => {
     it.each([
         ...itemFiles("completed").map((file) => ["completed", file] as const),
         ...itemFiles("artifact").map((file) => ["artifact", file] as const),
-    ])("%s/%s cleans registered listeners when it owns event handlers", (category, file) => {
+    ])("%s/%s registers listeners and timers only through its resource scope", (category, file) => {
         const source = readSource(join(itemsDir, category, file))
-        const ownsHandlers = source.includes("eventHandlers") || source.includes(".on(") || source.includes("scene.events.on")
 
-        if (!ownsHandlers) {
-            expect(source).toBeTruthy()
-            return
-        }
+        // Raw registrations (and the per-item handler bookkeeping they needed) stack on
+        // every stat refresh; the scope replaces them and is released on unequip/destroy.
+        expect(source).not.toMatch(/\b(creature|character)(\.team)?\.(on|once)\(/)
+        expect(source).not.toMatch(/this\.scene\.events\.(on|once)\(/)
+        expect(source).not.toContain("eventHandlers")
+        expect(source).not.toContain("timeEvents")
+        expect(source).not.toContain("cleanupOnDestroy")
 
-        expect(source).toContain("cleanup")
-        expect(source).toMatch(/\.off\(|scene\.events\.off/)
-    })
-
-    it.each([
-        ...itemFiles("completed").map((file) => ["completed", file] as const),
-        ...itemFiles("artifact").map((file) => ["artifact", file] as const),
-    ])("%s/%s must call cleanup for any registered event listeners", (category, file) => {
-        const source = readSource(join(itemsDir, category, file))
-        const registersCreatureEvents = source.includes("creature.on(") || source.includes("creature.once(")
-        const registersSceneEvents = source.includes("scene.events.on(") || source.includes("scene.events.once(")
-
-        if (!registersCreatureEvents && !registersSceneEvents) {
-            expect(source).toBeTruthy()
-            return
-        }
-
-        expect(source).toContain("cleanup(creature: Creature)")
-
-        if (registersCreatureEvents) {
-            expect(source).toMatch(/creature\.off\(|creature\.once\("destroy"/)
-        }
-        if (registersSceneEvents) {
-            expect(source).toContain("scene.events.off(")
+        if (/scope\.(on|once|addTimer)\(/.test(source)) {
+            expect(source).toContain("this.modifierScope(creature)")
         }
     })
 })

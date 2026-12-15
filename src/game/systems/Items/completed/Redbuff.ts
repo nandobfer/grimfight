@@ -25,10 +25,7 @@ export class Redbuff extends Item {
         creature.maxHealth += creature.baseMaxHealth * 0.1
         creature.health += creature.baseMaxHealth * 0.1
 
-        const previousHandler = creature.eventHandlers[`redbuff_${this.id}`]
-        if (previousHandler) {
-            creature.off("dealt-damage", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const applyBurn = (victim: Creature) => {
             const burn = this.burns.get(victim)
@@ -50,17 +47,7 @@ export class Redbuff extends Item {
             }
         }
 
-        creature.eventHandlers[`redbuff_${this.id}`] = applyBurn
 
-        creature.on("dealt-damage", applyBurn)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`redbuff_${this.id}`]
-        if (handler) {
-            creature.off("dealt-damage", handler)
-            delete creature.eventHandlers[`redbuff_${this.id}`]
-        }
+        scope.on(creature, "dealt-damage", applyBurn)
     }
 }

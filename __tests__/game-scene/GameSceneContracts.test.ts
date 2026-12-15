@@ -164,7 +164,8 @@ describe("Game Scene contracts", () => {
     it("cleans up persistent listeners on scene shutdown", () => {
         const source = readSource(join(sceneDir, "Game.ts"))
 
-        expect(source).toContain("this.events.once(Phaser.Scenes.Events.SHUTDOWN")
+        expect(source).toContain("sceneLifecycle.once(this.events, Phaser.Scenes.Events.SHUTDOWN, disposeOnSceneEnd)")
+        expect(source).toContain("sceneLifecycle.once(this.events, Phaser.Scenes.Events.DESTROY, disposeOnSceneEnd)")
         expect(source).toContain("EventBus.off(\"get-progress\"")
         expect(source).toContain("EventBus.off(\"ui-drag-start\"")
         expect(source).toContain("EventBus.off(\"bench-drop\"")

@@ -94,6 +94,6 @@ Because a scene restart reuses the same instance, `create` first resets runtime 
 ### Cleanup
 Para suportar restart da cena ou recarregamentos limpos, a cena desregistra seus listeners de teclado e `EventBus` respondendo ao evento `Phaser.Scenes.Events.SHUTDOWN`.
 
-Listeners globais do `EventBus` registrados pela cena devem passar por `disposeSceneBindings`, um cleanup explícito e idempotente. O menu in-game chama esse cleanup antes de voltar ao menu principal, e a própria cena também o executa em `SHUTDOWN`/`DESTROY`. Bridges de drag/drop e sistemas auxiliares como Shopkeeper/Tavern não devem depender apenas da destruição implícita de objetos Phaser para remover listeners globais.
+Listeners globais do `EventBus` registrados pela cena devem passar por `disposeSceneBindings`, um cleanup explícito e idempotente. O menu in-game chama esse cleanup antes de voltar ao menu principal, e a própria cena também o executa em `SHUTDOWN`/`DESTROY`, o que vier primeiro: as duas inscrições ficam num mesmo `Lifetime` e saem juntas, para que um reinício da cena não deixe a inscrição não usada para trás nem empilhe outra a cada `create`. Bridges de drag/drop e sistemas auxiliares como Shopkeeper/Tavern não devem depender apenas da destruição implícita de objetos Phaser para remover listeners globais.
 
 ## Fixes

@@ -25,7 +25,9 @@ As fórmulas puras do mesmo módulo são a fonte única usada pela instância vi
 `refreshStats` protege contra reentrada com `isRefreshing`, executa reset e reaplica itens, augments e auras dentro de um bloco com cleanup garantido do estado de refresh.
 
 ### Modifiers
-Itens aplicam cleanup antes de reaplicar seus modificadores. Augments vêm do time do próprio combatente ou do time do master quando a criatura é minion. Auras podem vir da própria criatura, do time e do time do master.
+Itens são reaplicados por `item.reapply`, que remove a aplicação anterior (cleanup e escopo) antes de aplicar de novo.
+
+`resourceScopes` (`src/game/tools/ResourceScopes.ts`) guarda os recursos de modificadores da criatura, um escopo `Lifetime` por fonte (`item:<id>`, `trait:<nome>`, `aura:<id>`). Renovar uma chave descarta o que o registro anterior possuía; liberar é idempotente e só remove os handlers exatos registrados, nunca listeners de terceiros. `destroy` chama `releaseModifiers` (itens, auras e, em `Character`, traits ativas) e depois libera todos os escopos, uma única vez; um segundo `destroy` é ignorado. Listeners de input da criatura ficam em `inputListeners`, liberados por `clearMouseEvents` sem afetar outros listeners dos mesmos eventos. Augments vêm do time do próprio combatente ou do time do master quando a criatura é minion. Auras podem vir da própria criatura, do time e do time do master.
 
 Esse contrato evita acúmulo indevido de bônus entre rounds, refreshes e mudanças de composição.
 
@@ -82,10 +84,10 @@ Rage é abastecida por dano recebido enquanto a criatura está nesse modo. Energ
 
 `equipItem` aplica regras de slots e Thief's Gloves, transfere item de usuário anterior quando necessário, adiciona o item ao set da criatura, atualiza `user`, refresca stats quando apropriado e registra sync de posição no evento de movimento.
 
-`unequipItem` remove o item, executa cleanup, refresca stats quando apropriado, remove listener de movimento e ressincroniza itens restantes.
+`unequipItem` remove o item, executa `removeFrom` (cleanup e escopo), refresca stats quando apropriado, remove listener de movimento e ressincroniza itens restantes.
 
 ### Auras And Status Effects
-`addAura` aplica imediatamente a aura na criatura. `removeAura` chama cleanup antes de remover a aura do set local.
+`addAura` aplica imediatamente a aura na criatura. `removeAura` chama `aura.removeFrom` (cleanup e escopo) antes de remover a aura do set local.
 
 `selfUpdate` atualiza depth, mana e todos os status effects ativos. Se a vida chega a zero enquanto a criatura está ativa, a morte é resolvida antes do restante do update.
 

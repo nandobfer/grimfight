@@ -24,10 +24,7 @@ export class Titanresolve extends Item {
         creature.armor += 5
         this.stacks = 0
 
-        const previousHandler = creature.eventHandlers[`titanresolve_${this.id}`]
-        if (previousHandler) {
-            creature.off("damage-taken", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const onHit = (damage: number) => {
             if (this.stacks < 25) {
@@ -37,21 +34,12 @@ export class Titanresolve extends Item {
             } else {
                 creature.scale += creature.baseScale * 0.5
                 creature.armor += 10
-                creature.off("damage-taken", onHit)
+                // Maxed out: the passive stops listening until the item is applied again.
+                scope.dispose()
             }
         }
 
-        creature.eventHandlers[`titanresolve_${this.id}`] = onHit
 
-        creature.on("damage-taken", onHit)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`titanresolve_${this.id}`]
-        if (handler) {
-            creature.off("damage-taken", handler)
-            delete creature.eventHandlers[`titanresolve_${this.id}`]
-        }
+        scope.on(creature, "damage-taken", onHit)
     }
 }

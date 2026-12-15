@@ -18,27 +18,14 @@ export class Hextechgunblade extends Item {
         creature.attackDamage += creature.baseAttackDamage * 0.2
         creature.abilityPower += creature.baseAbilityPower * 0.2
 
-        const previousHandler = creature.eventHandlers[`hextechgunblade_${this.id}`]
-        if (previousHandler) {
-            creature.off("dealt-damage", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const healFriend = (victim: Creature, damage: number) => {
             const friend = creature.team.getLowestHealth()
             friend?.heal(damage * 0.2, { healer: creature, source: this.name })
         }
 
-        creature.eventHandlers[`hextechgunblade_${this.id}`] = healFriend
 
-        creature.on("dealt-damage", healFriend)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`hextechgunblade_${this.id}`]
-        if (handler) {
-            creature.off("dealt-damage", handler)
-            delete creature.eventHandlers[`hextechgunblade_${this.id}`]
-        }
+        scope.on(creature, "dealt-damage", healFriend)
     }
 }

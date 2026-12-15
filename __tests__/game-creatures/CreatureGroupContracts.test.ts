@@ -88,7 +88,7 @@ describe("CreatureGroup contracts", () => {
         expect(source).toContain("creature.health / creature.maxHealth")
         expect(source).toContain("addAura(aura: Aura)")
         expect(source).toContain("removeAura(aura: Aura)")
-        expect(source).toContain("aura.cleanup(creature)")
+        expect(source).toContain("aura.removeFrom(creature)")
         expect(source).toContain("this.auras.delete(aura)")
     })
 })

@@ -9,6 +9,10 @@ export interface RemovableTimer {
     remove(dispatchCallback?: boolean): unknown
 }
 
+export interface DelayClock {
+    delayedCall(delayMs: number, callback: () => void): RemovableTimer
+}
+
 export interface LifetimeOwner {
     once(event: string, fn: (...args: never[]) => void, context?: unknown): unknown
     off(event: string, fn?: (...args: never[]) => void, context?: unknown): unknown
@@ -61,6 +65,60 @@ export class Lifetime {
 
     addTimer(timer: RemovableTimer) {
         return this.add(() => timer.remove(false))
+    }
+
+    /**
+     * Schedules a one-shot callback owned by this lifetime: disposing cancels it if it is
+     * still pending, and once it fires it is forgotten, so repeated schedules never pile up.
+     */
+    delayedCall(clock: DelayClock, delayMs: number, callback: () => void) {
+        if (this.isDisposed) return undefined
+
+        let timer: RemovableTimer | undefined
+        const cancel = () => timer?.remove(false)
+        timer = clock.delayedCall(delayMs, () => {
+            this.release(cancel)
+            callback()
+        })
+        this.add(cancel)
+        return timer
+    }
+
+    /**
+     * Subscribes `handler` through a wrapper exclusive to this subscription, so dispose
+     * removes only this subscription: never another listener on the same event, even one
+     * that registered the very same function (Phaser's `off` removes every match).
+     */
+    on(emitter: LifetimeEmitter, event: string, handler: (...args: never[]) => void, context?: unknown) {
+        if (this.isDisposed) return this
+        const listener = Lifetime.exclusive(handler, context)
+        emitter.on(event, listener)
+        return this.add(() => {
+            emitter.off(event, listener)
+        })
+    }
+
+    /** Same as `on`, but the emitter drops the listener after the first call. */
+    once(emitter: LifetimeOwner, event: string, handler: (...args: never[]) => void, context?: unknown) {
+        if (this.isDisposed) return this
+        const lifetime = this
+        const fire = Lifetime.exclusive(handler, context)
+        const listener = function (this: unknown, ...args: never[]) {
+            lifetime.release(dispose)
+            fire.apply(this, args)
+        }
+        const dispose = () => {
+            emitter.off(event, listener)
+        }
+        emitter.once(event, listener)
+        return this.add(dispose)
+    }
+
+    /** A new function per subscription that forwards arguments and the call context. */
+    private static exclusive(handler: (...args: never[]) => void, context?: unknown) {
+        return function (this: unknown, ...args: never[]) {
+            handler.apply(context ?? this, args)
+        }
     }
 
     /** Disposes when the owner emits any of the events; listeners are removed on dispose. */

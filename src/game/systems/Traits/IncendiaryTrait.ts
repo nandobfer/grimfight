@@ -23,10 +23,7 @@ export class IncendiaryTrait extends Trait {
         const values = this.stages.get(this.activeStage)
         if (!values) return
 
-        const previousHandler = character.eventHandlers.incendiaryTrait
-        if (previousHandler) {
-            character.off("cast", previousHandler)
-        }
+        const scope = this.modifierScope(character)
 
         const addBurn = () => {
             const target = character.target
@@ -46,17 +43,7 @@ export class IncendiaryTrait extends Trait {
             burn.start()
         }
 
-        character.eventHandlers.incendiaryTrait = addBurn
 
-        character.on("cast", addBurn)
-        this.cleanupOnDestroy(character)
-    }
-
-    override cleanup(character: Character) {
-        const handler = character.eventHandlers.incendiaryTrait
-        if (handler) {
-            character.off("cast", handler)
-            delete character.eventHandlers.incendiaryTrait
-        }
+        scope.on(character, "cast", addBurn)
     }
 }

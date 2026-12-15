@@ -1,6 +1,6 @@
 import type { Character } from "../../creature/character/Character"
 import type { Creature } from "../../creature/Creature"
-import { bindDestroyCleanup } from "../../tools/destroyCleanup"
+import type { Lifetime } from "../../tools/Lifetime"
 
 export class Trait {
     name: string
@@ -37,21 +37,35 @@ export class Trait {
 
     tryApply(character: Character) {
         if (this.comp.includes(character.name)) {
-            this.cleanup(character)
+            this.removeFrom(character)
             this.applyModifier(character)
         }
+    }
+
+    /**
+     * Key of the trait's resources on a unit. It is the trait name, not the instance:
+     * the instance rebuilt by `resetTraits` replaces whatever the previous one left.
+     */
+    get scopeKey() {
+        return `trait:${this.name}`
+    }
+
+    /** Fresh resource scope for the unit; call it once at the start of `applyModifier`. */
+    protected modifierScope(creature: Creature): Lifetime {
+        return creature.resourceScopes.renew(this.scopeKey)
+    }
+
+    /** The trait stops acting on the unit: state is reverted and its resources released. */
+    removeFrom(character: Character) {
+        this.cleanup(character)
+        character.resourceScopes.release(this.scopeKey)
     }
 
     // each augment must override
     afterApplying(characters: Character[]) {}
 
-    // each augment must override
-    cleanup(character: Character) {}
-
-    /** Runs `cleanup` when the unit is destroyed; reapplying the trait keeps a single hook. */
-    protected cleanupOnDestroy(creature: Creature) {
-        bindDestroyCleanup(creature, `trait_${this.name}`, () => this.cleanup(creature as Character))
-    }
+    /** Reverts trait state kept outside the resource scope. */
+    cleanup(_character: Character) {}
 
     getActiveStage() {
         for (const [stage] of this.stages) {

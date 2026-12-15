@@ -19,27 +19,14 @@ export class Bramblevest extends Item {
         creature.health += 0.05 * creature.baseMaxHealth
         creature.armor += 15
 
-        const previousHandler = creature.eventHandlers[`bramblevest_${this.id}`]
-        if (previousHandler) {
-            creature.off("damage-taken", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const dealThorns = (damage: number, attacker: Creature) => {
             const thornsDamage = creature.calculateDamage(10 + this.scene.floor)
             attacker.takeDamage(Math.max(thornsDamage.value, attacker.maxHealth * 0.02), creature, "normal", thornsDamage.crit, false, this.name)
         }
 
-        creature.eventHandlers[`bramblevest_${this.id}`] = dealThorns
 
-        creature.on("damage-taken", dealThorns)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`bramblevest_${this.id}`]
-        if (handler) {
-            creature.off("damage-taken", handler)
-            delete creature.eventHandlers[`bramblevest_${this.id}`]
-        }
+        scope.on(creature, "damage-taken", dealThorns)
     }
 }

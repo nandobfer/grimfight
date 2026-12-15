@@ -23,10 +23,7 @@ export class Sterak extends Item {
         creature.maxHealth += creature.baseMaxHealth * 0.2
         creature.health += creature.baseMaxHealth * 0.2
 
-        const previousHandler = creature.eventHandlers[`sterak_${this.id}`]
-        if (previousHandler) {
-            creature.off("damage-taken", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const watchLife = (damage: number) => {
             if (creature.health / creature.maxHealth <= 0.5) {
@@ -36,17 +33,7 @@ export class Sterak extends Item {
             }
         }
 
-        creature.eventHandlers[`sterak_${this.id}`] = watchLife
 
-        creature.on("damage-taken", watchLife)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`sterak_${this.id}`]
-        if (handler) {
-            creature.off("damage-taken", handler)
-            delete creature.eventHandlers[`sterak_${this.id}`]
-        }
+        scope.on(creature, "damage-taken", watchLife)
     }
 }

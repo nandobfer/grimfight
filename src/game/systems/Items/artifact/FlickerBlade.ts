@@ -20,10 +20,7 @@ export class FlickerBlade extends Item {
         creature.addStatPercent("abilityPower", 30)
         creature.addStatPercent("attackSpeed", 40)
 
-        const previousHandler = creature.eventHandlers[`flickerblade_${this.id}`]
-        if (previousHandler) {
-            creature.off("afterAttack", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const onHit = (victim: Creature) => {
             creature.addStatPercent("attackSpeed", 1)
@@ -33,17 +30,7 @@ export class FlickerBlade extends Item {
             if (creature.bonusAttackSpeed) creature.bonusAttackSpeed += creature.baseAttackSpeed * 0.01
         }
 
-        creature.eventHandlers[`flickerblade_${this.id}`] = onHit
 
-        creature.on("afterAttack", onHit)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`flickerblade_${this.id}`]
-        if (handler) {
-            creature.off("afterAttack", handler)
-            delete creature.eventHandlers[`flickerblade_${this.id}`]
-        }
+        scope.on(creature, "afterAttack", onHit)
     }
 }

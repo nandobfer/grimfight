@@ -19,10 +19,7 @@ export class WitsEnd extends Item {
         creature.addStatPercent("attackSpeed", 30)
         creature.addStatPercent("abilityPower", 30)
 
-        const previousHandler = creature.eventHandlers[`witsend_${this.id}`]
-        if (previousHandler) {
-            creature.off("afterAttack", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const afterAttack = (victim: Creature) => {
             const { value, crit } = creature.calculateDamage(creature.abilityPower * 0.2)
@@ -30,17 +27,7 @@ export class WitsEnd extends Item {
             creature.heal(value, { healer: creature, source: this.name })
         }
 
-        creature.eventHandlers[`witsend_${this.id}`] = afterAttack
 
-        creature.on("afterAttack", afterAttack)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`witsend_${this.id}`]
-        if (handler) {
-            creature.off("afterAttack", handler)
-            delete creature.eventHandlers[`witsend_${this.id}`]
-        }
+        scope.on(creature, "afterAttack", afterAttack)
     }
 }

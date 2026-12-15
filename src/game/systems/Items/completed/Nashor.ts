@@ -18,27 +18,14 @@ export class Nashor extends Item {
         creature.attackSpeed += creature.baseAttackSpeed * 0.15
         creature.abilityPower += creature.baseAbilityPower * 0.2
 
-        const previousHandler = creature.eventHandlers[`nashor_${this.id}`]
-        if (previousHandler) {
-            creature.off("afterAttack", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const afterAttack = (victim: Creature) => {
             const { value, crit } = creature.calculateDamage(creature.abilityPower * 0.15)
             victim.takeDamage(value, creature, "dark", crit, false, this.name)
         }
 
-        creature.eventHandlers[`nashor_${this.id}`] = afterAttack
 
-        creature.on("afterAttack", afterAttack)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`nashor_${this.id}`]
-        if (handler) {
-            creature.off("afterAttack", handler)
-            delete creature.eventHandlers[`nashor_${this.id}`]
-        }
+        scope.on(creature, "afterAttack", afterAttack)
     }
 }

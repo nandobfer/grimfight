@@ -21,10 +21,7 @@ export class ClericTrait extends Trait {
         const values = this.stages.get(this.activeStage)
         if (!values) return
 
-        const previousHandler = creature.eventHandlers.clericTrait
-        if (previousHandler) {
-            creature.team.off("died", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const diedHandler = (dead: Creature) => {
             if (dead.master) return
@@ -36,17 +33,7 @@ export class ClericTrait extends Trait {
             creature.addStatPercent("abilityPower", values.statsMultiplier)
         }
 
-        creature.eventHandlers.clericTrait = diedHandler
 
-        creature.team.on("died", diedHandler)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature) {
-        const handler = creature.eventHandlers.clericTrait
-        if (handler) {
-            creature.team.off("died", handler)
-            delete creature.eventHandlers.clericTrait
-        }
+        scope.on(creature.team, "died", diedHandler)
     }
 }
