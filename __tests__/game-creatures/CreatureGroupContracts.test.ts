@@ -230,7 +230,9 @@ describe("Character contracts", () => {
 
         expect(source).toContain("handleMouseEvents(): void")
         expect(source).toContain("this.scene.input.setDraggable(this)")
-        expect(source).toContain("if (this.scene.state !== \"idle\") return")
+        // Idle-only drags are enforced by DragSession (isIdle host + start/canMove/end).
+        expect(source).toContain('isIdle: () => this.scene?.state === "idle"')
+        expect(source).toContain("if (!this.dragSession.start()) return")
         expect(source).toContain("this.scene.grid.showDropOverlay()")
         expect(source).toContain("this.scene.shopkeeper.onCharacterDragGlow(true)")
         expect(source).toContain("this.scene.tavern.onCharacterDragGlow(true)")

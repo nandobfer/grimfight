@@ -45,17 +45,14 @@ describe("drag end outcome", () => {
         // Character loads Phaser, so this contract is checked on the source (repo convention).
         const source = readFileSync(join(process.cwd(), "src/game/creature/character/Character.ts"), "utf8")
         const finish = source.slice(source.indexOf("const finish = "), source.indexOf("window.addEventListener(\"pointermove\""))
-        const cancelDrag = source.slice(source.indexOf("private cancelDrag()"), source.indexOf("private finishDragVisuals()"))
+        const host = source.slice(source.indexOf("new DragSession({"), source.indexOf("merging = false"))
 
-        expect(finish).toContain("if (cancelled) this.cancelDrag()")
-        expect(cancelDrag).toContain("this.dragging = false")
-        expect(cancelDrag).toContain("this.finishDragVisuals()")
-        expect(cancelDrag).toContain("this.setVisible(true)")
-        expect(cancelDrag).toContain("this.body.enable = true")
-        expect(cancelDrag).toContain("this.returnToBoardPosition()")
-        // After cancelling, late drag/dragend events commit nothing.
-        expect(source).toContain('if (!this.dragging || this.scene.state !== "idle") return')
-        expect(source).toContain("if (!this.scene || !this.dragging) return")
+        // The global cancel ends the session itself (behavior covered in DragSession.test.ts).
+        expect(finish).toContain("if (cancelled) this.dragSession.cancel({ notify: false })")
+        expect(host).toContain("clearFeedback: () => this.finishDragVisuals()")
+        expect(host).toContain("this.setVisible(true)")
+        expect(host).toContain("this.body.enable = true")
+        expect(host).toContain("returnToBoard: () => this.returnToBoardPosition()")
     })
 
     it("stores in the bench only on a real release inside the bench area", () => {

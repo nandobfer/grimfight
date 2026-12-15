@@ -160,6 +160,7 @@ function makeUnit(scene: Scene, options: { id: string; name?: string; level?: nu
         },
         refreshStats: vi.fn(),
         onPlacementChange: vi.fn(),
+        cancelPendingDrag: vi.fn(),
         disableInteractive: vi.fn(),
         setInteractive: vi.fn(),
         getDto(): CharacterDto {
@@ -341,6 +342,17 @@ describe("entering from the bench onto an occupied cell", () => {
 
         expect(team.maxBoardWith({ adding: incoming as never, removing: top as never })).toBe(calculateMaxCharactersInBoard(1))
         expect(team.maxBoardWith({ adding: incoming as never })).toBe(calculateMaxCharactersInBoard(3))
+    })
+})
+
+describe("cancelling drags when combat starts", () => {
+    it("cancels the pending drag of every board unit", () => {
+        const { scene, team } = setup()
+        const units = [addToBoard(team, makeUnit(scene, { id: "a", cell: 0 })), addToBoard(team, makeUnit(scene, { id: "b", cell: 1 }))]
+
+        team.cancelDrags()
+
+        for (const unit of units) expect(unit.cancelPendingDrag).toHaveBeenCalledOnce()
     })
 })
 

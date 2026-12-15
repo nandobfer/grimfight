@@ -385,6 +385,11 @@ export class PlayerTeam extends CreatureGroup {
         }
     }
 
+    /** Cancels every board drag in progress (called when combat starts). */
+    cancelDrags() {
+        for (const character of this.getChildren()) character.cancelPendingDrag()
+    }
+
     isBoardFull(): boolean {
         return this.countActive() >= this.getMaxBoardCharacters()
     }

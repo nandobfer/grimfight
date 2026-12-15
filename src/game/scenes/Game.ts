@@ -469,6 +469,9 @@ export class Game extends Scene {
     }
 
     changeState(state: GameState) {
+        // Gestures started during preparation can't finish after combat begins.
+        if (state === "fighting") this.cancelPendingDrags()
+
         this.state = state
         this.events.emit("gamestate", this.state)
         EventBus.emit("gamestate", this.state)
@@ -482,6 +485,20 @@ export class Game extends Scene {
         if (state === "idle") {
             this.grid.updateCharacterCount()
         }
+    }
+
+    /**
+     * Single point that ends every unit drag in progress: board units go back to their cell
+     * (still in preparation), the bench ghost is discarded and drag feedback is cleared.
+     */
+    cancelPendingDrags() {
+        this.playerTeam.cancelDrags()
+        this.discardUiGhost()
+        this.dragFromBoard.clear()
+        this.grid.hideHighlight()
+        this.grid.hideDropOverlay()
+        this.shopkeeper.onCharacterDragGlow(false)
+        this.shopkeeper.hideCharacterCost()
     }
 
     startRound() {

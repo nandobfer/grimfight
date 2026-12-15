@@ -9,6 +9,7 @@ import { EventBus } from "../../tools/EventBus"
 import { LevelBadge } from "../../ui/LevelBadge"
 import { Creature } from "../Creature"
 import { DragEndPayload, isCancelEventType, isCancelledDragEvent } from "./DragEnd"
+import { DragSession } from "./DragSession"
 import { PlayerTeam } from "./PlayerTeam"
 
 export interface CharacterDto {
@@ -28,10 +29,21 @@ export class Character extends Creature {
 
     private glowFx?: Phaser.FX.Glow
     private preDrag?: { x: number; y: number }
-    /** True only for drags that started while idle; dragend ignores any other. */
-    private dragging = false
-    private dragCancelled = false
     private destroyCleanupRegistered = false
+    /** Board drag state: only drags started in `idle` exist; cancelled/ended drags commit nothing. */
+    private readonly dragSession = new DragSession({
+        isIdle: () => this.scene?.state === "idle",
+        clearFeedback: () => this.finishDragVisuals(),
+        restorePresence: () => {
+            this.setVisible(true)
+            if (this.body) this.body.enable = true
+        },
+        returnToBoard: () => this.returnToBoardPosition(),
+        notifyCancelled: () => {
+            const payload: DragEndPayload = { id: this.id, clientX: 0, clientY: 0, cancelled: true }
+            EventBus.emit("ph-drag-end", payload)
+        },
+    })
 
     /** Set while the unit takes part in a merge animation (as keeper or donor). */
     merging = false
@@ -151,11 +163,9 @@ export class Character extends Creature {
         })
 
         this.on("dragstart", (pointer: Phaser.Input.Pointer) => {
-            if (this.scene.state !== "idle") return
             if (this.merging) return
+            if (!this.dragSession.start()) return
 
-            this.dragging = true
-            this.dragCancelled = false
             this.items.forEach((item) => item.sprite.setVisible(false))
 
             // remember original pos in case drop is invalid
@@ -188,8 +198,6 @@ export class Character extends Creature {
                 // tell React we ended; it will decide bench-drop vs bench-cancel
                 const pe = ev as PointerEvent | undefined
                 const cancelled = isCancelledDragEvent(ev)
-                // A late dragend must not commit a cancelled gesture either.
-                if (cancelled) this.dragCancelled = true
                 const payload: DragEndPayload = {
                     id: this.id,
                     clientX: pe?.clientX ?? 0,
@@ -199,7 +207,8 @@ export class Character extends Creature {
                 EventBus.emit("ph-drag-end", payload)
                 ctrl.abort()
                 // Blur or a release outside the game may never produce a dragend: finish here.
-                if (cancelled) this.cancelDrag()
+                // The session also makes any late drag/dragend a no-op.
+                if (cancelled) this.dragSession.cancel({ notify: false })
             }
 
             window.addEventListener("pointermove", onMove, { signal: ctrl.signal, passive: true })
@@ -225,7 +234,7 @@ export class Character extends Creature {
         })
 
         this.on("drag", (pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
-            if (!this.dragging || this.scene.state !== "idle") return
+            if (!this.dragSession.canMove()) return
             this.setPosition(dragX, dragY)
             this.scene.grid.showHighlightAtWorld(pointer.worldX, pointer.worldY)
             // Debug: log when emitting the move event
@@ -233,19 +242,11 @@ export class Character extends Creature {
 
         this.on("dragend", (pointer: Phaser.Input.Pointer) => {
             // Destroyed meanwhile (sold or benched by the bench bridge) or never really dragged.
-            if (!this.scene || !this.dragging) return
-            this.dragging = false
-            this.finishDragVisuals()
-
-            // The round started mid-drag: commit nothing, the round reset owns the position.
-            if (this.scene.state !== "idle") return
-
-            // Cancelled gesture: restore the confirmed cell and commit nothing.
-            if (this.dragCancelled || isCancelEventType((pointer.event as Event | undefined)?.type)) {
-                this.dragCancelled = false
-                this.returnToBoardPosition()
-                return
-            }
+            if (!this.scene) return
+            const outcome = this.dragSession.end({ cancelled: isCancelEventType((pointer.event as Event | undefined)?.type) })
+            // "ignore": no active drag (already cancelled/ended); "abort": combat started, the
+            // round owns the position; "revert": cancelled gesture, already back on its cell.
+            if (outcome !== "drop") return
 
             const shopkeeperBounds = this.scene.shopkeeper.getBounds()
             if (shopkeeperBounds.contains(pointer.worldX, pointer.worldY)) {
@@ -302,6 +303,7 @@ export class Character extends Creature {
                 this.off("pointerup")
                 this.globalDragCtrl?.abort()
                 this.globalDragCtrl = undefined
+                this.dragSession.dispose()
             })
         }
     }
@@ -316,20 +318,16 @@ export class Character extends Creature {
     }
 
     /**
-     * Ends a cancelled drag on its own: back to the confirmed cell, visible and with a body,
-     * drag feedback cleared. `dragging` goes false, so a late dragend or drag commits nothing.
+     * Ends a pending drag from outside (phase change to combat): the overlay is told it was
+     * cancelled, feedback is cleared and nothing is committed by later pointer events.
      */
-    private cancelDrag() {
-        if (!this.scene || !this.dragging) return
-        this.dragging = false
-        this.finishDragVisuals()
-        this.setVisible(true)
-        if (this.body) this.body.enable = true
-        this.returnToBoardPosition()
+    cancelPendingDrag() {
+        this.dragSession.cancel({ notify: true })
     }
 
     /** Restores everything a drag changed on screen, whatever the drop outcome. */
     private finishDragVisuals() {
+        if (!this.scene) return
         this.items.forEach((item) => item.sprite.setVisible(true))
         this.globalDragCtrl?.abort()
         this.globalDragCtrl = undefined
