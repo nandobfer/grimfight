@@ -4,6 +4,7 @@ import { Game } from "../scenes/Game"
 import { Creature } from "../creature/Creature"
 import { Character } from "../creature/character/Character"
 import { convertColorToString, RarityColors } from "./RarityColors"
+import { relocateBoardUnit } from "./boardRelocation"
 
 type Insets = { left: number; right: number; top: number; bottom: number }
 export type PreferredPosition = "front" | "middle" | "back" // one of the 3 available rows. For enemies are the top 3, for player characters are the bottom 3
@@ -190,12 +191,9 @@ export class Grid {
                     const prevX = character.boardX
                     const prevY = character.boardY
 
-                    // Move 'other' to our previous cell (update board + body)
-                    other.boardX = prevX
-                    other.boardY = prevY
-                    other.setPosition(prevX, prevY)
-                    other.body?.reset(prevX, prevY)
-                    other.reset()
+                    // Move 'other' to our previous cell. It is an indirect move: sync its placement and,
+                    // since nothing else refreshes it afterwards, reapply its bonuses (items, traits, auras).
+                    relocateBoardUnit(other, prevX, prevY, { refreshStats: true })
                 }
             }
         }

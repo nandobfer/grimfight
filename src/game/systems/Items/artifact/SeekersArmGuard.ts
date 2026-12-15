@@ -29,7 +29,7 @@ export class SeekersArmGuard extends Item {
         creature.eventHandlers[`seekersarmguard_${this.id}`] = onKill
 
         creature.on("kill", onKill)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

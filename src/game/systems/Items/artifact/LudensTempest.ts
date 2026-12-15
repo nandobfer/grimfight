@@ -45,7 +45,7 @@ export class LudensTempest extends Item {
         creature.eventHandlers[`ludenstempest_${this.id}`] = onCast
 
         creature.on("cast", onCast)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

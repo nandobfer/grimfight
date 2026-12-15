@@ -5,7 +5,7 @@
 ### CreatureGroup
 `CreatureGroup` é a base de grupos de combatentes. Ele gerencia criaturas principais, minions opcionais, augments e auras compartilhadas.
 
-`getChildren` pode incluir minions e filtrar apenas criaturas ativas. `add` vincula a criatura ao grupo como seu time. `reset` reseta criaturas, recalcula stats do grupo e limpa minions para evitar sobras entre rounds.
+`getChildren` pode incluir minions e filtrar apenas criaturas ativas. `add` vincula a criatura ao grupo como seu time e, em seguida, chama `onPlacementChange` para que sistemas dependentes de posição (como a aura de Lalatina) sincronizem assim que a unidade entra no time. `removeAura` limpa a aura em todos os filhos, inclusive inativos, antes de removê-la. `reset` reseta criaturas, recalcula stats do grupo e limpa minions para evitar sobras entre rounds.
 
 `clear` destrói UI de criaturas e sprites de itens antes de limpar o grupo. O grupo também oferece busca por posição, busca por célula, verificação de wipe e seleção do aliado com menor fração de vida.
 

@@ -41,7 +41,7 @@ export class Titanresolve extends Item {
         creature.eventHandlers[`titanresolve_${this.id}`] = onHit
 
         creature.on("damage-taken", onHit)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

@@ -29,7 +29,9 @@ describe("Temporary effect lifecycle contracts", () => {
 
         it("removes its round-state listener when destroyed", () => {
             expect(source).not.toContain('EventBus.once("gamestate"')
-            expect(methodBody(source, "override destroy(")).toContain('EventBus.off("gamestate", this.onGameState, this)')
+            // the round-state listener is owned by FxLifecycle (see FxLifecycle.test.ts), released on destroy
+            expect(source).toContain("this.lifecycle.start()")
+            expect(methodBody(source, "override destroy(")).toContain("this.lifecycle.release()")
         })
 
         it("destroys tracked colliders when destroyed", () => {

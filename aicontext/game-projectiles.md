@@ -21,6 +21,12 @@ O collider de parede age uma única vez por projétil. A política vem de `destr
 
 Perfurações e ricochetes são preservados: quem perfura sobrescreve `onHit` sem destruir; quem ricocheteia relança pelo caminho comum.
 
+### Animation Keys
+Cada classe de projétil ou FX usa uma chave de animação própria, mesmo quando compartilha a textura com outra classe (por exemplo, `HolyShield` e `HolyShieldFx`). Como as animações são criadas uma única vez por cena (`anims.exists`), chaves compartilhadas fariam a configuração de quem roda primeiro (repetição, frames) valer para as duas classes.
+
+### FX Lifecycle
+`FxSprite` termina ao completar a animação e também quando a rodada volta para `idle`. Essas condições ficam em `FxLifecycle` (`src/game/fx/FxLifecycle.ts`, sem Phaser): escuta `gamestate` no EventBus, mantém o timer opcional de `setMaxLifetime` e guarda os recursos registrados por `addLightEffect` via `registerLightResources` (luz, tween e listener de `update`). No destroy, `release` remove o listener, o timer e libera esses recursos uma única vez.
+
 ### Combat Resolution
 Projéteis transferem a responsabilidade do cálculo final e da emissão de acerto para o atirador original através da chamada a `owner.onAttackLand(damageType, target)`. A emissão de acerto deve acontecer uma única vez por impacto, porque `onAttackLand` já executa o fluxo de `onHit` do atirador. Acertos em paredes desencadeiam efeitos visuais de parede através da cena.
 

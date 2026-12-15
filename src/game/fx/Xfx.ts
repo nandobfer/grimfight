@@ -2,7 +2,7 @@
 import { FxSprite } from "./FxSprite"
 import { Game } from "../scenes/Game"
 
-const animKey = "soul_particles"
+const animKey = "x_fx"
 const sprite = "death_particles"
 
 export class Xfx extends FxSprite {

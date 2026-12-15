@@ -48,7 +48,7 @@ export class TalismanOfAscension extends Item {
 
         creature.timeEvents[`talismanofascension${this.id}`] = this.scene.time.addEvent({ callback: buff, delay: 20000 })
 
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

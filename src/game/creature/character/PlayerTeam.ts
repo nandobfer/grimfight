@@ -10,6 +10,7 @@ import { calculateMaxCharactersInBoard } from "./boardLimit"
 import { Character } from "./Character"
 import { CharacterStore } from "./CharacterStore"
 import { calculateFloorVictoryReward } from "./floorReward"
+import { relocateBoardUnit } from "../../tools/boardRelocation"
 
 export class PlayerTeam extends CreatureGroup {
     damageChart: DamageChart
@@ -77,11 +78,8 @@ export class PlayerTeam extends CreatureGroup {
                 // consider the cell taken if any character is at that cell center
                 const taken = this.getChildren().some((c) => c !== child && c.boardX === x && c.boardY === y)
                 if (!taken) {
-                    child.boardX = x
-                    child.boardY = y
-                    child.setPosition(x, y)
-                    child.body?.reset(x, y)
-                    child.reset()
+                    // the team reset below refreshes everyone's stats
+                    relocateBoardUnit(child, x, y, { refreshStats: false })
                     break outer
                 }
             }
@@ -239,11 +237,8 @@ export class PlayerTeam extends CreatureGroup {
             // snap slightly off-center characters to exact center (no reflow)
             const center = grid.cellToCenter(cell.col, cell.row)
             if (Math.abs(character.x - center.x) > 1 || Math.abs(character.y - center.y) > 1) {
-                character.setPosition(center.x, center.y)
-                character.body?.reset(center.x, center.y)
-                character.boardX = center.x
-                character.boardY = center.y
-                character.reset()
+                // called from reset(): resetTraits refreshes everyone's stats right after
+                relocateBoardUnit(character, center.x, center.y, { refreshStats: false })
             }
         }
     }
@@ -260,11 +255,7 @@ export class PlayerTeam extends CreatureGroup {
                 const taken = this.getChildren().some((candidate) => candidate !== character && candidate.boardX === x && candidate.boardY === y)
                 if (taken) continue
 
-                character.boardX = x
-                character.boardY = y
-                character.setPosition(x, y)
-                character.body?.reset(x, y)
-                character.reset()
+                relocateBoardUnit(character, x, y, { refreshStats: false })
                 return
             }
         }

@@ -8,7 +8,7 @@ export class ProtectionAura extends PaladinAura {
     caster: Lalatina
 
     constructor(caster: Lalatina) {
-        super(caster, "Protection Aura", HolyShieldFx)
+        super(caster, "Protection Aura", HolyShieldFx, "front")
         this.caster = caster
         this.id = `protectionaura_${RNG.uuid()}`
     }

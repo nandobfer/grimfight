@@ -41,7 +41,7 @@ export class WinterTrait extends Trait {
         character.eventHandlers.winterTrait = onAttack
 
         character.on("dealt-damage", onAttack)
-        character.once("destroy", () => this.cleanup(character))
+        this.cleanupOnDestroy(character)
 
         this.resetCharacterTryCrit(character)
         const originalTryCrit = character.tryCrit.bind(character)

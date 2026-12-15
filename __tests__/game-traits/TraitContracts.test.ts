@@ -138,7 +138,9 @@ describe("individual trait contracts", () => {
 
         expect(source).toContain("cleanup")
         expect(source).toMatch(/\.off\(|team\.off/)
-        expect(source).toContain("once(\"destroy\"")
+        // destroy cleanup goes through the idempotent Trait.cleanupOnDestroy (single hook per reapplication)
+        expect(source).toMatch(/this\.cleanupOnDestroy\(|once\("destroy"/)
+        expect(source).not.toMatch(/\.once\("destroy", \(\) => this\.cleanup\(/)
     })
 
     it("Assassin uses bounded execute damage instead of permanent kill scaling", () => {
