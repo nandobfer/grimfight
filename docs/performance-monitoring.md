@@ -191,9 +191,11 @@ In both cases tab B's progress survives, tab A rehydrates from it, and tab A's w
 again after the restart. The script writes `two-tabs.json` first and then exits non-zero,
 naming the scenario and check, unless all four required checks (`storageKeepsTabBProgress`,
 `hudShowsTabBProgress`, `tabAWritesAgain`, `tabAContinuesFromTabB`) are present and `true`
-in both scenarios; a missing check fails like a false one. `GF_VERIFY_ONLY=<two-tabs.json>`
+in both scenarios and every recorded check, including any additional one, is `true`; a
+missing required check fails like a false one. `GF_VERIFY_ONLY=<two-tabs.json>`
 re-checks a saved result without a browser, and `GF_SELF_TEST=1` proves the verifier rejects
-a missing key, a false or non-boolean value, empty checks and a missing scenario (both modes
+a missing key, a false or non-boolean value, a false additional check next to four valid
+required ones, empty checks and a missing scenario (both modes
 run with plain `node`). The same flow is covered in Vitest by `SoakTwoTabs.test.ts`
 (real `SoakRunner`, `GameSoakPort` and run writer over a shared storage).
 

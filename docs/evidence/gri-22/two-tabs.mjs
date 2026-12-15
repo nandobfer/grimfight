@@ -12,17 +12,19 @@ const REQUIRED_CHECKS = ["storageKeepsTabBProgress", "hudShowsTabBProgress", "ta
 
 /**
  * Every failed check as "scenario.check"; the run exits non-zero when this is not empty.
- * Each required check must be present and exactly true in both scenarios: a missing key
- * fails like a false one, so an empty or partial `checks` object cannot pass.
+ * Each required check must be present in both scenarios (a missing key fails like a false
+ * one, so an empty or partial `checks` object cannot pass), and every recorded check,
+ * required or additional, must be exactly true.
  */
 function failedChecks(result) {
     return REQUIRED_SCENARIOS.flatMap((scenario) => {
         const checks = result?.[scenario]?.checks
         if (!checks || typeof checks !== "object") return [`${scenario}: scenario did not produce checks`]
-        return REQUIRED_CHECKS.flatMap((check) => {
-            if (!Object.hasOwn(checks, check)) return [`${scenario}.${check} (missing)`]
-            return checks[check] === true ? [] : [`${scenario}.${check}`]
-        })
+        const missing = REQUIRED_CHECKS.filter((check) => !Object.hasOwn(checks, check)).map((check) => `${scenario}.${check} (missing)`)
+        const notTrue = Object.entries(checks)
+            .filter(([, value]) => value !== true)
+            .map(([check]) => `${scenario}.${check}`)
+        return [...missing, ...notTrue]
     })
 }
 
@@ -55,6 +57,12 @@ if (process.env.GF_SELF_TEST) {
         { name: "missing key", result: variant((r) => delete r.complete.checks.storageKeepsTabBProgress), expected: ["complete.storageKeepsTabBProgress (missing)"] },
         { name: "false value", result: variant((r) => (r.cancel.checks.hudShowsTabBProgress = false)), expected: ["cancel.hudShowsTabBProgress"] },
         { name: "truthy but not true", result: variant((r) => (r.complete.checks.tabAWritesAgain = "yes")), expected: ["complete.tabAWritesAgain"] },
+        {
+            name: "required checks true, additional check false",
+            result: variant((r) => (r.complete.checks.tabBSaveUnchangedAfterReload = false)),
+            expected: ["complete.tabBSaveUnchangedAfterReload"],
+        },
+        { name: "additional check true", result: variant((r) => (r.cancel.checks.extraEvidence = true)), expected: [] },
         {
             name: "empty checks in both scenarios",
             result: variant((r) => REQUIRED_SCENARIOS.forEach((scenario) => (r[scenario].checks = {}))),
