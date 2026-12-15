@@ -60,7 +60,28 @@ export interface MirrorTween {
     elapsedMs: number
     done: boolean
     onComplete?: () => void
+    /** Numeric properties tweened on each target, from their value when the tween starts. */
+    targets: Record<string, number>[]
+    props: Record<string, { from: number[]; to: number }>
+    ease: (v: number) => number
 }
+
+/** The subset of a Phaser tween config the game uses for gameplay tweens (Creature.dashTo). */
+export interface MirrorTweenConfig {
+    targets: object | object[]
+    duration: number
+    ease?: string
+    onComplete?: () => void
+    [prop: string]: unknown
+}
+
+/** Phaser 3.90 ease functions used by gameplay tweens (Math/easing). */
+const EASES: Record<string, (v: number) => number> = {
+    Linear: (v) => v,
+    "Expo.easeOut": (v) => (v === 1 ? 1 : 1 - Math.pow(2, -10 * v)),
+}
+
+const TWEEN_CONFIG_KEYS = new Set(["targets", "duration", "ease", "onComplete", "repeat", "yoyo", "delay"])
 
 /**
  * TweenManager.getDelta/step: the manager measures its own delta with `Date.now()` (here an
@@ -85,8 +106,17 @@ export class TweenManagerMirror {
         this.nextTime = this.gap
     }
 
-    add(durationMs: number, onComplete?: () => void): MirrorTween {
-        const tween = { durationMs, elapsedMs: 0, done: false, onComplete }
+    add(config: number | MirrorTweenConfig, onComplete?: () => void): MirrorTween {
+        if (typeof config === "number") config = { targets: [], duration: config, onComplete }
+        const targets = (Array.isArray(config.targets) ? config.targets : [config.targets]) as Record<string, number>[]
+        const props: MirrorTween["props"] = {}
+        for (const [key, value] of Object.entries(config)) {
+            if (TWEEN_CONFIG_KEYS.has(key) || typeof value !== "number") continue
+            props[key] = { from: targets.map((target) => target[key]), to: value }
+        }
+        // Timing is exact for every tween; only the eases asserted on (dashTo) are mirrored, others interpolate linearly.
+        const ease = EASES[config.ease ?? "Linear"] ?? EASES.Linear
+        const tween: MirrorTween = { durationMs: config.duration, elapsedMs: 0, done: false, onComplete: config.onComplete, targets, props, ease }
         this.tweens.push(tween)
         return tween
     }
@@ -111,6 +141,10 @@ export class TweenManagerMirror {
         for (const tween of this.tweens) {
             if (tween.done) continue
             tween.elapsedMs += delta * this.timeScale
+            const value = tween.ease(Math.min(1, tween.elapsedMs / tween.durationMs))
+            for (const [key, { from, to }] of Object.entries(tween.props)) {
+                tween.targets.forEach((target, index) => (target[key] = from[index] + (to - from[index]) * value))
+            }
             if (tween.elapsedMs >= tween.durationMs) {
                 tween.done = true
                 tween.onComplete?.()

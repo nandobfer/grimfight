@@ -23,6 +23,30 @@ class ArcadeStepMirror extends ArcadeWorldMirror {
 }
 
 describe("Phaser timing contracts mirrored by these tests", () => {
+    it("Group.preUpdate updates active children with the time and delta the group receives", () => {
+        const source = readFileSync(join(phaserRoot, "gameobjects/group/Group.js"), "utf8")
+        expect(source).toContain("if (!this.runChildUpdate || this.children.size === 0)")
+        expect(source).toContain("item.update(time, delta);")
+    })
+
+    it("UPDATE listeners run groups, then timers and tweens (registered on scene start), before physics", () => {
+        const updateList = readFileSync(join(phaserRoot, "gameobjects/UpdateList.js"), "utf8")
+        const clock = readFileSync(join(phaserRoot, "time/Clock.js"), "utf8")
+        const tweens = readFileSync(join(phaserRoot, "tweens/TweenManager.js"), "utf8")
+        const systems = readFileSync(join(phaserRoot, "scene/Systems.js"), "utf8")
+        expect(updateList).toContain("eventEmitter.on(SceneEvents.UPDATE, this.sceneUpdate, this);")
+        expect(clock).toContain("eventEmitter.on(SceneEvents.UPDATE, this.update, this);")
+        expect(tweens).toContain("this.events.on(SceneEvents.UPDATE, this.update, this);")
+        // PRE_UPDATE (combat clock) -> UPDATE (listeners) -> Scene.update (Game.update).
+        expect(systems.indexOf("events.emit(Events.PRE_UPDATE, time, delta);")).toBeLessThan(systems.indexOf("events.emit(Events.UPDATE, time, delta);"))
+        expect(systems.indexOf("events.emit(Events.UPDATE, time, delta);")).toBeLessThan(systems.indexOf("this.sceneUpdate.call(this.scene, time, delta);"))
+    })
+
+    it("Expo.easeOut used by Creature.dashTo matches the mirrored ease", () => {
+        const source = readFileSync(join(phaserRoot, "math/easing/expo/Out.js"), "utf8")
+        expect(source).toContain("return 1 - Math.pow(2, -10 * v);")
+    })
+
     it("Arcade World keeps a raw-ms accumulator consumed in steps scaled by timeScale", () => {
         const source = readFileSync(join(phaserRoot, "physics/arcade/World.js"), "utf8")
         expect(source).toContain("var msPerFrame = this._frameTimeMS * this.timeScale;")
