@@ -82,3 +82,27 @@ export class CharacterCountLabel {
         this.target.setVisible(visible)
     }
 }
+
+/**
+ * Refresh-on-change for the board counter: changes mark it stale, the next frame applies it
+ * once. Starts stale so the first frame shows the loaded board.
+ */
+export class CharacterCountRefresh {
+    private dirty = true
+
+    get isDirty(): boolean {
+        return this.dirty
+    }
+
+    invalidate(): void {
+        this.dirty = true
+    }
+
+    /** Runs `apply` once if something changed since the last flush. Returns whether it ran. */
+    flush(apply: () => void): boolean {
+        if (!this.dirty) return false
+        this.dirty = false
+        apply()
+        return true
+    }
+}

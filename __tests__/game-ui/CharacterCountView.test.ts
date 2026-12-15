@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 import { readFileSync } from "node:fs"
-import { CharacterCountColors, CharacterCountLabel, characterCountView } from "../../src/game/ui/characterCountView"
+import { CharacterCountColors, CharacterCountLabel, CharacterCountRefresh, characterCountView } from "../../src/game/ui/characterCountView"
 
 const colors: CharacterCountColors = { available: "available", full: "full" }
 const read = (path: string) => readFileSync(path, "utf8")
@@ -80,9 +80,19 @@ describe("board counter invalidation (source contracts; the classes load Phaser)
         const update = slice("    update(_time: number, delta: number): void {", "\n    }\n")
         expect(update).toContain("this.flushCharacterCount()")
         expect(update).not.toContain("updateCharacterCount")
-        const flush = slice("    flushCharacterCount(): boolean {", "\n    }\n")
-        expect(flush).toContain("if (!this.characterCountDirty")
-        expect(flush).toContain("this.characterCountDirty = false")
+        // Behaviour through the real scene methods is covered in CharacterCountFlows.test.ts.
+    })
+
+    it("CharacterCountRefresh starts stale and applies once per change", () => {
+        const refresh = new CharacterCountRefresh()
+        const apply = vi.fn()
+        expect(refresh.flush(apply)).toBe(true)
+        expect(refresh.flush(apply)).toBe(false)
+        refresh.invalidate()
+        refresh.invalidate()
+        expect(refresh.flush(apply)).toBe(true)
+        expect(refresh.flush(apply)).toBe(false)
+        expect(apply).toHaveBeenCalledTimes(2)
     })
 
     it("every scene entry point that changes the board invalidates the counter", () => {
@@ -90,7 +100,7 @@ describe("board counter invalidation (source contracts; the classes load Phaser)
         expect(slice("    generateFirstCharacter() {", "\n    }\n")).toContain("this.invalidateCharacterCount()")
         expect(slice("this.onUiDragEnd = ", 'EventBus.on("ui-drag-end"')).toContain('if (outcome === "entered") this.invalidateCharacterCount()')
         expect(slice("this.onBenchDrop = ", 'EventBus.on("bench-drop"')).toContain("this.invalidateCharacterCount()")
-        expect(slice("    private resetRuntimeRunState() {", "\n    }\n")).toContain("this.characterCountDirty = true")
+        expect(slice("    private resetRuntimeRunState() {", "\n    }\n")).toContain("this.characterCountRefresh = new CharacterCountRefresh()")
         // No direct per-call redraw is left outside the flush and the grid itself.
         expect(game.match(/updateCharacterCount\(\)/g)).toHaveLength(1)
     })

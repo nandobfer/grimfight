@@ -55,7 +55,8 @@ const SnapshotView: React.FC<{ snapshot: PerformanceSnapshot }> = ({ snapshot })
                 <Row label="samples" unit="count" text={String(frame.samples)} />
             </Section>
             <Section title="pacing">
-                <Row label="display" metric={pacing.refreshRate} unit="hz" />
+                <Row label="display (reference)" metric={pacing.refreshRate} unit="hz" />
+                <Row label="cadence" metric={pacing.cadence} unit="hz" />
                 <Row label="budget" metric={pacing.budget} unit="ms" />
                 <Row
                     label="dropped frames"

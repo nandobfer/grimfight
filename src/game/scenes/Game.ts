@@ -35,10 +35,12 @@ import { Tavern } from "../systems/Tavern"
 import { ArtifactAndCompletedAnvilAugment } from "../systems/Augment/ArtifactAndCompletedAnvilAugment"
 import { BattleTimer, BattleTimerSnapshot, defaultBattleTimerOptions } from "../systems/BattleTimer"
 import { BattleTimerHud } from "../ui/BattleTimerHud"
+import { CharacterCountRefresh } from "../ui/characterCountView"
 import { PhysicsTimingDispatcher } from "../systems/Performance/PhysicsTimingDispatcher"
 import { PerformanceMonitor } from "../systems/Performance/PerformanceMonitor"
 import { PhysicsRateController } from "../systems/Performance/PhysicsRateController"
 import { RefreshRateEstimator } from "../systems/Performance/RefreshRateEstimator"
+import { TweenClockResync } from "../systems/Performance/TweenClockResync"
 import { createGamePerformanceHost } from "../systems/Performance/GamePerformanceProbe"
 import { ROUND_RESOLVED_EVENT, SoakRunner, SoakOutcome } from "../systems/Performance/SoakRunner"
 import { GameSoakPort } from "../systems/Performance/GameSoakPort"
@@ -102,7 +104,7 @@ export class Game extends Scene {
     /** Kept across scene restarts so a restarted scene starts at the measured rate. */
     private readonly refreshRateEstimator = new RefreshRateEstimator()
     /** Set by every change that can alter the board counter; consumed once by `update`. */
-    private characterCountDirty = true
+    private characterCountRefresh?: CharacterCountRefresh
     /** Debug performance monitor; disabled by default. */
     performanceMonitor: PerformanceMonitor
     soakRunner: SoakRunner
@@ -156,6 +158,7 @@ export class Game extends Scene {
         // Must run before any game listener is registered so physics keeps its place in the loop.
         this.installPhysicsTiming()
         this.installPhysicsRate()
+        this.installTweenClockResync()
         this.resetRuntimeRunState()
         this.camera = this.cameras.main
 
@@ -276,7 +279,7 @@ export class Game extends Scene {
         this.pendingItemChoiceFloor = undefined
         this.endingRound = false
         this.fastVictory = false
-        this.characterCountDirty = true
+        this.characterCountRefresh = new CharacterCountRefresh()
         // A soak that ended with a restart kept run writes suspended until the save was reloaded.
         setRunStorageWritesSuspended(false)
     }
@@ -304,6 +307,12 @@ export class Game extends Scene {
         controller.bindLifecycle(this.sys.events, () => {
             if (this.physicsRate === controller) this.physicsRate = undefined
         })
+    }
+
+    /** Pausing or hiding the tab must not fast-forward tweens on return (see TweenClockResync). */
+    private installTweenClockResync() {
+        const resync = new TweenClockResync(this.game.events, () => this.tweens)
+        resync.bindLifecycle(this.sys.events)
     }
 
     private hasLivePlayerTeam() {
@@ -563,15 +572,17 @@ export class Game extends Scene {
      * counter once on the next frame instead of rebuilding it every frame.
      */
     invalidateCharacterCount() {
-        this.characterCountDirty = true
+        this.countRefresh.invalidate()
+    }
+
+    private get countRefresh(): CharacterCountRefresh {
+        return (this.characterCountRefresh ??= new CharacterCountRefresh())
     }
 
     /** Applies a pending counter refresh. Returns whether the counter was refreshed. */
     flushCharacterCount(): boolean {
-        if (!this.characterCountDirty || !this.grid || !this.hasLivePlayerTeam()) return false
-        this.characterCountDirty = false
-        this.grid.updateCharacterCount()
-        return true
+        if (!this.grid || !this.hasLivePlayerTeam()) return false
+        return this.countRefresh.flush(() => this.grid.updateCharacterCount())
     }
 
     /**

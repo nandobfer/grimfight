@@ -69,6 +69,21 @@ describe("RefreshRateEstimator", () => {
         expect(estimator.stableHz).toBe(144)
     })
 
+    it("keeps the display rate as reference when the delivered cadence falls behind", () => {
+        const estimator = new RefreshRateEstimator()
+        feed(estimator, 144, warmupAndWindows(1))
+        expect(estimator.referenceHz).toBe(144)
+
+        // Every other refresh: the cadence follows, the reference does not.
+        feed(estimator, 72, options.window * options.confirmations)
+        expect(estimator.stableHz).toBeLessThan(144)
+        expect(estimator.referenceHz).toBe(144)
+
+        // A faster confirmed cadence raises it.
+        feed(estimator, 165, options.window * options.confirmations)
+        expect(estimator.referenceHz).toBe(165)
+    })
+
     it("keeps the confirmed rate across a reset", () => {
         const estimator = new RefreshRateEstimator()
         feed(estimator, 144, warmupAndWindows(1))

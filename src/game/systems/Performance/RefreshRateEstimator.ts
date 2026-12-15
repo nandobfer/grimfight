@@ -62,6 +62,7 @@ export class RefreshRateEstimator {
     private size = 0
     private warmupLeft: number
     private stable: number | null = null
+    private peak: number | null = null
     private candidate: number | null = null
     private candidateWindows = 0
 
@@ -72,9 +73,25 @@ export class RefreshRateEstimator {
         this.warmupLeft = options.warmupFrames
     }
 
-    /** Last confirmed refresh rate (Hz), or null until the first full window. */
+    /**
+     * Last confirmed delivered cadence (Hz), or null until the first full window. When the
+     * game sustains fewer frames than the display (e.g. every other refresh) this follows
+     * the delivered cadence, which is what the physics step should match.
+     */
     get stableHz(): number | null {
         return this.stable
+    }
+
+    /**
+     * Highest cadence confirmed so far: the reference display rate. The page has no API for
+     * the monitor rate, and a game that falls behind can only deliver fewer frames than the
+     * display, never more, so a later slower cadence does not lower the reference. Frame
+     * budget and drops are measured against it, so sustained half-rate delivery still counts
+     * as dropped frames. It never goes down while the page lives (moving the window to a
+     * slower display needs a reload for the reference; the cadence and physics follow anyway).
+     */
+    get referenceHz(): number | null {
+        return this.peak
     }
 
     /**
@@ -107,6 +124,12 @@ export class RefreshRateEstimator {
     }
 
     private consider(hz: number): boolean {
+        const changed = this.confirm(hz)
+        if (this.stable !== null && (this.peak === null || this.stable > this.peak)) this.peak = this.stable
+        return changed
+    }
+
+    private confirm(hz: number): boolean {
         if (this.stable === null) {
             this.stable = hz
             return true

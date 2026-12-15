@@ -19,7 +19,12 @@ Arcade runs a fixed step. `RefreshRateEstimator` collects the loop's raw frame i
 
 When the step changes, overlap callbacks run more often per second. Every current overlap applies its effect once per target or ends the effect on the first hit, and creature updates advance timers with `delta`, so nothing scales with the step rate. New overlaps that apply damage, healing or status must keep that rule (per target or per time, never per callback).
 
-The monitor host receives the current controller and the snapshot carries a `pacing` group: estimated refresh rate, frame budget, dropped frames (raw intervals above a multiple of the budget, counted in the same window as the frame percentiles) and their share, and the physics step. Without a controller or while the rate is unknown those values are unavailable, never guessed.
+The estimator keeps two values: the delivered cadence (last confirmed rate, which the physics step follows) and the reference display rate (the highest cadence confirmed while the page lives). The page cannot read the monitor rate, and a game that falls behind delivers fewer frames than the display, never more, so the reference never goes down; switching to a slower display needs a reload for the reference.
+
+The monitor host receives the current controller and the snapshot carries a `pacing` group: reference display rate, delivered cadence, frame budget, dropped frames (raw intervals above a multiple of the budget, counted in the same window as the frame percentiles) and their share, and the physics step. Budget and drops always use the reference, never the cadence, so sustained delivery at every other refresh still counts every frame as dropped. Without a controller or while the rate is unknown those values are unavailable, never guessed.
+
+### Tween Clock Across Pause And Hidden Tab
+Phaser's TweenManager measures its own delta with `Date.now()` and only skips gaps above its lag limit, so a shorter menu pause or hidden tab would be played back in one update and could complete a channel at once. `TweenClockResync` (Phaser-free, installed by `Game.create` and removed on SHUTDOWN/DESTROY) listens to the game `resume`/`visible` events and moves the manager's start and previous time forward by the suspended gap, so tweens resume where they stopped, like the loop, the scene clock and the battle timer.
 
 ### Soak Script
 `SoakRunner` is a Phaser-free controller that talks to the scene through `GameSoakPort`. Starting it (idle only) suspends run storage writes, saves Phaser's global random state, turns on `Game.soakSession`, enables the monitor and listens to the scene `round-resolved` event, which the Game emits when a round's outcome is decided, before rewards or penalties change the floor.

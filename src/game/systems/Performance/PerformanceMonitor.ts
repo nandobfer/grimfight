@@ -47,7 +47,10 @@ export interface PhysicsTimingLike {
 
 /** Display and physics rates reported by the physics rate controller. */
 export interface PacingSourceLike {
+    /** Delivered cadence currently confirmed. */
     readonly refreshHz: number | null
+    /** Reference display rate (highest confirmed cadence); budget and drops use it. */
+    readonly referenceHz: number | null
     readonly physicsHz: number
 }
 
@@ -230,21 +233,27 @@ export class PerformanceMonitor {
         const source = this.host.pacing?.()
         if (!source) {
             const missing = unavailable(NO_PACING_REASON)
-            return { refreshRate: missing, budget: missing, droppedFrames: missing, droppedRatio: missing, physicsRate: missing }
+            return { refreshRate: missing, cadence: missing, budget: missing, droppedFrames: missing, droppedRatio: missing, physicsRate: missing }
         }
 
         const physicsRate = measured(source.physicsHz, "Arcade fixed steps per second")
-        const hz = source.refreshHz
+        const cadence =
+            source.refreshHz === null
+                ? unavailable(MEASURING_REFRESH_REASON)
+                : estimated(source.refreshHz, "median raw frame interval of the last confirmed window")
+        // The reference, not the delivered cadence: delivering every other refresh must count as drops.
+        const hz = source.referenceHz
         if (hz === null) {
             const measuring = unavailable(MEASURING_REFRESH_REASON)
-            return { refreshRate: measuring, budget: measuring, droppedFrames: measuring, droppedRatio: measuring, physicsRate }
+            return { refreshRate: measuring, cadence, budget: measuring, droppedFrames: measuring, droppedRatio: measuring, physicsRate }
         }
 
         const samples = this.frameTimes.length
         const dropNote = `frames over ${DROPPED_FRAME_BUDGET_RATIO}× the budget (raw interval)`
         const dropped = this.frameTimes.countAbove(droppedFrameThresholdMs(hz))
         return {
-            refreshRate: estimated(hz, "median raw frame interval snapped to a common refresh rate"),
+            refreshRate: estimated(hz, "highest confirmed cadence (median raw frame interval snapped to a common refresh rate)"),
+            cadence,
             budget: estimated(frameBudgetMs(hz), "1000 / refresh rate"),
             droppedFrames: samples ? measured(dropped, dropNote) : unavailable(NO_SAMPLES_REASON),
             droppedRatio: samples ? measured(dropped / samples, dropNote) : unavailable(NO_SAMPLES_REASON),

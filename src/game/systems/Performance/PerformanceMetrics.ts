@@ -49,9 +49,11 @@ export interface FrameMetrics {
 
 /** Frame pacing against the display (GRI-23). */
 export interface PacingMetrics {
-    /** Display refresh rate estimated from raw frame intervals. */
+    /** Reference display rate: highest cadence confirmed from raw frame intervals. */
     refreshRate: MetricValue
-    /** Time available per frame at that rate. */
+    /** Cadence currently delivered (may be below the reference when frames are dropped). */
+    cadence: MetricValue
+    /** Time available per frame at the reference rate. */
     budget: MetricValue
     /** Frames in the window that took longer than the drop threshold. */
     droppedFrames: MetricValue

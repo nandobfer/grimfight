@@ -79,9 +79,14 @@ export class PhysicsRateController {
         return this.installed
     }
 
-    /** Confirmed display refresh rate, or null while still measuring. */
+    /** Confirmed delivered cadence (what the physics step follows), or null while still measuring. */
     get refreshHz(): number | null {
         return this.estimator.stableHz
+    }
+
+    /** Reference display rate (highest confirmed cadence), used for the frame budget and drops. */
+    get referenceHz(): number | null {
+        return this.estimator.referenceHz
     }
 
     /** Physics steps per second currently applied to the world. */

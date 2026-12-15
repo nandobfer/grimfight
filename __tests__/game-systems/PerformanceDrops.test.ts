@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest"
 import { droppedFrameThresholdMs, frameBudgetMs } from "../../src/game/systems/Performance/FramePacing"
 import { FrameSampleBuffer } from "../../src/game/systems/Performance/FrameSampleBuffer"
+import { PhysicsRateController } from "../../src/game/systems/Performance/PhysicsRateController"
+import { defaultRefreshRateEstimatorOptions } from "../../src/game/systems/Performance/RefreshRateEstimator"
 import { measured, metricNumber, ResourceCounts } from "../../src/game/systems/Performance/PerformanceMetrics"
 import {
     GAME_POST_RENDER_EVENT,
+    GAME_POST_STEP_EVENT,
     GAME_PRE_RENDER_EVENT,
     PacingSourceLike,
     PerformanceMonitor,
@@ -73,7 +76,7 @@ describe("FrameSampleBuffer.countAbove", () => {
 describe("PerformanceMonitor pacing", () => {
     it("reports budget and dropped frames from the estimated refresh rate and raw intervals", () => {
         const hz = 144
-        const { monitor, frame } = makeMonitor({ refreshHz: hz, physicsHz: hz })
+        const { monitor, frame } = makeMonitor({ refreshHz: hz, referenceHz: hz, physicsHz: hz })
         monitor.enable()
 
         const slow = droppedFrameThresholdMs(hz) + 1
@@ -92,7 +95,7 @@ describe("PerformanceMonitor pacing", () => {
     it("uses the threshold of the reported rate (the same frame is a drop at 144 Hz, not at 60 Hz)", () => {
         const interval = (droppedFrameThresholdMs(144) + droppedFrameThresholdMs(60)) / 2
         for (const [hz, dropped] of [[144, 1], [60, 0]] as const) {
-            const { monitor, frame } = makeMonitor({ refreshHz: hz, physicsHz: hz })
+            const { monitor, frame } = makeMonitor({ refreshHz: hz, referenceHz: hz, physicsHz: hz })
             monitor.enable()
             frame(interval)
             expect(metricNumber(monitor.capture().pacing.droppedFrames)).toBe(dropped)
@@ -100,7 +103,7 @@ describe("PerformanceMonitor pacing", () => {
     })
 
     it("clears dropped frames with the frame window", () => {
-        const { monitor, frame } = makeMonitor({ refreshHz: 144, physicsHz: 144 })
+        const { monitor, frame } = makeMonitor({ refreshHz: 144, referenceHz: 144, physicsHz: 144 })
         monitor.enable()
         frame(droppedFrameThresholdMs(144) * 2)
         monitor.resetFrameWindow()
@@ -108,7 +111,7 @@ describe("PerformanceMonitor pacing", () => {
     })
 
     it("reports unavailable instead of guessing while the rate is unknown or there is no controller", () => {
-        const measuring = makeMonitor({ refreshHz: null, physicsHz: 60 })
+        const measuring = makeMonitor({ refreshHz: null, referenceHz: null, physicsHz: 60 })
         measuring.monitor.enable()
         measuring.frame(10)
         const pacing = measuring.monitor.capture().pacing
@@ -121,10 +124,56 @@ describe("PerformanceMonitor pacing", () => {
         expect(none.monitor.capture().pacing.physicsRate.status).toBe("unavailable")
     })
 
+    it("keeps counting drops when the game sustains every other refresh (reference stays the display rate)", () => {
+        const gameEvents = new FakeEmitter()
+        const loop = { rawDelta: 0, actualFps: 0 }
+        const world = { fps: 60, setFPS: (hz: number) => void (world.fps = hz) }
+        const controller = new PhysicsRateController({ gameEvents, loop, world })
+        let now = 0
+        const monitor = new PerformanceMonitor(
+            {
+                gameEvents,
+                loop,
+                pacing: () => controller,
+                collectCounts: counts,
+                collectTextureSources: () => [],
+                readState: () => ({ gameState: "fighting", gameSpeed: 1 }),
+                now: () => now,
+            },
+            { frameCapacity: 64, sampleIntervalMs: 1_000_000 }
+        )
+        const frame = (intervalMs: number) => {
+            loop.rawDelta = intervalMs
+            gameEvents.emit(GAME_POST_STEP_EVENT)
+            gameEvents.emit(GAME_PRE_RENDER_EVENT)
+            now += intervalMs
+            gameEvents.emit(GAME_POST_RENDER_EVENT)
+        }
+        const { warmupFrames, window: windowSize, confirmations } = defaultRefreshRateEstimatorOptions
+        const display = 144
+
+        // The display rate is confirmed while the game keeps up.
+        for (let index = 0; index < warmupFrames + windowSize; index++) frame(frameBudgetMs(display))
+        expect(controller.referenceHz).toBe(display)
+
+        // Then it sustains one frame every two refreshes: the delivered cadence drops...
+        monitor.enable()
+        for (let index = 0; index < windowSize * (confirmations + 1); index++) frame(frameBudgetMs(display) * 2)
+        expect(controller.refreshHz).toBeLessThan(display)
+
+        // ...but budget and drops stay measured against the display, so every frame is a drop.
+        const { pacing, frame: frameMetrics } = monitor.capture()
+        expect(metricNumber(pacing.refreshRate)).toBe(display)
+        expect(metricNumber(pacing.cadence)).toBe(controller.refreshHz)
+        expect(metricNumber(pacing.budget)).toBeCloseTo(frameBudgetMs(display))
+        expect(metricNumber(pacing.droppedFrames)).toBe(frameMetrics.samples)
+        expect(metricNumber(pacing.droppedRatio)).toBe(1)
+    })
+
     it("shows the pacing rows in the debug panel", async () => {
         const { readFileSync } = await import("node:fs")
         const panel = readFileSync("src/ui/DebugMenu/PerformancePanel.tsx", "utf8")
-        for (const field of ["pacing.refreshRate", "pacing.budget", "pacing.droppedFrames", "pacing.droppedRatio", "pacing.physicsRate"]) {
+        for (const field of ["pacing.refreshRate", "pacing.cadence", "pacing.budget", "pacing.droppedFrames", "pacing.droppedRatio", "pacing.physicsRate"]) {
             expect(panel).toContain(field)
         }
     })

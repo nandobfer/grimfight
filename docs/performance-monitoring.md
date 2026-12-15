@@ -15,8 +15,9 @@ The floating panel (bottom-left) refreshes at a limited rate and shows:
 | --- | --- | --- | --- |
 | frame | fps, avg, p95, p99, max | Phaser loop `rawDelta` (real interval between frames, not the smoothed `delta` that hides spikes), fixed-size window, nearest-rank percentiles | measured |
 | frame | loop fps | `game.loop.actualFps` (Phaser's smoothed rate) | measured |
-| pacing | display | median raw frame interval snapped to a common refresh rate (`RefreshRateEstimator`) | **estimated** |
-| pacing | budget | 1000 / display rate | **estimated** |
+| pacing | display (reference) | highest confirmed cadence: median raw frame interval snapped to a common refresh rate (`RefreshRateEstimator`); never lowered while the page lives | **estimated** |
+| pacing | cadence | last confirmed delivered cadence (what the physics step follows) | **estimated** |
+| pacing | budget | 1000 / reference display rate (drops use it, so half-rate delivery still counts) | **estimated** |
 | pacing | dropped frames (share) | raw intervals above the drop ratio × budget, same window as the frame percentiles | measured |
 | pacing | physics step | Arcade fixed steps per second applied by `PhysicsRateController` | measured |
 | phases | logic + physics | game `prestep` → `poststep` (CPU) | measured |
@@ -145,7 +146,10 @@ the board counter and the creature bars are only updated when something changes.
 rate only on change, resets on pause/resume/hidden/visible and removes its listeners; the real
 Phaser `TimeStep` and Arcade `World.update` simulate the same time at 60 and 144 Hz, for 1× and
 overtime speed, and a hidden tab or a menu pause neither advances the battle timer nor makes it
-jump; the counter text is not touched when nothing changed; bars do not move children when the
+jump; the real Phaser `TweenManager` does not play back a pause or hidden tab (a channel tween
+ends on schedule instead of completing on return); sustained delivery at every other refresh
+still counts as dropped frames against the reference display rate; the board counter is
+exercised through the real `Game.update`/`changeState`, `PlayerTeam`, store, bench and `Grid`; the counter text is not touched when nothing changed; bars do not move children when the
 unit stands still; dropped frames use the threshold of the measured rate.
 
 **Pending: measurement on the 144 Hz notebook (not done in this delivery).** Procedure:
