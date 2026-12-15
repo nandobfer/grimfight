@@ -54,6 +54,55 @@ describe("DamageChart (game entry point of the Recount)", () => {
         }
     })
 
+    it.each([
+        ["damage", "damage"],
+        ["healing and shields", "healing"],
+    ] as const)("a burst of real %s events triggers exactly one batched publication with the totals per source", (_label, kind) => {
+        const hero = creature("hero")
+        const chart = chartFor([hero])
+        const listener = vi.fn()
+        chart.subscribe(listener)
+
+        const burst = [
+            { amount: 3, source: "Poison" },
+            { amount: 5, source: "Attack" },
+            { amount: 3, source: "Poison" },
+            { amount: 7, source: "Attack" },
+        ]
+        for (const { amount, source } of burst) {
+            if (kind === "damage") chart.plotDamage(hero, amount, "poison", source)
+            else chart.plotHealing(hero, amount, source === "Poison" ? "healed" : "shielded", source)
+        }
+        expect(listener).not.toHaveBeenCalled()
+
+        vi.advanceTimersByTime(RECOUNT_PUBLISH_INTERVAL_MS)
+        expect(listener).toHaveBeenCalledTimes(1)
+
+        const meter = chart.getState()[kind][0]
+        expect(meter.total).toBe(burst.reduce((sum, e) => sum + e.amount, 0))
+        for (const detail of meter.details) {
+            expect(detail.total).toBe(burst.filter((e) => e.source === detail.name).reduce((sum, e) => sum + e.amount, 0))
+        }
+
+        vi.advanceTimersByTime(RECOUNT_PUBLISH_INTERVAL_MS * 10)
+        expect(listener).toHaveBeenCalledTimes(1)
+    })
+
+    it("real events with nobody listening publish nothing and show up when the panel opens", () => {
+        const hero = creature("hero")
+        const chart = chartFor([hero])
+
+        chart.plotDamage(hero, 4, "normal", "Attack")
+        chart.plotHealing(hero, 6, "shielded", "Barrier")
+        vi.advanceTimersByTime(RECOUNT_PUBLISH_INTERVAL_MS * 10)
+        expect(chart.publisher.stats.publications).toBe(0)
+        expect(vi.getTimerCount()).toBe(0)
+
+        chart.subscribe(() => {})
+        expect(chart.getState().damage[0].total).toBe(4)
+        expect(chart.getState().healing[0].total).toBe(6)
+    })
+
     it("reset publishes the zeroed roster immediately and dispose releases timers and consumers", () => {
         const hero = creature("hero")
         const chart = chartFor([hero])
@@ -78,7 +127,18 @@ describe("Recount wiring", () => {
         const recount = read("src/ui/Recount/Recount.tsx")
         expect(recount).not.toContain("EventBus")
         expect(recount).not.toContain("reset(")
-        expect(recount).toContain("{expanded && <RecountPanel game={props.game} />}")
+        expect(recount).not.toContain("useSceneStore")
+        expect(recount).toContain("{expanded && <RecountPanel")
+    })
+
+    it("keeps the selected tab in the always-mounted toggle so reopening shows the same tab", () => {
+        // No React renderer in this repo: the select/collapse/reopen cycle still needs a browser check.
+        const recount = read("src/ui/Recount/Recount.tsx")
+        const panel = read("src/ui/Recount/RecountPanel.tsx")
+        expect(recount).toContain('useState<RecountType>("damage")')
+        expect(recount).toContain("recountType={recountType} onRecountTypeChange={setRecountType}")
+        expect(panel).not.toContain("useState")
+        expect(panel).toContain("onRecountTypeChange(v)")
     })
 
     it("the open panel reads batched snapshots through useSceneStore", () => {
@@ -95,9 +155,16 @@ describe("Recount wiring", () => {
 
     it("the scene publishes the final totals when a fight ends and resets on a new fight", () => {
         const game = read("src/game/scenes/Game.ts")
+        // Behaviour of the final flush is covered in __tests__/game-scene/RecountRoundFlow.test.ts.
         const end = game.slice(game.indexOf("    endRoundSoon() {"), game.indexOf("    private finishRoundNow() {"))
-        expect(end.indexOf("this.stopBattleTimer()")).toBeLessThan(end.indexOf("this.playerTeam.damageChart.flush()"))
-        expect(end.indexOf("this.playerTeam.damageChart.flush()")).toBeLessThan(end.indexOf('this.changeState("idle")'))
+        const deferred = end.slice(end.indexOf("this.time.delayedCall(0"))
+        expect(deferred.indexOf("this.playerTeam.damageChart.flush()")).toBeGreaterThan(-1)
+        expect(deferred.indexOf("this.playerTeam.damageChart.flush()")).toBeLessThan(deferred.indexOf("this.finishRoundNow()"))
+
+        // Only a new scene and a new fight zero the meter; game over keeps the last fight until startRound.
+        expect(game.match(/damageChart\.reset\(\)/g)).toHaveLength(2)
+        const create = game.slice(game.indexOf("    create() {"), game.indexOf("    disposeSceneBindings() {"))
+        expect(create).toContain("this.playerTeam.damageChart.reset()")
 
         const start = game.slice(game.indexOf("    startRound() {"), game.indexOf("    spawnItem("))
         expect(start.indexOf("this.playerTeam.damageChart.reset()")).toBeLessThan(start.indexOf('this.changeState("fighting")'))

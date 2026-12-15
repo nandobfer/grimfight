@@ -13,7 +13,7 @@ Componentes de UI que precisam de estado da cena atual devem receber a instânci
 
 ### State And Round Lifecycle
 A cena transita entre dois estados globais (`GameState`): `idle` e `fighting`. No estado `idle`, o jogador prepara a equipe e itens. `startRound` inicia o combate chamando reset nos times e alterando o estado para `fighting`. 
-O término de um round utiliza `endRoundSoon`, que defere a resolução de vitória ou derrota para evitar inconsistências durante a iteração de update de atores. Ao encerrar, a cena publica imediatamente os totais finais do Recount (`damageChart.flush()`); `startRound` zera o medidor (`damageChart.reset()`) antes de entrar em `fighting`.
+O término de um round utiliza `endRoundSoon`, que defere a resolução de vitória ou derrota para evitar inconsistências durante a iteração de update de atores. A resolução diferida publica primeiro os totais finais do Recount (`damageChart.flush()`), já com tudo o que a ação letal registrou ao retornar; `startRound` zera o medidor (`damageChart.reset()`) antes de entrar em `fighting`, e o game over não o zera.
 
 ### Battle Time And Overtime
 Cada batalha possui um tempo limite de combate ativo gerenciado por `BattleTimer`. A cena alimenta o cronometro apenas enquanto o estado e `fighting`; pausar o jogo ou entrar em `idle` interrompe a contagem.
