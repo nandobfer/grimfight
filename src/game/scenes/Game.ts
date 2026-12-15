@@ -35,6 +35,7 @@ import { PerformanceMonitor } from "../systems/Performance/PerformanceMonitor"
 import { createGamePerformanceHost } from "../systems/Performance/GamePerformanceProbe"
 import { ROUND_RESOLVED_EVENT, SoakRunner, SoakOutcome } from "../systems/Performance/SoakRunner"
 import { GameSoakPort } from "../systems/Performance/GameSoakPort"
+import { setRunStorageWritesSuspended, writeRunStorage } from "../tools/RunStorage"
 
 export type GameState = "fighting" | "idle"
 
@@ -179,7 +180,8 @@ export class Game extends Scene {
             console.log(`Physics debug: ${nextDebugState}`)
         }
         this.onKeySpace = () => {
-            if (this.state === "idle") {
+            // The soak script starts its own rounds.
+            if (this.state === "idle" && !this.soakSession) {
                 this.startRound()
             }
         }
@@ -202,6 +204,8 @@ export class Game extends Scene {
         EventBus.on("unpause", this.onUnpause)
         this.installUiDragBridge()
         this.installBenchHoverBridge()
+        // Overlay components stay mounted across a scene restart; push the rehydrated progress to them.
+        this.emitProgress()
 
         // clean up listeners on shutdown so hot-reloads or scene restarts don't leak
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.disposeSceneBindings())
@@ -258,20 +262,20 @@ export class Game extends Scene {
         this.pendingItemChoiceFloor = undefined
         this.endingRound = false
         this.fastVictory = false
+        // A soak that ended with a restart kept run writes suspended until the save was reloaded.
+        setRunStorageWritesSuspended(false)
     }
 
     private installPhysicsTiming() {
         const dispatcher = new PhysicsTimingDispatcher(this.sys.events, this.physics)
         this.physicsTiming = dispatcher
 
-        // Removed only when the scene really goes away: quitting calls disposeSceneBindings
-        // a few frames early and physics must keep running until then.
-        const uninstall = () => {
-            dispatcher.uninstall()
+        // Removed only when the scene really goes away (shutdown or destroy, whichever comes
+        // first): quitting calls disposeSceneBindings a few frames early and physics must keep
+        // running until then. Both lifecycle subscriptions are removed together.
+        dispatcher.bindLifecycle(this.sys.events, () => {
             if (this.physicsTiming === dispatcher) this.physicsTiming = undefined
-        }
-        this.events.once(Phaser.Scenes.Events.SHUTDOWN, uninstall)
-        this.events.once(Phaser.Scenes.Events.DESTROY, uninstall)
+        })
     }
 
     private hasLivePlayerTeam() {
@@ -836,7 +840,7 @@ export class Game extends Scene {
 
     savePlayerCharacters(characters: CharacterDto[]) {
         try {
-            localStorage.setItem("characters", JSON.stringify(characters))
+            writeRunStorage("characters", JSON.stringify(characters))
         } catch (error) {
             console.error("Error saving characters:", error)
         }
@@ -847,7 +851,7 @@ export class Game extends Scene {
 
         const data = this.getProgress()
         try {
-            localStorage.setItem("progress", JSON.stringify(data))
+            writeRunStorage("progress", JSON.stringify(data))
         } catch (error) {
             console.error("Error saving progress:", error)
         }
@@ -1008,13 +1012,14 @@ export class Game extends Scene {
 
     /** do the actual resolution (no state changes / scans inside actor updates) */
     private finishRoundNow() {
-        // decide the outcome
+        // decide the outcome; ROUND_RESOLVED_EVENT fires before rewards or penalties change the
+        // floor, so both outcomes are observed at the same point of the round
         if (this.enemyTeam.isWiped()) {
-            this.onFloorDefeated()
             this.events.emit(ROUND_RESOLVED_EVENT, "victory")
+            this.onFloorDefeated()
         } else if (this.playerTeam.isWiped()) {
-            this.onPlayerDefeated()
             this.events.emit(ROUND_RESOLVED_EVENT, "defeat")
+            this.onPlayerDefeated()
         }
     }
 

@@ -13,7 +13,7 @@ The floating panel (bottom-left) refreshes at a limited rate and shows:
 
 | Group | Metric | Source | Kind |
 | --- | --- | --- | --- |
-| frame | fps, avg, p95, p99, max | Phaser loop frame delta, fixed-size window, nearest-rank percentiles | measured |
+| frame | fps, avg, p95, p99, max | Phaser loop `rawDelta` (real interval between frames, not the smoothed `delta` that hides spikes), fixed-size window, nearest-rank percentiles | measured |
 | frame | loop fps | `game.loop.actualFps` (Phaser's smoothed rate) | measured |
 | phases | logic + physics | game `prestep` → `poststep` (CPU) | measured |
 | phases | physics | Arcade `world.update` + `world.postUpdate`, timed in their original loop slot | measured |
@@ -47,37 +47,59 @@ sessions at the same speed.
 ## 3. Soak script (100 rounds)
 
 In the panel, **soak test**: set `rounds` (default 100) and press **start** (idle only).
+While it runs, the debug menu's run commands (reset game/round, speed, floor, gold,
+characters, items) are locked and Space does not start rounds.
 
 The script:
-- backs up the run save (`progress`, `characters`, `bench`, `store`; history is untouched);
-- keeps the floor fixed at the current one and the current composition;
-- suppresses loot, augment/anvil prompts and enemy augments, refills lives before every
-  round and never writes a run record;
-- per round: waits in idle and records an **idle checkpoint**, starts the round, records a
-  **combat checkpoint** mid-window, and if the fight is still running at the end of the
-  window forces the planned result (alternating victory/defeat) by killing the losing side
-  through the normal death path; the **round end** snapshot covers the whole fight;
+- **isolates the real save**: all run writes (`progress`, `characters`, `bench`, `store`)
+  are suspended for the whole session and the run state lives only in memory. If the page
+  is closed or reloaded mid-soak, the next session reads the untouched original save. The
+  keys are also backed up and restored at the end. Run history is never written;
+- keeps the floor fixed at the current one and the current composition. Before **every**
+  round (the first included) it rebuilds the base floor after re-seeding Phaser's random
+  generator, so each round fights the same encounter with the same enemy items. The
+  player's random state is saved before the session and put back at the end;
+- suppresses loot, augment/anvil prompts and enemy augments and refills lives before every
+  round;
+- per round: restarts the frame window on idle entry, waits and records an **idle
+  checkpoint** (idle frames only), starts the round, records a **combat checkpoint**
+  mid-window and, if the fight is still running at the end of the window, forces the
+  planned result by killing the losing side through the normal death path (retried only
+  for the same round). The **round end** snapshot is taken when the outcome is decided,
+  before rewards or penalties change the floor, so both outcomes are observed on the base
+  floor; its frame window covers the whole fight;
+- plans the outcome exercised less so far (alternating on ties). If fights keep ending on
+  their own with the same result, the following rounds keep asking for the missing one;
+- ends as `completed` only if both victories and defeats happened; otherwise `incomplete`
+  with the missing outcome in `coverage.missing` and `reason`;
+- cancels itself (`cancelled`, with `reason`) if a round leaves combat without a result
+  (e.g. a manual reset), after a short grace period that tolerates the normal resolution
+  delay;
 - at the end (or on **cancel and restore save**) restores the save and restarts the scene,
-  which rehydrates the original run and turns the monitor off.
+  which rehydrates the original run, pushes the restored floor/gold/lives to the HUD and
+  turns the monitor off.
 
 Then press **export report** (panel) or **last report** (debug menu) to download the JSON.
 The report is only kept in memory until the page reloads.
 
 ### Reading the report
 
+- `status` / `reason` / `coverage.missing`: whether the run is usable as evidence.
 - `environment`: app version, renderer (WebGL/Canvas), device pixel ratio, user agent.
-- `totals`: rounds, victories, defeats, forced results.
+- `totals`: rounds, victories, defeats, forced results, rounds whose natural result
+  differed from the plan (`unplanned`).
 - `rounds[]`: planned/actual outcome and the three snapshots.
-- `trends.idle|combat|roundEnd`: per metric, the first and last value and whether it shows
-  **persistent growth**: every value in the last window above every value in the first
-  window. Windows tolerate oscillation (GC, transient FX).
+- `trends.idle|combat|roundEndVictory|roundEndDefeat`: per metric, the first and last value
+  and whether it shows **persistent growth**: every value in the last window above every
+  value in the first window. Windows tolerate oscillation (GC, transient FX). Round ends are
+  split by outcome because victory and defeat end with different survivors.
 - `persistentGrowth`: only the flagged metrics. They are listed even when the cause is a
   known defect; that is the point of the report.
 
-Compare equivalent points only: idle with idle, combat with combat, same composition,
-floor, speed and browser. Growth in listeners, timers, tweens, display/update list,
-bodies or colliders between idle checkpoints is a strong leak signal. Heap growth is noisy;
-confirm it with heap snapshots (below).
+Compare equivalent points only: idle with idle, combat with combat, round end with round
+end of the same outcome, same composition, floor, speed and browser. Growth in listeners,
+timers, tweens, display/update list, bodies or colliders between idle checkpoints is a
+strong leak signal. Heap growth is noisy; confirm it with heap snapshots (below).
 
 Known limits: forcing results with `die()` skips revive and lethal-damage effects; the
 suppressed loot and milestone paths are not exercised by the soak.
@@ -106,17 +128,71 @@ suppressed loot and milestone paths are not exercised by the soak.
 
 ## 6. Evidence GRI-22
 
-Status: **open** — this environment has no browser, so the baseline, the 100-round soak
-and the listener checks around opening/closing the panel and restarting the scene still
-have to be run in the preview. When run, attach the exported JSON and record here:
+Recorded on 2026-12-15 with app 1.14.0 by driving the real UI (clicks, keyboard, panel
+text, report download) with Playwright. Artifacts in [`docs/evidence/gri-22/`](evidence/gri-22/):
+`evidence.json` (baselines, listener checks, save checks), `soak-report.json.gz` (the full
+100-round report exported by the game) and the scripts that produced them
+(`evidence.mjs`, `run-in-docker.sh`, run inside `mcr.microsoft.com/playwright:v1.65.1-noble`
+against the Vite dev server).
 
-- browser, renderer and speed used;
-- idle and combat baseline (fps, avg, p95, p99, phases, counts);
-- `totals` and `persistentGrowth` of the 100-round report;
-- listener counts (update/postupdate/EventBus) before enabling the monitor, after
-  disabling it, and after a soak (scene restart): they must match.
+**Environment.** Headless Chromium (HeadlessChrome 159, Linux, DPR 1, viewport 1280×900),
+**Canvas renderer**: the machine has no GPU and WebGL through SwiftShader ran at ~2 FPS
+(800 ms frames spent in software rasterization, not in game code), so WebGL was disabled
+(`--disable-webgl`) and Phaser fell back to Canvas. Lights are not drawn in Canvas, so
+render times are lower than in a WebGL browser. Repeat the run in a desktop browser with
+WebGL for GPU-bound numbers.
 
-Automated coverage (Vitest): bounded frame window and percentiles, unavailable metrics,
-trend detection, monitor listener cleanup across enable/disable cycles, physics dispatcher
-forwarding and removal, soak alternation/checkpoints/save restore/cancel/dispose, and the
-UI wiring contracts.
+**Baseline (same composition: one random starting hero, floor 1, speed 1×).**
+
+| | idle | combat (mid-fight) |
+| --- | --- | --- |
+| fps / loop fps | 59.0 / 59.4 | 59.0 / 59.7 |
+| frame avg / p95 / p99 / max | 16.94 / 16.80 / 33.30 / 33.40 ms | 16.96 / 16.80 / 33.30 / 66.80 ms |
+| logic + physics (avg / p95) | 0.21 / 0.30 ms | 0.31 / 0.60 ms |
+| physics (avg / p95) | 0.03 / 0.10 ms | 0.05 / 0.10 ms |
+| render cpu (avg / p95) | 0.48 / 0.70 ms | 1.14 / 2.80 ms |
+| gpu | n/a | n/a |
+| creatures / alive player-enemy | 3 / 1-2 | 4 / 2-1 |
+| display objects / update list | 113 / 20 | 129 / 23 |
+| bodies / colliders / timers / tweens | 7 / 5 / 0 / 4 | 8 / 5 / 2 / 9 |
+| listeners pre/update/post · EventBus | 3/9/1 · 51 | 3/9/1 · 56 |
+| lights / textures | 4 / 428 | 4 / 442 |
+| textures RGBA (estimated) | ~976.1 MB | ~976.1 MB |
+| heap used / total (Chromium, approx.) | 102.9 / 151.3 MB | 97.7 / 161.1 MB |
+
+**Open/close and restart hygiene.** The panel is hidden by default. Scene listener counts
+(pre/update/post), EventBus listeners, timers and tweens in idle were identical at the
+first enable (`3/9/1`, `51`, `0`, `4`), after 10 disable/enable cycles (`3/9/1`, `51`, `0`,
+`4`) and after the scene restart that ends the soak (`3/9/1`, `51`, `0`, `4`). No console
+logging from the monitor; the only console error in the session is an unrelated React
+warning (`keepMounted` prop) from existing UI.
+
+**100-round soak (speed 2×, base floor 2, default windows).** Status `completed`,
+100 rounds, **50 victories / 50 defeats**, 99 forced, 0 against the plan, about 11.5 min of
+wall time. The real save was not written during the soak (mid-soak `localStorage` equal to
+the original), was identical after the soak, and a page reload in the middle of a second
+soak left it untouched (no cleanup ran). The HUD showed the soak's gold (7) during the run
+and the restored gold (4), floor (2) and lives (10) after the restart.
+
+Persistent growth flagged by the report:
+
+| series | flagged | first → last |
+| --- | --- | --- |
+| idle | `displayObjects`, `renderCpuAverageMs` | 133 → 437 objects; 0.48 → 1.11 ms |
+| combat | `displayObjects`, `renderCpuAverageMs`, `heapTotalBytes` | 147 → 448 objects; 0.72 → 1.26 ms |
+| round end (victory) | `displayObjects`, `renderCpuAverageMs` | 147 → 442 objects |
+| round end (defeat) | `displayObjects`, `renderCpuAverageMs`, `heapTotalBytes` | 153 → 446 objects |
+
+**Known defect found:** the display list grows by exactly 3 objects per round (idle:
+133, 167, 197, … 407, 437 every 10 rounds) while creatures, update list, bodies,
+colliders, timers, tweens, lights and all listener counts stay flat. Something drawn per
+round (not updated, no body) is never destroyed, and render CPU grows with it. Not fixed
+here (out of scope); it needs its own task. Heap used was not flagged (noisy, oscillates
+with GC); heap total growth needs confirmation with heap snapshots (section 5).
+
+Automated coverage (Vitest): bounded frame window and percentiles from the raw frame
+interval, unavailable metrics, trend detection, monitor listener cleanup across
+enable/disable cycles, physics dispatcher forwarding, removal and lifecycle cleanup across
+restarts, soak checkpoints and frame-window phases, outcome coverage (`incomplete`),
+interruption, save isolation and restore/cancel/dispose, seeded rebuilds, and the UI wiring
+contracts.

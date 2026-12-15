@@ -284,7 +284,7 @@ describe("Bench contracts", () => {
         expect(source).toContain("isFull()")
         expect(source).toContain("getCharacter(id: string)")
         expect(source).toContain("EventBus.emit(\"character-bench\"")
-        expect(source).toContain("localStorage.setItem(\"bench\"")
+        expect(source).toContain("writeRunStorage(\"bench\"")
         expect(source).toContain("localStorage.getItem(\"bench\")")
         expect(source).toContain("this.characters = JSON.parse(data)")
         expect(source).toContain("clear()")
@@ -334,7 +334,7 @@ describe("CharacterStore contracts", () => {
         expect(source).toContain("character.getDto()")
         expect(source).toContain("character.destroy(true)")
         expect(source).toContain("EventBus.emit(\"character-store\"")
-        expect(source).toContain("localStorage.setItem(\"store\"")
+        expect(source).toContain("writeRunStorage(\"store\"")
         expect(source).toContain("localStorage.getItem(\"store\")")
     })
 

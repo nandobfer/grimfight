@@ -10,7 +10,7 @@ The label shown in the interface is derived from that manifest field through a s
 The version line is informational only. It adds no state, events, or persistence to the menu and stays inside the existing debug panel with the other development controls.
 
 ### Performance Monitor
-The menu has a switch that enables or disables the scene's performance monitor. It is off by default and is not persisted; it is disabled while a soak script runs. When a soak report exists in memory, the menu also offers to download it.
+The menu has a switch that enables or disables the scene's performance monitor. It is off by default and is not persisted; it is disabled while a soak script runs. When a soak report exists in memory, the menu also offers to download it. While a soak runs, the run commands (reset game and round, speed, floor, gold, characters, items) are locked in a disabled group, because they would invalidate the soak's rounds; the soak is cancelled from its panel. The menu popper sits above the floating panel so the switch stays reachable when they overlap.
 
 The readout lives in `PerformancePanel`, mounted by `Ui` outside the menu popper so it stays visible with the menu closed. It renders nothing while the monitor is off. Only the panel receives pointer events, so the canvas around it keeps drag and drop. It shows frame, phase, scene and memory groups, labels unavailable values as such and estimated ones with a marker, and holds the soak controls (rounds, start, cancel and restore, export report).
 

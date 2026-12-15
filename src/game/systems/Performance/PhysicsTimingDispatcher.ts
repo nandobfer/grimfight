@@ -16,6 +16,8 @@
 
 export const SCENE_UPDATE_EVENT = "update"
 export const SCENE_POST_UPDATE_EVENT = "postupdate"
+export const SCENE_SHUTDOWN_EVENT = "shutdown"
+export const SCENE_DESTROY_EVENT = "destroy"
 
 type Listener = (...args: never[]) => void
 
@@ -23,6 +25,11 @@ export interface SceneEventsLike {
     on(event: string, fn: Listener, context?: unknown): unknown
     off(event: string, fn?: Listener, context?: unknown): unknown
     listeners(event: string): Function[]
+}
+
+export interface LifecycleEventsLike {
+    once(event: string, fn: Listener, context?: unknown): unknown
+    off(event: string, fn?: Listener, context?: unknown): unknown
 }
 
 export interface ArcadeWorldLike {
@@ -82,6 +89,22 @@ export class PhysicsTimingDispatcher {
         const value = this.frameMs
         this.frameMs = 0
         return value
+    }
+
+    /**
+     * Uninstall on the scene's SHUTDOWN or DESTROY, whichever comes first. Both
+     * subscriptions are removed together, so a restart does not leave a stale DESTROY
+     * listener holding the previous dispatcher and physics world.
+     */
+    bindLifecycle(events: LifecycleEventsLike, onUninstalled?: () => void): void {
+        const handler = () => {
+            events.off(SCENE_SHUTDOWN_EVENT, handler)
+            events.off(SCENE_DESTROY_EVENT, handler)
+            this.uninstall()
+            onUninstalled?.()
+        }
+        events.once(SCENE_SHUTDOWN_EVENT, handler)
+        events.once(SCENE_DESTROY_EVENT, handler)
     }
 
     /**

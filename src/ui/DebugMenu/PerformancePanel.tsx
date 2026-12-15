@@ -165,9 +165,16 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({ game }) => {
                     </Box>
                 )}
                 {lastReport && !running && (
-                    <Button size="small" onClick={() => downloadSoakReport(lastReport)}>
-                        export report ({lastReport.status}, {lastReport.totals.rounds} rounds)
-                    </Button>
+                    <>
+                        <Button size="small" onClick={() => downloadSoakReport(lastReport)}>
+                            export report ({lastReport.status}, {lastReport.totals.rounds} rounds)
+                        </Button>
+                        {lastReport.reason && (
+                            <Typography variant="caption" color="warning.main">
+                                {lastReport.reason}
+                            </Typography>
+                        )}
+                    </>
                 )}
             </Section>
         </Paper>

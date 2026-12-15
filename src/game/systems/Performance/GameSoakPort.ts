@@ -3,13 +3,16 @@
  */
 
 import type { Game } from "../../scenes/Game"
-import { backupRunStorage, restoreRunStorage, RunStorageBackup } from "../../tools/RunStorage"
+import { backupRunStorage, restoreRunStorage, RunStorageBackup, setRunStorageWritesSuspended } from "../../tools/RunStorage"
+import { reseedForSoak } from "./SoakSeed"
 import type { PerformanceSnapshot } from "./PerformanceMetrics"
 import { ROUND_RESOLVED_EVENT, SoakEnvironment, SoakGamePort, SoakOutcome } from "./SoakRunner"
 import { version as appVersion } from "../../../../package.json"
 
 export class GameSoakPort implements SoakGamePort {
     private readonly scene: Game
+    /** Phaser RND state before the soak, restored when it ends. */
+    private randomStateBeforeSoak?: string
 
     constructor(scene: Game) {
         this.scene = scene
@@ -36,16 +39,24 @@ export class GameSoakPort implements SoakGamePort {
     }
 
     beginSession(baseFloor: number): void {
+        setRunStorageWritesSuspended(true)
+        this.randomStateBeforeSoak = Phaser.Math.RND.state()
         this.scene.soakSession = { baseFloor }
     }
 
-    endSession(): void {
+    endSession(resumeWrites: boolean): void {
         this.scene.soakSession = undefined
+        if (this.randomStateBeforeSoak !== undefined) Phaser.Math.RND.state(this.randomStateBeforeSoak)
+        this.randomStateBeforeSoak = undefined
+        if (resumeWrites) setRunStorageWritesSuspended(false)
     }
 
     prepareRound(baseFloor: number): void {
         this.scene.refillLivesForSoak()
-        if (this.scene.floor !== baseFloor) this.scene.rebuildFloorForSoak(baseFloor)
+        // Always rebuild (also before the first round) from the same seed, so every round
+        // fights the same encounter with the same enemy items.
+        reseedForSoak(Phaser.Math.RND, baseFloor)
+        this.scene.rebuildFloorForSoak(baseFloor)
     }
 
     startRound(): void {

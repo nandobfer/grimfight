@@ -11,7 +11,9 @@ import {
 import { measured, metricNumber, ResourceCounts } from "../../src/game/systems/Performance/PerformanceMetrics"
 import {
     PhysicsTimingDispatcher,
+    SCENE_DESTROY_EVENT,
     SCENE_POST_UPDATE_EVENT,
+    SCENE_SHUTDOWN_EVENT,
     SCENE_UPDATE_EVENT,
 } from "../../src/game/systems/Performance/PhysicsTimingDispatcher"
 
@@ -19,11 +21,18 @@ type Fn = (...args: never[]) => void
 
 /** Minimal ordered event emitter matching the parts of Phaser's emitter in use. */
 class FakeEmitter {
-    private readonly map = new Map<string, Array<{ fn: Fn; context?: unknown }>>()
+    private readonly map = new Map<string, Array<{ fn: Fn; context?: unknown; once?: boolean }>>()
 
     on(event: string, fn: Fn, context?: unknown) {
         const list = this.map.get(event) ?? []
         list.push({ fn, context })
+        this.map.set(event, list)
+        return this
+    }
+
+    once(event: string, fn: Fn, context?: unknown) {
+        const list = this.map.get(event) ?? []
+        list.push({ fn, context, once: true })
         this.map.set(event, list)
         return this
     }
@@ -38,7 +47,12 @@ class FakeEmitter {
     }
 
     emit(event: string, ...args: unknown[]) {
-        for (const entry of [...(this.map.get(event) ?? [])]) (entry.fn as (...a: unknown[]) => void).apply(entry.context, args)
+        const entries = [...(this.map.get(event) ?? [])]
+        this.map.set(
+            event,
+            (this.map.get(event) ?? []).filter((entry) => !entry.once)
+        )
+        for (const entry of entries) (entry.fn as (...a: unknown[]) => void).apply(entry.context, args)
     }
 
     listeners(event: string): Function[] {
@@ -85,7 +99,7 @@ function makeHost() {
     const collectCounts = vi.fn(counts)
     const host: PerformanceMonitorHost = {
         gameEvents,
-        loop: { delta: 16, actualFps: 60 },
+        loop: { rawDelta: 16, actualFps: 60 },
         collectCounts,
         collectTextureSources: () => [{ width: 2, height: 2 }],
         readState: () => ({ gameState: "idle", gameSpeed: 1 }),
@@ -229,6 +243,25 @@ describe("PerformanceMonitor", () => {
         expect(snapshot.memory.heapUsedBytes.status).toBe("unavailable")
     })
 
+    it("measures the raw frame interval so smoothing cannot hide a stutter", () => {
+        const { host, gameEvents, clock } = makeHost()
+        const loop = { rawDelta: 16, delta: 16, actualFps: 60 }
+        const monitor = new PerformanceMonitor({ ...host, loop }, { frameCapacity: 64, sampleIntervalMs: 1 })
+        monitor.enable()
+
+        const spike = 250
+        for (let index = 0; index < 40; index++) {
+            // Phaser's smoothStep keeps `delta` normal while `rawDelta` carries the real pause.
+            loop.rawDelta = index === 20 ? spike : 16
+            loop.delta = 16
+            frame(gameEvents, clock)
+        }
+
+        const snapshot = monitor.capture()
+        expect(metricNumber(snapshot.frame.max)).toBe(spike)
+        expect(metricNumber(snapshot.frame.average)).toBeGreaterThan(16)
+    })
+
     it("reports frame metrics unavailable before any frame was sampled", () => {
         const { host } = makeHost()
         const snapshot = new PerformanceMonitor(host).capture()
@@ -311,6 +344,39 @@ describe("PhysicsTimingDispatcher", () => {
         expect(events.listenerCount(SCENE_UPDATE_EVENT)).toBe(0)
         expect(events.listenerCount(SCENE_POST_UPDATE_EVENT)).toBe(0)
         expect(world.update).not.toHaveBeenCalled()
+    })
+
+    it("removes both lifecycle subscriptions on shutdown across restart cycles", () => {
+        const lifecycle = new FakeEmitter()
+
+        for (let cycle = 0; cycle < 4; cycle++) {
+            // Arcade re-registers on every scene start; the scene installs a new dispatcher.
+            const { events, physics } = makeScene()
+            const dispatcher = new PhysicsTimingDispatcher(events, physics, () => 0)
+            const uninstalled = vi.fn()
+            dispatcher.bindLifecycle(lifecycle, uninstalled)
+
+            lifecycle.emit(SCENE_SHUTDOWN_EVENT)
+
+            expect(uninstalled).toHaveBeenCalledOnce()
+            expect(dispatcher.isInstalled).toBe(false)
+            expect(lifecycle.listenerCount(SCENE_SHUTDOWN_EVENT)).toBe(0)
+            expect(lifecycle.listenerCount(SCENE_DESTROY_EVENT)).toBe(0)
+        }
+    })
+
+    it("uninstalls once when the scene is destroyed without a shutdown", () => {
+        const lifecycle = new FakeEmitter()
+        const { events, physics } = makeScene()
+        const dispatcher = new PhysicsTimingDispatcher(events, physics, () => 0)
+        const uninstalled = vi.fn()
+        dispatcher.bindLifecycle(lifecycle, uninstalled)
+
+        lifecycle.emit(SCENE_DESTROY_EVENT)
+        lifecycle.emit(SCENE_SHUTDOWN_EVENT)
+
+        expect(uninstalled).toHaveBeenCalledOnce()
+        expect(lifecycle.total()).toBe(0)
     })
 
     it("feeds physics time into the monitor while enabled", () => {

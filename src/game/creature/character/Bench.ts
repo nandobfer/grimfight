@@ -1,6 +1,7 @@
 import { Game } from "../../scenes/Game"
 import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
+import { writeRunStorage } from "../../tools/RunStorage"
 import { CharacterRegistry } from "../CharacterRegistry"
 import { CharacterDto } from "./Character"
 import { PlayerTeam } from "./PlayerTeam"
@@ -30,7 +31,7 @@ export class Bench {
 
     save() {
         try {
-            localStorage.setItem("bench", JSON.stringify(this.characters))
+            writeRunStorage("bench", JSON.stringify(this.characters))
             this.emit()
         } catch (error) {
             console.error("Error saving bench:", error)

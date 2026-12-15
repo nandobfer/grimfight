@@ -56,9 +56,9 @@ Itens temporarios ou efeitos de hidratacao nao fazem parte da persistencia perma
 Os itens guardados pertencem a bolsa (`ItemInventory`) e sao persistidos por `progress.availableItems` como a lista de chaves na ordem exibida. O icone da bolsa e fixo no canto superior direito do mapa, sem posicao persistida; chaves de posicao de saves antigos sao ignoradas.
 
 ### Performance Monitor And Soak Session
-The scene installs the physics timing dispatcher at the start of `create` and owns the debug `PerformanceMonitor` and `SoakRunner` (see `game-performance-monitor.md`). Round resolution emits the scene event `round-resolved` with the outcome after rewards or penalties were applied. While `soakSession` is set, loot, milestone prompts, enemy augments and run records are skipped; the soak helpers rebuild the base floor, refill lives and force a round outcome through the normal death path.
+The scene installs the physics timing dispatcher at the start of `create` and owns the debug `PerformanceMonitor` and `SoakRunner` (see `game-performance-monitor.md`). Round resolution emits the scene event `round-resolved` with the outcome as soon as it is decided, before rewards or penalties change the floor. While `soakSession` is set, loot, milestone prompts, enemy augments and run records are skipped and Space does not start rounds; the soak helpers rebuild the base floor, refill lives and force a round outcome through the normal death path. Run saves go through the suspendable run storage writer.
 
-Because a scene restart reuses the same instance, `create` first resets runtime run state (state, floor, gold, lives, inventory, claimed item floors) to the defaults before loading progress.
+Because a scene restart reuses the same instance, `create` first resets runtime run state (state, floor, gold, lives, inventory, claimed item floors) to the defaults and re-enables run writes before loading progress, and publishes the loaded progress at the end so overlay components that stayed mounted show the rehydrated values.
 
 ### Cleanup
 Para suportar restart da cena ou recarregamentos limpos, a cena desregistra seus listeners de teclado e `EventBus` respondendo ao evento `Phaser.Scenes.Events.SHUTDOWN`.

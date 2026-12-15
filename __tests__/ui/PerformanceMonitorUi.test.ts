@@ -70,8 +70,8 @@ describe("performance monitor wiring", () => {
         const install = game.slice(game.indexOf("    private installPhysicsTiming() {"), game.indexOf("    private hasLivePlayerTeam() {"))
 
         expect(game.indexOf("this.installPhysicsTiming()")).toBeLessThan(game.indexOf("this.createBackground()"))
-        expect(install).toContain("Phaser.Scenes.Events.SHUTDOWN, uninstall")
-        expect(install).toContain("Phaser.Scenes.Events.DESTROY, uninstall")
+        // Lifecycle cleanup behaviour itself is covered in PerformanceMonitor.test.ts (bindLifecycle).
+        expect(install).toContain("dispatcher.bindLifecycle(this.sys.events")
     })
 
     it("keeps the soak session out of rewards, milestones and the run history", () => {
@@ -80,6 +80,33 @@ describe("performance monitor wiring", () => {
             const body = game.slice(game.indexOf(`    ${method}`), game.indexOf(`    ${method}`) + 200)
             expect(body).toContain("if (this.soakSession) return")
         }
+    })
+
+    it("publishes the rehydrated progress to mounted overlays after every create (scene restart)", () => {
+        const game = read("src/game/scenes/Game.ts")
+        const create = game.slice(game.indexOf("    create() {"), game.indexOf("    disposeSceneBindings() {"))
+
+        expect(create.indexOf("this.emitProgress()")).toBeGreaterThan(create.indexOf("this.loadProgress()"))
+        expect(read("src/ui/hooks/usePlayerProgress.ts")).toContain('EventBus.on("load-progress"')
+    })
+
+    it("announces the round outcome before rewards or penalties change the floor", () => {
+        const game = read("src/game/scenes/Game.ts")
+        const finish = game.slice(game.indexOf("    private finishRoundNow() {"), game.indexOf("    finishRound() {"))
+
+        expect(finish.indexOf('ROUND_RESOLVED_EVENT, "victory"')).toBeLessThan(finish.indexOf("this.onFloorDefeated()"))
+        expect(finish.indexOf('ROUND_RESOLVED_EVENT, "defeat"')).toBeLessThan(finish.indexOf("this.onPlayerDefeated()"))
+    })
+
+    it("locks manual run commands while a soak runs", () => {
+        const menu = read("src/ui/DebugMenu/DebugMenu.tsx")
+        const controls = menu.slice(menu.indexOf('component="fieldset"'), menu.indexOf("<DebugPerformance"))
+
+        expect(controls).toContain("disabled={soakRunning}")
+        for (const control of ["resetGame", "resetRound", "<DebugFloor", "<DebugGold", "<DebugCharacter", "<DebugItems"]) {
+            expect(controls).toContain(control)
+        }
+        expect(read("src/game/scenes/Game.ts")).toContain('this.state === "idle" && !this.soakSession')
     })
 
     it("shares the run storage keys with the main menu", () => {

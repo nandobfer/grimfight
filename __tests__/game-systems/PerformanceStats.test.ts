@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { FrameSampleBuffer, fpsFromFrameTime, nearestRank } from "../../src/game/systems/Performance/FrameSampleBuffer"
 import {
     countClockTimers,
@@ -8,7 +10,14 @@ import {
     readHeap,
 } from "../../src/game/systems/Performance/PerformanceMetrics"
 import { analyzeMetricTrend, analyzeResourceTrends, defaultResourceTrendOptions, NOISY_TREND_METRICS } from "../../src/game/systems/Performance/ResourceTrend"
-import { backupRunStorage, restoreRunStorage, RUN_STORAGE_KEYS } from "../../src/game/tools/RunStorage"
+import {
+    areRunStorageWritesSuspended,
+    backupRunStorage,
+    restoreRunStorage,
+    RUN_STORAGE_KEYS,
+    setRunStorageWritesSuspended,
+    writeRunStorage,
+} from "../../src/game/tools/RunStorage"
 
 describe("FrameSampleBuffer", () => {
     it("keeps a fixed capacity and drops the oldest samples", () => {
@@ -174,6 +183,41 @@ describe("RunStorage", () => {
         expect(storage.getItem(present)).toBe("original")
         expect(storage.data.has(absent)).toBe(false)
         expect(storage.getItem("gamerecords")).toBe("history")
+    })
+
+    it("keeps the real save untouched while writes are suspended, even without any cleanup", () => {
+        const [progress] = RUN_STORAGE_KEYS
+        const storage = makeStorage({ [progress]: "original" })
+
+        setRunStorageWritesSuspended(true)
+        try {
+            expect(writeRunStorage(progress, "soak state", storage)).toBe(false)
+            for (const key of RUN_STORAGE_KEYS) writeRunStorage(key, "soak state", storage)
+        } finally {
+            // Simulates the page dying: nothing restores the backup; the next session reads storage as is.
+            setRunStorageWritesSuspended(false)
+        }
+
+        expect(storage.getItem(progress)).toBe("original")
+        expect(storage.data.size).toBe(1)
+        expect(writeRunStorage(progress, "normal play", storage)).toBe(true)
+        expect(storage.getItem(progress)).toBe("normal play")
+        expect(areRunStorageWritesSuspended()).toBe(false)
+    })
+
+    it("routes every run write through the suspendable writer", () => {
+        const sources = ["src/game/scenes/Game.ts", "src/game/creature/character/CharacterStore.ts", "src/game/creature/character/Bench.ts"].map((path) =>
+            readFileSync(join(process.cwd(), path), "utf8")
+        )
+        for (const source of sources) {
+            for (const key of RUN_STORAGE_KEYS) {
+                expect(source).not.toContain(`localStorage.setItem("${key}"`)
+            }
+        }
+        expect(sources.join("\n")).toMatch(/writeRunStorage\("progress"/)
+        expect(sources.join("\n")).toMatch(/writeRunStorage\("characters"/)
+        expect(sources.join("\n")).toMatch(/writeRunStorage\("store"/)
+        expect(sources.join("\n")).toMatch(/writeRunStorage\("bench"/)
     })
 
     it("covers every run key in the backup", () => {

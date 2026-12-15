@@ -44,8 +44,11 @@ export interface PhysicsTimingLike {
 
 export interface PerformanceMonitorHost {
     gameEvents: GameEventsLike
-    /** Phaser TimeStep: `delta` is the last frame time, `actualFps` its smoothed rate. */
-    loop: { delta: number; actualFps: number }
+    /**
+     * Phaser TimeStep. `rawDelta` is the real interval between frames; `delta` is smoothed
+     * (smoothStep replaces spikes with history values) and would hide stutters.
+     */
+    loop: { rawDelta: number; actualFps: number }
     physicsTiming?: PhysicsTimingLike
     collectCounts(): ResourceCounts
     collectTextureSources(): Iterable<TextureSourceSize>
@@ -246,7 +249,7 @@ export class PerformanceMonitor {
             this.renderStart = -1
         }
 
-        this.frameTimes.push(this.host.loop.delta)
+        this.frameTimes.push(this.host.loop.rawDelta)
         if (this.host.physicsTiming) this.physicsTimes.push(this.host.physicsTiming.takeFrameTime())
 
         if (now - this.lastSampleAt < this.options.sampleIntervalMs) return

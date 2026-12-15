@@ -1,10 +1,10 @@
 /**
  * Automated soak script: plays N rounds on a fixed floor with the current
- * composition, alternating forced victories and defeats, and records comparable
+ * composition, steering forced victories and defeats, and records comparable
  * checkpoints for the performance report.
  *
  * Phaser-free: the Game scene is reached through `SoakGamePort`, so the flow
- * (checkpoints, alternation, cleanup, save restore) is unit tested in Node.
+ * (checkpoints, outcome coverage, cleanup, save isolation) is unit tested in Node.
  */
 
 import type { PerformanceSnapshot } from "./PerformanceMetrics"
@@ -14,12 +14,14 @@ import type { RunStorageBackup } from "../../tools/RunStorage"
 
 export type SoakOutcome = "victory" | "defeat"
 
-/** Scene event the Game emits once a round is resolved, after rewards or penalties were applied. */
+export const SOAK_OUTCOMES: readonly SoakOutcome[] = ["victory", "defeat"]
+
+/** Scene event the Game emits when a round's outcome is decided, before rewards or penalties change the floor. */
 export const ROUND_RESOLVED_EVENT = "round-resolved"
 
 export interface SoakConfig {
     rounds: number
-    /** Game time to wait in idle before the idle checkpoint and the round start. */
+    /** Game time to wait in idle (frame window restarted on entry) before the idle checkpoint and the round start. */
     idleSettleMs: number
     /** Game time a round may run before the planned outcome is forced. */
     combatWindowMs: number
@@ -44,10 +46,14 @@ export interface SoakGamePort {
     currentFloor(): number
     backupStorage(): RunStorageBackup
     restoreStorage(backup: RunStorageBackup): void
-    /** Turn the soak session on (milestone prompts, loot and records suppressed). */
+    /**
+     * Turn the soak session on: milestone prompts, loot and records suppressed, and run
+     * storage writes suspended so the real save is never replaced, even if the page dies.
+     */
     beginSession(baseFloor: number): void
-    endSession(): void
-    /** Refill lives and rebuild the base floor so every round starts from the same point. */
+    /** Turn the session off. `resumeWrites` false keeps writes suspended until the scene reloads the save. */
+    endSession(resumeWrites: boolean): void
+    /** Refill lives and rebuild the base floor with a fixed encounter so every round starts from the same point. */
     prepareRound(baseFloor: number): void
     startRound(): void
     /** Kill the losing side through the normal death path. */
@@ -68,28 +74,35 @@ export interface SoakRoundRecord {
     round: number
     planned: SoakOutcome
     outcome: SoakOutcome | null
+    matchedPlan: boolean
     forced: boolean
+    /** Taken after the idle settle; its frame window only contains idle frames. */
     idle: PerformanceSnapshot
     /** Mid-window combat checkpoint; null when the round ended before it. */
     combat: PerformanceSnapshot | null
-    /** Snapshot when the round resolved; its frame window covers the whole fight. */
+    /** Taken when the outcome is decided, before rewards/penalties; its frame window covers the whole fight. */
     roundEnd: PerformanceSnapshot | null
 }
 
-export type SoakStatus = "ready" | "running" | "completed" | "cancelled"
+export type SoakStatus = "ready" | "running" | "completed" | "incomplete" | "cancelled"
+
+export type SoakFinalStatus = Exclude<SoakStatus, "ready" | "running">
 
 export interface SoakReport {
-    reportVersion: 1
-    status: Exclude<SoakStatus, "ready" | "running">
+    reportVersion: 2
+    /** `incomplete`: every round ran but victories and defeats were not both exercised. */
+    status: SoakFinalStatus
+    reason?: string
     startedAt: string
     finishedAt: string
     environment: SoakEnvironment
     config: SoakConfig
     baseFloor: number
-    totals: { rounds: number; victories: number; defeats: number; forced: number }
+    totals: { rounds: number; victories: number; defeats: number; forced: number; unplanned: number }
+    coverage: { missing: SoakOutcome[] }
     rounds: SoakRoundRecord[]
-    trends: { idle: ResourceTrendResult[]; combat: ResourceTrendResult[]; roundEnd: ResourceTrendResult[] }
-    persistentGrowth: { idle: string[]; combat: string[]; roundEnd: string[] }
+    trends: { idle: ResourceTrendResult[]; combat: ResourceTrendResult[]; roundEndVictory: ResourceTrendResult[]; roundEndDefeat: ResourceTrendResult[] }
+    persistentGrowth: { idle: string[]; combat: string[]; roundEndVictory: string[]; roundEndDefeat: string[] }
 }
 
 export interface SoakRunnerState {
@@ -101,6 +114,8 @@ export interface SoakRunnerState {
 }
 
 const READY_STATE: SoakRunnerState = Object.freeze({ status: "ready", round: 0, totalRounds: 0, victories: 0, defeats: 0 })
+
+const INTERRUPTED_REASON = "round interrupted: the game left combat without a result (manual reset or floor change)"
 
 /** Flatten a snapshot into numeric metrics comparable between checkpoints. */
 export function snapshotTrendPoint(snapshot: PerformanceSnapshot): TrendPoint {
@@ -119,8 +134,17 @@ export function snapshotTrendPoint(snapshot: PerformanceSnapshot): TrendPoint {
     return point
 }
 
+/**
+ * Outcome to plan for the next round: the one exercised less so far (alternating on
+ * ties). If fights keep ending early with the same natural result, every following
+ * round keeps asking for the missing one.
+ */
+export function plannedOutcome(victories: number, defeats: number): SoakOutcome {
+    return victories <= defeats ? "victory" : "defeat"
+}
+
 /** In-memory holder for the last report, so it survives the scene restart that ends a soak. */
-class SoakReportStore {
+export class SoakReportStore {
     private report: SoakReport | null = null
     private readonly listeners = new Set<() => void>()
 
@@ -144,7 +168,7 @@ export const soakReportStore = new SoakReportStore()
 export class SoakRunner {
     private readonly port: SoakGamePort
     private readonly trendOptions: ResourceTrendOptions
-    private readonly reportStore: SoakReportStore
+    private readonly reportStore: Pick<SoakReportStore, "set">
     private readonly subscribers = new Set<() => void>()
     private readonly cancels = new Set<() => void>()
 
@@ -158,7 +182,7 @@ export class SoakRunner {
     private startedAt = ""
     private disposed = false
 
-    constructor(port: SoakGamePort, reportStore: SoakReportStore = soakReportStore, trendOptions: ResourceTrendOptions = defaultResourceTrendOptions) {
+    constructor(port: SoakGamePort, reportStore: Pick<SoakReportStore, "set"> = soakReportStore, trendOptions: ResourceTrendOptions = defaultResourceTrendOptions) {
         this.port = port
         this.reportStore = reportStore
         this.trendOptions = trendOptions
@@ -201,9 +225,9 @@ export class SoakRunner {
     }
 
     /** Cancel a running soak: restores the save and reloads the scene. */
-    cancel(): void {
+    cancel(reason = "cancelled by the user"): void {
         if (!this.isRunning) return
-        this.finish("cancelled", true)
+        this.finish("cancelled", true, reason)
     }
 
     /**
@@ -212,19 +236,23 @@ export class SoakRunner {
      */
     dispose(): void {
         if (this.disposed) return
-        if (this.isRunning) this.finish("cancelled", false)
+        if (this.isRunning) this.finish("cancelled", false, "scene shut down during the soak")
         this.disposed = true
         this.subscribers.clear()
     }
 
     private scheduleNextRound() {
         if (this.state.round >= this.config.rounds) {
-            this.finish("completed", true)
+            const missing = this.missingOutcomes()
+            if (missing.length) this.finish("incomplete", true, `no ${missing.join(" or ")} was exercised`)
+            else this.finish("completed", true)
             return
         }
 
         this.schedule(0, () => {
             this.port.prepareRound(this.baseFloor)
+            // The idle checkpoint must only contain idle frames, not the tail of the last fight.
+            this.port.resetFrameWindow()
             this.schedule(this.config.idleSettleMs, () => this.startRound())
         })
     }
@@ -236,30 +264,54 @@ export class SoakRunner {
             return
         }
 
-        const index = this.state.round
-        const planned: SoakOutcome = index % 2 === 0 ? "victory" : "defeat"
-        this.current = { round: index + 1, planned, outcome: null, forced: false, idle: this.port.capture(), combat: null, roundEnd: null }
+        const planned = plannedOutcome(this.state.victories, this.state.defeats)
+        const record: SoakRoundRecord = {
+            round: this.state.round + 1,
+            planned,
+            outcome: null,
+            matchedPlan: false,
+            forced: false,
+            idle: this.port.capture(),
+            combat: null,
+            roundEnd: null,
+        }
+        this.current = record
 
         this.port.resetFrameWindow()
         this.port.startRound()
 
         this.schedule(this.config.combatWindowMs / 2, () => {
-            if (this.current && this.port.isFighting()) this.current.combat = this.port.capture()
+            if (this.current !== record) return
+            if (this.port.isFighting()) record.combat = this.port.capture()
+            else this.checkInterrupted(record)
         })
-        this.schedule(this.config.combatWindowMs, () => this.forcePlannedOutcome())
+        this.schedule(this.config.combatWindowMs, () => this.forcePlannedOutcome(record))
     }
 
-    /** Force the planned outcome; retried while the fight goes on (e.g. a death spawned new units). */
-    private forcePlannedOutcome() {
-        const record = this.current
-        if (!record || !this.port.isFighting()) return
+    /** Force the planned outcome; retried while the same round keeps fighting (e.g. a death spawned new units). */
+    private forcePlannedOutcome(record: SoakRoundRecord) {
+        if (this.current !== record) return
+        if (!this.port.isFighting()) {
+            this.checkInterrupted(record)
+            return
+        }
+
         record.forced = true
         this.port.forceOutcome(record.planned)
 
-        // Only retry for this same round; a resolution may already have started the next one.
         if (this.current !== record) return
-        this.schedule(this.config.combatWindowMs / 2, () => {
-            if (this.current === record) this.forcePlannedOutcome()
+        this.schedule(this.config.combatWindowMs / 2, () => this.forcePlannedOutcome(record))
+    }
+
+    /**
+     * The round left combat but no outcome arrived. A normal ending resolves a moment
+     * after combat stops, so wait one settle window before treating it as an
+     * interruption (manual reset round, floor change) and cancelling with a restore.
+     */
+    private checkInterrupted(record: SoakRoundRecord) {
+        this.schedule(this.config.idleSettleMs, () => {
+            if (this.current !== record || this.port.isFighting()) return
+            this.finish("cancelled", true, INTERRUPTED_REASON)
         })
     }
 
@@ -271,6 +323,7 @@ export class SoakRunner {
         this.cancelScheduled()
 
         record.outcome = outcome
+        record.matchedPlan = outcome === record.planned
         record.roundEnd = this.port.capture()
         this.rounds.push(record)
 
@@ -284,35 +337,46 @@ export class SoakRunner {
         this.scheduleNextRound()
     }
 
-    private finish(status: "completed" | "cancelled", reload: boolean) {
+    private missingOutcomes(): SoakOutcome[] {
+        return SOAK_OUTCOMES.filter((outcome) => !this.rounds.some((round) => round.outcome === outcome))
+    }
+
+    private finish(status: SoakFinalStatus, reload: boolean, reason?: string) {
         this.cancelScheduled()
         this.stopListeningRounds?.()
         this.stopListeningRounds = undefined
         this.current = undefined
-        this.port.endSession()
 
-        this.reportStore.set(this.buildReport(status))
+        this.reportStore.set(this.buildReport(status, reason))
         this.setState({ ...this.state, status })
 
         const backup = this.backup
         this.backup = null
         if (backup) this.port.restoreStorage(backup)
+        // With a reload, writes stay suspended until the scene has rehydrated the restored save.
+        this.port.endSession(!reload)
         if (reload) this.port.reloadScene()
     }
 
-    private buildReport(status: "completed" | "cancelled"): SoakReport {
-        const idlePoints = this.rounds.map((round) => snapshotTrendPoint(round.idle))
-        const combatPoints = this.rounds.flatMap((round) => (round.combat ? [snapshotTrendPoint(round.combat)] : []))
-        const roundEndPoints = this.rounds.flatMap((round) => (round.roundEnd ? [snapshotTrendPoint(round.roundEnd)] : []))
+    private buildReport(status: SoakFinalStatus, reason?: string): SoakReport {
+        const points = (pick: (round: SoakRoundRecord) => PerformanceSnapshot | null, outcome?: SoakOutcome) =>
+            this.rounds.flatMap((round) => {
+                if (outcome && round.outcome !== outcome) return []
+                const snapshot = pick(round)
+                return snapshot ? [snapshotTrendPoint(snapshot)] : []
+            })
 
-        const idle = analyzeResourceTrends(idlePoints, this.trendOptions)
-        const combat = analyzeResourceTrends(combatPoints, this.trendOptions)
-        const roundEnd = analyzeResourceTrends(roundEndPoints, this.trendOptions)
+        const idle = analyzeResourceTrends(points((round) => round.idle), this.trendOptions)
+        const combat = analyzeResourceTrends(points((round) => round.combat), this.trendOptions)
+        // Victory and defeat end with different survivors, so their end checkpoints are compared separately.
+        const roundEndVictory = analyzeResourceTrends(points((round) => round.roundEnd, "victory"), this.trendOptions)
+        const roundEndDefeat = analyzeResourceTrends(points((round) => round.roundEnd, "defeat"), this.trendOptions)
         const flagged = (results: ResourceTrendResult[]) => results.filter((result) => result.persistentGrowth).map((result) => result.metric)
 
         return {
-            reportVersion: 1,
+            reportVersion: 2,
             status,
+            ...(reason ? { reason } : {}),
             startedAt: this.startedAt,
             finishedAt: this.port.isoNow(),
             environment: this.port.environment(),
@@ -323,10 +387,12 @@ export class SoakRunner {
                 victories: this.rounds.filter((round) => round.outcome === "victory").length,
                 defeats: this.rounds.filter((round) => round.outcome === "defeat").length,
                 forced: this.rounds.filter((round) => round.forced).length,
+                unplanned: this.rounds.filter((round) => !round.matchedPlan).length,
             },
+            coverage: { missing: this.missingOutcomes() },
             rounds: this.rounds,
-            trends: { idle, combat, roundEnd },
-            persistentGrowth: { idle: flagged(idle), combat: flagged(combat), roundEnd: flagged(roundEnd) },
+            trends: { idle, combat, roundEndVictory, roundEndDefeat },
+            persistentGrowth: { idle: flagged(idle), combat: flagged(combat), roundEndVictory: flagged(roundEndVictory), roundEndDefeat: flagged(roundEndDefeat) },
         }
     }
 
