@@ -2,6 +2,7 @@ import { Arrow } from "../../objects/Projectile/Arrow"
 import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
+import { LAHERCE_VOLLEY_ARROWS, LAHERCE_VOLLEY_DAMAGE_RATIO, laherceVolleyAngles } from "./LaherceVolley"
 
 export class Archer extends Character {
     baseAttackSpeed = 1
@@ -16,7 +17,8 @@ export class Archer extends Character {
     }
 
     override getAbilityDescription(): string {
-        return `Fires 10 arrows in a cone, each dealing [error.main:${Math.round(this.attackDamage * 0.5)} (50% AD)] damage.`
+        const ratio = Math.round(LAHERCE_VOLLEY_DAMAGE_RATIO * 100)
+        return `Fires ${LAHERCE_VOLLEY_ARROWS} arrows in a cone, each dealing [error.main:${Math.round(this.attackDamage * LAHERCE_VOLLEY_DAMAGE_RATIO)} (${ratio}% AD)] damage.`
     }
 
     override extractAttackingAnimation() {
@@ -45,70 +47,20 @@ export class Archer extends Character {
         if (!this.target) return
 
         this.casting = true
-        const originalAttackDamage = this.attackDamage
 
-        let baseAngle = 0
-        if (this.target) {
-            baseAngle = Phaser.Math.Angle.Between(this.x, this.y, this.target.x, this.target.y)
-        } else {
-            // Default to facing direction if no target
-            switch (this.facing) {
-                case "right":
-                    baseAngle = 0
-                    break
-                case "down":
-                    baseAngle = Math.PI / 2
-                    break
-                case "left":
-                    baseAngle = Math.PI
-                    break
-                case "up":
-                    baseAngle = -Math.PI / 2
-                    break
-            }
-        }
+        const baseAngle = Phaser.Math.Angle.Between(this.x, this.y, this.target.x, this.target.y)
 
-        // Create a wide spread of arrows (60 degrees total spread)
-        const spreadAngle = Math.PI / 3 // 60 degrees in radians
-        const angleStep = spreadAngle / 9 // Divide by 9 to get 10 arrows including edges
+        for (const arrowAngle of laherceVolleyAngles(baseAngle)) {
+            if (!this?.active) break
 
-        for (let i = 0; i < 10; i++) {
-            // Calculate angle for this arrow (-30 to +30 degrees from base angle)
-            const arrowAngle = baseAngle - spreadAngle / 2 + angleStep * i
-
-            if (!this?.active) continue
             const arrow = new Arrow(this.scene, this.x, this.y, this)
-
-            arrow.fire = () => {
-                if (!this.active) return arrow
-
-                arrow.setPosition(this.x, this.y)
-                arrow.setActive(true).setVisible(true)
-                arrow.setRotation(arrowAngle)
-
-                arrow.scene.physics.velocityFromRotation(arrowAngle, arrow.speed, arrow.body.velocity)
-
-                // Clean up if it travels too far
-                arrow.scene.time.addEvent({
-                    delay: 16,
-                    loop: true,
-                    callback: () => {
-                        if (!arrow.active) {
-                            arrow.destroy()
-                        }
-                    },
-                })
-
-                return arrow
-            }
-
             arrow.onHit = (victim: Creature) => {
-                const damage = this.calculateDamage(this.attackDamage * 0.5)
+                const damage = this.calculateDamage(this.attackDamage * LAHERCE_VOLLEY_DAMAGE_RATIO)
                 victim.takeDamage(damage.value, this, "normal", damage.crit, true, this.abilityName)
                 arrow.destroy()
             }
 
-            arrow.fire(this.target)
+            arrow.fireAtAngle(arrowAngle, this.x, this.y)
         }
 
         this.casting = false
