@@ -59,9 +59,56 @@ combate) e ficaram idênticas antes e depois:
 
 A duração não muda, porque a quantidade de quadros e os fps são os mesmos.
 
-A trajetória e as colisões também não mudam: a velocidade, o lançamento comum e o corpo
-físico são os mesmos. O teste `FireAtlases.test.ts` confirma ainda que a hitbox do Fireball
-no mundo e a escala aparente (inclusive a do orbe do Banguela) se mantêm.
+### Disparo controlado: trajetória, corpo e impacto (`controlledShot` em `game-*.json`)
+
+O mesmo disparo foi repetido antes (`main`) e depois, nas mesmas condições:
+- o laço do jogo é suspenso e todas as criaturas ficam paradas;
+- o alvo vai para (300, 260) e os demais inimigos saem da linha de tiro;
+- um `Fireball` real sai de (300, 560) em direção ao alvo;
+- a física Arcade avança um passo fixo por vez (`World.singleStep`), sem depender do FPS.
+
+O script falha nestas situações:
+- o projétil não acerta o alvo esperado;
+- o centro do corpo se afasta 1 px ou mais do sprite em algum eixo;
+- o FireHit do impacto não nasce sobre o alvo;
+- no "depois" (`GF_COMPARE_WITH`), o percurso amostrado, o passo do impacto ou o ponto do impacto diferem do "antes".
+
+| | Antes | Depois |
+|---|---|---|
+| Acertou o alvo esperado | sim | sim |
+| Passo do impacto | 43 | 43 |
+| Ponto do impacto | (300, 280) | (300, 280) |
+| Deslocamento máx. corpo × sprite (x / y) | 0,37 / 0,81 px | 0,37 / 0,81 px |
+| FireHit do impacto: distância ao alvo | 0 px | 0 px |
+| Percurso igual ao "antes" | — | sim (`controlledShotMatchesBefore: true`) |
+
+O deslocamento de 0,37 / 0,81 px vem do próprio Arcade: `Body.center` usa metade do tamanho
+arredondada para baixo, e a hitbox do Fireball tem tamanho fracionário (8,75 × 5,62). Esse
+valor já existe na `main` e não muda.
+
+O teste `FireAtlases.test.ts` confirma ainda que a hitbox do Fireball no mundo e a escala
+aparente (inclusive a do orbe do Banguela) se mantêm.
+
+### Carregamento pelo fluxo normal: `preview-check.mjs`, saída em `preview-dev.json`
+
+Este script não importa nada de `/src`, então roda igual no servidor de desenvolvimento e numa
+prévia ou build de produção publicados. Ele abre o jogo, inicia uma masmorra e exige:
+- uma única requisição 200 para cada PNG e para cada JSON dos 3 atlas;
+- tamanho do PNG igual ao da página declarada no JSON;
+- frames do JSON iguais aos que as animações do manifesto tocam;
+- nenhuma requisição a `particles/fx1`;
+- nenhum erro de página, requisição com falha ou aviso do Phaser de frame ausente ou chave repetida.
+
+Resultado no servidor de desenvolvimento (`preview-dev.json`, `ok: true`):
+
+| Atlas | Página | Frames / esperados |
+|---|---|---|
+| `fx-fireball` | 1096×358 | 41 / 41 |
+| `fx-firehit` | 628×979 | 23 / 23 |
+| `fx-torch` | 418×1528 | 53 / 53 |
+
+A prévia publicada ainda não existe nesta mesa. Quando existir, valide com
+`GF_URL=<url da prévia> GF_LABEL=preview node preview-check.mjs`.
 
 Nas duas execuções não houve:
 - `Frame missing`;
@@ -78,7 +125,7 @@ O único erro de console foi um aviso do React (`keepMounted`), que já existia 
 - Viewport de 1280×900, densidade de pixels 1 e canvas interno de 768×768 (`Scale.FIT`).
 - Nova masmorra no andar 1, com Megumin, Banguela e Megumin adicionados ao time, velocidade de debug 1×.
 - A medição de preparação foi feita depois de 6 s; a de combate, numa janela de 15 s depois de Espaço.
-- Além do lançamento natural, um Fireball (do primeiro aliado vivo contra um inimigo) e um FireHit foram criados com as classes reais.
+- Além do lançamento natural, foi feito o disparo controlado descrito acima. Depois dele, um segundo Fireball é lançado só para aparecer nas capturas.
 
 **Navegador e GPU:** HeadlessChrome com ANGLE/SwiftShader (Vulkan por software). Não há GPU nem limite de monitor real; o `requestAnimationFrame` medido no headless ficou em ~9 Hz.
 
@@ -86,8 +133,8 @@ O único erro de console foi um aviso do React (`keepMounted`), que já existia 
 
 | | Preparação | Combate |
 |---|---|---|
-| Antes (`main`) | 0,42 fps | 0,30 fps |
-| Depois | 0,38 fps | 0,26 fps |
+| Antes (`main`) | 0,20 fps | 0,30 fps |
+| Depois | 0,51 fps | 0,47 fps |
 
 Com renderização por software, esses números não servem para avaliar fluidez e não comparam
 o efeito da tarefa. Servem apenas para registrar o cenário.
@@ -108,7 +155,9 @@ docker run --rm --ipc=host -v <checkout>:/work -v <dir com node_modules/playwrig
   mcr.microsoft.com/playwright:v1.65.1-noble sh /gri24/run-in-docker.sh
 ```
 
-Para o "antes", monte um checkout da `main` em `/work` com `GF_LABEL=before`.
+Para o "antes", monte um checkout da `main` em `/work` com `GF_LABEL=before`. Depois rode o
+"depois" com `-e GF_COMPARE_WITH=/out/game-before.json`, para comparar o disparo controlado.
 
-A prévia do Opex (build de produção) não foi conferida nesta etapa. `game-check.mjs` importa
-módulos pelo servidor de desenvolvimento e serve só para o dev.
+Com `-e GF_SCRIPT=preview-check.mjs`, o mesmo contêiner roda a verificação pelo fluxo normal.
+Para uma prévia publicada, rode `preview-check.mjs` com `GF_URL` apontando para ela.
+`game-check.mjs` importa módulos pelo servidor de desenvolvimento e serve só para o dev.

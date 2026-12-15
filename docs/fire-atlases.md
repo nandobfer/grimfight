@@ -67,3 +67,8 @@ For every sequence in `FIRE_SEQUENCES`:
 - `docs/evidence/gri-24/game-check.mjs` (Playwright, see `run-in-docker.sh`): loads the game,
   fails on missing frames, duplicated keys, failed requests or legacy per-frame keys, and
   records live sprite sizes/origins/hitboxes, the texture inventory and the performance monitor.
+  Its controlled shot (fixed start and target, fixed physics steps) must hit the expected target,
+  keep the body on the sprite and, with `GF_COMPARE_WITH`, match the run recorded before the change.
+- `docs/evidence/gri-24/preview-check.mjs`: normal game flow only (no `/src` imports), for the dev
+  server or a published preview: each atlas PNG/JSON served once, page size and frame names as in
+  the manifest, no request to the original frames, no load errors or duplicated keys.

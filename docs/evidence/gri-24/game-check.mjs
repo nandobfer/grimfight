@@ -8,7 +8,7 @@
 // Works against the code before (per-image textures) and after (atlases): fire sprites are
 // recognised by texture key in both layouts. Requires the `playwright` package.
 import { chromium } from "playwright"
-import { mkdirSync, writeFileSync } from "node:fs"
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -191,19 +191,84 @@ await page.evaluate(() => window.__gri24Game.scene.getScene("Game").performanceM
 await page.keyboard.press("Space")
 await page.waitForFunction(() => window.__gri24Game.scene.getScene("Game").state === "fighting", null, { timeout: 60000 })
 
-// Software rendering can be too slow for a natural cast inside the window: also launch one
-// Fireball from a player unit at an enemy and spawn one FireHit, through the real classes.
-evidence.forcedSpawn = await page.evaluate(async () => {
-    const scene = window.__gri24Game.scene.getScene("Game")
+// Controlled shot, identical before and after: the game loop is put to sleep, every creature
+// is frozen, the target is moved to a fixed point and the other enemies off the line, and one
+// real Fireball is fired from a fixed start. Arcade physics is advanced one fixed step at a
+// time (World.singleStep), so the result does not depend on the frame rate. Records the path,
+// the body centre relative to the sprite on every step, the creature actually hit, and the
+// FireHit spawned by that impact.
+evidence.controlledShot = await page.evaluate(async (shot) => {
+    const game = window.__gri24Game
+    const scene = game.scene.getScene("Game")
     const { Fireball } = await import("/src/game/objects/Projectile/Fireball.ts")
+    if (scene.state !== "fighting") return { error: `state ${scene.state}` }
     const shooter = scene.playerTeam.getChildren().find((creature) => creature.active)
-    const target = shooter?.getEnemyTeam().getChildren().find((creature) => creature.active)
-    if (!shooter || !target) return { fireball: false, fireHit: false }
-    new Fireball(scene, shooter.x, shooter.y, shooter).fire(target)
-    const camera = scene.cameras.main
-    scene.onHitFx("fire", camera.width / 2, camera.height / 2)
-    return { fireball: true, fireHit: true }
-})
+    const enemies = shooter?.getEnemyTeam().getChildren().filter((creature) => creature.active) ?? []
+    const target = enemies[0]
+    if (!shooter || !target) return { error: "no shooter or target" }
+
+    game.loop.sleep()
+    const place = (creature, x, y) => {
+        creature.setPosition(x, y)
+        creature.body?.reset(x, y)
+        creature.body?.setVelocity(0, 0)
+    }
+    for (const creature of [...scene.playerTeam.getChildren(), ...enemies]) creature.body?.setVelocity(0, 0)
+    place(target, shot.target.x, shot.target.y)
+    enemies.slice(1).forEach((enemy, index) => place(enemy, shot.parking.x - index * 40, shot.parking.y))
+
+    const fireball = new Fireball(scene, shot.start.x, shot.start.y, shooter)
+    let hit = null
+    let step = 0
+    const originalOnHit = fireball.onHit.bind(fireball)
+    fireball.onHit = (creature) => {
+        hit = { targetIsExpected: creature === target, step, x: Math.round(fireball.x * 100) / 100, y: Math.round(fireball.y * 100) / 100 }
+        originalOnHit(creature)
+    }
+    fireball.fire(target, shot.start.x, shot.start.y)
+
+    const path = []
+    let maxBodyOffset = 0
+    let maxBodyOffsetX = 0
+    let maxBodyOffsetY = 0
+    const round = (value) => Math.round(value * 100) / 100
+    for (step = 1; step <= shot.maxSteps && !hit && fireball.active; step++) {
+        scene.physics.world.singleStep()
+        if (!fireball.body || hit) break
+        const offset = Math.hypot(fireball.body.center.x - fireball.x, fireball.body.center.y - fireball.y)
+        maxBodyOffset = Math.max(maxBodyOffset, offset)
+        maxBodyOffsetX = Math.max(maxBodyOffsetX, Math.abs(fireball.body.center.x - fireball.x))
+        maxBodyOffsetY = Math.max(maxBodyOffsetY, Math.abs(fireball.body.center.y - fireball.y))
+        if (step % 5 === 1) path.push({ step, x: round(fireball.x), y: round(fireball.y), bodyOffset: round(offset) })
+    }
+
+    const fireHits = []
+    const visit = (object) => {
+        if (object?.list) object.list.forEach(visit)
+        if (object?.texture && /firehit|fx-firehit/.test(object.texture.key) && object.active) fireHits.push(object)
+    }
+    scene.children.list.forEach(visit)
+    const impactFx = fireHits.map((fx) => ({ x: round(fx.x), y: round(fx.y), distanceToTarget: round(Math.hypot(fx.x - target.x, fx.y - target.y)) }))
+    const result = {
+        start: shot.start,
+        target: { x: round(target.x), y: round(target.y), bodyWidth: round(target.body.width), bodyHeight: round(target.body.height) },
+        hit,
+        steps: hit?.step ?? null,
+        maxBodyOffsetPx: round(maxBodyOffset),
+        // Arcade Body.center uses integer half sizes (Math.floor), so a fractional hitbox sits
+        // up to <1 px off the sprite centre on each axis by construction
+        maxBodyOffsetXPx: round(maxBodyOffsetX),
+        maxBodyOffsetYPx: round(maxBodyOffsetY),
+        path,
+        impactFx,
+    }
+    game.loop.wake()
+
+    // one more Fireball, unchecked, only so the combat screenshots show a projectile in flight
+    if (shooter.active && target.active) new Fireball(scene, shot.start.x, shot.start.y, shooter).fire(target, shot.start.x, shot.start.y)
+    return result
+}, { start: { x: 300, y: 560 }, target: { x: 300, y: 260 }, parking: { x: 640, y: 640 }, maxSteps: 600 })
+log("controlled shot", JSON.stringify({ ...evidence.controlledShot, path: undefined }))
 
 const seen = new Map()
 const combatShots = []
@@ -229,10 +294,27 @@ evidence.combatShots = combatShots
 evidence.kindsSeenInCombat = [...new Set(evidence.combatSprites.map((sprite) => sprite.kind))]
 log("combat", JSON.stringify(evidence.combatMonitor), "kinds", evidence.kindsSeenInCombat.join(","))
 
+const shot = evidence.controlledShot ?? {}
+evidence.controlledShotOk =
+    !shot.error &&
+    shot.hit?.targetIsExpected === true &&
+    shot.maxBodyOffsetXPx < 1 &&
+    shot.maxBodyOffsetYPx < 1 &&
+    shot.impactFx?.some((fx) => fx.distanceToTarget <= 1) === true
+
+// Optional: the same controlled shot recorded on the code before the change must match.
+if (process.env.GF_COMPARE_WITH) {
+    const before = JSON.parse(readFileSync(process.env.GF_COMPARE_WITH, "utf8")).controlledShot
+    evidence.controlledShotMatchesBefore =
+        !!before && JSON.stringify(before.path) === JSON.stringify(shot.path) && before.steps === shot.steps && JSON.stringify(before.hit) === JSON.stringify(shot.hit)
+}
+
 evidence.problems = problems
 evidence.otherConsoleErrors = [...new Set(otherConsoleErrors)]
 evidence.ok =
     problems.length === 0 &&
+    evidence.controlledShotOk &&
+    evidence.controlledShotMatchesBefore !== false &&
     (LABEL === "before" || (evidence.inventory.legacyKeys === 0 && evidence.inventory.atlasKeys.length === 3)) &&
     evidence.kindsSeenInCombat.includes("fireball") &&
     evidence.kindsSeenInCombat.includes("fireHit") &&

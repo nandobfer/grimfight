@@ -1,24 +1,24 @@
 {
   "label": "after",
   "url": "http://127.0.0.1:7155/",
-  "startedAt": "2026-12-15T22:39:35.965Z",
+  "startedAt": "2026-12-15T23:13:25.452Z",
   "speed": 1,
   "viewport": "1280x900",
   "deviceScaleFactor": 1,
   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "screenRefresh": 9,
+  "screenRefresh": 11.5,
   "inventory": {
     "textureKeys": 303,
     "allTexturesBytes": 590535612,
     "legacyKeys": 0,
     "atlasKeys": [
       {
-        "key": "fx-fireball",
+        "key": "fx-torch",
         "sources": [
-          "1096x358"
+          "418x1528"
         ],
-        "frames": 41
+        "frames": 53
       },
       {
         "key": "fx-firehit",
@@ -28,11 +28,11 @@
         "frames": 23
       },
       {
-        "key": "fx-torch",
+        "key": "fx-fireball",
         "sources": [
-          "418x1528"
+          "1096x358"
         ],
-        "frames": 53
+        "frames": 41
       }
     ],
     "sequences": {
@@ -104,27 +104,108 @@
   "idleMonitor": {
     "state": "idle",
     "speed": 1,
-    "fps": 0.38,
-    "loopFps": 1.2,
-    "frameAvgMs": 2633.23,
-    "frameP95Ms": 3616.5,
-    "frameP99Ms": 3616.5,
+    "fps": 0.51,
+    "loopFps": 2.16,
+    "frameAvgMs": 1961.03,
+    "frameP95Ms": 2583.2,
+    "frameP99Ms": 2583.2,
     "samples": 3,
     "texturesRgbaMiB": 563.19
   },
-  "forcedSpawn": {
-    "fireball": true,
-    "fireHit": true
+  "controlledShot": {
+    "start": {
+      "x": 300,
+      "y": 560
+    },
+    "target": {
+      "x": 300,
+      "y": 260,
+      "bodyWidth": 64,
+      "bodyHeight": 64
+    },
+    "hit": {
+      "targetIsExpected": true,
+      "step": 43,
+      "x": 300,
+      "y": 280
+    },
+    "steps": 43,
+    "maxBodyOffsetPx": 0.89,
+    "maxBodyOffsetXPx": 0.37,
+    "maxBodyOffsetYPx": 0.81,
+    "path": [
+      {
+        "step": 1,
+        "x": 300,
+        "y": 553.33,
+        "bodyOffset": 0.89
+      },
+      {
+        "step": 6,
+        "x": 300,
+        "y": 520,
+        "bodyOffset": 0.89
+      },
+      {
+        "step": 11,
+        "x": 300,
+        "y": 486.67,
+        "bodyOffset": 0.89
+      },
+      {
+        "step": 16,
+        "x": 300,
+        "y": 453.33,
+        "bodyOffset": 0.89
+      },
+      {
+        "step": 21,
+        "x": 300,
+        "y": 420,
+        "bodyOffset": 0.89
+      },
+      {
+        "step": 26,
+        "x": 300,
+        "y": 386.67,
+        "bodyOffset": 0.89
+      },
+      {
+        "step": 31,
+        "x": 300,
+        "y": 353.33,
+        "bodyOffset": 0.89
+      },
+      {
+        "step": 36,
+        "x": 300,
+        "y": 320,
+        "bodyOffset": 0.89
+      },
+      {
+        "step": 41,
+        "x": 300,
+        "y": 286.67,
+        "bodyOffset": 0.89
+      }
+    ],
+    "impactFx": [
+      {
+        "x": 300,
+        "y": 260,
+        "distanceToTarget": 0
+      }
+    ]
   },
   "combatMonitor": {
     "state": "fighting",
     "speed": 1,
-    "fps": 0.26,
-    "loopFps": 1,
-    "frameAvgMs": 3773.76,
-    "frameP95Ms": 5599.7,
-    "frameP99Ms": 5799.8,
-    "samples": 23,
+    "fps": 0.47,
+    "loopFps": 1.04,
+    "frameAvgMs": 2132.87,
+    "frameP95Ms": 3599.8,
+    "frameP99Ms": 3599.8,
+    "samples": 12,
     "texturesRgbaMiB": 563.19
   },
   "combatSprites": [
@@ -180,6 +261,8 @@
     "fireHit",
     "fireball"
   ],
+  "controlledShotOk": true,
+  "controlledShotMatchesBefore": true,
   "problems": [],
   "otherConsoleErrors": [
     "React does not recognize the `%s` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `%s` instead. If you accidentally passed it from"

@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { FIRE_SEQUENCE_LIST, FIRE_SEQUENCES, fireFrameNames, fireGeneratedSize, fireSpriteScale, type FireSequence } from "../../src/game/fx/FireTextures"
 import { FIRE_TEXTURE_BUDGET_BYTES, framesRgbaBytes, pagesRgbaBytes, withinFireBudget } from "../../scripts/fire-atlas/budget"
 import { packAtlas, packingProblems, packShelves, type PackItem } from "../../scripts/fire-atlas/pack"
-import { alphaBounds, blitRgba, cropRgba, trimRect } from "../../scripts/fire-atlas/trim"
+import { alphaBounds, blitRgba, cropRgba, frameDedupeKey, trimRect } from "../../scripts/fire-atlas/trim"
 
 const root = process.cwd()
 
@@ -164,6 +164,28 @@ describe("fire atlas packing and trimming", () => {
     it("fails when the frames do not fit the page limit", () => {
         expect(() => packAtlas(items, { padding: 2, maxSize: 30 })).toThrow()
         expect(() => packAtlas([], { padding: 2, maxSize: 30 })).toThrow()
+    })
+
+    it("deduplicates only frames with the same pixels and the same dimensions", () => {
+        const twoPixels = new Uint8Array([255, 0, 0, 255, 0, 255, 0, 255])
+        const tall = frameDedupeKey({ width: 1, height: 2 }, twoPixels)
+        const wide = frameDedupeKey({ width: 2, height: 1 }, twoPixels)
+
+        expect(tall).not.toBe(wide)
+        expect(frameDedupeKey({ width: 1, height: 2 }, new Uint8Array(twoPixels))).toBe(tall)
+        expect(frameDedupeKey({ width: 1, height: 2 }, new Uint8Array([0, 0, 255, 255, 0, 255, 0, 255]))).not.toBe(tall)
+    })
+
+    it("atlas frames sharing a page rectangle have the same trimmed size", () => {
+        for (const sequence of FIRE_SEQUENCE_LIST) {
+            const sizes = new Map<string, string>()
+            for (const entry of Object.values(readAtlas(sequence).frames)) {
+                const position = `${entry.frame.x},${entry.frame.y}`
+                const size = `${entry.frame.w}x${entry.frame.h}`
+                expect(sizes.get(position) ?? size).toBe(size)
+                sizes.set(position, size)
+            }
+        }
     })
 
     it("trims to the alpha bounds and keeps one transparent pixel for empty frames", () => {

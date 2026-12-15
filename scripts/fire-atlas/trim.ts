@@ -1,4 +1,5 @@
 /** Transparent-border trimming on raw RGBA buffers. Pure: no image library involved. */
+import { createHash } from "node:crypto"
 
 export interface Rect {
     x: number
@@ -44,6 +45,14 @@ export function cropRgba(data: Uint8Array, width: number, rect: Rect): Uint8Arra
         out.set(data.subarray(start, start + rect.width * 4), row * rect.width * 4)
     }
     return out
+}
+
+/**
+ * Identity of a trimmed frame for deduplication: its size and its pixels. Equal bytes with
+ * different dimensions (a 1x2 and a 2x1 crop of the same two pixels) are different frames.
+ */
+export function frameDedupeKey(rect: Pick<Rect, "width" | "height">, pixels: Uint8Array): string {
+    return `${rect.width}x${rect.height}:${createHash("sha1").update(pixels).digest("hex")}`
 }
 
 /** Writes a raw RGBA block into a page buffer at (x, y). */

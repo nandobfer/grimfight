@@ -9,7 +9,6 @@
  * identical frames and packs them into one page per sequence. Fails when the pages
  * reach the RGBA budget. Node 24+ runs this TypeScript directly.
  */
-import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -23,7 +22,7 @@ import {
 } from "../src/game/fx/FireTextures.ts"
 import { FIRE_TEXTURE_BUDGET_BYTES, framesRgbaBytes, pagesRgbaBytes, toMiB, withinFireBudget } from "./fire-atlas/budget.ts"
 import { packAtlas, packingProblems, type PackItem } from "./fire-atlas/pack.ts"
-import { blitRgba, cropRgba, trimRect, type Rect } from "./fire-atlas/trim.ts"
+import { blitRgba, cropRgba, frameDedupeKey, trimRect, type Rect } from "./fire-atlas/trim.ts"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const PUBLIC_ASSETS = join(ROOT, "public/assets")
@@ -95,7 +94,7 @@ async function buildAtlas(sequence: FireSequence): Promise<BuiltAtlas> {
         const pixels = await loadFrame(sequence, index)
         const trim = trimRect(pixels, size.width, size.height)
         const cropped = cropRgba(pixels, size.width, trim)
-        const hash = createHash("sha1").update(cropped).digest("hex")
+        const hash = frameDedupeKey(trim, cropped)
         if (!unique.has(hash)) unique.set(hash, { item: { id: hash, width: trim.width, height: trim.height }, pixels: cropped })
         frames.push({ name: fireFrameName(sequence, index), trim, hash })
     }

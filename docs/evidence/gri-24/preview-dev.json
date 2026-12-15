@@ -1,0 +1,46 @@
+{
+  "label": "dev",
+  "url": "http://127.0.0.1:7155/",
+  "checkedAt": "2026-12-15T23:16:40.042Z",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+  "pages": [
+    {
+      "texture": "fx-fireball",
+      "png": "particles/fire/fireball.png",
+      "json": "particles/fire/fireball.json",
+      "pngRequests": 1,
+      "jsonRequests": 1,
+      "page": "1096x358",
+      "pageMatchesJson": true,
+      "expectedFrames": 41,
+      "frames": 41,
+      "framesMatch": true
+    },
+    {
+      "texture": "fx-firehit",
+      "png": "particles/fire/firehit.png",
+      "json": "particles/fire/firehit.json",
+      "pngRequests": 1,
+      "jsonRequests": 1,
+      "page": "628x979",
+      "pageMatchesJson": true,
+      "expectedFrames": 23,
+      "frames": 23,
+      "framesMatch": true
+    },
+    {
+      "texture": "fx-torch",
+      "png": "particles/fire/torch.png",
+      "json": "particles/fire/torch.json",
+      "pngRequests": 1,
+      "jsonRequests": 1,
+      "page": "418x1528",
+      "pageMatchesJson": true,
+      "expectedFrames": 53,
+      "frames": 53,
+      "framesMatch": true
+    }
+  ],
+  "problems": [],
+  "ok": true
+}
