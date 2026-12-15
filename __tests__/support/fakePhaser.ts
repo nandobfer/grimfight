@@ -63,6 +63,14 @@ export class FakeEmitter {
     listenerCount(event: string) {
         return this.listenersMap.get(event)?.length ?? 0
     }
+
+    listeners(event: string) {
+        return (this.listenersMap.get(event) ?? []).map((listener) => listener.fn)
+    }
+
+    eventNames() {
+        return [...this.listenersMap.entries()].filter(([, list]) => list.length > 0).map(([event]) => event)
+    }
 }
 
 export class FakeSprite extends FakeEmitter {
@@ -351,6 +359,11 @@ export class FakeScene {
     }
 
     readonly grid = { worldToCell: () => undefined }
+
+    /** Mirrors Game.scheduleRoundCall for units that schedule combat callbacks on their scene. */
+    scheduleRoundCall(delayMs: number, callback: () => void) {
+        return this.time.delayedCall(delayMs, callback)
+    }
 
     readonly physics = {
         world: this.world,

@@ -248,9 +248,16 @@ export class Game extends Scene {
         // Overlay components stay mounted across a scene restart; push the rehydrated progress to them.
         this.emitProgress()
 
-        // clean up listeners on shutdown so hot-reloads or scene restarts don't leak
-        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.disposeSceneBindings())
-        this.events.once(Phaser.Scenes.Events.DESTROY, () => this.disposeSceneBindings())
+        // Clean up listeners on shutdown or destroy, whichever comes first, so hot-reloads or
+        // scene restarts don't leak. Both subscriptions go together: a restart must not leave
+        // the unused one behind and stack another on the next create.
+        const sceneLifecycle = new Lifetime()
+        const disposeOnSceneEnd = () => {
+            sceneLifecycle.dispose()
+            this.disposeSceneBindings()
+        }
+        sceneLifecycle.once(this.events, Phaser.Scenes.Events.SHUTDOWN, disposeOnSceneEnd)
+        sceneLifecycle.once(this.events, Phaser.Scenes.Events.DESTROY, disposeOnSceneEnd)
     }
 
     disposeSceneBindings() {
@@ -398,7 +405,7 @@ export class Game extends Scene {
     }
 
     private createGraphicsQuality() {
-        const webgl = this.sys.game.renderer?.type === Phaser.WEBGL
+        const webgl = this.sys.game?.renderer?.type === Phaser.WEBGL
         this.graphicsQuality = new GraphicsQualityController<Phaser.GameObjects.Light>({
             capabilities: { webgl },
             bus: EventBus,
@@ -1004,12 +1011,14 @@ export class Game extends Scene {
 
         this.resetProgress()
         this.clearFloor()
+        // Teardown of the finished run (item sprites...) before the new floor exists, so
+        // nothing created for the next run reacts to the previous run's end.
+        this.events.emit("gameover")
         this.buildFloor()
         this.playerTeam.bench.clear()
         this.playerTeam.store.shuffle()
 
         EventBus.emit("gameover")
-        this.events.emit("gameover")
     }
 
     saveRecord() {

@@ -5,6 +5,7 @@ import { DamageType } from "../../ui/DamageNumbers"
 import { Game } from "../../scenes/Game"
 import { Monster } from "./Monster"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
+import { SlimeSplitDecision, evaluateSlimeSplit } from "./SlimeSplitPolicy"
 
 export const slimeSplitHealthThreshold = 0.5
 const slimeMinimumDisplaySize = 16
@@ -12,6 +13,24 @@ const slimeBaseFrameSize = 64
 const slimeGrowthPixelsPerCast = 16
 const slimeBloomHealApRatio = 1.5
 const slimeSplitSplashDurationMs = 1000
+const slimeGrowthScalePerCast = slimeGrowthPixelsPerCast / slimeBaseFrameSize
+
+/** Encounter stats a split clone inherits from its parent (boss flag, aura and CR are not inherited). */
+const slimeInheritedBaseStats = [
+    "baseAttackSpeed",
+    "baseAttackDamage",
+    "baseAbilityPower",
+    "baseAttackRange",
+    "baseMaxMana",
+    "baseManaPerSecond",
+    "baseManaPerAttack",
+    "baseManaOnHit",
+    "baseArmor",
+    "baseSpeed",
+    "baseCritChance",
+    "baseCritDamageMultiplier",
+    "baseLifesteal",
+] as const
 
 function getDirectionalOffset(direction: Direction): { x: number; y: number } {
     if (direction === "left") return { x: -1, y: 0 }
@@ -83,6 +102,9 @@ export class Slime extends Monster {
         abilityName: "Ooze Bloom",
     }
 
+    /** 0 for the encounter Slime; both halves of a split move to the next generation. */
+    splitGeneration = 0
+
     private isSplitting = false
     private splitSplashTimer?: Phaser.Time.TimerEvent
     private originalBaseScale?: number
@@ -100,7 +122,8 @@ export class Slime extends Monster {
         const result = super.takeDamage(damage, attacker, type, crit, emit, source)
 
         if (this.active && wasAboveSplitThreshold && this.health > 0 && this.health <= this.maxHealth * slimeSplitHealthThreshold) {
-            this.trySplit()
+            const decision = this.evaluateSplit(this.baseScale)
+            if (decision?.allowed) this.split(decision.nextGeneration)
         }
 
         return result
@@ -125,6 +148,7 @@ export class Slime extends Monster {
         this.canBeTargeted = true
 
         if (!this.isClone) {
+            this.splitGeneration = 0
             this.originalBaseScale ??= this.baseScale
             this.originalBaseMaxHealth ??= this.baseMaxHealth
             this.baseScale = this.originalBaseScale
@@ -134,38 +158,65 @@ export class Slime extends Monster {
         super.reset()
     }
 
+    /**
+     * Ooze Bloom: grows, heals and splits while the lineage may still split; once the
+     * split is refused (generation limit, clone cap or size) it only heals.
+     */
     override castAbility(): boolean {
-        this.growAndHeal()
-        this.trySplit()
+        // a lethal hit can still fill the mana of the victim (on-hit mana comes after the damage)
+        if (!this.active) return false
+
+        const decision = this.evaluateSplit(this.baseScale + slimeGrowthScalePerCast)
+
+        if (decision?.allowed) this.grow()
+        this.heal(this.abilityPower * slimeBloomHealApRatio, { healer: this, source: this.abilityName })
+        if (decision?.allowed) this.split(decision.nextGeneration)
+
         return true
     }
 
-    private growAndHeal(): void {
-        this.baseScale += slimeGrowthPixelsPerCast / slimeBaseFrameSize
+    private grow(): void {
+        this.baseScale += slimeGrowthScalePerCast
         this.setScale(this.baseScale)
         this.items.forEach((item) => item.syncPosition(this))
-        this.heal(this.abilityPower * slimeBloomHealApRatio, { healer: this, source: this.abilityName })
     }
 
-    private trySplit(): void {
-        if (this.isSplitting || !this.team) return
+    /** Single gate for every split, evaluated before any clone is created; undefined when the Slime cannot split right now. */
+    private evaluateSplit(scaleAtSplit: number): SlimeSplitDecision | undefined {
+        if (this.isSplitting || !this.team || !this.active || this.scene.state !== "fighting") return undefined
 
-        const currentDisplaySize = slimeBaseFrameSize * this.baseScale
-        if (currentDisplaySize <= slimeMinimumDisplaySize) return
+        return evaluateSlimeSplit({
+            generation: this.splitGeneration,
+            activeClones: this.countActiveSplitClones(),
+            displaySize: slimeBaseFrameSize * scaleAtSplit,
+            minimumDisplaySize: slimeMinimumDisplaySize,
+        })
+    }
 
+    private countActiveSplitClones(): number {
+        let count = 0
+        for (const creature of this.team.getChildren()) {
+            if (creature instanceof Slime && creature.isClone && creature.active) count++
+        }
+        return count
+    }
+
+    private split(nextGeneration: number): void {
         const splitHealth = Math.max(1, this.health)
         const splitScale = this.baseScale / 2
         const clone = new Slime(this.scene)
         const position = this.randomPointAround()
         clone.isClone = true
+        clone.inheritEncounterStatsFrom(this)
         this.team.add(clone)
-        clone.reset()
 
         this.copyItemsTo(clone)
+        // same stat pipeline the parent went through at round start: base, items, augments, auras
+        clone.refreshStats()
+        this.splitGeneration = nextGeneration
+        clone.splitGeneration = nextGeneration
         this.applySplitStats(splitHealth, splitScale)
         clone.applySplitStats(splitHealth, splitScale)
-        clone.applyAuras()
-        clone.applyAugments()
         clone.teleportTo(position.x, position.y)
         clone.boardX = this.boardX
         clone.boardY = this.boardY
@@ -174,6 +225,12 @@ export class Slime extends Monster {
 
         this.enterSplitSplashState()
         clone.enterSplitSplashState()
+    }
+
+    private inheritEncounterStatsFrom(parent: Slime): void {
+        for (const stat of slimeInheritedBaseStats) {
+            this[stat] = parent[stat]
+        }
     }
 
     private applySplitStats(splitHealth: number, splitScale: number): void {

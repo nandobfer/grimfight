@@ -22,10 +22,7 @@ export class Dragonclaw extends Item {
 
         const factor = creature instanceof Character ? 0.05 : 0.03
 
-        const previousHandler = creature.timeEvents[`dragonclaw_${this.id}`]
-        if (previousHandler) {
-            this.scene.time.removeEvent(previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const regenLife = () => {
             if (this.scene.state !== "fighting") return
@@ -33,16 +30,7 @@ export class Dragonclaw extends Item {
             
         }
 
-        creature.timeEvents[`dragonclaw_${this.id}`] = this.scene.time.addEvent({ callback: regenLife, loop: true, delay: 2000 })
 
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.timeEvents[`dragonclaw_${this.id}`]
-        if (handler) {
-            this.scene.time.removeEvent(handler)
-            delete creature.timeEvents[`dragonclaw_${this.id}`]
-        }
+        scope.addTimer(this.scene.time.addEvent({ callback: regenLife, loop: true, delay: 2000 }))
     }
 }

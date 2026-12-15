@@ -24,11 +24,12 @@ export function collectGameCounts(scene: Game): ResourceCounts {
     const sceneEvents = scene.sys.events
 
     let creatureObjects = 0
+    let creatureListeners = 0
+    let modifierScopes = 0
     let postFxObjects = 0
     let particleEmitters = 0
     let aliveParticles = 0
     for (const child of displayList) {
-        if (child instanceof Creature) creatureObjects += 1
         // post FX (glow) live as post pipelines of the object; the FX `list` only holds pre FX
         const postPipelines = (child as { postPipelines?: unknown[] }).postPipelines
         if (postPipelines && postPipelines.length > 0) postFxObjects += 1
@@ -37,6 +38,10 @@ export function collectGameCounts(scene: Game): ResourceCounts {
             particleEmitters += 1
             aliveParticles += emitter.getAliveParticleCount()
         }
+        if (!(child instanceof Creature)) continue
+        creatureObjects += 1
+        creatureListeners += countEmitterListeners(child)
+        modifierScopes += child.resourceScopes.size
     }
 
     const playerCreatures = safeCount(() => scene.playerTeam.getChildren(true, true).length, "player team not ready")
@@ -57,6 +62,9 @@ export function collectGameCounts(scene: Game): ResourceCounts {
         updateListeners: measured(sceneEvents.listenerCount("update")),
         postUpdateListeners: measured(sceneEvents.listenerCount("postupdate")),
         eventBusListeners: measured(countEmitterListeners(EventBus)),
+        sceneEventListeners: measured(countEmitterListeners(sceneEvents)),
+        creatureListeners: measured(creatureListeners, "listeners on Creature objects of the display list"),
+        modifierScopes: measured(modifierScopes, "item, trait and aura resource scopes held by those creatures"),
         lights: safeCount(() => scene.lights.getLightCount(), "lights plugin not available"),
         dynamicLights: scene.graphicsQuality
             ? measured(scene.graphicsQuality.lightBudget.inUse, "FX/projectile lights within the graphics preset budget")

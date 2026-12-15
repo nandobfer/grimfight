@@ -19,10 +19,7 @@ export class GoldCollector extends Item {
         creature.addStatValue("attackDamage", 40)
         creature.addStatValue("critChance", 40)
 
-        const previousHandler = creature.eventHandlers[`goldcollector_${this.id}`]
-        if (previousHandler) {
-            creature.off("dealt-damage", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const onDamageDealt = (victim: Creature) => {
             if (victim.health / victim.maxHealth <= 0.1) {
@@ -30,17 +27,7 @@ export class GoldCollector extends Item {
             }
          }
 
-        creature.eventHandlers[`goldcollector_${this.id}`] = onDamageDealt
 
-        creature.on("dealt-damage", onDamageDealt)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`goldcollector_${this.id}`]
-        if (handler) {
-            creature.off("dealt-damage", handler)
-            delete creature.eventHandlers[`goldcollector_${this.id}`]
-        }
+        scope.on(creature, "dealt-damage", onDamageDealt)
     }
 }

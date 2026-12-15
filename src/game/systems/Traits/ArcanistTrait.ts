@@ -25,10 +25,7 @@ export class ArcanistTrait extends Trait {
         const values = this.stages.get(this.activeStage)
         if (!values) return
 
-        const previousHandler = character.timeEvents.arcanistTrait
-        if (previousHandler) {
-            character.scene.time.removeEvent(previousHandler)
-        }
+        const scope = this.modifierScope(character)
 
         const buff = () => {
             if (character.scene.state === "fighting") {
@@ -36,16 +33,7 @@ export class ArcanistTrait extends Trait {
             }
         }
 
-        character.timeEvents.arcanistTrait = character.scene.time.addEvent({ callback: buff, loop: true, delay: values.delay })
 
-        this.cleanupOnDestroy(character)
-    }
-
-    override cleanup(character: Character): void {
-        const handler = character.timeEvents.arcanistTrait
-        if (handler) {
-            character.scene.time.removeEvent(handler)
-            delete character.timeEvents.arcanistTrait
-        }
+        scope.addTimer(character.scene.time.addEvent({ callback: buff, loop: true, delay: values.delay }))
     }
 }

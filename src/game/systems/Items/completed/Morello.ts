@@ -25,10 +25,7 @@ export class Morello extends Item {
         creature.maxHealth += creature.baseMaxHealth * 0.1
         creature.health += creature.baseMaxHealth * 0.1
 
-        const previousHandler = creature.eventHandlers[`morello_${this.id}`]
-        if (previousHandler) {
-            creature.off("dealt-damage", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const applyBurn = (victim: Creature) => {
             const burn = this.burns.get(victim)
@@ -50,17 +47,7 @@ export class Morello extends Item {
             }
         }
 
-        creature.eventHandlers[`morello_${this.id}`] = applyBurn
 
-        creature.on("dealt-damage", applyBurn)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`morello_${this.id}`]
-        if (handler) {
-            creature.off("dealt-damage", handler)
-            delete creature.eventHandlers[`morello_${this.id}`]
-        }
+        scope.on(creature, "dealt-damage", applyBurn)
     }
 }

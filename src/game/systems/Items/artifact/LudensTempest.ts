@@ -21,10 +21,7 @@ export class LudensTempest extends Item {
         creature.addStatPercent("abilityPower", 30)
         creature.addStatValue("manaPerSecond", 3)
 
-        const previousHandler = creature.eventHandlers[`ludenstempest_${this.id}`]
-        if (previousHandler) {
-            creature.off("cast", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const onCast = () => {
             const primaryTarget = creature.target
@@ -45,17 +42,7 @@ export class LudensTempest extends Item {
             }
         }
 
-        creature.eventHandlers[`ludenstempest_${this.id}`] = onCast
 
-        creature.on("cast", onCast)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`ludenstempest_${this.id}`]
-        if (handler) {
-            creature.off("cast", handler)
-            delete creature.eventHandlers[`ludenstempest_${this.id}`]
-        }
+        scope.on(creature, "cast", onCast)
     }
 }

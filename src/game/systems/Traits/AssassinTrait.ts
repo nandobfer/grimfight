@@ -29,30 +29,16 @@ export class AssassinTrait extends Trait {
         const values = this.stages.get(this.activeStage)
         if (!values) return
 
-        const previousHandler = character.eventHandlers.assassinTrait
-        if (previousHandler) {
-            character.off("dealt-damage", previousHandler)
-        }
+        const scope = this.modifierScope(character)
 
         const executeWoundedTarget = (target: Creature, damage: number) => {
             if (target.maxHealth <= 0 || target.health / target.maxHealth > executeHealthThreshold) return
 
             target.takeDamage(damage * values.executeDamageMultiplier, character, "true", false, false, this.name)
         }
-
-        character.eventHandlers.assassinTrait = executeWoundedTarget
         character.critChance += values.bonusCritChance
         character.critDamageMultiplier += values.bonusCritDamageMultiplier
 
-        character.on("dealt-damage", executeWoundedTarget)
-        this.cleanupOnDestroy(character)
-    }
-
-    override cleanup(character: Character) {
-        const handler = character.eventHandlers.assassinTrait
-        if (handler) {
-            character.off("dealt-damage", handler)
-            delete character.eventHandlers.assassinTrait
-        }
+        scope.on(character, "dealt-damage", executeWoundedTarget)
     }
 }

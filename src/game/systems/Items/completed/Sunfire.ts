@@ -25,10 +25,7 @@ export class Sunfire extends Item {
         creature.maxHealth += creature.baseMaxHealth * 0.1
         creature.health += creature.baseMaxHealth * 0.1
 
-        const previousHandler = creature.eventHandlers[`sunfire_${this.id}`]
-        if (previousHandler) {
-            creature.off("damage-taken", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const applyBurn = (_damage: number, attacker: Creature) => {
             const burn = this.burns.get(attacker)
@@ -50,17 +47,7 @@ export class Sunfire extends Item {
             }
         }
 
-        creature.eventHandlers[`sunfire_${this.id}`] = applyBurn
 
-        creature.on("damage-taken", applyBurn)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`sunfire_${this.id}`]
-        if (handler) {
-            creature.off("damage-taken", handler)
-            delete creature.eventHandlers[`sunfire_${this.id}`]
-        }
+        scope.on(creature, "damage-taken", applyBurn)
     }
 }

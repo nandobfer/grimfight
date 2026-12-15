@@ -13,9 +13,11 @@ Toda subclasse de item recebe `(scene, _texture?, dataOnly = false)` e repassa `
 
 A aparência do item é alterada só por métodos do próprio `Item`: `setDragFeedback` (solto ou encaixado numa criatura, idempotente e com um único tween de borda por vez), `moveToWorldLayer` (volta à camada de item equipado, sem máscara da bolsa), `store` e `showInSlot`.
 
-O sprite do item é destruído no fim da run (`gameover` da cena). Essa inscrição é removida assim que o sprite é destruído por qualquer outro motivo (andar reconstruído, item consumido), via `bindItemSpriteLifecycle`, para que itens criados e descartados ao longo da run não acumulem listeners na cena.
+O sprite do item é destruído no fim da run (`gameover` da cena). Essa inscrição é removida assim que o sprite é destruído por qualquer outro motivo (andar reconstruído, item consumido), via `bindItemSpriteLifecycle`, para que itens criados e descartados ao longo da run não acumulem listeners na cena. `Game.gameOver` emite esse `gameover` da cena depois de limpar o andar e antes de construir o próximo, então só objetos da run encerrada reagem a ele; o `gameover` do `EventBus` para a UI continua no fim.
 
-Itens possuem hooks de regra como `applyModifier`, `afterApplying` e `cleanup`. Qualquer item que registre listeners, timers ou efeitos persistentes deve remover esses recursos no cleanup ou quando o sprite for destruído.
+Itens possuem hooks de regra como `applyModifier`, `afterApplying` e `cleanup`. Listeners (na criatura, no time ou em `scene.events`) e timers de um item são registrados pelo escopo devolvido por `modifierScope(creature)`, chamado uma vez no início de `applyModifier`; nunca diretamente com `creature.on`/`scene.events.on`. A criatura reaplica com `item.reapply` (`removeFrom` seguido de `applyModifier`) e desequipa com `item.removeFrom` (`cleanup` + liberação do escopo `item:<id>`), de modo que duas cópias do mesmo item têm escopos independentes. `cleanup` reverte apenas estado fora do escopo (acúmulos, valores guardados, itens temporários).
+
+Os listeners de input do sprite do item (hover e arraste) ficam em `Lifetime`s próprios: a destruição do sprite e `removeDragHandlers` removem só esses handlers, nunca listeners de terceiros no mesmo evento.
 
 ### Inventory
 `ItemInventory` é o dono único dos itens que o jogador possui. Ele substitui a antiga coleção de itens soltos no board, preserva a ordem de exibição e expõe `add`, `delete`, `clear`, `values`, iteração e `reorder`. `add` guarda o item na bolsa escondendo o sprite, e `serialize` persiste apenas as chaves na ordem atual.
@@ -57,7 +59,7 @@ O item arrastado é o dono do tooltip: ele se registra na bolsa (`beginItemDrag`
 
 Um arraste cancelado pelo sistema (`pointer.wasCanceled`, como o `touchcancel`) não é um drop: nada é equipado, reordenado, guardado ou gravado; a prévia é descartada e o item volta à criatura que o segura ou ao seu slot.
 
-Ao equipar, a criatura assume o item e registra sync no evento de movimento. Ao desequipar, cleanup é executado, o usuário é removido e o listener de movimento é desligado.
+Ao equipar, a criatura assume o item e registra sync no evento de movimento. Ao desequipar, `removeFrom` é executado (cleanup e liberação do escopo do item), o usuário é removido e o listener de movimento é desligado.
 
 Itens nunca ficam soltos no board: ao soltar um item fora de uma criatura válida, ele volta para a bolsa.
 

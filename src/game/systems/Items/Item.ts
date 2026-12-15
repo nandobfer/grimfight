@@ -2,7 +2,7 @@ import { Creature } from "../../creature/Creature"
 import { Game } from "../../scenes/Game"
 import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
-import { bindDestroyCleanup } from "../../tools/destroyCleanup"
+import { Lifetime } from "../../tools/Lifetime"
 import { ItemRegistry } from "./ItemRegistry"
 import { ITEM_DRAG_BORDER_DEPTH, ITEM_DRAG_DEPTH, ITEM_EQUIPPED_BORDER_DEPTH, ITEM_EQUIPPED_DEPTH } from "./InventoryDepths"
 import type { ItemDeposit } from "./ItemDeposit"
@@ -42,6 +42,10 @@ export class Item {
     private emittingMerge = false
     private dragFeedback?: DragFeedback
     private readonly dragSession = new ItemDragSession()
+    /** Hover listeners on the sprite; only these are removed, never third-party ones. */
+    private readonly hoverListeners = new Lifetime()
+    /** Drag listeners on the sprite, removable on their own (`removeDragHandlers`). */
+    private readonly dragListeners = new Lifetime()
     private readonly mergePreview = new ItemMergePreview((draggedKey, targetKey) => ItemRegistry.combinationResultFor(draggedKey, targetKey))
 
     private big_scale = 0.34
@@ -65,9 +69,30 @@ export class Item {
         return key === "thiefsgloves"
     }
 
-    /** Runs `cleanup` when the holder is destroyed; reapplying the item keeps a single hook. */
-    protected cleanupOnDestroy(creature: Creature) {
-        bindDestroyCleanup(creature, `item_${this.id}`, () => this.cleanup(creature))
+    /** Key of this item's resources on its holder: two copies of an item never share it. */
+    get scopeKey() {
+        return `item:${this.id}`
+    }
+
+    /**
+     * Fresh resource scope for the holder. Call it once at the start of `applyModifier`
+     * and register listeners and timers through it: reapplying replaces the previous
+     * registrations, and unequipping or destroying the holder releases them.
+     */
+    protected modifierScope(creature: Creature): Lifetime {
+        return creature.resourceScopes.renew(this.scopeKey)
+    }
+
+    /** Stat refresh: undoes the previous application and applies the item again. */
+    reapply(creature: Creature) {
+        this.removeFrom(creature)
+        this.applyModifier(creature)
+    }
+
+    /** The item stops acting on `creature`: state is reverted and its resources released. */
+    removeFrom(creature: Creature) {
+        this.cleanup(creature)
+        creature.resourceScopes.release(this.scopeKey)
     }
 
     constructor(scene: Game, texture: string, dataOnly = false) {
@@ -164,7 +189,7 @@ export class Item {
     // each augment must override
     afterApplying(_characters: Creature[]) {}
 
-    // each augment must override
+    /** Reverts item state kept outside the resource scope (stacks, stored values...). */
     cleanup(_creature: Creature) {}
 
     /**
@@ -259,7 +284,7 @@ export class Item {
         this.scene.input.dragDistanceThreshold = 32 // pixels before drag starts (default ~16)
         this.scene.input.dragTimeThreshold = 40
 
-        this.sprite.on("pointerover", (pointer: Phaser.Input.Pointer) => {
+        this.hoverListeners.on(this.sprite, "pointerover", (pointer: Phaser.Input.Pointer) => {
             // During a drag the dragged item owns the tooltip; hovering the item
             // under it (or itself) must not replace or clear the recipe.
             if (this.hoverSuspended()) return
@@ -269,7 +294,7 @@ export class Item {
             this.emitTooltip(pointer)
         })
 
-        this.sprite.on("pointerout", () => {
+        this.hoverListeners.on(this.sprite, "pointerout", () => {
             // Items only ever live in the backpack or equipped to a creature, so
             // leaving hover always hides the highlight border, even mid-drag of
             // another item. Only the dragged item keeps its own drag border.
@@ -281,7 +306,7 @@ export class Item {
             this.resetTooltip()
         })
 
-        this.sprite.on("dragstart", (pointer: Phaser.Input.Pointer) => {
+        this.dragListeners.on(this.sprite, "dragstart", (pointer: Phaser.Input.Pointer) => {
             // Items cannot be rearranged during combat: the whole gesture is ignored.
             if (!this.dragSession.begin(this.scene.state)) return
 
@@ -296,7 +321,7 @@ export class Item {
             this.border.setDepth(ITEM_DRAG_BORDER_DEPTH)
         })
 
-        this.sprite.on("drag", (pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
+        this.dragListeners.on(this.sprite, "drag", (pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
             if (!this.dragSession.isActive) return
 
             this.sprite.setPosition(dragX, dragY)
@@ -304,7 +329,7 @@ export class Item {
             this.refreshDragFeedback(pointer)
         })
 
-        this.sprite.on("dragend", (pointer: Phaser.Input.Pointer) => {
+        this.dragListeners.on(this.sprite, "dragend", (pointer: Phaser.Input.Pointer) => {
             this.scene.inventoryBag?.endItemDrag(this)
 
             // A cancelled touch (TOUCH_CANCEL) also ends the drag: it restores, never drops.
@@ -350,7 +375,7 @@ export class Item {
             this.scene.inventoryBag?.presentItem(this)
         })
 
-        this.sprite.on("pointerup", () => {
+        this.dragListeners.on(this.sprite, "pointerup", () => {
             if (this.preDrag) {
                 this.preDrag = undefined
                 return
@@ -360,12 +385,8 @@ export class Item {
         this.sprite.once("destroy", () => {
             this.scene.inventoryBag?.endItemDrag(this)
             this.clearMergePreview()
-            this.sprite.off("pointerover")
-            this.sprite.off("pointerout")
-            this.sprite.off("dragstart")
-            this.sprite.off("drag")
-            this.sprite.off("dragend")
-            this.sprite.off("pointerup")
+            this.hoverListeners.dispose()
+            this.dragListeners.dispose()
         })
     }
 
@@ -409,10 +430,7 @@ export class Item {
     }
 
     removeDragHandlers() {
-        this.sprite.off("dragstart")
-        this.sprite.off("drag")
-        this.sprite.off("dragend")
-        this.sprite.off("pointerup")
+        this.dragListeners.dispose()
     }
 
     snapToCreature(creature: Creature) {

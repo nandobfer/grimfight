@@ -27,10 +27,7 @@ export class WinterTrait extends Trait {
         const values = this.stages.get(this.activeStage)
         if (!values) return
 
-        const previousHandler = character.eventHandlers.winterTrait
-        if (previousHandler) {
-            character.off("dealt-damage", previousHandler)
-        }
+        const scope = this.modifierScope(character)
 
         const onAttack = (target: Creature) => {
             if (RNG.chance() <= values.freezeChance) {
@@ -38,13 +35,13 @@ export class WinterTrait extends Trait {
             }
         }
 
-        character.eventHandlers.winterTrait = onAttack
 
-        character.on("dealt-damage", onAttack)
-        this.cleanupOnDestroy(character)
+        scope.on(character, "dealt-damage", onAttack)
 
         this.resetCharacterTryCrit(character)
-        const originalTryCrit = character.tryCrit.bind(character)
+        // Keep the function itself (not a bound copy): restoring it must give back exactly
+        // what was there, or every reapplication would wrap one more layer around it.
+        const originalTryCrit = character.tryCrit
         this.originalTryCrits.set(character, originalTryCrit)
 
         character.tryCrit = (bonus) => {
@@ -52,16 +49,11 @@ export class WinterTrait extends Trait {
             if (character.target?.frozen) {
                 critChanceBonus += values.critChanceBonus
             }
-            return originalTryCrit(critChanceBonus)
+            return originalTryCrit.call(character, critChanceBonus)
         }
     }
 
     override cleanup(character: Character) {
-        const handler = character.eventHandlers.winterTrait
-        if (handler) {
-            character.off("dealt-damage", handler)
-            delete character.eventHandlers.winterTrait
-        }
         this.resetCharacterTryCrit(character)
     }
 

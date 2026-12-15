@@ -23,10 +23,7 @@ export class Protectorsvow extends Item {
         creature.manaPerSecond += 3
         creature.armor += 10
 
-        const previousHandler = creature.eventHandlers[`protectorsvow_${this.id}`]
-        if (previousHandler) {
-            this.scene.events.off("gamestate", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const onStart = (state: GameState) => {
             if (state === "fighting") {
@@ -35,17 +32,7 @@ export class Protectorsvow extends Item {
             }
         }
 
-        creature.eventHandlers[`protectorsvow_${this.id}`] = onStart
 
-        this.scene.events.on("gamestate", onStart)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`protectorsvow_${this.id}`]
-        if (handler) {
-            this.scene.events.off("gamestate", handler)
-            delete creature.eventHandlers[`protectorsvow_${this.id}`]
-        }
+        scope.on(this.scene.events, "gamestate", onStart)
     }
 }
