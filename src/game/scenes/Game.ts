@@ -96,6 +96,8 @@ export class Game extends Scene {
     /** Simulated time every per-frame game rule reads (see CombatClock). */
     combatClock = new CombatClock()
     private readonly tweenPauseCompensator = new TweenPauseCompensator()
+    /** Physics time scale waiting for the next frame boundary (see setGameSpeed). */
+    private pendingPhysicsTimeScale?: number
     private manualGameSpeed = 1
     private fastVictory = false
 
@@ -305,6 +307,8 @@ export class Game extends Scene {
         const events = this.sys.events
         const gameEvents = this.game.events
         const advance = (_time: number, delta: number) => {
+            // Same frame boundary for both: the physics scale and the combat clock speed.
+            this.applyPendingPhysicsTimeScale()
             this.combatClock.advance(delta)
         }
         // The combat clock only moves with delivered frames; the tween manager keeps its own
@@ -326,6 +330,13 @@ export class Game extends Scene {
         gameEvents.on(Phaser.Core.Events.RESUME, resume)
         events.once(Phaser.Scenes.Events.SHUTDOWN, uninstall)
         events.once(Phaser.Scenes.Events.DESTROY, uninstall)
+    }
+
+    /** Applies a speed change to Arcade outside World.update, keeping the pending step fraction in simulated time. */
+    private applyPendingPhysicsTimeScale() {
+        if (this.pendingPhysicsTimeScale === undefined) return
+        applyPhysicsTimeScale(this.physics.world as unknown as ArcadeWorldTimingLike, this.pendingPhysicsTimeScale)
+        this.pendingPhysicsTimeScale = undefined
     }
 
     private hasLivePlayerTeam() {
@@ -1152,8 +1163,10 @@ export class Game extends Scene {
         // scales the per-frame rules (regen, status effects, channels, pulses). Nothing is
         // scaled twice: rules read the clock instead of the raw frame delta.
         this.time.timeScale = safeFactor
-        // Keeps the pending physics step fraction in simulated time across the change.
-        applyPhysicsTimeScale(this.physics.world as unknown as ArcadeWorldTimingLike, 1 / safeFactor)
+        // Physics takes the new scale at the start of the next frame (PRE_UPDATE), never in the
+        // middle of World.update: a lethal collision can end the battle and change the speed
+        // while Arcade is still consuming its accumulator with the step size it already read.
+        this.pendingPhysicsTimeScale = 1 / safeFactor
         this.tweens.timeScale = safeFactor
         // Global animation scale also covers creatures and FX created after the change.
         this.anims.globalTimeScale = safeFactor

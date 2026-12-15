@@ -114,7 +114,9 @@ describe("Game Scene contracts", () => {
         expect(source).toContain("this.combatClock.setSpeed(safeFactor)")
         // Phaser keeps scaling its own systems; the clock never multiplies them again.
         expect(source).toContain("this.time.timeScale = safeFactor")
-        expect(source).toContain("applyPhysicsTimeScale(this.physics.world as unknown as ArcadeWorldTimingLike, 1 / safeFactor)")
+        expect(source).toContain("this.pendingPhysicsTimeScale = 1 / safeFactor")
+        expect(source).toContain("applyPhysicsTimeScale(this.physics.world as unknown as ArcadeWorldTimingLike, this.pendingPhysicsTimeScale)")
+        expect(source).not.toContain("this.physics.world.timeScale =")
         expect(source).toContain("gameEvents.on(Phaser.Core.Events.PAUSE, suspend)")
         expect(source).toContain("gameEvents.off(Phaser.Core.Events.RESUME, resume)")
         expect(source).not.toContain("\"ParticleEmitterManager\"")

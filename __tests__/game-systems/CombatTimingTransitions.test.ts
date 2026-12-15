@@ -4,74 +4,21 @@ import { describe, expect, it } from "vitest"
 import { CombatClock } from "../../src/game/systems/CombatClock"
 import { applyPhysicsTimeScale, rescaleFixedStepRemainder } from "../../src/game/systems/PhysicsSpeedTransition"
 import { TweenPauseCompensator } from "../../src/game/systems/TweenPauseCompensator"
+import { ArcadeWorldMirror, TweenManagerMirror, type MirrorBody } from "../support/phaserTimingMirrors"
 
 const phaserRoot = join(process.cwd(), "node_modules/phaser/src")
 
-/**
- * Line-for-line mirror of the fixed-step accumulator of Arcade `World.update` (Phaser 3.90):
- * `_elapsed += delta`, steps of `_frameTimeMS * timeScale` raw ms, each simulating
- * `_frameTimeMS` of motion. The source guard below fails if Phaser changes that contract.
- */
-class ArcadeStepMirror {
-    readonly fps = 60
-    readonly _frameTimeMS = 1000 / this.fps
-    timeScale = 1
-    _elapsed = 0
-    position = 0
+/** One moving body on the shared Arcade mirror (see support/phaserTimingMirrors). */
+class ArcadeStepMirror extends ArcadeWorldMirror {
+    private readonly body: MirrorBody
 
-    constructor(readonly velocity: number) {}
-
-    update(delta: number) {
-        const msPerFrame = this._frameTimeMS * this.timeScale
-        this._elapsed += delta
-        while (this._elapsed >= msPerFrame) {
-            this._elapsed -= msPerFrame
-            this.position += this.velocity * (this._frameTimeMS / 1000)
-        }
+    constructor(readonly velocity: number) {
+        super()
+        this.body = this.addBody(velocity)
     }
 
-    /** Physics time simulated so far, including the pending fraction of a step. */
-    get simulatedMs() {
-        return (this.position / this.velocity) * 1000 + this._elapsed / this.timeScale
-    }
-}
-
-/**
- * Mirror of TweenManager.getDelta (Phaser 3.90) with an injected clock: the manager reads
- * `Date.now()` against `prevTime`/`startTime`, with lag smoothing.
- */
-class TweenManagerMirror {
-    startTime: number
-    prevTime: number
-    time = 0
-    nextTime: number
-    readonly maxLag = 500
-    readonly lagSkip = 33
-    readonly gap = 1000 / 240
-    timeScale = 1
-    progressMs = 0
-
-    constructor(private readonly now: () => number) {
-        this.startTime = now()
-        this.prevTime = this.startTime
-        this.nextTime = this.gap
-    }
-
-    update() {
-        const elapsed = this.now() - this.prevTime
-        if (elapsed > this.maxLag) this.startTime += elapsed - this.lagSkip
-        this.prevTime += elapsed
-        let time = this.prevTime - this.startTime
-        const overlap = time - this.nextTime
-        let delta = time - this.time * 1000
-        if (overlap > 0) {
-            time /= 1000
-            this.time = time
-            this.nextTime += overlap + (overlap >= this.gap ? 4 : this.gap - overlap)
-        } else {
-            delta = 0
-        }
-        if (delta > 0) this.progressMs += delta * this.timeScale
+    get position() {
+        return this.body.position
     }
 }
 
@@ -104,7 +51,7 @@ describe("physics across a speed change", () => {
                 else world.timeScale = 1 / nextSpeed
             }
             clock.advance(frame)
-            world.update(frame)
+            world.update(0, frame)
         })
         return { clock, world }
     }
@@ -138,7 +85,7 @@ describe("physics across a speed change", () => {
                 applyPhysicsTimeScale(world, 1 / speed)
             }
             clock.advance(frame)
-            world.update(frame)
+            world.update(0, frame)
             expect(world.simulatedMs).toBeCloseTo(clock.nowMs, 6)
         }
     })

@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 import { FakeEmitter, FakeGroup, FakeScene } from "../support/fakePhaser"
+import { ArcadeWorldMirror } from "../support/phaserTimingMirrors"
+import { applyPhysicsTimeScale } from "../../src/game/systems/PhysicsSpeedTransition"
 
 vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaserModule)
 vi.mock("../../src/game/objects/StatusEffect/Freeze", () => ({ Freeze: class { start() {} } }))
@@ -31,6 +33,7 @@ const SEQUENCE = {
     stormDuration: 1_700,
     summonDelay: 1_300,
     simulatedMs: 3_000,
+    bodyVelocity: 80,
 }
 const OVERTIME = defaultBattleTimerOptions.overtimeSpeedMultiplier
 const RATES = [60, 144] as const
@@ -73,6 +76,10 @@ interface SequenceResult {
     stormExpiredAt?: number
     summonedAt?: number
     maxStep: number
+    displacement: number
+    physicsStepMs: number
+    /** Combat time when the sequence stopped (the first frame at or past the target instant). */
+    simulatedMs: number
 }
 
 interface SequenceOptions {
@@ -96,6 +103,10 @@ function runSequence(options: SequenceOptions): SequenceResult {
     const scene = new FakeScene()
     scene.setGameSpeed(options.speed)
     const rawFrame = 1000 / options.hz
+    // Arcade body on the World.update mirror; the scale changes at the frame boundary, as in Game.
+    const world = new ArcadeWorldMirror()
+    applyPhysicsTimeScale(world, 1 / options.speed)
+    const body = world.addBody(SEQUENCE.bodyVelocity)
 
     const caster = new FakeUnit(scene)
     const enemies = Object.assign(new FakeGroup(), { minions: new FakeGroup() })
@@ -127,7 +138,17 @@ function runSequence(options: SequenceOptions): SequenceResult {
     const storm = new Blizzard(caster as never, stormTarget as never, 1, 1, SEQUENCE.stormDuration, 0)
     scene.world.overlap(enemies, victim)
 
-    const result: SequenceResult = { damageHits: 0, healingHits: 0, hotLifetime: hot.duration, channelTicks: 0, mana: 0, maxStep: 0 }
+    const result: SequenceResult = {
+        damageHits: 0,
+        healingHits: 0,
+        hotLifetime: hot.duration,
+        channelTicks: 0,
+        mana: 0,
+        maxStep: 0,
+        displacement: 0,
+        physicsStepMs: world._frameTimeMS,
+        simulatedMs: 0,
+    }
     scene.time.delayedCall(SEQUENCE.summonDelay, () => (result.summonedAt = scene.combatClock.nowMs))
 
     const channel = new DranhoChannelController<FakeUnit>()
@@ -143,6 +164,7 @@ function runSequence(options: SequenceOptions): SequenceResult {
         if (options.switchAt !== undefined && !switched && scene.combatClock.nowMs >= options.switchAt) {
             switched = true
             scene.setGameSpeed(options.switchTo ?? options.speed)
+            applyPhysicsTimeScale(world, 1 / (options.switchTo ?? options.speed))
         }
         if (options.pauseAt !== undefined && !paused && scene.combatClock.nowMs >= options.pauseAt) {
             // Paused: Phaser delivers no frame, so neither the clock nor any rule moves.
@@ -152,6 +174,7 @@ function runSequence(options: SequenceOptions): SequenceResult {
         }
 
         scene.frame(rawFrame)
+        world.update(0, rawFrame)
         const delta = scene.combatClock.frameDeltaMs
         result.maxStep = Math.max(result.maxStep, delta)
         for (const unit of [victim, ally]) for (const effect of [...unit.statusEffects]) effect.update(delta)
@@ -162,6 +185,9 @@ function runSequence(options: SequenceOptions): SequenceResult {
 
     result.damageHits = victim.damageHits
     result.healingHits = ally.healingHits
+    result.displacement = body.position
+    result.physicsStepMs = world._frameTimeMS
+    result.simulatedMs = scene.combatClock.nowMs
     result.mana = Math.round(result.mana * 1e6) / 1e6
     return result
 }
@@ -169,6 +195,21 @@ function runSequence(options: SequenceOptions): SequenceResult {
 /** Pulses owed by a periodic effect that pulses on application and at every whole period of its lifetime. */
 function expectedPulses(duration: number, tickRate: number, until: number) {
     return 1 + Math.floor(Math.min(duration, until) / tickRate)
+}
+
+/** The body moved exactly as far as the combat clock allows, minus at most one physics step in progress. */
+function expectDisplacementOnClock(result: SequenceResult) {
+    const moved = (result.displacement / SEQUENCE.bodyVelocity) * 1000
+    expect(moved).toBeLessThanOrEqual(result.simulatedMs + 1e-6)
+    expect(result.simulatedMs - moved).toBeLessThan(result.physicsStepMs * Math.max(...SPEEDS, OVERTIME) + 1e-6)
+}
+
+/** Same position at the same simulated instant, within one step of each run. */
+function expectSamePosition(result: SequenceResult, reference: SequenceResult) {
+    const perMs = SEQUENCE.bodyVelocity / 1000
+    const atReferenceInstant = result.displacement - (result.simulatedMs - reference.simulatedMs) * perMs
+    const tolerance = (Math.max(result.maxStep, reference.maxStep) + result.physicsStepMs * OVERTIME) * perMs
+    expect(Math.abs(atReferenceInstant - reference.displacement)).toBeLessThanOrEqual(tolerance)
 }
 
 const scenarios = RATES.flatMap((hz) => SPEEDS.map((speed) => ({ hz, speed })))
@@ -186,6 +227,8 @@ describe("combat speed parity", () => {
         expect(Math.abs(result.mana - reference.mana)).toBeLessThanOrEqual(calculateResourceRegen(SEQUENCE.manaPerSecond, tolerance))
         expect(Math.abs(result.stormExpiredAt! - reference.stormExpiredAt!)).toBeLessThanOrEqual(tolerance)
         expect(Math.abs(result.summonedAt! - reference.summonedAt!)).toBeLessThanOrEqual(tolerance)
+        expectDisplacementOnClock(result)
+        expectSamePosition(result, reference)
     })
 
     it.each(scenarios)("pulses as designed by the effect's own period and duration ($hz Hz, speed $speed)", ({ hz, speed }) => {
@@ -216,6 +259,8 @@ describe("combat speed parity", () => {
         expect(Math.abs(changed.channelTicks - reference.channelTicks)).toBeLessThanOrEqual(1)
         expect(Math.abs(changed.mana - reference.mana)).toBeLessThanOrEqual(calculateResourceRegen(SEQUENCE.manaPerSecond, tolerance))
         expect(Math.abs(changed.stormExpiredAt! - reference.stormExpiredAt!)).toBeLessThanOrEqual(tolerance)
+        expectDisplacementOnClock(changed)
+        expectSamePosition(changed, reference)
     })
 
     it("does not spend a combat cooldown while the game is paused", () => {
