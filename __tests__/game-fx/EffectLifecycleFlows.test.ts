@@ -74,8 +74,16 @@ function runFor(scene: FakeScene, units: FakeUnit[], rawMs: number) {
     for (let elapsed = 0; elapsed < rawMs; elapsed += FRAME_MS) frame(scene, units)
 }
 
-/** Values the scenario hands to the Blizzard constructor (test fixtures, not game balance). */
-const BLIZZARD_CONFIG = { tickDamage: 10, scale: 1, damageDuration: 900, freezeDuration: 300 }
+/**
+ * Values the scenario hands to the Blizzard constructor (test fixtures, not game balance). The duration is derived
+ * from the storm's tick interval, with a margin for the simulation step, so the damage always spans several ticks.
+ */
+const BLIZZARD_CONFIG = {
+    tickDamage: 10,
+    scale: 1,
+    damageDuration: BLIZZARD_DOT_TICK_RATE_MS * 2 + FRAME_MS * 4,
+    freezeDuration: 300,
+}
 
 function createBlizzardScenario(speed: number, prepare?: (scene: FakeScene) => void) {
     const scene = new FakeScene()
