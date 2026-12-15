@@ -1,0 +1,186 @@
+import { EventEmitter } from "node:events"
+
+/**
+ * Minimal Phaser runtime for Node tests that need real game classes (Creature,
+ * Character, Monster, items, Game scene methods) without booting the engine.
+ *
+ * - Known classes (Sprite, Group, EventEmitter, Vector2) keep the state the game
+ *   logic reads back (position, active, depth, children, events).
+ * - Everything else is a permissive no-op: any missing member is a callable,
+ *   chainable stub, so rendering, physics and FX calls do nothing.
+ */
+
+type AnyRecord = Record<PropertyKey, unknown>
+
+const skippedKeys = new Set<PropertyKey>(["then", "toJSON", "asymmetricMatch", "$$typeof", "nodeType", "tagName"])
+
+export function deepNoop(): unknown {
+    const store: AnyRecord = {}
+    const target = function () {}
+    return new Proxy(target, {
+        get(_target, key) {
+            if (typeof key === "symbol" || skippedKeys.has(key)) return undefined
+            if (key in store) return store[key]
+            if (key === "prototype") return target.prototype
+            return deepNoop()
+        },
+        set(_target, key, value) {
+            store[key] = value
+            return true
+        },
+        apply() {
+            return deepNoop()
+        },
+        construct() {
+            return deepNoop() as object
+        },
+    })
+}
+
+/** Wraps an object so that members it does not define behave as no-op stubs. */
+export function permissive<T extends object>(target: T): T {
+    return new Proxy(target, {
+        get(object, key, receiver) {
+            if (typeof key === "symbol" || key in object) return Reflect.get(object, key, receiver)
+            if (skippedKeys.has(key)) return undefined
+            return deepNoop()
+        },
+    })
+}
+
+class StubBase extends EventEmitter {
+    constructor(...args: unknown[]) {
+        super()
+        const [scene] = args
+        if (scene && typeof scene === "object") (this as AnyRecord).scene = scene
+        return permissive(this)
+    }
+}
+
+class StubSprite extends StubBase {
+    x: number
+    y: number
+    depth = 0
+    rotation = 0
+    scale = 1
+    active = true
+    visible = true
+    texture = { key: "" }
+    body = permissive({ enable: true, velocity: { x: 0, y: 0 }, stop() {}, pushable: true })
+
+    constructor(scene: unknown, x = 0, y = 0) {
+        super(scene)
+        this.x = x
+        this.y = y
+    }
+
+    setActive(value: boolean) {
+        this.active = value
+        return this
+    }
+    setVisible(value: boolean) {
+        this.visible = value
+        return this
+    }
+    setDepth(value: number) {
+        this.depth = value
+        return this
+    }
+    setScale(value: number) {
+        this.scale = value
+        return this
+    }
+    setRotation(value: number) {
+        this.rotation = value
+        return this
+    }
+    setPosition(x: number, y: number) {
+        this.x = x
+        this.y = y
+        return this
+    }
+    setVelocity(x: number, y: number) {
+        this.body.velocity = { x, y }
+        return this
+    }
+    destroy() {
+        this.emit("destroy", this)
+        this.active = false
+        this.removeAllListeners()
+    }
+}
+
+class StubGroup extends StubBase {
+    private children: unknown[] = []
+    runChildUpdate = false
+
+    getChildren() {
+        return [...this.children]
+    }
+    add(child: unknown) {
+        if (!this.children.includes(child)) this.children.push(child)
+        return this
+    }
+    remove(child: unknown) {
+        this.children = this.children.filter((item) => item !== child)
+        return this
+    }
+    contains(child: unknown) {
+        return this.children.includes(child)
+    }
+    clear() {
+        this.children = []
+        return this
+    }
+    getLength() {
+        return this.children.length
+    }
+}
+
+class StubVector2 {
+    constructor(public x = 0, public y = 0) {}
+}
+
+const between = (min: number, max: number) => (min + max) / 2
+
+const knownMembers: Record<string, unknown> = {
+    "Physics.Arcade.Sprite": StubSprite,
+    "GameObjects.Sprite": StubSprite,
+    "GameObjects.Group": StubGroup,
+    "Events.EventEmitter": EventEmitter,
+    Math: {
+        Vector2: StubVector2,
+        Between: (min: number, max: number) => Math.round(between(min, max)),
+        FloatBetween: between,
+        Clamp: (value: number, min: number, max: number) => Math.max(min, Math.min(max, value)),
+        RadToDeg: (value: number) => (value * 180) / Math.PI,
+        DegToRad: (value: number) => (value * Math.PI) / 180,
+        Distance: { Between: (x: number, y: number, tx: number, ty: number) => Math.hypot(tx - x, ty - y) },
+        Angle: { Between: (x: number, y: number, tx: number, ty: number) => Math.atan2(ty - y, tx - x) },
+    },
+    "Utils.String.UUID": () => `uuid-${Math.random().toString(36).slice(2)}`,
+    BlendModes: { ADD: 1, NORMAL: 0, MULTIPLY: 2, SCREEN: 3 },
+}
+
+function namespace(path: string): unknown {
+    const known = knownMembers[path]
+    if (known) return known
+
+    const cache = new Map<PropertyKey, unknown>()
+    class Stub extends StubBase {}
+    return new Proxy(Stub, {
+        get(target, key, receiver) {
+            if (typeof key === "symbol" || key === "prototype" || key === "name" || key === "length") return Reflect.get(target, key, receiver)
+            if (skippedKeys.has(key)) return undefined
+            if (!cache.has(key)) cache.set(key, namespace(path ? `${path}.${String(key)}` : String(key)))
+            return cache.get(key)
+        },
+        apply() {
+            return deepNoop()
+        },
+    })
+}
+
+export function createPhaserRuntimeStub(): AnyRecord {
+    return namespace("") as AnyRecord
+}
