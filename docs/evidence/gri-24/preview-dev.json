@@ -1,7 +1,7 @@
 {
   "label": "dev",
   "url": "http://127.0.0.1:7155/",
-  "checkedAt": "2026-12-15T23:31:37.779Z",
+  "checkedAt": "2026-12-15T23:34:13.438Z",
   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
   "pages": [
     {
@@ -55,13 +55,13 @@
         "step": 112,
         "x": 313,
         "y": 432,
-        "fireballLast": {
+        "struckCreature": {
           "x": 313,
-          "y": 451
-        },
-        "distance": 19
+          "y": 432
+        }
       }
     ],
+    "fireballCreatureHits": 1,
     "uncorrelatedFireHits": [],
     "animations": [
       {

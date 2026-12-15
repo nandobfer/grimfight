@@ -73,5 +73,5 @@ For every sequence in `FIRE_SEQUENCES`:
   server or a published preview: each atlas PNG/JSON served once, page size and frame names as in
   the manifest, no request to the original frames, no load errors or duplicated keys. It also
   fights a real round (two Megumin spawned through the debug menu, mana kept empty so only Fireballs deal fire damage, advanced with
-  `Game.headlessStep`) and requires a FireHit spawned where a Fireball ended, in the same step, and every manifest
+  `Game.headlessStep`) and requires a FireHit on the enemy creature struck by a Fireball onHit, in the same step (wall impacts never count), and every manifest
   animation registered in Phaser with exactly the expected frames, all present in the texture.

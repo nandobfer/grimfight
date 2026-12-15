@@ -12,7 +12,8 @@
 //   texture keys already in use;
 // - in a real combat (two Megumin spawned through the debug menu, Space to fight, abilities
 //   held back by keeping their mana empty), a Fireball is launched and a FireHit plays on its
-//   impact (same step the Fireball ends, next to its last position), and every animation of the manifest
+//   impact: same step as that Fireball's onHit on an enemy creature, on the creature's position
+//   (wall impacts never count), and every animation of the manifest
 //   (fireball, fire-hit, fire-burning) exists in Phaser with exactly the expected frames, all
 //   present in the loaded texture (no __MISSING frame).
 //
@@ -107,11 +108,11 @@ const combat = await page.evaluate((sequences) => {
     const game = window.__gri24Game
     const scene = game.scene.getScene("Game")
     const seen = Object.fromEntries(sequences.map((sequence) => [sequence.key, 0]))
-    const fireballs = new Map() // live Fireball sprite -> last position
+    const fireballs = new WeakSet() // Fireball sprites whose onHit is already observed
     const knownHits = new WeakSet()
+    const creatureHits = [] // onHit of a Fireball with a creature of the enemy team, this step
     const correlatedImpacts = []
     const uncorrelatedFireHits = []
-    const IMPACT_RADIUS = 80 // FireHit spawns on the struck creature (or the wall point) next to the projectile
     const collect = () => {
         const objects = []
         const visit = (object) => {
@@ -121,10 +122,22 @@ const combat = await page.evaluate((sequences) => {
         scene.children.list.forEach(visit)
         return objects
     }
+    // Every Fireball seen in flight gets its own onHit observed (instance wrapper around the
+    // class method). Projectile.onHit only runs for an overlapped creature; wall impacts go
+    // through onHitWall and are never counted. A FireHit counts only when it appears in the
+    // same step as a Fireball onHit on an enemy creature, on that creature's position.
+    const observeFireball = (fireball) => {
+        if (fireballs.has(fireball)) return
+        fireballs.add(fireball)
+        const onHit = fireball.onHit
+        fireball.onHit = function (target) {
+            const isEnemyCreature = !!target && scene.enemyTeam.getChildren().includes(target)
+            creatureHits.push({ step: steps, isEnemyCreature, x: target?.x, y: target?.y })
+            return onHit.call(this, target)
+        }
+    }
     // Only basic attacks while sampling: Megumin's ability also deals fire damage (and spawns a
-    // FireHit) without a projectile, so mana is kept empty and every fire impact must come from
-    // a Fireball. A FireHit only counts when it appears in the same step a Fireball ended, near
-    // the Fireball's last position.
+    // FireHit) without a projectile, so mana is kept empty.
     const drainMana = () => scene.playerTeam.getChildren().forEach((creature) => (creature.mana = 0))
     game.loop.sleep()
     let time = performance.now()
@@ -135,25 +148,19 @@ const combat = await page.evaluate((sequences) => {
         while (steps < maxSteps && scene.state === "fighting" && correlatedImpacts.length === 0) {
             drainMana()
             time += delta
-            game.headlessStep(time, delta)
             steps += 1
+            game.headlessStep(time, delta)
 
             const objects = collect()
             for (const object of objects) seen[object.texture.key] += 1
-            const ended = []
-            for (const [fireball, last] of fireballs) {
-                if (!fireball.active || !fireball.scene) {
-                    ended.push(last)
-                    fireballs.delete(fireball)
-                }
-            }
+            const hitsThisStep = creatureHits.filter((hit) => hit.step === steps && hit.isEnemyCreature)
             for (const object of objects) {
-                if (object.texture.key === "fx-fireball") fireballs.set(object, { x: object.x, y: object.y })
+                if (object.texture.key === "fx-fireball") observeFireball(object)
                 if (object.texture.key !== "fx-firehit" || knownHits.has(object)) continue
                 knownHits.add(object)
-                const source = ended.find((last) => Math.hypot(last.x - object.x, last.y - object.y) <= IMPACT_RADIUS)
+                const source = hitsThisStep.find((hit) => Math.hypot(hit.x - object.x, hit.y - object.y) <= 1)
                 const entry = { step: steps, x: Math.round(object.x), y: Math.round(object.y) }
-                if (source) correlatedImpacts.push({ ...entry, fireballLast: { x: Math.round(source.x), y: Math.round(source.y) }, distance: Math.round(Math.hypot(source.x - object.x, source.y - object.y)) })
+                if (source) correlatedImpacts.push({ ...entry, struckCreature: { x: Math.round(source.x), y: Math.round(source.y) } })
                 else uncorrelatedFireHits.push(entry)
             }
         }
@@ -175,7 +182,7 @@ const combat = await page.evaluate((sequences) => {
             allPresentInTexture: !!texture && frames.every((frame) => texture.has(frame.textureFrame) && frame.frame?.name === frame.textureFrame),
         }
     })
-    return { steps, gameSeconds: Math.round((steps * delta) / 100) / 10, state: scene.state, spritesSeen: seen, fireballImpacts: correlatedImpacts, uncorrelatedFireHits, animations }
+    return { steps, gameSeconds: Math.round((steps * delta) / 100) / 10, state: scene.state, spritesSeen: seen, fireballImpacts: correlatedImpacts, fireballCreatureHits: creatureHits.length, uncorrelatedFireHits, animations }
 }, sequencesInPage)
 await sleep(1500)
 await page.screenshot({ path: join(OUT, `preview-${LABEL}-combat.png`), clip: box ?? undefined, timeout: 120000 })

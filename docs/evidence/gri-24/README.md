@@ -102,7 +102,8 @@ prévia ou build de produção publicados. Ele abre o jogo, inicia uma masmorra 
   - duas Megumin entram pelo menu de debug (o mesmo caminho de UI da produção) e Espaço inicia a luta;
   - um `Fireball` precisa ser lançado e um `FireHit` precisa tocar no impacto dele;
   - para garantir que o impacto venha mesmo do projétil, a mana das Megumin é mantida vazia (a habilidade dela também causa dano de fogo e cria FireHit sem projétil);
-  - só conta o `FireHit` que nasce no mesmo passo em que um `Fireball` some, a até 80 px da última posição dele. Na execução registrada, ficou a 19 px, e nenhum FireHit apareceu sem um Fireball correspondente;
+  - cada `Fireball` em voo tem o próprio `onHit` observado. Esse método só roda quando o projétil sobrepõe uma criatura; impacto na parede passa por `onHitWall` e nunca conta;
+  - só conta o `FireHit` que nasce no mesmo passo de um `onHit` de Fireball contra uma criatura do time inimigo, na posição dessa criatura (tolerância de 1 px). Na execução registrada, o FireHit apareceu exatamente na criatura atingida, e nenhum FireHit surgiu sem um acerto correspondente;
   - as animações `fireball`, `fire-hit` e `fire-burning` precisam existir no Phaser com exatamente os frames do manifesto, na ordem, todos vindos do atlas e presentes na textura carregada (nenhum `__MISSING`).
 
 Como o script obtém o jogo e avança o combate:
