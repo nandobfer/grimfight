@@ -53,7 +53,8 @@ export class Dot extends StatusEffect {
         const { ticks, remainderMs } = consumePeriodicTicks(this.timeSinceLastTick, activeDeltaMs, this.tickRate)
         this.timeSinceLastTick = remainderMs
 
-        for (let i = 0; i < ticks; i++) {
+        // A pulse can end the effect (lethal tick -> died -> expire); later pulses of the frame are dropped.
+        for (let i = 0; i < ticks && this.canPulse; i++) {
             this.tick()
         }
     }

@@ -43,7 +43,7 @@ export class Hot extends StatusEffect {
         const { ticks, remainderMs } = consumePeriodicTicks(this.timeSinceLastTick, activeDeltaMs, this.tickRate)
         this.timeSinceLastTick = remainderMs
 
-        for (let i = 0; i < ticks; i++) {
+        for (let i = 0; i < ticks && this.canPulse; i++) {
             this.tick()
         }
     }

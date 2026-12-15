@@ -36,6 +36,8 @@ import { ArtifactAndCompletedAnvilAugment } from "../systems/Augment/ArtifactAnd
 import { BattleTimer, BattleTimerSnapshot, defaultBattleTimerOptions } from "../systems/BattleTimer"
 import { BattleTimerHud } from "../ui/BattleTimerHud"
 import { CombatClock } from "../systems/CombatClock"
+import { applyPhysicsTimeScale, type ArcadeWorldTimingLike } from "../systems/PhysicsSpeedTransition"
+import { TweenPauseCompensator, type TweenClockLike } from "../systems/TweenPauseCompensator"
 import { PhysicsTimingDispatcher } from "../systems/Performance/PhysicsTimingDispatcher"
 import { PerformanceMonitor } from "../systems/Performance/PerformanceMonitor"
 import { createGamePerformanceHost } from "../systems/Performance/GamePerformanceProbe"
@@ -93,6 +95,7 @@ export class Game extends Scene {
     battleTimerHud: BattleTimerHud
     /** Simulated time every per-frame game rule reads (see CombatClock). */
     combatClock = new CombatClock()
+    private readonly tweenPauseCompensator = new TweenPauseCompensator()
     private manualGameSpeed = 1
     private fastVictory = false
 
@@ -297,18 +300,30 @@ export class Game extends Scene {
      */
     private installCombatClock() {
         this.combatClock.reset()
+        this.tweenPauseCompensator.reset()
 
         const events = this.sys.events
+        const gameEvents = this.game.events
         const advance = (_time: number, delta: number) => {
             this.combatClock.advance(delta)
+        }
+        // The combat clock only moves with delivered frames; the tween manager keeps its own
+        // wall clock, so the paused interval is excluded from it on resume.
+        const suspend = () => this.tweenPauseCompensator.suspend()
+        const resume = () => {
+            this.tweenPauseCompensator.resume(this.tweens as unknown as TweenClockLike, this.game.isPaused)
         }
         const uninstall = () => {
             events.off(Phaser.Scenes.Events.PRE_UPDATE, advance)
             events.off(Phaser.Scenes.Events.SHUTDOWN, uninstall)
             events.off(Phaser.Scenes.Events.DESTROY, uninstall)
+            gameEvents.off(Phaser.Core.Events.PAUSE, suspend)
+            gameEvents.off(Phaser.Core.Events.RESUME, resume)
         }
 
         events.on(Phaser.Scenes.Events.PRE_UPDATE, advance)
+        gameEvents.on(Phaser.Core.Events.PAUSE, suspend)
+        gameEvents.on(Phaser.Core.Events.RESUME, resume)
         events.once(Phaser.Scenes.Events.SHUTDOWN, uninstall)
         events.once(Phaser.Scenes.Events.DESTROY, uninstall)
     }
@@ -1137,7 +1152,8 @@ export class Game extends Scene {
         // scales the per-frame rules (regen, status effects, channels, pulses). Nothing is
         // scaled twice: rules read the clock instead of the raw frame delta.
         this.time.timeScale = safeFactor
-        this.physics.world.timeScale = 1 / safeFactor
+        // Keeps the pending physics step fraction in simulated time across the change.
+        applyPhysicsTimeScale(this.physics.world as unknown as ArcadeWorldTimingLike, 1 / safeFactor)
         this.tweens.timeScale = safeFactor
         // Global animation scale also covers creatures and FX created after the change.
         this.anims.globalTimeScale = safeFactor

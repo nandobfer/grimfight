@@ -8,9 +8,8 @@ import {
     calculateRokmoraDragonShield,
     getNextRokmoraConstellation,
     ROKMORA_ARCHER_STAR_DELAY_MS,
-    ROKMORA_CHALICE_TICK_MS,
-    ROKMORA_CONSTELLATION_DURATION_MS,
     RokmoraConstellation,
+    stepRokmoraConstellations,
 } from "./RokmoraConstellations"
 
 interface ConstellationStarDefinition {
@@ -165,21 +164,28 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
 
         if (!this.active) return
 
-        this.constellationElapsed += delta
-        while (this.constellationElapsed >= ROKMORA_CONSTELLATION_DURATION_MS) {
-            this.constellationElapsed -= ROKMORA_CONSTELLATION_DURATION_MS
-            this.advanceConstellation()
-        }
+        // The frame is split at constellation boundaries so each one only gets its own share of it.
+        const { state, events } = stepRokmoraConstellations(
+            {
+                constellation: this.activeConstellation,
+                constellationElapsedMs: this.constellationElapsed,
+                chaliceElapsedMs: this.chaliceElapsed,
+            },
+            delta,
+            this.scene.state === "fighting"
+        )
 
-        if (this.scene.state !== "fighting") return
-
-        if (this.activeConstellation === "chalice") {
-            this.chaliceElapsed += delta
-            while (this.chaliceElapsed >= ROKMORA_CHALICE_TICK_MS) {
-                this.chaliceElapsed -= ROKMORA_CHALICE_TICK_MS
+        for (const event of events) {
+            if (!this.active) break
+            if (event.type === "chalice-pulse") {
                 this.emitChaliceAura()
+            } else {
+                this.advanceConstellation(event.constellation)
             }
         }
+
+        this.constellationElapsed = state.constellationElapsedMs
+        this.chaliceElapsed = state.chaliceElapsedMs
     }
 
     private createConstellationFx() {
@@ -199,8 +205,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         this.drawConstellationFx()
     }
 
-    private advanceConstellation() {
-        const nextConstellation = getNextRokmoraConstellation(this.activeConstellation)
+    private advanceConstellation(nextConstellation = getNextRokmoraConstellation(this.activeConstellation)) {
         this.activeConstellation = nextConstellation
         this.chaliceElapsed = 0
         this.constellationOrbitDirection *= -1

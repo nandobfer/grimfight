@@ -14,6 +14,8 @@ export class StatusEffect {
     onAfterExpire?: Function
 
     totalTimePassed = 0
+    /** Set once the effect expired (by time, death or destruction); cleared when it starts again. */
+    protected ended = false
 
     constructor(params: StatusEffectParams) {
         this.target = params.target
@@ -41,15 +43,24 @@ export class StatusEffect {
         this.totalTimePassed += safeDelta
         this.advance(activeDelta)
 
-        if (this.totalTimePassed >= this.duration) {
+        // A pulse may have ended the effect already (for example by killing the target).
+        if (!this.ended && this.totalTimePassed >= this.duration) {
             this.expire()
         }
+    }
+
+    /** Whether periodic work may still run this frame. */
+    protected get canPulse(): boolean {
+        return !this.ended && this.target.active !== false
     }
 
     /** Periodic work over the part of the frame that still fits in the effect's lifetime. */
     protected advance(_activeDeltaMs: number): void {}
 
+    /** Idempotent: the expiration callbacks run once however many paths end the effect. */
     expire() {
+        if (this.ended) return
+        this.ended = true
         this.target.statusEffects.delete(this)
         this.target.off("died", this.expire, this)
         this.target.off("destroy", this.expire, this)
@@ -65,6 +76,7 @@ export class StatusEffect {
     }
 
     start() {
+        this.ended = false
         this.target.statusEffects.add(this)
         this.onApply()
 

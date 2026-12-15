@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { TweenPauseCompensator } from "../../src/game/systems/TweenPauseCompensator"
 import { FakeEmitter, FakeGroup, FakeScene } from "../support/fakePhaser"
 
 const freezes = vi.hoisted(() => [] as { target: unknown; duration: number }[])
@@ -328,6 +329,152 @@ describe("Blizzard lifecycle", () => {
         expect(blizzard.active).toBe(true)
         runFor(scene, [], damageDuration)
         expect(blizzard.active).toBe(false)
+    })
+})
+
+/** Minimal Phaser Game double: pause/resume flip `isPaused` and emit the core events, as Phaser does. */
+class FakePhaserGame extends FakeEmitter {
+    isPaused = false
+    readonly events = new FakeEmitter()
+    pause() {
+        const wasPaused = this.isPaused
+        this.isPaused = true
+        if (!wasPaused) this.events.emit("pause")
+    }
+    resume() {
+        const wasPaused = this.isPaused
+        this.isPaused = false
+        if (wasPaused) this.events.emit("resume", 0)
+    }
+}
+
+/**
+ * The real Game scene wiring of the combat clock: Game.installCombatClock registers on the scene
+ * systems and on the Phaser game, and each frame follows Phaser's order: PRE_UPDATE (clock),
+ * timers, UPDATE listeners, then Game.update.
+ */
+function createSceneGame(outcome: "victory" | "defeat" = "victory") {
+    const { scene, enemies } = createBlizzardScenario(1)
+    const game = createGame(scene, enemies, outcome)
+    const sys = { events: new FakeEmitter() }
+    const phaserGame = new FakePhaserGame()
+    const hud = { update: vi.fn() }
+    const tweenClock = Object.assign(scene.tweens, { startTime: Date.now(), prevTime: Date.now() })
+    Object.assign(scene.world, { _elapsed: 0 })
+    Object.assign(game, {
+        sys,
+        game: phaserGame,
+        battleTimerHud: hud,
+        tweenPauseCompensator: new TweenPauseCompensator(),
+    })
+    ;(game as unknown as { installCombatClock(): void }).installCombatClock()
+
+    const frame = (raw: number) => {
+        sys.events.emit("preupdate", 0, raw)
+        scene.time.advance(raw * scene.time.timeScale)
+        scene.events.emit("update", scene.time.now, raw)
+        game.update(0, raw)
+    }
+
+    return { scene, game, sys, phaserGame, hud, tweenClock, frame }
+}
+
+describe("Game combat clock through the real scene flow", () => {
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ["Date"] })
+        vi.setSystemTime(1_000_000)
+    })
+    afterEach(() => {
+        vi.useRealTimers()
+        EventBus.removeAllListeners("game-speed")
+    })
+
+    it.each([60, 144])(
+        "keeps the timer on real time, applies overtime once, updates the HUD and resolves once (%s Hz, manual speed)",
+        (hz) => {
+            const { scene, game, hud, frame } = createSceneGame()
+            const raw = 1000 / hz
+            const manual = 2
+            const speeds: number[] = []
+            EventBus.on("game-speed", (speed: number) => speeds.push(speed))
+            game.setManualGameSpeed(manual)
+            ;(game as unknown as { startBattleTimer(): void }).startBattleTimer()
+            const startedAt = scene.combatClock.nowMs
+
+            let frames = 0
+            while (!game.battleTimer.isExpired) {
+                frame(raw)
+                frames++
+            }
+            const expiredAtCombat = scene.combatClock.nowMs
+            for (let i = 0; i < hz; i++) frame(raw)
+
+            // Battle timer contract: real combat time, unaffected by the manual speed.
+            expect(frames * raw).toBeGreaterThanOrEqual(game.battleTimer.durationMs - 1e-6)
+            expect(frames * raw).toBeLessThan(game.battleTimer.durationMs + raw)
+            // The rules ran at the manual speed until overtime, then at manual x overtime.
+            expect(expiredAtCombat - startedAt).toBeCloseTo(frames * raw * manual, 6)
+            expect(scene.combatClock.speed).toBe(manual * OVERTIME)
+            expect(speeds.filter((speed) => speed === manual * OVERTIME)).toHaveLength(1)
+            expect(scene.time.timeScale).toBe(manual * OVERTIME)
+            expect(hud.update.mock.calls.length).toBeGreaterThanOrEqual(frames + hz)
+
+            const { floor } = game
+            game.finishRound()
+            game.finishRound()
+            for (let i = 0; i < hz; i++) frame(raw)
+            game.endRoundSoon()
+
+            expect(game.floor).toBe(floor + 1)
+            expect(game.playerTeam.grantFloorReward).toHaveBeenCalledTimes(1)
+            expect(game.state).toBe("idle")
+            // Leaving combat returns to the manual speed for every timing system.
+            expect(scene.combatClock.speed).toBe(manual)
+            expect(scene.time.timeScale).toBe(manual)
+        }
+    )
+
+    it("does not spend combat time, battle time or tween time while the menu pauses the game", () => {
+        const { scene, game, phaserGame, tweenClock, frame } = createSceneGame()
+        ;(game as unknown as { startBattleTimer(): void }).startBattleTimer()
+        for (let i = 0; i < 30; i++) frame(1000 / 144)
+        const before = { combat: scene.combatClock.nowMs, battle: game.battleTimer.elapsedMs, tween: tweenClock.prevTime - tweenClock.startTime }
+
+        phaserGame.pause()
+        // Paused: Phaser delivers no frames while the wall clock keeps going.
+        vi.setSystemTime(Date.now() + 300)
+        phaserGame.resume()
+
+        expect(scene.combatClock.nowMs).toBe(before.combat)
+        expect(game.battleTimer.elapsedMs).toBe(before.battle)
+        // The tween manager's reference times moved with the pause: its own time did not advance.
+        expect(tweenClock.prevTime - tweenClock.startTime).toBe(before.tween)
+        expect(Date.now() - tweenClock.prevTime).toBe(0)
+    })
+
+    it("keeps the pending physics step in simulated time when overtime changes the speed", () => {
+        const { scene, game } = createSceneGame()
+        const world = scene.world as unknown as { timeScale: number; _elapsed: number }
+        world._elapsed = 14
+
+        game.setManualGameSpeed(4)
+
+        expect(world.timeScale).toBeCloseTo(1 / 4)
+        expect(world._elapsed).toBeCloseTo(14 / 4)
+        expect(scene.combatClock.speed).toBe(4)
+    })
+
+    it("removes the clock and pause listeners when the scene shuts down", () => {
+        const { sys, phaserGame } = createSceneGame()
+        expect(sys.events.listenerCount("preupdate")).toBe(1)
+        expect(phaserGame.events.listenerCount("pause")).toBe(1)
+
+        sys.events.emit("shutdown")
+
+        expect(sys.events.listenerCount("preupdate")).toBe(0)
+        expect(sys.events.listenerCount("destroy")).toBe(0)
+        expect(phaserGame.events.listenerCount("pause")).toBe(0)
+        expect(phaserGame.events.listenerCount("resume")).toBe(0)
     })
 })
 

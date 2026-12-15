@@ -429,6 +429,20 @@ const Phaser = new Proxy(
         Physics: { Arcade: { Sprite: FakeSprite } },
         GameObjects: new Proxy({ Sprite: FakeSprite } as Record<PropertyKey, unknown>, fallback),
         Events: { EventEmitter: FakeEmitter },
+        // Same event names Phaser uses, so code and tests share the keys.
+        Scenes: new Proxy(
+            {
+                Events: new Proxy(
+                    { PRE_UPDATE: "preupdate", UPDATE: "update", POST_UPDATE: "postupdate", SHUTDOWN: "shutdown", DESTROY: "destroy" } as Record<PropertyKey, unknown>,
+                    fallback
+                ),
+            } as Record<PropertyKey, unknown>,
+            fallback
+        ),
+        Core: new Proxy(
+            { Events: new Proxy({ PAUSE: "pause", RESUME: "resume" } as Record<PropertyKey, unknown>, fallback) } as Record<PropertyKey, unknown>,
+            fallback
+        ),
         Math: {
             FloatBetween: (min: number, max: number) => min + (max - min) / 2,
             Between: (min: number, max: number) => Math.round(min + (max - min) / 2),

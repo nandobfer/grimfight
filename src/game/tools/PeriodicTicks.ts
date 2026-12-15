@@ -28,3 +28,28 @@ export function consumePeriodicTicks(accumulatedMs: number, deltaMs: number, per
     const ticks = Math.floor((total + PERIODIC_TICK_EPSILON_MS) / periodMs)
     return { ticks, remainderMs: Math.max(0, total - ticks * periodMs) }
 }
+
+export interface PeriodicTickOffsetsResult {
+    /** Instant of each pulse, measured from the start of the frame (ascending). */
+    offsetsMs: number[]
+    remainderMs: number
+}
+
+/**
+ * Same pulses as `consumePeriodicTicks`, plus the instant inside the frame at which each
+ * one falls. Lets a rule evaluate a pulse against the world as it was at that instant
+ * (e.g. only the areas still alive then), instead of at the end of the frame.
+ */
+export function periodicTickOffsets(accumulatedMs: number, deltaMs: number, periodMs: number): PeriodicTickOffsetsResult {
+    const safeAccumulated = Number.isFinite(accumulatedMs) && accumulatedMs > 0 ? accumulatedMs : 0
+    const safeDelta = Number.isFinite(deltaMs) && deltaMs > 0 ? deltaMs : 0
+    const { ticks, remainderMs } = consumePeriodicTicks(safeAccumulated, safeDelta, periodMs)
+    const offsetsMs: number[] = []
+    const first = Math.max(0, periodMs - safeAccumulated)
+
+    for (let tick = 0; tick < ticks; tick++) {
+        offsetsMs.push(Math.min(safeDelta, first + tick * periodMs))
+    }
+
+    return { offsetsMs, remainderMs }
+}
