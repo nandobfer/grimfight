@@ -10,7 +10,6 @@
 import type { PerformanceSnapshot } from "./PerformanceMetrics"
 import { metricNumber } from "./PerformanceMetrics"
 import { analyzeResourceTrends, defaultResourceTrendOptions, ResourceTrendOptions, ResourceTrendResult, TrendPoint } from "./ResourceTrend"
-import type { RunStorageBackup } from "../../tools/RunStorage"
 
 export type SoakOutcome = "victory" | "defeat"
 
@@ -44,8 +43,6 @@ export interface SoakGamePort {
     isIdle(): boolean
     isFighting(): boolean
     currentFloor(): number
-    backupStorage(): RunStorageBackup
-    restoreStorage(backup: RunStorageBackup): void
     /**
      * Turn the soak session on: milestone prompts, loot and records suppressed, and run
      * storage writes suspended so the real save is never replaced, even if the page dies.
@@ -174,7 +171,6 @@ export class SoakRunner {
 
     private state: SoakRunnerState = READY_STATE
     private config: SoakConfig = defaultSoakConfig
-    private backup: RunStorageBackup | null = null
     private stopListeningRounds?: () => void
     private rounds: SoakRoundRecord[] = []
     private current?: SoakRoundRecord
@@ -213,7 +209,6 @@ export class SoakRunner {
         this.current = undefined
         this.baseFloor = this.port.currentFloor()
         this.startedAt = this.port.isoNow()
-        this.backup = this.port.backupStorage()
 
         this.port.beginSession(this.baseFloor)
         this.port.enableMonitor()
@@ -334,7 +329,10 @@ export class SoakRunner {
             defeats: this.state.defeats + (outcome === "defeat" ? 1 : 0),
         })
 
-        this.scheduleNextRound()
+        // The outcome arrives before rewards/penalties are applied. Continue (or finish and
+        // restart) only after that resolution is over, so the session still suppresses
+        // milestone rewards for the last round's floor advance.
+        this.schedule(0, () => this.scheduleNextRound())
     }
 
     private missingOutcomes(): SoakOutcome[] {
@@ -350,10 +348,9 @@ export class SoakRunner {
         this.reportStore.set(this.buildReport(status, reason))
         this.setState({ ...this.state, status })
 
-        const backup = this.backup
-        this.backup = null
-        if (backup) this.port.restoreStorage(backup)
-        // With a reload, writes stay suspended until the scene has rehydrated the restored save.
+        // Nothing is written back to storage: the soak never wrote the run keys (writes are
+        // suspended), and storage may hold newer progress saved by another tab meanwhile.
+        // With a reload, writes stay suspended until the scene has rehydrated the current save.
         this.port.endSession(!reload)
         if (reload) this.port.reloadScene()
     }

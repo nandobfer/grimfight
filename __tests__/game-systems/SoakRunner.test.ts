@@ -14,7 +14,6 @@ import {
 } from "../../src/game/systems/Performance/SoakRunner"
 import { reseedForSoak, SeedableRandom } from "../../src/game/systems/Performance/SoakSeed"
 import { measured, metricNumber, PerformanceSnapshot, unavailable } from "../../src/game/systems/Performance/PerformanceMetrics"
-import type { RunStorageBackup } from "../../src/game/tools/RunStorage"
 
 const root = process.cwd()
 
@@ -81,13 +80,17 @@ class FakeGame implements SoakGamePort {
     timers: Array<{ at: number; callback: () => void; cancelled: boolean }> = []
     clock = 0
     roundListeners = new Set<(outcome: SoakOutcome) => void>()
-    backup: RunStorageBackup = { progress: "p", characters: "c", bench: null, store: "s" }
     calls: string[] = []
+    sessionActive = false
+    /** Whether the soak session was still on while each resolution applied its rewards/penalties. */
+    rewardPhases: Array<{ floor: number; outcome: SoakOutcome; sessionActive: boolean }> = []
 
-    backupStorage = vi.fn(() => this.backup)
-    restoreStorage = vi.fn((_backup: RunStorageBackup) => {})
-    beginSession = vi.fn((_floor: number) => {})
-    endSession = vi.fn((_resumeWrites: boolean) => {})
+    beginSession = vi.fn((_floor: number) => {
+        this.sessionActive = true
+    })
+    endSession = vi.fn((_resumeWrites: boolean) => {
+        this.sessionActive = false
+    })
     prepareRound = vi.fn((baseFloor: number) => {
         this.calls.push("prepareRound")
         this.floor = baseFloor
@@ -138,6 +141,8 @@ class FakeGame implements SoakGamePort {
         if (this.state !== "fighting") return
         this.setState("idle")
         for (const listener of Array.from(this.roundListeners)) listener(outcome)
+        // Like Game.finishRoundNow: rewards/penalties run right after the event, synchronously.
+        this.rewardPhases.push({ floor: this.floor, outcome, sessionActive: this.sessionActive })
         if (outcome === "victory") this.floor += 1
     }
 
@@ -280,20 +285,52 @@ describe("SoakRunner", () => {
         expect(game.calls.indexOf("prepareRound")).toBeLessThan(game.calls.indexOf("capture:idle"))
     })
 
-    it("restores the save, keeps writes suspended and reloads the scene when it completes", () => {
+    it("keeps writes suspended and reloads the scene from the current save when it completes", () => {
         const game = new FakeGame()
         const { runner } = run(game)
 
         expect(runner.getState().status).toBe("completed")
-        expect(game.restoreStorage).toHaveBeenCalledWith(game.backup)
         expect(game.endSession).toHaveBeenCalledWith(false)
         expect(game.reloadScene).toHaveBeenCalledOnce()
-        expect(game.restoreStorage.mock.invocationCallOrder[0]).toBeLessThan(game.reloadScene.mock.invocationCallOrder[0])
+        expect(game.endSession.mock.invocationCallOrder[0]).toBeLessThan(game.reloadScene.mock.invocationCallOrder[0])
         expect(game.roundListeners.size).toBe(0)
         expect(game.pendingTimers()).toHaveLength(0)
     })
 
-    it("restores the save and stops scheduling when cancelled mid-round", () => {
+    it("never writes a snapshot back, so progress saved by another tab survives the soak", () => {
+        const game = new FakeGame()
+        // The port has no way to write storage at all: the runner can only end the session and reload.
+        expect(Object.keys(game).some((key) => /storage|backup|restore/i.test(key))).toBe(false)
+        const otherTabStorage = new Map([["progress", "before the soak"]])
+
+        const runner = new SoakRunner(game, new ReportStoreStub())
+        runner.start(config)
+        game.advance(config.idleSettleMs * 3)
+        otherTabStorage.set("progress", "other tab won a floor")
+        game.runAll()
+
+        expect(runner.getState().status).toBe("completed")
+        expect(otherTabStorage.get("progress")).toBe("other tab won a floor")
+        expect(game.reloadScene).toHaveBeenCalledOnce()
+    })
+
+    it("keeps the session on while the last round applies its rewards (no milestone leaks)", () => {
+        const game = new FakeGame()
+        // Base floor right before a milestone, odd number of rounds: the last one is a victory.
+        game.floor = 4
+        const rounds = 3
+        const { report } = run(game, { rounds })
+
+        expect(report.rounds.at(-1)?.outcome).toBe("victory")
+        expect(game.rewardPhases).toHaveLength(rounds)
+        expect(game.rewardPhases.every((phase) => phase.sessionActive)).toBe(true)
+        const lastReward = game.rewardPhases.at(-1)!
+        expect(lastReward).toMatchObject({ floor: 4, outcome: "victory", sessionActive: true })
+        expect(game.endSession).toHaveBeenCalledOnce()
+        expect(game.reloadScene).toHaveBeenCalledOnce()
+    })
+
+    it("stops scheduling and reloads when cancelled mid-round", () => {
         const game = new FakeGame()
         const store = new ReportStoreStub()
         const runner = new SoakRunner(game, store)
@@ -304,7 +341,7 @@ describe("SoakRunner", () => {
         runner.cancel()
 
         expect(store.report?.status).toBe("cancelled")
-        expect(game.restoreStorage).toHaveBeenCalledWith(game.backup)
+        expect(game.endSession).toHaveBeenCalledWith(false)
         expect(game.reloadScene).toHaveBeenCalledOnce()
         expect(game.pendingTimers()).toHaveLength(0)
 
@@ -312,7 +349,7 @@ describe("SoakRunner", () => {
         expect(game.forceOutcome).not.toHaveBeenCalled()
     })
 
-    it("cancels and restores when the round is reset from outside before the force timer", () => {
+    it("cancels and reloads when the round is reset from outside before the force timer", () => {
         const game = new FakeGame()
         const store = new ReportStoreStub()
         const runner = new SoakRunner(game, store)
@@ -325,7 +362,6 @@ describe("SoakRunner", () => {
 
         expect(runner.getState().status).toBe("cancelled")
         expect(store.report?.reason).toMatch(/interrupted/)
-        expect(game.restoreStorage).toHaveBeenCalledWith(game.backup)
         expect(game.reloadScene).toHaveBeenCalledOnce()
         expect(game.forceOutcome).not.toHaveBeenCalled()
         expect(game.pendingTimers()).toHaveLength(0)
@@ -356,7 +392,7 @@ describe("SoakRunner", () => {
         expect(source).not.toMatch(/saveRecord/)
     })
 
-    it("does nothing after dispose and restores the save, resuming writes without reloading", () => {
+    it("does nothing after dispose and resumes writes without reloading", () => {
         const game = new FakeGame()
         const runner = new SoakRunner(game, new ReportStoreStub())
 
@@ -365,7 +401,7 @@ describe("SoakRunner", () => {
         runner.dispose()
         game.runAll()
 
-        expect(game.restoreStorage).toHaveBeenCalledOnce()
+        expect(game.endSession).toHaveBeenCalledOnce()
         expect(game.endSession).toHaveBeenCalledWith(true)
         expect(game.reloadScene).not.toHaveBeenCalled()
         expect(game.forceOutcome).not.toHaveBeenCalled()
@@ -381,7 +417,7 @@ describe("SoakRunner", () => {
         game.state = "idle"
         expect(runner.start(config)).toBe(true)
         expect(runner.start(config)).toBe(false)
-        expect(game.backupStorage).toHaveBeenCalledOnce()
+        expect(game.beginSession).toHaveBeenCalledOnce()
     })
 
     it("retries the forced outcome only while the same round is still fighting", () => {

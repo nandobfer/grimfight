@@ -7,6 +7,8 @@
 
 Itens guardados usam `store`, que esconde o sprite e o mantém fora do board até serem equipados.
 
+O sprite do item é destruído no fim da run (`gameover` da cena). Essa inscrição é removida assim que o sprite é destruído por qualquer outro motivo (andar reconstruído, item consumido), via `bindItemSpriteLifecycle`, para que itens criados e descartados ao longo da run não acumulem listeners na cena.
+
 Itens possuem hooks de regra como `applyModifier`, `afterApplying` e `cleanup`. Qualquer item que registre listeners, timers ou efeitos persistentes deve remover esses recursos no cleanup ou quando o sprite for destruído.
 
 ### Inventory

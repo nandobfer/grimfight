@@ -3,7 +3,7 @@
  */
 
 import type { Game } from "../../scenes/Game"
-import { backupRunStorage, restoreRunStorage, RunStorageBackup, setRunStorageWritesSuspended } from "../../tools/RunStorage"
+import { setRunStorageWritesSuspended } from "../../tools/RunStorage"
 import { reseedForSoak } from "./SoakSeed"
 import type { PerformanceSnapshot } from "./PerformanceMetrics"
 import { ROUND_RESOLVED_EVENT, SoakEnvironment, SoakGamePort, SoakOutcome } from "./SoakRunner"
@@ -28,14 +28,6 @@ export class GameSoakPort implements SoakGamePort {
 
     currentFloor(): number {
         return this.scene.floor
-    }
-
-    backupStorage(): RunStorageBackup {
-        return backupRunStorage(localStorage)
-    }
-
-    restoreStorage(backup: RunStorageBackup): void {
-        restoreRunStorage(localStorage, backup)
     }
 
     beginSession(baseFloor: number): void {

@@ -37,7 +37,7 @@ sessions at the same speed.
 
 ## 2. Baseline: idle and combat
 
-1. Start from a run you can lose (the soak restores it anyway).
+1. Start from any run (the soak never writes it).
 2. Place the composition to compare and keep it the same across sessions.
 3. Pick a floor that is not a milestone (augment/anvil floors are suppressed during the
    soak, but staying away from them keeps manual baselines clean).
@@ -53,8 +53,9 @@ characters, items) are locked and Space does not start rounds.
 The script:
 - **isolates the real save**: all run writes (`progress`, `characters`, `bench`, `store`)
   are suspended for the whole session and the run state lives only in memory. If the page
-  is closed or reloaded mid-soak, the next session reads the untouched original save. The
-  keys are also backed up and restored at the end. Run history is never written;
+  is closed or reloaded mid-soak, the next session reads the untouched original save.
+  Nothing is written back when it ends either (no snapshot restore), so progress another
+  tab of the same origin saved meanwhile is kept. Run history is never written;
 - keeps the floor fixed at the current one and the current composition. Before **every**
   round (the first included) it rebuilds the base floor after re-seeding Phaser's random
   generator, so each round fights the same encounter with the same enemy items. The
@@ -67,7 +68,9 @@ The script:
   planned result by killing the losing side through the normal death path (retried only
   for the same round). The **round end** snapshot is taken when the outcome is decided,
   before rewards or penalties change the floor, so both outcomes are observed on the base
-  floor; its frame window covers the whole fight;
+  floor; its frame window covers the whole fight. The next round, or the end of the soak,
+  only starts after that resolution has finished, so the session still suppresses
+  milestone rewards when the last round is a victory right before a milestone floor;
 - plans the outcome exercised less so far (alternating on ties). If fights keep ending on
   their own with the same result, the following rounds keep asking for the missing one;
 - ends as `completed` only if both victories and defeats happened; otherwise `incomplete`
@@ -75,9 +78,9 @@ The script:
 - cancels itself (`cancelled`, with `reason`) if a round leaves combat without a result
   (e.g. a manual reset), after a short grace period that tolerates the normal resolution
   delay;
-- at the end (or on **cancel and restore save**) restores the save and restarts the scene,
-  which rehydrates the original run, pushes the restored floor/gold/lives to the HUD and
-  turns the monitor off.
+- at the end (or on **cancel and reload save**) restarts the scene, which rehydrates the
+  run from the current save (run writes stay suspended until then), pushes its
+  floor/gold/lives to the HUD and turns the monitor off.
 
 Then press **export report** (panel) or **last report** (debug menu) to download the JSON.
 The report is only kept in memory until the page reloads.
@@ -194,5 +197,7 @@ Automated coverage (Vitest): bounded frame window and percentiles from the raw f
 interval, unavailable metrics, trend detection, monitor listener cleanup across
 enable/disable cycles, physics dispatcher forwarding, removal and lifecycle cleanup across
 restarts, soak checkpoints and frame-window phases, outcome coverage (`incomplete`),
-interruption, save isolation and restore/cancel/dispose, seeded rebuilds, and the UI wiring
+interruption, save isolation (no write-back, other-tab progress kept), last-round reward
+suppression, cancel/dispose, seeded rebuilds, item `gameover` listeners released on sprite
+destroy across rebuilds, and the UI wiring
 contracts.

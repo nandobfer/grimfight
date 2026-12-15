@@ -5,6 +5,7 @@ import { RNG } from "../../tools/RNG"
 import { ItemRegistry } from "./ItemRegistry"
 import { ITEM_DRAG_BORDER_DEPTH, ITEM_DRAG_DEPTH, ITEM_EQUIPPED_BORDER_DEPTH, ITEM_EQUIPPED_DEPTH } from "./InventoryDepths"
 import type { ItemDeposit } from "./ItemDeposit"
+import { bindItemSpriteLifecycle } from "./ItemSpriteLifecycle"
 
 export interface PointerPosition {
     x: number
@@ -72,8 +73,8 @@ export class Item {
 
             this.handleMouseEvents()
 
-            this.sprite.once("destroy", () => this.border?.destroy(true))
-            scene.events.once("gameover", () => this.sprite.destroy(true))
+            // Destroys the sprite on game over, and the border plus that subscription when the sprite goes.
+            bindItemSpriteLifecycle(this.sprite, scene.events, () => this.border?.destroy(true))
         }
     }
 

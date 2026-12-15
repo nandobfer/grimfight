@@ -12,8 +12,6 @@ import {
 import { analyzeMetricTrend, analyzeResourceTrends, defaultResourceTrendOptions, NOISY_TREND_METRICS } from "../../src/game/systems/Performance/ResourceTrend"
 import {
     areRunStorageWritesSuspended,
-    backupRunStorage,
-    restoreRunStorage,
     RUN_STORAGE_KEYS,
     setRunStorageWritesSuspended,
     writeRunStorage,
@@ -171,18 +169,24 @@ describe("RunStorage", () => {
         }
     }
 
-    it("restores backed-up keys and removes keys that did not exist", () => {
-        const [present, absent] = RUN_STORAGE_KEYS
-        const storage = makeStorage({ [present]: "original", gamerecords: "history" })
-        const backup = backupRunStorage(storage)
+    it("keeps progress another tab writes while this page's writes are suspended", () => {
+        const [progress, characters] = RUN_STORAGE_KEYS
+        const storage = makeStorage({ [progress]: "before the soak" })
 
-        storage.setItem(present, "changed")
-        storage.setItem(absent, "created during the soak")
-        restoreRunStorage(storage, backup)
+        setRunStorageWritesSuspended(true)
+        try {
+            writeRunStorage(progress, "soak state", storage)
+            // Another tab of the same origin keeps playing and saves.
+            storage.setItem(progress, "other tab, next floor")
+            storage.setItem(characters, "other tab, new run")
+            writeRunStorage(characters, "soak state", storage)
+        } finally {
+            // The soak ends: nothing is written back.
+            setRunStorageWritesSuspended(false)
+        }
 
-        expect(storage.getItem(present)).toBe("original")
-        expect(storage.data.has(absent)).toBe(false)
-        expect(storage.getItem("gamerecords")).toBe("history")
+        expect(storage.getItem(progress)).toBe("other tab, next floor")
+        expect(storage.getItem(characters)).toBe("other tab, new run")
     })
 
     it("keeps the real save untouched while writes are suspended, even without any cleanup", () => {
@@ -220,8 +224,12 @@ describe("RunStorage", () => {
         expect(sources.join("\n")).toMatch(/writeRunStorage\("bench"/)
     })
 
-    it("covers every run key in the backup", () => {
-        const backup = backupRunStorage(makeStorage({}))
-        expect(Object.keys(backup).sort()).toEqual([...RUN_STORAGE_KEYS].sort())
+    it("has no code path that writes a snapshot of the run keys back", () => {
+        const sources = ["src/game/tools/RunStorage.ts", "src/game/systems/Performance/SoakRunner.ts", "src/game/systems/Performance/GameSoakPort.ts"].map((path) =>
+            readFileSync(join(process.cwd(), path), "utf8")
+        )
+        for (const source of sources) {
+            expect(source).not.toMatch(/restoreRunStorage|backupRunStorage|restoreStorage|removeItem\(|localStorage\.setItem/)
+        }
     })
 })

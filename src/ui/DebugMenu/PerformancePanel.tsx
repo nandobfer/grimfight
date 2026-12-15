@@ -145,7 +145,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({ game }) => {
                         </Typography>
                         <LinearProgress variant="determinate" value={soak.totalRounds ? (soak.round / soak.totalRounds) * 100 : 0} />
                         <Button size="small" color="error" onClick={() => game.soakRunner.cancel()}>
-                            cancel and restore save
+                            cancel and reload save
                         </Button>
                     </>
                 ) : (
