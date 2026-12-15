@@ -1,7 +1,8 @@
 // src/game/FireHit.ts
 import Phaser from "phaser"
-import { Game, GameState } from "../scenes/Game"
+import { Game } from "../scenes/Game"
 import { EventBus } from "../tools/EventBus"
+import { FxLifecycle, registerLightResources } from "./FxLifecycle"
 import { Creature } from "../creature/Creature"
 import { EffectVisualRegistry } from "./visual/EffectVisualRegistry"
 
@@ -27,6 +28,8 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
     declare scene: Game
     target?: Creature
     frameIndexCallback?: number
+    /** End conditions (round end, max lifetime) and owned resources, released once on destroy. */
+    readonly lifecycle = new FxLifecycle(EventBus, () => this.cleanup())
 
     constructor(scene: Game, x: number, y: number, sprite: string, scale: number, target?: Creature) {
         super(scene, x, y, sprite)
@@ -47,17 +50,26 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
         this.setPipeline("Light2D")
 
         this.target?.on("move", this.followCharacter, this)
-        EventBus.once("gamestate", (state: GameState) => {
-            if (state === "idle") {
-                this.cleanup()
-            }
-        })
+        this.lifecycle.start()
 
         this.once("animationcomplete", () => {
             this.onAnimationComplete()
         })
 
         this.on("animationupdate", this.onAnimationUpdate, this)
+    }
+
+    /** Guarantees the FX ends by itself even if its animation never completes. */
+    setMaxLifetime(maxLifetimeMs: number) {
+        this.lifecycle.setMaxLifetime(this.scene.time, maxLifetimeMs)
+        return this
+    }
+
+    /** Overlap tracked in `colliders`, so it is destroyed together with the effect. */
+    protected addOverlap(other: Phaser.Types.Physics.Arcade.ArcadeColliderType, callback: Phaser.Types.Physics.Arcade.ArcadePhysicsCallback) {
+        const collider = this.scene.physics.add.overlap(this, other, callback)
+        this.colliders.push(collider)
+        return collider
     }
 
     onAnimationComplete() {
@@ -102,10 +114,9 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
     }
 
     cleanup() {
-        if (this.scene) {
-            this.target?.off("move", this.followCharacter, this)
-            this.off("animationupdate", this.onAnimationUpdate, this)
-        }
+        if (!this.scene) return
+        this.target?.off("move", this.followCharacter, this)
+        this.off("animationupdate", this.onAnimationUpdate, this)
         this.destroy(true)
     }
 
@@ -128,21 +139,18 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
                     this.light.setPosition(this.x, this.y)
                 }
             }
-            this.scene.events.on("update", handleUpdate)
-            this.once("destroy", () => {
-                this.scene.events.off("update", handleUpdate)
-                // stop tweening orphaned objects
-                if (this.lightTween) {
-                    this.lightTween.stop()
-                    this.scene.tweens.remove(this.lightTween)
-                    this.lightTween = undefined
-                }
-                this.light = undefined
+            const light = this.light
+            const lightTween = this.lightTween
+            registerLightResources(this.lifecycle, this.scene, light, lightTween, handleUpdate, () => {
+                if (this.lightTween === lightTween) this.lightTween = undefined
+                if (this.light === light) this.light = undefined
             })
         }
     }
 
     override destroy(fromScene = true): void {
+        this.lifecycle.release()
+        this.target?.off("move", this.followCharacter, this)
         // destroy any tracked colliders first
         if (this.colliders.length) {
             for (const c of this.colliders) {

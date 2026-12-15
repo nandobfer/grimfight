@@ -35,7 +35,7 @@ export class Protectorsvow extends Item {
         creature.eventHandlers[`protectorsvow_${this.id}`] = onStart
 
         this.scene.events.on("gamestate", onStart)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

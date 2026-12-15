@@ -62,8 +62,9 @@ describe("backpack deposit wiring", () => {
         // Hydration restores state, it never replays animations.
         expect(hydration).toContain("this.availableItems.add(ItemRegistry.create(item, this))")
         expect(hydration).not.toContain("addItemToBag")
-        // A component consumed by a merge must not fly into the bag.
-        expect(creature).toContain('this.unequipItem(result.component, false, { animate: false })')
+        // A component consumed by a merge is detached, never routed through the bag.
+        expect(creature).toContain("applyItemTransfer<Item>(item, source, this, plan")
+        expect(creature).not.toContain("this.unequipItem(result.component")
     })
 
     it("stores items immediately when the gesture ended on the backpack", () => {
@@ -71,7 +72,7 @@ describe("backpack deposit wiring", () => {
 
         expect(item).toContain("const droppedOnBag = this.scene.inventoryBag?.blocksPoint(pointer.worldX, pointer.worldY) ?? false")
         expect(item).toContain("const deposit: ItemDeposit = droppedOnBag ? { animate: false } : { from: { x: this.sprite.x, y: this.sprite.y } }")
-        expect(item).toContain("this.user?.unequipItem(this, false, deposit)")
+        expect(item).toContain("this.user?.requestUnequip(this, deposit)")
     })
 
     it("resets in-flight items when the run is reset", () => {

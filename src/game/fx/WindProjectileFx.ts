@@ -2,7 +2,7 @@
 import { FxSprite } from "./FxSprite"
 import { Game } from "../scenes/Game"
 
-const animKey = "wind_projectile"
+const animKey = "wind_projectile-fx"
 const sprite = "wind2"
 
 export class WindProjectileFx extends FxSprite {

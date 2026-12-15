@@ -37,7 +37,7 @@ export class NobleTrait extends Trait {
         character.eventHandlers.nobleTrait = killHandler
 
         character.on("kill", killHandler)
-        character.once("destroy", () => this.cleanup(character))
+        this.cleanupOnDestroy(character)
     }
 
     override cleanup(character: Character) {

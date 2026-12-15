@@ -4,7 +4,7 @@ import { Game } from "../../scenes/Game"
 import { Dot } from "../StatusEffect/Dot"
 import { Projectile } from "./Projectile"
 
-const animKey = "holy_shield"
+const animKey = "holy_shield-projectile"
 const sprite = "holy_shield"
 
 export class HolyShield extends Projectile {
@@ -27,6 +27,7 @@ export class HolyShield extends Projectile {
     override fire(target: Creature, startX?: number, startY?: number) {
         // Call parent fire method first
         super.fire(target, startX, startY)
+        if (!this.active) return this
 
         // Adjust rotation so the bottom of the shield points toward the enemy
         // Add 90 degrees (π/2 radians) to make the bottom edge the "head" of the projectile
@@ -63,6 +64,7 @@ export class HolyShield extends Projectile {
             let distanceToNextTarget = 0
 
             const remainingEnemies = this.getRemainingTargets()
+            if (!this.active) return
 
             for (const creature of remainingEnemies) {
                 if (creature === target || this.alreadyOverlaped.has(creature)) {

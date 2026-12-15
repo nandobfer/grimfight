@@ -28,7 +28,7 @@ export class Krakenslayer extends Item {
         creature.eventHandlers[`krakenslayer_${this.id}`] = onHit
 
         creature.on("afterAttack", onHit)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

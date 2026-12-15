@@ -3,9 +3,29 @@
 ## Features
 
 ### Projectile Lifecycle And Safety
-A classe base `Projectile` estende Arcade Sprite e ignora a gravidade. Ela assegura que um mesmo alvo não receba danos múltiplos no mesmo frame de sobreposição mantendo um conjunto `alreadyOverlaped`. Se viajar além de seu tempo de vida útil ou limites, um timer de `watchdog` promove a autodestruição. 
-Seu `destroy` é explícito e garante a limpeza de timers, tweens, luzes (`lights`) e colliders.
-O listener de mudança de estado registrado no EventBus também é removido no destroy, inclusive quando o projétil termina antes do fim da rodada.
+A classe base `Projectile` estende Arcade Sprite e ignora a gravidade. Ela assegura que um mesmo alvo não receba danos múltiplos no mesmo frame de sobreposição mantendo um conjunto `alreadyOverlaped`.
+
+O ciclo de vida é centralizado em `ProjectileLifecycle` (sem Phaser, com agendador injetado — na cena, `scene.time`):
+
+*   **Descarte único:** colliders, overlaps, listener de `gamestate` no EventBus, luz (listener de `update`, tween e `removeLight`) e o tween de fade são registrados como disposers. `destroy` é idempotente: o primeiro chamado executa cada disposer uma vez e remove os timers; chamadas seguintes não fazem nada. A saída dos grupos (`scene.projectiles`, `scene.perRoundFx`) fica com o próprio Phaser, que remove o membro no evento de destroy; remover manualmente durante `Group.clear` pularia membros vizinhos.
+*   **Lançamento comum:** todo disparo passa por `fireAtAngle(angle, startX?, startY?)`; `fire(target)` apenas calcula o ângulo. Ricochetes (`HolyShield`, `LightningBolt.nextFire`), rajadas (Volley of arrows da Laherce) e `PoisonBubble` usam o mesmo caminho. Um projétil já descartado não decola de novo, e um lançamento fora do estado `fighting` descarta o projétil, então disparos atrasados por `delayedCall` não atravessam para a rodada seguinte.
+*   **Limite de voo de segurança:** cada perna de voo arma um único timer cuja duração deriva da diagonal da câmera, de uma folga e da velocidade no momento do disparo (`projectileFlightLimitMs`). Rearmar substitui o timer anterior. Ao expirar, o projétil é destruído mesmo com o combate em andamento; isso cobre tiros desviados ou presos em efeitos de puxão.
+*   **Acertos:** o overlap só resolve dano enquanto o projétil está vivo, ativo e a cena está em `fighting`.
+*   **Fim de rodada:** qualquer mudança de `gamestate` destrói os projéteis vivos; `clearFloor` (troca de floor e reset do jogo, que não muda `gamestate`) destrói o que estiver em `scene.projectiles` e em `scene.perRoundFx`.
+
+### Wall Policy
+O collider de parede age uma única vez por projétil. A política vem de `destroyOnWallHit` (`resolveWallPolicy`):
+
+*   **destroy:** FX de impacto e destruição imediata. É o caso de `IceShard` (estilhaça), magias, ricochetes e perfurantes que terminam na parede (`EarthDrill`, tiro grande do Reno, `DarkCleave`).
+*   **stick:** `Arrow` e `SoulKnife` ficam cravados: FX de impacto, velocidade zerada, body desligado, overlaps e luz descartados, objeto inativo e movido de `scene.projectiles` para `scene.perRoundFx` (escudo da Edno e buraco negro do Robilton o ignoram, e a limpeza do floor ainda o descarta durante o fade). Um fade curto acompanha a permanência e o timer de permanência destrói o objeto.
+
+Perfurações e ricochetes são preservados: quem perfura sobrescreve `onHit` sem destruir; quem ricocheteia relança pelo caminho comum.
+
+### Animation Keys
+Cada classe de projétil ou FX usa uma chave de animação própria, mesmo quando compartilha a textura com outra classe (por exemplo, `HolyShield` e `HolyShieldFx`). Como as animações são criadas uma única vez por cena (`anims.exists`), chaves compartilhadas fariam a configuração de quem roda primeiro (repetição, frames) valer para as duas classes.
+
+### FX Lifecycle
+`FxSprite` termina ao completar a animação e também quando a rodada volta para `idle`. Essas condições ficam em `FxLifecycle` (`src/game/fx/FxLifecycle.ts`, sem Phaser): escuta `gamestate` no EventBus, mantém o timer opcional de `setMaxLifetime` e guarda os recursos registrados por `addLightEffect` via `registerLightResources` (luz, tween e listener de `update`). No destroy, `release` remove o listener, o timer e libera esses recursos uma única vez.
 
 ### Combat Resolution
 Projéteis transferem a responsabilidade do cálculo final e da emissão de acerto para o atirador original através da chamada a `owner.onAttackLand(damageType, target)`. A emissão de acerto deve acontecer uma única vez por impacto, porque `onAttackLand` já executa o fluxo de `onHit` do atirador. Acertos em paredes desencadeiam efeitos visuais de parede através da cena.
@@ -22,4 +42,13 @@ O comportamento legado permanece como padrão. Classes existentes que criam anim
 *   **Bounce:** Projéteis saltitantes (`LightningBolt`, `HolyShield`) controlam ricochetes varrendo os remanescentes em `getRemainingTargets()` após o impacto, redirecionando o voo para o inimigo ativo mais próximo, diminuindo o número de bounces. `LightningBolt` em particular aplica decréscimo ao seu poder a cada ricochete sucessivo.
 *   **Status Imbuement:** Alguns projéteis aplicam debuffs paralelos ao acerto. Por exemplo, versões aprimoradas do `HolyShield` geram e aplicam um `Dot` passivo nos alvos atingidos.
 
+### FX Sprites And Area Effects
+`FxSprite` é a base dos efeitos animados. Ele se limpa quando a rodada volta a `idle` por meio de um listener de `gamestate` no EventBus que é removido no `destroy`, mesmo quando o efeito termina antes. Overlaps de área devem ser criados com `addOverlap`, que registra o collider em `colliders` para que seja destruído junto com o efeito; overlaps criados diretamente pela física ficam no mundo após o efeito sumir.
+
+`Blizzard` usa `addOverlap` para o time e para as invocações do alvo, aplica a cada inimigo atingido um `Dot` frio e um `Freeze` independentes, e tem expiração própria baseada na duração do dano configurada pelo conjurador, contada a partir da criação. Essa contagem usa o delta bruto do `update` da cena, o mesmo relógio que avança os status effects em `Creature.selfUpdate`, e não o relógio da cena acelerado pela prorrogação; assim a janela de acerto e o dano aplicado mantêm a mesma proporção em qualquer velocidade de jogo. O fim da tempestade não depende dos efeitos aplicados nos alvos: ela termina mesmo sem atingir ninguém, devolve os colliders do mundo ao valor anterior e libera o channeling ou os locks do conjurador uma única vez. Como efeito persistente, continua ativa se o conjurador morrer até expirar ou a rodada terminar.
+
 ## Fixes
+
+- Liberação de efeitos temporários: `Blizzard` não registrava seus overlaps no ciclo do `FxSprite` e só terminava quando um `Dot` aplicado expirava; sem alvos atingidos, o efeito, os colliders e o channeling do conjurador ficavam ativos. Também foi corrigido o listener de `gamestate` do `FxSprite`, que era consumido pela primeira mudança de estado e não era removido no `destroy`.
+*   **Flechas da Laherce e projéteis parados nas paredes:** a rajada criava, por flecha, um timer em loop que nunca era removido, e Arrow, IceShard e SoulKnife paravam na parede ainda ativos, com luz e capazes de acertar quem passasse até o fim da rodada. Agora a rajada usa o lançamento comum, todo voo tem limite de segurança, a parede segue a política por tipo e o descarte é centralizado no ciclo de vida. Também foram corrigidos o acúmulo de timers a cada ricochete do `HolyShield` e o relançamento do `LightningBolt` depois de esgotar os ricochetes. Cobertura: `ProjectileLifecycle.test.ts`, `ProjectileFlight.test.ts` e `LaherceVolley.test.ts`.
+*   **Pendente de conferência visual no jogo:** o fade da flecha cravada na parede e a leitura visual da rajada não foram vistos em navegador; os testes cobrem apenas contagens de recursos, trajetória e impactos.

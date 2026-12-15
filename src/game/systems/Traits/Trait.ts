@@ -1,4 +1,6 @@
 import type { Character } from "../../creature/character/Character"
+import type { Creature } from "../../creature/Creature"
+import { bindDestroyCleanup } from "../../tools/destroyCleanup"
 
 export class Trait {
     name: string
@@ -45,6 +47,11 @@ export class Trait {
 
     // each augment must override
     cleanup(character: Character) {}
+
+    /** Runs `cleanup` when the unit is destroyed; reapplying the trait keeps a single hook. */
+    protected cleanupOnDestroy(creature: Creature) {
+        bindDestroyCleanup(creature, `trait_${this.name}`, () => this.cleanup(creature as Character))
+    }
 
     getActiveStage() {
         for (const [stage] of this.stages) {

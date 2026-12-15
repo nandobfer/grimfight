@@ -12,6 +12,7 @@ import { calculateMaxCharactersInBoard } from "./boardLimit"
 import { Character } from "./Character"
 import { CharacterStore } from "./CharacterStore"
 import { calculateFloorVictoryReward } from "./floorReward"
+import { relocateBoardUnit } from "../../tools/boardRelocation"
 
 export class PlayerTeam extends CreatureGroup {
     damageChart: DamageChart
@@ -92,13 +93,13 @@ export class PlayerTeam extends CreatureGroup {
         return true
     }
 
-    /** Single place where a unit's confirmed board position, sprite and body are updated together. */
-    placeAt(character: Character, { x, y }: BoardPoint) {
-        character.boardX = x
-        character.boardY = y
-        character.setPosition(x, y)
-        character.body?.reset(x, y)
-        character.reset()
+    /**
+     * Single place where a unit's confirmed board position, sprite and body are updated together
+     * (through `relocateBoardUnit`, which also syncs placement-based systems). Pass `refreshStats`
+     * for an indirect move (a unit displaced by a swap) that nothing else refreshes afterwards.
+     */
+    placeAt(character: Character, { x, y }: BoardPoint, options: { refreshStats?: boolean } = {}) {
+        relocateBoardUnit(character, x, y, { refreshStats: options.refreshStats ?? false })
     }
 
     getMatchingCharacters(name: string, level: number) {

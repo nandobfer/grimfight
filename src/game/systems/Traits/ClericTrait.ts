@@ -39,7 +39,7 @@ export class ClericTrait extends Trait {
         creature.eventHandlers.clericTrait = diedHandler
 
         creature.team.on("died", diedHandler)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature) {

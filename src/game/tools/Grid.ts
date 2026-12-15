@@ -213,8 +213,8 @@ export class Grid {
         if (plan.kind === "reject" || plan.kind === "benchOccupant") return false
 
         if (plan.kind === "swap" && other) {
-            team.placeAt(other, boardCellToCenter(geometry, plan.previousCell))
-            other.onPlacementChange()
+            // Indirect move: nothing else refreshes the displaced unit, so reapply its bonuses.
+            team.placeAt(other, boardCellToCenter(geometry, plan.previousCell), { refreshStats: true })
         }
 
         team.placeAt(character, boardCellToCenter(geometry, plan.cell))

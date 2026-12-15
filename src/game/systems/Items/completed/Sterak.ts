@@ -36,7 +36,7 @@ export class Sterak extends Item {
         creature.eventHandlers[`sterak_${this.id}`] = watchLife
 
         creature.on("damage-taken", watchLife)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

@@ -38,7 +38,7 @@ export class Thiefsgloves extends Item {
         creature.eventHandlers.thiefsgloves = equipRandomItems
 
         this.scene.events.on("gamestate", equipRandomItems)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

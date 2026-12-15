@@ -45,6 +45,8 @@ export class CreatureGroup extends Phaser.GameObjects.Group {
     override add(child: Creature, addToScene?: boolean): this {
         super.add(child, addToScene)
         child.team = this
+        // placement-based systems (e.g. Lalatina's aura) sync as soon as the unit joins a team
+        child.onPlacementChange()
 
         return this
     }
@@ -132,7 +134,8 @@ export class CreatureGroup extends Phaser.GameObjects.Group {
     removeAura(aura: Aura) {
         if (this.auras.has(aura)) {
             // Clean up aura effects from all creatures before removing
-            const creatures = this.getChildren(true, true)
+            // inactive (dead) creatures may still hold the aura's listeners
+            const creatures = this.getChildren(true)
             for (const creature of creatures) {
                 aura.cleanup(creature)
             }

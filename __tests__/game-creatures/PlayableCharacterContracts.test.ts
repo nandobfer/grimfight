@@ -16,12 +16,14 @@ const gameCreaturesContextPath = join(process.cwd(), "aicontext/game-creatures.m
 
 const helperFiles = new Set([
     "AntonioAnts.ts",
+    "BanguelaOrbs.ts",
     "CloverDarkCleave.ts",
     "DranhoChannel.ts",
     "EdnoAegis.ts",
     "FandralFlameSlash.ts",
     "HelynaForms.ts",
     "IagoDice.ts",
+    "LaherceVolley.ts",
     "LucioPoisonBubble.ts",
     "MaricuriAlchemy.ts",
     "NalaSerpents.ts",

@@ -36,7 +36,7 @@ export class SorcererTrait extends Trait {
         character.eventHandlers.sorcererTrait = castHandler
 
         character.on("cast", castHandler)
-        character.once("destroy", () => this.cleanup(character))
+        this.cleanupOnDestroy(character)
     }
 
     override cleanup(character: Character) {
