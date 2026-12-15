@@ -3,17 +3,19 @@
 import { MagicShieldFx } from "../../fx/MagicShieldFx"
 import { Game } from "../../scenes/Game"
 import { Skeleton } from "./Skeleton"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
 
 export class ArmoredSkeleton extends Skeleton {
-    baseMaxHealth = 500
-    baseAttackDamage = 30
-    baseAttackSpeed = 1
-    baseArmor: number = 50
+    static override readonly profile: CreatureProfileOverrides = {
+        baseMaxHealth: 500,
+        baseAttackDamage: 30,
+        baseAttackSpeed: 1,
+        baseArmor: 50,
+    }
 
     constructor(scene: Game) {
         super(scene, "armored_skeleton")
         this.preferredPosition = "front"
-        this.challengeRating = this.calculateCR()
     }
 
     override castAbility(): void {

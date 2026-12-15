@@ -195,7 +195,7 @@ Regras obrigatorias:
 
 - Gere texturas em `preload()`, nao durante `update()`.
 - Verifique `scene.textures.exists(textureKey)` antes de gerar uma textura.
-- Verifique se a animacao ja existe antes de chamar `anims.create()`.
+- Registre as animacoes apenas por `ensureCreatureAnimation` (`CreatureAnimationLibrary`), no gerenciador global `scene.anims`, uma vez por visual, acao e direcao. Nao use `creature.anims.create()`: ele cria animacoes locais e multiplica definicoes a cada copia (clones de divisao incluidos).
 - Destrua o `Graphics` temporario depois de gerar os frames.
 - Nao crie timers, tweens, listeners, particles ou lights dentro do painter.
 - Nao use o painter para regra de jogo; ele deve desenhar apenas o frame visual.

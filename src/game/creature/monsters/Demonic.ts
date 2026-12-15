@@ -2,21 +2,23 @@ import { Fireball } from "../../objects/Projectile/Fireball"
 import { Game } from "../../scenes/Game"
 import { RNG } from "../../tools/RNG"
 import { Monster } from "./Monster"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
 
 export class Demonic extends Monster {
-    baseMaxHealth = 300
-    baseAttackDamage = 50
-    baseAttackSpeed = 0.75
-    baseAttackRange = 3
-    baseMaxMana = 150
-    baseManaPerAttack = 0
-    baseManaPerSecond = 20
+    static override readonly profile: CreatureProfileOverrides = {
+        baseMaxHealth: 300,
+        baseAttackDamage: 50,
+        baseAttackSpeed: 0.75,
+        baseAttackRange: 3,
+        baseMaxMana: 150,
+        baseManaPerAttack: 0,
+        baseManaPerSecond: 20,
+    }
 
     constructor(scene: Game) {
         super(scene, "demonic")
         this.preferredPosition = "back"
         this.attackAnimationImpactFrame = 9
-        this.challengeRating = this.calculateCR()
     }
 
     override getAttackingAnimation(): string {

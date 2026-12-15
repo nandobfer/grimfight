@@ -97,6 +97,7 @@ function createGame(scene: FakeScene, units: { player: Unit; enemy: Unit; summon
         grantDefeatConsolation: vi.fn(),
         bench: { clear: vi.fn() },
         store: { shuffle: vi.fn() },
+        damageChart: { flush: vi.fn(), reset: vi.fn() },
         getChildren: (withMinions = false) => [...players.children, ...(withMinions ? players.minions!.children : [])],
     })
 
@@ -107,6 +108,7 @@ function createGame(scene: FakeScene, units: { player: Unit; enemy: Unit; summon
         endingRound: false,
         fastVictory: false,
         manualGameSpeed: 1,
+        combatClock: scene.combatClock,
         soakSession: {},
         claimedItemChoiceFloors: new Set<number>(),
         battleTimer: new BattleTimer(),

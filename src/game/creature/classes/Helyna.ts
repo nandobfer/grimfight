@@ -53,6 +53,8 @@ import {
     getFandralFlameSlashCells,
     getFandralFlameSlashVisualSweepDistance,
 } from "./FandralFlameSlash"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 const humanRegrowthSource = "Regrowth"
 const humanRejuvenationSource = "Rejuvenation"
@@ -60,13 +62,14 @@ const bearAbilitySource = "Regeneração Frenética"
 const HELYNA_BEAR_CLEAVE_SIZE_MULTIPLIER = 0.75
 
 export class Helyna extends Character {
-    baseAttackSpeed = 1
-    baseAttackDamage = 20
-    baseMaxMana = 120
-    baseAttackRange = 3
-    baseMaxHealth: number = 400
-
-    abilityName = "Druidism"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 1,
+        baseAttackDamage: 20,
+        baseMaxMana: 120,
+        baseAttackRange: 3,
+        baseMaxHealth: 400,
+        abilityName: "Druidism",
+    }
 
     private baseFormMaxHealth = 0
     private baseFormScale = 1
@@ -87,45 +90,54 @@ export class Helyna extends Character {
         this.once("destroy", () => this.clearTransformationTimer())
     }
 
-    override getAbilityDescription(): string {
-        try {
-            const placement = this.getPlacement()
+    static override describeAbility(sheet: CharacterSheet): string {
+        const placement = sheet.placement
 
-            const bear = `[primary.main:Bear] (front): Helyna becomes a guardian beast for [primary.main:${HELYNA_TRANSFORMATION_DURATION_MS / 1000}s], blooms [success.main:Regrowth] and [success.main:Rejuvenation] on herself, gains [success.main:${Math.round(
-                this.abilityPower * HELYNA_BEAR_MAX_HEALTH_AP_RATIO
-            )}] [info.main:(${HELYNA_BEAR_MAX_HEALTH_AP_RATIO * 100}% AP)] maximum health and [error.main:${Math.round(
-                this.abilityPower * HELYNA_BEAR_ATTACK_DAMAGE_AP_RATIO
-            )}] [info.main:(${HELYNA_BEAR_ATTACK_DAMAGE_AP_RATIO * 100}% AP)] attack. Bear form uses [error.main:Rage]; when wounded, she spends rage on [success.main:Regeneração Frenética] to restore [info.main:${Math.round(
-                calculateHelynaFrenziedRegenerationHealing(this.abilityPower, this.maxHealth)
-            )} (${HELYNA_FRENZIED_REGENERATION_AP_RATIO * 100}% AP] + [success.main:${HELYNA_FRENZIED_REGENERATION_MAX_HEALTH_RATIO * 100}% maximum health)] health over time. Her attacks become a physical cleave.`
+        const bear = `[primary.main:Bear] (front): Helyna becomes a guardian beast for [primary.main:${HELYNA_TRANSFORMATION_DURATION_MS / 1000}s], blooms [success.main:Regrowth] and [success.main:Rejuvenation] on herself, gains [success.main:${Math.round(
+            sheet.abilityPower * HELYNA_BEAR_MAX_HEALTH_AP_RATIO
+        )}] [info.main:(${HELYNA_BEAR_MAX_HEALTH_AP_RATIO * 100}% AP)] maximum health and [error.main:${Math.round(
+            sheet.abilityPower * HELYNA_BEAR_ATTACK_DAMAGE_AP_RATIO
+        )}] [info.main:(${HELYNA_BEAR_ATTACK_DAMAGE_AP_RATIO * 100}% AP)] attack. Bear form uses [error.main:Rage]; when wounded, she spends rage on [success.main:Regeneração Frenética] to restore [info.main:${Math.round(
+            calculateHelynaFrenziedRegenerationHealing(sheet.abilityPower, sheet.maxHealth)
+        )} (${HELYNA_FRENZIED_REGENERATION_AP_RATIO * 100}% AP] + [success.main:${HELYNA_FRENZIED_REGENERATION_MAX_HEALTH_RATIO * 100}% maximum health)] health over time. Her attacks become a physical cleave.`
 
-            const cat = `[primary.main:Cat] (middle): Helyna pounces into melee and hunts for [primary.main:${HELYNA_TRANSFORMATION_DURATION_MS / 1000}s], gaining speed, attack speed and [error.main:${Math.round(
-                this.abilityPower * HELYNA_CAT_ATTACK_DAMAGE_AP_RATIO
-            )}] [info.main:(${HELYNA_CAT_ATTACK_DAMAGE_AP_RATIO * 100}% AP)] attack. Cat form uses [warning.main:Energy] and spends it on [error.main:Rake], a savage bite that leaves the target bleeding for [error.main:${Math.round(
-                calculateHelynaRakeTotalDamage(this.attackDamage)
-            )} (${HELYNA_RAKE_ATTACK_DAMAGE_RATIO * 100}% AD)] physical damage over time.`
+        const cat = `[primary.main:Cat] (middle): Helyna pounces into melee and hunts for [primary.main:${HELYNA_TRANSFORMATION_DURATION_MS / 1000}s], gaining speed, attack speed and [error.main:${Math.round(
+            sheet.abilityPower * HELYNA_CAT_ATTACK_DAMAGE_AP_RATIO
+        )}] [info.main:(${HELYNA_CAT_ATTACK_DAMAGE_AP_RATIO * 100}% AP)] attack. Cat form uses [warning.main:Energy] and spends it on [error.main:Rake], a savage bite that leaves the target bleeding for [error.main:${Math.round(
+            calculateHelynaRakeTotalDamage(sheet.attackDamage)
+        )} (${HELYNA_RAKE_ATTACK_DAMAGE_RATIO * 100}% AD)] physical damage over time.`
 
-            const human = `[primary.main:Human] (back): Helyna remains a healer and casts twice, seeking the most wounded allies. Each bloom applies [success.main:Regrowth] for [info.main:${Math.round(
-                calculateHelynaRegrowthHealing(this.abilityPower)
-            )} (${HELYNA_HUMAN_REGROWTH_AP_RATIO * 100}% AP)] healing and [success.main:Rejuvenation] for [info.main:${Math.round(
-                calculateHelynaRejuvenationHealing(this.abilityPower)
-            )} (${HELYNA_HUMAN_REJUVENATION_AP_RATIO * 100}% AP)] healing over time.`
+        const human = `[primary.main:Human] (back): Helyna remains a healer and casts twice, seeking the most wounded allies. Each bloom applies [success.main:Regrowth] for [info.main:${Math.round(
+            calculateHelynaRegrowthHealing(sheet.abilityPower)
+        )} (${HELYNA_HUMAN_REGROWTH_AP_RATIO * 100}% AP)] healing and [success.main:Rejuvenation] for [info.main:${Math.round(
+            calculateHelynaRejuvenationHealing(sheet.abilityPower)
+        )} (${HELYNA_HUMAN_REJUVENATION_AP_RATIO * 100}% AP)] healing over time.`
 
-            return placement === "front"
-                ? bear
-                : placement === "middle"
-                ? cat
-                : placement === "back"
-                ? human
-                : `Helyna's role changes with her starting position.
+        return placement === "front"
+            ? bear
+            : placement === "middle"
+            ? cat
+            : placement === "back"
+            ? human
+            : `Helyna's role changes with her starting position.
 
 ${bear}
 
 ${cat}
 
 ${human}`
-        } catch (error) {
-            return ""
+    }
+
+    /** Her role (and description) follows the starting placement on the board. */
+    override abilitySheet(): CharacterSheet {
+        return { ...super.abilitySheet(), placement: this.safePlacement() }
+    }
+
+    private safePlacement(): CharacterSheet["placement"] {
+        try {
+            return this.getPlacement()
+        } catch {
+            return null
         }
     }
 

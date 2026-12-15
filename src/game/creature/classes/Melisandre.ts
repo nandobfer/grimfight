@@ -2,6 +2,8 @@ import { Fireball } from "../../objects/Projectile/Fireball"
 import { FireEmpowerment } from "../../objects/StatusEffect/FireEmpowerment"
 import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 const fireEmpowermentDuration = 3000
 const fireEmpowermentTargets = 3
@@ -9,21 +11,22 @@ const fireEmpowermentAttackSpeedPercent = 0.5
 const fireEmpowermentDamageApRatio = 0.2
 
 export class Melisandre extends Character {
-    baseAttackSpeed = 0.5
-    baseAttackRange = 3
-    baseManaPerSecond = 10
-    baseMaxMana = 120
-    baseMaxHealth = 220
-
-    abilityName = "Fire Empowerment"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.5,
+        baseAttackRange: 3,
+        baseManaPerSecond: 10,
+        baseMaxMana: 120,
+        baseMaxHealth: 220,
+        abilityName: "Fire Empowerment",
+    }
 
     constructor(scene: Game, id: string) {
         super(scene, "melisandre", id)
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Empowers the [info.main:${fireEmpowermentTargets}] allies with the lowest health for [info.main:3 seconds], granting [warning.main:50% attack speed] and causing attacks to deal [error.main:${Math.round(
-            this.abilityPower * fireEmpowermentDamageApRatio
+            sheet.abilityPower * fireEmpowermentDamageApRatio
         )} (20% AP)] bonus fire damage.`
     }
 

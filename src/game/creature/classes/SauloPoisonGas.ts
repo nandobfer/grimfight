@@ -1,3 +1,5 @@
+import { periodicTickOffsets } from "../../tools/PeriodicTicks"
+
 export interface SauloPoint {
     x: number
     y: number
@@ -33,6 +35,36 @@ export const SAULO_OVERDRIVE_DURATION_MS = 5000
 export const SAULO_OVERDRIVE_SPEED_MULTIPLIER = 0.55
 export const SAULO_OVERDRIVE_HOT_MAX_HEALTH_RATIO = 0.22
 export const SAULO_TARGET_CELL_EDGE_INSET = 6
+
+export interface SauloGasPulsePlan {
+    /** For each pulse of the frame (in order), the indexes of the clouds alive at its instant. */
+    pulses: number[][]
+    remainderMs: number
+}
+
+/**
+ * Gas pulses of one frame, each evaluated against the clouds still alive at the simulated
+ * instant it falls on. A cloud that expires later in the same frame still takes part in
+ * the pulses due before its expiration; one that expires first does not.
+ */
+export function planSauloGasPulses(
+    cloudAgesMs: number[],
+    accumulatedMs: number,
+    deltaMs: number,
+    tickRateMs = SAULO_GAS_DOT_TICK_RATE_MS,
+    cloudDurationMs = SAULO_GAS_CLOUD_DURATION_MS
+): SauloGasPulsePlan {
+    const { offsetsMs, remainderMs } = periodicTickOffsets(accumulatedMs, deltaMs, tickRateMs)
+    const pulses = offsetsMs.map((offset) => {
+        const alive: number[] = []
+        cloudAgesMs.forEach((age, index) => {
+            if (age + offset < cloudDurationMs) alive.push(index)
+        })
+        return alive
+    })
+
+    return { pulses, remainderMs }
+}
 
 export function calculateSauloPoisonGasTickDamage(abilityPower: number, multiplier = 1): number {
     return Math.max(0, abilityPower) * SAULO_GAS_AP_RATIO_PER_TICK * multiplier

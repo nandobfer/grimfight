@@ -23,7 +23,7 @@ vi.mock("../../src/game/creature/character/PlayerTeam", async (importOriginal) =
     return {
         ...(await importOriginal<object>()),
         PlayerTeam: class extends Emitter {
-            damageChart = { dispose() {} }
+            damageChart = { dispose() {}, reset() {} }
             augments = new Set()
             auras = new Set()
             activeTraits = []
@@ -46,6 +46,7 @@ const { ResourceScopes } = await import("../../src/game/tools/ResourceScopes")
 const { Lifetime } = await import("../../src/game/tools/Lifetime")
 const { ItemInventory } = await import("../../src/game/systems/Items/ItemInventory")
 const { RefreshRateEstimator } = await import("../../src/game/systems/Performance/RefreshRateEstimator")
+const { CombatClock } = await import("../../src/game/systems/CombatClock")
 
 vi.spyOn(console, "log").mockImplementation(() => {})
 
@@ -95,6 +96,9 @@ function createGame(systems: SceneSystems) {
         game: { resume: () => {}, events: systems.gameEvents, loop: { rawDelta: 16 } },
         tweens: systems.scene.tweens,
         refreshRateEstimator: new RefreshRateEstimator(),
+        combatClock: new CombatClock(),
+        anims: { globalTimeScale: 1 },
+        children: { list: [] },
         time: systems.scene.time,
         inventory: new ItemInventory(),
         dragFromBoard: new Map(),

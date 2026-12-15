@@ -31,8 +31,9 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
     /** End conditions (round end, max lifetime) and owned resources, released once on destroy. */
     readonly lifecycle = new FxLifecycle(EventBus, () => this.cleanup())
 
-    constructor(scene: Game, x: number, y: number, sprite: string, scale: number, target?: Creature) {
-        super(scene, x, y, sprite)
+    /** `frame` sets the initial atlas frame, so the sprite and its body never start with the whole page as their size. */
+    constructor(scene: Game, x: number, y: number, sprite: string, scale: number, target?: Creature, frame?: string) {
+        super(scene, x, y, sprite, frame)
 
         this.target = target
         this.sprite = sprite

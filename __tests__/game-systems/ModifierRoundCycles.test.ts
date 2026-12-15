@@ -24,6 +24,7 @@ const { SorcererTrait } = await import("../../src/game/systems/Traits/SorcererTr
 const { ResourceScopes } = await import("../../src/game/tools/ResourceScopes")
 const { Lifetime } = await import("../../src/game/tools/Lifetime")
 const { BattleTimer } = await import("../../src/game/systems/BattleTimer")
+const { CombatClock } = await import("../../src/game/systems/CombatClock")
 const { RNG } = await import("../../src/game/tools/RNG")
 const { bindItemSpriteLifecycle } = await import("../../src/game/systems/Items/ItemSpriteLifecycle")
 
@@ -90,6 +91,7 @@ function createGame(scene: FakeScene, team: ReturnType<typeof createTeam>) {
         manualGameSpeed: 1,
         fastVictory: false,
         battleTimer: new BattleTimer(),
+        combatClock: new CombatClock(),
         battleTimerHud: { update: () => undefined },
         grid: { updateCharacterCount: () => undefined, hideHighlight: () => undefined, hideDropOverlay: () => undefined },
         shopkeeper: { onCharacterDragGlow: () => undefined, hideCharacterCost: () => undefined },

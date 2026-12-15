@@ -1,4 +1,5 @@
 import type { Creature, Direction } from "../Creature"
+import { creatureAnimationKey, ensureCreatureAnimation } from "./CreatureAnimationLibrary"
 import { CreatureVisualDefinition } from "./CreatureVisualDefinition"
 
 export type ProceduralCreatureAction = "idle" | "walking" | "attacking1" | "attacking2" | "casting"
@@ -91,13 +92,11 @@ export class ProceduralCreatureVisualDefinition extends CreatureVisualDefinition
     }
 
     override createAnimations(creature: Creature): void {
+        // Shared by every copy (including split clones): registered once per action and direction.
         for (const animation of proceduralCreatureAnimations) {
             for (const direction of proceduralCreatureDirections) {
-                const animationKey = `${creature.name}-${animation.key}-${direction}`
-                if (creature.scene.anims.exists(animationKey)) continue
-
-                creature.anims.create({
-                    key: animationKey,
+                ensureCreatureAnimation(creature.scene.anims, {
+                    key: creatureAnimationKey(creature.name, animation.key, direction),
                     frames: Array.from({ length: animation.frameCount }, (_, frame) => ({
                         key: this.getFrameTextureKey(animation.key, direction, frame),
                     })),

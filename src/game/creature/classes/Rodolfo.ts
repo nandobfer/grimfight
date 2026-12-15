@@ -20,25 +20,28 @@ import {
     RODOLFO_WATER_SPLASH_RATIO,
     type RodolfoOutcome,
 } from "./RodolfoDestiny"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Rodolfo extends Character {
-    baseAttackSpeed = 0.5
-    baseAttackDamage = 12
-    baseAttackRange = 3
-    baseManaPerSecond = 10
-    baseMaxMana = 100
-    baseMaxHealth = 200
-
-    abilityName = "Fate Sorcery"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.5,
+        baseAttackDamage: 12,
+        baseAttackRange: 3,
+        baseManaPerSecond: 10,
+        baseMaxMana: 100,
+        baseMaxHealth: 200,
+        abilityName: "Fate Sorcery",
+    }
 
     constructor(scene: Game, id: string) {
         super(scene, "rodolfo", id)
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         const rows = RODOLFO_OUTCOMES.map((outcome) => {
-            const chance = Math.round(rodolfoOutcomeChance(outcome, this.destinyRolls) * 100)
-            const damage = Math.round(rodolfoOutcomeDamage(this.abilityPower, outcome))
+            const chance = Math.round(rodolfoOutcomeChance(outcome, sheet.destinyRolls) * 100)
+            const damage = Math.round(rodolfoOutcomeDamage(sheet.abilityPower, outcome))
             const ratio = Math.round(RODOLFO_OUTCOME_AP_RATIO[outcome] * 100)
 
             return `[info.main:${chance}%] | [primary.main:${RODOLFO_OUTCOME_NAME[outcome]}] | [info.main:${damage} (${ratio}% AP)]`

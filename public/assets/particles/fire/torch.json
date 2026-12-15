@@ -1,0 +1,1082 @@
+{
+  "frames": {
+    "fire-burning_00": {
+      "frame": {
+        "x": 106,
+        "y": 861,
+        "w": 100,
+        "h": 117
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 4,
+        "w": 100,
+        "h": 117
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_01": {
+      "frame": {
+        "x": 210,
+        "y": 980,
+        "w": 101,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 7,
+        "w": 101,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_02": {
+      "frame": {
+        "x": 2,
+        "y": 1097,
+        "w": 102,
+        "h": 111
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 10,
+        "w": 102,
+        "h": 111
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_03": {
+      "frame": {
+        "x": 106,
+        "y": 1097,
+        "w": 102,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 11,
+        "w": 102,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_04": {
+      "frame": {
+        "x": 309,
+        "y": 1210,
+        "w": 99,
+        "h": 106
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 15,
+        "w": 99,
+        "h": 106
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_05": {
+      "frame": {
+        "x": 210,
+        "y": 1320,
+        "w": 97,
+        "h": 103
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 18,
+        "w": 97,
+        "h": 103
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_06": {
+      "frame": {
+        "x": 102,
+        "y": 1427,
+        "w": 97,
+        "h": 99
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 22,
+        "w": 97,
+        "h": 99
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_07": {
+      "frame": {
+        "x": 2,
+        "y": 1427,
+        "w": 98,
+        "h": 99
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 22,
+        "w": 98,
+        "h": 99
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_08": {
+      "frame": {
+        "x": 309,
+        "y": 1320,
+        "w": 99,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 21,
+        "w": 99,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_09": {
+      "frame": {
+        "x": 104,
+        "y": 1210,
+        "w": 99,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 13,
+        "w": 99,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_10": {
+      "frame": {
+        "x": 2,
+        "y": 1210,
+        "w": 100,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 13,
+        "w": 100,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_11": {
+      "frame": {
+        "x": 303,
+        "y": 1427,
+        "w": 100,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 29,
+        "w": 100,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_12": {
+      "frame": {
+        "x": 201,
+        "y": 1427,
+        "w": 100,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 29,
+        "w": 100,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_13": {
+      "frame": {
+        "x": 313,
+        "y": 1097,
+        "w": 101,
+        "h": 109
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 12,
+        "w": 101,
+        "h": 109
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_14": {
+      "frame": {
+        "x": 210,
+        "y": 1097,
+        "w": 101,
+        "h": 109
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 12,
+        "w": 101,
+        "h": 109
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_15": {
+      "frame": {
+        "x": 106,
+        "y": 1320,
+        "w": 102,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 17,
+        "w": 102,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_16": {
+      "frame": {
+        "x": 205,
+        "y": 1210,
+        "w": 102,
+        "h": 107
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 14,
+        "w": 102,
+        "h": 107
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_17": {
+      "frame": {
+        "x": 2,
+        "y": 1320,
+        "w": 102,
+        "h": 105
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 16,
+        "w": 102,
+        "h": 105
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_18": {
+      "frame": {
+        "x": 313,
+        "y": 980,
+        "w": 102,
+        "h": 113
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 8,
+        "w": 102,
+        "h": 113
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_19": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 102,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 102,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_20": {
+      "frame": {
+        "x": 314,
+        "y": 2,
+        "w": 102,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 102,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_21": {
+      "frame": {
+        "x": 210,
+        "y": 248,
+        "w": 102,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 102,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_22": {
+      "frame": {
+        "x": 210,
+        "y": 2,
+        "w": 102,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 102,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_23": {
+      "frame": {
+        "x": 314,
+        "y": 125,
+        "w": 102,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 102,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_24": {
+      "frame": {
+        "x": 312,
+        "y": 861,
+        "w": 102,
+        "h": 115
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 6,
+        "w": 102,
+        "h": 115
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_25": {
+      "frame": {
+        "x": 209,
+        "y": 740,
+        "w": 102,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 3,
+        "w": 102,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_26": {
+      "frame": {
+        "x": 101,
+        "y": 617,
+        "w": 102,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 1,
+        "w": 102,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_27": {
+      "frame": {
+        "x": 106,
+        "y": 2,
+        "w": 102,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 102,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_28": {
+      "frame": {
+        "x": 106,
+        "y": 125,
+        "w": 102,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 102,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_29": {
+      "frame": {
+        "x": 2,
+        "y": 371,
+        "w": 102,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 102,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_30": {
+      "frame": {
+        "x": 2,
+        "y": 125,
+        "w": 102,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 102,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_31": {
+      "frame": {
+        "x": 205,
+        "y": 617,
+        "w": 102,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 1,
+        "w": 102,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_32": {
+      "frame": {
+        "x": 2,
+        "y": 740,
+        "w": 102,
+        "h": 119
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 2,
+        "w": 102,
+        "h": 119
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_33": {
+      "frame": {
+        "x": 2,
+        "y": 861,
+        "w": 102,
+        "h": 117
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 4,
+        "w": 102,
+        "h": 117
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_34": {
+      "frame": {
+        "x": 2,
+        "y": 980,
+        "w": 102,
+        "h": 115
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 6,
+        "w": 102,
+        "h": 115
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_35": {
+      "frame": {
+        "x": 106,
+        "y": 980,
+        "w": 102,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 7,
+        "w": 102,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_36": {
+      "frame": {
+        "x": 208,
+        "y": 861,
+        "w": 102,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 5,
+        "w": 102,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_37": {
+      "frame": {
+        "x": 309,
+        "y": 617,
+        "w": 102,
+        "h": 119
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 2,
+        "w": 102,
+        "h": 119
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_38": {
+      "frame": {
+        "x": 106,
+        "y": 248,
+        "w": 102,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 102,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_39": {
+      "frame": {
+        "x": 314,
+        "y": 248,
+        "w": 102,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 102,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_40": {
+      "frame": {
+        "x": 210,
+        "y": 125,
+        "w": 102,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 102,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_41": {
+      "frame": {
+        "x": 210,
+        "y": 371,
+        "w": 100,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_42": {
+      "frame": {
+        "x": 312,
+        "y": 371,
+        "w": 99,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 99,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_43": {
+      "frame": {
+        "x": 2,
+        "y": 494,
+        "w": 99,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 99,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_44": {
+      "frame": {
+        "x": 203,
+        "y": 494,
+        "w": 98,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 98,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_45": {
+      "frame": {
+        "x": 303,
+        "y": 494,
+        "w": 97,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 97,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_46": {
+      "frame": {
+        "x": 2,
+        "y": 617,
+        "w": 97,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 97,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_47": {
+      "frame": {
+        "x": 103,
+        "y": 494,
+        "w": 98,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 98,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_48": {
+      "frame": {
+        "x": 2,
+        "y": 248,
+        "w": 102,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 102,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_49": {
+      "frame": {
+        "x": 106,
+        "y": 371,
+        "w": 102,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 102,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_50": {
+      "frame": {
+        "x": 106,
+        "y": 740,
+        "w": 101,
+        "h": 119
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 2,
+        "w": 101,
+        "h": 119
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_51": {
+      "frame": {
+        "x": 313,
+        "y": 740,
+        "w": 101,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 3,
+        "w": 101,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    },
+    "fire-burning_52": {
+      "frame": {
+        "x": 106,
+        "y": 861,
+        "w": 100,
+        "h": 117
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 4,
+        "w": 100,
+        "h": 117
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 121
+      }
+    }
+  },
+  "meta": {
+    "app": "grimfight scripts/build-fire-atlases.ts",
+    "image": "torch.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 418,
+      "h": 1528
+    },
+    "scale": "1",
+    "textureScale": 0.3,
+    "oversample": 2,
+    "originalFrameSize": {
+      "w": 339,
+      "h": 404
+    },
+    "source": "assets-src/particles/fx1/flame4/png",
+    "uniqueFrames": 52
+  }
+}

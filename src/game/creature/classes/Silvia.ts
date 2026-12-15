@@ -1,4 +1,5 @@
 import { Game } from "../../scenes/Game"
+import { combatDelta, combatNow } from "../../systems/CombatClock"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import type { Direction } from "../Creature"
@@ -13,6 +14,8 @@ import {
     SILVIA_PULL_DURATION_MS,
 } from "./SilviaChains"
 import type { SilviaPoint } from "./SilviaChains"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 type ZoneWithBody = Phaser.GameObjects.Zone & { body?: Phaser.Physics.Arcade.Body }
 type RoundFxObject = Phaser.GameObjects.GameObject & { scene?: Phaser.Scene }
@@ -25,19 +28,22 @@ interface ChainState {
     overlap?: Phaser.Physics.Arcade.Collider
 }
 
+type SilviaSheet = CharacterSheet & { externalAbilityPower?: number; externalMaxHealth?: number }
+
 const silviaChainPurple = 0x8b5cf6
 const silviaChainDark = 0x2e1247
 const silviaChainBright = 0xe9d5ff
 const silviaChainHitboxSize = 18
 
 export class Silvia extends Character {
-    baseAttackSpeed = 0.72
-    baseAttackDamage = 20
-    baseMaxMana = 90
-    baseMaxHealth = 425
-    baseArmor = 10
-
-    abilityName = "Correntes da Matriarca"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.72,
+        baseAttackDamage: 20,
+        baseMaxMana: 90,
+        baseMaxHealth: 425,
+        baseArmor: 10,
+        abilityName: "Correntes da Matriarca",
+    }
 
     private readonly activeFxCleanups = new Set<() => void>()
     private readonly recentChainTargets = new Set<Creature>()
@@ -48,9 +54,10 @@ export class Silvia extends Character {
         super(scene, "silvia", id)
     }
 
-    override getAbilityDescription(): string {
-        const passive = calculateSilviaPassiveBonuses(this.getExternalAbilityPower(), this.getExternalMaxHealth())
-        const damage = calculateSilviaChainDamage(this.abilityPower)
+    static override describeAbility(sheet: SilviaSheet): string {
+        // A fresh unit (store offer) has no passive bonus yet: all of its stats are external.
+        const passive = calculateSilviaPassiveBonuses(sheet.externalAbilityPower ?? sheet.abilityPower, sheet.externalMaxHealth ?? sheet.maxHealth)
+        const damage = calculateSilviaChainDamage(sheet.abilityPower)
 
         return `Passiva: Silvia ganha [success.main:${Math.round(
             passive.maxHealthBonus
@@ -58,9 +65,17 @@ export class Silvia extends Character {
             passive.abilityPowerBonus
         )} de AP] [success.main:(5% vida máxima)].
 
-Ao conjurar [primary.main:${this.abilityName}], Silvia protege o aliado mais ferido, lançando duas correntes arcanas contra o inimigo que o ameaça. As correntes causam [info.main:${Math.round(
+Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais ferido, lançando duas correntes arcanas contra o inimigo que o ameaça. As correntes causam [info.main:${Math.round(
             damage
         )} (135% AP)] de dano sombrio, puxam o alvo para frente de Silvia e o forçam a atacá-la. Se nenhum aliado estiver sob ameaça, Silvia prende o inimigo mais distante.`
+    }
+
+    override abilitySheet(): SilviaSheet {
+        return {
+            ...super.abilitySheet(),
+            externalAbilityPower: this.getExternalAbilityPower(),
+            externalMaxHealth: this.getExternalMaxHealth(),
+        }
     }
 
     override castAbility(multiplier = 1): boolean | void {
@@ -203,7 +218,7 @@ Ao conjurar [primary.main:${this.abilityName}], Silvia protege o aliado mais fer
             this.createChainState(-1, target),
             this.createChainState(1, target),
         ]
-        const startedAt = this.scene.time.now
+        const startedAt = combatNow(this.scene, this.scene.time.now)
         let cleaned = false
         let lifespanTimer: Phaser.Time.TimerEvent | undefined
 
@@ -224,7 +239,9 @@ Ao conjurar [primary.main:${this.abilityName}], Silvia protege o aliado mais fer
             }
             cleanup()
         }
-        const updateChains = (time: number, delta: number) => {
+        const updateChains = (rawTime: number, rawDelta: number) => {
+            const time = combatNow(this.scene, rawTime)
+            const delta = combatDelta(this.scene, rawDelta)
             if (!graphic.active || !this.active || !target.active || this.scene.state !== "fighting") {
                 cleanup()
                 return

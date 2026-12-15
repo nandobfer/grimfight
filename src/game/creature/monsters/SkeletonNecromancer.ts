@@ -5,17 +5,19 @@ import { Game } from "../../scenes/Game"
 import { Summon } from "../../systems/Summon"
 import { RNG } from "../../tools/RNG"
 import { Skeleton } from "./Skeleton"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
 
 export class SkeletonNecromancer extends Skeleton {
-    baseMaxHealth = 325
-    baseAttackDamage = 30
-    baseAttackSpeed = 0.5
-    baseAttackRange = 3
+    static override readonly profile: CreatureProfileOverrides = {
+        baseMaxHealth: 325,
+        baseAttackDamage: 30,
+        baseAttackSpeed: 0.5,
+        baseAttackRange: 3,
+    }
 
     constructor(scene: Game) {
         super(scene, "skeleton_necromancer")
         this.preferredPosition = "back"
-        this.challengeRating = this.calculateCR()
     }
 
     override getAttackingAnimation(): string {

@@ -35,6 +35,13 @@ Projéteis podem optar pelo sistema de visual registrado usando `EffectVisualReg
 
 O comportamento legado permanece como padrão. Classes existentes que criam animações manualmente ou usam imagens estáticas não precisam migrar até que seus assets sejam substituídos por SVGs padronizados.
 
+### Fire Atlases
+`Fireball`, `FireHit` e `FireEffect` (tochas da arena e orbes do Banguela) usam atlas de textura gerados offline, não imagens soltas. `src/game/fx/FireTextures.ts` (sem Phaser) é a fonte única de cada sequência: chave da textura, caminhos do atlas, chave e configuração da animação, quantidade de frames usados, tamanho do frame original, escala aparente no jogo e fator de redução da textura. O `Preloader`, as classes, o gerador e os testes leem esse manifesto.
+
+Os frames originais ficam em `assets-src/` e nunca entram no bundle nem na carga do jogo. `pnpm atlas:fire` (`scripts/build-fire-atlases.ts`, com sharp) reduz cada frame inteiro, apara a transparência, junta frames idênticos, empacota uma página por sequência em `public/assets/particles/fire/` e falha se a soma RGBA das páginas passar do orçamento definido em `scripts/fire-atlas/budget.ts`. `pnpm atlas:fire --check` confere se os arquivos commitados batem com o gerador. Detalhes em `docs/fire-atlases.md`.
+
+Como a textura é menor que o original, a escala do sprite é compensada por eixo (`fireSpriteScale`) para manter o tamanho aparente; quem precisar de outra escala aparente usa `FireEffect.setApparentScale`, nunca `setScale` direto. Os frames aparados guardam o tamanho original no atlas, então origem, rotação e a hitbox derivada de `width`/`height` continuam as mesmas. Projéteis e FX com atlas passam o frame inicial ao construtor (`ProjectileVisualOptions.frame`, último argumento de `FxSprite`) para não começar com a página inteira como tamanho.
+
 ### Types Of Projectiles
 *   **Linear:** Disparos de linha reta (`Arrow`, `Fireball`, `IceShard`, etc.) voam até o alvo ou limite. Variam majoritariamente em velocidade, animação, tipo de dano e iluminação.
 *   **Piercing slash:** `DarkCleave` usa uma textura de meia-lua gerada por `Graphics` no preload. A colisão varre o deslocamento entre frames, limita o percurso à primeira parede e aplica o fluxo de dano da habilidade de Clover uma única vez por inimigo ou minion. A morte do alvo original não interrompe o voo; encerramento de combate, morte ou destruição do dono e shutdown da cena limpam o disparo.
