@@ -38,7 +38,7 @@ export class ArcanistTrait extends Trait {
 
         character.timeEvents.arcanistTrait = character.scene.time.addEvent({ callback: buff, loop: true, delay: values.delay })
 
-        character.once("destroy", () => this.cleanup(character))
+        this.cleanupOnDestroy(character)
     }
 
     override cleanup(character: Character): void {

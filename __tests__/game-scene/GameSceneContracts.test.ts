@@ -143,7 +143,7 @@ describe("Game Scene contracts", () => {
 
         expect(source).toContain("isHydratingSavedRun = false")
         expect(source).toContain("this.isHydratingSavedRun = true")
-        expect(source).toContain("character.loadFromDto(dto)")
+        expect(source).toContain("hydrateOrDiscard(character, dto)")
         expect(source).toContain("this.playerTeam.add(character)")
         expect(source).toContain("this.isHydratingSavedRun = false")
     })

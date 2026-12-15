@@ -56,6 +56,8 @@ Itens que injetam lógicas específicas quando o round sai de "idle" para "fight
 
 ### Especiais de Duração e Limpeza (`destroy` único)
 Embora todos os itens chamem cleanup no destroy, estes focam em acúmulos progressivos.
+
+O gancho de destroy é registrado por `Item.cleanupOnDestroy` (e `Trait.cleanupOnDestroy` nos traits), que usa `bindDestroyCleanup` (`src/game/tools/destroyCleanup.ts`): como itens e traits são reaplicados a cada recálculo de atributos (troca de casa, reset do time, equipar), o registro substitui o gancho anterior em vez de empilhar outro `once("destroy")`.
 *   **Archangelstaff:** Ao longo da passagem de tempo contínua no combate, o poder de habilidade do portador escala infinitamente.
 *   **Dragonclaw:** Proporciona defesa mágica gigantesca e periodicamente regenera parcela do dano sofrido ou vida máxima.
 *   **Spiritvisage:** Aumenta passivamente toda cura recebida e adiciona regeneração de vida contínua a cada segundo.

@@ -45,7 +45,7 @@ export class AssassinTrait extends Trait {
         character.critDamageMultiplier += values.bonusCritDamageMultiplier
 
         character.on("dealt-damage", executeWoundedTarget)
-        character.once("destroy", () => this.cleanup(character))
+        this.cleanupOnDestroy(character)
     }
 
     override cleanup(character: Character) {

@@ -1,17 +1,20 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class LichBane extends Item {
-    key = "lichbane"
-    name = "Lich Bane"
-    descriptionLines = ["+40% AP", "Passive: When cast, your next basic attack deals an additional 200% AP as damage."]
+    static override readonly metadata: ItemMetadata = {
+        key: "lichbane",
+        name: "Lich Bane",
+        descriptionLines: ["+40% AP", "Passive: When cast, your next basic attack deals an additional 200% AP as damage."],
+    }
 
     private readonly pendingAttackLandOriginals = new WeakMap<Creature, Creature["onAttackLand"]>()
     private readonly pendingAttackLandHandlers = new WeakMap<Creature, Creature["onAttackLand"]>()
 
-    constructor(scene: Game) {
-        super(scene, "item-lichbane")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-lichbane", dataOnly)
         this.smallImage()
     }
 
@@ -51,7 +54,7 @@ export class LichBane extends Item {
         creature.eventHandlers[`lichbane_${this.id}`] = onCast
 
         creature.on("cast", onCast)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

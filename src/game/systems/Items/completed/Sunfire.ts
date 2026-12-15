@@ -2,19 +2,22 @@ import { Creature } from "../../../creature/Creature"
 import { Dot } from "../../../objects/StatusEffect/Dot"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Sunfire extends Item {
-    key = "sunfire"
-    name = "Sunfire Cape"
-    descriptionLines = [
-        "+10% max health",
-        "+10% armor",
-        "Passive: When attacked, applies a burn on the enemy that deals 1% of the attacker's max health per second, lasts 5 seconds.",
-    ]
+    static override readonly metadata: ItemMetadata = {
+        key: "sunfire",
+        name: "Sunfire Cape",
+        descriptionLines: [
+            "+10% max health",
+            "+10% armor",
+            "Passive: When attacked, applies a burn on the enemy that deals 1% of the attacker's max health per second, lasts 5 seconds.",
+        ],
+    }
     burns = new WeakMap<Creature, Dot>()
 
-    constructor(scene: Game) {
-        super(scene, "item-sunfire")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-sunfire", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {
@@ -50,7 +53,7 @@ export class Sunfire extends Item {
         creature.eventHandlers[`sunfire_${this.id}`] = applyBurn
 
         creature.on("damage-taken", applyBurn)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

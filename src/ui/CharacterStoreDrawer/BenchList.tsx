@@ -3,6 +3,7 @@ import { Box } from "@mui/material"
 import { Game } from "../../game/scenes/Game"
 import { CharacterDto } from "../../game/creature/character/Character"
 import { EventBus } from "../../game/tools/EventBus"
+import { benchBridgeEvent, DragEndPayload } from "../../game/creature/character/DragEnd"
 import { BenchItem } from "./BenchItem"
 
 interface BenchListProps {
@@ -72,20 +73,14 @@ export const BenchList: React.FC<BenchListProps> = (props) => {
             }
         }
 
-        const onEnd = ({ clientX, clientY }: { clientX: number; clientY: number }) => {
+        const onEnd = ({ clientX, clientY, cancelled }: DragEndPayload) => {
             if (availableSlots < 1) {
                 return
             }
             const dto = lastDtoRef.current
             if (!dto) return
-            const isIn = inside(clientX, clientY)
-            if (isIn) {
-                // commit
-                EventBus.emit("bench-drop", { id: dto.id, dto })
-            } else {
-                // cancel
-                EventBus.emit("bench-cancel", { id: dto.id })
-            }
+            // A cancelled gesture never stores the unit, even with the pointer over the list.
+            EventBus.emit(benchBridgeEvent({ inside: Boolean(inside(clientX, clientY)), cancelled }), { id: dto.id })
             setPreview(null)
             hoveringRef.current = false
             lastDtoRef.current = null

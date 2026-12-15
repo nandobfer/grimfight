@@ -3,7 +3,7 @@ import { Creature } from "../../creature/Creature"
 import { Game } from "../../scenes/Game"
 import { Projectile } from "./Projectile"
 
-const animKey = "wind_projectile"
+const animKey = "wind_projectile-projectile"
 const sprite = "wind2"
 
 export class WindRazor extends Projectile {

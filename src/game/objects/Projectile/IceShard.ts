@@ -4,6 +4,9 @@ import { Game } from "../../scenes/Game"
 import { Projectile } from "./Projectile"
 
 export class IceShard extends Projectile {
+    /** Ice shatters on the arena walls instead of lodging in them. */
+    override destroyOnWallHit = true
+
     constructor(scene: Game, x: number, y: number, owner: Creature, speed = 300) {
         super(scene, x, y, owner, "ice1", "cold")
         this.speed = speed

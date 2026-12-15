@@ -2,14 +2,17 @@ import { Character } from "../../../creature/character/Character"
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Spiritvisage extends Item {
-    key = "spiritvisage"
-    name = "Spirit Visage"
-    descriptionLines = ["+10% max health", "+5% armor", "+3 mana/s", "Passive: Heals 5% of missing health every second"]
+    static override readonly metadata: ItemMetadata = {
+        key: "spiritvisage",
+        name: "Spirit Visage",
+        descriptionLines: ["+10% max health", "+5% armor", "+3 mana/s", "Passive: Heals 5% of missing health every second"],
+    }
 
-    constructor(scene: Game) {
-        super(scene, "item-spiritvisage")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-spiritvisage", dataOnly)
         this.smallImage()
     }
 
@@ -35,7 +38,7 @@ export class Spiritvisage extends Item {
 
         creature.timeEvents[`spiritvisage_${this.id}`] = this.scene.time.addEvent({ callback: regenLife, loop: true, delay: 1000 })
 
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

@@ -65,7 +65,10 @@ describe("Item base contracts", () => {
         expect(source).toContain("static resetTooltip()")
         expect(source).toContain("EventBus.emit(\"item-tooltip\", null)")
         expect(source).toContain("static getMergeResult")
-        expect(source).toContain("mergeResultCache")
+        // Merge previews are plain registry metadata: no item instance is created or cached.
+        expect(source).toContain("ItemRegistry.describe(result)")
+        expect(source).not.toContain("mergeResultCache")
+        expect(source).not.toMatch(/ItemRegistry\.create\(result/)
         expect(source).toContain("ItemRegistry.getCombinationResult")
         expect(source).toContain("static isThiefsGloves")
         expect(source).toContain("temporarySource?: \"thiefsgloves\"")
@@ -77,13 +80,38 @@ describe("Item base contracts", () => {
         expect(source).toContain("cleanup(_creature: Creature)")
         expect(source).toContain("handleMouseEvents(): void")
         expect(source).toContain("this.scene.input.setDraggable(this.sprite)")
-        expect(source).toContain("if (this.scene.state !== \"idle\") return")
+        expect(source).toContain("if (!this.dragSession.begin(this.scene.state)) return")
         expect(source).toContain("handleCreatureOnPoint")
         expect(source).toContain("handleItemOnPoint")
         expect(source).toContain("removeDragHandlers()")
         expect(source).toContain("snapToCreature(creature: Creature)")
         expect(source).toContain("store()")
         expect(source).toContain("syncPosition(creature: Creature")
+    })
+})
+
+describe("Item data-only construction", () => {
+    it("forwards dataOnly from every registered item class to Item", () => {
+        for (const category of ["components", "completed", "artifact"] as const) {
+            for (const file of itemFiles(category)) {
+                const source = readSource(join(itemsDir, category, file))
+
+                expect(source, `${category}/${file}`).toContain("constructor(scene: Game, _texture?: string, dataOnly = false)")
+                expect(source, `${category}/${file}`).toMatch(/super\(scene, "item-[a-z]+", dataOnly\)/)
+            }
+        }
+    })
+
+    it("keeps data-only items free of sprites while describing registry metadata", () => {
+        const item = readSource(itemPath)
+        const registry = readSource(itemRegistryPath)
+
+        expect(item).toContain("if (!dataOnly)")
+        expect(item).toContain("if (!this.sprite) return")
+        expect(registry).toContain("static describe(name: string): ItemMetadata")
+        expect(registry).toContain("toItemMetadata(ItemClass.metadata)")
+        expect(registry).not.toMatch(/describe[\s\S]*new ItemClass\([\s\S]*static entries/)
+        expect(registry).toContain("private static metadataCache: Map<string, ItemMetadata>")
     })
 })
 
@@ -161,9 +189,12 @@ describe("individual item file contracts", () => {
         const name = className(file)
 
         expect(source).toMatch(new RegExp(`export class ${name} extends Item`))
-        expect(source).toContain(`key = "${keyFromClass(name)}"`)
-        expect(source).toContain("name =")
-        expect(source).toContain("descriptionLines")
+        // Display data is a static definition read without constructing the item.
+        expect(source).toContain("static override readonly metadata: ItemMetadata = {")
+        expect(source).toContain(`key: "${keyFromClass(name)}"`)
+        expect(source).toContain("name: ")
+        expect(source).toContain("descriptionLines: [")
+        expect(source).not.toMatch(/^    (key|name|descriptionLines) = /m)
         expect(source).toContain("constructor(scene: Game")
         expect(source).toContain("super(scene, \"item-")
     })

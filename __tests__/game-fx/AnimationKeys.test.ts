@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest"
+import { readdirSync, readFileSync } from "node:fs"
+import { join, relative } from "node:path"
+
+const root = process.cwd()
+const dirs = [join(root, "src/game/fx"), join(root, "src/game/objects/Projectile")]
+
+function sourceFiles(dir: string): string[] {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        const path = join(dir, entry.name)
+        if (entry.isDirectory()) return sourceFiles(path)
+        return entry.name.endsWith(".ts") ? [path] : []
+    })
+}
+
+/** Literal animation keys a file creates: `const animKey = "..."` and `key: "..."` inside anims.create. */
+function literalAnimationKeys(source: string): string[] {
+    const keys = new Set<string>()
+    for (const match of source.matchAll(/const animKey = "([^"]+)"/g)) keys.add(match[1])
+    for (const match of source.matchAll(/anims\.create\(\{\s*key: "([^"]+)"/g)) keys.add(match[1])
+    return Array.from(keys)
+}
+
+describe("FX and projectile animation keys", () => {
+    it("every literal animation key belongs to a single class", () => {
+        const owners = new Map<string, string[]>()
+
+        for (const dir of dirs) {
+            for (const file of sourceFiles(dir)) {
+                for (const key of literalAnimationKeys(readFileSync(file, "utf8"))) {
+                    owners.set(key, [...(owners.get(key) ?? []), relative(root, file)])
+                }
+            }
+        }
+
+        const collisions = Array.from(owners.entries()).filter(([, files]) => files.length > 1)
+        expect(collisions).toEqual([])
+        expect(owners.size).toBeGreaterThan(0)
+    })
+
+    it("HolyShield projectile and HolyShieldFx share the texture but not the animation", () => {
+        const projectile = readFileSync(join(root, "src/game/objects/Projectile/HolyShield.ts"), "utf8")
+        const fx = readFileSync(join(root, "src/game/fx/HolyShieldFx.ts"), "utf8")
+
+        expect(projectile).toContain('const sprite = "holy_shield"')
+        expect(fx).toContain('const sprite = "holy_shield"')
+
+        const [projectileKey] = literalAnimationKeys(projectile)
+        const [fxKey] = literalAnimationKeys(fx)
+        expect(projectileKey).toBeTruthy()
+        expect(fxKey).toBeTruthy()
+        expect(projectileKey).not.toBe(fxKey)
+    })
+})

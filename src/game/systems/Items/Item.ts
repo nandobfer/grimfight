@@ -2,9 +2,13 @@ import { Creature } from "../../creature/Creature"
 import { Game } from "../../scenes/Game"
 import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
+import { bindDestroyCleanup } from "../../tools/destroyCleanup"
 import { ItemRegistry } from "./ItemRegistry"
 import { ITEM_DRAG_BORDER_DEPTH, ITEM_DRAG_DEPTH, ITEM_EQUIPPED_BORDER_DEPTH, ITEM_EQUIPPED_DEPTH } from "./InventoryDepths"
 import type { ItemDeposit } from "./ItemDeposit"
+import { ItemDragSession } from "./ItemDragSession"
+import { ItemMergePreview } from "./ItemMergePreview"
+import type { ItemMetadata } from "./ItemMetadata"
 import { bindItemSpriteLifecycle } from "./ItemSpriteLifecycle"
 
 export interface PointerPosition {
@@ -12,7 +16,17 @@ export interface PointerPosition {
     y: number
 }
 
+/** Visual state of a dragged item: free (full size) or snapped onto a creature. */
+export type DragFeedback = "loose" | "snapped"
+
 export class Item {
+    /**
+     * Display definition of the item class (key, name, description). It is plain
+     * static data, so tooltips and merge previews read it without constructing an
+     * item, and every instance copies it in the constructor.
+     */
+    static readonly metadata?: ItemMetadata
+
     key: string
     name: string
     descriptionLines: string[]
@@ -26,34 +40,49 @@ export class Item {
     private border: Phaser.GameObjects.Rectangle
     private preDrag?: { x: number; y: number }
     private emittingMerge = false
+    private dragFeedback?: DragFeedback
+    private readonly dragSession = new ItemDragSession()
+    private readonly mergePreview = new ItemMergePreview((draggedKey, targetKey) => ItemRegistry.combinationResultFor(draggedKey, targetKey))
 
     private big_scale = 0.34
     private equiped_scale = 0.17
-
-    private static mergeResultCache = new Map<string, Item>()
 
     static resetTooltip() {
         EventBus.emit("item-tooltip", null)
     }
 
-    static getMergeResult(scene: Game, items: [Item, Item]) {
+    /** Recipe result of two items, as plain metadata: hovering never creates an item. */
+    static getMergeResult(items: [Item, Item]): ItemMetadata | undefined {
         const result = ItemRegistry.getCombinationResult([items[0], items[1]])
-        if (result) {
-            if (!this.mergeResultCache.has(result)) {
-                this.mergeResultCache.set(result, ItemRegistry.create(result, scene, true))
-            }
-
-            return this.mergeResultCache.get(result)
-        }
+        return result ? ItemRegistry.describe(result) : undefined
     }
 
     static isThiefsGloves(item: Item) {
-        return item.key === "thiefsgloves"
+        return Item.isThiefsGlovesKey(item.key)
+    }
+
+    static isThiefsGlovesKey(key: string) {
+        return key === "thiefsgloves"
+    }
+
+    /** Runs `cleanup` when the holder is destroyed; reapplying the item keeps a single hook. */
+    protected cleanupOnDestroy(creature: Creature) {
+        bindDestroyCleanup(creature, `item_${this.id}`, () => this.cleanup(creature))
     }
 
     constructor(scene: Game, texture: string, dataOnly = false) {
+        const definition = (new.target as typeof Item).metadata
+        if (definition) {
+            this.key = definition.key
+            this.name = definition.name
+            this.descriptionLines = [...definition.descriptionLines]
+        }
+
+        // Data-only items (anvil choices, metadata reads) keep the scene they were
+        // given for tooltips, but never create sprites, borders or listeners.
+        this.scene = scene
+
         if (!dataOnly) {
-            this.scene = scene
             const os = scene.sys.game.device.os
             if (os.android || os.iOS) {
                 this.big_scale *= 1.5
@@ -82,6 +111,9 @@ export class Item {
         this.big_scale = 0.5
         this.equiped_scale = 0.25
 
+        // Data-only items have no sprite to resize.
+        if (!this.sprite) return
+
         const os = this.scene.sys.game.device.os
         if (os.android || os.iOS) {
             this.big_scale *= 1.5
@@ -97,28 +129,29 @@ export class Item {
             .setDisplaySize(this.sprite.displayWidth + 6, this.sprite.displayHeight + 6)
     }
 
+    private tweenBorder(alpha: number) {
+        // A single border tween at a time: repeated hovers never stack tweens.
+        this.scene.tweens.killTweensOf(this.border)
+        this.scene.tweens.add({
+            targets: this.border,
+            alpha,
+            duration: 160,
+            ease: "Sine.easeOut",
+        })
+    }
+
     private showHoverBorder() {
         this.updateBorder()
         this.border.setVisible(true)
         // tween to 1 and STAY there
-        this.scene.tweens.add({
-            targets: this.border,
-            alpha: 1,
-            duration: 160,
-            ease: "Sine.easeOut",
-        })
+        this.tweenBorder(1)
     }
 
     private showLooseBorder() {
         this.updateBorder()
         this.border.setVisible(true)
         // tween to 0.6 for idle state
-        this.scene.tweens.add({
-            targets: this.border,
-            alpha: 0.6,
-            duration: 160,
-            ease: "Sine.easeOut",
-        })
+        this.tweenBorder(0.6)
     }
 
     private hideBorder() {
@@ -134,51 +167,88 @@ export class Item {
     // each augment must override
     cleanup(_creature: Creature) {}
 
-    private handleItemOnPoint(pointer: Phaser.Input.Pointer) {
-        // The backpack panel owns the pointer while it is over the panel: merging
-        // two items is not a backpack gesture.
-        if (this.scene.inventoryBag?.blocksPoint(pointer.worldX, pointer.worldY)) return
+    /**
+     * Resolves the backpack slot under the pointer and previews the recipe it
+     * makes with this item. The slot is highlighted only while a recipe exists.
+     */
+    private handleItemOnPoint(pointer: Phaser.Input.Pointer): ItemMetadata | undefined {
+        const bag = this.scene.inventoryBag
+        const slot = bag?.slotAt(pointer.worldX, pointer.worldY)
+        const update = this.mergePreview.update(this, slot?.item)
 
-        const x = Phaser.Math.Clamp(pointer.x, 0, this.scene.scale.width)
-        const y = Phaser.Math.Clamp(pointer.y, 0, this.scene.scale.height)
+        if (update.changed) bag?.highlightSlot(update.targetId && slot ? slot.item : undefined)
 
-        const targetItem = Array.from(this.scene.availableItems).find((item: Item) => {
-            if (!item.sprite.visible) return false
+        return update.resultKey ? ItemRegistry.describe(update.resultKey) : undefined
+    }
 
-            const bounds = item.sprite.getBounds()
-            const adjustedBounds = {
-                x: Phaser.Math.Clamp(bounds.x, 0, this.scene.scale.width),
-                y: Phaser.Math.Clamp(bounds.y, 0, this.scene.scale.height),
-                right: Phaser.Math.Clamp(bounds.right, 0, this.scene.scale.width),
-                bottom: Phaser.Math.Clamp(bounds.bottom, 0, this.scene.scale.height),
-            }
-            const contains = adjustedBounds.x <= x && adjustedBounds.right >= x && adjustedBounds.y <= y && adjustedBounds.bottom >= y
-            return contains && item !== this
-        })
+    /** Drops the bag preview and its slot highlight. */
+    private clearMergePreview() {
+        if (this.mergePreview.clear()) this.scene.inventoryBag?.highlightSlot(undefined)
+    }
 
-        if (targetItem) {
-            const mergeResult = Item.getMergeResult(this.scene, [this, targetItem])
-            if (mergeResult) {
-                if (!this.emittingMerge) {
-                    const pointerPosition: PointerPosition = this.scene.grid.pointerToClient(pointer)
-                    EventBus.emit("item-tooltip", mergeResult, pointerPosition)
-                    this.emittingMerge = true
-                }
-            } else {
-                this.emittingMerge = false
-            }
-        } else {
-            // Only reset tooltip if we're not over a character (to preserve character merge tooltips)
-            const cell = this.scene.grid.worldToCell(pointer.x, pointer.y)
-            const character = cell ? this.scene.playerTeam.getCreatureInCell(cell.col, cell.row) : null
+    /**
+     * Invalidates every recipe shown for this drag (slot highlight and tooltip)
+     * without waiting for another pointer move: used when the bag closes or the
+     * pointer leaves the game canvas mid-drag.
+     */
+    dropMergePreview() {
+        this.clearMergePreview()
+        this.resetTooltip()
+    }
 
-            if (this.emittingMerge && !character) {
-                this.resetTooltip()
-            } else if (!character) {
-                // Reset emittingMerge flag when not over any target
-                this.emittingMerge = false
-            }
+    /** True while some item drag owns the tooltip: regular hover stays quiet. */
+    private hoverSuspended(): boolean {
+        return this.scene.inventoryBag?.isDraggingItem() ?? false
+    }
+
+    /**
+     * Single entry point for everything shown while the item is dragged. The open
+     * backpack is resolved first and owns the pointer: creatures behind it are
+     * never snapped to. Elsewhere, the creature under the pointer is used.
+     */
+    refreshDragFeedback(pointer: Phaser.Input.Pointer) {
+        if (this.scene.inventoryBag?.blocksPoint(pointer.worldX, pointer.worldY)) {
+            if (this.dragFeedback === "snapped") this.setDragFeedback("loose")
+
+            this.showDragTooltip(pointer, this.handleItemOnPoint(pointer))
+            return
         }
+
+        this.clearMergePreview()
+        const character = this.handleCreatureOnPoint(pointer)
+        this.showDragTooltip(pointer, character?.getMergeResult(this)?.result)
+    }
+
+    /** Shows the recipe result when there is one, otherwise the dragged item itself. */
+    private showDragTooltip(pointer: Phaser.Input.Pointer, mergeResult: ItemMetadata | undefined) {
+        const pointerPosition: PointerPosition = this.scene.grid.pointerToClient(pointer)
+        EventBus.emit("item-tooltip", mergeResult ?? this, pointerPosition)
+        this.emittingMerge = !!mergeResult
+    }
+
+    /**
+     * Applies the dragged look. Idempotent: calling it again with the same state
+     * does not touch the sprite or start another border tween.
+     */
+    setDragFeedback(mode: DragFeedback) {
+        if (this.dragFeedback === mode) return
+        this.dragFeedback = mode
+
+        if (mode === "loose") {
+            this.sprite.setScale(this.big_scale)
+            this.showLooseBorder()
+            return
+        }
+
+        this.scene.tweens.killTweensOf(this.border)
+        this.hideBorder()
+    }
+
+    /** Moves the item back to the layer used by equipped items, outside the bag mask. */
+    moveToWorldLayer() {
+        this.sprite.clearMask()
+        this.sprite.setDepth(ITEM_EQUIPPED_DEPTH)
+        this.border.setDepth(ITEM_EQUIPPED_BORDER_DEPTH)
     }
 
     handleMouseEvents(): void {
@@ -189,13 +259,11 @@ export class Item {
         this.scene.input.dragDistanceThreshold = 32 // pixels before drag starts (default ~16)
         this.scene.input.dragTimeThreshold = 40
 
-        // this.sprite.on("pointerup", (pointer: Phaser.Input.Pointer) => {
-        //     this.scene.availableItems.delete(this)
-        //     this.sprite.destroy(true)
-        //     this.scene.saveProgress()
-        // })
-
         this.sprite.on("pointerover", (pointer: Phaser.Input.Pointer) => {
+            // During a drag the dragged item owns the tooltip; hovering the item
+            // under it (or itself) must not replace or clear the recipe.
+            if (this.hoverSuspended()) return
+
             this.showHoverBorder()
 
             this.emitTooltip(pointer)
@@ -203,16 +271,23 @@ export class Item {
 
         this.sprite.on("pointerout", () => {
             // Items only ever live in the backpack or equipped to a creature, so
-            // leaving hover always hides the highlight border.
-            this.hideBorder()
+            // leaving hover always hides the highlight border, even mid-drag of
+            // another item. Only the dragged item keeps its own drag border.
+            if (!this.dragSession.isActive) this.hideBorder()
+
+            // The tooltip belongs to the drag in progress: leave its recipe alone.
+            if (this.hoverSuspended()) return
 
             this.resetTooltip()
         })
 
-        this.sprite.on("dragstart", () => {
-            if (this.scene.state !== "idle") return
+        this.sprite.on("dragstart", (pointer: Phaser.Input.Pointer) => {
+            // Items cannot be rearranged during combat: the whole gesture is ignored.
+            if (!this.dragSession.begin(this.scene.state)) return
 
+            this.scene.inventoryBag?.beginItemDrag(this, pointer)
             this.showHoverBorder()
+            this.dragFeedback = undefined
 
             this.preDrag = { x: this.sprite.x, y: this.sprite.y }
 
@@ -222,30 +297,53 @@ export class Item {
         })
 
         this.sprite.on("drag", (pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
+            if (!this.dragSession.isActive) return
+
             this.sprite.setPosition(dragX, dragY)
             this.updateBorder()
-            this.handleCreatureOnPoint(pointer)
-            this.handleItemOnPoint(pointer)
-
-            this.emitTooltip(pointer)
+            this.refreshDragFeedback(pointer)
         })
 
         this.sprite.on("dragend", (pointer: Phaser.Input.Pointer) => {
+            this.scene.inventoryBag?.endItemDrag(this)
+
+            // A cancelled touch (TOUCH_CANCEL) also ends the drag: it restores, never drops.
+            const outcome = this.dragSession.finish(this.scene.state, pointer.wasCanceled)
+            if (outcome === "ignore") return
+            if (outcome === "cancel") {
+                this.restoreAfterDrag()
+                return
+            }
+
+            // Nothing previewed during the drag survives its end.
+            this.clearMergePreview()
+            this.dragFeedback = undefined
+
             const character = this.handleCreatureOnPoint(pointer)
             if (character) {
-                character.equipItem(this)
+                const owned = character.requestEquip(this)
                 this.hideBorder()
+
+                // A refused item stays with its owner: back on its character, or
+                // flying back into the backpack it never left.
+                if (!owned) {
+                    if (this.user) this.restoreAfterDrag()
+                    else this.scene.availableItems.add(this, { from: { x: this.sprite.x, y: this.sprite.y } })
+                }
             } else {
                 // Items are never left loose on the board: return them to the
-                // backpack. Dropping straight onto the bag stores the item right away;
+                // backpack. Dropping straight onto the bag stores the item right away
+                // (a slot of its own category only reorders it, nothing is merged);
                 // anywhere else makes it fly in from the point where it was released.
                 const droppedOnBag = this.scene.inventoryBag?.blocksPoint(pointer.worldX, pointer.worldY) ?? false
                 const deposit: ItemDeposit = droppedOnBag ? { animate: false } : { from: { x: this.sprite.x, y: this.sprite.y } }
 
-                this.user?.unequipItem(this, false, deposit)
+                this.user?.requestUnequip(this, deposit)
                 this.scene.availableItems.add(this, deposit)
                 this.scene.inventoryBag?.handleSlotDrop(this, pointer)
             }
+
+            this.resetTooltip()
 
             // The item kept its drag depth on purpose: `presentItem` below moves it
             // back to the layer that matches where it landed.
@@ -260,6 +358,8 @@ export class Item {
         })
 
         this.sprite.once("destroy", () => {
+            this.scene.inventoryBag?.endItemDrag(this)
+            this.clearMergePreview()
             this.sprite.off("pointerover")
             this.sprite.off("pointerout")
             this.sprite.off("dragstart")
@@ -281,6 +381,33 @@ export class Item {
         Item.resetTooltip()
     }
 
+    /**
+     * Aborts the drag in progress (the combat started mid-gesture): the item goes
+     * back to where it was and the release of the pointer is ignored.
+     */
+    cancelDrag() {
+        if (!this.dragSession.cancel()) return
+
+        this.restoreAfterDrag()
+    }
+
+    /** Puts the item back on its owner, or hidden in the backpack, after a drag. */
+    private restoreAfterDrag() {
+        // Nothing previewed during the drag survives it, and the bag stops tracking it.
+        this.scene.inventoryBag?.endItemDrag(this)
+        this.dropMergePreview()
+        this.dragFeedback = undefined
+        this.hideBorder()
+
+        if (this.user) {
+            this.snapToCreature(this.user)
+        } else if (this.scene.availableItems.has(this)) {
+            this.store()
+        }
+
+        this.scene.inventoryBag?.presentItem(this)
+    }
+
     removeDragHandlers() {
         this.sprite.off("dragstart")
         this.sprite.off("drag")
@@ -294,45 +421,26 @@ export class Item {
         this.sprite.setVisible(true)
         this.sprite.setScale(this.equiped_scale)
         this.syncPosition(creature, creature.boardX, creature.boardY)
+        this.setDragFeedback("snapped")
         this.hideBorder()
         this.updateBorder()
         this.sprite.setRotation(0)
     }
 
-    private resetSnap() {
-        this.sprite.setScale(this.big_scale)
-        this.showLooseBorder()
-        this.updateBorder()
-    }
-
-    private emitMergeOutput(creature: Creature, pointer: Phaser.Input.Pointer) {
-        const mergeResult = creature.getMergeResult(this)?.result
-        if (mergeResult) {
-            const pointerPosition: PointerPosition = this.scene.grid.pointerToClient(pointer)
-            EventBus.emit("item-tooltip", mergeResult, pointerPosition)
-            this.emittingMerge = true
-        }
-    }
-
-    private handleCreatureOnPoint(pointer: Phaser.Input.Pointer) {
+    private handleCreatureOnPoint(pointer: Phaser.Input.Pointer): Creature | undefined {
         // The backpack panel owns the pointer while it is over the panel area,
         // so creatures behind the panel are never highlighted or equipped.
         if (this.scene.inventoryBag?.blocksPoint(pointer.worldX, pointer.worldY)) return
 
-        const x = pointer.x
-        const y = pointer.y
-        const cell = this.scene.grid.worldToCell(x, y)
-        if (cell) {
-            const character = this.scene.playerTeam.getCreatureInCell(cell.col, cell.row)
-            if (character) {
-                this.snapToCreature(character)
-                this.emitMergeOutput(character, pointer)
-                return character
-            } else {
-                this.resetSnap()
-                this.resetTooltip()
-            }
+        const cell = this.scene.grid.worldToCell(pointer.x, pointer.y)
+        const character = cell ? this.scene.playerTeam.getCreatureInCell(cell.col, cell.row) : undefined
+        if (character) {
+            this.snapToCreature(character)
+            return character
         }
+
+        this.setDragFeedback("loose")
+        return undefined
     }
 
     /** Puts the item back into the backpack, hiding its in-world sprite. */

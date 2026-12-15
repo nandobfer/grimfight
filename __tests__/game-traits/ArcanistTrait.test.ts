@@ -33,7 +33,9 @@ function timedCharacter(state: "fighting" | "idle" = "fighting") {
                 },
             },
         },
+        eventHandlers: {},
         once: vi.fn(),
+        off: vi.fn(),
     } as unknown as Character
 
     return {

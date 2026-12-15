@@ -1,14 +1,17 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Bramblevest extends Item {
-    key = "bramblevest"
-    name = "Bramble Vest"
-    descriptionLines = ["+5% max health", "+15% armor", "Passive: When hit, deals damage equals to (10 + floor) to attacker."]
+    static override readonly metadata: ItemMetadata = {
+        key: "bramblevest",
+        name: "Bramble Vest",
+        descriptionLines: ["+5% max health", "+15% armor", "Passive: When hit, deals damage equals to (10 + floor) to attacker."],
+    }
 
-    constructor(scene: Game) {
-        super(scene, "item-bramblevest")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-bramblevest", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {
@@ -29,7 +32,7 @@ export class Bramblevest extends Item {
         creature.eventHandlers[`bramblevest_${this.id}`] = dealThorns
 
         creature.on("damage-taken", dealThorns)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

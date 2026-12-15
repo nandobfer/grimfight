@@ -10,10 +10,12 @@ import { StatusEffect } from "../objects/StatusEffect/StatusEffect"
 import { Item } from "../systems/Items/Item"
 import type { ItemDeposit } from "../systems/Items/ItemDeposit"
 import { ItemRegistry } from "../systems/Items/ItemRegistry"
+import { applyItemTransfer, planItemTransfer, type ItemTransferRules } from "../systems/Items/ItemTransfer"
 import { RNG } from "../tools/RNG"
 import { Aura } from "../systems/Aura/Aura"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { calculateRageFromDamageTaken } from "./CreatureResources"
+import { Lifetime } from "../tools/Lifetime"
 
 export type Direction = "left" | "up" | "down" | "right"
 export type CreatureResourceType = "mana" | "rage" | "energy"
@@ -494,20 +496,36 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         return { x: this.x + Math.cos(ang) * r, y: this.y + Math.sin(ang) * r }
     }
 
-    addGlow(color: number, maxIntensity: number) {
-        this.auraGlow = this.postFX.addGlow(color, 1, 0)
-        this.auraGlow.outerStrength = 6
-        this.auraGlow.innerStrength = 2
+    private auraGlowLifetime?: Lifetime
 
-        this.scene.tweens.add({
-            targets: this.auraGlow,
-            outerStrength: { from: 1, to: maxIntensity },
-            innerStrength: { from: 1, to: maxIntensity },
-            duration: 1500,
-            yoyo: true,
-            repeat: -1,
-            ease: "Sine.easeInOut",
+    /** Pulsing aura glow whose FX and tween live exactly as long as the creature (or until replaced/removed). */
+    addGlow(color: number, maxIntensity: number) {
+        this.removeAuraGlow()
+
+        const glow = this.postFX.addGlow(color, 1, 0)
+        glow.outerStrength = 6
+        glow.innerStrength = 2
+        this.auraGlow = glow
+
+        const lifetime = new Lifetime()
+        lifetime.add(() => {
+            this.postFX?.remove(glow)
+            glow.destroy()
+            if (this.auraGlow === glow) this.auraGlow = undefined
         })
+        lifetime.addTween(
+            this.scene.tweens.add({
+                targets: glow,
+                outerStrength: { from: 1, to: maxIntensity },
+                innerStrength: { from: 1, to: maxIntensity },
+                duration: 1500,
+                yoyo: true,
+                repeat: -1,
+                ease: "Sine.easeInOut",
+            })
+        )
+        lifetime.bindTo(this, ["destroy"])
+        this.auraGlowLifetime = lifetime
     }
 
     private tempGlow?: Phaser.FX.Glow
@@ -559,7 +577,12 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     // }
 
     removeAuraGlow() {
-        this.auraGlow?.destroy()
+        if (this.auraGlowLifetime) {
+            this.auraGlowLifetime.dispose()
+            this.auraGlowLifetime = undefined
+        } else {
+            this.auraGlow?.destroy()
+        }
         this.auraGlow = undefined
     }
 
@@ -1178,33 +1201,27 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         return missingHealthPercent
     }
 
+    /**
+     * Combination preview for dropping `item` here. It uses the same transfer plan as
+     * the drop, so the tooltip only announces combinations that will happen.
+     */
     getMergeResult(item: Item) {
-        if (!ItemRegistry.isComponent(item) || this.items.has(item)) return
+        const plan = planItemTransfer<Item>(item, item.user, this, this.itemTransferRules())
+        if (plan.kind !== "merge") return
 
-        for (const component of this.items) {
-            if (ItemRegistry.isComponent(component)) {
-                const mergeResult = Item.getMergeResult(this.scene, [item, component])
-                if (mergeResult) return { component, result: mergeResult }
-            }
-        }
+        const mergeResult = Item.getMergeResult([item, plan.component])
+        if (mergeResult) return { component: plan.component, result: mergeResult }
     }
 
-    tryMerge(item: Item) {
-        const result = this.getMergeResult(item)
-        if (result) {
-            const completedItem = ItemRegistry.create(result.result.key, this.scene)
-            // The consumed component is merged, never stored: no fly-to-backpack effect.
-            this.unequipItem(result.component, false, { animate: false })
-            result.component.sprite.destroy(true)
-            this.scene.availableItems.delete(item)
-            this.scene.availableItems.delete(result.component)
-            item.sprite.destroy(true)
-            completedItem.snapToCreature(this)
-            Item.resetTooltip()
-            return completedItem
+    /** Item rules shared by the combination preview and the actual transfer. */
+    private itemTransferRules(fromThiefsGloves = false): ItemTransferRules<Item> {
+        return {
+            isComponent: (candidate) => ItemRegistry.isComponent(candidate),
+            isThiefsGloves: (candidate) => Item.isThiefsGloves(candidate),
+            isThiefsGlovesKey: (key) => Item.isThiefsGlovesKey(key),
+            combine: (first, second) => ItemRegistry.getCombinationResult([first, second]),
+            ignoreThiefsGlovesRestriction: fromThiefsGloves,
         }
-
-        return item
     }
 
     hasThiefsGloves() {
@@ -1217,45 +1234,64 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         return false
     }
 
-    equipItem(_item: Item, fromThiefsGloves = false): Item | undefined {
-        const item = this.tryMerge(_item)
+    /**
+     * Equips `item` on this creature, wherever it currently is (backpack, another
+     * creature or nowhere). The transfer is planned before anything is consumed: a
+     * refused item stays exactly where it was, and a combination removes each
+     * component once and creates a single result here.
+     */
+    equipItem(item: Item, fromThiefsGloves = false): Item | undefined {
+        const source = item.user
+        const plan = planItemTransfer<Item>(item, source, this, this.itemTransferRules(fromThiefsGloves))
 
-        // thief's gloves conditions
-        if (this.hasThiefsGloves() && !fromThiefsGloves) {
-            return this.rejectEquip(item)
-        }
-        if (Item.isThiefsGloves(item) && this.items.size > 0) {
-            return this.rejectEquip(item)
-        }
+        const owned = applyItemTransfer<Item>(item, source, this, plan, {
+            bag: this.scene.availableItems,
+            createItem: (key) => ItemRegistry.create(key, this.scene),
+            destroyItem: (consumed) => consumed.sprite.destroy(true),
+            refresh: !fromThiefsGloves,
+        })
 
-        if (this.items.size === 3) {
-            return this.rejectEquip(item)
-        }
+        if (plan.kind === "merge") Item.resetTooltip()
 
-        if (item.user && item.user !== this) {
-            // Move the item between owners without routing it through the backpack.
-            item.user.unequipItem(item, true)
-        }
-
-        this.items.add(item)
-        item.user = this
-        if (!fromThiefsGloves) {
-            this.refreshStats()
-        }
-        // Debug: log when adding the move listener
-        this.on("move", item.syncPosition, item)
-
-        return item
+        return owned
     }
 
-    /** Restores an item that could not be equipped to its previous owner.
-     *  Returns `undefined` so callers can react to the rejected equip. */
-    private rejectEquip(item: Item): undefined {
-        if (item.user && item.user !== this) {
-            item.user.unequipItem(item, true)
-        }
+    /** Player intent: equip or combine an item. Ignored outside the preparation phase. */
+    requestEquip(item: Item): Item | undefined {
+        if (!this.scene.canRearrangeItems()) return undefined
+
+        return this.equipItem(item)
+    }
+
+    /** Player intent: send an equipped item back to the backpack. Ignored during combat. */
+    requestUnequip(item: Item, deposit?: ItemDeposit): boolean {
+        if (!this.scene.canRearrangeItems() || !this.items.has(item)) return false
+
+        this.unequipItem(item, false, deposit)
+        return true
+    }
+
+    /** Takes ownership of the item, keeping a single movement listener for it. */
+    attachItem(item: Item) {
+        this.items.add(item)
+        item.user = this
+
+        this.off("move", item.syncPosition, item)
+        this.on("move", item.syncPosition, item)
+        item.snapToCreature(this)
+    }
+
+    /**
+     * Removes the item and undoes its effects without sending it anywhere: used to
+     * move it to another owner or to consume it in a combination.
+     */
+    detachItem(item: Item) {
+        this.items.delete(item)
         item.user = undefined
-        return undefined
+        item.cleanup(this)
+
+        this.off("move", item.syncPosition, item)
+        this.items.forEach((item) => item.syncPosition(this))
     }
 
     /**
@@ -1264,14 +1300,9 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
      * item flies in from the right spot, the others ignore it.
      */
     unequipItem(item: Item, silent = false, _deposit?: ItemDeposit) {
-        this.items.delete(item)
-        item.user = undefined
-        item.cleanup(this)
+        this.detachItem(item)
 
         if (!silent && !this.isRefreshing) this.refreshStats()
-
-        this.off("move", item.syncPosition, item)
-        this.items.forEach((item) => item.syncPosition(this))
     }
 
     addStatPercent(stat: AttributeStatus, percent: number) {

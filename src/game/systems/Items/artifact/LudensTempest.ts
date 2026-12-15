@@ -3,14 +3,17 @@ import { DarkSlashFx } from "../../../fx/DarkSlashFx"
 import { Deathbolt } from "../../../objects/Projectile/Deathbolt"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class LudensTempest extends Item {
-    key = "ludenstempest"
-    name = "Ludens Tempest"
-    descriptionLines = ["+30% AP", "+3 mana per second", "Passive: When cast, deal 200% AP as damage splitted your target and nearby enemies."]
+    static override readonly metadata: ItemMetadata = {
+        key: "ludenstempest",
+        name: "Ludens Tempest",
+        descriptionLines: ["+30% AP", "+3 mana per second", "Passive: When cast, deal 200% AP as damage splitted your target and nearby enemies."],
+    }
 
-    constructor(scene: Game) {
-        super(scene, "item-ludenstempest")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-ludenstempest", dataOnly)
         this.smallImage()
     }
 
@@ -45,7 +48,7 @@ export class LudensTempest extends Item {
         creature.eventHandlers[`ludenstempest_${this.id}`] = onCast
 
         creature.on("cast", onCast)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

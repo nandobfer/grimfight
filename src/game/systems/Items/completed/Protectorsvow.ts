@@ -1,19 +1,22 @@
 import { Creature } from "../../../creature/Creature"
 import { Game, GameState } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Protectorsvow extends Item {
-    key = "protectorsvow"
-    name = "Protector's Vow"
-    descriptionLines = [
-        "+10% armor",
-        "+3 mana/s",
-        "Passive: Gains 20 mana at the start of combat",
-        "Passive: Gains a shield equal to 15% of health at the start of combat",
-    ]
+    static override readonly metadata: ItemMetadata = {
+        key: "protectorsvow",
+        name: "Protector's Vow",
+        descriptionLines: [
+            "+10% armor",
+            "+3 mana/s",
+            "Passive: Gains 20 mana at the start of combat",
+            "Passive: Gains a shield equal to 15% of health at the start of combat",
+        ],
+    }
 
-    constructor(scene: Game) {
-        super(scene, "item-protectorsvow")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-protectorsvow", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {
@@ -35,7 +38,7 @@ export class Protectorsvow extends Item {
         creature.eventHandlers[`protectorsvow_${this.id}`] = onStart
 
         this.scene.events.on("gamestate", onStart)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

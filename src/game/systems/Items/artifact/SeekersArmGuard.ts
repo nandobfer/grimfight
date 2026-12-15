@@ -1,14 +1,17 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class SeekersArmGuard extends Item {
-    key = "seekersarmguard"
-    name = "Seeker's Arm Guard"
-    descriptionLines = ["+30% AP", "+10% Armor", "Passive: Killing an enemy grants 20% AP and 7% armor."]
+    static override readonly metadata: ItemMetadata = {
+        key: "seekersarmguard",
+        name: "Seeker's Arm Guard",
+        descriptionLines: ["+30% AP", "+10% Armor", "Passive: Killing an enemy grants 20% AP and 7% armor."],
+    }
 
-    constructor(scene: Game) {
-        super(scene, "item-seekersarmguard")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-seekersarmguard", dataOnly)
         this.smallImage()
     }
 
@@ -29,7 +32,7 @@ export class SeekersArmGuard extends Item {
         creature.eventHandlers[`seekersarmguard_${this.id}`] = onKill
 
         creature.on("kill", onKill)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

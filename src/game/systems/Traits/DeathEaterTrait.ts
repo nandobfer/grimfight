@@ -52,7 +52,7 @@ export class DeathEaterTrait extends Trait {
         creature.eventHandlers.deathEaterTrait = diedHandler
 
         creature.on("died", diedHandler)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature) {

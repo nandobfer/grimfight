@@ -6,6 +6,7 @@ import { Cloak } from "./components/Cloak"
 import { Gloves } from "./components/Gloves"
 import { Item } from "./Item"
 import type { InventoryCategory } from "./ItemInventoryLayout"
+import { toItemMetadata, type ItemMetadata } from "./ItemMetadata"
 import { Rod } from "./components/Rod"
 import { Sword } from "./components/Sword"
 import { Tear } from "./components/Tear"
@@ -67,23 +68,28 @@ export interface Recipe {
     result: string
 }
 
+/** Item class as registered: constructible, with its static display definition. */
+export type ItemClass = (new (scene: Game, texture: string, dataOnly?: boolean) => Item) & { readonly metadata?: ItemMetadata }
+
 // Create a character registry
 export class ItemRegistry {
-    private static componentRegistry: Map<string, new (scene: Game, texture: string, dataOnly?: boolean) => Item> = new Map()
-    private static completedRegistry: Map<string, new (scene: Game, texture: string, dataOnly?: boolean) => Item> = new Map()
-    private static artifactRegistry: Map<string, new (scene: Game, texture: string, dataOnly?: boolean) => Item> = new Map()
-    private static registry: Map<string, new (scene: Game, texture: string, dataOnly?: boolean) => Item> = new Map()
+    private static componentRegistry: Map<string, ItemClass> = new Map()
+    private static completedRegistry: Map<string, ItemClass> = new Map()
+    private static artifactRegistry: Map<string, ItemClass> = new Map()
+    private static registry: Map<string, ItemClass> = new Map()
     private static recipes: Recipe[] = []
+    // Plain descriptive data per key; never holds a scene, sprite or item instance.
+    private static metadataCache: Map<string, ItemMetadata> = new Map()
 
-    static registerArtifact(name: string, itemClass: new (scene: Game, texture: string) => Item) {
+    static registerArtifact(name: string, itemClass: ItemClass) {
         this.artifactRegistry.set(name, itemClass)
         this.registry.set(name, itemClass)
     }
-    static registerComponent(name: string, itemClass: new (scene: Game, texture: string) => Item) {
+    static registerComponent(name: string, itemClass: ItemClass) {
         this.componentRegistry.set(name, itemClass)
         this.registry.set(name, itemClass)
     }
-    static registerCompleted(name: string, itemClass: new (scene: Game, texture: string) => Item, components: [string, string]) {
+    static registerCompleted(name: string, itemClass: ItemClass, components: [string, string]) {
         this.completedRegistry.set(name, itemClass)
         this.registry.set(name, itemClass)
 
@@ -97,6 +103,29 @@ export class ItemRegistry {
         }
         const item = new ItemClass(scene, name, dataOnly)
         return item
+    }
+
+    /**
+     * Name and description of a registered item, for tooltips and merge previews.
+     * Read from the class' static definition: no item is constructed, and only a
+     * frozen plain copy is cached.
+     */
+    static describe(name: string): ItemMetadata {
+        const cached = this.metadataCache.get(name)
+        if (cached) return cached
+
+        const ItemClass = this.registry.get(name)
+        if (!ItemClass) {
+            throw new Error(`Item class not found: ${name}`)
+        }
+
+        if (!ItemClass.metadata) {
+            throw new Error(`Item metadata not found: ${name}`)
+        }
+
+        const metadata = toItemMetadata(ItemClass.metadata)
+        this.metadataCache.set(name, metadata)
+        return metadata
     }
 
     static entries(): string[] {
@@ -138,16 +167,21 @@ export class ItemRegistry {
     }
 
     static getCombinationResult(items: [Item, Item]): string | null {
-        const components = [items[0].key, items[1].key].sort() as [string, string]
+        return this.combinationResultFor(items[0].key, items[1].key)
+    }
+
+    /** Recipe lookup by registry keys; the order of the two keys does not matter. */
+    static combinationResultFor(firstKey: string, secondKey: string): string | null {
+        const components = [firstKey, secondKey].sort() as [string, string]
         const recipe = this.recipes.find((recive) => recive.components[0] === components[0] && recive.components[1] === components[1])
         return recipe ? recipe.result : null
     }
 
-    static isComponent(item: Item) {
+    static isComponent(item: { readonly key: string }) {
         return this.componentRegistry.has(item.key)
     }
 
-    static isArtifact(item: Item) {
+    static isArtifact(item: { readonly key: string }) {
         return this.artifactRegistry.has(item.key)
     }
 

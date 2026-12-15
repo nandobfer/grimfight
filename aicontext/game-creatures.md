@@ -26,6 +26,8 @@ Banguela é um personagem jogável registrado como `banguela`. Ele usa `Fireball
 
 Cada fireball da habilidade define seu próprio `onHit`, aplica dano de fogo via cálculo padrão de dano e destrói o projétil ao acertar. Os orbes entram no grupo de FX por rodada para limpeza junto ao combate.
 
+Cada orbe preparado tem um `Lifetime` próprio (`src/game/tools/Lifetime.ts`) que reúne o sprite do orbe com sua luz, o tween de rotação, o fireball ainda oculto e o timer de disparo. No momento do disparo, `resolveBanguelaOrbTarget` (`BanguelaOrbs.ts`, sem Phaser) exige Banguela ativo e alvo atual ativo: sem isso o orbe é liberado inteiro sem disparar. Com alvo válido, o fireball sai do `Lifetime` e passa a seguir o ciclo de `Projectile`, enquanto orbe, rotação e timer são liberados. A morte ou destruição de Banguela e qualquer mudança de estado da rodada (vitória, derrota, volta a `idle`) também liberam os orbes ainda não disparados; fireballs já disparados seguem normalmente.
+
 ### Barbarian
 Barbarian é um personagem jogável registrado como `grok`. Ele não usa mana para conjurar e opera com uma passiva de berserker que escala velocidade e attack speed conforme sua vida muda.
 
@@ -54,6 +56,8 @@ A habilidade ativa troca o alvo para um inimigo de menor vida e modifica tempora
 Dranho é um personagem jogável registrado como `dranho`, ligado às identidades de arcano e cleric. Ele não usa ataques básicos, mana ou o evento `cast`; em vez disso, permanece canalizando enquanto houver um alvo válido em alcance.
 
 A canalização causa dano periódico no alvo atual usando uma contribuição do AP do próprio Dranho e uma contribuição agregada do AP dos aliados ativos do time principal, sem contar Dranho e sem incluir summons/minions. O efeito visual é desenhado com `Graphics` persistente como energia roxa fluindo desses aliados válidos até Dranho, energia convergindo nele e feixes em arco até o alvo, e deve limpar o gráfico ao perder alvo, sair de combate, resetar stats ou destruir o personagem.
+
+A cadência e a identidade do alvo ficam em `DranhoChannelController` (`DranhoChannel.ts`, sem Phaser). O dano de cada tick pode mudar o mundo no meio do quadro (divisão de Slime, Night Edge, morte do alvo com fim de rodada, espinhos que matam Dranho), então o controlador revalida depois do tick que o alvo continua ativo, alvejável e ainda é o alvo atual, e que Dranho continua vivo; se algo falhar, devolve `lost`. Nesse caso Dranho encerra o canal (gráfico, travas e cadência) sem desenhar o raio e, se ainda estiver vivo em combate, procura outro inimigo no mesmo quadro. Se o alvo for invalidado entre quadros por outra fonte (por exemplo o golpe de um aliado ativando Night Edge), `Dranho.update` encerra o canal antes de delegar a busca de alvo, porque `Creature.update` chama `newTarget()` direto quando o alvo some; ao voltar ao mesmo inimigo, a cadência recomeça do zero. Trocar de alvo reinicia a cadência, sem dano residual. `cleanupChannel` só devolve as travas de ataque e movimento quando foi o próprio canal que as pegou, e `die()` encerra o canal antes da morte, porque criaturas inativas não recebem mais `update`.
 
 ### Helyna
 Helyna é uma personagem jogável registrada como `helyna`, ligada ao druidismo. Ela usa a habilidade `Druidism` para alternar entre forma humana, urso ou gato conforme a posição inicial.
@@ -86,9 +90,11 @@ Ao entrar em combate, Freud observa movimento dos inimigos para tentar retarget 
 ### Lalatina
 Lalatina é uma personagem jogável registrada como `lalatina`. Ela arremessa `HolyShield` no alvo atual e aplica um voto adicional conforme sua posição inicial.
 
-Na posição frontal, concede escudo a aliados próximos. Na posição do meio, configura o escudo para critar e aplicar burn. Na posição traseira, cura o aliado de menor vida. Sua passiva aplica uma aura de time por posição e substitui a aura anterior quando a posição muda.
+Na posição frontal, concede escudo a aliados próximos. Na posição do meio, configura o escudo para critar e aplicar burn. Na posição traseira, cura o aliado de menor vida. Sua passiva aplica uma aura de time por posição e substitui a aura anterior quando a posição muda. O voto segue a fileira da aura ativa, para que voto e aura nunca divirjam.
 
-Ao destruir Lalatina, a aura ativa deve ser removida do time. `applyAura` é responsável por remover aura antiga, criar a aura correta, adicionar ao time e atualizar stats do grupo.
+A posição considerada é a casa confirmada no tabuleiro (`boardX`/`boardY`), nunca o deslocamento durante o combate. `onPlacementChange` delega ao `PaladinAuraController`, cuja sincronização é idempotente: só recria a aura quando a fileira confirmada muda ou quando a aura não está registrada no time atual, e não troca a aura durante o combate. A sincronização é disparada em todos os pontos em que Lalatina entra no time ou muda de casa: `CreatureGroup.add`, o posicionamento automático de `PlayerTeam.add`, `PlayerTeam.deleteFuckedUpCharacter`/`placeInOpenCell`, o `dragend` do personagem arrastado e a troca indireta em `Grid.snapCharacter`. Os reposicionamentos usam `relocateBoardUnit` (`src/game/tools/boardRelocation.ts`): atualiza a casa, reseta, sincroniza a posição e, na troca do `Grid`, recalcula os atributos da unidade deslocada, porque o reset restaura os valores base e nada mais a recalcula depois (sem isso, um aliado trocado na mesma fileira perderia o bônus da aura). Nos caminhos do `PlayerTeam`, o recálculo fica com o reset do time logo em seguida. `refreshStats` não sincroniza a aura.
+
+Na ativação, a aura antiga é removida (FX e registro no time), a aura da fileira é criada, adicionada ao time e os stats do grupo são atualizados; o anúncio do FX é agendado para o próximo tick, quando o time já foi montado e posicionado. Ao destruir Lalatina, a aura ativa é removida do time, o anúncio pendente é cancelado, seus FX são encerrados e os aliados restantes recalculam stats para perder o bônus, exceto durante a hidratação do save ou com a cena inativa.
 
 ### Lizwan
 Lizwan é um personagem jogável registrado como `lizwan`. Ele aplica veneno a cada ataque e usa mana para catalisar venenos ativos no alvo atual.
@@ -217,7 +223,7 @@ Durante a habilidade, Rukia trava mana, se move por tween entre alvos, aplica da
 ### Sorcerer
 Sorcerer é uma personagem jogável registrada como `jadis`. Ela usa `IceShard` no ataque básico e canaliza `Blizzard` no alvo atual.
 
-`castAbility` inicia channeling, cria o efeito de blizzard com os parâmetros atuais da classe e libera o estado de casting. `refreshStats` garante que mana e ataque não permaneçam travados após resets de round.
+`castAbility` inicia channeling, cria o efeito de blizzard com os parâmetros atuais da classe e libera o estado de casting. A própria `Blizzard` encerra o channeling do conjurador uma única vez quando termina, por qualquer caminho (expiração própria, fim de rodada ou destruição), mesmo sem ter atingido ninguém. `refreshStats` garante que mana e ataque não permaneçam travados após resets de round.
 
 ### Statikk
 Statikk é um personagem jogável registrado como `statikk`. Ele não usa mana para conjurar e conta ataques para periodicamente disparar uma corrente elétrica.

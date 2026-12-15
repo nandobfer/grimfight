@@ -2,14 +2,17 @@ import { Character } from "../../../creature/character/Character"
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Dragonclaw extends Item {
-    key = "dragonclaw"
-    name = "Dragon Claw"
-    descriptionLines = ["+5% max health", "+15% armor", "Passive: Heals 5% of max health every 2 seconds"]
+    static override readonly metadata: ItemMetadata = {
+        key: "dragonclaw",
+        name: "Dragon Claw",
+        descriptionLines: ["+5% max health", "+15% armor", "Passive: Heals 5% of max health every 2 seconds"],
+    }
 
-    constructor(scene: Game) {
-        super(scene, "item-dragonclaw")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-dragonclaw", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {
@@ -32,7 +35,7 @@ export class Dragonclaw extends Item {
 
         creature.timeEvents[`dragonclaw_${this.id}`] = this.scene.time.addEvent({ callback: regenLife, loop: true, delay: 2000 })
 
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {

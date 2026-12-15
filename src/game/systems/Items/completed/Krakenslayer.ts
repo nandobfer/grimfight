@@ -1,14 +1,17 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
+import type { ItemMetadata } from "../ItemMetadata"
 
 export class Krakenslayer extends Item {
-    key = "krakenslayer"
-    name = "Krakenslayer"
-    descriptionLines = ["+10% AD", "+15% AS", "Passive: Gains 2% AD when attacking"]
+    static override readonly metadata: ItemMetadata = {
+        key: "krakenslayer",
+        name: "Krakenslayer",
+        descriptionLines: ["+10% AD", "+15% AS", "Passive: Gains 2% AD when attacking"],
+    }
 
-    constructor(scene: Game) {
-        super(scene, "item-krakenslayer")
+    constructor(scene: Game, _texture?: string, dataOnly = false) {
+        super(scene, "item-krakenslayer", dataOnly)
         this.smallImage()
     }
 
@@ -28,7 +31,7 @@ export class Krakenslayer extends Item {
         creature.eventHandlers[`krakenslayer_${this.id}`] = onHit
 
         creature.on("afterAttack", onHit)
-        creature.once("destroy", () => this.cleanup(creature))
+        this.cleanupOnDestroy(creature)
     }
 
     override cleanup(creature: Creature): void {
