@@ -2,22 +2,25 @@ import { HolyHeal } from "../../fx/HolyHeal"
 import { Holybolt } from "../../objects/Projectile/Holybolt"
 import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Melo extends Character {
-    baseAttackSpeed = 0.5
-    baseAttackRange = 3
-    baseManaPerSecond = 10
-    baseMaxMana = 120
-    baseMaxHealth = 220
-
-    abilityName = "Healing Prayer"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.5,
+        baseAttackRange: 3,
+        baseManaPerSecond: 10,
+        baseMaxMana: 120,
+        baseMaxHealth: 220,
+        abilityName: "Healing Prayer",
+    }
 
     constructor(scene: Game, id: string) {
         super(scene, "melo", id)
     }
 
-    override getAbilityDescription(): string {
-        return `Heals the 3 allies with the lowest health for [info.main:${Math.round(this.abilityPower * 1)} (100% AP)]`
+    static override describeAbility(sheet: CharacterSheet): string {
+        return `Heals the 3 allies with the lowest health for [info.main:${Math.round(sheet.abilityPower * 1)} (100% AP)]`
     }
 
     override getAttackingAnimation(): string {

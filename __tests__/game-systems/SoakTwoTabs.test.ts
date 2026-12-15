@@ -96,6 +96,7 @@ function snapshot(state: string): PerformanceSnapshot {
         gameState: state,
         gameSpeed: 1,
         frame: { fps: one, loopFps: one, average: one, p95: one, p99: one, max: one, samples: 1 },
+        pacing: { refreshRate: one, cadence: one, budget: one, droppedFrames: one, droppedRatio: one, physicsRate: one },
         phases: { logic: { average: one, p95: one }, physics: { average: one, p95: one }, renderCpu: { average: one, p95: one }, gpu: missing },
         counts,
         memory: { textureRgbaBytes: one, heapUsedBytes: missing, heapTotalBytes: missing, heapLimitBytes: missing },

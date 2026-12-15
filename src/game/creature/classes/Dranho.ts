@@ -9,20 +9,25 @@ import {
     DranhoChannelController,
     isDranhoChannelTargetValid,
 } from "./DranhoChannel"
-
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 import { DRANHO_ALLY_FLOW_REFRESH_MS, DranhoChannelFxPlan, isDranhoDecorDue, planDranhoChannelFx, quadraticPoint, writeQuadraticPath } from "./DranhoChannelFx"
 import { graphicsProfileOf } from "../../systems/Graphics/SceneGraphics"
 
-export class Dranho extends Character {
-    baseAttackSpeed = 0.45
-    baseAttackDamage = 0
-    baseAttackRange = 4
-    baseMaxHealth = 260
-    baseMaxMana = 0
-    baseManaPerSecond = 0
-    manaLocked = true
+type DranhoSheet = CharacterSheet & { alliedAverageAbilityPower?: number }
 
-    abilityName = "Arcane Communion"
+export class Dranho extends Character {
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.45,
+        baseAttackDamage: 0,
+        baseAttackRange: 4,
+        baseMaxHealth: 260,
+        baseMaxMana: 0,
+        baseManaPerSecond: 0,
+        abilityName: "Arcane Communion",
+    }
+
+    manaLocked = true
 
     private channelGraphic?: Phaser.GameObjects.Graphics
     private channelDecorGraphic?: Phaser.GameObjects.Graphics
@@ -44,15 +49,20 @@ export class Dranho extends Character {
         this.once("destroy", () => this.cleanupChannel())
     }
 
-    override getAbilityDescription(): string {
-        const alliedAverageAp = this.getAlliedAverageAbilityPowerExcludingSelf()
-        const damage = calculateDranhoChannelDamage(this.abilityPower, alliedAverageAp)
+    static override describeAbility(sheet: DranhoSheet): string {
+        // Without a team (store offer) there are no allies to average.
+        const alliedAverageAp = sheet.alliedAverageAbilityPower ?? calculateDranhoAlliedAverageAp([])
+        const damage = calculateDranhoChannelDamage(sheet.abilityPower, alliedAverageAp)
 
         return `[primary.main:Passiva]: Dranho [warning.main:não ataca] nem conjura. Enquanto tiver um alvo válido em alcance, canaliza energia arcana continuamente, causando [info.main:${Math.round(
             damage
         )} (${Math.round(DRANHO_CHANNEL_SELF_AP_RATIO * 100)}% AP + ${Math.round(
             DRANHO_CHANNEL_TEAM_AP_RATIO * 100
         )}% da média de AP dos aliados)] de dano sombrio periodicamente.`
+    }
+
+    override abilitySheet(): DranhoSheet {
+        return { ...super.abilitySheet(), alliedAverageAbilityPower: this.getAlliedAverageAbilityPowerExcludingSelf() }
     }
 
     override castAbility(): false {

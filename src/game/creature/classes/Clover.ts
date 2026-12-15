@@ -3,27 +3,31 @@ import { DarkCleave } from "../../objects/Projectile/DarkCleave"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import { calculateCloverDarkCleaveDamage, CLOVER_DARK_CLEAVE_MAX_ANGLE_OFFSET, pickCloverDarkCleaveAngle } from "./CloverDarkCleave"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Clover extends Character {
-    baseAttackSpeed = 0.85
-    baseAttackDamage = 28
-    baseAttackRange = 1
-    baseMaxHealth = 360
-    baseArmor = 5
-    baseMaxMana = 90
-    baseManaPerSecond = 8
-    baseManaPerAttack = 12
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.85,
+        baseAttackDamage: 28,
+        baseAttackRange: 1,
+        baseMaxHealth: 360,
+        baseArmor: 5,
+        baseMaxMana: 90,
+        baseManaPerSecond: 8,
+        baseManaPerAttack: 12,
+        abilityName: "Dark Cleave",
+    }
 
-    abilityName = "Dark Cleave"
     private finishCast?: () => void
 
     constructor(scene: Game, id: string) {
         super(scene, "clover", id)
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Clover swings his greatsword, launching a [primary.main:Dark Cleave] toward his target. The blade pierces every enemy in its path, dealing [error.main:${Math.round(
-            calculateCloverDarkCleaveDamage(this.attackDamage)
+            calculateCloverDarkCleaveDamage(sheet.attackDamage)
         )} (200% AD)] dark damage to each enemy hit, and shatters against the arena wall.`
     }
 

@@ -47,7 +47,9 @@ describe("monster class contracts", () => {
 
         expect(source).toMatch(new RegExp(`export class ${contract.className} extends ${contract.baseClass}`))
         expect(source).toContain(contract.superCall ?? `super(scene, "${contract.registryName}")`)
-        expect(source).toContain("this.challengeRating = this.calculateCR()")
+        // Base stats live in the static profile; Monster computes the CR once from it.
+        expect(source).toContain("static override readonly profile: CreatureProfileOverrides")
+        expect(source).not.toContain("this.challengeRating = this.calculateCR()")
     })
 
     it.each(monsterContracts)("$className is registered in MonsterRegistry", (contract) => {
@@ -100,7 +102,8 @@ describe("monster system contracts", () => {
 
         expect(source).toContain("export class RagnarokMonster extends Monster")
         expect(source).toContain("override extractAnimationsFromSpritesheet")
-        expect(source).toContain("this.anims.create")
+        expect(source).toContain("ensureCreatureAnimation(manager, {")
+        expect(source).not.toContain("this.anims.create")
         expect(source).toContain("updateFacingDirection")
         expect(source).toContain("this.setFlipX")
     })
@@ -135,14 +138,16 @@ describe("monster system contracts", () => {
         expect(source).toContain("return { ...CR_1_MONSTER[id] }")
     })
 
-    it("Encounter generation uses registry entries, CR cache invalidation, boss flow, and CR itemization", () => {
+    it("Encounter generation plans from definitions, invalidates CR caches, keeps the boss flow and CR itemization", () => {
         const source = readSource(encounterPath)
 
-        expect(source).toContain("MonsterRegistry.entries()")
-        expect(source).toContain("CR_CACHE")
+        expect(source).toContain("MonsterRegistry.definitions()")
+        expect(source).toContain("planEncounter(floor, rng, MonsterRegistry.definitions())")
         expect(source).toContain("invalidateEncounterCRCache")
+        expect(source).toContain("MonsterRegistry.invalidateChallengeRatings()")
         expect(source).toContain("generateEncounter")
-        expect(source).toContain("boss.makeBoss(targetCR)")
+        expect(source).toContain("monster.makeBoss(planned.bossTargetCR)")
+        expect(source).not.toContain("CR_CACHE")
         expect(source).toContain("equipMonsterWithCRItems")
         expect(source).toContain("monster.equipItem(item, true)")
     })

@@ -859,8 +859,8 @@ Arquivo:
 
 Ela mostra o padrao:
 
-- sobrescrever stats base;
-- sobrescrever `getAbilityDescription()`;
+- declarar stats base em `static override readonly profile`;
+- sobrescrever `static describeAbility(sheet)`;
 - usar `landAttack()` em vez de `castAbility()`.
 
 ## `Lalatina`
@@ -1116,9 +1116,9 @@ Passos:
 
 1. Criar uma nova classe em `src/game/creature/classes`.
 2. Herdar de `Character`.
-3. Definir stats base.
+3. Definir stats base e `abilityName` em `static override readonly profile: CreatureProfileOverrides` (nunca como campos de instancia).
 4. Sobrescrever os hooks necessarios:
-   - `getAbilityDescription()`
+   - `static describeAbility(sheet)` (le apenas a ficha; contexto vivo extra entra por `abilitySheet()`)
    - `castAbility()`
    - `landAttack()`
    - `onPlacementChange()`

@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { ArcadeWorldMirror, TweenManagerMirror } from "../support/phaserTimingMirrors"
 import { FakeEmitter, FakeGroup, FakeScene } from "../support/fakePhaser"
 
 const freezes = vi.hoisted(() => [] as { target: unknown; duration: number }[])
@@ -54,6 +55,11 @@ class FakeUnit extends FakeEmitter {
     get totalDamage() {
         return this.damageTaken.reduce((sum, hit) => sum + hit.value, 0)
     }
+    /** Mirrors Creature.expireStatusEffects, called by every battle ending. */
+    expireStatusEffects() {
+        for (const effect of [...this.statusEffects]) (effect as { expire?: () => void }).expire?.()
+        this.statusEffects.clear()
+    }
 }
 
 function createTeam() {
@@ -62,16 +68,22 @@ function createTeam() {
     return team
 }
 
-/** Mirrors Creature.selfUpdate: status effects advance with the raw frame delta. */
+/**
+ * Mirrors CreatureGroup.preUpdate -> Creature.selfUpdate: status effects advance with the combat
+ * (simulated) delta of the frame, the same clock the storm reads.
+ */
 function frame(scene: FakeScene, units: FakeUnit[], rawDelta = FRAME_MS) {
     scene.frame(rawDelta)
+    const combatDelta = scene.combatClock.frameDeltaMs
     for (const unit of units) {
-        for (const effect of [...unit.statusEffects]) effect.update(rawDelta)
+        for (const effect of [...unit.statusEffects]) effect.update(combatDelta)
     }
 }
 
-function runFor(scene: FakeScene, units: FakeUnit[], rawMs: number) {
-    for (let elapsed = 0; elapsed < rawMs; elapsed += FRAME_MS) frame(scene, units)
+/** Runs whole frames until at least `combatMs` of combat time has passed. */
+function runFor(scene: FakeScene, units: FakeUnit[], combatMs: number) {
+    const start = scene.combatClock.nowMs
+    while (scene.combatClock.nowMs - start < combatMs) frame(scene, units)
 }
 
 /**
@@ -124,8 +136,10 @@ function createGame(scene: FakeScene, enemies: FakeGroup, outcome: "victory" | "
         augments: new Map(),
         isWiped: () => outcome === "defeat",
         reset: vi.fn(),
+        getChildren: () => [],
         grantFloorReward: vi.fn(),
         grantDefeatConsolation: vi.fn(),
+        damageChart: { flush: vi.fn(), reset: vi.fn() },
     }
 
     Object.assign(game, {
@@ -135,6 +149,7 @@ function createGame(scene: FakeScene, enemies: FakeGroup, outcome: "victory" | "
         endingRound: false,
         fastVictory: false,
         manualGameSpeed: 1,
+        combatClock: scene.combatClock,
         claimedItemChoiceFloors: new Set<number>(),
         battleTimer: new BattleTimer(),
         battleTimerHud: { update: () => undefined },
@@ -188,11 +203,12 @@ describe("Blizzard lifecycle", () => {
             const { scene, blizzard, caster, baseline, gameStateListeners, damageDuration } = createBlizzardScenario(speed)
             expect(scene.snapshot().colliders).toBe(baseline.colliders + 2)
 
-            runFor(scene, [], damageDuration - FRAME_MS * 2)
+            const step = FRAME_MS * speed
+            runFor(scene, [], damageDuration - step * 2)
             expect(blizzard.active).toBe(true)
             expect(caster.stopChanneling).not.toHaveBeenCalled()
 
-            runFor(scene, [], FRAME_MS * 3)
+            runFor(scene, [], step * 3)
             expect(blizzard.active).toBe(false)
             expect(caster.stopChanneling).toHaveBeenCalledTimes(1)
             expect(scene.snapshot()).toEqual(baseline)
@@ -219,16 +235,17 @@ describe("Blizzard lifecycle", () => {
             const expectedDamage = expectedStormDamage(scene)
             expect(expectedDamage).toBeGreaterThan(BLIZZARD_CONFIG.tickDamage)
 
+            const step = FRAME_MS * speed
             let elapsed = 0
             while (blizzard.active && elapsed < damageDuration * 4) {
                 frame(scene, [target, summon])
-                elapsed += FRAME_MS
+                elapsed += scene.combatClock.frameDeltaMs
             }
 
-            // The storm and the damage share one clock: both end within the same frame window.
+            // The storm and the damage share one clock: both end within the same frame window of combat time.
             expect(elapsed).toBeGreaterThanOrEqual(damageDuration)
-            expect(elapsed).toBeLessThan(damageDuration + FRAME_MS * 2)
-            runFor(scene, [target, summon], FRAME_MS * 2)
+            expect(elapsed).toBeLessThan(damageDuration + step * 2)
+            runFor(scene, [target, summon], step * 2)
 
             expect(target.statusEffects.size).toBe(0)
             expect(summon.statusEffects.size).toBe(0)
@@ -243,7 +260,7 @@ describe("Blizzard lifecycle", () => {
             const { scene, enemies, blizzard, damageDuration } = createBlizzardScenario(speed)
             const lateUnit = new FakeUnit(scene)
 
-            runFor(scene, [], damageDuration - FRAME_MS * 3)
+            runFor(scene, [], damageDuration - FRAME_MS * speed * 3)
             expect(blizzard.active).toBe(true)
 
             scene.world.overlap(enemies, lateUnit)
@@ -290,6 +307,25 @@ describe("Blizzard lifecycle", () => {
         expect(scene.world.colliders).toEqual([preexisting])
     })
 
+    it("resolves the round exactly once when the speed changes while it is ending", () => {
+        const { scene, enemies } = createBlizzardScenario(1)
+        const game = createGame(scene, enemies, "victory")
+        const { floor } = game
+
+        game.finishRound()
+        game.setManualGameSpeed(OVERTIME)
+        game.finishRound()
+        game.endRoundSoon()
+        runFor(scene, [], FRAME_MS * 60)
+
+        expect(game.floor).toBe(floor + 1)
+        expect(game.playerTeam.grantFloorReward).toHaveBeenCalledTimes(1)
+        expect(game.state).toBe("idle")
+        // The combat clock follows the effective speed Phaser's systems were given.
+        expect(scene.combatClock.speed).toBe(OVERTIME)
+        expect(scene.time.timeScale).toBe(OVERTIME)
+    })
+
     it("keeps the storm alive after the caster dies until its own expiry", () => {
         const { scene, blizzard, caster, damageDuration } = createBlizzardScenario(1)
 
@@ -300,6 +336,122 @@ describe("Blizzard lifecycle", () => {
         expect(blizzard.active).toBe(true)
         runFor(scene, [], damageDuration)
         expect(blizzard.active).toBe(false)
+    })
+})
+
+/** Minimal Phaser Game double: pause/resume flip `isPaused` and emit the core events, as Phaser does. */
+class FakePhaserGame extends FakeEmitter {
+    isPaused = false
+    readonly events = new FakeEmitter()
+    pause() {
+        const wasPaused = this.isPaused
+        this.isPaused = true
+        if (!wasPaused) this.events.emit("pause")
+    }
+    resume() {
+        const wasPaused = this.isPaused
+        this.isPaused = false
+        if (wasPaused) this.events.emit("resume", 0)
+    }
+}
+
+/**
+ * The real Game scene wiring of the combat clock: Game.installCombatClock registers on the scene
+ * systems and on the Phaser game. Physics and tweens are line-for-line mirrors of Phaser's Arcade
+ * World and TweenManager (support/phaserTimingMirrors). Each frame follows Phaser's order:
+ * PRE_UPDATE (clock + pending physics scale), then UPDATE in registration order (timers, tweens,
+ * Arcade World, game listeners), then Game.update. A paused game delivers no frame (Phaser's
+ * Game.step returns early) while the wall clock keeps running.
+ */
+function createSceneGame() {
+    const { scene, enemies } = createBlizzardScenario(1)
+    const game = createGame(scene, enemies, "victory")
+    const sys = { events: new FakeEmitter() }
+    const phaserGame = new FakePhaserGame()
+    const hud = { update: vi.fn() }
+    // Wall clock (Date.now, faked by the suite) shared by the tween manager and TweenClockResync.
+    const advanceWall = (ms: number) => vi.setSystemTime(Date.now() + ms)
+    const world = new ArcadeWorldMirror()
+    const tweens = new TweenManagerMirror()
+    Object.assign(game, {
+        sys,
+        game: phaserGame,
+        battleTimerHud: hud,
+        physics: { ...scene.physics, world },
+        tweens,
+    })
+    const wiring = game as unknown as { installCombatClock(): void; installTweenClockResync(): void }
+    wiring.installCombatClock()
+    wiring.installTweenClockResync()
+
+    const frame = (raw: number) => {
+        advanceWall(raw)
+        if (phaserGame.isPaused) return
+        sys.events.emit("preupdate", 0, raw)
+        scene.time.advance(raw * scene.time.timeScale)
+        tweens.update()
+        world.update(0, raw)
+        scene.events.emit("update", scene.time.now, raw)
+        game.update(0, raw)
+    }
+    const wait = (wallMs: number) => advanceWall(wallMs)
+
+    return { scene, game, enemies, sys, phaserGame, hud, world, tweens, frame, wait }
+}
+
+// The full sequence through real creatures, CreatureGroup.preUpdate, a real dash and the real death
+// path lives in __tests__/game-scene/CombatSpeedSceneFlow.test.ts.
+describe("Game combat clock wiring", () => {
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ["Date"] })
+        vi.setSystemTime(1_000_000)
+    })
+    afterEach(() => {
+        vi.useRealTimers()
+        EventBus.removeAllListeners("game-speed")
+    })
+    it("applies a new physics scale only at the next frame boundary, keeping the pending step in simulated time", () => {
+        const { scene, game, world, sys } = createSceneGame()
+        world._elapsed = 14
+
+        game.setManualGameSpeed(4)
+        // Still inside the current frame (possibly inside World.update): Arcade is untouched.
+        expect(world.timeScale).toBe(1)
+        expect(world._elapsed).toBe(14)
+        expect(scene.combatClock.speed).toBe(4)
+
+        sys.events.emit("preupdate", 0, 0)
+        expect(world.timeScale).toBeCloseTo(1 / 4)
+        expect(world._elapsed).toBeCloseTo(14 / 4)
+    })
+
+    it("does not spend combat time, battle time or tween time while the menu pauses the game", () => {
+        const { scene, game, phaserGame, tweens, frame, wait } = createSceneGame()
+        ;(game as unknown as { startBattleTimer(): void }).startBattleTimer()
+        for (let i = 0; i < 30; i++) frame(1000 / 144)
+        const before = { combat: scene.combatClock.nowMs, battle: game.battleTimer.elapsedMs, tween: tweens.progressMs }
+
+        phaserGame.pause()
+        wait(300)
+        phaserGame.resume()
+        frame(1000 / 144)
+
+        expect(scene.combatClock.nowMs - before.combat).toBeCloseTo(1000 / 144, 6)
+        expect(game.battleTimer.elapsedMs - before.battle).toBeCloseTo(1000 / 144, 6)
+        expect(tweens.progressMs - before.tween).toBeLessThanOrEqual((1000 / 144) * 2)
+    })
+
+    it("removes the clock and pause listeners when the scene shuts down", () => {
+        const { sys, phaserGame } = createSceneGame()
+        expect(sys.events.listenerCount("preupdate")).toBe(1)
+        expect(phaserGame.events.listenerCount("resume")).toBe(1)
+
+        sys.events.emit("shutdown")
+
+        expect(sys.events.listenerCount("preupdate")).toBe(0)
+        expect(sys.events.listenerCount("destroy")).toBe(0)
+        expect(phaserGame.events.listenerCount("resume")).toBe(0)
+        expect(phaserGame.events.listenerCount("visible")).toBe(0)
     })
 })
 

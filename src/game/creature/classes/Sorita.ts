@@ -15,18 +15,21 @@ import {
     SORITA_ROLL_DAMAGE_AD_RATIO,
     type SoritaDrop,
 } from "./SoritaDice"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Sorita extends Character {
-    baseAttackSpeed = 0.8
-    baseAttackDamage = 20
-    baseAttackRange = 1
-    baseMaxHealth = 260
-    baseMaxMana = 60
-    baseManaPerSecond = 10
-    baseAbilityPower = 50
-    baseCritChance = 20
-
-    abilityName = "Loaded Dice"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.8,
+        baseAttackDamage: 20,
+        baseAttackRange: 1,
+        baseMaxHealth: 260,
+        baseMaxMana: 60,
+        baseManaPerSecond: 10,
+        baseAbilityPower: 50,
+        baseCritChance: 20,
+        abilityName: "Loaded Dice",
+    }
 
     private enemyDeathHandler?: (creature: Creature) => void
 
@@ -36,15 +39,15 @@ export class Sorita extends Character {
         this.once("destroy", () => this.clearEnemyDeathWatch())
     }
 
-    override getAbilityDescription(): string {
-        const minDamage = Math.round(soritaRollDamage(this.attackDamage, 1))
-        const maxDamage = Math.round(soritaRollDamage(this.attackDamage, SORITA_DIE_FACES))
+    static override describeAbility(sheet: CharacterSheet): string {
+        const minDamage = Math.round(soritaRollDamage(sheet.attackDamage, 1))
+        const maxDamage = Math.round(soritaRollDamage(sheet.attackDamage, SORITA_DIE_FACES))
         const baseRatio = Math.round(SORITA_BASE_DAMAGE_AD_RATIO * 100)
         const perPipRatio = Math.round(SORITA_ROLL_DAMAGE_AD_RATIO * 100)
 
         return `Tosses a loaded die at the current target and strikes the moment it lands, dealing physical damage set by the face rolled: [error.main:${minDamage}] at the lowest face up to [error.main:${maxDamage}] at the highest, built from a [error.main:${baseRatio}% AD] base plus [error.main:${perPipRatio}% AD] per pip. A [primary.main:6] guarantees a [primary.main:critical hit] that ignores armor for true damage.
 
-Passive: whenever an enemy dies, she rolls a hundred-sided die and keeps the best of [primary.main:${this.destinyRolls}]. A [primary.main:100] drops a random artifact; [primary.main:70], [primary.main:80] or [primary.main:90] drop a completed item; [primary.main:multiples of ten up to 60] drop a component.`
+Passive: whenever an enemy dies, she rolls a hundred-sided die and keeps the best of [primary.main:${sheet.destinyRolls}]. A [primary.main:100] drops a random artifact; [primary.main:70], [primary.main:80] or [primary.main:90] drop a completed item; [primary.main:multiples of ten up to 60] drop a component.`
     }
 
     override castAbility(): boolean | void {

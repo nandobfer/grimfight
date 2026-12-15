@@ -5,24 +5,27 @@ import { EventBus } from "../../tools/EventBus"
 import { Lifetime } from "../../tools/Lifetime"
 import { resolveBanguelaOrbTarget } from "./BanguelaOrbs"
 import { Character } from "../character/Character"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Banguela extends Character {
-    baseAttackSpeed = 1
-    baseAttackRange = 3
-    baseManaPerSecond = 10
-    baseMaxMana = 125
-    baseMaxHealth = 400
-    baseAttackDamage: number = 25
-
-    abilityName = "Flaming Orbs"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 1,
+        baseAttackRange: 3,
+        baseManaPerSecond: 10,
+        baseMaxMana: 125,
+        baseMaxHealth: 400,
+        baseAttackDamage: 25,
+        abilityName: "Flaming Orbs",
+    }
 
     constructor(scene: Game, id: string) {
         super(scene, "banguela", id)
     }
 
-    override getAbilityDescription(): string {
-        return `Launches [info.main:${Math.floor(this.abilityPower * 0.05)} (5% AP)] fireballs at the target, each dealing [error.main:${Math.round(
-            this.attackDamage * 1
+    static override describeAbility(sheet: CharacterSheet): string {
+        return `Launches [info.main:${Math.floor(sheet.abilityPower * 0.05)} (5% AP)] fireballs at the target, each dealing [error.main:${Math.round(
+            sheet.attackDamage * 1
         )} (100% AD)] damage.`
     }
 

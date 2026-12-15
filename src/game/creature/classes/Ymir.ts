@@ -4,14 +4,17 @@ import { Game } from "../../scenes/Game"
 import { RNG } from "../../tools/RNG"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Ymir extends Character {
-    baseMaxHealth = 425
-    baseArmor = 10
-    baseAttackDamage = 15
-    baseMaxMana = 100
-
-    abilityName = "Freezing Nova"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseMaxHealth: 425,
+        baseArmor: 10,
+        baseAttackDamage: 15,
+        baseMaxMana: 100,
+        abilityName: "Freezing Nova",
+    }
 
     constructor(scene: Game, id: string) {
         super(scene, "ymir", id)
@@ -20,11 +23,11 @@ export class Ymir extends Character {
         this.once("destroy", () => this.off("damage-taken", this.tryFreezeAttacker, this))
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Passive: When attacked, has a 10% chance to freeze the attacker for 1 second.
 
 Emits a freezing wave that expands around you. For each enemy hit and frozen, gains a shield that absorbs [success.main:${Math.round(
-            this.abilityPower * 0.75
+            sheet.abilityPower * 0.75
         )}] [info.main:(75% AP)]`
     }
 

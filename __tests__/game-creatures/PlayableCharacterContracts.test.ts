@@ -150,7 +150,7 @@ describe("playable character pure behavior", () => {
     it("keeps Lizwan's passive damage chart name separate from his catalytic cast source", () => {
         const source = readClassSource("Lizwan.ts")
 
-        expect(source).toContain('abilityName = "Deadly Poison"')
+        expect(source).toContain('abilityName: "Deadly Poison"')
         expect(source).toContain('private readonly catalyticPoisonSource = "Veneno Catalisador"')
         expect(source).toMatch(/this\.target\.takeDamage\(damage, this, "poison", false, true, this\.catalyticPoisonSource\)/)
     })
@@ -158,7 +158,7 @@ describe("playable character pure behavior", () => {
     it("credits Antonio's antling poison to his ability source", () => {
         const source = readClassSource("Antonio.ts")
 
-        expect(source).toContain('abilityName = "Enxame Devorador"')
+        expect(source).toContain('abilityName: "Enxame Devorador"')
         expect(source).toMatch(/takeDamage\(value, this\.owner, "poison", crit, true, this\.owner\.abilityName\)/)
     })
 

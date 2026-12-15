@@ -9,10 +9,11 @@ import {
     calculateRokmoraDragonShield,
     getNextRokmoraConstellation,
     ROKMORA_ARCHER_STAR_DELAY_MS,
-    ROKMORA_CHALICE_TICK_MS,
-    ROKMORA_CONSTELLATION_DURATION_MS,
     RokmoraConstellation,
+    stepRokmoraConstellations,
 } from "./RokmoraConstellations"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 interface ConstellationStarDefinition {
     angle: number
@@ -63,14 +64,16 @@ const constellationStars: ConstellationStarDefinition[] = [
 ]
 
 export class Rokmora extends Character {
-    baseAttackSpeed = 0.75
-    baseAttackDamage = 25
-    baseMaxMana = 0
-    baseMaxHealth = 400
-    baseArmor = 10
-    manaLocked = true
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.75,
+        baseAttackDamage: 25,
+        baseMaxMana: 0,
+        baseMaxHealth: 400,
+        baseArmor: 10,
+        abilityName: "Círculo das Estrelas",
+    }
 
-    abilityName = "Círculo das Estrelas"
+    manaLocked = true
 
     private activeConstellation: RokmoraConstellation = "archer"
     private constellationElapsed = 0
@@ -91,21 +94,21 @@ export class Rokmora extends Character {
         this.createConstellationFx()
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Rokmora é um golias de pedra, andarilho e eremita, que lê o céu para manter o equilíbrio da natureza. Sob suas mãos antigas, os pequenos e indefesos encontram abrigo.
 
 Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelação dura [primary.main:3 segundos].
 
         [primary.main:Constelação do Arqueiro]: cada ataque adiciona uma estrela à constelação. Após um breve intervalo, ela se desprende e avança brilhando contra o alvo atual, causando [info.main:${Math.round(
-            calculateRokmoraArcherDamage(this.maxHealth, this.abilityPower)
+            calculateRokmoraArcherDamage(sheet.maxHealth, sheet.abilityPower)
         )} (10% vida máxima + 50% AP)] de dano radiante.
 
 [primary.main:Constelação do Dragão]: ao receber dano, ganha escudo equivalente ao dano pré-mitigação multiplicado por sua armadura atual. Com [primary.main:${Math.round(
-            this.armor
-        )}%] de armadura, cada golpe recebido gera [success.main:${Math.round(Math.max(0, this.armor))}%] do dano como escudo.
+            sheet.armor
+        )}%] de armadura, cada golpe recebido gera [success.main:${Math.round(Math.max(0, sheet.armor))}%] do dano como escudo.
 
         [primary.main:Constelação da Taça]: a cada segundo, uma aura verde suave emana de Rokmora. Ela distribui [success.main:${Math.round(
-            this.maxHealth * 0.1
+            sheet.maxHealth * 0.1
         )} (10% da vida máxima)] de cura entre todos os aliados feridos, incluindo Rokmora.`
     }
 
@@ -166,21 +169,28 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
 
         if (!this.active) return
 
-        this.constellationElapsed += delta
-        while (this.constellationElapsed >= ROKMORA_CONSTELLATION_DURATION_MS) {
-            this.constellationElapsed -= ROKMORA_CONSTELLATION_DURATION_MS
-            this.advanceConstellation()
-        }
+        // The frame is split at constellation boundaries so each one only gets its own share of it.
+        const { state, events } = stepRokmoraConstellations(
+            {
+                constellation: this.activeConstellation,
+                constellationElapsedMs: this.constellationElapsed,
+                chaliceElapsedMs: this.chaliceElapsed,
+            },
+            delta,
+            this.scene.state === "fighting"
+        )
 
-        if (this.scene.state !== "fighting") return
-
-        if (this.activeConstellation === "chalice") {
-            this.chaliceElapsed += delta
-            while (this.chaliceElapsed >= ROKMORA_CHALICE_TICK_MS) {
-                this.chaliceElapsed -= ROKMORA_CHALICE_TICK_MS
+        for (const event of events) {
+            if (!this.active) break
+            if (event.type === "chalice-pulse") {
                 this.emitChaliceAura()
+            } else {
+                this.advanceConstellation(event.constellation)
             }
         }
+
+        this.constellationElapsed = state.constellationElapsedMs
+        this.chaliceElapsed = state.chaliceElapsedMs
     }
 
     private createConstellationFx() {
@@ -200,8 +210,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         this.drawConstellationFx()
     }
 
-    private advanceConstellation() {
-        const nextConstellation = getNextRokmoraConstellation(this.activeConstellation)
+    private advanceConstellation(nextConstellation = getNextRokmoraConstellation(this.activeConstellation)) {
         this.activeConstellation = nextConstellation
         this.chaliceElapsed = 0
         this.constellationOrbitDirection *= -1

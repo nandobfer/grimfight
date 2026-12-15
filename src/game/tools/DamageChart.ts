@@ -1,98 +1,60 @@
-import { Creature } from "../creature/Creature"
-import { CreatureGroup } from "../creature/CreatureGroup"
-import { DamageType } from "../ui/DamageNumbers"
-import { EventBus } from "./EventBus"
+import type { Creature } from "../creature/Creature"
+import type { CreatureGroup } from "../creature/CreatureGroup"
+import type { DamageType } from "../ui/DamageNumbers"
+import { damageMeterType, type HealType, RecountLedger, type RecountSnapshot } from "./RecountLedger"
+import { RecountPublisher } from "./RecountPublisher"
 
-export type MeterType = "physical" | "magical" | "true"
+export type {
+    DamageMeterSnapshot,
+    DamageSourceSnapshot,
+    HealingMeterSnapshot,
+    HealingSourceSnapshot,
+    MeterType,
+    RecountSnapshot,
+} from "./RecountLedger"
 
-export interface DamageMeter {
-    character: Creature
-    // damage: number
-    physical: number
-    magical: number
-    true: number
-    total: number
-
-    details: Map<string, { physical: number; magical: number; true: number; total: number; name: string }>
-}
-
-export interface HealingMeter {
-    character: Creature
-    total: number
-    healed: number
-    shielded: number
-
-    details: Map<string, { healed: number; shielded: number; total: number; name: string }>
-}
-
+/**
+ * The player's combat meter. Accounting is synchronous (every hit, heal and shield is summed
+ * when it happens); the Recount overlay receives batched snapshots through `subscribe`.
+ */
 export class DamageChart {
     team: CreatureGroup
-    damageMeter = new Map<string, DamageMeter>()
-    damageMeterArray: DamageMeter[] = []
-
-    healingMeter = new Map<string, HealingMeter>()
+    readonly ledger = new RecountLedger()
+    readonly publisher: RecountPublisher<RecountSnapshot>
 
     constructor(team: CreatureGroup) {
         this.team = team
+        this.publisher = new RecountPublisher(this.ledger)
         this.reset()
     }
 
-    plotHealing(character: Creature, amountHealed: number, healType: "healed" | "shielded", sourceName: string) {
-        const meter = this.healingMeter.get(character.id) || { character, healed: 0, shielded: 0, total: 0, details: new Map() }
-        meter[healType] += amountHealed
-        meter.total = meter.healed + meter.shielded
-
-        const detail = meter.details.get(sourceName) || { healed: 0, shielded: 0, total: 0, name: sourceName }
-        detail[healType] += amountHealed
-        detail.total = detail.healed + detail.shielded
-        meter.details.set(sourceName, detail)
-
-        this.healingMeter.set(character.id, meter)
-        this.emitHealing()
+    plotHealing(character: Creature, amountHealed: number, healType: HealType, sourceName: string) {
+        this.ledger.plotHealing(character, amountHealed, healType, sourceName)
+        this.publisher.markDirty()
     }
 
     plotDamage(character: Creature, damageDealt: number, damageType: DamageType, sourceName: string) {
-        const meter = this.damageMeter.get(character.id) || { character, magical: 0, physical: 0, true: 0, total: 0, details: new Map() }
-        const meterType: MeterType = damageType === "true" ? "true" : damageType === "normal" ? "physical" : "magical"
-        meter[meterType] += damageDealt
-        meter.total = meter.magical + meter.physical + meter.true
-
-        const detail = meter.details.get(sourceName) || { physical: 0, magical: 0, true: 0, total: 0, name: sourceName }
-        detail[meterType] += damageDealt
-        detail.total = detail.physical + detail.magical + detail.true
-        meter.details.set(sourceName, detail)
-
-        this.damageMeter.set(character.id, meter)
-        this.updateMeterArray()
-        this.emitDamageArray()
+        this.ledger.plotDamage(character, damageDealt, damageMeterType(damageType), sourceName)
+        this.publisher.markDirty()
     }
 
-    private updateMeterArray() {
-        this.damageMeterArray = Array.from(this.damageMeter.values())
+    subscribe = (listener: () => void) => this.publisher.subscribe(listener)
+
+    getState = () => this.publisher.getState()
+
+    /** Publishes the final totals immediately (end of the fight). */
+    flush() {
+        this.publisher.flushNow()
     }
 
-    emitHealing() {
-        EventBus.emit("healing-chart", this.healingMeter)
-    }
-
-    emitDamageArray() {
-        EventBus.emit("damage-chart", this.damageMeterArray)
-    }
-
+    /** Zeroes the meter (one empty row per unit of the team) and publishes it immediately. */
     reset() {
-        this.damageMeter.clear()
-        this.healingMeter.clear()
-        const characters = this.team.getChildren()
-        for (const character of characters) {
-            this.damageMeter.set(character.id, { character, magical: 0, physical: 0, true: 0, total: 0, details: new Map() })
-            // this.healingMeter.set(character.id, { character, healed: 0, shielded: 0, total: 0, details: new Map() })
-        }
-
-        this.updateMeterArray()
-        this.emitDamageArray()
+        this.ledger.reset(this.team.getChildren())
+        this.publisher.resetNow()
     }
 
+    /** Cancels the pending batch and drops every consumer. */
     dispose() {
-        // nothing else to remove; consumers subscribe on mount and clean themselves
+        this.publisher.dispose()
     }
 }

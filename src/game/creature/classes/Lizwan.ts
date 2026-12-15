@@ -2,27 +2,32 @@ import { PoisonAttack } from "../../fx/PoisonAttack"
 import { Dot } from "../../objects/StatusEffect/Dot"
 import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
+
+const LIZWAN_CATALYTIC_POISON_DAMAGE_RATIO = 0.3
 
 export class Lizwan extends Character {
-    baseAttackSpeed = 1.5
-    baseSpeed = 130
-    baseAttackDamage = 15
-    baseCritChance = 20
-    baseMaxMana: number = 60
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 1.5,
+        baseSpeed: 130,
+        baseAttackDamage: 15,
+        baseCritChance: 20,
+        baseMaxMana: 60,
+        abilityName: "Deadly Poison",
+    }
 
-    abilityName = "Deadly Poison"
-    private readonly catalyticPoisonDamageRatio = 0.3
     private readonly catalyticPoisonSource = "Veneno Catalisador"
 
     constructor(scene: Game, id: string) {
         super(scene, "lizwan", id)
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Attacks apply a stack of deadly poison. The poison deals [info.main:${Math.round(
-            this.abilityPower * 0.05
+            sheet.abilityPower * 0.05
         )} (5% AP)] damage per second. Lasts 10 seconds and [primary.main:stacks indefinitely]. On cast, catalyzes poison on the target, dealing [info.main:${Math.round(
-            this.catalyticPoisonDamageRatio * 100
+            LIZWAN_CATALYTIC_POISON_DAMAGE_RATIO * 100
         )}%] of the remaining poison damage.`
     }
 
@@ -56,7 +61,7 @@ export class Lizwan extends Character {
 
         if (remainingPoisonDamage <= 0) return false
 
-        const damage = remainingPoisonDamage * this.catalyticPoisonDamageRatio * multiplier
+        const damage = remainingPoisonDamage * LIZWAN_CATALYTIC_POISON_DAMAGE_RATIO * multiplier
         this.target.takeDamage(damage, this, "poison", false, true, this.catalyticPoisonSource)
     }
 }

@@ -1,5 +1,6 @@
 import { Creature } from "../creature/Creature"
 import { Game } from "../scenes/Game"
+import { combatNow } from "../systems/CombatClock"
 
 export class RenewingMistChannel extends Phaser.GameObjects.Graphics {
     declare scene: Game
@@ -32,7 +33,7 @@ export class RenewingMistChannel extends Phaser.GameObjects.Graphics {
         this.clear()
         this.setDepth(Math.max(this.caster.depth, this.target.depth) + 8)
 
-        const time = this.scene.time.now
+        const time = combatNow(this.scene, this.scene.time.now)
         const start = new Phaser.Math.Vector2(this.caster.x, this.caster.y - 18)
         const end = new Phaser.Math.Vector2(this.target.x, this.target.y - 18)
         const dx = end.x - start.x

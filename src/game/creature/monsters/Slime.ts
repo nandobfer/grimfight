@@ -4,6 +4,7 @@ import { ItemRegistry } from "../../systems/Items/ItemRegistry"
 import { DamageType } from "../../ui/DamageNumbers"
 import { Game } from "../../scenes/Game"
 import { Monster } from "./Monster"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
 
 export const slimeSplitHealthThreshold = 0.5
 const slimeMinimumDisplaySize = 16
@@ -71,14 +72,16 @@ export const drawSlimeFrame: ProceduralCreatureFramePainter = ({ graphics, actio
 }
 
 export class Slime extends Monster {
-    baseMaxHealth = 180
-    baseAttackDamage = 18
-    baseAttackSpeed = 1
-    baseAbilityPower = 45
-    baseMaxMana = 90
-    baseManaPerAttack = 12
-    baseManaPerSecond = 6
-    abilityName = "Ooze Bloom"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseMaxHealth: 180,
+        baseAttackDamage: 18,
+        baseAttackSpeed: 1,
+        baseAbilityPower: 45,
+        baseMaxMana: 90,
+        baseManaPerAttack: 12,
+        baseManaPerSecond: 6,
+        abilityName: "Ooze Bloom",
+    }
 
     private isSplitting = false
     private splitSplashTimer?: Phaser.Time.TimerEvent
@@ -88,7 +91,6 @@ export class Slime extends Monster {
     constructor(scene: Game) {
         super(scene, "slime")
         this.preferredPosition = "front"
-        this.challengeRating = this.calculateCR()
     }
 
     override takeDamage(damage: number, attacker: Creature, type: DamageType, crit = false, emit = true, source = "Attack") {

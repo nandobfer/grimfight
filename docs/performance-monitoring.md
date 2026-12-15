@@ -15,6 +15,11 @@ The floating panel (bottom-left) refreshes at a limited rate and shows:
 | --- | --- | --- | --- |
 | frame | fps, avg, p95, p99, max | Phaser loop `rawDelta` (real interval between frames, not the smoothed `delta` that hides spikes), fixed-size window, nearest-rank percentiles | measured |
 | frame | loop fps | `game.loop.actualFps` (Phaser's smoothed rate) | measured |
+| pacing | display (reference) | the monitor rate declared in the panel (`monitor Hz`), otherwise the highest confirmed cadence: median raw frame interval snapped to a common refresh rate (`RefreshRateEstimator`), never lowered while the page lives | measured (declared) / **estimated** (observed) |
+| pacing | cadence | last confirmed delivered cadence (what the physics step follows) | **estimated** |
+| pacing | budget | 1000 / reference display rate (drops use it, so half-rate delivery still counts) | **estimated** |
+| pacing | dropped frames (share) | raw intervals above the drop ratio × budget, same window as the frame percentiles | measured |
+| pacing | physics step | Arcade fixed steps per second applied by `PhysicsRateController` | measured |
 | phases | logic + physics | game `prestep` → `poststep` (CPU) | measured |
 | phases | physics | Arcade `world.update` + `world.postUpdate`, timed in their original loop slot | measured |
 | phases | render cpu | game `prerender` → `postrender` (CPU time to submit the frame) | measured |
@@ -129,7 +134,50 @@ suppressed loot and milestone paths are not exercised by the soak.
 5. Repeat 3–4 a second time: objects that grow every cycle are leaks; one-off growth is
    usually caches.
 
-## 6. Evidence GRI-22
+## 6. Frame pacing at 60 and 144 Hz (GRI-23)
+
+The game has no frame limiter: rendering follows the display through requestAnimationFrame
+(`src/game/systems/Performance/FramePacing.ts`). The Arcade physics step follows the measured
+display rate, so bodies move on every rendered frame instead of on ~60 of 144. In preparation,
+the board counter and the creature bars are only updated when something changes.
+
+**What is automated (Vitest).** No `limit`/`setTimeout` in any game config; refresh estimation
+(convergence at 60/144, outliers, warm-up after a reset, hysteresis); the controller applies the
+rate only on change, resets on pause/resume/hidden/visible and removes its listeners; the real
+Phaser `TimeStep` and Arcade `World.update` simulate the same time at 60 and 144 Hz, for 1× and
+overtime speed, and a hidden tab or a menu pause neither advances the battle timer nor makes it
+jump; the real Phaser `TweenManager` does not play back a pause or hidden tab (a channel tween
+ends on schedule instead of completing on return); sustained delivery at every other refresh
+still counts as dropped frames against the reference display rate; the board counter is
+exercised through the real `Game.update`/`changeState`, `PlayerTeam`, store, bench and `Grid`; the counter text is not touched when nothing changed; bars do not move children when the
+unit stands still; dropped frames use the threshold of the measured rate.
+
+**Pending: measurement on the 144 Hz notebook (not done in this delivery).** Procedure:
+
+1. Use the same build, browser and composition for before (app ≤ 1.14.x) and after. Record the
+   browser and version, the monitor refresh rate, window size, device pixel ratio and
+   `chrome://gpu` (which GPU WebGL uses: integrated or dedicated; `powerPreference` is
+   `high-performance`).
+2. Keep the tab visible and focused. Open the debug menu and turn on the performance monitor.
+   Speed 1×. Type the monitor refresh rate in `monitor Hz` (144, or 60 in step 5; decimals such as
+   143.98 are kept; an entry outside the range of real displays is rejected and not applied): without it the
+   reference is the highest cadence the game reached, and a session that never reaches the
+   display rate would hide its drops.
+3. Idle: wait until `samples` fills, then record fps, avg, p95, p99, max, dropped frames (share),
+   display, physics step, logic + physics and render cpu.
+4. Combat: press Space and record the same rows in the middle of the fight.
+5. Repeat 3-4 with the display set to 60 Hz (OS display settings).
+6. Pause and return: press Esc for a few seconds during combat and resume; then switch to another
+   tab for ~10 s and come back. The countdown must not jump, units must not teleport or speed up,
+   and dragging a unit right after coming back must work.
+7. Target: at 144 Hz, display 144, physics step 144, p95 close to the 6.94 ms budget and few
+   dropped frames in both states. Compare logic + physics and render cpu before/after for the
+   CPU per frame.
+
+The acceptance numbers (average, P95, drops, CPU before/after) stay open until this table is
+filled on real hardware; a machine without GPU does not replace it.
+
+## 7. Evidence GRI-22
 
 Recorded on 2026-12-15 with app 1.14.0 by driving the real UI (clicks, keyboard, panel
 text, report download) with Playwright. Artifacts in [`docs/evidence/gri-22/`](evidence/gri-22/):

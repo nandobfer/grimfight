@@ -3,13 +3,15 @@
 import { Game } from "../../scenes/Game"
 import { BONE_BURST_PARTICLES, burstParticles } from "../../fx/Blood"
 import { Monster } from "./Monster"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
 
 export class Skeleton extends Monster {
-    baseMaxHealth = 150
-    baseAttackDamage = 15
-    baseAttackSpeed = 1
-
-    abilityName = "Slam"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseMaxHealth: 150,
+        baseAttackDamage: 15,
+        baseAttackSpeed: 1,
+        abilityName: "Slam",
+    }
 
     static weightedList = [
         "skeleton",
@@ -26,7 +28,6 @@ export class Skeleton extends Monster {
     constructor(scene: Game, texture?: string) {
         super(scene, texture || "skeleton")
         this.preferredPosition = "front"
-        this.challengeRating = this.calculateCR()
     }
 
     // skeleton have no blood

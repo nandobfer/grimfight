@@ -2,26 +2,29 @@ import { Arrow } from "../../objects/Projectile/Arrow"
 import { Game } from "../../scenes/Game"
 import { acquireDynamicLight } from "../../systems/Graphics/SceneGraphics"
 import { Character } from "../character/Character"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Vania extends Character {
-    baseAttackSpeed = 1.35
-    baseAttackDamage = 15
-    baseAttackRange = 4
-    baseMaxHealth = 200
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 1.35,
+        baseAttackDamage: 15,
+        baseAttackRange: 4,
+        baseMaxHealth: 200,
+        baseMaxMana: 0,
+        abilityName: "Silver Bolt",
+    }
 
-    baseMaxMana: number = 0
     manaLocked: boolean = true
     attacksCount = 0
-
-    abilityName: string = "Silver Bolt"
 
     constructor(scene: Game, id: string) {
         super(scene, "vania", id)
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:${Math.round(
-            this.attackDamage + this.abilityPower * 0.7
+            sheet.attackDamage + sheet.abilityPower * 0.7
         )}][error.main: (100% AD)][info.main: (70% AP)] true damage.`
     }
 

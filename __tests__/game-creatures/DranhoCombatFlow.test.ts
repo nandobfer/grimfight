@@ -38,6 +38,7 @@ import { permissive } from "../support/phaserRuntimeStub"
 import { GRAPHICS_PRESET_STORAGE_KEY, GRAPHICS_PRESETS, GRAPHICS_PROFILES } from "../../src/game/systems/Graphics/GraphicsQuality"
 import { GraphicsQualityController } from "../../src/game/systems/Graphics/GraphicsQualityController"
 import { DRANHO_ALLY_FLOW_REFRESH_MS } from "../../src/game/creature/classes/DranhoChannelFx"
+import { FakeAnimationManager } from "../support/fakeAnimationManager"
 
 type Timer = { at: number; callback: () => void; removed: boolean }
 
@@ -84,6 +85,8 @@ function createScene() {
         floor: 1,
         battleTimer: new BattleTimer(),
         battleTimerHud: { update() {} },
+        // Shared creature animations live in the game-wide manager.
+        anims: new FakeAnimationManager(),
         grid: permissive({ worldToCell: () => undefined, updateCharacterCount() {} }),
         add: permissive({
             // Dranho's beam is the bare `add.graphics()` created during his own update;

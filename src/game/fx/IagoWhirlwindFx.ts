@@ -2,6 +2,7 @@ import Phaser from "phaser"
 import { Creature } from "../creature/Creature"
 import { Game } from "../scenes/Game"
 import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../systems/Graphics/SceneGraphics"
+import { combatDelta } from "../systems/CombatClock"
 
 const WHIRLWIND_SPEED = 420
 const WHIRLWIND_RADIUS = 26
@@ -66,7 +67,8 @@ export class IagoWhirlwindFx {
         this.damageEnemies()
     }
 
-    private readonly onUpdate = (_time: number, delta: number): void => {
+    private readonly onUpdate = (_time: number, rawDelta: number): void => {
+        const delta = combatDelta(this.scene, rawDelta)
         if (this.cleaned) return
 
         const step = (WHIRLWIND_SPEED * delta) / 1000

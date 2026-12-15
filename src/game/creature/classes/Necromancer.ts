@@ -7,28 +7,31 @@ import { RNG } from "../../tools/RNG"
 import { Character } from "../character/Character"
 import { MonsterRegistry } from "../monsters/MonsterRegistry"
 import { Skeleton } from "../monsters/Skeleton"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Necromancer extends Character {
-    baseAttackSpeed = 0.85
-    baseAttackDamage = 15
-    baseAttackRange = 3
-    baseManaPerSecond = 10
-    baseMaxMana = 150
-    baseMaxHealth = 325
-    baseArmor: number = 5
-
-    abilityName = "Arise"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.85,
+        baseAttackDamage: 15,
+        baseAttackRange: 3,
+        baseManaPerSecond: 10,
+        baseMaxMana: 150,
+        baseMaxHealth: 325,
+        baseArmor: 5,
+        abilityName: "Arise",
+    }
 
     constructor(scene: Game, id: string) {
         super(scene, "zairon", id)
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         const skeleton = MonsterRegistry.getBaseStats("skeleton")
         return `Summons a little skeleton to fight by your side: 
-Skeleton: Max health: [success.main:${Math.round(skeleton.baseMaxHealth + this.abilityPower)}] (${
+Skeleton: Max health: [success.main:${Math.round(skeleton.baseMaxHealth + sheet.abilityPower)}] (${
             skeleton.baseMaxHealth
-        } + [info.main:100% AP]). Attack damage: [error.main:${Math.round(skeleton.baseAttackDamage + this.abilityPower * 0.15)}] (${
+        } + [info.main:100% AP]). Attack damage: [error.main:${Math.round(skeleton.baseAttackDamage + sheet.abilityPower * 0.15)}] (${
             skeleton.baseAttackDamage
         } + [info.main:15% AP]).`
     }

@@ -3,13 +3,17 @@ import { RagnarokMonster } from "./RagnarokMonster"
 import { OnDemandGlow } from "../../fx/OnDemandGlow"
 import { graphicsProfileOf } from "../../systems/Graphics/SceneGraphics"
 import type { GraphicsProfile } from "../../systems/Graphics/GraphicsQuality"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
 
 export class Mantis extends RagnarokMonster {
-    baseMaxHealth = 250
-    baseAttackDamage = 15
-    baseAttackSpeed = 1
-    baseMaxMana = 0
-    baseScale: number = 0.5
+    static override readonly profile: CreatureProfileOverrides = {
+        baseMaxHealth: 250,
+        baseAttackDamage: 15,
+        baseAttackSpeed: 1,
+        baseMaxMana: 0,
+        baseScale: 0.5,
+    }
+
     manaLocked: boolean = true
 
     bonusAttackSpeed = 0
@@ -20,7 +24,6 @@ export class Mantis extends RagnarokMonster {
     constructor(scene: Game) {
         super(scene, "mantis")
         this.preferredPosition = "middle"
-        this.challengeRating = this.calculateCR()
 
         this.setSize(this.width / 2, this.height / 2)
 

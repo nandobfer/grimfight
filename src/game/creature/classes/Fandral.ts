@@ -22,16 +22,19 @@ import {
     getFandralFlameSlashCells,
     getFandralFlameSlashVisualSweepDistance,
 } from "./FandralFlameSlash"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Fandral extends Character {
-    baseAttackSpeed = 1.15
-    baseSpeed = 150
-    baseAttackDamage = 22
-    baseCritChance = 20
-    baseAttackRange = 1
-		baseMaxHealth: number = 350
-
-    abilityName = "Flame Slash"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 1.15,
+        baseSpeed: 150,
+        baseAttackDamage: 22,
+        baseCritChance: 20,
+        baseAttackRange: 1,
+        abilityName: "Flame Slash",
+        baseMaxHealth: 350,
+    }
 
     private readonly signatureLight: FollowingLight
 
@@ -55,11 +58,11 @@ export class Fandral extends Character {
         this.signatureLight.refresh()
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Slashes the grid around the target, dealing [error.main:${Math.round(
-            calculateFandralFlameSlashDirectDamage(this.abilityPower)
+            calculateFandralFlameSlashDirectDamage(sheet.abilityPower)
         )} (37.5% AP)] fire damage and burning enemies hit for [error.main:${Math.round(
-            calculateFandralFlameSlashBurnTotalDamage(this.abilityPower)
+            calculateFandralFlameSlashBurnTotalDamage(sheet.abilityPower)
         )} (75% AP)] fire damage over 5 seconds.`
     }
 

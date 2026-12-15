@@ -1,16 +1,18 @@
 import { Game } from "../../scenes/Game"
 import { Monster } from "./Monster"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
 
 export class Zombie extends Monster {
-    baseMaxHealth = 750
-    baseAttackDamage = 30
-    baseAttackSpeed = 0.5
-    baseMaxMana = 130
+    static override readonly profile: CreatureProfileOverrides = {
+        baseMaxHealth: 750,
+        baseAttackDamage: 30,
+        baseAttackSpeed: 0.5,
+        baseMaxMana: 130,
+    }
 
     constructor(scene: Game) {
         super(scene, "zombie")
         this.preferredPosition = "front"
-        this.challengeRating = this.calculateCR()
     }
 
     castAbility(): void {

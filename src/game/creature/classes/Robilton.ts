@@ -1,4 +1,5 @@
 import { Game } from "../../scenes/Game"
+import { combatDelta, combatNow } from "../../systems/CombatClock"
 import { Projectile } from "../../objects/Projectile/Projectile"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
@@ -14,6 +15,8 @@ import {
     ROBILTON_BLACK_HOLE_DURATION_MS,
     ROBILTON_NEUTRON_STAR_SPEED,
 } from "./RobiltonNeutronStar"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 interface GravityOrbState {
     stacks: number
@@ -39,15 +42,16 @@ const attackProjectileHitboxSize = 12
 const neutronProjectileHitboxSize = 20
 
 export class Robilton extends Character {
-    baseAttackSpeed = 1
-    baseSpeed = 105
-    baseAttackDamage = 18
-    baseAttackRange = 4
-    baseMaxHealth = 220
-    baseMaxMana = 150
-    baseAbilityPower = 50
-
-    abilityName = "Estrela de Nêutrons"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 1,
+        baseSpeed: 105,
+        baseAttackDamage: 18,
+        baseAttackRange: 4,
+        baseMaxHealth: 220,
+        baseMaxMana: 150,
+        baseAbilityPower: 50,
+        abilityName: "Estrela de Nêutrons",
+    }
 
     private gravityOrbs = new Map<Creature, GravityOrbState>()
     private gravityOrbGraphic?: Phaser.GameObjects.Graphics
@@ -59,13 +63,13 @@ export class Robilton extends Character {
         this.createGravityOrbFx()
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Robilton dispara flechas arcanas à distância. Cada ataque aplica um [primary.main:Orbe de Gravidade] ao alvo.
 
-Ao conjurar [primary.main:${this.abilityName}], Robilton canaliza uma estrela roxa por um tempo reduzido pela velocidade de ataque, então a dispara contra o alvo. A estrela explode causando [info.main:${Math.round(
-            calculateRobiltonExplosionDamage(this.abilityPower)
+Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela roxa por um tempo reduzido pela velocidade de ataque, então a dispara contra o alvo. A estrela explode causando [info.main:${Math.round(
+            calculateRobiltonExplosionDamage(sheet.abilityPower)
         )} (200% AP)] de dano sombrio em área, detona Orbes de Gravidade dos inimigos atingidos causando [info.main:${Math.round(
-            calculateRobiltonGravityOrbDamage(this.abilityPower, 1)
+            calculateRobiltonGravityOrbDamage(sheet.abilityPower, 1)
         )} (12% AP)] de dano sombrio por stack, e cria um buraco negro por [primary.main:1 segundo] que puxa inimigos para o centro.`
     }
 
@@ -407,7 +411,8 @@ Ao conjurar [primary.main:${this.abilityName}], Robilton canaliza uma estrela ro
             }
 
             trail.unshift({ x: hitbox.x, y: hitbox.y, age: 0 })
-            for (const point of trail) point.age += delta
+            const combatFrameDelta = combatDelta(this.scene, delta)
+            for (const point of trail) point.age += combatFrameDelta
             while (trail.length > 12 || trail[trail.length - 1]?.age > 280) trail.pop()
             this.drawNeutronProjectile(graphic, hitbox.x, hitbox.y, starRadius, trail)
         }
@@ -546,13 +551,16 @@ Ao conjurar [primary.main:${this.abilityName}], Robilton canaliza uma estrela ro
         const graphic = this.scene.add.graphics().setDepth(this.depth + 12).setBlendMode(Phaser.BlendModes.ADD)
         const radius = calculateRobiltonBlackHoleRadius(this.abilityPower)
         const pullStrength = calculateRobiltonBlackHolePullStrength(this.abilityPower)
-        const startedAt = this.scene.time.now
+        const startedAt = combatNow(this.scene, this.scene.time.now)
         let cleaned = false
         let timer: Phaser.Time.TimerEvent | undefined
 
         this.trackRoundFx(graphic)
 
-        const updateBlackHole = (time: number, delta: number) => {
+        const updateBlackHole = (rawTime: number, rawDelta: number) => {
+            // Same clock as the black hole's lifespan timer: both follow the game speed.
+            const time = combatNow(this.scene, rawTime)
+            const delta = combatDelta(this.scene, rawDelta)
             const progress = Phaser.Math.Clamp((time - startedAt) / ROBILTON_BLACK_HOLE_DURATION_MS, 0, 1)
             this.pullEnemiesToBlackHole(x, y, pullStrength, delta)
             this.pullProjectilesToBlackHole(x, y, pullStrength, delta)

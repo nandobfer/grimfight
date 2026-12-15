@@ -1,22 +1,25 @@
 import { Game } from "../../scenes/Game"
 import { burstParticles, SMOKE_BURST_PARTICLES } from "../../fx/Blood"
 import { Character } from "../character/Character"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Rogue extends Character {
-    baseAttackSpeed = 1.5
-    baseSpeed = 130
-    baseAttackDamage = 15
-    baseCritChance = 20
-
-    abilityName: string = "Shadow Step"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 1.5,
+        baseSpeed: 130,
+        baseAttackDamage: 15,
+        baseCritChance: 20,
+        abilityName: "Shadow Step",
+    }
 
     constructor(scene: Game, id: string) {
         super(scene, "mordred", id)
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Teleports behind the [primary.main:most distant] target and immediately attacks, dealing [error.main:${Math.round(
-            this.attackDamage * 4
+            sheet.attackDamage * 4
         )} (400% AD)] damage.`
     }
 
