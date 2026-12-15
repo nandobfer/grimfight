@@ -123,12 +123,22 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
 
     /** Dynamic light within the scene budget; without a slot the effect simply runs unlit. */
     addLightEffect(lightParams: LightParams) {
-        const light = acquireDynamicLight(this.scene, this.x, this.y, lightParams.radius, lightParams.color, lightParams.intensity)
+        let lightTween: Phaser.Tweens.Tween | undefined
+        // A preset switch may take the light back while the effect lives: drop the tween and the reference.
+        const onRevoked = () => {
+            if (lightTween) {
+                lightTween.stop()
+                this.scene?.tweens.remove(lightTween)
+            }
+            if (this.lightTween === lightTween) this.lightTween = undefined
+            if (this.light === light) this.light = undefined
+        }
+        const light = acquireDynamicLight(this.scene, this.x, this.y, lightParams.radius, lightParams.color, lightParams.intensity, onRevoked)
         if (!light) return
         this.light = light
 
         // store tween so we can stop/remove it on destroy to avoid leaks
-        const lightTween = shouldAnimateDynamicLights(this.scene)
+        lightTween = shouldAnimateDynamicLights(this.scene)
             ? this.scene.tweens.add({
                   targets: light,
                   radius: { from: lightParams.minRadius, to: lightParams.maxRadius },

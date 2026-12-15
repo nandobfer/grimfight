@@ -61,7 +61,11 @@ export class Vania extends Character {
 
     makeSilverBolt(arrow: Arrow) {
         arrow.setPipeline("Light2D")
-        arrow.light = acquireDynamicLight(this.scene, this.x, this.y, 45, 0xffffff, 10)
+        const light = acquireDynamicLight(this.scene, this.x, this.y, 45, 0xffffff, 10, () => {
+            // taken back by a preset switch: the bolt keeps flying unlit
+            if (arrow.light === light) arrow.light = undefined
+        })
+        arrow.light = light
         // arrow.setScale(0.15, 0.15)
         arrow.onHit = (target) => {
             const { value, crit } = this.calculateDamage(this.attackDamage + this.abilityPower * 0.7)

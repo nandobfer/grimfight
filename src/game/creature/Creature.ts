@@ -18,6 +18,7 @@ import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { calculateRageFromDamageTaken, calculateResourceRegen } from "./CreatureResources"
 import { Lifetime } from "../tools/Lifetime"
 import { OnDemandGlow } from "../fx/OnDemandGlow"
+import { FlashRing } from "../fx/FlashRing"
 import type { GraphicsProfile } from "../systems/Graphics/GraphicsQuality"
 import { graphicsProfileOf } from "../systems/Graphics/SceneGraphics"
 import { creatureAnimationKey, ensureCreatureAnimation } from "./visual/CreatureAnimationLibrary"
@@ -581,12 +582,13 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     /** Flash glow, attached only during the flash. */
     private flashGlow?: OnDemandGlow
     private savedPipeline?: string
-    private tintFlashTimer?: Phaser.Time.TimerEvent
-    private tintBeforeFlash?: number | null
+    /** Fallback flash drawn with Graphics (visible in WebGL and Canvas). */
+    private flashRing?: FlashRing
 
     /**
      * Short highlight (augment pick, untargetable phase...). Uses a glow flash when the graphics
-     * profile allows post FX, otherwise a cheap tint flash so the signal stays readable.
+     * profile allows post FX, otherwise a ring drawn around the unit so the signal stays readable
+     * in every preset and in Canvas.
      */
     glowTemporarily(color: number, intensity: number, duration: number) {
         if (graphicsProfileOf(this.scene).glow.flashGlow && this.postFX) {
@@ -605,28 +607,15 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             this.restoreFlashPipeline()
         }
 
-        this.tintFlash(color, duration)
+        if (!this.scene) return
+        if (!this.flashRing) this.flashRing = new FlashRing(this)
+        this.flashRing.play(color, duration)
     }
 
     private restoreFlashPipeline() {
         const pipeline = this.savedPipeline
         this.savedPipeline = undefined
         if (pipeline) this.setPipeline(pipeline)
-    }
-
-    private tintFlash(color: number, duration: number) {
-        if (!this.scene) return
-        if (!this.tintFlashTimer) this.tintBeforeFlash = this.isTinted ? this.tintTopLeft : null
-        this.tintFlashTimer?.remove(false)
-        this.setTint(color)
-        this.tintFlashTimer = this.scene.time.delayedCall(Math.max(0, duration), () => {
-            this.tintFlashTimer = undefined
-            const previous = this.tintBeforeFlash
-            this.tintBeforeFlash = undefined
-            if (!this.scene || this.tintTopLeft !== color) return
-            if (previous === null || previous === undefined) this.clearTint()
-            else this.setTint(previous)
-        })
     }
 
     removeAuraGlow() {

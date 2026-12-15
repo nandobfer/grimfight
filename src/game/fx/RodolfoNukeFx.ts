@@ -28,6 +28,16 @@ export class RodolfoNukeFx {
 
     private readonly stop = () => this.cleanup()
 
+    /** A preset switch took the light back (already removed): drop its tween, keep the effect running unlit. */
+    private readonly onLightRevoked = () => {
+        if (this.lightTween) {
+            this.lightTween.stop()
+            this.scene.tweens.remove(this.lightTween)
+            this.lightTween = undefined
+        }
+        this.light = undefined
+    }
+
     constructor(caster: Creature, x: number, y: number, baseDamage: number, radius: number, source: string) {
         this.caster = caster
         this.scene = caster.scene
@@ -41,7 +51,7 @@ export class RodolfoNukeFx {
         this.graphic = this.scene.add.graphics().setDepth(depth).setBlendMode(Phaser.BlendModes.ADD)
         this.scene.perRoundFx.add(this.graphic)
 
-        this.light = acquireDynamicLight(this.scene, x, y, radius, 0xa855f7, 2)
+        this.light = acquireDynamicLight(this.scene, x, y, radius, 0xa855f7, 2, this.onLightRevoked)
         if (this.light && shouldAnimateDynamicLights(this.scene)) {
             this.lightTween = this.scene.tweens.add({
                 targets: this.light,

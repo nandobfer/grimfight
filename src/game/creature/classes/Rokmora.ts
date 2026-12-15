@@ -303,7 +303,15 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         const hitbox = this.scene.add.zone(x, y, archerStarHitboxSize, archerStarHitboxSize)
         const starGraphic = this.scene.add.graphics().setPosition(x, y).setDepth(this.depth + 10).setBlendMode(Phaser.BlendModes.ADD)
         const color = this.getCurrentConstellationColor()
-        const light = acquireDynamicLight(this.scene, x, y, 48, color, 3.5)
+        // a preset switch may take the light back: the star keeps flying unlit
+        let light = acquireDynamicLight(this.scene, x, y, 48, color, 3.5, () => {
+            if (pulseTween) {
+                pulseTween.stop()
+                this.scene.tweens.remove(pulseTween)
+                pulseTween = undefined
+            }
+            light = undefined
+        })
         let cleaned = false
         let spinTween: Phaser.Tweens.Tween | undefined
         let pulseTween: Phaser.Tweens.Tween | undefined

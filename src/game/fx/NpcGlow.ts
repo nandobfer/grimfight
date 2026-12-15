@@ -14,6 +14,8 @@ const NPC_GLOW_TWEEN_MS = 250
  */
 export class NpcGlow implements GraphicsQualityConsumer {
     readonly glow: OnDemandGlow
+    /** Last interaction requested by the host; decides the glow target after a preset switch. */
+    private mode: "rest" | "hover" | "drag" = "rest"
 
     constructor(
         private readonly host: GlowHost,
@@ -31,20 +33,24 @@ export class NpcGlow implements GraphicsQualityConsumer {
     }
 
     hover(active = true): void {
+        this.mode = active ? "hover" : "rest"
         this.glow.animateTo(active ? NPC_GLOW_HOVER_STRENGTH : this.restStrength(), NPC_GLOW_TWEEN_MS)
     }
 
     drag(active = true): void {
+        this.mode = active ? "drag" : "rest"
         this.glow.animateTo(active ? NPC_GLOW_DRAG_STRENGTH : this.restStrength(), NPC_GLOW_TWEEN_MS)
     }
 
+    /**
+     * Re-targets the glow from the interaction state, not from its current strength: a fade-out
+     * still running toward the old resting glow is cut when the new preset has no resting glow.
+     */
     applyGraphicsProfile(profile: GraphicsProfile): void {
         if (!profile.glow.hoverGlow) {
             this.glow.detach()
             return
         }
-        if (!profile.glow.idleNpcGlow && this.glow.attached && this.glow.strength <= NPC_GLOW_REST_STRENGTH) {
-            this.glow.detach()
-        }
+        if (this.mode === "rest" && !profile.glow.idleNpcGlow) this.glow.setStrength(0)
     }
 }

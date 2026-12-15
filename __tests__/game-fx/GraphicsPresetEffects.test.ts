@@ -57,6 +57,39 @@ class FakePostFx {
     }
 }
 
+class FakeGraphics {
+    x = 0
+    y = 0
+    depth = 0
+    destroyed = false
+    strokes: { width: number; color: number; alpha: number }[] = []
+    private style = { width: 0, color: 0, alpha: 0 }
+    setDepth(depth: number) {
+        this.depth = depth
+        return this
+    }
+    setPosition(x: number, y: number) {
+        this.x = x
+        this.y = y
+        return this
+    }
+    clear() {
+        this.strokes = []
+        return this
+    }
+    lineStyle(width: number, color: number, alpha: number) {
+        this.style = { width, color, alpha }
+        return this
+    }
+    strokeCircle() {
+        this.strokes.push({ ...this.style })
+        return this
+    }
+    destroy() {
+        this.destroyed = true
+    }
+}
+
 function finishTweens(scene: FakeScene) {
     for (const tween of [...scene.tweens.active]) {
         scene.tweens.remove(tween)
@@ -100,6 +133,24 @@ describe("FX lights follow the preset budget", () => {
         expect(EventBus.listenerCount("gamestate")).toBe(gameStateListeners)
     })
 
+    it("Alto → Econômico while effects live takes their lights and tweens back, and the effects keep running", () => {
+        const scene = new FakeScene()
+        const controller = attachController(scene, "high")
+        const blizzards = castBlizzards(scene, 3)
+        expect(scene.lights.active.size).toBe(3)
+        expect(scene.tweens.active.size).toBe(3)
+
+        controller.setPreset("low")
+        expect(scene.lights.active.size).toBe(0)
+        expect(scene.tweens.active.size).toBe(0)
+        expect(blizzards.every((blizzard) => blizzard.light === undefined && blizzard.lightTween === undefined)).toBe(true)
+        expect(blizzards.every((blizzard) => blizzard.scene !== undefined && blizzard.active)).toBe(true)
+
+        EventBus.emit("gamestate", "idle")
+        expect(blizzards.every((blizzard) => blizzard.scene === undefined)).toBe(true)
+        expect(scene.lights.active.size).toBe(0)
+    })
+
     it("Econômico creates no light tweens; Alto keeps the animated lights", () => {
         const low = new FakeScene()
         attachController(low, "low")
@@ -121,6 +172,9 @@ describe("boss aura and flash glow follow the preset", () => {
         const boss = Object.create(Monster.prototype) as InstanceType<typeof Monster> & FakeEmitter & { postFX: FakePostFx }
         Object.assign(boss, {
             scene,
+            x: 10,
+            y: 20,
+            depth: 3,
             active: true,
             challengeRating: 10,
             postFX: new FakePostFx(),
@@ -194,23 +248,48 @@ describe("boss aura and flash glow follow the preset", () => {
         expect(scene.tweens.active.size).toBe(1)
     })
 
-    it("without post FX (Econômico or Canvas) the flash falls back to a timed tint and keeps the pipeline", () => {
+    it("without post FX (Econômico in WebGL, or Canvas) the white flash is a ring drawn with Graphics that fades and is released", () => {
         for (const [preset, webgl] of [
             ["low", true],
             ["high", false],
         ] as const) {
             const scene = new FakeScene()
             attachController(scene, preset, webgl)
+            const graphics: FakeGraphics[] = []
+            Object.assign(scene.add, {
+                graphics: () => {
+                    const graphic = new FakeGraphics()
+                    graphics.push(graphic)
+                    return graphic
+                },
+            })
             const boss = createBoss(scene)
 
-            boss.glowTemporarily(0x00ff00, 2, 600)
+            boss.glowTemporarily(0xffffff, 2, 600)
             expect(boss.postFX.list).toHaveLength(0)
             expect(boss.getPipelineName()).toBe("Light2D")
-            expect(boss.tintTopLeft).toBe(0x00ff00)
-
-            scene.time.advance(600)
             expect(boss.isTinted).toBe(false)
-            expect(scene.time.pending).toBe(0)
+            expect(graphics).toHaveLength(1)
+            // the white stroke sits on a dark outline, so it shows over any background
+            expect(graphics[0].strokes.some((stroke) => stroke.color === 0xffffff && stroke.alpha > 0)).toBe(true)
+            expect(graphics[0].strokes.some((stroke) => stroke.color !== 0xffffff && stroke.width > 3)).toBe(true)
+            expect(graphics[0].x).toBe(boss.x)
+
+            // a second flash replaces the first ring
+            boss.glowTemporarily(0xffffff, 2, 600)
+            expect(graphics).toHaveLength(2)
+            expect(graphics[0].destroyed).toBe(true)
+            expect(scene.tweens.active.size).toBe(1)
+
+            finishTweens(scene)
+            expect(graphics.every((graphic) => graphic.destroyed)).toBe(true)
+            expect(scene.tweens.active.size).toBe(0)
+            expect(boss.listenerCount("destroy")).toBe(0)
+
+            boss.glowTemporarily(0xffffff, 2, 600)
+            boss.destroy()
+            expect(graphics.at(-1)!.destroyed).toBe(true)
+            expect(scene.tweens.active.size).toBe(0)
         }
     })
 })

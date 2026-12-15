@@ -49,7 +49,10 @@ export class FollowingLight {
         const scene = this.scene
         if (!scene) return
         const { params } = this
-        const light = acquireDynamicLight(scene, this.owner.x, this.owner.y, params.radius, params.color, params.intensity)
+        // Taken back by a preset switch (already removed): drop tween and listener too.
+        const light = acquireDynamicLight(scene, this.owner.x, this.owner.y, params.radius, params.color, params.intensity, () => {
+            if (this.light === light) this.detach()
+        })
         if (!light) return
         this.light = light
 

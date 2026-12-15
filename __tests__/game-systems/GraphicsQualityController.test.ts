@@ -114,6 +114,19 @@ describe("LightBudget", () => {
         expect(lights.active.size).toBe(0)
     })
 
+    it("tells the owner when a lowered cap takes its light back, never on its own release", () => {
+        const { budget: lightBudget } = budget(3)
+        const revoked: number[] = []
+        const handed = [0, 1, 2].map((index) => lightBudget.acquire(0, 0, 1, 0, 1, () => revoked.push(index))!)
+        lightBudget.release(handed[2])
+        lightBudget.setLimit(1)
+        expect(revoked).toEqual([0])
+        lightBudget.setLimit(0)
+        expect(revoked).toEqual([0, 1])
+        lightBudget.release(handed[1])
+        expect(revoked).toEqual([0, 1])
+    })
+
     it("hands out nothing with a zero cap (Econômico or Canvas)", () => {
         const { lights, budget: lightBudget } = budget(0)
         expect(lightBudget.acquire(0, 0, 1, 0, 1)).toBeUndefined()
@@ -327,6 +340,35 @@ describe("on-demand glow of the tavern and shopkeeper", () => {
         const webglOff = createController(scene, { webgl: false, preset: "high" })
         webglOff.controller.register(npc)
         npc.hover(true)
+        expect(host.postFX.list).toHaveLength(0)
+    })
+
+    it("switching to Econômico during the fade-out to the resting glow removes the filter", () => {
+        const scene = new FakeScene()
+        const { controller } = createController(scene, { preset: "normal" })
+        const { host, npc } = createNpc(scene)
+        controller.register(npc)
+
+        npc.hover(true)
+        finishTweens(scene)
+        host.postFX.list[0].outerStrength = 5
+        npc.hover(false) // fade toward the Normal resting glow, still above it
+        expect(host.postFX.list).toHaveLength(1)
+        expect(scene.tweens.active.size).toBe(1)
+
+        controller.setPreset("low")
+        expect(host.postFX.list).toHaveLength(0)
+        expect(scene.tweens.active.size).toBe(0)
+        finishTweens(scene)
+        expect(host.postFX.list).toHaveLength(0)
+
+        // a hover in progress keeps its glow; leaving it then fades out completely
+        npc.hover(true)
+        controller.setPreset("normal")
+        controller.setPreset("low")
+        expect(host.postFX.list).toHaveLength(1)
+        npc.hover(false)
+        finishTweens(scene)
         expect(host.postFX.list).toHaveLength(0)
     })
 

@@ -32,6 +32,16 @@ export class RodolfoChainLightningFx {
 
     private readonly stop = () => this.cleanup()
 
+    /** A preset switch took the light back (already removed): drop its tween, keep the effect running unlit. */
+    private readonly onLightRevoked = () => {
+        if (this.lightTween) {
+            this.lightTween.stop()
+            this.scene.tweens.remove(this.lightTween)
+            this.lightTween = undefined
+        }
+        this.light = undefined
+    }
+
     constructor(caster: Creature, targets: Creature[], source: string, damageForJump: (jumpIndex: number) => number) {
         this.caster = caster
         this.scene = caster.scene
@@ -49,7 +59,7 @@ export class RodolfoChainLightningFx {
         this.scene.perRoundFx.add(this.graphic)
 
         const first = this.anchors[1] ?? this.anchors[0]
-        this.light = acquireDynamicLight(this.scene, first.x, first.y, 90, chainColorMid, 5)
+        this.light = acquireDynamicLight(this.scene, first.x, first.y, 90, chainColorMid, 5, this.onLightRevoked)
         if (this.light && shouldAnimateDynamicLights(this.scene)) {
             this.lightTween = this.scene.tweens.add({
                 targets: this.light,

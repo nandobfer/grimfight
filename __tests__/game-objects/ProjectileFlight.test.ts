@@ -640,3 +640,44 @@ describe("Round end during flight", () => {
         arrow.destroy()
     })
 })
+
+describe("Projectile light under a graphics preset switch", () => {
+    async function attachController(scene: ReturnType<typeof makeScene>["scene"], preset: "high" | "normal" | "low") {
+        const { GraphicsQualityController } = await import("../../src/game/systems/Graphics/GraphicsQualityController")
+        const { GRAPHICS_PRESET_STORAGE_KEY } = await import("../../src/game/systems/Graphics/GraphicsQuality")
+        const store = new Map([[GRAPHICS_PRESET_STORAGE_KEY, preset]])
+        const controller = new GraphicsQualityController<object>({
+            capabilities: { webgl: true },
+            bus: new EventEmitter(),
+            storage: { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => void store.set(key, value), removeItem: () => undefined },
+            lights: { add: () => scene.lights.addLight(), remove: (light) => void scene.lights.removeLight(light) },
+        })
+        Object.assign(scene, { graphicsQuality: controller })
+        return controller
+    }
+
+    it("Alto → Econômico mid-flight removes light, tween and update listener; the projectile keeps flying and hitting", async () => {
+        const { scene, live, hit } = makeScene()
+        const controller = await attachController(scene, "high")
+        const enemy = makeEnemy(100)
+        const owner = makeOwner(scene, [enemy])
+        const knife = new SoulKnife(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
+
+        expect(live().lights).toBe(1)
+        expect(live().tweens).toBe(1)
+        expect(live().updateHandlers).toBe(1)
+
+        controller.setPreset("low")
+        expect(live().lights).toBe(0)
+        expect(live().tweens).toBe(0)
+        expect(live().updateHandlers).toBe(0)
+        expect(controller.lightBudget.inUse).toBe(0)
+        expect(knife.light).toBeUndefined()
+        expect(knife.active).toBe(true)
+        expect(knife.body.velocity.x).toBeGreaterThan(0)
+
+        hit(knife, enemy)
+        expect(owner.onAttackLand).toHaveBeenCalledOnce()
+        expect(live()).toEqual(clean)
+    })
+})

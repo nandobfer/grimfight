@@ -195,7 +195,11 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
     /** Dynamic light within the scene budget; without a slot the projectile flies unlit. */
     addLightEffect(lightParams: LightParams) {
-        const light = acquireDynamicLight(this.scene, this.x, this.y, lightParams.radius, lightParams.color, lightParams.intensity)
+        // A preset switch may take the light back mid-flight: release tween and listener, keep flying.
+        const onRevoked = () => {
+            if (this.light === light) this.releaseLight()
+        }
+        const light = acquireDynamicLight(this.scene, this.x, this.y, lightParams.radius, lightParams.color, lightParams.intensity, onRevoked)
         if (light) {
             this.light = light
             if (shouldAnimateDynamicLights(this.scene)) {

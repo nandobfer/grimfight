@@ -71,7 +71,16 @@ export class Yue extends Character {
         let lightTween: Phaser.Tweens.Tween | undefined
         let light: Phaser.GameObjects.Light | undefined
 
-        light = acquireDynamicLight(this.scene, this.x, this.y - 18, 150, 0xff6600, 1)
+        const dropLight = () => {
+            if (lightTween) {
+                lightTween.stop()
+                this.scene.tweens.remove(lightTween)
+                lightTween = undefined
+            }
+            light = undefined
+        }
+        // a preset switch may take the light back: the ray keeps going unlit
+        light = acquireDynamicLight(this.scene, this.x, this.y - 18, 150, 0xff6600, 1, dropLight)
         if (light && shouldAnimateDynamicLights(this.scene)) {
             lightTween = this.scene.tweens.add({
                 targets: light,

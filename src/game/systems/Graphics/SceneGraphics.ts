@@ -29,12 +29,24 @@ export function graphicsProfileOf(scene: unknown): GraphicsProfile {
     return graphicsQualityOf(scene)?.profile ?? GRAPHICS_PROFILES.high
 }
 
-/** A dynamic light within the scene budget, or undefined (the effect then runs unlit). */
-export function acquireDynamicLight(scene: unknown, x: number, y: number, radius: number, color: number, intensity: number): LightLike | undefined {
+/**
+ * A dynamic light within the scene budget, or undefined (the effect then runs unlit).
+ * `onRevoked` is called if a preset switch takes the light back while the owner is alive:
+ * the light is already removed then, and the owner must stop its tween/listener and forget it.
+ */
+export function acquireDynamicLight(
+    scene: unknown,
+    x: number,
+    y: number,
+    radius: number,
+    color: number,
+    intensity: number,
+    onRevoked?: () => void
+): LightLike | undefined {
     const target = asGraphicsScene(scene)
     if (!target) return undefined
     const quality = graphicsQualityOf(scene)
-    if (quality) return quality.lightBudget.acquire(x, y, radius, color, intensity)
+    if (quality) return quality.lightBudget.acquire(x, y, radius, color, intensity, onRevoked)
     return target.lights?.addLight(x, y, radius, color, intensity)
 }
 
