@@ -27,6 +27,7 @@ export class HolyShield extends Projectile {
     override fire(target: Creature, startX?: number, startY?: number) {
         // Call parent fire method first
         super.fire(target, startX, startY)
+        if (!this.active) return this
 
         // Adjust rotation so the bottom of the shield points toward the enemy
         // Add 90 degrees (π/2 radians) to make the bottom edge the "head" of the projectile

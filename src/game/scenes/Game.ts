@@ -25,6 +25,7 @@ import { ItemRegistry } from "../systems/Items/ItemRegistry"
 import { ItemInventory } from "../systems/Items/ItemInventory"
 import type { Item } from "../systems/Items/Item"
 import type { ItemDeposit } from "../systems/Items/ItemDeposit"
+import { canPlayerRearrangeItems } from "../systems/Items/ItemTransfer"
 import { InventoryBag } from "../ui/InventoryBag"
 import { Tavern } from "../systems/Tavern"
 import { ArtifactAndCompletedAnvilAugment } from "../systems/Augment/ArtifactAndCompletedAnvilAugment"
@@ -437,14 +438,29 @@ export class Game extends Scene {
         this.events.emit("gamestate", this.state)
         EventBus.emit("gamestate", this.state)
 
-        // The backpack cannot be rearranged during combat.
+        // The backpack cannot be rearranged during combat, and an item gesture that
+        // started during the preparation is cancelled instead of landing mid-fight.
         if (state === "fighting") {
+            this.cancelItemDrags()
             this.inventoryBag?.close()
         }
 
         // Update character count display when entering idle state
         if (state === "idle") {
             this.grid.updateCharacterCount()
+        }
+    }
+
+    /** Whether the player can move, combine or unequip items right now. */
+    canRearrangeItems() {
+        return canPlayerRearrangeItems(this.state)
+    }
+
+    /** Cancels every item drag in progress, restoring each item to its owner. */
+    cancelItemDrags() {
+        for (const item of this.inventory) item.cancelDrag()
+        for (const character of this.playerTeam?.getChildren() ?? []) {
+            for (const item of character.items) item.cancelDrag()
         }
     }
 

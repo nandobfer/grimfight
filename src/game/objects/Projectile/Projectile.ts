@@ -7,6 +7,7 @@ import { EventBus } from "../../tools/EventBus"
 import { LightParams } from "../../fx/FxSprite"
 import type { EffectAnimationConfig } from "../../fx/visual/EffectVisualDefinition"
 import { EffectVisualRegistry } from "../../fx/visual/EffectVisualRegistry"
+import { PROJECTILE_WALL_LINGER_MS, ProjectileLifecycle, projectileFlightLimitMs, resolveWallPolicy } from "./ProjectileLifecycle"
 
 export interface ProjectileVisualOptions {
     flipX?: boolean
@@ -28,15 +29,18 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     declare body: Phaser.Physics.Arcade.Body
 
     alreadyOverlaped = new Set<Creature>()
-    private watchdog?: Phaser.Time.TimerEvent
+    protected readonly lifecycle: ProjectileLifecycle
     private readonly onGameState = () => this.destroy()
     protected lightTween?: Phaser.Tweens.Tween
+    private lightUpdateHandler?: () => void
+    private fadeTween?: Phaser.Tweens.Tween
     protected colliders: Phaser.Physics.Arcade.Collider[] = []
 
     constructor(scene: Game, x: number, y: number, owner: Creature, texture: string, damageType: DamageType, visualOptions: ProjectileVisualOptions = {}) {
         super(scene, x, y, texture)
         this.sprite = texture
         this.scene = scene
+        this.lifecycle = new ProjectileLifecycle(scene?.time, () => this.destroy())
         this.scene?.add.existing(this)
         this.scene?.physics.add.existing(this)
         this.scene?.projectiles?.add(this)
@@ -62,27 +66,23 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
         const enemyTeam = owner.getEnemyTeam()
         const overlapTeam = this.scene?.physics.add.overlap(this, enemyTeam, (_arrow, enemyObj) => {
-            const enemy = enemyObj as Creature
-            if (!enemy.active || !this.active) return
-            if (this.alreadyOverlaped.has(enemy)) return
-
-            this.alreadyOverlaped.add(enemy)
-
-            this.onHit(enemy)
+            this.handleOverlap(enemyObj as Creature)
         })
         if (overlapTeam) this.colliders.push(overlapTeam)
         const overlapMinions = this.scene?.physics.add.overlap(this, enemyTeam.minions, (_arrow, enemyObj) => {
-            const enemy = enemyObj as Creature
-            if (!enemy.active || !this.active) return
-            if (this.alreadyOverlaped.has(enemy)) return
-
-            this.alreadyOverlaped.add(enemy)
-
-            this.onHit(enemy)
+            this.handleOverlap(enemyObj as Creature)
         })
         if (overlapMinions) this.colliders.push(overlapMinions)
 
         EventBus.once("gamestate", this.onGameState)
+
+        // Every resource a projectile can hold is released through one idempotent path.
+        // Group membership (projectiles / perRoundFx) is not removed here: Phaser groups drop
+        // members on their own destroy event, and removing during `Group.clear` would skip siblings.
+        this.lifecycle.track(() => EventBus.off("gamestate", this.onGameState))
+        this.lifecycle.track(() => this.releaseColliders())
+        this.lifecycle.track(() => this.releaseLight())
+        this.lifecycle.track(() => this.stopFade())
 
         if (visualOptions.autoPlayVisual) {
             this.playRegisteredVisual(visualOptions.animation)
@@ -98,34 +98,60 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         return animationKey
     }
 
-    fire(target: Creature, startX?: number, startY?: number) {
-        const from = this.owner
+    /** True while the projectile may still deal damage on contact. */
+    protected canHit(enemy: Creature): boolean {
+        return !this.lifecycle.disposed && this.active && !!enemy?.active && this.scene?.state === "fighting"
+    }
 
-        // this.maxDistance = from.attackRange * 64 // keep consistent with range logic
-        this.startX = startX || from.x
-        this.startY = startY || from.y
+    private handleOverlap(enemy: Creature) {
+        if (!this.canHit(enemy)) return
+        if (this.alreadyOverlaped.has(enemy)) return
+
+        this.alreadyOverlaped.add(enemy)
+
+        this.onHit(enemy)
+    }
+
+    fire(target: Creature, startX?: number, startY?: number) {
+        const fromX = startX ?? this.owner.x
+        const fromY = startY ?? this.owner.y
+        const angle = Phaser.Math.Angle.Between(fromX, fromY, target.x, target.y)
+
+        return this.fireAtAngle(angle, fromX, fromY)
+    }
+
+    /**
+     * Common launch path for every projectile (targeted shots, volleys and ricochets).
+     * A projectile that was already disposed never takes off again, and one launched
+     * outside combat is discarded instead of flying into the next round.
+     */
+    fireAtAngle(angle: number, startX?: number, startY?: number): this {
+        if (this.lifecycle.disposed || !this.scene || !this.body) return this
+
+        if (this.scene.state !== "fighting") {
+            this.destroy()
+            return this
+        }
+
+        this.startX = startX ?? this.owner.x
+        this.startY = startY ?? this.owner.y
 
         this.setPosition(this.startX, this.startY)
         this.setActive(true).setVisible(true)
-
-        const angle = Phaser.Math.Angle.Between(this.startX, this.startY, target.x, target.y)
         this.setRotation(angle)
 
-        this.scene?.physics.velocityFromRotation(angle, this.speed, this.body.velocity)
-
-        // clean up if it travels too far; re-firing (bounces) must not leak the previous watchdog
-        this.watchdog?.remove(false)
-        this.watchdog = this.scene?.time.addEvent({
-            delay: 16,
-            loop: true,
-            callback: () => {
-                if (!this.active) {
-                    this.destroy()
-                }
-            },
-        })
+        this.scene.physics.velocityFromRotation(angle, this.speed, this.body.velocity)
+        this.lifecycle.armFlight(projectileFlightLimitMs(this.speed, this.maxFlightDistance()))
 
         return this
+    }
+
+    /** Longest straight line inside the visible arena. */
+    protected maxFlightDistance(): number {
+        const camera = this.scene?.cameras?.main
+        if (!camera) return 0
+
+        return Math.hypot(camera.width, camera.height)
     }
 
     onHit(target: Creature) {
@@ -134,17 +160,41 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     }
 
     onHitWall() {
+        if (!this.lifecycle.claimWallHit()) return
+
         this.scene?.onHitFx(this.damageType, this.x, this.y)
-        this.setVelocity(0)
-        if (this.destroyOnWallHit) {
+
+        if (resolveWallPolicy(this.destroyOnWallHit) === "destroy") {
             this.destroy(true)
+            return
         }
+
+        this.stickInWall()
+    }
+
+    /** Leaves the projectile lodged in the wall, inert, and fades it out. */
+    protected stickInWall() {
+        this.setVelocity(0)
+        if (this.body) this.body.enable = false
+        this.releaseColliders()
+        this.releaseLight()
+        this.setActive(false)
+        // Out of the interceptable projectiles, but still owned by the floor cleanup while it fades.
+        this.scene?.projectiles?.remove(this)
+        this.scene?.perRoundFx?.add(this)
+
+        this.fadeTween = this.scene?.tweens.add({
+            targets: this,
+            alpha: 0,
+            duration: PROJECTILE_WALL_LINGER_MS,
+            ease: "Quad.easeIn",
+        })
+        this.lifecycle.armLinger(PROJECTILE_WALL_LINGER_MS)
     }
 
     addLightEffect(lightParams: LightParams) {
         if (this.scene.lights) {
             this.light = this.scene.lights.addLight(this.x, this.y, lightParams.radius, lightParams.color, lightParams.intensity)
-            // store tween so we can stop/remove it on destroy to avoid leaks
             this.lightTween = this.scene.tweens.add({
                 targets: this.light,
                 radius: { from: lightParams.minRadius, to: lightParams.maxRadius },
@@ -155,51 +205,53 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
                 ease: "Sine.easeInOut",
             })
 
-            const handleUpdate = () => {
+            this.lightUpdateHandler = () => {
                 if (this.active && this.light) {
                     this.light.setPosition(this.x, this.y)
                 }
             }
-            this.scene.events.on("update", handleUpdate)
-            this.once("destroy", () => {
-                this.scene.events.off("update", handleUpdate)
-                // stop tweening orphaned objects
-                if (this.lightTween) {
-                    this.lightTween.stop()
-                    this.scene.tweens.remove(this.lightTween)
-                    this.lightTween = undefined
-                }
-                this.light = undefined
-            })
+            this.scene.events.on("update", this.lightUpdateHandler)
         }
     }
 
-    destroy(fromScene?: boolean): void {
-        EventBus.off("gamestate", this.onGameState)
-        this.scene?.projectiles?.remove(this)
-        // clear timers/colliders/tweens to avoid leaking references
-        if (this.watchdog) {
-            this.watchdog.remove(false)
-            this.watchdog = undefined
+    protected releaseColliders() {
+        for (const collider of this.colliders) {
+            try {
+                collider.destroy()
+            } catch {}
         }
-        if (this.colliders.length) {
-            for (const c of this.colliders) {
-                try {
-                    c.destroy()
-                } catch {}
-            }
-            this.colliders.length = 0
+        this.colliders.length = 0
+    }
+
+    protected releaseLight() {
+        const scene = this.scene || this.owner?.scene
+        if (this.lightUpdateHandler) {
+            scene?.events.off("update", this.lightUpdateHandler)
+            this.lightUpdateHandler = undefined
         }
         if (this.lightTween) {
             this.lightTween.stop()
-            this.scene?.tweens.remove(this.lightTween)
+            scene?.tweens.remove(this.lightTween)
             this.lightTween = undefined
         }
         if (this.light) {
-            const scene = this.owner?.scene || this.scene
             scene?.lights?.removeLight(this.light)
+            this.light = undefined
         }
+    }
 
+    private stopFade() {
+        if (!this.fadeTween) return
+
+        this.fadeTween.stop()
+        this.scene?.tweens.remove(this.fadeTween)
+        this.fadeTween = undefined
+    }
+
+    destroy(fromScene?: boolean): void {
+        if (this.lifecycle.disposed) return
+
+        this.lifecycle.dispose()
         super.destroy(fromScene)
     }
 }

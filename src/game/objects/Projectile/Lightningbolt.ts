@@ -82,8 +82,9 @@ export class LightningBolt extends Projectile {
         this.bounces -= 1
         this.rawDamage *= 0.5
 
-        if (this.bounces === 0) {
+        if (this.bounces <= 0) {
             this.destroy()
+            return
         }
 
         let nextTarget: Creature | undefined = undefined
@@ -128,13 +129,9 @@ export class LightningBolt extends Projectile {
     }
 
     nextFire(target: Creature, from: Creature) {
-        this.setPosition(from.x, from.y)
         const angle = Phaser.Math.Angle.Between(from.x, from.y, target.x, target.y)
-        this.setRotation(angle)
 
-        this.scene?.physics.velocityFromRotation(angle, this.speed, this.body.velocity)
-
-        return this
+        return this.fireAtAngle(angle, from.x, from.y)
     }
 
 }

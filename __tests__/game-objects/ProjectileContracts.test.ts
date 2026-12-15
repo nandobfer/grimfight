@@ -34,14 +34,30 @@ describe("Projectile Base contracts", () => {
         expect(source).toContain("this.alreadyOverlaped.add(enemy)")
     })
 
-    it("cleans up resources explicitly on destroy", () => {
+    it("cleans up resources explicitly on destroy through the shared lifecycle", () => {
         const source = readSource(projPath)
         expect(source).toContain("destroy(fromScene?: boolean)")
-        expect(source).toContain("this.watchdog.remove")
-        expect(source).toContain("c.destroy()")
+        expect(source).toContain("if (this.lifecycle.disposed) return")
+        expect(source).toContain("this.lifecycle.dispose()")
+        expect(source).toContain("collider.destroy()")
         expect(source).toContain("this.colliders.length = 0")
         expect(source).toContain("this.lightTween.stop()")
         expect(source).toContain("scene?.lights?.removeLight(this.light)")
+        expect(source).not.toContain("watchdog")
+        expect(source).not.toContain("time.addEvent")
+    })
+
+    it("launches every shot through the common angular path with a flight limit", () => {
+        const source = readSource(projPath)
+        expect(source).toContain("fireAtAngle(angle: number, startX?: number, startY?: number): this")
+        expect(source).toContain("return this.fireAtAngle(angle, fromX, fromY)")
+        expect(source).toContain("this.lifecycle.armFlight(projectileFlightLimitMs(")
+    })
+
+    it("no projectile schedules its own polling timer", () => {
+        for (const file of readdirSync(projDir).filter((name) => name.endsWith(".ts"))) {
+            expect(readSource(join(projDir, file)), file).not.toContain("time.addEvent")
+        }
     })
 
     it("delegates damage logic to owner without emitting duplicate afterAttack", () => {
@@ -58,6 +74,7 @@ describe("Bouncing Projectile contracts", () => {
         expect(source).toContain("getRemainingTargets()")
         expect(source).toContain("this.owner.getEnemyTeam().getChildren(true, true)")
         expect(source).toContain("nextFire(target: Creature")
+        expect(source).toContain("return this.fireAtAngle(angle, from.x, from.y)")
         expect(source).toContain("this.bounces -= 1")
     })
 

@@ -111,9 +111,10 @@ describe("aura FX and cleanup contracts", () => {
         expect(methodBody(source, "addLightEffect(")).toContain("registerLightResources(this.lifecycle, this.scene, light, lightTween, handleUpdate")
     })
 
-    it("Projectile.fire removes the previous watchdog before creating a new one", () => {
-        const body = methodBody(readSource("src/game/objects/Projectile/Projectile.ts"), "fire(target: Creature")
-        expectOrder(body, "this.watchdog?.remove(false)", "this.watchdog = this.scene?.time.addEvent(")
+    it("re-firing a projectile (ricochets) re-arms its flight limit instead of stacking timers", () => {
+        const body = methodBody(readSource("src/game/objects/Projectile/Projectile.ts"), "fireAtAngle(")
+        expect(body).toContain("this.lifecycle.armFlight(")
+        expect(body).not.toContain("time.addEvent(")
     })
 
     it("CreatureGroup.removeAura cleans every child, including inactive ones", () => {

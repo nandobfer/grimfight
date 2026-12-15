@@ -93,25 +93,14 @@ export class PoisonBubble extends Projectile {
         graphic.destroy(true)
     }
 
-    fireAtAngle(angle: number, startX = this.owner.x, startY = this.owner.y): this {
-        this.startX = startX
-        this.startY = startY
-        this.setPosition(startX, startY)
-        this.setRotation(angle)
-        this.setActive(true).setVisible(true)
-        this.scene.physics.velocityFromRotation(angle, this.speed, this.body.velocity)
+    override fireAtAngle(angle: number, startX = this.owner.x, startY = this.owner.y): this {
+        super.fireAtAngle(angle, startX, startY)
+        if (!this.active) return this
 
         this.lastTrailX = startX
         this.lastTrailY = startY
         this.addTrailPoint()
         return this
-    }
-
-    override fire(target: Creature, startX?: number, startY?: number): this {
-        const fromX = startX ?? this.owner.x
-        const fromY = startY ?? this.owner.y
-        const angle = Phaser.Math.Angle.Between(fromX, fromY, target.x, target.y)
-        return this.fireAtAngle(angle, fromX, fromY)
     }
 
     override onHit(target: Creature): void {

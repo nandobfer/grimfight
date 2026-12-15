@@ -3,10 +3,23 @@
 ## Features
 
 ### Projectile Lifecycle And Safety
-A classe base `Projectile` estende Arcade Sprite e ignora a gravidade. Ela assegura que um mesmo alvo não receba danos múltiplos no mesmo frame de sobreposição mantendo um conjunto `alreadyOverlaped`. Se viajar além de seu tempo de vida útil ou limites, um timer de `watchdog` promove a autodestruição. 
-Seu `destroy` é explícito e garante a limpeza de timers, tweens, luzes (`lights`) e colliders.
-O listener de mudança de estado registrado no EventBus também é removido no destroy, inclusive quando o projétil termina antes do fim da rodada.
-Cada novo `fire` (como nos ricochetes) remove o `watchdog` anterior antes de criar outro, para não deixar timers em loop. Projéteis saltitantes não redisparam depois de destruídos ao esgotar os alvos.
+A classe base `Projectile` estende Arcade Sprite e ignora a gravidade. Ela assegura que um mesmo alvo não receba danos múltiplos no mesmo frame de sobreposição mantendo um conjunto `alreadyOverlaped`.
+
+O ciclo de vida é centralizado em `ProjectileLifecycle` (sem Phaser, com agendador injetado — na cena, `scene.time`):
+
+*   **Descarte único:** colliders, overlaps, listener de `gamestate` no EventBus, luz (listener de `update`, tween e `removeLight`) e o tween de fade são registrados como disposers. `destroy` é idempotente: o primeiro chamado executa cada disposer uma vez e remove os timers; chamadas seguintes não fazem nada. A saída dos grupos (`scene.projectiles`, `scene.perRoundFx`) fica com o próprio Phaser, que remove o membro no evento de destroy; remover manualmente durante `Group.clear` pularia membros vizinhos.
+*   **Lançamento comum:** todo disparo passa por `fireAtAngle(angle, startX?, startY?)`; `fire(target)` apenas calcula o ângulo. Ricochetes (`HolyShield`, `LightningBolt.nextFire`), rajadas (Volley of arrows da Laherce) e `PoisonBubble` usam o mesmo caminho. Um projétil já descartado não decola de novo, e um lançamento fora do estado `fighting` descarta o projétil, então disparos atrasados por `delayedCall` não atravessam para a rodada seguinte.
+*   **Limite de voo de segurança:** cada perna de voo arma um único timer cuja duração deriva da diagonal da câmera, de uma folga e da velocidade no momento do disparo (`projectileFlightLimitMs`). Rearmar substitui o timer anterior. Ao expirar, o projétil é destruído mesmo com o combate em andamento; isso cobre tiros desviados ou presos em efeitos de puxão.
+*   **Acertos:** o overlap só resolve dano enquanto o projétil está vivo, ativo e a cena está em `fighting`.
+*   **Fim de rodada:** qualquer mudança de `gamestate` destrói os projéteis vivos; `clearFloor` (troca de floor e reset do jogo, que não muda `gamestate`) destrói o que estiver em `scene.projectiles` e em `scene.perRoundFx`.
+
+### Wall Policy
+O collider de parede age uma única vez por projétil. A política vem de `destroyOnWallHit` (`resolveWallPolicy`):
+
+*   **destroy:** FX de impacto e destruição imediata. É o caso de `IceShard` (estilhaça), magias, ricochetes e perfurantes que terminam na parede (`EarthDrill`, tiro grande do Reno, `DarkCleave`).
+*   **stick:** `Arrow` e `SoulKnife` ficam cravados: FX de impacto, velocidade zerada, body desligado, overlaps e luz descartados, objeto inativo e movido de `scene.projectiles` para `scene.perRoundFx` (escudo da Edno e buraco negro do Robilton o ignoram, e a limpeza do floor ainda o descarta durante o fade). Um fade curto acompanha a permanência e o timer de permanência destrói o objeto.
+
+Perfurações e ricochetes são preservados: quem perfura sobrescreve `onHit` sem destruir; quem ricocheteia relança pelo caminho comum.
 
 ### Animation Keys
 Cada classe de projétil ou FX usa uma chave de animação própria, mesmo quando compartilha a textura com outra classe (por exemplo, `HolyShield` e `HolyShieldFx`). Como as animações são criadas uma única vez por cena (`anims.exists`), chaves compartilhadas fariam a configuração de quem roda primeiro (repetição, frames) valer para as duas classes.
@@ -30,3 +43,6 @@ O comportamento legado permanece como padrão. Classes existentes que criam anim
 *   **Status Imbuement:** Alguns projéteis aplicam debuffs paralelos ao acerto. Por exemplo, versões aprimoradas do `HolyShield` geram e aplicam um `Dot` passivo nos alvos atingidos.
 
 ## Fixes
+
+*   **Flechas da Laherce e projéteis parados nas paredes:** a rajada criava, por flecha, um timer em loop que nunca era removido, e Arrow, IceShard e SoulKnife paravam na parede ainda ativos, com luz e capazes de acertar quem passasse até o fim da rodada. Agora a rajada usa o lançamento comum, todo voo tem limite de segurança, a parede segue a política por tipo e o descarte é centralizado no ciclo de vida. Também foram corrigidos o acúmulo de timers a cada ricochete do `HolyShield` e o relançamento do `LightningBolt` depois de esgotar os ricochetes. Cobertura: `ProjectileLifecycle.test.ts`, `ProjectileFlight.test.ts` e `LaherceVolley.test.ts`.
+*   **Pendente de conferência visual no jogo:** o fade da flecha cravada na parede e a leitura visual da rajada não foram vistos em navegador; os testes cobrem apenas contagens de recursos, trajetória e impactos.
