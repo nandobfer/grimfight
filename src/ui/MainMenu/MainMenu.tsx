@@ -4,8 +4,7 @@ import { EventBus } from "../../game/tools/EventBus"
 import { Logo } from "../components/Logo"
 import { RecordHistory } from "../GameMenu/RecordHistory/RecordHistory"
 import { useMuiTheme } from "../hooks/useMuiTheme"
-
-const RUN_STORAGE_KEYS = ["progress", "characters", "bench", "store"]
+import { RUN_STORAGE_KEYS } from "../../game/tools/RunStorage"
 
 const hasSavedRun = () => RUN_STORAGE_KEYS.some((key) => localStorage.getItem(key) !== null)
 

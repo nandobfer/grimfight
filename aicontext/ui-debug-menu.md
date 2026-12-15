@@ -9,5 +9,12 @@ The label shown in the interface is derived from that manifest field through a s
 
 The version line is informational only. It adds no state, events, or persistence to the menu and stays inside the existing debug panel with the other development controls.
 
+### Performance Monitor
+The menu has a switch that enables or disables the scene's performance monitor. It is off by default and is not persisted; it is disabled while a soak script runs. When a soak report exists in memory, the menu also offers to download it.
+
+The readout lives in `PerformancePanel`, mounted by `Ui` outside the menu popper so it stays visible with the menu closed. It renders nothing while the monitor is off. Only the panel receives pointer events, so the canvas around it keeps drag and drop. It shows frame, phase, scene and memory groups, labels unavailable values as such and estimated ones with a marker, and holds the soak controls (rounds, start, cancel and restore, export report).
+
+React reads the monitor, the soak runner and the last report through `useSyncExternalStore`. Because a scene restart creates new stores on the same Game instance, the subscription follows `game-ready` to move to the current stores, and removes both subscriptions on cleanup. Formatting is a pure helper (`performanceFormat`); all measurement and soak rules stay in `src/game`.
+
 ### Debug Controls
 The menu keeps its existing development controls for resetting the run, resetting the round, and adjusting speed, floor, gold, characters, and items. Opening and closing the panel through the icon button and click-away behavior is unchanged.

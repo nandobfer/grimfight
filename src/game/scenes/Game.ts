@@ -30,8 +30,18 @@ import { Tavern } from "../systems/Tavern"
 import { ArtifactAndCompletedAnvilAugment } from "../systems/Augment/ArtifactAndCompletedAnvilAugment"
 import { BattleTimer, BattleTimerSnapshot, defaultBattleTimerOptions } from "../systems/BattleTimer"
 import { BattleTimerHud } from "../ui/BattleTimerHud"
+import { PhysicsTimingDispatcher } from "../systems/Performance/PhysicsTimingDispatcher"
+import { PerformanceMonitor } from "../systems/Performance/PerformanceMonitor"
+import { createGamePerformanceHost } from "../systems/Performance/GamePerformanceProbe"
+import { ROUND_RESOLVED_EVENT, SoakRunner, SoakOutcome } from "../systems/Performance/SoakRunner"
+import { GameSoakPort } from "../systems/Performance/GameSoakPort"
 
 export type GameState = "fighting" | "idle"
+
+/** Active while the debug soak script runs: keeps rounds comparable and the history clean. */
+export interface SoakSession {
+    baseFloor: number
+}
 
 export interface GameProgressDto {
     playerLives: number
@@ -76,6 +86,13 @@ export class Game extends Scene {
     battleTimerHud: BattleTimerHud
     private manualGameSpeed = 1
     private fastVictory = false
+
+    /** Times Arcade physics in its original slot of the scene loop (see PhysicsTimingDispatcher). */
+    private physicsTiming?: PhysicsTimingDispatcher
+    /** Debug performance monitor; disabled by default. */
+    performanceMonitor: PerformanceMonitor
+    soakRunner: SoakRunner
+    soakSession?: SoakSession
 
     playerGold = starting_player_gold
     playerLives = starting_player_lives
@@ -122,6 +139,9 @@ export class Game extends Scene {
 
     create() {
         this.sceneBindingsDisposed = false
+        // Must run before any game listener is registered so physics keeps its place in the loop.
+        this.installPhysicsTiming()
+        this.resetRuntimeRunState()
         this.camera = this.cameras.main
 
         this.createBackground()
@@ -135,6 +155,9 @@ export class Game extends Scene {
         this.tavern = new Tavern(this)
         this.battleTimer = new BattleTimer(defaultBattleTimerOptions)
         this.battleTimerHud = new BattleTimerHud(this)
+        this.performanceMonitor = new PerformanceMonitor(createGamePerformanceHost(this, this.physicsTiming))
+        this.soakRunner = new SoakRunner(new GameSoakPort(this))
+        this.soakSession = undefined
 
         this.configurePhysics()
         this.createLight()
@@ -213,8 +236,42 @@ export class Game extends Scene {
         this.playerTeam?.damageChart?.dispose?.()
         this.battleTimer?.reset()
         this.battleTimerHud?.destroy()
+        this.soakRunner?.dispose()
+        this.performanceMonitor?.dispose()
+        this.soakSession = undefined
         this.dragFromBoard.clear()
         this.uiGhost = undefined
+    }
+
+    /**
+     * Class fields are not re-initialized when the scene restarts (the soak script
+     * restarts it to rehydrate the restored save), so run state starts from the
+     * defaults here and is then filled by loadProgress.
+     */
+    private resetRuntimeRunState() {
+        this.state = "idle"
+        this.floor = 1
+        this.playerGold = starting_player_gold
+        this.playerLives = starting_player_lives
+        this.inventory.clear()
+        this.claimedItemChoiceFloors = new Set()
+        this.pendingItemChoiceFloor = undefined
+        this.endingRound = false
+        this.fastVictory = false
+    }
+
+    private installPhysicsTiming() {
+        const dispatcher = new PhysicsTimingDispatcher(this.sys.events, this.physics)
+        this.physicsTiming = dispatcher
+
+        // Removed only when the scene really goes away: quitting calls disposeSceneBindings
+        // a few frames early and physics must keep running until then.
+        const uninstall = () => {
+            dispatcher.uninstall()
+            if (this.physicsTiming === dispatcher) this.physicsTiming = undefined
+        }
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, uninstall)
+        this.events.once(Phaser.Scenes.Events.DESTROY, uninstall)
     }
 
     private hasLivePlayerTeam() {
@@ -497,6 +554,8 @@ export class Game extends Scene {
     }
 
     handleLootReward() {
+        if (this.soakSession) return
+
         if (this.floor === 1) {
             this.spawnItems(3, true)
             return
@@ -550,6 +609,7 @@ export class Game extends Scene {
     }
 
     handleEnemiesAugments() {
+        if (this.soakSession) return
         if (this.floor === 1 || (this.floor - 1) % 5 !== 0) {
             return
         }
@@ -563,6 +623,7 @@ export class Game extends Scene {
     }
 
     handleAugmentsFloor() {
+        if (this.soakSession) return
         if (this.floor % 5 !== 0 || this.floor % 10 === 0) {
             return
         }
@@ -576,6 +637,7 @@ export class Game extends Scene {
     }
 
     handleArtifactsFloor() {
+        if (this.soakSession) return
         if (this.floor % 10 !== 0) {
             return
         }
@@ -595,6 +657,31 @@ export class Game extends Scene {
             this.pendingItemChoiceFloor = undefined
         }
         this.saveProgress()
+    }
+
+    /** Soak script: go back to the base floor after a victory advanced it. */
+    rebuildFloorForSoak(floor: number) {
+        this.floor = floor
+        this.clearFloor()
+        this.buildFloor()
+        EventBus.emit("floor-change", this.floor)
+    }
+
+    /** Soak script: refill lives so forced defeats never end the run. */
+    refillLivesForSoak() {
+        if (this.playerLives !== starting_player_lives) this.changePlayerLives(starting_player_lives)
+    }
+
+    /** Soak script: kill the losing side through the normal death path. */
+    forceSoakOutcome(outcome: SoakOutcome) {
+        if (this.state !== "fighting") return
+
+        const losingTeam = outcome === "victory" ? this.enemyTeam : this.playerTeam
+        const creatures = [...(losingTeam.minions?.getChildren(false, true) ?? []), ...losingTeam.getChildren(false, true)]
+        for (const creature of creatures) {
+            if (this.state !== "fighting") break
+            if (creature.active) creature.die()
+        }
     }
 
     resetFloor() {
@@ -653,6 +740,9 @@ export class Game extends Scene {
     }
 
     saveRecord() {
+        // The soak script plays throwaway rounds that must never reach the run history.
+        if (this.soakSession) return
+
         const progress = this.getProgress()
         this.currentRecord = this.getCurrentRecord(progress)
         this.currentRecord.finishedAt = Date.now()
@@ -921,8 +1011,10 @@ export class Game extends Scene {
         // decide the outcome
         if (this.enemyTeam.isWiped()) {
             this.onFloorDefeated()
+            this.events.emit(ROUND_RESOLVED_EVENT, "victory")
         } else if (this.playerTeam.isWiped()) {
             this.onPlayerDefeated()
+            this.events.emit(ROUND_RESOLVED_EVENT, "defeat")
         }
     }
 

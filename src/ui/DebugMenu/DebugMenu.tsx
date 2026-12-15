@@ -8,6 +8,7 @@ import { DebugCharacter } from "./DebugCharacter"
 import { DebugItems } from "./DebugItems"
 import { DebugSpeed } from "./DebugSpeed"
 import { debugMenuVersionLabel } from "./debugMenuVersion"
+import { DebugPerformance } from "./DebugPerformance"
 
 interface DebugMenuProps {
     game: Game
@@ -54,6 +55,7 @@ export const DebugMenu: React.FC<DebugMenuProps> = (props) => {
                         </Box>
                         <DebugCharacter game={game} closeMenu={closeMenu} />
                         <DebugItems game={game} closeMenu={closeMenu} />
+                        <DebugPerformance game={game} />
                         <Typography variant="caption" color="text.secondary" sx={{ alignSelf: "center" }}>
                             {debugMenuVersionLabel}
                         </Typography>
