@@ -139,6 +139,12 @@ function addEquippedUnit(game: GameInstance, systems: SceneSystems) {
     return unit
 }
 
+/** Direct scene destruction: the DESTROY event as the first end-of-scene signal, then the display list goes. */
+function destroyDirectly(systems: SceneSystems) {
+    systems.scene.events.emit("destroy")
+    for (const object of systems.displayList.splice(0)) object.destroy(true)
+}
+
 /** Phaser's shutdown: the SHUTDOWN event, then every object of the display list is destroyed. */
 function shutdown(systems: SceneSystems) {
     systems.scene.events.emit("shutdown")
@@ -182,21 +188,22 @@ describe("scene shutdown and recreation", () => {
         expect(eventBusCounts()).toEqual(before)
     })
 
-    it("after replacing the scene, only the new scene answers the EventBus", () => {
+    it("after the scene is destroyed directly (no shutdown first) and replaced, only the new scene answers the EventBus", () => {
         const before = eventBusCounts()
         const oldSystems = createSceneSystems()
         const oldGame = createGame(oldSystems)
         oldGame.create()
         const oldUnit = addEquippedUnit(oldGame, oldSystems)
 
-        shutdown(oldSystems)
-        oldSystems.scene.events.emit("destroy")
+        // Tearing the whole game down (PhaserGame unmount) can destroy the active scene directly.
+        destroyDirectly(oldSystems)
+        expect(eventBusCounts()).toEqual(before)
+        expect(oldSystems.scene.events.listenerCount("shutdown")).toBe(0)
 
         const newSystems = createSceneSystems()
         const newGame = createGame(newSystems)
         newGame.create()
         const newUnit = addEquippedUnit(newGame, newSystems)
-
         EventBus.emit("ui-anvil")
         expect(oldGame.anvilChecks).toBe(0)
         expect(newGame.anvilChecks).toBe(1)
