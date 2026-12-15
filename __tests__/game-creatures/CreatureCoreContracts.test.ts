@@ -45,13 +45,16 @@ describe("Creature core aicontext", () => {
 })
 
 describe("Creature construction and refresh contracts", () => {
-    it("uses CreatureVisualRegistry and data-only construction to avoid Phaser setup", () => {
+    it("uses CreatureVisualRegistry and applies the static profile before building the combatant", () => {
         const source = creatureSource()
 
         expect(source).toContain("CreatureVisualRegistry.get(name)")
         expect(source).toContain("visual?.textureKey ?? name")
         expect(source).toContain("visual?.initialFrame")
-        expect(source).toContain("if (!dataOnly)")
+        // Data queries use lightweight definitions instead of a half-built combatant.
+        expect(source).not.toContain("dataOnly")
+        expect(source.indexOf("resolveCreatureProfile(new.target)")).toBeGreaterThan(-1)
+        expect(source.indexOf("resolveCreatureProfile(new.target)")).toBeLessThan(source.indexOf("this.createAnimations()"))
         expect(source).toContain("this.scene.add.existing(this)")
         expect(source).toContain("this.scene.physics.add.existing(this)")
         expect(source).toContain("this.createAnimations()")
@@ -97,15 +100,11 @@ describe("Creature construction and refresh contracts", () => {
     it("calculates current stats from base stats and keeps speed calculation overridable", () => {
         const source = creatureSource()
 
+        // The formulas are the pure ones shared with the lightweight definitions.
         expect(source).toContain("calculateSpeeds()")
-        expect(source).toContain("this.attackSpeed = this.baseAttackSpeed")
-        expect(source).toContain("this.speed = this.baseSpeed")
+        expect(source).toContain("Object.assign(this, computeCreatureSpeeds(this))")
         expect(source).toContain("calculateStats()")
-        expect(source).toContain("this.maxHealth = this.baseMaxHealth")
-        expect(source).toContain("this.attackDamage = this.baseAttackDamage")
-        expect(source).toContain("this.abilityPower = this.baseAbilityPower")
-        expect(source).toContain("this.maxMana = this.baseMaxMana")
-        expect(source).toContain("this.shield = 0")
+        expect(source).toContain("Object.assign(this, computeCreatureStats(this))")
         expect(source).toContain("this.calculateSpeeds()")
     })
 })
@@ -185,7 +184,9 @@ describe("Creature targeting, movement, and animation contracts", () => {
         expect(source).toContain("createAnimations()")
         expect(source).toContain("visual.createAnimations(this)")
         expect(source).toContain("extractAnimationsFromSpritesheet")
-        expect(source).toContain("this.anims.create")
+        // Shared per visual: registered in the game-wide manager, never on the sprite.
+        expect(source).toContain("ensureCreatureAnimation(manager, {")
+        expect(source).not.toContain("this.anims.create")
         expect(source).toContain("extractAttackingAnimation()")
         expect(source).toContain("getAnimationTextureName()")
     })

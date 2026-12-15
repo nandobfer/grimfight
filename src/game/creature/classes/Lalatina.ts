@@ -10,14 +10,18 @@ import { ProtectionAura } from "../../systems/Aura/ProtectionAura"
 import { SmiteAura } from "../../systems/Aura/SmiteAura"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Lalatina extends Character {
-    baseAttackSpeed = 0.75
-    baseAttackDamage = 30
-    baseMaxMana: number = 135
-    baseMaxHealth: number = 500
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.75,
+        baseAttackDamage: 30,
+        baseMaxMana: 135,
+        baseMaxHealth: 500,
+        abilityName: "Avenging Shield",
+    }
 
-    abilityName: string = "Avenging Shield"
     readonly auraController = new PaladinAuraController<PaladinAura, Creature>({
         self: this,
         getTeam: () => this.getAuraTeam(),
@@ -41,25 +45,25 @@ export class Lalatina extends Character {
         return this.auraController.aura
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Lalatina hurls her shield at the target, dealing [info.main:${Math.round(
-            this.attackDamage * 0.5 + this.abilityPower * 0.5
+            sheet.attackDamage * 0.5 + sheet.abilityPower * 0.5
         )} (50% AP)] [error.main:(50% AD)] holy damage. Bounces 2 times. Also trigger her aura's vow.
 
 Passive: Lalatina grants the team a different aura, based on her starting position.
 
 Front - Protection Aura: Grant 15% armor to all allies. Vow: Grants a shield to nearby allies, absorbing [info.main:${Math.round(
-            this.abilityPower * 0.3
+            sheet.abilityPower * 0.3
         )} (30% AP)].
 
 Middle - Smite Aura: When an ally deals critical damage, they smite, dealing [info.main:${Math.round(
-            this.abilityPower * 0.5
+            sheet.abilityPower * 0.5
         )} (50% AP)] additional holy damage. Vow: Avenging Shield always hits critically and enemies hit burn for [error.main:${Math.round(
-            this.attackDamage * 0.5
+            sheet.attackDamage * 0.5
         )} (50% AD)] over 5 seconds.
 
 Back - Guardian Aura: When an ally is healed, they gain a shield equal to part of the amount healed [info.main: (30% AP * healing value)]. Vow: Heal the lowest health ally for [info.main:${Math.round(
-            this.abilityPower * 1.75
+            sheet.abilityPower * 1.75
         )} (175% AP)].`
     }
 

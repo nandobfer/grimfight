@@ -6,20 +6,21 @@ import { Deathbolt } from "../../objects/Projectile/Deathbolt"
 import { Dot } from "../../objects/StatusEffect/Dot"
 import { Game } from "../../scenes/Game"
 import { Skeleton } from "./Skeleton"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
 
 export class SkeletonDrainer extends Skeleton {
-    baseMaxHealth = 350
-    baseAttackDamage = 25
-    baseAttackSpeed = 0.75
-    baseAttackRange = 3
-		baseMaxMana = 30
-
-    abilityName = "Life Drain"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseMaxHealth: 350,
+        baseAttackDamage: 25,
+        baseAttackSpeed: 0.75,
+        baseAttackRange: 3,
+        abilityName: "Life Drain",
+        baseMaxMana: 30,
+    }
 
     constructor(scene: Game) {
         super(scene, "skeleton_drainer")
         this.preferredPosition = "back"
-        this.challengeRating = this.calculateCR()
     }
 
     override getAttackingAnimation(): string {

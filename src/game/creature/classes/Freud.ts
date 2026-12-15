@@ -2,16 +2,20 @@ import { SoulKnife } from "../../objects/Projectile/SoulKnife"
 import { Game, GameState } from "../../scenes/Game"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Freud extends Character {
-    baseAttackSpeed = 0.9
-    baseAttackDamage = 15
-    baseAttackRange = 4
-    baseMaxHealth = 250
-    baseMaxMana: number = 0
-    manaLocked: boolean = true
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.9,
+        baseAttackDamage: 15,
+        baseAttackRange: 4,
+        baseMaxHealth: 250,
+        baseMaxMana: 0,
+        abilityName: "Lâminas Psíquicas",
+    }
 
-    abilityName: string = "Lâminas Psíquicas"
+    manaLocked: boolean = true
 
     private enemyMoveHandlers = new Map<Creature, () => void>()
 
@@ -25,11 +29,11 @@ export class Freud extends Character {
         })
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Passiva - [primary.main:Mente Ágil]: quando um inimigo entra no alcance corpo a corpo de Freud, ele muda para esse alvo e tenta atacá-lo imediatamente.
 
 Passiva - [primary.main:Mente Afiada]: acertos críticos causam [info.main:${Math.round(
-            this.abilityPower * 0.5
+            sheet.abilityPower * 0.5
         )} (50% AP)] de dano mágico adicional com crítico garantido. Freud recebe um escudo equivalente ao dano adicional causado.`
     }
 

@@ -23,6 +23,9 @@ Monsters share the same `CreatureVisualRegistry` used by playable characters bec
 
 SVG monster assets use `SvgSpritesheetCreatureVisualDefinition.monster(name)`, which loads `spritesheets/monsters/<name>.svg` using the same geometric creature contract from `docs/svg-spritesheets.md`. The monster SVG helper also creates an `attacking` alias from the standard first attack animation so existing monster classes that request `getAttackingAnimation() === "attacking"` can use SVG assets without needing a separate monster visual registry.
 
+### Shared Animation Definitions
+Every creature visual format (PNG and SVG spritesheets, JSON atlas, procedural textures and `RagnarokMonster` paired directions) registers its animations through `CreatureAnimationLibrary`, once per visual, action and direction, in the game-wide animation manager. Copies of a visual (store units, summons, slime clones) share those definitions and keep their own playback state (progress, speed and events). Special variants must use their own identifier so their keys never collide; registering an existing key with a different configuration throws.
+
 ### SVG Effect And Projectile Visuals
 FX and projectile SVG spritesheets use a separate visual registry from creatures because their animation layout is linear rather than directional. `EffectVisualRegistry` owns preload for registered effect assets, and `SvgSpritesheetEffectVisualDefinition` centralizes the `docs/svg-fx.md` contract.
 

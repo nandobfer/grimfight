@@ -3,22 +3,25 @@ import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import { LAHERCE_VOLLEY_ARROWS, LAHERCE_VOLLEY_DAMAGE_RATIO, laherceVolleyAngles } from "./LaherceVolley"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Archer extends Character {
-    baseAttackSpeed = 1
-    baseAttackDamage = 25
-    baseAttackRange = 4
-    baseMaxHealth = 200
-
-    abilityName: string = "Volley of arrows"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 1,
+        baseAttackDamage: 25,
+        baseAttackRange: 4,
+        baseMaxHealth: 200,
+        abilityName: "Volley of arrows",
+    }
 
     constructor(scene: Game, id: string) {
         super(scene, "laherce", id)
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         const ratio = Math.round(LAHERCE_VOLLEY_DAMAGE_RATIO * 100)
-        return `Fires ${LAHERCE_VOLLEY_ARROWS} arrows in a cone, each dealing [error.main:${Math.round(this.attackDamage * LAHERCE_VOLLEY_DAMAGE_RATIO)} (${ratio}% AD)] damage.`
+        return `Fires ${LAHERCE_VOLLEY_ARROWS} arrows in a cone, each dealing [error.main:${Math.round(sheet.attackDamage * LAHERCE_VOLLEY_DAMAGE_RATIO)} (${ratio}% AD)] damage.`
     }
 
     override extractAttackingAnimation() {
