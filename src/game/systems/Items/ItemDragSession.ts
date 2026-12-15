@@ -30,11 +30,15 @@ export class ItemDragSession {
         return wasActive
     }
 
-    /** Ends the gesture, re-checking the state at the moment of the drop. */
-    finish(state: GameState): ItemDragOutcome {
+    /**
+     * Ends the gesture, re-checking the state at the moment of the drop. A pointer
+     * cancelled by the system (`canceled`) restores the item instead of dropping it.
+     */
+    finish(state: GameState, canceled = false): ItemDragOutcome {
         if (!this.active) return "ignore"
 
         this.active = false
+        if (canceled) return "cancel"
         return canPlayerRearrangeItems(state) ? "commit" : "cancel"
     }
 }

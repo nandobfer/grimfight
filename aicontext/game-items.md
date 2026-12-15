@@ -44,13 +44,13 @@ Ao equipar, a criatura assume o item e registra sync no evento de movimento. Ao 
 Itens nunca ficam soltos no board: ao soltar um item fora de uma criatura válida, ele volta para a bolsa.
 
 ### Item Transfer
-`ItemTransfer` concentra, sem Phaser, a regra de levar um item até uma criatura. `planItemTransfer` decide antes de consumir qualquer coisa: soltar no próprio dono não faz nada; luvas no destino recusam; uma receita válida com um componente do destino combina; luvas sendo levadas a um destino com itens recusam; destino sem slot livre recusa; senão o item é equipado. `applyItemTransfer` executa o plano retirando o item da origem uma única vez (outra criatura ou a bolsa), consumindo o componente do destino, destruindo os dois componentes, criando um único resultado no destino e recalculando os bônus da origem e do destino.
+`ItemTransfer` concentra, sem Phaser, a regra de levar um item até uma criatura. `planItemTransfer` decide antes de consumir qualquer coisa: soltar no próprio dono não faz nada; luvas no destino recusam; uma receita válida com um componente do destino combina, salvo quando o resultado seria Thiefsgloves ao lado de outros itens que ficariam no destino, caso em que recusa; luvas sendo levadas a um destino com itens recusam; destino sem slot livre recusa; senão o item é equipado. `applyItemTransfer` executa o plano retirando o item da origem uma única vez (outra criatura ou a bolsa), consumindo o componente do destino, destruindo os dois componentes, criando um único resultado no destino e recalculando os bônus da origem e do destino.
 
 `Creature.equipItem` usa esse fluxo; `attachItem` e `detachItem` movem o item entre donos sem passar pela bolsa. Um item recusado continua com quem o tinha: volta ao personagem de origem ou permanece na bolsa. Só um item sem dono, como um item salvo que não cabe mais, cai na bolsa.
 
 As intenções do jogador passam por `requestEquip` e `requestUnequip`, que só agem na preparação (`canPlayerRearrangeItems`). Monstros recusam as duas. Caminhos internos, como luvas, encontros, hidratação, venda e fusão de personagens, continuam usando `equipItem` e `unequipItem`.
 
-O arraste de item usa `ItemDragSession`: o gesto só vale se começou na preparação e é conferido de novo ao soltar. Ao entrar em combate, a cena chama `cancelDrag` em todos os itens da bolsa e do time do jogador, devolvendo cada um ao dono ou à bolsa e ignorando a soltura do ponteiro. Na preparação seguinte o arraste volta a funcionar.
+O arraste de item usa `ItemDragSession`: o gesto só vale se começou na preparação e é conferido de novo ao soltar. Um toque cancelado pelo sistema também encerra o arraste e restaura o item em vez de soltá-lo. Ao entrar em combate, a cena chama `cancelDrag` em todos os itens da bolsa e do time do jogador, devolvendo cada um ao dono ou à bolsa e ignorando a soltura do ponteiro. Na preparação seguinte o arraste volta a funcionar.
 
 Pendente de conferência visual na prévia: item recusado voltando ao personagem de origem, snap ao cancelar o gesto e início da luta no meio do arraste pela barra de espaço e pelo botão.
 

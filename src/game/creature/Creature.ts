@@ -1211,6 +1211,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         const plan = planItemTransfer<Item>(item, source, this, {
             isComponent: (candidate) => ItemRegistry.isComponent(candidate),
             isThiefsGloves: (candidate) => Item.isThiefsGloves(candidate),
+            isThiefsGlovesKey: (key) => Item.isThiefsGlovesKey(key),
             combine: (first, second) => ItemRegistry.getCombinationResult([first, second]),
             ignoreThiefsGlovesRestriction: fromThiefsGloves,
         })

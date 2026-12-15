@@ -44,6 +44,14 @@ describe("item drag session", () => {
         expect(session.finish("fighting")).toBe("cancel")
     })
 
+    it("restores instead of dropping when the system cancels the touch", () => {
+        const session = new ItemDragSession()
+
+        session.begin("idle")
+        expect(session.finish("idle", true)).toBe("cancel")
+        expect(session.isActive).toBe(false)
+    })
+
     it("works again in the next preparation after a cancellation", () => {
         const session = new ItemDragSession()
 
@@ -65,7 +73,7 @@ describe("item drag wiring", () => {
 
         expect(source).toContain("this.dragSession.begin(this.scene.state)")
         expect(source).toContain("if (!this.dragSession.isActive) return")
-        expect(source).toContain("this.dragSession.finish(this.scene.state)")
+        expect(source).toContain("this.dragSession.finish(this.scene.state, pointer.wasCanceled)")
         expect(source).toContain("character.requestEquip(this)")
         expect(source).toContain("this.user?.requestUnequip(this, deposit)")
         expect(source).toContain("cancelDrag()")

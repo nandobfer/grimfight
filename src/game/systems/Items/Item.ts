@@ -49,7 +49,11 @@ export class Item {
     }
 
     static isThiefsGloves(item: Item) {
-        return item.key === "thiefsgloves"
+        return Item.isThiefsGlovesKey(item.key)
+    }
+
+    static isThiefsGlovesKey(key: string) {
+        return key === "thiefsgloves"
     }
 
     constructor(scene: Game, texture: string, dataOnly = false) {
@@ -235,7 +239,8 @@ export class Item {
         })
 
         this.sprite.on("dragend", (pointer: Phaser.Input.Pointer) => {
-            const outcome = this.dragSession.finish(this.scene.state)
+            // A cancelled touch (TOUCH_CANCEL) also ends the drag: it restores, never drops.
+            const outcome = this.dragSession.finish(this.scene.state, pointer.wasCanceled)
             if (outcome === "ignore") return
             if (outcome === "cancel") {
                 this.restoreAfterDrag()
