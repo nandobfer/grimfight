@@ -29,7 +29,7 @@ import type { Creature } from "../../src/game/creature/Creature"
 import { CreatureGroup } from "../../src/game/creature/CreatureGroup"
 import { Dranho } from "../../src/game/creature/classes/Dranho"
 import { DRANHO_CHANNEL_TICK_MS } from "../../src/game/creature/classes/DranhoChannel"
-import { Slime } from "../../src/game/creature/monsters/Slime"
+import { Slime, slimeSplitHealthThreshold } from "../../src/game/creature/monsters/Slime"
 import { Monster } from "../../src/game/creature/monsters/Monster"
 import { BattleTimer } from "../../src/game/systems/BattleTimer"
 import { Nightedge } from "../../src/game/systems/Items/completed/Nightedge"
@@ -168,18 +168,27 @@ describe("Dranho combat flow when the channel target is lost (real game classes)
     it("Slime split from the channel tick: no exception, beam and locks released, loop moves on and the round ends", () => {
         const arena = createScene()
         const slime = arena.addEnemy(new Slime(arena.scene))
-        slime.health = slime.maxHealth * 0.5 + 1
+        // just above the Slime's own split threshold, so one tick crosses it without killing
+        slime.health = slime.maxHealth * slimeSplitHealthThreshold + 1
 
         arena.frame(0)
         expect(arena.dranho.target).toBe(slime)
+        const other = arena.addEnemy(new TestMonster(arena.scene, 100))
 
         expect(() => arena.frame(DRANHO_CHANNEL_TICK_MS)).not.toThrow()
 
-        const clones = arena.enemyTeam.getChildren().filter((enemy) => enemy !== slime)
+        const clones = arena.enemyTeam.getChildren().filter((enemy) => enemy !== slime && enemy !== other)
         expect(clones).toHaveLength(1)
+        expect(slime.active).toBe(true)
         expect(slime.canBeTargeted).toBe(false)
         expectChannelReleased(arena)
-        expect(arena.dranho.target).toBeUndefined()
+
+        // the still targetable enemy is picked in the same frame, with a fresh cadence
+        expect(arena.dranho.target).toBe(other)
+        expect(totalDamage(other)).toBe(0)
+        arena.frame(DRANHO_CHANNEL_TICK_MS / 2)
+        expect(totalDamage(other)).toBe(0)
+        expect(currentBeam(arena)?.destroyed).toBe(false)
 
         for (let i = 0; i < 400 && arena.scene.state === "fighting"; i++) {
             expect(() => arena.frame(DRANHO_CHANNEL_TICK_MS)).not.toThrow()
@@ -200,6 +209,7 @@ describe("Dranho combat flow when the channel target is lost (real game classes)
 
         arena.frame(0)
         expect(arena.dranho.target).toBe(bearer)
+        const other = arena.addEnemy(new TestMonster(arena.scene, 100))
 
         let triggered = false
         for (let i = 0; i < 20 && !triggered; i++) {
@@ -209,12 +219,20 @@ describe("Dranho combat flow when the channel target is lost (real game classes)
 
         expect(triggered).toBe(true)
         expectChannelReleased(arena)
-        expect(arena.dranho.target).toBeUndefined()
+
+        // the other enemy is picked in the same frame, without residual damage from the old channel
+        expect(arena.dranho.target).toBe(other)
+        expect(totalDamage(other)).toBe(0)
 
         const healthWhileUntargetable = bearer.health
-        arena.frame(DRANHO_CHANNEL_TICK_MS)
+        arena.frame(DRANHO_CHANNEL_TICK_MS / 2)
+        expect(totalDamage(other)).toBe(0)
         expect(bearer.health).toBe(healthWhileUntargetable)
-        expectChannelReleased(arena)
+        expect(currentBeam(arena)?.destroyed).toBe(false)
+
+        arena.frame(DRANHO_CHANNEL_TICK_MS)
+        expect(totalDamage(other)).toBeGreaterThan(0)
+        expect(bearer.health).toBe(healthWhileUntargetable)
 
         for (let i = 0; i < 400 && arena.scene.state === "fighting"; i++) {
             expect(() => arena.frame(DRANHO_CHANNEL_TICK_MS)).not.toThrow()
@@ -222,6 +240,7 @@ describe("Dranho combat flow when the channel target is lost (real game classes)
         arena.flushTimers()
 
         expect(bearer.active).toBe(false)
+        expect(other.active).toBe(false)
         expect(arena.scene.state).toBe("idle")
         expect(arena.outcomes).toEqual(["floor-defeated"])
         expectChannelReleased(arena)
