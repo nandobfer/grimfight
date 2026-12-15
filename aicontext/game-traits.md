@@ -55,10 +55,10 @@ Poisoner é uma trait de personagens venenosos. Quando ativa, escuta dano causad
 Sniper é uma trait de personagens de longo alcance. Quando ativa, escuta dano causado por personagens da composição e aplica dano adicional conforme a distância em células entre o sniper e o alvo no momento do dano. O dano adicional não reemite o evento para evitar recursão. Snipers também reutilizam a proteção de sobrevivência por limiar que remove foco inimigo e torna o usuário temporariamente inalvejável, com cleanup do listener e da proteção ao reaplicar ou destruir a criatura.
 
 ### Winter
-Winter é uma trait de personagens de gelo. Quando ativa, escuta dano causado para aplicar freeze ou efeito frio conforme stage atual e remove listener no cleanup.
+Winter é uma trait de personagens de gelo. Quando ativa, escuta dano causado para aplicar freeze ou efeito frio conforme stage atual. O bônus de crítico contra alvos congelados envolve `tryCrit` guardando a própria função anterior (sem cópia ligada), então o cleanup devolve exatamente a função original e reaplicações não acumulam camadas.
 
 ### Sorcerer
-Sorcerer é uma trait de conjuradores. Quando ativa, escuta casts para agendar efeito adicional e remove listener no cleanup.
+Sorcerer é uma trait de conjuradores. Quando ativa, escuta casts para agendar uma conjuração adicional. O agendamento pertence ao escopo da aplicação que o criou: remover a trait (reset, troca de composição, destruição) cancela a conjuração pendente, e um agendamento que já disparou é esquecido.
 
 ### Swift
 Swift é uma trait de personagens rápidos, incluindo `robilton`. Quando ativa, aplica bônus de velocidade ou attack speed conforme stage atual.

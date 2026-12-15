@@ -1,6 +1,7 @@
 import { EventEmitter } from "node:events"
 import { describe, expect, it, vi } from "vitest"
 import { Lifetime } from "../../src/game/tools/Lifetime"
+import { FakeEmitter, FakeClock } from "../support/fakePhaser"
 import { ResourceScopes } from "../../src/game/tools/ResourceScopes"
 
 describe("Lifetime listeners", () => {
@@ -20,6 +21,71 @@ describe("Lifetime listeners", () => {
         expect(own).not.toHaveBeenCalled()
         expect(thirdParty).toHaveBeenCalledTimes(1)
         expect(emitter.listenerCount("hit")).toBe(1)
+    })
+
+    it("two subscriptions of the same function stay independent on a Phaser-like emitter (off removes every match)", () => {
+        const emitter = new FakeEmitter()
+        const shared = vi.fn()
+        const first = new Lifetime().on(emitter, "gamestate", shared)
+        const second = new Lifetime().on(emitter, "gamestate", shared)
+        const onceFirst = new Lifetime().once(emitter, "died", shared)
+        new Lifetime().once(emitter, "died", shared)
+
+        first.dispose()
+        onceFirst.dispose()
+        emitter.emit("gamestate", "fighting")
+        emitter.emit("died")
+
+        expect(shared).toHaveBeenCalledTimes(2)
+        expect(emitter.listenerCount("gamestate")).toBe(1)
+        expect(emitter.listenerCount("died")).toBe(0)
+
+        second.dispose()
+        expect(emitter.listenerCount("gamestate")).toBe(0)
+    })
+
+    it("forwards arguments and the given context to the handler", () => {
+        const emitter = new FakeEmitter()
+        const context = { hits: [] as number[] }
+        new Lifetime().on(
+            emitter,
+            "hit",
+            function (this: typeof context, value: number) {
+                this.hits.push(value)
+            },
+            context
+        )
+
+        emitter.emit("hit", 7)
+        expect(context.hits).toEqual([7])
+    })
+
+    it("a once listener that fired is forgotten, so it does not grow the lifetime", () => {
+        const emitter = new FakeEmitter()
+        const lifetime = new Lifetime()
+        for (let round = 0; round < 10; round++) {
+            lifetime.once(emitter, "end", () => {})
+            emitter.emit("end")
+        }
+        expect(lifetime.size).toBe(0)
+    })
+
+    it("a scheduled callback runs once and is forgotten, or never runs when disposed first", () => {
+        const clock = new FakeClock()
+        const lifetime = new Lifetime()
+        const fired = vi.fn()
+
+        lifetime.delayedCall(clock, 10, fired)
+        clock.advance(10)
+        expect(fired).toHaveBeenCalledTimes(1)
+        expect(lifetime.size).toBe(0)
+
+        lifetime.delayedCall(clock, 10, fired)
+        lifetime.dispose()
+        clock.advance(10)
+        expect(fired).toHaveBeenCalledTimes(1)
+        expect(clock.pending).toBe(0)
+        expect(lifetime.delayedCall(clock, 10, fired)).toBeUndefined()
     })
 
     it("once listeners fire a single time and are dropped on dispose when they never fired", () => {

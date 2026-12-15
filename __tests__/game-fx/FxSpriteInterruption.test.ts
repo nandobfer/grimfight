@@ -29,6 +29,38 @@ describe("FxSprite end conditions", () => {
         expect(target.listenerCount("move")).toBe(0)
     })
 
+    it("a frame callback already queued never runs once the effect was interrupted", () => {
+        const scene = new FakeScene()
+        const fx = createFx(scene)
+        let executed = 0
+        fx.executeFrameCallback = () => executed++
+        fx.frameIndexCallback = 3
+
+        fx.emit("animationupdate", {}, { index: 3 })
+        expect(scene.time.pending).toBe(1)
+
+        fx.emit("animationstop")
+        scene.time.advance(16)
+
+        expect(executed).toBe(0)
+        expect(scene.time.pending).toBe(0)
+    })
+
+    it("a frame callback runs once while the effect is alive", () => {
+        const scene = new FakeScene()
+        const fx = createFx(scene)
+        let executed = 0
+        fx.executeFrameCallback = () => executed++
+        fx.frameIndexCallback = 3
+
+        fx.emit("animationupdate", {}, { index: 3 })
+        scene.time.advance(16)
+        scene.time.advance(16)
+
+        expect(executed).toBe(1)
+        expect(fx.destroyed).toBe(false)
+    })
+
     it("completing and then being destroyed releases the effect only once", () => {
         const scene = new FakeScene()
         const baseline = EventBus.listenerCount("gamestate")

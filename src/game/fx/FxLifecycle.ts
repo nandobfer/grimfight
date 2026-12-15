@@ -52,6 +52,11 @@ export class FxLifecycle {
         this.timer = clock.delayedCall(maxLifetimeMs, () => this.end())
     }
 
+    /** One-shot callback cancelled if the FX is released before it fires. */
+    delayedCall(clock: FxClock, delayMs: number, callback: () => void) {
+        return this.resources.delayedCall(clock, delayMs, callback)
+    }
+
     addDisposer(dispose: () => void) {
         this.resources.add(dispose)
     }

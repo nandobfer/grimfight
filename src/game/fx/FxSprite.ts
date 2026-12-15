@@ -92,9 +92,9 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
     onAnimationUpdate(animation: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) {
         try {
             if (frame.index === this.frameIndexCallback) {
-                this.scene.time.delayedCall(0, () => {
-                    this.executeFrameCallback()
-                })
+                // Owned by the lifecycle: an FX ended before the clock dispatches it
+                // (interrupted animation, round end) never runs the callback.
+                this.lifecycle.delayedCall(this.scene.time, 0, () => this.executeFrameCallback())
             }
         } catch (error) {}
     }

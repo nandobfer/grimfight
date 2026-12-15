@@ -60,6 +60,10 @@ export class FakeEmitter {
     listenerCount(event: string) {
         return this.listenersMap.get(event)?.length ?? 0
     }
+
+    eventNames() {
+        return [...this.listenersMap.entries()].filter(([, list]) => list.length > 0).map(([event]) => event)
+    }
 }
 
 export class FakeSprite extends FakeEmitter {

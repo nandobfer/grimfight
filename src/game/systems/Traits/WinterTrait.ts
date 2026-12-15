@@ -39,7 +39,9 @@ export class WinterTrait extends Trait {
         scope.on(character, "dealt-damage", onAttack)
 
         this.resetCharacterTryCrit(character)
-        const originalTryCrit = character.tryCrit.bind(character)
+        // Keep the function itself (not a bound copy): restoring it must give back exactly
+        // what was there, or every reapplication would wrap one more layer around it.
+        const originalTryCrit = character.tryCrit
         this.originalTryCrits.set(character, originalTryCrit)
 
         character.tryCrit = (bonus) => {
@@ -47,7 +49,7 @@ export class WinterTrait extends Trait {
             if (character.target?.frozen) {
                 critChanceBonus += values.critChanceBonus
             }
-            return originalTryCrit(critChanceBonus)
+            return originalTryCrit.call(character, critChanceBonus)
         }
     }
 

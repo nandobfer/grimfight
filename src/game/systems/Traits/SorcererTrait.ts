@@ -24,12 +24,13 @@ export class SorcererTrait extends Trait {
 
         const scope = this.modifierScope(character)
 
+        // The extra cast belongs to the application that scheduled it: removing the trait
+        // (reset, composition change, unit destroyed) cancels a cast still pending.
         const castHandler = () => {
-            character.scene?.time.delayedCall(500, () => {
-                character.castAbility(values.apMultiplier)
-            })
+            const clock = character.scene?.time
+            if (!clock) return
+            scope.delayedCall(clock, 500, () => character.castAbility(values.apMultiplier))
         }
-
 
         scope.on(character, "cast", castHandler)
     }

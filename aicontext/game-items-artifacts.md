@@ -8,7 +8,7 @@ Este documento detalha o comportamento dos Artefatos do jogo, equipamentos extre
 Artefatos que reagem diretamente sempre que o portador usa uma habilidade.
 *   **Dawncore:** Irradia mana ou cura para aliados ao redor após a conjuração de uma habilidade, suportando formações de equipe próximas.
 *   **InnervatingLocket:** Após cada uso de habilidade, o portador recupera pequenas parcelas vitais e energéticas.
-*   **LichBane:** Intercepta o callback padrão do próximo ataque base (`onAttackLand`), convertendo e aplicando bônus massivos de dano mágico baseado no poder de habilidade no hit imediato após a magia.
+*   **LichBane:** Ao conjurar, arma um bônus de dano mágico baseado no poder de habilidade para o próximo ataque base, registrado em `Creature.pendingAttackBonuses` com a chave da própria cópia. O `onAttackLand` base consome todos os bônus armados uma vez. Cada cópia arma e desarma só a própria entrada, e o escopo do item desarma o bônus ao reaplicar, desequipar ou destruir o portador; nenhuma cópia substitui ou restaura o callback de ataque de outra.
 *   **LudensTempest:** A conjuração lança um feixe de dano encadeado ou projéteis explodindo, atingindo o alvo e dividindo o impacto entre os adversários circundantes.
 *   **Manazane:** Concede recuperação hiper-acelerada de um pool de mana gigantesco logo após o cast, permitindo disparar magias seguidas em uma janela de tempo estreita.
 

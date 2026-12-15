@@ -141,6 +141,11 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     /** Listeners, timers and effects registered by items, traits and auras, one scope per source. */
     readonly resourceScopes = new ResourceScopes()
+    /**
+     * One-shot bonus hits armed for the next landing basic attack, one per source key
+     * (an item copy, an ability). Sources arm and disarm only their own entry.
+     */
+    readonly pendingAttackBonuses = new Map<string, (victim: Creature) => number>()
     /** Pointer and drag listeners installed by `handleMouseEvents`, released by `clearMouseEvents`. */
     protected inputListeners = new Lifetime()
     buffs: Set<string> = new Set()
@@ -970,13 +975,28 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     onAttackLand(damagetype: DamageType, target?: Creature, attackDamage?: number) {
         const victim = target ?? this.target
-        if (!victim?.active) return 0
+        const bonusDamage = this.consumeAttackBonuses(victim)
+        if (!victim?.active) return bonusDamage
 
         const { value: damage, crit: isCrit } = this.calculateDamage(attackDamage || this.attackDamage)
 
         victim.takeDamage(damage, this, damagetype, isCrit)
         this.onHit(victim)
-        return damage
+        return damage + bonusDamage
+    }
+
+    /** Fires every armed bonus once (the landing attack consumes them, even on a missing victim). */
+    private consumeAttackBonuses(victim: Creature | undefined) {
+        if (this.pendingAttackBonuses.size === 0) return 0
+
+        const bonuses = Array.from(this.pendingAttackBonuses.values())
+        this.pendingAttackBonuses.clear()
+
+        let total = 0
+        for (const bonus of bonuses) {
+            if (victim?.active) total += bonus(victim)
+        }
+        return total
     }
 
     onHit(target = this.target) {

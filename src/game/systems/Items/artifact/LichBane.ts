@@ -10,9 +10,6 @@ export class LichBane extends Item {
         descriptionLines: ["+40% AP", "Passive: When cast, your next basic attack deals an additional 200% AP as damage."],
     }
 
-    private readonly pendingAttackLandOriginals = new WeakMap<Creature, Creature["onAttackLand"]>()
-    private readonly pendingAttackLandHandlers = new WeakMap<Creature, Creature["onAttackLand"]>()
-
     constructor(scene: Game, _texture?: string, dataOnly = false) {
         super(scene, "item-lichbane", dataOnly)
         this.smallImage()
@@ -22,50 +19,20 @@ export class LichBane extends Item {
         creature.addStatPercent("abilityPower", 40)
 
         const scope = this.modifierScope(creature)
+        const key = this.scopeKey
 
+        // Each copy arms its own bonus, keyed by the item: copies never wrap or restore
+        // each other's attack, and releasing the scope (reapply, unequip, destroy) disarms it.
         const onCast = () => {
-            if (this.pendingAttackLandOriginals.has(creature)) return
+            if (creature.pendingAttackBonuses.has(key)) return
 
-            const original = creature.onAttackLand
-            const empoweredAttack: Creature["onAttackLand"] = (damagetype, target, attackDamage) => {
-                this.restoreAttackLand(creature)
-
-                const victim = target ?? creature.target
-                let lichBaneDamage = 0
-
-                if (victim?.active) {
-                    const { value, crit } = creature.calculateDamage(creature.abilityPower * 2)
-                    lichBaneDamage = victim.takeDamage(value, creature, "dark", crit, false, this.name)
-                }
-
-                const normalDamage = original.call(creature, damagetype, target, attackDamage)
-
-                return normalDamage + lichBaneDamage
-            }
-
-            this.pendingAttackLandOriginals.set(creature, original)
-            this.pendingAttackLandHandlers.set(creature, empoweredAttack)
-            creature.onAttackLand = empoweredAttack
+            creature.pendingAttackBonuses.set(key, (victim) => {
+                const { value, crit } = creature.calculateDamage(creature.abilityPower * 2)
+                return victim.takeDamage(value, creature, "dark", crit, false, this.name)
+            })
         }
-
 
         scope.on(creature, "cast", onCast)
-    }
-
-    override cleanup(creature: Creature): void {
-        this.restoreAttackLand(creature)
-    }
-
-    private restoreAttackLand(creature: Creature): void {
-        const original = this.pendingAttackLandOriginals.get(creature)
-        if (!original) return
-
-        const handler = this.pendingAttackLandHandlers.get(creature)
-        if (handler && creature.onAttackLand === handler) {
-            creature.onAttackLand = original
-        }
-
-        this.pendingAttackLandOriginals.delete(creature)
-        this.pendingAttackLandHandlers.delete(creature)
+        scope.add(() => creature.pendingAttackBonuses.delete(key))
     }
 }
