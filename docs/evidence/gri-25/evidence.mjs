@@ -1,16 +1,24 @@
 // GRI-25 evidence run: drives the real UI in headless Chromium against the Vite dev server.
 // Same seeded scene for every run: boss floor, arena torches and Dranho channelling with allies.
-// GF_LABEL names the run, GF_PRESETS lists the presets to measure (empty = the build has no presets,
-// used for the "before" run on the base commit), GF_NO_WEBGL forces the Canvas renderer.
+//
+// The same in-page instrument is used for the base build and for this branch: an init script
+// exposes the running Phaser game, and the measurement window listens to the game loop
+// (prerender/postrender) and samples, every drawn frame, whether Dranho is channelling and how
+// many Graphics commands his channel draws. The combat window only starts once the channel is
+// confirmed active, and its coverage (channelling frames / drawn frames) is recorded.
+//
+// GF_LABEL names the run, GF_PRESETS lists the presets (empty = build without presets, used for
+// the base commit), GF_NO_WEBGL forces the Canvas renderer, GF_WINDOW_MS is the measurement window.
 import { chromium } from "playwright"
 import { mkdirSync, writeFileSync } from "node:fs"
 
 const URL = process.env.GF_URL ?? "http://localhost:7155/"
-const OUT = process.env.GF_OUT ?? "/tmp/opencode/pw/gri25"
+const OUT = process.env.GF_OUT ?? "/pw/gri25"
 const LABEL = process.env.GF_LABEL ?? "run"
 const PRESETS = (process.env.GF_PRESETS ?? "low,normal,high").split(",").filter(Boolean)
-const IDLE_MS = Number(process.env.GF_IDLE_MS ?? 8000)
-const COMBAT_MS = Number(process.env.GF_COMBAT_MS ?? 6000)
+const CANVAS = Boolean(process.env.GF_NO_WEBGL)
+const WINDOW_MS = Number(process.env.GF_WINDOW_MS ?? (CANVAS ? 6000 : 20000))
+const CHANNEL_TIMEOUT_MS = Number(process.env.GF_CHANNEL_TIMEOUT_MS ?? 10 * 60 * 1000)
 const HYGIENE = process.env.GF_HYGIENE !== "0" && PRESETS.length > 0
 mkdirSync(OUT, { recursive: true })
 
@@ -18,12 +26,29 @@ const log = (...args) => console.log(new Date().toISOString(), LABEL, ...args)
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const browser = await chromium.launch({
-    args: ["--enable-precise-memory-info", ...(process.env.GF_NO_WEBGL ? ["--disable-webgl", "--disable-3d-apis"] : ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])],
+    args: ["--enable-precise-memory-info", ...(CANVAS ? ["--disable-webgl", "--disable-3d-apis"] : ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])],
 })
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+// Expose the running game to the measurement (same hook for every build).
+await context.addInitScript(() => {
+    const install = () => {
+        const Game = window.Phaser?.Game
+        if (!Game || Game.prototype.__gfHooked) return false
+        const step = Game.prototype.step
+        Game.prototype.step = function (...args) {
+            window.__gfGame = this
+            return step.apply(this, args)
+        }
+        Game.prototype.__gfHooked = true
+        return true
+    }
+    if (!install()) {
+        const timer = setInterval(() => install() && clearInterval(timer), 5)
+    }
+})
 const page = await context.newPage()
 // WebGL through SwiftShader runs at a few frames per second: UI actions need a longer timeout.
-page.setDefaultTimeout(Number(process.env.GF_TIMEOUT_MS ?? (process.env.GF_NO_WEBGL ? 30000 : 180000)))
+page.setDefaultTimeout(Number(process.env.GF_TIMEOUT_MS ?? (CANVAS ? 60000 : 600000)))
 const consoleErrors = []
 page.on("pageerror", (error) => consoleErrors.push(String(error)))
 page.on("console", (message) => {
@@ -67,55 +92,141 @@ async function seed(preset) {
     )
     await page.reload()
     await page.getByRole("button", { name: "Continuar" }).click()
-    await page.getByRole("button", { name: "Open debug menu" }).waitFor({ timeout: 180000 })
-    await sleep(3000)
+    await page.waitForFunction(() => window.__gfGame?.scene?.getScene("Game")?.playerTeam?.getChildren?.().length > 0)
+    await sleep(2000)
 }
 
-const panel = () => page.locator('[data-testid="performance-panel"]')
-async function readPanel() {
-    const text = await panel().innerText()
-    const lines = text
-        .split("\n")
-        .map((line) => line.trim())
-        .filter(Boolean)
-    const values = {}
-    for (let index = 0; index < lines.length - 1; index++) values[lines[index]] = lines[index + 1]
-    return values
-}
-const pick = (values) => ({
-    state: values["state / speed"],
-    preset: values["graphics preset"],
-    fps: values["fps"],
-    avg: values["avg"],
-    p95: values["p95"],
-    p99: values["p99"],
-    renderCpu: values["render cpu"],
-    logic: values["logic + physics"],
-    displayObjects: values["display objects"],
-    tweens: values["tweens"],
-    timers: values["timers"],
-    listeners: values["pre / update / post listeners"],
-    lights: values["lights / dynamic"] ?? values["lights"],
-    postFx: values["post FX objects"],
-    particles: values["emitters / particles"],
-})
-async function setMonitor(enabled) {
-    await page.getByRole("button", { name: "Open debug menu" }).click()
-    await page.getByText("performance monitor").waitFor()
-    const toggle = page.getByRole("switch", { name: "performance monitor", exact: true })
-    if ((await toggle.isChecked()) !== enabled) await toggle.click()
-    await page.keyboard.press("Escape").catch(() => {})
-    await page.mouse.click(5, 895)
-    await sleep(300)
-}
-async function waitForState(state, timeoutMs) {
+/** Scene state and the counts that matter for graphics work, read from the live scene. */
+const readScene = () =>
+    page.evaluate(() => {
+        const scene = window.__gfGame.scene.getScene("Game")
+        const list = scene.children.list
+        const dranho = scene.playerTeam.getChildren().find((creature) => creature.name === "dranho")
+        let emitters = 0
+        let particles = 0
+        for (const child of list) {
+            if (typeof child.getAliveParticleCount === "function") {
+                emitters += 1
+                particles += child.getAliveParticleCount()
+            }
+        }
+        return {
+            state: scene.state,
+            preset: localStorage.getItem("graphics-preset"),
+            renderer: window.__gfGame.renderer.type === 2 ? "WebGL" : "Canvas",
+            boss: scene.enemyTeam.getChildren().some((monster) => monster.boss && monster.active),
+            torches: list.filter((child) => /^(fire\d+|fx-torch)$/.test(child.texture?.key ?? "")).length,
+            channelling: Boolean(dranho?.channeling && dranho?.channelGraphic?.active),
+            lights: scene.lights.getLightCount(),
+            dynamicLights: scene.graphicsQuality?.lightBudget?.inUse ?? null,
+            postFxObjects: list.filter((child) => (child.postPipelines?.length ?? 0) > 0).length,
+            emitters,
+            particles,
+            tweens: scene.tweens.getTweens().length,
+            updateListeners: scene.sys.events.listenerCount("update"),
+            displayObjects: list.length,
+        }
+    })
+
+/** Frames drawn by the game (postrender) and page rAF in the same window, plus Dranho's channel per frame. */
+const measureWindow = (ms) =>
+    page.evaluate(async (ms) => {
+        const game = window.__gfGame
+        const scene = game.scene.getScene("Game")
+        const dranho = scene.playerTeam.getChildren().find((creature) => creature.name === "dranho")
+        const intervals = []
+        const renderCpu = []
+        const beamCommands = []
+        let lastPost = 0
+        let renderStart = 0
+        let drawn = 0
+        let channelFrames = 0
+        let rafFrames = 0
+        let done = false
+        const onPre = () => (renderStart = performance.now())
+        const onPost = () => {
+            const now = performance.now()
+            if (lastPost) intervals.push(now - lastPost)
+            lastPost = now
+            renderCpu.push(now - renderStart)
+            drawn += 1
+            if (dranho?.channeling && dranho.channelGraphic?.active) {
+                channelFrames += 1
+                beamCommands.push((dranho.channelGraphic.commandBuffer?.length ?? 0) + (dranho.channelDecorGraphic?.commandBuffer?.length ?? 0))
+            }
+        }
+        const raf = () => {
+            rafFrames += 1
+            if (!done) requestAnimationFrame(raf)
+        }
+        game.events.on("prerender", onPre)
+        game.events.on("postrender", onPost)
+        requestAnimationFrame(raf)
+        const start = performance.now()
+        await new Promise((resolve) => setTimeout(resolve, ms))
+        done = true
+        game.events.off("prerender", onPre)
+        game.events.off("postrender", onPost)
+        const seconds = (performance.now() - start) / 1000
+        const sorted = [...intervals].sort((a, b) => a - b)
+        const pct = (p) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)] : null)
+        const avg = (values) => (values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null)
+        const round = (value) => (value === null ? null : Math.round(value * 100) / 100)
+        return {
+            windowMs: Math.round(seconds * 1000),
+            canvasFps: round(drawn / seconds),
+            pageRafFps: round(rafFrames / seconds),
+            frameAvgMs: round(avg(intervals)),
+            frameP95Ms: round(pct(95)),
+            frameP99Ms: round(pct(99)),
+            renderCpuAvgMs: round(avg(renderCpu)),
+            drawnFrames: drawn,
+            channelFrames,
+            channelCoverage: drawn ? round(channelFrames / drawn) : 0,
+            channelCommandsPerFrame: round(avg(beamCommands)),
+        }
+    }, ms)
+
+async function waitForChannel() {
     const start = Date.now()
-    while (Date.now() - start < timeoutMs) {
-        if ((pick(await readPanel()).state ?? "").startsWith(state)) return true
-        await sleep(500)
+    while (Date.now() - start < CHANNEL_TIMEOUT_MS) {
+        const scene = await readScene()
+        if (scene.state !== "fighting") return { ok: false, waitedMs: Date.now() - start, reason: `state ${scene.state}` }
+        if (scene.channelling) return { ok: true, waitedMs: Date.now() - start }
+        await sleep(250)
     }
-    return false
+    return { ok: false, waitedMs: Date.now() - start, reason: "timeout" }
 }
+
+const save = () => writeFileSync(`${OUT}/${LABEL}.json`, JSON.stringify(evidence, null, 2))
+const labels = { low: "Econômico", normal: "Normal", high: "Alto" }
+const evidence = {
+    label: LABEL,
+    startedAt: new Date().toISOString(),
+    url: URL,
+    renderer: CANVAS ? "Canvas (--disable-webgl)" : "WebGL (SwiftShader, no GPU)",
+    scenario: { floor: BOSS_FLOOR, team, windowMs: WINDOW_MS },
+    runs: [],
+}
+
+for (const preset of PRESETS.length ? PRESETS : [null]) {
+    log("measure", preset ?? "base build")
+    await seed(preset)
+    evidence.userAgent = await page.evaluate(() => navigator.userAgent)
+    evidence.display = await page.evaluate(() => ({ devicePixelRatio: window.devicePixelRatio, screen: `${screen.width}x${screen.height}`, canvases: document.querySelectorAll("canvas").length, canvasSize: (() => { const c = document.querySelector("#game-container canvas"); return c ? `${c.width}x${c.height} (css ${c.clientWidth}x${c.clientHeight})` : null })() }))
+
+    const idleScene = await readScene()
+    const idle = await measureWindow(WINDOW_MS)
+    await page.keyboard.press("Space")
+    const channel = await waitForChannel()
+    const combatScene = await readScene()
+    const combat = channel.ok ? await measureWindow(WINDOW_MS) : null
+    const combatSceneAfter = await readScene()
+    evidence.runs.push({ preset: preset ?? "base", idle: { scene: idleScene, frames: idle }, channel, combat: { scene: combatScene, frames: combat, sceneAfter: combatSceneAfter } })
+    log(JSON.stringify(evidence.runs.at(-1)))
+    save()
+}
+
 async function openMenu() {
     await page.keyboard.press("Escape")
     await page.getByRole("group", { name: "Qualidade gráfica" }).waitFor()
@@ -132,46 +243,22 @@ async function choosePresetInMenu(label) {
     await sleep(150)
     await closeMenu()
 }
-const save = () => writeFileSync(`${OUT}/${LABEL}.json`, JSON.stringify(evidence, null, 2))
-const labels = { low: "Econômico", normal: "Normal", high: "Alto" }
-
-const evidence = { label: LABEL, startedAt: new Date().toISOString(), url: URL, renderer: process.env.GF_NO_WEBGL ? "Canvas (--disable-webgl)" : "WebGL (SwiftShader, no GPU)", scenario: { floor: BOSS_FLOOR, team }, runs: [] }
-
-for (const preset of PRESETS.length ? PRESETS : [null]) {
-    log("measure", preset ?? "base build")
-    await seed(preset)
-    evidence.userAgent = await page.evaluate(() => navigator.userAgent)
-    evidence.devicePixelRatio = await page.evaluate(() => window.devicePixelRatio)
-    await setMonitor(true)
-    await sleep(IDLE_MS)
-    const idle = pick(await readPanel())
-    await page.keyboard.press("Space")
-    await sleep(COMBAT_MS)
-    const combat = pick(await readPanel())
-    await sleep(COMBAT_MS / 2)
-    const combatLate = pick(await readPanel())
-    evidence.runs.push({ preset: preset ?? "base", idle, combat, combatLate })
-    log(JSON.stringify({ preset, idle, combat }))
-    save()
-}
 
 if (HYGIENE) {
     log("hygiene: switch presets in the same run, then reload")
     await seed("normal")
-    await setMonitor(true)
-    await sleep(3000)
-    const fresh = pick(await readPanel())
+    const fresh = await readScene()
     for (let cycle = 0; cycle < 5; cycle++) {
         for (const preset of ["low", "high", "normal"]) await choosePresetInMenu(labels[preset])
     }
-    await sleep(3000)
-    const afterCycles = pick(await readPanel())
+    await sleep(1500)
+    const afterCycles = await readScene()
 
     await choosePresetInMenu(labels.low)
     await page.reload()
     await page.getByRole("button", { name: "Continuar" }).click()
-    await page.getByRole("button", { name: "Open debug menu" }).waitFor({ timeout: 180000 })
-    await sleep(3000)
+    await page.waitForFunction(() => window.__gfGame?.scene?.getScene("Game")?.playerTeam?.getChildren?.().length > 0)
+    await sleep(2000)
     const storedAfterReload = await page.evaluate(() => localStorage.getItem("graphics-preset"))
     await openMenu()
     const pressed = await page.getByRole("button", { name: labels.low, exact: true }).getAttribute("aria-pressed")
@@ -179,25 +266,57 @@ if (HYGIENE) {
     await closeMenu()
 
     // Repeated fights: the shared particle emitters do not grow between rounds.
-    await setMonitor(true)
     const rounds = []
     for (let round = 0; round < Number(process.env.GF_ROUNDS ?? 3); round++) {
         await page.keyboard.press("Space")
-        await sleep(COMBAT_MS)
-        const mid = pick(await readPanel())
-        const ended = await waitForState("idle", 5 * 60 * 1000)
+        await sleep(3000)
+        const mid = await readScene()
+        await page.waitForFunction(() => window.__gfGame.scene.getScene("Game").state === "idle", undefined, { timeout: 5 * 60 * 1000 })
         await sleep(1500)
-        rounds.push({ round: round + 1, mid, ended, idle: pick(await readPanel()) })
+        rounds.push({ round: round + 1, mid, idle: await readScene() })
         log("round", round + 1, JSON.stringify(rounds.at(-1).idle))
     }
 
+    const keys = ["lights", "dynamicLights", "postFxObjects", "emitters", "particles", "tweens", "updateListeners", "displayObjects"]
     evidence.hygiene = {
         fresh,
         afterFifteenSwitches: afterCycles,
-        sameAsFresh: ["lights", "postFx", "particles", "tweens", "timers", "listeners"].every((key) => fresh[key] === afterCycles[key]),
+        sameAsFresh: keys.every((key) => fresh[key] === afterCycles[key]),
         reload: { storedAfterReload, lowPressedInMenu: pressed === "true", canvasNoteVisible: canvasNote },
         rounds,
     }
+}
+
+// Flash fallback (Econômico or Canvas): the ring must actually be drawn on the canvas.
+if (PRESETS.includes("low")) {
+    await seed("low")
+    evidence.flashCheck = await page.evaluate(async () => {
+        const game = window.__gfGame
+        const scene = game.scene.getScene("Game")
+        const unit = scene.playerTeam.getChildren()[0]
+        const box = { x: Math.round(unit.x - 48), y: Math.round(unit.y - 64), w: 96, h: 96 }
+        const brightPixels = () =>
+            new Promise((resolve) =>
+                game.renderer.snapshotArea(box.x, box.y, box.w, box.h, (image) => {
+                    const canvas = document.createElement("canvas")
+                    canvas.width = box.w
+                    canvas.height = box.h
+                    const context = canvas.getContext("2d")
+                    context.drawImage(image, 0, 0)
+                    const data = context.getImageData(0, 0, box.w, box.h).data
+                    let bright = 0
+                    for (let index = 0; index < data.length; index += 4) if (data[index] > 235 && data[index + 1] > 235 && data[index + 2] > 235) bright += 1
+                    resolve(bright)
+                })
+            )
+        const before = await brightPixels()
+        unit.glowTemporarily(0xffffff, 2, 4000)
+        await new Promise((resolve) => setTimeout(resolve, 150))
+        const during = await brightPixels()
+        const postFx = (unit.postPipelines?.length ?? 0) > 0
+        return { unit: unit.name, renderer: game.renderer.type === 2 ? "WebGL" : "Canvas", brightPixelsBefore: before, brightPixelsDuring: during, visible: during > before + 20, postFxAttached: postFx }
+    })
+    log("flash check", JSON.stringify(evidence.flashCheck))
 }
 
 evidence.consoleErrors = consoleErrors.slice(0, 50)

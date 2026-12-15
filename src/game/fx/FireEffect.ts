@@ -1,6 +1,9 @@
 // src/game/FireEffect.ts
 import Phaser from "phaser"
 import type { TorchFlicker } from "../systems/Graphics/GraphicsQuality"
+import { FIRE_SEQUENCES, fireFirstFrame, fireFrameNames, fireSpriteScale } from "./FireTextures"
+
+const TORCH = FIRE_SEQUENCES.torch
 
 export const TORCH_LIGHT_RADIUS = 150
 export const TORCH_LIGHT_COLOR = 0xff6600
@@ -20,31 +23,22 @@ export class FireEffect extends Phaser.GameObjects.Sprite {
     private flickerMode?: TorchFlicker
 
     constructor(scene: Phaser.Scene, x: number, y: number) {
-        super(scene, x, y, "fire0") // Use the first frame as default
+        super(scene, x, y, TORCH.key, fireFirstFrame(TORCH)) // Use the first frame as default
         this.setOrigin(0.5, 1)
 
-        if (!scene.anims.exists("fire-burning")) {
-            const frames = []
-
-            for (let i = 0; i <= 52; i++) {
-                frames.push({
-                    key: `fire${i}`,
-                    frame: undefined,
-                })
-            }
-
+        if (!scene.anims.exists(TORCH.animationKey)) {
             scene.anims.create({
-                key: "fire-burning",
-                frames: frames,
-                frameRate: 30,
-                repeat: -1,
+                key: TORCH.animationKey,
+                frames: fireFrameNames(TORCH).map((frame) => ({ key: TORCH.key, frame })),
+                frameRate: TORCH.frameRate,
+                repeat: TORCH.repeat,
             })
         }
 
-        this.play("fire-burning")
+        this.play(TORCH.animationKey)
 
         scene.add.existing(this)
-        this.setScale(0.15)
+        this.setApparentScale(TORCH.displayScale)
 
         if (scene.lights) {
             this.light = scene.lights.addLight(this.x, this.y, TORCH_LIGHT_RADIUS, TORCH_LIGHT_COLOR, TORCH_STATIC_INTENSITY)
@@ -54,6 +48,15 @@ export class FireEffect extends Phaser.GameObjects.Sprite {
 
     get flicker(): TorchFlicker | undefined {
         return this.flickerMode
+    }
+
+    /**
+     * Scales the flame as the original full-size frames would be scaled; the atlas is
+     * downscaled, so plain `setScale` would make it look smaller.
+     */
+    setApparentScale(scale: number) {
+        const compensated = fireSpriteScale(TORCH, scale)
+        return this.setScale(compensated.x, compensated.y)
     }
 
     get hasLight(): boolean {

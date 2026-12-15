@@ -14,6 +14,8 @@ export interface ProjectileVisualOptions {
     flipX?: boolean
     autoPlayVisual?: boolean
     animation?: EffectAnimationConfig
+    /** Initial frame for atlas textures, so the sprite never starts with the whole page as its size. */
+    frame?: string
 }
 
 export class Projectile extends Phaser.Physics.Arcade.Sprite {
@@ -38,7 +40,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     protected colliders: Phaser.Physics.Arcade.Collider[] = []
 
     constructor(scene: Game, x: number, y: number, owner: Creature, texture: string, damageType: DamageType, visualOptions: ProjectileVisualOptions = {}) {
-        super(scene, x, y, texture)
+        super(scene, x, y, texture, visualOptions.frame)
         this.sprite = texture
         this.scene = scene
         this.lifecycle = new ProjectileLifecycle(scene?.time, () => this.destroy())

@@ -1,0 +1,98 @@
+{
+  "label": "dev",
+  "url": "http://127.0.0.1:7155/",
+  "checkedAt": "2026-12-15T23:34:13.438Z",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+  "pages": [
+    {
+      "texture": "fx-fireball",
+      "png": "particles/fire/fireball.png",
+      "json": "particles/fire/fireball.json",
+      "pngRequests": 1,
+      "jsonRequests": 1,
+      "page": "1096x358",
+      "pageMatchesJson": true,
+      "expectedFrames": 41,
+      "frames": 41,
+      "framesMatch": true
+    },
+    {
+      "texture": "fx-firehit",
+      "png": "particles/fire/firehit.png",
+      "json": "particles/fire/firehit.json",
+      "pngRequests": 1,
+      "jsonRequests": 1,
+      "page": "628x979",
+      "pageMatchesJson": true,
+      "expectedFrames": 23,
+      "frames": 23,
+      "framesMatch": true
+    },
+    {
+      "texture": "fx-torch",
+      "png": "particles/fire/torch.png",
+      "json": "particles/fire/torch.json",
+      "pngRequests": 1,
+      "jsonRequests": 1,
+      "page": "418x1528",
+      "pageMatchesJson": true,
+      "expectedFrames": 53,
+      "frames": 53,
+      "framesMatch": true
+    }
+  ],
+  "combat": {
+    "steps": 112,
+    "gameSeconds": 1.9,
+    "state": "fighting",
+    "spritesSeen": {
+      "fx-fireball": 20,
+      "fx-firehit": 1,
+      "fx-torch": 448
+    },
+    "fireballImpacts": [
+      {
+        "step": 112,
+        "x": 313,
+        "y": 432,
+        "struckCreature": {
+          "x": 313,
+          "y": 432
+        }
+      }
+    ],
+    "fireballCreatureHits": 1,
+    "uncorrelatedFireHits": [],
+    "animations": [
+      {
+        "animation": "fireball",
+        "exists": true,
+        "frames": 41,
+        "expectedFrames": 41,
+        "allFromAtlas": true,
+        "namesMatch": true,
+        "allPresentInTexture": true
+      },
+      {
+        "animation": "fire-hit",
+        "exists": true,
+        "frames": 23,
+        "expectedFrames": 23,
+        "allFromAtlas": true,
+        "namesMatch": true,
+        "allPresentInTexture": true
+      },
+      {
+        "animation": "fire-burning",
+        "exists": true,
+        "frames": 53,
+        "expectedFrames": 53,
+        "allFromAtlas": true,
+        "namesMatch": true,
+        "allPresentInTexture": true
+      }
+    ]
+  },
+  "problems": [],
+  "ok": true
+}
