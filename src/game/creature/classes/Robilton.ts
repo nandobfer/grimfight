@@ -15,6 +15,8 @@ import {
     ROBILTON_BLACK_HOLE_DURATION_MS,
     ROBILTON_NEUTRON_STAR_SPEED,
 } from "./RobiltonNeutronStar"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 interface GravityOrbState {
     stacks: number
@@ -40,15 +42,16 @@ const attackProjectileHitboxSize = 12
 const neutronProjectileHitboxSize = 20
 
 export class Robilton extends Character {
-    baseAttackSpeed = 1
-    baseSpeed = 105
-    baseAttackDamage = 18
-    baseAttackRange = 4
-    baseMaxHealth = 220
-    baseMaxMana = 150
-    baseAbilityPower = 50
-
-    abilityName = "Estrela de Nêutrons"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 1,
+        baseSpeed: 105,
+        baseAttackDamage: 18,
+        baseAttackRange: 4,
+        baseMaxHealth: 220,
+        baseMaxMana: 150,
+        baseAbilityPower: 50,
+        abilityName: "Estrela de Nêutrons",
+    }
 
     private gravityOrbs = new Map<Creature, GravityOrbState>()
     private gravityOrbGraphic?: Phaser.GameObjects.Graphics
@@ -60,13 +63,13 @@ export class Robilton extends Character {
         this.createGravityOrbFx()
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Robilton dispara flechas arcanas à distância. Cada ataque aplica um [primary.main:Orbe de Gravidade] ao alvo.
 
-Ao conjurar [primary.main:${this.abilityName}], Robilton canaliza uma estrela roxa por um tempo reduzido pela velocidade de ataque, então a dispara contra o alvo. A estrela explode causando [info.main:${Math.round(
-            calculateRobiltonExplosionDamage(this.abilityPower)
+Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela roxa por um tempo reduzido pela velocidade de ataque, então a dispara contra o alvo. A estrela explode causando [info.main:${Math.round(
+            calculateRobiltonExplosionDamage(sheet.abilityPower)
         )} (200% AP)] de dano sombrio em área, detona Orbes de Gravidade dos inimigos atingidos causando [info.main:${Math.round(
-            calculateRobiltonGravityOrbDamage(this.abilityPower, 1)
+            calculateRobiltonGravityOrbDamage(sheet.abilityPower, 1)
         )} (12% AP)] de dano sombrio por stack, e cria um buraco negro por [primary.main:1 segundo] que puxa inimigos para o centro.`
     }
 

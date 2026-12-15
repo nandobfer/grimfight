@@ -1,18 +1,29 @@
 import { IceShard } from "../../objects/Projectile/IceShard"
 import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
+
+/** Converted AD is live state: a fresh unit (store offer) has converted nothing yet. */
+type RenoSheet = CharacterSheet & { convertedAttackDamage?: number }
+
+/** Bonus attack speed over the locked base, converted into attack damage. */
+function renoAttackSpeedMultiplier(attackSpeed: number, baseAttackSpeed: number): number {
+    return attackSpeed / baseAttackSpeed - 1
+}
 
 export class Reno extends Character {
-    baseAttackSpeed = 0.75
-    baseAttackDamage = 50
-    baseAttackRange = 5
-    baseManaPerSecond = 0
-    baseMaxHealth = 300
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.75,
+        baseAttackDamage: 50,
+        baseAttackRange: 5,
+        baseManaPerSecond: 0,
+        baseMaxHealth: 300,
+        baseMaxMana: 0,
+        abilityName: "Frozen Fingers",
+    }
 
-    baseMaxMana = 0
     manaLocked = true
-
-    abilityName: string = "Frozen Fingers"
 
     attacksCount = 0
     lastAttackSpeed = 0
@@ -22,14 +33,18 @@ export class Reno extends Character {
         super(scene, "reno", id)
     }
 
-    override getAbilityDescription(): string {
-        return `Passive: Every [primary.main:5th attack] deals [info.main:${Math.round(this.abilityPower)} (100% AP)] additional damage.
+    static override describeAbility(sheet: RenoSheet): string {
+        return `Passive: Every [primary.main:5th attack] deals [info.main:${Math.round(sheet.abilityPower)} (100% AP)] additional damage.
 
 Passive: Your attack speed is locked at [warning.main:${
-            this.baseAttackSpeed
+            sheet.baseAttackSpeed
         }/s], but converts all bonus speed into AD. Current bonus: [error.main:+${Math.round(
-            this.convertedAttackDamage
-        )} AD] [warning.main:(${Math.round(this.getAsMultiplier() * 100)}% bonus AS)]`
+            sheet.convertedAttackDamage ?? 0
+        )} AD] [warning.main:(${Math.round(renoAttackSpeedMultiplier(sheet.attackSpeed, sheet.baseAttackSpeed) * 100)}% bonus AS)]`
+    }
+
+    override abilitySheet(): RenoSheet {
+        return { ...super.abilitySheet(), convertedAttackDamage: this.convertedAttackDamage }
     }
 
     override getAttackingAnimation(): string {
@@ -86,7 +101,7 @@ Passive: Your attack speed is locked at [warning.main:${
     }
 
     getAsMultiplier() {
-        return this.attackSpeed / this.baseAttackSpeed - 1
+        return renoAttackSpeedMultiplier(this.attackSpeed, this.baseAttackSpeed)
     }
 
     override getAttackingSpeed(): number {

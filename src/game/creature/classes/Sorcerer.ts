@@ -2,24 +2,27 @@ import { Blizzard } from "../../fx/Blizzard"
 import { IceShard } from "../../objects/Projectile/IceShard"
 import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Sorcerer extends Character {
-    baseAttackSpeed = 0.85
-    baseAttackDamage = 15
-    baseAttackRange = 3
-    baseManaPerSecond = 10
-    baseMaxMana = 150
-    baseMaxHealth = 300
-
-    abilityName: string = "Blizzard"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.85,
+        baseAttackDamage: 15,
+        baseAttackRange: 3,
+        baseManaPerSecond: 10,
+        baseMaxMana: 150,
+        baseMaxHealth: 300,
+        abilityName: "Blizzard",
+    }
 
     constructor(scene: Game, id: string) {
         super(scene, "jadis", id)
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Enemies hit by the blizzard receive [info.main:${Math.round(
-            this.abilityPower * 0.75 * 5
+            sheet.abilityPower * 0.75 * 5
         )} (375% AP)] damage over 2 seconds and are [primary.main:frozen].`
     }
 

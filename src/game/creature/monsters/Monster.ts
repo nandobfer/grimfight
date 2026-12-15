@@ -5,6 +5,7 @@ import { Item } from "../../systems/Items/Item"
 import { computeCR } from "../../tools/ChallengeRating"
 import { PreferredPosition } from "../../tools/Grid"
 import { Creature } from "../Creature"
+import { scaleMonsterStats, scaledMonsterBaseScale } from "../CreatureProfile"
 
 export class Monster extends Creature {
     preferredPosition: PreferredPosition = "front"
@@ -18,29 +19,21 @@ export class Monster extends Creature {
 
     constructor(scene: Game, texture: string) {
         super(scene, texture, Phaser.Utils.String.UUID())
+        this.challengeRating = this.calculateCR()
     }
 
     calculateCR(): number {
-        return computeCR(this, this.scene)
+        return computeCR(this)
     }
 
     scaleStats(mult: number) {
-        this.baseMaxHealth *= mult * 1.25
+        scaleMonsterStats(this, mult)
         this.health = this.baseMaxHealth
-
-        // if (this.boss) {
-        //     mult *= 0.75
-        // }
-
-        this.baseAttackDamage *= mult
-        this.baseAbilityPower *= mult
         this.challengeRating = this.calculateCR()
-        // this.baseAttackSpeed = this.baseAttackSpeed * 0.75
-        // this.baseMaxHealth *= 1.5
     }
 
     scaleSize(mult: number) {
-        this.baseScale = this.baseScale * (1.1 + Math.log2(mult + 1) * 0.25)
+        this.baseScale = scaledMonsterBaseScale(this.baseScale, mult)
     }
 
     makeBoss(targetCR: number) {

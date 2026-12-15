@@ -38,7 +38,7 @@ describe("StatusEffect Base contracts", () => {
     it("runs periodic work for the part of the frame inside its lifetime before expiring", () => {
         const source = readSource(basePath)
         const update = source.slice(source.indexOf("update(delta: number)"), source.indexOf("protected advance("))
-        expect(update).toContain("Math.min(safeDelta, this.duration - this.totalTimePassed)")
+        expect(update).toContain("Math.min(safeDelta, this.duration - frameStart)")
         expect(update.indexOf("this.advance(activeDelta)")).toBeGreaterThan(-1)
         expect(update.indexOf("this.advance(activeDelta)")).toBeLessThan(update.indexOf("this.expire()"))
     })
@@ -58,10 +58,9 @@ describe("Condition contracts", () => {
     it("stores and restores modified attributes", () => {
         const source = readSource(condPath)
         expect(source).toContain("onApply()")
-        expect(source).toContain("this.target.conditionsValues.set(key, this.target[key])")
+        expect(source).toContain("this.target.conditions.apply(this, key, this.target[key], this.values[index])")
         expect(source).toContain("onExpire()")
-        expect(source).toContain("const originalValue = this.target.conditionsValues.get(attribute)")
-        expect(source).toContain("this.target.conditionsValues.delete(attribute)")
+        expect(source).toContain("this.target.conditions.release(this, attribute)")
     })
 })
 
@@ -74,7 +73,7 @@ describe("Dot and Hot contracts", () => {
         expect(source).toContain("this.emitDamageEvents = params.emitDamageEvents ?? true")
         expect(source).toContain("this.target.takeDamage(damage, this.user, this.damageType, crit, this.emitDamageEvents")
         expect(source).toContain("protected override advance(activeDeltaMs: number)")
-        expect(source).toContain("consumePeriodicTicks(this.timeSinceLastTick, activeDeltaMs, this.tickRate)")
+        expect(source).toContain("this.runPulses(this.timeSinceLastTick, activeDeltaMs, this.tickRate, () => this.tick())")
     })
 
     it("Hot implements temporal healing ticking", () => {
@@ -83,7 +82,7 @@ describe("Dot and Hot contracts", () => {
         expect(source).toContain("this.user.calculateDamage")
         expect(source).toContain("this.target.heal(value")
         expect(source).toContain("protected override advance(activeDeltaMs: number)")
-        expect(source).toContain("consumePeriodicTicks(this.timeSinceLastTick, activeDeltaMs, this.tickRate)")
+        expect(source).toContain("this.runPulses(this.timeSinceLastTick, activeDeltaMs, this.tickRate, () => this.tick())")
     })
 })
 
@@ -106,7 +105,8 @@ describe("FireEmpowerment contracts", () => {
         expect(source).toContain("this.user.calculateDamage(this.user.abilityPower * this.damageApRatio)")
         expect(source).toContain("victim.takeDamage(value, this.target, \"fire\", crit, false")
         expect(source).toContain("this.target.off(\"afterAttack\", this.onAfterAttack)")
-        expect(source).toContain("this.target.scene.events.off(\"gamestate\", this.onGameState)")
+        // the battle ending expires it through the common path; no private round listener
+        expect(source).not.toContain("gamestate")
         expect(source).toContain("this.aura?.destroy()")
     })
 })

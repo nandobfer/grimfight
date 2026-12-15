@@ -6,6 +6,8 @@ import { EventBus } from "../../tools/EventBus"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import { NALA_SERPENT_COUNT, NALA_SERPENT_DOT_AD_RATIO_PER_TICK, NALA_SERPENT_DOT_AP_RATIO_PER_TICK, NALA_SERPENT_DOT_DURATION_MS, NALA_SERPENT_DOT_TICK_RATE_MS, NALA_SERPENT_DURATION_MS, NALA_SERPENT_HOMING_DELAY_MS, NALA_SERPENT_IMPACT_AD_RATIO, NALA_SERPENT_IMPACT_AP_RATIO, calculateNalaSerpentDotTickDamage, calculateNalaSerpentDotTotalRawDamage, calculateNalaSerpentImpactDamage } from './NalaSerpents';
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 const serpentHitboxSize = 14
 const serpentInitialSpeed = 210
@@ -249,15 +251,16 @@ class NalaHomingSerpent {
 }
 
 export class Nala extends Character {
-    baseAttackSpeed = 1.05
-    baseAttackDamage = 18
-    baseAttackRange = 4
-    baseMaxHealth = 220
-    baseMaxMana = 80
-    baseAbilityPower = 45
-    baseManaPerSecond = 6
-
-    abilityName = "Serpent Volley"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 1.05,
+        baseAttackDamage: 18,
+        baseAttackRange: 4,
+        baseMaxHealth: 220,
+        baseMaxMana: 80,
+        baseAbilityPower: 45,
+        baseManaPerSecond: 6,
+        abilityName: "Serpent Volley",
+    }
 
     private readonly serpentCleanups = new Set<() => void>()
 
@@ -265,9 +268,9 @@ export class Nala extends Character {
         super(scene, "nala", id)
     }
 
-    override getAbilityDescription(): string {
-        const impactDamage = Math.round(calculateNalaSerpentImpactDamage(this.attackDamage, this.abilityPower))
-        const dotDamage = Math.round(calculateNalaSerpentDotTotalRawDamage(this.attackDamage, this.abilityPower))
+    static override describeAbility(sheet: CharacterSheet): string {
+        const impactDamage = Math.round(calculateNalaSerpentImpactDamage(sheet.attackDamage, sheet.abilityPower))
+        const dotDamage = Math.round(calculateNalaSerpentDotTotalRawDamage(sheet.attackDamage, sheet.abilityPower))
         const dotTicks = NALA_SERPENT_DOT_DURATION_MS / NALA_SERPENT_DOT_TICK_RATE_MS
         const dotAdRatio = Math.round(NALA_SERPENT_DOT_AD_RATIO_PER_TICK * dotTicks * 100)
         const dotApRatio = Math.round(NALA_SERPENT_DOT_AP_RATIO_PER_TICK * dotTicks * 100)

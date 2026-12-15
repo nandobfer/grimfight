@@ -117,8 +117,8 @@ describe("Game Scene contracts", () => {
         expect(source).toContain("this.pendingPhysicsTimeScale = 1 / safeFactor")
         expect(source).toContain("applyPhysicsTimeScale(this.physics.world as unknown as ArcadeWorldTimingLike, this.pendingPhysicsTimeScale)")
         expect(source).not.toContain("this.physics.world.timeScale =")
-        expect(source).toContain("gameEvents.on(Phaser.Core.Events.PAUSE, suspend)")
-        expect(source).toContain("gameEvents.off(Phaser.Core.Events.RESUME, resume)")
+        // The tween manager keeps its own wall clock: the paused interval is excluded by TweenClockResync.
+        expect(source).toContain("this.installTweenClockResync()")
         expect(source).not.toContain("\"ParticleEmitterManager\"")
         // The battle timer keeps its contract: it counts real combat time.
         expect(source).toContain("this.battleTimer.tick(delta)")

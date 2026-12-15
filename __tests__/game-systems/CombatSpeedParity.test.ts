@@ -192,9 +192,14 @@ function runSequence(options: SequenceOptions): SequenceResult {
     return result
 }
 
-/** Pulses owed by a periodic effect that pulses on application and at every whole period of its lifetime. */
+/**
+ * Pulses owed by a periodic effect that pulses on application and at every whole period strictly
+ * inside its lifetime (the pulse due at the very end belongs to an effect that already ended).
+ */
 function expectedPulses(duration: number, tickRate: number, until: number) {
-    return 1 + Math.floor(Math.min(duration, until) / tickRate)
+    const epsilon = 1e-9
+    const last = until >= duration ? Math.ceil(duration / tickRate - epsilon) - 1 : Math.floor(until / tickRate + epsilon)
+    return 1 + last
 }
 
 /** The body moved exactly as far as the combat clock allows, minus at most one physics step in progress. */

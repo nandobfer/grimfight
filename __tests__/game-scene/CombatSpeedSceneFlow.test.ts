@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 // Real Game scene methods, real CreatureGroups (with the real CreatureGroup.preUpdate), real
 // Monsters (Creature.update -> selfUpdate -> status effects), a real Dot, the real Creature.dashTo
@@ -31,7 +31,6 @@ import { Monster } from "../../src/game/creature/monsters/Monster"
 import { Dot } from "../../src/game/objects/StatusEffect/Dot"
 import { BattleTimer, defaultBattleTimerOptions } from "../../src/game/systems/BattleTimer"
 import { CombatClock } from "../../src/game/systems/CombatClock"
-import { TweenPauseCompensator } from "../../src/game/systems/TweenPauseCompensator"
 import { permissive } from "../support/phaserRuntimeStub"
 import { ArcadeWorldMirror, PHASER_EASES, TweenManagerMirror } from "../support/phaserTimingMirrors"
 
@@ -78,8 +77,9 @@ class ScaledClock {
 }
 
 function createArena(hz: number, battleDurationMs: number) {
-    let wall = 1_000_000
-    const now = () => wall
+    // Wall clock: Date.now (faked by the suite) is what the TweenManager and TweenClockResync read.
+    const now = () => Date.now()
+    const advanceWall = (ms: number) => vi.setSystemTime(Date.now() + ms)
     const outcomes: string[] = []
     const world = new ArcadeWorldMirror()
     const tweens = new TweenManagerMirror(now)
@@ -96,12 +96,16 @@ function createArena(hz: number, battleDurationMs: number) {
         fastVictory: false,
         floor: 1,
         combatClock: new CombatClock(),
-        tweenPauseCompensator: new TweenPauseCompensator(now),
         battleTimer: new BattleTimer({ ...defaultBattleTimerOptions, durationMs: battleDurationMs }),
         battleTimerHud: hud,
         grid: permissive({ worldToCell: () => undefined, updateCharacterCount() {} }),
         add: permissive({}),
-        anims: permissive({ globalTimeScale: 1 }),
+        // Animation manager double: each key is created once (CreatureAnimationLibrary reads `exists`/`create`).
+        anims: permissive({
+            globalTimeScale: 1,
+            exists: () => false,
+            create: (config: { key: string }) => ({ key: config.key }),
+        }),
         children: { list: [] },
         events: new EventEmitter(),
         sys,
@@ -114,7 +118,9 @@ function createArena(hz: number, battleDurationMs: number) {
         onFloorDefeated: () => outcomes.push("victory"),
         onPlayerDefeated: () => outcomes.push("defeat"),
     })
-    ;(scene as unknown as { installCombatClock(): void }).installCombatClock()
+    const wiring = scene as unknown as { installCombatClock(): void; installTweenClockResync(): void }
+    wiring.installCombatClock()
+    wiring.installTweenClockResync()
 
     const playerTeam = new CreatureGroup(scene, true) as CreatureGroup & { activeTraits: unknown[] }
     playerTeam.activeTraits = []
@@ -129,9 +135,9 @@ function createArena(hz: number, battleDurationMs: number) {
      * listeners; then Scene.update (Game.update). A paused game delivers no frame.
      */
     const frame = () => {
-        wall += raw
+        advanceWall(raw)
         if (phaserGame.isPaused) return
-        const t = wall
+        const t = now()
         sys.events.emit("preupdate", t, raw)
         for (const group of [playerTeam, playerTeam.minions, enemyTeam, enemyTeam.minions]) group.preUpdate(t, raw)
         time.update(raw)
@@ -141,7 +147,7 @@ function createArena(hz: number, battleDurationMs: number) {
         scene.update(t, raw)
     }
 
-    return { scene, playerTeam, enemyTeam, world, tweens, time, phaserGame, hud, outcomes, raw, frame, wait: (ms: number) => (wall += ms) }
+    return { scene, playerTeam, enemyTeam, world, tweens, time, phaserGame, hud, outcomes, raw, frame, wait: advanceWall }
 }
 
 /** The installed Phaser's Expo.easeOut, the ease of Creature.dashTo (its value at the end is not exactly 1). */
@@ -149,6 +155,14 @@ const expoOut = PHASER_EASES["Expo.easeOut"]
 const sineIn = PHASER_EASES["Sine.easeIn"]
 
 describe("combat speed through the real scene, creatures and dash", () => {
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ["Date"] })
+        vi.setSystemTime(1_000_000)
+    })
+    afterEach(() => {
+        vi.useRealTimers()
+    })
+
     it.each([60, 144])(
         "keeps pulses, dash position, physics and resolution on combat time through speed change, pause, overtime and a lethal hit (%s Hz)",
         (hz) => {

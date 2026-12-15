@@ -60,6 +60,7 @@ Antes de implementar, leia nesta ordem:
 
 - Para personagem jogável, estenda `Character`.
 - Para monstro, estenda `Monster`.
+- Atributos base (`base*`) e `abilityName` de personagens e monstros ficam em `static override readonly profile` (`src/game/creature/CreatureProfile.ts`), nunca como campos de instância. Descrições de habilidade são `static describeAbility(sheet)`, para que loja, fusão, CR e encontros consultem definições leves (`CharacterDefinition`, `MonsterDefinition`) sem construir combatentes.
 - Para qualquer unidade combatente genérica, use `Creature` como base.
 - Para time/grupo, estenda ou reutilize `CreatureGroup`, `PlayerTeam` ou `EnemyTeam`.
 - Para item, estenda `Item` e implemente `applyModifier`, `afterApplying` e/ou `cleanup` quando necessário.
@@ -82,7 +83,7 @@ Antes de implementar, leia nesta ordem:
 - FX devem parar tweens, remover listeners de `update`, remover lights/particles e destruir sprites ao completar ou quando a rodada acabar.
 - Status effects devem expirar corretamente e remover listeners de `died`/`destroy`.
 - Não deixe physics debug, logs ruidosos ou instrumentação pesada ativos por padrão.
-- Ao adicionar assets ou animações, evite recriar animações já existentes: verifique `scene.anims.exists` antes de `create`.
+- Ao adicionar assets ou animações, evite recriar animações já existentes: verifique `scene.anims.exists` antes de `create`. Animações de criatura passam exclusivamente por `ensureCreatureAnimation` (`src/game/creature/visual/CreatureAnimationLibrary.ts`): uma definição global por visual, ação e direção, com chave própria para cada variante; nunca altere o objeto `Animation` compartilhado (velocidade e repetição por instância vão na configuração do `play`).
 - Evite vazamento em hot reload e restart de cena. Se registrar no `create`, remova no shutdown ou destroy.
 - Toda regra de combate que integra tempo por quadro (regeneração, duração, pulso periódico, deslocamento manual, recarga) usa o tempo de combate de `scene.combatClock` (`combatDelta`/`combatNow` de `src/game/systems/CombatClock.ts`). Não use o `delta` bruto de ouvintes `update` nem `scene.time.now` em combate, e não multiplique de novo pela velocidade o que o Phaser já escala (timers, física, tweens, animações). Pulsos periódicos usam `consumePeriodicTicks`, que guarda o resto do quadro.
 

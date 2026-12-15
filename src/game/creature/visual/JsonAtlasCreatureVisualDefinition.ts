@@ -1,4 +1,5 @@
 import type { Creature } from "../Creature"
+import { creatureAnimationKey, ensureCreatureAnimation } from "./CreatureAnimationLibrary"
 import { CreatureVisualDefinition } from "./CreatureVisualDefinition"
 import {
     assertJsonAtlasAnimationFrames,
@@ -66,8 +67,8 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
             const { action, direction } = parseJsonAtlasAnimationName(atlasAnimationName)
             assertJsonAtlasAnimationFrames(data, atlasAnimationName, frameNames)
 
-            creature.anims.create({
-                key: `${creature.name}-${action}-${direction}`,
+            ensureCreatureAnimation(creature.scene.anims, {
+                key: creatureAnimationKey(creature.name, action, direction),
                 frames: frameNames.map((frame) => ({ key: this.textureKey, frame })),
                 frameRate,
                 repeat: this.repeat,

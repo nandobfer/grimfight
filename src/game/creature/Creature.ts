@@ -7,6 +7,7 @@ import { CreatureGroup } from "./CreatureGroup"
 import { Heal } from "../fx/Heal"
 import { burstBlood } from "../fx/Blood"
 import { StatusEffect } from "../objects/StatusEffect/StatusEffect"
+import { ConditionLedger } from "../objects/StatusEffect/ConditionLedger"
 import { Item } from "../systems/Items/Item"
 import type { ItemDeposit } from "../systems/Items/ItemDeposit"
 import { ItemRegistry } from "../systems/Items/ItemRegistry"
@@ -16,6 +17,8 @@ import { Aura } from "../systems/Aura/Aura"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { calculateRageFromDamageTaken, calculateResourceRegen } from "./CreatureResources"
 import { Lifetime } from "../tools/Lifetime"
+import { creatureAnimationKey, ensureCreatureAnimation } from "./visual/CreatureAnimationLibrary"
+import { computeCreatureSpeeds, computeCreatureStats, resolveCreatureProfile, type CreatureProfileOverrides } from "./CreatureProfile"
 
 export type Direction = "left" | "up" | "down" | "right"
 export type CreatureResourceType = "mana" | "rage" | "energy"
@@ -57,26 +60,47 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     minDamageMultiplier = 0.8
     maxDamageMultiplier = 1.2
     statusEffects = new Set<StatusEffect>()
-    conditionsValues = new Map<keyof Creature, any>()
+    conditions = new ConditionLedger<keyof Creature>()
     items = new Set<Item>()
     master?: Creature
     /** Temporary clone spawned during combat (e.g. a slime split copy), not part of the encounter. */
     isClone = false
     canBeTargeted = true
 
+    /** Root of the static profile chain; subclasses declare only the values they change. */
+    static readonly profile: CreatureProfileOverrides = {
+        baseScale: 1,
+        baseMaxHealth: 500,
+        baseAttackSpeed: 1,
+        baseAttackDamage: 10,
+        baseAbilityPower: 50,
+        baseAttackRange: 1,
+        baseMaxMana: 100,
+        baseManaPerSecond: 10,
+        baseManaPerAttack: 10,
+        baseManaOnHit: 2,
+        baseArmor: 0,
+        baseSpeed: 50,
+        baseCritChance: 10,
+        baseCritDamageMultiplier: 2,
+        baseLifesteal: 0,
+        abilityName: "Ability",
+    }
+
     level = 1
     health = 0
-    baseScale = 1
-    baseMaxHealth = 500
-    baseAttackSpeed = 1
-    baseAttackDamage = 10
-    baseAbilityPower = 50
-    baseAttackRange = 1
+    // Base attributes come from the resolved static profile (see the constructor).
+    baseScale!: number
+    baseMaxHealth!: number
+    baseAttackSpeed!: number
+    baseAttackDamage!: number
+    baseAbilityPower!: number
+    baseAttackRange!: number
     mana = 0
-    baseMaxMana = 100
-    baseManaPerSecond = 10
-    baseManaPerAttack = 10
-    baseManaOnHit = 2
+    baseMaxMana!: number
+    baseManaPerSecond!: number
+    baseManaPerAttack!: number
+    baseManaOnHit!: number
     resourceType: CreatureResourceType = "mana"
     rage = 0
     maxRage = 100
@@ -84,13 +108,13 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     maxEnergy = 100
     energyPerSecond = 10
     /** incremental, base + x + y */
-    baseArmor = 0
-    baseSpeed = 50
+    baseArmor!: number
+    baseSpeed!: number
     /** incremental, base + x + y */
-    baseCritChance = 10
-    baseCritDamageMultiplier = 2
+    baseCritChance!: number
+    baseCritDamageMultiplier!: number
     /** incremental, base + x + y */
-    baseLifesteal = 0
+    baseLifesteal!: number
 
     maxHealth = 0
     attackSpeed = 0
@@ -124,7 +148,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     shield = 0
 
-    abilityName = "Ability"
+    abilityName!: string
 
     declare scene: Game
     declare body: Phaser.Physics.Arcade.Body
@@ -143,30 +167,31 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     buffs: Set<string> = new Set()
     auras = new Set<Aura>()
 
-    constructor(scene: Game, name: string, id: string, dataOnly = false) {
+    constructor(scene: Game, name: string, id: string) {
         const visual = CreatureVisualRegistry.get(name)
         super(scene, -1000, -1000, visual?.textureKey ?? name, visual?.initialFrame)
 
+        Object.assign(this, resolveCreatureProfile(new.target))
         this.id = id
         this.name = name
 
-        if (!dataOnly) {
-            this.scene.add.existing(this)
-            this.scene.physics.add.existing(this)
-            this.setCollideWorldBounds(true)
-            this.body.pushable = false
-            this.setOrigin(0.5, 0.75)
+        this.scene.add.existing(this)
+        this.scene.physics.add.existing(this)
+        this.setCollideWorldBounds(true)
+        this.body.pushable = false
+        this.setOrigin(0.5, 0.75)
 
-            this.createAnimations()
-            this.anims.play(`${this.name}-idle-down`)
-            this.healthBar = new ProgressBar(this, { color: 0x2ecc71, offsetY: -50, interpolateColor: true })
-            this.manaBar = new ProgressBar(this, { color: 0x3498db, offsetY: -45 })
+        this.createAnimations()
+        this.anims.play(`${this.name}-idle-down`)
+        this.healthBar = new ProgressBar(this, { color: 0x2ecc71, offsetY: -50, interpolateColor: true })
+        this.manaBar = new ProgressBar(this, { color: 0x3498db, offsetY: -45 })
 
-            this.setPipeline("Light2D")
-        }
+        this.setPipeline("Light2D")
     }
 
     reset() {
+        // Effects end before the stats are rebuilt, so their restorations never overwrite fresh values.
+        this.expireStatusEffects()
         this.calculateStats()
         this.setScale(this.baseScale)
 
@@ -188,10 +213,22 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.idle()
         this.updateDepth()
         this.items.forEach((item) => item.syncPosition(this))
-        this.statusEffects.clear()
-        this.conditionsValues.clear()
+        this.canBeTargeted = true
 
         this.target = undefined
+    }
+
+    /**
+     * Single path that ends every status effect on this creature: each one expires (restoring
+     * attributes, releasing listeners and FX) before the collections are emptied.
+     */
+    expireStatusEffects() {
+        for (const effect of [...this.statusEffects]) {
+            effect.expire()
+        }
+
+        this.statusEffects.clear()
+        this.conditions.clear()
     }
 
     refreshStats() {
@@ -227,24 +264,11 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     calculateSpeeds() {
-        this.attackSpeed = this.baseAttackSpeed
-        this.speed = this.baseSpeed
+        Object.assign(this, computeCreatureSpeeds(this))
     }
 
     calculateStats() {
-        this.maxHealth = this.baseMaxHealth
-        this.attackDamage = this.baseAttackDamage
-        this.attackRange = this.baseAttackRange
-        this.abilityPower = this.baseAbilityPower
-        this.maxMana = this.baseMaxMana
-        this.manaPerSecond = this.baseManaPerSecond
-        this.manaPerAttack = this.baseManaPerAttack
-        this.armor = this.baseArmor
-        this.critChance = this.baseCritChance
-        this.critDamageMultiplier = this.baseCritDamageMultiplier
-        this.lifesteal = this.baseLifesteal
-        this.manaOnHit = this.baseManaOnHit
-        this.shield = 0
+        Object.assign(this, computeCreatureStats(this))
         this.calculateSpeeds()
     }
 
@@ -452,16 +476,18 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         let currentFrameCount = startingFrame
         const offsetFrames = totalFramesPerRow - usedFramesPerRow
         const animations: Phaser.Animations.Animation[] = []
+        const manager = this.scene.anims
 
+        // Shared by every copy of this visual: registered once per action and direction.
         for (const direction of directions) {
-            const animation = this.anims.create({
-                key: `${identifier}-${key}-${direction}`,
-                frames: this.anims.generateFrameNumbers(texture, { start: currentFrameCount, end: currentFrameCount + usedFramesPerRow - 1 }),
+            const animation = ensureCreatureAnimation(manager, {
+                key: creatureAnimationKey(identifier, key, direction),
+                frames: manager.generateFrameNumbers(texture, { start: currentFrameCount, end: currentFrameCount + usedFramesPerRow - 1 }),
                 frameRate: usedFramesPerRow + 1,
                 repeat: -1,
             })
             currentFrameCount += usedFramesPerRow + offsetFrames
-            if (animation) animations.push(animation)
+            animations.push(animation)
         }
 
         return animations
@@ -716,7 +742,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
         if (untargetable) {
             this.canBeTargeted = false
-            this.scene.time.delayedCall(untargetable, () => {
+            this.scene.scheduleRoundCall(untargetable, () => {
                 if (this) this.canBeTargeted = true
             })
         }
@@ -889,8 +915,20 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         return this.attackSpeed
     }
 
+    /** Local animation of this sprite, or the shared one registered for its visual. */
+    getAnimation(key: string): Phaser.Animations.Animation | undefined {
+        return this.anims.get(key) ?? (this.scene.anims.exists(key) ? this.scene.anims.get(key) : undefined)
+    }
+
     onAnimationFrame(key: string, executeOnFrame: number, callback: Function, onCleanup?: Function, override?: boolean) {
-        const anim = this.anims.get(key)
+        const anim = this.getAnimation(key)
+        if (!anim) {
+            // A missing animation must not leave the unit stuck mid-attack.
+            console.warn(`Missing creature animation: ${key}`)
+            callback()
+            onCleanup?.()
+            return
+        }
 
         const onUpdate = (animation: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) => {
             if (animation.key !== key) return
@@ -985,6 +1023,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     gainShield(value: number, plot?: { healer: Creature; source: string }) {
+        if (this.isOutOfBattle()) return
+
         this.shield = Phaser.Math.Clamp(this.shield + value, 0, this.maxHealth)
         this.healthBar.setShield(this.shield, this.health, this.maxHealth)
 
@@ -1013,7 +1053,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     heal(value: number, plot?: { healer: Creature; source: string }) {
-        if (!this.active) return
+        if (!this.active || this.isOutOfBattle()) return
 
         const beforeHealingHealth = this.health
         this.health = Math.min(this.maxHealth, this.health + value)
@@ -1029,7 +1069,14 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         }
     }
 
+    /** Between battles no leftover callback may damage, heal or shield a creature. */
+    isOutOfBattle() {
+        return this.scene?.state === "idle"
+    }
+
     takeDamage(damage: number, attacker: Creature, type: DamageType, crit = false, emit = true, source = "Attack") {
+        if (this.isOutOfBattle()) return 0
+
         const incomingDamage = damage
         const resistanceMultiplier = 1 - this.armor / 100
         let finalDamage = type === "true" ? damage : Math.max(0, incomingDamage * resistanceMultiplier)
@@ -1116,7 +1163,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             this.setRotation(-1.571)
         }
 
-        this.statusEffects.clear()
+        this.expireStatusEffects()
         this.stopMoving()
         this.idle()
         this.anims.stop()

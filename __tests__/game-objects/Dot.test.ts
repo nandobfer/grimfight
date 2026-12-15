@@ -104,8 +104,9 @@ describe("Dot pulses inside a long frame", () => {
 
         dot.update(tickRate * 5)
 
-        // Pulse on application plus one per whole period of its lifetime.
-        expect(target.takeDamage).toHaveBeenCalledTimes(1 + 3)
+        // Pulse on application plus one per whole period strictly inside its lifetime: the pulse due at
+        // the very end belongs to an effect that already ended.
+        expect(target.takeDamage).toHaveBeenCalledTimes(3)
         expect(onExpire).toHaveBeenCalledTimes(1)
     })
 })

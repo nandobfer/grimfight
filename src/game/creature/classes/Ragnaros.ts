@@ -10,6 +10,8 @@ import {
     RAGNAROS_LAVA_RETALIATION_FX_DURATION_MS,
     RAGNAROS_LAVA_RETALIATION_RANGE,
 } from "./RagnarosLavaRetaliation"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 interface LavaDrip {
     angle: number
@@ -20,14 +22,16 @@ interface LavaDrip {
 }
 
 export class Ragnaros extends Character {
-    baseAttackSpeed = 0.75
-    baseAttackDamage = 25
-    baseMaxMana = 30
-    baseMaxHealth = 400
-    baseArmor = 10
-    manaLocked = true
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 0.75,
+        baseAttackDamage: 25,
+        baseMaxMana: 30,
+        baseMaxHealth: 400,
+        baseArmor: 10,
+        abilityName: "Retaliação de Lava",
+    }
 
-    abilityName = "Retaliação de Lava"
+    manaLocked = true
 
     private lastLavaRetaliationAt = Number.NEGATIVE_INFINITY
     private lavaGraphic?: Phaser.GameObjects.Graphics
@@ -39,11 +43,11 @@ export class Ragnaros extends Character {
         this.createLavaFx()
     }
 
-    override getAbilityDescription(): string {
+    static override describeAbility(sheet: CharacterSheet): string {
         return `Ragnaros é um colosso flamejante de lava viva, moldado para segurar a linha de frente e punir quem ousa atacá-lo.
 
 Passiva: ao receber dano em combate, Ragnaros cospe lava em um cone na direção do atacante, causando [error.main:${Math.round(
-            calculateRagnarosLavaRetaliationDamage(this.abilityPower)
+            calculateRagnarosLavaRetaliationDamage(sheet.abilityPower)
         )} (80% AP)] de dano de fogo aos inimigos atingidos. Esse efeito tem [primary.main:2 segundos] de recarga.
 
 Cada erupção conta como uma conjuração contra o atacante, ativando Incendiary e outros efeitos que disparam quando Ragnaros conjura.`

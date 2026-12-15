@@ -1,6 +1,5 @@
-import { Creature } from "../../creature/Creature"
-import { FxSprite } from "../../fx/FxSprite"
-import { consumePeriodicTicks } from "../../tools/PeriodicTicks"
+import type { Creature } from "../../creature/Creature"
+import type { FxSprite } from "../../fx/FxSprite"
 import { StatusEffect, StatusEffectParams } from "./StatusEffect"
 
 export interface HotParams extends StatusEffectParams {
@@ -40,11 +39,6 @@ export class Hot extends StatusEffect {
     }
 
     protected override advance(activeDeltaMs: number): void {
-        const { ticks, remainderMs } = consumePeriodicTicks(this.timeSinceLastTick, activeDeltaMs, this.tickRate)
-        this.timeSinceLastTick = remainderMs
-
-        for (let i = 0; i < ticks && this.canPulse; i++) {
-            this.tick()
-        }
+        this.timeSinceLastTick = this.runPulses(this.timeSinceLastTick, activeDeltaMs, this.tickRate, () => this.tick())
     }
 }

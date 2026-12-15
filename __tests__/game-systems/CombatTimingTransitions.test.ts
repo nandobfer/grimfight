@@ -1,9 +1,10 @@
+import { EventEmitter } from "node:events"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { CombatClock } from "../../src/game/systems/CombatClock"
 import { applyPhysicsTimeScale, rescaleFixedStepRemainder } from "../../src/game/systems/PhysicsSpeedTransition"
-import { TweenPauseCompensator } from "../../src/game/systems/TweenPauseCompensator"
+import { TweenClockResync } from "../../src/game/systems/Performance/TweenClockResync"
 import { ArcadeWorldMirror, TweenManagerMirror, type MirrorBody } from "../support/phaserTimingMirrors"
 
 const phaserRoot = join(process.cwd(), "node_modules/phaser/src")
@@ -134,7 +135,9 @@ describe("tweens across a pause", () => {
         const now = () => wall
         const manager = new TweenManagerMirror(now)
         const clock = new CombatClock()
-        const compensator = new TweenPauseCompensator(now)
+        const gameEvents = new EventEmitter()
+        // The scene's own tween clock resync (GRI-23), listening for the game's resume.
+        if (compensate) new TweenClockResync(gameEvents as never, () => manager, now)
         const frame = () => {
             wall += FRAME
             clock.advance(FRAME)
@@ -145,9 +148,8 @@ describe("tweens across a pause", () => {
         const before = { tween: manager.progressMs, clock: clock.nowMs }
 
         // Menu open: Phaser delivers no frames, the wall clock keeps going.
-        if (compensate) compensator.suspend()
         wall += PAUSE_MS
-        if (compensate) compensator.resume(manager)
+        gameEvents.emit("resume")
         frame()
 
         return {
@@ -161,24 +163,20 @@ describe("tweens across a pause", () => {
         expect(Math.abs(tweenGain - clockGain)).toBeLessThanOrEqual(FRAME)
     })
 
-    it("without compensation the tween would consume the paused interval", () => {
+    it("without the resync the tween would consume the paused interval", () => {
         const { tweenGain, clockGain } = scenario(false)
         expect(tweenGain - clockGain).toBeGreaterThan(PAUSE_MS / 2)
     })
 
-    it("keeps tracking when a hidden tab becomes visible while the menu still pauses the game", () => {
+    it("also excludes the hidden-tab interval when the tab becomes visible", () => {
         let wall = 0
-        const compensator = new TweenPauseCompensator(() => wall)
+        const gameEvents = new EventEmitter()
         const manager = { startTime: 0, prevTime: 0 }
+        new TweenClockResync(gameEvents as never, () => manager, () => wall)
 
-        compensator.suspend()
         wall += 100
-        expect(compensator.resume(manager, true)).toBe(100)
-        expect(compensator.isSuspended).toBe(true)
-        wall += 50
-        expect(compensator.resume(manager)).toBe(50)
-        expect(manager).toEqual({ startTime: 150, prevTime: 150 })
-        expect(compensator.isSuspended).toBe(false)
-        expect(compensator.resume(manager)).toBe(0)
+        gameEvents.emit("visible")
+
+        expect(manager).toEqual({ startTime: 100, prevTime: 100 })
     })
 })

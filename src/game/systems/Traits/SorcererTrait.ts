@@ -28,7 +28,7 @@ export class SorcererTrait extends Trait {
         }
 
         const castHandler = () => {
-            character.scene?.time.delayedCall(500, () => {
+            character.scene?.scheduleRoundCall(500, () => {
                 character.castAbility(values.apMultiplier)
             })
         }

@@ -55,6 +55,12 @@ class StubBase extends EventEmitter {
         if (scene && typeof scene === "object") (this as AnyRecord).scene = scene
         return permissive(this)
     }
+
+    /** Phaser's `off(event)` without a listener removes every listener of that event. */
+    override off(event: string | symbol, listener?: (...args: unknown[]) => void): this {
+        if (!listener) return this.removeAllListeners(event)
+        return super.off(event, listener)
+    }
 }
 
 class StubSprite extends StubBase {
@@ -101,6 +107,9 @@ class StubSprite extends StubBase {
     }
     setVelocity(x: number, y: number) {
         this.body.velocity = { x, y }
+        return this
+    }
+    clearFX() {
         return this
     }
     destroy() {
@@ -170,6 +179,11 @@ const knownMembers: Record<string, unknown> = {
         Vector2: StubVector2,
         Between: (min: number, max: number) => Math.round(between(min, max)),
         FloatBetween: between,
+        Linear: (from: number, to: number, amount: number) => from + (to - from) * amount,
+        RND: {
+            pick: <T>(array: T[]) => array[0],
+            weightedPick: <T>(array: T[]) => array[0],
+        },
         Clamp: (value: number, min: number, max: number) => Math.max(min, Math.min(max, value)),
         RadToDeg: (value: number) => (value * 180) / Math.PI,
         DegToRad: (value: number) => (value * Math.PI) / 180,

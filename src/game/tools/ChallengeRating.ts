@@ -1,5 +1,4 @@
 // src/game/balance/CR.ts
-import { Game } from "../scenes/Game"
 import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 
 export type StatsLike = {
@@ -66,13 +65,14 @@ function buildParams(): CRParams {
     return params
 }
 
-export function getCR(_scene: Game): CRParams {
-  if (!CACHE) CACHE = buildParams()
-  return CACHE
+export function getCR(): CRParams {
+    if (!CACHE) CACHE = buildParams()
+    return CACHE
 }
 
-export function computeCR(stats: StatsLike, scene: Game): number {
-  const params = getCR(scene)
-  const raw = rawCR(stats, params)
-  return Math.max(0.1, raw * params.scale)
+/** Challenge rating from base stats only: works for live monsters and for lightweight definitions. */
+export function computeCR(stats: StatsLike): number {
+    const params = getCR()
+    const raw = rawCR(stats, params)
+    return Math.max(0.1, raw * params.scale)
 }

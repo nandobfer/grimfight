@@ -1,17 +1,19 @@
 import { Game } from "../../scenes/Game"
 import { RagnarokMonster } from "./RagnarokMonster"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
 
 export class EvilFanatic extends RagnarokMonster {
-    baseMaxHealth = 5000
-    baseAttackDamage = 50
-    baseAttackSpeed = 1
-    baseMaxMana = 100
-    baseScale: number = 0.4
+    static override readonly profile: CreatureProfileOverrides = {
+        baseMaxHealth: 5000,
+        baseAttackDamage: 50,
+        baseAttackSpeed: 1,
+        baseMaxMana: 100,
+        baseScale: 0.4,
+    }
 
     constructor(scene: Game) {
         super(scene, "evil_fanatic")
         this.preferredPosition = "front"
-        this.challengeRating = this.calculateCR()
 
         this.setSize(this.width / 2, this.height / 2)
     }

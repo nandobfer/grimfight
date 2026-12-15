@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { TweenPauseCompensator } from "../../src/game/systems/TweenPauseCompensator"
 import { ArcadeWorldMirror, TweenManagerMirror } from "../support/phaserTimingMirrors"
 import { FakeEmitter, FakeGroup, FakeScene } from "../support/fakePhaser"
 
@@ -55,6 +54,11 @@ class FakeUnit extends FakeEmitter {
     }
     get totalDamage() {
         return this.damageTaken.reduce((sum, hit) => sum + hit.value, 0)
+    }
+    /** Mirrors Creature.expireStatusEffects, called by every battle ending. */
+    expireStatusEffects() {
+        for (const effect of [...this.statusEffects]) (effect as { expire?: () => void }).expire?.()
+        this.statusEffects.clear()
     }
 }
 
@@ -132,6 +136,7 @@ function createGame(scene: FakeScene, enemies: FakeGroup, outcome: "victory" | "
         augments: new Map(),
         isWiped: () => outcome === "defeat",
         reset: vi.fn(),
+        getChildren: () => [],
         grantFloorReward: vi.fn(),
         grantDefeatConsolation: vi.fn(),
     }
@@ -363,23 +368,23 @@ function createSceneGame() {
     const sys = { events: new FakeEmitter() }
     const phaserGame = new FakePhaserGame()
     const hud = { update: vi.fn() }
-    // Wall clock shared by the tween manager and the pause compensator (Date.now in the game).
-    let wall = 1_000_000
-    const now = () => wall
+    // Wall clock (Date.now, faked by the suite) shared by the tween manager and TweenClockResync.
+    const advanceWall = (ms: number) => vi.setSystemTime(Date.now() + ms)
     const world = new ArcadeWorldMirror()
-    const tweens = new TweenManagerMirror(now)
+    const tweens = new TweenManagerMirror()
     Object.assign(game, {
         sys,
         game: phaserGame,
         battleTimerHud: hud,
-        tweenPauseCompensator: new TweenPauseCompensator(now),
         physics: { ...scene.physics, world },
         tweens,
     })
-    ;(game as unknown as { installCombatClock(): void }).installCombatClock()
+    const wiring = game as unknown as { installCombatClock(): void; installTweenClockResync(): void }
+    wiring.installCombatClock()
+    wiring.installTweenClockResync()
 
     const frame = (raw: number) => {
-        wall += raw
+        advanceWall(raw)
         if (phaserGame.isPaused) return
         sys.events.emit("preupdate", 0, raw)
         scene.time.advance(raw * scene.time.timeScale)
@@ -388,9 +393,7 @@ function createSceneGame() {
         scene.events.emit("update", scene.time.now, raw)
         game.update(0, raw)
     }
-    const wait = (wallMs: number) => {
-        wall += wallMs
-    }
+    const wait = (wallMs: number) => advanceWall(wallMs)
 
     return { scene, game, enemies, sys, phaserGame, hud, world, tweens, frame, wait }
 }
@@ -398,7 +401,12 @@ function createSceneGame() {
 // The full sequence through real creatures, CreatureGroup.preUpdate, a real dash and the real death
 // path lives in __tests__/game-scene/CombatSpeedSceneFlow.test.ts.
 describe("Game combat clock wiring", () => {
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ["Date"] })
+        vi.setSystemTime(1_000_000)
+    })
     afterEach(() => {
+        vi.useRealTimers()
         EventBus.removeAllListeners("game-speed")
     })
     it("applies a new physics scale only at the next frame boundary, keeping the pending step in simulated time", () => {
@@ -435,14 +443,14 @@ describe("Game combat clock wiring", () => {
     it("removes the clock and pause listeners when the scene shuts down", () => {
         const { sys, phaserGame } = createSceneGame()
         expect(sys.events.listenerCount("preupdate")).toBe(1)
-        expect(phaserGame.events.listenerCount("pause")).toBe(1)
+        expect(phaserGame.events.listenerCount("resume")).toBe(1)
 
         sys.events.emit("shutdown")
 
         expect(sys.events.listenerCount("preupdate")).toBe(0)
         expect(sys.events.listenerCount("destroy")).toBe(0)
-        expect(phaserGame.events.listenerCount("pause")).toBe(0)
         expect(phaserGame.events.listenerCount("resume")).toBe(0)
+        expect(phaserGame.events.listenerCount("visible")).toBe(0)
     })
 })
 

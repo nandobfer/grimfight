@@ -1,5 +1,4 @@
 import type { DamageType } from "../../ui/DamageNumbers"
-import { consumePeriodicTicks } from "../../tools/PeriodicTicks"
 import { calculateRemainingDotDamage } from "./DotDamage"
 import { StatusEffect, type StatusEffectParams } from "./StatusEffect"
 
@@ -50,12 +49,7 @@ export class Dot extends StatusEffect {
     }
 
     protected override advance(activeDeltaMs: number): void {
-        const { ticks, remainderMs } = consumePeriodicTicks(this.timeSinceLastTick, activeDeltaMs, this.tickRate)
-        this.timeSinceLastTick = remainderMs
-
         // A pulse can end the effect (lethal tick -> died -> expire); later pulses of the frame are dropped.
-        for (let i = 0; i < ticks && this.canPulse; i++) {
-            this.tick()
-        }
+        this.timeSinceLastTick = this.runPulses(this.timeSinceLastTick, activeDeltaMs, this.tickRate, () => this.tick())
     }
 }
