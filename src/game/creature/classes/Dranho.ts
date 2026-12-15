@@ -106,7 +106,9 @@ export class Dranho extends Character {
         this.lastUpdateTime = time
         this.lastUpdateDelta = delta
 
-        if (this.scene.state === "idle" || !this.active || this.health <= 0) {
+        // Creature.update searches a new enemy without passing through withTargetUpdate
+        // when the target was cleared between frames, so the channel ends here too.
+        if (this.scene.state === "idle" || !this.active || this.health <= 0 || !isDranhoChannelTargetValid(this.target)) {
             this.cleanupChannel()
         }
 
