@@ -161,6 +161,7 @@ function makeUnit(scene: Scene, options: { id: string; name?: string; level?: nu
         refreshStats: vi.fn(),
         onPlacementChange: vi.fn(),
         cancelPendingDrag: vi.fn(),
+        resetMouseEvents: vi.fn(),
         disableInteractive: vi.fn(),
         setInteractive: vi.fn(),
         getDto(): CharacterDto {
@@ -342,6 +343,74 @@ describe("entering from the bench onto an occupied cell", () => {
 
         expect(team.maxBoardWith({ adding: incoming as never, removing: top as never })).toBe(calculateMaxCharactersInBoard(1))
         expect(team.maxBoardWith({ adding: incoming as never })).toBe(calculateMaxCharactersInBoard(3))
+    })
+})
+
+describe("ending a drag that started in the bench", () => {
+    function ghostSetup() {
+        const { scene, team } = setup()
+        const sword = item("sword")
+        const occupant = addToBoard(team, makeUnit(scene, { id: "occupant", cell: 0, items: [sword] }))
+        team.bench.characters = [dtoFor("incoming")]
+        team.bench.save()
+        scene.saveProgress()
+        const ghost = makeUnit(scene, { id: "incoming" })
+        const occupiedCell = { plan: { kind: "benchOccupant" as const, cell: cells[0] }, occupant: occupant as never }
+        const before = { gold: scene.playerGold, ...persisted(scene) }
+        return { scene, team, sword, occupant, ghost, occupiedCell, before }
+    }
+
+    const cellCenter = (cell: (typeof cells)[number]) => cellToCenter(geometry, cell)
+
+    it("a cancel over the merchant sells nothing: gold, bench and board stay as persisted", () => {
+        const { scene, team, ghost, before } = ghostSetup()
+        const plan = vi.fn()
+
+        const outcome = team.settleBenchGhost(ghost as never, { cancelled: true, overShopkeeper: () => true, plan, cellCenter })
+
+        expect(outcome).toBe("cancelled")
+        expect(plan).not.toHaveBeenCalled()
+        expect(scene.playerGold).toBe(before.gold)
+        expect(persisted(scene)).toEqual({ board: before.board, bench: before.bench, bag: before.bag })
+        expect(ghost.scene).toBeUndefined()
+    })
+
+    it("a cancel over an occupied cell neither enters nor swaps", () => {
+        const { scene, team, sword, occupant, ghost, occupiedCell, before } = ghostSetup()
+
+        const outcome = team.settleBenchGhost(ghost as never, {
+            cancelled: true,
+            overShopkeeper: () => false,
+            plan: () => occupiedCell,
+            cellCenter,
+        })
+
+        expect(outcome).toBe("cancelled")
+        expect(team.getChildren().map((unit) => unit.id)).toEqual(["occupant"])
+        expect(occupant.items.has(sword)).toBe(true)
+        expect(scene.playerGold).toBe(before.gold)
+        expect(persisted(scene)).toEqual({ board: before.board, bench: before.bench, bag: before.bag })
+        expect(ghost.scene).toBeUndefined()
+    })
+
+    it("a voluntary release still sells over the merchant and swaps over an occupied cell", () => {
+        const selling = ghostSetup()
+        expect(
+            selling.team.settleBenchGhost(selling.ghost as never, { cancelled: false, overShopkeeper: () => true, plan: vi.fn(), cellCenter })
+        ).toBe("sold")
+        expect(selling.scene.playerGold).toBeGreaterThan(selling.before.gold)
+        expect(persisted(selling.scene).bench).toEqual([])
+
+        const swapping = ghostSetup()
+        expect(
+            swapping.team.settleBenchGhost(swapping.ghost as never, {
+                cancelled: false,
+                overShopkeeper: () => false,
+                plan: () => swapping.occupiedCell,
+                cellCenter,
+            })
+        ).toBe("entered")
+        expect(swapping.team.getChildren().map((unit) => unit.id)).toEqual(["incoming"])
     })
 })
 

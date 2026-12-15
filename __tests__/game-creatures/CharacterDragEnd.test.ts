@@ -55,6 +55,23 @@ describe("drag end outcome", () => {
         expect(host).toContain("returnToBoard: () => this.returnToBoardPosition()")
     })
 
+    it("the bench drag bridge reports cancel events as cancelled, never as a release", () => {
+        // React is not rendered in this repo's tests, so the bridge contract is read from source.
+        const source = readFileSync(join(process.cwd(), "src/ui/CharacterStoreDrawer/BenchItem.tsx"), "utf8")
+
+        expect(source).toContain("finish(ev.clientX, ev.clientY, isCancelEventType(ev.type))")
+        expect(source).toContain("finish(t.clientX, t.clientY, isCancelEventType(ev.type))")
+        expect(source).toContain('window.addEventListener("pointercancel", onPointerUp')
+        expect(source).toContain('window.addEventListener("touchcancel", onTouchEnd')
+        expect(source).toContain("() => finish(clientX, clientY, true)")
+        expect(source).toContain("const payload: UiDragEndPayload = { clientX: cx, clientY: cy, cancelled }")
+        expect(isCancelEventType("touchcancel")).toBe(true)
+        expect(isCancelEventType("touchend")).toBe(false)
+
+        const game = readFileSync(join(process.cwd(), "src/game/scenes/Game.ts"), "utf8")
+        expect(game).toContain("cancelled: Boolean(cancelled)")
+    })
+
     it("stores in the bench only on a real release inside the bench area", () => {
         expect(benchBridgeEvent({ inside: true })).toBe("bench-drop")
         expect(benchBridgeEvent({ inside: true, cancelled: true })).toBe("bench-cancel")

@@ -10,6 +10,7 @@ import { PlayerTeam } from "../creature/character/PlayerTeam"
 import { Character, CharacterDto } from "../creature/character/Character"
 import { toBenchDto } from "../creature/character/BenchDto"
 import { hydrateOrDiscard } from "../creature/character/CharacterHydration"
+import type { UiDragEndPayload } from "../creature/character/DragEnd"
 import { RNG } from "../tools/RNG"
 import { DamageType } from "../ui/DamageNumbers"
 import { ColdHit } from "../fx/ColdHit"
@@ -99,7 +100,7 @@ export class Game extends Scene {
     private onUnpause?: () => void
     private onUiDragStart?: (payload: { dto: CharacterDto; clientX: number; clientY: number }) => void
     private onUiDragMove?: ({ clientX, clientY }: { clientX: number; clientY: number }) => void
-    private onUiDragEnd?: ({ clientX, clientY }: { clientX: number; clientY: number }) => void
+    private onUiDragEnd?: (payload: UiDragEndPayload) => void
 
     private onPhDragStart?: ({ id }: { id: string }) => void
     private onBenchHoverEnter?: ({ id }: { id: string }) => void
@@ -339,7 +340,7 @@ export class Game extends Scene {
         }
         EventBus.on("ui-drag-move", this.onUiDragMove)
 
-        this.onUiDragEnd = ({ clientX, clientY }: { clientX: number; clientY: number }) => {
+        this.onUiDragEnd = ({ clientX, clientY, cancelled }: UiDragEndPayload) => {
             if (this.sceneBindingsDisposed || !this.hasLivePlayerTeam()) return
             if (!this.uiGhost) return
             const ghost = this.uiGhost
@@ -352,30 +353,14 @@ export class Game extends Scene {
             this.shopkeeper.onCharacterDragGlow(false)
             this.shopkeeper.hideCharacterCost()
 
-            const bench = this.playerTeam.bench
-            const shopkeeperBounds = this.shopkeeper.getBounds()
-            if (shopkeeperBounds.contains(x, y)) {
-                // The ghost is a bench unit: sell the bench entry, never the ghost itself.
-                bench.sell(ghost.id)
-                this.playerTeam.discardCharacter(ghost)
-                return
-            }
-
-            const stillStored = Boolean(bench.getCharacter(ghost.id)) && !this.playerTeam.getById(ghost.id)
-            // Cell and capacity of the resulting composition are validated before anything changes.
-            const drop = this.grid.planCharacterDrop(ghost, x, y, true)
-            if (this.state !== "idle" || !stillStored || drop.plan.kind === "reject") {
-                this.playerTeam.discardCharacter(ghost) // cancel: nothing on the board changes
-                return
-            }
-
-            if (ghost.body) ghost.body.enable = true
-            ghost.resetMouseEvents()
-            // One operation: on failure the occupant stays with its items and the bench is untouched.
-            const occupant = drop.plan.kind === "benchOccupant" ? drop.occupant : undefined
-            if (this.playerTeam.enterFromBench(ghost, this.grid.cellToCenter(drop.plan.cell.col, drop.plan.cell.row), occupant)) {
-                this.grid.updateCharacterCount()
-            }
+            // A cancelled gesture only discards the ghost, before any destination is evaluated.
+            const outcome = this.playerTeam.settleBenchGhost(ghost, {
+                cancelled: Boolean(cancelled),
+                overShopkeeper: () => this.shopkeeper.getBounds().contains(x, y),
+                plan: () => this.grid.planCharacterDrop(ghost, x, y, true),
+                cellCenter: (cell) => this.grid.cellToCenter(cell.col, cell.row),
+            })
+            if (outcome === "entered") this.grid.updateCharacterCount()
         }
         EventBus.on("ui-drag-end", this.onUiDragEnd)
     }

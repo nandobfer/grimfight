@@ -10,6 +10,13 @@ export interface DragEndPayload {
     cancelled?: boolean
 }
 
+/** End of a bench (UI) drag; `cancelled` means the gesture was not a voluntary release. */
+export interface UiDragEndPayload {
+    clientX: number
+    clientY: number
+    cancelled?: boolean
+}
+
 /** True only for event types that explicitly mean "cancelled". */
 export function isCancelEventType(type?: string): boolean {
     return Boolean(type && CANCEL_EVENT_TYPES.has(type))

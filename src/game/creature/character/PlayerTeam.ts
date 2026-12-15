@@ -7,7 +7,7 @@ import { EventBus } from "../../tools/EventBus"
 import { CreatureGroup } from "../CreatureGroup"
 import { Bench } from "./Bench"
 import { toBenchDto } from "./BenchDto"
-import { BoardPoint, cellKey, cellToCenter, confirmedCell, findOpenCell, normalizePlacements } from "./BoardPlacement"
+import { BoardCell, BoardPoint, cellKey, cellToCenter, confirmedCell, DropPlan, findOpenCell, normalizePlacements } from "./BoardPlacement"
 import { calculateMaxCharactersInBoard } from "./boardLimit"
 import { Character } from "./Character"
 import { CharacterStore } from "./CharacterStore"
@@ -372,6 +372,46 @@ export class PlayerTeam extends CreatureGroup {
         this.bench.remove(character.id)
         if (occupant) this.storeInBench(occupant)
         return true
+    }
+
+    /**
+     * Settles the end of a bench (UI) drag. A cancelled gesture is resolved first and only
+     * discards the ghost: no sale, no entry, no swap, whatever lies under the pointer.
+     * Destinations are evaluated lazily, only for a voluntary release.
+     */
+    settleBenchGhost(
+        ghost: Character,
+        drop: {
+            cancelled: boolean
+            overShopkeeper: () => boolean
+            plan: () => { plan: DropPlan; occupant?: Character }
+            cellCenter: (cell: BoardCell) => BoardPoint
+        }
+    ): "cancelled" | "sold" | "discarded" | "entered" {
+        if (drop.cancelled) {
+            this.discardCharacter(ghost)
+            return "cancelled"
+        }
+
+        if (drop.overShopkeeper()) {
+            // The ghost is a bench unit: sell the bench entry, never the ghost itself.
+            this.bench.sell(ghost.id)
+            this.discardCharacter(ghost)
+            return "sold"
+        }
+
+        const stillStored = Boolean(this.bench.getCharacter(ghost.id)) && !this.getById(ghost.id)
+        // Cell and capacity of the resulting composition are validated before anything changes.
+        const { plan, occupant } = drop.plan()
+        if (this.scene.state !== "idle" || !stillStored || plan.kind === "reject") {
+            this.discardCharacter(ghost)
+            return "discarded"
+        }
+
+        if (ghost.body) ghost.body.enable = true
+        ghost.resetMouseEvents()
+        const entered = this.enterFromBench(ghost, drop.cellCenter(plan.cell), plan.kind === "benchOccupant" ? occupant : undefined)
+        return entered ? "entered" : "discarded"
     }
 
     /** Removes a failed entering unit and re-persists the restored board, never throwing. */
