@@ -163,6 +163,9 @@ export class Slime extends Monster {
      * split is refused (generation limit, clone cap or size) it only heals.
      */
     override castAbility(): boolean {
+        // a lethal hit can still fill the mana of the victim (on-hit mana comes after the damage)
+        if (!this.active) return false
+
         const decision = this.evaluateSplit(this.baseScale + slimeGrowthScalePerCast)
 
         if (decision?.allowed) this.grow()
@@ -180,7 +183,7 @@ export class Slime extends Monster {
 
     /** Single gate for every split, evaluated before any clone is created; undefined when the Slime cannot split right now. */
     private evaluateSplit(scaleAtSplit: number): SlimeSplitDecision | undefined {
-        if (this.isSplitting || !this.team) return undefined
+        if (this.isSplitting || !this.team || !this.active || this.scene.state !== "fighting") return undefined
 
         return evaluateSlimeSplit({
             generation: this.splitGeneration,

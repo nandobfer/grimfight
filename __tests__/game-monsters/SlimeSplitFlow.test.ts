@@ -181,6 +181,59 @@ describe("Slime split limit (real Slime)", () => {
         expect(arena.activeClones().length).toBe(SLIME_MAX_ACTIVE_SPLIT_CLONES)
     })
 
+    it("damage splits compete for the same active clone cap: refused while full, allowed again once a slot frees up", () => {
+        const arena = createArena()
+        fillCloneCap(arena)
+
+        const eligible = findEligible(arena)
+        expect(eligible).toBeDefined()
+        const members = arena.enemyTeam.getChildren().length
+        const delayedCall = vi.spyOn(arena.scene.time, "delayedCall")
+
+        arena.crossThreshold(eligible!)
+
+        expect(arena.enemyTeam.getChildren().length).toBe(members)
+        expect(delayedCall).not.toHaveBeenCalled()
+        expect(eligible!.canBeTargeted).toBe(true)
+
+        const freed = arena.activeClones().find((clone) => clone !== eligible)!
+        freed.takeDamage(freed.health * 10, arena.striker, "true")
+        expect(freed.active).toBe(false)
+        expect(arena.activeClones().length).toBe(SLIME_MAX_ACTIVE_SPLIT_CLONES - 1)
+
+        arena.crossThreshold(eligible!)
+
+        expect(arena.enemyTeam.getChildren().length).toBe(members + 1)
+        expect(delayedCall).toHaveBeenCalled()
+        expect(arena.activeClones().length).toBe(SLIME_MAX_ACTIVE_SPLIT_CLONES)
+    })
+
+    it("a lethal basic attack that fills the victim's mana at the cap does not revive it nor spawn a clone", () => {
+        const arena = createArena()
+        fillCloneCap(arena)
+
+        const victim = arena.activeClones().find((clone) => clone.splitGeneration < SLIME_MAX_SPLIT_GENERATIONS)
+        expect(victim).toBeDefined()
+        expect(victim!.manaOnHit).toBeGreaterThan(0)
+        victim!.mana = victim!.maxMana - victim!.manaOnHit
+        victim!.health = 1
+        const members = arena.enemyTeam.getChildren().length
+        const kills: unknown[] = []
+        arena.striker.on("kill", (killed: unknown) => kills.push(killed))
+        const casts = vi.fn()
+        victim!.on("cast", casts)
+
+        arena.striker.onAttackLand("true", victim)
+        arena.settle()
+
+        expect(victim!.active).toBe(false)
+        expect(victim!.health).toBeLessThanOrEqual(0)
+        expect(arena.enemyTeam.getChildren().length).toBe(members)
+        expect(arena.activeClones().length).toBe(SLIME_MAX_ACTIVE_SPLIT_CLONES - 1)
+        expect(casts).not.toHaveBeenCalled()
+        expect(kills).toEqual([victim])
+    })
+
     it("a refused split leaves the parent untouched and creates nothing", () => {
         const arena = createArena()
         const root = arena.addSlime()
@@ -293,6 +346,19 @@ describe("Slime split limit (real Slime)", () => {
         expect(arena.clones()).toHaveLength(1)
     })
 })
+
+/** Several lineages cast until the shared active clone cap is reached. */
+function fillCloneCap(arena: ReturnType<typeof createArena>) {
+    const lineages = Math.ceil(SLIME_MAX_ACTIVE_SPLIT_CLONES / maxSplitClonesPerLineage()) + 2
+    for (let i = 0; i < lineages; i++) arena.addSlime()
+    for (let i = 0; i < SLIME_MAX_SPLIT_GENERATIONS * 4 && arena.activeClones().length < SLIME_MAX_ACTIVE_SPLIT_CLONES; i++) arena.castAll()
+    expect(arena.activeClones().length).toBe(SLIME_MAX_ACTIVE_SPLIT_CLONES)
+}
+
+/** An active Slime that only the clone cap keeps from splitting by damage. */
+function findEligible(arena: ReturnType<typeof createArena>) {
+    return arena.slimes().find((slime) => slime.active && slime.canBeTargeted && slime.splitGeneration < SLIME_MAX_SPLIT_GENERATIONS && slime.scale * 64 > 16)
+}
 
 function crossAndSettle(arena: ReturnType<typeof createArena>, slime: Slime) {
     arena.crossThreshold(slime)
