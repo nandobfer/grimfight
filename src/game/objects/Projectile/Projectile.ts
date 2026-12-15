@@ -77,8 +77,9 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         EventBus.once("gamestate", this.onGameState)
 
         // Every resource a projectile can hold is released through one idempotent path.
+        // Group membership (projectiles / perRoundFx) is not removed here: Phaser groups drop
+        // members on their own destroy event, and removing during `Group.clear` would skip siblings.
         this.lifecycle.track(() => EventBus.off("gamestate", this.onGameState))
-        this.lifecycle.track(() => scene?.projectiles?.remove(this))
         this.lifecycle.track(() => this.releaseColliders())
         this.lifecycle.track(() => this.releaseLight())
         this.lifecycle.track(() => this.stopFade())
@@ -178,7 +179,9 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         this.releaseColliders()
         this.releaseLight()
         this.setActive(false)
+        // Out of the interceptable projectiles, but still owned by the floor cleanup while it fades.
         this.scene?.projectiles?.remove(this)
+        this.scene?.perRoundFx?.add(this)
 
         this.fadeTween = this.scene?.tweens.add({
             targets: this,

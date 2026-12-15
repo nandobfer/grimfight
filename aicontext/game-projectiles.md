@@ -7,17 +7,17 @@ A classe base `Projectile` estende Arcade Sprite e ignora a gravidade. Ela asseg
 
 O ciclo de vida é centralizado em `ProjectileLifecycle` (sem Phaser, com agendador injetado — na cena, `scene.time`):
 
-*   **Descarte único:** colliders, overlaps, listener de `gamestate` no EventBus, saída de `scene.projectiles`, luz (listener de `update`, tween e `removeLight`) e o tween de fade são registrados como disposers. `destroy` é idempotente: o primeiro chamado executa cada disposer uma vez e remove os timers; chamadas seguintes não fazem nada.
+*   **Descarte único:** colliders, overlaps, listener de `gamestate` no EventBus, luz (listener de `update`, tween e `removeLight`) e o tween de fade são registrados como disposers. `destroy` é idempotente: o primeiro chamado executa cada disposer uma vez e remove os timers; chamadas seguintes não fazem nada. A saída dos grupos (`scene.projectiles`, `scene.perRoundFx`) fica com o próprio Phaser, que remove o membro no evento de destroy; remover manualmente durante `Group.clear` pularia membros vizinhos.
 *   **Lançamento comum:** todo disparo passa por `fireAtAngle(angle, startX?, startY?)`; `fire(target)` apenas calcula o ângulo. Ricochetes (`HolyShield`, `LightningBolt.nextFire`), rajadas (Volley of arrows da Laherce) e `PoisonBubble` usam o mesmo caminho. Um projétil já descartado não decola de novo, e um lançamento fora do estado `fighting` descarta o projétil, então disparos atrasados por `delayedCall` não atravessam para a rodada seguinte.
 *   **Limite de voo de segurança:** cada perna de voo arma um único timer cuja duração deriva da diagonal da câmera, de uma folga e da velocidade no momento do disparo (`projectileFlightLimitMs`). Rearmar substitui o timer anterior. Ao expirar, o projétil é destruído mesmo com o combate em andamento; isso cobre tiros desviados ou presos em efeitos de puxão.
 *   **Acertos:** o overlap só resolve dano enquanto o projétil está vivo, ativo e a cena está em `fighting`.
-*   **Fim de rodada:** qualquer mudança de `gamestate` destrói os projéteis vivos; `clearFloor` também esvazia `scene.projectiles`.
+*   **Fim de rodada:** qualquer mudança de `gamestate` destrói os projéteis vivos; `clearFloor` (troca de floor e reset do jogo, que não muda `gamestate`) destrói o que estiver em `scene.projectiles` e em `scene.perRoundFx`.
 
 ### Wall Policy
 O collider de parede age uma única vez por projétil. A política vem de `destroyOnWallHit` (`resolveWallPolicy`):
 
 *   **destroy:** FX de impacto e destruição imediata. É o caso de `IceShard` (estilhaça), magias, ricochetes e perfurantes que terminam na parede (`EarthDrill`, tiro grande do Reno, `DarkCleave`).
-*   **stick:** `Arrow` e `SoulKnife` ficam cravados: FX de impacto, velocidade zerada, body desligado, overlaps e luz descartados, objeto inativo e fora de `scene.projectiles` (escudo da Edno e buraco negro do Robilton o ignoram). Um fade curto acompanha a permanência e o timer de permanência destrói o objeto.
+*   **stick:** `Arrow` e `SoulKnife` ficam cravados: FX de impacto, velocidade zerada, body desligado, overlaps e luz descartados, objeto inativo e movido de `scene.projectiles` para `scene.perRoundFx` (escudo da Edno e buraco negro do Robilton o ignoram, e a limpeza do floor ainda o descarta durante o fade). Um fade curto acompanha a permanência e o timer de permanência destrói o objeto.
 
 Perfurações e ricochetes são preservados: quem perfura sobrescreve `onHit` sem destruir; quem ricocheteia relança pelo caminho comum.
 

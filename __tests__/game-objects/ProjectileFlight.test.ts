@@ -117,10 +117,45 @@ vi.mock("../../src/game/ui/DamageNumbers", () => ({}))
 vi.mock("../../src/game/fx/FxSprite", () => ({}))
 vi.mock("../../src/game/fx/visual/EffectVisualRegistry", () => ({ EffectVisualRegistry: { get: () => undefined } }))
 vi.mock("../../src/game/objects/StatusEffect/Dot", () => ({ Dot: class {} }))
+vi.mock("../../src/game/creature/character/Character", async () => {
+    const { EventEmitter: NodeEmitter } = await import("node:events")
+
+    // Minimal combat surface used by Archer and the arrows it fires.
+    class Character extends NodeEmitter {
+        x = 0
+        y = 0
+        active = true
+        casting = false
+        attackDamage = 40
+        abilityPower = 0
+        target?: { x: number; y: number }
+        enemyTeam: unknown
+        constructor(
+            public scene: unknown,
+            public name: string,
+            public id: string
+        ) {
+            super()
+        }
+        getEnemyTeam() {
+            return this.enemyTeam
+        }
+        calculateDamage(value: number) {
+            return { value, crit: false }
+        }
+        onAttackLand() {}
+        onHit() {}
+        extractAnimationsFromSpritesheet() {}
+    }
+
+    return { Character }
+})
 
 import type { Creature } from "../../src/game/creature/Creature"
-import { laherceVolleyAngles } from "../../src/game/creature/classes/LaherceVolley"
+import { Archer } from "../../src/game/creature/classes/Archer"
+import { LAHERCE_VOLLEY_ARROWS, LAHERCE_VOLLEY_DAMAGE_RATIO } from "../../src/game/creature/classes/LaherceVolley"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
+import { EarthDrill } from "../../src/game/objects/Projectile/EarthDrill"
 import { HolyShield } from "../../src/game/objects/Projectile/HolyShield"
 import { IceShard } from "../../src/game/objects/Projectile/IceShard"
 import { LightningBolt } from "../../src/game/objects/Projectile/Lightningbolt"
@@ -139,6 +174,47 @@ interface ColliderRecord {
     destroyed: boolean
 }
 
+type Member = EventEmitter & { destroy(): void }
+
+/** Mirrors Phaser's Group: members leave on their own destroy, and clear iterates by index. */
+class FakeGroup {
+    entries: Member[] = []
+    private readonly listeners = new Map<Member, () => void>()
+
+    get size() {
+        return this.entries.length
+    }
+
+    add(member: Member) {
+        if (this.entries.includes(member)) return this
+        this.entries.push(member)
+        const listener = () => this.remove(member)
+        this.listeners.set(member, listener)
+        member.once("destroy", listener)
+        return this
+    }
+
+    remove(member: Member) {
+        const listener = this.listeners.get(member)
+        if (listener) member.off("destroy", listener)
+        this.listeners.delete(member)
+        this.entries = this.entries.filter((entry) => entry !== member)
+        return this
+    }
+
+    clear(_removeFromScene: boolean, destroyChild: boolean) {
+        for (let index = 0; index < this.entries.length; index++) {
+            const member = this.entries[index]
+            const listener = this.listeners.get(member)
+            if (listener) member.off("destroy", listener)
+            if (destroyChild) member.destroy()
+        }
+        this.entries = []
+        this.listeners.clear()
+        return this
+    }
+}
+
 function makeScene() {
     let now = 0
     const timers = new Set<{ at: number; callback: () => void }>()
@@ -146,7 +222,8 @@ function makeScene() {
     const lights = new Set<object>()
     const tweens = new Set<object>()
     const updateHandlers = new Set<() => void>()
-    const projectiles = new Set<unknown>()
+    const projectiles = new FakeGroup()
+    const perRoundFx = new FakeGroup()
 
     const register = (kind: ColliderRecord["kind"], object: unknown, callback: Callback) => {
         const record: ColliderRecord = { kind, object, callback, destroyed: false }
@@ -177,9 +254,13 @@ function makeScene() {
                 velocity.y = Math.sin(angle) * speed
             },
         },
-        projectiles: {
-            add: (object: unknown) => projectiles.add(object),
-            remove: (object: unknown) => projectiles.delete(object),
+        projectiles,
+        perRoundFx,
+        textures: { exists: () => true },
+        /** Same cleanup as `Game.clearFloor`, used by floor change and game reset. */
+        clearFloor() {
+            perRoundFx.clear(true, true)
+            projectiles.clear(true, true)
         },
         walls: {},
         cameras: { main: { width: 1024, height: 768 } },
@@ -223,6 +304,7 @@ function makeScene() {
         tweens: tweens.size,
         updateHandlers: updateHandlers.size,
         projectiles: projectiles.size,
+        perRoundFx: perRoundFx.size,
         gamestateListeners: EventBus.listenerCount("gamestate"),
     })
 
@@ -233,14 +315,14 @@ function makeScene() {
     return { scene, advance, live, recordsOf, hit, hitWall, timers }
 }
 
-const clean = { timers: 0, colliders: 0, lights: 0, tweens: 0, updateHandlers: 0, projectiles: 0, gamestateListeners: 0 }
+const clean = { timers: 0, colliders: 0, lights: 0, tweens: 0, updateHandlers: 0, projectiles: 0, perRoundFx: 0, gamestateListeners: 0 }
 
 function makeEnemy(x: number, y = 0) {
     return Object.assign(new EventEmitter(), { x, y, active: true, takeDamage: vi.fn(() => 1) })
 }
 
 function makeOwner(scene: unknown, enemies: ReturnType<typeof makeEnemy>[] = []) {
-    return {
+    return Object.assign(new EventEmitter(), {
         x: 0,
         y: 0,
         scene,
@@ -252,7 +334,7 @@ function makeOwner(scene: unknown, enemies: ReturnType<typeof makeEnemy>[] = [])
         onHit: vi.fn(),
         calculateDamage: vi.fn((value: number) => ({ value, crit: false })),
         getEnemyTeam: () => ({ minions: {}, getChildren: () => enemies.filter((enemy) => enemy.active) }),
-    }
+    })
 }
 
 function flightLimit(projectile: Projectile) {
@@ -264,32 +346,49 @@ afterEach(() => {
 })
 
 describe("Laherce volley lifecycle", () => {
-    it("leaves no timer, collider, light, tween or projectile behind after repeated volleys expire", () => {
-        const { scene, advance, live } = makeScene()
-        const owner = makeOwner(scene)
+    it("Archer.castAbility leaves nothing behind after repeated volleys hit, lodge and expire", () => {
+        const { scene, advance, live, hit, hitWall } = makeScene()
+        const first = makeEnemy(200, 0)
+        const second = makeEnemy(200, 40)
+        const archer = new Archer(scene as unknown as Game, "laherce-test")
+        Object.assign(archer, { enemyTeam: { minions: {}, getChildren: () => [first, second] }, target: first })
+        const calculateDamage = vi.spyOn(archer, "calculateDamage")
+        const volleys = 3
+        const impactsPerVolley = 3
 
-        for (let volley = 0; volley < 3; volley++) {
-            const arrows = laherceVolleyAngles(0).map((angle) =>
-                new Arrow(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(angle, 0, 0)
-            )
+        for (let volley = 0; volley < volleys; volley++) {
+            first.takeDamage.mockClear()
+            second.takeDamage.mockClear()
+
+            archer.castAbility()
+
+            const arrows = [...scene.projectiles.entries] as unknown as Arrow[]
+            expect(arrows).toHaveLength(LAHERCE_VOLLEY_ARROWS)
             expect(arrows.every((arrow) => arrow.active)).toBe(true)
-            expect(live().timers).toBe(arrows.length)
+            expect(live().timers).toBe(LAHERCE_VOLLEY_ARROWS)
+            expect(archer.casting).toBe(false)
 
-            advance(flightLimit(arrows[0]))
+            // One impact per arrow, even if its overlap repeats.
+            hit(arrows[0], first)
+            hit(arrows[0], first)
+            hit(arrows[1], first)
+            hit(arrows[2], second)
+            hitWall(arrows[3])
 
-            expect(arrows.every((arrow) => !arrow.active && arrow.scene === undefined)).toBe(true)
+            const expected = archer.attackDamage * LAHERCE_VOLLEY_DAMAGE_RATIO
+            expect(first.takeDamage).toHaveBeenCalledTimes(2)
+            expect(second.takeDamage).toHaveBeenCalledTimes(1)
+            for (const call of [...first.takeDamage.mock.calls, ...second.takeDamage.mock.calls] as unknown[][]) {
+                expect(call).toEqual([expected, archer, "normal", false, true, archer.abilityName])
+            }
+
+            advance(Math.max(flightLimit(arrows[4]), PROJECTILE_WALL_LINGER_MS))
+
+            expect(arrows.every((arrow) => arrow.scene === undefined)).toBe(true)
             expect(live()).toEqual(clean)
         }
-    })
 
-    it("fans the volley evenly around the aim direction", () => {
-        const base = 0.4
-        const angles = laherceVolleyAngles(base)
-        const mean = angles.reduce((sum, angle) => sum + angle, 0) / angles.length
-        expect(mean).toBeCloseTo(base)
-        for (let index = 0; index < angles.length; index++) {
-            expect(angles[index] - base).toBeCloseTo(base - angles[angles.length - 1 - index])
-        }
+        expect(calculateDamage).toHaveBeenCalledTimes(volleys * impactsPerVolley)
     })
 })
 
@@ -318,6 +417,29 @@ describe("Projectile walls", () => {
 
         advance(PROJECTILE_WALL_LINGER_MS)
         expect(projectile.scene).toBeUndefined()
+        expect(live()).toEqual(clean)
+    })
+
+    it("floor cleanup discards a fading lodged arrow and every projectile in flight", () => {
+        const { scene, advance, live, hitWall } = makeScene()
+        const owner = makeOwner(scene)
+        const lodged = new Arrow(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
+        const flying = [0, 1, 2].map(() => new SoulKnife(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0))
+
+        hitWall(lodged)
+        expect(live().projectiles).toBe(flying.length)
+        expect(live().perRoundFx).toBe(1)
+        expect(live().tweens).toBeGreaterThan(0)
+
+        // Debug "reset game" (gameOver) clears and rebuilds the floor without a gamestate change.
+        scene.clearFloor()
+
+        expect(lodged.scene).toBeUndefined()
+        expect(flying.every((knife) => knife.scene === undefined)).toBe(true)
+        expect(live()).toEqual(clean)
+
+        advance(PROJECTILE_WALL_LINGER_MS)
+        expect(scene.onHitFx).toHaveBeenCalledOnce()
         expect(live()).toEqual(clean)
     })
 
@@ -371,21 +493,34 @@ describe("Projectile hits and trajectory", () => {
         expect(live()).toEqual(clean)
     })
 
-    it("HolyShield ricochets once per bounce with a single flight timer and ends on the last one", () => {
+    it("HolyShield turns toward the nearest new enemy on each bounce, with a single flight timer, and ends on the last one", () => {
         const { scene, hit, live } = makeScene()
-        const enemies = [makeEnemy(50), makeEnemy(100), makeEnemy(150), makeEnemy(200), makeEnemy(250)]
+        const enemies = [makeEnemy(60, 0), makeEnemy(60, 90), makeEnemy(-40, 20), makeEnemy(220, 210), makeEnemy(-230, -160)]
         const owner = makeOwner(scene, enemies)
         const shield = new HolyShield(scene as unknown as Game, 0, 0, owner as unknown as Creature)
         const bounces = shield.bounces
         shield.fire(enemies[0] as unknown as Creature)
 
+        const struck: typeof enemies = []
+        let current = enemies[0]
         for (let index = 0; index < bounces; index++) {
             expect(live().timers).toBe(1)
-            hit(shield, enemies[index])
+            // The shield reaches its current target before the overlap resolves.
+            shield.setPosition(current.x, current.y)
+            hit(shield, current)
+            struck.push(current)
+
+            if (index === bounces - 1) break
+
+            const next = nearestUnstruck(current, enemies, struck)
+            expectHeading(shield, current, next)
+            current = next
         }
 
-        const impacts = enemies.reduce((sum, enemy) => sum + enemy.takeDamage.mock.calls.length, 0)
-        expect(impacts).toBe(bounces)
+        for (const enemy of enemies) {
+            expect(enemy.takeDamage).toHaveBeenCalledTimes(struck.includes(enemy) ? 1 : 0)
+        }
+        expect(struck).toHaveLength(bounces)
         expect(shield.scene).toBeUndefined()
         expect(live()).toEqual(clean)
     })
@@ -405,9 +540,9 @@ describe("Projectile hits and trajectory", () => {
         expect(live()).toEqual(clean)
     })
 
-    it("LightningBolt chains to the next enemy while bounces remain", () => {
+    it("LightningBolt chains from the struck enemy toward the next one while bounces remain", () => {
         const { scene, hit, live } = makeScene()
-        const enemies = [makeEnemy(50), makeEnemy(100)]
+        const enemies = [makeEnemy(50, 10), makeEnemy(-30, 120)]
         const owner = makeOwner(scene, enemies)
         const bolt = new LightningBolt(scene as unknown as Game, 0, 0, owner as unknown as Creature, 10, 2)
         bolt.fire(enemies[0] as unknown as Creature)
@@ -415,12 +550,53 @@ describe("Projectile hits and trajectory", () => {
         hit(bolt, enemies[0])
         expect(bolt.active).toBe(true)
         expect(live().timers).toBe(1)
+        expectHeading(bolt, enemies[0], enemies[1])
 
         hit(bolt, enemies[1])
         expect(enemies[1].takeDamage).toHaveBeenCalledOnce()
         expect(live()).toEqual(clean)
     })
+
+    it("EarthDrill pierces through the shared launch: one impact per enemy and it keeps flying until discarded", () => {
+        const { scene, advance, hit, live } = makeScene()
+        const enemies = [makeEnemy(80, 20), makeEnemy(160, 40)]
+        const owner = makeOwner(scene, enemies)
+        const drill = new EarthDrill(scene as unknown as Game, 0, 0, owner as unknown as Creature, 30, "Earth Drill")
+        drill.fire(enemies[1] as unknown as Creature)
+        const velocity = { ...drill.body.velocity }
+
+        hit(drill, enemies[0])
+        hit(drill, enemies[0])
+        expect(drill.active).toBe(true)
+        hit(drill, enemies[1])
+        hit(drill, enemies[1])
+
+        for (const enemy of enemies) expect(enemy.takeDamage).toHaveBeenCalledOnce()
+        expect(drill.active).toBe(true)
+        expect(drill.body.velocity).toEqual(velocity)
+
+        advance(flightLimit(drill))
+        expect(drill.scene).toBeUndefined()
+        expect(owner.listenerCount("died")).toBe(0)
+        expect(live()).toEqual(clean)
+    })
 })
+
+function nearestUnstruck<T extends { x: number; y: number }>(from: T, enemies: T[], struck: T[]): T {
+    const candidates = enemies.filter((enemy) => !struck.includes(enemy))
+    return candidates.reduce((best, enemy) =>
+        Math.hypot(enemy.x - from.x, enemy.y - from.y) < Math.hypot(best.x - from.x, best.y - from.y) ? enemy : best
+    )
+}
+
+/** The projectile restarted from `from` and its velocity points at `to`. */
+function expectHeading(projectile: Projectile, from: { x: number; y: number }, to: { x: number; y: number }) {
+    expect(projectile.startX).toBe(from.x)
+    expect(projectile.startY).toBe(from.y)
+    const { x, y } = projectile.body.velocity
+    expect(Math.atan2(y, x)).toBeCloseTo(Math.atan2(to.y - from.y, to.x - from.x))
+    expect(Math.hypot(x, y)).toBeCloseTo(projectile.speed)
+}
 
 describe("Round end during flight", () => {
     it("removes projectiles in flight and never lets them launch or hit again", () => {
