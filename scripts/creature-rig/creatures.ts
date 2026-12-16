@@ -7,6 +7,7 @@ import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creature
 import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { LPC_SPRITESHEET_SHOOT_ANIMATION, type LpcAttackRow } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import { LAHERCE_POSES, LAHERCE_RIG, LAHERCE_SKIN } from "../../assets-src/creatures/laherce/laherce.skin.ts"
+import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
 import { LPC_SHOOT_TIMING_REFERENCE, TIMING_REFERENCES } from "./reference.ts"
@@ -128,6 +129,18 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         // Archer shoots on the LPC bow row: both atlas attacks keep its impact moment.
         ...lpcCharacterPaths("laherce", LPC_SPRITESHEET_SHOOT_ANIMATION, LPC_SHOOT_TIMING_REFERENCE),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "skeleton",
+        kind: "monster",
+        rig: SKELETON_RIG,
+        skin: SKELETON_SKIN,
+        poses: SKELETON_POSES,
+        skinDir: "assets-src/creatures/skeleton",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...monsterPaths("skeleton"),
         initialFrame: INITIAL_FRAME,
     },
 ]
