@@ -118,6 +118,8 @@ Vitest repeats these checks on the Phaser stub:
   - the feet line stays put over the whole tween, with the body where it would be unanchored, the
     position unchanged, damage once on the cast and origin/offset restored at the end;
   - without a feet row, the Slam scales around the origin as before;
+  - destroying the skeleton mid-Slam (as `Game.clearFloor` does) stops the tween first. Origin and
+    body are back at rest before the sprite is destroyed, and no callback touches it afterwards;
   - the boss skeleton adds no animation;
   - the reversal to the LPC rows works;
 - in `__tests__/game-creatures/SkeletonMigrationRemoval.test.ts`: with the skeleton entry removed

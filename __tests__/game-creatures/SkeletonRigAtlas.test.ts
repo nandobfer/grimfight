@@ -26,7 +26,7 @@ import type { Creature } from "../../src/game/creature/Creature"
 import { Archer } from "../../src/game/creature/classes/Archer"
 import { Necromancer } from "../../src/game/creature/classes/Necromancer"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
-import type { Monster } from "../../src/game/creature/monsters/Monster"
+import { Monster } from "../../src/game/creature/monsters/Monster"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { SkeletonNecromancer } from "../../src/game/creature/monsters/SkeletonNecromancer"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
@@ -224,6 +224,33 @@ describe("the skeleton plays its rig atlas (GRI-38)", () => {
             call("onComplete")
             expect(skeleton.originY).toBe(0.75)
             expect(body.offset.y).toBe(0)
+        })
+
+        it("destroying the skeleton mid-Slam stops the tween first: rest restored before the sprite goes, nothing touches it after", () => {
+            const { arena, skeleton, body } = slamArena()
+            const before = arena.tweens.length
+            const { scale, call } = castSlam(arena, skeleton)
+            const slam = arena.tweens.slice(before).find((tween) => tween.config.targets === skeleton)!
+            skeleton.setScale((scale.from + scale.to) / 2)
+            call("onUpdate")
+            expect(skeleton.originY).not.toBe(0.75)
+
+            const atDestroy: { originY: number; offsetY: number; stopped: boolean }[] = []
+            const destroy = Monster.prototype.destroy
+            vi.spyOn(Monster.prototype, "destroy").mockImplementation(function (this: Monster, fromScene?: boolean) {
+                atDestroy.push({ originY: this.originY, offsetY: body.offset.y, stopped: slam.stopped })
+                return destroy.call(this, fromScene)
+            })
+            const setOrigin = vi.spyOn(skeleton, "setOrigin")
+
+            skeleton.destroy()
+
+            expect(atDestroy).toEqual([{ originY: 0.75, offsetY: 0, stopped: true }])
+            // A stopped tween never updates again (Phaser), and the skeleton keeps no running Slam.
+            const calls = setOrigin.mock.calls.length
+            skeleton.destroy()
+            expect(setOrigin.mock.calls.length).toBe(calls)
+            expect(arena.tweens.filter((tween) => tween.config.targets === skeleton && !tween.stopped)).toEqual([])
         })
 
         it("a visual without a known feet row (the legacy sheet) keeps scaling around its origin, as before", () => {

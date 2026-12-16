@@ -83,7 +83,13 @@ export function createCombatArena(options: ArenaOptions = {}) {
                 const tween: RecordedTween = { config, stopped: false, removed: false }
                 tweens.push(tween)
                 return permissive({
-                    stop: () => (tween.stopped = true),
+                    // Like Phaser: stopping a running tween fires its `onStop` once, synchronously.
+                    stop: () => {
+                        if (tween.stopped) return
+                        tween.stopped = true
+                        const onStop = config.onStop
+                        if (typeof onStop === "function") onStop()
+                    },
                     remove: () => (tween.removed = true),
                 })
             },
