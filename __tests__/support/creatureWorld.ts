@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { Game } from "../../src/game/scenes/Game"
 import { rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
@@ -7,15 +7,17 @@ import { permissive } from "./phaserRuntimeStub"
 
 /**
  * JSON cache double: serves the committed creature atlases (`<name>-atlas-data`) like the Preloader
- * would, at the migrated creature's runtime asset path.
+ * would. A migrated creature's atlas is read from the path the game loads it from (`rigAtlasPaths`:
+ * `characters/<name>.json`, `characters/<name>-rig.json` or `monsters/<name>-rig.json`); any other
+ * atlas from `characters/<name>.json`.
  */
 export function committedAtlasJson(key: unknown): unknown {
     const match = /^(.+)-atlas-data$/.exec(String(key))
     if (!match) return undefined
     const migration = rigAtlasMigration(match[1])
-    if (!migration) return undefined
-    const { atlasPath } = rigAtlasPaths(migration.name, migration.kind, migration.legacy)
-    return JSON.parse(readFileSync(join(process.cwd(), "public/assets", atlasPath), "utf8"))
+    const atlasPath = migration ? rigAtlasPaths(migration).atlasPath : `spritesheets/characters/${match[1]}.json`
+    const file = join(process.cwd(), "public/assets", atlasPath)
+    return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined
 }
 
 /**

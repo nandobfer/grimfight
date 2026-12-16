@@ -47,8 +47,7 @@ import { Edno } from "./classes/Edno"
 import type { CreatureVisualDefinition } from "./visual/CreatureVisualDefinition"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./visual/SpritesheetCreatureVisualDefinition"
-import { migratedCreatureVisual } from "./visual/migratedCreatureVisual"
-import { rigAtlasMigration } from "./visual/CreatureVisualMigration"
+import { migratedCreatureVisual, rigAtlasVisualOrDefault } from "./visual/migratedCreatureVisual"
 
 // Create a character registry
 export class CharacterRegistry {
@@ -113,10 +112,11 @@ export class CharacterRegistry {
     }
 }
 
-CharacterRegistry.register("mordred", Rogue)
-CharacterRegistry.register("maximus", Knight)
-// Rig atlas (GRI-49): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice.
-CharacterRegistry.register("laherce", Archer, rigAtlasMigration("laherce") ? migratedCreatureVisual("laherce") : undefined)
+// Rig atlas (GRI-47, GRI-48), replacing the LPC sheet: atlas or legacy visual per `RIG_ATLAS_MIGRATIONS` and the
+// debug menu choice. Without its RIG_ATLAS_MIGRATIONS entry, each falls back to the default LPC character sheet.
+CharacterRegistry.register("mordred", Rogue, rigAtlasVisualOrDefault("mordred"))
+CharacterRegistry.register("maximus", Knight, rigAtlasVisualOrDefault("maximus"))
+CharacterRegistry.register("laherce", Archer, rigAtlasVisualOrDefault("laherce"))
 CharacterRegistry.register("megumin", Mage)
 CharacterRegistry.register("jadis", Sorcerer)
 CharacterRegistry.register("lizwan", Lizwan)
@@ -129,7 +129,9 @@ CharacterRegistry.register("vania", Vania)
 CharacterRegistry.register("banguela", Banguela)
 CharacterRegistry.register("frank", Frank)
 CharacterRegistry.register("reno", Reno)
-CharacterRegistry.register("dracula", Dracula)
+// Rig atlas (GRI-62): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice; without
+// the entry, `rigAtlasVisualOrDefault` returns undefined and the default LPC sheet is registered.
+CharacterRegistry.register("dracula", Dracula, rigAtlasVisualOrDefault("dracula"))
 CharacterRegistry.register("rukia", Rukia)
 CharacterRegistry.register("ymir", Ymir)
 CharacterRegistry.register("chichi", Chichi)

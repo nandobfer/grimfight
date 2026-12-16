@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limb art; the cloak falls from the shoulders to the knees and the hood covers the whole head. -->
+  <g id="b-boot-l"><use href="#mo-f-boot" /></g>
+  <g id="b-boot-r"><use href="#mo-f-boot" transform="translate(8 0)" /></g>
+  <g id="b-shin-l"><use href="#mo-f-shin" /></g>
+  <g id="b-shin-r"><use href="#mo-f-shin" transform="translate(8 0)" /></g>
+  <g id="b-thigh-l"><use href="#mo-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#mo-f-thigh" transform="translate(8 0)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M23.8 41.2 L40.2 41.2 L40.6 45.2 L23.4 45.2 Z" fill="url(#mo-pants)" />
+    <rect x="23.2" y="39.2" width="17.6" height="2.6" rx="0.8" fill="url(#mo-leather)" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M23.6 29.6 Q32 27.4 40.4 29.6 L42.4 48 Q37 49.4 32 48.4 Q27 49.4 21.6 48 Z" fill="url(#mo-cloak-back)" />
+    <path d="M28 33 L27 47.4 M36 33 L37 47.4" stroke="#0b0c10" stroke-width="0.7" opacity="0.8" />
+    <path d="M24 30.4 Q24.8 38 23 47" fill="none" stroke="#5a5f6c" stroke-width="0.6" opacity="0.8" />
+    <path d="M38.6 31 L25.4 40.2" stroke="url(#mo-leather)" stroke-width="1.2" stroke-linecap="round" opacity="0.9" />
+    <path d="M23 29.6 Q32 25.6 41 29.6 L41.6 33.4 Q32 36.4 22.4 33.4 Z" fill="url(#mo-hood-back)" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#mo-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#mo-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#mo-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#mo-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#mo-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#mo-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-dagger"><use href="#mo-dagger" transform="translate(19.5 41.5)" /></g>
+
+  <g id="b-hood">
+    <path d="M32 11 Q41.8 11.2 41.6 21.6 Q41.4 27.2 39 30.6 Q32 33 25 30.6 Q22.6 27.2 22.4 21.6 Q22.2 11.2 32 11 Z" fill="url(#mo-hood-back)" />
+    <path d="M24 19.4 Q24.6 12.6 32 12" fill="none" stroke="#6a6f7c" stroke-width="0.8" stroke-linecap="round" />
+    <path d="M32 13.4 Q33.4 22 32 31" fill="none" stroke="#0b0c10" stroke-width="0.7" opacity="0.8" />
+  </g>
+</svg>
