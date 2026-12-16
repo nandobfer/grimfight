@@ -26,7 +26,9 @@ vi.mock("phaser", () => {
 vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async (importOriginal) => {
     const original = await importOriginal<typeof import("../../src/game/creature/visual/CreatureVisualMigration")>()
     const list = original.RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
-    list.splice(list.findIndex((migration) => migration.name === "maximus"), 1)
+    // Once the entry is really removed there is nothing to splice; a -1 would drop the last entry instead.
+    const index = list.findIndex((migration) => migration.name === "maximus")
+    if (index >= 0) list.splice(index, 1)
     return original
 })
 
