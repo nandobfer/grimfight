@@ -123,7 +123,7 @@ CharacterRegistry.register("megumin", Mage, rigAtlasVisualOrDefault("megumin"))
 // Without her RIG_ATLAS_MIGRATIONS entry she falls back to the default LPC sheet.
 CharacterRegistry.register("jadis", Sorcerer, rigAtlasVisualOrDefault("jadis"))
 CharacterRegistry.register("lizwan", Lizwan)
-CharacterRegistry.register("zairon", Necromancer)
+CharacterRegistry.register("zairon", Necromancer, rigAtlasVisualOrDefault("zairon"))
 CharacterRegistry.register("grok", Barbarian)
 CharacterRegistry.register("statikk", Statikk)
 CharacterRegistry.register("helyna", Helyna)

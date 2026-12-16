@@ -250,6 +250,31 @@
         "uniqueFrames": 120
       },
       "rgbaRatio": 0.097
+    },
+    {
+      "creature": "zairon",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/zairon.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 279509,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/zairon-rig.png",
+        "page": "803x265x4",
+        "rgbaBytes": 851180,
+        "rgbaKiB": 831.2,
+        "fileBytes": 248906,
+        "pngBytes": 201261,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.074
     }
   ]
 }

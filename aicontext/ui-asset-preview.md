@@ -10,8 +10,6 @@ The preview page owns its URL state through browser history. Selecting an item i
 ### Asset Manifest
 Previewable assets are discovered at Vite dev/build time by a virtual manifest module. The manifest scans public creature SVG spritesheets, portrait images, and FX SVG spritesheets, then exposes their public asset paths to the React preview UI. Creature files are grouped by name: a creature also gets an `atlas` entry when both `<name>.png` and `<name>.json` exist and the JSON is a creature atlas (it has `animations`); lone legacy JSON or PNG files are not atlases. The monster directory only contributes rig atlases (`<name>-rig.{png,json}`): each one is listed under the creature named in its `meta.creature`, paired with the legacy LPC sheet named in its `meta.legacy`. The legacy monster sheets alone are not listed. Every creature with an atlas carries its `legacy` visual (path and layout, `svg` or `lpc`), read from `meta.legacy`. This keeps the preview list aligned with files under `public/assets` without moving visual assets into `src` or hardcoding filenames in React components.
 
-Character atlases also group by `meta.creature`, so a suffixed atlas such as `jadis-rig.json` appears at `/preview/creature-jadis`. When there is no SVG, the declared LPC sheet provides the legacy asset path. Valid `meta.legacy.animations` override the default LPC rows in the comparison (including Jadis's spellcast attacks and shoot loop).
-
 ### Rendering Contract
 Creature SVG spritesheets are rendered in an isolated Phaser instance created only for the preview page. The preview loads the selected SVG as a fixed-frame spritesheet and displays every standard creature action/direction animation simultaneously in a labeled grid.
 
@@ -20,6 +18,8 @@ Creatures with a rig atlas open in comparison mode: each action/direction cell s
 When `meta.legacy.attacks` declares custom LPC attack rows (Demonic), the comparison reads those rows and their impact markers in place of the default LPC attacks. The two sides still use the same frame controls, and the legacy casting cell remains empty.
 
 Portrait previews render as a static image because portraits are already final still assets.
+
+A character atlas can use `<name>-rig` files and is listed under `meta.creature`. If `meta.legacy.attack` names another sheet, the preview loads it for both attack rows with its own frame size, origin and impact index. The comparison reserves space for the larger legacy sheet and atlas `drawArea` at the selected zoom while retaining the logical frame guides.
 
 FX SVG spritesheets are rendered in the same isolated Phaser preview path as a single looping animation, following the linear FX spritesheet contract.
 
