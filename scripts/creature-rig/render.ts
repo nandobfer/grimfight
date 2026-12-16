@@ -1,7 +1,7 @@
 /** Rasterizes rig frames with sharp: supersampled render, contour and frame-limit check. */
 import sharp from "sharp"
 import { alphaBounds, cropRgba } from "../fire-atlas/trim.ts"
-import { composeFrameSvg, composePartSvg, visibleParts } from "./compose.ts"
+import { composeFrameSvg, composePartSvg, formatMatrix, visibleParts } from "./compose.ts"
 import { borderContact, applyOutline, outlineMask, parseHexColor, visibleOutsideFrame } from "./outline.ts"
 import { apply, type Matrix } from "./skeleton.ts"
 import type { Pose, RigDef, RigView, SkinDef } from "./types.ts"
@@ -11,7 +11,7 @@ export interface RenderedRigFrame {
     pixels: Uint8Array
     /** Some visible art (or its contour) lies outside the frame and would be cut or lost. */
     cut: boolean
-    /** Visible parts whose posed bounds leave the frame, however far (empty when none). */
+    /** Visible parts that paint outside the frame, however far they were moved (empty when none). */
     cutParts: string[]
 }
 
@@ -60,28 +60,75 @@ export function transformedBounds(bounds: { minX: number; minY: number; maxX: nu
     }
 }
 
+/** Largest inspection canvas (frame pixels per side) used to confirm a crossing part by raster. */
+const MAX_CONFIRM_CANVAS = 1024
+
 /**
- * Visible parts whose posed bounds leave the frame. Unlike a raster check this has no distance
- * limit: a part moved any distance away is still reported. The box is conservative (rotated
- * boxes grow), so it errs toward rejecting, never toward losing art.
+ * Confirms by raster whether a posed part whose box crosses the frame edge really paints outside
+ * the frame. The part is drawn alone, at full opacity, on a canvas that covers its whole posed box
+ * and the frame, so no art can fall outside the inspected area.
+ */
+export async function partPaintsOutsideFrame(
+    rig: RigDef,
+    defs: string,
+    partId: string,
+    matrix: Matrix,
+    posed: { minX: number; minY: number; maxX: number; maxY: number },
+    supersample: number
+): Promise<boolean> {
+    const pad = 2
+    const left = Math.floor(Math.min(0, posed.minX)) - pad
+    const top = Math.floor(Math.min(0, posed.minY)) - pad
+    const right = Math.ceil(Math.max(rig.frameSize, posed.maxX)) + pad
+    const bottom = Math.ceil(Math.max(rig.frameSize, posed.maxY)) + pad
+    const width = right - left
+    const height = bottom - top
+    // A box this large around a crossing part cannot be inspected; reject rather than risk losing art.
+    if (width > MAX_CONFIRM_CANVAS || height > MAX_CONFIRM_CANVAS) return true
+
+    const svg = [
+        `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width * supersample}" height="${height * supersample}" viewBox="${left} ${top} ${width} ${height}">`,
+        `<defs>${defs}</defs>`,
+        `<use href="#${partId}" xlink:href="#${partId}" transform="${formatMatrix(matrix)}"/>`,
+        `</svg>`,
+    ].join("\n")
+    const pixels = await rasterize(svg, width, height)
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const frameX = x + left
+            const frameY = y + top
+            const inside = frameX >= 0 && frameY >= 0 && frameX < rig.frameSize && frameY < rig.frameSize
+            if (!inside && pixels[(y * width + x) * 4 + 3] > 0) return true
+        }
+    }
+    return false
+}
+
+/**
+ * Visible parts that paint outside the frame, however far they were moved. The transformed box is
+ * a screen: a box entirely outside the frame is a lost part; a box crossing the edge is confirmed
+ * on the part's own posed raster (a rotated box has transparent corners that must not count).
  */
 export async function partsOutsideFrame(rig: RigDef, skin: SkinDef, defs: string, pose: Pose, view: RigView, supersample: number, cache: PartBoundsCache) {
     const outside: string[] = []
     for (const { part, matrix } of visibleParts(rig, skin, pose, view)) {
         const rest = await partRestBounds(rig, defs, part.id, supersample, cache)
         const posed = transformedBounds(rest, matrix)
-        if (posed.minX < 0 || posed.minY < 0 || posed.maxX > rig.frameSize || posed.maxY > rig.frameSize) outside.push(part.id)
+        const inside = posed.minX >= 0 && posed.minY >= 0 && posed.maxX <= rig.frameSize && posed.maxY <= rig.frameSize
+        if (inside) continue
+        const disjoint = posed.maxX <= 0 || posed.maxY <= 0 || posed.minX >= rig.frameSize || posed.minY >= rig.frameSize
+        if (disjoint || (await partPaintsOutsideFrame(rig, defs, part.id, matrix, posed, supersample))) outside.push(part.id)
     }
     return outside
 }
 
-export async function rasterize(svg: string, size: number): Promise<Uint8Array> {
+export async function rasterize(svg: string, size: number, height = size): Promise<Uint8Array> {
     const { data, info } = await sharp(Buffer.from(svg))
         .ensureAlpha()
-        .resize(size, size, { fit: "fill", kernel: "lanczos3" })
+        .resize(size, height, { fit: "fill", kernel: "lanczos3" })
         .raw()
         .toBuffer({ resolveWithObject: true })
-    if (info.channels !== 4 || info.width !== size || info.height !== size) {
+    if (info.channels !== 4 || info.width !== size || info.height !== height) {
         throw new Error(`Unexpected raster output ${info.width}x${info.height}x${info.channels}`)
     }
     return new Uint8Array(data.buffer, data.byteOffset, data.byteLength)

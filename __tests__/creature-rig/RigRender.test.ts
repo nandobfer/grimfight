@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { createPartBoundsCache, partRestBounds, renderRigFrame, transformedBounds } from "../../scripts/creature-rig/render"
-import { rotate } from "../../scripts/creature-rig/skeleton"
+import { multiply, rotate, translate } from "../../scripts/creature-rig/skeleton"
 import { visibleOutsideFrame } from "../../scripts/creature-rig/outline"
 import type { RigDef, SkinDef } from "../../scripts/creature-rig/types"
 
@@ -68,6 +68,40 @@ describe("rig frame rendering", () => {
 
         const far = await renderRigFrame(rig, skin(["anchor", "body"]), defs, { bones: { hand: { x: -5000, y: 3000 } } }, "front", 2)
         expect(far.cutParts).toEqual(["body"])
+    })
+
+    it("exports a rotated part whose art fits even though its rotated box crosses the edge", async () => {
+        // A thin diagonal blade from (15,15) to (49,49), turned -45° around (32,32) and raised 16 px,
+        // lies flat at y = 16 between x ≈ 8 and 56: a transparent corner of its box reaches y < 0.
+        const bladeJoints = { root: { x: 32, y: 56 }, blade: { x: 32, y: 32 } }
+        const bladeRig: RigDef = {
+            name: "blade",
+            frameSize: 64,
+            bones: [{ name: "root" }, { name: "blade", parent: "root" }],
+            joints: { front: bladeJoints, back: bladeJoints, side: bladeJoints },
+            rootBone: "root",
+        }
+        const bladeSkin: SkinDef = {
+            ...skin([]),
+            parts: [{ id: "blade", bone: "blade", view: "front", layer: "body" }],
+            drawOrder: { front: ["blade"], back: [], side: [] },
+        }
+        const bladeDefs = `<g id="blade"><path d="M15 15 L49 49" stroke="#e2e8f0" stroke-width="2" /></g>`
+        const pose = { bones: { blade: { rot: -45, y: -16 } } }
+
+        const cache = createPartBoundsCache()
+        const rest = await partRestBounds(bladeRig, bladeDefs, "blade", 2, cache)
+        const box = transformedBounds(rest, multiply(translate(32, 16), multiply(rotate(-45), translate(-32, -32))))
+        expect(box.minY).toBeLessThan(0)
+
+        const frame = await renderRigFrame(bladeRig, bladeSkin, bladeDefs, pose, "front", 2, 64, cache)
+        expect(frame.cutParts).toEqual([])
+        expect(frame.cut).toBe(false)
+        expect(visible(frame.pixels)).toBe(true)
+
+        // The same blade raised further does leave the frame and is reported.
+        const raised = await renderRigFrame(bladeRig, bladeSkin, bladeDefs, { bones: { blade: { rot: -45, y: -32 } } }, "front", 2, 64, cache)
+        expect(raised.cutParts).toEqual(["blade"])
     })
 
     it("refuses to measure art authored beyond the inspection canvas", async () => {

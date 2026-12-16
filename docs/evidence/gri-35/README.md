@@ -20,7 +20,8 @@ Owner decisions (15/12/2026):
   - a pose that moves the ground contact off the feet pivot;
   - visible art outside the 64x64 frame. The posed bounds of every visible part are checked
     with no distance limit, so a part moved any distance out of the frame is reported by name
-    instead of silently lost. The raster, drawn with a one-frame margin, also catches stray
+    instead of silently lost. A box that only crosses the edge is confirmed on the part's own
+    posed raster, so a rotated part that fits is not rejected. The raster, drawn with a one-frame margin, also catches stray
     pixels and contour;
   - a visible pixel touching the 64x64 frame border;
   - invalid packing.

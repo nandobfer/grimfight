@@ -76,9 +76,11 @@ These rules are set for reading the creature at the real 64x64 scale of the game
      margin on every side (`scripts/creature-rig/render.ts`);
    - it rasterizes it at 4x and reduces it to frame pixels;
    - it renders the `body` layer separately and paints the 1 px contour around it;
-   - it fails if any visible part leaves the 64x64 frame. Each part's rest-pose bounds (strokes
-     and effects included) are measured once from its own render and transformed by its bone
-     matrix, so a part posed any distance away is reported by name instead of lost. The raster
+   - it fails if any visible part paints outside the 64x64 frame. Each part's rest-pose bounds
+     (strokes and effects included) are measured once from its own render and transformed by its
+     bone matrix. A box entirely outside the frame is a lost part, reported by name however far it
+     went. A box crossing the edge is confirmed on the part's own posed raster, which covers the
+     whole box, so the transparent corners of a rotated box never block a frame that fits. The raster
      with margin also catches pixels (and the contour) outside the frame. A part with no art
      near the frame at rest is rejected because it cannot be bounded;
    - it crops the 64x64 frame and mirrors `left` into `right`;
