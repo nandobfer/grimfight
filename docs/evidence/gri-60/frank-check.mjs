@@ -489,11 +489,22 @@ async function battleChecks() {
         const heal = frank.heal
         const onHitFx = scene.onHitFx
         // Only Frank's own hits are recorded: the other fighters keep hitting the skeleton normally.
+        // FX objects created on the target during one of his takeDamage calls belong to that hit.
+        let frankHitFx = null
+        let drainFx = null
         target.takeDamage = function (value, attacker, type, crit, ability, source, ...rest) {
             if (attacker !== frank) return takeDamage.call(this, value, attacker, type, crit, ability, source, ...rest)
             const healthBefore = target.health
             const fxBefore = events.filter((event) => event.kind === "fx").length
-            const dealt = takeDamage.call(this, value, attacker, type, crit, ability, source, ...rest)
+            frankHitFx = []
+            let dealt
+            try {
+                dealt = takeDamage.call(this, value, attacker, type, crit, ability, source, ...rest)
+            } finally {
+                // The Life Drain's own FX instance is kept for the capture; later hits cannot replace it.
+                if (source === frank.abilityName) drainFx = frankHitFx.find((fx) => fx) ?? null
+                frankHitFx = null
+            }
             const numbers = numbersShowing(dealt)
             events.push({
                 kind: "damage",
@@ -511,13 +522,12 @@ async function battleChecks() {
             return dealt
         }
         // The real call runs first: the record describes the FX object it created on the target.
-        let lastFx = null
         const describeFx = (fx) =>
             fx ? { created: true, kind: fx.constructor?.name, active: fx.active, visible: fx.visible, x: Math.round(fx.x), y: Math.round(fx.y), texture: fx.texture?.key, frame: fx.anims?.currentFrame?.index ?? null } : { created: false }
         scene.onHitFx = function (type, x, y, owner, ...rest) {
             const fx = onHitFx.call(this, type, x, y, owner, ...rest)
             if (owner === target) {
-                lastFx = fx ?? null
+                if (frankHitFx) frankHitFx.push(fx ?? null)
                 events.push({ kind: "fx", type, frame: frank.anims.currentFrame?.index, object: describeFx(fx) })
             }
             return fx
@@ -563,7 +573,7 @@ async function battleChecks() {
             renderer.preRender()
             game.scene.render(renderer)
             renderer.postRender()
-            capture = { frankFrame: frank.anims.currentFrame?.index, frankAnimation: frank.anims.currentAnim?.key, fx: describeFx(lastFx), target: { x: Math.round(target.x), y: Math.round(target.y) } }
+            capture = { frankFrame: frank.anims.currentFrame?.index, frankAnimation: frank.anims.currentAnim?.key, fx: describeFx(drainFx), target: { x: Math.round(target.x), y: Math.round(target.y) } }
         } catch (error) {
             game.loop.wake()
             throw error

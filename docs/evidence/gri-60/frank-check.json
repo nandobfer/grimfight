@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-16T21:48:45.326Z",
+  "checkedAt": "2026-12-16T21:59:38.606Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -160,20 +160,20 @@
         "spritesheet"
       ],
       "samples": [
-        27.5,
-        391.1,
-        358.5,
-        236.6,
-        418.3,
-        201.4,
-        670.2
+        305.7,
+        298.5,
+        211.4,
+        298.3,
+        90.9,
+        294.2,
+        283.8
       ],
       "notReady": 0,
       "page": {
         "width": 832,
         "height": 3456
       },
-      "medianMs": 358.5,
+      "medianMs": 294.2,
       "rgbaBytes": 11501568
     },
     {
@@ -185,20 +185,20 @@
         "json"
       ],
       "samples": [
-        205.2,
-        406.6,
-        700.7,
-        464,
-        490.8,
-        109.1,
-        491.4
+        44.5,
+        259.2,
+        307.8,
+        282.9,
+        242,
+        275,
+        297.4
       ],
       "notReady": 0,
       "page": {
         "width": 1073,
         "height": 208
       },
-      "medianMs": 464,
+      "medianMs": 275,
       "rgbaBytes": 892736
     }
   ],
@@ -431,7 +431,7 @@
               "key": "frank-attacking1-up",
               "state": "fighting",
               "healthBefore": 150,
-              "healthAfter": 140,
+              "healthAfter": 135,
               "fx": [
                 {
                   "kind": "fx",
@@ -444,14 +444,14 @@
               ],
               "numbers": [
                 {
-                  "text": "10",
-                  "x": 259,
-                  "y": 335
+                  "text": "15",
+                  "x": 257,
+                  "y": 333
                 }
               ],
               "target": {
-                "x": 258,
-                "y": 353
+                "x": 259,
+                "y": 351
               }
             }
           ]
@@ -469,8 +469,8 @@
               "frame": 6,
               "key": "frank-attacking2-up",
               "state": "fighting",
-              "healthBefore": 140,
-              "healthAfter": 114,
+              "healthBefore": 135,
+              "healthAfter": 122,
               "fx": [
                 {
                   "kind": "fx",
@@ -483,14 +483,14 @@
               ],
               "numbers": [
                 {
-                  "text": "25",
-                  "x": 287,
-                  "y": 338
+                  "text": "13",
+                  "x": 292,
+                  "y": 337
                 }
               ],
               "target": {
-                "x": 288,
-                "y": 356
+                "x": 290,
+                "y": 355
               }
             }
           ]
@@ -508,8 +508,8 @@
               "frame": 6,
               "key": "frank-attacking2-right",
               "state": "fighting",
-              "healthBefore": 114,
-              "healthAfter": 100,
+              "healthBefore": 122,
+              "healthAfter": 111,
               "fx": [
                 {
                   "kind": "fx",
@@ -522,14 +522,14 @@
               ],
               "numbers": [
                 {
-                  "text": "14",
-                  "x": 297,
-                  "y": 372
+                  "text": "11",
+                  "x": 295,
+                  "y": 368
                 }
               ],
               "target": {
                 "x": 297,
-                "y": 390
+                "y": 386
               }
             },
             {
@@ -539,8 +539,8 @@
               "frame": 6,
               "key": "frank-attacking2-right",
               "state": "fighting",
-              "healthBefore": 100,
-              "healthAfter": 81,
+              "healthBefore": 111,
+              "healthAfter": 91,
               "fx": [
                 {
                   "kind": "fx",
@@ -552,7 +552,7 @@
                     "active": true,
                     "visible": true,
                     "x": 297,
-                    "y": 390,
+                    "y": 386,
                     "texture": "poison",
                     "frame": 1
                   }
@@ -560,14 +560,14 @@
               ],
               "numbers": [
                 {
-                  "text": "19",
-                  "x": 298,
-                  "y": 372
+                  "text": "21",
+                  "x": 295,
+                  "y": 368
                 }
               ],
               "target": {
                 "x": 297,
-                "y": 390
+                "y": 386
               }
             },
             {
@@ -576,7 +576,7 @@
               "frame": 6,
               "state": "fighting",
               "healthBefore": 250,
-              "healthAfter": 269
+              "healthAfter": 271
             }
           ]
         }
@@ -590,20 +590,20 @@
           "active": true,
           "visible": true,
           "x": 297,
-          "y": 390,
+          "y": 386,
           "texture": "poison",
           "frame": 1
         },
         "target": {
           "x": 297,
-          "y": 390
+          "y": 387
         }
       }
     },
     "capture": {
       "state": "fighting",
       "frank": 2,
-      "skeleton": 1,
+      "skeleton": 2,
       "zombie": 1,
       "iago": 1,
       "armored_skeleton": 1,
@@ -611,48 +611,53 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 1123,
-      "gameSeconds": 18.7,
+      "steps": 1340,
+      "gameSeconds": 22.3,
       "state": "idle",
       "played": {
-        "frank-walking-right": 62,
-        "frank-attacking1-up": 572,
-        "dranho-casting-up": 1081,
-        "iago-attacking1-left": 376,
-        "arthas-attacking-right": 604,
-        "fandral-attacking2-up": 187,
-        "skeleton-attacking2-right": 32,
-        "zombie-attacking1-down": 236,
-        "armored_skeleton-attacking2-left": 34,
-        "skeleton_necromancer-attacking-down": 1062,
-        "frank-attacking2-right": 493,
-        "frank-attacking2-up": 718,
-        "fandral-attacking1-up": 53,
-        "frank-idle-right": 4,
-        "dranho-idle-up": 4,
-        "arthas-idle-right": 3,
-        "arthas-walking-right": 62,
-        "armored_skeleton-attacking1-left": 207,
-        "frank-attacking1-right": 255,
-        "iago-attacking2-left": 612,
-        "zombie-attacking2-down": 5,
+        "frank-attacking1-right": 902,
+        "frank-attacking1-up": 505,
+        "dranho-casting-up": 1295,
+        "iago-attacking1-left": 401,
+        "arthas-attacking-up": 206,
+        "fandral-attacking1-up": 184,
+        "skeleton-walking-right": 21,
+        "skeleton-attacking1-right": 108,
+        "zombie-attacking1-down": 105,
+        "armored_skeleton-attacking2-left": 26,
+        "skeleton_necromancer-attacking-down": 1181,
+        "arthas-attacking-right": 918,
+        "armored_skeleton-attacking1-left": 159,
+        "frank-walking-right": 100,
+        "frank-attacking2-up": 471,
+        "frank-idle-right": 6,
+        "arthas-idle-right": 5,
+        "dranho-idle-up": 6,
+        "arthas-walking-right": 114,
+        "zombie-attacking2-down": 80,
         "zombie-idle-down": 1,
         "armored_skeleton-idle-left": 1,
-        "skeleton_necromancer-idle-down": 1,
-        "zombie-attacking1-left": 121,
-        "armored_skeleton-attacking1-down": 600,
-        "armored_skeleton-attacking2-down": 120,
-        "zombie-attacking2-left": 93,
-        "arthas-walking-up": 84,
-        "arthas-attacking-up": 309,
-        "arthas-idle-up": 3,
-        "frank-walking-up": 139,
-        "frank-idle-up": 3,
-        "iago-idle-left": 2,
-        "dranho-walking-up": 38,
-        "iago-walking-up": 67,
-        "iago-walking-left": 66,
-        "arthas-attacking-left": 58
+        "skeleton_necromancer-idle-down": 2,
+        "zombie-attacking1-left": 415,
+        "armored_skeleton-attacking1-down": 360,
+        "iago-attacking2-left": 405,
+        "armored_skeleton-attacking2-down": 198,
+        "frank-attacking2-right": 462,
+        "zombie-idle-left": 1,
+        "zombie-attacking2-left": 240,
+        "frank-idle-up": 4,
+        "iago-idle-left": 3,
+        "frank-walking-up": 169,
+        "iago-walking-left": 89,
+        "iago-walking-up": 42,
+        "iago-attacking2-up": 144,
+        "iago-attacking1-up": 100,
+        "arthas-idle-up": 2,
+        "dranho-walking-up": 39,
+        "arthas-walking-up": 34,
+        "iago-idle-up": 1,
+        "iago-attacking2-down": 102,
+        "iago-attacking1-down": 53
       },
       "bodies": {
         "frank": [
@@ -686,57 +691,57 @@
       },
       "depthChecks": {
         "frank": {
-          "samples": 62,
-          "gridRow": 62,
-          "notUpdatedByGame": 12,
+          "samples": 67,
+          "gridRow": 67,
+          "notUpdatedByGame": 19,
           "mismatches": []
         },
         "dranho": {
-          "samples": 37,
-          "gridRow": 37,
+          "samples": 44,
+          "gridRow": 44,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "iago": {
-          "samples": 34,
-          "gridRow": 34,
-          "notUpdatedByGame": 3,
+          "samples": 37,
+          "gridRow": 37,
+          "notUpdatedByGame": 7,
           "mismatches": []
         },
         "arthas": {
-          "samples": 33,
-          "gridRow": 33,
-          "notUpdatedByGame": 4,
+          "samples": 34,
+          "gridRow": 34,
+          "notUpdatedByGame": 8,
           "mismatches": []
         },
         "fandral": {
-          "samples": 8,
-          "gridRow": 8,
+          "samples": 6,
+          "gridRow": 6,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton": {
-          "samples": 1,
-          "gridRow": 1,
+          "samples": 3,
+          "gridRow": 3,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zombie": {
-          "samples": 15,
-          "gridRow": 15,
+          "samples": 28,
+          "gridRow": 28,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 32,
-          "gridRow": 32,
+          "samples": 24,
+          "gridRow": 24,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton_necromancer": {
           "samples": 0,
           "gridRow": 0,
-          "notUpdatedByGame": 35,
+          "notUpdatedByGame": 39,
           "mismatches": []
         }
       }
@@ -746,27 +751,27 @@
     "frank": {
       "atlas": {
         "condition": "state === \"fighting\" and the whole roster (frank, frank, frank, frank, frank, frank vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
-        "totalFrames": 338,
-        "referenceFrames": 338,
+        "totalFrames": 440,
+        "referenceFrames": 440,
         "segments": 1,
         "discardedSegments": 0,
-        "measuredFrames": 338,
-        "stepMedianMs": 1.4,
-        "stepP95Ms": 8.2,
-        "frameIntervalMedianMs": 314,
-        "frameIntervalP95Ms": 584.3
+        "measuredFrames": 440,
+        "stepMedianMs": 1.2,
+        "stepP95Ms": 9.5,
+        "frameIntervalMedianMs": 199.8,
+        "frameIntervalP95Ms": 610.7
       },
       "legacy": {
         "condition": "state === \"fighting\" and the whole roster (frank, frank, frank, frank, frank, frank vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
-        "totalFrames": 475,
-        "referenceFrames": 475,
+        "totalFrames": 500,
+        "referenceFrames": 500,
         "segments": 1,
         "discardedSegments": 0,
-        "measuredFrames": 475,
-        "stepMedianMs": 1.3,
-        "stepP95Ms": 5.1,
-        "frameIntervalMedianMs": 221.9,
-        "frameIntervalP95Ms": 389.9
+        "measuredFrames": 500,
+        "stepMedianMs": 1.1,
+        "stepP95Ms": 4.4,
+        "frameIntervalMedianMs": 202.4,
+        "frameIntervalP95Ms": 410.6
       }
     }
   },
