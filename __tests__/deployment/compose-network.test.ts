@@ -73,6 +73,14 @@ describe("publicação de rede do container", () => {
         expect(composeBase()).not.toMatch(/^\s*container_name:/m)
     })
 
+    it("usa a rede bridge padrão em vez de criar uma rede por projeto Compose", () => {
+        // Uma rede `<projeto>_default` por prévia esgota o pool de sub-redes do Docker.
+        expect(composeBase()).toMatch(/^\s+network_mode:\s*bridge\s*$/m)
+        expect(composeBase()).not.toMatch(/^networks:/m)
+        expect(composeBase()).not.toMatch(/^\s+networks:/m)
+        expect(composeDeploy()).not.toMatch(/networks:|network_mode:/)
+    })
+
     it("mantém produção herdando a publicação pública do compose base", () => {
         expect(composeDeploy()).not.toMatch(/^\s+ports:/m)
     })
