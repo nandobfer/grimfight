@@ -7,6 +7,9 @@ import { ItemRegistry } from "../../systems/Items/ItemRegistry"
 import { maxOfRolls } from "../../tools/Destiny"
 import { EventBus } from "../../tools/EventBus"
 import { LevelBadge } from "../../ui/LevelBadge"
+import { OnDemandGlow } from "../../fx/OnDemandGlow"
+import type { GraphicsProfile } from "../../systems/Graphics/GraphicsQuality"
+import { graphicsProfileOf } from "../../systems/Graphics/SceneGraphics"
 import { Creature } from "../Creature"
 import { applyCharacterLevelUp, type CreatureProfileOverrides } from "../CreatureProfile"
 import { characterSheetFrom, DEFAULT_DESTINY_ROLLS, type CharacterSheet } from "./CharacterSheet"
@@ -29,7 +32,8 @@ export class Character extends Creature {
     declare team: PlayerTeam
     private levelBadge!: LevelBadge
 
-    private glowFx?: Phaser.FX.Glow
+    /** Hover glow, attached only while visible (no permanent post FX pass per character). */
+    private hoverGlow?: OnDemandGlow
     private preDrag?: { x: number; y: number }
     private destroyCleanupRegistered = false
     /** Board drag state: only drags started in `idle` exist; cancelled/ended drags commit nothing. */
@@ -148,9 +152,8 @@ export class Character extends Creature {
         super.handleMouseEvents()
 
         // Created once: resetMouseEvents re-runs this method and must not stack glows.
-        if (!this.glowFx) {
-            this.glowFx = this.postFX.addGlow(0xffffff, 8, 0) // White glow
-            this.glowFx.outerStrength = 0
+        if (!this.hoverGlow) {
+            this.hoverGlow = new OnDemandGlow(this, { color: 0xffffff, enabled: () => graphicsProfileOf(this.scene).glow.hoverGlow })
         }
 
         this.scene.input.setDraggable(this)
@@ -356,14 +359,12 @@ export class Character extends Creature {
     }
 
     private animateGlow(targetStrength: number) {
-        if (!this.glowFx) return
+        this.hoverGlow?.animateTo(targetStrength, 250)
+    }
 
-        this.scene.tweens.add({
-            targets: this.glowFx,
-            outerStrength: targetStrength,
-            duration: 250, // Animation duration (ms)
-            ease: "Sine.easeOut", // Smooth easing
-        })
+    override applyGraphicsProfile(profile: GraphicsProfile): void {
+        super.applyGraphicsProfile(profile)
+        if (!profile.glow.hoverGlow) this.hoverGlow?.detach()
     }
 
     override die() {

@@ -95,6 +95,7 @@ export class GameSoakPort implements SoakGamePort {
             renderer: renderer?.type === Phaser.WEBGL ? "WebGL" : renderer?.type === Phaser.CANVAS ? "Canvas" : "unknown",
             devicePixelRatio: typeof window === "undefined" ? null : window.devicePixelRatio,
             userAgent: typeof navigator === "undefined" ? null : navigator.userAgent,
+            graphicsPreset: this.scene.graphicsQuality?.preset,
         }
     }
 

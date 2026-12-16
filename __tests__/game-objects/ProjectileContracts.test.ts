@@ -42,7 +42,7 @@ describe("Projectile Base contracts", () => {
         expect(source).toContain("collider.destroy()")
         expect(source).toContain("this.colliders.length = 0")
         expect(source).toContain("this.lightTween.stop()")
-        expect(source).toContain("scene?.lights?.removeLight(this.light)")
+        expect(source).toContain("releaseDynamicLight(scene, this.light)")
         expect(source).not.toContain("watchdog")
         expect(source).not.toContain("time.addEvent")
     })

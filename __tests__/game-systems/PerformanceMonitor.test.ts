@@ -91,6 +91,10 @@ const counts = (): ResourceCounts => {
         creatureListeners: one,
         modifierScopes: one,
         lights: one,
+        dynamicLights: one,
+        postFxObjects: one,
+        particleEmitters: one,
+        aliveParticles: one,
         textures: one,
         inventoryItems: one,
     }

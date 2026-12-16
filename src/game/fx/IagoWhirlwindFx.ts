@@ -1,6 +1,7 @@
 import Phaser from "phaser"
 import { Creature } from "../creature/Creature"
 import { Game } from "../scenes/Game"
+import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../systems/Graphics/SceneGraphics"
 import { combatDelta } from "../systems/CombatClock"
 
 const WHIRLWIND_SPEED = 420
@@ -32,6 +33,16 @@ export class IagoWhirlwindFx {
 
     private readonly stop = () => this.cleanup()
 
+    /** A preset switch took the light back (already removed): drop its tween, keep the effect running unlit. */
+    private readonly onLightRevoked = () => {
+        if (this.lightTween) {
+            this.lightTween.stop()
+            this.scene.tweens.remove(this.lightTween)
+            this.lightTween = undefined
+        }
+        this.light = undefined
+    }
+
     constructor(caster: Creature, angle: number, baseDamage: number, source: string) {
         this.caster = caster
         this.scene = caster.scene
@@ -45,8 +56,8 @@ export class IagoWhirlwindFx {
         this.graphic = this.scene.add.graphics().setDepth(depth).setBlendMode(Phaser.BlendModes.ADD)
         this.scene.perRoundFx.add(this.graphic)
 
-        if (this.scene.lights) {
-            this.light = this.scene.lights.addLight(this.x, this.y, WHIRLWIND_RADIUS * 2, 0x9ad8ff, 2)
+        this.light = acquireDynamicLight(this.scene, this.x, this.y, WHIRLWIND_RADIUS * 2, 0x9ad8ff, 2, this.onLightRevoked)
+        if (this.light && shouldAnimateDynamicLights(this.scene)) {
             this.lightTween = this.scene.tweens.add({
                 targets: this.light,
                 radius: { from: WHIRLWIND_RADIUS * 1.2, to: WHIRLWIND_RADIUS * 2.4 },
@@ -142,7 +153,7 @@ export class IagoWhirlwindFx {
         }
 
         if (this.light) {
-            this.scene.lights?.removeLight(this.light)
+            releaseDynamicLight(this.scene, this.light)
             this.light = undefined
         }
 

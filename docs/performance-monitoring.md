@@ -305,3 +305,152 @@ with a few dozen objects created over a whole run instead of millions. Units rea
 targets as before, with fewer heading reversals and no wall crossing. The agent machine has no
 GPU nor display, so the 144 FPS target in preparation and combat still has to be measured on a
 desktop browser with WebGL and a 144 Hz display.
+
+## 8. Graphics presets (GRI-25)
+
+The pause menu (Esc → **Qualidade gráfica**) switches between Econômico, Normal and Alto;
+see `aicontext/game-graphics-quality.md` for what each preset controls. The monitor panel
+shows the effective preset (`graphics preset`), the scene lights next to the FX/projectile
+lights held by the preset budget (`lights / dynamic`), the display objects with a post
+pipeline attached (`post FX objects`, i.e. glow passes) and the particle emitters with their
+alive particles (`emitters / particles`). The soak report records the preset in
+`environment.graphicsPreset`. Compare presets on the same scene, speed, browser and display.
+
+### Evidence GRI-25
+
+Recorded on 2026-12-15 by driving the real UI with Playwright (`docs/evidence/gri-25/evidence.mjs`,
+run with `run-in-docker.sh` inside `mcr.microsoft.com/playwright:v1.65.1-noble` against the Vite
+dev server). **Before** is `origin/main` at `937c138` (no presets), checked out in a separate
+worktree. **After** is this branch after merging that same commit. Both are measured in the same
+container image, browser and host, back to back, with the same instrument. Host load average was
+about 1–12 during these runs. Results: `before-*.json` and `after-*.json` in `docs/evidence/gri-25/`.
+
+**Scenario.** Every run seeds the same save before loading:
+- boss floor 10, with the artifact prompt already claimed;
+- Dranho with Arthas, Fandral, Yue and Vania, all at level 2;
+- the four arena torches.
+
+Each run records `boss: true` and `torches: 4`.
+
+**Instrument (identical for both builds).** An init script exposes the running Phaser game. The
+measurement listens to the game loop:
+- frames the game actually draws (`postrender`), with page `requestAnimationFrame` counted in
+  the same window;
+- the interval between drawn frames and the render CPU of each frame (`prerender` → `postrender`);
+- for every drawn frame, whether it is a **reference frame**: boss alive, the four torches on
+  stage and Dranho's beam active (`channeling` with a live beam `Graphics`), plus the number of
+  `Graphics` commands his channel renders.
+
+Each window reports three separate sets in the JSONs (`frames.combat`, `frames.reference`,
+`frames.overall`), and the tables below only use the first two for combat:
+- **combat** (`combat`): frames drawn while the scene state is `fighting`. An interval enters this
+  set only when both frames of the pair are combat frames, so the preparation after the fight never
+  mixes in;
+- **reference scene** (`reference`): combat frames with the boss alive, the four torches on stage
+  and Dranho's beam active. Again, an interval enters only when both frames of the pair are
+  reference frames, so no interval spans a frame without the beam;
+- **whole window** (`overall`): every drawn frame of the window whatever the phase, kept in the
+  JSON for completeness only (`notFightingFrames` says how many were not in combat).
+
+The number of intervals is recorded as the sample size of each set.
+
+Counts are read from the live scene: scene lights, budget lights, objects with a post pipeline
+(glow passes), emitters/alive particles, tweens, scene `update` listeners and display list. The
+idle window is taken before Space. The combat window only starts once the channel is confirmed
+active (`channel.ok`).
+
+**Environment and limits.**
+- Headless Chromium 159 on Linux, DPR 1, viewport 1280×900, one canvas of 768×768 shown at
+  900×900 CSS, speed 1×.
+- No GPU: WebGL is SwiftShader (software) and the Canvas runs use `--disable-webgl`. Headless
+  Chromium paces `requestAnimationFrame` at 60 Hz, so no run here can show 144 FPS.
+- **The 144 FPS target (preparation and combat, every preset) on a 144 Hz display with a real GPU
+  remains unverified and is an open item.** Run `evidence.mjs` (or the manual baseline of
+  section 2) on that hardware with a 144 Hz display and record the same columns.
+
+**WebGL (SwiftShader).** Windows of 40 s (idle and combat).
+
+Reference scene (boss + four torches + beam active, consecutive pairs only):
+
+| | before | Alto | Normal | Econômico |
+| --- | --- | --- | --- | --- |
+| intervals (samples) | 37 | 30 | 39 | 134 |
+| frame interval avg / p95 | 1077 / 1278 ms | 339 / 399 ms | 367 / 519 ms | 49 / 81 ms |
+| render CPU avg | 1.78 ms | 3.30 ms | 2.74 ms | 0.70 ms |
+| Dranho channel `Graphics` commands per frame | 1291 | 1291 | 583 | 81 |
+
+Combat (frames in `fighting` only, consecutive combat pairs, with and without the beam):
+
+| | before | Alto | Normal | Econômico |
+| --- | --- | --- | --- | --- |
+| intervals (samples) | 37 | 108 | 117 | 513 |
+| fps from the intervals | 0.93 | 2.69 | 2.90 | 18.79 |
+| frame interval avg / p95 / p99 | 1077 / 1278 / 1297 ms | 371 / 515 / 606 ms | 345 / 467 / 519 ms | 53 / 88 / 110 ms |
+| beam active, share of combat frames | 1.00 | 0.28 | 0.34 | 0.26 |
+| frames of the window outside combat | 0 | 0 | 0 | 266 |
+
+The Econômico fight ended inside the 40 s window (266 frames of preparation afterwards); those
+frames are excluded from both tables above. The beam share drops after the change because the game
+now advances many more frames per second, so the fight (and the channel on the first target)
+progresses further inside the same window. That is why the reference scene is reported separately.
+
+Idle (before Space) and scene counts:
+
+| | before | Alto | Normal | Econômico |
+| --- | --- | --- | --- | --- |
+| drawn fps, idle | 0.93 | 4.56 | 5.58 | 20.08 |
+| frame interval avg / p95, idle | 1078 / 1229 ms | 219 / 316 ms | 179 / 218 ms | 50 / 95 ms |
+| post FX objects (glow passes), idle / combat | 8 / 8 | 1 / 2 | 1 / 2 | 0 / 0 |
+| scene lights (budget), idle / combat | 6 / 6 | 6 (2) / 6 (2) | 6 (2) / 6 (2) | 4 (0) / 4 (0) |
+| tweens, idle | 7 | 7 | 2 | 0 |
+| scene `update` listeners | 11 | 7 | 7 | 5 |
+
+The 8 permanent glow passes of the base build are each character's hover glow at strength 0, the
+tavern, the shopkeeper and the boss aura. They are what makes every frame cost over a second in
+software WebGL. After the change only the boss aura (Alto pulsing, Normal static) and transient
+hovers/flashes keep a post pipeline. Econômico has none, keeps only the four torch lights and
+draws about 6% of the channel commands of Alto.
+
+**Canvas (software): same scenario.** Lights and post FX are not drawn in Canvas. Every preset
+uses the Canvas profile: 4 torch lights, no FX lights, no glow, no light tweens. Windows are 6 s;
+every Canvas combat window stayed in `fighting` from start to end.
+
+| | before | Alto | Normal | Econômico |
+| --- | --- | --- | --- | --- |
+| reference scene: intervals / avg / p95 | 357 / 16.8 / 19.9 ms | 306 / 17.7 / 21.1 ms | 360 / 16.7 / 19.0 ms | 339 / 17.6 / 21.3 ms |
+| reference scene: render CPU avg | 7.19 ms | 8.00 ms | 7.40 ms | 8.48 ms |
+| combat: intervals / fps / avg / p95 | 357 / 59.7 / 16.8 / 19.9 ms | 340 / 56.8 / 17.6 / 21.0 ms | 360 / 59.7 / 16.7 / 19.0 ms | 339 / 56.7 / 17.6 / 21.3 ms |
+| beam active, share of combat frames | 1.00 | 0.90 | 1.00 | 1.00 |
+| channel commands per frame | 1291 | 1291 | 583 | 81 |
+| idle: drawn fps / avg / p95 | 59.7 / 16.8 / 19.0 ms | 60.0 / 16.7 / 18.8 ms | 59.7 / 16.8 / 19.5 ms | 56.3 / 17.8 / 29.9 ms |
+| tweens / `update` listeners, idle | 7 / 11 | 0 / 5 | 0 / 5 | 0 / 5 |
+
+In Canvas every run sits at or near the 60 Hz headless pace, before and after, so frame timing
+cannot separate the presets there (the ~1 ms differences go both ways between runs on a shared
+host). The work counts (channel commands, tweens, listeners) are the reliable comparison.
+
+**Flash fallback (Econômico, `flashCheck` in `after-webgl.json` and `after-canvas.json`, and
+`after-*-flash.png`).** `glowTemporarily(0xffffff, …)` on a unit draws the white ring with a dark
+outline, with no post pipeline attached. The pixels around the unit that became light during the
+flash were 297 in WebGL and 296 in Canvas. The screenshots show the ring around the unit.
+
+**Switching presets and reloading (Canvas run, `hygiene` in `after-canvas.json`).** In one run,
+starting from Normal, the menu switched Econômico → Alto → Normal 5 times (15 switches). Lights,
+budget lights, post FX objects, emitters, particles, tweens, `update` listeners and display list
+were identical before and after (`sameAsFresh: true`). After choosing Econômico and reloading,
+`graphics-preset` was `low` and the Econômico button was pressed in the menu. The Canvas note was
+shown.
+
+**Repeated fights.** Three consecutive rounds in the same run kept a single shared particle
+emitter, which had 0 alive particles in idle after every round. The display list went 99 → 100 →
+102; the GRI-22 notes already record a few objects gained per round in the base build.
+
+**Gameplay unchanged.** Covered in Vitest. The same Dranho fight produces the same damage and the
+same tick frames in every preset (`DranhoCombatFlow.test.ts`). Every beam stroke ends on the
+current target, also after a target switch. Cheaper presets stroke fewer beam paths. The ally list
+of the decoration is rebuilt on an interval. The channel rules module never reads the profile
+(`DranhoChannelFx.test.ts`). Profiles, persistence and the Canvas resolution are covered by
+`GraphicsQuality.test.ts`. Light budget, controller, torches, NPC glow, following lights, particle
+pool and the "no direct `lights.addLight`" contract are covered by `GraphicsQualityController.test.ts`.
+FX light budget, boss aura and flash glow per preset are covered by `GraphicsPresetEffects.test.ts`.
+UI and scene wiring are covered by `GraphicsQualityUi.test.ts`.

@@ -1,5 +1,6 @@
 import { Fireball } from "../../objects/Projectile/Fireball"
 import { Game } from "../../scenes/Game"
+import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../../systems/Graphics/SceneGraphics"
 import { RNG } from "../../tools/RNG"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
@@ -70,8 +71,17 @@ export class Yue extends Character {
         let lightTween: Phaser.Tweens.Tween | undefined
         let light: Phaser.GameObjects.Light | undefined
 
-        if (this.scene.lights) {
-            light = this.scene.lights.addLight(this.x, this.y - 18, 150, 0xff6600, 1)
+        const dropLight = () => {
+            if (lightTween) {
+                lightTween.stop()
+                this.scene.tweens.remove(lightTween)
+                lightTween = undefined
+            }
+            light = undefined
+        }
+        // a preset switch may take the light back: the ray keeps going unlit
+        light = acquireDynamicLight(this.scene, this.x, this.y - 18, 150, 0xff6600, 1, dropLight)
+        if (light && shouldAnimateDynamicLights(this.scene)) {
             lightTween = this.scene.tweens.add({
                 targets: light,
                 radius: { from: 80, to: 120 },
@@ -102,7 +112,7 @@ export class Yue extends Character {
             }
 
             if (light) {
-                this.scene.lights.removeLight(light)
+                releaseDynamicLight(this.scene, light)
                 light = undefined
             }
 

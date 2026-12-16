@@ -1,6 +1,6 @@
 # GRI-30 evidence: movement and avoidance cost in crowded fights
 
-Recorded on 2026-12-15 with the code of this branch (app 1.19.0; the browser reports still show 1.14.6 because they were exported before the version bump).
+Recorded on 2026-12-15 with the code of this branch (app 1.20.0; the browser reports still show 1.14.6 because they were exported before the version bump).
 
 | file | what |
 | --- | --- |

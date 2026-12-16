@@ -94,6 +94,9 @@ The board counter is not rebuilt every frame. Every change that can alter it cal
 
 Because a scene restart reuses the same instance, `create` first resets runtime run state (state, floor, gold, lives, inventory, claimed item floors) to the defaults and re-enables run writes before loading progress, and publishes the loaded progress at the end so overlay components that stayed mounted show the rehydrated values.
 
+### Graphics Quality
+`create` builds the `GraphicsQualityController` and the shared `ParticleBurstPool` right after the camera, before any visual object, and connects the arena torches (`TorchLighting`), the tavern/shopkeeper glows and the particle pool once they exist; it then emits the preset state to the overlay. A preset switch re-applies the profile in place to those consumers and to every creature of both teams (see `game-graphics-quality.md`). The scene never disables its lights manager. `disposeSceneBindings` disposes the torch lighting, the particle pool and the controller.
+
 ### Cleanup
 Para suportar restart da cena ou recarregamentos limpos, a cena desregistra seus listeners de teclado e `EventBus` respondendo ao evento `Phaser.Scenes.Events.SHUTDOWN`.
 

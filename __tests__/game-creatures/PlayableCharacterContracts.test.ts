@@ -19,6 +19,7 @@ const helperFiles = new Set([
     "BanguelaOrbs.ts",
     "CloverDarkCleave.ts",
     "DranhoChannel.ts",
+    "DranhoChannelFx.ts",
     "EdnoAegis.ts",
     "FandralFlameSlash.ts",
     "HelynaForms.ts",

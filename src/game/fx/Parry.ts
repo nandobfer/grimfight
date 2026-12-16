@@ -1,4 +1,6 @@
 import Phaser from "phaser"
+import { scaleParticleQuantity } from "../systems/Graphics/GraphicsQuality"
+import { graphicsProfileOf } from "../systems/Graphics/SceneGraphics"
 
 const TEX_PARRY = "parry_star"
 const TEX_STREAK = "parry_streak"
@@ -65,9 +67,9 @@ export function spawnParrySpark(
     // Starburst flash
     const img = scene.add.image(x, y, TEX_PARRY).setBlendMode(Phaser.BlendModes.ADD).setScale(0.6).setAlpha(1)
 
-    // Optional glow if postFX is available
-    // @ts-ignore - postFX may not exist in typings
-    if (img.postFX?.addGlow) img.postFX.addGlow(0xffff99, 4, 0)
+    // Optional glow when the graphics profile allows post FX (WebGL only)
+    const profile = graphicsProfileOf(scene)
+    if (profile.glow.flashGlow && img.postFX?.addGlow) img.postFX.addGlow(0xffff99, 4, 0)
 
     scene.tweens.add({
         targets: img,
@@ -94,6 +96,6 @@ export function spawnParrySpark(
         blendMode: "ADD",
         frequency: -1,
     })
-    particles.explode(10, x, y)
+    particles.explode(scaleParticleQuantity(10, profile), x, y)
     scene.time.delayedCall(180, () => particles.destroy())
 }

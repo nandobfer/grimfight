@@ -7,6 +7,7 @@ import { EventBus } from "../../tools/EventBus"
 import { LightParams } from "../../fx/FxSprite"
 import type { EffectAnimationConfig } from "../../fx/visual/EffectVisualDefinition"
 import { EffectVisualRegistry } from "../../fx/visual/EffectVisualRegistry"
+import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../../systems/Graphics/SceneGraphics"
 import { PROJECTILE_WALL_LINGER_MS, ProjectileLifecycle, projectileFlightLimitMs, resolveWallPolicy } from "./ProjectileLifecycle"
 
 export interface ProjectileVisualOptions {
@@ -194,18 +195,26 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         this.lifecycle.armLinger(PROJECTILE_WALL_LINGER_MS)
     }
 
+    /** Dynamic light within the scene budget; without a slot the projectile flies unlit. */
     addLightEffect(lightParams: LightParams) {
-        if (this.scene.lights) {
-            this.light = this.scene.lights.addLight(this.x, this.y, lightParams.radius, lightParams.color, lightParams.intensity)
-            this.lightTween = this.scene.tweens.add({
-                targets: this.light,
-                radius: { from: lightParams.minRadius, to: lightParams.maxRadius },
-                intensity: { from: lightParams.minIntensity, to: lightParams.maxIntensity },
-                duration: lightParams.duration,
-                yoyo: lightParams.yoyo ?? true,
-                repeat: lightParams.repeat ?? -1,
-                ease: "Sine.easeInOut",
-            })
+        // A preset switch may take the light back mid-flight: release tween and listener, keep flying.
+        const onRevoked = () => {
+            if (this.light === light) this.releaseLight()
+        }
+        const light = acquireDynamicLight(this.scene, this.x, this.y, lightParams.radius, lightParams.color, lightParams.intensity, onRevoked)
+        if (light) {
+            this.light = light
+            if (shouldAnimateDynamicLights(this.scene)) {
+                this.lightTween = this.scene.tweens.add({
+                    targets: light,
+                    radius: { from: lightParams.minRadius, to: lightParams.maxRadius },
+                    intensity: { from: lightParams.minIntensity, to: lightParams.maxIntensity },
+                    duration: lightParams.duration,
+                    yoyo: lightParams.yoyo ?? true,
+                    repeat: lightParams.repeat ?? -1,
+                    ease: "Sine.easeInOut",
+                })
+            }
 
             this.lightUpdateHandler = () => {
                 if (this.active && this.light) {
@@ -237,7 +246,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
             this.lightTween = undefined
         }
         if (this.light) {
-            scene?.lights?.removeLight(this.light)
+            releaseDynamicLight(scene, this.light)
             this.light = undefined
         }
     }

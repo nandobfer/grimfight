@@ -19,7 +19,7 @@ A habilidade cria projéteis independentes, configura o dano no `onHit` de cada 
 ### Arthas
 Arthas é um personagem jogável registrado como `arthas`, ligado às identidades de nobreza, gelo e morte. Ele possui lifesteal passivo e uma sequência de conjurações de `Frost Strike` que alterna entre golpe no alvo, golpe em área frontal e pilares de gelo em inimigos.
 
-A classe mantém um contador de casts para avançar a sequência e reseta esse estado em `refreshStats`. O efeito visual de luz acompanha o personagem durante o ciclo de vida e remove listeners/lights quando o personagem é destruído.
+A classe mantém um contador de casts para avançar a sequência e reseta esse estado em `refreshStats`. O efeito visual de luz (`FollowingLight`) acompanha o personagem durante o ciclo de vida dentro do orçamento de luzes do preset gráfico, é readquirido ao trocar de preset e remove listener, tween e luz quando o personagem é destruído.
 
 ### Banguela
 Banguela é um personagem jogável registrado como `banguela`. Ele usa `Fireball` no ataque básico à distância e sua habilidade cria orbes de fogo temporários que disparam contra o alvo atual após um atraso.
@@ -57,6 +57,8 @@ Dranho é um personagem jogável registrado como `dranho`, ligado às identidade
 
 A canalização causa dano periódico no alvo atual usando uma contribuição do AP do próprio Dranho e uma contribuição agregada do AP dos aliados ativos do time principal, sem contar Dranho e sem incluir summons/minions. O efeito visual é desenhado com `Graphics` persistente como energia roxa fluindo desses aliados válidos até Dranho, energia convergindo nele e feixes em arco até o alvo, e deve limpar o gráfico ao perder alvo, sair de combate, resetar stats ou destruir o personagem.
 
+O visual usa dois `Graphics`: o feixe, redesenhado a cada quadro e sempre terminando no alvo atual do canal, e a decoração (halo, partículas em órbita e fluxo de AP dos aliados), redesenhada no intervalo do preset gráfico. A quantidade de fios, camadas, segmentos e detalhes vem de `planDranhoChannelFx` (`DranhoChannelFx.ts`, sem Phaser) e do preset ativo; a lista de aliados da decoração fica em cache e é reconstruída em intervalo fixo, e os pontos das curvas são escritos num buffer reutilizado. O preset não altera cadência, dano nem regras de alvo, que continuam só em `DranhoChannel.ts`; o dano usa a média de AP dos aliados, que não depende da ordenação.
+
 A cadência e a identidade do alvo ficam em `DranhoChannelController` (`DranhoChannel.ts`, sem Phaser). O dano de cada tick pode mudar o mundo no meio do quadro (divisão de Slime, Night Edge, morte do alvo com fim de rodada, espinhos que matam Dranho), então o controlador revalida depois do tick que o alvo continua ativo, alvejável e ainda é o alvo atual, e que Dranho continua vivo; se algo falhar, devolve `lost`. Nesse caso Dranho encerra o canal (gráfico, travas e cadência) sem desenhar o raio e, se ainda estiver vivo em combate, procura outro inimigo no mesmo quadro. Se o alvo for invalidado entre quadros por outra fonte (por exemplo o golpe de um aliado ativando Night Edge), `Dranho.update` encerra o canal antes de delegar a busca de alvo, porque `Creature.update` chama `newTarget()` direto quando o alvo some; ao voltar ao mesmo inimigo, a cadência recomeça do zero. Trocar de alvo reinicia a cadência, sem dano residual. `cleanupChannel` só devolve as travas de ataque e movimento quando foi o próprio canal que as pegou, e `die()` encerra o canal antes da morte, porque criaturas inativas não recebem mais `update`.
 
 ### Helyna
@@ -76,7 +78,7 @@ Frank é um personagem jogável registrado como `frank`. Ele não usa mana para 
 Quando o ataque configurado da sequência é alcançado, `drainLife` aplica dano venenoso calculado pela regra atual e cura Frank com base no resultado. `refreshStats` reseta o contador para evitar acúmulo indevido entre rounds.
 
 ### Fandral
-Fandral é um personagem jogável registrado como `fandral`, ligado a fogo, druidismo e assassinato. Ele permanece em forma felina, emite uma luz fraca e constante de fogo, e usa uma habilidade de corte flamejante em área fixa ao redor do alvo atual.
+Fandral é um personagem jogável registrado como `fandral`, ligado a fogo, druidismo e assassinato. Ele permanece em forma felina, emite uma luz fraca e constante de fogo (`FollowingLight`, dentro do orçamento de luzes do preset gráfico), e usa uma habilidade de corte flamejante em área fixa ao redor do alvo atual.
 
 A habilidade calcula uma linha curta de células centrada no alvo e perpendicular à direção de Fandral, então usa uma margem expandida ao redor dessa faixa para desenhar o efeito. O dano usa o envelope completo do visual animado e interseção com o corpo do inimigo, para que inimigos visualmente sobrepostos pelo corte também sejam afetados. O visual aparece diretamente nessa área como marcas de garra feitas com `Graphics`, sem projétil saindo do personagem. Inimigos na área recebem dano direto de fogo e um `Dot` de burning com fonte separada para damage chart. O FX deve limpar tween, gráfico e listener de estado ao terminar ou ao mudar a rodada.
 

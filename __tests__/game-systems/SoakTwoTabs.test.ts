@@ -86,6 +86,10 @@ function snapshot(state: string): PerformanceSnapshot {
             "creatureListeners",
             "modifierScopes",
             "lights",
+            "dynamicLights",
+            "postFxObjects",
+            "particleEmitters",
+            "aliveParticles",
             "textures",
             "inventoryItems",
         ].map((key) => [key, one])
