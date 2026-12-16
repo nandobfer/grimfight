@@ -1,6 +1,6 @@
 /** Builds the SVG of one rig frame: skin parts placed by the solved skeleton. Pure (strings in, string out). */
 import { partMatrix, solveSkeleton, type Matrix } from "./skeleton.ts"
-import type { PartDef, Pose, RigDef, RigView, SkinDef } from "./types.ts"
+import type { PartDef, PortraitCrop, Pose, RigDef, RigView, SkinDef } from "./types.ts"
 
 /** Inner content of an SVG document (definitions and groups), without the XML prolog and root element. */
 export function extractSvgContent(svg: string): string {
@@ -24,7 +24,8 @@ export function formatMatrix(matrix: Matrix): string {
     return `matrix(${matrix.map(formatNumber).join(" ")})`
 }
 
-export type ComposeLayers = "all" | "body"
+/** `all`: shadow, effects and body; `figure`: effects and body (no shadow); `body`: the silhouette only. */
+export type ComposeLayers = "all" | "figure" | "body"
 
 export interface ComposeOptions {
     /** Rendered pixel size of the whole canvas (frame plus margins): supersampling factor × canvas size. */
@@ -35,6 +36,16 @@ export interface ComposeOptions {
      * keeps art placed outside the frame visible, so the exporter can reject it instead of losing it.
      */
     margin?: number
+    /** Square area (frame pixels) drawn instead of the frame and its margin: the portrait crop. */
+    viewBox?: PortraitCrop
+    /** Parts outside the skin's draw order (portrait-only parts), drawn last, over everything. */
+    extraParts?: readonly PartDef[]
+}
+
+function layerIncluded(layers: ComposeLayers, part: PartDef): boolean {
+    if (layers === "body") return part.layer === "body"
+    if (layers === "figure") return part.layer !== "shadow"
+    return true
 }
 
 function partById(skin: SkinDef): Map<string, PartDef> {
@@ -76,6 +87,15 @@ export function composePartSvg(rig: RigDef, defs: string, partId: string, render
     ].join("\n")
 }
 
+/** `<use>` of one part with its bone matrix and effect opacity, or undefined when the pose hides it. */
+function partUse(rig: RigDef, world: Map<string, Matrix>, view: RigView, part: PartDef, pose: Pose): string | undefined {
+    const opacity = partOpacity(part, pose)
+    if (opacity <= 0) return undefined
+    const transform = formatMatrix(partMatrix(rig, world, view, part.bone))
+    const alpha = opacity < 1 ? ` opacity="${formatNumber(opacity)}"` : ""
+    return `<use href="#${part.id}" xlink:href="#${part.id}" transform="${transform}"${alpha}/>`
+}
+
 /**
  * SVG of one frame in one view. `layers: "body"` keeps only the silhouette parts (used to find
  * the outline); `"all"` draws shadow, effects and body in the view's draw order.
@@ -89,20 +109,25 @@ export function composeFrameSvg(rig: RigDef, skin: SkinDef, defs: string, pose: 
         const part = parts.get(id)
         if (!part) throw new Error(`Draw order of ${view} references unknown part "${id}"`)
         if (part.view !== view) throw new Error(`Part "${id}" belongs to the ${part.view} view, not ${view}`)
-        if (options.layers === "body" && part.layer !== "body") continue
-
-        const opacity = partOpacity(part, pose)
-        if (opacity <= 0) continue
-
-        const transform = formatMatrix(partMatrix(rig, world, view, part.bone))
-        const alpha = opacity < 1 ? ` opacity="${formatNumber(opacity)}"` : ""
-        uses.push(`<use href="#${id}" xlink:href="#${id}" transform="${transform}"${alpha}/>`)
+        if (!layerIncluded(options.layers, part)) continue
+        const use = partUse(rig, world, view, part, pose)
+        if (use) uses.push(use)
+    }
+    for (const part of options.extraParts ?? []) {
+        if (parts.has(part.id)) throw new Error(`Extra part "${part.id}" is already a part of skin "${skin.name}"`)
+        if (part.view !== view) throw new Error(`Part "${part.id}" belongs to the ${part.view} view, not ${view}`)
+        if (!layerIncluded(options.layers, part)) continue
+        const use = partUse(rig, world, view, part, pose)
+        if (use) uses.push(use)
     }
 
     const margin = options.margin ?? 0
     const size = rig.frameSize + margin * 2
+    const box = options.viewBox
+        ? `${formatNumber(options.viewBox.x)} ${formatNumber(options.viewBox.y)} ${formatNumber(options.viewBox.size)} ${formatNumber(options.viewBox.size)}`
+        : `${-margin} ${-margin} ${size} ${size}`
     return [
-        `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${options.renderSize}" height="${options.renderSize}" viewBox="${-margin} ${-margin} ${size} ${size}">`,
+        `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${options.renderSize}" height="${options.renderSize}" viewBox="${box}">`,
         `<defs>${defs}</defs>`,
         ...uses,
         `</svg>`,

@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from "vitest"
 import {
     LEGACY_CREATURE_VISUALS_STORAGE_KEY,
     RIG_ATLAS_MIGRATIONS,
+    characterPortraitPath,
     creatureVisualChoice,
+    legacyPortraitPath,
+    rigPortraitPath,
     loadLegacyCreatureVisuals,
     saveLegacyCreatureVisuals,
 } from "../../src/game/creature/visual/CreatureVisualMigration"
@@ -16,6 +19,9 @@ import {
 import { RoundFlow, type RoundFlowHost, type RoundState } from "../../src/game/systems/Run/RoundFlow"
 import { BattleTimer, defaultBattleTimerOptions } from "../../src/game/systems/BattleTimer"
 import { GAME_RECORDS_KEY, RUN_STORAGE_KEYS } from "../../src/game/tools/RunStorage"
+import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
 
 function memoryStorage(initial: Record<string, string> = {}) {
     const values = new Map(Object.entries(initial))
@@ -104,6 +110,76 @@ describe("creature visual migration list", () => {
 
     it("uses its own key, never one of the run keys", () => {
         expect([...RUN_STORAGE_KEYS, GAME_RECORDS_KEY]).not.toContain(LEGACY_CREATURE_VISUALS_STORAGE_KEY)
+    })
+})
+
+describe("character portrait choice", () => {
+    const none = new Set<string>()
+
+    it("shows the rig portrait while a migrated character plays its atlas", () => {
+        expect(characterPortraitPath("dranho", none)).toBe("portraits/dranho-rig.webp")
+        expect(characterPortraitPath("iago", none)).toBe("portraits/iago-rig.webp")
+    })
+
+    it("shows the legacy portrait when the legacy visual was chosen in the debug menu", () => {
+        const legacy = loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["dranho"]) }))
+        expect(characterPortraitPath("dranho", legacy)).toBe("portraits/dranho.webp")
+        expect(characterPortraitPath("iago", legacy)).toBe("portraits/iago-rig.webp")
+    })
+
+    it("keeps the usual portrait for characters without a rig, for monsters and for an empty name", () => {
+        expect(characterPortraitPath("rodolfo", none)).toBe("portraits/rodolfo.webp")
+        expect(characterPortraitPath("zombie", none)).toBe("portraits/zombie.webp")
+        expect(() => characterPortraitPath("", none)).not.toThrow()
+        expect(characterPortraitPath("", none)).toBe(legacyPortraitPath(""))
+    })
+
+    it("every migrated character has the portrait the exporter writes, and its legacy portrait stays for the reversal", () => {
+        const characters = RIG_ATLAS_MIGRATIONS.filter((migration) => migration.kind === "character")
+        expect(characters.length).toBeGreaterThan(0)
+        for (const { name } of characters) {
+            const path = characterPortraitPath(name, new Set())
+            expect(path).toBe(rigPortraitPath(name))
+            expect(CREATURE_RIGS.find((entry) => entry.name === name)?.portraitPath).toBe(path)
+            expect(existsSync(join(process.cwd(), "public/assets", path)), path).toBe(true)
+            expect(existsSync(join(process.cwd(), "public/assets", legacyPortraitPath(name))), legacyPortraitPath(name)).toBe(true)
+        }
+    })
+
+    it("CharacterAvatar takes its image from the portrait choice of the page load", () => {
+        const source = readFileSync(join(process.cwd(), "src/ui/CharacterSheet/CharacterAvatar.tsx"), "utf8")
+        expect(source).toContain("characterPortraitPath(props.name)")
+        expect(source).not.toContain("portraits/${props.name}.webp")
+        expect(source).not.toContain("loadLegacyCreatureVisuals")
+    })
+
+    it("sprites and portraits keep the choice read when the page loaded, even if another tab changes it before the first avatar", async () => {
+        const storage = memoryStorage()
+        vi.resetModules()
+        vi.stubGlobal("localStorage", storage)
+        try {
+            const migration = await import("../../src/game/creature/visual/CreatureVisualMigration")
+            // The registries register the sprites first (atlas for Dranho).
+            expect(migration.creatureVisualChoice("dranho", migration.pageLegacyCreatureVisuals())).toBe("atlas")
+
+            // Another tab switches Dranho to the legacy visual; this page has not reloaded.
+            storage.setItem(LEGACY_CREATURE_VISUALS_STORAGE_KEY, JSON.stringify(["dranho"]))
+            expect(migration.loadLegacyCreatureVisuals().has("dranho")).toBe(true)
+
+            // The first avatar rendered afterwards still matches the registered sprite.
+            expect(migration.characterPortraitPath("dranho")).toBe(migration.rigPortraitPath("dranho"))
+            expect(migration.creatureVisualChoice("dranho", migration.pageLegacyCreatureVisuals())).toBe("atlas")
+        } finally {
+            vi.unstubAllGlobals()
+            vi.resetModules()
+        }
+    })
+
+    it("the registries and the avatar read the same page-load choice", () => {
+        const sprite = readFileSync(join(process.cwd(), "src/game/creature/visual/migratedCreatureVisual.ts"), "utf8")
+        expect(sprite).toMatch(/legacy: ReadonlySet<string> = pageLegacyCreatureVisuals\(\)/)
+        const migration = readFileSync(join(process.cwd(), "src/game/creature/visual/CreatureVisualMigration.ts"), "utf8")
+        expect(migration).toMatch(/characterPortraitPath\(name: string, legacy: ReadonlySet<string> = pageLegacyCreatureVisuals\(\)\)/)
     })
 })
 
