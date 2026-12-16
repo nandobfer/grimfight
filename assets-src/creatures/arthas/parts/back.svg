@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limb art; the back plate carries a steel ridge and the silver hair falls in a tail down the back. -->
+  <g id="b-boot-l"><use href="#ar-f-boot" /></g>
+  <g id="b-boot-r"><use href="#ar-f-boot" transform="translate(8 0)" /></g>
+  <g id="b-shin-l"><use href="#ar-f-shin" /></g>
+  <g id="b-shin-r"><use href="#ar-f-shin" transform="translate(8 0)" /></g>
+  <g id="b-thigh-l"><use href="#ar-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#ar-f-thigh" transform="translate(8 0)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M23.4 41.2 L40.6 41.2 L41.4 46.2 L36 46.8 L32 45.4 L28 46.8 L22.6 46.2 Z" fill="url(#ar-armor-back)" />
+    <rect x="23.2" y="39.2" width="17.6" height="2.8" rx="0.8" fill="#1a171e" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M23.8 29.6 Q32 27.4 40.2 29.6 L41.4 40.4 L22.6 40.4 Z" fill="url(#ar-armor-back)" />
+    <path d="M32 29 L32 40" stroke="#6c6675" stroke-width="0.8" opacity="0.8" />
+    <path d="M26 33.6 Q32 32 38 33.6" fill="none" stroke="#4a4552" stroke-width="0.6" />
+    <path d="M28.4 28.2 Q32 29.6 35.6 28.2 L35.4 29.6 Q32 30.8 28.6 29.6 Z" fill="url(#ar-collar)" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#ar-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#ar-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#ar-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#ar-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#ar-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#ar-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-sword"><use href="#ar-sword" transform="translate(18.5 41.5)" /></g>
+
+  <g id="b-hair">
+    <ellipse cx="32" cy="20.8" rx="6.8" ry="7.4" fill="url(#ar-hair)" />
+    <path d="M27.6 15 Q32 13.4 36.4 15 M28.4 18 Q32 16.6 35.6 18" fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.8" />
+    <path d="M29.6 25 Q32 24.2 34.4 25 Q35 30.4 33.4 34.2 Q32 35.6 30.6 34.2 Q29 30.4 29.6 25 Z" fill="url(#ar-hair)" stroke="#6e7080" stroke-width="0.4" />
+    <path d="M32 25.4 L32 33.2" stroke="#8c8e9c" stroke-width="0.4" />
+  </g>
+</svg>
