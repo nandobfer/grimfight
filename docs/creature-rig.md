@@ -9,7 +9,8 @@ the first playable character to replace an LPC sheet; his guard keeps the shield
 Arthas (GRI-57) is the first rig with an attack that paints beyond its logical frame; Lalatina
 (GRI-66) follows the same pattern. Dracula (GRI-62) is the first winged rig. Megumin (GRI-50) is
 the first spellcaster with her own animation contract (one spellcast attack and a shoot-row
-casting loop).
+casting loop). Jadis (GRI-51), a frost caster in the look of the White Witch, reuses that contract
+(both attacks play the spellcast row).
 Reno (GRI-61) is the first archer: a huge ice longbow on the `weapon` bone, and a class that
 played a single attack row of its own 64x64 LPC sheet.
 
@@ -18,13 +19,13 @@ played a single attack row of its own 64x64 LPC sheet.
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, reno) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, reno) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
 | Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,reno-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,reno}-rig.webp` (GRI-87) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,reno-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,reno}-rig.webp` (GRI-87) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Reno: `docs/evidence/gri-61/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Reno: `docs/evidence/gri-61/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -221,7 +222,7 @@ The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` 
 - **`SVG_TIMING_REFERENCE`:** read from `SvgSpritesheetLayout.ts`, the standard SVG creatures.
 - **`LPC_TIMING_REFERENCE`:** read from `LpcSpritesheetLayout.ts`, the legacy LPC sheets with 13
   frames per row. Their attacks land on the creature default impact frame, so the second attack
-  lands later in the animation than on the SVG creatures. LPC sheets have no casting row, so the
+  lands later in the animation than on the SVG creatures. The default LPC layout has no casting row, so the
   new casting loop keeps the standard SVG cycle.
 - **`lpcTimingReference(attacks)`:** keeps the LPC loop lengths and takes the attack timing from
   the rows the class actually plays. Demonic uses the LPC shooting row for both legacy attacks.
@@ -314,8 +315,9 @@ interchangeable. Only one of them is registered per page load.
    with a style, or write your own with the same timing rules.
 3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`, with
    `characterPaths(name, layout)` (`"svg"` or `"lpc"`) or `monsterPaths(name)` (LPC). Pass the
-   shared attack rows to `monsterPaths(name, { attacks })` when the monster plays nonstandard LPC
-   rows (see Demonic). If the legacy class attacks from its own sheet larger than 64x64, follow
+   shared attack rows to `monsterPaths(name, { attacks })` or `characterPaths(name, "lpc", { attacks })`
+   when the creature plays nonstandard LPC rows (see Demonic and Laherce, both on the shooting row).
+   If the legacy class attacks from its own sheet larger than 64x64, follow
    "Standard for legacy attack sheets larger than the frame" (`LegacyAttackSheets`,
    `lpcCharacterPaths(name, sheet)`, `drawMargins` and the `legacyAttackSheet` getter on the class).
 4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>` and inspect the sheets. Then run

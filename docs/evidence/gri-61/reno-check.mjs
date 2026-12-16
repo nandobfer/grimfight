@@ -42,8 +42,8 @@ const MIGRATED = [
     { name: "skeleton", kind: "monster", legacy: { path: "spritesheets/monsters/skeleton.png", layout: "lpc" } },
     { name: "reno", kind: "character", legacy: { path: "spritesheets/characters/reno.png", layout: "lpc" } },
 ]
-/** Rig atlases integrated on main besides those above (GRI-46/47/48/62): only the pilots view shows them here. */
-const OTHER_ATLASES = ["demonic", "mordred", "maximus", "dracula"]
+/** Rig atlases integrated on main besides those above (GRI-46..57, 62, 66): only the pilots view shows them here. */
+const OTHER_ATLASES = ["jadis", "demonic", "arthas", "lalatina", "mordred", "maximus", "dracula", "laherce", "megumin", "zairon"]
 /** The creature this change migrates. */
 const RENO = MIGRATED.find((creature) => creature.name === "reno")
 const PILOTS = [RENO]

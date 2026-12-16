@@ -41,7 +41,9 @@ vi.mock("../../src/game/objects/Projectile/IceShard", () => ({
         width = 64
         height = 64
         record: ShardRecord
-        constructor(_scene: unknown, x: number, y: number, _owner: unknown, speed: number) {
+        owner: { x: number; y: number }
+        constructor(_scene: unknown, x: number, y: number, owner: { x: number; y: number }, speed: number) {
+            this.owner = owner
             this.speed = speed
             this.record = { x, y, scale: 0.15, bigHit: false, fire: vi.fn() }
             shards.push(this.record)
@@ -59,8 +61,11 @@ vi.mock("../../src/game/objects/Projectile/IceShard", () => ({
         set onHit(_handler: unknown) {
             this.record.bigHit = true
         }
-        fire(target: unknown) {
+        /** Like `Projectile.fire`: without a start point, it launches from the owner's position. */
+        fire(target: unknown, startX?: number, startY?: number) {
             this.record.fire(target)
+            this.record.x = startX ?? this.owner.x
+            this.record.y = startY ?? this.owner.y
         }
     },
 }))
@@ -165,7 +170,7 @@ describe("Reno on the rig atlas (GRI-61)", () => {
         }
     })
 
-    it("Frozen Fingers: the real landAttack fires one shard per attack from the bow's release point, the fifth one big", () => {
+    it("Frozen Fingers: the real landAttack launches one shard per attack from the bow's release point (position after fire), the fifth one big", () => {
         const { scene } = createCreatureScene()
         const reno = CharacterRegistry.create("reno", scene, "reno-frozen") as Reno
         const target = { active: true }

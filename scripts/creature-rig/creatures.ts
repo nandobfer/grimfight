@@ -4,6 +4,7 @@ import { DRANHO_SKIN } from "../../assets-src/creatures/dranho/dranho.skin.ts"
 import { HUMANOID_FEET, HUMANOID_RIG } from "../../assets-src/creatures/rig/humanoid.ts"
 import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
+import { JADIS_POSES, JADIS_RIG, JADIS_SKIN } from "../../assets-src/creatures/jadis/jadis.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { MEGUMIN_POSES, MEGUMIN_RIG, MEGUMIN_SKIN } from "../../assets-src/creatures/megumin/megumin.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
@@ -12,6 +13,7 @@ import { LALATINA_POSES, LALATINA_RIG, LALATINA_SKIN } from "../../assets-src/cr
 import { MAXIMUS_POSES, MAXIMUS_RIG, MAXIMUS_SKIN } from "../../assets-src/creatures/maximus/maximus.skin.ts"
 import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
 import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin.ts"
+import { LAHERCE_POSES, LAHERCE_RIG, LAHERCE_SKIN } from "../../assets-src/creatures/laherce/laherce.skin.ts"
 import { ZAIRON_POSES, ZAIRON_RIG, ZAIRON_SKIN } from "../../assets-src/creatures/zairon/zairon.skin.ts"
 import { RENO_POSES, RENO_RIG, RENO_SKIN } from "../../assets-src/creatures/reno/reno.skin.ts"
 import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
@@ -78,10 +80,12 @@ function migrationPaths(name: string, kind: CreatureRigKind, layout: LegacyLayou
 /**
  * Paths of a character atlas: `characters/<name>.{png,json}` next to a legacy `<name>.svg`, or
  * `characters/<name>-rig.{png,json}` next to a legacy LPC `<name>.png` (never overwritten).
+ * `attacks` names the LPC rows the class plays as its attacks when they are not the default ones
+ * (Laherce shoots on the bow row).
  */
-function characterPaths(name: string, layout: LegacyLayout = "svg", attacks?: LpcAttackRows): EntryPaths {
+function characterPaths(name: string, layout: LegacyLayout = "svg", options: { attacks?: LpcAttackRows } = {}): EntryPaths {
     return {
-        ...migrationPaths(name, "character", layout, attacks),
+        ...migrationPaths(name, "character", layout, options.attacks),
         // Same path the game resolves; the legacy `portraits/<name>.webp` stays for the reversal.
         portraitPath: rigPortraitPath(name),
     }
@@ -121,14 +125,6 @@ function spellcasterCharacterPaths(name: string): EntryPaths {
 }
 
 /**
- * LPC character whose class plays its own rows of its 64x64 sheet as its attacks (`attacks`, the
- * same contract as Demonic's shooting row): both rig attacks keep their impact (GRI-61, Reno).
- */
-function lpcAttackRowsCharacterPaths(name: string, attacks: LpcAttackRows): EntryPaths {
-    return { ...migrationPaths(name, "character", "lpc", attacks), portraitPath: rigPortraitPath(name) }
-}
-
-/**
  * Output and legacy paths of a monster atlas. Legacy monsters are LPC PNGs named `<name>.png`, so
  * the atlas is written as `<name>-rig.{png,json}` and the old sheet stays available for reversal.
  * `attacks` names the LPC rows the class plays as its attacks when they are not the default ones:
@@ -164,6 +160,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("iago"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "jadis",
+        kind: "character",
+        rig: JADIS_RIG,
+        skin: JADIS_SKIN,
+        poses: JADIS_POSES,
+        skinDir: "assets-src/creatures/jadis",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Her class plays the spellcast row for both attacks and the shoot row as its channel (like Megumin).
+        ...spellcasterCharacterPaths("jadis"),
         initialFrame: INITIAL_FRAME,
     },
     {
@@ -266,6 +275,18 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         ...characterPaths("dracula", "lpc"),
         initialFrame: INITIAL_FRAME,
+    },    {
+        name: "laherce",
+        kind: "character",
+        rig: LAHERCE_RIG,
+        skin: LAHERCE_SKIN,
+        poses: LAHERCE_POSES,
+        skinDir: "assets-src/creatures/laherce",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Archer shoots both attacks from the LPC bow row: the atlas keeps that impact.
+        ...characterPaths("laherce", "lpc", { attacks: LPC_SHOOT_ATTACK_ROWS }),
+        initialFrame: INITIAL_FRAME,
     },
     {
         name: "megumin",
@@ -302,7 +323,7 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         // The class plays a single punch row on its LPC sheet: both rig shots keep its impact (GRI-61).
-        ...lpcAttackRowsCharacterPaths("reno", RENO_LEGACY_ATTACK_ROWS),
+        ...characterPaths("reno", "lpc", { attacks: RENO_LEGACY_ATTACK_ROWS }),
         initialFrame: INITIAL_FRAME,
     },
 ]

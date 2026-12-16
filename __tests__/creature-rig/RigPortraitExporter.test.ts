@@ -48,7 +48,7 @@ afterEach(() => {
 })
 
 describe("creature atlas exporter: portraits", () => {
-    it("writes the portraits and their sheets without touching the inventory, and --check rejects a missing or stale portrait", { timeout: 360000 }, async () => {
+    it("writes the portraits and their sheets without touching the inventory, and --check rejects a missing or stale portrait", { timeout: 600000 }, async () => {
         root = mkdtempSync(join(tmpdir(), "gri87-exporter-"))
         createFixtureRoot(root)
         const publicDir = join(root, "public")

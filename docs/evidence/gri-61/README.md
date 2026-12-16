@@ -218,19 +218,22 @@ never left `public/`.
 
 The portrait is exported from the same rig (`pnpm atlas:creatures`, GRI-87):
 
-- its own `portrait` pose, `front` view, with the bow upright beside him and its upper limb and
-  crystal tip next to his face;
-- 36 px crop at 14,4 (`skin.portrait.crop`): hair, head, shoulders, chest and the upper bow limb.
+- the first `idle` pose (`idle_0`), `front` view, as the task and `docs/creature-rig.md` require
+  (review round 1, F5: the dedicated `portrait` pose was removed). In that pose the bow stands
+  upright beside him, with its upper limb and crystal tip next to his face;
+- 36 px crop at 11,4 (`skin.portrait.crop`): hair, head, shoulders, chest and the upper bow limb.
+  The free hand of the idle pose sits a little closer to the body so the right corner stays clear.
   The lower limb leaves through the bottom edge, away from the corners that the round avatar cuts
   (the exporter refuses a painted corner);
 - 1 px contour, transparent background, lossless WebP at `portraits/reno-rig.webp`.
 
 `--check` compares its pixels with the generator.
 
-- `portrait-sizes.webp`: old portrait (top row) and new portrait (bottom row) at 64, 48, 35, 30 and
-  20 px over the avatar background. The last tile is the round 48 px avatar of the record history,
+- `portrait-sizes.webp` (regenerated from the current `reno-rig.webp`): old portrait (top row) and
+  new portrait (bottom row) at 64, 48, 35, 30 and 20 px over the avatar background. The last tile is the round 48 px avatar of the record history,
   which cuts the corners.
-- `portrait-rig-4x.webp`: the new portrait at 4x (nearest) over a checkerboard.
+- `portrait-rig-4x.webp`: the current portrait at 4x (nearest) over a checkerboard.
+- `contact-sheet-1x.webp`: regenerated from the current atlas.
 
 **Reading:** the new portrait keeps the identity of the atlas: the silver spikes, the tan face with
 cyan eyes, the ice-white top, and the ice bow curving up beside the face. The face stays centered

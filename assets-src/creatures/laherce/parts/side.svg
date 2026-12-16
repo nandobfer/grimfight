@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Side view (facing left; the exporter mirrors it for the right direction). L = near limb (bow hand), R = far limb (draw hand). -->
+  <g id="la-s-boot">
+    <path d="M24.6 53.8 Q24.8 52.2 26.8 52.2 L28 52.2 L28 50.4 L31.4 50.4 L31.4 55.6 L25.2 55.6 Q24.2 55.1 24.6 53.8 Z" fill="#132a1b" />
+    <path d="M28.2 51.6 L31 51.6" stroke="#3f7a4a" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+  <g id="la-s-shin">
+    <path d="M26.8 48.4 L32.6 48.4 L32.6 52.6 L26.6 52.6 Z" fill="url(#la-pants)" />
+  </g>
+  <g id="la-s-thigh">
+    <path d="M27.6 42.8 L33 42.8 L32.8 49.4 L27.2 49.4 Z" fill="url(#la-pants)" />
+  </g>
+
+  <g id="s-boot-l"><use href="#la-s-boot" /></g>
+  <g id="s-boot-r"><use href="#la-s-boot" transform="translate(5 0)" opacity="0.85" /></g>
+  <g id="s-shin-l"><use href="#la-s-shin" /></g>
+  <g id="s-shin-r"><use href="#la-s-shin" transform="translate(4.4 0)" /></g>
+  <g id="s-thigh-l"><use href="#la-s-thigh" /></g>
+  <g id="s-thigh-r"><use href="#la-s-thigh" transform="translate(4 0)" /></g>
+
+  <g id="s-pelvis">
+    <path d="M26.4 41.2 L38 41.2 L38.4 45.2 L26 45.2 Z" fill="url(#la-pants)" />
+    <rect x="26" y="39.2" width="12.4" height="2.6" rx="0.8" fill="#5a3a1e" />
+    <rect x="26.4" y="39.3" width="2.4" height="2.4" rx="0.4" fill="#d8b45a" />
+  </g>
+
+  <g id="s-torso">
+    <path d="M27.4 29.6 Q32 27.4 36.8 29.8 L37.8 40.6 L26.4 40.6 Z" fill="url(#la-vest)" />
+    <use href="#la-camo" transform="translate(29.4 33.2)" />
+    <path d="M27.6 28.8 L29.8 28.4 L28.4 31.6 Z" fill="url(#la-skin)" />
+  </g>
+
+  <g id="s-quiver"><use href="#la-quiver" transform="translate(39 34) rotate(20)" /></g>
+  <g id="s-upperarm-r">
+    <path d="M36.4 29.6 Q34 29.2 33.4 31.6 L33.4 38 L36.6 38.4 L36.8 33 Z" fill="url(#la-skin-far)" />
+  </g>
+  <g id="s-forearm-r">
+    <path d="M33.4 36.8 L36.8 37.2 L36.8 41 Q35 42.2 33 41 Z" fill="#1f5a24" />
+  </g>
+  <g id="s-hand-r"><circle cx="35" cy="42.4" r="1.7" fill="#2a6a2c" /></g>
+
+  <g id="s-upperarm-l">
+    <path d="M32.4 29.6 Q29.6 29.4 29 31.8 L28.2 37.8 L31.4 38.2 L32 33.2 Z" fill="url(#la-skin)" />
+  </g>
+  <g id="s-forearm-l">
+    <path d="M28 36.8 L31.6 37.2 L31.4 41 Q29.4 42.2 27.2 41 Z" fill="url(#la-glove)" />
+    <path d="M28.2 37.8 L31.4 38.2" stroke="#8ad870" stroke-width="0.5" opacity="0.8" />
+  </g>
+  <g id="s-hand-l"><circle cx="29" cy="42.4" r="1.9" fill="url(#la-glove)" /></g>
+
+  <!-- Bow, strings and arrows on the bow hand (grip at 29, 41.5). -->
+  <g id="s-bow"><use href="#la-s-bow-shape" transform="translate(29 41.5)" /></g>
+  <g id="s-string-rest"><path d="M32.4 30.1 L32.4 52.9" stroke="#f2ead8" stroke-width="0.5" /></g>
+  <g id="s-string-half"><path d="M32.4 30.1 L36 41.5 L32.4 52.9" fill="none" stroke="#f2ead8" stroke-width="0.5" /></g>
+  <g id="s-string-draw"><path d="M32.4 30.1 L39.6 41.5 L32.4 52.9" fill="none" stroke="#f2ead8" stroke-width="0.5" /></g>
+  <g id="s-arrow-half"><use href="#la-arrow-shape" transform="translate(36 41.5)" /></g>
+  <g id="s-arrow"><use href="#la-arrow-shape" transform="translate(39.6 41.5)" /></g>
+
+  <g id="s-hair-back">
+    <path d="M31 14.6 Q32.6 5.4 38.4 6 Q42.6 7.8 41.4 14 Q42.8 22 40.6 30.6 Q39 24 37.6 20.4 Q36 16.6 31 14.6 Z" fill="url(#la-hair-dark)" />
+  </g>
+  <g id="s-head">
+    <path d="M27 16.6 Q25.4 19 25.6 21.4 L24.2 23.4 L25.8 24 Q26 26.8 29 28 Q33.6 28.6 35.6 24.6 Q37 20 34.6 16.6 Q31 14.2 27 16.6 Z" fill="url(#la-skin)" />
+    <ellipse cx="27.6" cy="22.4" rx="0.95" ry="1.25" fill="#1e8a2c" />
+    <circle cx="27.85" cy="21.95" r="0.35" fill="#ffffff" />
+    <path d="M25.9 25.9 L27.2 26" stroke="#5a2e18" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+  <g id="s-hair">
+    <path d="M29.4 14.4 Q29.4 6.6 35.2 5.6 Q37.8 9 36.4 14.6 Z" fill="url(#la-hair)" />
+    <path d="M25.8 19.8 Q25.8 13.6 31.8 13 Q37.8 13.2 37.6 20.2 Q37.4 25 35.2 27.4 Q34.6 22.4 32.4 20 Q30.6 18.4 28.6 18.8 Q27 19 25.8 19.8 Z" fill="url(#la-hair)" />
+    <path d="M31 8.4 Q32.6 6.8 34.4 7 M27.6 16 Q29.4 14.6 31.4 14.6" fill="none" stroke="#c4ffac" stroke-width="0.5" opacity="0.8" />
+    <path d="M33.4 21.2 L38 17.8 L34.4 23.6 Z" fill="url(#la-skin)" />
+  </g>
+</svg>
