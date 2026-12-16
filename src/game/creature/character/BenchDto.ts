@@ -30,8 +30,11 @@ function isAlreadyClean(dto: CharacterDto) {
     return Array.isArray(dto.items) && dto.items.length === 0 && dto.boardX === 0 && dto.boardY === 0
 }
 
-/** Drops malformed entries, strips items, and removes repeated ids or ids already on the board. */
-export function sanitizeBenchDtos(raw: unknown, boardIds: Iterable<string> = []): SanitizedBench {
+/**
+ * Drops malformed entries (and, with `isKnownName`, units that no longer exist), strips items, and
+ * removes repeated ids or ids already on the board.
+ */
+export function sanitizeBenchDtos(raw: unknown, boardIds: Iterable<string> = [], isKnownName: (name: string) => boolean = () => true): SanitizedBench {
     if (!Array.isArray(raw)) return { characters: [], changed: raw !== null && raw !== undefined }
 
     const onBoard = new Set(boardIds)
@@ -40,7 +43,7 @@ export function sanitizeBenchDtos(raw: unknown, boardIds: Iterable<string> = [])
     let changed = false
 
     for (const entry of raw) {
-        if (!isCharacterDto(entry) || seen.has(entry.id) || onBoard.has(entry.id)) {
+        if (!isCharacterDto(entry) || !isKnownName(entry.name) || seen.has(entry.id) || onBoard.has(entry.id)) {
             changed = true
             continue
         }

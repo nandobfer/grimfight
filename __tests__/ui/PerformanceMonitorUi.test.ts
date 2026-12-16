@@ -78,7 +78,9 @@ describe("performance monitor wiring", () => {
     it("keeps the soak session (and the crowd scenario) out of rewards, milestones and the run history", () => {
         const game = read("src/game/scenes/Game.ts")
         expect(game).toContain("return Boolean(this.soakSession || this.crowdSession)")
-        for (const method of ["handleLootReward() {", "handleEnemiesAugments() {", "handleAugmentsFloor() {", "handleArtifactsFloor() {", "saveRecord() {"]) {
+        const progression = read("src/game/systems/Run/RunProgression.ts")
+        expect(progression).toContain("if (!host.isDebugSessionActive()) {\n            grantVictoryLoot(")
+        for (const method of ["handleEnemiesAugments() {", "handleAugmentsFloor() {", "handleArtifactsFloor() {", "saveRecord() {"]) {
             const body = game.slice(game.indexOf(`    ${method}`), game.indexOf(`    ${method}`) + 200)
             expect(body).toContain("if (this.isDebugSessionActive()) return")
         }
@@ -88,16 +90,20 @@ describe("performance monitor wiring", () => {
         const game = read("src/game/scenes/Game.ts")
         const create = game.slice(game.indexOf("    create() {"), game.indexOf("    disposeSceneBindings() {"))
 
-        expect(create.indexOf("this.emitProgress()")).toBeGreaterThan(create.indexOf("this.loadProgress()"))
+        expect(create.indexOf("this.loadRun()")).toBeGreaterThan(-1)
+        expect(create.indexOf("this.emitProgress()")).toBeGreaterThan(create.indexOf("this.loadRun()"))
         expect(read("src/ui/hooks/usePlayerProgress.ts")).toContain('EventBus.on("load-progress"')
     })
 
     it("announces the round outcome before rewards or penalties change the floor", () => {
         const game = read("src/game/scenes/Game.ts")
-        const finish = game.slice(game.indexOf("    private finishRoundNow() {"), game.indexOf("    finishRound() {"))
+        const flow = read("src/game/systems/Run/RoundFlow.ts")
+        const resolve = flow.slice(flow.indexOf("    private resolve(token: number): void {"))
 
-        expect(finish.indexOf('ROUND_RESOLVED_EVENT, "victory"')).toBeLessThan(finish.indexOf("this.onFloorDefeated()"))
-        expect(finish.indexOf('ROUND_RESOLVED_EVENT, "defeat"')).toBeLessThan(finish.indexOf("this.onPlayerDefeated()"))
+        expect(game).toContain("this.events.emit(ROUND_RESOLVED_EVENT, outcome)")
+        expect(resolve.indexOf('this.host.roundResolved("victory")')).toBeGreaterThan(-1)
+        expect(resolve.indexOf('this.host.roundResolved("victory")')).toBeLessThan(resolve.indexOf("this.host.onVictory("))
+        expect(resolve.indexOf('this.host.roundResolved("defeat")')).toBeLessThan(resolve.indexOf("this.host.onDefeat()"))
     })
 
     it("locks manual run commands while a soak runs", () => {

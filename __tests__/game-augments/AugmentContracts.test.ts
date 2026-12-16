@@ -60,7 +60,8 @@ describe("Augment base and registry contracts", () => {
         expect(source).toContain("static register")
         expect(source).toContain("static create")
         expect(source).toContain("throw new Error(`Augment not found: ${name}`)")
-        expect(source).toContain("Object.entries(data)")
+        // saved numbers and description tokens are merged over the fresh instance
+        expect(source).toContain("if (values) augment.values = { ...augment.values, ...values }")
         expect(source).toContain("static names")
         expect(source).toContain("static entries")
         expect(source).toContain("static random")

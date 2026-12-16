@@ -1,0 +1,55 @@
+# Run Flow (rodada, progressão e persistência local)
+
+Três controladores sem Phaser em `src/game/systems/Run/` guardam as regras da run. A cena `Game` continua dona do Phaser, do `EventBus` e dos objetos de exibição: cria os controladores, implementa as portas deles e mantém os métodos públicos de antes (`startRound`, `endRoundSoon`, `finishRound`, `onFloorDefeated`, `onPlayerDefeated`, `gameOver`, `saveProgress`, `loadProgress`, `loadPlayerCharacters`) como delegação. Os controladores não registram ouvintes; nada deles precisa de limpeza no reinício da cena. Eles são criados no primeiro uso, como propriedades próprias da cena, e sobrevivem ao reinício da mesma instância.
+
+## Features
+
+### RoundFlow
+`RoundFlow` (porta `RoundFlowHost`) é o ciclo preparação → batalha → resolução.
+
+- `start` só inicia a partir de `idle`: prepara os times e o medidor, entra em `fighting`, liga o cronômetro e reaplica a velocidade.
+- `requestEnd` agenda o fim uma vez: captura se a vitória foi dentro do tempo, para o cronômetro, volta a velocidade, sai de `fighting` na hora e pede à cena para resolver depois do quadro, com um token.
+- A resolução consome o token: publica os totais do Recount, emite `round-resolved` e só então chama a vitória (com a vitória rápida, consumida uma vez) ou a derrota. Os dois lados zerados contam como vitória.
+- `reset` (reset de andar, nova run) e `abandonPending` (reinício da cena) descartam o token, então uma resolução atrasada nunca resolve a batalha de novo nem resolve a próxima.
+- `tick` avança o cronômetro só em `fighting`, com o tempo real do quadro; o tempo esgotado acelera o jogo e não encerra a batalha.
+- `canPrepare` é a guarda da preparação: falsa durante o combate e também entre o pedido de fim e a resolução, quando o estado já é `idle` mas o resultado ainda não foi aplicado. `start` usa a mesma guarda, então uma nova luta (inclusive pelo Espaço ou pelo botão, que devolvem se a luta começou) não descarta o resultado pendente.
+- `Game.canPrepare` expõe essa guarda e `isPreparing` (`Preparation.ts`) a aplica em loja, bench, guardar e trocar unidades, drag, itens, augments e escolha de item. A cena também recusa iniciar a luta enquanto uma fusão ainda anima.
+
+### RunProgression
+`RunProgression` (porta `RunProgressionHost`) guarda floor, ouro, vidas, andares de escolha de item já resgatados e as ofertas pendentes. Os acessores `floor`, `playerGold`, `playerLives`, `claimedItemChoiceFloors` e `pendingItemChoiceFloor` da cena leem e escrevem nele.
+
+- `completeFloor`: recompensa de vitória (ouro com o bônus de vitória rápida, vidas de andar de boss e loja nova, aplicados pela cena via `PlayerTeam.grantFloorReward`), loot (pulado em sessão de debug), descarte das ofertas do andar vencido, próximo andar e uma gravação.
+- `loseRound`: uma vida a menos; na última vida a cena encerra a run (`gameOver`), senão concede a consolação, repete o andar e grava.
+- Regras puras de andar: `isAugmentOfferFloor`, `isItemChoiceFloor`, `isEnemyAugmentFloor` e `grantVictoryLoot`, que concede cada componente na ordem das rolagens para manter a sequência aleatória.
+- Ofertas: `offerAugments` e `takeAugmentOffer` aceitam um augment da oferta do andar atual uma vez; `offerItemChoice` e `claimItemChoice` aceitam um item oferecido, uma vez por andar, e marcam o andar como resgatado. Uma oferta nova substitui a anterior; avançar de andar, começar ou recarregar uma run descartam as duas e a cena avisa a interface (`choice-offers-expired`), que fecha a oferta antiga. A escolha do augment e a do item só valem durante a preparação.
+- Cada run tem uma identidade (`runId`), salva no progresso e no recorde.
+- `restore` aplica o progresso salvo; `startNewRun` volta aos valores de run nova.
+
+### RunPersistence
+`RunPersistence` é o único escritor das chaves da run (`progress`, `characters`, `bench`, `store`), sempre por `writeRunStorage`, que respeita a suspensão das sessões de debug.
+
+- `request(chave, produtor)`: fora de lote grava na hora; dentro de `batch` guarda o último produtor de cada chave e grava cada chave uma vez no fim do lote mais externo, já com o estado final (o board antes do progresso, porque o registro da run lê o board).
+- Se o lote lança erro, nada do que ele pediu é gravado e o erro segue adiante: o armazenamento fica no último estado completo.
+- Um commit de várias chaves é atômico. O conjunto é gravado primeiro como um único registro de journal (uma escrita só), depois copiado para as chaves e por fim o journal é removido. Se o journal não pode ser gravado (armazenamento cheio), nenhuma chave muda; se a cópia falha no meio, o journal fica e toda leitura vê o commit completo, até `recover` (chamado no início de `loadRun`) terminar a cópia. Um commit seguinte incorpora as chaves que o journal pendente ainda não copiou. Saves antigos, sem journal, são lidos direto das chaves. O journal faz parte das chaves da run e é apagado junto com elas numa run nova.
+- Uma falha ao montar o valor de uma das chaves também descarta o commit inteiro.
+- Se a gravação de um commit falha (o journal ou a chave única não cabe), as chaves dele ficam retidas e entram no próximo commit, montadas do estado daquele momento. Um save posterior menor nunca é gravado sem a transição que falhou: ou os dois entram juntos, ou nada muda. Ao carregar a run do armazenamento (`loadRun`, inclusive no reinício da mesma cena), `discardPending` descarta essas gravações retidas, porque leem objetos da run substituída; só o journal durável é recuperado.
+- `clearRun` (Nova Partida no menu principal) apaga as chaves da run pelo escritor. Antes, grava o histórico de um commit pendente; se não conseguir, mantém só essa parte no journal para o próximo carregamento recuperar. Nada é apagado com a escrita da run suspensa.
+- `hydrate` é um lote em que pedidos comuns são ignorados; só `repair` grava, uma vez, no fim. `isHydratingSavedRun` da cena reflete esse estado.
+- `read` distingue chave ausente, ilegível e válida. `appendRecord`/`readRecords` cuidam do histórico (`gamerecords`), que não é estado da run e nunca é apagado numa run nova. `readRecords` deixa de fora entradas que não são recordes, mantendo as válidas. O recorde entra no mesmo commit do fim da partida: se o fim falha, nada é registrado. Ele é idempotente por run: um recorde com o mesmo `runId` substitui o anterior.
+- `requestRunWrite`, `repairRunWrite`, `runBatch` e `readRunKey` deixam bench, loja e time usarem o escritor da cena (ou o armazenamento direto, sem cena).
+
+### Saves antigos e dados incompletos
+`RunSaveSchema` sanitiza o que foi lido, campo a campo, contra um catálogo do que ainda existe nos registries: progresso (números inválidos voltam ao valor de run nova; só o item, augment ou andar resgatado inválido sai; num augment conhecido, cada campo que ele lê é conferido e o campo inválido, ou o número ou token inválido, fica de fora para a instância nova manter o próprio valor, porque `AugmentsRegistry.create` mescla números e tokens salvos sobre os da instância), board (`items` ausente vira lista vazia, item removido sai, a unidade fica; sem id ou com personagem removido, só a entrada sai) e loja (só a oferta inválida sai). O bench continua em `sanitizeBenchDtos`. Saves da versão com posições em pixels são corrigidos pela normalização do board e regravados uma vez.
+
+### Integrações
+- Compra, venda, reroll pago, troca pelo bench, guardar unidade e fusão rodam em lote; a loja inteira fica fechada em `fighting`. A fusão é uma transição só: os tweens são visuais e o consumo dos doadores (itens de volta à bolsa, doadores destruídos) e a evolução do sobrevivente acontecem juntos no fim. Até lá o save mantém as três cópias.
+- A interface só reflete o estado (`useGameState`) e envia intenções: `chooseAugment` e `claimItemChoice` decidem na cena.
+- `Game.create` carrega a run em `loadRun` depois de reiniciar o estado da run.
+
+## Fixes
+
+### Gravações intermediárias e recompensa repetida
+Antes, uma vitória gravava o ouro, as vidas, a loja e o progresso em escritas separadas; uma falha no meio deixava o ouro gravado com o andar antigo e a recompensa podia ser recebida de novo. Agora cada transição grava cada chave uma vez no fim, ou nada.
+
+### Registros válidos apagados por um dado inválido
+Antes, uma chave de item que não existia mais interrompia o carregamento do progresso e o próximo save apagava os augments; um personagem sem `items` era descartado. Agora só a entrada inválida sai.

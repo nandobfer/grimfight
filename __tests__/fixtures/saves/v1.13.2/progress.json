@@ -1,0 +1,34 @@
+{
+    "floor": 7,
+    "playerGold": 23,
+    "playerLives": 6,
+    "version": "v1.1.0",
+    "playerAugments": [
+        {
+            "chosenFloor": 5,
+            "values": { "boost": 0 },
+            "descriptionValues": { "boost": { "color": "", "value": "" } },
+            "name": "colossus",
+            "description": "Saved description of the 1.13.2 build.",
+            "color": "success"
+        }
+    ],
+    "enemyAugments": [
+        {
+            "chosenFloor": 6,
+            "values": { "boost": 0 },
+            "descriptionValues": { "boost": { "color": "", "value": "" } },
+            "name": "attacker",
+            "description": "Saved description of the 1.13.2 build.",
+            "color": "error"
+        }
+    ],
+    "availableItems": ["sword", "rod", "bow"],
+    "claimedItemChoiceFloors": [],
+    "record": {
+        "augments": [],
+        "comp": [],
+        "finishedAt": 0,
+        "floor": 7
+    }
+}

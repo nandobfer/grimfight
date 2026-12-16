@@ -1,7 +1,8 @@
 import { Game } from "../../scenes/Game"
 import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
-import { writeRunStorage } from "../../tools/RunStorage"
+import { readRunKey, repairRunWrite, requestRunWrite, runBatch } from "../../systems/Run/RunPersistence"
+import { isPreparing } from "../../systems/Run/Preparation"
 import { CharacterRegistry } from "../CharacterRegistry"
 import { sanitizeBenchDtos, toBenchDto } from "./BenchDto"
 import { Character, CharacterDto } from "./Character"
@@ -15,7 +16,6 @@ export class Bench {
     constructor(team: PlayerTeam) {
         this.team = team
         this.scene = team.scene
-        this.load()
     }
 
     isFull() {
@@ -30,13 +30,10 @@ export class Bench {
         EventBus.emit("character-bench", this.characters)
     }
 
+    /** Persists the bench (written once per batch, with the bench as it is at that moment). */
     save() {
-        try {
-            writeRunStorage("bench", JSON.stringify(this.characters))
-            this.emit()
-        } catch (error) {
-            console.error("Error saving bench:", error)
-        }
+        requestRunWrite(this.scene, "bench", () => JSON.stringify(this.characters))
+        this.emit()
     }
 
     clear() {
@@ -44,22 +41,25 @@ export class Bench {
         this.save()
     }
 
-    load() {
-        try {
-            const data = localStorage.getItem("bench")
-            if (data) {
-                // Old saves kept the item list of stored units, although those items had
-                // already been returned to the backpack: strip them instead of recreating copies.
-                const { characters, changed } = sanitizeBenchDtos(JSON.parse(data))
-                this.characters = characters
-                if (this.characters.length > this.scene.max_bench_size) {
-                    this.characters.pop()
-                }
-                if (changed) this.save()
-            }
-        } catch (error) {
-            console.error("Error loading saved bench:", error)
+    /**
+     * Restores the saved bench (called by the scene while it loads the run). A bench that needed
+     * fixing is written back as a repair; an unreadable one is left as it is in storage.
+     */
+    load(isKnownName?: (name: string) => boolean) {
+        const saved = readRunKey(this.scene, "bench")
+        if (saved.status !== "ok") return
+
+        // Old saves kept the item list of stored units, although those items had
+        // already been returned to the backpack: strip them instead of recreating copies.
+        const { characters, changed } = sanitizeBenchDtos(saved.value, [], isKnownName)
+        this.characters = characters
+        let repaired = changed
+        if (this.characters.length > this.scene.max_bench_size) {
+            this.characters.pop()
+            repaired = true
         }
+        if (repaired) repairRunWrite(this.scene, "bench", () => JSON.stringify(this.characters))
+        this.emit()
     }
 
     /** Drops bench entries whose unit already stands on the board (same id): never keep two copies. */
@@ -110,7 +110,7 @@ export class Bench {
      * Any failure destroys the partial unit and keeps the bench entry untouched.
      */
     summon(id: string, force = false): boolean {
-        if (this.scene.state !== "idle") return false
+        if (!isPreparing(this.scene)) return false
 
         const dto = this.getCharacter(id)
         if (!dto) return false
@@ -132,13 +132,19 @@ export class Bench {
         return true
     }
 
-    sell(id: string) {
+    /** Sells a stored unit; like the whole store, refused during combat. Returns whether it sold. */
+    sell(id: string): boolean {
+        if (!isPreparing(this.scene)) return false
+
         const dto = this.getCharacter(id)
-        if (dto) {
+        if (!dto) return false
+
+        runBatch(this.scene, () => {
             const refund = this.team.store.getCost(dto.level)
             this.scene.changePlayerGold(this.scene.playerGold + refund)
             this.remove(id)
-        }
+        })
+        return true
     }
 
     getMatchingCharacter(name: string, level: number, id: string) {

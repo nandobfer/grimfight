@@ -110,8 +110,8 @@ function createGame(systems: SceneSystems) {
         configurePhysics: () => {},
         createLight: () => {},
         createArenaTorches: () => {},
-        loadProgress: () => {},
-        loadPlayerCharacters: () => {},
+        // the saved run itself (RunPersistence, RunProgression) is covered in game-run/ and RunFlowScene
+        loadRun: () => {},
         buildFloor: () => {},
         emitProgress(this: { progressEmits: number }) {
             this.progressEmits += 1
@@ -169,6 +169,7 @@ describe("scene shutdown and recreation", () => {
 
         game.create()
         const unit = addEquippedUnit(game, systems)
+        const persistence = game.runPersistence
         const firstEventBus = eventBusCounts()
         const firstScene = counts(systems.scene.events)
         const firstKeyboard = counts(systems.keyboard)
@@ -192,6 +193,11 @@ describe("scene shutdown and recreation", () => {
         expect(counts(systems.keyboard)).toEqual(firstKeyboard)
         expect(counts(systems.gameEvents)).toEqual(firstGameEvents)
         expect(counts(systems.world)).toEqual(firstWorld)
+        // The run controllers subscribe to nothing: the same writer is reused, never left hydrating or batching.
+        expect(game.runPersistence).toBe(persistence)
+        expect(game.runPersistence.isHydrating).toBe(false)
+        expect(game.runPersistence.isBatching).toBe(false)
+        expect(game.state).toBe("idle")
 
         // Bindings answer once, and the units of previous runs no longer react to the scene's rounds.
         game.progressEmits = 0

@@ -1,0 +1,32 @@
+[
+    {
+        "level": 1,
+        "boardX": 690,
+        "boardY": 512,
+        "id": "bench-jadis",
+        "name": "jadis",
+        "abilityDescription": "Saved description of the 1.13.2 build.",
+        "baseCritDamageMultiplier": 1.5,
+        "items": ["tear"]
+    },
+    {
+        "level": 1,
+        "boardX": 690,
+        "boardY": 512,
+        "id": "bench-jadis",
+        "name": "jadis",
+        "abilityDescription": "Saved description of the 1.13.2 build.",
+        "baseCritDamageMultiplier": 1.5,
+        "items": []
+    },
+    {
+        "level": 2,
+        "boardX": 0,
+        "boardY": 0,
+        "id": "bench-grok",
+        "name": "grok",
+        "abilityDescription": "Saved description of the 1.13.2 build.",
+        "baseCritDamageMultiplier": 1.5,
+        "items": []
+    }
+]

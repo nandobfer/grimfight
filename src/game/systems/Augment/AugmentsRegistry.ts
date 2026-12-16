@@ -23,16 +23,25 @@ export class AugmentsRegistry {
     static register(name: string, cls: Ctor) {
         this.registry.set(name, cls)
     }
-    static create(name: string, data?: Augment): Augment {
+    /** Whether an augment name is registered (saved names of removed augments are not). */
+    static has(name: string): boolean {
+        return this.registry.has(name)
+    }
+
+    /**
+     * A fresh augment, with saved data restored over it. The saved numbers and description tokens
+     * are merged into the instance's own, so one that is missing keeps the instance value.
+     */
+    static create(name: string, data?: Partial<Augment>): Augment {
         const CustomAugment = this.registry.get(name)
         if (!CustomAugment) throw new Error(`Augment not found: ${name}`)
         const augment = new CustomAugment()
 
         if (data) {
-            for (const [key, value] of Object.entries(data)) {
-                // @ts-ignore
-                augment[key] = value
-            }
+            const { values, descriptionValues, ...fields } = data
+            Object.assign(augment, fields)
+            if (values) augment.values = { ...augment.values, ...values }
+            if (descriptionValues) augment.descriptionValues = { ...augment.descriptionValues, ...descriptionValues }
         }
 
         return augment

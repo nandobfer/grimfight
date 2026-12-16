@@ -13,4 +13,6 @@ export class GameRecord {
     augments: Augment[]
     /** Missing on legacy saves; an empty snapshot means no traits were active. */
     traits?: GameRecordTrait[]
+    /** Identity of the run: a run is recorded once even if its end is saved again. Missing on legacy records. */
+    runId?: string
 }

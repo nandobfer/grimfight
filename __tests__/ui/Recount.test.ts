@@ -156,18 +156,22 @@ describe("Recount wiring", () => {
     it("the scene publishes the final totals when a fight ends and resets on a new fight", () => {
         const game = read("src/game/scenes/Game.ts")
         // Behaviour of the final flush is covered in __tests__/game-scene/RecountRoundFlow.test.ts.
-        const end = game.slice(game.indexOf("    endRoundSoon() {"), game.indexOf("    private finishRoundNow() {"))
-        const deferred = end.slice(end.indexOf("this.time.delayedCall(0"))
-        expect(deferred.indexOf("this.playerTeam.damageChart.flush()")).toBeGreaterThan(-1)
-        expect(deferred.indexOf("this.playerTeam.damageChart.flush()")).toBeLessThan(deferred.indexOf("this.finishRoundNow()"))
+        // The deferred resolution (RoundFlow) publishes the totals before deciding the outcome.
+        const flow = read("src/game/systems/Run/RoundFlow.ts")
+        const resolve = flow.slice(flow.indexOf("    private resolve(token: number): void {"))
+        expect(game).toContain("flushRoundTotals: () => this.playerTeam.damageChart.flush()")
+        expect(resolve.indexOf("this.host.flushRoundTotals()")).toBeGreaterThan(-1)
+        expect(resolve.indexOf("this.host.flushRoundTotals()")).toBeLessThan(resolve.indexOf("this.host.isEnemyWiped()"))
 
         // Only a new scene and a new fight zero the meter; game over keeps the last fight until startRound.
         expect(game.match(/damageChart\.reset\(\)/g)).toHaveLength(2)
         const create = game.slice(game.indexOf("    create() {"), game.indexOf("    disposeSceneBindings() {"))
         expect(create).toContain("this.playerTeam.damageChart.reset()")
 
-        const start = game.slice(game.indexOf("    startRound() {"), game.indexOf("    spawnItem("))
-        expect(start.indexOf("this.playerTeam.damageChart.reset()")).toBeLessThan(start.indexOf('this.changeState("fighting")'))
+        const prepare = game.slice(game.indexOf("            prepareBattle: () => {"), game.indexOf("            defer: (callback) => {"))
+        expect(prepare).toContain("this.playerTeam.damageChart.reset()")
+        const start = flow.slice(flow.indexOf("    start(): boolean {"), flow.indexOf("    requestEnd(): void {"))
+        expect(start.indexOf("this.host.prepareBattle()")).toBeLessThan(start.indexOf('this.host.setState("fighting")'))
 
         const dispose = game.slice(game.indexOf("    disposeSceneBindings() {"), game.indexOf("    private resetRuntimeRunState() {"))
         expect(dispose).toContain("damageChart?.dispose")

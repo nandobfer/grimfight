@@ -6,12 +6,18 @@
  * scene only decides whether the victory was fast.
  */
 
+import { isBossFloor } from "../../tools/BossFloor"
+
 /** Flat amount added to every floor victory before the per-floor scaling. */
 export const floorRewardBaseGold = 1
 /** Per-floor scaling applied on top of the flat victory gold. */
 export const floorRewardGoldPerFloor = 0.5
 /** Fraction of the base victory gold granted as a bonus for winning within the battle time. */
 export const fastVictoryGoldBonusRatio = 0.1
+/** Extra lives granted by a boss floor victory. */
+export const bossFloorExtraLives = 3
+/** Per-floor gold granted after a defeat that does not end the run. */
+export const defeatConsolationGoldPerFloor = 0.3
 
 export interface FloorVictoryReward {
     baseGold: number
@@ -31,6 +37,16 @@ export function calculateFloorVictoryGold(floor: number): number {
 export function calculateFastVictoryGoldBonus(baseGold: number, bonusRatio: number = fastVictoryGoldBonusRatio): number {
     if (!Number.isFinite(baseGold) || baseGold <= 0) return 0
     return Math.ceil(baseGold * bonusRatio)
+}
+
+/** Lives added by a floor victory: only boss floors grant extra lives. */
+export function calculateFloorVictoryExtraLives(floor: number): number {
+    return isBossFloor(floor) ? bossFloorExtraLives : 0
+}
+
+/** Gold granted after a defeat that does not end the run. */
+export function calculateDefeatConsolationGold(floor: number): number {
+    return Math.round(floor * defeatConsolationGoldPerFloor)
 }
 
 /** Full victory reward breakdown for a floor, honoring the fast-victory bonus. */

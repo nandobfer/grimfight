@@ -204,6 +204,9 @@ function setup(offers: StoreItem[] = [{ character: dtoFor("offer", "offered"), c
     storage().setItem("store", JSON.stringify(offers))
     const team = new PlayerTeam(scene as never, true)
     scene.team = team
+    // the scene loads the saved bench and store when it loads the run
+    team.bench.load()
+    team.store.load()
     return { scene, team }
 }
 
@@ -485,6 +488,7 @@ describe("buying from the store", () => {
         expect(team.getById(offer.character.id)).toBeDefined()
 
         const reloaded = new CharacterStore(team)
+        reloaded.load()
         const sameOffer = reloaded.items.find((entry) => entry.character.id === offer.character.id)!
         expect(sameOffer.sold).toBe(true)
 

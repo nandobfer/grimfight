@@ -11,8 +11,10 @@ import { BoardCell, BoardPoint, cellKey, cellToCenter, confirmedCell, DropPlan, 
 import { calculateMaxCharactersInBoard } from "./boardLimit"
 import { Character } from "./Character"
 import { CharacterStore } from "./CharacterStore"
-import { calculateFloorVictoryReward } from "./floorReward"
+import { calculateDefeatConsolationGold, calculateFloorVictoryExtraLives, calculateFloorVictoryReward } from "./floorReward"
 import { relocateBoardUnit } from "../../tools/boardRelocation"
+import { runBatch } from "../../systems/Run/RunPersistence"
+import { isPreparing } from "../../systems/Run/Preparation"
 
 export class PlayerTeam extends CreatureGroup {
     damageChart: DamageChart
@@ -156,6 +158,10 @@ export class PlayerTeam extends CreatureGroup {
     /**
      * Animate donors moving into `keep`, then destroy donors and level up `keep`.
      * Very small, self-contained, and doesn’t reposition anyone else.
+     *
+     * The tweens are only the visual part: consuming the donors (their items back to the backpack,
+     * the donors destroyed) and leveling the keeper happen together at the end, as one transition
+     * saved once. Until then the save keeps the three copies, so a reload never sees a half merge.
      */
     private mergeTriplet(keep: Character, donors: Character[], onComplete?: () => void) {
         const scene = this.scene as Game
@@ -187,14 +193,8 @@ export class PlayerTeam extends CreatureGroup {
                 duration: 350,
                 delay,
                 ease: "Sine.easeInOut",
-                onComplete: () => {
-                    // destroy donor after reaching the keeper
-                    for (const item of donor.items) {
-                        donor.unequipItem(item)
-                    }
-                    donor.destroy(true)
-                    doneOne()
-                },
+                // the donor stays (faded, merging) until the whole merge is applied
+                onComplete: () => doneOne(),
             })
         }
 
@@ -210,13 +210,21 @@ export class PlayerTeam extends CreatureGroup {
                     yoyo: true,
                     ease: "Sine.easeOut",
                     onComplete: () => {
-                        keep.merging = false
-                        keep.levelUp()
-                        enable(keep)
-                        this.resetTraits()
-                        this.refreshAllStats()
-                        this.saveAndEmit()
-                        onComplete?.()
+                        runBatch(scene, () => {
+                            for (const donor of donors) {
+                                for (const item of Array.from(donor.items)) {
+                                    donor.unequipItem(item)
+                                }
+                                donor.destroy(true)
+                            }
+                            keep.merging = false
+                            keep.levelUp()
+                            enable(keep)
+                            this.resetTraits()
+                            this.refreshAllStats()
+                            this.saveAndEmit()
+                            onComplete?.()
+                        })
                     },
                 })
             }
@@ -229,14 +237,15 @@ export class PlayerTeam extends CreatureGroup {
     grantFloorReward(floor: number, fastVictory = false) {
         const reward = calculateFloorVictoryReward(floor, fastVictory)
         this.scene.addPlayerGold(reward.totalGold)
-        if (floor % 10 === 0) {
-            this.scene.changePlayerLives(this.scene.playerLives + 3)
+        const extraLives = calculateFloorVictoryExtraLives(floor)
+        if (extraLives > 0) {
+            this.scene.changePlayerLives(this.scene.playerLives + extraLives)
         }
         this.store.shuffle()
     }
 
     grantDefeatConsolation(floor: number) {
-        const gold = Math.round(floor * 0.3)
+        const gold = calculateDefeatConsolationGold(floor)
         this.scene.addPlayerGold(gold)
         this.store.shuffle()
     }
@@ -308,7 +317,9 @@ export class PlayerTeam extends CreatureGroup {
         this.emitArray()
     }
 
+    /** Applies a chosen augment; refused during combat, because it resets the team. */
     override addAugment(augment: Augment): void {
+        if (!isPreparing(this.scene)) return
         super.addAugment(augment)
         augment.onPick(this)
         this.refreshAllStats()
@@ -326,12 +337,12 @@ export class PlayerTeam extends CreatureGroup {
      */
     benchCharacter(character: Character): boolean {
         if (!this.canBench(character)) return false
-        this.storeInBench(character)
+        runBatch(this.scene, () => this.storeInBench(character))
         return true
     }
 
     canBench(character: Character): boolean {
-        if (this.scene.state !== "idle") return false
+        if (!isPreparing(this.scene)) return false
         if (!this.contains(character) || character.merging) return false
         return !this.bench.isFull()
     }
@@ -374,7 +385,12 @@ export class PlayerTeam extends CreatureGroup {
      * DTO leave the bench and the occupant go through the benching path.
      */
     enterFromBench(character: Character, point: BoardPoint, occupant?: Character): boolean {
-        if (this.scene.state !== "idle" || (occupant && !this.canBench(occupant))) {
+        // the swap is saved once, with the final board, bench and backpack
+        return runBatch(this.scene, () => this.enterFromBenchNow(character, point, occupant))
+    }
+
+    private enterFromBenchNow(character: Character, point: BoardPoint, occupant?: Character): boolean {
+        if (!isPreparing(this.scene) || (occupant && !this.canBench(occupant))) {
             this.discardCharacter(character)
             return false
         }
@@ -428,7 +444,7 @@ export class PlayerTeam extends CreatureGroup {
         const stillStored = Boolean(this.bench.getCharacter(ghost.id)) && !this.getById(ghost.id)
         // Cell and capacity of the resulting composition are validated before anything changes.
         const { plan, occupant } = drop.plan()
-        if (this.scene.state !== "idle" || !stillStored || plan.kind === "reject") {
+        if (!isPreparing(this.scene) || !stillStored || plan.kind === "reject") {
             this.discardCharacter(ghost)
             return "discarded"
         }

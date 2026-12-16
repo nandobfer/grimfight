@@ -96,6 +96,11 @@ export class ItemRegistry {
         this.recipes.push({ components: components.sort(), result: name })
     }
 
+    /** Whether an item key is registered (saved keys of removed items are not). */
+    static has(name: string): boolean {
+        return this.registry.has(name)
+    }
+
     static create(name: string, scene: Game, dataOnly?: boolean): Item {
         const ItemClass = this.registry.get(name)
         if (!ItemClass) {

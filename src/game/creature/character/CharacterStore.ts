@@ -1,7 +1,9 @@
 import { Game } from "../../scenes/Game"
 import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
-import { writeRunStorage } from "../../tools/RunStorage"
+import { readRunKey, repairRunWrite, requestRunWrite, runBatch } from "../../systems/Run/RunPersistence"
+import { RunCatalog, sanitizeStoreItems } from "../../systems/Run/RunSaveSchema"
+import { isPreparing } from "../../systems/Run/Preparation"
 import { CharacterRegistry } from "../CharacterRegistry"
 import { Character, CharacterDto } from "./Character"
 import { PlayerTeam } from "./PlayerTeam"
@@ -24,14 +26,20 @@ export class CharacterStore {
     constructor(team: PlayerTeam) {
         this.team = team
         this.scene = team.scene
-        this.load()
-
-        if (this.items.length === 0) {
-            this.shuffle()
-        }
     }
 
-    shuffle(free = true) {
+    /**
+     * New offers. The free refresh comes with rewards and new runs; the paid reroll is the
+     * player's and, like the whole store, is refused during combat. Returns whether it shuffled.
+     */
+    shuffle(free = true): boolean {
+        if (!free && !isPreparing(this.scene)) return false
+
+        runBatch(this.scene, () => this.rollOffers(free))
+        return true
+    }
+
+    private rollOffers(free: boolean) {
         this.items = []
         const highestPossibleLevel = Math.max(1, this.team.getHighestLevelChar(), this.team.bench.getHighestLevelChar())
 
@@ -52,23 +60,33 @@ export class CharacterStore {
         this.save()
     }
 
+    /** Persists the offers (written once per batch, with the offers as they are at that moment). */
     save() {
-        try {
-            writeRunStorage("store", JSON.stringify(this.items))
-        } catch (error) {
-            console.error("Error saving store:", error)
-        }
+        requestRunWrite(this.scene, "store", () => JSON.stringify(this.items))
     }
 
-    load() {
-        try {
-            const data = localStorage.getItem("store")
-            if (data) {
-                this.items = JSON.parse(data)
-            }
-        } catch (error) {
-            console.error("Error loading saved store:", error)
+    /**
+     * Restores the saved offers (called by the scene while it loads the run). Invalid offers are
+     * dropped one by one; a missing, unreadable or empty store gets new free offers. Either fix is
+     * written back as a repair.
+     */
+    load(catalog?: RunCatalog) {
+        const saved = readRunKey(this.scene, "store")
+        let repaired = false
+        if (saved.status === "ok") {
+            const sanitized = catalog ? sanitizeStoreItems(saved.value, catalog) : { value: Array.isArray(saved.value) ? (saved.value as StoreItem[]) : [], changed: false }
+            this.items = sanitized.value
+            repaired = sanitized.changed
         }
+
+        if (this.items.length === 0) {
+            this.rollOffers(true)
+            repaired = true
+        } else {
+            EventBus.emit("character-store", this.items)
+        }
+
+        if (repaired) repairRunWrite(this.scene, "store", () => JSON.stringify(this.items))
     }
 
     /** An offer whose unit id is already owned (board or bench) was consumed by an earlier purchase. */
@@ -77,8 +95,9 @@ export class CharacterStore {
         return Boolean(this.team.getById(id) || this.team.bench.getCharacter(id))
     }
 
-    buy(item: StoreItem) {
-        if (item.sold) return
+    /** Buys an offer (only during preparation); the purchase is saved once. Returns whether it bought. */
+    buy(item: StoreItem): boolean {
+        if (item.sold || !isPreparing(this.scene)) return false
 
         // A reload before the store was persisted could show an offer already bought: mark it
         // sold without charging instead of creating a second unit with the same id.
@@ -86,19 +105,21 @@ export class CharacterStore {
             item.sold = true
             this.save()
             EventBus.emit("character-store", this.items)
-            return
+            return false
         }
 
-        this.scene.changePlayerGold(this.scene.playerGold - item.cost)
-        item.sold = true
-        // Persist the purchase before anything else can fail or the page can reload.
-        this.save()
-        this.team.bench.add(item.character)
+        runBatch(this.scene, () => {
+            this.scene.changePlayerGold(this.scene.playerGold - item.cost)
+            item.sold = true
+            this.save()
+            this.team.bench.add(item.character)
 
-        // auto summon if empty slot on the board
-        if (this.team.getChildren(false, true).length < this.scene.max_characters_in_board && this.scene.state === "idle") {
-            this.team.bench.summon(item.character.id)
-        }
+            // auto summon if empty slot on the board
+            if (this.team.getChildren(false, true).length < this.scene.max_characters_in_board) {
+                this.team.bench.summon(item.character.id)
+            }
+        })
+        return true
     }
 
     getCost(level: number) {
@@ -112,24 +133,28 @@ export class CharacterStore {
         }
     }
 
-    sell(character: Character) {
+    /** Sells a board unit (only during preparation); the sale is saved once. Returns whether it sold. */
+    sell(character: Character): boolean {
         // Only units really on the board can be sold here (bench units use `Bench.sell`).
-        if (!this.team.contains(character) || character.merging) return
+        if (!isPreparing(this.scene) || !this.team.contains(character) || character.merging) return false
 
-        const refund = this.getCost(character.level)
-        this.scene.changePlayerGold(this.scene.playerGold + refund)
+        runBatch(this.scene, () => {
+            const refund = this.getCost(character.level)
+            this.scene.changePlayerGold(this.scene.playerGold + refund)
 
-        // Return the equipped items to the backpack before the character is gone.
-        for (const item of Array.from(character.items)) {
-            if (item.temporarySource) continue
-            character.unequipItem(item)
-        }
+            // Return the equipped items to the backpack before the character is gone.
+            for (const item of Array.from(character.items)) {
+                if (item.temporarySource) continue
+                character.unequipItem(item)
+            }
 
-        character.destroy(true)
-        this.team.reset()
-        this.team.bench.remove(character.id)
-        this.scene.savePlayerCharacters(this.team.getChildren().map((char) => char.getDto()))
-        this.scene.saveProgress()
+            character.destroy(true)
+            this.team.reset()
+            this.team.bench.remove(character.id)
+            this.scene.savePlayerCharacters(this.team.getChildren().map((char) => char.getDto()))
+            this.scene.saveProgress()
+        })
+        return true
     }
 
     getMatchingCharacter(item: StoreItem) {
