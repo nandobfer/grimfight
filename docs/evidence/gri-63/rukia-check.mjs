@@ -34,6 +34,9 @@ await page.addInitScript(() => {
     Object.defineProperty(window, "gri63Game", { get: () => games.filter((game) => game.canvas?.isConnected).at(-1) })
 })
 
+/** Rukia's Arcade body against her sprite: no offset and the 64x64 frame (offset x, offset y, source size). */
+const EXPECTED_RUKIA_BODY = "0.00,0.00,64x64"
+
 const shot = (name) => page.screenshot({ path: join(out, `${name}.png`) })
 const canvasShot = async (name) => {
     // Copy the canvas right after Phaser draws it, before WebGL discards its drawing buffer.
@@ -324,6 +327,9 @@ async function checkFrozenBlades() {
         }
         restore.push(() => (scene.add.existing = addExisting))
         const burstEmitters = () => [...(scene.particleBursts?.emitters?.entries() ?? [])]
+        // Pooled damage numbers of `showDamageText`: containers holding a `front` and a `back` text.
+        const damageNumbers = () => scene.children.list.filter((child) => child.front && child.back && typeof child.front.text === "string")
+        const numberState = (entry) => `${entry.visible}|${entry.front.text}|${entry.x}|${entry.y}|${entry.alpha}`
         const camera = scene.cameras.main
         // The checks of the renderer itself: `willRender` (visible, alpha, scale, camera filter) and
         // the camera view for the sprite; for each particle, the WebGL particle renderer skips it when
@@ -407,9 +413,22 @@ async function checkFrozenBlades() {
                 const hit = { enemy: enemy.name, id: enemy.id ?? enemy.name, type: args[2], x: enemy.x, y: enemy.y, order: order++, ignored: Boolean(enemy.isSplitting) }
                 dash.hits.push(hit)
                 const before = new Set(burstEmitters().flatMap(([, emitter]) => emitter.alive))
+                // Health and the damage number the player sees for this hit (`showDamageText` reuses
+                // pooled containers: the ones it shows during this call are visible with a changed state).
+                const healthBefore = enemy.health
+                const shieldBefore = enemy.shield ?? 0
+                const numbersBefore = new Map(damageNumbers().map((entry) => [entry, numberState(entry)]))
+                let result
                 try {
-                    return takeDamage.apply(this, args)
+                    result = takeDamage.apply(this, args)
+                    return result
                 } finally {
+                    hit.dealt = result
+                    hit.healthLost = healthBefore - enemy.health
+                    hit.shieldBefore = shieldBefore
+                    hit.numbers = damageNumbers()
+                        .filter((entry) => entry.visible && numberState(entry) !== numbersBefore.get(entry))
+                        .map((entry) => ({ text: entry.front.text, dx: Math.round(entry.x - enemy.x), dy: Math.round(entry.y - enemy.y) }))
                     // The physical hit bursts particles (`onNormalHit`) through the shared emitters.
                     for (const [style, emitter] of burstEmitters()) {
                         const particles = emitter.alive.filter((particle) => !before.has(particle))
@@ -513,16 +532,23 @@ async function checkFrozenBlades() {
         }
         restore.push(() => delete unit.updateDepth)
         const start = performance.now()
+        // Arcade body against the sprite's top-left corner: offset, raw size and size on screen.
+        const bodyOf = () => {
+            const scale = unit.scaleX
+            const offsetX = (Math.round((unit.body.x - (unit.x - unit.displayOriginX * scale)) * 100) / 100 + 0).toFixed(2)
+            const offsetY = (Math.round((unit.body.y - (unit.y - unit.displayOriginY * scale)) * 100) / 100 + 0).toFixed(2)
+            return `${offsetX},${offsetY},${unit.body.sourceWidth}x${unit.body.sourceHeight},${Math.round(unit.body.width)}x${Math.round(unit.body.height)}`
+        }
+        record.restBody = bodyOf()
         const onUpdate = () => {
             frame += 1
             for (const creature of units) if (creature.active) creature.health = creature.maxHealth
-            const scale = unit.scaleX
             const row = scene.grid.worldToCell(unit.x, unit.y)?.row
             record.samples.push({
                 texture: unit.texture.key,
                 size: `${unit.width}x${unit.height}`,
                 origin: `${unit.originX},${unit.originY}`,
-                body: `${(Math.round((unit.body.x - (unit.x - unit.displayOriginX * scale)) * 100) / 100 + 0).toFixed(2)},${(Math.round((unit.body.y - (unit.y - unit.displayOriginY * scale)) * 100) / 100 + 0).toFixed(2)},${unit.body.sourceWidth}x${unit.body.sourceHeight}`,
+                body: bodyOf(),
                 row: row ?? null,
                 depthRow,
                 depth: unit.depth,
@@ -596,6 +622,8 @@ async function checkFrozenBlades() {
             hits: dash.hits.map(({ type }) => type),
             ignoredHits: dash.hits.filter(({ ignored }) => ignored).map(({ type }) => type),
             landedHits: dash.hits.filter(({ ignored }) => !ignored).map(({ type }) => type),
+            // Each hit: damage dealt, health the enemy lost and the damage numbers shown on it.
+            damage: dash.hits.map(({ type, ignored, dealt, healthLost, shieldBefore, numbers }) => ({ type, ignored, dealt, healthLost: Math.round(healthLost * 100) / 100, shieldBefore, numbers })),
             fx: dash.fx.map(({ type, x, y, target: fxTarget, frame, created }) => ({ type, x, y, target: fxTarget, sameFrameAsImpact: frame === dash.frame, created })),
             fxAfterImpact: dash.fx.every(({ order }) => order > dash.order),
             // On screen: the ColdHit sprite and the burst particles, their position against the enemy
@@ -641,6 +669,23 @@ async function checkFrozenBlades() {
         assert(dash.distanceToTarget <= 110, `${label}: ${dash.distanceToTarget} px from the enemy struck`)
         // One physical and one cold hit, both on that enemy.
         assert.deepEqual([...dash.hits].sort(), ["cold", "normal"], `${label}: hits ${dash.hits}`)
+        // Each landed hit takes health from that enemy and shows its number on it; an ignored hit
+        // (splitting slime) takes nothing and shows nothing.
+        for (const hit of dash.damage) {
+            const what = `${label} ${hit.type}`
+            if (hit.ignored) {
+                assert.equal(hit.healthLost, 0, `${what}: an ignored hit took ${hit.healthLost} health`)
+                assert.deepEqual(hit.numbers, [], `${what}: an ignored hit showed ${JSON.stringify(hit.numbers)}`)
+                continue
+            }
+            assert(hit.dealt > 0, `${what}: dealt ${hit.dealt}`)
+            assert(hit.healthLost > 0, `${what}: the enemy lost ${hit.healthLost} health`)
+            // Without a shield, the health lost is the damage dealt.
+            if (!hit.shieldBefore) assert(Math.abs(hit.healthLost - hit.dealt) < 0.01, `${what}: lost ${hit.healthLost} health for ${hit.dealt} damage`)
+            assert.equal(hit.numbers.length, 1, `${what}: ${hit.numbers.length} damage numbers`)
+            assert.equal(hit.numbers[0].text, String(Math.round(hit.dealt)), `${what}: number ${hit.numbers[0].text} for ${hit.dealt} damage`)
+            assert(Math.abs(hit.numbers[0].dx) <= 2 && hit.numbers[0].dy === -18, `${what}: number drawn at ${hit.numbers[0].dx},${hit.numbers[0].dy} from the enemy`)
+        }
         // Shown on the atlas: a Rukia animation in her current facing, on one of its own frames.
         assert(dash.animation?.startsWith("rukia-"), `${label}: animation ${dash.animation}`)
         assert.equal(dash.directionShown, dash.facing, `${label}: shows ${dash.directionShown} while facing ${dash.facing}`)
@@ -677,7 +722,13 @@ async function checkFrozenBlades() {
     assert.deepEqual(summary.textures, ["rukia"])
     assert.deepEqual(summary.sizes, ["64x64"])
     assert.deepEqual(summary.origins, ["0.5,0.75"])
-    assert.equal(summary.bodies.length, 1, `body moved relative to the sprite: ${summary.bodies}`)
+    // The Arcade body keeps the geometry it has at rest, on every frame of the chain: no offset
+    // against the sprite and the 64x64 size the README declares.
+    // (`offsetX,offsetY,source WxH,on-screen WxH`; the on-screen size follows her scale).
+    summary.restBody = record.restBody
+    assert(record.restBody.startsWith(`${EXPECTED_RUKIA_BODY},`), `body at rest: ${record.restBody}, expected ${EXPECTED_RUKIA_BODY}`)
+    const offBody = record.samples.filter(({ body }) => body !== record.restBody)
+    assert.equal(offBody.length, 0, `body away from ${record.restBody} on ${offBody.length} frames: ${[...new Set(offBody.map(({ body }) => body))]}`)
     assert.equal(summary.depthElsewhere, 0, "depth left the grid row during the dashes")
     assert(summary.positions > record.dashes.length, "the dashes did not move the sprite")
     assert.equal(summary.animationsAfter, summary.animationsBefore)
@@ -851,8 +902,9 @@ try {
     )
     delete fight.attacks
     assert(fight.casts >= 1, "Rukia did not cast Frozen Blades in the fight")
-    assert.equal(fight.bodyRelative.length, 1, `body moved relative to the sprite: ${JSON.stringify(fight.bodyRelative)}`)
-    assert.deepEqual(fight.bodySizes, ["64x64"])
+    // Every step of the fight: no body offset against the sprite, origin on the feet and the 64x64 body.
+    assert.deepEqual(fight.bodyRelative, ["0.00,0.00,0.5,0.75"], `body moved relative to the sprite: ${JSON.stringify(fight.bodyRelative)}`)
+    assert.deepEqual(fight.bodySizes, [EXPECTED_RUKIA_BODY.split(",")[2]])
 
     console.log("Reversal")
     await page.reload()
