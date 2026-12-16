@@ -83,20 +83,20 @@ creatures are built through the game registries:
 
 - Chichi, Dranho, Iago, Arthas, Fandral and Zairon against Skeleton x3, Zombie, Armored Skeleton
   (LPC) and Skeleton Necromancer (LPC);
-- the fight runs with `Game.headlessStep` (10.1 s of game time until the round ended).
+- the fight runs with `Game.headlessStep` (8.6 s of game time until the round ended).
 
 | Check | Result |
 | --- | --- |
 | Texture / initial frame | Chichi: her own key `chichi` on `idle_down_0` (page 370x465) |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | Chichi: exactly 64x64 @0,0 when created and in every frame of the fight, the geometry of the legacy creatures |
-| Depth | Chichi is drawn at the depth of her grid row in 19/19 samples |
+| Depth | Chichi is drawn at the depth of her grid row in 17/17 samples |
 | Animations played | Chichi: idle, walking, attacking1 and attacking2 in the four directions. No missing-frame or texture warning |
 | Repeated units | 1 texture and 20 animation definitions for each migrated creature. Adding Chichi, Iago, Dranho, Skeleton x2 and Zombie adds nothing |
 | Chichi attacking1 / attacking2 (controlled, attack speed 1) | 1000 ms / 1000 ms (expected 1000 ms). `landAttack` fires once each: on frame 5/8 at 500 ms and on frame 5/6 at 667 ms, the same frames as the LPC sheet |
 | Ki Clone, front / middle / back | Through the normal combat flow: Chichi fills her mana, the game casts, and the round keeps running. The clone is another `chichi` on texture `chichi`, frame `idle_down_0`, 64x64, origin 0.5, 0.75, body 64x64 @0,0, on the minion group. It stays at **alpha 0.4** on every step of its life and plays only Chichi animations. Its leaves FX appears on the clone at the cast (0 px). Three casts add no texture and no animation definition (1 / 20 before and after) |
-| Ki Orb (middle) | Chichi's next attack lands 600 ms after the cast. The Ki Orb (`WindRazor`, owned by the clone) is launched 383 ms after that impact, from where the clone stood at the impact (0 px). Recorded on the projectile's own `fire` |
-| Renewing Mist (back) | The clone channels on the wounded ally (Iago) from the first combat step after the cast (17 ms). Over 240 updates the beam is drawn from the clone (its feet origin, 18 px up) with 0 px of offset. Recorded on the first circle each update draws |
+| Ki Orb (middle) | Chichi's next attack lands 550 ms after the cast. On that impact step the launch is scheduled with a drawn delay of 478 ms. The Ki Orb (`WindRazor`, owned by the clone) is launched 483.3 ms later, on the first simulation step at or after that delay, from where the clone stood at the impact (0 px). Recorded on the scene's `scheduleRoundCall` and on the projectile's own `fire`; the check allows one step (16.7 ms) of lateness and no early launch |
+| Renewing Mist (back) | The clone channels on the wounded ally (Iago) from the first combat step after the cast (17 ms). Over 240 updates, both the source glow (first circle) and the start (`moveTo`) of all 18 beam strokes of each update are drawn from the clone (its feet origin, 18 px up), with 0 px of offset |
 
 **Ki Clone opacity fix.** `Chichi.makeClone` used to call `setAlpha(0.4)` before `clone.reset()`,
 and `Creature.reset` restores full opacity. The clone was therefore opaque, with the LPC sheet as
@@ -120,13 +120,18 @@ Vitest repeats these checks on the Phaser stub:
 - in `__tests__/game-creatures/ChichiRigAtlas.test.ts`:
   - Chichi is registered on her own `-rig` atlas, and the legacy sheet is never preloaded;
   - the Ki Clone in every placement is a translucent Chichi with the same animation definitions;
-  - middle: the Ki Orb is created where the clone stands at Chichi's impact and launched later,
-    from there, by the clone. Back: the clone channels Renewing Mist from itself on the wounded ally;
+  - middle: the Ki Orb is created where the clone stands at Chichi's impact, then launched from
+    there by the clone, on the first step at or after the delay scheduled at the impact;
+  - back: the clone channels Renewing Mist on the wounded ally, and every beam stroke starts above
+    the clone;
   - repeated Chichis and clones add nothing;
   - the reversal plays the LPC rows again, with no casting row;
 - in `__tests__/game-creatures/ChichiMigrationRemoval.test.ts`: with the Chichi entry removed from
   `RIG_ATLAS_MIGRATIONS`, the character registry still loads through its normal path. Chichi is
-  then on her default LPC sheet, and the other migrated characters keep their atlas;
+  then on her default LPC sheet, and the other migrated characters keep their atlas.
+  `ChichiRigAtlas.test.ts` tests her atlas configuration through an explicit migration list, and
+  the other suites derive from the active list. With the entry actually removed, the whole
+  `pnpm test` stays green (checked in this round);
 - in `PilotAtlases.test.ts`:
   - every exported atlas is written where `rigAtlasPaths` says the game loads it, never over its
     legacy file;

@@ -21,6 +21,28 @@ vi.mock("phaser", () => {
     )
 })
 
+/**
+ * Chichi on her atlas through an explicit migration list, whatever the real list says: removing her
+ * entry to revert her for good leaves this configuration tested. Every lookup goes through it.
+ */
+vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("../../src/game/creature/visual/CreatureVisualMigration")>()
+    const chichi = { name: "chichi", kind: "character", legacy: "lpc" } as const
+    const list = [...actual.RIG_ATLAS_MIGRATIONS.filter((migration) => migration.name !== "chichi"), chichi]
+    const rigAtlasMigration = (name: string) => list.find((migration) => migration.name === name)
+    return {
+        ...actual,
+        RIG_ATLAS_MIGRATIONS: list,
+        rigAtlasMigration,
+        loadLegacyCreatureVisuals: () => new Set<string>(),
+        pageLegacyCreatureVisuals: () => new Set<string>(),
+        creatureVisualChoice: (name: string, legacy: ReadonlySet<string> = new Set()) => {
+            if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
+            return legacy.has(name) ? "legacy" : "atlas"
+        },
+    }
+})
+
 import { Game } from "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { Chichi } from "../../src/game/creature/classes/Chichi"
@@ -161,19 +183,29 @@ describe("the Ki Clone FX start from the clone (GRI-65)", () => {
         const clone = chichi.clone!
         clone.target = chichi.target
         const atImpact = { x: clone.x, y: clone.y }
+        // The launch delay drawn when Chichi's attack lands.
+        const delays: number[] = []
+        const schedule = arena.scene.scheduleRoundCall.bind(arena.scene)
+        vi.spyOn(arena.scene, "scheduleRoundCall").mockImplementation((delayMs: number, callback: () => void) => {
+            delays.push(delayMs)
+            return schedule(delayMs, callback)
+        })
         chichi.landAttack()
         expect(fired).toEqual([])
+        expect(delays).toHaveLength(1)
 
+        const STEP = 16
         for (let index = 0; index < 120 && fired.length === 0; index++) {
-            now += 16
-            arena.frame(16)
+            now += STEP
+            arena.frame(STEP)
         }
 
         expect(fired).toHaveLength(1)
         expect(fired[0].owner).toBe(clone)
         expect(fired[0].at).toEqual(atImpact)
-        // Launched after the impact, within the clone's lifetime.
-        expect(fired[0].time).toBeGreaterThan(0)
+        // Launched on the first step at or after the delay drawn at the impact.
+        expect(fired[0].time).toBeGreaterThanOrEqual(delays[0])
+        expect(fired[0].time).toBeLessThan(delays[0] + STEP)
         expect(clone.active).toBe(true)
     })
 
@@ -181,10 +213,23 @@ describe("the Ki Clone FX start from the clone (GRI-65)", () => {
         const { arena, chichi } = chichiInCombat("back")
         const ally = arena.addPlayer(CharacterRegistry.create("iago", arena.scene, "iago-ally"), -100, 0)
         const casters: unknown[] = []
+        // Every beam stroke starts where the beam is drawn from.
+        const strokeStarts: { x: number; y: number; from: { x: number; y: number } }[] = []
         const update = RenewingMistChannel.prototype.updateBeamPosition
         vi.spyOn(RenewingMistChannel.prototype, "updateBeamPosition").mockImplementation(function (this: RenewingMistChannel) {
-            casters.push((this as unknown as { caster: Creature }).caster)
-            return update.apply(this)
+            const caster = (this as unknown as { caster: Creature }).caster
+            casters.push(caster)
+            const channel = this as unknown as { moveTo: (x: number, y: number) => unknown }
+            const moveTo = channel.moveTo
+            channel.moveTo = (x: number, y: number) => {
+                strokeStarts.push({ x, y, from: { x: caster.x, y: caster.y } })
+                return moveTo.call(this, x, y)
+            }
+            try {
+                return update.apply(this)
+            } finally {
+                delete (channel as Partial<typeof channel>).moveTo
+            }
         })
 
         chichi.castAbility()
@@ -197,6 +242,10 @@ describe("the Ki Clone FX start from the clone (GRI-65)", () => {
         expect(clone.soothingMist!.target).toBe(ally)
         expect(casters.length).toBeGreaterThan(0)
         expect(new Set(casters)).toEqual(new Set([clone]))
+        expect(strokeStarts.length).toBeGreaterThan(0)
+        // Drawn from the clone: the same point above its feet origin for every stroke.
+        expect(new Set(strokeStarts.map((stroke) => `${stroke.x - stroke.from.x},${stroke.y - stroke.from.y}`)).size).toBe(1)
+        expect(strokeStarts.every((stroke) => stroke.x === clone.x && stroke.y < clone.y)).toBe(true)
     })
 })
 

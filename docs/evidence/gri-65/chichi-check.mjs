@@ -32,6 +32,8 @@ const COPIES = Number(process.env.GF_COPIES ?? 6)
 const MIN_COST_FRAMES = Number(process.env.GF_MIN_COST_FRAMES ?? 60)
 /** Arcade body of every creature at base scale: the full 64x64 frame, no offset. */
 const EXPECTED_BODY = "64x64@0,0"
+/** Headless simulation step of the in-page checks (ms), for the timing tolerance checked here. */
+const STEP_MS_NODE = 1000 / 60
 mkdirSync(OUT, { recursive: true })
 
 /** Every creature that plays a rig atlas after GRI-65 (the pilots view and the shared-resource checks use them all). */
@@ -490,17 +492,32 @@ async function battleChecks() {
             return originals.fire.apply(this, args)
         }
         RenewingMistChannel.prototype.updateBeamPosition = function (...args) {
-            let first = null
+            // The source glow (first circle) and the start of every beam stroke (each path's moveTo).
+            let glow = null
+            const strokes = []
             const fillCircle = this.fillCircle
+            const moveTo = this.moveTo
             this.fillCircle = (x, y, radius) => {
-                first ??= { x, y }
+                glow ??= { x, y }
                 return fillCircle.call(this, x, y, radius)
+            }
+            this.moveTo = (x, y) => {
+                strokes.push({ x, y })
+                return moveTo.call(this, x, y)
             }
             const result = originals.mistUpdate.apply(this, args)
             delete this.fillCircle
+            delete this.moveTo
             const caster = this.caster
-            if (first && caster) record({ kind: "mist-draw", start: first, casterIsClone: Boolean(caster.master), casterAt: { x: caster.x, y: caster.y }, target: this.target?.name })
+            if (glow && caster) record({ kind: "mist-draw", glow, strokes, casterIsClone: Boolean(caster.master), casterAt: { x: caster.x, y: caster.y }, target: this.target?.name })
             return result
+        }
+        // Round calls scheduled while Chichi's attack lands (the Ki Orb launch): the delay chosen then.
+        let landing = false
+        const scheduleRoundCall = scene.scheduleRoundCall
+        scene.scheduleRoundCall = function (delayMs, callback) {
+            if (landing) record({ kind: "orb-schedule", delayMs })
+            return scheduleRoundCall.call(this, delayMs, callback)
         }
 
         const before = resources()
@@ -544,7 +561,12 @@ async function battleChecks() {
                             impactStep = steps
                             impactCloneAt = this.clone ? { x: this.clone.x, y: this.clone.y } : null
                         }
-                        return landAttack.apply(this, landArgs)
+                        landing = true
+                        try {
+                            return landAttack.apply(this, landArgs)
+                        } finally {
+                            landing = false
+                        }
                     }
                     return result
                 }
@@ -586,9 +608,14 @@ async function battleChecks() {
                 row.impact = impactStep === null ? null : { msAfterCast: Math.round((impactStep - castStep) * STEP_MS), cloneAt: impactCloneAt }
                 if (placement === "middle") {
                     const fire = own.find((event) => event.kind === "orb-fire")
+                    const scheduled = own.find((event) => event.kind === "orb-schedule")
                     row.kiOrb = fire
                         ? {
                               msAfterImpact: impactStep === null ? null : Math.round((fire.step - impactStep) * STEP_MS),
+                              // The delay drawn when the launch was scheduled, on the impact step, and the one observed.
+                              scheduledDelayMs: scheduled ? Math.round(scheduled.delayMs * 10) / 10 : null,
+                              scheduledOnImpactStep: scheduled ? scheduled.step === impactStep : false,
+                              observedDelayMs: scheduled ? Math.round((fire.step - scheduled.step) * STEP_MS * 10) / 10 : null,
                               ownerIsClone: fire.ownerIsClone,
                               fromCloneAtImpactPx: impactCloneAt ? distance(fire.at, impactCloneAt) : null,
                           }
@@ -602,7 +629,9 @@ async function battleChecks() {
                               target: draws[0].target,
                               draws: draws.length,
                               // Drawn from the clone (18 px above its feet origin) on every update.
-                              maxStartOffsetPx: Math.max(...draws.map((draw) => distance(draw.start, { x: draw.casterAt.x, y: draw.casterAt.y - 18 }))),
+                              maxGlowOffsetPx: Math.max(...draws.map((draw) => distance(draw.glow, { x: draw.casterAt.x, y: draw.casterAt.y - 18 }))),
+                              strokesPerDraw: Math.min(...draws.map((draw) => draw.strokes.length)),
+                              maxStrokeStartOffsetPx: Math.max(...draws.flatMap((draw) => draw.strokes.map((stroke) => distance(stroke, { x: draw.casterAt.x, y: draw.casterAt.y - 18 })))),
                           }
                         : null
                 }
@@ -613,6 +642,7 @@ async function battleChecks() {
             game.loop.wake()
             WindRazor.prototype.fire = originals.fire
             RenewingMistChannel.prototype.updateBeamPosition = originals.mistUpdate
+            delete scene.scheduleRoundCall
             for (const creature of roster) delete creature.takeDamage
             for (const [creature, locked] of enemyManaLocks) creature.manaLocked = locked
         }
@@ -636,14 +666,17 @@ async function battleChecks() {
             if (!row.impact || !orb) problems.push(`ki clone middle: impact ${JSON.stringify(row.impact)}, Ki Orb ${JSON.stringify(orb)}`)
             else {
                 if (!orb.ownerIsClone || orb.fromCloneAtImpactPx > 1) problems.push(`ki clone middle: Ki Orb launched ${orb.fromCloneAtImpactPx} px from where the clone stood at the impact (owner is clone: ${orb.ownerIsClone})`)
-                if (!(orb.msAfterImpact > 0 && orb.msAfterImpact <= 1000)) problems.push(`ki clone middle: Ki Orb launched ${orb.msAfterImpact} ms after the impact`)
+                // One simulation step of tolerance: the timer fires on the first step at or after its delay.
+                if (!orb.scheduledOnImpactStep || orb.scheduledDelayMs === null) problems.push(`ki clone middle: the Ki Orb launch was not scheduled on the impact (${JSON.stringify(orb)})`)
+                else if (!(orb.observedDelayMs >= orb.scheduledDelayMs - 0.01 && orb.observedDelayMs < orb.scheduledDelayMs + STEP_MS_NODE + 0.01)) problems.push(`ki clone middle: Ki Orb launched ${orb.observedDelayMs} ms after the scheduling, scheduled for ${orb.scheduledDelayMs} ms`)
             }
         }
         if (row.placement === "back") {
             const mist = row.renewingMist
             if (!mist) problems.push("ki clone back: no Renewing Mist drawn from the clone")
             else {
-                if (mist.maxStartOffsetPx > 0.5) problems.push(`ki clone back: Renewing Mist drawn ${mist.maxStartOffsetPx} px away from the clone`)
+                if (mist.maxGlowOffsetPx > 0.5) problems.push(`ki clone back: Renewing Mist glow drawn ${mist.maxGlowOffsetPx} px away from the clone`)
+                if (!(mist.strokesPerDraw > 0) || mist.maxStrokeStartOffsetPx > 0.5) problems.push(`ki clone back: Renewing Mist strokes start ${mist.maxStrokeStartOffsetPx} px away from the clone (${mist.strokesPerDraw} strokes per draw)`)
                 if (mist.msAfterCast > 100) problems.push(`ki clone back: Renewing Mist first drawn ${mist.msAfterCast} ms after the cast`)
             }
         }

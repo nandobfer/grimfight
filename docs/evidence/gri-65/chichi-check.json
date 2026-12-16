@@ -397,17 +397,17 @@
             ],
             "animationsPlayed": [
               "chichi-walking-up",
-              "chichi-attacking1-up"
+              "chichi-attacking2-up"
             ]
           },
           "leavesOnCast": [
             0
           ],
           "impact": {
-            "msAfterCast": 600,
+            "msAfterCast": 717,
             "cloneAt": {
-              "x": 383.30188099016726,
-              "y": 495.9132692179692
+              "x": 377.89276741857174,
+              "y": 492.008972187978
             }
           }
         },
@@ -428,8 +428,7 @@
             ],
             "animationsPlayed": [
               "chichi-walking-up",
-              "chichi-attacking1-up",
-              "chichi-walking-down",
+              "chichi-attacking1-left",
               "chichi-attacking2-down"
             ]
           },
@@ -437,14 +436,17 @@
             0
           ],
           "impact": {
-            "msAfterCast": 600,
+            "msAfterCast": 550,
             "cloneAt": {
-              "x": 410.10732872993526,
-              "y": 213.2584651532082
+              "x": 382.84009311725305,
+              "y": 498.3408181942272
             }
           },
           "kiOrb": {
-            "msAfterImpact": 383,
+            "msAfterImpact": 483,
+            "scheduledDelayMs": 478,
+            "scheduledOnImpactStep": true,
+            "observedDelayMs": 483.3,
             "ownerIsClone": true,
             "fromCloneAtImpactPx": 0
           }
@@ -472,7 +474,7 @@
             0
           ],
           "impact": {
-            "msAfterCast": 600,
+            "msAfterCast": 717,
             "cloneAt": {
               "x": 383,
               "y": 535.96
@@ -482,7 +484,9 @@
             "msAfterCast": 17,
             "target": "iago",
             "draws": 240,
-            "maxStartOffsetPx": 0
+            "maxGlowOffsetPx": 0,
+            "strokesPerDraw": 18,
+            "maxStrokeStartOffsetPx": 0
           }
         }
       ]
@@ -498,56 +502,58 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 606,
-      "gameSeconds": 10.1,
+      "steps": 517,
+      "gameSeconds": 8.6,
       "state": "idle",
       "played": {
-        "chichi-attacking1-right": 240,
-        "dranho-casting-up": 595,
-        "iago-attacking1-right": 129,
-        "arthas-attacking-left": 449,
-        "fandral-attacking1-right": 174,
-        "zairon-attacking-up": 228,
-        "skeleton-attacking1-right": 60,
-        "skeleton-attacking2-down": 101,
-        "skeleton-attacking2-right": 120,
-        "zombie-attacking1-left": 215,
-        "armored_skeleton-attacking2-left": 120,
-        "skeleton_necromancer-attacking-down": 604,
-        "chichi-attacking2-right": 176,
-        "armored_skeleton-attacking1-left": 315,
-        "chichi-idle-right": 4,
+        "chichi-attacking2-right": 262,
+        "dranho-casting-up": 504,
+        "iago-attacking1-right": 46,
+        "arthas-attacking-left": 425,
+        "fandral-attacking2-right": 72,
+        "zairon-attacking-up": 193,
+        "skeleton-attacking2-right": 71,
+        "skeleton-attacking1-down": 45,
+        "skeleton-attacking1-left": 45,
+        "zombie-attacking2-left": 124,
+        "armored_skeleton-attacking1-left": 138,
+        "skeleton_necromancer-attacking-down": 458,
+        "fandral-attacking1-right": 166,
+        "armored_skeleton-attacking2-left": 229,
+        "chichi-idle-right": 3,
+        "iago-idle-right": 2,
         "zairon-idle-up": 2,
-        "chichi-attacking1-left": 58,
-        "zairon-attacking-left": 59,
-        "chichi-idle-left": 2,
-        "iago-idle-right": 4,
-        "iago-attacking2-down": 18,
-        "iago-idle-down": 1,
+        "chichi-attacking1-left": 25,
+        "iago-attacking1-down": 41,
+        "zairon-attacking-right": 320,
+        "chichi-idle-left": 1,
+        "iago-idle-down": 2,
         "fandral-idle-right": 2,
-        "zairon-idle-left": 1,
-        "chichi-walking-right": 50,
-        "iago-walking-right": 225,
-        "fandral-walking-right": 47,
-        "zairon-attacking-right": 252,
-        "fandral-walking-up": 130,
-        "fandral-attacking1-up": 27,
+        "chichi-walking-right": 45,
+        "iago-walking-right": 81,
+        "fandral-walking-right": 44,
+        "chichi-attacking1-right": 90,
+        "fandral-walking-up": 83,
+        "zombie-attacking1-left": 73,
+        "fandral-attacking1-up": 57,
+        "iago-attacking2-right": 44,
         "dranho-idle-up": 3,
-        "fandral-idle-up": 2,
-        "zairon-idle-right": 3,
-        "iago-walking-down": 1,
-        "fandral-attacking2-right": 167,
-        "iago-attacking2-right": 134,
-        "armored_skeleton-idle-left": 1,
-        "skeleton_necromancer-idle-down": 1,
+        "fandral-idle-up": 4,
+        "zairon-idle-right": 2,
+        "iago-walking-down": 57,
+        "iago-attacking2-down": 153,
         "arthas-idle-left": 2,
-        "chichi-walking-up": 76,
-        "iago-walking-up": 94,
-        "arthas-walking-up": 23,
-        "arthas-walking-left": 97,
-        "fandral-attacking2-up": 57,
-        "dranho-walking-up": 8,
-        "arthas-attacking-up": 35
+        "chichi-walking-up": 90,
+        "dranho-walking-up": 10,
+        "iago-walking-up": 68,
+        "arthas-walking-up": 48,
+        "arthas-walking-left": 42,
+        "fandral-walking-left": 31,
+        "iago-attacking1-up": 22,
+        "chichi-idle-up": 1,
+        "iago-idle-up": 1,
+        "fandral-idle-left": 1,
+        "fandral-walking-down": 57
       },
       "bodies": {
         "chichi": [
@@ -584,33 +590,33 @@
       },
       "depthChecks": {
         "chichi": {
-          "samples": 19,
-          "gridRow": 19,
-          "notUpdatedByGame": 1,
+          "samples": 17,
+          "gridRow": 17,
+          "notUpdatedByGame": 0,
           "mismatches": []
         },
         "dranho": {
-          "samples": 20,
-          "gridRow": 20,
+          "samples": 17,
+          "gridRow": 17,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "iago": {
-          "samples": 19,
-          "gridRow": 19,
-          "notUpdatedByGame": 1,
+          "samples": 17,
+          "gridRow": 17,
+          "notUpdatedByGame": 0,
           "mismatches": []
         },
         "arthas": {
-          "samples": 20,
-          "gridRow": 20,
+          "samples": 17,
+          "gridRow": 17,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "fandral": {
-          "samples": 20,
-          "gridRow": 20,
-          "notUpdatedByGame": 0,
+          "samples": 16,
+          "gridRow": 16,
+          "notUpdatedByGame": 1,
           "mismatches": []
         },
         "zairon": {
@@ -620,27 +626,27 @@
           "mismatches": []
         },
         "skeleton": {
-          "samples": 9,
-          "gridRow": 9,
+          "samples": 4,
+          "gridRow": 4,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zombie": {
-          "samples": 7,
-          "gridRow": 7,
+          "samples": 6,
+          "gridRow": 6,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 14,
-          "gridRow": 14,
+          "samples": 12,
+          "gridRow": 12,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton_necromancer": {
           "samples": 0,
           "gridRow": 0,
-          "notUpdatedByGame": 20,
+          "notUpdatedByGame": 15,
           "mismatches": []
         }
       }
@@ -789,9 +795,9 @@
   "problems": [],
   "ok": true,
   "battleRun": {
-    "checkedAt": "2026-12-16T20:28:45.862Z",
+    "checkedAt": "2026-12-16T20:43:52.040Z",
     "command": "GF_ONLY=battle",
-    "reason": "the full run let the skeletons cast Slam during the headless Ki Clone checks, where tweens do not advance, so their scale tweens never finished and the fight measured afterwards saw grown skeleton bodies; the script now keeps the enemies from casting during those checks and the battle section was run again alone",
+    "reason": "the full run let the skeletons cast Slam during the headless Ki Clone checks, where tweens do not advance, so their scale tweens never finished and the fight measured afterwards saw grown skeleton bodies; the script now keeps the enemies from casting during those checks and the battle section was run again alone; it was run once more after the Ki Orb check started comparing the launch with the delay scheduled at the impact and the Renewing Mist check started measuring every beam stroke",
     "firstRunBattleProblems": [
       "battle: skeleton body [\"109.83771008244483x109.83771008244483@0,3.3385772553370785\",\"109.35153156426487x109.35153156426487@0,3.3178525012326645\",\"112.40804337664227x112.40804337664227@0,3.445165802909"
     ]
