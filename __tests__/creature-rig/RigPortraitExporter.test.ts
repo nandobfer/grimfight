@@ -56,7 +56,10 @@ describe("creature atlas exporter: portraits", () => {
         const inventory = join(root, INVENTORY_PATH)
         // Only what the export reads: the legacy portrait (old x new sheet) and the zombie LPC sheet (inventory size).
         copyFromPublic(publicDir, legacyPortraitPath(entry.name))
-        for (const creature of CREATURE_RIGS.filter((rig) => rig.legacy.layout === "lpc")) copyFromPublic(publicDir, creature.legacy.path)
+        for (const creature of CREATURE_RIGS.filter((rig) => rig.legacy.layout === "lpc")) {
+            copyFromPublic(publicDir, creature.legacy.path)
+            if (creature.legacyAttack) copyFromPublic(publicDir, creature.legacyAttack.path)
+        }
         const inventoryBefore = readFileSync(inventory, "utf8")
 
         // 1. Full export, redirected.

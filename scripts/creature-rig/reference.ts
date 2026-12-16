@@ -18,6 +18,7 @@ import {
     svgSpritesheetCycleSeconds,
     svgSpritesheetImpactFraction,
 } from "../../src/game/creature/visual/SvgSpritesheetLayout.ts"
+import { legacyAttackImpactFraction, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import { LPC_SPELLCASTER_ATTACK_ROWS, LPC_SPELLCASTER_CASTING, lpcRowCycleSeconds } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
 import type { ClipTimingReference } from "./clips.ts"
 
@@ -62,6 +63,16 @@ export const TIMING_REFERENCES: Readonly<Record<LegacyLayout, ClipTimingReferenc
     lpc: LPC_TIMING_REFERENCE,
 }
 
+/**
+ * Timing of a legacy class that plays a larger attack sheet of its own (`LegacyAttackSheets`)
+ * instead of the layout's attack rows: both rig attacks land at that sheet's impact moment, and
+ * the loops keep the layout's timing.
+ */
+export function legacyAttackTimingReference(base: ClipTimingReference, sheet: LegacyAttackSheet): ClipTimingReference {
+    const fraction = legacyAttackImpactFraction(sheet)
+    return { cycles: { ...base.cycles }, impactFractions: { attacking1: fraction, attacking2: fraction } }
+}
+
 export interface LegacyPage {
     width: number
     height: number
@@ -69,17 +80,23 @@ export interface LegacyPage {
     playedFrames: number
 }
 
+const isAttack = (key: string) => key === "attacking1" || key === "attacking2"
+
 /**
  * Texture page the legacy visual loads. An SVG is rasterized at its 576x1280 size; an LPC PNG is
  * loaded whole (its real size, empty rows included), so the caller passes its measured size, and the
  * attack rows its class plays when they are not the default ones (a row played by both attacks counts once).
+ * With a legacy attack sheet the class plays that sheet instead of the page's attack rows, so the
+ * page's played frames leave its attacks out (the sheet is a texture of its own, measured apart).
  */
-export function legacyPage(layout: LegacyLayout, measured?: { width: number; height: number }, attacks?: LpcAttackRows): LegacyPage {
+export function legacyPage(layout: LegacyLayout, measured?: { width: number; height: number }, attacks?: LpcAttackRows, attackSheet?: LegacyAttackSheet): LegacyPage {
+    const played = (animations: readonly { key: string; usedFramesPerRow: number }[]) =>
+        animations.filter((animation) => !attackSheet || !isAttack(animation.key)).reduce((sum, animation) => sum + animation.usedFramesPerRow, 0) * 4
     if (layout === "svg") {
         return {
             width: SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW * SVG_SPRITESHEET_FRAME_SIZE,
             height: SVG_SPRITESHEET_ANIMATIONS.length * 4 * SVG_SPRITESHEET_FRAME_SIZE,
-            playedFrames: SVG_SPRITESHEET_ANIMATIONS.reduce((sum, animation) => sum + animation.usedFramesPerRow, 0) * 4,
+            playedFrames: played(SVG_SPRITESHEET_ANIMATIONS),
         }
     }
     if (!measured) throw new Error("An LPC legacy page needs the measured PNG size")
@@ -87,9 +104,11 @@ export function legacyPage(layout: LegacyLayout, measured?: { width: number; hei
         throw new Error(`LPC sheet must be ${LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW} frames wide, got ${measured.width}px`)
     }
     const loops = lpcSpritesheetAnimation("idle").usedFramesPerRow + lpcSpritesheetAnimation("walking").usedFramesPerRow
-    const attackRows = attacks
-        ? [...new Map(Object.values(attacks).map((row) => [row.startingFrame, row.usedFramesPerRow])).values()]
-        : [lpcSpritesheetAnimation("attacking1").usedFramesPerRow, lpcSpritesheetAnimation("attacking2").usedFramesPerRow]
+    const attackRows = attackSheet
+        ? []
+        : attacks
+          ? [...new Map(Object.values(attacks).map((row) => [row.startingFrame, row.usedFramesPerRow])).values()]
+          : [lpcSpritesheetAnimation("attacking1").usedFramesPerRow, lpcSpritesheetAnimation("attacking2").usedFramesPerRow]
     return {
         width: measured.width,
         height: measured.height,

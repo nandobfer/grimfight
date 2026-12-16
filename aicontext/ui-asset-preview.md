@@ -19,6 +19,8 @@ When `meta.legacy.attacks` declares custom LPC attack rows (Demonic), the compar
 
 Portrait previews render as a static image because portraits are already final still assets.
 
+A character atlas can use `<name>-rig` files and is listed under `meta.creature`. If `meta.legacy.attack` names another sheet, the preview loads it for both attack rows with its own frame size, origin and impact index. The comparison reserves space for the larger legacy sheet and atlas `drawArea` at the selected zoom while retaining the logical frame guides.
+
 FX SVG spritesheets are rendered in the same isolated Phaser preview path as a single looping animation, following the linear FX spritesheet contract.
 
 The preview Phaser game is destroyed when the selected animated asset changes or when the React component unmounts, so it does not share state, scenes, listeners, timers, or textures with the main Grim Fight runtime.

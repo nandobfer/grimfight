@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Pose effects: the shadow, the golden sword trails of both attacks (wide, past the frame, as on lalatina_attacking.png) and the holy glint on the blade. -->
+  <g id="la-shadow"><ellipse cx="32" cy="54" rx="12" ry="1.8" opacity=".27" /></g>
+  <g id="la-sweep">
+    <path d="M-44 36 Q28 60 108 18 Q84 52 35 49 Q-10 49 -44 36Z" fill="url(#la-holy)" />
+    <path d="M-18 40 Q50 53 98 27" fill="none" stroke="#fffbe0" stroke-width="1" opacity=".85" />
+    <use href="#la-mote" transform="translate(78 40) rotate(55)" />
+    <use href="#la-mote" transform="translate(92 28) rotate(62)" />
+  </g>
+  <g id="la-cleave">
+    <path d="M106 44 Q33 56 -40 10 Q-20 41 22 47 Q66 54 106 44Z" fill="url(#la-holy)" transform="translate(64 0) scale(-1 1)" />
+    <path d="M-36 44 Q50 52 98 18" fill="none" stroke="#fffbe0" stroke-width="1.2" />
+    <use href="#la-mote" transform="translate(88 20) rotate(45)" />
+  </g>
+  <g id="f-shadow"><use href="#la-shadow" /></g>
+  <g id="b-shadow"><use href="#la-shadow" /></g>
+  <g id="s-shadow"><use href="#la-shadow" /></g>
+  <g id="f-sweep"><use href="#la-sweep" /></g>
+  <g id="b-sweep"><use href="#la-sweep" transform="translate(0 36) scale(1 -1)" /></g>
+  <g id="s-sweep">
+    <path d="M37 37 Q-14 44 -44 19 Q-46 27 -36 35 Q-14 48 37 37Z" fill="url(#la-holy)" />
+    <path d="M-43 20 Q-24 42 24 39" fill="none" stroke="#fffbe0" stroke-width="1.2" />
+    <use href="#la-mote" transform="translate(-34 37) rotate(-57)" />
+  </g>
+  <g id="f-cleave"><use href="#la-cleave" transform="translate(0 -2)" /></g>
+  <g id="b-cleave"><use href="#la-cleave" transform="translate(0 38) scale(1 -1)" /></g>
+  <g id="s-cleave">
+    <path d="M35 17 Q-21 15 -46 44 Q-41 24 -17 17 Q5 10 35 17Z" fill="url(#la-holy)" />
+    <path d="M-44 42 Q-26 18 17 16" fill="none" stroke="#fff0a0" stroke-width="1.2" />
+    <use href="#la-mote" transform="translate(-33 39) rotate(55)" />
+  </g>
+  <g id="f-glint"><circle cx="19.5" cy="54" r="4" fill="url(#la-glow)" /></g>
+  <g id="b-glint"><circle cx="19.5" cy="54" r="4" fill="url(#la-glow)" /></g>
+  <g id="s-glint"><circle cx="27.3" cy="54" r="4" fill="url(#la-glow)" /></g>
+  <g id="f-halo"><use href="#la-spark" transform="translate(45.4 38) scale(1.2)" /></g>
+  <g id="b-halo"><use href="#la-spark" transform="translate(45.4 38) scale(1.2)" /></g>
+  <g id="s-halo"><use href="#la-spark" transform="translate(38.6 38) scale(1.1)" /></g>
+</svg>
