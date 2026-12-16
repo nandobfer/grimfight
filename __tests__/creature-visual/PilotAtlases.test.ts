@@ -208,10 +208,12 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         const impacts = new Map<string, number>()
         const files: { texture?: string; atlas?: string; metadata?: string } = {}
         const cache = new Map<string, unknown>()
+        let feetRow: number | undefined
         const host = {
             name: entry.name,
             scene: { anims, cache: { json: cache } },
             setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
+            setVisualFeetRow: (row: number | undefined) => (feetRow = row),
         } as unknown as Creature
         // The factory the game registers migrated creatures with (`migratedCreatureVisual`).
         const visual = JsonAtlasCreatureVisualDefinition.fromMigration(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === entry.name)!, entry.initialFrame)
@@ -240,6 +242,8 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             }
         }
         expect(Object.fromEntries(impacts)).toEqual(Object.fromEntries(getJsonAtlasImpactFrames(atlas)))
+        // The creature learns where its feet are, so visual scale changes can keep them on the ground.
+        expect(feetRow).toBe(entry.feet.y)
 
         for (const key of cache.keys()) cache.set(key, { frames: atlas.frames })
         expect(() => visual.createAnimations(host)).toThrow(`Atlas animation metadata not found for "${entry.name}"`)

@@ -19,7 +19,7 @@ O [retrato nas cinco escalas](maximus-portrait-sizes.png) mostra LPC em cima e r
 | Visual | Página RGBA | Memória teórica da textura | Quadros reproduzidos | Tamanho dos arquivos |
 | --- | ---: | ---: | ---: | ---: |
 | LPC | 832×3456 | 11.232 KiB | 100 | 265.965 B (PNG) |
-| Atlas | 716×253 | 707,6 KiB | 136 (96 únicos) | 246.348 B (PNG + JSON) |
+| Atlas | 716×253 | 707,6 KiB | 136 (96 únicos) | 246.071 B (PNG 198.431 B + JSON 47.640 B) |
 
 O atlas usa 6,3% da memória RGBA teórica da folha LPC e fica abaixo do orçamento de 300 kB. O retrato é um arquivo separado. O [inventário gerado](../gri-36/inventory.json) registra as dimensões e os bytes. No [relatório do navegador](maximus-check.json), a mediana de sete carregamentos com cache busting foi de 722 ms para o LPC e 825 ms para o atlas, do início da carga até a conclusão do loader do Phaser. Entre execuções, essas medianas variaram de 0,7 s a 3,1 s e a ordem entre LPC e atlas se inverteu: neste ambiente, a diferença de tempo de carga está dentro do ruído. As amostras são de Vite local com Chromium headless e SwiftShader; não medem custo de GPU em desktop. O critério 7 da GRI-36 permanece em aberto.
 

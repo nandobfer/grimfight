@@ -3,6 +3,7 @@ import type { Creature } from "../../src/game/creature/Creature"
 import { CreatureGroup } from "../../src/game/creature/CreatureGroup"
 import { BattleTimer } from "../../src/game/systems/BattleTimer"
 import { ItemInventory } from "../../src/game/systems/Items/ItemInventory"
+import { committedAtlasJson } from "./creatureWorld"
 import { FakeAnimationManager } from "./fakeAnimationManager"
 import { permissive } from "./phaserRuntimeStub"
 
@@ -62,6 +63,8 @@ export function createCombatArena(options: ArenaOptions = {}) {
         battleTimerHud: { update() {} },
         inventory: new ItemInventory(),
         anims: new FakeAnimationManager(),
+        // Rig atlas creatures (e.g. the skeleton) read their animation data from the JSON cache, as in the game.
+        cache: permissive({ json: permissive({ get: committedAtlasJson }) }),
         grid: permissive({ worldToCell: () => undefined, getBandForRow: () => null, updateCharacterCount() {} }),
         arenaBounds: { left: -10_000, top: -10_000, right: 10_000, bottom: 10_000 },
         // The whole-field avoidance needs no proximity index: positions only.
@@ -80,7 +83,13 @@ export function createCombatArena(options: ArenaOptions = {}) {
                 const tween: RecordedTween = { config, stopped: false, removed: false }
                 tweens.push(tween)
                 return permissive({
-                    stop: () => (tween.stopped = true),
+                    // Like Phaser: stopping a running tween fires its `onStop` once, synchronously.
+                    stop: () => {
+                        if (tween.stopped) return
+                        tween.stopped = true
+                        const onStop = config.onStop
+                        if (typeof onStop === "function") onStop()
+                    },
                     remove: () => (tween.removed = true),
                 })
             },

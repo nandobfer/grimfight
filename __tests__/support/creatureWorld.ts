@@ -11,7 +11,7 @@ import { permissive } from "./phaserRuntimeStub"
  * `characters/<name>.json`, `characters/<name>-rig.json` or `monsters/<name>-rig.json`); any other
  * atlas from `characters/<name>.json`.
  */
-function committedAtlasJson(key: unknown): unknown {
+export function committedAtlasJson(key: unknown): unknown {
     const match = /^(.+)-atlas-data$/.exec(String(key))
     if (!match) return undefined
     const migration = rigAtlasMigration(match[1])
