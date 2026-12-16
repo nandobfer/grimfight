@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shadow and effects of Reno: frost halo on fxAura (32, 32) for the channel loop; the ice glow of
-       each glove on its hand bone; the punch burst and the flicked shard on fxHand (front 32,45 · back 32,17 · side 20,35). -->
+  <!-- Shadow and effects of Reno: frost halo on fxAura (32, 32) for the channel loop and the ice glow
+       of each glove on its hand bone. The release flash and the shard volley of the bow shots live in
+       bow.svg, on the weapon bone (they use re-punch-burst and re-shard). -->
   <g id="re-shadow"><ellipse cx="32" cy="56" rx="12" ry="3.4" fill="#000000" opacity="0.36" /></g>
 
   <g id="re-frost-ring">
@@ -15,12 +16,6 @@
     <circle r="5.2" fill="url(#re-frost)" />
     <path d="M0 -5.6 L1 -1.2 L5.4 0 L1 1.2 L0 5.6 L-1 1.2 L-5.4 0 L-1 -1.2 Z" fill="#ffffff" stroke="#2f7fae" stroke-width="0.35" opacity="0.95" />
     <path d="M-3.6 -3.6 L-1.2 -1.2 M3.6 -3.6 L1.2 -1.2 M3.6 3.6 L1.2 1.2 M-3.6 3.6 L-1.2 1.2" stroke="#c6eefd" stroke-width="0.6" stroke-linecap="round" />
-  </g>
-  <g id="re-flick">
-    <circle r="4" fill="url(#re-frost)" />
-    <use href="#re-shard" transform="translate(-2.4 -2) rotate(-24) scale(0.85)" />
-    <use href="#re-shard" transform="translate(-3 1.8) rotate(18) scale(0.7)" />
-    <use href="#re-flake" transform="translate(2.6 0) scale(0.8)" />
   </g>
   <g id="re-glove-glow"><circle r="3.6" fill="url(#re-frost)" /></g>
 
@@ -38,12 +33,4 @@
   <g id="b-glow-r"><use href="#re-glove-glow" transform="translate(46.2 44.4)" /></g>
   <g id="s-glow-l"><use href="#re-glove-glow" transform="translate(28.8 44.4)" /></g>
   <g id="s-glow-r"><use href="#re-glove-glow" transform="translate(35 44.4) scale(0.85)" /></g>
-
-  <g id="f-punch"><use href="#re-punch-burst" transform="translate(32 45) scale(1.35)" /></g>
-  <g id="b-punch"><use href="#re-punch-burst" transform="translate(32 18) scale(1.2)" /></g>
-  <g id="s-punch"><use href="#re-punch-burst" transform="translate(20 35)" /></g>
-
-  <g id="f-flick"><use href="#re-flick" transform="translate(31 45) rotate(90) scale(1.3)" /></g>
-  <g id="b-flick"><use href="#re-flick" transform="translate(32 18) rotate(-90) scale(1.1)" /></g>
-  <g id="s-flick"><use href="#re-flick" transform="translate(20 36) rotate(180)" /></g>
 </svg>

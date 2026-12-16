@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-16T20:45:44.133Z",
+  "checkedAt": "2026-12-16T22:09:20.563Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -25,27 +25,27 @@
       "stepped": [
         [
           "2/8",
-          "3/16"
-        ],
-        [
-          "3/8",
           "4/16"
         ],
         [
-          "4/8",
+          "3/8",
           "5/16"
         ],
         [
-          "5/8",
+          "4/8",
           "6/16"
         ],
         [
-          "6/8",
+          "5/8",
           "7/16"
         ],
         [
-          "7/8",
+          "6/8",
           "8/16"
+        ],
+        [
+          "7/8",
+          "9/16"
         ]
       ],
       "attackSpritesOnImpact": "16/16"
@@ -118,20 +118,20 @@
         "spritesheet"
       ],
       "samples": [
-        3161.8,
-        2716.9,
-        2795.2,
-        1873.5,
-        2295.5,
-        2134.5,
-        5073.9
+        423.6,
+        881.4,
+        783.3,
+        1321.1,
+        2109.3,
+        377.3,
+        923.7
       ],
       "notReady": 0,
       "page": {
         "width": 832,
         "height": 3456
       },
-      "medianMs": 2716.9,
+      "medianMs": 881.4,
       "rgbaBytes": 11501568
     },
     {
@@ -143,21 +143,21 @@
         "json"
       ],
       "samples": [
-        2629.8,
-        1961.3,
-        1794.6,
-        897.9,
-        97.9,
-        434.9,
-        2105.2
+        1101,
+        547.4,
+        1722.4,
+        1687.7,
+        1099.7,
+        834.2,
+        1098.3
       ],
       "notReady": 0,
       "page": {
-        "width": 1488,
-        "height": 170
+        "width": 1246,
+        "height": 172
       },
-      "medianMs": 1794.6,
-      "rgbaBytes": 1011840
+      "medianMs": 1099.7,
+      "rgbaBytes": 857248
     }
   ],
   "battle": {
@@ -274,7 +274,7 @@
       },
       "reno": {
         "textures": 1,
-        "page": "1488x170",
+        "page": "1246x172",
         "animations": 20
       }
     },
@@ -474,60 +474,55 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 756,
-      "gameSeconds": 12.6,
+      "steps": 868,
+      "gameSeconds": 14.5,
       "state": "idle",
       "played": {
-        "reno-attacking1-up": 652,
-        "dranho-casting-up": 676,
-        "iago-walking-up": 40,
-        "arthas-walking-up": 40,
-        "fandral-walking-up": 3,
-        "skeleton-walking-right": 179,
-        "skeleton-walking-down": 11,
-        "zombie-walking-down": 3,
-        "armored_skeleton-walking-down": 2,
-        "slime-walking-left": 270,
-        "armored_skeleton-walking-left": 48,
-        "fandral-attacking1-up": 159,
-        "zombie-attacking1-down": 121,
-        "skeleton-attacking1-right": 57,
+        "reno-attacking2-up": 760,
+        "dranho-casting-up": 787,
+        "iago-walking-up": 42,
+        "arthas-walking-up": 42,
+        "fandral-walking-up": 5,
+        "skeleton-walking-right": 184,
+        "skeleton-walking-down": 7,
+        "zombie-walking-down": 5,
+        "armored_skeleton-walking-down": 6,
+        "slime-walking-left": 485,
+        "fandral-attacking1-up": 326,
+        "zombie-attacking2-down": 120,
+        "armored_skeleton-walking-left": 39,
         "iago-attacking2-up": 51,
         "arthas-attacking-up": 81,
         "armored_skeleton-attacking1-left": 240,
-        "fandral-attacking2-up": 239,
-        "iago-attacking2-left": 230,
-        "dranho-idle-up": 2,
-        "armored_skeleton-attacking2-left": 160,
+        "skeleton-attacking1-right": 120,
+        "fandral-attacking2-up": 53,
+        "iago-attacking1-left": 318,
+        "skeleton-attacking2-right": 180,
         "slime-idle-down": 186,
         "iago-idle-left": 1,
-        "iago-walking-left": 34,
-        "arthas-walking-right": 122,
-        "zombie-attacking2-down": 276,
-        "reno-attacking2-up": 804,
-        "arthas-attacking-right": 511,
-        "skeleton-attacking2-right": 58,
-        "slime-idle-left": 2,
-        "slime-walking-up": 108,
-        "slime-attacking1-up": 60,
-        "iago-attacking1-left": 400,
+        "iago-walking-left": 48,
+        "arthas-walking-right": 130,
+        "zombie-attacking1-down": 260,
+        "arthas-attacking-right": 613,
+        "iago-attacking2-left": 408,
+        "slime-idle-left": 3,
+        "dranho-idle-up": 3,
+        "reno-attacking1-up": 975,
+        "armored_skeleton-attacking2-left": 100,
+        "slime-attacking1-left": 60,
         "arthas-idle-right": 2,
         "dranho-casting-right": 77,
-        "slime-attacking2-up": 202,
-        "slime-attacking1-right": 21,
-        "slime-attacking1-left": 4,
+        "slime-walking-up": 33,
+        "slime-attacking2-left": 30,
+        "slime-attacking1-up": 29,
         "dranho-idle-right": 1,
-        "slime-idle-up": 3,
-        "reno-idle-up": 2,
-        "fandral-idle-up": 48,
-        "reno-attacking1-right": 53,
+        "zombie-idle-down": 1,
         "armored_skeleton-idle-left": 1,
-        "armored_skeleton-attacking2-right": 60,
-        "slime-walking-down": 8,
-        "slime-attacking1-down": 3,
-        "reno-idle-right": 1,
-        "slime-attacking2-down": 52,
-        "armored_skeleton-attacking1-right": 244
+        "zombie-attacking2-left": 120,
+        "armored_skeleton-attacking1-right": 240,
+        "zombie-attacking1-left": 85,
+        "armored_skeleton-attacking2-right": 241,
+        "reno-idle-up": 1
       },
       "bodies": {
         "reno": [
@@ -563,205 +558,62 @@
       },
       "depthChecks": {
         "reno": {
-          "samples": 50,
-          "gridRow": 50,
+          "samples": 56,
+          "gridRow": 56,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "dranho": {
-          "samples": 25,
-          "gridRow": 25,
+          "samples": 28,
+          "gridRow": 28,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "iago": {
-          "samples": 25,
-          "gridRow": 25,
+          "samples": 28,
+          "gridRow": 28,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "arthas": {
-          "samples": 25,
-          "gridRow": 25,
+          "samples": 28,
+          "gridRow": 28,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "fandral": {
-          "samples": 14,
-          "gridRow": 14,
+          "samples": 12,
+          "gridRow": 12,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton": {
-          "samples": 10,
-          "gridRow": 10,
+          "samples": 16,
+          "gridRow": 16,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zombie": {
-          "samples": 13,
-          "gridRow": 13,
+          "samples": 19,
+          "gridRow": 19,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 25,
-          "gridRow": 25,
+          "samples": 28,
+          "gridRow": 28,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "slime": {
-          "samples": 32,
-          "gridRow": 32,
+          "samples": 26,
+          "gridRow": 26,
           "notUpdatedByGame": 0,
           "mismatches": []
         }
       }
     }
   },
-  "cost": {
-    "reno": {
-      "atlas": {
-        "condition": "state === \"fighting\" and the whole roster (reno, reno, reno, reno, reno, reno vs skeleton, skeleton, skeleton) alive, Reno's shards not fired; metrics over the longest contiguous segment",
-        "totalFrames": 26,
-        "referenceFrames": 26,
-        "segments": 1,
-        "discardedSegments": 0,
-        "measuredFrames": 26,
-        "stepMedianMs": 4.2,
-        "stepP95Ms": 61,
-        "frameIntervalMedianMs": 780.2,
-        "frameIntervalP95Ms": 1207.5
-      },
-      "legacy": {
-        "condition": "state === \"fighting\" and the whole roster (reno, reno, reno, reno, reno, reno vs skeleton, skeleton, skeleton) alive, Reno's shards not fired; metrics over the longest contiguous segment",
-        "totalFrames": 13,
-        "referenceFrames": 13,
-        "segments": 1,
-        "discardedSegments": 0,
-        "measuredFrames": 13,
-        "stepMedianMs": 6.1,
-        "stepP95Ms": 55.3,
-        "frameIntervalMedianMs": 1701.1,
-        "frameIntervalP95Ms": 2494
-      }
-    }
-  },
-  "reversal": {
-    "start": {
-      "hydrated": {
-        "floor": 1,
-        "gold": 1,
-        "lives": 10,
-        "team": [
-          "dranho#gri61-dranho-2@1",
-          "iago#gri61-iago-1@1",
-          "reno#gri61-reno-0@1"
-        ],
-        "items": []
-      },
-      "textures": {
-        "dranho": "1004x230",
-        "iago": "842x273",
-        "zombie": "830x241",
-        "skeleton": "1229x152",
-        "reno": "1488x170"
-      },
-      "renoPortrait": "portraits/reno-rig.webp",
-      "legacyChoice": null
-    },
-    "beforeSwitch": {
-      "hydrated": {
-        "floor": 1,
-        "gold": 1,
-        "lives": 10,
-        "team": [
-          "dranho#gri61-dranho-2@1",
-          "iago#gri61-iago-1@1",
-          "reno#gri61-reno-0@1"
-        ],
-        "items": []
-      },
-      "textures": {
-        "dranho": "1004x230",
-        "iago": "842x273",
-        "zombie": "830x241",
-        "skeleton": "1229x152",
-        "reno": "1488x170"
-      },
-      "renoPortrait": "portraits/reno-rig.webp",
-      "legacyChoice": null
-    },
-    "asLegacy": {
-      "hydrated": {
-        "floor": 1,
-        "gold": 1,
-        "lives": 10,
-        "team": [
-          "dranho#gri61-dranho-2@1",
-          "iago#gri61-iago-1@1",
-          "reno#gri61-reno-0@1"
-        ],
-        "items": []
-      },
-      "textures": {
-        "dranho": "1004x230",
-        "iago": "842x273",
-        "zombie": "830x241",
-        "skeleton": "1229x152",
-        "reno": "832x3456"
-      },
-      "renoPortrait": "portraits/reno.webp",
-      "legacyChoice": "[\"reno\"]"
-    },
-    "beforeBack": {
-      "hydrated": {
-        "floor": 1,
-        "gold": 1,
-        "lives": 10,
-        "team": [
-          "dranho#gri61-dranho-2@1",
-          "iago#gri61-iago-1@1",
-          "reno#gri61-reno-0@1"
-        ],
-        "items": []
-      },
-      "textures": {
-        "dranho": "1004x230",
-        "iago": "842x273",
-        "zombie": "830x241",
-        "skeleton": "1229x152",
-        "reno": "832x3456"
-      },
-      "renoPortrait": "portraits/reno.webp",
-      "legacyChoice": "[\"reno\"]"
-    },
-    "backToAtlas": {
-      "hydrated": {
-        "floor": 1,
-        "gold": 1,
-        "lives": 10,
-        "team": [
-          "dranho#gri61-dranho-2@1",
-          "iago#gri61-iago-1@1",
-          "reno#gri61-reno-0@1"
-        ],
-        "items": []
-      },
-      "textures": {
-        "dranho": "1004x230",
-        "iago": "842x273",
-        "zombie": "830x241",
-        "skeleton": "1229x152",
-        "reno": "1488x170"
-      },
-      "renoPortrait": "portraits/reno-rig.webp",
-      "legacyChoice": null
-    }
-  },
-  "problems": [
-    "cost reno (atlas): the longest contiguous reference segment has 26 frames, at least 60 needed (1 segments, 26 frames)",
-    "cost reno (legacy): the longest contiguous reference segment has 13 frames, at least 60 needed (1 segments, 13 frames)"
-  ],
-  "ok": false
+  "problems": [],
+  "ok": true
 }

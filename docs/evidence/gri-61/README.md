@@ -5,11 +5,13 @@ Branch `feat/gri-61-migrar-reno-para-o-atlas-do-rig-2d-com-p`. The process is in
 
 The raw data comes from three sources:
 
-- `reno-check.json`, written by `reno-check.mjs` (`run-in-docker.sh`). It holds the preview, load,
-  battle and reversal checks. The script is adapted from the GRI-38 one, which stays untouched;
+- `reno-check.json`, written by `reno-check.mjs` (`run-in-docker.sh`, `GF_ONLY=preview,load,battle`).
+  It holds the preview, load and battle checks. The script is adapted from the GRI-38 one, which
+  stays untouched;
 - `reno-check-cost.json`, from a dedicated run of the cost and reversal section
-  (`GF_ONLY=cost GF_COST_SECONDS=100`). The 20 s samples of the full run were too short on this
-  software renderer to reach the 60 contiguous frames the script requires;
+  (`GF_ONLY=cost GF_COST_SECONDS=100`). On this software renderer, 20 s samples are too short to
+  reach the 60 contiguous frames the script requires;
+- both runs were redone after the bow was added (plan v2), and every capture comes from them;
 - the reno row of `docs/evidence/gri-36/inventory.json`, written by `pnpm atlas:creatures`.
 
 | Creature | Replaces | What it tests |
@@ -19,15 +21,18 @@ The raw data comes from three sources:
 ## Owner decisions
 
 - **D1, attacks:** the atlas has the five standard actions. With the atlas, Reno alternates
-  `attacking1` (ice jab) and `attacking2` (finger flick that throws frost shards) like the other
-  creatures. Both land at the moment of the legacy punch (5/8 of the attack). With the legacy
-  visual, the class plays the single `attacking` again (`LegacyClassAttacks.ts`).
-- **D2, identity:** the rig follows the walk and thrust rows of `reno.png`, the ones the old
-  portrait also shows. That means spiky silver hair, tan skin, cyan eyes, an ice-white tank top over
-  a slate band, a dark belt, big ice gloves and white-blue trousers and boots. **The legacy idle
-  rows (frame 286) diverge:** Reno is shirtless in every direction and holds a bow facing down (see
-  the `idle` row of `preview-reno-2x.webp`). The atlas does not copy them and keeps the outfit of
-  the other rows, with no bow.
+  `attacking1` and `attacking2` like the other creatures, and both are bow shots (plan v2). Both
+  release at the moment of the legacy punch (5/8 of the attack). With the legacy visual, the class
+  plays the single `attacking` again (`LegacyClassAttacks.ts`).
+- **D2, identity (revised in plan v2):** after testing the preview, the owner asked for a weapon:
+  "reno está sem arma. Desenhe um arco longo de gelo, bem grande mesmo". Reno now carries a
+  **huge ice longbow**, about 47 px from crystal tip to crystal tip, almost his own height. He holds
+  it in the near hand, in every action and direction and in the portrait. The rest follows the walk
+  and thrust rows of `reno.png`, the ones the old portrait also shows. That means spiky silver hair,
+  tan skin, cyan eyes, an ice-white tank top over a slate band, a dark belt, ice gloves, and
+  white-blue trousers and boots. The legacy idle rows (frame 286) show him shirtless, holding a bow
+  facing down; see the `idle` row of `preview-reno-2x.webp`. The atlas keeps the outfit of the other
+  rows, and the same bow in every clip, so the kit never changes between animations.
 
 ## 1. Comparison in the preview (5 actions x 4 directions, pause, frame by frame)
 
@@ -51,7 +56,7 @@ The script also checks three more things:
 **Captures:**
 
 - `preview-reno-1x.webp` (real scale), `preview-reno-2x.webp`, `preview-reno-stepped.webp` and
-  `preview-reno-impact.webp` (2x, on the impact);
+  `preview-reno-impact.webp` (2x, on the release);
 - `preview-pilotos-{1x,2x}.webp`, `preview-pilotos-stepped.webp` and
   `preview-pilotos-impact.webp`;
 - `contact-sheet-1x.webp`: every pose of the atlas at 1x (rows: action and direction).
@@ -60,20 +65,25 @@ The script also checks three more things:
 
 | | Reno |
 | --- | --- |
-| Identity | Large spiky silver hair (the silhouette), tan skin, cyan eyes under stern brows, ice-white tank top with a slate band, dark belt with a grey buckle, big ice gloves, white-blue trousers and boots. Palette sampled from `reno.png`, contour `#1a0d18` |
-| Weight transfer | Light and athletic: a springy walk with a strong arm swing. In both attacks the pelvis moves back on the wind-up and forward on the strike, with a stepping leg (`plantFeet`) |
-| Anticipation | Jab: weight and fist pull back for 6 ticks (pull 3 + coil 3), then 3 ticks advancing. Flick: the glove rises behind the head for 6 ticks (wind-up 3 + gather 3), then 3 ticks of swing. Each attack has 16 ticks, with the impact on the 11th |
-| Impact | Jab: a frost burst at the fist for 3 ticks, then a 2-tick follow-through with the arm still extended. Flick: frost shards thrown from the fingers, then recovery to guard |
-| Readability at 1x | Hair, gloves and top read in every direction; the gloves glow faintly in idle and walk |
-| Feet | No limb goes below the feet line (`PilotAtlases.test.ts`, every frame). The walk keeps the boot soles flat with `plantFeet` |
+| Identity | Large spiky silver hair, tan skin, cyan eyes, ice-white tank top with a slate band, dark belt, ice gloves, white-blue trousers and boots. The ice longbow is recurved, pale ice with a darker belly line, shards set along the limbs, crystal tips and a dark wrapped grip, outlined like the body (`#1a0d18`). It is the tallest element of the silhouette next to the hair. Palette sampled from `reno.png` |
+| Bow handling | Idle and walk: the bow stands upright at his side, grip at shoulder height, so the long bow clears the ground. Charged shot: the bow raised to aim, then nock, half draw, full draw to the cheek (side) or across the chest (front/back), and release. Quick shot: the bow canted forward, then a short, fast draw. Casting: the bow held flat before the belt by both hands, inside the frost halo |
+| Anticipation | Each shot has 16 ticks, with the release on the 11th: guard (1 tick), arrow nocked (3), half draw (3), full draw and aim (3) |
+| Impact | Charged shot: string back to rest, arrow gone, a frost flash in front of the bow (3 ticks), then the bow rings (2 ticks) and returns to guard. Quick shot: a volley of shards leaves the bow, then follow-through and guard |
+| Weight transfer | The body settles back during the draw and lunges forward on the release, with flat soles (`plantFeet`) |
+| Readability at 1x | The bow, hair and top read in every direction; the string and the nocked arrow read in the side views |
+| Feet | No limb goes below the feet line (`PilotAtlases.test.ts`, every frame). Both bow tips stay at least 2 px above the feet line and away from the frame border in every frame and direction (`RenoBow.test.ts`) |
 
 **Known limits of the art:**
 
 - The atlas Reno is a little shorter than the LPC one: the rig stands on the feet row of the other
   atlases (56), and the LPC figure reaches lower in its frame.
-- In the front and back views the jab goes toward or away from the camera, so it reads by its
-  burst more than by the arm.
-- The flick's shards are small at 1x; the impact reads mostly by the arm swing.
+- In the front and back views he shoots toward or away from the camera. The shot reads by the
+  upright bow, the draw across the chest and the release flash. In those views the draw hand
+  cannot reach the string at rest, so on the nock frame it rests near the string.
+- To keep the atlas within the download budget with the long bow, some clip ticks share a pose.
+  The walk has 6 distinct poses over its 9 ticks, the casting loop 4 over its 7, and one guard
+  pose opens and closes both shots. Loop lengths and impact moments are unchanged (checked by the
+  exporter).
 
 ## 2. Fights with migrated and legacy creatures
 
@@ -82,17 +92,17 @@ creatures are built through the game registries:
 
 - Reno x2, Dranho, Iago, Arthas (LPC) and Fandral (LPC) against Skeleton x2, Zombie, Armored
   Skeleton (LPC) and Slime (procedural);
-- the fight runs with `Game.headlessStep` (12.6 s of game time, until the round ended).
+- the fight runs with `Game.headlessStep` (14.5 s of game time, until the round ended).
 
 | Check | Result |
 | --- | --- |
-| Texture / initial frame | Reno: his own key `reno` on `idle_down_0`, page 1488x170 |
+| Texture / initial frame | Reno: his own key `reno` on `idle_down_0`, page 1246x172 |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | Reno: exactly 64x64 @0,0 when created and in every frame of the fight, the geometry of the legacy creatures |
-| Depth | Reno is drawn at the depth of his grid row in 50/50 samples |
+| Depth | Reno is drawn at the depth of his grid row in 56/56 samples |
 | Animations played | Reno: idle, attacking1 and attacking2. No missing-frame or texture warning |
 | Repeated units | 1 texture and 20 animation definitions for each migrated creature. Adding Reno, Iago, Dranho, Skeleton and Zombie adds nothing |
-| Attacks through the game's attack path (attack speed locked at the base) | 5 attacks in a row, alternating attacking1/attacking2: each lasts 1333 ms (expected 1333 ms). landAttack fires once each, on frame 11/16 at 833 ms (5/8 of the attack, the moment of the legacy punch) |
+| Attacks through the game's attack path (attack speed locked at the base) | 5 attacks in a row, alternating attacking1/attacking2: each lasts 1333 ms (expected 1333 ms). landAttack fires once each, on frame 11/16 at 833 ms (5/8 of the attack, the moment of the legacy punch): the release frame of both shots |
 | Frozen Fingers | The real `landAttack` runs (no stub): each attack fires one `IceShard` (`ice1`) from Reno's exact position (383, 536), at that impact frame. The fifth attack fires the big shard (scale 0.75, against 0.15) |
 
 Vitest repeats these checks on the Phaser stub:
@@ -112,33 +122,49 @@ Vitest repeats these checks on the Phaser stub:
   default LPC sheet with the single punch, and the other migrated characters keep their atlas;
 - `PilotsCombatFlow.test.ts` and `PilotAtlases.test.ts` now cover Reno too: impact once on the
   declared frame, shared definitions, committed PNG + JSON, preload path `reno-rig.png`, and both
-  attacks landing at the class attack's moment.
+  attacks landing at the class attack's moment;
+- `__tests__/creature-visual/RenoBow.test.ts` (plan v2) covers the bow:
+  - the bow part (bone `weapon`, never bound to an effect) is in the draw order of every view, so
+    every frame of every clip and the portrait carry it;
+  - each pose shows exactly one string state, and an arrow only on that string;
+  - the arrow is drawn at full draw on the frame before the release, and is gone on the impact
+    frame, with the string back at rest;
+  - both tips stay 2 px above the feet line and inside the frame in every frame and direction. The
+    test measures them with the exporter's chain (`solveSkeleton` + `partMatrix`, mirrored for
+    `right`);
+  - the bow is half again as long as his height from the ground to the head joint.
+  - Mutation proofs: lowering the walking bow 2 px turns the tips case red; binding the bow part
+    to an effect turns the kit case red.
 
 Capture: `battle-reno.webp`. It is taken 2.5 s into the round, while the scene is still in
-`fighting` (checked before and after the capture). On screen are the two atlas Renos next to Dranho, Iago, the atlas skeletons and zombie, and the LPC
-Arthas, Fandral and Armored Skeleton.
+`fighting` (checked before and after the capture). On screen are the two atlas Renos with their
+bows, next to Dranho, Iago, the atlas skeletons and zombie, and the LPC Arthas, Fandral and
+Armored Skeleton.
 
 ## 3. Memory, frames, download and load time
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames (legacy played / atlas played) | Unique frames | Load time, median of 7 (legacy -> atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Reno | 832x3456 = 11,232 KiB | 1488x170 = 988 KiB | 0.088 | 268,490 B | 277,383 B (PNG 223,549) | 76 / 208 | 124 | 2,717 ms -> 1,795 ms |
+| Reno | 832x3456 = 11,232 KiB | 1246x172 = 837 KiB | 0.075 | 268,490 B | 292,019 B (PNG 246,606) | 76 / 208 | 92 | 881 ms -> 1,100 ms |
 
 **Reading:**
 
-- **Memory:** texture memory drops by 91.2% (11.2 MiB to 1.0 MiB).
-- **Download:** it grows by 9 KB (+3.3%), and the atlas stays under the ~300 KB budget of the
+- **Memory:** texture memory drops by 92.5% (11.2 MiB to 0.8 MiB).
+- **Download:** it grows by 24 KB (+8.8%), and the atlas stays under the ~300 KB budget of the
   migration criteria.
+  - The long bow makes every frame larger. The first export with the bow, still with 128 distinct
+    frames, came to 381 KB.
+  - Sharing poses brought it under the budget (step 2.7 of the plan; see "Known limits of the art").
+  - The bow keeps its size.
 - **Frames:** the legacy class plays 76 frames: idle 2 + walk 9 + its single attack 8, in 4
   directions, with no casting row. `legacyPage` counts the class attack in place of the layout's
-  attack rows. The atlas plays 208 frames, from 124 unique rectangles: each attack is 16 ticks
+  attack rows. The atlas plays 208 frames, from 92 unique rectangles: each attack is 16 ticks
   long, and the atlas adds a second attack and casting.
 - **Load time:** it is measured as in GRI-36 and GRI-38: the game's own definition runs in a probe
-  scene, with cache-busting URLs, and a sample counts only once the creature can animate. This run
-  is very noisy: the legacy samples go from 1.9 s to 5.1 s and the atlas samples from 0.1 s to
-  2.6 s, on a busy machine. The atlas makes two requests (PNG and JSON); the legacy visual makes
-  one. The samples are in `reno-check.json` → `load`. The comparison has to be repeated on the
-  desktop target.
+  scene, with cache-busting URLs, and a sample counts only once the creature can animate. The run is
+  noisy on this machine: legacy samples range from 0.4 s to 2.1 s and atlas samples from 0.5 s to
+  1.7 s. The atlas makes two requests (PNG and JSON); the legacy visual makes one. The samples are in
+  `reno-check.json` → `load`. The comparison has to be repeated on the desktop target.
 
 ### Cost in battle
 
@@ -153,8 +179,8 @@ debug menu:
 
 | Scenario | Measured frames (one contiguous segment) | Step + render CPU median / p95 | Frame interval median / p95 |
 | --- | --- | --- | --- |
-| Reno x6, atlas | 74 | 6.5 / 85.4 ms | 1,192 / 2,516 ms |
-| Reno x6, legacy | 83 | 4.9 / 66.9 ms | 1,192 / 1,688 ms |
+| Reno x6, atlas | 107 | 3.8 / 62.9 ms | 891 / 1,598 ms |
+| Reno x6, legacy | 91 | 4.6 / 86.3 ms | 1,015 / 1,867 ms |
 
 **Environment:**
 
@@ -162,19 +188,18 @@ debug menu:
 - AMD EPYC 9355P, 8 CPUs;
 - viewport 1600x1000.
 
-The frame interval reflects software rasterization on a loaded machine, not the creatures: both
-formats have the same median interval. The CPU medians differ by 1.6 ms, within the noise of this
-run. Criterion 7 of GRI-36 stays **open**: measure the cost on a desktop browser with a GPU.
+The frame interval reflects software rasterization on a loaded machine, not the creatures. The
+CPU medians of the two formats differ by under 1 ms, within the noise of this run; the atlas with
+the bow is not slower. Criterion 7 of GRI-36 stays **open**: measure the cost on a desktop browser with a GPU.
 
 ## 4. Returning to the old visual and portrait without touching saves
 
 The debug menu switch "visual anterior (pilotos do rig)" now lists `reno (LPC)`. The script
-switches Reno alone to his legacy visual, then back (`reno-check-cost.json` → `reversal`; the full
-run in `reno-check.json` gave the same result):
+switches Reno alone to his legacy visual, then back (`reno-check-cost.json` → `reversal`):
 
 | Step | Floor / gold / lives | Team | Textures (dranho, iago, zombie, skeleton, reno) | Reno portrait | Run keys |
 | --- | --- | --- | --- | --- | --- |
-| Before the switch | 1 / 1 / 10 | reno, iago, dranho | 1004x230, 842x273, 830x241, 1229x152, 1488x170 | `portraits/reno-rig.webp` | — |
+| Before the switch | 1 / 1 / 10 | reno, iago, dranho | 1004x230, 842x273, 830x241, 1229x152, 1246x172 | `portraits/reno-rig.webp` | — |
 | Legacy Reno (after reload) | 1 / 1 / 10 | same ids and levels | same, Reno **832x3456** | `portraits/reno.webp` | identical |
 | Back to atlas (after reload) | 1 / 1 / 10 | same | same as before | `portraits/reno-rig.webp` | identical; legacy key removed |
 
@@ -193,8 +218,11 @@ never left `public/`.
 
 The portrait is exported from the same rig (`pnpm atlas:creatures`, GRI-87):
 
-- first `idle` pose, `front` view;
-- 34 px crop at 15,6 (hair, head, shoulders and chest);
+- its own `portrait` pose, `front` view, with the bow upright beside him and its upper limb and
+  crystal tip next to his face;
+- 36 px crop at 14,4 (`skin.portrait.crop`): hair, head, shoulders, chest and the upper bow limb.
+  The lower limb leaves through the bottom edge, away from the corners that the round avatar cuts
+  (the exporter refuses a painted corner);
 - 1 px contour, transparent background, lossless WebP at `portraits/reno-rig.webp`.
 
 `--check` compares its pixels with the generator.
@@ -205,9 +233,10 @@ The portrait is exported from the same rig (`pnpm atlas:creatures`, GRI-87):
 - `portrait-rig-4x.webp`: the new portrait at 4x (nearest) over a checkerboard.
 
 **Reading:** the new portrait keeps the identity of the atlas: the silver spikes, the tan face with
-cyan eyes, and the ice-white top. The face stays centered and readable down to 20 px. Nothing
-important sits in the corners, so the round avatar keeps hair and face whole. The old portrait (a
-large hair mass with the face hidden) reads less well at 30 and 20 px.
+cyan eyes, the ice-white top, and the ice bow curving up beside the face. The face stays centered
+and readable down to 20 px. Nothing important sits in the corners, so the round avatar keeps the
+hair, the face and the bow limb whole. The old portrait (a large hair mass with the face hidden)
+reads less well at 30 and 20 px.
 
 ## Pending
 

@@ -137,7 +137,23 @@ skeleton or the poses other creatures were exported with.
   forward.
 - **Weapons:** `armedRig(rig, hand)` adds a `weapon` bone whose joint is the grip (the hand
   joint). The weapon follows the arm and can still turn at the wrist. It is a separate rig, so
-  creatures without a weapon keep their exact skeleton.
+  creatures without a weapon keep their exact skeleton. Iago holds a katana. Reno (GRI-61) holds a
+  huge ice longbow, almost his height, in the near hand.
+- **Bow (Reno):** `reno.skin.ts` builds every pose with `archer`:
+  - the bow hand reaches a grip point (a two-bone reach);
+  - the bow turns to a world angle whatever the arm does;
+  - the draw hand reaches the nock point of the string state.
+
+  The string states (`rest`, `half`, `full`) and the nocked arrow are parts on the `weapon` bone,
+  switched by pose effects (`stringRest`/`stringHalf`/`stringFull`, `arrowRest`/`arrowHalf`/
+  `arrowFull`), since a bone cannot stretch. Each pose shows exactly one string. The bow part is
+  never bound to an effect. `RENO_BOW` holds the tips and nock points of the art, and
+  `RenoBow.test.ts` measures the tips in every frame with the exporter's own chain
+  (`solveSkeleton` + `partMatrix`).
+- **Atlas budget with a large weapon:** a long weapon makes every frame bigger. Reno keeps PNG +
+  JSON within the download budget in two ways. Some clip ticks share a pose: one guard pose opens
+  and closes both shots. Other loops have fewer distinct poses held longer, with the same loop
+  length: the walk has 6 poses over its 9 ticks, and the casting loop has 4 over its 7.
 - **Movement styles:** `walkPose(index, count, style)` takes a `WalkStyle` (stride, knee, bob,
   lean, arm swing, hip sway, foot lift). `DEFAULT_WALK_STYLE` is Dranho's walk.
   `idlePose(breath, glow, arms)` takes the resting arms.
