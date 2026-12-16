@@ -58,8 +58,14 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
         atlasSeconds: atlasFrames.length / previewFrameRate(action, atlasFrames.length, getJsonAtlasClipFrameRate(atlas, `${action}_down`, 12)),
     }
 }
-import { atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
-import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS } from "../../src/preview/previewCompare"
+import { assetPreviewManifest, atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
+import { ARTHAS_ATTACK_SHEET } from "../../src/game/creature/visual/LegacyAttackSheets"
+import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS, PREVIEW_MAX_CANVAS_SIZE, PREVIEW_ZOOM_LEVELS, previewViewportSize } from "../../src/preview/previewCompare"
+
+function assetPreviewManifestCreatures() {
+    const plugin = assetPreviewManifest()
+    return JSON.parse(plugin.load(plugin.resolveId("virtual:asset-preview-manifest")!)!.replace(/^export default /, "")).creatures
+}
 import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset } from "../../src/preview/previewSources"
 import type { PreviewAsset } from "../../src/preview/previewAssets"
 import { parsePreviewRoute } from "../../src/preview/previewRoute"
@@ -193,6 +199,63 @@ describe("preview comparison helpers", () => {
 })
 
 describe("preview manifest creature grouping", () => {
+    it("serves Arthas by creature name with both legacy sheets and the atlas drawing margin", () => {
+        const plugin = assetPreviewManifest()
+        const id = plugin.resolveId("virtual:asset-preview-manifest")!
+        const manifest = JSON.parse(plugin.load(id)!.replace(/^export default /, ""))
+        const arthas = manifest.creatures.find(({ name }: { name: string }) => name === "arthas")
+        expect(arthas.atlas.texture).toMatch(/\/arthas-rig\.png\?v=/)
+        expect(arthas.atlas.drawMargin).toBe(64)
+        expect(arthas.legacy.path).toMatch(/\/arthas\.png\?v=/)
+        expect(arthas.legacy.attack.path).toMatch(/\/arthas_attacking\.png\?v=/)
+        expect(manifest.creatures.filter(({ name }: { name: string }) => /^(arthas(?:-rig)?|dranho|iago)$/.test(name)).map(({ name }: { name: string }) => name)).toEqual(["arthas", "dranho", "iago"])
+        expect(pilotsPreviewAsset(manifest.creatures)?.pilots?.map(({ name }) => name)).toContain("arthas")
+
+        for (const action of ["attacking1", "attacking2"]) {
+            for (let column = 0; column < 4; column++) {
+                const sheet = ARTHAS_ATTACK_SHEET
+                expect(legacyAnimationFrames("lpc", action, column, arthas.legacy.attack)).toMatchObject({
+                    start: sheet.startingFrame + column * sheet.totalFramesPerRow,
+                    frameCount: sheet.usedFramesPerRow,
+                    impactFrame: sheet.impactFrame,
+                    attack: { frameSize: sheet.frameSize, origin: sheet.origin },
+                })
+            }
+        }
+        expect(legacyAnimationFrames("lpc", "casting", 0, arthas.legacy.attack)).toBeUndefined()
+        const layout = compareLayout(2, 4, 5, 2, arthas.atlas.drawMargin)
+        expect(compareCell(layout, 0, 0).atlas.x - compareCell(layout, 0, 0).current.x).toBeGreaterThan(192 * 2)
+    })
+
+    it("draws only the visible part of a grid wider than a WebGL viewport, in every zoom", () => {
+        const pilots = pilotsPreviewAsset(assetPreviewManifestCreatures())!
+        for (const zoom of PREVIEW_ZOOM_LEVELS) {
+            const layout = compareLayout(zoom, 4, 5, compareSources(pilots).length, 64)
+            for (const visible of [{ width: 1400, height: 900 }, { width: 9000, height: 9000 }]) {
+                const canvas = previewViewportSize(layout, visible)
+                expect(canvas.width).toBeLessThanOrEqual(Math.min(PREVIEW_MAX_CANVAS_SIZE, layout.width, visible.width))
+                expect(canvas.height).toBeLessThanOrEqual(Math.min(PREVIEW_MAX_CANVAS_SIZE, layout.height, visible.height))
+                expect(canvas.width).toBeGreaterThan(0)
+            }
+        }
+        expect(previewViewportSize({ width: 300, height: 200 }, { width: 1000, height: 1000 })).toEqual({ width: 300, height: 200 })
+        const source = readFileSync(join(process.cwd(), "src/preview/PreviewPhaserCanvas.tsx"), "utf8")
+        expect(source).toContain("previewViewportSize(layout")
+        expect(source).not.toMatch(/width: layout\.width,\s*height: layout\.height/)
+        // The scroll area is capped at the canvas limit, so the canvas covers it whole and the camera,
+        // which follows the scroll, reaches the far edge: grid - visible + canvas === grid.
+        expect(source).toContain("maxWidth: PREVIEW_MAX_CANVAS_SIZE")
+        // The canvas moves with the scroll so it stays over the visible area (the browser evidence
+        // measures the canvas rectangle on the page).
+        expect(source).toContain("viewport.style.transform = `translate(${scroll.x}px, ${scroll.y}px)`")
+        expect(source).toContain("maxHeight: `min(${PREVIEW_MAX_CANVAS_SIZE}px, 100vh)`")
+        const grid = compareLayout(4, 4, 5, 4, 64)
+        const visible = { width: PREVIEW_MAX_CANVAS_SIZE - 15, height: 2000 }
+        const canvas = previewViewportSize(grid, visible)
+        expect(grid.width - visible.width + canvas.width).toBe(grid.width)
+        expect(grid.height - visible.height + canvas.height).toBe(grid.height)
+    })
+
     it("pairs an SVG with a rig atlas only when both PNG and JSON exist and the JSON is an atlas", () => {
         const groups = groupCreatureFiles(
             ["archer.json", "archer_original.png", "dranho.svg", "dranho.png", "dranho.json", "rogue.json", "nala.svg", "maximus.png", "lonely.png", "lonely.json"],

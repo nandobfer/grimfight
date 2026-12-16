@@ -151,6 +151,7 @@ Antes de implementar, leia nesta ordem:
 - Se o usuário solicitar criação, alteração ou exportação de criatura animada por rig, pose ou atlas PNG + JSON de criatura, leia obrigatoriamente `docs/creature-rig.md`.
 - As fontes ficam em `assets-src/creatures/` e o motor em `scripts/creature-rig/`; gere o atlas com `pnpm atlas:creatures` (confira com `--check`) e nunca edite o PNG/JSON gerado à mão.
 - O atlas deve manter quadros 64x64, o pivô dos pés, a duração dos loops e o momento de impacto do visual substituído; o jogo só reproduz quadros pré-renderizados.
+- Para ataques que extrapolam o quadro lógico de 64x64, use a margem de desenho por ação descrita em `docs/creature-rig.md`; o recorte pode transbordar, mas origem, pivô e corpo Arcade continuam no quadro lógico.
 - O portrait de personagem com rig é exportado do mesmo rig (`docs/creature-rig.md`, seção "Portraits"). Migrar um personagem para o atlas inclui renovar o portrait.
 
 ### Creature visuals procedurais com Phaser Graphics

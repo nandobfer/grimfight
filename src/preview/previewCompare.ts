@@ -16,6 +16,7 @@ import {
     SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
     svgSpritesheetFrameRate,
 } from "../game/creature/visual/SvgSpritesheetLayout"
+import { legacyAttackFrames, type LegacyAttackPreview } from "../game/creature/visual/LegacyAttackSheets"
 
 export const PREVIEW_ZOOM_LEVELS = [1, 2, 4] as const
 export type PreviewZoom = (typeof PREVIEW_ZOOM_LEVELS)[number]
@@ -26,6 +27,11 @@ export const PREVIEW_CREATURE_ORIGIN = { x: 0.5, y: 0.75 } as const
 
 /** Layout of the visual a rig atlas replaced. */
 export type PreviewLegacyLayout = "svg" | "lpc"
+export interface PreviewLegacyVisual {
+    path: string
+    layout: PreviewLegacyLayout
+    attack?: LegacyAttackPreview
+}
 
 /** Frame range of one legacy animation in one direction (rows go up > left > down > right). */
 export interface LegacyAnimationFrames {
@@ -36,13 +42,18 @@ export interface LegacyAnimationFrames {
     /** Loop rate the game gives that row. */
     frameRate: number
     impactFrame?: number
+    attack?: LegacyAttackPreview
 }
 
 /**
  * Frames a legacy visual plays for an action and direction column, or `undefined` when the legacy
  * layout has no such animation (LPC sheets have no casting row).
  */
-export function legacyAnimationFrames(layout: PreviewLegacyLayout, action: string, column: number): LegacyAnimationFrames | undefined {
+export function legacyAnimationFrames(layout: PreviewLegacyLayout, action: string, column: number, attack?: LegacyAttackPreview): LegacyAnimationFrames | undefined {
+    if (attack && (action === "attacking1" || action === "attacking2")) {
+        const frames = legacyAttackFrames(attack, column)
+        return { ...frames, frameRate: lpcSpritesheetFrameRate(frames.frameCount), attack }
+    }
     const animations = layout === "svg" ? SVG_SPRITESHEET_ANIMATIONS : LPC_SPRITESHEET_ANIMATIONS
     const perRow = layout === "svg" ? SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW : LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
     const animation = animations.find((entry) => entry.key === action)
@@ -82,6 +93,7 @@ const ROW_LABEL_WIDTH = 0
 export interface CompareLayout {
     zoom: number
     spriteSize: number
+    inset: number
     /** Sprites shown in each cell (2 for legacy vs atlas, one per pilot in the pilots view). */
     sprites: number
     cellWidth: number
@@ -90,19 +102,35 @@ export interface CompareLayout {
     height: number
 }
 
-export function compareLayout(zoom: number, columns: number, rows: number, sprites = 2): CompareLayout {
-    const spriteSize = PREVIEW_FRAME_SIZE * zoom
+export function compareLayout(zoom: number, columns: number, rows: number, sprites = 2, drawMargin = 0): CompareLayout {
+    const spriteSize = (PREVIEW_FRAME_SIZE + drawMargin * 2) * zoom
     const cellWidth = spriteSize * sprites + SPRITE_GAP * (sprites - 1) + CELL_PADDING * 2
     const cellHeight = LABEL_ROW + spriteSize + COUNTER_ROW + CELL_PADDING * 2
     return {
         zoom,
         spriteSize,
+        inset: drawMargin * zoom,
         sprites,
         cellWidth,
         cellHeight,
         width: ROW_LABEL_WIDTH + columns * cellWidth,
         height: HEADER_HEIGHT + rows * cellHeight,
     }
+}
+
+/**
+ * Largest canvas side the comparison draws on. WebGL clamps `gl.viewport` to the device's
+ * MAX_VIEWPORT_DIMS, and 4096 is the smallest value common devices report.
+ */
+export const PREVIEW_MAX_CANVAS_SIZE = 4096
+
+/**
+ * Canvas of the comparison: only the visible part of the grid, never larger than the grid or than
+ * `PREVIEW_MAX_CANVAS_SIZE`. The page scrolls over the whole grid and the camera follows it.
+ */
+export function previewViewportSize(layout: Pick<CompareLayout, "width" | "height">, visible: { width: number; height: number }): { width: number; height: number } {
+    const side = (grid: number, shown: number) => Math.max(1, Math.min(grid, Math.floor(shown), PREVIEW_MAX_CANVAS_SIZE))
+    return { width: side(layout.width, visible.width), height: side(layout.height, visible.height) }
 }
 
 export interface CompareCell {
@@ -125,7 +153,7 @@ export function compareCell(layout: CompareLayout, row: number, column: number):
     const y = HEADER_HEIGHT + row * layout.cellHeight
     const frameTop = y + CELL_PADDING + LABEL_ROW
     const left = x + CELL_PADDING
-    const boxes = Array.from({ length: layout.sprites }, (_, index) => ({ x: left + index * (layout.spriteSize + SPRITE_GAP), y: frameTop }))
+    const boxes = Array.from({ length: layout.sprites }, (_, index) => ({ x: left + index * (layout.spriteSize + SPRITE_GAP) + layout.inset, y: frameTop + layout.inset }))
     return {
         x,
         y,

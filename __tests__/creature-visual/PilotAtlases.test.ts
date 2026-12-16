@@ -87,14 +87,19 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         expect(Object.keys(atlas.frames)[0]).toBe(entry.initialFrame)
     })
 
-    it("keeps every frame at the full 64x64 source size, trimmed inside it and away from its border", () => {
+    it("keeps every frame at the full 64x64 source size, trimmed inside its drawing area", () => {
         for (const [name, frame] of Object.entries(atlas.frames)) {
             expect(frame.sourceSize, name).toEqual({ w: SVG_SPRITESHEET_FRAME_SIZE, h: SVG_SPRITESHEET_FRAME_SIZE })
             const trim = frame.spriteSourceSize!
-            expect(trim.x, name).toBeGreaterThan(0)
-            expect(trim.y, name).toBeGreaterThan(0)
-            expect(trim.x + trim.w, name).toBeLessThan(SVG_SPRITESHEET_FRAME_SIZE)
-            expect(trim.y + trim.h, name).toBeLessThan(SVG_SPRITESHEET_FRAME_SIZE)
+            const animation = name.replace(/_\d+$/, "") as keyof typeof atlas.clips
+            const { action } = parseJsonAtlasAnimationName(animation)
+            const margin = entry.drawMargins?.[action as keyof NonNullable<CreatureRigEntry["drawMargins"]>] ?? 0
+            const size = SVG_SPRITESHEET_FRAME_SIZE + margin * 2
+            expect(atlas.clips[animation]?.drawArea).toEqual(margin ? { x: -margin, y: -margin, w: size, h: size } : undefined)
+            expect(trim.x, name).toBeGreaterThan(-margin)
+            expect(trim.y, name).toBeGreaterThan(-margin)
+            expect(trim.x + trim.w, name).toBeLessThan(size - margin)
+            expect(trim.y + trim.h, name).toBeLessThan(size - margin)
         }
     })
 
@@ -185,7 +190,8 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
     it("uses less RGBA texture memory than the legacy page, as recorded in the inventory", async () => {
         const measured = entry.legacy.layout === "lpc" ? await sharp(publicFile(entry.legacy.path)).metadata() : undefined
         const page = legacyPage(entry.legacy.layout, measured ? { width: measured.width!, height: measured.height! } : undefined)
-        const legacyBytes = page.width * page.height * 4
+        const extra = entry.legacyAttack ? await sharp(publicFile(entry.legacyAttack.path)).metadata() : undefined
+        const legacyBytes = (page.width * page.height + (extra ? extra.width! * extra.height! : 0)) * 4
         const atlasBytes = atlas.meta.size.w * atlas.meta.size.h * 4
         expect(atlasBytes).toBeLessThan(legacyBytes)
 
@@ -205,11 +211,12 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
             setVisualFeetRow: (row: number | undefined) => (feetRow = row),
         } as unknown as Creature
-        const visual =
-            entry.kind === "monster" ? JsonAtlasCreatureVisualDefinition.monster(entry.name, entry.initialFrame) : JsonAtlasCreatureVisualDefinition.character(entry.name, entry.initialFrame)
+        const migration = RIG_ATLAS_MIGRATIONS.find(({ name }) => name === entry.name)!
+        const visual = JsonAtlasCreatureVisualDefinition.migrated(migration, entry.initialFrame)
 
-        visual.preload({ load: { atlas: (_key: string, texture: string) => preloaded.push(texture), json: () => undefined } } as unknown as Phaser.Scene)
+        visual.preload({ load: { atlas: (_key: string, texture: string) => preloaded.push(texture), json: (_key: string, url: string) => preloaded.push(url) } } as unknown as Phaser.Scene)
         expect(preloaded[0].split("?")[0]).toBe(entry.texturePath)
+        expect(preloaded[1].split("?")[0]).toBe(entry.atlasPath)
         visual.createAnimations(host)
 
         for (const action of actions) {
@@ -222,5 +229,19 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         expect(Object.fromEntries(impacts)).toEqual(Object.fromEntries(getJsonAtlasImpactFrames(atlas)))
         // The creature learns where its feet are, so visual scale changes can keep them on the ground.
         expect(feetRow).toBe(entry.feet.y)
+    })
+
+    it("reports missing metadata or an animation frame missing from the atlas", () => {
+        const migration = RIG_ATLAS_MIGRATIONS.find(({ name }) => name === entry.name)!
+        const visual = JsonAtlasCreatureVisualDefinition.migrated(migration, entry.initialFrame)
+        const creatureWith = (data: unknown) => ({
+            name: entry.name,
+            scene: { anims: new FakeAnimationManager(), cache: { json: { get: () => data } } },
+            setAttackAnimationImpactFrame() {},
+        }) as unknown as Creature
+        expect(() => visual.createAnimations(creatureWith(undefined))).toThrow(/metadata not found/)
+        const frames = { ...atlas.frames }
+        delete frames[entry.initialFrame]
+        expect(() => visual.createAnimations(creatureWith({ ...atlas, frames }))).toThrow(/references missing frame/)
     })
 })
