@@ -88,7 +88,7 @@ Zombie and Skeleton (atlas) and Slime (legacy).
 | Geometry during attacks | Sprite 64x64, origin 0.5, 0.75, Arcade body 64x64 at offset 0,0 and the same depth on every step |
 | Mixed fight (round flow, fixed 60 FPS clock, until both attacks and a cast were seen) | attacking1 and attacking2 completed, none interrupted, each landing once on its declared frame. One natural Frozen Blades cast. Body relative to the sprite unchanged on every step (`0,0`, origin 0.5, 0.75), body 64x64 |
 | Frozen Blades, every frame of the chain (one cast isolated in the running round, real frames) | Texture `rukia`, frame size 64x64, origin 0.5, 0.75 and body `0,0` 64x64; 0 animations added |
-| Depth during the dashes | Always the grid row her own update found: 18 frames on the row of her final position and 4 one step behind, because the tween moves her after that update (as with any visual and any tweened creature); never any other depth |
+| Depth during the dashes | Always the grid row her own update found: 19 frames on the row of her final position and 7 one step behind, because the tween moves her after that update (as with any visual and any tweened creature); never any other depth |
 
 **Each dash of that cast** (`rukia-check.json` → `frozenBlades.dashes`). During the cast the other
 units keep acting but cannot cast, and nobody dies. For every arrival (the tween's `move` event) the
@@ -97,17 +97,22 @@ script records:
 - the animation and the frame shown, and the facing;
 - Rukia's position against the dash point;
 - the enemy struck and its position;
-- every hit FX the game emits for those hits, through the real `Game.onHitFx`: type, position, frame
-  and order against the arrival.
+- the calls to `Game.onHitFx` for those hits (type, position, frame, order against the arrival);
+- **what is actually shown**, followed render by render:
+  - the `ColdHit` sprite those hits add to the scene: its position, its animation and the first
+    render in which it is active, visible, in the display list and on a frame;
+  - the particles the physical hit bursts through the shared emitter (blood, or bone on a
+    skeleton): the new live particles, where they were emitted and the first render that shows them
+    alive on a visible emitter.
 
-| Dash | Shown (animation, frame) | Facing | Enemy struck | Distance | Hit FX |
-| --- | --- | --- | --- | --- | --- |
-| 1 | `rukia-attacking1-up`, `attacking1_up_1` | up | skeleton | 51 px | normal + cold, in the impact frame, on the skeleton |
-| 2 | `rukia-attacking1-up`, `attacking1_up_2` | up | skeleton | 58 px | normal + cold, in the impact frame, on the skeleton |
-| 3 | `rukia-attacking1-up`, `attacking1_up_2` | up | skeleton | 48 px | normal + cold, in the impact frame, on the skeleton |
-| 4 | `rukia-attacking1-up`, `attacking1_up_3` | up | zombie | 58 px | normal + cold, in the impact frame, on the zombie |
-| 5 | `rukia-attacking1-up`, `attacking1_up_3` | up | zombie | 69 px | normal + cold, in the impact frame, on the zombie |
-| back | `rukia-attacking1-up`, `attacking1_up_3` | up | — | — | — |
+| Dash | Shown (animation, frame) | Facing | Enemy struck | Distance | `ColdHit` on screen | Hit particles on screen |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `rukia-attacking1-left`, `attacking1_left_1` | left | slime | 46 px | `cold-hit`, 0 px from the slime, render after the impact | 6 blood, emitted 0 px from the slime, render after the impact |
+| 2 | `rukia-attacking1-left`, `attacking1_left_2` | left | skeleton | 65 px | `cold-hit`, 0 px, render after the impact | 2 bone, 0 px, render after the impact |
+| 3 | `rukia-attacking1-left`, `attacking1_left_3` | left | slime | 49 px | `cold-hit`, 0 px, render after the impact | 6 blood, 0 px, render after the impact |
+| 4 | `rukia-attacking1-left`, `attacking1_left_3` | left | skeleton | 52 px | `cold-hit`, 0 px, render after the impact | 2 bone, 0 px, render after the impact |
+| 5 | `rukia-attacking1-left`, `attacking1_left_3` | left | slime | 86 px | `cold-hit`, 0 px, render after the impact | 6 blood, 0 px, render after the impact |
+| back | `rukia-attacking1-left`, `attacking1_left_4` | left | — | — | — | — |
 
 The enemies struck are picked at random, so the table changes from run to run. The script asserts:
 
@@ -116,14 +121,18 @@ The enemies struck are picked at random, so the table changes from run to run. T
 - Rukia on the dash point, within the reach of `randomPointAround` from the enemy struck;
 - one physical and one cold hit on that enemy;
 - the frame shown belongs to the animation shown, and its direction is her facing;
-- both hit FX come from those hits, in the same frame, after the arrival, at the enemy's position.
+- both `onHitFx` calls come from those hits, in the same frame, after the arrival, on that enemy;
+- exactly one `ColdHit` sprite playing `cold-hit`, drawn within 1 px of the enemy struck and
+  first shown in the render right after the impact;
+- exactly one particle burst of the enemy's style (bone on a skeleton, blood otherwise), emitted
+  within 1 px of the enemy struck and first shown in the render right after the impact.
 
 The ability never changes the facing, so she keeps the direction and the animation she already
 plays, as with the LPC sheet.
 
 Captures: `battle-rukia.webp` (the fight) and `frozen-blades.webp`. The second one is the frame
-rendered right after the second impact: the game loop is paused on that `postrender`, so its hit FX
-are on screen.
+rendered right after the second impact: the game loop is paused on that `postrender`, so its
+`ColdHit` and hit particles are on screen.
 
 Vitest covers the same contract on the Phaser stub (`__tests__/game-creatures/RukiaRigAtlas.test.ts`):
 

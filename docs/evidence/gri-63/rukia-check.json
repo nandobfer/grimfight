@@ -34,15 +34,15 @@
   "load": {
     "atlas": {
       "samples": [
-        1829,
-        1473,
-        909,
-        575,
-        1823,
-        1478,
-        1078
+        3004,
+        1331,
+        1291,
+        1388,
+        1018,
+        1295,
+        2978
       ],
-      "medianMs": 1473,
+      "medianMs": 1331,
       "pages": [
         {
           "width": 571,
@@ -52,15 +52,15 @@
     },
     "legacy": {
       "samples": [
-        1505,
-        1312,
-        2432,
-        889,
-        2132,
-        2213,
-        1556
+        1720,
+        4057,
+        1225,
+        1971,
+        2005,
+        2623,
+        991
       ],
-      "medianMs": 1556,
+      "medianMs": 1971,
       "pages": [
         {
           "width": 832,
@@ -111,7 +111,7 @@
   },
   "fight": {
     "state": "fighting",
-    "elapsedMs": 3067,
+    "elapsedMs": 8867,
     "casts": 1,
     "bodyRelative": [
       "0.00,0.00,0.5,0.75"
@@ -121,7 +121,7 @@
     ],
     "summary": {
       "attacking1": {
-        "completed": 1,
+        "completed": 2,
         "interrupted": 0
       },
       "attacking2": {
@@ -135,24 +135,24 @@
       {
         "dash": 1,
         "point": [
-          345,
-          333
+          370,
+          347
         ],
         "at": [
-          345,
-          333
+          370,
+          347
         ],
-        "animation": "rukia-attacking1-up",
-        "shownFrame": "attacking1_up_1",
+        "animation": "rukia-attacking1-left",
+        "shownFrame": "attacking1_left_1",
         "frameInAnimation": true,
-        "facing": "up",
-        "directionShown": "up",
+        "facing": "left",
+        "directionShown": "left",
         "target": {
-          "enemy": "skeleton",
-          "x": 374,
-          "y": 375
+          "enemy": "slime",
+          "x": 416,
+          "y": 351
         },
-        "distanceToTarget": 51,
+        "distanceToTarget": 46,
         "hits": [
           "normal",
           "cold"
@@ -160,44 +160,62 @@
         "fx": [
           {
             "type": "normal",
-            "x": 374,
-            "y": 375,
-            "target": "skeleton",
+            "x": 416,
+            "y": 351,
+            "target": "slime",
             "sameFrameAsImpact": true,
             "created": false
           },
           {
             "type": "cold",
-            "x": 374,
-            "y": 375,
-            "target": "skeleton",
+            "x": 416,
+            "y": 351,
+            "target": "slime",
             "sameFrameAsImpact": true,
             "created": true
           }
         ],
-        "fxAfterImpact": true
+        "fxAfterImpact": true,
+        "shown": [
+          {
+            "kind": "blood particles",
+            "target": "slime",
+            "particles": 6,
+            "maxEmissionOffsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "visibleParticles": 6
+          },
+          {
+            "kind": "ColdHit",
+            "target": "slime",
+            "offsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "animation": "cold-hit",
+            "textureFrame": 1
+          }
+        ]
       },
       {
         "dash": 2,
         "point": [
-          319,
-          392
+          404,
+          427
         ],
         "at": [
-          319,
-          392
+          404,
+          427
         ],
-        "animation": "rukia-attacking1-up",
-        "shownFrame": "attacking1_up_2",
+        "animation": "rukia-attacking1-left",
+        "shownFrame": "attacking1_left_2",
         "frameInAnimation": true,
-        "facing": "up",
-        "directionShown": "up",
+        "facing": "left",
+        "directionShown": "left",
         "target": {
           "enemy": "skeleton",
-          "x": 374,
-          "y": 375
+          "x": 398,
+          "y": 362
         },
-        "distanceToTarget": 58,
+        "distanceToTarget": 65,
         "hits": [
           "normal",
           "cold"
@@ -205,44 +223,62 @@
         "fx": [
           {
             "type": "normal",
-            "x": 374,
-            "y": 375,
+            "x": 398,
+            "y": 362,
             "target": "skeleton",
             "sameFrameAsImpact": true,
             "created": false
           },
           {
             "type": "cold",
-            "x": 374,
-            "y": 375,
+            "x": 398,
+            "y": 362,
             "target": "skeleton",
             "sameFrameAsImpact": true,
             "created": true
           }
         ],
-        "fxAfterImpact": true
+        "fxAfterImpact": true,
+        "shown": [
+          {
+            "kind": "bone particles",
+            "target": "skeleton",
+            "particles": 2,
+            "maxEmissionOffsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "visibleParticles": 2
+          },
+          {
+            "kind": "ColdHit",
+            "target": "skeleton",
+            "offsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "animation": "cold-hit",
+            "textureFrame": 1
+          }
+        ]
       },
       {
         "dash": 3,
         "point": [
-          334,
-          400
+          484,
+          347
         ],
         "at": [
-          333,
-          400
+          484,
+          347
         ],
-        "animation": "rukia-attacking1-up",
-        "shownFrame": "attacking1_up_2",
+        "animation": "rukia-attacking1-left",
+        "shownFrame": "attacking1_left_3",
         "frameInAnimation": true,
-        "facing": "up",
-        "directionShown": "up",
+        "facing": "left",
+        "directionShown": "left",
         "target": {
-          "enemy": "skeleton",
-          "x": 374,
-          "y": 375
+          "enemy": "slime",
+          "x": 442,
+          "y": 322
         },
-        "distanceToTarget": 48,
+        "distanceToTarget": 49,
         "hits": [
           "normal",
           "cold"
@@ -250,44 +286,62 @@
         "fx": [
           {
             "type": "normal",
-            "x": 374,
-            "y": 375,
-            "target": "skeleton",
+            "x": 442,
+            "y": 322,
+            "target": "slime",
             "sameFrameAsImpact": true,
             "created": false
           },
           {
             "type": "cold",
-            "x": 374,
-            "y": 375,
-            "target": "skeleton",
+            "x": 442,
+            "y": 322,
+            "target": "slime",
             "sameFrameAsImpact": true,
             "created": true
           }
         ],
-        "fxAfterImpact": true
+        "fxAfterImpact": true,
+        "shown": [
+          {
+            "kind": "blood particles",
+            "target": "slime",
+            "particles": 6,
+            "maxEmissionOffsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "visibleParticles": 6
+          },
+          {
+            "kind": "ColdHit",
+            "target": "slime",
+            "offsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "animation": "cold-hit",
+            "textureFrame": 1
+          }
+        ]
       },
       {
         "dash": 4,
         "point": [
-          265,
-          427
+          372,
+          317
         ],
         "at": [
-          265,
-          426
+          372,
+          317
         ],
-        "animation": "rukia-attacking1-up",
-        "shownFrame": "attacking1_up_3",
+        "animation": "rukia-attacking1-left",
+        "shownFrame": "attacking1_left_3",
         "frameInAnimation": true,
-        "facing": "up",
-        "directionShown": "up",
+        "facing": "left",
+        "directionShown": "left",
         "target": {
-          "enemy": "zombie",
-          "x": 301,
-          "y": 381
+          "enemy": "skeleton",
+          "x": 398,
+          "y": 362
         },
-        "distanceToTarget": 58,
+        "distanceToTarget": 52,
         "hits": [
           "normal",
           "cold"
@@ -295,44 +349,62 @@
         "fx": [
           {
             "type": "normal",
-            "x": 301,
-            "y": 381,
-            "target": "zombie",
+            "x": 398,
+            "y": 362,
+            "target": "skeleton",
             "sameFrameAsImpact": true,
             "created": false
           },
           {
             "type": "cold",
-            "x": 301,
-            "y": 381,
-            "target": "zombie",
+            "x": 398,
+            "y": 362,
+            "target": "skeleton",
             "sameFrameAsImpact": true,
             "created": true
           }
         ],
-        "fxAfterImpact": true
+        "fxAfterImpact": true,
+        "shown": [
+          {
+            "kind": "bone particles",
+            "target": "skeleton",
+            "particles": 2,
+            "maxEmissionOffsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "visibleParticles": 2
+          },
+          {
+            "kind": "ColdHit",
+            "target": "skeleton",
+            "offsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "animation": "cold-hit",
+            "textureFrame": 1
+          }
+        ]
       },
       {
         "dash": 5,
         "point": [
-          302,
-          311
+          422,
+          265
         ],
         "at": [
-          302,
-          312
+          422,
+          265
         ],
-        "animation": "rukia-attacking1-up",
-        "shownFrame": "attacking1_up_3",
+        "animation": "rukia-attacking1-left",
+        "shownFrame": "attacking1_left_3",
         "frameInAnimation": true,
-        "facing": "up",
-        "directionShown": "up",
+        "facing": "left",
+        "directionShown": "left",
         "target": {
-          "enemy": "zombie",
-          "x": 301,
-          "y": 381
+          "enemy": "slime",
+          "x": 416,
+          "y": 351
         },
-        "distanceToTarget": 69,
+        "distanceToTarget": 86,
         "hits": [
           "normal",
           "cold"
@@ -340,47 +412,66 @@
         "fx": [
           {
             "type": "normal",
-            "x": 301,
-            "y": 381,
-            "target": "zombie",
+            "x": 416,
+            "y": 351,
+            "target": "slime",
             "sameFrameAsImpact": true,
             "created": false
           },
           {
             "type": "cold",
-            "x": 301,
-            "y": 381,
-            "target": "zombie",
+            "x": 416,
+            "y": 351,
+            "target": "slime",
             "sameFrameAsImpact": true,
             "created": true
           }
         ],
-        "fxAfterImpact": true
+        "fxAfterImpact": true,
+        "shown": [
+          {
+            "kind": "blood particles",
+            "target": "slime",
+            "particles": 6,
+            "maxEmissionOffsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "visibleParticles": 6
+          },
+          {
+            "kind": "ColdHit",
+            "target": "slime",
+            "offsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "animation": "cold-hit",
+            "textureFrame": 1
+          }
+        ]
       },
       {
         "dash": 6,
         "point": [
-          332,
-          423
+          335,
+          445
         ],
         "at": [
-          332,
-          423
+          335,
+          445
         ],
-        "animation": "rukia-attacking1-up",
-        "shownFrame": "attacking1_up_3",
+        "animation": "rukia-attacking1-left",
+        "shownFrame": "attacking1_left_4",
         "frameInAnimation": true,
-        "facing": "up",
-        "directionShown": "up",
+        "facing": "left",
+        "directionShown": "left",
         "target": null,
         "distanceToTarget": null,
         "hits": [],
         "fx": [],
-        "fxAfterImpact": true
+        "fxAfterImpact": true,
+        "shown": []
       }
     ],
     "strayHits": 0,
-    "samples": 22,
+    "samples": 26,
     "textures": [
       "rukia"
     ],
@@ -393,12 +484,12 @@
     "bodies": [
       "0.00,0.00,64x64"
     ],
-    "depthOnRow": 18,
-    "depthOnUpdateRow": 4,
+    "depthOnRow": 19,
+    "depthOnUpdateRow": 7,
     "depthElsewhere": 0,
-    "positions": 15,
-    "animationsBefore": 139,
-    "animationsAfter": 139
+    "positions": 20,
+    "animationsBefore": 125,
+    "animationsAfter": 125
   },
   "portrait": {
     "atlas": {

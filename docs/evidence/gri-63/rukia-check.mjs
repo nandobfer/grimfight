@@ -265,8 +265,9 @@ async function checkAttacks() {
  * - Every frame of the cast: texture, frame size, origin, Arcade body relative to the sprite, depth
  *   against the grid row.
  * - Every dash, at its arrival (the `move` event of the tween): the animation and frame shown, the
- *   facing, Rukia's position, the enemy struck (and where it is), and every hit FX the game emits
- *   for those hits (`Game.onHitFx`: type, position, frame and order against the impact).
+ *   facing, Rukia's position, the enemy struck (and where it is), the `Game.onHitFx` calls for those
+ *   hits and what they put on screen: the ColdHit sprite and the hit particles, with their position
+ *   and the first render that shows them.
  * - A capture of the frame rendered right after the second impact, with its hit FX on screen.
  */
 async function checkFrozenBlades() {
@@ -310,6 +311,46 @@ async function checkFrozenBlades() {
             return result
         }
         restore.push(() => (scene.onHitFx = onHitFx))
+
+        // What the player sees, not only the calls: the ColdHit sprites added to the scene by those
+        // hits and the particles the physical hit bursts (blood, or bone on a skeleton), each followed
+        // until the first render that shows it.
+        let renders = 0
+        const addExisting = scene.add.existing
+        scene.add.existing = function (object) {
+            const result = addExisting.call(this, object)
+            if (striking && object?.texture?.key === "ice2") striking.shown.push({ kind: "cold", sprite: object, target: striking.hits.at(-1), rendersAtImpact: renders })
+            return result
+        }
+        restore.push(() => (scene.add.existing = addExisting))
+        const burstEmitters = () => [...(scene.particleBursts?.emitters?.entries() ?? [])]
+        const onRender = () => {
+            renders += 1
+            for (const dash of record.dashes) {
+                for (const output of dash.shown) {
+                    if (output.firstRender !== undefined) continue
+                    if (output.kind === "cold") {
+                        const sprite = output.sprite
+                        if (sprite.active && sprite.visible && sprite.alpha > 0 && scene.children.exists(sprite) && sprite.frame?.name !== undefined) {
+                            output.firstRender = renders
+                            output.at = [sprite.x, sprite.y]
+                            output.textureFrame = sprite.frame.name
+                            output.animation = sprite.anims?.currentAnim?.key
+                        }
+                    } else {
+                        const emitter = output.emitter
+                        const alive = output.particles.filter((particle) => emitter.alive.includes(particle))
+                        if (emitter.visible && emitter.active && alive.length) {
+                            output.firstRender = renders
+                            output.visibleParticles = alive.length
+                        }
+                    }
+                }
+            }
+        }
+        game.events.on("postrender", onRender)
+        restore.push(() => game.events.off("postrender", onRender))
+
         for (const enemy of enemies) {
             const takeDamage = enemy.takeDamage
             enemy.takeDamage = function (...args) {
@@ -320,10 +361,26 @@ async function checkFrozenBlades() {
                     return takeDamage.apply(this, args)
                 }
                 striking = dash
-                dash.hits.push({ enemy: enemy.name, id: enemy.id ?? enemy.name, type: args[2], x: Math.round(enemy.x), y: Math.round(enemy.y), order: order++ })
+                const hit = { enemy: enemy.name, id: enemy.id ?? enemy.name, type: args[2], x: enemy.x, y: enemy.y, order: order++ }
+                dash.hits.push(hit)
+                const before = new Set(burstEmitters().flatMap(([, emitter]) => emitter.alive))
                 try {
                     return takeDamage.apply(this, args)
                 } finally {
+                    // The physical hit bursts particles (`onNormalHit`) through the shared emitters.
+                    for (const [style, emitter] of burstEmitters()) {
+                        const particles = emitter.alive.filter((particle) => !before.has(particle))
+                        if (!particles.length) continue
+                        dash.shown.push({
+                            kind: "particles",
+                            style,
+                            emitter,
+                            target: hit,
+                            particles,
+                            emittedAt: particles.map((particle) => [emitter.x + particle.x, emitter.y + particle.y]),
+                            rendersAtImpact: renders,
+                        })
+                    }
                     striking = undefined
                     if (record.dashes.length === 2 && !record.captured) {
                         // Freeze the frame rendered with this impact for the capture.
@@ -351,6 +408,7 @@ async function checkFrozenBlades() {
                 facing: unit.facing,
                 hits: [],
                 fx: [],
+                shown: [],
             })
         }
         unit.on("move", onMove)
@@ -397,8 +455,36 @@ async function checkFrozenBlades() {
     await page.waitForFunction(() => window.gri63Blades.paused, null, { timeout: 30000 })
     await shot("frozen-blades")
     await page.evaluate(() => window.gri63Game.loop.wake())
-    await page.waitForFunction(() => window.gri63Blades.done, null, { timeout: 30000 })
-    const record = await page.evaluate(() => window.gri63Blades)
+    await page.waitForFunction(() => window.gri63Blades.done, null, { timeout: 30000 }).catch(async (error) => {
+        const state = await page.evaluate(() => {
+            const blades = window.gri63Blades
+            const unit = window.gri63Rukia
+            return { dashes: blades.dashes.length, samples: blades.samples.length, casting: unit.casting, tweens: unit.scene.tweens.getTweensOf(unit).length, state: unit.scene.state, sleeping: window.gri63Game.loop.sleeping, running: window.gri63Game.loop.running }
+        })
+        throw new Error(`${error.message}: ${JSON.stringify(state)}`)
+    })
+    // Live sprites and particles do not cross into Node: keep only what the checks read.
+    const record = await page.evaluate(() => {
+        const blades = window.gri63Blades
+        return {
+            ...blades,
+            dashes: blades.dashes.map((dash) => ({
+                ...dash,
+                shown: dash.shown.map(({ kind, style, target, rendersAtImpact, firstRender, at, emittedAt, textureFrame, animation, visibleParticles }) => ({
+                    kind,
+                    style,
+                    target: { enemy: target?.enemy, x: target?.x, y: target?.y },
+                    rendersAtImpact,
+                    firstRender,
+                    at,
+                    emittedAt,
+                    textureFrame,
+                    animation,
+                    visibleParticles,
+                })),
+            })),
+        }
+    })
 
     const striking = record.dashes.filter(({ hits }) => hits.length > 0)
     const dashes = record.dashes.map((dash, index) => {
@@ -412,11 +498,19 @@ async function checkFrozenBlades() {
             frameInAnimation: dash.frameInAnimation,
             facing: dash.facing,
             directionShown: /-(up|left|down|right)$/.exec(dash.animation ?? "")?.[1] ?? null,
-            target: target ? { enemy: target.enemy, x: target.x, y: target.y } : null,
+            target: target ? { enemy: target.enemy, x: Math.round(target.x), y: Math.round(target.y) } : null,
             distanceToTarget: target ? Math.round(Math.hypot(dash.at[0] - target.x, dash.at[1] - target.y)) : null,
             hits: dash.hits.map(({ type }) => type),
             fx: dash.fx.map(({ type, x, y, target: fxTarget, frame, created }) => ({ type, x, y, target: fxTarget, sameFrameAsImpact: frame === dash.frame, created })),
             fxAfterImpact: dash.fx.every(({ order }) => order > dash.order),
+            // On screen: the ColdHit sprite and the burst particles, their position against the enemy
+            // struck and the render that first shows them (1 = the render right after the impact).
+            shown: dash.shown.map((output) => {
+                const from = (point) => Math.round(Math.hypot(point[0] - output.target.x, point[1] - output.target.y) * 100) / 100
+                return output.kind === "cold"
+                    ? { kind: "ColdHit", target: output.target.enemy, offsetPx: output.at ? from(output.at) : null, firstRenderAfterImpact: output.firstRender === undefined ? null : output.firstRender - output.rendersAtImpact, animation: output.animation, textureFrame: output.textureFrame }
+                    : { kind: `${output.style} particles`, target: output.target.enemy, particles: output.emittedAt.length, maxEmissionOffsetPx: Math.max(...output.emittedAt.map(from)), firstRenderAfterImpact: output.firstRender === undefined ? null : output.firstRender - output.rendersAtImpact, visibleParticles: output.visibleParticles }
+            }),
         }
     })
     const summary = {
@@ -463,6 +557,18 @@ async function checkFrozenBlades() {
             assert.deepEqual([fx.x, fx.y], [dash.target.x, dash.target.y], `${label}: ${fx.type} FX away from the enemy struck`)
         }
         assert(dash.fxAfterImpact, `${label}: FX before the arrival`)
+        // What is shown: one ColdHit sprite and one particle burst, on the enemy struck, both visible
+        // in the very render that follows the impact.
+        const cold = dash.shown.filter(({ kind }) => kind === "ColdHit")
+        const bursts = dash.shown.filter(({ kind }) => kind.endsWith("particles"))
+        assert.equal(cold.length, 1, `${label}: ${cold.length} ColdHit sprites`)
+        assert.equal(cold[0].animation, "cold-hit", `${label}: ColdHit plays ${cold[0].animation}`)
+        assert(cold[0].offsetPx !== null && cold[0].offsetPx <= 1, `${label}: ColdHit drawn ${cold[0].offsetPx} px from the enemy struck`)
+        assert.equal(cold[0].firstRenderAfterImpact, 1, `${label}: ColdHit first shown ${cold[0].firstRenderAfterImpact} renders after the impact`)
+        assert.equal(bursts.length, 1, `${label}: ${bursts.length} particle bursts`)
+        assert.equal(bursts[0].kind, dash.target.enemy === "skeleton" ? "bone particles" : "blood particles", `${label}: ${bursts[0].kind} on ${dash.target.enemy}`)
+        assert(bursts[0].particles > 0 && bursts[0].maxEmissionOffsetPx <= 1, `${label}: particles emitted up to ${bursts[0].maxEmissionOffsetPx} px from the enemy struck`)
+        assert.equal(bursts[0].firstRenderAfterImpact, 1, `${label}: particles first shown ${bursts[0].firstRenderAfterImpact} renders after the impact`)
     }
     assert.deepEqual(summary.textures, ["rukia"])
     assert.deepEqual(summary.sizes, ["64x64"])
