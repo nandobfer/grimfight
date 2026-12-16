@@ -91,7 +91,12 @@ function fakePlayback(jadis: ReturnType<typeof CharacterRegistry.create>) {
         state.current = undefined
         jadis.emit("animationcomplete")
     }
-    Object.assign(jadis, { play, anims: { get: () => null } })
+    const stop = () => {
+        if (!state.current) return
+        state.current = undefined
+        jadis.emit("animationstop")
+    }
+    Object.assign(jadis, { play, anims: { get: () => null, stop } })
     return { state, play, complete }
 }
 
@@ -132,6 +137,41 @@ it.each([
     expect(jadis.attacking).toBe(false)
     expect(playback.state).toEqual({ current: creatureAnimationKey("jadis", "casting", "down"), repeat: -1 })
     expect(fire).toHaveBeenCalledTimes(1)
+})
+
+it.each([
+    ["atlas", new Set<string>()],
+    ["legacy LPC", new Set(["jadis"])],
+])("dies frozen in idle, not casting, when killed between the Blizzard cast and the end of her %s attack", (_visual, legacy) => {
+    CreatureVisualRegistry.register("jadis", migratedCreatureVisual("jadis", legacy))
+    const { scene } = createCreatureScene({ state: "fighting" })
+    const jadis = CharacterRegistry.create("jadis", scene, "doomed-jadis")
+    jadis.refreshStats()
+    jadis.target = CharacterRegistry.create("arthas", scene, "killer")
+    const playback = fakePlayback(jadis)
+    vi.spyOn(jadis, "updateFacingDirection").mockImplementation(() => { jadis.facing = "down" })
+    vi.spyOn(Phaser.Math.RND, "weightedPick").mockReturnValue(1)
+    const attack = creatureAnimationKey("jadis", "attacking1", "down")
+
+    jadis.startAttack()
+    jadis.emit("animationupdate", { key: attack }, { index: 1 })
+    jadis.mana = jadis.maxMana - 1
+    jadis.regenMana(60_000)
+    expect(storms).toHaveLength(1)
+    const playsBeforeDeath = playback.play.mock.calls.length
+    // A team still standing: the death does not end the round.
+    Object.assign(jadis, { team: { emit: vi.fn(), isWiped: () => false } })
+
+    jadis.die()
+    const keysAfterDeath = playback.play.mock.calls.slice(playsBeforeDeath).map(([config]) => (typeof config === "string" ? config : config.key))
+    expect(keysAfterDeath.some((key) => key.includes("-casting-"))).toBe(false)
+    expect(playback.state.current).toBeUndefined()
+    expect(jadis.active).toBe(false)
+
+    // The storm keeps its own lifetime and still releases her when it ends, without reviving a pose.
+    jadis.stopChanneling()
+    expect(playback.play.mock.calls.length).toBe(playsBeforeDeath + keysAfterDeath.length)
+    expect(fire).not.toHaveBeenCalled()
 })
 
 it("keeps the channel pose until the last of two overlapping storms ends (Sorcerer trait recast)", () => {

@@ -125,6 +125,16 @@ export class Sorcerer extends Character {
         this.channelAfterAttack = undefined
     }
 
+    /**
+     * Dies in her idle pose: the channel and its pending switch end before the death stops the
+     * animation. Her storms keep their own lifetime and still release her (only unlocking then).
+     */
+    override die(): void {
+        this.cancelChannelAfterAttack()
+        this.channels = 0
+        super.die()
+    }
+
     override refreshStats(): void {
         super.refreshStats()
         this.channels = 0
