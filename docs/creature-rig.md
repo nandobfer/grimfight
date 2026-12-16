@@ -292,4 +292,14 @@ images never go into the repository.
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
-  affected.
+  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton) falls back to
+  the default sheet on its own, so removing the entry is the whole reversal.
+
+## Scale changes on the feet line
+
+The atlas JSON declares the feet row (`meta.feet`); the game hands it to the creature
+(`setVisualFeetRow`). A visual scale change, such as the skeleton's Slam, keeps the feet on the
+ground through `Creature.anchorScaleOnFeet`. The origin follows the scale and the body offset
+compensates it, so the position, the body and the hitbox stay where they would be without the
+anchoring (`src/game/creature/visual/FeetAnchor.ts`). Legacy sheets declare no feet row and keep
+scaling around the origin.

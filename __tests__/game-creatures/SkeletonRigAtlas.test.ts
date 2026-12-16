@@ -35,6 +35,7 @@ import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visua
 import { LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { migratedCreatureVisual, RIG_ATLAS_INITIAL_FRAME } from "../../src/game/creature/visual/migratedCreatureVisual"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
+import { bodyTopOffset, feetLineOffset } from "../../src/game/creature/visual/FeetAnchor"
 import { Summon } from "../../src/game/systems/Summon"
 import { RNG } from "../../src/game/tools/RNG"
 import { createCombatArena } from "../support/combatArena"
@@ -165,6 +166,75 @@ describe("the skeleton plays its rig atlas (GRI-38)", () => {
         expect(arena.lastPlay(skeleton)).toBe(lastPlay)
         expect(skeleton.casting).toBe(false)
         expectSkeletonAtlasAnimations(anims)
+    })
+
+    describe("the Slam grows on the feet line (visual only)", () => {
+        /** A skeleton whose origin and body offset behave like Phaser's (the stub sprite keeps no origin). */
+        function slamArena() {
+            const arena = createCombatArena()
+            const target = arena.addPlayer(new Archer(arena.scene, "feet-target"), 0, 0)
+            const skeleton = arena.addEnemy(new Skeleton(arena.scene), 40, 0)
+            const body = { offset: { x: 0, y: 0 }, setOffset(x: number, y: number) { this.offset = { x, y }; return this } }
+            Object.assign(skeleton, {
+                body,
+                height: 64,
+                setOrigin(x: number, y: number) {
+                    Object.assign(this, { originX: x, originY: y })
+                    return this
+                },
+            })
+            skeleton.setOrigin(0.5, 0.75)
+            skeleton.target = target
+            const takeDamage = vi.spyOn(target, "takeDamage")
+            return { arena, skeleton, body, takeDamage }
+        }
+
+        function castSlam(arena: ReturnType<typeof createCombatArena>, skeleton: Skeleton) {
+            const before = arena.tweens.length
+            skeleton.castAbility()
+            const slam = arena.tweens.slice(before).find((tween) => tween.config.targets === skeleton && "scale" in tween.config)!
+            const scale = slam.config.scale as { from: number; to: number }
+            const call = (name: "onUpdate" | "onComplete") => (slam.config[name] as () => void)()
+            return { scale, call }
+        }
+
+        it("keeps the feet on the ground line through the whole tween, with the same body and the same hit moment", () => {
+            const { arena, skeleton, body, takeDamage } = slamArena()
+            const feetRow = skeleton.visualFeetRow!
+            expect(feetRow).toBeGreaterThan(skeleton.originY * skeleton.height)
+            const restFeet = feetLineOffset(feetRow, 0.75, skeleton.height, skeleton.scale)
+            const position = { x: skeleton.x, y: skeleton.y }
+
+            const { scale, call } = castSlam(arena, skeleton)
+            expect(takeDamage).toHaveBeenCalledTimes(1)
+            expect(scale.to).toBeGreaterThan(scale.from)
+
+            const steps = 8
+            for (let index = 0; index <= steps * 2; index++) {
+                const t = index <= steps ? index / steps : (steps * 2 - index) / steps
+                skeleton.setScale(scale.from + (scale.to - scale.from) * t)
+                call("onUpdate")
+                expect(feetLineOffset(feetRow, skeleton.originY, skeleton.height, skeleton.scaleY)).toBeCloseTo(restFeet, 9)
+                // The body sits exactly where it would without the anchoring (it only scales, as before).
+                expect(bodyTopOffset(body.offset.y, skeleton.originY, skeleton.height, skeleton.scaleY)).toBeCloseTo(bodyTopOffset(0, 0.75, skeleton.height, skeleton.scaleY), 9)
+            }
+            expect({ x: skeleton.x, y: skeleton.y }).toEqual(position)
+            expect(takeDamage).toHaveBeenCalledTimes(1)
+
+            call("onComplete")
+            expect(skeleton.originY).toBe(0.75)
+            expect(body.offset.y).toBe(0)
+        })
+
+        it("a visual without a known feet row (the legacy sheet) keeps scaling around its origin, as before", () => {
+            const { arena, skeleton, body } = slamArena()
+            skeleton.setVisualFeetRow(undefined)
+            const { scale, call } = castSlam(arena, skeleton)
+            skeleton.setScale(scale.to)
+            call("onUpdate")
+            expect(skeleton.originY).toBe(0.75)
+            expect(body.offset.y).toBe(0)
+        })
     })
 
     it("a boss skeleton grows without creating its own animations or texture", () => {

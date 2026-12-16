@@ -475,6 +475,16 @@ async function battleChecks() {
         const textures = new Set()
         let peak = baseScale
         const animationsBeforeSlam = resources().animations
+        // Feet line and body top on screen, relative to the creature position, every frame of the tween.
+        const feetLine = () => skeleton.scaleY * (atlasFeetRow - skeleton.displayOriginY)
+        const bodyTop = () => skeleton.scaleY * (skeleton.body.offset.y - skeleton.displayOriginY)
+        const unanchoredBodyTop = (restOffset, restDisplayOrigin) => skeleton.scaleY * (restOffset - restDisplayOrigin)
+        const restFeet = feetLine()
+        const restOffset = skeleton.body.offset.y
+        const restDisplayOrigin = skeleton.displayOriginY
+        const restPosition = { x: skeleton.x, y: skeleton.y }
+        let feetShiftMax = 0
+        let bodyShiftMax = 0
         skeleton.castAbility()
         const slamTweens = scene.tweens.getTweensOf(skeleton).length
         const trace = []
@@ -484,7 +494,11 @@ async function battleChecks() {
             peak = Math.max(peak, skeleton.scaleY)
             textures.add(skeleton.texture.key)
             trace.push(Math.round(skeleton.scaleY * 1000) / 1000)
+            feetShiftMax = Math.max(feetShiftMax, Math.abs(feetLine() - restFeet))
+            bodyShiftMax = Math.max(bodyShiftMax, Math.abs(bodyTop() - unanchoredBodyTop(restOffset, restDisplayOrigin)))
         }
+        const slamPositionKept = skeleton.x === restPosition.x && skeleton.y === restPosition.y
+        const slamRestored = { originY: skeleton.originY, bodyOffsetY: skeleton.body.offset.y }
         const slamAnimationsAdded = resources().animations - animationsBeforeSlam
 
         game.loop.sleep()
@@ -499,6 +513,10 @@ async function battleChecks() {
         try {
             const feetShift = (row) => (row == null ? null : Math.round((row - skeleton.originY * 64) * (peak - baseScale) * 100) / 100)
             slam = {
+                measuredFeetShiftMaxPx: Math.round(feetShiftMax * 1000) / 1000,
+                bodyShiftFromUnanchoredMaxPx: Math.round(bodyShiftMax * 1000) / 1000,
+                positionKept: slamPositionKept,
+                restoredAfter: slamRestored,
                 active: skeleton.active,
                 slamTweens,
                 slamAnimationsAdded,
@@ -507,7 +525,8 @@ async function battleChecks() {
                 baseScale,
                 peakScale: Math.round(peak * 1000) / 1000,
                 textures: [...textures],
-                feetShiftAtPeakPx: { atlas: feetShift(atlasFeetRow), legacyLpc: feetShift(legacyFeetRow) },
+                // Without the feet anchoring (scale around the origin), for reference: GRI-38 first round and the LPC sheet.
+                unanchoredFeetShiftAtPeakPx: { atlas: feetShift(atlasFeetRow), legacyLpc: feetShift(legacyFeetRow) },
                 atlasFeetRow,
                 legacyFeetRow,
             }
@@ -550,6 +569,10 @@ async function battleChecks() {
     if (JSON.stringify(skeletonCases.before) !== JSON.stringify(skeletonCases.after)) problems.push(`skeleton: slam/summons/boss changed resources ${JSON.stringify(skeletonCases.before)} -> ${JSON.stringify(skeletonCases.after)}`)
     if (JSON.stringify(skeletonCases.slam.textures) !== JSON.stringify(["skeleton"])) problems.push(`slam: textures ${skeletonCases.slam.textures}`)
     if (!(skeletonCases.slam.peakScale > skeletonCases.slam.baseScale)) problems.push("slam: the skeleton did not grow")
+    if (skeletonCases.slam.measuredFeetShiftMaxPx > 0.01) problems.push(`slam: the feet line moved ${skeletonCases.slam.measuredFeetShiftMaxPx} px during the tween`)
+    if (skeletonCases.slam.bodyShiftFromUnanchoredMaxPx > 0.01) problems.push(`slam: the body moved ${skeletonCases.slam.bodyShiftFromUnanchoredMaxPx} px from where it would be without the anchoring`)
+    if (!skeletonCases.slam.positionKept) problems.push("slam: the skeleton position changed")
+    if (skeletonCases.slam.restoredAfter.originY !== 0.75 || skeletonCases.slam.restoredAfter.bodyOffsetY !== 0) problems.push(`slam: origin/body not restored ${JSON.stringify(skeletonCases.slam.restoredAfter)}`)
     const byZairon = skeletonCases.summons.filter((summon) => summon.by === "zairon")
     const byNecromancer = skeletonCases.summons.filter((summon) => summon.by === "skeleton_necromancer")
     if (byZairon.length !== 3 || byNecromancer.length !== 2) problems.push(`summons: ${byZairon.length} by Zairon, ${byNecromancer.length} by the Skeleton Necromancer`)
@@ -562,6 +585,17 @@ async function battleChecks() {
     // The fight itself, stepped deterministically.
     log("battle", "fight")
     await startFight(page)
+    // Combat capture: a real frame while the round is still being fought, with atlas and legacy units on the field.
+    await sleep(2500)
+    const captureState = await page.evaluate(() => {
+        const scene = window.__gri38Game.scene.getScene("Game")
+        const alive = (name) => [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()].filter((creature) => creature.active && creature.name === name).length
+        return { state: scene.state, skeleton: alive("skeleton"), zombie: alive("zombie"), iago: alive("iago"), armored_skeleton: alive("armored_skeleton"), arthas: alive("arthas") }
+    })
+    await page.locator("canvas").first().screenshot({ path: join(OUT, "battle-skeleton.png"), timeout: 120000 })
+    const stillFighting = await page.evaluate(() => window.__gri38Game.scene.getScene("Game").state === "fighting")
+    if (captureState.state !== "fighting" || !stillFighting) problems.push(`battle capture: taken in state ${captureState.state}, not while fighting`)
+    if (!captureState.skeleton || !(captureState.armored_skeleton || captureState.arthas)) problems.push(`battle capture: atlas and legacy units not both on the field ${JSON.stringify(captureState)}`)
     const combat = await page.evaluate(() => {
         const game = window.__gri38Game
         const scene = game.scene.getScene("Game")
@@ -616,8 +650,6 @@ async function battleChecks() {
             depthChecks,
         }
     })
-    await sleep(600)
-    await page.locator("canvas").first().screenshot({ path: join(OUT, "battle-skeleton.png"), timeout: 120000 })
     for (const pilot of MIGRATED) {
         if (!Object.keys(combat.played).some((key) => key.startsWith(`${pilot.name}-`))) problems.push(`battle: ${pilot.name} played no animation`)
         // The Arcade body keeps the geometry of the legacy creatures: the full 64x64 frame, no offset.
@@ -633,7 +665,7 @@ async function battleChecks() {
         if (MIGRATED.some((pilot) => pilot.name === unit.name) && unit.frame !== "idle_down_0") problems.push(`battle: ${unit.name} created with frame ${unit.frame}`)
     }
     await page.close()
-    return { units, resources, resourcesAfterRepeats, attacks, skeletonCases, combat }
+    return { units, resources, resourcesAfterRepeats, attacks, skeletonCases, capture: { ...captureState, stillFightingAfterCapture: stillFighting }, combat }
 }
 
 // ---------------------------------------------------------------------------------------------

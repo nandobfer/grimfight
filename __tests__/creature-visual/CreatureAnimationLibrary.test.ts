@@ -26,6 +26,7 @@ function visualHost(name: string, anims: FakeAnimationManager, json?: JsonAtlasD
         name,
         scene: { anims, cache: { json: { get: () => json } } },
         setAttackAnimationImpactFrame: (animation: string, frame: number) => impactFrames.set(animation, frame),
+        setVisualFeetRow: () => undefined,
     } as unknown as Creature
 }
 

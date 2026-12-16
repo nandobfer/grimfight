@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-16T15:13:32.636Z",
+  "checkedAt": "2026-12-16T15:23:56.670Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -112,20 +112,20 @@
         "spritesheet"
       ],
       "samples": [
-        303,
-        222.5,
-        193.5,
-        98.5,
-        290.7,
-        206.6,
-        108
+        106.2,
+        115.6,
+        173.3,
+        196.2,
+        210.9,
+        194.9,
+        200.1
       ],
       "notReady": 0,
       "page": {
         "width": 832,
         "height": 3456
       },
-      "medianMs": 206.6,
+      "medianMs": 194.9,
       "rgbaBytes": 11501568
     },
     {
@@ -137,20 +137,20 @@
         "json"
       ],
       "samples": [
-        304.9,
-        371.6,
-        302.5,
-        92.7,
-        39.1,
-        381.1,
-        101.1
+        214.3,
+        271.3,
+        232.4,
+        264.5,
+        315.4,
+        95.1,
+        217.3
       ],
       "notReady": 0,
       "page": {
         "width": 1229,
         "height": 152
       },
-      "medianMs": 302.5,
+      "medianMs": 232.4,
       "rgbaBytes": 747232
     }
   ],
@@ -357,16 +357,23 @@
         "animations": 20
       },
       "slam": {
+        "measuredFeetShiftMaxPx": 0,
+        "bodyShiftFromUnanchoredMaxPx": 0,
+        "positionKept": true,
+        "restoredAfter": {
+          "originY": 0.75,
+          "bodyOffsetY": 0
+        },
         "active": true,
         "slamTweens": 1,
         "slamAnimationsAdded": 0,
         "finalScale": 1,
         "trace": [
           1,
-          1.102,
-          1.24,
+          1.12,
+          1.242,
           1.198,
-          1.021,
+          1.057,
           1,
           1
         ],
@@ -375,7 +382,7 @@
         "textures": [
           "skeleton"
         ],
-        "feetShiftAtPeakPx": {
+        "unanchoredFeetShiftAtPeakPx": {
           "atlas": 2,
           "legacyLpc": 3.25
         },
@@ -445,64 +452,71 @@
         "body": "64x64@0,0"
       }
     },
+    "capture": {
+      "state": "fighting",
+      "skeleton": 4,
+      "zombie": 1,
+      "iago": 1,
+      "armored_skeleton": 1,
+      "arthas": 1,
+      "stillFightingAfterCapture": true
+    },
     "combat": {
-      "steps": 1483,
-      "gameSeconds": 24.7,
+      "steps": 1458,
+      "gameSeconds": 24.3,
       "state": "idle",
       "played": {
-        "dranho-casting-up": 363,
-        "iago-walking-up": 57,
-        "arthas-walking-up": 75,
-        "fandral-walking-up": 42,
-        "zairon-attacking-up": 282,
-        "skeleton-walking-down": 658,
-        "zombie-walking-down": 57,
-        "armored_skeleton-walking-down": 59,
-        "skeleton_necromancer-walking-down": 175,
-        "fandral-attacking2-up": 159,
+        "dranho-casting-up": 340,
+        "iago-walking-up": 32,
+        "arthas-walking-up": 69,
+        "fandral-walking-up": 17,
+        "zairon-attacking-up": 655,
+        "skeleton-walking-down": 501,
+        "zombie-walking-down": 32,
+        "armored_skeleton-walking-down": 17,
+        "skeleton_necromancer-walking-down": 141,
+        "fandral-attacking2-up": 643,
         "armored_skeleton-attacking1-down": 510,
         "iago-attacking2-up": 459,
-        "arthas-attacking-up": 349,
-        "skeleton-attacking1-down": 291,
-        "zombie-attacking1-down": 605,
-        "iago-attacking1-up": 395,
-        "skeleton_necromancer-attacking-down": 608,
-        "skeleton-attacking2-down": 234,
-        "zombie-attacking2-down": 250,
-        "fandral-attacking1-up": 530,
-        "arthas-idle-up": 3,
-        "arthas-attacking-down": 694,
-        "dranho-idle-up": 1,
-        "arthas-idle-down": 2,
-        "arthas-walking-left": 11,
+        "arthas-attacking-up": 319,
+        "skeleton-attacking2-down": 173,
+        "zombie-attacking1-down": 726,
+        "fandral-attacking1-up": 106,
+        "armored_skeleton-attacking2-down": 300,
+        "skeleton-attacking1-down": 249,
+        "skeleton_necromancer-attacking-down": 837,
+        "zombie-attacking2-down": 320,
+        "dranho-casting-right": 45,
+        "skeleton-walking-left": 33,
+        "arthas-idle-up": 2,
+        "arthas-walking-left": 3,
+        "arthas-attacking-left": 49,
+        "skeleton-attacking2-left": 75,
+        "dranho-idle-right": 1,
         "arthas-idle-left": 1,
-        "zairon-idle-up": 1,
-        "arthas-walking-right": 61,
-        "zairon-attacking-right": 1129,
-        "arthas-walking-down": 22,
+        "zairon-idle-up": 3,
+        "arthas-walking-right": 46,
+        "zairon-attacking-right": 755,
+        "arthas-attacking-right": 713,
+        "iago-attacking1-up": 466,
         "skeleton_necromancer-idle-down": 1,
         "skeleton-idle-down": 1,
-        "skeleton-attacking1-left": 90,
-        "skeleton-idle-left": 1,
-        "skeleton-attacking1-up": 60,
-        "armored_skeleton-attacking2-down": 180,
-        "skeleton-attacking2-up": 109,
-        "zairon-idle-right": 4,
-        "zairon-walking-up": 28,
-        "zairon-walking-right": 39,
+        "skeleton-attacking1-left": 60,
+        "arthas-idle-right": 4,
+        "zairon-idle-right": 3,
+        "zairon-walking-up": 26,
         "armored_skeleton-idle-down": 1,
-        "armored_skeleton-walking-left": 132,
-        "armored_skeleton-attacking1-left": 247,
-        "arthas-attacking-right": 202,
-        "armored_skeleton-idle-left": 1,
+        "armored_skeleton-walking-left": 149,
+        "armored_skeleton-attacking1-left": 210,
         "zombie-idle-down": 1,
-        "zombie-attacking2-left": 102,
-        "armored_skeleton-walking-up": 11,
-        "arthas-idle-right": 2,
-        "armored_skeleton-attacking2-up": 160,
-        "armored_skeleton-attacking1-up": 120,
-        "armored_skeleton-idle-up": 1,
-        "armored_skeleton-attacking2-left": 60
+        "armored_skeleton-attacking2-left": 60,
+        "zairon-walking-right": 16,
+        "zombie-walking-left": 21,
+        "zombie-attacking1-left": 104,
+        "arthas-walking-down": 30,
+        "arthas-attacking-down": 222,
+        "armored_skeleton-idle-left": 1,
+        "armored_skeleton-attacking2-up": 209
       },
       "bodies": {
         "dranho": [
@@ -542,51 +556,51 @@
           "mismatches": []
         },
         "iago": {
-          "samples": 30,
-          "gridRow": 30,
+          "samples": 31,
+          "gridRow": 31,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "arthas": {
-          "samples": 47,
-          "gridRow": 47,
+          "samples": 48,
+          "gridRow": 48,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "fandral": {
-          "samples": 24,
-          "gridRow": 24,
+          "samples": 25,
+          "gridRow": 25,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zairon": {
-          "samples": 49,
-          "gridRow": 49,
+          "samples": 48,
+          "gridRow": 48,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton": {
-          "samples": 46,
-          "gridRow": 46,
+          "samples": 35,
+          "gridRow": 35,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zombie": {
-          "samples": 33,
-          "gridRow": 33,
+          "samples": 40,
+          "gridRow": 40,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 49,
-          "gridRow": 49,
+          "samples": 48,
+          "gridRow": 48,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton_necromancer": {
-          "samples": 22,
-          "gridRow": 22,
-          "notUpdatedByGame": 4,
+          "samples": 29,
+          "gridRow": 29,
+          "notUpdatedByGame": 3,
           "mismatches": []
         }
       }
@@ -596,27 +610,27 @@
     "skeleton": {
       "atlas": {
         "condition": "state === \"fighting\" and the whole roster (arthas, arthas, fandral vs skeleton, skeleton, skeleton, skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
-        "totalFrames": 93,
-        "referenceFrames": 93,
+        "totalFrames": 98,
+        "referenceFrames": 98,
         "segments": 1,
         "discardedSegments": 0,
-        "measuredFrames": 93,
-        "stepMedianMs": 1.3,
-        "stepP95Ms": 5.2,
-        "frameIntervalMedianMs": 204.4,
-        "frameIntervalP95Ms": 299
+        "measuredFrames": 98,
+        "stepMedianMs": 1.2,
+        "stepP95Ms": 2.9,
+        "frameIntervalMedianMs": 198.5,
+        "frameIntervalP95Ms": 302.2
       },
       "legacy": {
         "condition": "state === \"fighting\" and the whole roster (arthas, arthas, fandral vs skeleton, skeleton, skeleton, skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
-        "totalFrames": 75,
-        "referenceFrames": 75,
+        "totalFrames": 69,
+        "referenceFrames": 69,
         "segments": 1,
         "discardedSegments": 0,
-        "measuredFrames": 75,
-        "stepMedianMs": 1.2,
-        "stepP95Ms": 9.3,
-        "frameIntervalMedianMs": 266.2,
-        "frameIntervalP95Ms": 349.4
+        "measuredFrames": 69,
+        "stepMedianMs": 1.4,
+        "stepP95Ms": 54.7,
+        "frameIntervalMedianMs": 250.7,
+        "frameIntervalP95Ms": 766.6
       }
     }
   },

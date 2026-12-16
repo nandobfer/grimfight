@@ -92,15 +92,22 @@ creatures are built through the game registries:
 | Texture / initial frame | Skeleton: its own key `skeleton` on `idle_down_0`. Armored Skeleton and Skeleton Necromancer keep their own LPC sheets |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | Skeleton: exactly 64x64 @0,0 when created and in every frame of the fight, the geometry of the legacy creatures. The boss skeleton is left out of this check, because its body grows with its scale |
-| Depth | Every unit is drawn at the depth of its grid row: skeleton 46/46, zombie 33/33, armored_skeleton 49/49 and skeleton_necromancer 22/22 samples |
+| Depth | Every unit is drawn at the depth of its grid row: skeleton 35/35, zombie 40/40, armored_skeleton 48/48 and skeleton_necromancer 29/29 samples |
 | Animations played | Skeleton: idle, walking, attacking1 and attacking2. No missing-frame or texture warning |
 | Repeated units | 1 texture and 20 animation definitions for each migrated creature. Adding Skeleton x2, Zombie, Iago and Dranho adds nothing |
 | Skeleton attacking1 / attacking2 (controlled, attack speed 1) | 1000 ms / 1000 ms (expected 1000 ms). landAttack fires once each: on frame 5/8 at 500 ms and on frame 5/6 at 667 ms, the same frames as the LPC sheet |
-| Slam | The scale tween grows the sprite from 1 to 1.25 and back. Texture `skeleton` throughout, 0 animations added (sampled on real frames: tweens do not advance in a headless step) |
-| Feet during the Slam | The sprite scales around its origin (y = 48), so the feet line moves down at the peak: 2 px with the atlas (feet on row 56) against 3.25 px with the LPC sheet (feet on row 61). The atlas moves the feet less than the legacy visual. The Slam itself is unchanged |
+| Slam | The scale tween grows the sprite from 1 to 1.25 and back. Texture `skeleton` throughout, 0 animations added, damage dealt on the cast as before (sampled on real frames: tweens do not advance in a headless step) |
+| Feet during the Slam | The sprite grows on its feet: measured on every frame of the tween, the feet line moves **0 px**. Position unchanged, and the Arcade body stays exactly where it would be without the anchoring (0 px). Origin and body offset return to rest (0.75, 0) when the tween ends. Scaling around the origin, as before the fix, would push the feet 2 px down at the peak with the atlas (3.25 px with the LPC sheet) |
 | Summons by Zairon | 3 skeletons on texture `skeleton`, frame `idle_down_0`, tinted `0x6645aa`, body 64x64 |
 | Summons by the Skeleton Necromancer | 2 skeletons on texture `skeleton`. The summoner keeps its LPC sheet |
 | Boss skeleton | Scale 1.68 on the same texture and frame. Slam, summons and boss together add no texture and no animation definition (1 / 20 before and after) |
+
+**How the Slam keeps the feet down.** The rig atlas declares its feet row (`meta.feet`), and
+`JsonAtlasCreatureVisualDefinition` hands it to the creature (`setVisualFeetRow`). While the Slam
+tween runs, `Creature.anchorScaleOnFeet` moves the origin so that the feet row stays on the same
+screen line (pure formula in `src/game/creature/visual/FeetAnchor.ts`). It moves the body offset by
+the same amount, so position, body and hitbox are untouched. A visual without a feet row (the
+legacy LPC sheet after the reversal) keeps scaling around its origin, exactly as before.
 
 Vitest repeats these checks on the Phaser stub:
 
@@ -108,20 +115,30 @@ Vitest repeats these checks on the Phaser stub:
   - the variants keep their sheets;
   - Zairon's tinted summons and the Skeleton Necromancer's summons add no texture or animation;
   - the Slam tween adds no animation;
+  - the feet line stays put over the whole tween, with the body where it would be unanchored, the
+    position unchanged, damage once on the cast and origin/offset restored at the end;
+  - without a feet row, the Slam scales around the origin as before;
   - the boss skeleton adds no animation;
   - the reversal to the LPC rows works;
+- in `__tests__/game-creatures/SkeletonMigrationRemoval.test.ts`: with the skeleton entry removed
+  from `RIG_ATLAS_MIGRATIONS`, the monster registry still loads through its normal path. The
+  skeleton is then on its default LPC sheet, every other monster stays registered and the other
+  migrated monsters keep their atlas;
 - in `PilotsCombatFlow.test.ts`:
   - impact once, on the declared frame;
   - shared definitions;
   - boss growth for every migrated monster.
 
-Capture: `battle-skeleton.webp`.
+Capture: `battle-skeleton.webp`. It is taken 2.5 s into the round, while the scene is still in
+`fighting` (checked before and after the capture). On screen are the atlas skeletons (one of them
+the boss) and the zombie, next to the LPC Armored Skeleton and Skeleton Necromancer and the legacy
+characters.
 
 ## 3. Memory, frames, download and load time
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames played (atlas) | Unique frames | Load time, median of 7 (legacy -> atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Skeleton | 832x3456 = 11,232 KiB | 1229x152 = 730 KiB | 0.065 | 141,741 B | 235,501 B (PNG 187,849) | 136 | 112 | 207 ms -> 303 ms |
+| Skeleton | 832x3456 = 11,232 KiB | 1229x152 = 730 KiB | 0.065 | 141,741 B | 235,501 B (PNG 187,849) | 136 | 112 | 195 ms -> 232 ms |
 
 **Reading:**
 
@@ -133,7 +150,8 @@ Capture: `battle-skeleton.webp`.
 - **Load time:** it is measured the same way as in GRI-36, with the game's own definition in a
   probe scene, cache-busting URLs and a sample that counts only once the creature can animate. The
   atlas makes two requests (PNG and JSON). In this software-rendered environment it took about
-  100 ms more than the single LPC PNG. The samples are in `skeleton-check.json` → `load`.
+  40 ms more than the single LPC PNG (100 ms more in the first round of measurements). The samples
+  are in `skeleton-check.json` → `load`.
 
 ### Cost in battle
 
@@ -146,8 +164,8 @@ debug menu:
 
 | Scenario | Measured frames (one contiguous segment) | Step + render CPU median / p95 | Frame interval median / p95 |
 | --- | --- | --- | --- |
-| Skeleton x6, atlas | 93 | 1.3 / 5.2 ms | 204 / 299 ms |
-| Skeleton x6, legacy | 75 | 1.2 / 9.3 ms | 266 / 349 ms |
+| Skeleton x6, atlas | 98 | 1.2 / 2.9 ms | 199 / 302 ms |
+| Skeleton x6, legacy | 69 | 1.4 / 54.7 ms | 251 / 767 ms |
 
 **Environment:**
 
@@ -155,8 +173,9 @@ debug menu:
 - AMD EPYC 9355P, 8 CPUs;
 - viewport 1600x1000.
 
-As in GRI-36, the frame interval reflects software rasterization, not the creatures. The CPU cost
-is the same for both formats. Criterion 7 of GRI-36 stays **open**: measure the cost on a desktop
+As in GRI-36, the frame interval reflects software rasterization, not the creatures. The median
+CPU cost is the same for both formats; the legacy p95 (54.7 ms) comes from isolated slow frames of
+that run, not from the format. Criterion 7 of GRI-36 stays **open**: measure the cost on a desktop
 browser with a GPU.
 
 ## 4. Returning to the old visual without touching saves
@@ -173,9 +192,10 @@ switches the skeleton alone to its legacy sheet and then back:
 Only the skeleton changes visual; the other migrated creatures keep their atlas. Captures:
 `reversal-legacy.webp` and `reversal-atlas.webp`.
 
-**Reverting for good:** remove `{ name: "skeleton", ... }` from `RIG_ATLAS_MIGRATIONS` and
-register `MonsterRegistry.register("skeleton", Skeleton)` again, which uses the default LPC sheet.
-`monsters/skeleton.png` never left `public/`.
+**Reverting for good:** remove `{ name: "skeleton", ... }` from `RIG_ATLAS_MIGRATIONS`, and
+nothing else. The registry registers the skeleton through `rigAtlasVisualOrDefault("skeleton")`,
+which falls back to the default LPC sheet when the entry is gone. `SkeletonMigrationRemoval.test.ts`
+covers this path. `monsters/skeleton.png` never left `public/`.
 
 ## How to reproduce
 
