@@ -71,6 +71,9 @@ export class Sorcerer extends Character {
     override startChanneling(): void {
         super.startChanneling()
         this.channels++
+        // A storm cast after her death (the Sorcerer trait recast) keeps its lifetime but must not
+        // turn or animate the fallen body.
+        if (!this.active) return
         this.updateFacingDirection()
         this.playChannelAnimation()
     }
@@ -89,10 +92,18 @@ export class Sorcerer extends Character {
         if (this.active) this.idle()
     }
 
-    /** Retargeting while a storm lasts must not drop the channel pose. */
+    /**
+     * Retargeting while a storm lasts must not drop the channel pose. Losing the target also cancels
+     * an attack still waiting for its impact (it would hit the next target, maybe out of range): the
+     * channel loop takes over at once.
+     */
     override idle(): void {
-        if (this.channels > 0) this.playChannelAnimation()
-        else super.idle()
+        if (this.channels === 0) {
+            super.idle()
+            return
+        }
+        if (this.attacking) this.anims.stop()
+        this.playChannelAnimation()
     }
 
     /**
@@ -100,6 +111,7 @@ export class Sorcerer extends Character {
      * attack animation completes or stops.
      */
     private playChannelAnimation(): void {
+        if (!this.active) return
         if (this.attacking) {
             this.channelAfterAttack ??= this.waitForAttackEnd()
             return

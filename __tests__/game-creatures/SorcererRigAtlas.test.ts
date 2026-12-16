@@ -31,6 +31,7 @@ import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedC
 import type { RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { LPC_SPELLCASTER_ROWS, LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { createCreatureScene } from "../support/creatureWorld"
+import { SorcererTrait } from "../../src/game/systems/Traits/SorcererTrait"
 
 afterEach(() => {
     CreatureVisualRegistry.register("jadis", migratedCreatureVisual("jadis", new Set()))
@@ -172,6 +173,78 @@ it.each([
     jadis.stopChanneling()
     expect(playback.play.mock.calls.length).toBe(playsBeforeDeath + keysAfterDeath.length)
     expect(fire).not.toHaveBeenCalled()
+})
+
+it.each([
+    ["atlas", new Set<string>()],
+    ["legacy LPC", new Set(["jadis"])],
+])("cancels the %s attack waiting for its impact when its target falls during a storm, without hitting the next one", (_visual, legacy) => {
+    CreatureVisualRegistry.register("jadis", migratedCreatureVisual("jadis", legacy))
+    const { scene } = createCreatureScene({ state: "fighting" })
+    const jadis = CharacterRegistry.create("jadis", scene, "retarget-jadis")
+    jadis.refreshStats()
+    const first = CharacterRegistry.create("arthas", scene, "first-target")
+    const far = CharacterRegistry.create("arthas", scene, "far-target")
+    jadis.target = first
+    const playback = fakePlayback(jadis)
+    vi.spyOn(jadis, "updateFacingDirection").mockImplementation(() => { jadis.facing = "down" })
+    vi.spyOn(jadis, "getClosestEnemy").mockReturnValue(far)
+    vi.spyOn(jadis, "stopMoving").mockImplementation(() => undefined)
+    vi.spyOn(Phaser.Math.RND, "weightedPick").mockReturnValue(1)
+    const attack = creatureAnimationKey("jadis", "attacking1", "down")
+    const impact = jadis.getAttackAnimationImpactFrame("attacking1")
+
+    jadis.startAttack()
+    jadis.emit("animationupdate", { key: attack }, { index: 1 })
+    jadis.mana = jadis.maxMana - 1
+    jadis.regenMana(60_000)
+    expect(storms).toHaveLength(1)
+    expect(playback.state.current).toBe(attack)
+
+    // The first target falls before the impact: she picks the next (out of range) enemy.
+    jadis.newTarget()
+    expect(jadis.target).toBe(far)
+    expect(jadis.attacking).toBe(false)
+    expect(playback.state).toEqual({ current: creatureAnimationKey("jadis", "casting", "down"), repeat: -1 })
+    // The old attack's impact frame no longer fires anything.
+    jadis.emit("animationupdate", { key: attack }, { index: impact })
+    expect(fire).not.toHaveBeenCalled()
+})
+
+it("does not animate or turn her fallen body when the Sorcerer trait recasts after her death", () => {
+    const pending: (() => void)[] = []
+    const { scene } = createCreatureScene({ state: "fighting", scheduleRoundCall: (_delay: number, callback: () => void) => void pending.push(callback) })
+    const jadis = CharacterRegistry.create("jadis", scene, "trait-jadis")
+    jadis.refreshStats()
+    jadis.target = CharacterRegistry.create("arthas", scene, "trait-target")
+    const trait = new SorcererTrait(["jadis"])
+    trait.activeStage = Math.min(...trait.stages.keys())
+    trait.tryApply(jadis)
+    const playback = fakePlayback(jadis)
+    vi.spyOn(jadis, "updateFacingDirection").mockImplementation(() => { jadis.facing = "up" })
+    Object.assign(jadis, { team: { emit: vi.fn(), isWiped: () => false } })
+
+    // Her own cast: the trait schedules the extra cast.
+    jadis.castAbility()
+    jadis.emit("cast")
+    expect(pending).toHaveLength(1)
+    expect(playback.state.current).toBe(creatureAnimationKey("jadis", "casting", "up"))
+
+    jadis.die()
+    const playsAfterDeath = playback.play.mock.calls.length
+    const facing = jadis.facing
+
+    // The trait's real callback fires on a fallen Jadis: the storm still comes, the body stays still.
+    pending.shift()!()
+    expect(storms).toHaveLength(2)
+    expect(playback.play.mock.calls.length).toBe(playsAfterDeath)
+    expect(jadis.facing).toBe(facing)
+    expect(playback.state.current).toBeUndefined()
+
+    // Both storms end: nothing plays on the body either.
+    jadis.stopChanneling()
+    jadis.stopChanneling()
+    expect(playback.play.mock.calls.length).toBe(playsAfterDeath)
 })
 
 it("keeps the channel pose until the last of two overlapping storms ends (Sorcerer trait recast)", () => {
