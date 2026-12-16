@@ -57,6 +57,7 @@ animations step and that realigning puts every sprite back on frame 1.
 | --- | --- |
 | Identity | Silver bob down to the jaw with a swept fringe, pale skin and cyan eyes; black suit with dark leather shoulder pads, belt and skirt plates; a gem bracer (cyan) on her right forearm; a short blade with a brown grip in her left hand. The palette is sampled from `rukia.png` (`#ffffff`/`#d8dcdc`/`#b8bbbc`/`#8b9498` hair, `#f9d5ba`/`#e4a47c` skin, `#00cfdf` eyes and gem, `#2a3034`/`#101414` suit, `#271920` leather, `#99423c`/`#723e2a` grip) |
 | Hands | As on the LPC sheet, the blade is in her left hand: screen-right in the front view, screen-left in the back view, the near hand in profile. The bracer is on the other arm. The blade parts are bound to the hand bone of each view, so no `armedRig` was needed |
+| Gem bracer in profile | In the side view the far upper arm stays behind the body, but the far forearm and hand are drawn over the torso, as on the LPC walk rows: the cyan gem stays visible in the left and right directions (walking, attacks, casting). The right direction is the mirror of the left one, so both show it |
 | Weight transfer | Light and quick: short, springy steps with a small bounce and a forward lean. In the attacks the pelvis shifts back on the wind-up and forward on the strike, with a stepping lunge and planted feet (`plantFeet`) |
 | Anticipation | Thrust (attacking1, LPC thrust row): the blade is drawn back by the hip for 2 ticks, then coiled for 1 tick. Slash (attacking2, LPC slash row): the blade rises over the shoulder for 2 ticks, then cocks for 1 tick |
 | Impact | Thrust: a lunge with a pale streak and an ice sparkle at the point, held for 2 ticks, then a follow-through with the arm still extended. Slash: the blade sweeps across with the pale crescent of the LPC slash row, then follows through |
@@ -85,11 +86,44 @@ Zombie and Skeleton (atlas) and Slime (legacy).
 | Repeated units | 1 texture and 20 animation definitions; the second Rukia adds nothing |
 | attacking1 / attacking2 (controlled, attack speed 1.5) | 667 ms / 667 ms (expected 667 ms). `landAttack` fires once each, on frame 5, as the atlas declares |
 | Geometry during attacks | Sprite 64x64, origin 0.5, 0.75, Arcade body 64x64 at offset 0,0 and the same depth on every step |
-| Mixed fight (round flow, 13.9 s of game time on a fixed 60 FPS clock) | attacking1 x2 and attacking2 x1 completed, none interrupted, each landing once on its declared frame. One natural Frozen Blades cast. Body relative to the sprite unchanged on every step (`0,0`, origin 0.5, 0.75), body 64x64 |
-| Frozen Blades (real frames, in the running round) | 5 striking dashes and the dash back next to the original target (6 `move` events), 10 hits (physical + cold on each dash). Texture `rukia`, frame size 64x64, origin 0.5, 0.75 and body `0,0` 64x64 on every frame of the chain; 0 animations added |
-| Depth during the dashes | Always the grid row of her position: 19 frames on the current row and 6 on the row of the previous frame, never anything else. The tween moves her after her own update set the depth, so the depth catches up on the next frame, as with any visual |
+| Mixed fight (round flow, fixed 60 FPS clock, until both attacks and a cast were seen) | attacking1 and attacking2 completed, none interrupted, each landing once on its declared frame. One natural Frozen Blades cast. Body relative to the sprite unchanged on every step (`0,0`, origin 0.5, 0.75), body 64x64 |
+| Frozen Blades, every frame of the chain (one cast isolated in the running round, real frames) | Texture `rukia`, frame size 64x64, origin 0.5, 0.75 and body `0,0` 64x64; 0 animations added |
+| Depth during the dashes | Always the grid row her own update found: 18 frames on the row of her final position and 4 one step behind, because the tween moves her after that update (as with any visual and any tweened creature); never any other depth |
 
-Captures: `battle-rukia.webp` (the fight) and `frozen-blades.webp` (taken after the second dash).
+**Each dash of that cast** (`rukia-check.json` → `frozenBlades.dashes`). During the cast the other
+units keep acting but cannot cast, and nobody dies. For every arrival (the tween's `move` event) the
+script records:
+
+- the animation and the frame shown, and the facing;
+- Rukia's position against the dash point;
+- the enemy struck and its position;
+- every hit FX the game emits for those hits, through the real `Game.onHitFx`: type, position, frame
+  and order against the arrival.
+
+| Dash | Shown (animation, frame) | Facing | Enemy struck | Distance | Hit FX |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `rukia-attacking1-up`, `attacking1_up_1` | up | skeleton | 51 px | normal + cold, in the impact frame, on the skeleton |
+| 2 | `rukia-attacking1-up`, `attacking1_up_2` | up | skeleton | 58 px | normal + cold, in the impact frame, on the skeleton |
+| 3 | `rukia-attacking1-up`, `attacking1_up_2` | up | skeleton | 48 px | normal + cold, in the impact frame, on the skeleton |
+| 4 | `rukia-attacking1-up`, `attacking1_up_3` | up | zombie | 58 px | normal + cold, in the impact frame, on the zombie |
+| 5 | `rukia-attacking1-up`, `attacking1_up_3` | up | zombie | 69 px | normal + cold, in the impact frame, on the zombie |
+| back | `rukia-attacking1-up`, `attacking1_up_3` | up | — | — | — |
+
+The enemies struck are picked at random, so the table changes from run to run. The script asserts:
+
+- five striking dashes plus the dash back, which strikes nobody, and no ability hit outside the
+  frame of its dash;
+- Rukia on the dash point, within the reach of `randomPointAround` from the enemy struck;
+- one physical and one cold hit on that enemy;
+- the frame shown belongs to the animation shown, and its direction is her facing;
+- both hit FX come from those hits, in the same frame, after the arrival, at the enemy's position.
+
+The ability never changes the facing, so she keeps the direction and the animation she already
+plays, as with the LPC sheet.
+
+Captures: `battle-rukia.webp` (the fight) and `frozen-blades.webp`. The second one is the frame
+rendered right after the second impact: the game loop is paused on that `postrender`, so its hit FX
+are on screen.
 
 Vitest covers the same contract on the Phaser stub (`__tests__/game-creatures/RukiaRigAtlas.test.ts`):
 
@@ -105,12 +139,12 @@ Vitest covers the same contract on the Phaser stub (`__tests__/game-creatures/Ru
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames played (atlas) | Unique frames | Load time, median of 7 (legacy -> atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Rukia | 832x3456 = 11,232 KiB | 571x361 = 805 KiB | 0.072 | 235,272 B | 237,213 B (PNG 189,570) | 136 | 108 | 1,495 ms -> 662 ms |
+| Rukia | 832x3456 = 11,232 KiB | 571x361 = 805 KiB | 0.072 | 235,272 B | 239,338 B (PNG 191,695) | 136 | 108 | 1,556 ms -> 1,473 ms |
 
 **Reading:**
 
 - **Memory:** texture memory drops by 92.8% (11.2 MiB to 0.8 MiB).
-- **Download:** about the same (+1.9 KB), under the 300 KB budget of the migration criteria.
+- **Download:** about the same (+4.1 KB), under the 300 KB budget of the migration criteria.
 - **Frames:** the LPC sheet plays 100 frames (no casting row). The atlas plays 136 frames from 108
   unique rectangles.
 - **Load time:** measured as in GRI-36 and GRI-38 (the game's own definition in a probe scene,
@@ -150,8 +184,16 @@ Captures: `reversal-atlas.webp` and `reversal-legacy.webp`.
 **Reverting for good:** remove `{ name: "rukia", ... }` from `RIG_ATLAS_MIGRATIONS`, and nothing
 else. The registry registers Rukia with `rigAtlasVisualOrDefault("rukia")`, which falls back to the
 default LPC sheet when the entry is gone, and `characterPortraitPath` returns the legacy portrait.
-`RukiaMigrationRemoval.test.ts` covers this path. `characters/rukia.png` and `portraits/rukia.webp`
-never left `public/`.
+`characters/rukia.png` and `portraits/rukia.webp` never left `public/`.
+
+- `RukiaMigrationRemoval.test.ts` covers this path. It loads the real migration module from its
+  own source without Rukia's line, so the lookups, the visual choice and the portrait choice are the
+  real functions. The character registry then loads through it.
+- The rest of the suite does not depend on her entry. An exported atlas may stay in `CREATURE_RIGS`
+  without being active in the game; the tests require the opposite: every active migration has an
+  exported atlas of the same kind and legacy layout. The Rukia-only suites run while she is listed.
+- Removing the line for real and running `pnpm test` gives 175 files passed and 2 skipped (the
+  Rukia atlas suite, plus the file the suite always skips), with no other change.
 
 ## How to reproduce
 

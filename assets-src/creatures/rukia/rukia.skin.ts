@@ -364,12 +364,13 @@ export const RUKIA_SKIN: SkinDef = {
         front: ["f-shadow", "f-frost", "f-hair-back", ...legs("f"), "f-pelvis", "f-torso", ...armL("f"), "f-head", "f-hair", ...bladeArm("f", armR), "f-slash", "f-thrust"],
         // Facing away: what happens in front of her is behind her on screen.
         back: ["b-shadow", "b-slash", "b-thrust", "b-frost", ...legs("b"), "b-pelvis", "b-torso", ...bladeArm("b", armL), ...armR("b"), "b-hair"],
-        // Far arm (bracer) and far leg behind the body, blade arm over the head.
+        // Far upper arm and far leg behind the body; the far forearm and hand over the torso, so the
+        // gem bracer stays visible in profile (as on the LPC walk rows); blade arm over everything.
         side: [
             "s-shadow",
             "s-frost",
             "s-hair-back",
-            ...armR("s"),
+            "s-upperarm-r",
             "s-boot-r",
             "s-shin-r",
             "s-thigh-r",
@@ -378,6 +379,8 @@ export const RUKIA_SKIN: SkinDef = {
             "s-thigh-l",
             "s-pelvis",
             "s-torso",
+            "s-forearm-r",
+            "s-hand-r",
             "s-head",
             "s-hair",
             ...bladeArm("s", armL),

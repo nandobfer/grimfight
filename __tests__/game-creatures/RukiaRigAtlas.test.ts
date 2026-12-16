@@ -47,8 +47,11 @@ void Game
 const directions = ["up", "left", "down", "right"] as const
 const actions = ["idle", "walking", "attacking1", "attacking2", "casting"] as const
 
-const migration = rigAtlasMigration("rukia")!
-const paths = rigAtlasPaths(migration)
+// While Rukia is listed in `RIG_ATLAS_MIGRATIONS`; once her entry is removed (reverted for good),
+// RukiaMigrationRemoval.test.ts covers her instead.
+const migration = rigAtlasMigration("rukia")
+const migrated = Boolean(migration)
+const paths = rigAtlasPaths(migration ?? { name: "rukia", kind: "character", legacy: "lpc" })
 const atlas = JSON.parse(readFileSync(join(process.cwd(), "public/assets", paths.atlasPath), "utf8")) as JsonAtlasData & {
     meta: { feet: { x: number; y: number }; origin: { x: number; y: number }; creature: string; legacy: { path: string; layout: string } }
 }
@@ -78,7 +81,7 @@ function loadedFiles(visual: { preload(scene: Phaser.Scene): void }) {
 
 afterEach(() => vi.restoreAllMocks())
 
-describe("Rukia plays her rig atlas (GRI-63)", () => {
+describe.runIf(migrated)("Rukia plays her rig atlas (GRI-63)", () => {
     it("loads the character atlas written next to her LPC sheet, never the sheet itself", () => {
         const visual = CreatureVisualRegistry.get("rukia")
         expect(visual).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
@@ -165,7 +168,7 @@ describe("Rukia plays her rig atlas (GRI-63)", () => {
     })
 })
 
-describe("returning Rukia to her legacy visual (GRI-63)", () => {
+describe.runIf(migrated)("returning Rukia to her legacy visual (GRI-63)", () => {
     const registered = CreatureVisualRegistry.get("rukia")!
     afterEach(() => CreatureVisualRegistry.register("rukia", registered))
 

@@ -63,11 +63,15 @@ it("exports the three pilots of the rig pipeline: a light caster, a melee fighte
     expect(new Set(CREATURE_RIGS.map((entry) => entry.legacy.layout))).toEqual(new Set(["svg", "lpc"]))
 })
 
-it("plays every exported atlas in the game through the migration list, with the same kind and legacy layout", () => {
-    for (const entry of CREATURE_RIGS) {
-        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === entry.name), entry.name).toEqual({ name: entry.name, kind: entry.kind, legacy: entry.legacy.layout })
+it("every creature the game plays on a rig atlas has an exported atlas of the same kind and legacy layout", () => {
+    // An exported atlas may stay in the export catalog while its migration entry is removed (the
+    // creature reverted for good); the reverse, an active migration without its atlas, never.
+    expect(RIG_ATLAS_MIGRATIONS.length).toBeGreaterThan(0)
+    for (const migration of RIG_ATLAS_MIGRATIONS) {
+        const entry = CREATURE_RIGS.find((candidate) => candidate.name === migration.name)
+        expect(entry, migration.name).toBeDefined()
+        expect({ name: entry!.name, kind: entry!.kind, legacy: entry!.legacy.layout }).toEqual(migration)
     }
-    expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name).sort()).toEqual(CREATURE_RIGS.map((entry) => entry.name).sort())
 })
 
 describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s rig atlas (committed PNG + JSON)", (_name, entry) => {
@@ -206,7 +210,8 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             setVisualFeetRow: (row: number | undefined) => (feetRow = row),
         } as unknown as Creature
         // The factory the game uses for a migrated creature (`migratedCreatureVisual`).
-        const visual = JsonAtlasCreatureVisualDefinition.rigAtlas(rigAtlasMigration(entry.name)!, entry.initialFrame)
+        const migration = rigAtlasMigration(entry.name) ?? { name: entry.name, kind: entry.kind, legacy: entry.legacy.layout }
+        const visual = JsonAtlasCreatureVisualDefinition.rigAtlas(migration, entry.initialFrame)
 
         visual.preload({ load: { atlas: (_key: string, texture: string) => preloaded.push(texture), json: () => undefined } } as unknown as Phaser.Scene)
         expect(preloaded[0].split("?")[0]).toBe(entry.texturePath)

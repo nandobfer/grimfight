@@ -77,7 +77,6 @@ describe("creature visual migration list", () => {
         expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "skeleton"]))
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "zombie")).toMatchObject({ kind: "monster", legacy: "lpc" })
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "skeleton")).toMatchObject({ kind: "monster", legacy: "lpc" })
-        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "rukia")).toMatchObject({ kind: "character", legacy: "lpc" })
     })
 
     it("plays the atlas by default and the legacy visual only for the creatures chosen", () => {
@@ -148,12 +147,12 @@ describe("rig atlas paths (GRI-63)", () => {
     })
 
     it("the exporter writes every atlas where the game loads it, with the legacy visual it replaced", () => {
+        // Also for an exported atlas whose migration entry was removed: it keeps the paths it would
+        // be loaded from, so adding the entry back is the whole migration again.
         for (const entry of CREATURE_RIGS) {
-            const migration = rigAtlasMigration(entry.name)
-            expect(migration, entry.name).toBeDefined()
-            const paths = rigAtlasPaths(migration!)
-            expect({ texturePath: entry.texturePath, atlasPath: entry.atlasPath, legacyPath: entry.legacy.path }).toEqual(paths)
-            expect(entry.legacy.layout).toBe(migration!.legacy)
+            const migration = rigAtlasMigration(entry.name) ?? { name: entry.name, kind: entry.kind, legacy: entry.legacy.layout }
+            expect(migration).toEqual({ name: entry.name, kind: entry.kind, legacy: entry.legacy.layout })
+            expect({ texturePath: entry.texturePath, atlasPath: entry.atlasPath, legacyPath: entry.legacy.path }).toEqual(rigAtlasPaths(migration))
         }
     })
 })
@@ -164,11 +163,13 @@ describe("character portrait choice", () => {
     it("shows the rig portrait while a migrated character plays its atlas", () => {
         expect(characterPortraitPath("dranho", none)).toBe("portraits/dranho-rig.webp")
         expect(characterPortraitPath("iago", none)).toBe("portraits/iago-rig.webp")
-        expect(characterPortraitPath("rukia", none)).toBe("portraits/rukia-rig.webp")
     })
 
-    it("brings Rukia's old portrait back with her legacy LPC sheet", () => {
-        expect(characterPortraitPath("rukia", new Set(["rukia"]))).toBe("portraits/rukia.webp")
+    it("brings the old portrait back with the legacy visual, for every migrated character (SVG or LPC)", () => {
+        for (const { name } of RIG_ATLAS_MIGRATIONS.filter((migration) => migration.kind === "character")) {
+            expect(characterPortraitPath(name, none)).toBe(rigPortraitPath(name))
+            expect(characterPortraitPath(name, new Set([name]))).toBe(legacyPortraitPath(name))
+        }
     })
 
     it("shows the legacy portrait when the legacy visual was chosen in the debug menu", () => {

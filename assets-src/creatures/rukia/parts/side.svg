@@ -32,7 +32,7 @@
   </g>
   <g id="s-forearm-r">
     <path d="M33.2 36.6 L36.8 37.2 L36.8 41 Q35 41.8 33.2 41 Z" fill="#1d131e" />
-    <circle cx="35" cy="39.2" r="0.9" fill="url(#ru-gem)" />
+    <circle cx="35" cy="39.2" r="1.15" fill="url(#ru-gem)" stroke="#156c99" stroke-width="0.3" />
   </g>
   <g id="s-hand-r"><circle cx="35" cy="42.2" r="1.5" fill="#cc8665" /></g>
 

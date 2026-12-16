@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest"
 
 // GRI-63: reverting Rukia for good is removing her `RIG_ATLAS_MIGRATIONS` entry and nothing else.
-// The character registry is loaded here exactly as the game loads it, with that entry removed: it
-// must still load, register Rukia on her default LPC sheet and keep every other migration.
+// The real migration module is loaded with that one line removed from its source (every lookup, the
+// visual choice and the portrait choice run unchanged), and the character registry loads through it
+// exactly as the game does: it must register Rukia on her default LPC sheet with her old portrait and
+// keep every other migration.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
@@ -21,25 +23,17 @@ vi.mock("phaser", () => {
     )
 })
 
-/** The migration list without Rukia; every lookup goes through the trimmed list. */
-vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async (importOriginal) => {
-    const actual = await importOriginal<typeof import("../../src/game/creature/visual/CreatureVisualMigration")>()
-    const list = actual.RIG_ATLAS_MIGRATIONS.filter((migration) => migration.name !== "rukia")
-    const rigAtlasMigration = (name: string) => list.find((migration) => migration.name === name)
-    const creatureVisualChoice = (name: string, legacy: ReadonlySet<string> = new Set()) => {
-        if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
-        return legacy.has(name) ? "legacy" : "atlas"
-    }
-    return {
-        ...actual,
-        RIG_ATLAS_MIGRATIONS: list,
-        rigAtlasMigration,
-        loadLegacyCreatureVisuals: () => new Set<string>(),
-        pageLegacyCreatureVisuals: () => new Set<string>(),
-        creatureVisualChoice,
-        characterPortraitPath: (name: string) =>
-            rigAtlasMigration(name)?.kind === "character" && creatureVisualChoice(name) === "atlas" ? actual.rigPortraitPath(name) : actual.legacyPortraitPath(name),
-    }
+/** The real module, from its own source without Rukia's entry (the source as is once the entry is gone). */
+vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async () => {
+    const { mkdtempSync, readFileSync, writeFileSync } = await import("node:fs")
+    const { tmpdir } = await import("node:os")
+    const { join } = await import("node:path")
+    const source = readFileSync(join(process.cwd(), "src/game/creature/visual/CreatureVisualMigration.ts"), "utf8")
+    const reverted = source.replace(/^[ \t]*\{ name: "rukia",[^\n]*\},?[ \t]*\n/m, "")
+    if (/name: "rukia"/.test(reverted)) throw new Error("Rukia's migration entry was not removed from the source")
+    const file = join(mkdtempSync(join(tmpdir(), "gri63-removal-")), "CreatureVisualMigration.ts")
+    writeFileSync(file, reverted)
+    return import(/* @vite-ignore */ file)
 })
 
 import { Game } from "../../src/game/scenes/Game"

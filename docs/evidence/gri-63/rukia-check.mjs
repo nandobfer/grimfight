@@ -258,47 +258,124 @@ async function checkAttacks() {
 }
 
 /**
- * Frozen Blades on real frames (the tween chain advances with the game loop), in the round the mixed
- * fight started, so every unit keeps updating (depth on its grid row included) and nobody dies:
- * Rukia dashes to five enemies and strikes on each arrival. Every frame of the cast records the texture, the frame size,
- * the origin, the Arcade body relative to the sprite and the depth against the grid row.
+ * One Frozen Blades cast, isolated in the round the mixed fight started: the other units keep
+ * updating (depth on its grid row included) but cannot cast, and nobody dies. Real frames: the tween
+ * chain advances with the game loop.
+ *
+ * - Every frame of the cast: texture, frame size, origin, Arcade body relative to the sprite, depth
+ *   against the grid row.
+ * - Every dash, at its arrival (the `move` event of the tween): the animation and frame shown, the
+ *   facing, Rukia's position, the enemy struck (and where it is), and every hit FX the game emits
+ *   for those hits (`Game.onHitFx`: type, position, frame and order against the impact).
+ * - A capture of the frame rendered right after the second impact, with its hit FX on screen.
  */
 async function checkFrozenBlades() {
     await page.evaluate(() => {
+        const game = window.gri63Game
         const unit = window.gri63Rukia
         const scene = unit.scene
         if (scene.state !== "fighting") throw new Error(`Frozen Blades check needs a running round, got ${scene.state}`)
         const enemies = scene.enemyTeam.getChildren()
         const units = [...scene.playerTeam.getChildren(), ...enemies]
+        const others = units.filter((creature) => creature !== unit)
         unit.target = enemies[0]
-        const record = { samples: [], dashes: [], hits: [], animationsBefore: [...window.gri63Game.anims.anims.keys()].length, done: false }
+        const record = { samples: [], dashes: [], strayHits: 0, animationsBefore: [...game.anims.anims.keys()].length, captured: false, done: false }
         window.gri63Blades = record
         const restore = []
-        for (const enemy of enemies) {
-            const original = enemy.takeDamage
-            enemy.takeDamage = function (...args) {
-                if (args[1] === unit && args[5] === unit.abilityName) record.hits.push({ enemy: enemy.name, type: args[2], at: [Math.round(unit.x), Math.round(unit.y)] })
-                return original.apply(this, args)
+        let frame = 0
+        let order = 0
+        let striking
+
+        // Isolation: the other units still act, but no other ability can fire during the cast.
+        for (const creature of others) {
+            const locked = creature.manaLocked
+            creature.manaLocked = true
+            restore.push(() => (creature.manaLocked = locked))
+        }
+        const onHitFx = scene.onHitFx
+        scene.onHitFx = function (type, x, y, target) {
+            const result = onHitFx.call(this, type, x, y, target)
+            if (striking) {
+                striking.fx.push({
+                    type,
+                    // Where the game draws it: on the target when one is given (`Game.onHitFx`).
+                    x: Math.round(target?.x || x),
+                    y: Math.round(target?.y || y),
+                    target: target?.name,
+                    frame,
+                    order: order++,
+                    created: Boolean(result),
+                })
             }
-            restore.push(() => (enemy.takeDamage = original))
+            return result
+        }
+        restore.push(() => (scene.onHitFx = onHitFx))
+        for (const enemy of enemies) {
+            const takeDamage = enemy.takeDamage
+            enemy.takeDamage = function (...args) {
+                if (args[1] !== unit || args[5] !== unit.abilityName) return takeDamage.apply(this, args)
+                const dash = record.dashes.at(-1)
+                if (!dash || dash.frame !== frame) {
+                    record.strayHits += 1
+                    return takeDamage.apply(this, args)
+                }
+                striking = dash
+                dash.hits.push({ enemy: enemy.name, id: enemy.id ?? enemy.name, type: args[2], x: Math.round(enemy.x), y: Math.round(enemy.y), order: order++ })
+                try {
+                    return takeDamage.apply(this, args)
+                } finally {
+                    striking = undefined
+                    if (record.dashes.length === 2 && !record.captured) {
+                        // Freeze the frame rendered with this impact for the capture.
+                        record.captured = true
+                        game.events.once("postrender", () => {
+                            game.loop.sleep()
+                            record.paused = true
+                        })
+                    }
+                }
+            }
+            restore.push(() => (enemy.takeDamage = takeDamage))
         }
         const onMove = (_creature, x, y) => {
-            if (typeof x === "number") record.dashes.push([Math.round(x), Math.round(y)])
+            if (typeof x !== "number") return
+            const animation = unit.anims.currentAnim
+            record.dashes.push({
+                frame,
+                order: order++,
+                point: [Math.round(x), Math.round(y)],
+                at: [Math.round(unit.x), Math.round(unit.y)],
+                animation: animation?.key,
+                shownFrame: unit.frame.name,
+                frameInAnimation: Boolean(animation?.frames.some(({ textureFrame }) => textureFrame === unit.frame.name)),
+                facing: unit.facing,
+                hits: [],
+                fx: [],
+            })
         }
         unit.on("move", onMove)
+        // The row the creature's own update last gave as its depth (`Creature.updateDepth`).
+        let depthRow = null
+        const updateDepth = unit.updateDepth
+        unit.updateDepth = function (...args) {
+            const row = scene.grid.worldToCell(this.x, this.y)?.row
+            if (row) depthRow = row
+            return updateDepth.apply(this, args)
+        }
+        restore.push(() => delete unit.updateDepth)
         const start = performance.now()
         const onUpdate = () => {
+            frame += 1
             for (const creature of units) if (creature.active) creature.health = creature.maxHealth
             const scale = unit.scaleX
             const row = scene.grid.worldToCell(unit.x, unit.y)?.row
             record.samples.push({
-                casting: unit.casting,
                 texture: unit.texture.key,
-                frame: unit.frame.name,
                 size: `${unit.width}x${unit.height}`,
                 origin: `${unit.originX},${unit.originY}`,
                 body: `${(Math.round((unit.body.x - (unit.x - unit.displayOriginX * scale)) * 100) / 100 + 0).toFixed(2)},${(Math.round((unit.body.y - (unit.y - unit.displayOriginY * scale)) * 100) / 100 + 0).toFixed(2)},${unit.body.sourceWidth}x${unit.body.sourceHeight}`,
                 row: row ?? null,
+                depthRow,
                 depth: unit.depth,
                 x: Math.round(unit.x),
                 y: Math.round(unit.y),
@@ -308,50 +385,91 @@ async function checkFrozenBlades() {
                 scene.events.off("postupdate", onUpdate)
                 unit.off("move", onMove)
                 for (const undo of restore) undo()
-                record.animationsAfter = [...window.gri63Game.anims.anims.keys()].length
+                record.animationsAfter = [...game.anims.anims.keys()].length
                 record.done = true
             }
         }
+        // The frame number moves on after each update, so a dash and the hits of its `onComplete` share one.
         scene.events.on("postupdate", onUpdate)
         unit.castAbility()
     })
-    // Mid-dash capture, then wait for the end of the chain.
-    await page.waitForFunction(() => window.gri63Blades.dashes.length >= 2)
+    // The frame rendered right after the second impact, then the rest of the chain.
+    await page.waitForFunction(() => window.gri63Blades.paused, null, { timeout: 30000 })
     await shot("frozen-blades")
+    await page.evaluate(() => window.gri63Game.loop.wake())
     await page.waitForFunction(() => window.gri63Blades.done, null, { timeout: 30000 })
     const record = await page.evaluate(() => window.gri63Blades)
+
+    const striking = record.dashes.filter(({ hits }) => hits.length > 0)
+    const dashes = record.dashes.map((dash, index) => {
+        const target = dash.hits[0]
+        return {
+            dash: index + 1,
+            point: dash.point,
+            at: dash.at,
+            animation: dash.animation,
+            shownFrame: dash.shownFrame,
+            frameInAnimation: dash.frameInAnimation,
+            facing: dash.facing,
+            directionShown: /-(up|left|down|right)$/.exec(dash.animation ?? "")?.[1] ?? null,
+            target: target ? { enemy: target.enemy, x: target.x, y: target.y } : null,
+            distanceToTarget: target ? Math.round(Math.hypot(dash.at[0] - target.x, dash.at[1] - target.y)) : null,
+            hits: dash.hits.map(({ type }) => type),
+            fx: dash.fx.map(({ type, x, y, target: fxTarget, frame, created }) => ({ type, x, y, target: fxTarget, sameFrameAsImpact: frame === dash.frame, created })),
+            fxAfterImpact: dash.fx.every(({ order }) => order > dash.order),
+        }
+    })
     const summary = {
-        dashes: record.dashes.length,
-        hits: record.hits.length,
-        hitTypes: [...new Set(record.hits.map(({ type }) => type))].sort(),
+        dashes,
+        strayHits: record.strayHits,
         samples: record.samples.length,
         textures: [...new Set(record.samples.map(({ texture }) => texture))],
         sizes: [...new Set(record.samples.map(({ size }) => size))],
         origins: [...new Set(record.samples.map(({ origin }) => origin))],
         bodies: [...new Set(record.samples.map(({ body }) => body))],
         // The tween moves the sprite after the creature's own update set its depth, so a frame may
-        // still show the row of the previous frame (the same for every visual); never anything else.
+        // show the row where that update found her, one step behind (the same for every visual and
+        // for every tweened creature); never any other depth.
         depthOnRow: record.samples.filter(({ row, depth }) => row === null || depth === row).length,
-        depthOnPreviousRow: record.samples.filter(({ row, depth }, index) => row !== null && depth !== row && depth === record.samples[index - 1]?.row).length,
-        depthElsewhere: record.samples.filter(({ row, depth }, index) => row !== null && depth !== row && depth !== record.samples[index - 1]?.row).length,
-        depthElsewhereSamples: record.samples
-            .map((sample, index) => ({ ...sample, previousRow: record.samples[index - 1]?.row, index }))
-            .filter(({ row, depth, previousRow }) => row !== null && depth !== row && depth !== previousRow),
+        depthOnUpdateRow: record.samples.filter(({ row, depth, depthRow }) => row !== null && depth !== row && depth === depthRow).length,
+        depthElsewhere: record.samples.filter(({ row, depth, depthRow }) => row !== null && depth !== row && depth !== depthRow).length,
         positions: new Set(record.samples.map(({ x, y }) => `${x},${y}`)).size,
         animationsBefore: record.animationsBefore,
         animationsAfter: record.animationsAfter,
     }
     evidence.frozenBlades = summary
-    // Five striking dashes, then the dash back next to the original target (also a `move`).
-    assert.equal(summary.dashes, 6, "Frozen Blades dashes five times and returns")
-    assert.equal(summary.hits, 10, "each of the five dashes deals its physical and its cold hit")
-    assert.deepEqual(summary.hitTypes, ["cold", "normal"])
+
+    // Five striking dashes, then the dash back next to the original target (also a `move`, no hit).
+    assert.equal(record.dashes.length, 6, "Frozen Blades dashes five times and returns")
+    assert.equal(striking.length, 5, "five dashes strike")
+    assert.equal(record.dashes.at(-1).hits.length, 0, "the dash back strikes nobody")
+    assert.equal(record.strayHits, 0, "every ability hit lands in the frame of its dash")
+    for (const dash of dashes.slice(0, 5)) {
+        const label = `dash ${dash.dash}`
+        // Arrival: Rukia stands on the dash point, next to the enemy she strikes.
+        assert(Math.hypot(dash.at[0] - dash.point[0], dash.at[1] - dash.point[1]) <= 1.5, `${label}: ${dash.at} is not on its dash point ${dash.point}`)
+        assert(dash.distanceToTarget <= 110, `${label}: ${dash.distanceToTarget} px from the enemy struck`)
+        // One physical and one cold hit, both on that enemy.
+        assert.deepEqual([...dash.hits].sort(), ["cold", "normal"], `${label}: hits ${dash.hits}`)
+        // Shown on the atlas: a Rukia animation in her current facing, on one of its own frames.
+        assert(dash.animation?.startsWith("rukia-"), `${label}: animation ${dash.animation}`)
+        assert.equal(dash.directionShown, dash.facing, `${label}: shows ${dash.directionShown} while facing ${dash.facing}`)
+        assert(dash.frameInAnimation, `${label}: frame ${dash.shownFrame} is not a frame of ${dash.animation}`)
+        // The hit FX: emitted by those hits, in the impact frame, on the enemy struck.
+        assert.deepEqual(dash.fx.map(({ type }) => type).sort(), ["cold", "normal"], `${label}: fx ${JSON.stringify(dash.fx)}`)
+        for (const fx of dash.fx) {
+            assert(fx.sameFrameAsImpact, `${label}: ${fx.type} FX in another frame than the impact`)
+            assert.equal(fx.target, dash.target.enemy, `${label}: ${fx.type} FX on ${fx.target}`)
+            assert.deepEqual([fx.x, fx.y], [dash.target.x, dash.target.y], `${label}: ${fx.type} FX away from the enemy struck`)
+        }
+        assert(dash.fxAfterImpact, `${label}: FX before the arrival`)
+    }
     assert.deepEqual(summary.textures, ["rukia"])
     assert.deepEqual(summary.sizes, ["64x64"])
     assert.deepEqual(summary.origins, ["0.5,0.75"])
     assert.equal(summary.bodies.length, 1, `body moved relative to the sprite: ${summary.bodies}`)
     assert.equal(summary.depthElsewhere, 0, "depth left the grid row during the dashes")
-    assert(summary.positions > summary.dashes, "the dashes did not move the sprite")
+    assert(summary.positions > record.dashes.length, "the dashes did not move the sprite")
     assert.equal(summary.animationsAfter, summary.animationsBefore)
     return summary
 }
