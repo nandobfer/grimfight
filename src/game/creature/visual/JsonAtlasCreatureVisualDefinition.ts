@@ -9,6 +9,7 @@ import {
 } from "./JsonAtlasAnimation"
 import type { JsonAtlasData } from "./JsonAtlasAnimation"
 import { versionRuntimeAsset } from "./runtimeAssetUrl"
+import { rigAtlasPaths, type RigAtlasMigration } from "./CreatureVisualMigration"
 
 export interface JsonAtlasCreatureVisualConfig {
     textureKey: string
@@ -63,6 +64,20 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
             textureKey: name,
             texturePath: `spritesheets/monsters/${name}-rig.png`,
             atlasPath: `spritesheets/monsters/${name}-rig.json`,
+            initialFrame,
+        })
+    }
+
+    /**
+     * Rig atlas of a creature in `RIG_ATLAS_MIGRATIONS`, at the paths the exporter wrote
+     * (`rigAtlasPaths`), keyed by the creature name like its legacy visual.
+     */
+    static fromMigration(migration: RigAtlasMigration, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
+        const paths = rigAtlasPaths(migration)
+        return new JsonAtlasCreatureVisualDefinition({
+            textureKey: migration.name,
+            texturePath: paths.texturePath,
+            atlasPath: paths.atlasPath,
             initialFrame,
         })
     }
