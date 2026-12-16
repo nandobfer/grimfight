@@ -70,9 +70,30 @@ const pausedFrames = () => page.evaluate(() => {
 })
 
 /** 2x zoom of the same comparison, then one frame forward and back on every paused animation. */
+const comparisonScales = () => page.evaluate(() => {
+    const sprites = window.evidenceGame.scene.getScenes(true)[0].children.list.filter(obj => obj.type === "Sprite")
+    const variant = name => sprites.filter(sprite => sprite.texture.key.includes(`preview-compare-${name}-`)).map(sprite => [sprite.scaleX, sprite.scaleY])
+    return { legacy: variant("legacy"), atlas: variant("atlas") }
+})
+
+function assertScale(scales, zoom) {
+    for (const variant of ["legacy", "atlas"]) {
+        assert.ok(scales[variant].length > 0, `${variant} sprites present`)
+        assert.ok(scales[variant].every(([x, y]) => x === zoom && y === zoom), `${variant} sprites at ${zoom}x`)
+    }
+}
+
 async function checkLizwanZoomAndStepping() {
+    assertScale(await comparisonScales(), 1)
     await page.getByRole("button", { name: "2x", exact: true }).click()
-    await page.waitForFunction(() => window.evidenceGame?.scene.getScenes(true)[0]?.children.list.filter(obj => obj.type === "Sprite").length === 36)
+    await page.waitForFunction(() => {
+        const sprites = window.evidenceGame?.scene.getScenes(true)[0]?.children.list.filter(obj => obj.type === "Sprite") ?? []
+        return sprites.length === 36 && sprites.every(sprite => sprite.scaleX === 2 && sprite.scaleY === 2)
+    })
+    const zoomed = await comparisonScales()
+    assertScale(zoomed, 2)
+    assert.equal(zoomed.legacy.length, 16)
+    assert.equal(zoomed.atlas.length, 20)
     await button("Ir ao impacto").click()
     const impact = await pausedFrames()
     assert.equal(impact.missingCasting, 4)
@@ -90,7 +111,7 @@ async function checkLizwanZoomAndStepping() {
     }
     assert.equal(next.missingCasting, 4)
     assert.equal(back.missingCasting, 4)
-    result.preview.lizwan2x = { sprites: impact.sprites.length, missingCasting: impact.missingCasting, steppedForwardAndBack: true }
+    result.preview.lizwan2x = { sprites: impact.sprites.length, scale: { from: 1, to: 2, legacy: zoomed.legacy.length, atlas: zoomed.atlas.length }, missingCasting: impact.missingCasting, steppedForwardAndBack: true }
 }
 
 async function history(variant) {
