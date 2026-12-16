@@ -7,13 +7,16 @@ import { permissive } from "./phaserRuntimeStub"
 
 /**
  * JSON cache double: serves the committed creature atlases (`<name>-atlas-data`) like the Preloader
- * would, from the path the game loads (`rigAtlasPaths` of the creature's migration).
+ * would. A migrated creature's atlas is read from the path the game loads it from (`rigAtlasPaths`:
+ * `characters/<name>.json`, `characters/<name>-rig.json` or `monsters/<name>-rig.json`); any other
+ * atlas from `characters/<name>.json`.
  */
 export function committedAtlasJson(key: unknown): unknown {
     const match = /^(.+)-atlas-data$/.exec(String(key))
-    const migration = match ? rigAtlasMigration(match[1]) : undefined
-    if (!migration) return undefined
-    const file = join(process.cwd(), "public/assets", rigAtlasPaths(migration).atlasPath)
+    if (!match) return undefined
+    const migration = rigAtlasMigration(match[1])
+    const atlasPath = migration ? rigAtlasPaths(migration).atlasPath : `spritesheets/characters/${match[1]}.json`
+    const file = join(process.cwd(), "public/assets", atlasPath)
     return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined
 }
 

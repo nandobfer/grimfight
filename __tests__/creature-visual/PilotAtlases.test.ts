@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { existsSync, readFileSync } from "node:fs"
-import { join } from "node:path"
+import { basename, join } from "node:path"
 import sharp from "sharp"
 import type { Creature } from "../../src/game/creature/Creature"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
@@ -9,7 +9,7 @@ import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visua
 import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_FRAME_SIZE, impactFraction } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { packingProblems } from "../../scripts/fire-atlas/pack"
 import { CREATURE_RIGS, type CreatureRigEntry } from "../../scripts/creature-rig/creatures"
-import { legacyPage } from "../../scripts/creature-rig/reference"
+import { legacyPage, TIMING_REFERENCES } from "../../scripts/creature-rig/reference"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
 
@@ -27,6 +27,7 @@ type CommittedAtlas = JsonAtlasData & {
     animations: Record<string, string[]>
     meta: {
         size: { w: number; h: number }
+        image: string
         feet: { x: number; y: number }
         origin: { x: number; y: number }
         creature: string
@@ -61,6 +62,14 @@ it("exports the pilots of the rig pipeline (a light caster, a melee fighter and 
     expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "mordred"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.kind))).toEqual(new Set(["character", "monster"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.legacy.layout))).toEqual(new Set(["svg", "lpc"]))
+})
+
+it("exports Maximus (GRI-48), the first character replacing an LPC sheet, next to the sheet and never over it", () => {
+    const maximus = CREATURE_RIGS.find((entry) => entry.name === "maximus")!
+    expect(maximus).toMatchObject({ kind: "character", legacy: { path: "spritesheets/characters/maximus.png", layout: "lpc" }, timing: TIMING_REFERENCES.lpc })
+    expect([maximus.texturePath, maximus.atlasPath]).toEqual(["spritesheets/characters/maximus-rig.png", "spritesheets/characters/maximus-rig.json"])
+    expect(maximus.portraitPath).toBe("portraits/maximus-rig.webp")
+    expect(existsSync(publicFile("portraits/maximus.webp"))).toBe(true)
 })
 
 it("plays every exported atlas in the game through the migration list, with the same kind and legacy layout", () => {
@@ -194,27 +203,35 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         expect(row.after.rgbaBytes).toBe(atlasBytes)
     })
 
-    it("loads through its JsonAtlasCreatureVisualDefinition factory without manual changes", () => {
+    it("loads through its JsonAtlasCreatureVisualDefinition factory without manual changes", async () => {
         const anims = new FakeAnimationManager()
         const impacts = new Map<string, number>()
-        const preloaded: string[] = []
+        const files: { texture?: string; atlas?: string; metadata?: string } = {}
+        const cache = new Map<string, unknown>()
         let feetRow: number | undefined
         const host = {
             name: entry.name,
-            scene: { anims, cache: { json: { get: () => atlas } } },
+            scene: { anims, cache: { json: cache } },
             setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
             setVisualFeetRow: (row: number | undefined) => (feetRow = row),
         } as unknown as Creature
-        const migration = RIG_ATLAS_MIGRATIONS.find((candidate) => candidate.name === entry.name)!
-        const visual = JsonAtlasCreatureVisualDefinition.migrated(migration, entry.initialFrame)
+        // The factory the game registers migrated creatures with (`migratedCreatureVisual`).
+        const visual = JsonAtlasCreatureVisualDefinition.fromMigration(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === entry.name)!, entry.initialFrame)
 
-        visual.preload({
-            load: {
-                atlas: (_key: string, texture: string, atlasJson: string) => preloaded.push(texture, atlasJson),
-                json: (_key: string, json: string) => preloaded.push(json),
+        visual.preload({ load: {
+            atlas: (_key: string, texture: string, data: string) => {
+                files.texture = texture.split("?")[0]
+                files.atlas = data.split("?")[0]
             },
-        } as unknown as Phaser.Scene)
-        expect(preloaded.map((path) => path.split("?")[0])).toEqual([entry.texturePath, entry.atlasPath, entry.atlasPath])
+            json: (key: string, data: string) => {
+                files.metadata = data.split("?")[0]
+                cache.set(key, JSON.parse(readFileSync(publicFile(files.metadata), "utf8")))
+            },
+        } } as unknown as Phaser.Scene)
+        expect(files).toEqual({ texture: entry.texturePath, atlas: entry.atlasPath, metadata: entry.atlasPath })
+        expect(basename(files.texture!)).toBe(atlas.meta.image)
+        const image = await sharp(publicFile(files.texture!)).metadata()
+        expect([image.width, image.height]).toEqual([atlas.meta.size.w, atlas.meta.size.h])
         visual.createAnimations(host)
 
         for (const action of actions) {
@@ -227,5 +244,10 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         expect(Object.fromEntries(impacts)).toEqual(Object.fromEntries(getJsonAtlasImpactFrames(atlas)))
         // The creature learns where its feet are, so visual scale changes can keep them on the ground.
         expect(feetRow).toBe(entry.feet.y)
+
+        for (const key of cache.keys()) cache.set(key, { frames: atlas.frames })
+        expect(() => visual.createAnimations(host)).toThrow(`Atlas animation metadata not found for "${entry.name}"`)
+        cache.clear()
+        expect(() => visual.createAnimations(host)).toThrow(`Atlas animation metadata not found for "${entry.name}"`)
     })
 })

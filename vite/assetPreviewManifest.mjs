@@ -30,11 +30,15 @@ function toAssetUrl(filePath) {
  * `<name>.png` and `<name>.json` exist and the JSON is a creature atlas (has `animations`), the
  * rig atlas. Lone JSON or PNG files (legacy sheets such as archer.json) are not atlases.
  *
+ * An atlas is grouped under the creature it names (`meta.creature`), so a
+ * character whose legacy LPC sheet keeps `<name>.png` and whose atlas is `<name>-rig.{png,json}`
+ * is still the `<name>` creature.
+ *
  * @param {string[]} fileNames
- * @param {(jsonFileName: string) => boolean} isCreatureAtlas
- * @returns {{ name: string, svg?: string, atlas?: { texture: string, json: string } }[]}
+ * @param {(jsonFileName: string) => unknown} readAtlas
+ * @returns {{ name: string, svg?: string, atlas?: { texture: string, json: string }, legacy?: { path: string, layout: "svg" | "lpc" } }[]}
  */
-export function groupCreatureFiles(fileNames, isCreatureAtlas) {
+export function groupCreatureFiles(fileNames, readAtlas) {
     const files = new Set(fileNames)
     const groups = new Map()
     const group = (name) => {
@@ -46,8 +50,13 @@ export function groupCreatureFiles(fileNames, isCreatureAtlas) {
         const extension = path.extname(fileName).toLowerCase()
         const name = path.basename(fileName, path.extname(fileName))
         if (extension === ".svg") group(name).svg = fileName
-        if (extension === ".json" && files.has(`${name}.png`) && isCreatureAtlas(fileName)) {
-            group(name).atlas = { texture: `${name}.png`, json: fileName }
+        if (extension === ".json" && files.has(`${name}.png`)) {
+            const data = readAtlas(fileName)
+            if (!data) continue
+            const entry = group(atlasCreatureName(data) ?? name)
+            entry.atlas = { texture: `${name}.png`, json: fileName }
+            const legacy = atlasLegacyVisual(data)
+            if (legacy) entry.legacy = legacy
         }
     }
 
@@ -63,10 +72,6 @@ function readCreatureAtlas(file) {
     }
 }
 
-function readsAsCreatureAtlas(file) {
-    return Boolean(readCreatureAtlas(file))
-}
-
 /**
  * Visual a rig atlas replaced, from its `meta.legacy` (path relative to public/assets), or undefined.
  *
@@ -77,6 +82,17 @@ export function atlasLegacyVisual(data) {
     const legacy = data && typeof data === "object" ? data.meta?.legacy : undefined
     if (!legacy || typeof legacy.path !== "string" || (legacy.layout !== "svg" && legacy.layout !== "lpc")) return undefined
     return { path: legacy.path, layout: legacy.layout }
+}
+
+/**
+ * Creature a rig atlas names (`meta.creature`), or undefined.
+ *
+ * @param {unknown} data
+ * @returns {string | undefined}
+ */
+function atlasCreatureName(data) {
+    const creature = data && typeof data === "object" ? data.meta?.creature : undefined
+    return typeof creature === "string" && creature ? creature : undefined
 }
 
 /**
@@ -97,8 +113,8 @@ export function groupRigAtlasFiles(fileNames, readAtlas) {
         if (!files.has(`${base}.png`)) continue
         const data = readAtlas(fileName)
         const legacy = atlasLegacyVisual(data)
-        const creature = data && typeof data === "object" ? data.meta?.creature : undefined
-        if (!legacy || typeof creature !== "string") continue
+        const creature = atlasCreatureName(data)
+        if (!legacy || !creature) continue
         groups.push({ name: creature, atlas: { texture: `${base}.png`, json: fileName }, legacy })
     }
     return groups.sort((left, right) => left.name.localeCompare(right.name, undefined, { sensitivity: "base" }))
@@ -120,54 +136,24 @@ function comparisonLabel(name, legacy) {
     return `${name} (${legacy.layout.toUpperCase()} + atlas)`
 }
 
-/**
- * Splits a directory into rig atlases saved under another name than their creature (`<name>-rig.*`,
- * written when the legacy visual is an LPC `<name>.png` that must stay for the reversal) and the
- * remaining files. The first are listed by their `meta.creature`, so the preview route stays
- * `/preview/creature-<name>` and no `<name>-rig` entry appears.
- *
- * @param {string[]} fileNames
- * @param {(jsonFileName: string) => unknown} readAtlas
- * @returns {{ rigAtlases: ReturnType<typeof groupRigAtlasFiles>, rest: string[] }}
- */
-export function separateRenamedRigAtlases(fileNames, readAtlas) {
-    const rigAtlases = groupRigAtlasFiles(fileNames, readAtlas).filter((group) => group.atlas.json !== `${group.name}.json`)
-    const taken = new Set(rigAtlases.flatMap((group) => [group.atlas.json, group.atlas.texture]))
-    return { rigAtlases, rest: fileNames.filter((fileName) => !taken.has(fileName)) }
-}
-
-function rigAtlasEntry(root, group) {
-    const legacy = legacyEntry(group.legacy)
-    if (!legacy) return undefined
-    return {
-        name: group.name,
-        label: comparisonLabel(group.name, legacy),
-        path: legacy.path,
-        atlas: { texture: toAssetUrl(path.join(root, group.atlas.texture)), json: toAssetUrl(path.join(root, group.atlas.json)) },
-        legacy,
-    }
-}
-
 function collectCharacterCreatures() {
     const root = path.resolve(process.cwd(), assetRoots.creatures)
     if (!fs.existsSync(root)) return []
 
-    const { rigAtlases, rest } = separateRenamedRigAtlases(fileNamesIn(root), (jsonFileName) => readCreatureAtlas(path.join(root, jsonFileName)))
-    const sheets = groupCreatureFiles(rest, (jsonFileName) => readsAsCreatureAtlas(path.join(root, jsonFileName))).map((group) => {
+    return groupCreatureFiles(fileNamesIn(root), (jsonFileName) => readCreatureAtlas(path.join(root, jsonFileName))).map((group) => {
         const atlas = group.atlas
             ? { texture: toAssetUrl(path.join(root, group.atlas.texture)), json: toAssetUrl(path.join(root, group.atlas.json)) }
             : undefined
-        const declared = group.atlas ? atlasLegacyVisual(readCreatureAtlas(path.join(root, group.atlas.json))) : undefined
+        const declared = group.legacy
         const legacy = declared ? legacyEntry(declared) : group.svg && atlas ? { path: toAssetUrl(path.join(root, group.svg)), layout: "svg" } : undefined
         return {
             name: group.name,
             label: atlas && legacy ? comparisonLabel(group.name, legacy) : group.name,
-            path: group.svg ? toAssetUrl(path.join(root, group.svg)) : atlas?.texture ?? "",
+            path: group.svg ? toAssetUrl(path.join(root, group.svg)) : legacy?.path ?? atlas?.texture ?? "",
             ...(atlas ? { atlas } : {}),
             ...(legacy ? { legacy } : {}),
         }
-    })
-    return [...sheets, ...rigAtlases.map((group) => rigAtlasEntry(root, group))].filter((item) => item?.path)
+    }).filter((item) => item.path)
 }
 
 function collectMonsterRigAtlases() {
@@ -175,7 +161,17 @@ function collectMonsterRigAtlases() {
     if (!fs.existsSync(root)) return []
 
     return groupRigAtlasFiles(fileNamesIn(root), (jsonFileName) => readCreatureAtlas(path.join(root, jsonFileName)))
-        .map((group) => rigAtlasEntry(root, group))
+        .map((group) => {
+            const legacy = legacyEntry(group.legacy)
+            if (!legacy) return undefined
+            return {
+                name: group.name,
+                label: comparisonLabel(group.name, legacy),
+                path: legacy.path,
+                atlas: { texture: toAssetUrl(path.join(root, group.atlas.texture)), json: toAssetUrl(path.join(root, group.atlas.json)) },
+                legacy,
+            }
+        })
         .filter(Boolean)
 }
 

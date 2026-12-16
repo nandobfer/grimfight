@@ -77,31 +77,6 @@
       "rgbaRatio": 0.07
     },
     {
-      "creature": "mordred",
-      "kind": "character",
-      "before": {
-        "visual": "spritesheets/characters/mordred.png",
-        "layout": "lpc",
-        "page": "832x3456x4",
-        "rgbaBytes": 11501568,
-        "rgbaKiB": 11232,
-        "fileBytes": 288107,
-        "frames": 100
-      },
-      "after": {
-        "visual": "spritesheets/characters/mordred-rig.png",
-        "page": "418x469x4",
-        "rgbaBytes": 784168,
-        "rgbaKiB": 765.8,
-        "fileBytes": 253573,
-        "pngBytes": 205910,
-        "playedFrames": 136,
-        "namedFrames": 116,
-        "uniqueFrames": 108
-      },
-      "rgbaRatio": 0.068
-    },
-    {
       "creature": "skeleton",
       "kind": "monster",
       "before": {
@@ -125,6 +100,56 @@
         "uniqueFrames": 112
       },
       "rgbaRatio": 0.065
+    },
+    {
+      "creature": "maximus",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/maximus.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 265965,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/maximus-rig.png",
+        "page": "716x253x4",
+        "rgbaBytes": 724592,
+        "rgbaKiB": 707.6,
+        "fileBytes": 246071,
+        "pngBytes": 198431,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      },
+      "rgbaRatio": 0.063
+    },
+    {
+      "creature": "mordred",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/mordred.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 288107,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/mordred-rig.png",
+        "page": "418x469x4",
+        "rgbaBytes": 784168,
+        "rgbaKiB": 765.8,
+        "fileBytes": 253573,
+        "pngBytes": 205910,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 108
+      },
+      "rgbaRatio": 0.068
     }
   ]
 }

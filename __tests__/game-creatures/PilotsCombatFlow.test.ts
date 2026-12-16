@@ -23,6 +23,8 @@ vi.mock("phaser", () => {
 })
 
 import { Game } from "../../src/game/scenes/Game"
+import { Knight } from "../../src/game/creature/classes/Maximus"
+import { MagicShieldFx } from "../../src/game/fx/MagicShieldFx"
 import type { Creature } from "../../src/game/creature/Creature"
 import type { Character } from "../../src/game/creature/character/Character"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
@@ -98,6 +100,7 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
             build("iago", scene)
             build("mordred", scene)
             build("skeleton", scene)
+            build("maximus", scene)
         }
 
         expect(anims.createCalls).toBe(afterFirst)
@@ -153,6 +156,72 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
             expect(CreatureVisualRegistry.get(name)?.textureKey).toBe(name)
         }
     )
+
+    /** A fighting Maximus whose Raise Shield FX are collected and whose mana is read as each cast starts. */
+    function fightingMaximus(id: string) {
+        const add = vi.fn<(object: unknown) => void>()
+        const { scene } = createCreatureScene({ state: "fighting" })
+        const maximus = CharacterRegistry.create("maximus", scene, id) as Knight
+        maximus.calculateStats()
+        maximus.refreshStats()
+        Object.assign(scene, { add: { existing: add } })
+        const effects = () => add.mock.calls.map(([object]) => object).filter((object): object is MagicShieldFx => object instanceof MagicShieldFx)
+        // Mana when the cast starts, before `startCastingAbility` empties the bar.
+        const manaAtCastStart: number[] = []
+        const startCasting = maximus.startCastingAbility.bind(maximus)
+        maximus.startCastingAbility = () => {
+            manaAtCastStart.push(maximus.mana)
+            startCasting()
+        }
+        return { maximus, effects, manaAtCastStart }
+    }
+
+    it("Maximus casts Raise Shield when his mana fills in a fight: shield and FX at his position, at that moment", () => {
+        const { maximus, effects, manaAtCastStart } = fightingMaximus("shield")
+        const cast = vi.spyOn(maximus, "castAbility")
+        const casts: { at: [number, number]; shieldBefore: number; effects: number }[] = []
+        let shieldBefore = maximus.shield
+        maximus.on("cast", () => casts.push({ at: [maximus.x, maximus.y], shieldBefore, effects: effects().length }))
+
+        // Regeneration and landed hits, as in combat, while he walks; no direct call to the ability.
+        for (let step = 1; step <= 2000 && casts.length === 0; step++) {
+            maximus.setPosition(100 + step, 180 + step / 2)
+            shieldBefore = maximus.shield
+            expect(effects()).toHaveLength(0)
+            maximus.selfUpdate(50)
+            if (step % 10 === 0) maximus.onHit(undefined)
+        }
+
+        expect(cast).toHaveBeenCalledOnce()
+        expect(casts).toHaveLength(1)
+        expect(manaAtCastStart).toEqual([maximus.maxMana])
+        const [{ at, effects: created }] = casts
+        expect(created).toBe(1)
+        expect(effects()[0]).toMatchObject({ x: at[0], y: at[1], sprite: "magic_shield" })
+        expect(maximus.shield).toBeGreaterThan(casts[0].shieldBefore)
+        expect(maximus.mana).toBe(0)
+        expect(maximus.casting).toBe(false)
+        effects()[0].cleanup()
+    })
+
+    it("Maximus does not raise his shield one gain short of a full bar, and does on the gain that fills it", () => {
+        const { maximus, effects, manaAtCastStart } = fightingMaximus("threshold")
+        const short = maximus.maxMana * 0.99
+
+        maximus.gainMana(short)
+
+        expect(maximus.mana).toBe(short)
+        expect(manaAtCastStart).toEqual([])
+        expect(maximus.shield).toBe(0)
+        expect(effects()).toHaveLength(0)
+
+        maximus.gainMana(maximus.maxMana - short)
+
+        expect(manaAtCastStart).toEqual([maximus.maxMana])
+        expect(maximus.shield).toBeGreaterThan(0)
+        expect(effects()).toHaveLength(1)
+        effects()[0].cleanup()
+    })
 })
 
 describe("returning a pilot to its legacy visual (GRI-36)", () => {
@@ -233,16 +302,31 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
         }
     })
 
-    it("a saved Iago comes back identical with either visual: saves never store the visual", () => {
+    it("a legacy Maximus loads the original LPC sheet and has no casting animation", () => {
+        const visual = migratedCreatureVisual("maximus", new Set(["maximus"]))
+        CreatureVisualRegistry.register("maximus", visual)
+        const spritesheet = vi.fn()
+        visual.preload({ load: { spritesheet } } as unknown as Phaser.Scene)
+        expect(spritesheet).toHaveBeenCalledWith("maximus", expect.stringMatching(/^spritesheets\/characters\/maximus\.png(?:\?|$)/), expect.objectContaining({ frameWidth: 64 }))
+
+        const { scene, anims } = createCreatureScene()
+        build("maximus", scene)
+        for (const direction of directions) {
+            expect(anims.exists(creatureAnimationKey("maximus", "casting", direction))).toBe(false)
+            for (const animation of LPC_SPRITESHEET_ANIMATIONS) expect(anims.exists(creatureAnimationKey("maximus", animation.key, direction))).toBe(true)
+        }
+    })
+
+    it.each(["iago", "maximus", "mordred"])("a saved %s comes back identical with either visual: saves never store the visual", (name) => {
         const { scene } = createCreatureScene()
-        const withAtlas = CharacterRegistry.create("iago", scene, "iago-save") as Character
+        const withAtlas = CharacterRegistry.create(name, scene, `${name}-save`) as Character
         withAtlas.levelUpTo(2)
         const dto = withAtlas.getDto()
         expect(Object.keys(dto).sort()).toEqual(["abilityDescription", "baseCritDamageMultiplier", "boardX", "boardY", "id", "items", "level", "name"])
 
-        CreatureVisualRegistry.register("iago", migratedCreatureVisual("iago", new Set(["iago"])))
+        CreatureVisualRegistry.register(name, migratedCreatureVisual(name, new Set([name])))
         const { scene: reloaded } = createCreatureScene()
-        const withLegacy = CharacterRegistry.create("iago", reloaded, dto.id) as Character
+        const withLegacy = CharacterRegistry.create(name, reloaded, dto.id) as Character
         withLegacy.loadFromDto(dto)
 
         expect(withLegacy.getDto()).toEqual(dto)

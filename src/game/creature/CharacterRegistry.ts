@@ -112,10 +112,10 @@ export class CharacterRegistry {
     }
 }
 
-// Rig atlas (GRI-47), replacing the LPC sheet: atlas or legacy visual per `RIG_ATLAS_MIGRATIONS` and the debug menu choice.
-// Without its RIG_ATLAS_MIGRATIONS entry, Mordred falls back to the default LPC character sheet.
+// Rig atlas (GRI-47, GRI-48), replacing the LPC sheet: atlas or legacy visual per `RIG_ATLAS_MIGRATIONS` and the
+// debug menu choice. Without its RIG_ATLAS_MIGRATIONS entry, each falls back to the default LPC character sheet.
 CharacterRegistry.register("mordred", Rogue, rigAtlasVisualOrDefault("mordred"))
-CharacterRegistry.register("maximus", Knight)
+CharacterRegistry.register("maximus", Knight, rigAtlasVisualOrDefault("maximus"))
 CharacterRegistry.register("laherce", Archer)
 CharacterRegistry.register("megumin", Mage)
 CharacterRegistry.register("jadis", Sorcerer)
