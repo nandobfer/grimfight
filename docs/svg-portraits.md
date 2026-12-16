@@ -4,6 +4,10 @@ Este documento define o formato obrigatorio para a criacao de retratos (portrait
 
 Leia este arquivo antes de criar ou alterar qualquer portrait.
 
+## Personagens com rig 2D
+
+Se o personagem ja tem rig (`CREATURE_RIGS` em `scripts/creature-rig/creatures.ts`) ou esta sendo migrado para o atlas do rig, nao desenhe o portrait com este guia nem o gere por modelo de imagem (Codex CLI ou outro). Ele e exportado do proprio rig, como descrito em `docs/creature-rig.md`, secao "Portraits". As regras de enquadramento, legibilidade, fundo transparente e consistencia deste guia continuam valendo para o portrait exportado.
+
 ## Regras de Imagem e Enquadramento
 
 - **Tamanho exato:** O portrait deve ter sempre `64x64` pixels.

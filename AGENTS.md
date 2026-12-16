@@ -151,6 +151,7 @@ Antes de implementar, leia nesta ordem:
 - Se o usuário solicitar criação, alteração ou exportação de criatura animada por rig, pose ou atlas PNG + JSON de criatura, leia obrigatoriamente `docs/creature-rig.md`.
 - As fontes ficam em `assets-src/creatures/` e o motor em `scripts/creature-rig/`; gere o atlas com `pnpm atlas:creatures` (confira com `--check`) e nunca edite o PNG/JSON gerado à mão.
 - O atlas deve manter quadros 64x64, o pivô dos pés, a duração dos loops e o momento de impacto do visual substituído; o jogo só reproduz quadros pré-renderizados.
+- O portrait de personagem com rig é exportado do mesmo rig (`docs/creature-rig.md`, seção "Portraits"). Migrar um personagem para o atlas inclui renovar o portrait.
 
 ### Creature visuals procedurais com Phaser Graphics
 
@@ -168,6 +169,7 @@ Antes de implementar, leia nesta ordem:
 ### Portraits SVG gerados por IA
 
 - Se o usuário solicitar a criação de um portrait, leia obrigatoriamente `docs/svg-portraits.md` antes de gerar o retrato.
+- Exceção: personagem com rig 2D não recebe portrait SVG desenhado nem gerado por modelo de imagem (Codex CLI ou outro). O portrait sai do rig (`docs/creature-rig.md`, seção "Portraits").
 - Portraits devem seguir o padrão geométrico de `docs/svg-portraits.md`, focando do torso para cima e ocupando bem o quadro com o mínimo possível de espaço vazio.
 - A dimensão do retrato SVG deve ser estritamente `64x64` (`viewBox="0 0 64 64"`).
 - É responsabilidade da IA gerar o SVG, convertê-lo automaticamente para o formato `.webp` (via `ffmpeg`, utilitário Node, etc.) e colocar o arquivo final em `public/assets/portraits/`, garantindo que o SVG temporário seja removido após o processo.
