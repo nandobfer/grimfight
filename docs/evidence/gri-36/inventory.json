@@ -77,6 +77,31 @@
       "rgbaRatio": 0.07
     },
     {
+      "creature": "demonic",
+      "kind": "monster",
+      "before": {
+        "visual": "spritesheets/monsters/demonic.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 271355,
+        "frames": 96
+      },
+      "after": {
+        "visual": "spritesheets/monsters/demonic-rig.png",
+        "page": "565x384x4",
+        "rgbaBytes": 867840,
+        "rgbaKiB": 847.5,
+        "fileBytes": 294650,
+        "pngBytes": 245482,
+        "playedFrames": 184,
+        "namedFrames": 116,
+        "uniqueFrames": 100
+      },
+      "rgbaRatio": 0.075
+    },
+    {
       "creature": "skeleton",
       "kind": "monster",
       "before": {
@@ -193,7 +218,7 @@
         "page": "1373x176x4",
         "rgbaBytes": 966592,
         "rgbaKiB": 943.9,
-        "fileBytes": 282912,
+        "fileBytes": 283078,
         "pngBytes": 228346,
         "playedFrames": 184,
         "namedFrames": 132,

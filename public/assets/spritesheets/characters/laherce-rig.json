@@ -3162,10 +3162,17 @@
     "legacy": {
       "path": "spritesheets/characters/laherce.png",
       "layout": "lpc",
-      "attackRow": {
-        "startingFrame": 208,
-        "usedFramesPerRow": 13,
-        "impactFrame": 9
+      "attacks": {
+        "attacking1": {
+          "startingFrame": 208,
+          "usedFramesPerRow": 13,
+          "impactFrame": 9
+        },
+        "attacking2": {
+          "startingFrame": 208,
+          "usedFramesPerRow": 13,
+          "impactFrame": 9
+        }
       }
     }
   }

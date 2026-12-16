@@ -6,7 +6,7 @@
  * ./parts/*.svg.
  *
  * Movement: a light, agile walk. Both attacks are bow shots that keep the timing of the LPC shoot
- * row they replace (`LPC_SHOOT_TIMING_REFERENCE`): the arrow leaves on the same fraction of the
+ * row they replace (`lpcTimingReference(LPC_SHOOT_ATTACK_ROWS)`): the arrow leaves on the same fraction of the
  * animation. The first is an aimed shot (nock, raise, draw, hold, release); the second a quick
  * crouched shot with a canted bow and a recoil hop. The legacy sheet has no casting row, so the
  * focus loop keeps the standard SVG cycle.

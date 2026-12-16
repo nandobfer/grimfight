@@ -3,14 +3,13 @@
  * (standard SVG creatures and LPC spritesheets), read from the same layout modules the game uses.
  */
 import {
-    LPC_SPRITESHEET_ANIMATIONS,
     LPC_SPRITESHEET_FRAME_SIZE,
     LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
+    lpcAttackRowImpactFraction,
     lpcSpritesheetAnimation,
     lpcSpritesheetCycleSeconds,
     lpcSpritesheetImpactFraction,
-    lpcSpritesheetShootImpactFraction,
-    type LpcAttackRow,
+    type LpcAttackRows,
 } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import {
     SVG_SPRITESHEET_ANIMATIONS,
@@ -37,33 +36,25 @@ export const SVG_TIMING_REFERENCE: ClipTimingReference = {
 }
 
 /**
- * LPC sheets have no casting row (those creatures never play one), so the new casting loop keeps
- * the standard SVG cycle; every other action keeps the LPC timing.
+ * Timing of an LPC sheet. LPC sheets have no casting row (those creatures never play one), so the
+ * new casting loop keeps the standard SVG cycle; every other action keeps the LPC timing. A class
+ * that attacks with other rows (`attacks`, e.g. the shooting row) keeps the impact of those rows.
  */
-export const LPC_TIMING_REFERENCE: ClipTimingReference = {
-    cycles: {
-        idle: lpcSpritesheetCycleSeconds("idle"),
-        walking: lpcSpritesheetCycleSeconds("walking"),
-        casting: svgSpritesheetCycleSeconds("casting"),
-    },
-    impactFractions: {
-        attacking1: lpcSpritesheetImpactFraction("attacking1"),
-        attacking2: lpcSpritesheetImpactFraction("attacking2"),
-    },
+export function lpcTimingReference(attacks?: LpcAttackRows): ClipTimingReference {
+    return {
+        cycles: {
+            idle: lpcSpritesheetCycleSeconds("idle"),
+            walking: lpcSpritesheetCycleSeconds("walking"),
+            casting: svgSpritesheetCycleSeconds("casting"),
+        },
+        impactFractions: {
+            attacking1: attacks ? lpcAttackRowImpactFraction(attacks.attacking1) : lpcSpritesheetImpactFraction("attacking1"),
+            attacking2: attacks ? lpcAttackRowImpactFraction(attacks.attacking2) : lpcSpritesheetImpactFraction("attacking2"),
+        },
+    }
 }
 
-/**
- * LPC creature whose two attacks both play one row of its sheet (`attackRow`) instead of the default
- * LPC attacks: both atlas attacks land at that row's impact moment. Loops keep the LPC timing and the
- * casting loop the standard SVG cycle, as in `LPC_TIMING_REFERENCE`.
- */
-export const LPC_SHOOT_TIMING_REFERENCE: ClipTimingReference = {
-    cycles: LPC_TIMING_REFERENCE.cycles,
-    impactFractions: {
-        attacking1: lpcSpritesheetShootImpactFraction(),
-        attacking2: lpcSpritesheetShootImpactFraction(),
-    },
-}
+export const LPC_TIMING_REFERENCE: ClipTimingReference = lpcTimingReference()
 
 export const TIMING_REFERENCES: Readonly<Record<LegacyLayout, ClipTimingReference>> = {
     svg: SVG_TIMING_REFERENCE,
@@ -79,10 +70,10 @@ export interface LegacyPage {
 
 /**
  * Texture page the legacy visual loads. An SVG is rasterized at its 576x1280 size; an LPC PNG is
- * loaded whole (its real size, empty rows included), so the caller passes its measured size. An LPC
- * creature that attacks on its own row (`attackRow`) plays that row instead of the default attacks.
+ * loaded whole (its real size, empty rows included), so the caller passes its measured size, and the
+ * attack rows its class plays when they are not the default ones (a row played by both attacks counts once).
  */
-export function legacyPage(layout: LegacyLayout, measured?: { width: number; height: number }, attackRow?: LpcAttackRow): LegacyPage {
+export function legacyPage(layout: LegacyLayout, measured?: { width: number; height: number }, attacks?: LpcAttackRows): LegacyPage {
     if (layout === "svg") {
         return {
             width: SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW * SVG_SPRITESHEET_FRAME_SIZE,
@@ -94,15 +85,13 @@ export function legacyPage(layout: LegacyLayout, measured?: { width: number; hei
     if (measured.width !== LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW * LPC_SPRITESHEET_FRAME_SIZE) {
         throw new Error(`LPC sheet must be ${LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW} frames wide, got ${measured.width}px`)
     }
+    const loops = lpcSpritesheetAnimation("idle").usedFramesPerRow + lpcSpritesheetAnimation("walking").usedFramesPerRow
+    const attackRows = attacks
+        ? [...new Map(Object.values(attacks).map((row) => [row.startingFrame, row.usedFramesPerRow])).values()]
+        : [lpcSpritesheetAnimation("attacking1").usedFramesPerRow, lpcSpritesheetAnimation("attacking2").usedFramesPerRow]
     return {
         width: measured.width,
         height: measured.height,
-        playedFrames: lpcPlayedFramesPerDirection(attackRow) * 4,
+        playedFrames: (loops + attackRows.reduce((sum, frames) => sum + frames, 0)) * 4,
     }
-}
-
-function lpcPlayedFramesPerDirection(attackRow?: LpcAttackRow): number {
-    if (!attackRow) return LPC_SPRITESHEET_ANIMATIONS.reduce((sum, animation) => sum + animation.usedFramesPerRow, 0)
-    // Both attacks play the same row: its frames are counted once.
-    return lpcSpritesheetAnimation("idle").usedFramesPerRow + lpcSpritesheetAnimation("walking").usedFramesPerRow + attackRow.usedFramesPerRow
 }

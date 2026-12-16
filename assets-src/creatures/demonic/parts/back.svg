@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limbs; the folded bat wings cover most of the back, under the horned skull. -->
+  <g id="dm-b-wing">
+    <path d="M28.8 31 Q24.2 26 19.4 22.6 Q17.6 28 18.6 33 Q17.2 37.8 19.2 42 Q20.4 46 23.4 48.4 Q26 45.8 29 47 Q31.6 44 31.8 40 L31.6 32 Z" fill="url(#dm-wing)" />
+    <path d="M28.8 31 Q24.2 26 19.4 22.6" fill="none" stroke="#1d4d18" stroke-width="1.2" stroke-linecap="round" />
+    <path d="M19.6 23.4 L21.2 41.6 M20.2 23.6 L25.6 46.6 M21 24 L30 44.4" fill="none" stroke="#02280e" stroke-width="0.6" />
+  </g>
+
+  <g id="b-foot-l"><use href="#dm-foot" fill="url(#dm-limb-far)" /></g>
+  <g id="b-foot-r"><use href="#dm-foot" transform="translate(9 0)" fill="url(#dm-limb-far)" /></g>
+  <g id="b-shin-l"><use href="#dm-f-shin" fill="url(#dm-limb)" /></g>
+  <g id="b-shin-r"><use href="#dm-f-shin" transform="translate(9 0)" fill="url(#dm-limb)" /></g>
+  <g id="b-thigh-l"><use href="#dm-f-thigh" fill="url(#dm-limb)" /></g>
+  <g id="b-thigh-r"><use href="#dm-f-thigh" transform="translate(9 0)" fill="url(#dm-limb)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M24.4 40.6 L39.6 40.6 L40 45.4 L24 45.4 Z" fill="url(#dm-hips)" />
+    <path d="M24.4 41.4 Q32 42.4 39.6 41.4" fill="none" stroke="#02280e" stroke-width="0.6" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M22.6 31.4 Q32 29.2 41.4 31.4 L40.6 36.4 Q39 40.6 36.6 42.2 L27.4 42.2 Q25 40.6 23.4 36.4 Z" fill="url(#dm-skin)" />
+    <path d="M32 31.4 L32 41.6" stroke="#255e1d" stroke-width="0.6" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#dm-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#dm-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#dm-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#dm-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#dm-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#dm-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="b-head">
+    <path d="M25.6 21.6 L22.8 19.8 L25.4 24.4 Z M38.4 21.6 L41.2 19.8 L38.6 24.4 Z" fill="#2f6a26" />
+    <path d="M25.4 22.4 Q25.2 15.4 32 15.2 Q38.8 15.4 38.6 22.4 Q38.6 27.6 35.6 30 L28.4 30 Q25.4 27.6 25.4 22.4 Z" fill="url(#dm-skin)" />
+    <path d="M27 18.6 Q24.6 16.6 24.4 12.8 Q24.2 11 22.8 9.8 Q26.6 10.2 27.4 13.2 Q28 15.4 29.6 16.4 Z M37 18.6 Q39.4 16.6 39.6 12.8 Q39.8 11 41.2 9.8 Q37.4 10.2 36.6 13.2 Q36 15.4 34.4 16.4 Z" fill="url(#dm-horn)" />
+    <path d="M28.4 25.6 Q32 27.4 35.6 25.6" fill="none" stroke="#255e1d" stroke-width="0.6" />
+  </g>
+
+  <g id="b-wing-l"><use href="#dm-b-wing" /></g>
+  <g id="b-wing-r"><use href="#dm-b-wing" transform="translate(64 0) scale(-1 1)" /></g>
+</svg>

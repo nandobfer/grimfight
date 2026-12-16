@@ -29,6 +29,33 @@ export const LPC_SPRITESHEET_IMPACT_FRAMES: Readonly<Record<"attacking1" | "atta
     attacking2: LPC_SPRITESHEET_DEFAULT_IMPACT_FRAME,
 }
 
+/** One row of an LPC sheet that a creature plays as an attack, with the frame it lands on (1-based). */
+export interface LpcAttackRow {
+    startingFrame: number
+    usedFramesPerRow: number
+    impactFrame: number
+}
+
+/**
+ * Attack rows of a creature whose class plays other LPC rows than the default thrust and slash.
+ * The rig exporter keeps their impact moment, and the preview shows these rows for the legacy side.
+ */
+export type LpcAttackRows = Readonly<Record<"attacking1" | "attacking2", LpcAttackRow>>
+
+/** The shooting row of the LPC layout (bow / throw, 13 frames), landing late in the motion. */
+export const LPC_SPRITESHEET_SHOOT_ANIMATION: LpcAttackRow = { startingFrame: 208, usedFramesPerRow: 13, impactFrame: 9 }
+
+/** Both attacks play the shooting row (ranged throwers such as the demonic). */
+export const LPC_SHOOT_ATTACK_ROWS: LpcAttackRows = {
+    attacking1: LPC_SPRITESHEET_SHOOT_ANIMATION,
+    attacking2: LPC_SPRITESHEET_SHOOT_ANIMATION,
+}
+
+/** Fraction of an attack row elapsed when its impact frame starts. */
+export function lpcAttackRowImpactFraction(row: LpcAttackRow): number {
+    return (row.impactFrame - 1) / row.usedFramesPerRow
+}
+
 export function lpcSpritesheetAnimation(key: LpcSpritesheetAnimationKey): (typeof LPC_SPRITESHEET_ANIMATIONS)[number] {
     const animation = LPC_SPRITESHEET_ANIMATIONS.find((entry) => entry.key === key)
     if (!animation) throw new Error(`Unknown LPC spritesheet animation "${key}"`)
@@ -50,23 +77,4 @@ export function lpcSpritesheetCycleSeconds(key: LpcSpritesheetAnimationKey): num
 export function lpcSpritesheetImpactFraction(key: "attacking1" | "attacking2"): number {
     const animation = lpcSpritesheetAnimation(key)
     return (LPC_SPRITESHEET_IMPACT_FRAMES[key] - 1) / animation.usedFramesPerRow
-}
-
-/**
- * One attack row a creature plays in place of the default LPC attacks (its start frame, frame count
- * and 1-based impact frame). Archers draw a bow on the shoot row.
- */
-export interface LpcAttackRow {
-    startingFrame: number
-    usedFramesPerRow: number
-    impactFrame: number
-}
-
-/** Shoot row of the LPC sheets (bow draw and release), used by Laherce and the bow-wielding monsters. */
-export const LPC_SPRITESHEET_SHOOT_ANIMATION: LpcAttackRow = { startingFrame: 208, usedFramesPerRow: 13, impactFrame: 9 }
-
-/** Fraction of an attack row elapsed when its impact frame starts. */
-export function lpcSpritesheetShootImpactFraction(): number {
-    const { impactFrame, usedFramesPerRow } = LPC_SPRITESHEET_SHOOT_ANIMATION
-    return (impactFrame - 1) / usedFramesPerRow
 }
