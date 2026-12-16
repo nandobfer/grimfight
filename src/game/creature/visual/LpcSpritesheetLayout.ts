@@ -29,6 +29,33 @@ export const LPC_SPRITESHEET_IMPACT_FRAMES: Readonly<Record<"attacking1" | "atta
     attacking2: LPC_SPRITESHEET_DEFAULT_IMPACT_FRAME,
 }
 
+/** One row of an LPC sheet that a creature plays as an attack, with the frame it lands on (1-based). */
+export interface LpcAttackRow {
+    startingFrame: number
+    usedFramesPerRow: number
+    impactFrame: number
+}
+
+/**
+ * Attack rows of a creature whose class plays other LPC rows than the default thrust and slash.
+ * The rig exporter keeps their impact moment, and the preview shows these rows for the legacy side.
+ */
+export type LpcAttackRows = Readonly<Record<"attacking1" | "attacking2", LpcAttackRow>>
+
+/** The shooting row of the LPC layout (bow / throw, 13 frames), landing late in the motion. */
+export const LPC_SPRITESHEET_SHOOT_ANIMATION: LpcAttackRow = { startingFrame: 208, usedFramesPerRow: 13, impactFrame: 9 }
+
+/** Both attacks play the shooting row (ranged throwers such as the demonic). */
+export const LPC_SHOOT_ATTACK_ROWS: LpcAttackRows = {
+    attacking1: LPC_SPRITESHEET_SHOOT_ANIMATION,
+    attacking2: LPC_SPRITESHEET_SHOOT_ANIMATION,
+}
+
+/** Fraction of an attack row elapsed when its impact frame starts. */
+export function lpcAttackRowImpactFraction(row: LpcAttackRow): number {
+    return (row.impactFrame - 1) / row.usedFramesPerRow
+}
+
 export function lpcSpritesheetAnimation(key: LpcSpritesheetAnimationKey): (typeof LPC_SPRITESHEET_ANIMATIONS)[number] {
     const animation = LPC_SPRITESHEET_ANIMATIONS.find((entry) => entry.key === key)
     if (!animation) throw new Error(`Unknown LPC spritesheet animation "${key}"`)
@@ -50,72 +77,4 @@ export function lpcSpritesheetCycleSeconds(key: LpcSpritesheetAnimationKey): num
 export function lpcSpritesheetImpactFraction(key: "attacking1" | "attacking2"): number {
     const animation = lpcSpritesheetAnimation(key)
     return (LPC_SPRITESHEET_IMPACT_FRAMES[key] - 1) / animation.usedFramesPerRow
-}
-
-/** Action a creature plays from its spritesheet rows (the five rig atlas actions). */
-export type LpcRowAction = LpcSpritesheetAnimationKey | "casting"
-
-/**
- * One row (per direction) an LPC creature plays: where it starts on the sheet, how many frames it
- * uses and, for attacks, the frame the attack lands on. Classes that pick other rows than the
- * default layout (the spellcasters) declare them as a list of rows, so the class, the rig exporter
- * timing reference, the size inventory and the preview read the same rows.
- */
-export interface LpcAnimationRow {
-    key: LpcRowAction
-    startingFrame: number
-    usedFramesPerRow: number
-    /** 1-based impact frame (attacks only). */
-    impactFrame?: number
-}
-
-/** The default LPC rows as `LpcAnimationRow`s: no casting row, attacks on the default impact frame. */
-export const LPC_DEFAULT_ROWS: readonly LpcAnimationRow[] = LPC_SPRITESHEET_ANIMATIONS.map((animation) => ({
-    key: animation.key,
-    startingFrame: animation.startingFrame,
-    usedFramesPerRow: animation.usedFramesPerRow,
-    ...(animation.key === "attacking1" || animation.key === "attacking2" ? { impactFrame: LPC_SPRITESHEET_IMPACT_FRAMES[animation.key] } : {}),
-}))
-
-/** Spellcast row of an LPC sheet as the spellcasters play it: skips its first frame and lands on the last one used. */
-const LPC_SPELLCAST_ATTACK = { startingFrame: 1, usedFramesPerRow: 6, impactFrame: 6 } as const
-/** Shoot row of an LPC sheet (arm stretched forward), played whole as the channel loop. */
-const LPC_SHOOT_CHANNEL = { startingFrame: 208, usedFramesPerRow: 13 } as const
-
-/**
- * Rows of an LPC spellcaster (Jadis): both attacks play the spellcast row and the channel plays the
- * shoot row; idle and walking keep the default rows.
- */
-export const LPC_SPELLCASTER_ROWS: readonly LpcAnimationRow[] = [
-    ...LPC_DEFAULT_ROWS.filter((row) => row.key === "idle" || row.key === "walking"),
-    { key: "attacking1", ...LPC_SPELLCAST_ATTACK },
-    { key: "attacking2", ...LPC_SPELLCAST_ATTACK },
-    { key: "casting", ...LPC_SHOOT_CHANNEL },
-]
-
-export function lpcAnimationRow(rows: readonly LpcAnimationRow[], key: LpcRowAction): LpcAnimationRow | undefined {
-    return rows.find((row) => row.key === key)
-}
-
-/** Seconds one loop of a row lasts at the rate the game gives it. */
-export function lpcRowCycleSeconds(row: LpcAnimationRow): number {
-    return row.usedFramesPerRow / lpcSpritesheetFrameRate(row.usedFramesPerRow)
-}
-
-/** Fraction of an attack row elapsed when its impact frame starts. */
-export function lpcRowImpactFraction(row: LpcAnimationRow): number {
-    if (row.impactFrame === undefined) throw new Error(`LPC row "${row.key}" has no impact frame`)
-    return (row.impactFrame - 1) / row.usedFramesPerRow
-}
-
-/** Distinct sheet frames a set of rows plays in the four directions (rows shared by two actions count once). */
-export function lpcRowsPlayedFrames(rows: readonly LpcAnimationRow[]): number {
-    const frames = new Set<number>()
-    for (const row of rows) {
-        for (let direction = 0; direction < 4; direction++) {
-            const start = row.startingFrame + direction * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-            for (let index = 0; index < row.usedFramesPerRow; index++) frames.add(start + index)
-        }
-    }
-    return frames.size
 }

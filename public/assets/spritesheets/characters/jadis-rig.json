@@ -3058,35 +3058,18 @@
     "legacy": {
       "path": "spritesheets/characters/jadis.png",
       "layout": "lpc",
-      "animations": [
-        {
-          "key": "idle",
-          "startingFrame": 286,
-          "usedFramesPerRow": 2
-        },
-        {
-          "key": "walking",
-          "startingFrame": 104,
-          "usedFramesPerRow": 9
-        },
-        {
-          "key": "attacking1",
+      "attacks": {
+        "attacking1": {
           "startingFrame": 1,
           "usedFramesPerRow": 6,
           "impactFrame": 6
         },
-        {
-          "key": "attacking2",
+        "attacking2": {
           "startingFrame": 1,
           "usedFramesPerRow": 6,
           "impactFrame": 6
-        },
-        {
-          "key": "casting",
-          "startingFrame": 208,
-          "usedFramesPerRow": 13
         }
-      ]
+      }
     }
   }
 }

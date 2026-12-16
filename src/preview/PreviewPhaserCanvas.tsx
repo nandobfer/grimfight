@@ -8,6 +8,7 @@ import { getJsonAtlasClipFrameRate, type CreatureJsonAtlasAnimationName, type Js
 import {
     alignedFrameNumber,
     compareCell,
+    compareCounterLabel,
     compareLayout,
     frameCounterLabel,
     isImpactFrame,
@@ -100,7 +101,7 @@ class CreatureCompareScene extends Phaser.Scene {
                 for (const [index, source] of this.sources.entries()) {
                     const box = cell.boxes[index]
                     if (source.kind === "legacy") {
-                        const frames = legacyAnimationFrames(source.layout, animation.key, column, source.animations)
+                        const frames = legacyAnimationFrames(source.layout, animation.key, column, source.attacks)
                         if (!frames) {
                             this.missing(box, cell.counterY, source.label)
                             continue
@@ -174,9 +175,7 @@ class CreatureCompareScene extends Phaser.Scene {
         const anchor = spriteAnchor(box, this.zoom)
         const sprite = this.add.sprite(anchor.x, anchor.y, texture).setOrigin(PREVIEW_CREATURE_ORIGIN.x, PREVIEW_CREATURE_ORIGIN.y).setScale(this.zoom).setDepth(1)
         const counter = this.add
-            .text(box.x + (64 * this.zoom) / 2, counterY, "", {
-                color: "#94a3b8", fontFamily: "monospace", fontSize: this.zoom === 1 ? "9px" : "11px", align: "center",
-            })
+            .text(box.x + (64 * this.zoom) / 2, counterY, "", { color: "#94a3b8", fontFamily: "monospace", fontSize: this.zoom === 1 ? "10px" : "11px", align: "center" })
             .setOrigin(0.5)
             .setDepth(3)
         const overlay = this.add.graphics().setDepth(2).setVisible(this.controller.overlays)
@@ -194,12 +193,8 @@ class CreatureCompareScene extends Phaser.Scene {
         const frameNumber = current.index
         const total = entry.sprite.anims.getTotalFrames()
         const impact = isImpactFrame(frameNumber, entry.impactFrame)
-        // At real scale, a pilot's name and the impact counter would spill into the next column.
-        const separator = this.zoom === 1 ? "\n" : " "
-        const text = `${entry.label}${separator}${frameCounterLabel(frameNumber, total, entry.impactFrame)}`
-        if (entry.counter.text !== text) entry.counter.setText(text)
-        const color = impact ? "#f87171" : "#94a3b8"
-        if (entry.counter.style.color !== color) entry.counter.setColor(color)
+        entry.counter.setText(compareCounterLabel(entry.label, frameCounterLabel(frameNumber, total, entry.impactFrame), this.zoom))
+        entry.counter.setColor(impact ? "#f87171" : "#94a3b8")
 
         const trim = entry.atlas ? (entry.sprite.frame as unknown as { data?: FrameData }).data?.spriteSourceSize : undefined
         const geometry = overlayGeometry(entry.box, this.zoom, entry.feet, trim)

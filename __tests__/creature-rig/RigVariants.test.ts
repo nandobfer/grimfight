@@ -6,8 +6,9 @@ import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creature
 import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin"
 import { solveSkeleton } from "../../scripts/creature-rig/skeleton"
 import { clipProblems, RIG_DIRECTIONS } from "../../scripts/creature-rig/clips"
-import { LPC_TIMING_REFERENCE, lpcTimingReference, SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
-import { LPC_DEFAULT_ROWS, LPC_SPELLCASTER_ROWS, lpcRowCycleSeconds, lpcRowImpactFraction } from "../../src/game/creature/visual/LpcSpritesheetLayout"
+import { LPC_SPELLCASTER_TIMING_REFERENCE, LPC_TIMING_REFERENCE, lpcTimingReference, SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
+import { LPC_SPELLCASTER_ATTACK_ROWS, LPC_SPELLCASTER_CASTING, lpcRowCycleSeconds } from "../../src/game/creature/visual/LpcSpellcasterLayout"
+import { lpcAttackRowImpactFraction } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { JADIS_SKIN, JADIS_POSES } from "../../assets-src/creatures/jadis/jadis.skin"
 import { resolveBonePoses, rootContact } from "../../scripts/creature-rig/skeleton"
 import type { RigView } from "../../scripts/creature-rig/types"
@@ -126,11 +127,11 @@ describe.each([
 
 describe("timing references per legacy layout", () => {
     it("preserves the default timing and requires the spellcaster's own impact and channel cadence", () => {
-        expect(lpcTimingReference(LPC_DEFAULT_ROWS)).toEqual(LPC_TIMING_REFERENCE)
-        const timing = lpcTimingReference(LPC_SPELLCASTER_ROWS)
-        expect(timing.cycles.casting).toBe(lpcRowCycleSeconds(LPC_SPELLCASTER_ROWS.find((row) => row.key === "casting")!))
+        expect(lpcTimingReference()).toEqual(LPC_TIMING_REFERENCE)
+        const timing = LPC_SPELLCASTER_TIMING_REFERENCE
+        expect(timing.cycles.casting).toBe(lpcRowCycleSeconds(LPC_SPELLCASTER_CASTING))
         for (const key of ["attacking1", "attacking2"] as const) {
-            expect(timing.impactFractions[key]).toBe(lpcRowImpactFraction(LPC_SPELLCASTER_ROWS.find((row) => row.key === key)!))
+            expect(timing.impactFractions[key]).toBe(lpcAttackRowImpactFraction(LPC_SPELLCASTER_ATTACK_ROWS[key]))
         }
         expect(clipProblems(JADIS_SKIN.clips, JADIS_POSES, timing)).toEqual([])
         const earlyImpact = JADIS_SKIN.clips.map((clip) => clip.action !== "attacking1" ? clip : {

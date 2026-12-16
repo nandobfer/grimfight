@@ -61,14 +61,14 @@
         "rgbaBytes": 11501568,
         "rgbaKiB": 11232,
         "fileBytes": 339770,
-        "frames": 120
+        "frames": 68
       },
       "after": {
         "visual": "spritesheets/characters/jadis-rig.png",
         "page": "879x282x4",
         "rgbaBytes": 991512,
         "rgbaKiB": 968.3,
-        "fileBytes": 239649,
+        "fileBytes": 239275,
         "pngBytes": 185701,
         "playedFrames": 248,
         "namedFrames": 124,
@@ -100,6 +100,31 @@
         "uniqueFrames": 112
       },
       "rgbaRatio": 0.07
+    },
+    {
+      "creature": "demonic",
+      "kind": "monster",
+      "before": {
+        "visual": "spritesheets/monsters/demonic.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 271355,
+        "frames": 96
+      },
+      "after": {
+        "visual": "spritesheets/monsters/demonic-rig.png",
+        "page": "565x384x4",
+        "rgbaBytes": 867840,
+        "rgbaKiB": 847.5,
+        "fileBytes": 294650,
+        "pngBytes": 245482,
+        "playedFrames": 184,
+        "namedFrames": 116,
+        "uniqueFrames": 100
+      },
+      "rgbaRatio": 0.075
     },
     {
       "creature": "skeleton",
@@ -198,6 +223,31 @@
         "playedFrames": 136,
         "namedFrames": 116,
         "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.097
+    },
+    {
+      "creature": "megumin",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/megumin.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 353831,
+        "frames": 68
+      },
+      "after": {
+        "visual": "spritesheets/characters/megumin-rig.png",
+        "page": "1176x236x4",
+        "rgbaBytes": 1110144,
+        "rgbaKiB": 1084.1,
+        "fileBytes": 316670,
+        "pngBytes": 266321,
+        "playedFrames": 176,
+        "namedFrames": 120,
+        "uniqueFrames": 120
       },
       "rgbaRatio": 0.097
     }

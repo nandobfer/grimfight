@@ -3,15 +3,13 @@
  * (standard SVG creatures and LPC spritesheets), read from the same layout modules the game uses.
  */
 import {
-    LPC_DEFAULT_ROWS,
     LPC_SPRITESHEET_FRAME_SIZE,
     LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
-    lpcAnimationRow,
-    lpcRowCycleSeconds,
-    lpcRowImpactFraction,
-    lpcRowsPlayedFrames,
-    type LpcAnimationRow,
-    type LpcRowAction,
+    lpcAttackRowImpactFraction,
+    lpcSpritesheetAnimation,
+    lpcSpritesheetCycleSeconds,
+    lpcSpritesheetImpactFraction,
+    type LpcAttackRows,
 } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import {
     SVG_SPRITESHEET_ANIMATIONS,
@@ -20,6 +18,7 @@ import {
     svgSpritesheetCycleSeconds,
     svgSpritesheetImpactFraction,
 } from "../../src/game/creature/visual/SvgSpritesheetLayout.ts"
+import { LPC_SPELLCASTER_ATTACK_ROWS, LPC_SPELLCASTER_CASTING, lpcRowCycleSeconds } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
 import type { ClipTimingReference } from "./clips.ts"
 
 /** Layout of the visual a rig atlas replaces. */
@@ -37,34 +36,26 @@ export const SVG_TIMING_REFERENCE: ClipTimingReference = {
     },
 }
 
-function requiredRow(rows: readonly LpcAnimationRow[], key: LpcRowAction): LpcAnimationRow {
-    const row = lpcAnimationRow(rows, key)
-    if (!row) throw new Error(`LPC rows have no "${key}" row`)
-    return row
-}
-
 /**
- * Timing of an LPC creature from the rows it plays (the default rows, or a class's own rows such as
- * the spellcasters'). Without a casting row (the default LPC creatures never play one) the new casting
- * loop keeps the standard SVG cycle.
+ * Timing of an LPC sheet. LPC sheets have no casting row (those creatures never play one), so the
+ * new casting loop keeps the standard SVG cycle; every other action keeps the LPC timing. A class
+ * that attacks with other rows (`attacks`, e.g. the shooting row) keeps the impact of those rows.
  */
-export function lpcTimingReference(rows: readonly LpcAnimationRow[]): ClipTimingReference {
-    const casting = lpcAnimationRow(rows, "casting")
+export function lpcTimingReference(attacks?: LpcAttackRows): ClipTimingReference {
     return {
         cycles: {
-            idle: lpcRowCycleSeconds(requiredRow(rows, "idle")),
-            walking: lpcRowCycleSeconds(requiredRow(rows, "walking")),
-            casting: casting ? lpcRowCycleSeconds(casting) : svgSpritesheetCycleSeconds("casting"),
+            idle: lpcSpritesheetCycleSeconds("idle"),
+            walking: lpcSpritesheetCycleSeconds("walking"),
+            casting: svgSpritesheetCycleSeconds("casting"),
         },
         impactFractions: {
-            attacking1: lpcRowImpactFraction(requiredRow(rows, "attacking1")),
-            attacking2: lpcRowImpactFraction(requiredRow(rows, "attacking2")),
+            attacking1: attacks ? lpcAttackRowImpactFraction(attacks.attacking1) : lpcSpritesheetImpactFraction("attacking1"),
+            attacking2: attacks ? lpcAttackRowImpactFraction(attacks.attacking2) : lpcSpritesheetImpactFraction("attacking2"),
         },
     }
 }
 
-/** The default LPC rows: every action keeps the LPC timing, casting keeps the standard SVG cycle. */
-export const LPC_TIMING_REFERENCE: ClipTimingReference = lpcTimingReference(LPC_DEFAULT_ROWS)
+export const LPC_TIMING_REFERENCE: ClipTimingReference = lpcTimingReference()
 
 export const TIMING_REFERENCES: Readonly<Record<LegacyLayout, ClipTimingReference>> = {
     svg: SVG_TIMING_REFERENCE,
@@ -80,10 +71,10 @@ export interface LegacyPage {
 
 /**
  * Texture page the legacy visual loads. An SVG is rasterized at its 576x1280 size; an LPC PNG is
- * loaded whole (its real size, empty rows included), so the caller passes its measured size, and
- * the rows its class plays (the default LPC rows unless given).
+ * loaded whole (its real size, empty rows included), so the caller passes its measured size, and the
+ * attack rows its class plays when they are not the default ones (a row played by both attacks counts once).
  */
-export function legacyPage(layout: LegacyLayout, measured?: { width: number; height: number }, rows: readonly LpcAnimationRow[] = LPC_DEFAULT_ROWS): LegacyPage {
+export function legacyPage(layout: LegacyLayout, measured?: { width: number; height: number }, attacks?: LpcAttackRows): LegacyPage {
     if (layout === "svg") {
         return {
             width: SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW * SVG_SPRITESHEET_FRAME_SIZE,
@@ -95,9 +86,23 @@ export function legacyPage(layout: LegacyLayout, measured?: { width: number; hei
     if (measured.width !== LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW * LPC_SPRITESHEET_FRAME_SIZE) {
         throw new Error(`LPC sheet must be ${LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW} frames wide, got ${measured.width}px`)
     }
+    const loops = lpcSpritesheetAnimation("idle").usedFramesPerRow + lpcSpritesheetAnimation("walking").usedFramesPerRow
+    const attackRows = attacks
+        ? [...new Map(Object.values(attacks).map((row) => [row.startingFrame, row.usedFramesPerRow])).values()]
+        : [lpcSpritesheetAnimation("attacking1").usedFramesPerRow, lpcSpritesheetAnimation("attacking2").usedFramesPerRow]
     return {
         width: measured.width,
         height: measured.height,
-        playedFrames: lpcRowsPlayedFrames(rows),
+        playedFrames: (loops + attackRows.reduce((sum, frames) => sum + frames, 0)) * 4,
     }
+}
+
+/**
+ * Megumin (GRI-50): both atlas attacks land where her single LPC spellcast attack lands, and the
+ * casting loop keeps the cycle of the shoot row of her sheet (her class never plays it, but the
+ * atlas loop mirrors the length it always had).
+ */
+export const LPC_SPELLCASTER_TIMING_REFERENCE: ClipTimingReference = {
+    ...lpcTimingReference(LPC_SPELLCASTER_ATTACK_ROWS),
+    cycles: { ...lpcTimingReference().cycles, casting: lpcRowCycleSeconds(LPC_SPELLCASTER_CASTING) },
 }

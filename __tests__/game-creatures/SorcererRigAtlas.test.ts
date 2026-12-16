@@ -29,7 +29,8 @@ import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureV
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
 import type { RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
-import { LPC_SPELLCASTER_ROWS, LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from "../../src/game/creature/visual/LpcSpritesheetLayout"
+import { LPC_SPELLCASTER_ANIMATIONS } from "../../src/game/creature/visual/LpcSpellcasterLayout"
+import { LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { createCreatureScene } from "../support/creatureWorld"
 import { SorcererTrait } from "../../src/game/systems/Traits/SorcererTrait"
 
@@ -294,7 +295,7 @@ it("falls back to the LPC sheet and the legacy portrait once her migration entry
     const { scene, anims } = freshScene()
     const jadis = Registry.create("jadis", scene, "unmigrated-jadis")
     expect(jadis.name).toBe("jadis")
-    const shoot = LPC_SPELLCASTER_ROWS.find((row) => row.key === "casting")!
+    const shoot = LPC_SPELLCASTER_ANIMATIONS.casting
     expect(anims.get(creatureAnimationKey("jadis", "casting", "up")).frames.map((frame) => frame.textureFrame)[0]).toBe(shoot.startingFrame)
     expect(migration.characterPortraitPath("jadis", new Set())).toBe(migration.legacyPortraitPath("jadis"))
     expect(migration.characterPortraitPath("jadis", new Set(["jadis"]))).toBe(migration.legacyPortraitPath("jadis"))
@@ -335,12 +336,14 @@ it("uses Jadis's spellcast and shoot rows on the LPC sheet after reversal", () =
     CreatureVisualRegistry.register("jadis", migratedCreatureVisual("jadis", new Set(["jadis"])))
     const { scene, anims } = createCreatureScene()
     const jadis = CharacterRegistry.create("jadis", scene, "legacy-jadis")
-    for (const row of LPC_SPELLCASTER_ROWS) {
+    const { attacking, casting } = LPC_SPELLCASTER_ANIMATIONS
+    const rows = [{ key: "attacking1", ...attacking }, { key: "attacking2", ...attacking }, { key: "casting", ...casting }] as const
+    for (const row of rows) {
         for (const [column, direction] of (["up", "left", "down", "right"] as const).entries()) {
             const start = row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
             const animation = anims.get(creatureAnimationKey("jadis", row.key, direction))
             expect(animation.frames.map((frame) => frame.textureFrame)).toEqual(Array.from({ length: row.usedFramesPerRow }, (_, index) => start + index))
         }
-        if (row.impactFrame !== undefined) expect(jadis.getAttackAnimationImpactFrame(row.key)).toBe(row.impactFrame)
+        if ("impactFrame" in row) expect(jadis.getAttackAnimationImpactFrame(row.key)).toBe(row.impactFrame)
     }
 })

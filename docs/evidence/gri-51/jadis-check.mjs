@@ -66,7 +66,8 @@ async function previewChecks() {
             assert.equal(labels, impacts.length)
             if (name === "jadis") {
                 const atlas = await (await page.request.get(new URL("/assets/spritesheets/characters/jadis-rig.json", base).href)).json()
-                for (const row of atlas.meta.legacy.animations) {
+                for (const key of ["attacking1", "attacking2"]) {
+                    const row = { key, ...atlas.meta.legacy.attacks[key] }
                     for (const [column, direction] of ["up", "left", "down", "right"].entries()) {
                         const clip = rows.find(({ key }) => key.includes("legacy") && key.endsWith(`-${row.key}-${direction}`))
                         assert.deepEqual(clip.frames, Array.from({ length: row.usedFramesPerRow }, (_, index) => row.startingFrame + column * 13 + index))

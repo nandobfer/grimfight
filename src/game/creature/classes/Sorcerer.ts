@@ -4,7 +4,7 @@ import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
-import { LPC_SPELLCASTER_ROWS } from "../visual/LpcSpritesheetLayout"
+import { LPC_SPELLCASTER_ANIMATIONS } from "../visual/LpcSpellcasterLayout"
 
 export class Sorcerer extends Character {
     static override readonly profile: CreatureProfileOverrides = {
@@ -37,11 +37,12 @@ export class Sorcerer extends Character {
      * the spellcast row and the channel plays the shoot row.
      */
     override extractAttackingAnimation() {
-        for (const row of LPC_SPELLCASTER_ROWS) {
-            if (row.key === "idle" || row.key === "walking") continue
-            this.extractAnimationsFromSpritesheet(row.key, row.startingFrame, row.usedFramesPerRow)
-            if (row.impactFrame !== undefined) this.setAttackAnimationImpactFrame(row.key, row.impactFrame)
+        const { attacking, casting } = LPC_SPELLCASTER_ANIMATIONS
+        for (const key of ["attacking1", "attacking2"] as const) {
+            this.extractAnimationsFromSpritesheet(key, attacking.startingFrame, attacking.usedFramesPerRow)
+            this.setAttackAnimationImpactFrame(key, attacking.impactFrame)
         }
+        this.extractAnimationsFromSpritesheet("casting", casting.startingFrame, casting.usedFramesPerRow)
     }
 
     override landAttack() {
