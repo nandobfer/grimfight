@@ -59,9 +59,19 @@ stepping moves the paused animations, and realigning puts every sprite back on f
 
 - `preview-chichi-1x.webp` (real scale), `preview-chichi-2x.webp` and
   `preview-chichi-impact.webp` (2x, on the impact);
-- `preview-pilotos-1x.webp` and `preview-pilotos-stepped.webp`. With ten atlases the pilots view is
-  captured at 1x and 2x only: at 4x its canvas passes the framebuffer size of the headless software
-  renderer (SwiftShader), which fails with "Incomplete Attachment".
+- `preview-pilotos-1x.webp` (real scale, the ten atlases in the four directions),
+  `preview-pilotos-stepped.webp` and `preview-pilotos-impact.webp` (2x). With ten atlases the
+  pilots view is captured at 1x and 2x only: at 4x its canvas passes the framebuffer size of the
+  headless software renderer (SwiftShader), which fails with "Incomplete Attachment".
+
+**Whole canvas in every capture.** A compare canvas wider or taller than its scroll container is
+only painted where it is visible: a plain screenshot of the 1x pilots canvas (3232 px wide) stopped
+at about x = 1845, before the `down` and `right` directions. `chichi-check.mjs` (`captureCanvas`)
+now scrolls the preview over the canvas and captures each visible region as a part, with its
+canvas offset, and fails if any canvas pixel is left out of every part.
+`stitch-captures.mjs` joins the parts into the committed images and measures where the drawn
+content ends (`chichi-check.json` → `preview.stitched`): the last column of the canvas in every
+capture (1x pilots: 3231 of 3232 px; 2x pilots: 5791 of 5792 px).
 
 **Artistic reading at game size (1x and 2x):**
 
@@ -266,6 +276,7 @@ pnpm atlas:creatures --check
 pnpm test
 docker run --rm --ipc=host -v <checkout>:/work -v <dir with node_modules/playwright 1.65.1>:/pw -v <out>:/out \
   mcr.microsoft.com/playwright:v1.65.1-noble sh /work/docs/evidence/gri-65/run-in-docker.sh
+node docs/evidence/gri-65/stitch-captures.mjs <out> docs/evidence/gri-65   # preview captures in parts -> .webp
 # GF_ONLY=preview|load|battle|cost runs one section; GF_COST_SECONDS sets the cost window (default 20,
 # 150 for this evidence: docker run -e GF_COST_SECONDS=150 ...)
 ```

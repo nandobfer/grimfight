@@ -133,6 +133,88 @@ async function waitGame(page) {
 // ---------------------------------------------------------------------------------------------
 // 1. Preview
 // ---------------------------------------------------------------------------------------------
+/**
+ * Captures the whole compare canvas. A canvas larger than what its scroll container shows is only
+ * painted where it is visible, so it is captured in parts: the container (and the page) is scrolled
+ * over the canvas and each visible region is saved as `<name>-part<n>.png` with its canvas offset.
+ * The parts must cover every canvas pixel; `docs/evidence/gri-65` stitches them into `<name>.webp`.
+ */
+async function captureCanvas(page, name) {
+    const canvas = page.locator("canvas").first()
+    const size = await canvas.evaluate((element) => ({ width: element.width, height: element.height }))
+    const parts = []
+    const covered = []
+    for (let y = 0; y < size.height; ) {
+        for (let x = 0; x < size.width; ) {
+            const region = await canvas.evaluate((element, { x, y }) => {
+                // Clipping ancestors (overflow other than visible) and the scrollers among them.
+                const clippers = []
+                for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
+                    const style = getComputedStyle(node)
+                    if (style.overflowX !== "visible" || style.overflowY !== "visible") clippers.push(node)
+                }
+                const page = document.scrollingElement
+                const scrollerX = clippers.find((node) => node.scrollWidth > node.clientWidth) ?? page
+                const scrollerY = clippers.find((node) => node.scrollHeight > node.clientHeight) ?? page
+                const origin = (node) => (node === page ? { left: 0, top: 0 } : node.getBoundingClientRect())
+                // Brings canvas point (x, y) to the top-left of the visible area of each scroller.
+                for (let pass = 0; pass < 2; pass++) {
+                    const rect = element.getBoundingClientRect()
+                    scrollerX.scrollLeft += rect.left + x - origin(scrollerX).left - (scrollerX === page ? 0 : scrollerX.clientLeft)
+                    const after = element.getBoundingClientRect()
+                    scrollerY.scrollTop += after.top + y - origin(scrollerY).top - (scrollerY === page ? 0 : scrollerY.clientTop)
+                }
+                const canvasRect = element.getBoundingClientRect()
+                let left = Math.max(canvasRect.left, 0)
+                let top = Math.max(canvasRect.top, 0)
+                let right = Math.min(canvasRect.right, window.innerWidth)
+                let bottom = Math.min(canvasRect.bottom, window.innerHeight)
+                for (const node of clippers) {
+                    const box = node.getBoundingClientRect()
+                    left = Math.max(left, box.left + node.clientLeft)
+                    top = Math.max(top, box.top + node.clientTop)
+                    right = Math.min(right, box.left + node.clientLeft + node.clientWidth)
+                    bottom = Math.min(bottom, box.top + node.clientTop + node.clientHeight)
+                }
+                // Whole canvas pixels: the offsets are integers and the clip starts on them.
+                const offsetX = Math.max(0, Math.round(left - canvasRect.left))
+                const offsetY = Math.max(0, Math.round(top - canvasRect.top))
+                const clipX = canvasRect.left + offsetX
+                const clipY = canvasRect.top + offsetY
+                return {
+                    clip: { x: clipX, y: clipY, width: Math.floor(right - clipX), height: Math.floor(bottom - clipY) },
+                    offset: { x: offsetX, y: offsetY },
+                }
+            }, { x, y })
+            await sleep(400)
+            const file = `${name}-part${parts.length + 1}.png`
+            await page.screenshot({ path: join(OUT, file), clip: region.clip, timeout: 120000 })
+            const part = { file, x: region.offset.x, y: region.offset.y, width: Math.round(region.clip.width), height: Math.round(region.clip.height) }
+            parts.push(part)
+            covered.push(part)
+            if (part.width <= 0 || part.height <= 0) throw new Error(`capture ${name}: empty region at ${x},${y}`)
+            // The container cannot scroll further: the coverage check reports what was left out.
+            if (part.x + part.width <= x) break
+            x = part.x + part.width
+        }
+        const reached = Math.max(...parts.map((part) => part.y + part.height))
+        if (reached <= y) break
+        y = reached
+    }
+    await canvas.evaluate((element) => {
+        for (let node = element.parentElement; node; node = node.parentElement) {
+            node.scrollLeft = 0
+            node.scrollTop = 0
+        }
+        window.scrollTo(0, 0)
+    })
+    // Every canvas pixel lies in some part.
+    const uncovered = []
+    for (let y = 0; y < size.height; y += 4) for (let x = 0; x < size.width; x += 4) if (!covered.some((part) => x >= part.x && x < part.x + part.width && y >= part.y && y < part.y + part.height)) uncovered.push(`${x},${y}`)
+    if (uncovered.length) problems.push(`capture ${name}: ${uncovered.length} sampled canvas points outside every part (first ${uncovered[0]})`)
+    return { name, canvas: size, parts, covered: uncovered.length === 0 }
+}
+
 async function previewChecks() {
     const page = await openPage(previewContext)
     const result = {}
@@ -171,9 +253,7 @@ async function previewChecks() {
             await page.getByRole("button", { name: zoom, exact: true }).click()
             await activeScene()
             await sleep(1000)
-            const file = `preview-${view}-${zoom.split(" ")[0]}.png`
-            await page.locator("canvas").first().screenshot({ path: join(OUT, file), timeout: 120000 })
-            shots.push(file)
+            shots.push(await captureCanvas(page, `preview-${view}-${zoom.split(" ")[0]}`))
         }
         await page.getByRole("button", { name: "2x", exact: true }).click()
         await activeScene()
@@ -189,8 +269,7 @@ async function previewChecks() {
         for (let step = 0; step < 6; step++) {
             stepped.push((await sprites()).filter((sprite) => sprite.key?.endsWith("-attacking1-down")).map((sprite) => `${sprite.frame}/${sprite.total}`))
             if (step === 3) {
-                await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-stepped.png`), timeout: 120000 })
-                shots.push(`preview-${view}-stepped.png`)
+                shots.push(await captureCanvas(page, `preview-${view}-stepped`))
             }
             await page.getByRole("button", { name: "Próximo quadro" }).click()
             await sleep(120)
@@ -206,8 +285,7 @@ async function previewChecks() {
         const attackSprites = (await sprites()).filter((sprite) => /-attacking[12]-/.test(sprite.key ?? "")).length
         const onImpact = await impactLabels()
         if (onImpact !== attackSprites) problems.push(`preview ${view}: ${onImpact} of ${attackSprites} attack sprites on their impact frame`)
-        await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-impact.png`), timeout: 120000 })
-        shots.push(`preview-${view}-impact.png`)
+        shots.push(await captureCanvas(page, `preview-${view}-impact`))
 
         result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}` }
         if (view === "pilotos") {
