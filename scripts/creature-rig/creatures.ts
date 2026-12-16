@@ -7,11 +7,13 @@ import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creature
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
 import { ARTHAS_POSES, ARTHAS_RIG, ARTHAS_SKIN } from "../../assets-src/creatures/arthas/arthas.skin.ts"
 import { LALATINA_POSES, LALATINA_RIG, LALATINA_SKIN } from "../../assets-src/creatures/lalatina/lalatina.skin.ts"
+import { MAXIMUS_POSES, MAXIMUS_RIG, MAXIMUS_SKIN } from "../../assets-src/creatures/maximus/maximus.skin.ts"
+import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
 import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
-import { legacyAttackTimingReference, TIMING_REFERENCES } from "./reference.ts"
+import { legacyAttackTimingReference, TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
 import type { Point, PoseLibrary, RigAction, RigDef, SkinDef } from "./types.ts"
 
 /** Output directory and legacy layout mapping used by `rigAtlasPaths`. */
@@ -54,16 +56,26 @@ const INITIAL_FRAME = "idle_down_0"
 
 type EntryPaths = Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing" | "legacyAttack">
 
-/** Output and legacy paths of a character atlas (`characters/<name>.{png,json}` next to `<name>.svg`). */
-function characterPaths(name: string): EntryPaths {
-    const paths = rigAtlasPaths({ name, kind: "character", legacy: "svg" })
+/** Atlas and legacy paths from `rigAtlasPaths`, the same function the game loads them with. */
+function migrationPaths(name: string, kind: CreatureRigKind, layout: LegacyLayout): Omit<EntryPaths, "portraitPath"> {
+    const paths = rigAtlasPaths({ name, kind, legacy: layout })
     return {
         texturePath: paths.texturePath,
         atlasPath: paths.atlasPath,
+        legacy: { path: paths.legacyPath, layout },
+        timing: TIMING_REFERENCES[layout],
+    }
+}
+
+/**
+ * Paths of a character atlas: `characters/<name>.{png,json}` next to a legacy `<name>.svg`, or
+ * `characters/<name>-rig.{png,json}` next to a legacy LPC `<name>.png` (never overwritten).
+ */
+function characterPaths(name: string, layout: LegacyLayout = "svg"): EntryPaths {
+    return {
+        ...migrationPaths(name, "character", layout),
         // Same path the game resolves; the legacy `portraits/<name>.webp` stays for the reversal.
         portraitPath: rigPortraitPath(name),
-        legacy: { path: paths.legacyPath, layout: "svg" },
-        timing: TIMING_REFERENCES.svg,
     }
 }
 
@@ -74,19 +86,17 @@ function atlasLegacyAttack(sheet: LegacyAttackSheet): NonNullable<AtlasLegacyVis
 }
 
 /**
- * Output and legacy paths of an LPC character atlas. The legacy sheet is `characters/<name>.png`,
- * so the atlas is `<name>-rig.{png,json}` and the old sheet stays available for reversal. A class
- * that attacks from a larger sheet of its own keeps that sheet's impact moment in both attacks.
+ * Paths of an LPC character atlas whose class attacks from a larger sheet of its own (GRI-57
+ * pattern): the same paths as `characterPaths(name, "lpc")`, with that sheet in `meta.legacy.attack`
+ * and its impact moment kept by both attacks.
  */
-function lpcCharacterPaths(name: string, attack?: LegacyAttackSheet): EntryPaths {
-    const paths = rigAtlasPaths({ name, kind: "character", legacy: "lpc" })
+function lpcCharacterPaths(name: string, attack: LegacyAttackSheet): EntryPaths {
+    const paths = characterPaths(name, "lpc")
     return {
-        texturePath: paths.texturePath,
-        atlasPath: paths.atlasPath,
-        portraitPath: rigPortraitPath(name),
-        legacy: { path: paths.legacyPath, layout: "lpc", ...(attack ? { attack: atlasLegacyAttack(attack) } : {}) },
-        timing: attack ? legacyAttackTimingReference(TIMING_REFERENCES.lpc, attack) : TIMING_REFERENCES.lpc,
-        ...(attack ? { legacyAttack: attack } : {}),
+        ...paths,
+        legacy: { ...paths.legacy, attack: atlasLegacyAttack(attack) },
+        timing: legacyAttackTimingReference(TIMING_REFERENCES.lpc, attack),
+        legacyAttack: attack,
     }
 }
 
@@ -94,14 +104,8 @@ function lpcCharacterPaths(name: string, attack?: LegacyAttackSheet): EntryPaths
  * Output and legacy paths of a monster atlas. Legacy monsters are LPC PNGs named `<name>.png`, so
  * the atlas is written as `<name>-rig.{png,json}` and the old sheet stays available for reversal.
  */
-function monsterPaths(name: string): EntryPaths {
-    const paths = rigAtlasPaths({ name, kind: "monster", legacy: "lpc" })
-    return {
-        texturePath: paths.texturePath,
-        atlasPath: paths.atlasPath,
-        legacy: { path: paths.legacyPath, layout: "lpc" },
-        timing: TIMING_REFERENCES.lpc,
-    }
+function monsterPaths(name: string): Omit<EntryPaths, "portraitPath"> {
+    return migrationPaths(name, "monster", "lpc")
 }
 
 /** Margin of the attack overflow: the drawing area is the frame plus one frame around it (192x192). */
@@ -183,5 +187,29 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         initialFrame: INITIAL_FRAME,
         // Her golden sword trails reach well past the creature, as the legacy 192x192 attack sheet did.
         drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW },
+    },
+    {
+        name: "maximus",
+        kind: "character",
+        rig: MAXIMUS_RIG,
+        skin: MAXIMUS_SKIN,
+        poses: MAXIMUS_POSES,
+        skinDir: "assets-src/creatures/maximus",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("maximus", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "mordred",
+        kind: "character",
+        rig: MORDRED_RIG,
+        skin: MORDRED_SKIN,
+        poses: MORDRED_POSES,
+        skinDir: "assets-src/creatures/mordred",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("mordred", "lpc"),
+        initialFrame: INITIAL_FRAME,
     },
 ]

@@ -47,7 +47,7 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
      * the Arcade body is sized from the frame the sprite is created with.
      */
     static character(name: string, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
-        return this.migrated({ name, kind: "character", legacy: "svg" }, initialFrame)
+        return this.fromMigration({ name, kind: "character", legacy: "svg" }, initialFrame)
     }
 
     /**
@@ -55,13 +55,21 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
      * `monsters/<name>-rig.{png,json}` and the old sheet stays loadable for the reversal.
      */
     static monster(name: string, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
-        return this.migrated({ name, kind: "monster", legacy: "lpc" }, initialFrame)
+        return this.fromMigration({ name, kind: "monster", legacy: "lpc" }, initialFrame)
     }
 
-    /** Atlas of a creature listed in `RIG_ATLAS_MIGRATIONS`, at the paths the exporter writes (`rigAtlasPaths`). */
-    static migrated(migration: RigAtlasMigration, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
+    /**
+     * Rig atlas of a creature in `RIG_ATLAS_MIGRATIONS`, at the paths the exporter wrote
+     * (`rigAtlasPaths`), keyed by the creature name like its legacy visual.
+     */
+    static fromMigration(migration: RigAtlasMigration, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
         const paths = rigAtlasPaths(migration)
-        return new JsonAtlasCreatureVisualDefinition({ textureKey: migration.name, texturePath: paths.texturePath, atlasPath: paths.atlasPath, initialFrame })
+        return new JsonAtlasCreatureVisualDefinition({
+            textureKey: migration.name,
+            texturePath: paths.texturePath,
+            atlasPath: paths.atlasPath,
+            initialFrame,
+        })
     }
 
     override preload(scene: Phaser.Scene): void {

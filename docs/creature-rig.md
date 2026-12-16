@@ -4,20 +4,21 @@ Creatures can be animated offline with a reusable 2D rig and exported to a PNG +
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
 skeleton is computed during combat. The three pilots are Dranho (light caster), Iago (melee
 swordsman) and the zombie (heavy monster, replacing an LPC sheet). The skeleton (GRI-38) is the
-first creature migrated after the pilots, and the base of the skeleton family. Arthas (GRI-57) is
-the first LPC character migration and the first rig with an attack that paints beyond its logical
-frame; Lalatina (GRI-66) follows the same pattern.
+first creature migrated after the pilots, and the base of the skeleton family. Maximus (GRI-48) is
+the first playable character to replace an LPC sheet; his guard keeps the shield and sword in idle.
+Arthas (GRI-57) is the first rig with an attack that paints beyond its logical frame; Lalatina
+(GRI-66) follows the same pattern.
 
 | Item | Path |
 | --- | --- |
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton, arthas, lalatina) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton, arthas, lalatina, maximus, mordred) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
 | Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,arthas-rig,lalatina-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,arthas,lalatina}-rig.webp` (GRI-87) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,arthas-rig,lalatina-rig,maximus-rig,mordred-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,arthas,lalatina,maximus,mordred}-rig.webp` (GRI-87) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
 | Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`) |
 
@@ -245,13 +246,15 @@ swing into 64x64, do not export a single `attacking` action and do not invent an
 
 ## Character and monster atlases
 
-| Kind | Atlas (written by the exporter) | Legacy visual (kept for the reversal) | Game factory |
-| --- | --- | --- | --- |
-| SVG character | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.migrated` |
-| LPC character | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` (+ separate attack sheet when used) | `JsonAtlasCreatureVisualDefinition.migrated` |
-| Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.migrated` |
+| Kind and legacy layout | Atlas (written by the exporter) | Legacy visual (kept for the reversal) |
+| --- | --- | --- |
+| Character, SVG | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` |
+| Character, LPC | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` (+ separate attack sheet when used) |
+| Monster, LPC | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` |
 
-The texture key is always the creature name, so the atlas and the legacy visual are
+The exporter and `JsonAtlasCreatureVisualDefinition.fromMigration` resolve the paths through
+`rigAtlasPaths`. The preview uses `meta.creature` to group the atlas under the creature's name,
+and `meta.legacy` to find the original sheet. The texture key is always the creature name, so the atlas and the legacy visual are
 interchangeable. Only one of them is registered per page load.
 
 ## Adding the next creature (gradual migration)
@@ -263,7 +266,7 @@ interchangeable. Only one of them is registered per page load.
    per view, the outline, the palette, the poses and the clips. Reuse the generic poses and clips
    with a style, or write your own with the same timing rules.
 3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`, with
-   `characterPaths`, `lpcCharacterPaths` or `monsterPaths` (all use `rigAtlasPaths`). If the
+   `characterPaths(name, layout)` (`"svg"` or `"lpc"`) or `monsterPaths(name)` (LPC). If the
    legacy class attacks from its own sheet larger than 64x64, follow "Standard for legacy attack
    sheets larger than the frame" (`LegacyAttackSheets`, `lpcCharacterPaths(name, sheet)`,
    `drawMargins` and the `legacyAttackSheet` getter on the class).
@@ -272,7 +275,7 @@ interchangeable. Only one of them is registered per page load.
    `pnpm atlas:creatures --check`.
 5. Add `{ name, kind, legacy }` to `RIG_ATLAS_MIGRATIONS` in
    `src/game/creature/visual/CreatureVisualMigration.ts`. Register the creature with
-   `migratedCreatureVisual("<name>")` in `CharacterRegistry` or `MonsterRegistry`.
+   `migratedCreatureVisual("<name>")` in `CharacterRegistry` or `MonsterRegistry` (or `rigAtlasVisualOrDefault("<name>")`, so that removing the entry reverts it for good).
 6. Compare it in `/preview/creature-<name>` (legacy | atlas) and in `/preview/creature-pilotos`
    (every atlas side by side). Then run `pnpm test`.
 7. Characters only: export the portrait from the same rig and review it at the UI sizes (see
