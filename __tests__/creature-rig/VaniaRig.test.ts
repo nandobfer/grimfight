@@ -4,10 +4,14 @@ import { VANIA_POSES, VANIA_RIG, VANIA_SKIN } from "../../assets-src/creatures/v
 import { clipImpactFraction, clipProblems, expandClip, RIG_DIRECTIONS } from "../../scripts/creature-rig/clips"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
 import { legacyPage, LPC_TIMING_REFERENCE, lpcAttackRowTimingReference } from "../../scripts/creature-rig/reference"
-import { rootContact } from "../../scripts/creature-rig/skeleton"
+import { apply, mirrorPoint, rootContact, solveSkeleton, viewForDirection } from "../../scripts/creature-rig/skeleton"
+import { VANIA_ATLAS_MUZZLE, type VaniaAttack } from "../../src/game/creature/classes/VaniaCrossbow"
 import { LPC_SPRITESHEET_ANIMATIONS, lpcAttackRowImpactFraction, lpcSpritesheetAnimation, VANIA_ATTACK_ROW } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 
 // GRI-58: Vania's rig clips keep the timing of the class contract, not the default LPC attacks.
+
+/** The prod of the crossbow (where the string snaps), in the weapon bone's space: `va-crossbow` in parts/defs.svg. */
+const VANIA_CROSSBOW_PROD = { x: 0, y: 9 }
 
 const entry = CREATURE_RIGS.find((rig) => rig.name === "vania")!
 
@@ -28,6 +32,9 @@ describe("Vania rig entry and clips", () => {
         expect(clipProblems(VANIA_SKIN.clips, VANIA_POSES, entry.timing)).toEqual([])
         for (const clip of VANIA_SKIN.clips.filter((candidate) => candidate.action.startsWith("attacking"))) {
             expect(clipImpactFraction(expandClip(clip))).toBeCloseTo(lpcAttackRowImpactFraction(VANIA_ATTACK_ROW), 9)
+            // Frame for frame with the legacy row: the preview steps both sides in phase, impact on the same step.
+            expect(expandClip(clip).sequence, clip.action).toHaveLength(VANIA_ATTACK_ROW.usedFramesPerRow)
+            expect(expandClip(clip).impactFrame, clip.action).toBe(VANIA_ATTACK_ROW.impactFrame)
         }
     })
 
@@ -44,6 +51,22 @@ describe("Vania rig entry and clips", () => {
             const before = expanded.sequence.slice(0, expanded.impactFrame! - 1)
             expect(before.length, clip.action).toBeGreaterThanOrEqual(2)
             expect(expanded.sequence.slice(expanded.impactFrame! - 1).some((pose) => pose !== impactPose), clip.action).toBe(true)
+        }
+    })
+
+    it("launches the bolt from the crossbow the atlas draws on each impact frame (the game's table matches the rig)", () => {
+        for (const clip of VANIA_SKIN.clips.filter((candidate): candidate is typeof candidate & { action: VaniaAttack } => candidate.action.startsWith("attacking"))) {
+            const expanded = expandClip(clip)
+            const pose = VANIA_POSES[expanded.poses[expanded.sequence[expanded.impactFrame! - 1]]]
+            for (const direction of RIG_DIRECTIONS) {
+                const { view, mirrored } = viewForDirection(direction)
+                const prod = apply(solveSkeleton(VANIA_RIG, pose, view).get("weapon")!, VANIA_CROSSBOW_PROD)
+                const point = mirrored ? mirrorPoint(prod, VANIA_RIG.frameSize) : prod
+                const origin = { x: VANIA_RIG.frameSize * entry.origin.x, y: VANIA_RIG.frameSize * entry.origin.y }
+                const offset = VANIA_ATLAS_MUZZLE[clip.action][direction]
+                expect(Math.abs(origin.x + offset.x - point.x), `${clip.action} ${direction} x`).toBeLessThanOrEqual(0.5)
+                expect(Math.abs(origin.y + offset.y - point.y), `${clip.action} ${direction} y`).toBeLessThanOrEqual(0.5)
+            }
         }
     })
 

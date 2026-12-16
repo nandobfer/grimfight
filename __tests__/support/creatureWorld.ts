@@ -10,7 +10,7 @@ import { permissive } from "./phaserRuntimeStub"
  * would: a migrated creature from the path the game loads (`rigAtlasPaths`), any other atlas from
  * `characters/<name>.json` or, for monsters, `monsters/<name>-rig.json`.
  */
-function committedAtlasJson(key: unknown): unknown {
+export function committedAtlasJson(key: unknown): unknown {
     const match = /^(.+)-atlas-data$/.exec(String(key))
     if (!match) return undefined
     const migration = rigAtlasMigration(match[1])

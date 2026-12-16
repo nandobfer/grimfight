@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of the skeleton family, sampled from skeleton.png: cream bone with white highlights,
+       rosy-beige mid tones, violet-grey shading and dark hollows. Light from the upper left. -->
+  <radialGradient id="sk-skull" cx="35%" cy="28%" r="80%">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.45" stop-color="#e5e6c7" />
+    <stop offset="0.85" stop-color="#c4b59f" />
+    <stop offset="1" stop-color="#b19998" />
+  </radialGradient>
+  <linearGradient id="sk-bone" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.45" stop-color="#e5e6c7" />
+    <stop offset="1" stop-color="#b19998" />
+  </linearGradient>
+  <linearGradient id="sk-bone-far" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#c4b59f" />
+    <stop offset="1" stop-color="#726b7e" />
+  </linearGradient>
+  <linearGradient id="sk-hollow" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4d4a5d" />
+    <stop offset="1" stop-color="#3d3748" />
+  </linearGradient>
+  <radialGradient id="sk-dust" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#e5e6c7" stop-opacity="0" />
+    <stop offset="0.6" stop-color="#c4b59f" stop-opacity="0.22" />
+    <stop offset="0.86" stop-color="#e5e6c7" stop-opacity="0.55" />
+    <stop offset="1" stop-color="#726b7e" stop-opacity="0" />
+  </radialGradient>
+  <radialGradient id="sk-flash" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.95" />
+    <stop offset="0.45" stop-color="#e5e6c7" stop-opacity="0.7" />
+    <stop offset="1" stop-color="#726b7e" stop-opacity="0" />
+  </radialGradient>
+
+  <g id="sk-flake">
+    <rect x="-1.2" y="-0.45" width="2.4" height="0.9" rx="0.45" fill="#e5e6c7" />
+  </g>
+</svg>

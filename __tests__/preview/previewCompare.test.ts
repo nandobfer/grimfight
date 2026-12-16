@@ -333,6 +333,26 @@ describe("an LPC class attacking on a row of its own (GRI-58, Vania)", () => {
         expect(legacyImpactFrame("attacking1", "svg", VANIA_ATTACK_ROW)).toBe(SVG_SPRITESHEET_IMPACT_FRAMES.attacking1)
     })
 
+    it("steps both attacks in phase with the legacy row, from the start to the impact on the same click", () => {
+        const vania = JSON.parse(readFileSync(join(process.cwd(), "public/assets/spritesheets/characters/vania-rig.json"), "utf8")) as JsonAtlasData & { animations: Record<string, string[]> }
+        const atlasImpacts = getJsonAtlasImpactFrames(vania)
+        for (const action of ["attacking1", "attacking2"] as const) {
+            for (const [column, direction] of ["up", "left", "down", "right"].entries()) {
+                const legacyFrames = legacyAnimationFrames("lpc", action, column, VANIA_ATTACK_ROW)!
+                const legacy = new FakeAnims(Array.from({ length: legacyFrames.frameCount }, (_, index) => `lpc-${legacyFrames.start + index}`))
+                const rig = new FakeAnims(vania.animations[`${action}_${direction}`])
+                for (const anims of [legacy, rig]) selectAnimationFrame(anims, alignedFrameNumber("start", undefined))
+                for (let step = 1; step < legacyFrames.impactFrame!; step++) {
+                    for (const anims of [legacy, rig]) stepAnimationFrame(anims, 1)
+                    // Same position on every click, not only once both reach the impact.
+                    expect(rig.currentFrame.index, `${action} ${direction} step ${step}`).toBe(legacy.currentFrame.index)
+                }
+                expect(legacy.currentFrame.index).toBe(legacyFrames.impactFrame)
+                expect(rig.currentFrame.index, `${action} ${direction}`).toBe(atlasImpacts.get(action))
+            }
+        }
+    })
+
     it("passes the row from the manifest to the legacy column of the comparison", () => {
         const vania: PreviewAsset = {
             type: "creature",

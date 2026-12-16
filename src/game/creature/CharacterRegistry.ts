@@ -47,8 +47,7 @@ import { Edno } from "./classes/Edno"
 import type { CreatureVisualDefinition } from "./visual/CreatureVisualDefinition"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./visual/SpritesheetCreatureVisualDefinition"
-import { migratedCreatureVisual } from "./visual/migratedCreatureVisual"
-import { rigAtlasMigration } from "./visual/CreatureVisualMigration"
+import { migratedCreatureVisual, rigAtlasVisualOrDefault } from "./visual/migratedCreatureVisual"
 
 // Create a character registry
 export class CharacterRegistry {
@@ -126,7 +125,7 @@ CharacterRegistry.register("helyna", Helyna)
 CharacterRegistry.register("arthas", Arthas)
 // Rig atlas (GRI-58), or the legacy LPC sheet per the debug menu choice; without its entry in
 // `RIG_ATLAS_MIGRATIONS` Vania is back on the LPC sheet for good.
-CharacterRegistry.register("vania", Vania, rigAtlasMigration("vania") ? migratedCreatureVisual("vania") : undefined)
+CharacterRegistry.register("vania", Vania, rigAtlasVisualOrDefault("vania"))
 CharacterRegistry.register("banguela", Banguela)
 CharacterRegistry.register("frank", Frank)
 CharacterRegistry.register("reno", Reno)

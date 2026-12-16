@@ -1,13 +1,14 @@
 # GRI-58 — Vania no atlas do rig 2D, com portrait novo
 
-Branch `feat/gri-58-migrar-vania-para-o-atlas-do-rig-2d-com`, a partir da `main` com a GRI-36 e a GRI-87. O processo está em `docs/creature-rig.md`. Os dados brutos estão em [`vania-check.json`](vania-check.json), gerado por `../gri-36/pilots-check.mjs` no modo `GF_CREATURE=vania` (`run-in-docker.sh`), e no [inventário](../gri-36/inventory.json), gerado por `pnpm atlas:creatures`. O teste de navegador terminou com `ok: true` e nenhum problema.
+Branch `feat/gri-58-migrar-vania-para-o-atlas-do-rig-2d-com`, integrada à `main` atual (GRI-36, GRI-87 e a migração do Skeleton, GRI-38). Os dados, o inventário e as capturas foram gerados de novo sobre essa árvore integrada, com as duas migrações. O processo está em `docs/creature-rig.md`. Os dados brutos estão em [`vania-check.json`](vania-check.json), gerado por `../gri-36/pilots-check.mjs` no modo `GF_CREATURE=vania` (`run-in-docker.sh`), e no [inventário](../gri-36/inventory.json), gerado por `pnpm atlas:creatures`. O teste de navegador terminou com `ok: true` e nenhum problema.
 
 ## O que mudou na infraestrutura
 
-A Vania é o primeiro personagem LPC migrado na `main`. Duas extensões foram necessárias:
+A Vania é o primeiro personagem LPC migrado. Três extensões foram necessárias:
 
-- **Saída própria do atlas.** O legado é `characters/vania.png`, então o atlas é gravado em `characters/vania-rig.{png,json}`. Uma regra única, `rigAtlasPaths(name, kind, legacy)` em `CreatureVisualMigration.ts`, dá o caminho ao exportador (`lpcCharacterPaths`), ao jogo (`JsonAtlasCreatureVisualDefinition.rig`) e ao duplo de cache dos testes. O manifesto da prévia lista o atlas `-rig` sob a criatura de `meta.creature`. Dranho, Iago e Zombie continuam nos mesmos caminhos, e o `--check` confirmou que os arquivos deles não mudaram.
-- **Contrato de ataque da classe.** No legado, a classe tocava um único `attacking`, na linha de estocada (quadro 52, 8 quadros, impacto no 6). Agora ela usa o sorteio padrão entre `attacking1` e `attacking2`. No legado, as duas animações saem da mesma linha (`VANIA_ATTACK_ROW`), com o mesmo impacto. No atlas, os impactos vêm do JSON. A referência de tempo do exportador (`lpcAttackRowTimingReference`) exige que os dois ataques do atlas acertem a 5/8 da animação, a fração dessa linha. O JSON registra a linha em `meta.legacy.attackRow`, que a prévia usa para mostrar o que a classe toca de fato.
+- **Saída própria do atlas.** O legado é `characters/vania.png`, então o atlas é gravado em `characters/vania-rig.{png,json}`. Uma regra única, `rigAtlasPaths(name, kind, legacy)` em `CreatureVisualMigration.ts`, dá o caminho ao exportador (`lpcCharacterPaths`), ao jogo (`JsonAtlasCreatureVisualDefinition.rig`) e ao duplo de cache dos testes. O manifesto da prévia lista o atlas `-rig` sob a criatura de `meta.creature`. Dranho, Iago, Zombie e Skeleton continuam nos mesmos caminhos, e o `--check` confirmou que os arquivos deles não mudaram.
+- **Contrato de ataque da classe.** No legado, a classe tocava um único `attacking`, na linha de estocada (quadro 52, 8 quadros, impacto no 6). Agora ela alterna `attacking1` e `attacking2`. A alternância não usa `Phaser.Math.RND`, o gerador que a run também usa para o loot, então atacar não muda o estado dele, como antes da migração. No legado, as duas animações saem da mesma linha (`VANIA_ATTACK_ROW`), com o mesmo impacto. No atlas, os impactos vêm do JSON. A referência de tempo do exportador (`lpcAttackRowTimingReference`) exige que os dois ataques do atlas acertem a 5/8 da animação, a fração dessa linha. O JSON registra a linha em `meta.legacy.attackRow`, que a prévia usa para mostrar o que a classe toca de fato. Os dois ataques do atlas têm os mesmos 8 ticks da linha, com o impacto no 6º, então a prévia avança os dois lados em fase.
+- **Ponto de saída da seta.** O atlas desenha a besta à altura do ombro, estendida à frente, longe da origem do sprite. A flecha e a luz do Silver Bolt saem da besta do quadro de impacto, em cada ataque e direção. A tabela `VANIA_ATLAS_MUZZLE` (`VaniaCrossbow.ts`) guarda esses pontos, medidos no rig pelo `VaniaRig.test.ts`, que falha se a arte e a tabela divergirem. A trajetória continua mirando o alvo a partir desse ponto, e a colisão segue a mesma. Com a folha LPC, a seta continua saindo da origem, como antes.
 
 ## 1. Prévia e arte
 
@@ -16,10 +17,10 @@ A Vania é o primeiro personagem LPC migrado na `main`. Duas extensões foram ne
 | `/preview/creature-vania` | [1x](preview-vania-1x.webp) | [impacto](preview-vania-impact.webp) |
 | `/preview/creature-pilotos` | [1x](preview-pilotos-1x.webp) | [impacto](preview-pilotos-impact.webp) |
 
-- **Vania:** 16 animações LPC e 20 do atlas. Em "Ir ao impacto", 16 de 16 sprites de ataque pararam no quadro de impacto: o legado em `6/8` e o atlas em `6/8` (`attacking1`) e `11/16` (`attacking2`). As células de ataque do legado foram conferidas contra `meta.legacy.attackRow`: quadros 52 a 59 na direção `up`, mais 13 por direção, parada no quadro 6. A célula de casting do legado mostra "sem animação", como no Zombie. Pausar, avançar quadro e alinhar no início funcionaram.
-- **Pilotos:** os quatro atlas (Dranho, Iago, Vania e Zombie) lado a lado, 80 animações, 32 de 32 sprites de ataque no impacto.
+- **Vania:** 16 animações LPC e 20 do atlas. Em "Ir ao impacto", 16 de 16 sprites de ataque pararam no quadro de impacto, todos em `6/8`. Partindo de "Alinhar no início" e avançando 5 quadros, os 16 sprites dos dois ataques, legado e atlas, chegaram juntos ao impacto `6/8` (`steppedToImpact`). As células de ataque do legado foram conferidas contra `meta.legacy.attackRow`: quadros 52 a 59 na direção `up`, mais 13 por direção, parada no quadro 6. A célula de casting do legado mostra "sem animação", como no Zombie. Pausar, avançar quadro e alinhar no início funcionaram.
+- **Pilotos:** os cinco atlas da árvore integrada (Dranho, Iago, Skeleton, Vania e Zombie) lado a lado, 100 animações e 40 de 40 sprites de ataque no impacto. A contagem esperada vem de `RIG_ATLAS_MIGRATIONS` do checkout em execução, não de uma lista fixa.
 
-**Leitura de arte (1x e 2x).** O rig mantém a identidade de `vania.png`: pele escura, olhos azuis, cabelo branco-prateado com topete alto e rabo de cavalo, roupa de couro preto com cinto e alça marrom-avermelhados, e a besta marrom-avermelhada com seta de prata. A besta fica baixa em repouso e na caminhada. Nos dois ataques ela sobe e a Vania mira, segurando a pose por 4 ticks (de 8) no primeiro tiro e por 10 (de 16) no segundo, que tem a base mais baixa e larga. No impacto a corda estala (clarão na noz), a seta some da besta e a coronha sobe no recuo. Na vista de costas, a besta passa do ombro para continuar legível. O loop de casting (exigido pelo contrato do atlas) é uma recarga: a besta fica em pé diante do peito e a outra mão arma a corda. Nenhum quadro desce da linha dos pés (`PilotAtlases.test.ts`).
+**Leitura de arte (1x e 2x).** O rig mantém a identidade de `vania.png`: pele escura, olhos azuis, cabelo branco-prateado com topete alto e rabo de cavalo, roupa de couro preto com cinto e alça marrom-avermelhados, e a besta marrom-avermelhada com seta de prata. A besta fica baixa em repouso e na caminhada. Nos dois ataques ela sobe e a Vania mira, segurando a mira antes do disparo: dois ticks de mira mais um de firmeza no primeiro tiro; um de mira mais dois de firmeza no segundo, que tem a base mais baixa e larga. Os dois têm 8 ticks. No impacto a corda estala (clarão na noz), a seta some da besta e a coronha sobe no recuo. Na vista de costas, a besta passa do ombro para continuar legível. O loop de casting (exigido pelo contrato do atlas) é uma recarga: a besta fica em pé diante do peito e a outra mão arma a corda. Nenhum quadro desce da linha dos pés (`PilotAtlases.test.ts`).
 
 Limitações conhecidas:
 
@@ -36,24 +37,27 @@ Limitações conhecidas:
 | --- | --- |
 | Textura e quadro inicial | `vania` em `idle_down_0`, página 752×277 |
 | Sprite, origem e corpo | 64×64, origem 0,5, 0,75, corpo Arcade 64×64@0,0 na criação e em todos os quadros do combate |
-| Profundidade | 42 de 42 amostras na profundidade da linha da arena |
+| Profundidade | 33 de 33 amostras na profundidade da linha da arena |
 | Unidades repetidas | 1 textura e 20 definições de animação; mais cópias não acrescentam nenhuma |
-| Ataque controlado (atlas, velocidade 1,35) | `attacking1` e `attacking2` duraram 750 ms (esperado 741 ms). `landAttack` uma vez, no quadro 6/8 e no 11/16 (configurados 6 e 11), aos 467 ms |
-| Silver Bolt no combate (atlas) | 28 disparos, todos no quadro de impacto da animação tocada, nos dois ataques. Cada disparo criou uma flecha na posição da Vania; 8 eram Silver Bolts, sempre o 3º ataque, todos com a luz da seta |
-| Silver Bolt no combate (legado LPC, página 832×3456) | 36 disparos, todos no impacto e na posição da Vania; 11 Silver Bolts, sempre o 3º ataque, todos com luz |
+| Ataque controlado (atlas, velocidade 1,35) | `attacking1` e `attacking2` duraram 750 ms (esperado 741 ms). `landAttack` foi chamado uma vez, no quadro 6/8 (configurado 6), aos 467 ms |
+| Silver Bolt no combate (atlas) | 29 disparos, todos no quadro de impacto da animação tocada, nos dois ataques. As 29 flechas nasceram no ponto da besta, calculado pelo script a partir da tabela, independentemente da classe (por exemplo, `attacking1-left: -21,-17` e `attacking1-up: -9,-18` em relação à origem). Houve 9 Silver Bolts, sempre no 3º ataque, e a luz de cada um nasceu no mesmo ponto |
+| Silver Bolt no combate (legado LPC, página 832×3456) | 40 disparos, todos no impacto e na origem da Vania (`0,0`), como antes; 13 Silver Bolts, sempre no 3º ataque, todos com luz na origem |
+| Disparo no mesmo quadro | [Captura](battle-silver-bolt.webp) do quadro em que um Silver Bolt sai (`attacking1-up`, quadro 6/8): sprite em 383, 536, besta e flecha em 373,8, 518,4, e luz no mesmo ponto (`shotCapture`) |
 
 O Vitest repete essas verificações no stub do Phaser (`__tests__/game-creatures/VaniaRigAtlas.test.ts` e `PilotsCombatFlow.test.ts`):
 
 - impacto uma vez, no quadro declarado, com os dois visuais;
 - linha de estocada em cada direção no legado;
 - definições compartilhadas entre unidades repetidas;
-- Vania no mesmo combate que os pilotos, a Laherce e o Arthas legados.
+- Vania no mesmo combate que os pilotos (incluindo o Skeleton) e Laherce, Arthas e Armored Skeleton legados;
+- a seta e o Silver Bolt saem da besta com o atlas e da origem com a folha LPC;
+- a alternância dos ataques não chama o gerador aleatório do Phaser.
 
 ## 3. Reversão
 
 [Dados](vania-check.json) (`reversal`). O interruptor "vania (LPC)" do menu de debug recarregou a página com a [folha LPC](reversal-legacy.webp) (832×3456) e depois voltou ao [atlas](reversal-atlas.webp). As chaves da run e o time reidratado (andar, ouro, vidas, time e bench) ficaram iguais nas duas recargas, e a escolha foi apagada ao voltar. O avatar circular de 48 px do histórico mostrou `vania-rig.webp` com o [atlas](history-atlas.webp), `vania.webp` com o [legado](history-legacy.webp) e de novo `vania-rig.webp` com o [atlas restaurado](history-restored.webp).
 
-Para reverter de vez, basta remover a entrada de `RIG_ATLAS_MIGRATIONS`. A Vania é registrada com `rigAtlasMigration("vania") ? migratedCreatureVisual("vania") : undefined` e volta à folha LPC, e `characterPortraitPath` volta ao portrait antigo. Dranho, Iago e Zombie não são afetados.
+Para reverter de vez, basta remover a entrada de `RIG_ATLAS_MIGRATIONS`. A Vania é registrada com `rigAtlasVisualOrDefault("vania")` (o mesmo padrão do Skeleton) e volta à folha LPC, e `characterPortraitPath` volta ao portrait antigo. As outras migrações não são afetadas.
 
 ## 4. Inventário e carregamento
 
@@ -61,12 +65,12 @@ Para reverter de vez, basta remover a entrada de `RIG_ATLAS_MIGRATIONS`. A Vania
 | --- | ---: | ---: |
 | Página de textura | 832×3456 | 752×277 |
 | Memória RGBA | 11.232 KiB | 813,7 KiB (7,2%) |
-| Download | 235.459 bytes (PNG) | 239.240 bytes (PNG 186.302 + JSON 52.938) |
-| Quadros | 76 usados (a linha de estocada conta uma vez) | 176 reproduzidos, 128 nomeados, 112 únicos |
-| Mediana de carga fria, 3 amostras | 114,7 ms | 71,3 ms |
+| Download | 235.459 bytes (PNG) | 238.376 bytes (PNG 186.302 + JSON 52.074) |
+| Quadros | 76 usados (a linha de estocada conta uma vez) | 144 reproduzidos, 128 nomeados, 112 únicos |
+| Mediana de carga fria, 3 amostras | 1.317,6 ms | 882,4 ms |
 
-- O atlas fica dentro do orçamento de cerca de 300 KB (PNG + JSON). O download é 1,6% maior que o da folha LPC, e a memória de textura cai 92,8%.
-- A carga mede o `preload` real de cada visual, com o cache contornado, e inclui download e processamento. O ambiente foi Chromium headless com SwiftShader, com Vite local e amostras ruidosas (LPC de 97,7 a 206 ms, atlas de 7 a 97,1 ms).
+- O atlas fica dentro do orçamento de cerca de 300 KB (PNG + JSON). O download é 1,2% maior que o da folha LPC, e a memória de textura cai 92,8%.
+- A carga mede o `preload` real de cada visual, com o cache contornado, e inclui download e processamento. O ambiente foi Chromium headless com SwiftShader, com Vite local e amostras ruidosas (LPC de 1.277,7 a 1.370,4 ms, atlas de 705,2 a 1.597,8 ms; na rodada anterior, na mesma máquina, as medianas foram 114,7 e 71,3 ms).
 - O critério 7 da GRI-36 (medir o custo num desktop com GPU) segue aberto.
 
 ## Reprodução

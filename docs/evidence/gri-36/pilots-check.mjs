@@ -47,11 +47,16 @@ if (FEATURED && !FEATURED_CREATURES[FEATURED]) throw new Error(`GF_CREATURE=${FE
 const CHECK_FEATURED = Boolean(FEATURED)
 mkdirSync(OUT, { recursive: true })
 
-/** Every rig atlas the manifest lists: /preview/creature-pilotos shows all of them in any mode. */
+/**
+ * Rig atlases this script knows how to check (paths of the legacy visual and the atlas). The pilots
+ * view shows every migrated creature: its expected size comes from `RIG_ATLAS_MIGRATIONS` of the
+ * running checkout, not from this list.
+ */
 const RIG_ATLASES = [
     { name: "dranho", kind: "character", legacy: { path: "spritesheets/characters/dranho.svg", layout: "svg" }, atlas: { png: "spritesheets/characters/dranho.png", json: "spritesheets/characters/dranho.json" } },
     { name: "iago", kind: "character", legacy: { path: "spritesheets/characters/iago.svg", layout: "svg" }, atlas: { png: "spritesheets/characters/iago.png", json: "spritesheets/characters/iago.json" } },
     { name: "zombie", kind: "monster", legacy: { path: "spritesheets/monsters/zombie.png", layout: "lpc" }, atlas: { png: "spritesheets/monsters/zombie-rig.png", json: "spritesheets/monsters/zombie-rig.json" } },
+    { name: "skeleton", kind: "monster", legacy: { path: "spritesheets/monsters/skeleton.png", layout: "lpc" }, atlas: { png: "spritesheets/monsters/skeleton-rig.png", json: "spritesheets/monsters/skeleton-rig.json" } },
     { name: "vania", kind: "character", legacy: { path: "spritesheets/characters/vania.png", layout: "lpc" }, atlas: { png: "spritesheets/characters/vania-rig.png", json: "spritesheets/characters/vania-rig.json" } },
 ]
 const GRI36_PILOTS = ["dranho", "iago", "zombie"]
@@ -199,6 +204,22 @@ async function previewChecks() {
         await sleep(150)
         const aligned = await sprites()
         if (aligned.some((sprite) => sprite.frame !== 1 || !sprite.paused)) problems.push(`preview ${view}: not every sprite realigned (paused) on frame 1`)
+        // A class attacking on a row of its own: stepping from the start reaches the impact of both
+        // attacks, on both sides, on the same click (the atlas has as many ticks as the row).
+        const ownRow = view === "pilotos" ? undefined : await legacyAttackRow(page, view)
+        let steppedToImpact
+        if (ownRow) {
+            for (let step = 1; step < ownRow.impactFrame; step++) {
+                await page.getByRole("button", { name: "Próximo quadro" }).click()
+                await sleep(120)
+            }
+            const attackSprites = (await sprites()).filter((sprite) => /-attacking[12]-/.test(sprite.key ?? ""))
+            const onImpact = await impactLabels()
+            steppedToImpact = { steps: ownRow.impactFrame - 1, attackSprites: attackSprites.length, onImpact, frames: [...new Set(attackSprites.map((sprite) => `${sprite.frame}/${sprite.total}`))] }
+            if (onImpact !== attackSprites.length) problems.push(`preview ${view}: after ${ownRow.impactFrame - 1} steps from the start, ${onImpact} of ${attackSprites.length} attack sprites on their impact (${steppedToImpact.frames.join(" ")})`)
+            await page.getByRole("button", { name: "Alinhar no início" }).click()
+            await sleep(150)
+        }
         await page.getByRole("button", { name: "Ir ao impacto" }).click()
         await sleep(150)
         const atImpact = await sprites()
@@ -210,13 +231,18 @@ async function previewChecks() {
         await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-impact.png`), timeout: 120000 })
         shots.push(`preview-${view}-impact.png`)
 
-        const expectedAtlas = view === "pilotos" ? RIG_ATLASES.length * 20 : 20
+        const expectedAtlas = view === "pilotos" ? (await migratedCatalog(page)).length * 20 : 20
         const expectedLegacy = view === "pilotos" ? 0 : RIG_ATLASES.find(({ name }) => name === view)?.legacy.layout === "lpc" ? 16 : 20
         if (atlas.length !== expectedAtlas || legacy.length !== expectedLegacy) problems.push(`preview ${view}: expected ${expectedLegacy} legacy + ${expectedAtlas} atlas animations, got ${legacy.length} + ${atlas.length}`)
-        result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}`, ...(attackRow ? { legacyAttackRow: attackRow } : {}) }
+        result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}`, ...(attackRow ? { legacyAttackRow: attackRow } : {}), ...(steppedToImpact ? { steppedToImpact } : {}) }
     }
     await page.close()
     return result
+}
+
+/** Names in `RIG_ATLAS_MIGRATIONS` of the checkout the dev server runs: every one has an atlas in the pilots view. */
+async function migratedCatalog(page) {
+    return page.evaluate(async () => (await import("/src/game/creature/visual/CreatureVisualMigration.ts")).RIG_ATLAS_MIGRATIONS.map(({ name }) => name))
 }
 
 /** `meta.legacy.attackRow` of a creature's committed rig atlas, read over HTTP like the preview manifest. */
@@ -392,6 +418,7 @@ async function startFight(page) {
 }
 
 async function battleChecks() {
+    let shotCapture = null
     log("battle")
     const page = await openPage()
     await startNewRun(page)
@@ -500,6 +527,7 @@ async function battleChecks() {
             return true
         }, FEATURED)
         await page.locator("canvas").first().screenshot({ path: join(OUT, "battle-pilots.png"), timeout: 120000 })
+        shotCapture = await captureSilverBolt(page)
     }
 
     // The fight itself, stepped deterministically.
@@ -578,19 +606,23 @@ async function battleChecks() {
     }
     await page.close()
     const legacyBolts = CHECK_FEATURED ? await legacyBoltChecks() : undefined
-    return { units, resources, resourcesAfterRepeats, attacks, bolts, legacyBolts, combat }
+    return { units, resources, resourcesAfterRepeats, attacks, bolts, legacyBolts, shotCapture, combat }
 }
 
 /**
  * Records every shot the featured crossbow creature (Vania) fires in the fight, without calling it:
  * the game runs `landAttack` on the impact frame of the attack animation, which must create one arrow
- * at her position; every third one is the Silver Bolt (lit arrow). Arrows are recorded as the
- * projectile group receives them during that call.
+ * where the drawn crossbow is (the rig atlas table of `VaniaCrossbow.ts`, applied here independently
+ * of the class) or at her origin with the LPC sheet; every third one is the Silver Bolt, a lit arrow
+ * whose light starts on the same point. Arrows are recorded as the projectile group receives them.
  */
-function watchBolts(featured) {
+async function watchBolts(featured) {
     const game = window.__gri36Game
     const scene = game.scene.getScene("Game")
-    const record = (window.__gri58Bolts = { shots: [] })
+    const { VANIA_ATLAS_MUZZLE } = await import("/src/game/creature/classes/VaniaCrossbow.ts")
+    // The rig atlas names its frames (`idle_down_0`); the LPC sheet only has numbered frames.
+    const atlas = game.textures.get(featured).has("idle_down_0")
+    const record = (window.__gri58Bolts = { shots: [], atlas })
     let current
     const add = scene.projectiles.add
     scene.projectiles.add = function (child, ...rest) {
@@ -601,7 +633,8 @@ function watchBolts(featured) {
         const land = shooter.landAttack
         shooter.landAttack = function (...args) {
             const key = this.anims.currentAnim?.key ?? ""
-            const action = key.split("-")[1]
+            const [, action, direction] = key.split("-")
+            const offset = atlas ? VANIA_ATLAS_MUZZLE[action]?.[direction] : { x: 0, y: 0 }
             const entry = {
                 shooter: this.id,
                 state: scene.state,
@@ -610,6 +643,7 @@ function watchBolts(featured) {
                 impactFrame: action ? this.getAttackAnimationImpactFrame(action) : undefined,
                 attackNumber: this.attacksCount + 1,
                 at: { x: this.x, y: this.y },
+                expected: offset ? { x: this.x + offset.x * this.scaleX, y: this.y + offset.y * this.scaleY } : null,
                 arrows: [],
             }
             current = entry
@@ -622,12 +656,48 @@ function watchBolts(featured) {
                     y: arrow.y,
                     texture: arrow.texture.key,
                     silver: arrow.pipeline?.name === "Light2D",
-                    light: Boolean(arrow.light),
+                    light: arrow.light ? { x: arrow.light.x, y: arrow.light.y } : null,
                 }))
                 record.shots.push(entry)
             }
         }
     }
+}
+
+/**
+ * Steps the fight until the next Silver Bolt leaves, renders that very frame (the sprite on its
+ * impact frame and the arrow just created) and captures the area around the shooter at 4x.
+ */
+async function captureSilverBolt(page) {
+    const shot = await page.evaluate(() => {
+        const game = window.__gri36Game
+        const scene = game.scene.getScene("Game")
+        const record = window.__gri58Bolts
+        const before = record.shots.length
+        let time = performance.now()
+        for (let steps = 0; steps < 60 * 20 && scene.state === "fighting"; steps++) {
+            time += 1000 / 60
+            game.headlessStep(time, 1000 / 60)
+            const found = record.shots.slice(before).find((entry) => entry.arrows[0]?.silver)
+            if (!found) continue
+            game.renderer.preRender()
+            game.scene.render(game.renderer)
+            game.renderer.postRender()
+            const canvas = game.canvas.getBoundingClientRect()
+            return { ...found, screen: { left: canvas.left, top: canvas.top, scale: canvas.width / game.scale.width } }
+        }
+        return null
+    })
+    if (!shot) {
+        problems.push("battle: no Silver Bolt to capture")
+        return null
+    }
+    const size = 96
+    const { left, top, scale } = shot.screen
+    const clip = { x: left + (shot.at.x - size / 2) * scale, y: top + (shot.at.y - size * 0.6) * scale, width: size * scale, height: size * scale }
+    await page.screenshot({ path: join(OUT, "battle-silver-bolt.png"), clip, scale: "css", timeout: 120000 })
+    const { screen: _screen, ...data } = shot
+    return data
 }
 
 async function readBolts(page, visual) {
@@ -643,7 +713,9 @@ async function readBolts(page, visual) {
         if (shot.frame !== shot.impactFrame) problems.push(`${label}: shot on frame ${shot.frame}, impact frame ${shot.impactFrame} (${shot.animation})`)
         if (shot.arrows.length !== 1) problems.push(`${label}: ${shot.arrows.length} arrows for one shot`)
         const [arrow] = shot.arrows
-        if (arrow && (arrow.x !== shot.at.x || arrow.y !== shot.at.y || arrow.texture !== "arrow")) problems.push(`${label}: arrow away from the shooter ${JSON.stringify(shot)}`)
+        const near = (point) => point && shot.expected && Math.abs(point.x - shot.expected.x) < 0.01 && Math.abs(point.y - shot.expected.y) < 0.01
+        if (arrow && (!near(arrow) || arrow.texture !== "arrow")) problems.push(`${label}: arrow away from the crossbow ${JSON.stringify(shot)}`)
+        if (arrow?.light && !near(arrow.light)) problems.push(`${label}: Silver Bolt light away from the crossbow ${JSON.stringify(shot)}`)
         if (arrow && arrow.silver !== (shot.attackNumber === 3)) problems.push(`${label}: attack ${shot.attackNumber} silver=${arrow.silver}`)
     }
     const silver = shots.filter((shot) => shot.arrows[0]?.silver)
@@ -654,6 +726,9 @@ async function readBolts(page, visual) {
         silverBolts: silver.length,
         litSilverBolts: silver.filter((shot) => shot.arrows[0].light).length,
         onImpactFrame: shots.filter((shot) => shot.frame === shot.impactFrame).length,
+        launchedFromCrossbow: shots.filter((shot) => shot.expected && shot.arrows[0] && Math.abs(shot.arrows[0].x - shot.expected.x) < 0.01 && Math.abs(shot.arrows[0].y - shot.expected.y) < 0.01).length,
+        launchOffsets: [...new Set(shots.map((shot) => `${shot.animation.split("-").slice(1).join("-")}: ${Math.round(shot.arrows[0]?.x - shot.at.x)},${Math.round(shot.arrows[0]?.y - shot.at.y)}`))].sort(),
+        atlas: result.atlas,
         animations: [...new Set(shots.map((shot) => shot.animation.replace(/-(up|down|left|right)$/, "")))].sort(),
         sample: shots.slice(0, 6).map(({ arrows, ...shot }) => ({ ...shot, arrow: arrows[0] })),
     }

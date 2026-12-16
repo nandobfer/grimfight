@@ -25,6 +25,11 @@ export class Skeleton extends Monster {
         // "skeleton_necromancer"
     ]
 
+    /** Origin, body offset and scale before the running Slam, restored when it ends. */
+    private slamRest?: { originY: number; bodyOffsetY: number; scale: number }
+    /** Running Slam tweens: stopped when the skeleton is destroyed, so no callback touches a dead sprite. */
+    private readonly slamTweens = new Set<Phaser.Tweens.Tween>()
+
     constructor(scene: Game, texture?: string) {
         super(scene, texture || "skeleton")
         this.preferredPosition = "front"
@@ -40,18 +45,41 @@ export class Skeleton extends Monster {
         if (!this.target) return
         this.casting = true
 
-        this.scene.tweens.add({
+        // The sprite grows on its feet: the feet line, position and body stay where they are.
+        const rest = (this.slamRest ??= { originY: this.originY, bodyOffsetY: this.body?.offset.y ?? 0, scale: this.scale })
+        const tween: Phaser.Tweens.Tween = this.scene.tweens.add({
             targets: this,
             scale: { from: this.scale, to: this.scale * 1.25 },
             yoyo: true,
             repeat: 0,
             duration: 500,
             ease: "Sine.easeInOut",
+            onUpdate: () => this.anchorScaleOnFeet(rest),
+            onComplete: () => this.endSlam(tween),
+            onStop: () => this.endSlam(tween),
         })
+        this.slamTweens.add(tween)
 
         const damage = this.calculateDamage(this.abilityPower - 10)
         this.target.takeDamage(damage.value, this, "normal", damage.crit, true, this.abilityName)
 
         this.casting = false
+    }
+
+    override destroy(fromScene?: boolean): void {
+        // Stopping runs `onStop` (origin and body back to rest) while the sprite still exists.
+        for (const tween of [...this.slamTweens]) tween.stop()
+        this.slamTweens.clear()
+        super.destroy(fromScene)
+    }
+
+    private endSlam(tween: Phaser.Tweens.Tween): void {
+        this.slamTweens.delete(tween)
+        if (this.slamTweens.size > 0) return
+        const rest = this.slamRest
+        if (!rest) return
+        this.slamRest = undefined
+        this.setOrigin(this.originX, rest.originY)
+        this.body?.setOffset(this.body.offset.x, rest.bodyOffsetY)
     }
 }

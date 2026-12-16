@@ -30,6 +30,7 @@ function host(anims: FakeAnimationManager, data: JsonAtlasData, name = "hero") {
         name,
         scene: { anims, cache: { json: { get: () => data } } },
         setAttackAnimationImpactFrame: (action: string, impact: number) => impacts.set(action, impact),
+        setVisualFeetRow: () => undefined,
     } as unknown as Creature
     return { creature, impacts }
 }

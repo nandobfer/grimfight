@@ -245,15 +245,17 @@ export const VANIA_CLIPS: readonly ClipDef[] = [
     },
     {
         action: "attacking2",
-        frameRate: 18,
+        // Same 8 ticks as the legacy row (and the first shot): stepping frame by frame in the preview
+        // keeps both sides in phase, and the impact lands on the same step.
+        frameRate: 9,
         frames: [
-            { pose: "atk2_ready", hold: 2 },
-            { pose: "atk2_drop", hold: 2 },
-            { pose: "atk2_aim", hold: 3 },
-            { pose: "atk2_steady", hold: 3 },
-            { pose: "atk2_shot", hold: 2, impact: true },
-            { pose: "atk2_recoil", hold: 2 },
-            { pose: "atk2_recover", hold: 2 },
+            { pose: "atk2_ready" },
+            { pose: "atk2_drop" },
+            { pose: "atk2_aim" },
+            { pose: "atk2_steady", hold: 2 },
+            { pose: "atk2_shot", impact: true },
+            { pose: "atk2_recoil" },
+            { pose: "atk2_recover" },
         ],
     },
     {

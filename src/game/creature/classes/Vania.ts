@@ -2,7 +2,10 @@ import { Arrow } from "../../objects/Projectile/Arrow"
 import { Game } from "../../scenes/Game"
 import { acquireDynamicLight } from "../../systems/Graphics/SceneGraphics"
 import { Character } from "../character/Character"
+import { CreatureVisualRegistry } from "../visual/CreatureVisualRegistry"
+import { JsonAtlasCreatureVisualDefinition } from "../visual/JsonAtlasCreatureVisualDefinition"
 import { VANIA_ATTACK_ROW } from "../visual/LpcSpritesheetLayout"
+import { vaniaMuzzle, vaniaShotFrame } from "./VaniaCrossbow"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
@@ -18,6 +21,8 @@ export class Vania extends Character {
 
     manaLocked: boolean = true
     attacksCount = 0
+    /** Last attack variant drawn: the two shots alternate (a visual choice, never from the run RNG). */
+    private attackVariant: 1 | 2 = 2
 
     constructor(scene: Game, id: string) {
         super(scene, "vania", id)
@@ -42,6 +47,21 @@ export class Vania extends Character {
         }
     }
 
+    /**
+     * The two shots only differ in how they look, so they alternate instead of drawing from
+     * `Phaser.Math.RND`, the generator the run also uses for loot: attacking never moves its state.
+     */
+    override getAttackingAnimation(): string {
+        this.attackVariant = this.attackVariant === 1 ? 2 : 1
+        return `attacking${this.attackVariant}`
+    }
+
+    /** Where the bolt leaves: the drawn crossbow with the rig atlas, the sprite origin with the LPC sheet. */
+    muzzle(): { x: number; y: number } {
+        const atlas = CreatureVisualRegistry.get(this.name) instanceof JsonAtlasCreatureVisualDefinition
+        return vaniaMuzzle(this, vaniaShotFrame(this.anims?.currentAnim?.key), atlas)
+    }
+
     // levelUp(): void {
     //     super.levelUp()
 
@@ -53,20 +73,21 @@ export class Vania extends Character {
 
         this.attacksCount += 1
 
-        const arrow = new Arrow(this.scene, this.x, this.y, this)
+        const muzzle = this.muzzle()
+        const arrow = new Arrow(this.scene, muzzle.x, muzzle.y, this)
 
         if (this.attacksCount === 3) {
             this.attacksCount = 0
 
-            this.makeSilverBolt(arrow)
+            this.makeSilverBolt(arrow, muzzle)
         }
 
-        arrow.fire(this.target)
+        arrow.fire(this.target, muzzle.x, muzzle.y)
     }
 
-    makeSilverBolt(arrow: Arrow) {
+    makeSilverBolt(arrow: Arrow, from: { x: number; y: number } = this) {
         arrow.setPipeline("Light2D")
-        const light = acquireDynamicLight(this.scene, this.x, this.y, 45, 0xffffff, 10, () => {
+        const light = acquireDynamicLight(this.scene, from.x, from.y, 45, 0xffffff, 10, () => {
             // taken back by a preset switch: the bolt keeps flying unlit
             if (arrow.light === light) arrow.light = undefined
         })
