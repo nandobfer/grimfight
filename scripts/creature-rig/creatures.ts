@@ -11,6 +11,7 @@ import { MAXIMUS_POSES, MAXIMUS_RIG, MAXIMUS_SKIN } from "../../assets-src/creat
 import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
 import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin.ts"
 import { LAHERCE_POSES, LAHERCE_RIG, LAHERCE_SKIN } from "../../assets-src/creatures/laherce/laherce.skin.ts"
+import { ZAIRON_POSES, ZAIRON_RIG, ZAIRON_SKIN } from "../../assets-src/creatures/zairon/zairon.skin.ts"
 import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
@@ -220,6 +221,18 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         // The class plays one spellcast attack and the shoot row as casting (GRI-50).
         ...spellcasterCharacterPaths("megumin"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "zairon",
+        kind: "character",
+        rig: ZAIRON_RIG,
+        skin: ZAIRON_SKIN,
+        poses: ZAIRON_POSES,
+        skinDir: "assets-src/creatures/zairon",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("zairon", "lpc"),
         initialFrame: INITIAL_FRAME,
     },
 ]

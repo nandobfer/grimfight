@@ -81,6 +81,7 @@ describe("creature visual migration list", () => {
         ["laherce", "characters/laherce-rig", "characters/laherce.png"],
         ["maximus", "characters/maximus-rig", "characters/maximus.png"],
         ["dracula", "characters/dracula-rig", "characters/dracula.png"],
+        ["zairon", "characters/zairon-rig", "characters/zairon.png"],
         ["megumin", "characters/megumin-rig", "characters/megumin.png"],
     ])("keeps %s's atlas paths separate from its legacy sheet", (name, base, legacy) => {
         const paths = rigAtlasPaths(rigAtlasMigration(name)!)
@@ -198,6 +199,8 @@ describe("character portrait choice", () => {
         expect(characterPortraitPath("mordred", none)).toBe("portraits/mordred-rig.webp")
         expect(characterPortraitPath("maximus", none)).toBe("portraits/maximus-rig.webp")
         expect(characterPortraitPath("dracula", none)).toBe("portraits/dracula-rig.webp")
+        expect(characterPortraitPath("zairon", none)).toBe("portraits/zairon-rig.webp")
+        expect(characterPortraitPath("zairon", new Set(["zairon"]))).toBe("portraits/zairon.webp")
     })
 
     it("Dracula's legacy visual also brings back his legacy portrait (GRI-62)", () => {
