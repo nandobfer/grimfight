@@ -394,7 +394,7 @@ describe("preview manifest creature grouping", () => {
         const byName = new Map(creatures.map((creature) => [creature.name, creature]))
         const asset = (file: string) => expect.stringContaining(`/assets/spritesheets/characters/${file}?v=`)
 
-        for (const name of ["jadis", "maximus", "dracula"]) {
+        for (const name of ["jadis", "maximus", "dracula", "lizwan"]) {
             expect(byName.has(`${name}-rig`), name).toBe(false)
             expect(byName.get(name), name).toMatchObject({
                 label: `${name} (LPC + atlas)`,

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Side view (facing left; the exporter mirrors it for the right direction). L = near limb (dagger hand), R = far limb. -->
+  <g id="lz-s-boot">
+    <path d="M24.6 54 Q24.8 52.2 26.6 52.2 L27.4 52.2 L27.4 50.2 L31.8 50.2 L31.9 55.4 L25.2 55.4 Q24.2 55 24.6 54 Z" fill="url(#lz-boot)" />
+    <path d="M27.8 51.4 L31.2 51.4" stroke="#4a5057" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+  <g id="lz-s-shin">
+    <path d="M27.2 48.8 L32.2 48.8 L32 51.6 L27.2 51.6 Z" fill="url(#lz-pants)" />
+  </g>
+  <g id="lz-s-thigh">
+    <path d="M27.6 42.6 L32.6 42.6 L32.4 49.6 L27.4 49.6 Z" fill="url(#lz-pants)" />
+  </g>
+
+  <g id="s-boot-l"><use href="#lz-s-boot" /></g>
+  <g id="s-boot-r"><use href="#lz-s-boot" transform="translate(5 0)" opacity="0.85" /></g>
+  <g id="s-shin-l"><use href="#lz-s-shin" /></g>
+  <g id="s-shin-r"><use href="#lz-s-shin" transform="translate(4.5 0)" /></g>
+  <g id="s-thigh-l"><use href="#lz-s-thigh" /></g>
+  <g id="s-thigh-r"><use href="#lz-s-thigh" transform="translate(4 0)" /></g>
+
+  <g id="s-pelvis">
+    <path d="M26.2 40.6 L38.2 40.6 L38.6 46 Q32 47 25.8 46 Z" fill="url(#lz-tunic)" />
+    <rect x="26" y="41.2" width="12.4" height="2.6" rx="0.8" fill="#281820" />
+    <rect x="26.2" y="40.9" width="3" height="3.2" rx="0.4" fill="#1d131e" stroke="#a8c4b1" stroke-width="0.8" />
+  </g>
+
+  <g id="s-torso">
+    <rect x="27.6" y="27.2" width="3.8" height="3" rx="1" fill="#e4a47c" />
+    <path d="M27.2 29.6 Q32 27.4 37 29.8 L38 41.2 L26.4 41.2 Z" fill="url(#lz-tunic)" />
+    <path d="M28.4 33 L27.8 40.6" stroke="#4a5057" stroke-width="0.5" opacity="0.6" />
+  </g>
+
+  <g id="s-cape">
+    <path d="M27.4 29 Q34 26.4 39.6 29.2 L44.6 37.4 Q42.4 39.6 39.2 38.6 L34.2 39.8 L29 38.6 Q26 38.8 24.4 37 Z" fill="url(#lz-cape)" />
+    <path d="M30.4 33 Q31.4 35.6 29.8 38.6 M36.4 33 Q37.4 35.6 36 38.8 M41 33.6 Q42.2 35.6 41.6 37.8" fill="none" stroke="#0b4a28" stroke-width="0.8" stroke-linecap="round" />
+    <path d="M25.4 36.6 L28.2 30.2" fill="none" stroke="#84c04a" stroke-width="0.7" stroke-linecap="round" opacity="0.75" />
+    <path d="M27 28.8 Q30 30.4 33.2 28.4 L33 30.2 Q30 32 27.4 30.4 Z" fill="#1d131e" />
+  </g>
+
+  <g id="s-upperarm-r">
+    <path d="M36.6 30.2 Q33.2 29.8 32.8 32 L32.4 37.8 L35.8 38.2 L36.4 33.4 Z" fill="#cc8665" />
+  </g>
+  <g id="s-forearm-r">
+    <path d="M32.2 36.6 L36.8 37 L36.8 41.6 Q34.2 42.8 31.6 41.6 Z" fill="#101414" />
+  </g>
+  <g id="s-hand-r"><circle cx="35" cy="42.6" r="1.8" fill="#080a0a" /></g>
+
+  <g id="s-upperarm-l">
+    <path d="M32.6 30.2 Q29 29.8 28.6 32 L28 37.8 L31.6 38.2 L32.4 33.4 Z" fill="url(#lz-skin)" />
+  </g>
+  <g id="s-forearm-l">
+    <path d="M27.2 36.6 L32 37 L32 41.6 Q29.4 42.8 26.8 41.6 Z" fill="url(#lz-glove)" />
+    <path d="M27.4 37.6 L31.8 38" stroke="#64584e" stroke-width="0.6" opacity="0.8" />
+  </g>
+  <g id="s-hand-l"><circle cx="29" cy="42.6" r="1.9" fill="#1c2222" /></g>
+  <g id="s-dagger"><use href="#lz-dagger" transform="translate(29 41.5)" /></g>
+
+  <!-- The low ponytail hangs from the nape down the back, over the capelet and behind the head. -->
+  <g id="s-ponytail">
+    <path d="M34.4 26.6 Q38.6 27.4 39.6 32 Q40 36.2 38.6 39.6 Q37.6 36.4 36.8 33.6 Q35.8 30.2 34 28.4 Z" fill="url(#lz-hair-tail)" stroke="#6b7486" stroke-width="0.45" stroke-linejoin="round" />
+    <path d="M36 28.6 Q37.8 31.6 38.2 36.4" fill="none" stroke="#8d97a8" stroke-width="0.45" stroke-linecap="round" />
+    <rect x="34" y="25.4" width="2.4" height="2.4" rx="0.6" fill="url(#lz-ribbon)" stroke="#0b4a28" stroke-width="0.35" transform="rotate(20 35.2 26.6)" />
+    <path d="M35.4 27.4 L35.8 30.2 L36.6 29.2 Z" fill="#2f8136" />
+  </g>
+  <g id="s-head">
+    <path d="M25.2 20.4 Q29.4 19.4 31.6 21.8 Q33.6 24.6 32.6 28.4 Q31.4 31.4 28.2 31.4 Q25.8 31.8 25 30.2 L23.6 27.4 L24.9 26.4 Q24.2 22.6 25.2 20.4 Z" fill="url(#lz-skin)" />
+    <ellipse cx="26.4" cy="25.8" rx="1.05" ry="1.3" fill="#64a42c" />
+    <circle cx="26.2" cy="25.4" r="0.45" fill="#d8ff9a" />
+    <path d="M24.6 29.4 L25.8 29.6" stroke="#cc8665" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+  <!-- Hair covering the crown and the back of the head; a short fringe over the forehead and the ear left uncovered. -->
+  <g id="s-hair">
+    <path d="M24.4 24.2 Q23.6 18.6 29.6 18 Q35.4 17.8 35.6 23.4 Q35.8 27.2 34.2 28.6 L32.6 28 Q33 25.4 31.6 24 Q30.2 23 28.8 23.8 Q27.8 22.6 26.6 23.2 Q25.4 24 24.4 24.2 Z" fill="url(#lz-hair)" stroke="#6b7486" stroke-width="0.45" stroke-linejoin="round" />
+    <path d="M28 19.2 Q31.4 20.6 34 24.4 M30.8 18.6 Q33.6 19.6 34.8 22.6" fill="none" stroke="#8d97a8" stroke-width="0.5" stroke-linecap="round" />
+    <path d="M25.4 20.6 Q27 18.8 29.8 18.6" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" />
+    <ellipse cx="31.2" cy="26.4" rx="0.9" ry="1.3" fill="#e4a47c" />
+  </g>
+</svg>
