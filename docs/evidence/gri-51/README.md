@@ -1,20 +1,24 @@
 # GRI-51 — Jadis em rig 2D
 
-Jadis usa o atlas por padrão. O retrato vem da pose frontal do mesmo rig, com um recorte mais fechado para manter o rosto legível no avatar circular. A ponta do chapéu fica parcialmente fora desse recorte. O menu de debug restaura a folha LPC e o portrait anteriores na mesma recarga.
+Jadis usa o atlas por padrão. O retrato vem da pose frontal do mesmo rig, com um recorte que enquadra a coroa, o rosto e a gola. O menu de debug restaura a folha LPC e o portrait anteriores na mesma recarga.
+
+## Identidade
+
+O atlas segue a Feiticeira Branca de Nárnia (*O Leão, a Feiticeira e o Guarda-Roupa*), com base no filme de 2005 e dois traços do livro que ajudam a leitura em 64 px (pele branca como neve e boca vermelha): coroa de pontas de gelo, cabelo platinado puxado para trás numa trança longa, manto de pele branca com gola alta sobre vestido branco-prateado, sapatilhas prateadas e varinha longa de gelo com cabo dourado. O contorno azul-noite separa a figura clara do chão. A folha LPC antiga (bruxa de chapéu marrom) continua como visual legado só para a reversão; por isso a comparação lado a lado na prévia mostra identidades diferentes de propósito e serve para conferir tempo, impacto, pés e enquadramento.
 
 ## Tamanho e quadros
 
 | Visual | Página | Textura RGBA | Arquivos | Quadros | Carga mediana |
 | --- | ---: | ---: | ---: | --- | ---: |
-| LPC | 832 × 3456 | 11.232 KiB | 339.770 B | 120 quadros distintos usados | 1.702,5 ms |
-| Atlas | 1103 × 235 | 1.012,5 KiB | 238.330 B (PNG + JSON) | 120 imagens distintas, 248 instâncias na reprodução | 1.525,0 ms |
+| LPC | 832 × 3456 | 11.232 KiB | 339.770 B | 120 quadros distintos usados | 3.816,8 ms |
+| Atlas | 879 × 282 | 968,3 KiB | 239.649 B (PNG + JSON) | 120 imagens distintas, 248 instâncias na reprodução | 2.870,0 ms |
 
-O atlas reduz em **91,0%** a memória RGBA da página e fica abaixo do orçamento de 300 KB. A carga foi medida com cinco amostras por visual em Chromium headless com SwiftShader e Vite local, do início do loader até o evento `complete`, com URLs únicas por amostra. As amostras variam muito nesse ambiente (a rodada anterior mediu o atlas mais lento que o LPC), então a diferença de tempo não é conclusiva. O custo de GPU em hardware real (critério 7 da GRI-36) continua em aberto.
+O atlas reduz em **91,4%** a memória RGBA da página e fica abaixo do orçamento de 300 KB. A carga foi medida com cinco amostras por visual em Chromium headless com SwiftShader e Vite local, do início do loader até o evento `complete`, com URLs únicas por amostra. As amostras variam muito nesse ambiente (a rodada anterior mediu o atlas mais lento que o LPC), então a diferença de tempo não é conclusiva. O custo de GPU em hardware real (critério 7 da GRI-36) continua em aberto.
 
 ## Validação
 
 - `pnpm atlas:creatures --check` verifica o atlas, os portraits e o inventário. Os assets de Dranho, Iago e Zombie continuam iguais.
-- `pnpm test`: 2.452 aprovados, 1 pulado. Os testes de regressão falharam em cada mutação isolada e voltaram a passar após restaurar o código: retirar o sufixo `-rig` do caminho do atlas; retirar as linhas LPC do manifesto; exigir de novo a entrada de migração no registro; não tocar o casting ao canalizar; trocar a animação sem esperar o ataque em andamento; encerrar a canalização no fim da primeira de duas tempestades; manter a canalização pendente na morte; devolver o balanço da pelve à caminhada; exigir a linha de casting no manifesto.
+- `pnpm test`: 2.453 aprovados, 1 pulado. Os testes de regressão falharam em cada mutação isolada e voltaram a passar após restaurar o código: retirar o sufixo `-rig` do caminho do atlas; retirar as linhas LPC do manifesto; exigir de novo a entrada de migração no registro; não tocar o casting ao canalizar; trocar a animação sem esperar o ataque em andamento; encerrar a canalização no fim da primeira de duas tempestades; manter a canalização pendente na morte; devolver o balanço da pelve à caminhada; exigir a linha de casting no manifesto.
 - Sem a entrada de Jadis em `RIG_ATLAS_MIGRATIONS`, o jogo carrega, ela volta à folha LPC padrão e o avatar usa o portrait legado (`SorcererRigAtlas.test.ts`).
 - Durante a Blizzard, Jadis toca o laço `casting` na direção do alvo (atlas e LPC) e volta ao idle quando a tempestade a libera. No Chromium, a chave observada foi `jadis-casting-<direção>` em laço, e depois `jadis-idle-<direção>`. Se a mana enche durante a antecipação de um ataque, a Blizzard surge na hora, mas o ataque termina e lança um único IceShard no quadro de impacto antes do laço começar. Com duas tempestades sobrepostas (recast do traço Sorcerer), o fim da primeira mantém o laço e os bloqueios; só o fim da última devolve o idle. Se Jadis morre entre o lançamento e o fim do ataque, ela fica congelada no idle, sem tocar o casting, e a tempestade segue até o fim do próprio tempo.
 - Caminhada: nenhuma bota passa da linha dos pés em nenhuma vista (silhueta sem sombra nem efeitos, medida em supersample); o contorno nunca desce além do repouso (`JadisRig.test.ts`).

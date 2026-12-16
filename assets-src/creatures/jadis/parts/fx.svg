@@ -4,7 +4,7 @@
 
   <g id="jd-aura-disc">
     <circle cx="32" cy="32" r="18.5" fill="url(#jd-halo)" />
-    <circle cx="32" cy="32" r="15.5" fill="none" stroke="#c8f4ff" stroke-width="1.1" opacity="0.6" />
+    <circle cx="32" cy="32" r="15.5" fill="none" stroke="#e8faff" stroke-width="1.1" opacity="0.65" />
     <use href="#jd-flake" transform="translate(32 16.5) scale(0.7)" />
     <use href="#jd-flake" transform="translate(47.5 32) scale(0.7)" />
     <use href="#jd-flake" transform="translate(32 47.5) scale(0.7)" />
@@ -18,7 +18,7 @@
 
   <g id="jd-orb">
     <circle r="4.6" fill="url(#jd-frost)" />
-    <circle r="3.2" fill="none" stroke="#bdf2ff" stroke-width="0.7" opacity="0.85" />
+    <circle r="3.2" fill="none" stroke="#e4f9ff" stroke-width="0.7" opacity="0.9" />
     <use href="#jd-flake" transform="scale(0.55)" />
   </g>
   <g id="jd-burst">
@@ -26,7 +26,7 @@
     <use href="#jd-shard" transform="rotate(-20) translate(1 -1.2)" />
     <use href="#jd-shard" transform="rotate(25) translate(0.5 1.4) scale(0.8)" />
     <use href="#jd-shard" transform="rotate(180) scale(0.55)" />
-    <circle r="4.6" fill="none" stroke="#e2fbff" stroke-width="0.9" opacity="0.9" />
+    <circle r="4.6" fill="none" stroke="#f4fdff" stroke-width="0.9" opacity="0.9" />
   </g>
 
   <g id="f-shadow"><use href="#jd-shadow" /></g>

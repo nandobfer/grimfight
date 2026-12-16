@@ -1,8 +1,10 @@
 /**
- * Jadis skin, poses and clips (GRI-51): a light frost caster on the humanoid rig with a short wand in
- * the near (`L`) hand. Keeps the identity of her LPC sheet (`characters/jadis.png`): wide brown witch
- * hat with a bent tip and a gold star, long teal hair with bangs, pale skin and teal eyes, long brown
- * dress, and a wand with a teal gem. The magic is frost, like her Ice Shard and Blizzard.
+ * Jadis skin, poses and clips (GRI-51): a light frost caster on the humanoid rig with a long ice wand
+ * in the near (`L`) hand. Her look is the White Witch of Narnia (the 2005 film, with the snow-white
+ * face and red mouth of the book): a crown of ice spikes, platinum hair pulled back into a long braid,
+ * a white fur mantle with a high collar over a snow-white gown, silver slippers and a wand with a gold
+ * grip and a crystal tip. Her legacy LPC sheet keeps the old brown witch look (reversal only). The
+ * magic is frost, like her Ice Shard and Blizzard.
  *
  * Timing follows the rows her class plays on the LPC sheet (`LPC_SPELLCASTER_ROWS`): both attacks
  * land on the last frame of the spellcast row (5/6 of the attack) and the channel loop lasts as long
@@ -39,7 +41,7 @@ function commonParts(view: RigView): PartDef[] {
         { id: `${p}-glow-r`, bone: "handR", view, layer: "fx", effect: "glow" },
         { id: `${p}-wand`, bone: "weapon", view, layer: "body" },
         { id: `${p}-sparkle`, bone: "weapon", view, layer: "fx", effect: "gem" },
-        { id: `${p}-hat`, bone: "head", view, layer: "body" },
+        { id: `${p}-crown`, bone: "head", view, layer: "body" },
     ]
 }
 
@@ -271,32 +273,34 @@ export const JADIS_SKIN: SkinDef = {
     sources: ["parts/defs.svg", "parts/fx.svg", "parts/front.svg", "parts/back.svg", "parts/side.svg"],
     parts,
     drawOrder: {
-        front: ["f-shadow", "f-aura-back", "f-hair-back", "f-boot-l", "f-boot-r", "f-skirt", "f-torso", ...wandArm("f"), ...armR("f"), "f-head", "f-hair", "f-hat", "f-orb", "f-burst", "f-aura-front"],
+        front: ["f-shadow", "f-aura-back", "f-hair-back", "f-boot-l", "f-boot-r", "f-skirt", "f-torso", ...wandArm("f"), ...armR("f"), "f-head", "f-hair", "f-crown", "f-orb", "f-burst", "f-aura-front"],
         // Facing away: what happens in front of Jadis is behind her on screen.
-        back: ["b-shadow", "b-orb", "b-burst", "b-aura-back", "b-boot-l", "b-boot-r", "b-skirt", "b-torso", ...wandArm("b"), ...armR("b"), "b-hair", "b-hat", "b-aura-front"],
+        back: ["b-shadow", "b-orb", "b-burst", "b-aura-back", "b-boot-l", "b-boot-r", "b-skirt", "b-torso", ...wandArm("b"), ...armR("b"), "b-hair", "b-crown", "b-aura-front"],
         // Far arm behind the dress, hair over the back, wand arm in front of everything.
-        side: ["s-shadow", "s-aura-back", ...armR("s"), "s-boot-r", "s-boot-l", "s-skirt", "s-torso", "s-hair-back", "s-head", "s-hair", "s-hat", ...wandArm("s"), "s-orb", "s-burst", "s-aura-front"],
+        side: ["s-shadow", "s-aura-back", ...armR("s"), "s-boot-r", "s-boot-l", "s-skirt", "s-torso", "s-hair-back", "s-head", "s-hair", "s-crown", ...wandArm("s"), "s-orb", "s-burst", "s-aura-front"],
     },
-    outline: { color: "#1d120b", alphaThreshold: 150 },
+    // Night-blue contour: the snow-white figure must not melt into a light floor.
+    outline: { color: "#141c2b", alphaThreshold: 150 },
     palette: {
-        outline: "#1d120b",
-        hatLight: "#a8774b",
-        hat: "#76492a",
-        hatDark: "#432812",
-        dressLight: "#9a6842",
-        dress: "#6a4127",
-        dressDark: "#3a2213",
-        hairLight: "#6fdad0",
-        hair: "#2aa39d",
-        hairDark: "#136260",
-        skin: "#fbe4d3",
-        eyes: "#0f5755",
-        gold: "#f2c043",
-        gem: "#3fd4cc",
-        frost: "#8be4ff",
+        outline: "#141c2b",
+        gownLight: "#fbfdff",
+        gown: "#d4dff0",
+        gownDark: "#8d9fbf",
+        fur: "#eef2f8",
+        crystal: "#cdf3ff",
+        crystalDark: "#5fb8e0",
+        hairLight: "#fff8de",
+        hair: "#e6d6a2",
+        hairDark: "#aa955e",
+        skin: "#ffffff",
+        eyes: "#2f74a6",
+        lips: "#c3162e",
+        gold: "#d9a636",
+        slipper: "#b9c5d9",
+        frost: "#b4ecff",
     },
     clips: JADIS_CLIPS,
-    // The tall hat would push the face into the lower half of the default crop: frame the brim, the
-    // face and the shoulders instead (the hat tip may leave the square; the corners stay clear).
-    portrait: { crop: { x: 17, y: 8, size: 30 } },
+    // The tall ice crown would push the face into the lower half of the default crop: frame the crown,
+    // the face and the fur collar instead (the corners stay clear).
+    portrait: { crop: { x: 17, y: 6, size: 30 } },
 }

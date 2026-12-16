@@ -65,16 +65,16 @@
       },
       "after": {
         "visual": "spritesheets/characters/jadis-rig.png",
-        "page": "1103x235x4",
-        "rgbaBytes": 1036820,
-        "rgbaKiB": 1012.5,
-        "fileBytes": 238330,
-        "pngBytes": 184386,
+        "page": "879x282x4",
+        "rgbaBytes": 991512,
+        "rgbaKiB": 968.3,
+        "fileBytes": 239649,
+        "pngBytes": 185701,
         "playedFrames": 248,
         "namedFrames": 124,
         "uniqueFrames": 120
       },
-      "rgbaRatio": 0.09
+      "rgbaRatio": 0.086
     },
     {
       "creature": "zombie",
