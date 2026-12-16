@@ -6,7 +6,10 @@ import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creature
 import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin"
 import { solveSkeleton } from "../../scripts/creature-rig/skeleton"
 import { clipProblems, RIG_DIRECTIONS } from "../../scripts/creature-rig/clips"
-import { LPC_TIMING_REFERENCE, SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
+import { LPC_SPELLCASTER_TIMING_REFERENCE, LPC_TIMING_REFERENCE, lpcTimingReference, SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
+import { LPC_SPELLCASTER_ATTACK_ROWS, LPC_SPELLCASTER_CASTING, lpcRowCycleSeconds } from "../../src/game/creature/visual/LpcSpellcasterLayout"
+import { lpcAttackRowImpactFraction } from "../../src/game/creature/visual/LpcSpritesheetLayout"
+import { JADIS_SKIN, JADIS_POSES } from "../../assets-src/creatures/jadis/jadis.skin"
 import { resolveBonePoses, rootContact } from "../../scripts/creature-rig/skeleton"
 import type { RigView } from "../../scripts/creature-rig/types"
 import { lpcSpritesheetCycleSeconds, lpcSpritesheetImpactFraction } from "../../src/game/creature/visual/LpcSpritesheetLayout"
@@ -123,6 +126,19 @@ describe.each([
 })
 
 describe("timing references per legacy layout", () => {
+    it("preserves the default timing and requires the spellcaster's own impact and channel cadence", () => {
+        expect(lpcTimingReference()).toEqual(LPC_TIMING_REFERENCE)
+        const timing = LPC_SPELLCASTER_TIMING_REFERENCE
+        expect(timing.cycles.casting).toBe(lpcRowCycleSeconds(LPC_SPELLCASTER_CASTING))
+        for (const key of ["attacking1", "attacking2"] as const) {
+            expect(timing.impactFractions[key]).toBe(lpcAttackRowImpactFraction(LPC_SPELLCASTER_ATTACK_ROWS[key]))
+        }
+        expect(clipProblems(JADIS_SKIN.clips, JADIS_POSES, timing)).toEqual([])
+        const earlyImpact = JADIS_SKIN.clips.map((clip) => clip.action !== "attacking1" ? clip : {
+            ...clip, frames: clip.frames.map((frame, index) => ({ ...frame, impact: index === 1 })),
+        })
+        expect(clipProblems(earlyImpact, JADIS_POSES, timing).join("\n")).toMatch(/attacking1: impact lands at/)
+    })
     it("derives the LPC reference from the LPC layout the game plays", () => {
         expect(LPC_TIMING_REFERENCE.cycles.idle).toBe(lpcSpritesheetCycleSeconds("idle"))
         expect(LPC_TIMING_REFERENCE.cycles.walking).toBe(lpcSpritesheetCycleSeconds("walking"))

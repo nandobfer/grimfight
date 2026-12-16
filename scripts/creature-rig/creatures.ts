@@ -4,6 +4,7 @@ import { DRANHO_SKIN } from "../../assets-src/creatures/dranho/dranho.skin.ts"
 import { HUMANOID_FEET, HUMANOID_RIG } from "../../assets-src/creatures/rig/humanoid.ts"
 import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
+import { JADIS_POSES, JADIS_RIG, JADIS_SKIN } from "../../assets-src/creatures/jadis/jadis.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { MEGUMIN_POSES, MEGUMIN_RIG, MEGUMIN_SKIN } from "../../assets-src/creatures/megumin/megumin.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
@@ -12,6 +13,7 @@ import { LALATINA_POSES, LALATINA_RIG, LALATINA_SKIN } from "../../assets-src/cr
 import { MAXIMUS_POSES, MAXIMUS_RIG, MAXIMUS_SKIN } from "../../assets-src/creatures/maximus/maximus.skin.ts"
 import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
 import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin.ts"
+import { LIZWAN_POSES, LIZWAN_RIG, LIZWAN_SKIN } from "../../assets-src/creatures/lizwan/lizwan.skin.ts"
 import { LAHERCE_POSES, LAHERCE_RIG, LAHERCE_SKIN } from "../../assets-src/creatures/laherce/laherce.skin.ts"
 import { ZAIRON_POSES, ZAIRON_RIG, ZAIRON_SKIN } from "../../assets-src/creatures/zairon/zairon.skin.ts"
 import { VANIA_POSES, VANIA_RIG, VANIA_SKIN } from "../../assets-src/creatures/vania/vania.skin.ts"
@@ -158,6 +160,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("iago"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "jadis",
+        kind: "character",
+        rig: JADIS_RIG,
+        skin: JADIS_SKIN,
+        poses: JADIS_POSES,
+        skinDir: "assets-src/creatures/jadis",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Her class plays the spellcast row for both attacks and the shoot row as its channel (like Megumin).
+        ...spellcasterCharacterPaths("jadis"),
         initialFrame: INITIAL_FRAME,
     },
     {
@@ -309,6 +324,18 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("zairon", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "lizwan",
+        kind: "character",
+        rig: LIZWAN_RIG,
+        skin: LIZWAN_SKIN,
+        poses: LIZWAN_POSES,
+        skinDir: "assets-src/creatures/lizwan",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("lizwan", "lpc"),
         initialFrame: INITIAL_FRAME,
     },
 ]

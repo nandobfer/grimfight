@@ -18,13 +18,21 @@
   (`0.0.0.0:${PORT}`), então a aplicação responde direto em IP:porta sem
   depender de proxy reverso; `PORT` é obrigatório e vem do `.env`. O compose base
   não fixa `container_name`, permitindo que prévias subam em projeto Compose
-  isolado (`docker compose -p <projeto>`).
-- O compose base usa `network_mode: bridge` (a rede bridge padrão do Docker) em vez
-  da rede `<projeto>_default`. Cada prévia em projeto isolado criaria uma rede
-  própria e consumiria uma sub-rede do pool do daemon; com muitos projetos na
-  máquina o pool se esgota (`all predefined address pools have been fully
-  subnetted`) e o `up` falha. O serviço é único e só recebe tráfego pela porta
-  publicada, então não precisa de rede própria.
+  isolado (`docker compose -p <projeto>`). Também usa `network_mode: bridge`
+  (bridge padrão do Docker), para que cada prévia não crie uma rede
+  `<projeto>_default`: com muitas prévias vivas, o pool de endereços do daemon
+  rootless esgotava e o `up` falhava ao criar a rede. A porta publicada não muda.
+- Atualização a partir do compose anterior (com rede própria): o `up` recria o
+  container na bridge padrão, mas não apaga a `<projeto>_default` antiga, que
+  continua ocupando uma sub-rede do pool. O deploy não faz essa limpeza (nada de
+  prune global). Depois de atualizar cada projeto (produção `grimfight`, prévias
+  `grimfight-gri-<n>`), remova a rede antiga só quando ela estiver sem containers:
+  `docker network ls --filter label=com.docker.compose.project=<projeto> --filter label=com.docker.compose.network=default --format '{{.Name}}'`,
+  conferir `docker network inspect -f '{{len .Containers}}' <rede>` igual a `0` e
+  então `docker network rm <rede>`. Enquanto o container antigo existir, a rede
+  tem um container e não deve ser removida; prévias ainda no compose antigo
+  continuam usando a delas até serem reconstruídas ou derrubadas
+  (`docker compose -p <projeto> down` remove a rede junto).
 - Mantém manifests/imagens para rollback manual; remove apenas o arquivo da imagem
   após a tentativa de recriação. Não há rollback automático ou prune global.
 - O deploy executa TypeScript com Node nativo, sem instalar dependências. Cache de
