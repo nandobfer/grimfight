@@ -1,6 +1,6 @@
 {
   "label": "after-canvas",
-  "startedAt": "2026-12-15T23:57:20.237Z",
+  "startedAt": "2026-12-16T00:09:51.786Z",
   "url": "http://127.0.0.1:7155/",
   "renderer": "Canvas (--disable-webgl)",
   "scenario": {
@@ -35,17 +35,27 @@
           "displayObjects": 78
         },
         "frames": {
-          "windowMs": 6000,
+          "windowMs": 6002,
           "overall": {
-            "frames": 355,
-            "intervals": 354,
-            "fpsFromIntervals": 59.16,
-            "frameAvgMs": 16.9,
-            "frameP95Ms": 19.3,
-            "frameP99Ms": 47,
-            "renderCpuAvgMs": 7.31,
-            "canvasFps": 59.16,
-            "pageRafFps": 59.16
+            "frames": 338,
+            "intervals": 337,
+            "fpsFromIntervals": 56.27,
+            "frameAvgMs": 17.77,
+            "frameP95Ms": 29.9,
+            "frameP99Ms": 51.9,
+            "renderCpuAvgMs": 11.04,
+            "canvasFps": 56.31,
+            "pageRafFps": 56.31,
+            "notFightingFrames": 338
+          },
+          "combat": {
+            "frames": 0,
+            "intervals": 0,
+            "fpsFromIntervals": null,
+            "frameAvgMs": null,
+            "frameP95Ms": null,
+            "frameP99Ms": null,
+            "renderCpuAvgMs": null
           },
           "reference": {
             "frames": 0,
@@ -83,30 +93,40 @@
           "displayObjects": 80
         },
         "frames": {
-          "windowMs": 6004,
+          "windowMs": 6000,
           "overall": {
-            "frames": 350,
-            "intervals": 349,
-            "fpsFromIntervals": 58.22,
-            "frameAvgMs": 17.18,
-            "frameP95Ms": 19,
-            "frameP99Ms": 28.7,
-            "renderCpuAvgMs": 7.04,
-            "canvasFps": 58.29,
-            "pageRafFps": 58.29
+            "frames": 340,
+            "intervals": 339,
+            "fpsFromIntervals": 56.68,
+            "frameAvgMs": 17.64,
+            "frameP95Ms": 21.3,
+            "frameP99Ms": 64.1,
+            "renderCpuAvgMs": 8.48,
+            "canvasFps": 56.67,
+            "pageRafFps": 56.67,
+            "notFightingFrames": 0
+          },
+          "combat": {
+            "frames": 340,
+            "intervals": 339,
+            "fpsFromIntervals": 56.68,
+            "frameAvgMs": 17.64,
+            "frameP95Ms": 21.3,
+            "frameP99Ms": 64.1,
+            "renderCpuAvgMs": 8.48
           },
           "reference": {
-            "frames": 341,
-            "intervals": 340,
-            "fpsFromIntervals": 58.17,
-            "frameAvgMs": 17.19,
-            "frameP95Ms": 19,
-            "frameP99Ms": 28.7,
-            "renderCpuAvgMs": 7.03,
+            "frames": 340,
+            "intervals": 339,
+            "fpsFromIntervals": 56.68,
+            "frameAvgMs": 17.64,
+            "frameP95Ms": 21.3,
+            "frameP99Ms": 64.1,
+            "renderCpuAvgMs": 8.48,
             "channelCommandsPerFrame": 81
           },
-          "channelFrames": 341,
-          "channelCoverage": 0.97
+          "channelFrames": 340,
+          "channelCoverage": 1
         },
         "sceneAfter": {
           "state": "fighting",
@@ -114,15 +134,15 @@
           "renderer": "Canvas",
           "boss": true,
           "torches": 4,
-          "channelling": false,
+          "channelling": true,
           "lights": 4,
           "dynamicLights": 0,
           "postFxObjects": 0,
           "emitters": 1,
-          "particles": 12,
-          "tweens": 22,
+          "particles": 9,
+          "tweens": 19,
           "updateListeners": 5,
-          "displayObjects": 105
+          "displayObjects": 106
         }
       }
     },
@@ -148,15 +168,25 @@
         "frames": {
           "windowMs": 6000,
           "overall": {
-            "frames": 360,
-            "intervals": 359,
-            "fpsFromIntervals": 60.01,
-            "frameAvgMs": 16.66,
-            "frameP95Ms": 18.7,
-            "frameP99Ms": 19.6,
-            "renderCpuAvgMs": 5.76,
-            "canvasFps": 60,
-            "pageRafFps": 60
+            "frames": 358,
+            "intervals": 357,
+            "fpsFromIntervals": 59.7,
+            "frameAvgMs": 16.75,
+            "frameP95Ms": 19.5,
+            "frameP99Ms": 23.6,
+            "renderCpuAvgMs": 7.09,
+            "canvasFps": 59.66,
+            "pageRafFps": 59.66,
+            "notFightingFrames": 358
+          },
+          "combat": {
+            "frames": 0,
+            "intervals": 0,
+            "fpsFromIntervals": null,
+            "frameAvgMs": null,
+            "frameP95Ms": null,
+            "frameP99Ms": null,
+            "renderCpuAvgMs": null
           },
           "reference": {
             "frames": 0,
@@ -174,7 +204,7 @@
       },
       "channel": {
         "ok": true,
-        "waitedMs": 9
+        "waitedMs": 11
       },
       "combat": {
         "scene": {
@@ -194,30 +224,40 @@
           "displayObjects": 80
         },
         "frames": {
-          "windowMs": 6000,
+          "windowMs": 6037,
           "overall": {
-            "frames": 359,
-            "intervals": 358,
-            "fpsFromIntervals": 59.82,
-            "frameAvgMs": 16.72,
-            "frameP95Ms": 19.1,
-            "frameP99Ms": 21.8,
-            "renderCpuAvgMs": 6.61,
-            "canvasFps": 59.83,
-            "pageRafFps": 59.83
+            "frames": 361,
+            "intervals": 360,
+            "fpsFromIntervals": 59.74,
+            "frameAvgMs": 16.74,
+            "frameP95Ms": 19,
+            "frameP99Ms": 22.2,
+            "renderCpuAvgMs": 7.4,
+            "canvasFps": 59.8,
+            "pageRafFps": 59.8,
+            "notFightingFrames": 0
+          },
+          "combat": {
+            "frames": 361,
+            "intervals": 360,
+            "fpsFromIntervals": 59.74,
+            "frameAvgMs": 16.74,
+            "frameP95Ms": 19,
+            "frameP99Ms": 22.2,
+            "renderCpuAvgMs": 7.4
           },
           "reference": {
-            "frames": 247,
-            "intervals": 246,
-            "fpsFromIntervals": 59.75,
+            "frames": 361,
+            "intervals": 360,
+            "fpsFromIntervals": 59.74,
             "frameAvgMs": 16.74,
-            "frameP95Ms": 19.2,
-            "frameP99Ms": 24.5,
-            "renderCpuAvgMs": 6.46,
+            "frameP95Ms": 19,
+            "frameP99Ms": 22.2,
+            "renderCpuAvgMs": 7.4,
             "channelCommandsPerFrame": 583
           },
-          "channelFrames": 247,
-          "channelCoverage": 0.69
+          "channelFrames": 361,
+          "channelCoverage": 1
         },
         "sceneAfter": {
           "state": "fighting",
@@ -225,15 +265,15 @@
           "renderer": "Canvas",
           "boss": true,
           "torches": 4,
-          "channelling": false,
+          "channelling": true,
           "lights": 4,
           "dynamicLights": 0,
           "postFxObjects": 0,
           "emitters": 1,
           "particles": 18,
-          "tweens": 21,
+          "tweens": 22,
           "updateListeners": 5,
-          "displayObjects": 103
+          "displayObjects": 108
         }
       }
     },
@@ -259,15 +299,25 @@
         "frames": {
           "windowMs": 6000,
           "overall": {
-            "frames": 351,
-            "intervals": 350,
-            "fpsFromIntervals": 58.49,
-            "frameAvgMs": 17.1,
-            "frameP95Ms": 19.2,
-            "frameP99Ms": 47.1,
-            "renderCpuAvgMs": 7,
-            "canvasFps": 58.5,
-            "pageRafFps": 58.5
+            "frames": 360,
+            "intervals": 359,
+            "fpsFromIntervals": 60.02,
+            "frameAvgMs": 16.66,
+            "frameP95Ms": 18.8,
+            "frameP99Ms": 20.7,
+            "renderCpuAvgMs": 6.21,
+            "canvasFps": 60,
+            "pageRafFps": 60,
+            "notFightingFrames": 360
+          },
+          "combat": {
+            "frames": 0,
+            "intervals": 0,
+            "fpsFromIntervals": null,
+            "frameAvgMs": null,
+            "frameP95Ms": null,
+            "frameP99Ms": null,
+            "renderCpuAvgMs": null
           },
           "reference": {
             "frames": 0,
@@ -285,7 +335,7 @@
       },
       "channel": {
         "ok": true,
-        "waitedMs": 18
+        "waitedMs": 262
       },
       "combat": {
         "scene": {
@@ -305,30 +355,40 @@
           "displayObjects": 80
         },
         "frames": {
-          "windowMs": 6001,
+          "windowMs": 6000,
           "overall": {
-            "frames": 356,
-            "intervals": 355,
-            "fpsFromIntervals": 59.3,
-            "frameAvgMs": 16.86,
-            "frameP95Ms": 19.6,
-            "frameP99Ms": 27.1,
-            "renderCpuAvgMs": 7.3,
-            "canvasFps": 59.33,
-            "pageRafFps": 59.33
+            "frames": 341,
+            "intervals": 340,
+            "fpsFromIntervals": 56.83,
+            "frameAvgMs": 17.6,
+            "frameP95Ms": 21,
+            "frameP99Ms": 60,
+            "renderCpuAvgMs": 8.02,
+            "canvasFps": 56.83,
+            "pageRafFps": 56.83,
+            "notFightingFrames": 0
+          },
+          "combat": {
+            "frames": 341,
+            "intervals": 340,
+            "fpsFromIntervals": 56.83,
+            "frameAvgMs": 17.6,
+            "frameP95Ms": 21,
+            "frameP99Ms": 60,
+            "renderCpuAvgMs": 8.02
           },
           "reference": {
-            "frames": 353,
-            "intervals": 352,
-            "fpsFromIntervals": 59.27,
-            "frameAvgMs": 16.87,
-            "frameP95Ms": 19.6,
-            "frameP99Ms": 27.1,
-            "renderCpuAvgMs": 7.31,
+            "frames": 307,
+            "intervals": 306,
+            "fpsFromIntervals": 56.51,
+            "frameAvgMs": 17.7,
+            "frameP95Ms": 21.1,
+            "frameP99Ms": 60,
+            "renderCpuAvgMs": 8,
             "channelCommandsPerFrame": 1291
           },
-          "channelFrames": 353,
-          "channelCoverage": 0.99
+          "channelFrames": 307,
+          "channelCoverage": 0.9
         },
         "sceneAfter": {
           "state": "fighting",
@@ -342,9 +402,9 @@
           "postFxObjects": 0,
           "emitters": 1,
           "particles": 40,
-          "tweens": 26,
+          "tweens": 21,
           "updateListeners": 5,
-          "displayObjects": 105
+          "displayObjects": 106
         }
       }
     }
@@ -410,7 +470,7 @@
           "postFxObjects": 0,
           "emitters": 1,
           "particles": 3,
-          "tweens": 10,
+          "tweens": 9,
           "updateListeners": 5,
           "displayObjects": 93
         },
@@ -428,7 +488,7 @@
           "particles": 0,
           "tweens": 1,
           "updateListeners": 5,
-          "displayObjects": 101
+          "displayObjects": 99
         }
       },
       {
@@ -445,9 +505,9 @@
           "postFxObjects": 0,
           "emitters": 1,
           "particles": 3,
-          "tweens": 10,
+          "tweens": 11,
           "updateListeners": 5,
-          "displayObjects": 104
+          "displayObjects": 102
         },
         "idle": {
           "state": "idle",
@@ -463,7 +523,7 @@
           "particles": 0,
           "tweens": 1,
           "updateListeners": 5,
-          "displayObjects": 101
+          "displayObjects": 100
         }
       },
       {
@@ -480,9 +540,9 @@
           "postFxObjects": 0,
           "emitters": 1,
           "particles": 3,
-          "tweens": 10,
+          "tweens": 9,
           "updateListeners": 5,
-          "displayObjects": 104
+          "displayObjects": 103
         },
         "idle": {
           "state": "idle",
@@ -496,9 +556,9 @@
           "postFxObjects": 0,
           "emitters": 1,
           "particles": 0,
-          "tweens": 5,
+          "tweens": 1,
           "updateListeners": 5,
-          "displayObjects": 104
+          "displayObjects": 102
         }
       }
     ]
@@ -518,5 +578,5 @@
     "React does not recognize the `%s` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `%s` instead. If you accidentally passed it from a parent component, remove it from the DOM element. keepMounted keepmounted",
     "React does not recognize the `%s` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `%s` instead. If you accidentally passed it from a parent component, remove it from the DOM element. keepMounted keepmounted"
   ],
-  "finishedAt": "2026-12-16T00:00:22.801Z"
+  "finishedAt": "2026-12-16T00:12:50.884Z"
 }

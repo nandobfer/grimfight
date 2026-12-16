@@ -130,10 +130,12 @@ const readScene = () =>
 
 /**
  * Frames drawn by the game (postrender) and page rAF in the same window. Every drawn frame is
- * classified: a "reference frame" has the boss alive, the four torches on stage and Dranho's beam
- * active. Its render CPU goes to `reference`, and its interval only when the previous drawn frame
- * was a reference frame too (consecutive pairs), so no interval spans a frame without the beam.
- * `overall` keeps the whole window (general combat), so both can be compared without mixing them.
+ * classified by the scene state and by the reference scene:
+ * - `combat`: frames drawn while `scene.state === "fighting"`. An interval enters only when both
+ *   frames of the pair are combat frames, so frames of the preparation after the fight never mix in.
+ * - `reference`: combat frames with the boss alive, the four torches on stage and Dranho's beam
+ *   active; intervals again only from consecutive reference pairs.
+ * - `overall`: the whole window, whatever the phase (kept for completeness, mixed phases).
  */
 const measureWindow = (ms) =>
     page.evaluate(async (ms) => {
@@ -143,12 +145,15 @@ const measureWindow = (ms) =>
         const boss = scene.enemyTeam.getChildren().find((monster) => monster.boss)
         const torches = scene.children.list.filter((child) => /^(fire\d+|fx-torch)$/.test(child.texture?.key ?? ""))
         const all = { intervals: [], renderCpu: [] }
+        const combat = { intervals: [], renderCpu: [] }
         const reference = { intervals: [], renderCpu: [], commands: [] }
         let lastPost = 0
+        let lastWasCombat = false
         let lastWasReference = false
         let renderStart = 0
         let drawn = 0
         let channelFrames = 0
+        let idleFrames = 0
         let rafFrames = 0
         let done = false
         const onPre = () => (renderStart = performance.now())
@@ -160,9 +165,19 @@ const measureWindow = (ms) =>
             drawn += 1
             if (interval !== null) all.intervals.push(interval)
             all.renderCpu.push(cpu)
+
+            const fighting = scene.state === "fighting"
+            const previousWasCombat = lastWasCombat
+            lastWasCombat = fighting
+            if (!fighting) idleFrames += 1
+            if (fighting) {
+                if (interval !== null && previousWasCombat) combat.intervals.push(interval)
+                combat.renderCpu.push(cpu)
+            }
+
             const channelling = Boolean(dranho?.channeling && dranho.channelGraphic?.active)
             if (channelling) channelFrames += 1
-            const full = channelling && Boolean(boss?.active) && torches.length === 4 && torches.every((torch) => torch.active)
+            const full = fighting && channelling && Boolean(boss?.active) && torches.length === 4 && torches.every((torch) => torch.active)
             const previousWasReference = lastWasReference
             lastWasReference = full
             if (!full) return
@@ -201,7 +216,8 @@ const measureWindow = (ms) =>
         })
         return {
             windowMs: Math.round(seconds * 1000),
-            overall: { ...frameStats(all), canvasFps: round(drawn / seconds), pageRafFps: round(rafFrames / seconds) },
+            overall: { ...frameStats(all), canvasFps: round(drawn / seconds), pageRafFps: round(rafFrames / seconds), notFightingFrames: idleFrames },
+            combat: frameStats(combat),
             reference: { ...frameStats(reference), channelCommandsPerFrame: round(avg(reference.commands)) },
             channelFrames,
             channelCoverage: drawn ? round(channelFrames / drawn) : 0,
