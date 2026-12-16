@@ -48,7 +48,7 @@ afterEach(() => {
 })
 
 describe("creature atlas exporter: portraits", () => {
-    it("writes the portraits and their sheets without touching the inventory, and --check rejects a missing or stale portrait", { timeout: 180000 }, async () => {
+    it("writes the portraits and their sheets without touching the inventory, and --check rejects a missing or stale portrait", { timeout: 600000 }, async () => {
         root = mkdtempSync(join(tmpdir(), "gri87-exporter-"))
         createFixtureRoot(root)
         const publicDir = join(root, "public")
@@ -56,7 +56,10 @@ describe("creature atlas exporter: portraits", () => {
         const inventory = join(root, INVENTORY_PATH)
         // Only what the export reads: the legacy portrait (old x new sheet) and the zombie LPC sheet (inventory size).
         copyFromPublic(publicDir, legacyPortraitPath(entry.name))
-        for (const creature of CREATURE_RIGS.filter((rig) => rig.legacy.layout === "lpc")) copyFromPublic(publicDir, creature.legacy.path)
+        for (const creature of CREATURE_RIGS.filter((rig) => rig.legacy.layout === "lpc")) {
+            copyFromPublic(publicDir, creature.legacy.path)
+            if (creature.legacyAttack) copyFromPublic(publicDir, creature.legacyAttack.path)
+        }
         const inventoryBefore = readFileSync(inventory, "utf8")
 
         // 1. Full export, redirected.

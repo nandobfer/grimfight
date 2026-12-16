@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Arthas's parts (palette of arthas.png and arthas_attacking.png: black plate armor with steel trim, red collar, silver hair, pale skin, glowing frost blade). Light from the upper left. -->
+  <linearGradient id="ar-armor" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#58525f" />
+    <stop offset="0.45" stop-color="#2c2832" />
+    <stop offset="1" stop-color="#121016" />
+  </linearGradient>
+  <linearGradient id="ar-armor-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#46414d" />
+    <stop offset="1" stop-color="#0e0c12" />
+  </linearGradient>
+  <linearGradient id="ar-plate" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#6c6675" />
+    <stop offset="0.5" stop-color="#36313d" />
+    <stop offset="1" stop-color="#17141b" />
+  </linearGradient>
+  <linearGradient id="ar-legs" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#3a3542" />
+    <stop offset="1" stop-color="#121016" />
+  </linearGradient>
+  <linearGradient id="ar-boot" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3c3744" />
+    <stop offset="1" stop-color="#0c0a10" />
+  </linearGradient>
+  <linearGradient id="ar-hair" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.5" stop-color="#d4d6de" />
+    <stop offset="1" stop-color="#8c8e9c" />
+  </linearGradient>
+  <radialGradient id="ar-skin" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#fbe4d2" />
+    <stop offset="1" stop-color="#d6ab92" />
+  </radialGradient>
+  <linearGradient id="ar-collar" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#c2484a" />
+    <stop offset="1" stop-color="#6a1a1e" />
+  </linearGradient>
+  <linearGradient id="ar-steel" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e6eaf2" />
+    <stop offset="1" stop-color="#7a8094" />
+  </linearGradient>
+  <linearGradient id="ar-blade" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#b8f0ff" />
+    <stop offset="0.45" stop-color="#3fc4ff" />
+    <stop offset="1" stop-color="#1680d0" />
+  </linearGradient>
+  <linearGradient id="ar-frost" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#3fc4ff" stop-opacity="0" />
+    <stop offset="0.5" stop-color="#3fc4ff" stop-opacity="0.75" />
+    <stop offset="1" stop-color="#d8f6ff" />
+  </linearGradient>
+  <radialGradient id="ar-aura" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#e8faff" stop-opacity="0" />
+    <stop offset="0.6" stop-color="#3fc4ff" stop-opacity="0.3" />
+    <stop offset="0.85" stop-color="#b8f0ff" stop-opacity="0.7" />
+    <stop offset="1" stop-color="#1680d0" stop-opacity="0" />
+  </radialGradient>
+  <radialGradient id="ar-glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.45" stop-color="#9fe6ff" stop-opacity="0.85" />
+    <stop offset="1" stop-color="#3fc4ff" stop-opacity="0" />
+  </radialGradient>
+
+  <!-- Frost longsword held at the grip (the hand joint), blade hanging below the hand. Authored at the origin; each view places it on its hand. -->
+  <g id="ar-sword">
+    <rect x="-0.9" y="-3.8" width="1.8" height="4" rx="0.5" fill="#16131a" />
+    <circle cx="0" cy="-4.2" r="1" fill="url(#ar-steel)" />
+    <path d="M-3 0.9 L3 0.9 L2.4 2.3 L-2.4 2.3 Z" fill="url(#ar-steel)" stroke="#3a3f50" stroke-width="0.3" />
+    <path d="M-1.1 2.3 L1.1 2.3 L1 15.4 L0 17.6 L-1 15.4 Z" fill="url(#ar-blade)" stroke="#0f5a9a" stroke-width="0.35" />
+    <path d="M0 3 L0 15.6" stroke="#e8faff" stroke-width="0.4" opacity="0.9" />
+  </g>
+  <g id="ar-spark">
+    <path d="M0 -3 L0.8 -0.8 L3 0 L0.8 0.8 L0 3 L-0.8 0.8 L-3 0 L-0.8 -0.8 Z" fill="#e8faff" />
+  </g>
+  <g id="ar-shard">
+    <path d="M0 -2.2 L0.9 0 L0 2.2 L-0.9 0 Z" fill="#b8f0ff" stroke="#3fc4ff" stroke-width="0.3" />
+  </g>
+</svg>

@@ -1,6 +1,8 @@
 /** TexturePacker "JSON Hash" atlas plus the rig clip metadata the game reads. Pure. */
+import type { LpcAttackRows } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import { atlasAnimationName, atlasFrameName, type ExpandedClip } from "./clips.ts"
 import type { Point, RigDirection } from "./types.ts"
+import type { LegacyAttackPreview } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 
 export interface Rect {
     x: number
@@ -23,6 +25,11 @@ export interface CreatureAtlasClipJson {
     holds: number[]
     direction: RigDirection
     mirroredFrom?: RigDirection
+    /**
+     * Area (source-frame pixels) the frames of an overflowing action may paint, larger than the
+     * frame: trimmed frames then start at negative `spriteSourceSize` offsets. Absent = the frame.
+     */
+    drawArea?: { x: number; y: number; w: number; h: number }
 }
 
 export interface CreatureAtlasJson {
@@ -52,11 +59,15 @@ export interface AtlasLegacyVisual {
     /** Path relative to public/assets. */
     path: string
     layout: "svg" | "lpc"
+    /** Larger attack sheet the legacy class plays instead of the layout's attack rows (`LegacyAttackSheets`). */
+    attack?: LegacyAttackPreview
+    /** LPC rows the class plays as its attacks, when they are not the default thrust and slash rows. */
+    attacks?: LpcAttackRows
 }
 
 export interface PlacedFrame {
     name: string
-    /** Trimmed area inside the source frame. */
+    /** Trimmed area in source-frame pixels (negative offsets when an overflowing frame paints past the frame). */
     trim: Rect
     /** Top-left corner of the trimmed pixels in the page. */
     at: { x: number; y: number }
@@ -66,6 +77,8 @@ export interface AtlasClip {
     direction: RigDirection
     mirroredFrom?: RigDirection
     clip: ExpandedClip
+    /** Pixels the action may paint past the frame on every side (0 or absent = none). */
+    drawMargin?: number
 }
 
 export interface AtlasJsonInput {
@@ -86,6 +99,11 @@ export interface AtlasJsonInput {
     clips: readonly AtlasClip[]
 }
 
+function legacyAttackRowsJson(attacks: LpcAttackRows): LpcAttackRows {
+    const row = ({ startingFrame, usedFramesPerRow, impactFrame }: LpcAttackRows["attacking1"]) => ({ startingFrame, usedFramesPerRow, impactFrame })
+    return { attacking1: row(attacks.attacking1), attacking2: row(attacks.attacking2) }
+}
+
 export function buildCreatureAtlasJson(input: AtlasJsonInput): CreatureAtlasJson {
     const ordered = [...input.frames].sort((a, b) => Number(b.name === input.initialFrame) - Number(a.name === input.initialFrame))
     if (ordered[0]?.name !== input.initialFrame) throw new Error(`Initial frame "${input.initialFrame}" was not rendered`)
@@ -95,7 +113,7 @@ export function buildCreatureAtlasJson(input: AtlasJsonInput): CreatureAtlasJson
         frames[frame.name] = {
             frame: { x: frame.at.x, y: frame.at.y, w: frame.trim.width, h: frame.trim.height },
             rotated: false,
-            trimmed: frame.trim.width !== input.frameSize || frame.trim.height !== input.frameSize,
+            trimmed: frame.trim.x !== 0 || frame.trim.y !== 0 || frame.trim.width !== input.frameSize || frame.trim.height !== input.frameSize,
             spriteSourceSize: { x: frame.trim.x, y: frame.trim.y, w: frame.trim.width, h: frame.trim.height },
             sourceSize: { w: input.frameSize, h: input.frameSize },
         }
@@ -103,7 +121,7 @@ export function buildCreatureAtlasJson(input: AtlasJsonInput): CreatureAtlasJson
 
     const animations: Record<string, string[]> = {}
     const clips: Record<string, CreatureAtlasClipJson> = {}
-    for (const { direction, mirroredFrom, clip } of input.clips) {
+    for (const { direction, mirroredFrom, clip, drawMargin } of input.clips) {
         const name = atlasAnimationName(clip.action, direction)
         animations[name] = clip.sequence.map((poseIndex) => atlasFrameName(clip.action, direction, poseIndex))
         clips[name] = {
@@ -112,6 +130,7 @@ export function buildCreatureAtlasJson(input: AtlasJsonInput): CreatureAtlasJson
             holds: [...clip.holds],
             direction,
             ...(mirroredFrom ? { mirroredFrom } : {}),
+            ...(drawMargin ? { drawArea: { x: -drawMargin, y: -drawMargin, w: input.frameSize + drawMargin * 2, h: input.frameSize + drawMargin * 2 } } : {}),
         }
     }
 
@@ -132,7 +151,12 @@ export function buildCreatureAtlasJson(input: AtlasJsonInput): CreatureAtlasJson
             source: input.source,
             uniqueFrames: input.uniqueFrames,
             creature: input.creature,
-            legacy: { path: input.legacy.path, layout: input.legacy.layout },
+            legacy: {
+                path: input.legacy.path,
+                layout: input.legacy.layout,
+                ...(input.legacy.attack ? { attack: { ...input.legacy.attack } } : {}),
+                ...(input.legacy.attacks ? { attacks: legacyAttackRowsJson(input.legacy.attacks) } : {}),
+            },
         },
     }
 }

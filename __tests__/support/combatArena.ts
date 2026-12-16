@@ -21,6 +21,8 @@ import { permissive } from "./phaserRuntimeStub"
  * - tweens are recorded so tests can see which ones are still running.
  */
 
+import { committedAtlasJson } from "./creatureWorld"
+
 type Timer = { at: number; callback: () => void; removed: boolean }
 
 export interface RecordedOverlap {

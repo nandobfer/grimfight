@@ -1,0 +1,67 @@
+{
+  "url": "http://127.0.0.1:7156/",
+  "checkedAt": "2026-12-16T19:08:33.157Z",
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "preview": {
+    "laherce": {
+      "shots": [
+        "preview-laherce-1x.png",
+        "preview-laherce-impact.png"
+      ],
+      "animations": {
+        "legacy": 16,
+        "atlas": 20
+      },
+      "stepped": [
+        [
+          "2/13",
+          "2/13"
+        ],
+        [
+          "3/13",
+          "3/13"
+        ]
+      ],
+      "attackSpritesOnImpact": "16/16",
+      "legacyAttackRow": {
+        "startingFrame": 208,
+        "usedFramesPerRow": 13,
+        "impactFrame": 9
+      }
+    },
+    "pilotos": {
+      "shots": [
+        "preview-pilotos-1x.png",
+        "preview-pilotos-impact.png"
+      ],
+      "animations": {
+        "legacy": 0,
+        "atlas": 80
+      },
+      "stepped": [
+        [
+          "2/8",
+          "2/8",
+          "3/13",
+          "2/8"
+        ],
+        [
+          "3/8",
+          "3/8",
+          "4/13",
+          "3/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "32/32"
+    }
+  },
+  "problems": [],
+  "ok": true
+}
