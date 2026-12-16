@@ -5,8 +5,8 @@
 // Runs against the Vite dev server of this branch. It imports the game registries from the dev
 // server (/src/...) to build fixed rosters, so it only runs on a checkout that has GRI-36.
 //
-// 1. Preview: /preview/creature-<pilot> (legacy | atlas) and /preview/creature-pilotos (the three
-//    atlases side by side). Captures 1x, 2x and 4x, steps paused animations frame by frame, realigns
+// 1. Preview: /preview/creature-<pilot> (legacy | atlas) and /preview/creature-pilotos (every rig
+//    atlas of the manifest side by side, each with five actions in four directions). Captures 1x, 2x and 4x, steps paused animations frame by frame, realigns
 //    on frame 1 and on the impact, and checks that every compared animation has all its frames.
 // 2. Load: loads each pilot's legacy visual and atlas N times in a probe scene of the running game
 //    (cache-busting URLs) and records the time from load start to texture ready, plus the RGBA page.
@@ -48,6 +48,8 @@ const RIG_ATLASES = [
 /** Creatures this run checks in battle and reversal: the GRI-36 pilots, plus Laherce in her mode. */
 const PILOTS = RIG_ATLASES.filter(({ name }) => CHECK_LAHERCE || name !== "laherce")
 const measuredPilots = CHECK_LAHERCE ? PILOTS.filter(({ name }) => name === "laherce") : PILOTS
+/** Atlases that must be in the collective route: the pilots, plus GF_REQUIRED_ATLASES (e.g. `megumin` for GRI-50). */
+const REQUIRED_ATLASES = [...new Set([...PILOTS.map((pilot) => pilot.name), ...(process.env.GF_REQUIRED_ATLASES?.split(",").filter(Boolean) ?? [])])]
 const LEGACY_KEY = "legacy-creature-visuals"
 const RUN_KEYS = ["progress", "characters", "bench", "store", "runjournal"]
 
@@ -195,35 +197,66 @@ async function previewChecks() {
         const attackSprites = atImpact.filter((sprite) => /-attacking[12]-/.test(sprite.key ?? "")).length
         const onImpact = await impactLabels()
         if (onImpact !== attackSprites) problems.push(`preview ${view}: ${onImpact} of ${attackSprites} attack sprites on their impact frame`)
-        const attackRow = view === "pilotos" ? undefined : await legacyAttackRow(page, view)
-        if (attackRow) checkLegacyAttackRow(view, attackRow, atImpact)
+        const attacks = view === "pilotos" ? undefined : await legacyAttackRows(page, view)
+        if (attacks) checkLegacyAttackRows(view, attacks, atImpact)
         await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-impact.png`), timeout: 120000 })
         shots.push(`preview-${view}-impact.png`)
 
-        const expectedAtlas = view === "pilotos" ? RIG_ATLASES.length * 20 : 20
-        const expectedLegacy = view === "pilotos" ? 0 : RIG_ATLASES.find(({ name }) => name === view)?.legacy.layout === "lpc" ? 16 : 20
-        if (atlas.length !== expectedAtlas || legacy.length !== expectedLegacy) problems.push(`preview ${view}: expected ${expectedLegacy} legacy + ${expectedAtlas} atlas animations, got ${legacy.length} + ${atlas.length}`)
-        result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}`, ...(attackRow ? { legacyAttackRow: attackRow } : {}) }
+        if (view === "pilotos") {
+            // The collective route lists every rig atlas of the manifest (more than these pilots as
+            // creatures migrate): each one must show the five actions in the four directions.
+            const byCreature = new Map()
+            for (const sprite of atlas) {
+                const match = /^preview-compare-atlas-(.+)-(idle|walking|attacking1|attacking2|casting)-(up|left|down|right)$/.exec(sprite.key ?? "")
+                if (!match || sprite.texture !== `preview-compare-atlas-${match[1]}`) {
+                    problems.push(`preview pilotos: unexpected atlas animation ${sprite.key} on ${sprite.texture}`)
+                    continue
+                }
+                const cells = byCreature.get(match[1]) ?? new Set()
+                cells.add(`${match[2]}-${match[3]}`)
+                byCreature.set(match[1], cells)
+            }
+            // Expected list from the served manifest (the same module the preview route reads), not
+            // from the sprites: a creature in the manifest that the route fails to draw is reported.
+            const expected = await page.evaluate(async () => {
+                const { findPreviewAsset } = await import("/src/preview/previewAssets.ts")
+                return (findPreviewAsset("creature", "pilotos")?.pilots ?? []).map((pilot) => pilot.name).sort()
+            })
+            for (const name of REQUIRED_ATLASES) if (!expected.includes(name)) problems.push(`preview pilotos: ${name} is not in the served manifest`)
+            for (const name of expected) {
+                const cells = byCreature.get(name)?.size ?? 0
+                if (cells !== 20) problems.push(`preview pilotos: ${name} shows ${cells} of 20 action/direction cells`)
+            }
+            for (const name of byCreature.keys()) if (!expected.includes(name)) problems.push(`preview pilotos: ${name} is drawn but not in the served manifest`)
+            if (atlas.length !== expected.length * 20 || legacy.length !== 0) problems.push(`preview pilotos: expected 0 legacy + ${expected.length * 20} atlas animations, got ${legacy.length} + ${atlas.length}`)
+            result.pilotosExpected = expected
+            result.pilotosCreatures = [...byCreature.keys()].sort()
+        } else {
+            const expectedLegacy = RIG_ATLASES.find(({ name }) => name === view)?.legacy.layout === "lpc" ? 16 : 20
+            if (atlas.length !== 20 || legacy.length !== expectedLegacy) problems.push(`preview ${view}: expected ${expectedLegacy} legacy + 20 atlas animations, got ${legacy.length} + ${atlas.length}`)
+        }
+        result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}`, ...(attacks ? { legacyAttacks: attacks } : {}) }
     }
     await page.close()
     return result
 }
 
-/** `meta.legacy.attackRow` of a creature's committed rig atlas, read over HTTP like the preview manifest. */
-async function legacyAttackRow(page, name) {
+/** `meta.legacy.attacks` of a creature's committed rig atlas, read over HTTP like the preview manifest. */
+async function legacyAttackRows(page, name) {
     const pilot = RIG_ATLASES.find((entry) => entry.name === name)
     if (!pilot) return undefined
-    return page.evaluate(async (json) => (await (await fetch(`/assets/${json}`)).json()).meta?.legacy?.attackRow, pilot.atlas.json)
+    return page.evaluate(async (json) => (await (await fetch(`/assets/${json}`)).json()).meta?.legacy?.attacks, pilot.atlas.json)
 }
 
 /**
- * The legacy attack cells must play the declared row (both attacks, four directions) and stop on its
+ * The legacy attack cells must play the declared rows (both attacks, four directions) and stop on its
  * impact frame. The default LPC rows also exist in the sheet and carry impact labels, so only the
  * frame indices tell them apart.
  */
-function checkLegacyAttackRow(view, row, atImpact) {
+function checkLegacyAttackRows(view, attacks, atImpact) {
     const directions = ["up", "left", "down", "right"]
     for (const action of ["attacking1", "attacking2"]) {
+        const row = attacks[action]
         directions.forEach((direction, column) => {
             const sprite = atImpact.find((entry) => entry.texture.includes("preview-compare-legacy-") && entry.key?.endsWith(`-${action}-${direction}`))
             const start = row.startingFrame + column * LPC_FRAMES_PER_ROW

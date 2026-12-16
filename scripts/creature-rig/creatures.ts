@@ -5,6 +5,7 @@ import { HUMANOID_FEET, HUMANOID_RIG } from "../../assets-src/creatures/rig/huma
 import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
+import { MEGUMIN_POSES, MEGUMIN_RIG, MEGUMIN_SKIN } from "../../assets-src/creatures/megumin/megumin.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
 import { MAXIMUS_POSES, MAXIMUS_RIG, MAXIMUS_SKIN } from "../../assets-src/creatures/maximus/maximus.skin.ts"
 import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
@@ -13,8 +14,9 @@ import { LAHERCE_POSES, LAHERCE_RIG, LAHERCE_SKIN } from "../../assets-src/creat
 import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
-import { lpcTimingReference, TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
+import { LPC_SPELLCASTER_TIMING_REFERENCE, lpcTimingReference, TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
 import { LPC_SHOOT_ATTACK_ROWS, type LpcAttackRows } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
+import { LPC_SPELLCASTER_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
 import type { Point, PoseLibrary, RigDef, SkinDef } from "./types.ts"
 
 /** Which game factory loads the atlas: `JsonAtlasCreatureVisualDefinition.character` or `.monster`. */
@@ -72,6 +74,18 @@ function characterPaths(name: string, layout: LegacyLayout = "svg", options: { a
         ...migrationPaths(name, "character", layout, options.attacks),
         // Same path the game resolves; the legacy `portraits/<name>.webp` stays for the reversal.
         portraitPath: rigPortraitPath(name),
+    }
+}
+
+/**
+ * Megumin plays one spellcast attack instead of the two LPC attacks (`attacks` names that row for
+ * both) and her casting loop keeps the shoot-row cycle: her timing reference carries both (GRI-50).
+ */
+function spellcasterCharacterPaths(name: string): EntryPaths {
+    return {
+        ...migrationPaths(name, "character", "lpc", LPC_SPELLCASTER_ATTACK_ROWS),
+        portraitPath: rigPortraitPath(name),
+        timing: LPC_SPELLCASTER_TIMING_REFERENCE,
     }
 }
 
@@ -193,6 +207,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         // Archer shoots both attacks from the LPC bow row: the atlas keeps that impact.
         ...characterPaths("laherce", "lpc", { attacks: LPC_SHOOT_ATTACK_ROWS }),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "megumin",
+        kind: "character",
+        rig: MEGUMIN_RIG,
+        skin: MEGUMIN_SKIN,
+        poses: MEGUMIN_POSES,
+        skinDir: "assets-src/creatures/megumin",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // The class plays one spellcast attack and the shoot row as casting (GRI-50).
+        ...spellcasterCharacterPaths("megumin"),
         initialFrame: INITIAL_FRAME,
     },
 ]

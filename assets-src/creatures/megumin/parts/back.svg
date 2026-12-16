@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limb and staff art; the long red hair covers the back. -->
+  <g id="b-staff"><use href="#mg-staff" /></g>
+  <g id="b-thigh-l"><use href="#mg-thigh" /></g>
+  <g id="b-thigh-r"><use href="#mg-thigh" transform="translate(7 0)" /></g>
+  <g id="b-boot-l"><use href="#mg-boot" /></g>
+  <g id="b-boot-r"><use href="#mg-boot" transform="translate(7 0)" /></g>
+  <g id="b-foot-l"><use href="#mg-foot" /></g>
+  <g id="b-foot-r"><use href="#mg-foot" transform="translate(7 0)" /></g>
+
+  <g id="b-skirt">
+    <path d="M24.6 40 L39.4 40 Q40.8 43.4 42.2 46.6 Q32 48.2 21.8 46.6 Q23.2 43.4 24.6 40 Z" fill="url(#mg-skirt)" />
+    <path d="M32 40.4 L32 47.6" stroke="#3b2613" stroke-width="0.8" opacity="0.7" />
+    <path d="M22.2 46.6 Q32 48.2 41.8 46.6" fill="none" stroke="#3a2412" stroke-width="1" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M25.2 29.6 Q32 27.6 38.8 29.6 L40 41.2 L24 41.2 Z" fill="url(#mg-tunic-back)" />
+    <rect x="24" y="38.6" width="16" height="2.6" rx="1" fill="#3a2412" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#mg-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#mg-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#mg-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#mg-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#mg-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#mg-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="b-hair">
+    <path d="M32 13.8 Q23.6 14.2 23.4 22 Q23 30 24.2 37.6 Q28 39.4 32 38.6 Q36 39.4 39.8 37.6 Q41 30 40.6 22 Q40.4 14.2 32 13.8 Z" fill="url(#mg-hair-back)" />
+    <path d="M28.4 20 Q27.6 29 28.6 37.6 M32 19 L32 38.4 M35.6 20 Q36.4 29 35.4 37.6" fill="none" stroke="#761616" stroke-width="0.7" opacity="0.6" />
+    <path d="M24.2 37.6 L25.6 36 L27 38.6 L28.6 37 L30 38.8 L32 37.4 L34 38.8 L35.4 37 L37 38.6 L38.4 36 L39.8 37.6" fill="none" stroke="#761616" stroke-width="0.6" opacity="0.7" />
+  </g>
+
+  <g id="b-hat">
+    <ellipse cx="32" cy="16.4" rx="14.6" ry="3.6" fill="url(#mg-brim)" />
+    <path d="M39.2 15.8 Q38.4 9.6 34 6.6 Q30.4 4.4 26.4 6 Q23.4 6.8 21 8.6 Q24.4 8.4 26.4 9.6 Q25.2 12.4 24.8 15.8 Q32 14.6 39.2 15.8 Z" fill="url(#mg-hat-back)" />
+    <path d="M25 13.6 Q32 12.4 39 13.6 L39.2 15.8 Q32 14.6 24.8 15.8 Z" fill="#3a2412" />
+    <path d="M18.2 17.2 Q32 20.8 45.8 17.2" fill="none" stroke="#33220f" stroke-width="0.8" opacity="0.6" />
+    <use href="#mg-star" transform="translate(21 8.6) scale(0.8)" />
+  </g>
+</svg>
