@@ -48,6 +48,7 @@ import type { CreatureVisualDefinition } from "./visual/CreatureVisualDefinition
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./visual/SpritesheetCreatureVisualDefinition"
 import { migratedCreatureVisual } from "./visual/migratedCreatureVisual"
+import { rigAtlasMigration } from "./visual/CreatureVisualMigration"
 
 // Create a character registry
 export class CharacterRegistry {
@@ -114,7 +115,8 @@ export class CharacterRegistry {
 
 CharacterRegistry.register("mordred", Rogue)
 CharacterRegistry.register("maximus", Knight)
-CharacterRegistry.register("laherce", Archer)
+// Rig atlas (GRI-49): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice.
+CharacterRegistry.register("laherce", Archer, rigAtlasMigration("laherce") ? migratedCreatureVisual("laherce") : undefined)
 CharacterRegistry.register("megumin", Mage)
 CharacterRegistry.register("jadis", Sorcerer)
 CharacterRegistry.register("lizwan", Lizwan)

@@ -51,3 +51,22 @@ export function lpcSpritesheetImpactFraction(key: "attacking1" | "attacking2"): 
     const animation = lpcSpritesheetAnimation(key)
     return (LPC_SPRITESHEET_IMPACT_FRAMES[key] - 1) / animation.usedFramesPerRow
 }
+
+/**
+ * One attack row a creature plays in place of the default LPC attacks (its start frame, frame count
+ * and 1-based impact frame). Archers draw a bow on the shoot row.
+ */
+export interface LpcAttackRow {
+    startingFrame: number
+    usedFramesPerRow: number
+    impactFrame: number
+}
+
+/** Shoot row of the LPC sheets (bow draw and release), used by Laherce and the bow-wielding monsters. */
+export const LPC_SPRITESHEET_SHOOT_ANIMATION: LpcAttackRow = { startingFrame: 208, usedFramesPerRow: 13, impactFrame: 9 }
+
+/** Fraction of an attack row elapsed when its impact frame starts. */
+export function lpcSpritesheetShootImpactFraction(): number {
+    const { impactFrame, usedFramesPerRow } = LPC_SPRITESHEET_SHOOT_ANIMATION
+    return (impactFrame - 1) / usedFramesPerRow
+}

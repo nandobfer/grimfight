@@ -60,6 +60,29 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
 }
 import { atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
 import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS } from "../../src/preview/previewCompare"
+import { LPC_SPRITESHEET_SHOOT_ANIMATION } from "../../src/game/creature/visual/LpcSpritesheetLayout"
+
+it("uses the bow row declared by a character rig in both legacy attacks", () => {
+    const attackRow = LPC_SPRITESHEET_SHOOT_ANIMATION
+    const legacy = { path: "spritesheets/characters/laherce.png", layout: "lpc", attackRow }
+    const files = ["laherce.png", "laherce-rig.png", "laherce-rig.json"]
+    const atlas = { meta: { creature: "laherce", legacy } }
+    expect(groupCreatureFiles(files, () => atlas)).toEqual([
+        { name: "laherce", atlas: { texture: "laherce-rig.png", json: "laherce-rig.json" } },
+    ])
+    expect(atlasLegacyVisual(atlas)).toEqual(legacy)
+    expect(atlasLegacyVisual({ meta: { legacy: { ...legacy, attackRow: { ...attackRow, impactFrame: 0 } } } })).toBeUndefined()
+    for (const action of ["attacking1", "attacking2"]) {
+        for (let direction = 0; direction < 4; direction++) {
+            expect(legacyAnimationFrames("lpc", action, direction, attackRow)).toMatchObject({
+                start: attackRow.startingFrame + direction * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
+                frameCount: attackRow.usedFramesPerRow,
+                impactFrame: attackRow.impactFrame,
+            })
+        }
+    }
+    expect(legacyAnimationFrames("lpc", "casting", 0, attackRow)).toBeUndefined()
+})
 import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset } from "../../src/preview/previewSources"
 import type { PreviewAsset } from "../../src/preview/previewAssets"
 import { parsePreviewRoute } from "../../src/preview/previewRoute"

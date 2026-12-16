@@ -1,0 +1,132 @@
+{
+  "url": "http://127.0.0.1:7156/",
+  "checkedAt": "2026-12-16T18:35:43.259Z",
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "cost": {},
+  "reversal": {
+    "start": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri36-dranho-2@1",
+          "iago#gri36-iago-1@1",
+          "laherce#gri36-laherce-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "laherce": "461x521"
+      },
+      "legacyChoice": null
+    },
+    "beforeSwitch": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri36-dranho-2@1",
+          "iago#gri36-iago-1@1",
+          "laherce#gri36-laherce-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "laherce": "461x521"
+      },
+      "legacyChoice": null
+    },
+    "asLegacy": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri36-dranho-2@1",
+          "iago#gri36-iago-1@1",
+          "laherce#gri36-laherce-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "laherce": "832x3968"
+      },
+      "legacyChoice": "[\"laherce\"]"
+    },
+    "beforeBack": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri36-dranho-2@1",
+          "iago#gri36-iago-1@1",
+          "laherce#gri36-laherce-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "laherce": "832x3968"
+      },
+      "legacyChoice": "[\"laherce\"]"
+    },
+    "backToAtlas": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri36-dranho-2@1",
+          "iago#gri36-iago-1@1",
+          "laherce#gri36-laherce-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "laherce": "461x521"
+      },
+      "legacyChoice": null
+    },
+    "atlasPortrait": {
+      "src": "assets/portraits/laherce-rig.webp",
+      "size": 48,
+      "radius": "50%"
+    },
+    "legacyPortrait": {
+      "src": "assets/portraits/laherce.webp",
+      "size": 48,
+      "radius": "50%"
+    },
+    "restoredPortrait": {
+      "src": "assets/portraits/laherce-rig.webp",
+      "size": 48,
+      "radius": "50%"
+    }
+  },
+  "problems": [],
+  "ok": true
+}

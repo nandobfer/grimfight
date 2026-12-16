@@ -75,6 +75,31 @@
         "uniqueFrames": 112
       },
       "rgbaRatio": 0.07
+    },
+    {
+      "creature": "laherce",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/laherce.png",
+        "layout": "lpc",
+        "page": "832x3968x4",
+        "rgbaBytes": 13205504,
+        "rgbaKiB": 12896,
+        "fileBytes": 351158,
+        "frames": 96
+      },
+      "after": {
+        "visual": "spritesheets/characters/laherce-rig.png",
+        "page": "461x521x4",
+        "rgbaBytes": 960724,
+        "rgbaKiB": 938.2,
+        "fileBytes": 303459,
+        "pngBytes": 248868,
+        "playedFrames": 184,
+        "namedFrames": 132,
+        "uniqueFrames": 124
+      },
+      "rgbaRatio": 0.073
     }
   ]
 }

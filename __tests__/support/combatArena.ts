@@ -20,6 +20,8 @@ import { permissive } from "./phaserRuntimeStub"
  * - tweens are recorded so tests can see which ones are still running.
  */
 
+import { committedAtlasJson } from "./creatureWorld"
+
 type Timer = { at: number; callback: () => void; removed: boolean }
 
 export interface RecordedOverlap {
@@ -62,6 +64,7 @@ export function createCombatArena(options: ArenaOptions = {}) {
         battleTimerHud: { update() {} },
         inventory: new ItemInventory(),
         anims: new FakeAnimationManager(),
+        cache: { json: { get: committedAtlasJson } },
         grid: permissive({ worldToCell: () => undefined, getBandForRow: () => null, updateCharacterCount() {} }),
         arenaBounds: { left: -10_000, top: -10_000, right: 10_000, bottom: 10_000 },
         // The whole-field avoidance needs no proximity index: positions only.

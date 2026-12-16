@@ -151,7 +151,11 @@ The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` 
 - **`LPC_TIMING_REFERENCE`:** read from `LpcSpritesheetLayout.ts`, the legacy LPC sheets with 13
   frames per row. Their attacks land on the creature default impact frame, so the second attack
   lands later in the animation than on the SVG creatures. LPC sheets have no casting row, so the
-  new casting loop keeps the standard SVG cycle.
+   new casting loop keeps the standard SVG cycle.
+- **`LPC_SHOOT_TIMING_REFERENCE`:** Laherce plays the LPC bow row in both legacy attack slots.
+  Both rig shots keep that row's impact fraction, with the usual LPC loop and SVG casting timing.
+  `meta.legacy.attackRow` lets the preview and inventory use the actual bow row instead of the
+  default LPC attacks. The preview leaves the LPC casting cell empty.
 
 The game, the preview and the exporter read the same layout modules.
 
@@ -159,7 +163,8 @@ The game, the preview and the exporter read the same layout modules.
 
 | Kind | Atlas (written by the exporter) | Legacy visual (kept for the reversal) | Game factory |
 | --- | --- | --- | --- |
-| Character | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.character` |
+| Character (SVG) | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.rig` |
+| Character (LPC) | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` | `JsonAtlasCreatureVisualDefinition.rig` |
 | Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.monster` |
 
 The texture key is always the creature name, so the atlas and the legacy visual are
@@ -174,7 +179,7 @@ interchangeable. Only one of them is registered per page load.
    per view, the outline, the palette, the poses and the clips. Reuse the generic poses and clips
    with a style, or write your own with the same timing rules.
 3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`, with
-   `characterPaths` or `monsterPaths`.
+   `characterPaths`, `lpcCharacterPaths` or `monsterPaths`. Laherce is the LPC character example.
 4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>` and inspect the sheets. Then run
    `pnpm atlas:creatures` and commit the PNG, the JSON and the inventory. Finish with
    `pnpm atlas:creatures --check`.

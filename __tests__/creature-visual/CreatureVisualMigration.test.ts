@@ -6,6 +6,7 @@ import {
     creatureVisualChoice,
     legacyPortraitPath,
     rigPortraitPath,
+    rigAtlasPaths,
     loadLegacyCreatureVisuals,
     saveLegacyCreatureVisuals,
 } from "../../src/game/creature/visual/CreatureVisualMigration"
@@ -71,6 +72,16 @@ function host(overrides: Partial<CreatureVisualSwitchHost> = {}) {
 }
 
 describe("creature visual migration list", () => {
+    it.each([
+        ["dranho", "character", "svg", "characters/dranho"],
+        ["laherce", "character", "lpc", "characters/laherce-rig"],
+        ["zombie", "monster", "lpc", "monsters/zombie-rig"],
+    ] as const)("resolves the rig assets of %s alongside its legacy visual", (name, kind, legacy, base) => {
+        expect(rigAtlasPaths(name, kind, legacy)).toEqual({
+            texturePath: `spritesheets/${base}.png`,
+            atlasPath: `spritesheets/${base}.json`,
+        })
+    })
     it("lists the three pilots: two characters and a monster, from SVG and LPC sheets", () => {
         expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie"]))
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "zombie")).toMatchObject({ kind: "monster", legacy: "lpc" })
@@ -115,6 +126,11 @@ describe("creature visual migration list", () => {
 
 describe("character portrait choice", () => {
     const none = new Set<string>()
+
+    it("uses the Laherce portrait of the selected visual", () => {
+        expect(characterPortraitPath("laherce", none)).toBe("portraits/laherce-rig.webp")
+        expect(characterPortraitPath("laherce", new Set(["laherce"]))).toBe("portraits/laherce.webp")
+    })
 
     it("shows the rig portrait while a migrated character plays its atlas", () => {
         expect(characterPortraitPath("dranho", none)).toBe("portraits/dranho-rig.webp")
