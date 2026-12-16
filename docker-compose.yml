@@ -7,6 +7,11 @@ services:
       network: host
     image: nandoburgos/grimfight
     restart: always
+    # Rede bridge padrão do daemon, que já existe: o Compose não cria uma rede por projeto
+    # (`<projeto>_default`). Cada prévia (`-p grimfight-gri-<n>`) criaria uma sub-rede nova e o
+    # daemon (rootless) esgota seus pools de endereços ("all predefined address pools have been
+    # fully subnetted"). A publicação de portas abaixo funciona igual nessa rede.
+    network_mode: bridge
     ports:
       # O nginx do container escuta fixo em 8080. A publicação é feita em todas
       # as interfaces (0.0.0.0) para o serviço responder direto em IP:porta, sem
