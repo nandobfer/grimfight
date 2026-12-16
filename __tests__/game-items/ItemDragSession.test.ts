@@ -90,18 +90,8 @@ describe("item drag wiring", () => {
         expect(source).toContain("return canPlayerRearrangeItems(this.state)")
     })
 
-    it("guards the player-intent methods with the preparation phase", () => {
-        const creature = readSource("src/game/creature/Creature.ts")
-        const monster = readSource("src/game/creature/monsters/Monster.ts")
-
-        expect(creature).toContain("requestEquip(item: Item)")
-        expect(creature).toContain("requestUnequip(item: Item, deposit?: ItemDeposit)")
-        expect(creature.match(/if \(!this\.scene\.canRearrangeItems\(\)/g)?.length).toBeGreaterThanOrEqual(2)
-        expect(creature).toContain("planItemTransfer")
-        expect(creature).toContain("applyItemTransfer")
-        expect(monster).toContain("override requestEquip")
-        expect(monster).toContain("override requestUnequip")
-    })
+    // The phase guards of requestEquip/requestUnequip (creature and monster) are exercised
+    // with real units in __tests__/game-creatures/CreatureEquipmentCycles.test.ts.
 
     it("unequips from the character sheet through the guarded method", () => {
         const source = readSource("src/ui/CharacterSheet/ItemContainer.tsx")

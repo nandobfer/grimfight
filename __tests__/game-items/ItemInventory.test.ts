@@ -191,14 +191,15 @@ describe("InventoryBag contracts", () => {
 
     it("keeps the panel above the creature bars so they never cover the backpack", () => {
         const depths = readSource(join(itemsDir, "InventoryDepths.ts"))
-        const creature = readSource(join(root, "src/game/creature/Creature.ts"))
+        const hud = readSource(join(root, "src/game/creature/components/CreatureHud.ts"))
         const barDepth = Number(readSource(join(root, "src/game/ui/ProgressBar.ts")).match(/target\.depth \+ (\d+)/)?.[1])
         const bagDepth = Number(depths.match(/export const BAG_DEPTH = (\d+)/)?.[1])
         const panelDepth = Number(depths.match(/export const PANEL_DEPTH = (\d+)/)?.[1])
         const slotDepth = Number(depths.match(/export const ITEM_SLOT_DEPTH = (\d+)/)?.[1])
 
         expect(Number.isFinite(barDepth)).toBe(true)
-        expect(creature).toContain("this.healthBar")
+        // the creature's bars are ProgressBars, drawn at the depth read above
+        expect(hud).toContain("new ProgressBar(owner")
         expect(panelDepth).toBeGreaterThan(barDepth)
         expect(bagDepth).toBeLessThan(panelDepth)
         expect(slotDepth).toBeGreaterThan(panelDepth)

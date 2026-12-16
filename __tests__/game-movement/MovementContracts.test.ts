@@ -63,8 +63,9 @@ describe("movement contracts", () => {
     })
 
     it("uses squared distances for range checks and target choice", () => {
-        expect(methodBody(creature, "isInAttackRange(): boolean {")).toContain("isWithinRange(")
-        const find = methodBody(creature, "private findEnemyByDistance(closest = true): Creature | undefined {")
+        const targeting = read("src/game/creature/components/CreatureTargeting.ts")
+        expect(methodBody(targeting, "isTargetWithin(range: number): boolean {")).toContain("isWithinRange(")
+        const find = methodBody(targeting, "findEnemyByDistance(closest = true): Creature | undefined {")
         expect(find).toContain("pickTargetByDistance(")
         expect(find).not.toContain("Distance.Between")
     })

@@ -17,8 +17,8 @@ Antes de implementar, leia nesta ordem:
 3. `src/game/main.ts`
 4. `src/game/scenes/Game.ts`
 5. O contexto específico da tarefa:
-   - Personagens jogáveis: `src/game/creature/Creature.ts`, `src/game/creature/character/Character.ts`, `src/game/creature/character/PlayerTeam.ts`, `src/game/creature/CharacterRegistry.ts` e `src/game/creature/classes/`
-   - Monstros e encontros: `src/game/creature/monsters/Monster.ts`, `src/game/creature/monsters/EnemyTeam.ts`, `src/game/creature/monsters/MonsterRegistry.ts` e `src/game/tools/Encounter.ts`
+   - Personagens jogáveis: `src/game/creature/Creature.ts`, `src/game/creature/components/`, `src/game/creature/character/Character.ts`, `src/game/creature/character/PlayerTeam.ts`, `src/game/creature/CharacterRegistry.ts` e `src/game/creature/classes/`
+   - Monstros e encontros: `src/game/creature/Creature.ts`, `src/game/creature/components/`, `src/game/creature/monsters/Monster.ts`, `src/game/creature/monsters/EnemyTeam.ts`, `src/game/creature/monsters/MonsterRegistry.ts` e `src/game/tools/Encounter.ts`
    - Assets visuais de criaturas gerados por IA: `docs/svg-spritesheets.md`, `docs/procedural-creature-visuals.md`, `src/game/creature/visual/SpritesheetCreatureVisualDefinition.ts`, `src/game/creature/visual/ProceduralCreatureVisualDefinition.ts`, `src/game/creature/visual/CreatureVisualDefinition.ts` e `src/game/creature/Creature.ts`
    - Itens e receitas: `src/game/systems/Items/Item.ts`, `src/game/systems/Items/ItemRegistry.ts` e `src/game/systems/Items/`
    - Augments: `src/game/systems/Augment/Augment.ts`, `src/game/systems/Augment/AugmentsRegistry.ts` e `src/game/systems/Augment/`
@@ -43,7 +43,8 @@ Antes de implementar, leia nesta ordem:
 - `src/game/main.ts`: configuração Phaser, escala, render, physics, FPS e cenas.
 - `src/game/scenes/Game.ts`: cena principal, estado global da run, floors, times, grid, economia, progressão, persistência e ponte com UI.
 - `src/game/creature/`: hierarquia de entidades combatentes.
-- `src/game/creature/Creature.ts`: classe base para unidades com stats, combate, movimento, itens, status effects, auras e UI interna.
+- `src/game/creature/Creature.ts`: classe base para unidades com stats, combate, movimento, itens, status effects, auras e UI interna. Seus métodos públicos são fachadas para os componentes de `src/game/creature/components/`; movimento e recursos (mana, rage, energy) ficam nela.
+- `src/game/creature/components/`: componentes da criatura — `CreatureAttributes` (stats, refresh, auras e augments), `CreatureEquipment` (itens e transferências), `CreatureStatus` (status effects), `CreatureTargeting` (time inimigo, alvo, alcance e áreas), `CreatureCombat` (ataque, dano, cura e escudo), `CreatureAnimator` (animações), `CreatureHud` (barras), `CreatureGlow` (brilhos) e as regras puras `CreatureDamage` e `CreatureFacing`. Componentes chamam pela criatura todo passo sobrescrevível; subclasses continuam sobrescrevendo os métodos de `Creature`, nunca os componentes.
 - `src/game/creature/character/`: unidades do jogador, bench, store e time do jogador.
 - `src/game/creature/classes/`: subclasses concretas de personagens jogáveis.
 - `src/game/creature/monsters/`: monstros, time inimigo e registry.

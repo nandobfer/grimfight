@@ -72,7 +72,12 @@ class StubSprite extends StubBase {
     active = true
     visible = true
     texture = { key: "" }
-    body = permissive({ enable: true, velocity: { x: 0, y: 0 }, stop() {}, pushable: true })
+    // Frame and body geometry read by placement helpers (spawn clamping, avoidance radius).
+    originX = 0.5
+    originY = 0.5
+    width = 64
+    height = 64
+    body = permissive({ enable: true, velocity: { x: 0, y: 0 }, stop() {}, pushable: true, width: 32, height: 32, sourceWidth: 32, sourceHeight: 32, offset: { x: 16, y: 16 } })
 
     constructor(scene: unknown, x = 0, y = 0) {
         super(scene)
@@ -91,6 +96,12 @@ class StubSprite extends StubBase {
     setDepth(value: number) {
         this.depth = value
         return this
+    }
+    get scaleX() {
+        return this.scale
+    }
+    get scaleY() {
+        return this.scale
     }
     setScale(value: number) {
         this.scale = value

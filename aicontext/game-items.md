@@ -33,7 +33,7 @@ Receitas ficam exclusivamente no registry. O merge consulta os componentes equip
 
 `ItemRegistry.describe(key)` devolve os metadados de um item (`ItemMetadata`: chave, nome e descrição) como objeto simples e congelado, guardado em cache por chave. A leitura vem da definição estática da classe, sem construir nenhum item: o cache nunca guarda cena, sprite ou item. `combinationResultFor` resolve uma receita a partir das duas chaves, em qualquer ordem.
 
-`Item.getMergeResult` devolve esses metadados para o par de itens, e é a mesma consulta usada pela prévia sobre personagens (`Creature.getMergeResult`) e sobre slots da bolsa; a fusão real (`Creature.tryMerge`) cria o item completo pela chave do resultado.
+`Item.getMergeResult` devolve esses metadados para o par de itens, e é a mesma consulta usada pela prévia sobre personagens (`Creature.getMergeResult`) e sobre slots da bolsa; a fusão real (`Creature.equipItem`, executada por `CreatureEquipment` com `planItemTransfer` e `applyItemTransfer`) cria o item completo pela chave do resultado.
 
 ### Components
 Componentes são itens simples registrados por `registerComponent`. Cada componente estende `Item`, define chave, nome, descrição e aplica um modificador direto em stats da criatura.
