@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and Lizwan's effects. The slash trail (the pale arc of the legacy cut) and the thrust streak sit on the fxHand joint of each view; the poison halo on fxAura (32, 32); the gleam and the venom drip on the blade. -->
+  <g id="lz-shadow"><ellipse cx="32" cy="56" rx="12" ry="3.4" fill="#000000" opacity="0.32" /></g>
+
+  <g id="lz-slash-arc">
+    <path d="M-13 -4 Q0 8.4 13 -4 Q0 3 -13 -4 Z" fill="url(#lz-trail)" opacity="0.95" />
+    <path d="M-10.4 -1.6 Q0 6 10.4 -1.6" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.9" />
+  </g>
+  <g id="lz-thrust-streak">
+    <path d="M-11 -0.7 L5 -1.4 L5 1.4 L-11 0.7 Z" fill="url(#lz-trail)" opacity="0.85" />
+    <use href="#lz-spark" transform="translate(5 0) scale(1.2)" />
+    <path d="M-7 -3 L1 -2.8 M-8 2.8 L0 3" stroke="#d8ff9a" stroke-width="0.6" opacity="0.8" />
+  </g>
+  <g id="lz-venom-ring">
+    <circle cx="32" cy="32" r="18" fill="url(#lz-venom)" />
+    <path d="M32 15 Q45.6 16.4 48.6 29 M48.6 35 Q45.6 47.6 32 49 M32 49 Q18.4 47.6 15.4 35 M15.4 29 Q18.4 16.4 32 15" fill="none" stroke="#a8f070" stroke-width="1" opacity="0.7" stroke-linecap="round" />
+    <use href="#lz-drop" transform="translate(45 20)" />
+    <use href="#lz-drop" transform="translate(19 44) scale(0.9)" />
+    <use href="#lz-drop" transform="translate(17 22) scale(0.8)" />
+    <use href="#lz-drop" transform="translate(47 42) scale(0.8)" />
+  </g>
+
+  <g id="f-shadow"><use href="#lz-shadow" /></g>
+  <g id="b-shadow"><use href="#lz-shadow" /></g>
+  <g id="s-shadow"><use href="#lz-shadow" /></g>
+
+  <g id="f-slash"><use href="#lz-slash-arc" transform="translate(32 45)" /></g>
+  <!-- Facing away the strike happens beyond the hood: the trails stay behind the body but reach past its silhouette (wider and above the crown) so the contact still reads. -->
+  <g id="b-slash"><use href="#lz-slash-arc" transform="translate(32 12) scale(1.4 -1.1)" /></g>
+  <g id="s-slash"><use href="#lz-slash-arc" transform="translate(20 35) rotate(90) scale(0.9)" /></g>
+
+  <g id="f-thrust"><use href="#lz-thrust-streak" transform="translate(32 45) rotate(90) scale(0.8)" /></g>
+  <g id="b-thrust"><use href="#lz-thrust-streak" transform="translate(18 13) rotate(-90)" /></g>
+  <g id="s-thrust"><use href="#lz-thrust-streak" transform="translate(20 35) rotate(180)" /></g>
+
+  <g id="f-venom"><use href="#lz-venom-ring" /></g>
+  <g id="b-venom"><use href="#lz-venom-ring" /></g>
+  <g id="s-venom"><use href="#lz-venom-ring" /></g>
+
+  <g id="f-gleam"><use href="#lz-spark" transform="translate(20 49) scale(0.6)" /></g>
+  <g id="b-gleam"><use href="#lz-spark" transform="translate(20 49) scale(0.6)" /></g>
+  <g id="s-gleam"><use href="#lz-spark" transform="translate(29 49) scale(0.6)" /></g>
+
+  <g id="f-drip"><use href="#lz-drop" transform="translate(20 52.4) scale(0.8)" /></g>
+  <g id="b-drip"><use href="#lz-drop" transform="translate(20 52.4) scale(0.8)" /></g>
+  <g id="s-drip"><use href="#lz-drop" transform="translate(29 52.4) scale(0.8)" /></g>
+</svg>

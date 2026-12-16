@@ -366,6 +366,31 @@
         "uniqueFrames": 112
       },
       "rgbaRatio": 0.074
+    },
+    {
+      "creature": "lizwan",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/lizwan.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 278138,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/lizwan-rig.png",
+        "page": "954x198x4",
+        "rgbaBytes": 755568,
+        "rgbaKiB": 737.9,
+        "fileBytes": 240916,
+        "pngBytes": 193278,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 110
+      },
+      "rgbaRatio": 0.066
     }
   ]
 }
