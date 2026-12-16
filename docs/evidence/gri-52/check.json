@@ -8,7 +8,29 @@
       "missingCasting": 4,
       "allFramesPresent": true,
       "attacks": 16,
-      "impactLabels": 16
+      "impactLabels": 16,
+      "lizwanAtlasPairs": [
+        "attacking1-down",
+        "attacking1-left",
+        "attacking1-right",
+        "attacking1-up",
+        "attacking2-down",
+        "attacking2-left",
+        "attacking2-right",
+        "attacking2-up",
+        "casting-down",
+        "casting-left",
+        "casting-right",
+        "casting-up",
+        "idle-down",
+        "idle-left",
+        "idle-right",
+        "idle-up",
+        "walking-down",
+        "walking-left",
+        "walking-right",
+        "walking-up"
+      ]
     },
     "lizwan2x": {
       "sprites": 36,
@@ -27,34 +49,56 @@
       "missingCasting": 0,
       "allFramesPresent": true,
       "attacks": 32,
-      "impactLabels": 32
+      "impactLabels": 32,
+      "lizwanAtlasPairs": [
+        "attacking1-down",
+        "attacking1-left",
+        "attacking1-right",
+        "attacking1-up",
+        "attacking2-down",
+        "attacking2-left",
+        "attacking2-right",
+        "attacking2-up",
+        "casting-down",
+        "casting-left",
+        "casting-right",
+        "casting-up",
+        "idle-down",
+        "idle-left",
+        "idle-right",
+        "idle-up",
+        "walking-down",
+        "walking-left",
+        "walking-right",
+        "walking-up"
+      ]
     }
   },
   "errors": [],
   "load": {
     "legacy": {
       "samplesMs": [
-        1005.2,
-        915.7,
-        812.3,
-        392.2,
-        1224.1,
-        1136.6,
-        709.9
+        370.1,
+        131.4,
+        590,
+        460.1,
+        571.7,
+        447,
+        529.1
       ],
-      "medianMs": 915.7
+      "medianMs": 460.1
     },
     "atlas": {
       "samplesMs": [
-        527.8,
-        786.9,
-        673.5,
-        1195.1,
-        1151.9,
-        1068.3,
-        1106.6
+        505.2,
+        476.6,
+        220.6,
+        338.5,
+        585.4,
+        457.6,
+        195.1
       ],
-      "medianMs": 1068.3
+      "medianMs": 457.6
     }
   },
   "units": {
@@ -274,20 +318,60 @@
     "choice": "[\"lizwan\"]",
     "portrait": "assets/portraits/lizwan.webp"
   },
-  "poisonHits": [
-    {
-      "id": "gri52-0",
-      "frame": 5,
-      "action": "lizwan-attacking1-up",
-      "depth": 4,
-      "target": "skeleton"
-    },
-    {
-      "id": "gri52-4",
-      "frame": 5,
-      "action": "lizwan-attacking2-up",
-      "depth": 4,
-      "target": "skeleton"
-    }
-  ]
+  "poisonHits": {
+    "hits": [
+      {
+        "id": "gri52-0",
+        "frame": 5,
+        "action": "lizwan-attacking1-up",
+        "depth": 4,
+        "row": 4,
+        "target": "skeleton",
+        "targetAt": {
+          "x": 453.47999999999996,
+          "y": 491.96000000000004
+        },
+        "fx": [
+          {
+            "x": 453.47999999999996,
+            "y": 491.96000000000004
+          }
+        ]
+      },
+      {
+        "id": "gri52-4",
+        "frame": 5,
+        "action": "lizwan-attacking2-up",
+        "depth": 4,
+        "row": 4,
+        "target": "skeleton",
+        "targetAt": {
+          "x": 523.96,
+          "y": 491.96000000000004
+        },
+        "fx": [
+          {
+            "x": 523.96,
+            "y": 491.96000000000004
+          }
+        ]
+      }
+    ],
+    "catalyses": [
+      {
+        "id": "gri52-0",
+        "target": "skeleton",
+        "type": "poison",
+        "damage": 7.4125000000000005,
+        "poisonStacks": 1
+      },
+      {
+        "id": "gri52-4",
+        "target": "skeleton",
+        "type": "poison",
+        "damage": 7.5,
+        "poisonStacks": 1
+      }
+    ]
+  }
 }

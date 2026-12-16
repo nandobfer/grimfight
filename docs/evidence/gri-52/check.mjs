@@ -50,6 +50,10 @@ async function checkPreview(view, expectedLegacy) {
             allFramesPresent: sprites.every(sprite => sprite.anims.currentAnim?.frames.every(frame => sprite.texture.has(frame.textureFrame))),
             attacks: sprites.filter(sprite => /-attacking[12]-/.test(sprite.anims.currentAnim?.key)).length,
             impactLabels: objects.filter(obj => obj.type === "Text" && / impacto$/.test(obj.text)).length,
+            // Action-direction pairs Lizwan's own atlas plays in this scene (texture key and animation key).
+            lizwanAtlasPairs: [...new Set(sprites
+                .filter(sprite => sprite.texture.key === "preview-compare-atlas-lizwan")
+                .map(sprite => sprite.anims.currentAnim?.key.replace("preview-compare-atlas-lizwan-", "")))].sort(),
         }
     })
     result.preview[view] = preview
@@ -57,6 +61,8 @@ async function checkPreview(view, expectedLegacy) {
     assert.ok(preview.atlas >= 20 && preview.allFramesPresent)
     assert.equal(preview.impactLabels, preview.attacks)
     if (view === "lizwan") assert.equal(preview.missingCasting, 4)
+    const expectedPairs = ["idle", "walking", "attacking1", "attacking2", "casting"].flatMap(action => ["up", "left", "down", "right"].map(direction => `${action}-${direction}`)).sort()
+    assert.deepEqual(preview.lizwanAtlasPairs, expectedPairs, `${view} shows Lizwan's atlas in every action and direction`)
     await shot(`preview-${view}-impact`)
     if (view === "lizwan") await checkLizwanZoomAndStepping()
 }
@@ -268,37 +274,72 @@ try {
         const targets = scene.enemyTeam.getChildren().filter(unit => unit.active)
         if (attackers.length !== 2 || targets.length < 2 || !scene.requestStartRound()) throw new Error("The combat roster was not ready")
         const hits = []
+        const catalyses = []
+        const poisonOn = victim => [...(victim?.statusEffects ?? [])].filter(effect => effect instanceof Dot && effect.damageType === "poison")
+        const poisonFx = () => scene.children.list.filter(object => object.texture?.key === "poison_attack")
         const delta = 1000 / 60
         let time = performance.now()
+        const advance = (until, limit) => {
+            // Advance the actual game loop in fixed steps, independent of the host's render speed.
+            for (let step = 0; step < limit && !until(); step++) {
+                time += delta
+                game.headlessStep(time, delta)
+            }
+        }
         game.loop.sleep()
         for (const [index, attacker] of attackers.entries()) {
             const target = targets[index]
             const variant = index === 0 ? "attacking1" : "attacking2"
             target.body.reset(attacker.x, attacker.y - 44)
             attacker.target = target
+            const takeDamage = target.takeDamage
+            target.takeDamage = function (damage, user, type, ...rest) {
+                const dealt = takeDamage.call(this, damage, user, type, ...rest)
+                if (rest.includes("Veneno Catalisador")) catalyses.push({ id: user.id, target: this.name, type, damage, poisonStacks: poisonOn(this).length })
+                return dealt
+            }
             const choose = attacker.getAttackingAnimation
             attacker.getAttackingAnimation = () => variant
             const land = attacker.landAttack
             attacker.landAttack = function () {
                 const victim = this.target
-                const count = () => [...(victim?.statusEffects ?? [])].filter(effect => effect instanceof Dot && effect.damageType === "poison").length
-                const before = count()
+                const before = poisonOn(victim).length
+                const fxBefore = new Set(poisonFx())
+                const at = { x: victim?.x, y: victim?.y }
                 land.call(this)
-                if (count() > before) hits.push({ id: this.id, frame: this.anims.currentFrame.index, action: this.anims.currentAnim.key, depth: this.depth, target: victim.name })
+                if (poisonOn(victim).length <= before) return
+                const fx = poisonFx().filter(object => !fxBefore.has(object)).map(object => ({ x: object.x, y: object.y }))
+                hits.push({
+                    id: this.id,
+                    frame: this.anims.currentFrame.index,
+                    action: this.anims.currentAnim.key,
+                    depth: this.depth,
+                    row: scene.grid.worldToCell(this.x, this.y)?.row,
+                    target: victim.name,
+                    targetAt: at,
+                    fx,
+                })
             }
             attacker.startAttack()
             attacker.getAttackingAnimation = choose
         }
-        // Advance the actual game loop in fixed steps, independent of the host's render speed.
-        for (let step = 0; step < 240 && new Set(hits.map(hit => hit.id)).size < 2; step++) {
-            time += delta
-            game.headlessStep(time, delta)
-        }
+        advance(() => new Set(hits.map(hit => hit.id)).size >= 2, 240)
+        // Deadly Poison through the real mana path: a full bar casts and catalyzes the poison on the target.
+        for (const attacker of attackers) attacker.gainMana(attacker.maxMana)
+        advance(() => new Set(catalyses.map(entry => entry.id)).size >= 2, 120)
         game.step(time + delta, delta)
-        return hits
+        return { hits, catalyses }
     })
-    assert.equal(new Set(result.poisonHits.map(hit => hit.id)).size, 2)
-    assert.ok(result.poisonHits.every(hit => hit.frame === 5 && Number.isFinite(hit.depth)))
+    const { hits, catalyses } = result.poisonHits
+    assert.equal(new Set(hits.map(hit => hit.id)).size, 2)
+    for (const hit of hits) {
+        assert.equal(hit.frame, 5, `${hit.action} poisons on its impact frame`)
+        assert.equal(hit.depth, hit.row, "depth follows the board row")
+        assert.equal(hit.fx.length, 1, "one PoisonAttack per hit")
+        assert.ok(Math.hypot(hit.fx[0].x - hit.targetAt.x, hit.fx[0].y - hit.targetAt.y) < 1, "PoisonAttack appears on the target")
+    }
+    assert.equal(new Set(catalyses.map(entry => entry.id)).size, 2)
+    assert.ok(catalyses.every(entry => entry.type === "poison" && entry.damage > 0 && entry.poisonStacks > 0), "Deadly Poison catalyzes the poison on its target")
     await shot("battle-lizwan")
     assert.deepEqual(errors, [])
 } catch (error) {

@@ -149,7 +149,8 @@ function ponytail(frontBack: number, side: number, lift = 0): Pose {
 function walk(index: number): Pose {
     // The tail swings against the step and trails a little behind while moving.
     const swing = Math.sin((2 * Math.PI * index) / WALK_FRAMES)
-    return lizwan(walkPose(index, WALK_FRAMES, LIZWAN_WALK_STYLE), walkGrip, ponytail(-7 * swing, -7 - 5 * swing))
+    // Soles kept flat in profile: with the short, crouched stride a tilted boot tip dipped below the feet line.
+    return plantFeet(lizwan(walkPose(index, WALK_FRAMES, LIZWAN_WALK_STYLE), walkGrip, ponytail(-7 * swing, -7 - 5 * swing)))
 }
 
 /** Deadly Poison: the dagger raised before the face, venom dripping from it, the halo pulsing around him. */
