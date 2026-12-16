@@ -26,3 +26,12 @@ export function migratedCreatureVisual(name: string, legacy: ReadonlySet<string>
     }
     return migration.kind === "monster" ? SvgSpritesheetCreatureVisualDefinition.monster(name) : SvgSpritesheetCreatureVisualDefinition.character(name)
 }
+
+/**
+ * Visual of a creature only while it is listed in `RIG_ATLAS_MIGRATIONS`. Without an entry (the
+ * migration was reverted for good) it returns `undefined`, so the registry falls back to the
+ * default spritesheet instead of failing when the module loads.
+ */
+export function listedMigratedCreatureVisual(name: string, legacy?: ReadonlySet<string>): CreatureVisualDefinition | undefined {
+    return rigAtlasMigration(name) ? migratedCreatureVisual(name, legacy) : undefined
+}

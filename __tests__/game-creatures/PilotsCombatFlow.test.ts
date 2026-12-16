@@ -165,6 +165,7 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
         lizwan.emit("animationupdate", { key }, { index: impact - 1 })
         expect(poisons()).toHaveLength(0)
         lizwan.emit("animationupdate", { key }, { index: impact })
+        expect(poisons()).toHaveLength(1)
         lizwan.emit("animationupdate", { key }, { index: impact + 1 })
         lizwan.emit("animationcomplete")
         expect(poisons()).toHaveLength(1)
@@ -185,6 +186,32 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
         expect(load.json).toHaveBeenCalledWith("lizwan-atlas-data", expect.stringMatching(/characters\/lizwan-rig\.json(?:\?|$)/))
         migratedCreatureVisual("lizwan", new Set(["lizwan"])).preload(scene)
         expect(load.spritesheet).toHaveBeenCalledWith("lizwan", expect.stringMatching(/characters\/lizwan\.png(?:\?|$)/), expect.objectContaining({ frameWidth: 64 }))
+    })
+
+    it("Lizwan falls back to the default LPC visual and legacy portrait when its migration entry is removed", async () => {
+        vi.resetModules()
+        try {
+            const migration = await import("../../src/game/creature/visual/CreatureVisualMigration")
+            const entries = migration.RIG_ATLAS_MIGRATIONS as unknown as { name: string }[]
+            entries.splice(entries.findIndex((entry) => entry.name === "lizwan"), 1)
+            expect(migration.rigAtlasMigration("lizwan")).toBeUndefined()
+
+            const { CharacterRegistry: reloaded } = await import("../../src/game/creature/CharacterRegistry")
+            const { CreatureVisualRegistry: visuals } = await import("../../src/game/creature/visual/CreatureVisualRegistry")
+            const spritesheets = await import("../../src/game/creature/visual/SpritesheetCreatureVisualDefinition")
+            expect(reloaded.has("lizwan")).toBe(true)
+
+            const visual = visuals.get("lizwan")
+            expect(visual).toBeInstanceOf(spritesheets.SpritesheetCreatureVisualDefinition)
+            expect(visual).not.toBeInstanceOf(spritesheets.SvgSpritesheetCreatureVisualDefinition)
+            const load = { atlas: vi.fn(), json: vi.fn(), spritesheet: vi.fn() }
+            visual!.preload({ load } as unknown as Phaser.Scene)
+            expect(load.atlas).not.toHaveBeenCalled()
+            expect(load.spritesheet).toHaveBeenCalledWith("lizwan", expect.stringMatching(/characters\/lizwan\.png(?:\?|$)/), expect.objectContaining({ frameWidth: 64 }))
+            expect(migration.characterPortraitPath("lizwan", new Set())).toBe("portraits/lizwan.webp")
+        } finally {
+            vi.resetModules()
+        }
     })
 
     it("picks the legacy SVG or LPC visual only for the creatures chosen", () => {

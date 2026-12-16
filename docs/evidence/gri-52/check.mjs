@@ -58,6 +58,39 @@ async function checkPreview(view, expectedLegacy) {
     assert.equal(preview.impactLabels, preview.attacks)
     if (view === "lizwan") assert.equal(preview.missingCasting, 4)
     await shot(`preview-${view}-impact`)
+    if (view === "lizwan") await checkLizwanZoomAndStepping()
+}
+
+const pausedFrames = () => page.evaluate(() => {
+    const objects = window.evidenceGame.scene.getScenes(true)[0].children.list
+    return {
+        sprites: objects.filter(obj => obj.type === "Sprite").map(sprite => ({ key: sprite.anims.currentAnim.key, index: sprite.anims.currentFrame.index, total: sprite.anims.currentAnim.frames.length, playing: sprite.anims.isPlaying })),
+        missingCasting: objects.filter(obj => obj.type === "Text" && /sem\s+animação/.test(obj.text)).length,
+    }
+})
+
+/** 2x zoom of the same comparison, then one frame forward and back on every paused animation. */
+async function checkLizwanZoomAndStepping() {
+    await page.getByRole("button", { name: "2x", exact: true }).click()
+    await page.waitForFunction(() => window.evidenceGame?.scene.getScenes(true)[0]?.children.list.filter(obj => obj.type === "Sprite").length === 36)
+    await button("Ir ao impacto").click()
+    const impact = await pausedFrames()
+    assert.equal(impact.missingCasting, 4)
+    assert.ok(impact.sprites.every(sprite => !sprite.playing))
+    await shot("preview-lizwan-impact-2x")
+
+    await button("Próximo quadro").click()
+    const next = await pausedFrames()
+    await button("Quadro anterior").click()
+    const back = await pausedFrames()
+    for (const [index, sprite] of impact.sprites.entries()) {
+        assert.equal(next.sprites[index].key, sprite.key)
+        assert.equal(next.sprites[index].index, (sprite.index % sprite.total) + 1, `${sprite.key} advances one frame`)
+        assert.equal(back.sprites[index].index, sprite.index, `${sprite.key} steps back to the impact frame`)
+    }
+    assert.equal(next.missingCasting, 4)
+    assert.equal(back.missingCasting, 4)
+    result.preview.lizwan2x = { sprites: impact.sprites.length, missingCasting: impact.missingCasting, steppedForwardAndBack: true }
 }
 
 async function history(variant) {

@@ -4,7 +4,8 @@ O atlas preserva o capuz verde, o rosto pálido com olhos verdes, a roupa escura
 
 ## Revisão visual
 
-- [Prévia de Lizwan a 1x](preview-lizwan-1x.png) e [quadros de impacto](preview-lizwan-impact.png): as quatro direções, a estocada em 8 ticks e o corte em 6, ambos com impacto no quinto. O legado mostra “sem animação” na linha de casting.
+- [Prévia de Lizwan a 1x](preview-lizwan-1x.png) e [quadros de impacto](preview-lizwan-impact.png): as quatro direções, a estocada em 8 ticks e o corte em 6, ambos com impacto no quinto. O legado mostra “sem animação” na linha de casting. Na direção `up`, a trilha do corte passa acima do capuz e a da estocada aparece ao lado da cabeça, no impacto e no acompanhamento, sem sair de trás do corpo.
+- [Impacto a 2x](preview-lizwan-impact-2x.png): com a prévia pausada no impacto, “Próximo quadro” avançou as 36 animações em um quadro e “Quadro anterior” as levou de volta ao impacto. As quatro células LPC de casting continuaram com “sem animação”.
 - [Pilotos a 1x](preview-pilotos-1x.png) e [quadros de impacto](preview-pilotos-impact.png): Dranho, Iago, Lizwan e Zombie.
 - Folhas de contato [a 1x](lizwan-sheet-1x.png) e [a 4x](lizwan-sheet-4x.png), com [detalhe do retrato a 4x](lizwan-portrait-4x.png): inspeção do contorno, da antecipação dos golpes e do apoio dos pés. [Comparação dos retratos](lizwan-portrait-sizes.png): 64, 48, 35, 30 e 20 px, mais o recorte circular. A linha de cima é o legado.
 - [Combate](battle-lizwan.png), reversão pelo menu de debug ([atlas](reversal-atlas.png) e [LPC](reversal-legacy.png)) e avatar circular do histórico ([atlas](history-atlas.png) e [legado](history-legacy.png)). Os valores observados no navegador estão em [`check.json`](check.json).
@@ -15,17 +16,17 @@ Os dois Lizwans compartilharam uma textura e 20 definições de animação, com 
 
 | Medida | LPC | Rig |
 | --- | ---: | ---: |
-| Página carregada | 832 × 3456 | 944 × 207 |
-| Memória RGBA estimada | 11.232 KiB | 763,3 KiB |
-| Download dos arquivos de sprite | 278.138 B | 237.786 B (PNG + JSON) |
+| Página carregada | 832 × 3456 | 628 × 315 |
+| Memória RGBA estimada | 11.232 KiB | 772,7 KiB |
+| Download dos arquivos de sprite | 278.138 B | 246.391 B (PNG + JSON) |
 | Frames reproduzidos | 100 | 136, de 108 recortes únicos |
-| Tempo de carga observado (mediana) | 1.217,9 ms | 1.776,4 ms |
+| Tempo de carga observado (mediana) | 715,6 ms | 883,6 ms |
 
-O atlas fica abaixo da meta de 300 KB e usa 93,2% menos memória RGBA estimada. O inventário do exportador está em [`../gri-36/inventory.json`](../gri-36/inventory.json). Os tempos de carga em `check.json` vêm de sete amostras por variante com URLs sem cache, no loader do jogo, em Chromium headless com SwiftShader. A medição de GPU desktop da GRI-36 fica fora desta entrega.
+O atlas fica abaixo da meta de 300 KB e usa 93,1% menos memória RGBA estimada. O inventário do exportador está em [`../gri-36/inventory.json`](../gri-36/inventory.json). Os tempos de carga em `check.json` vêm de sete amostras por variante com URLs sem cache, no loader do jogo, em Chromium headless com SwiftShader. A medição de GPU desktop da GRI-36 fica fora desta entrega.
 
 ## Testes
 
-`pnpm atlas:creatures --check` confirmou os arquivos gerados. `pnpm test` passou com 2.439 testes e 1 pulado. Ao simular o PNG indisponível na leitura disparada pelo preload, o teste de combate de Lizwan falhou explicitamente; com a leitura normal, voltou a passar.
+`pnpm atlas:creatures --check` confirmou os arquivos gerados. `pnpm test` passou com 2.440 testes e 1 pulado. Sem a entrada de Lizwan em `RIG_ATLAS_MIGRATIONS`, o registro carrega e volta à folha LPC padrão e ao retrato legado. Ao simular o PNG indisponível na leitura disparada pelo preload, o teste de combate de Lizwan falhou explicitamente; com a leitura normal, voltou a passar.
 
 ## Reprodução
 

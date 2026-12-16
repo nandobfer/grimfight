@@ -25,11 +25,12 @@
   <g id="s-shadow"><use href="#lz-shadow" /></g>
 
   <g id="f-slash"><use href="#lz-slash-arc" transform="translate(32 45)" /></g>
-  <g id="b-slash"><use href="#lz-slash-arc" transform="translate(32 17) scale(1 -1)" /></g>
+  <!-- Facing away the strike happens beyond the hood: the trails stay behind the body but reach past its silhouette (wider and above the crown) so the contact still reads. -->
+  <g id="b-slash"><use href="#lz-slash-arc" transform="translate(32 12) scale(1.4 -1.1)" /></g>
   <g id="s-slash"><use href="#lz-slash-arc" transform="translate(20 35) rotate(90) scale(0.9)" /></g>
 
   <g id="f-thrust"><use href="#lz-thrust-streak" transform="translate(32 45) rotate(90) scale(0.8)" /></g>
-  <g id="b-thrust"><use href="#lz-thrust-streak" transform="translate(32 17) rotate(-90) scale(0.8)" /></g>
+  <g id="b-thrust"><use href="#lz-thrust-streak" transform="translate(18 13) rotate(-90)" /></g>
   <g id="s-thrust"><use href="#lz-thrust-streak" transform="translate(20 35) rotate(180)" /></g>
 
   <g id="f-venom"><use href="#lz-venom-ring" /></g>

@@ -10,6 +10,11 @@
       "attacks": 16,
       "impactLabels": 16
     },
+    "lizwan2x": {
+      "sprites": 36,
+      "missingCasting": 4,
+      "steppedForwardAndBack": true
+    },
     "pilotos": {
       "legacy": 0,
       "atlas": 80,
@@ -23,27 +28,27 @@
   "load": {
     "legacy": {
       "samplesMs": [
-        1120.1,
-        802.8,
-        1527.3,
-        1504.3,
-        1217.9,
-        2494.5,
-        1191.6
+        1117.8,
+        1192.3,
+        2101.2,
+        481,
+        715.6,
+        414.9,
+        389
       ],
-      "medianMs": 1217.9
+      "medianMs": 715.6
     },
     "atlas": {
       "samplesMs": [
-        1487.7,
-        1776.4,
-        1822.7,
-        2375.6,
-        621.4,
-        1984.6,
-        1216.5
+        1391.7,
+        1802.9,
+        1810,
+        883.6,
+        792,
+        612.5,
+        799.2
       ],
-      "medianMs": 1776.4
+      "medianMs": 883.6
     }
   },
   "units": {
@@ -192,8 +197,8 @@
       ]
     },
     "page": [
-      944,
-      207
+      628,
+      315
     ],
     "choice": null,
     "portrait": "assets/portraits/lizwan-rig.webp"
