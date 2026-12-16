@@ -52,6 +52,30 @@ export function partOpacity(part: PartDef, pose: Pose): number {
     return Math.min(1, Math.max(0, pose.effects?.[part.effect] ?? 0))
 }
 
+/** Parts a pose draws in a view (opacity > 0), in draw order, each with its placement matrix. */
+export function visibleParts(rig: RigDef, skin: SkinDef, pose: Pose, view: RigView): { part: PartDef; matrix: Matrix }[] {
+    const parts = partById(skin)
+    const world = solveSkeleton(rig, pose, view)
+    const result: { part: PartDef; matrix: Matrix }[] = []
+    for (const id of skin.drawOrder[view]) {
+        const part = parts.get(id)
+        if (!part || part.view !== view || partOpacity(part, pose) <= 0) continue
+        result.push({ part, matrix: partMatrix(rig, world, view, part.bone) })
+    }
+    return result
+}
+
+/** SVG of one part alone, as authored (rest pose, full opacity), on a canvas with `margin` around the frame. */
+export function composePartSvg(rig: RigDef, defs: string, partId: string, renderSize: number, margin: number): string {
+    const size = rig.frameSize + margin * 2
+    return [
+        `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${renderSize}" height="${renderSize}" viewBox="${-margin} ${-margin} ${size} ${size}">`,
+        `<defs>${defs}</defs>`,
+        `<use href="#${partId}" xlink:href="#${partId}"/>`,
+        `</svg>`,
+    ].join("\n")
+}
+
 /**
  * SVG of one frame in one view. `layers: "body"` keeps only the silhouette parts (used to find
  * the outline); `"all"` draws shadow, effects and body in the view's draw order.

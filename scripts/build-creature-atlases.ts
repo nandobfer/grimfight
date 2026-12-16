@@ -17,7 +17,7 @@ import sharp from "sharp"
 import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_FRAME_SIZE, SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from "../src/game/creature/visual/SvgSpritesheetLayout.ts"
 import { packAtlas, packingProblems, type PackItem } from "./fire-atlas/pack.ts"
 import { blitRgba, cropRgba, frameDedupeKey, trimRect, type Rect } from "./fire-atlas/trim.ts"
-import { renderRigFrame, type RenderedRigFrame } from "./creature-rig/render.ts"
+import { createPartBoundsCache, renderRigFrame, type RenderedRigFrame } from "./creature-rig/render.ts"
 import { buildCreatureAtlasJson, type AtlasClip, type CreatureAtlasJson, type PlacedFrame } from "./creature-rig/atlasJson.ts"
 import { atlasFrameName, clipProblems, expandClip, RIG_DIRECTIONS } from "./creature-rig/clips.ts"
 import { declaredIds, extractSvgContent } from "./creature-rig/compose.ts"
@@ -71,6 +71,7 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
     const rendered: RenderedFrame[] = []
     const atlasClips: AtlasClip[] = []
     const cache = new Map<string, RenderedRigFrame>()
+    const boundsCache = createPartBoundsCache()
 
     for (const clip of skin.clips) {
         const expanded = expandClip(clip)
@@ -87,11 +88,14 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
                 const key = `${poseName}|${view}`
                 let render = cache.get(key)
                 if (!render) {
-                    render = await renderRigFrame(rig, skin, defs, entry.poses[poseName], view, RIG_SUPERSAMPLE)
+                    render = await renderRigFrame(rig, skin, defs, entry.poses[poseName], view, RIG_SUPERSAMPLE, rig.frameSize, boundsCache)
                     cache.set(key, render)
                 }
                 const name = atlasFrameName(clip.action, direction as RigDirection, poseIndex)
-                if (render.cut) throw new Error(`${entry.name}: ${name} has art outside the 64x64 frame (it would be cut or lost)`)
+                if (render.cut) {
+                    const parts = render.cutParts.length ? ` (${render.cutParts.join(", ")})` : ""
+                    throw new Error(`${entry.name}: ${name} has art outside the 64x64 frame${parts}: it would be cut or lost`)
+                }
                 const pixels = mirrored ? flipHorizontal(render.pixels, rig.frameSize, rig.frameSize) : render.pixels
 
                 if (borderContact(pixels, rig.frameSize, rig.frameSize)) throw new Error(`${entry.name}: ${name} touches the frame border (it would be cut)`)

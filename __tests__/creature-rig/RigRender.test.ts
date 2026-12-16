@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { renderRigFrame } from "../../scripts/creature-rig/render"
+import { createPartBoundsCache, partRestBounds, renderRigFrame, transformedBounds } from "../../scripts/creature-rig/render"
+import { rotate } from "../../scripts/creature-rig/skeleton"
 import { visibleOutsideFrame } from "../../scripts/creature-rig/outline"
 import type { RigDef, SkinDef } from "../../scripts/creature-rig/types"
 
@@ -15,6 +16,8 @@ const rig: RigDef = {
 const defs = [
     `<g id="body"><rect x="20" y="20" width="10" height="10" fill="#7c3aed" /></g>`,
     `<g id="lost"><rect x="-40" y="20" width="10" height="10" fill="#fde68a" /></g>`,
+    `<g id="anchor"><rect x="28" y="40" width="8" height="8" fill="#2e1065" /></g>`,
+    `<g id="far"><rect x="-400" y="20" width="10" height="10" fill="#fde68a" /></g>`,
 ].join("\n")
 
 function skin(order: string[]): SkinDef {
@@ -24,6 +27,8 @@ function skin(order: string[]): SkinDef {
         parts: [
             { id: "body", bone: "hand", view: "front", layer: "body" },
             { id: "lost", bone: "root", view: "front", layer: "fx" },
+            { id: "anchor", bone: "root", view: "front", layer: "body" },
+            { id: "far", bone: "root", view: "front", layer: "fx" },
         ],
         drawOrder: { front: order, back: [], side: [] },
         outline: { color: "#1e123f", alphaThreshold: 128 },
@@ -47,9 +52,37 @@ describe("rig frame rendering", () => {
         const frame = await renderRigFrame(rig, skin(["body", "lost"]), defs, {}, "front", 2)
 
         expect(frame.cut).toBe(true)
-        // Without the margin the part never reaches the raster, which is why the check needs it.
-        const unchecked = await renderRigFrame(rig, skin(["body", "lost"]), defs, {}, "front", 2, 0)
-        expect(unchecked.cut).toBe(false)
+        expect(frame.cutParts).toEqual(["lost"])
+        // Even without any raster margin the part is reported: the check uses its posed bounds.
+        const noMargin = await renderRigFrame(rig, skin(["body", "lost"]), defs, {}, "front", 2, 0)
+        expect(noMargin.cutParts).toEqual(["lost"])
+    })
+
+    it("reports a part posed beyond the inspection margin while another part stays visible in the frame", async () => {
+        // The hand part (x 20..30) moved by -100 px lies entirely in x -80..-70, past the one-frame margin.
+        const frame = await renderRigFrame(rig, skin(["anchor", "body"]), defs, { bones: { hand: { x: -100 } } }, "front", 2)
+
+        expect(visible(frame.pixels)).toBe(true)
+        expect(frame.cut).toBe(true)
+        expect(frame.cutParts).toEqual(["body"])
+
+        const far = await renderRigFrame(rig, skin(["anchor", "body"]), defs, { bones: { hand: { x: -5000, y: 3000 } } }, "front", 2)
+        expect(far.cutParts).toEqual(["body"])
+    })
+
+    it("refuses to measure art authored beyond the inspection canvas", async () => {
+        await expect(partRestBounds(rig, defs, "far", 2, createPartBoundsCache())).rejects.toThrow(/too far outside the frame/)
+    })
+
+    it("measures rest bounds once per part and grows them conservatively under rotation", async () => {
+        const cache = createPartBoundsCache()
+        const rest = await partRestBounds(rig, defs, "body", 2, cache)
+        expect(rest.minX).toBeLessThanOrEqual(20)
+        expect(rest.maxX).toBeGreaterThanOrEqual(30)
+        expect(await partRestBounds(rig, defs, "body", 2, cache)).toBe(rest)
+
+        const turned = transformedBounds(rest, rotate(45))
+        expect(turned.maxX - turned.minX).toBeGreaterThan(rest.maxX - rest.minX)
     })
 
     it("reports a pose that moves a part out of the frame", async () => {

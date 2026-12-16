@@ -18,8 +18,10 @@ Owner decisions (15/12/2026):
 - The exporter fails on any of these problems:
   - clips whose timing differs from the current SVG (attack impact fraction, loop length);
   - a pose that moves the ground contact off the feet pivot;
-  - visible art outside the 64x64 frame: frames are rendered with a one-frame margin around
-    them, so a part posed entirely out of the frame is reported instead of silently lost;
+  - visible art outside the 64x64 frame. The posed bounds of every visible part are checked
+    with no distance limit, so a part moved any distance out of the frame is reported by name
+    instead of silently lost. The raster, drawn with a one-frame margin, also catches stray
+    pixels and contour;
   - a visible pixel touching the 64x64 frame border;
   - invalid packing.
 - `__tests__/creature-visual/DranhoAtlas.test.ts` checks the committed atlas:
@@ -114,7 +116,7 @@ it was run again until a full approach plus channel was recorded, in both versio
 | | Page | RGBA in memory | Download |
 | --- | --- | --- | --- |
 | Current SVG | 576x1280 | 2,949,120 B (2880 KiB) | 39,989 B (SVG) |
-| Rig atlas | 1004x230 | 923,680 B (902 KiB), 0.313× | 251,314 B (PNG 203,906 + JSON) |
+| Rig atlas | 1004x230 | 923,680 B (902 KiB), 0.313× | 251,796 B (PNG 204,390 + JSON) |
 
 - **Frames:** 136 frames played in 20 animations, 116 named frames and 112 unique rectangles.
 - **Download:** the PNG is larger than the vector SVG to download, but it uses about a third of
