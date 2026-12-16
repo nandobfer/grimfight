@@ -24,18 +24,25 @@ import { Game } from "../../src/game/scenes/Game"
 import type { Creature } from "../../src/game/creature/Creature"
 import { Barbarian } from "../../src/game/creature/classes/Barbarian"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
+import { EnemyTeam } from "../../src/game/creature/monsters/EnemyTeam"
+import type { Item } from "../../src/game/systems/Items/Item"
 import { Sterak, STERAK_SHIELD_RATIO, STERAK_THRESHOLD } from "../../src/game/systems/Items/completed/Sterak"
+import { Bloodthirster, BLOODTHIRSTER_SHIELD_RATIO, BLOODTHIRSTER_THRESHOLD } from "../../src/game/systems/Items/completed/Bloodthirster"
 import { createCombatArena, type CombatArena } from "../support/combatArena"
 
 void Game
 vi.spyOn(console, "log").mockImplementation(() => {})
 
-function equipSterak(creature: Creature, arena: CombatArena) {
-    creature.equipItem(new Sterak(arena.scene), true)
+type ItemClass = new (scene: Game) => Item
+
+function equip(creature: Creature, arena: CombatArena, ItemClass: ItemClass) {
+    const item = new ItemClass(arena.scene)
+    creature.equipItem(item, true)
     creature.refreshStats()
+    return item
 }
 
-/** Counts every shield the bearer receives from its own Sterak. */
+/** Counts every shield the bearer receives from its own item. */
 function watchShields(bearer: Creature) {
     const grants: number[] = []
     bearer.on("gain-shield", (value: number, healer?: Creature) => {
@@ -50,16 +57,19 @@ function hitDownTo(bearer: Creature, attacker: Creature, ratio: number) {
     bearer.takeDamage(damage, attacker, "true")
 }
 
-function setup() {
-    const arena = createCombatArena({ state: "idle" })
+function setup(ItemClass: ItemClass = Sterak) {
+    // The real EnemyTeam: its own reset (clones, board placement, item snapping) runs on every round.
+    const arena = createCombatArena({ state: "idle", enemyTeam: (scene) => new EnemyTeam(scene, true) })
+    expect(arena.enemyTeam).toBeInstanceOf(EnemyTeam)
     const character = arena.addPlayer(new Barbarian(arena.scene, "sterak-barbarian"), 0, 0)
     const monster = arena.addEnemy(new Skeleton(arena.scene), 260, 0)
+    const items = new Map<Creature, Item>()
     for (const bearer of [character, monster]) {
         // Sturdy units: no stray damage decides the round while the test hits them by hand.
         bearer.baseMaxHealth *= 50
-        equipSterak(bearer, arena)
+        items.set(bearer, equip(bearer, arena, ItemClass))
     }
-    return { arena, character, monster }
+    return { arena, character, monster, items }
 }
 
 function startRound(arena: CombatArena) {
@@ -131,10 +141,13 @@ describe.each(["character", "monster"] as const)("Sterak's Gauge on a %s through
         const units = setup()
         const { arena } = units
         const { bearer, attacker } = bearerOf(units)
+        const item = units.items.get(bearer)
         const grants = watchShields(bearer)
 
         for (let round = 1; round <= 3; round++) {
             startRound(arena)
+            // The same equipped copy, re-armed by the team's own reset (EnemyTeam for the monster).
+            expect([...bearer.items]).toEqual([item])
             expect(bearer.health).toBe(bearer.maxHealth)
             hitDownTo(bearer, attacker, STERAK_THRESHOLD * 0.9)
             hitDownTo(bearer, attacker, STERAK_THRESHOLD * 0.5)
@@ -143,6 +156,38 @@ describe.each(["character", "monster"] as const)("Sterak's Gauge on a %s through
             // Back to preparation through the scene's own floor reset.
             arena.scene.resetFloor()
             expect(arena.scene.state).toBe("idle")
+        }
+    })
+})
+
+describe.each(["character", "monster"] as const)("Bloodthirster on a %s through a real round", (kind) => {
+    it("shields at its threshold, once per battle even after a mid-battle refresh, and again next round", () => {
+        const units = setup(Bloodthirster)
+        const { arena } = units
+        const bearer = kind === "character" ? units.character : units.monster
+        const attacker = kind === "character" ? units.monster : units.character
+        const grants = watchShields(bearer)
+
+        for (let round = 1; round <= 2; round++) {
+            startRound(arena)
+
+            // Just above the threshold: nothing.
+            hitDownTo(bearer, attacker, BLOODTHIRSTER_THRESHOLD * 1.01)
+            expect(grants).toHaveLength(round - 1)
+
+            // Exactly at the threshold: one shield sized by max health and the item's ratio.
+            hitDownTo(bearer, attacker, BLOODTHIRSTER_THRESHOLD)
+            expect(grants).toHaveLength(round)
+            expect(grants.at(-1)).toBeCloseTo(bearer.maxHealth * BLOODTHIRSTER_SHIELD_RATIO)
+
+            // A refresh in the same battle re-arms the listener, not the spent charge.
+            bearer.team.reset()
+            expect(arena.scene.state).toBe("fighting")
+            hitDownTo(bearer, attacker, BLOODTHIRSTER_THRESHOLD * 0.5)
+            hitDownTo(bearer, attacker, BLOODTHIRSTER_THRESHOLD * 0.25)
+            expect(grants).toHaveLength(round)
+
+            arena.scene.resetFloor()
         }
     })
 })

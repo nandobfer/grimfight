@@ -438,9 +438,14 @@ describe("low health shields trigger once per combat", () => {
         unit.emit("damage-taken", 1)
         expect(unit.shields).toEqual([])
 
-        focus(unit, BLOODTHIRSTER_THRESHOLD)
+        // A hit that leaves the holder exactly at the threshold grants the shield.
+        unit.health = unit.maxHealth * BLOODTHIRSTER_THRESHOLD
+        unit.emit("damage-taken", 1)
         expect(unit.shields).toHaveLength(1)
         expect(unit.shields[0]).toBeCloseTo(unit.maxHealth * BLOODTHIRSTER_SHIELD_RATIO)
+
+        focus(unit, BLOODTHIRSTER_THRESHOLD)
+        expect(unit.shields).toHaveLength(1)
 
         unit.refreshStats()
         focus(unit, BLOODTHIRSTER_THRESHOLD)
