@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and fire effects. The magic circle is centered on the fxAura joint (32, 32); orb and
+       burst art on the fxHand joint of each view; the gem flame on the staff gem (weapon bone). -->
+  <g id="mg-shadow"><ellipse cx="32" cy="56" rx="12" ry="3.4" fill="#000000" opacity="0.34" /></g>
+
+  <g id="mg-circle">
+    <circle cx="32" cy="32" r="19" fill="url(#mg-halo)" />
+    <circle cx="32" cy="32" r="16.5" fill="none" stroke="#ffb27a" stroke-width="1.1" opacity="0.7" />
+    <circle cx="32" cy="32" r="12" fill="none" stroke="#ff7a45" stroke-width="0.8" opacity="0.55" />
+    <path d="M32 16 L41.4 44.9 L16.8 27 L47.2 27 L22.6 44.9 Z" fill="none" stroke="#ffd29a" stroke-width="0.8" opacity="0.5" />
+    <use href="#mg-star" transform="translate(32 15.5) scale(0.55)" />
+    <use href="#mg-star" transform="translate(48.5 32) scale(0.55)" />
+    <use href="#mg-star" transform="translate(32 48.5) scale(0.55)" />
+    <use href="#mg-star" transform="translate(15.5 32) scale(0.55)" />
+  </g>
+  <g id="mg-embers">
+    <use href="#mg-ember" transform="translate(18 24) scale(0.55)" />
+    <use href="#mg-ember" transform="translate(46 37) rotate(20) scale(0.5)" />
+    <use href="#mg-ember" transform="translate(41 16) scale(0.45)" />
+  </g>
+
+  <g id="mg-orb">
+    <circle r="5" fill="url(#mg-fire)" />
+    <path d="M0 -4.6 Q2.6 -1.6 2.2 1 Q1.6 3.2 0 3.4 Q-1.6 3.2 -2.2 1 Q-2.6 -1.6 0 -4.6 Z" fill="#ff7a2e" opacity="0.9" />
+    <circle cy="1" r="1.6" fill="#fff6d6" />
+  </g>
+  <g id="mg-burst">
+    <circle r="6.6" fill="url(#mg-halo)" />
+    <path d="M0 -6.4 L1.7 -1.7 L6.4 0 L1.7 1.7 L0 6.4 L-1.7 1.7 L-6.4 0 L-1.7 -1.7 Z" fill="#ffcf73" opacity="0.9" />
+    <circle r="4.8" fill="none" stroke="#ff5a2a" stroke-width="1" opacity="0.9" />
+    <circle r="1.8" fill="#fff6d6" />
+  </g>
+  <g id="mg-hand-fire"><circle r="4.2" fill="url(#mg-fire)" /></g>
+  <g id="mg-gem-fire">
+    <circle r="4.6" fill="url(#mg-fire)" />
+    <path d="M0 -5.4 Q2.2 -2.4 1.6 0 Q0.8 1.6 0 1.6 Q-0.8 1.6 -1.6 0 Q-2.2 -2.4 0 -5.4 Z" fill="#ff8a33" opacity="0.85" />
+  </g>
+
+  <g id="f-shadow"><use href="#mg-shadow" /></g>
+  <g id="b-shadow"><use href="#mg-shadow" /></g>
+  <g id="s-shadow"><use href="#mg-shadow" /></g>
+  <g id="f-aura-back"><use href="#mg-circle" /></g>
+  <g id="b-aura-back"><use href="#mg-circle" /></g>
+  <g id="s-aura-back"><use href="#mg-circle" /></g>
+  <g id="f-aura-front"><use href="#mg-embers" /></g>
+  <g id="b-aura-front"><use href="#mg-embers" /></g>
+  <g id="s-aura-front"><use href="#mg-embers" /></g>
+  <g id="f-orb"><use href="#mg-orb" transform="translate(32 45)" /></g>
+  <g id="b-orb"><use href="#mg-orb" transform="translate(32 17)" /></g>
+  <g id="s-orb"><use href="#mg-orb" transform="translate(20 35)" /></g>
+  <g id="f-burst"><use href="#mg-burst" transform="translate(32 45)" /></g>
+  <g id="b-burst"><use href="#mg-burst" transform="translate(32 17)" /></g>
+  <g id="s-burst"><use href="#mg-burst" transform="translate(20 35)" /></g>
+  <g id="f-glow-l"><use href="#mg-hand-fire" transform="translate(20.6 43.2)" /></g>
+  <g id="f-glow-r"><use href="#mg-hand-fire" transform="translate(43.4 43.2)" /></g>
+  <g id="b-glow-l"><use href="#mg-hand-fire" transform="translate(20.6 43.2)" /></g>
+  <g id="b-glow-r"><use href="#mg-hand-fire" transform="translate(43.4 43.2)" /></g>
+  <g id="s-glow-l"><use href="#mg-hand-fire" transform="translate(28.8 43.2)" /></g>
+  <g id="s-glow-r"><use href="#mg-hand-fire" transform="translate(34.8 43.1)" /></g>
+  <g id="f-flame"><use href="#mg-gem-fire" transform="translate(20.5 23.4)" /></g>
+  <g id="b-flame"><use href="#mg-gem-fire" transform="translate(20.5 23.4)" /></g>
+  <g id="s-flame"><use href="#mg-gem-fire" transform="translate(29 23.4)" /></g>
+</svg>

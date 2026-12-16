@@ -47,12 +47,7 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
      * the Arcade body is sized from the frame the sprite is created with.
      */
     static character(name: string, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
-        return new JsonAtlasCreatureVisualDefinition({
-            textureKey: name,
-            texturePath: `spritesheets/characters/${name}.png`,
-            atlasPath: `spritesheets/characters/${name}.json`,
-            initialFrame,
-        })
+        return this.fromMigration({ name, kind: "character", legacy: "svg" }, initialFrame)
     }
 
     /**
@@ -60,12 +55,7 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
      * `monsters/<name>-rig.{png,json}` and the old sheet stays loadable for the reversal.
      */
     static monster(name: string, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
-        return new JsonAtlasCreatureVisualDefinition({
-            textureKey: name,
-            texturePath: `spritesheets/monsters/${name}-rig.png`,
-            atlasPath: `spritesheets/monsters/${name}-rig.json`,
-            initialFrame,
-        })
+        return this.fromMigration({ name, kind: "monster", legacy: "lpc" }, initialFrame)
     }
 
     /**

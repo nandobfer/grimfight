@@ -36,15 +36,6 @@ Skeleton: Max health: [success.main:${Math.round(skeleton.baseMaxHealth + sheet.
         } + [info.main:15% AP]).`
     }
 
-    override getAttackingAnimation(): string {
-        return `attacking`
-    }
-
-    override extractAttackingAnimation() {
-        this.attackAnimationImpactFrame = 6
-        this.extractAnimationsFromSpritesheet("attacking", 1, 6)
-    }
-
     override landAttack() {
         if (!this.target) return
 
