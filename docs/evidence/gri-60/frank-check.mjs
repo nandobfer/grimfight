@@ -13,7 +13,9 @@
 // 2. Load: Frank's legacy sheet and atlas N times in a probe scene of the running game.
 // 3. Battle (atlas): two Franks with migrated and legacy creatures. Texture, initial frame, size,
 //    origin, body, depth, animations, repeats, a controlled attack of each variant, and the Life
-//    Drain on the third landed attack (damage on the target and heal on Frank, in that order).
+//    Drain in the fight: on the third landed attack the target loses health, Frank (with health
+//    missing) is healed, and the drain's hit FX and damage number appear on the target, all on the
+//    impact frame (capture life-drain.png).
 // 4. Battle cost: 6 Franks with the atlas and with the legacy sheet (debug menu switch).
 // 5. Reversal: the debug menu switches Frank to his legacy sheet and back; the saved run
 //    (localStorage run keys) and the hydrated run (floor, gold, lives, team) must not change, and
@@ -453,29 +455,67 @@ async function battleChecks() {
         if (Math.abs(attack.durationMs - attack.expectedMs) > 2 * (1000 / 60)) problems.push(`attack ${attack.creature} ${attack.variant}: lasted ${attack.durationMs} ms, expected ${attack.expectedMs}`)
     }
 
-    // Life Drain: three real attacks of Frank on a skeleton through the game's attack path; the third
-    // one drains (damage on the target, heal on Frank) on the impact frame, nothing new is created.
+    // The round starts here: the Life Drain is measured in it, then the fight runs on its own.
+    log("battle", "fight")
+    await startFight(page)
+
+    // Life Drain, in the fight: Frank is placed next to a skeleton with health missing and attacks it
+    // three times through the game's attack path. The third hit must drain: the target loses health,
+    // Frank gains health, and the drain's hit FX and damage number appear on the target, all on the
+    // impact frame. Nothing new is created.
     log("battle", "life drain")
     const lifeDrain = await page.evaluate(() => {
         const game = window.__gri60Game
         const scene = game.scene.getScene("Game")
-        const frank = scene.playerTeam.getChildren().find((creature) => creature.name === "frank")
-        const target = scene.enemyTeam.getChildren().find((creature) => creature.name === "skeleton")
+        const frank = scene.playerTeam.getChildren().find((creature) => creature.name === "frank" && creature.active)
+        const target = scene.enemyTeam.getChildren().find((creature) => creature.name === "skeleton" && creature.active)
         const resources = () => ({
             textures: game.textures.getTextureKeys().filter((key) => key === "frank" || key.startsWith("frank-")).length,
             animations: game.anims.anims.keys().filter((key) => key.startsWith("frank-")).length,
         })
+        // Damage numbers are pooled containers (`DamageNumbers.ts`) with the value on their `front` layer.
+        const numbersShowing = (value) =>
+            scene.children.list
+                .filter((object) => object.type === "Container" && object.visible && object.front && object.front.text === String(Math.round(value)))
+                .map((container) => ({ text: container.front.text, x: Math.round(container.x), y: Math.round(container.y) }))
         const before = resources()
+        // In range: one grid cell below the skeleton, facing it.
+        frank.body.reset(target.x, target.y + 64)
+        frank.health = Math.round(frank.maxHealth / 2)
+        frank.hud?.showHealth()
         const events = []
         const takeDamage = target.takeDamage
         const heal = frank.heal
+        const onHitFx = scene.onHitFx
         target.takeDamage = function (value, attacker, type, crit, ability, source, ...rest) {
-            events.push({ kind: "damage", source: source ?? null, type, frame: frank.anims.currentFrame?.index, key: frank.anims.currentAnim?.key })
-            return takeDamage.call(this, value, attacker, type, crit, ability, source, ...rest)
+            const healthBefore = target.health
+            const fxBefore = events.filter((event) => event.kind === "fx").length
+            const dealt = takeDamage.call(this, value, attacker, type, crit, ability, source, ...rest)
+            const numbers = numbersShowing(dealt)
+            events.push({
+                kind: "damage",
+                source: source ?? null,
+                type,
+                frame: frank.anims.currentFrame?.index,
+                key: frank.anims.currentAnim?.key,
+                state: scene.state,
+                healthBefore: Math.round(healthBefore),
+                healthAfter: Math.round(target.health),
+                fx: events.filter((event) => event.kind === "fx").slice(fxBefore),
+                numbers,
+                target: { x: Math.round(target.x), y: Math.round(target.y) },
+            })
+            return dealt
+        }
+        scene.onHitFx = function (type, x, y, owner, ...rest) {
+            if (owner === target) events.push({ kind: "fx", type, x: Math.round(x), y: Math.round(y), frame: frank.anims.currentFrame?.index })
+            return onHitFx.call(this, type, x, y, owner, ...rest)
         }
         frank.heal = function (value, options, ...rest) {
-            events.push({ kind: "heal", source: options?.source ?? null, frame: frank.anims.currentFrame?.index })
-            return heal.call(this, value, options, ...rest)
+            const healthBefore = frank.health
+            const result = heal.call(this, value, options, ...rest)
+            events.push({ kind: "heal", source: options?.source ?? null, frame: frank.anims.currentFrame?.index, state: scene.state, healthBefore: Math.round(healthBefore), healthAfter: Math.round(frank.health) })
+            return result
         }
         frank.attacksCount = 0
         const attacks = []
@@ -489,36 +529,53 @@ async function battleChecks() {
                 frank.startAttack()
                 const animation = frank.anims.currentAnim?.key
                 let elapsed = 0
-                while (frank.attacking && elapsed < 10000) {
+                // The third attack stops right after the drain, so the capture shows its FX on the target.
+                const drained = () => attack === 3 && events.slice(from).some((event) => event.kind === "heal")
+                while (frank.attacking && elapsed < 10000 && !drained()) {
                     time += 1000 / 60
                     elapsed += 1000 / 60
                     game.headlessStep(time, 1000 / 60)
                 }
                 const variant = animation?.split("-")[1]
-                attacks.push({ attack, animation, impactFrame: variant ? frank.getAttackAnimationImpactFrame(variant) : null, events: events.slice(from) })
+                attacks.push({
+                    attack,
+                    animation,
+                    impactFrame: variant ? frank.getAttackAnimationImpactFrame(variant) : null,
+                    inRange: frank.isInAttackRange(),
+                    events: events.slice(from).filter((event) => event.kind !== "fx"),
+                })
             }
         } finally {
             target.takeDamage = takeDamage
             frank.heal = heal
+            scene.onHitFx = onHitFx
             game.loop.wake()
         }
-        return { before, after: resources(), abilityName: frank.abilityName, targetAlive: target.active, attacks }
+        return { before, after: resources(), abilityName: frank.abilityName, maxHealth: Math.round(frank.maxHealth), targetAlive: target.active, attacks }
     })
+    await page.locator("canvas").first().screenshot({ path: join(OUT, "life-drain.png"), timeout: 120000 })
     {
         const drains = (attack) => attack.events.filter((event) => event.source === lifeDrain.abilityName)
         for (const attack of lifeDrain.attacks) {
             const expected = attack.attack === 3 ? 2 : 0
             if (drains(attack).length !== expected) problems.push(`life drain: attack ${attack.attack} has ${drains(attack).length} drain events, expected ${expected}`)
-            for (const event of attack.events) if (event.frame !== attack.impactFrame) problems.push(`life drain: attack ${attack.attack} ${event.kind} on frame ${event.frame}, impact ${attack.impactFrame}`)
+            for (const event of attack.events) {
+                if (event.frame !== attack.impactFrame) problems.push(`life drain: attack ${attack.attack} ${event.kind} on frame ${event.frame}, impact ${attack.impactFrame}`)
+                if (event.state !== "fighting") problems.push(`life drain: attack ${attack.attack} ${event.kind} in state ${event.state}`)
+            }
         }
         const third = lifeDrain.attacks.find((attack) => attack.attack === 3)
-        if (third && drains(third).map((event) => event.kind).join() !== "damage,heal") problems.push(`life drain: third attack drains ${JSON.stringify(drains(third))}`)
+        const [damage, heal] = third ? drains(third) : []
+        if (!damage || damage.kind !== "damage" || !heal || heal.kind !== "heal") problems.push(`life drain: third attack drains ${JSON.stringify(third && drains(third))}`)
+        else {
+            if (!(damage.healthAfter < damage.healthBefore)) problems.push(`life drain: the target did not lose health (${damage.healthBefore} -> ${damage.healthAfter})`)
+            if (!(heal.healthAfter > heal.healthBefore)) problems.push(`life drain: Frank was not healed (${heal.healthBefore} -> ${heal.healthAfter})`)
+            if (!damage.fx.some((fx) => fx.type === damage.type && fx.x === damage.target.x && fx.y === damage.target.y && fx.frame === third.impactFrame)) problems.push(`life drain: no hit FX on the target at the impact ${JSON.stringify(damage.fx)}`)
+            if (!damage.numbers.some((number) => Math.abs(number.x - damage.target.x) <= 48 && Math.abs(number.y - damage.target.y) <= 64)) problems.push(`life drain: no damage number on the target ${JSON.stringify(damage.numbers)}`)
+        }
         if (JSON.stringify(lifeDrain.before) !== JSON.stringify(lifeDrain.after)) problems.push(`life drain: resources changed ${JSON.stringify(lifeDrain.before)} -> ${JSON.stringify(lifeDrain.after)}`)
     }
 
-    // The fight itself, stepped deterministically.
-    log("battle", "fight")
-    await startFight(page)
     // Combat capture: a real frame while the round is still being fought, with atlas and legacy units on the field.
     await sleep(2500)
     const captureState = await page.evaluate(() => {

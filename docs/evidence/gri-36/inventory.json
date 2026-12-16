@@ -115,16 +115,16 @@
       },
       "after": {
         "visual": "spritesheets/characters/frank-rig.png",
-        "page": "721x309x4",
-        "rgbaBytes": 891156,
-        "rgbaKiB": 870.3,
-        "fileBytes": 262980,
-        "pngBytes": 213581,
+        "page": "1073x208x4",
+        "rgbaBytes": 892736,
+        "rgbaKiB": 871.8,
+        "fileBytes": 256829,
+        "pngBytes": 207441,
         "playedFrames": 144,
         "namedFrames": 120,
         "uniqueFrames": 112
       },
-      "rgbaRatio": 0.077
+      "rgbaRatio": 0.078
     }
   ]
 }

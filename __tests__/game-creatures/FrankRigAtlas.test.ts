@@ -35,6 +35,7 @@ import { LPC_SPRITESHEET_THRUST_ROW, LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from
 import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
 import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCreatureScene } from "../support/creatureWorld"
+import { FRANK_POSES, FRANK_SKIN } from "../../assets-src/creatures/frank/frank.skin"
 
 void Game
 
@@ -66,6 +67,22 @@ describe("Frank's attack contract (GRI-60)", () => {
         const { scene } = createCreatureScene()
         const frank = buildFrank(scene)
         for (let pick = 0; pick < 20; pick++) expect(attacks).toContain(frank.getAttackingAnimation())
+    })
+})
+
+describe("Frank's rig skin", () => {
+    it("exports his portrait from the first idle pose in the front view", () => {
+        const firstIdle = FRANK_SKIN.clips.find((clip) => clip.action === "idle")!.frames[0].pose
+        expect(FRANK_SKIN.portrait?.pose ?? firstIdle).toBe(firstIdle)
+    })
+
+    it("draws the impact jolt over the head when he strikes facing away (up)", () => {
+        const back = FRANK_SKIN.drawOrder.back
+        expect(back.indexOf("b-jolt")).toBeGreaterThan(back.indexOf("b-head"))
+        for (const pose of ["atk1_grab", "atk2_hook"]) {
+            // The jolt leaves the head's column (beside the raised striking hand).
+            expect(Math.abs(FRANK_POSES[pose].views?.back?.fxHand?.x ?? 0), pose).toBeGreaterThan(8)
+        }
     })
 })
 

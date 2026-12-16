@@ -67,10 +67,10 @@ function frontBack(map: BonePoseMap): { front: BonePoseMap; back: BonePoseMap } 
     return { front: map, back: map }
 }
 
-/** Heavy arms hanging a little away from the bulky torso. */
+/** Heavy arms hanging along the bulky torso (they also keep the round portrait's corners clear). */
 const heavyArms: Pose["views"] = {
-    front: frontArms(8, -4),
-    back: frontArms(8, -4),
+    front: frontArms(-2, 4),
+    back: frontArms(-2, 4),
     side: sideArms(6, -4, 10, 8),
 }
 
@@ -129,8 +129,6 @@ function charge(index: number): Pose {
 const poses: Record<string, Pose> = {
     idle_0: idle(0),
     idle_1: idle(1),
-    // Portrait: the resting pose with the arms closer to the body, so the round avatar keeps both fists.
-    portrait: frank(idlePose(0, 0, { front: frontArms(-2, 4), back: frontArms(-2, 4), side: sideArms(6, -4, 10, 8) })),
 
     // First strike: the near arm draws back, then lunges forward into a grab that jolts the target.
     atk1_ready: frank({ views: heavyArms }),
@@ -152,7 +150,8 @@ const poses: Record<string, Pose> = {
         views: {
             // Toward the camera: the arm crosses the chest and the open hand grabs in front of it.
             front: { torso: { y: 1 }, upperArmL: { rot: -30 }, lowerArmL: { rot: -70 }, handL: { sx: 1.15, sy: 1.15 }, upperArmR: { rot: -6 }, lowerArmR: { rot: 4 }, fxHand: { x: -2, y: -8 } },
-            back: { torso: { y: -0.6 }, upperArmL: { rot: 150 }, lowerArmL: { rot: 10 }, upperArmR: { rot: -6 }, lowerArmR: { rot: 4 }, fxHand: { y: -1 } },
+            // Facing away: the jolt sits on the raised hand, beside the head, so it shows.
+            back: { torso: { y: -0.6 }, upperArmL: { rot: 150 }, lowerArmL: { rot: 10 }, upperArmR: { rot: -6 }, lowerArmR: { rot: 4 }, fxHand: { x: -16, y: 4 } },
             side: {
                 pelvis: { x: -1.8 },
                 torso: { rot: -12 },
@@ -175,7 +174,7 @@ const poses: Record<string, Pose> = {
         bones: { pelvis: { y: 0.5 } },
         views: {
             front: { torso: { y: 0.8 }, upperArmL: { rot: -24 }, lowerArmL: { rot: -56 }, fxHand: { x: -3, y: -7, sx: 1.2, sy: 1.2 } },
-            back: { torso: { y: -0.4 }, upperArmL: { rot: 128 }, lowerArmL: { rot: 12 }, fxHand: { y: -2, sx: 1.2, sy: 1.2 } },
+            back: { torso: { y: -0.4 }, upperArmL: { rot: 128 }, lowerArmL: { rot: 12 }, fxHand: { x: -18, y: 6, sx: 1.2, sy: 1.2 } },
             side: { pelvis: { x: -1.4 }, torso: { rot: -10 }, thighL: { rot: 16 }, thighR: { rot: -14 }, upperArmL: { rot: 70 }, lowerArmL: { rot: 10 }, upperArmR: { rot: 6 }, lowerArmR: { rot: 8 }, fxHand: { x: -4, sx: 1.2, sy: 1.2 } },
         },
         effects: { jolt: 0.45 },
@@ -210,7 +209,7 @@ const poses: Record<string, Pose> = {
         views: {
             // Toward the camera: the hook swings across the chest, the guard stays up.
             front: { torso: { y: 1, rot: -4 }, upperArmL: { rot: -16 }, lowerArmL: { rot: -96 }, upperArmR: { rot: 32 }, lowerArmR: { rot: 72 }, handR: { sx: 1.15, sy: 1.15 }, fxHand: { x: 3, y: -8 } },
-            back: { torso: { y: -0.6, rot: 4 }, upperArmL: { rot: 4 }, lowerArmL: { rot: -6 }, upperArmR: { rot: -150 }, lowerArmR: { rot: -10 }, fxHand: { y: -1 } },
+            back: { torso: { y: -0.6, rot: 4 }, upperArmL: { rot: 4 }, lowerArmL: { rot: -6 }, upperArmR: { rot: -150 }, lowerArmR: { rot: -10 }, fxHand: { x: 16, y: 4 } },
             side: {
                 pelvis: { x: -2 },
                 torso: { rot: -14 },
@@ -232,7 +231,7 @@ const poses: Record<string, Pose> = {
         bones: { pelvis: { y: 0.5 } },
         views: {
             front: { torso: { y: 0.8, rot: -3 }, upperArmL: { rot: -12 }, lowerArmL: { rot: -80 }, upperArmR: { rot: 26 }, lowerArmR: { rot: 56 }, fxHand: { x: 4, y: -7, sx: 1.2, sy: 1.2 } },
-            back: { torso: { y: -0.4, rot: 3 }, upperArmL: { rot: 4 }, lowerArmL: { rot: -6 }, upperArmR: { rot: -126 }, lowerArmR: { rot: -12 }, fxHand: { y: -2, sx: 1.2, sy: 1.2 } },
+            back: { torso: { y: -0.4, rot: 3 }, upperArmL: { rot: 4 }, lowerArmL: { rot: -6 }, upperArmR: { rot: -126 }, lowerArmR: { rot: -12 }, fxHand: { x: 18, y: 6, sx: 1.2, sy: 1.2 } },
             side: { pelvis: { x: -1.4 }, torso: { rot: -11 }, thighL: { rot: 16 }, thighR: { rot: -14 }, upperArmL: { rot: 14 }, lowerArmL: { rot: 38 }, upperArmR: { rot: 72 }, lowerArmR: { rot: 8 }, fxHand: { x: -5, sx: 1.2, sy: 1.2 } },
         },
         effects: { jolt: 0.45 },
@@ -308,8 +307,8 @@ export const FRANK_SKIN: SkinDef = {
     parts,
     drawOrder: {
         front: ["f-shadow", "f-charge", ...legs("f"), "f-pelvis", "f-torso", "f-head", "f-sparks", ...armL("f"), ...armR("f"), "f-jolt"],
-        // Facing away: the strikes land in front of him, so behind him on screen.
-        back: ["b-shadow", "b-jolt", "b-charge", ...legs("b"), "b-pelvis", "b-torso", ...armL("b"), ...armR("b"), "b-head", "b-sparks"],
+        // Facing away: the jolt is drawn last, on the raised striking hand beside the head.
+        back: ["b-shadow", "b-charge", ...legs("b"), "b-pelvis", "b-torso", ...armL("b"), ...armR("b"), "b-head", "b-sparks", "b-jolt"],
         side: ["s-shadow", "s-charge", ...armR("s"), "s-foot-r", "s-shin-r", "s-thigh-r", "s-foot-l", "s-shin-l", "s-thigh-l", "s-pelvis", "s-torso", "s-head", "s-sparks", ...armL("s"), "s-jolt"],
     },
     outline: { color: "#101925", alphaThreshold: 150 },
@@ -326,6 +325,6 @@ export const FRANK_SKIN: SkinDef = {
         spark: "#a5f3fc",
     },
     clips: FRANK_CLIPS,
-    // The broad shoulders and heavy fists reach the bottom corners of the default crop.
-    portrait: { pose: "portrait", crop: { x: 13, y: 8, size: 38 } },
+    // First idle pose (front). The broad shoulders reach the bottom corners of the default crop.
+    portrait: { crop: { x: 13, y: 8, size: 38 } },
 }

@@ -66,7 +66,7 @@ atlases at 4x are too heavy for the software renderer of the check.
 | Identity | Pale yellow-green skin, a tall flat-topped head with a thin black crown of hair and a stitched forehead, iron bolts sticking out on both sides of the neck, ice-blue eyes under a heavy brow, a bare muscled torso and a dark green-blue contour (`#101925`). The palette is sampled from `frank.png` |
 | Weight transfer | Heavy and upright, which contrasts with the hunched zombie: a stomping walk with locked knees, a strong hip sway and stiff arms. In the strikes the pelvis moves back on the wind-up and forward on the hit, with a stepping leg (`plantFeet`) |
 | Anticipation | Grab: the near arm draws back for 4 ticks (2 + 2) before it lunges. Hook: the other fist coils behind the shoulder with the guard up, also for 4 ticks |
-| Impact | A cyan-white jolt at the hand (the drained life), then a follow-through with the arm still extended and a recovery |
+| Impact | A cyan-white jolt at the hand (the drained life), then a follow-through with the arm still extended and a recovery. Facing away (up), the jolt sits on the raised striking hand beside the head and is drawn over the body, so both up impacts show it (`preview-frank-impact.webp`) |
 | Readability at 1x | Head, bolts and arms read in every direction. In the front view the strikes go toward the camera, so the arm crosses the chest and the jolt marks the hit |
 | Feet | No limb goes below the feet line (checked on every frame by `PilotAtlases.test.ts`) |
 
@@ -87,14 +87,14 @@ Skeleton x2, Zombie, Armored Skeleton (LPC) and Skeleton Necromancer (LPC).
 
 | Check | Result |
 | --- | --- |
-| Texture / initial frame | Frank: his own key `frank` on `idle_down_0`, page 721x309 |
+| Texture / initial frame | Frank: his own key `frank` on `idle_down_0`, page 1073x208 |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | Frank: exactly 64x64 @0,0 when created and in every frame of the fight |
-| Depth | Frank is drawn at the depth of his grid row in 73/73 samples |
+| Depth | Frank is drawn at the depth of his grid row in 62/62 samples |
 | Animations played | idle, walking, attacking1 and attacking2. No missing-frame or texture warning |
 | Repeated units | 1 texture and 20 animation definitions for each migrated creature. Adding Frank, Iago, Dranho, Skeleton and Zombie adds nothing |
 | Frank attacking1 / attacking2 (controlled, his attack speed) | 800 ms / 800 ms (expected 800 ms). landAttack fires once each, on frame 6/8 at 500 ms, the frame the legacy class used |
-| Life Drain | Three real attacks on a skeleton through the game's attack path. Attacks 1 and 2: one normal hit each. Attack 3: the normal hit, then the drain damage and the heal on Frank (source `Life Drain`), all on the impact frame 6. No texture or animation added |
+| Life Drain | Measured in the fight (state `fighting`): Frank is placed one cell from a skeleton (in attack range) with half his health and attacks it three times through the game's attack path. Attacks 1 and 2: one normal hit each (skeleton 150 -> 135 -> 121). Attack 3: the normal hit (121 -> 110), then the drain on the impact frame 6: the skeleton loses health (110 -> 92), its `poison` hit FX plays on the skeleton's position and the damage number `19` appears on it, and Frank is healed (250 -> 269). No texture or animation added. Capture `life-drain.webp`, taken right after the drain |
 
 Vitest repeats these checks on the Phaser stub:
 
@@ -114,14 +114,14 @@ Capture: `battle-frank.webp`, taken 2.5 s into the round while the scene is stil
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames played (atlas) | Unique frames | Load time, median of 7 (legacy -> atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Frank | 832x3456 = 11,232 KiB | 721x309 = 870 KiB | 0.077 | 237,613 B | 262,980 B (PNG 213,581) | 144 | 112 | 1571 ms -> 1076 ms |
+| Frank | 832x3456 = 11,232 KiB | 1073x208 = 872 KiB | 0.078 | 237,613 B | 256,829 B (PNG 207,441) | 144 | 112 | 1608 ms -> 1490 ms |
 
 The inventory (`docs/evidence/gri-36/inventory.json`, row `frank`) holds these numbers.
 
 **Reading:**
 
-- **Memory:** texture memory drops by about 92% (11.2 MiB to 0.85 MiB).
-- **Download:** it grows by about 25 KB, and the atlas stays under the 300 KB budget of the
+- **Memory:** texture memory drops by about 92% (11.2 MiB to 0.87 MiB).
+- **Download:** it grows by about 19 KB, and the atlas stays under the 300 KB budget of the
   migration criteria.
 - **Frames:** the legacy class plays 76 frames (idle, walking and the thrust row once, no casting).
   The atlas plays 144 frames from 112 unique rectangles.
@@ -136,16 +136,14 @@ The fixed fight is run once with the atlas and once with the legacy sheet, switc
 debug menu: 6 Franks against 3 Skeletons, damage disabled, and only consecutive frames in `fighting`
 with the whole roster alive count.
 
-The full run (`frank-check.json` → `cost`) used the 20 s window of GRI-38. The machine was busy
-(load average above 30), so the frame interval was close to 2 s and each scenario only got 11
-frames, under the 60 the script asks for: it reports that as a problem instead of drawing a
-conclusion. The cost section was run again alone with a 120 s window (`GF_ONLY=cost
-GF_COST_SECONDS=120`, `cost-check.json`, no problems; its reversal passed again too):
+The machine was busy (load average above 30, frame interval above 1 s), so the 20 s window of
+GRI-38 gave fewer frames than the 60 the script asks for. The run uses a 120 s window
+(`GF_COST_SECONDS=120`, `frank-check.json` → `cost`, no problems):
 
 | Scenario | Measured frames (one contiguous segment) | Step + render CPU median / p95 | Frame interval median / p95 |
 | --- | --- | --- | --- |
-| Frank x6, atlas | 113 | 4.9 / 69 ms | 972 / 2007 ms |
-| Frank x6, legacy | 75 | 6.2 / 194.8 ms | 1613 / 2618 ms |
+| Frank x6, atlas | 73 | 10.5 / 393.3 ms | 1526 / 2908 ms |
+| Frank x6, legacy | 86 | 4.6 / 194.4 ms | 1297 / 2576 ms |
 
 Environment: headless Chromium 159 with WebGL on SwiftShader (software), AMD EPYC 9355P, 8 CPUs,
 viewport 1600x1000, on a machine shared with other checks. As in GRI-36 and GRI-38, the frame
@@ -159,9 +157,9 @@ switches Frank alone to his legacy sheet and then back:
 
 | Step | Floor / gold / lives | Team | Textures (dranho, iago, zombie, skeleton, frank) | Run keys |
 | --- | --- | --- | --- | --- |
-| Before the switch | 1 / 1 / 10 | dranho, frank, iago | 1004x230, 842x273, 830x241, 1229x152, 721x309 | — |
+| Before the switch | 1 / 1 / 10 | dranho, frank, iago | 1004x230, 842x273, 830x241, 1229x152, 1073x208 | — |
 | Legacy Frank (after reload) | 1 / 1 / 10 | same ids and levels | 1004x230, 842x273, 830x241, 1229x152, **832x3456** | identical |
-| Back to atlas (after reload) | 1 / 1 / 10 | same | 1004x230, 842x273, 830x241, 1229x152, 721x309 | identical; legacy key removed |
+| Back to atlas (after reload) | 1 / 1 / 10 | same | 1004x230, 842x273, 830x241, 1229x152, 1073x208 | identical; legacy key removed |
 
 Only Frank changes visual; the other migrated creatures keep their atlas. Captures:
 `reversal-legacy.webp` and `reversal-atlas.webp`.
@@ -175,9 +173,10 @@ never left `public/`.
 ## 5. Portrait
 
 `portraits/frank-rig.webp` (64x64, transparent background, 1 px contour, lossless WebP) is exported
-by `pnpm atlas:creatures` from the same rig. The skin sets its own portrait pose (the resting pose
-with the arms closer to the body) and crop (`{ x: 13, y: 8, size: 38 }`): the broad shoulders and
-fists painted the bottom corners of the default crop, which the round avatar cuts.
+by `pnpm atlas:creatures` from the same rig, from the first idle pose (`idle_0`) in the front view,
+with no portrait pose of its own. The resting arms hang along the body, so the round avatar keeps
+head, shoulders and chest; the skin only sets a crop (`{ x: 13, y: 8, size: 38 }`), because the
+broad shoulders painted the bottom corners of the default crop, which the round avatar cuts.
 
 - `frank-portrait-4x.png`: the rig portrait at 4x over a checkerboard.
 - `frank-portrait-sizes.png`: the legacy portrait (top; the legacy file is 34x34) and the rig
