@@ -23,10 +23,7 @@ export class Thiefsgloves extends Item {
     override applyModifier(creature: Creature): void {
         creature.critChance += 30
 
-        const previousHandler = creature.eventHandlers.thiefsgloves
-        if (previousHandler) {
-            this.scene.events.off("gamestate", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const equipRandomItems = (state: GameState) => {
             if (state === "idle") {
@@ -38,18 +35,11 @@ export class Thiefsgloves extends Item {
             }
         }
 
-        creature.eventHandlers.thiefsgloves = equipRandomItems
 
-        this.scene.events.on("gamestate", equipRandomItems)
-        this.cleanupOnDestroy(creature)
+        scope.on(this.scene.events, "gamestate", equipRandomItems)
     }
 
     override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers.thiefsgloves
-        if (handler) {
-            this.scene.events.off("gamestate", handler)
-            delete creature.eventHandlers.thiefsgloves
-        }
         if (!creature.isRefreshing) this.clearItems(creature)
     }
 
@@ -59,9 +49,14 @@ export class Thiefsgloves extends Item {
             item.sprite.destroy(true)
         }
         this.items.clear()
-        this.scene.time.delayedCall(100, () => {
-            if (creature?.active && !creature.isRefreshing) creature.refreshStats()
-        })
+
+        // A single pending refresh per holder, cancelled if the holder goes away first.
+        const refresh = creature.resourceScopes.renew(`${this.scopeKey}:refresh`)
+        refresh.addTimer(
+            this.scene.time.delayedCall(100, () => {
+                if (creature?.active && !creature.isRefreshing) creature.refreshStats()
+            })
+        )
     }
 
     equipRandomItem(creature: Creature) {

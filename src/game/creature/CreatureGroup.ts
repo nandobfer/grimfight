@@ -3,6 +3,7 @@
 import { Game } from "../scenes/Game"
 import { Augment } from "../systems/Augment/Augment"
 import { Aura } from "../systems/Aura/Aura"
+import { combatDelta, combatNow } from "../systems/CombatClock"
 import { convertMuiColorToPhaser } from "../tools/RarityColors"
 import { Creature } from "./Creature"
 
@@ -26,6 +27,15 @@ export class CreatureGroup extends Phaser.GameObjects.Group {
         if (minions) {
             this.minions = new CreatureGroup(scene)
         }
+    }
+
+    /**
+     * Children update with combat (simulated) time instead of Phaser's raw frame delta,
+     * so regen, status effects, channels and every creature override advance at the
+     * same game speed as timers, physics and animations.
+     */
+    override preUpdate(time: number, delta: number): void {
+        super.preUpdate(combatNow(this.scene, time), combatDelta(this.scene, delta))
     }
 
     override getChildren(minions = false, activeOnly = false) {
@@ -146,7 +156,7 @@ export class CreatureGroup extends Phaser.GameObjects.Group {
             // inactive (dead) creatures may still hold the aura's listeners
             const creatures = this.getChildren(true)
             for (const creature of creatures) {
-                aura.cleanup(creature)
+                aura.removeFrom(creature)
             }
             this.auras.delete(aura)
         }

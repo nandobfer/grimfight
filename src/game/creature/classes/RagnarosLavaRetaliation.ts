@@ -13,6 +13,11 @@ export function calculateRagnarosLavaRetaliationDamage(abilityPower: number, mul
     return Math.max(0, abilityPower * RAGNAROS_LAVA_RETALIATION_AP_RATIO * multiplier)
 }
 
+/** Whether the retaliation cooldown, measured in combat time, has elapsed. */
+export function isRagnarosLavaRetaliationReady(nowMs: number, lastRetaliationAtMs: number, cooldownMs = RAGNAROS_LAVA_RETALIATION_COOLDOWN_MS) {
+    return nowMs - lastRetaliationAtMs >= cooldownMs
+}
+
 export function isPointInsideRagnarosLavaCone(
     origin: RagnarosLavaPoint,
     point: RagnarosLavaPoint,

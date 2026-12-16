@@ -34,7 +34,7 @@ const { CombatProximity } = await import("../../src/game/systems/Movement/Combat
 const { CombatClock } = await import("../../src/game/systems/CombatClock")
 const { EnemyTeam } = await import("../../src/game/creature/monsters/EnemyTeam")
 const { Game } = await import("../../src/game/scenes/Game")
-const { PhysicsProgress } = await import("../../src/game/systems/Movement/PhysicsProgress")
+const { PhysicsProgress, WORLD_STEP_EVENT } = await import("../../src/game/systems/Movement/PhysicsProgress")
 type Creature = InstanceType<typeof Creature>
 type CreatureGroup = InstanceType<typeof CreatureGroup>
 
@@ -55,6 +55,25 @@ function chain(): unknown {
         apply: () => chain(),
         construct: () => chain() as object,
     })
+}
+
+/** Animation manager the way Phaser keeps it: a definition per key, registered once and read back. */
+function createAnimationManager() {
+    const animations = new Map<string, Loose>()
+    return {
+        exists: (key: string) => animations.has(key),
+        get: (key: string) => animations.get(key),
+        create: (config: { key: string; frames: Array<{ key?: string; frame?: string | number }>; frameRate: number; repeat: number; yoyo?: boolean }) => {
+            const animation = {
+                frames: config.frames.map((frame) => ({ textureKey: frame.key, textureFrame: frame.frame ?? 0 })),
+                frameRate: config.frameRate,
+                repeat: config.repeat,
+                yoyo: config.yoyo ?? false,
+            }
+            animations.set(config.key, animation)
+            return animation
+        },
+    }
 }
 
 /** An object whose missing members are chains (scene systems, sprite plumbing). */
@@ -176,6 +195,7 @@ function createWorld() {
         // board cells along the top of the arena, away from the points the tests query
         grid: withChains({ worldToCell: () => undefined, cols: 15, cellToCenter: (col: number, row: number) => ({ x: 32 + col * 64, y: 32 + Math.max(0, row) * 16 }) }),
         inventory: [],
+        anims: createAnimationManager(),
     }
     const scene = withChains(own)
     currentScene = scene
@@ -318,7 +338,7 @@ describe("physics progress installed by the scene", () => {
             sys: withChains({ events: sceneEvents }),
         })
         ;(game as unknown as { installPhysicsProgress(): void }).installPhysicsProgress()
-        const WORLD_STEP = Phaser.Physics.Arcade.Events.WORLD_STEP as unknown as string
+        const WORLD_STEP = WORLD_STEP_EVENT
         expect(physicsWorld.listenerCount(WORLD_STEP)).toBe(1)
 
         const walker = new Slime(currentScene as never)

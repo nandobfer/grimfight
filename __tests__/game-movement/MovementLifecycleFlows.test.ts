@@ -142,6 +142,7 @@ function makeCreature(scene: Loose, id: string, x: number, y: number): Creature 
         items: new Set(),
         auras: new Set(),
         conditionsValues: new Map(),
+        conditions: { clear() {} },
         anims: { stop() {} },
         healthBar: { fadeOut() {}, destroy() {} },
         manaBar: { fadeOut() {}, destroy() {} },

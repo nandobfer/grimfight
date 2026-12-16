@@ -3,20 +3,21 @@
 import { Arrow } from "../../objects/Projectile/Arrow"
 import { Game } from "../../scenes/Game"
 import { Skeleton } from "./Skeleton"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
 
 export class SkeletonArcher extends Skeleton {
-    baseMaxHealth = 300
-    baseAttackDamage = 30
-    baseAttackSpeed = 0.75
-    baseAttackRange = 4
-
-    abilityName = "Piercing Shot"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseMaxHealth: 300,
+        baseAttackDamage: 30,
+        baseAttackSpeed: 0.75,
+        baseAttackRange: 4,
+        abilityName: "Piercing Shot",
+    }
 
     constructor(scene: Game) {
         super(scene, "skeleton_archer")
         this.preferredPosition = "back"
         this.attackAnimationImpactFrame = 9
-        this.challengeRating = this.calculateCR()
     }
 
     override getAttackingAnimation(): string {

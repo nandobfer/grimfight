@@ -2,21 +2,21 @@
 
 import { Game } from "../../scenes/Game"
 import { Skeleton } from "./Skeleton"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
 
 export class SkeletonAssassin extends Skeleton {
-    baseMaxHealth = 200
-    baseAttackDamage = 50
-    baseAttackSpeed = 1.25
-    baseSpeed: number = 120
-
-    baseMaxMana: number = 90
-
-    abilityName = "Shadow Strike"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseMaxHealth: 200,
+        baseAttackDamage: 50,
+        baseAttackSpeed: 1.25,
+        baseSpeed: 120,
+        baseMaxMana: 90,
+        abilityName: "Shadow Strike",
+    }
 
     constructor(scene: Game) {
         super(scene, "skeleton_assassin")
         this.preferredPosition = "middle"
-        this.challengeRating = this.calculateCR()
     }
 
     override castAbility(): void {

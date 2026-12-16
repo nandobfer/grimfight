@@ -173,7 +173,7 @@ Enquanto está ativa, Rokmora navega em ciclo pelas constelações `archer`, `dr
 
 O FX visual da constelação acompanha Rokmora em `update`, interpola a cor entre uma constelação e outra e inverte o sentido da órbita a cada mudança. As estrelas temporárias do Arqueiro reutilizam o mesmo desenho das estrelas da constelação enquanto orbitam e também quando se tornam projéteis. Os tweens de órbita, pulso e transição devem ser removidos junto com o personagem, e os timers/tweens/colliders/lights das estrelas temporárias devem ser limpos quando o FX ou o projétil termina.
 
-As fórmulas puras da passiva ficam em `src/game/creature/classes/RokmoraConstellations.ts` para manter a regra testável sem instanciar Phaser.
+As fórmulas puras da passiva ficam em `src/game/creature/classes/RokmoraConstellations.ts` para manter a regra testável sem instanciar Phaser. O ciclo avança em tempo de combate por `stepRokmoraConstellations`, que divide o quadro nas fronteiras das constelações: cada uma recebe só a parte do quadro que lhe pertence, então trocas e pulsos da Taça não dependem do tamanho do quadro nem da velocidade. Um pulso da Taça que coincide com o fim dela não é entregue (a troca vence), de modo que a Taça pulsa a cada período completo estritamente dentro da sua duração.
 
 ### Robilton
 Robilton é um personagem jogável registrado como `robilton`, ligado às identidades de arqueiro arcano e atacante veloz. Ele usa ataque básico à distância com projétil desenhado em `Graphics`, participa das traits `Arcanist` e `Swift`, e usa os assets próprios de spritesheet SVG e portrait WebP.
@@ -194,6 +194,8 @@ Se o último inimigo estiver perseguindo Saulo, ele escolhe uma direção inicia
 Saulo não desvia de outras criaturas e pode atravessar unidades livremente, mas continua respeitando os limites da arena. Enquanto se move, emite nuvens temporárias de gás venenoso desenhadas com `Graphics`; inimigos dentro dessas nuvens recebem novas instâncias empilháveis de `Dot` venenoso creditadas a Saulo a cada aplicação periódica, permitindo integração com damage chart e traits acionadas por dano causado. A sobreposição é temporal por reaplicação do veneno, não multiplicada pela quantidade de nuvens sobrepostas no mesmo alvo.
 
 A duração da nuvem no mapa é independente da duração do veneno aplicado ao inimigo. A configuração da nuvem controla sua expiração, dissipação visual e tempo exibido na descrição da habilidade.
+
+Os pulsos do gás são avaliados no instante simulado em que vencem dentro do quadro (`planSauloGasPulses`): participam as nuvens ainda vivas naquele instante, mesmo que expirem mais adiante no mesmo quadro. Só depois dos pulsos as nuvens envelhecem e as vencidas são removidas.
 
 Ao conjurar, Saulo aplica `Hot` em si mesmo, recebe aumento temporário de velocidade e provoca o alvo atual usando o contrato de taunt da criatura. Nuvens de gás, timers de velocidade, referências de patrulha e efeitos temporários devem limpar ao sair de combate, resetar stats ou destruir o personagem.
 

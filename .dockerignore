@@ -25,4 +25,5 @@ __tests__
 .cortexkit
 .codegraph
 tools
+assets-src
 screenshot.png

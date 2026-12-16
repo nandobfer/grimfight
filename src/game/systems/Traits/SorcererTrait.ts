@@ -22,28 +22,17 @@ export class SorcererTrait extends Trait {
         const values = this.stages.get(this.activeStage)
         if (!values) return
 
-        const previousHandler = character.eventHandlers.sorcererTrait
-        if (previousHandler) {
-            character.off("cast", previousHandler)
-        }
+        const scope = this.modifierScope(character)
 
+        // The extra cast belongs to the application that scheduled it: removing the trait
+        // (reset, composition change, unit destroyed) cancels a cast still pending.
         const castHandler = () => {
-            character.scene?.time.delayedCall(500, () => {
-                character.castAbility(values.apMultiplier)
-            })
+            // Also bound to the battle: any battle ending cancels it (scheduleRoundCall).
+            const scene = character.scene
+            if (!scene) return
+            scope.delayedCall({ delayedCall: (delayMs, callback) => scene.scheduleRoundCall(delayMs, callback) }, 500, () => character.castAbility(values.apMultiplier))
         }
 
-        character.eventHandlers.sorcererTrait = castHandler
-
-        character.on("cast", castHandler)
-        this.cleanupOnDestroy(character)
-    }
-
-    override cleanup(character: Character) {
-        const handler = character.eventHandlers.sorcererTrait
-        if (handler) {
-            character.off("cast", handler)
-            delete character.eventHandlers.sorcererTrait
-        }
+        scope.on(character, "cast", castHandler)
     }
 }

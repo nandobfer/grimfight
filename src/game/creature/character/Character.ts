@@ -8,6 +8,8 @@ import { maxOfRolls } from "../../tools/Destiny"
 import { EventBus } from "../../tools/EventBus"
 import { LevelBadge } from "../../ui/LevelBadge"
 import { Creature } from "../Creature"
+import { applyCharacterLevelUp, type CreatureProfileOverrides } from "../CreatureProfile"
+import { characterSheetFrom, DEFAULT_DESTINY_ROLLS, type CharacterSheet } from "./CharacterSheet"
 import { DragEndPayload, isCancelEventType, isCancelledDragEvent } from "./DragEnd"
 import { DragSession } from "./DragSession"
 import { PlayerTeam } from "./PlayerTeam"
@@ -48,15 +50,17 @@ export class Character extends Creature {
     /** Set while the unit takes part in a merge animation (as keeper or donor). */
     merging = false
 
-    baseSpeed = 100
-    baseMaxHealth = 300
-    baseAbilityPower: number = 50
+    static override readonly profile: CreatureProfileOverrides = {
+        baseSpeed: 100,
+        baseMaxHealth: 300,
+        baseAbilityPower: 50,
+        abilityName: "",
+    }
 
     /** How many fate rolls an effect makes, keeping the highest. Raised by the Destiny trait. */
     destinyRolls = 1
 
     abilityDescription: string = ""
-    abilityName: string = ""
 
     public dropToBench = false
     private globalDragCtrl?: AbortController
@@ -101,12 +105,20 @@ export class Character extends Creature {
     override calculateStats() {
         super.calculateStats()
 
-        this.destinyRolls = 1
+        this.destinyRolls = DEFAULT_DESTINY_ROLLS
     }
 
     /** Rolls fate `destinyRolls` times, keeping the highest value. */
     rollDestiny(max = 100): number {
         return maxOfRolls(this.destinyRolls, () => Phaser.Math.Between(1, max))
+    }
+
+    /** Traits are released together with items and auras when the unit goes away. */
+    protected override releaseModifiers() {
+        super.releaseModifiers()
+        for (const trait of this.team?.activeTraits ?? []) {
+            if (trait.comp.includes(this.name)) trait.removeFrom(this)
+        }
     }
 
     reapplyTraits() {
@@ -152,17 +164,17 @@ export class Character extends Creature {
             this.scene.input.dragTimeThreshold *= 2
         }
 
-        this.on("pointerover", () => {
+        this.inputListeners.on(this, "pointerover", () => {
             // if (this.scene.state === "idle") {
             this.animateGlow(5)
             // }
         })
 
-        this.on("pointerout", () => {
+        this.inputListeners.on(this, "pointerout", () => {
             this.animateGlow(0)
         })
 
-        this.on("dragstart", (pointer: Phaser.Input.Pointer) => {
+        this.inputListeners.on(this, "dragstart", (pointer: Phaser.Input.Pointer) => {
             if (this.merging) return
             if (!this.dragSession.start()) return
 
@@ -233,14 +245,14 @@ export class Character extends Creature {
             })
         })
 
-        this.on("drag", (pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
+        this.inputListeners.on(this, "drag", (pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
             if (!this.dragSession.canMove()) return
             this.setPosition(dragX, dragY)
             this.scene.grid.showHighlightAtWorld(pointer.worldX, pointer.worldY)
             // Debug: log when emitting the move event
         })
 
-        this.on("dragend", (pointer: Phaser.Input.Pointer) => {
+        this.inputListeners.on(this, "dragend", (pointer: Phaser.Input.Pointer) => {
             // Destroyed meanwhile (sold or benched by the bench bridge) or never really dragged.
             if (!this.scene) return
             const outcome = this.dragSession.end({ cancelled: isCancelEventType((pointer.event as Event | undefined)?.type) })
@@ -284,7 +296,7 @@ export class Character extends Creature {
             this.emit("move", this)
         })
 
-        this.on("pointerup", () => {
+        this.inputListeners.on(this, "pointerup", () => {
             if (this.preDrag) {
                 this.preDrag = undefined
                 return
@@ -295,12 +307,7 @@ export class Character extends Creature {
         if (!this.destroyCleanupRegistered) {
             this.destroyCleanupRegistered = true
             this.once("destroy", () => {
-                this.off("pointerover")
-                this.off("pointerout")
-                this.off("dragstart")
-                this.off("drag")
-                this.off("dragend")
-                this.off("pointerup")
+                this.inputListeners.dispose()
                 this.globalDragCtrl?.abort()
                 this.globalDragCtrl = undefined
                 this.dragSession.dispose()
@@ -308,11 +315,9 @@ export class Character extends Creature {
         }
     }
 
-    /** Also drops the drag handlers so `resetMouseEvents` never stacks duplicate drags. */
+    /** Drag handlers live in `inputListeners` too, so `resetMouseEvents` never stacks duplicate drags. */
     override clearMouseEvents(): void {
         super.clearMouseEvents()
-        this.off("dragstart")
-        this.off("dragend")
         this.globalDragCtrl?.abort()
         this.globalDragCtrl = undefined
     }
@@ -380,11 +385,11 @@ export class Character extends Creature {
         this.level += 1
         this.levelBadge.setValue(this.level)
 
-        this.baseMaxHealth *= 1.5
-        this.baseAttackDamage *= 1.5
-        this.baseAbilityPower *= 1.5
+        applyCharacterLevelUp(this)
         this.reset()
         this.emitSelf()
+        // The board limit follows the highest level on the board.
+        this.scene?.invalidateCharacterCount()
     }
 
     levelUpTo(quantity: number) {
@@ -395,6 +400,7 @@ export class Character extends Creature {
 
     override resetUi(): void {
         super.resetUi()
+        this.levelBadge?.invalidatePosition()
     }
 
     updateCharUi(): void {
@@ -421,9 +427,21 @@ export class Character extends Creature {
         return data
     }
 
-    // to be overriden
-    getAbilityDescription() {
+    /**
+     * Ability text for a sheet. Subclasses override this static method so the same text is
+     * produced for a live character and for a lightweight definition (store offers).
+     */
+    static describeAbility(_sheet: CharacterSheet): string {
         return ""
+    }
+
+    /** Current stats read by the description; subclasses add their own live context. */
+    abilitySheet(): CharacterSheet {
+        return characterSheetFrom(this)
+    }
+
+    getAbilityDescription(): string {
+        return (this.constructor as typeof Character).describeAbility(this.abilitySheet())
     }
 
     override calculateAttackRange() {

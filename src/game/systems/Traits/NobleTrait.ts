@@ -22,10 +22,7 @@ export class NobleTrait extends Trait {
         const values = this.stages.get(this.activeStage)
         if (!values) return
 
-        const previousHandler = character.eventHandlers.nobleTrait
-        if (previousHandler) {
-            character.off("kill", previousHandler)
-        }
+        const scope = this.modifierScope(character)
 
         const killHandler = (killed: Creature) => {
             const random = RNG.chance()
@@ -34,17 +31,7 @@ export class NobleTrait extends Trait {
             }
         }
 
-        character.eventHandlers.nobleTrait = killHandler
 
-        character.on("kill", killHandler)
-        this.cleanupOnDestroy(character)
-    }
-
-    override cleanup(character: Character) {
-        const handler = character.eventHandlers.nobleTrait
-        if (handler) {
-            character.off("kill", handler)
-            delete character.eventHandlers.nobleTrait
-        }
+        scope.on(character, "kill", killHandler)
     }
 }

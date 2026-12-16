@@ -19,10 +19,7 @@ export class Dawncore extends Item {
         creature.addStatValue("manaPerSecond", 5)
         creature.addStatValue("maxMana", -15)
 
-        const previousHandler = creature.eventHandlers[`dawncore_${this.id}`]
-        if (previousHandler) {
-            creature.off("cast", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const onCast = () => {
             if (creature.maxMana > 15) {
@@ -30,17 +27,7 @@ export class Dawncore extends Item {
             }
         }
 
-        creature.eventHandlers[`dawncore_${this.id}`] = onCast
 
-        creature.on("cast", onCast)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`dawncore_${this.id}`]
-        if (handler) {
-            creature.off("cast", handler)
-            delete creature.eventHandlers[`dawncore_${this.id}`]
-        }
+        scope.on(creature, "cast", onCast)
     }
 }

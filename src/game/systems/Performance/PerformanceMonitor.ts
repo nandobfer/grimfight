@@ -10,12 +10,15 @@
  * Phaser-free: engine and browser state come from an injected host.
  */
 
+import { DROPPED_FRAME_BUDGET_RATIO, droppedFrameThresholdMs, frameBudgetMs } from "./FramePacing"
 import { FrameSampleBuffer, fpsFromFrameTime } from "./FrameSampleBuffer"
 import {
     GPU_UNAVAILABLE_REASON,
+    estimated,
     MemoryMetrics,
     MovementCounterTotals,
     MovementMetrics,
+    PacingMetrics,
     PerformanceSnapshot,
     PhaseMetric,
     ResourceCounts,
@@ -44,6 +47,15 @@ export interface PhysicsTimingLike {
     takeFrameTime(): number
 }
 
+/** Display and physics rates reported by the physics rate controller. */
+export interface PacingSourceLike {
+    /** Delivered cadence currently confirmed. */
+    readonly refreshHz: number | null
+    /** Reference display rate (highest confirmed cadence); budget and drops use it. */
+    readonly referenceHz: number | null
+    readonly physicsHz: number
+}
+
 export interface PerformanceMonitorHost {
     gameEvents: GameEventsLike
     /**
@@ -52,6 +64,8 @@ export interface PerformanceMonitorHost {
      */
     loop: { rawDelta: number; actualFps: number }
     physicsTiming?: PhysicsTimingLike
+    /** Current pacing source (the controller is recreated on scene restarts). */
+    pacing?: () => PacingSourceLike | undefined
     collectCounts(): ResourceCounts
     collectTextureSources(): Iterable<TextureSourceSize>
     readState(): { gameState: string; gameSpeed: number }
@@ -81,6 +95,8 @@ export interface PerformanceMonitorState {
 
 const DISABLED_STATE: PerformanceMonitorState = Object.freeze({ enabled: false, snapshot: null })
 const NO_SAMPLES_REASON = "no frames sampled yet"
+const NO_PACING_REASON = "physics rate controller not installed"
+const MEASURING_REFRESH_REASON = "display refresh rate still being measured"
 
 export class PerformanceMonitor {
     private readonly host: PerformanceMonitorHost
@@ -98,6 +114,7 @@ export class PerformanceMonitor {
     private readonly subscribers = new Set<() => void>()
 
     private enabled = false
+    private declaredReference: number | null = null
     private disposed = false
     private state: PerformanceMonitorState = DISABLED_STATE
     private stepStart = -1
@@ -212,6 +229,7 @@ export class PerformanceMonitor {
                 max: frameStats ? measured(frameStats.max) : unavailable(NO_SAMPLES_REASON),
                 samples: frameStats?.count ?? 0,
             },
+            pacing: this.capturePacing(),
             phases: {
                 logic: phaseMetric(this.logicTimes),
                 physics: this.host.physicsTiming
@@ -257,6 +275,59 @@ export class PerformanceMonitor {
         last.pairs = totals.pairs
         last.rebuilds = totals.rebuilds
         last.allocations = totals.allocations
+    }
+
+    /** Monitor refresh rate declared for the measurement, or null to use the highest observed cadence. */
+    get declaredReferenceHz(): number | null {
+        return this.declaredReference
+    }
+
+    /**
+     * Declare the monitor refresh rate (e.g. 144 on the reference notebook). The page cannot read
+     * it, and a session that never reaches the display rate would otherwise take its own slower
+     * cadence as the reference and hide every drop. `null` goes back to the observed reference.
+     * Kept across enable/disable; a new scene starts without it.
+     */
+    setDeclaredReferenceHz(hz: number | null): void {
+        this.declaredReference = hz !== null && Number.isFinite(hz) && hz > 0 ? hz : null
+        if (this.enabled) this.publish({ enabled: true, snapshot: this.capture() })
+    }
+
+    /** Budget and dropped frames derived from the reference refresh rate and the raw frame window. */
+    private capturePacing(): PacingMetrics {
+        const source = this.host.pacing?.()
+        const missing = unavailable(NO_PACING_REASON)
+        const physicsRate = source ? measured(source.physicsHz, "Arcade fixed steps per second") : missing
+        const cadence = !source
+            ? missing
+            : source.refreshHz === null
+              ? unavailable(MEASURING_REFRESH_REASON)
+              : estimated(source.refreshHz, "median raw frame interval of the last confirmed window")
+
+        // The reference, never the delivered cadence: delivering every other refresh must count as drops.
+        // A declared monitor rate wins over the observed one, which cannot exceed what the game delivered.
+        const declared = this.declaredReference
+        const hz = declared ?? source?.referenceHz ?? null
+        if (hz === null) {
+            const reason = source ? unavailable(MEASURING_REFRESH_REASON) : missing
+            return { refreshRate: reason, cadence, budget: reason, droppedFrames: reason, droppedRatio: reason, physicsRate }
+        }
+        const refreshRate =
+            declared !== null
+                ? measured(declared, "declared monitor refresh rate")
+                : estimated(hz, "highest confirmed cadence (median raw frame interval snapped to a common refresh rate); declare the monitor rate if the game never reached it")
+
+        const samples = this.frameTimes.length
+        const dropNote = `frames over ${DROPPED_FRAME_BUDGET_RATIO}× the budget (raw interval)`
+        const dropped = this.frameTimes.countAbove(droppedFrameThresholdMs(hz))
+        return {
+            refreshRate,
+            cadence,
+            budget: estimated(frameBudgetMs(hz), "1000 / refresh rate"),
+            droppedFrames: samples ? measured(dropped, dropNote) : unavailable(NO_SAMPLES_REASON),
+            droppedRatio: samples ? measured(dropped / samples, dropNote) : unavailable(NO_SAMPLES_REASON),
+            physicsRate,
+        }
     }
 
     private resetBuffers() {

@@ -25,7 +25,6 @@ export class DestinyTrait extends Trait {
         if (!values) return
 
         character.destinyRolls = values.rolls
-        this.cleanupOnDestroy(character)
     }
 
     override cleanup(character: Character): void {

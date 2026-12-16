@@ -71,10 +71,14 @@ describe("Trait base and registry contracts", () => {
         expect(source).toContain("applyModifier(character: Character)")
         expect(source).toContain("startApplying(characters: Character[])")
         expect(source).toContain("tryApply(character: Character)")
-        expect(source).toContain("this.cleanup(character)")
+        expect(source).toContain("this.removeFrom(character)")
         expect(source).toContain("this.applyModifier(character)")
+        expect(source).toContain("this.cleanup(character)")
+        expect(source).toContain("character.resourceScopes.release(this.scopeKey)")
+        expect(source).toContain("creature.resourceScopes.renew(this.scopeKey)")
+        expect(source).toContain("return `trait:${this.name}`")
         expect(source).toContain("afterApplying(characters: Character[])")
-        expect(source).toContain("cleanup(character: Character)")
+        expect(source).toContain("cleanup(_character: Character)")
         expect(source).toContain("getActiveStage()")
     })
 
@@ -127,20 +131,18 @@ describe("individual trait contracts", () => {
         expect(source).toContain("super(comp)")
     })
 
-    it.each(traitFiles())("%s cleans registered listeners when it owns event handlers", (file) => {
+    it.each(traitFiles())("%s registers listeners and timers only through its resource scope", (file) => {
         const source = readSource(join(traitDir, file))
-        const ownsHandlers = source.includes("eventHandlers") || source.includes(".on(") || source.includes("team.on")
 
-        if (!ownsHandlers) {
-            expect(source).toBeTruthy()
-            return
+        expect(source).not.toMatch(/\b(creature|character)(\.team)?\.(on|once)\(/)
+        expect(source).not.toMatch(/this\.scene\.events\.(on|once)\(/)
+        expect(source).not.toContain("eventHandlers")
+        expect(source).not.toContain("timeEvents")
+        expect(source).not.toContain("cleanupOnDestroy")
+
+        if (/scope\.(on|once|addTimer)\(/.test(source)) {
+            expect(source).toMatch(/this\.modifierScope\((creature|character)\)/)
         }
-
-        expect(source).toContain("cleanup")
-        expect(source).toMatch(/\.off\(|team\.off/)
-        // destroy cleanup goes through the idempotent Trait.cleanupOnDestroy (single hook per reapplication)
-        expect(source).toMatch(/this\.cleanupOnDestroy\(|once\("destroy"/)
-        expect(source).not.toMatch(/\.once\("destroy", \(\) => this\.cleanup\(/)
     })
 
     it("Assassin uses bounded execute damage instead of permanent kill scaling", () => {
@@ -152,8 +154,7 @@ describe("individual trait contracts", () => {
         expect(source).toContain("executeHealthThreshold")
         expect(source).toContain("[6, { bonusCritChance: 60")
         expect(source).toContain("character.critDamageMultiplier += values.bonusCritDamageMultiplier")
-        expect(source).toContain("character.on(\"dealt-damage\", executeWoundedTarget)")
-        expect(source).toContain("character.off(\"dealt-damage\", handler)")
+        expect(source).toContain("scope.on(character, \"dealt-damage\", executeWoundedTarget)")
         expect(source).toContain("target.takeDamage(damage * values.executeDamageMultiplier, character, \"true\", false, false, this.name)")
         expect(source).not.toContain("baseCritDamageMultiplier +=")
         expect(source).not.toContain("character.on(\"kill\"")
@@ -179,8 +180,7 @@ describe("individual trait contracts", () => {
         expect(source).toContain("target.takeDamage(damage * damageMultiplier, character, \"true\", false, false, this.name)")
         expect(source).toContain("applyThresholdUntargetable")
         expect(source).toContain("cleanupThresholdUntargetable")
-        expect(source).toContain("character.on(\"dealt-damage\", amplifyDamageByDistance)")
-        expect(source).toContain("character.off(\"dealt-damage\", handler)")
+        expect(source).toContain("scope.on(character, \"dealt-damage\", amplifyDamageByDistance)")
     })
 
     it("Incendiary only burns the active target from a completed cast", () => {

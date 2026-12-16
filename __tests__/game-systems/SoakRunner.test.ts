@@ -40,6 +40,7 @@ function snapshot(capture: FakeCapture): PerformanceSnapshot {
         gameState: capture.gameState,
         gameSpeed: 1,
         frame: { fps: one, loopFps: one, average: one, p95: one, p99: one, max: one, samples: 1 },
+        pacing: { refreshRate: one, cadence: one, budget: one, droppedFrames: one, droppedRatio: one, physicsRate: one },
         phases: { logic: { average: one, p95: one }, physics: { average: one, p95: one }, renderCpu: { average: one, p95: one }, gpu: missing },
         counts: {
             creatures: one,
@@ -56,6 +57,9 @@ function snapshot(capture: FakeCapture): PerformanceSnapshot {
             updateListeners: one,
             postUpdateListeners: one,
             eventBusListeners: one,
+            sceneEventListeners: one,
+            creatureListeners: one,
+            modifierScopes: one,
             lights: one,
             textures: measured(new Set(capture.windowStates).size),
             inventoryItems: one,

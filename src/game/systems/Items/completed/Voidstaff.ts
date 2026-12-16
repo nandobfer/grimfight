@@ -18,10 +18,7 @@ export class Voidstaff extends Item {
         creature.attackSpeed += creature.baseAttackSpeed * 0.1
         creature.manaPerSecond += 3
 
-        const previousHandler = creature.eventHandlers[`voidstaff_${this.id}`]
-        if (previousHandler) {
-            creature.off("afterAttack", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const drainMana = (victim: Creature) => {
             const manaToDrain = 2
@@ -29,17 +26,7 @@ export class Voidstaff extends Item {
             creature.gainMana(manaToDrain)
         }
 
-        creature.eventHandlers[`voidstaff_${this.id}`] = drainMana
 
-        creature.on("afterAttack", drainMana)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`voidstaff_${this.id}`]
-        if (handler) {
-            creature.off("afterAttack", handler)
-            delete creature.eventHandlers[`voidstaff_${this.id}`]
-        }
+        scope.on(creature, "afterAttack", drainMana)
     }
 }

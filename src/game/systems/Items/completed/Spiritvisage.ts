@@ -24,10 +24,7 @@ export class Spiritvisage extends Item {
 
         const factor = creature instanceof Character ? 0.05 : 0.03
 
-        const previousHandler = creature.timeEvents[`spiritvisage_${this.id}`]
-        if (previousHandler) {
-            this.scene.time.removeEvent(previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const regenLife = () => {
             if (this.scene.state !== "fighting") return
@@ -36,16 +33,7 @@ export class Spiritvisage extends Item {
             creature.heal(creature.maxHealth * factor * multiplier, { healer: creature, source: this.name })
         }
 
-        creature.timeEvents[`spiritvisage_${this.id}`] = this.scene.time.addEvent({ callback: regenLife, loop: true, delay: 1000 })
 
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.timeEvents[`spiritvisage_${this.id}`]
-        if (handler) {
-            this.scene.time.removeEvent(handler)
-            delete creature.timeEvents[`spiritvisage_${this.id}`]
-        }
+        scope.addTimer(this.scene.time.addEvent({ callback: regenLife, loop: true, delay: 1000 }))
     }
 }

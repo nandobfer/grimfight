@@ -31,8 +31,9 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
     /** End conditions (round end, max lifetime) and owned resources, released once on destroy. */
     readonly lifecycle = new FxLifecycle(EventBus, () => this.cleanup())
 
-    constructor(scene: Game, x: number, y: number, sprite: string, scale: number, target?: Creature) {
-        super(scene, x, y, sprite)
+    /** `frame` sets the initial atlas frame, so the sprite and its body never start with the whole page as their size. */
+    constructor(scene: Game, x: number, y: number, sprite: string, scale: number, target?: Creature, frame?: string) {
+        super(scene, x, y, sprite, frame)
 
         this.target = target
         this.sprite = sprite
@@ -49,11 +50,20 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
 
         this.setPipeline("Light2D")
 
-        this.target?.on("move", this.followCharacter, this)
+        if (this.target) {
+            const target = this.target
+            target.on("move", this.followCharacter, this)
+            this.lifecycle.addDisposer(() => target.off("move", this.followCharacter, this))
+        }
         this.lifecycle.start()
 
         this.once("animationcomplete", () => {
             this.onAnimationComplete()
+        })
+        // An animation stopped before completing never fires `animationcomplete`: end the
+        // effect right away instead of waiting for the round end or the max lifetime.
+        this.once("animationstop", () => {
+            this.onAnimationInterrupted()
         })
 
         this.on("animationupdate", this.onAnimationUpdate, this)
@@ -76,12 +86,16 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
         this.cleanup()
     }
 
+    onAnimationInterrupted() {
+        this.cleanup()
+    }
+
     onAnimationUpdate(animation: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) {
         try {
             if (frame.index === this.frameIndexCallback) {
-                this.scene.time.delayedCall(0, () => {
-                    this.executeFrameCallback()
-                })
+                // Owned by the lifecycle: an FX ended before the clock dispatches it
+                // (interrupted animation, round end) never runs the callback.
+                this.lifecycle.delayedCall(this.scene.time, 0, () => this.executeFrameCallback())
             }
         } catch (error) {}
     }

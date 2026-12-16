@@ -45,8 +45,8 @@ describe("movement contracts", () => {
 
     it("judges a held unit on completed physics steps only", () => {
         expect(methodBody(creature, "avoidOtherCharacters() {")).toContain("this.scene.physicsProgress?.nowMs")
-        expect(methodBody(game, "private installPhysicsProgress() {")).toContain("world.on(Phaser.Physics.Arcade.Events.WORLD_STEP, step)")
-        expect(methodBody(game, "private installPhysicsProgress() {")).toContain("world.off(Phaser.Physics.Arcade.Events.WORLD_STEP, step)")
+        expect(methodBody(game, "private installPhysicsProgress() {")).toContain("world.on(WORLD_STEP_EVENT, step)")
+        expect(methodBody(game, "private installPhysicsProgress() {")).toContain("world.off(WORLD_STEP_EVENT, step)")
     })
 
     it("measures the avoidance cadence on the combat clock, which follows the game speed", () => {

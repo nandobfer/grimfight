@@ -19,27 +19,14 @@ export class SeekersArmGuard extends Item {
         creature.addStatPercent("abilityPower", 30)
         creature.addStatValue("armor", 10)
 
-        const previousHandler = creature.eventHandlers[`seekersarmguard_${this.id}`]
-        if (previousHandler) {
-            creature.off("kill", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const onKill = (victim: Creature) => {
             creature.addStatPercent("abilityPower", 20)
             creature.addStatPercent("armor", 7)
         }
 
-        creature.eventHandlers[`seekersarmguard_${this.id}`] = onKill
 
-        creature.on("kill", onKill)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`seekersarmguard_${this.id}`]
-        if (handler) {
-            creature.off("kill", handler)
-            delete creature.eventHandlers[`seekersarmguard_${this.id}`]
-        }
+        scope.on(creature, "kill", onKill)
     }
 }

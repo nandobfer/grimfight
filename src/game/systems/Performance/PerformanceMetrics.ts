@@ -47,6 +47,22 @@ export interface FrameMetrics {
     samples: number
 }
 
+/** Frame pacing against the display (GRI-23). */
+export interface PacingMetrics {
+    /** Reference display rate: highest cadence confirmed from raw frame intervals. */
+    refreshRate: MetricValue
+    /** Cadence currently delivered (may be below the reference when frames are dropped). */
+    cadence: MetricValue
+    /** Time available per frame at the reference rate. */
+    budget: MetricValue
+    /** Frames in the window that took longer than the drop threshold. */
+    droppedFrames: MetricValue
+    /** Dropped frames as a fraction of the window (0..1). */
+    droppedRatio: MetricValue
+    /** Arcade physics steps per second currently applied. */
+    physicsRate: MetricValue
+}
+
 export interface ResourceCounts {
     creatures: MetricValue
     playerCreatures: MetricValue
@@ -62,6 +78,12 @@ export interface ResourceCounts {
     updateListeners: MetricValue
     postUpdateListeners: MetricValue
     eventBusListeners: MetricValue
+    /** Listeners on every scene event (gamestate, gameover...), not only the update phases. */
+    sceneEventListeners: MetricValue
+    /** Listeners registered on the creatures on the display list (combat events, input, destroy). */
+    creatureListeners: MetricValue
+    /** Modifier resource scopes (items, traits, auras) held by those creatures. */
+    modifierScopes: MetricValue
     lights: MetricValue
     textures: MetricValue
     inventoryItems: MetricValue
@@ -104,6 +126,7 @@ export interface PerformanceSnapshot {
     gameState: string
     gameSpeed: number
     frame: FrameMetrics
+    pacing: PacingMetrics
     phases: PhaseTimings
     counts: ResourceCounts
     memory: MemoryMetrics

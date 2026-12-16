@@ -24,10 +24,7 @@ export class Bloodthirster extends Item {
         creature.armor += 5
         creature.lifesteal += 20
 
-        const previousHandler = creature.eventHandlers[`bloodthirster_${this.id}`]
-        if (previousHandler) {
-            creature.off("damage-taken", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const watchLife = (damage: number) => {
             if (creature.health / creature.maxHealth <= 0.4) {
@@ -37,17 +34,7 @@ export class Bloodthirster extends Item {
             }
         }
 
-        creature.eventHandlers[`bloodthirster_${this.id}`] = watchLife
 
-        creature.on("damage-taken", watchLife)
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`bloodthirster_${this.id}`]
-        if (handler) {
-            creature.off("damage-taken", handler)
-            delete creature.eventHandlers[`bloodthirster_${this.id}`]
-        }
+        scope.on(creature, "damage-taken", watchLife)
     }
 }

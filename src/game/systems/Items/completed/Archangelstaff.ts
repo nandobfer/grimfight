@@ -18,10 +18,7 @@ export class Archangelstaff extends Item {
         creature.abilityPower += 0.2 * creature.baseAbilityPower
         creature.manaPerSecond += 0.2 * creature.baseManaPerSecond
 
-        const previousHandler = creature.timeEvents[`archangelstaff_${this.id}`]
-        if (previousHandler) {
-            this.scene.time.removeEvent(previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const buff = () => {
             if (this.scene.state === "fighting") {
@@ -29,16 +26,7 @@ export class Archangelstaff extends Item {
             }
         }
 
-        creature.timeEvents[`archangelstaff_${this.id}`] = this.scene.time.addEvent({ callback: buff, loop: true, delay: 5000 })
 
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.timeEvents[`archangelstaff_${this.id}`]
-        if (handler) {
-            this.scene.time.removeEvent(handler)
-            delete creature.timeEvents[`archangelstaff_${this.id}`]
-        }
+        scope.addTimer(this.scene.time.addEvent({ callback: buff, loop: true, delay: 5000 }))
     }
 }

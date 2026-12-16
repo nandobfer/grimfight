@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 import type { Character } from "../../src/game/creature/character/Character"
 import { ArcanistTrait } from "../../src/game/systems/Traits/ArcanistTrait"
+import { ResourceScopes } from "../../src/game/tools/ResourceScopes"
 
 type TimerConfig = {
     callback: () => void
@@ -14,13 +15,12 @@ function namedCharacter(name: string): Character {
 
 function timedCharacter(state: "fighting" | "idle" = "fighting") {
     let addedConfig: TimerConfig | undefined
-    const timerEvent = { id: "arcanist-timer" } as unknown as Phaser.Time.TimerEvent
-    const removedEvents: Phaser.Time.TimerEvent[] = []
+    const timerEvent = { id: "arcanist-timer", remove: vi.fn() }
 
     const character = {
         baseAbilityPower: 100,
         abilityPower: 100,
-        timeEvents: {},
+        resourceScopes: new ResourceScopes(),
         scene: {
             state,
             time: {
@@ -28,14 +28,8 @@ function timedCharacter(state: "fighting" | "idle" = "fighting") {
                     addedConfig = config
                     return timerEvent
                 },
-                removeEvent: (event: Phaser.Time.TimerEvent) => {
-                    removedEvents.push(event)
-                },
             },
         },
-        eventHandlers: {},
-        once: vi.fn(),
-        off: vi.fn(),
     } as unknown as Character
 
     return {
@@ -44,7 +38,6 @@ function timedCharacter(state: "fighting" | "idle" = "fighting") {
             if (!addedConfig) throw new Error("Expected Arcanist timer to be registered")
             return addedConfig
         },
-        removedEvents,
         timerEvent,
     }
 }
@@ -97,14 +90,19 @@ describe("Arcanist trait", () => {
 
         expect(context.addedConfig.delay).toBe(stage.delay)
         expect(context.addedConfig.loop).toBe(true)
-        expect(context.character.timeEvents.arcanistTrait).toBe(context.timerEvent)
+        expect(context.character.resourceScopes.has(trait.scopeKey)).toBe(true)
 
         context.addedConfig.callback()
         expect(context.character.abilityPower).toBe(100 + 100 * stage.apMultiplier)
 
-        trait.cleanup(context.character)
-        expect(context.removedEvents).toEqual([context.timerEvent])
-        expect(context.character.timeEvents.arcanistTrait).toBeUndefined()
+        // Reapplying replaces the timer instead of stacking a second one.
+        trait.applyModifier(context.character)
+        expect(context.timerEvent.remove).toHaveBeenCalledTimes(1)
+
+        trait.removeFrom(context.character)
+        trait.removeFrom(context.character)
+        expect(context.timerEvent.remove).toHaveBeenCalledTimes(2)
+        expect(context.character.resourceScopes.size).toBe(0)
     })
 
     it("does not add AP outside combat", () => {

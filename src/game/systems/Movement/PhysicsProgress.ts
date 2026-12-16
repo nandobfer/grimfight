@@ -6,6 +6,9 @@
  * displacement with this time, so a frame without a step is never read as a unit being
  * blocked. The scene feeds it from the world's step event (`worldstep`, delta in seconds).
  */
+/** Arcade's `Phaser.Physics.Arcade.Events.WORLD_STEP` (the delta it carries is in seconds). */
+export const WORLD_STEP_EVENT = "worldstep"
+
 export class PhysicsProgress {
     private elapsedMs = 0
 

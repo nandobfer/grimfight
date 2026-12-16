@@ -19,45 +19,29 @@ export class Manazane extends Item {
         creature.addStatPercent("attackDamage", 30)
         creature.addStatValue("manaPerAttack", 3)
 
-        const previousHandler = creature.eventHandlers[`manazane_${this.id}`]
-        if (previousHandler) {
-            creature.off("cast", previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const onCast = () => {
             if (!creature.buffs.has(`manazane_${this.id}`)) {
                 creature.buffs.add(`manazane_${this.id}`)
 
                 creature.addStatValue("manaPerSecond", 40) // 200 mana over 5 seconds
-                const timer = creature.scene.time.addEvent({
-                    delay: 5000,
-                    callback: () => {
-                        creature.addStatValue("manaPerSecond", -40)
-                    }
-                })
-                creature.timeEvents[`manazane_${this.id}`] = timer
+                scope.addTimer(
+                    creature.scene.time.addEvent({
+                        delay: 5000,
+                        callback: () => {
+                            creature.addStatValue("manaPerSecond", -40)
+                        },
+                    })
+                )
             }
         }
 
-        creature.eventHandlers[`manazane_${this.id}`] = onCast
 
-        creature.on("cast", onCast)
-        this.cleanupOnDestroy(creature)
+        scope.on(creature, "cast", onCast)
     }
 
     override cleanup(creature: Creature): void {
-        const handler = creature.eventHandlers[`manazane_${this.id}`]
-        if (handler) {
-            creature.off("cast", handler)
-            delete creature.eventHandlers[`manazane_${this.id}`]
-        }
-
-        const timer = creature.timeEvents[`manazane_${this.id}`]
-        if (timer) {
-            this.scene.time.removeEvent(timer)
-            delete creature.timeEvents[`manazane_${this.id}`]
-        }
-
         creature.buffs.delete(`manazane_${this.id}`)
     }
 }

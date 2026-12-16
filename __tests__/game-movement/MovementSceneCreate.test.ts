@@ -68,6 +68,7 @@ await import("../../src/game/creature/monsters/MonsterRegistry")
 const { Creature } = await import("../../src/game/creature/Creature")
 const { AvoidanceController } = await import("../../src/game/creature/CreatureSteering")
 const { Game } = await import("../../src/game/scenes/Game")
+const { WORLD_STEP_EVENT } = await import("../../src/game/systems/Movement/PhysicsProgress")
 type Creature = InstanceType<typeof Creature>
 type Loose = Record<PropertyKey, unknown>
 
@@ -90,6 +91,8 @@ function makeCreature(scene: unknown, id: string, x: number, y: number): Creatur
         body: { width: 40, height: 40, velocity: { x: 0, y: 0 } },
         avoidance: new AvoidanceController(),
         avoidanceNeighbors: [],
+        statusEffects: new Set(),
+        conditions: { clear() {} },
         setVelocity(vx: number, vy: number) {
             creature.body.velocity.x = vx
             creature.body.velocity.y = vy
@@ -104,7 +107,8 @@ function makeCreature(scene: unknown, id: string, x: number, y: number): Creatur
 /** A real Game scene whose Phaser systems are doubles; `create()` runs unchanged. */
 function startScene() {
     const loop = { frame: 1 }
-    const physicsWorld = new EventEmitter()
+    // the Arcade world: an emitter (fixed steps) that also takes the physics rate main applies
+    const physicsWorld = Object.assign(new EventEmitter(), { fps: 60, setFPS() {} })
     const sceneEvents = new EventEmitter()
     const game = new Game()
     Object.assign(game as unknown as Loose, {
@@ -113,6 +117,10 @@ function startScene() {
         physics: Object.assign(inert.chain() as object, { world: physicsWorld }),
         game: Object.assign(inert.chain() as object, { loop }),
         cameras: inert.chain(),
+        time: inert.chain(),
+        tweens: inert.chain(),
+        anims: inert.chain(),
+        children: inert.chain(),
         add: inert.chain(),
         input: inert.chain(),
         // board, save and UI wiring outside the movement flow
@@ -135,7 +143,7 @@ function startScene() {
 describe("physics progress through Game.create", () => {
     it("world steps after the scene starts feed the held-in-place trigger of a walking unit", () => {
         const { game, loop, physicsWorld, sceneEvents } = startScene()
-        const WORLD_STEP = Phaser.Physics.Arcade.Events.WORLD_STEP as unknown as string
+        const WORLD_STEP = WORLD_STEP_EVENT
         expect(physicsWorld.listenerCount(WORLD_STEP)).toBe(1)
 
         const walker = makeCreature(game, "walker", 100, 300)

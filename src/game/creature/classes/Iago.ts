@@ -12,32 +12,36 @@ import {
     IAGO_WHIRLWIND_AP_RATIO,
     IAGO_WHIRLWIND_DIE_FACES,
 } from "./IagoDice"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 /**
  * Iago — a mana-locked auto attacker (like Statikk) whose power lives in two
  * passives triggered on his basic attacks.
  */
 export class Iago extends Character {
-    baseAttackSpeed = 1.2
-    baseAttackDamage = 22
-    baseAttackRange = 1
-    baseMaxHealth = 380
-    baseMaxMana = 0
-    manaLocked = true
-    baseCritChance = 10
-    baseSpeed = 100
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 1.2,
+        baseAttackDamage: 22,
+        baseAttackRange: 1,
+        baseMaxHealth: 380,
+        baseMaxMana: 0,
+        baseCritChance: 10,
+        baseSpeed: 100,
+        abilityName: "Steel Tempest",
+    }
 
-    abilityName = "Steel Tempest"
+    manaLocked = true
 
     constructor(scene: Game, id: string) {
         super(scene, "iago", id)
     }
 
-    override getAbilityDescription(): string {
-        const crit = Math.round(iagoEffectiveCritChance(this.critChance, this.destinyRolls))
-        const proc = Math.round(iagoWhirlwindProcChance(this.destinyRolls))
-        const adPart = Math.round(this.attackDamage * IAGO_WHIRLWIND_AD_RATIO)
-        const apPart = Math.round(this.abilityPower * IAGO_WHIRLWIND_AP_RATIO)
+    static override describeAbility(sheet: CharacterSheet): string {
+        const crit = Math.round(iagoEffectiveCritChance(sheet.critChance, sheet.destinyRolls))
+        const proc = Math.round(iagoWhirlwindProcChance(sheet.destinyRolls))
+        const adPart = Math.round(sheet.attackDamage * IAGO_WHIRLWIND_AD_RATIO)
+        const apPart = Math.round(sheet.abilityPower * IAGO_WHIRLWIND_AP_RATIO)
         const adRatio = Math.round(IAGO_WHIRLWIND_AD_RATIO * 100)
         const apRatio = Math.round(IAGO_WHIRLWIND_AP_RATIO * 100)
 

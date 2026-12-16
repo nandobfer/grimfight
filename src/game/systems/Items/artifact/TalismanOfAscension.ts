@@ -31,10 +31,7 @@ export class TalismanOfAscension extends Item {
         creature.addStatPercent("attackSpeed", 20)
         creature.addStatPercent("critChance", 20)
 
-        const previousHandler = creature.timeEvents[`talismanofascension${this.id}`]
-        if (previousHandler) {
-            this.scene.time.removeEvent(previousHandler)
-        }
+        const scope = this.modifierScope(creature)
 
         const buff = () => {
             if (this.scene.state === "fighting" && creature.active) {
@@ -49,16 +46,7 @@ export class TalismanOfAscension extends Item {
             }
         }
 
-        creature.timeEvents[`talismanofascension${this.id}`] = this.scene.time.addEvent({ callback: buff, delay: 20000 })
 
-        this.cleanupOnDestroy(creature)
-    }
-
-    override cleanup(creature: Creature): void {
-        const handler = creature.timeEvents[`talismanofascension${this.id}`]
-        if (handler) {
-            this.scene.time.removeEvent(handler)
-            delete creature.timeEvents[`talismanofascension${this.id}`]
-        }
+        scope.addTimer(this.scene.time.addEvent({ callback: buff, delay: 20000 }))
     }
 }

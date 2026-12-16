@@ -24,10 +24,7 @@ export class HolyTrait extends Trait {
 
         character.addStatValue("manaPerSecond", values.manaPerSecond)
 
-        const previousHandler = character.eventHandlers.holyTrait
-        if (previousHandler) {
-            character.off("cast", previousHandler)
-        }
+        const scope = this.modifierScope(character)
 
         const castHandler = () => {
             const holyAllies = character.team.getChildren(true, true).filter((item) => this.activeComp.has(item.name))
@@ -40,17 +37,7 @@ export class HolyTrait extends Trait {
             }
         }
 
-        character.eventHandlers.holyTrait = castHandler
 
-        character.on("cast", castHandler)
-        this.cleanupOnDestroy(character)
-    }
-
-    override cleanup(character: Character) {
-        const handler = character.eventHandlers.holyTrait
-        if (handler) {
-            character.off("cast", handler)
-            delete character.eventHandlers.holyTrait
-        }
+        scope.on(character, "cast", castHandler)
     }
 }

@@ -1,4 +1,5 @@
 import { Game } from "../../scenes/Game"
+import { consumePeriodicTicks } from "../../tools/PeriodicTicks"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import {
@@ -12,6 +13,8 @@ import {
     calculateAntonioHealPerEgg,
     countAntonioAnts,
 } from "./AntonioAnts"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import type { CharacterSheet } from "../character/CharacterSheet"
 
 interface EggState {
     eggs: number
@@ -72,11 +75,12 @@ class AntonioAntling {
         this.x += Math.cos(this.angle) * step
         this.y += Math.sin(this.angle) * step
 
-        this.tickElapsed += delta
-        if (this.tickElapsed >= ANTONIO_ANT_TICK_RATE_MS) {
-            this.tickElapsed %= ANTONIO_ANT_TICK_RATE_MS
+        const { ticks, remainderMs } = consumePeriodicTicks(this.tickElapsed, delta, ANTONIO_ANT_TICK_RATE_MS)
+        this.tickElapsed = remainderMs
+        for (let pulse = 0; pulse < ticks && !this.cleaned; pulse++) {
             this.tick()
         }
+        if (this.cleaned) return
 
         this.draw()
     }
@@ -126,19 +130,20 @@ class AntonioAntling {
 }
 
 export class Antonio extends Character {
-    baseAttackSpeed = 1
-    baseAttackDamage = 22
-    baseAttackRange = 1
-    baseMaxHealth = 500
-    baseArmor = 10
-    baseSpeed = 115
-    baseMaxMana = 50
-    baseManaPerSecond = 8
-    baseManaPerAttack = 10
-    baseCritChance = 10
-    baseAbilityPower = 50
-
-    abilityName = "Enxame Devorador"
+    static override readonly profile: CreatureProfileOverrides = {
+        baseAttackSpeed: 1,
+        baseAttackDamage: 22,
+        baseAttackRange: 1,
+        baseMaxHealth: 500,
+        baseArmor: 10,
+        baseSpeed: 115,
+        baseMaxMana: 50,
+        baseManaPerSecond: 8,
+        baseManaPerAttack: 10,
+        baseCritChance: 10,
+        baseAbilityPower: 50,
+        abilityName: "Enxame Devorador",
+    }
 
     private readonly eggs = new Map<Creature, EggState>()
     private eggGraphic?: Phaser.GameObjects.Graphics
@@ -149,9 +154,9 @@ export class Antonio extends Character {
         this.createEggFx()
     }
 
-    override getAbilityDescription(): string {
-        const antTickDamage = Math.round(calculateAntonioAntTickDamage(this.attackDamage, this.abilityPower))
-        const healPerEgg = Math.round(calculateAntonioHealPerEgg(this.maxHealth, 1))
+    static override describeAbility(sheet: CharacterSheet): string {
+        const antTickDamage = Math.round(calculateAntonioAntTickDamage(sheet.attackDamage, sheet.abilityPower))
+        const healPerEgg = Math.round(calculateAntonioHealPerEgg(sheet.maxHealth, 1))
 
         return `Passiva: cada ataque básico injeta [primary.main:ovos de formiga] no alvo atingido. Acertos críticos injetam mais ovos, de acordo com o multiplicador de crítico.
 

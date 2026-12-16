@@ -25,7 +25,7 @@ Perfurações e ricochetes são preservados: quem perfura sobrescreve `onHit` se
 Cada classe de projétil ou FX usa uma chave de animação própria, mesmo quando compartilha a textura com outra classe (por exemplo, `HolyShield` e `HolyShieldFx`). Como as animações são criadas uma única vez por cena (`anims.exists`), chaves compartilhadas fariam a configuração de quem roda primeiro (repetição, frames) valer para as duas classes.
 
 ### FX Lifecycle
-`FxSprite` termina ao completar a animação e também quando a rodada volta para `idle`. Essas condições ficam em `FxLifecycle` (`src/game/fx/FxLifecycle.ts`, sem Phaser): escuta `gamestate` no EventBus, mantém o timer opcional de `setMaxLifetime` e guarda os recursos registrados por `addLightEffect` via `registerLightResources` (luz, tween e listener de `update`). No destroy, `release` remove o listener, o timer e libera esses recursos uma única vez.
+`FxSprite` termina ao completar a animação, quando a animação é interrompida antes de completar (`animationstop`, via `onAnimationInterrupted`) e também quando a rodada volta para `idle`. Essas condições ficam em `FxLifecycle` (`src/game/fx/FxLifecycle.ts`, sem Phaser), que delega os recursos a um `Lifetime` interno: escuta `gamestate` no EventBus, mantém o timer opcional de `setMaxLifetime`, o listener de `move` do alvo seguido e os recursos registrados por `addLightEffect` via `registerLightResources` (luz, tween e listener de `update`). No destroy, `release` remove tudo uma única vez.
 
 ### Combat Resolution
 Projéteis transferem a responsabilidade do cálculo final e da emissão de acerto para o atirador original através da chamada a `owner.onAttackLand(damageType, target)`. A emissão de acerto deve acontecer uma única vez por impacto, porque `onAttackLand` já executa o fluxo de `onHit` do atirador. Acertos em paredes desencadeiam efeitos visuais de parede através da cena.
@@ -34,6 +34,13 @@ Projéteis transferem a responsabilidade do cálculo final e da emissão de acer
 Projéteis podem optar pelo sistema de visual registrado usando `EffectVisualRegistry`. Esse caminho é pensado para spritesheets SVG de `docs/svg-fx.md`: o preload acontece pelo registry, a animação percorre a linha de frames registrada e o construtor base permite desativar o `flipX` legado para preservar projéteis desenhados apontando para a direita.
 
 O comportamento legado permanece como padrão. Classes existentes que criam animações manualmente ou usam imagens estáticas não precisam migrar até que seus assets sejam substituídos por SVGs padronizados.
+
+### Fire Atlases
+`Fireball`, `FireHit` e `FireEffect` (tochas da arena e orbes do Banguela) usam atlas de textura gerados offline, não imagens soltas. `src/game/fx/FireTextures.ts` (sem Phaser) é a fonte única de cada sequência: chave da textura, caminhos do atlas, chave e configuração da animação, quantidade de frames usados, tamanho do frame original, escala aparente no jogo e fator de redução da textura. O `Preloader`, as classes, o gerador e os testes leem esse manifesto.
+
+Os frames originais ficam em `assets-src/` e nunca entram no bundle nem na carga do jogo. `pnpm atlas:fire` (`scripts/build-fire-atlases.ts`, com sharp) reduz cada frame inteiro, apara a transparência, junta frames idênticos, empacota uma página por sequência em `public/assets/particles/fire/` e falha se a soma RGBA das páginas passar do orçamento definido em `scripts/fire-atlas/budget.ts`. `pnpm atlas:fire --check` confere se os arquivos commitados batem com o gerador. Detalhes em `docs/fire-atlases.md`.
+
+Como a textura é menor que o original, a escala do sprite é compensada por eixo (`fireSpriteScale`) para manter o tamanho aparente; quem precisar de outra escala aparente usa `FireEffect.setApparentScale`, nunca `setScale` direto. Os frames aparados guardam o tamanho original no atlas, então origem, rotação e a hitbox derivada de `width`/`height` continuam as mesmas. Projéteis e FX com atlas passam o frame inicial ao construtor (`ProjectileVisualOptions.frame`, último argumento de `FxSprite`) para não começar com a página inteira como tamanho.
 
 ### Types Of Projectiles
 *   **Linear:** Disparos de linha reta (`Arrow`, `Fireball`, `IceShard`, etc.) voam até o alvo ou limite. Variam majoritariamente em velocidade, animação, tipo de dano e iluminação.

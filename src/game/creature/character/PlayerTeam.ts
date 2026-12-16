@@ -45,6 +45,29 @@ export class PlayerTeam extends CreatureGroup {
         this.normalizeBoardPlacements()
         this.resetTraits()
         this.emitArray()
+        // Units come back to life (active) and levels may have changed.
+        this.boardChanged()
+    }
+
+    /**
+     * Every way a unit leaves the board (sell, merge, bench, destroy) goes through `remove`,
+     * which the group also calls when a child is destroyed.
+     */
+    override remove(child: Phaser.GameObjects.GameObject, removeFromScene?: boolean, destroyChild?: boolean): this {
+        super.remove(child, removeFromScene, destroyChild)
+        this.boardChanged()
+        return this
+    }
+
+    override clear(removeFromScene?: boolean, destroyChild?: boolean): this {
+        super.clear(removeFromScene, destroyChild)
+        this.boardChanged()
+        return this
+    }
+
+    /** The board counter depends on the units, their levels and their active state. */
+    boardChanged() {
+        this.scene?.invalidateCharacterCount?.()
     }
 
     /**
@@ -55,6 +78,7 @@ export class PlayerTeam extends CreatureGroup {
      */
     add(child: Character, addToScene?: boolean): this {
         super.add(child, addToScene)
+        this.boardChanged()
 
         if (this.scene.isHydratingSavedRun) {
             child.reset()
@@ -326,7 +350,7 @@ export class PlayerTeam extends CreatureGroup {
         // The returned items live in the backpack now: persist it explicitly, because a detached
         // occupant (swap from the bench) no longer persists progress when unequipping.
         this.scene.saveProgress()
-        this.scene.grid?.updateCharacterCount()
+        this.boardChanged()
         this.bench.add(dto)
     }
 
@@ -438,6 +462,14 @@ export class PlayerTeam extends CreatureGroup {
     resetTraits() {
         const characters = this.getChildren()
         const uniqueCharacters = new Set<string>(characters.map((char) => char.name))
+
+        // The previous instances stop acting before the new ones are built: a trait that
+        // left the composition must not keep listeners or effects on its former units.
+        for (const trait of this.activeTraits) {
+            for (const character of characters) {
+                if (trait.comp.includes(character.name)) trait.removeFrom(character)
+            }
+        }
 
         this.activeTraits = TraitsRegistry.compTraits(Array.from(uniqueCharacters))
         this.activeTraits.forEach((trait) => trait.startApplying(characters))

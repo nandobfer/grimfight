@@ -3,6 +3,7 @@ import type { Game } from "../scenes/Game"
 import type { Creature, Direction } from "../creature/Creature"
 import type { Projectile } from "../objects/Projectile/Projectile"
 import { EventBus } from "../tools/EventBus"
+import { combatDelta, combatNow } from "../systems/CombatClock"
 import {
     EDNO_AEGIS_DURATION_MS,
     EDNO_SHIELD_BULGE,
@@ -76,7 +77,7 @@ export class EdnoSpectralShield {
             return
         }
 
-        this.age += delta
+        this.age += combatDelta(this.scene, delta)
         if (this.age >= EDNO_AEGIS_DURATION_MS) {
             this.cleanup()
             return
@@ -161,7 +162,7 @@ export class EdnoSpectralShield {
         const graphic = this.graphic
         graphic.clear()
 
-        const pulse = 0.5 + 0.5 * Math.sin(this.scene.time.now * 0.006)
+        const pulse = 0.5 + 0.5 * Math.sin(combatNow(this.scene, this.scene.time.now) * 0.006)
         const lastIndex = this.shieldCenters.length - 1
 
         this.shieldCenters.forEach((center, index) => {

@@ -3,7 +3,7 @@
 ## Features
 
 ### Monster
-`Monster` é a base de inimigos combatentes. Ele estende `Creature`, calcula challenge rating pelo sistema de CR, permite escalonamento para encounters e bosses, e mantém a posição preferencial usada pelo `EnemyTeam`.
+`Monster` é a base de inimigos combatentes. Ele estende `Creature`, calcula challenge rating pelo sistema de CR uma vez no construtor (a partir do perfil estático; subclasses não repetem esse cálculo), permite escalonamento para encounters e bosses, e mantém a posição preferencial usada pelo `EnemyTeam`.
 
 Monstros podem receber itens gerados pelo encounter. Ao equipar, o item perde handlers de drag e é reposicionado no monstro. Ao desequipar, o sprite do item é destruído para evitar persistência visual indevida no time inimigo.
 
@@ -18,17 +18,17 @@ FX criados por monstros, como glow, partículas, smoke e timers auxiliares, deve
 Ao receber augment, o time inimigo aplica `onPick` no próprio grupo e emite eventos para a UI. O grupo também expõe emissão de augments e mantém acesso tipado aos filhos como `Monster`.
 
 ### MonsterRegistry
-`MonsterRegistry` centraliza criação e listagem dos monstros disponíveis para encounters e summons. `create` instancia pela chave registrada, `entries` fornece os construtores para geração de encounter e `getBaseStats` retorna uma cópia dos stats de referência para o sistema de CR.
+`MonsterRegistry` centraliza criação e listagem dos monstros disponíveis para encounters e summons. `create` instancia pela chave registrada, `entries` fornece os construtores, `definitions`/`normalDefinitions`/`definition` expõem `MonsterDefinition` (perfil estático, stats base e CR em cache, sem construir o monstro) e `getBaseStats` retorna uma cópia dos stats de referência para o sistema de CR.
 
 O registry também conecta cada monstro ao `CreatureVisualRegistry`. Por padrão, monstros usam `spritesheets/monsters/<name>.png`; quando um SVG gerado por IA existir, o registro do monstro pode receber `SvgSpritesheetCreatureVisualDefinition.monster(name)` para carregar `spritesheets/monsters/<name>.svg` sem criar um registry visual separado.
 
 ### Encounters
-`generateEncounter` usa `MonsterRegistry`, RNG determinístico por floor, challenge rating e itemização local para montar o time inimigo. Floors de boss escolhem um monstro, aplicam escalonamento de boss e equipam itens conforme CR.
+`generateEncounter` primeiro planeja o encontro com `planEncounter` (`src/game/tools/EncounterPlan.ts`), só com as definições de monstro e o RNG determinístico por floor: escolha de boss, quantidade, divisão do CR alvo, pesos, diversidade, ajuste do último e descarte do menor acontecem sem construir monstros. Depois instancia apenas os monstros finais, repete neles os passos de escala planejados (ou `makeBoss` no floor de boss) e equipa itens conforme CR com o mesmo RNG, então o mesmo floor e seed geram o mesmo encontro.
 
-Encontros comuns escolhem monstros do registry, distribuem o CR alvo entre os inimigos e escalam monstros quando necessário. O cache de CR por construtor pode ser invalidado para refletir alterações de balanceamento.
+`planFloorEncounter` expõe o plano de um floor para consultas. `invalidateEncounterCRCache` limpa os parâmetros de CR e o CR em cache de cada definição para refletir alterações de balanceamento.
 
 ### Challenge Rating
-`ChallengeRating` calcula a força relativa de monstros a partir dos stats base e de parâmetros derivados de uma referência registrada. O cache de parâmetros pode ser invalidado, e `computeCR` garante que o resultado permaneça dentro de um domínio válido para o gerador de encounters.
+`ChallengeRating` calcula a força relativa de monstros a partir dos stats base e de parâmetros derivados de uma referência registrada. O cache de parâmetros pode ser invalidado, e `computeCR` (que recebe apenas os stats base, servindo tanto ao monstro vivo quanto à definição) garante que o resultado permaneça dentro de um domínio válido para o gerador de encounters.
 
 ### Skeleton
 `Skeleton` é o monstro base da família de esqueletos. Ele atua na linha frontal, possui uma habilidade de golpe direto no alvo atual e usa um FX próprio de impacto sem sangue.
@@ -38,9 +38,11 @@ A lista ponderada de esqueletos serve como fonte para summons que invocam varian
 ### Slime
 `Slime` é um monstro frontal com visual procedural gerado por `Phaser.Graphics`. O visual base é uma massa azul gelatinosa, e suas animações procedurais cobrem idle, caminhada, ataques gelatinosos e casting em forma de poça.
 
-Sua passiva divide o slime quando ele cruza o limite de vida definido pela regra da criatura sem morrer. A vida atual vira a nova vida máxima das duas metades, ambas reduzem o tamanho visual, e o slime deixa de dividir ao atingir o tamanho mínimo. A divisão chama `removeFromEnemyTarget` para permitir que os inimigos redistribuam alvo entre as metades. A nova metade sempre nasce como o slime azul original e recebe cópias independentes dos itens do original.
+Sua passiva divide o slime quando ele cruza o limite de vida definido pela regra da criatura sem morrer. A vida atual vira a nova vida máxima das duas metades, ambas reduzem o tamanho visual, e o slime deixa de dividir ao atingir o tamanho mínimo. A divisão chama `removeFromEnemyTarget` para permitir que os inimigos redistribuam alvo entre as metades. A nova metade sempre nasce como o slime azul original, herda os stats base de encontro do pai (já escalonados por mini-boss/boss, sem herdar a flag de boss, a aura nem o CR), recebe cópias independentes dos itens do original e passa pelo mesmo pipeline de stats do pai (`refreshStats`: base, itens, augments e auras) antes de receber a vida e o tamanho da divisão.
 
-Sua ativa faz o slime crescer, curar a si mesmo com base em AP e então acionar a divisão imediatamente. O cast não cria proxies ou transformação em outra unidade; ele reutiliza a regra de divisão existente, de modo que o tamanho aumentado influencia diretamente o tamanho das metades resultantes. Durante o splash da divisão, tanto o slime original quanto o clone ficam temporariamente invulneráveis, sem atacar, sem mover e não-alvejáveis. Crescimento e stats de divisão são mutações temporárias de combate: o slime original restaura a vida e tamanho base do encontro no reset do floor. Clones criados pela divisão são marcados como temporários e removidos pelo `EnemyTeam` no reset do floor, antes do reposicionamento dos monstros do próximo encontro.
+Toda divisão, por dano ou por habilidade, passa por uma única decisão pura em `SlimeSplitPolicy` (`evaluateSlimeSplit`), tomada antes de instanciar o clone, criar itens ou tocar no pai. A política combina três limites: gerações por linhagem (o slime do encontro começa na geração zero e as duas metades avançam uma geração a cada divisão, então uma linhagem tem um teto finito de clones por rodada), teto de clones de divisão ativos no time (trava compartilhada entre linhagens simultâneas, contada na hora a partir dos membros do time) e o tamanho mínimo. Quando a divisão é recusada nada acontece: sem clone parcial, sem splash, sem itens novos e sem alteração de vida, tamanho, travas ou alvo do pai. A recusa por dano só é avaliada no cruzamento do limiar de vida e a do cast só no cast, nunca por quadro. Slimes inativos ou fora do estado de combate nunca dividem, e um slime morto não lança a habilidade: a mana concedida pelo golpe letal (que chega depois do dano) não o reativa nem gera clone. Os valores dos limites ficam como constantes nomeadas no módulo da política.
+
+Sua ativa faz o slime crescer, curar a si mesmo com base em AP e então acionar a divisão imediatamente. A política é avaliada com o tamanho que o slime teria após crescer: se a divisão for recusada (limite de gerações, teto de clones ou tamanho), o cast apenas cura, sem crescer nem dividir, para que o tamanho não aumente indefinidamente depois do limite. O cast não cria proxies ou transformação em outra unidade; ele reutiliza a regra de divisão existente, de modo que o tamanho aumentado influencia diretamente o tamanho das metades resultantes. Durante o splash da divisão, tanto o slime original quanto o clone ficam temporariamente invulneráveis, sem atacar, sem mover e não-alvejáveis. Crescimento e stats de divisão são mutações temporárias de combate: o slime original restaura a vida, o tamanho base do encontro e a geração zero no reset do floor. Clones criados pela divisão são marcados como temporários e removidos pelo `EnemyTeam` no reset do floor, antes do reposicionamento dos monstros do próximo encontro.
 
 ### ArmoredSkeleton
 `ArmoredSkeleton` é uma variante defensiva de `Skeleton`. Sua habilidade cria um FX de escudo, concede shield ao próprio monstro e trava mana até o escudo ser quebrado.

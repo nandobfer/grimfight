@@ -58,7 +58,7 @@ DTOs do bench nunca carregam equipamento (`BenchDto.toBenchDto`). `save`, `load`
 `summon` é uma transação: exige `idle`, DTO existente, id fora do board e vaga (a menos que forçado), recria a unidade pelo `CharacterRegistry` com o mesmo id, adiciona ao `PlayerTeam` e só então remove o DTO do bench e emite seleção. Qualquer falha descarta a unidade parcial via `discardCharacter` e mantém o DTO intacto. `sell` calcula reembolso via loja, atualiza gold na cena e remove o DTO.
 
 ### CharacterStore
-`CharacterStore` mantém a loja local de personagens. Ela carrega itens salvos, gera novos DTOs por `CharacterRegistry.random`, usa o nível mais alto entre board e bench como entrada de progressão e salva/emite a loja.
+`CharacterStore` mantém a loja local de personagens. Ela carrega itens salvos, gera novos DTOs por `CharacterRegistry.randomDefinition` e `CharacterDefinition.offerDto` (sem construir personagens; a descrição sai da mesma regra da unidade real), usa o nível mais alto entre board e bench como entrada de progressão e salva/emite a loja.
 
 `buy` impede compra de item já vendido, cobra gold, marca o item como vendido e persiste a loja antes de adicionar o personagem ao bench, podendo invocar automaticamente quando há espaço no board e a cena está em `idle`. Uma oferta cujo id já pertence a uma unidade do board ou do bench (por exemplo, reexibida após recarregar um save antigo) é marcada como vendida sem cobrar.
 

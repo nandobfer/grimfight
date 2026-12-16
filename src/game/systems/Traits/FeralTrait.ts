@@ -1,6 +1,7 @@
 import { Character } from "../../creature/character/Character"
 import { calculateFeralStatBonus, isFeralThreatened } from "./formulas/FeralTraitFormulas"
 import { Trait } from "./Trait"
+import { combatNow } from "../CombatClock"
 
 type TraitBoosts = "attackDamageMultiplier" | "attackSpeedMultiplier" | "healthMultiplier"
 
@@ -39,40 +40,22 @@ export class FeralTrait extends Trait {
         if (!values) return
 
         this.cleanup(character)
+        const scope = this.modifierScope(character)
         this.applyBonus(character, values, false)
 
         const updateThreatenedBonus = () => this.updateThreatenedBonus(character, values)
 
-        character.eventHandlers.feralTraitDamageTaken = updateThreatenedBonus
-        character.eventHandlers.feralTraitHealed = updateThreatenedBonus
-        character.eventHandlers.feralTraitDied = updateThreatenedBonus
-        character.on("damage-taken", updateThreatenedBonus)
-        character.on("healed", updateThreatenedBonus)
-        character.on("died", updateThreatenedBonus)
-        this.cleanupOnDestroy(character)
+        scope.on(character, "damage-taken", updateThreatenedBonus)
+        scope.on(character, "healed", updateThreatenedBonus)
+        scope.on(character, "died", updateThreatenedBonus)
+        // The threatened visual belongs to this scope: a rebuilt trait instance (or the unit
+        // going away) stops it even though only this instance knows about it.
+        scope.add(() => this.stopThreatenedEffect(character))
 
         this.updateThreatenedBonus(character, values)
     }
 
     override cleanup(character: Character): void {
-        const damageTakenHandler = character.eventHandlers.feralTraitDamageTaken
-        if (damageTakenHandler) {
-            character.off("damage-taken", damageTakenHandler)
-            delete character.eventHandlers.feralTraitDamageTaken
-        }
-
-        const healedHandler = character.eventHandlers.feralTraitHealed
-        if (healedHandler) {
-            character.off("healed", healedHandler)
-            delete character.eventHandlers.feralTraitHealed
-        }
-
-        const diedHandler = character.eventHandlers.feralTraitDied
-        if (diedHandler) {
-            character.off("died", diedHandler)
-            delete character.eventHandlers.feralTraitDied
-        }
-
         const values = this.stages.get(this.activeStage)
         if (values && this.threatenedCharacters.has(character)) {
             this.removeThreatenedBonus(character, values)
@@ -129,7 +112,7 @@ export class FeralTrait extends Trait {
             update: () => this.drawThreatenedEffect(character),
             originalScaleX: character.scaleX,
             originalScaleY: character.scaleY,
-            startedAt: character.scene.time.now,
+            startedAt: combatNow(character.scene, character.scene.time.now),
         }
 
         this.threatenedEffects.set(character, effect)
@@ -156,7 +139,7 @@ export class FeralTrait extends Trait {
         const effect = this.threatenedEffects.get(character)
         if (!effect?.graphic.active || !character.active) return
 
-        const elapsed = (character.scene.time.now - effect.startedAt) / 1000
+        const elapsed = (combatNow(character.scene, character.scene.time.now) - effect.startedAt) / 1000
         const pulse = Math.sin(elapsed * 12) * 0.5 + 0.5
         const scale = Math.max(0.75, Math.abs(character.scaleX || character.scale || 1))
         const x = character.x
