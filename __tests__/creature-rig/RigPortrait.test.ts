@@ -144,12 +144,12 @@ describe("rig portrait export", () => {
 })
 
 describe("committed rig portraits", () => {
-    const characters = CREATURE_RIGS.filter((entry) => entry.kind === "character")
+    const characters = CREATURE_RIGS.filter((entry) => entry.kind === "character" && !entry.formOf)
 
     it("every rigged character has a rig portrait path and monsters have none", () => {
         expect(characters.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago"]))
         for (const entry of characters) expect(entry.portraitPath).toBe(rigPortraitPath(entry.name))
-        for (const entry of CREATURE_RIGS.filter((creature) => creature.kind === "monster")) expect(entry.portraitPath).toBeUndefined()
+        for (const entry of CREATURE_RIGS.filter((creature) => creature.kind === "monster" || creature.formOf)) expect(entry.portraitPath).toBeUndefined()
     })
 
     for (const entry of characters) {

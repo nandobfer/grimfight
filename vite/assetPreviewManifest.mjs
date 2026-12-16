@@ -31,10 +31,10 @@ function toAssetUrl(filePath) {
  * rig atlas. Lone JSON or PNG files (legacy sheets such as archer.json) are not atlases.
  *
  * @param {string[]} fileNames
- * @param {(jsonFileName: string) => boolean} isCreatureAtlas
+ * @param {(jsonFileName: string) => unknown} readAtlas
  * @returns {{ name: string, svg?: string, atlas?: { texture: string, json: string } }[]}
  */
-export function groupCreatureFiles(fileNames, isCreatureAtlas) {
+export function groupCreatureFiles(fileNames, readAtlas) {
     const files = new Set(fileNames)
     const groups = new Map()
     const group = (name) => {
@@ -46,8 +46,11 @@ export function groupCreatureFiles(fileNames, isCreatureAtlas) {
         const extension = path.extname(fileName).toLowerCase()
         const name = path.basename(fileName, path.extname(fileName))
         if (extension === ".svg") group(name).svg = fileName
-        if (extension === ".json" && files.has(`${name}.png`) && isCreatureAtlas(fileName)) {
-            group(name).atlas = { texture: `${name}.png`, json: fileName }
+        if (extension === ".json" && files.has(`${name}.png`)) {
+            const data = readAtlas(fileName)
+            if (!data) continue
+            const named = name.endsWith("-rig") && typeof data.meta?.creature === "string" ? data.meta.creature : name
+            group(named).atlas = { texture: `${name}.png`, json: fileName }
         }
     }
 
@@ -61,10 +64,6 @@ function readCreatureAtlas(file) {
     } catch {
         return undefined
     }
-}
-
-function readsAsCreatureAtlas(file) {
-    return Boolean(readCreatureAtlas(file))
 }
 
 /**
@@ -120,19 +119,23 @@ function comparisonLabel(name, legacy) {
     return `${name} (${legacy.layout.toUpperCase()} + atlas)`
 }
 
+const helynaFormLabels = { druid_bear: "Urso de Helyna", druid_cat: "Onça de Helyna" }
+
 function collectCharacterCreatures() {
     const root = path.resolve(process.cwd(), assetRoots.creatures)
     if (!fs.existsSync(root)) return []
 
-    return groupCreatureFiles(fileNamesIn(root), (jsonFileName) => readsAsCreatureAtlas(path.join(root, jsonFileName))).map((group) => {
+    return groupCreatureFiles(fileNamesIn(root), (jsonFileName) => readCreatureAtlas(path.join(root, jsonFileName))).map((group) => {
         const atlas = group.atlas
             ? { texture: toAssetUrl(path.join(root, group.atlas.texture)), json: toAssetUrl(path.join(root, group.atlas.json)) }
             : undefined
-        const declared = group.atlas ? atlasLegacyVisual(readCreatureAtlas(path.join(root, group.atlas.json))) : undefined
+        const data = group.atlas ? readCreatureAtlas(path.join(root, group.atlas.json)) : undefined
+        const declared = atlasLegacyVisual(data)
+        const name = (data?.meta?.formOf === "helyna" ? helynaFormLabels[group.name] : undefined) ?? group.name
         const legacy = declared ? legacyEntry(declared) : group.svg && atlas ? { path: toAssetUrl(path.join(root, group.svg)), layout: "svg" } : undefined
         return {
             name: group.name,
-            label: atlas && legacy ? comparisonLabel(group.name, legacy) : group.name,
+            label: atlas && legacy ? comparisonLabel(name, legacy) : name,
             path: group.svg ? toAssetUrl(path.join(root, group.svg)) : atlas?.texture ?? "",
             ...(atlas ? { atlas } : {}),
             ...(legacy ? { legacy } : {}),

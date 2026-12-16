@@ -313,3 +313,11 @@ describe("legacy layouts and the pilots view (GRI-36)", () => {
         expect(parsePreviewRoute(`/preview/creature-${PILOTS_PREVIEW_NAME}`)).toEqual({ type: "creature", name: PILOTS_PREVIEW_NAME })
     })
 })
+it("joins an LPC character rig atlas under the character name and ignores an unpaired sheet", () => {
+    const legacy = { path: "spritesheets/characters/helyna.png", layout: "lpc" }
+    const read = (file: string) => file === "helyna-rig.json" ? { meta: { creature: "helyna", legacy } } : undefined
+    expect(groupCreatureFiles(["helyna.png"], read)).toEqual([])
+    expect(groupCreatureFiles(["helyna.png", "helyna-rig.png", "helyna-rig.json"], read)).toEqual([
+        { name: "helyna", atlas: { texture: "helyna-rig.png", json: "helyna-rig.json" } },
+    ])
+})

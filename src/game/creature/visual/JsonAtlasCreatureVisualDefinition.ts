@@ -9,6 +9,7 @@ import {
 } from "./JsonAtlasAnimation"
 import type { JsonAtlasData } from "./JsonAtlasAnimation"
 import { versionRuntimeAsset } from "./runtimeAssetUrl"
+import { rigAtlasPaths, type LegacyVisualLayout } from "./CreatureVisualMigration"
 
 export interface JsonAtlasCreatureVisualConfig {
     textureKey: string
@@ -45,13 +46,8 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
      * `initialFrame` must name a full-size source frame (the exporter writes `idle_down_0`):
      * the Arcade body is sized from the frame the sprite is created with.
      */
-    static character(name: string, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
-        return new JsonAtlasCreatureVisualDefinition({
-            textureKey: name,
-            texturePath: `spritesheets/characters/${name}.png`,
-            atlasPath: `spritesheets/characters/${name}.json`,
-            initialFrame,
-        })
+    static character(name: string, initialFrame?: string, legacy: LegacyVisualLayout = "svg"): JsonAtlasCreatureVisualDefinition {
+        return new JsonAtlasCreatureVisualDefinition({ textureKey: name, ...rigAtlasPaths(name, "character", legacy), initialFrame })
     }
 
     /**
@@ -59,12 +55,7 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
      * `monsters/<name>-rig.{png,json}` and the old sheet stays loadable for the reversal.
      */
     static monster(name: string, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
-        return new JsonAtlasCreatureVisualDefinition({
-            textureKey: name,
-            texturePath: `spritesheets/monsters/${name}-rig.png`,
-            atlasPath: `spritesheets/monsters/${name}-rig.json`,
-            initialFrame,
-        })
+        return new JsonAtlasCreatureVisualDefinition({ textureKey: name, ...rigAtlasPaths(name, "monster", "lpc"), initialFrame })
     }
 
     override preload(scene: Phaser.Scene): void {
@@ -72,7 +63,12 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
         scene.load.json(this.jsonKey, this.atlasPath)
     }
 
-    override createAnimations(creature: Creature): void {
+    /**
+     * `identifier` prefixes the animation keys: the creature name for its own visual, the form key for
+     * a form texture (`druid_bear-idle-down`). A form's impact frames are scoped to its texture, so
+     * they never replace the ones of the creature's main visual.
+     */
+    override createAnimations(creature: Creature, identifier: string = creature.name): void {
         const data = creature.scene.cache.json.get(this.jsonKey) as JsonAtlasData | undefined
         if (!data?.animations) {
             throw new Error(`Atlas animation metadata not found for "${this.textureKey}"`)
@@ -85,7 +81,7 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
             assertJsonAtlasAnimationFrames(data, atlasAnimationName, frameNames)
 
             ensureCreatureAnimation(creature.scene.anims, {
-                key: creatureAnimationKey(creature.name, action, direction),
+                key: creatureAnimationKey(identifier, action, direction),
                 frames: frameNames.map((frame) => ({ key: this.textureKey, frame })),
                 frameRate: getJsonAtlasClipFrameRate(data, atlasAnimationName, this.fallbackFrameRate),
                 repeat: this.repeat,
@@ -93,7 +89,7 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
         }
 
         for (const [action, impactFrame] of getJsonAtlasImpactFrames(data)) {
-            creature.setAttackAnimationImpactFrame(action, impactFrame)
+            creature.setAttackAnimationImpactFrame(action, impactFrame, identifier === creature.name ? undefined : this.textureKey)
         }
     }
 }

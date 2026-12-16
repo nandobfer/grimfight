@@ -6,6 +6,10 @@ import { lpcSpritesheetAnimation } from "../visual/LpcSpritesheetLayout"
 
 const DIRECTIONS: Direction[] = ["up", "left", "down", "right"]
 
+function scopedImpactKey(texture: string, animation: string): string {
+    return `${texture}:${animation}`
+}
+
 /** Walking and idle rows of the legacy LPC layout (attacks come from `Creature.extractAttackingAnimation`). */
 export function extractLpcLoopAnimations(owner: Creature): void {
     for (const key of ["walking", "idle"] as const) {
@@ -121,12 +125,18 @@ export class CreatureAnimator {
         owner.once("animationstop", cleanup)
     }
 
-    setImpactFrame(animation: string, frame: number) {
-        this.impactFrames.set(animation, frame)
+    /** `texture` scopes the frame to one of the creature's textures (a form), leaving its own visual's frame alone. */
+    setImpactFrame(animation: string, frame: number, texture?: string) {
+        this.impactFrames.set(texture === undefined ? animation : scopedImpactKey(texture, animation), frame)
     }
 
+    /** Impact frame for the texture the creature plays now, then the creature's own, then its default. */
     impactFrame(animation: string): number {
-        return this.impactFrames.get(animation) ?? this.owner.attackAnimationImpactFrame
+        return (
+            this.impactFrames.get(scopedImpactKey(this.owner.getAnimationTextureName(), animation)) ??
+            this.impactFrames.get(animation) ??
+            this.owner.attackAnimationImpactFrame
+        )
     }
 
 }

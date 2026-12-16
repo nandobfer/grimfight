@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="bb-back-far-upper"><use href="#bb-front-leg" transform="translate(-1.5 -4)" opacity=".8"/></g>
+  <g id="bb-back-far-lower"><use href="#bb-front-shin" transform="translate(-1.5 -5)" opacity=".8"/></g>
+  <g id="bb-back-far-paw"><use href="#bb-front-paw" transform="translate(-1.5 -5.5)" opacity=".8"/></g>
+  <use id="b-front-upper-l" href="#bb-back-far-upper"/><use id="b-front-upper-r" href="#bb-back-far-upper" transform="translate(64) scale(-1 1)"/>
+  <use id="b-front-lower-l" href="#bb-back-far-lower"/><use id="b-front-lower-r" href="#bb-back-far-lower" transform="translate(64) scale(-1 1)"/>
+  <use id="b-front-paw-l" href="#bb-back-far-paw"/><use id="b-front-paw-r" href="#bb-back-far-paw" transform="translate(64) scale(-1 1)"/>
+  <use id="b-hind-upper-l" href="#bb-front-leg"/><use id="b-hind-upper-r" href="#bb-front-leg" transform="translate(64) scale(-1 1)"/>
+  <use id="b-hind-lower-l" href="#bb-front-shin"/><use id="b-hind-lower-r" href="#bb-front-shin" transform="translate(64) scale(-1 1)"/>
+  <use id="b-hind-paw-l" href="#bb-front-paw"/><use id="b-hind-paw-r" href="#bb-front-paw" transform="translate(64) scale(-1 1)"/>
+  <g id="b-chest"><ellipse cx="32" cy="39" rx="9.5" ry="8" fill="url(#bb-fur)"/></g>
+  <g id="b-head"><circle cx="26.9" cy="29" r="2.4" fill="url(#bb-limb)"/><circle cx="37.1" cy="29" r="2.4" fill="url(#bb-limb)"/><ellipse cx="32" cy="32.8" rx="6.3" ry="5" fill="url(#bb-fur)"/></g>
+  <g id="b-collar"><use href="#bb-leaflet" transform="translate(28 36.8) rotate(30)"/><use href="#bb-leaflet" transform="translate(36 36.8) rotate(-30)"/></g>
+  <g id="b-rump"><path d="M22 44Q22 35 32 35Q42 35 42 44Q42 50 32 51Q22 50 22 44Z" fill="url(#bb-fur)"/><path d="M25.2 40Q29 36.8 34.8 37.6" fill="none" stroke="#c49a6c" stroke-width=".7" opacity=".55"/></g>
+  <g id="b-tail"><ellipse cx="32" cy="43" rx="2.4" ry="2" fill="url(#bb-limb)"/></g>
+</svg>

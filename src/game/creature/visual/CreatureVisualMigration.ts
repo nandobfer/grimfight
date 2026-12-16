@@ -21,12 +21,19 @@ export interface RigAtlasMigration {
     kind: RigAtlasKind
     /** Layout of the visual the atlas replaced (the one the reversal plays again). */
     legacy: LegacyVisualLayout
+    /**
+     * Extra textures the creature switches to while it plays (GRI-56: Helyna's bear and jaguar forms).
+     * Each form has its own atlas and legacy sheet, always follows the creature's choice and never has
+     * a switch or a portrait of its own.
+     */
+    forms?: readonly string[]
 }
 
 export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "dranho", kind: "character", legacy: "svg" },
     { name: "iago", kind: "character", legacy: "svg" },
     { name: "zombie", kind: "monster", legacy: "lpc" },
+    { name: "helyna", kind: "character", legacy: "lpc", forms: ["druid_bear", "druid_cat"] },
 ]
 
 /** Own key, outside the run keys: a new run never clears it and saves never read it. */
@@ -76,9 +83,34 @@ export function saveLegacyCreatureVisuals(names: Iterable<string>, storage: Pick
 }
 
 /** Visual a migrated creature plays: its atlas unless the legacy one was chosen. */
-export function creatureVisualChoice(name: string, legacy: ReadonlySet<string> = loadLegacyCreatureVisuals()): CreatureVisualChoice {
+export function creatureVisualChoice(name: string, legacy: ReadonlySet<string> = pageLegacyCreatureVisuals()): CreatureVisualChoice {
     if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
     return legacy.has(name) ? "legacy" : "atlas"
+}
+
+export interface RigAtlasPaths {
+    /** Atlas page, relative to public/assets. */
+    texturePath: string
+    /** Atlas JSON (frames, animations, clips), relative to public/assets. */
+    atlasPath: string
+}
+
+/**
+ * Where a rig atlas lives, relative to public/assets: one rule for the exporter, the game and the
+ * tests. A character replacing an SVG writes `characters/<name>.{png,json}` next to its `<name>.svg`;
+ * a creature replacing an LPC sheet (`<name>.png`) writes `<name>-rig.{png,json}`, so the legacy
+ * sheet stays in place for the reversal.
+ */
+export function rigAtlasPaths(name: string, kind: RigAtlasKind, legacy: LegacyVisualLayout): RigAtlasPaths {
+    const directory = kind === "monster" ? "monsters" : "characters"
+    const base = kind === "character" && legacy === "svg" ? name : `${name}-rig`
+    return { texturePath: `spritesheets/${directory}/${base}.png`, atlasPath: `spritesheets/${directory}/${base}.json` }
+}
+
+/** The legacy visual a rig atlas replaced, relative to public/assets (kept for the reversal). */
+export function legacyVisualPath(name: string, kind: RigAtlasKind, legacy: LegacyVisualLayout): string {
+    const directory = kind === "monster" ? "monsters" : "characters"
+    return `spritesheets/${directory}/${name}.${legacy === "svg" ? "svg" : "png"}`
 }
 
 /** Portrait exported from the rig (`pnpm atlas:creatures`), relative to public/assets. */

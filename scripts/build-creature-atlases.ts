@@ -148,6 +148,7 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
         source: entry.skinDir,
         uniqueFrames: unique.size,
         creature: entry.name,
+        formOf: entry.formOf,
         legacy: entry.legacy,
         initialFrame: entry.initialFrame,
         frames: placed,

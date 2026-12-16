@@ -1,0 +1,518 @@
+{
+  "previews": {
+    "helyna": {
+      "atlas": 20,
+      "legacy": 16,
+      "valid": true
+    },
+    "druid_bear": {
+      "atlas": 20,
+      "legacy": 16,
+      "valid": true
+    },
+    "druid_cat": {
+      "atlas": 20,
+      "legacy": 16,
+      "valid": true
+    },
+    "pilotos": {
+      "atlas": 120,
+      "legacy": 0,
+      "valid": true
+    }
+  },
+  "reversal": "run keys unchanged",
+  "atlas": {
+    "legacy": false,
+    "state": "fighting",
+    "druidism": 1,
+    "animations": {
+      "before": 38,
+      "afterFirst": 98,
+      "afterCopies": 98
+    },
+    "reusedTextures": true,
+    "frameOnSwitch": [
+      "idle_down_0",
+      "idle_down_0"
+    ],
+    "preloaded": [
+      {
+        "name": "helyna",
+        "page": [
+          401,
+          435
+        ],
+        "rgbaBytes": 697740,
+        "atlas": true,
+        "loads": [
+          {
+            "file": "helyna-rig.png",
+            "durationMs": 186,
+            "decodedBodySize": 197521
+          },
+          {
+            "file": "helyna-rig.json",
+            "durationMs": 180,
+            "decodedBodySize": 46253
+          },
+          {
+            "file": "helyna-rig.json",
+            "durationMs": 200,
+            "decodedBodySize": 46253
+          }
+        ]
+      },
+      {
+        "name": "druid_bear",
+        "page": [
+          434,
+          282
+        ],
+        "rgbaBytes": 489552,
+        "atlas": true,
+        "loads": [
+          {
+            "file": "druid_bear-rig.png",
+            "durationMs": 200,
+            "decodedBodySize": 129980
+          },
+          {
+            "file": "druid_bear-rig.json",
+            "durationMs": 199,
+            "decodedBodySize": 46243
+          },
+          {
+            "file": "druid_bear-rig.json",
+            "durationMs": 299,
+            "decodedBodySize": 46243
+          }
+        ]
+      },
+      {
+        "name": "druid_cat",
+        "page": [
+          296,
+          426
+        ],
+        "rgbaBytes": 504384,
+        "atlas": true,
+        "loads": [
+          {
+            "file": "druid_cat-rig.png",
+            "durationMs": 199,
+            "decodedBodySize": 134909
+          },
+          {
+            "file": "druid_cat-rig.json",
+            "durationMs": 199,
+            "decodedBodySize": 46227
+          },
+          {
+            "file": "druid_cat-rig.json",
+            "durationMs": 299,
+            "decodedBodySize": 46227
+          }
+        ]
+      }
+    ],
+    "base": [
+      {
+        "texture": "helyna",
+        "frame": "idle_down_0",
+        "scale": 1,
+        "animation": "helyna-idle-down",
+        "impact": 5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "depth": 4
+      },
+      {
+        "texture": "helyna",
+        "frame": "idle_down_0",
+        "scale": 1,
+        "animation": "helyna-idle-down",
+        "impact": 5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "depth": 4
+      },
+      {
+        "texture": "helyna",
+        "frame": "idle_down_0",
+        "scale": 1,
+        "animation": "helyna-idle-down",
+        "impact": 5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "depth": 4
+      }
+    ],
+    "changed": [
+      {
+        "texture": "helyna",
+        "frame": "idle_down_0",
+        "scale": 1,
+        "animation": "helyna-idle-down",
+        "impact": 5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "depth": 4
+      },
+      {
+        "texture": "druid_bear",
+        "frame": "idle_down_0",
+        "scale": 1.5,
+        "animation": "druid_bear-idle-down",
+        "impact": 5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "depth": 4
+      },
+      {
+        "texture": "druid_cat",
+        "frame": "idle_down_0",
+        "scale": 1,
+        "animation": "druid_cat-idle-down",
+        "impact": 5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "depth": 4
+      }
+    ],
+    "restored": [
+      {
+        "texture": "helyna",
+        "frame": "idle_down_0",
+        "scale": 1,
+        "animation": "druid_bear-idle-down",
+        "impact": 5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "depth": 4
+      },
+      {
+        "texture": "helyna",
+        "frame": "idle_down_0",
+        "scale": 1,
+        "animation": "druid_cat-idle-down",
+        "impact": 5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "depth": 1
+      }
+    ]
+  },
+  "legacy": {
+    "legacy": true,
+    "state": "fighting",
+    "druidism": 1,
+    "animations": {
+      "before": 118,
+      "afterFirst": 118,
+      "afterCopies": 118
+    },
+    "reusedTextures": true,
+    "frameOnSwitch": [
+      0,
+      0
+    ],
+    "preloaded": [
+      {
+        "name": "helyna",
+        "page": [
+          832,
+          3456
+        ],
+        "rgbaBytes": 11501568,
+        "atlas": false,
+        "loads": [
+          {
+            "file": "helyna.png",
+            "durationMs": 164,
+            "decodedBodySize": 262710
+          }
+        ]
+      },
+      {
+        "name": "druid_bear",
+        "page": [
+          832,
+          3456
+        ],
+        "rgbaBytes": 11501568,
+        "atlas": false,
+        "loads": [
+          {
+            "file": "druid_bear.png",
+            "durationMs": 179,
+            "decodedBodySize": 224053
+          }
+        ]
+      },
+      {
+        "name": "druid_cat",
+        "page": [
+          832,
+          3456
+        ],
+        "rgbaBytes": 11501568,
+        "atlas": false,
+        "loads": [
+          {
+            "file": "druid_cat.png",
+            "durationMs": 147,
+            "decodedBodySize": 220178
+          }
+        ]
+      }
+    ],
+    "base": [
+      {
+        "texture": "helyna",
+        "frame": 0,
+        "scale": 1,
+        "animation": "helyna-idle-down",
+        "impact": 5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "depth": 4
+      },
+      {
+        "texture": "helyna",
+        "frame": 0,
+        "scale": 1,
+        "animation": "helyna-idle-down",
+        "impact": 5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "depth": 4
+      },
+      {
+        "texture": "helyna",
+        "frame": 0,
+        "scale": 1,
+        "animation": "helyna-idle-down",
+        "impact": 5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "depth": 4
+      }
+    ],
+    "changed": [
+      {
+        "texture": "helyna",
+        "frame": 312,
+        "scale": 1,
+        "animation": "helyna-idle-down",
+        "impact": 5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "depth": 4
+      },
+      {
+        "texture": "druid_bear",
+        "frame": 312,
+        "scale": 1.5,
+        "animation": "druid_bear-idle-down",
+        "impact": 5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "depth": 4
+      },
+      {
+        "texture": "druid_cat",
+        "frame": 312,
+        "scale": 1,
+        "animation": "druid_cat-idle-down",
+        "impact": 5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "depth": 4
+      }
+    ],
+    "restored": [
+      {
+        "texture": "helyna",
+        "frame": 0,
+        "scale": 1,
+        "animation": "druid_bear-idle-down",
+        "impact": 5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "depth": 4
+      },
+      {
+        "texture": "helyna",
+        "frame": 0,
+        "scale": 1,
+        "animation": "druid_cat-idle-down",
+        "impact": 5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "depth": 1
+      }
+    ]
+  },
+  "failures": []
+}

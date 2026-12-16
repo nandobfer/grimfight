@@ -2,6 +2,7 @@ import type { Creature } from "../Creature"
 import { CreatureVisualDefinition } from "./CreatureVisualDefinition"
 import { versionRuntimeAsset } from "./runtimeAssetUrl"
 import { extractLpcLoopAnimations } from "../components/CreatureAnimator"
+import { LPC_SPRITESHEET_ANIMATIONS, LPC_SPRITESHEET_IMPACT_FRAMES, LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from "./LpcSpritesheetLayout"
 import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES, SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from "./SvgSpritesheetLayout"
 
 export interface SpritesheetCreatureVisualConfig {
@@ -12,6 +13,14 @@ export interface SpritesheetCreatureVisualConfig {
     startFrame?: number
     endFrame?: number
     initialFrame?: number
+}
+
+/** A form has the standard LPC rows, registered with its own texture and animation prefix. */
+function extractLpcAnimations(creature: Creature, texture: string, identifier: string): void {
+    for (const animation of LPC_SPRITESHEET_ANIMATIONS) {
+        creature.extractAnimationsFromSpritesheet(animation.key, animation.startingFrame, animation.usedFramesPerRow, LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW, texture, identifier)
+    }
+    for (const [action, frame] of Object.entries(LPC_SPRITESHEET_IMPACT_FRAMES)) creature.setAttackAnimationImpactFrame(action, frame, texture)
 }
 
 export class SpritesheetCreatureVisualDefinition extends CreatureVisualDefinition {
@@ -54,9 +63,13 @@ export class SpritesheetCreatureVisualDefinition extends CreatureVisualDefinitio
         scene.load.spritesheet(this.textureKey, this.path, this.frameConfig)
     }
 
-    override createAnimations(creature: Creature): void {
-        extractLpcLoopAnimations(creature)
-        creature.extractAttackingAnimation()
+    override createAnimations(creature: Creature, identifier: string = creature.name): void {
+        if (identifier === creature.name) {
+            extractLpcLoopAnimations(creature)
+            creature.extractAttackingAnimation()
+            return
+        }
+        extractLpcAnimations(creature, this.textureKey, identifier)
     }
 }
 
@@ -86,7 +99,7 @@ export class SvgSpritesheetCreatureVisualDefinition extends SpritesheetCreatureV
         return new SvgSpritesheetCreatureVisualDefinition(name, `spritesheets/monsters/${name}.svg`, { createAttackingAlias: true })
     }
 
-    override createAnimations(creature: Creature): void {
+    override createAnimations(creature: Creature, identifier: string = creature.name): void {
         for (const animation of svgSpritesheetAnimations) {
             creature.extractAnimationsFromSpritesheet(
                 animation.key,
@@ -94,12 +107,13 @@ export class SvgSpritesheetCreatureVisualDefinition extends SpritesheetCreatureV
                 animation.usedFramesPerRow,
                 svgSpritesheetTotalFramesPerRow,
                 this.textureKey,
-                creature.name
+                identifier
             )
         }
 
-        creature.setAttackAnimationImpactFrame("attacking1", svgSpritesheetAttacking1ImpactFrame)
-        creature.setAttackAnimationImpactFrame("attacking2", svgSpritesheetAttacking2ImpactFrame)
+        const scope = identifier === creature.name ? undefined : this.textureKey
+        creature.setAttackAnimationImpactFrame("attacking1", svgSpritesheetAttacking1ImpactFrame, scope)
+        creature.setAttackAnimationImpactFrame("attacking2", svgSpritesheetAttacking2ImpactFrame, scope)
 
         if (this.createAttackingAlias) {
             creature.extractAnimationsFromSpritesheet(

@@ -92,8 +92,8 @@ export function getJsonAtlasClipFrameRate(data: JsonAtlasData, animationName: st
 }
 
 /**
- * Impact frame per attack action. `Creature` keys impact frames by action (not direction), so
- * every direction of an action must agree; a mismatch is an exporter bug and throws.
+ * Impact frame per attack action within one texture. Every direction of an action must agree;
+ * a mismatch is an exporter bug and throws.
  */
 export function getJsonAtlasImpactFrames(data: JsonAtlasData): Map<CreatureAnimationAction, number> {
     const impacts = new Map<CreatureAnimationAction, number>()

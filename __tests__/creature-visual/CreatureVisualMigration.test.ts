@@ -6,9 +6,12 @@ import {
     creatureVisualChoice,
     legacyPortraitPath,
     rigPortraitPath,
+    rigAtlasPaths,
+    legacyVisualPath,
     loadLegacyCreatureVisuals,
     saveLegacyCreatureVisuals,
 } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
 import {
     canSwitchCreatureVisuals,
     creatureVisualSwitchMessage,
@@ -71,6 +74,35 @@ function host(overrides: Partial<CreatureVisualSwitchHost> = {}) {
 }
 
 describe("creature visual migration list", () => {
+    it.each([true, false])("loads all three Helyna textures from the same variant (legacy: %s)", (legacy) => {
+        const storage = memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["druid_bear", "druid_cat", ...(legacy ? ["helyna"] : [])]) })
+        const choice = loadLegacyCreatureVisuals(storage)
+        expect(choice).toEqual(new Set(legacy ? ["helyna"] : []))
+        const atlas = vi.fn()
+        const spritesheet = vi.fn()
+        const json = vi.fn()
+        migratedCreatureVisual("helyna", choice).preload({ load: { atlas, spritesheet, json } } as unknown as Phaser.Scene)
+        for (const name of ["helyna", "druid_bear", "druid_cat"]) {
+            const old = legacyVisualPath(name, "character", "lpc")
+            const paths = rigAtlasPaths(name, "character", "lpc")
+            expect(paths.texturePath).not.toBe(old)
+            if (legacy) expect(spritesheet).toHaveBeenCalledWith(name, expect.stringContaining(old), expect.any(Object))
+            else {
+                expect(atlas).toHaveBeenCalledWith(name, expect.stringContaining(paths.texturePath), expect.stringContaining(paths.atlasPath))
+                expect(json).toHaveBeenCalledWith(`${name}-atlas-data`, expect.stringContaining(paths.atlasPath))
+            }
+        }
+        expect(atlas).toHaveBeenCalledTimes(legacy ? 0 : 3)
+        expect(spritesheet).toHaveBeenCalledTimes(legacy ? 3 : 0)
+        expect(characterPortraitPath("helyna", choice)).toBe(legacy ? "portraits/helyna.webp" : "portraits/helyna-rig.webp")
+    })
+
+    it("registers Helyna and her forms through one visual definition", () => {
+        const source = (file: string) => readFileSync(join(process.cwd(), `src/game/${file}`), "utf8")
+        expect(source("creature/CharacterRegistry.ts")).toContain('register("helyna", Helyna, migratedCreatureVisual("helyna"))')
+        expect(source("creature/classes/Helyna.ts")).not.toMatch(/override extractAnimationsFromSpritesheet/)
+        expect(source("scenes/Preloader.ts")).not.toMatch(/druid_(bear|cat)/)
+    })
     it("lists the three pilots: two characters and a monster, from SVG and LPC sheets", () => {
         expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie"]))
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "zombie")).toMatchObject({ kind: "monster", legacy: "lpc" })

@@ -31,6 +31,7 @@ type CommittedAtlas = JsonAtlasData & {
         origin: { x: number; y: number }
         creature: string
         legacy: { path: string; layout: "svg" | "lpc" }
+        formOf?: string
     }
 }
 
@@ -64,10 +65,13 @@ it("exports the three pilots of the rig pipeline: a light caster, a melee fighte
 })
 
 it("plays every exported atlas in the game through the migration list, with the same kind and legacy layout", () => {
-    for (const entry of CREATURE_RIGS) {
-        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === entry.name), entry.name).toEqual({ name: entry.name, kind: entry.kind, legacy: entry.legacy.layout })
-    }
-    expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name).sort()).toEqual(CREATURE_RIGS.map((entry) => entry.name).sort())
+    const expected = RIG_ATLAS_MIGRATIONS.flatMap(({ name, kind, legacy, forms }) => [
+        { name, kind, legacy, formOf: undefined },
+        ...(forms ?? []).map((form) => ({ name: form, kind, legacy, formOf: name })),
+    ])
+    const actual = CREATURE_RIGS.map((entry) => ({ name: entry.name, kind: entry.kind, legacy: entry.legacy.layout, formOf: entry.formOf }))
+    expect(actual).toHaveLength(expected.length)
+    expect(actual).toEqual(expect.arrayContaining(expected))
 })
 
 describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s rig atlas (committed PNG + JSON)", (_name, entry) => {
@@ -122,6 +126,7 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
 
     it("names its creature and the legacy visual it replaced, which stays in public/ for the reversal", () => {
         expect(atlas.meta.creature).toBe(entry.name)
+        expect(atlas.meta.formOf).toBe(entry.formOf)
         expect(atlas.meta.legacy).toEqual(entry.legacy)
         expect(existsSync(publicFile(entry.legacy.path))).toBe(true)
         expect(entry.texturePath).not.toBe(entry.legacy.path)
@@ -204,7 +209,7 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
         } as unknown as Creature
         const visual =
-            entry.kind === "monster" ? JsonAtlasCreatureVisualDefinition.monster(entry.name, entry.initialFrame) : JsonAtlasCreatureVisualDefinition.character(entry.name, entry.initialFrame)
+            entry.kind === "monster" ? JsonAtlasCreatureVisualDefinition.monster(entry.name, entry.initialFrame) : JsonAtlasCreatureVisualDefinition.character(entry.name, entry.initialFrame, entry.legacy.layout)
 
         visual.preload({ load: { atlas: (_key: string, texture: string) => preloaded.push(texture), json: () => undefined } } as unknown as Phaser.Scene)
         expect(preloaded[0].split("?")[0]).toBe(entry.texturePath)

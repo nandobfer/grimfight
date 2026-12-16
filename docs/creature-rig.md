@@ -1,20 +1,22 @@
-# 2D creature rig and atlas export (GRI-35, GRI-36)
+# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-56)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
 skeleton is computed during combat. The three pilots are Dranho (light caster), Iago (melee
-swordsman) and the zombie (heavy monster, replacing an LPC sheet).
+swordsman) and the zombie (heavy monster, replacing an LPC sheet). Helyna extends the system with a
+human atlas and two quadruped form atlases.
 
 | Item | Path |
 | --- | --- |
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie) |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/monsters/zombie-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago}-rig.webp` (GRI-87) |
+| Quadruped rig and pose library | `assets-src/creatures/rig/quadruped.ts`, `assets-src/creatures/rig/quadrupedPoses.ts` |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/characters/{helyna,druid_bear,druid_cat}-rig.{png,json}`, `public/assets/spritesheets/monsters/zombie-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,helyna}-rig.webp` |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/inventory.json`, `docs/evidence/gri-{35,36,56,87}/` |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -160,6 +162,7 @@ The game, the preview and the exporter read the same layout modules.
 | Kind | Atlas (written by the exporter) | Legacy visual (kept for the reversal) | Game factory |
 | --- | --- | --- | --- |
 | Character | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.character` |
+| Character or form replacing LPC | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.character` with `legacy: "lpc"` |
 | Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.monster` |
 
 The texture key is always the creature name, so the atlas and the legacy visual are
@@ -174,7 +177,7 @@ interchangeable. Only one of them is registered per page load.
    per view, the outline, the palette, the poses and the clips. Reuse the generic poses and clips
    with a style, or write your own with the same timing rules.
 3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`, with
-   `characterPaths` or `monsterPaths`.
+   `characterPaths`, `lpcCharacterPaths` or `monsterPaths`.
 4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>` and inspect the sheets. Then run
    `pnpm atlas:creatures` and commit the PNG, the JSON and the inventory. Finish with
    `pnpm atlas:creatures --check`.
@@ -188,6 +191,24 @@ interchangeable. Only one of them is registered per page load.
 
 Migrate one creature per change, so each one can be reviewed and reverted on its own. The
 migration criteria and the measurements of the pilots are in `docs/evidence/gri-36/README.md`.
+
+### Shapeshifting and quadrupeds
+
+Helyna has three atlas pages: `helyna-rig`, `druid_bear-rig` and `druid_cat-rig` (the jaguar).
+`rigAtlasPaths` is shared by the exporter and the game so the original LPC PNGs stay available.
+The two animals declare `formOf: "helyna"` in the exporter and atlas metadata. The preview shows
+each page beside its own LPC sheet. Only Helyna exports a portrait.
+
+`ShapeshiftCreatureVisualDefinition` loads the main visual and its form textures together. Each
+form keeps its own animation keys and impact frames. The debug menu's Helyna switch selects a
+single visual family for all three textures and her portrait on reload. Form names are never
+saved as separate choices, and the run save format is unchanged.
+
+The reusable quadruped rig has two spine sections, a neck and jaw, articulated forelegs and hind
+legs, and a segmented tail. Author the side view facing left, the front view with the head and
+forelegs closest to the camera, and the back view with the rump and tail closest. The ground pivot
+is shared with the humanoids. `quadrupedPoses.ts` supplies the diagonal gait, paw alignment and
+layered attack and roar poses; each animal tunes its own gait and the amount of lift and reach.
 
 ## Portraits
 
