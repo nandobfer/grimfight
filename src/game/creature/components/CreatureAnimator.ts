@@ -147,7 +147,10 @@ export class CreatureAnimator {
     /**
      * Turns the animation playing now toward the creature's current facing, on the same frame (for
      * an instant change of facing such as a teleport). A one-shot play keeps its speed, its pending
-     * impact (fired at most once) and its cleanup; nothing is cut short or played again.
+     * impact (fired at most once) and its cleanup; nothing is cut short or played again. The frame
+     * clock carries over too: `play` restarts Phaser's per-frame accumulator, so the time already spent
+     * on the frame is put back, also when the turn happens inside an `animationupdate` (where Phaser
+     * still subtracts the tick that brought the frame once the listeners return).
      */
     faceCurrentDirection() {
         const owner = this.owner
@@ -163,13 +166,18 @@ export class CreatureAnimator {
         if (key === current.key || !turned) return
 
         const startFrame = Math.min(frame.index, turned.frames.length) - 1
+        const clock = { accumulator: owner.anims.accumulator, nextTick: owner.anims.nextTick }
         const play = this.oneShot
         if (play?.key === current.key) {
             play.detach()
             this.startOneShot(key, play.executeOnFrame, play.callback, play.onCleanup, { key, frameRate: play.frameRate, repeat: 0, startFrame }, false)
-            return
+        } else {
+            owner.play({ key, startFrame })
         }
-        owner.play({ key, startFrame })
+        if (typeof clock.accumulator === "number" && typeof clock.nextTick === "number") {
+            owner.anims.accumulator = clock.accumulator
+            owner.anims.nextTick = clock.nextTick
+        }
     }
 
     setImpactFrame(animation: string, frame: number) {

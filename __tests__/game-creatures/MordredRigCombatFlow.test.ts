@@ -36,6 +36,7 @@ import { LPC_SPRITESHEET_IMPACT_FRAMES, lpcSpritesheetImpactFraction } from "../
 import { impactFraction } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import type { Creature } from "../../src/game/creature/Creature"
 import { createCreatureScene } from "../support/creatureWorld"
+import { installAnimationClock } from "../support/phaserAnimationClock"
 import { permissive } from "../support/phaserRuntimeStub"
 
 void Game
@@ -259,6 +260,63 @@ describe("Mordred on his rig atlas (GRI-47)", () => {
         mordred.emit("animationcomplete")
         expect(hits).toEqual([impact])
         expect(ended).toBe(1)
+    })
+
+    describe("Shadow Step turning a strike keeps its timing on Phaser's frame clock", () => {
+        const STEP = 1000 / 60
+        type Trigger = "none" | "before the impact" | "inside the impact"
+
+        /** Game time of the strike's impact and end, with Shadow Step cast at `trigger` (or not at all). */
+        function strikeTimeline(trigger: Trigger) {
+            const { mordred, addEnemy } = arena()
+            const clock = installAnimationClock(
+                mordred,
+                Object.entries(atlas.animations!).map(([name, frames]) => {
+                    const [action, direction] = name.split("_")
+                    return { key: creatureAnimationKey("mordred", action, direction), frames: frames!.length }
+                })
+            )
+            addEnemy(3 * CELL, 2 * CELL)
+            const far = addEnemy(2 * CELL, 6 * CELL)
+            far.facing = "up"
+            mordred.facing = "right"
+            const key = creatureAnimationKey("mordred", "attacking1", "right")
+            const impact = mordred.getAttackAnimationImpactFrame("attacking1")
+            const timeline = { impacts: [] as number[], end: -1, turnedTo: "", facing: "" }
+            const cast = () => {
+                mordred.castAbility()
+                timeline.turnedTo = clock.state.currentAnim!.key
+                timeline.facing = mordred.facing
+            }
+
+            mordred.onAnimationFrame(
+                key,
+                impact,
+                () => {
+                    timeline.impacts.push(clock.now)
+                    if (trigger === "inside the impact") cast()
+                },
+                () => (timeline.end = clock.now)
+            )
+            while (timeline.end < 0 && clock.now < 10_000) {
+                clock.step(STEP)
+                // Mana fills mid wind-up: one frame before the impact, a few steps into it.
+                if (trigger === "before the impact" && !timeline.turnedTo && clock.state.currentFrame!.index === impact - 1 && clock.state.accumulator >= 2 * STEP) cast()
+            }
+            return { ...timeline, impact }
+        }
+
+        it.each<Trigger>(["before the impact", "inside the impact"])("cast %s: the turned strike lands and ends exactly when the same strike would without the teleport", (trigger) => {
+            const plain = strikeTimeline("none")
+            const turned = strikeTimeline(trigger)
+
+            expect(plain.impacts).toHaveLength(1)
+            expect(plain.end).toBeGreaterThan(plain.impacts[0])
+            expect(turned.facing).not.toBe("right")
+            expect(turned.turnedTo).toBe(creatureAnimationKey("mordred", "attacking1", turned.facing))
+            expect(turned.impacts).toEqual(plain.impacts)
+            expect(turned.end).toBe(plain.end)
+        })
     })
 
     it("repeated Mordreds share one texture and one set of animations", () => {

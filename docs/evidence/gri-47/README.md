@@ -71,6 +71,13 @@ portrait do rig na segunda troca.
 
 Cada correção tem teste que fica vermelho quando ela é desfeita.
 
+## Revisão (rodada 2)
+
+- Virar o golpe no Shadow Step preserva o relógio de quadro do Phaser (tempo já passado no quadro),
+  também quando a virada acontece dentro do `animationupdate` do impacto. Com o `AnimationState`
+  real do Phaser, o impacto e o fim do golpe virado caem no mesmo tempo de jogo do golpe sem
+  teleporte, com o cast antes do impacto e dentro dele.
+
 ## Reprodução
 
 ```sh
