@@ -2,7 +2,7 @@
 
 ## Prévia e portrait
 
-- [`/preview/creature-megumin` a 1x](previa-1x.png): LPC e atlas lado a lado, com cinco ações nas quatro direções.
+- [`/preview/creature-megumin` a 1x](previa-1x.png): LPC e atlas lado a lado, com cinco ações nas quatro direções. As capturas são anteriores à integração com a `main` (GRI-46): depois dela, o lado LPC mostra só as linhas que a classe toca (parado, caminhada e a linha de spellcast nos dois ataques) e o casting aparece como ausente, como nas demais criaturas LPC.
 - [Alinhamento no impacto a 2x](previa-impacto-2x.png): os dois ataques e as quatro direções alinharam o 6º quadro LPC ao 11º do atlas. Ambos caem a 5/6 do ataque. Também foi conferido o avanço de um quadro com a animação pausada.
 - [`/preview/creature-pilotos`](previa-pilotos.png): uma coluna da Megumin por direção e ação, junto aos outros rigs.
 - [Portraits lado a lado](retratos-tamanhos.png): legado acima, rig abaixo; 64, 48, 35, 30 e 20 px, mais um recorte circular. O retrato do rig sai da pose `idle_0` frontal, com fundo transparente.
@@ -28,12 +28,12 @@ Fonte: [inventário gerado pelo exportador](../gri-36/inventory.json).
 | --- | ---: | ---: |
 | Textura | 832 × 3456 | 1176 × 236 |
 | Memória de textura estimada em RGBA | 11.232 KiB | 1.084,1 KiB |
-| Download sem compressão HTTP | 353.831 B | 316.770 B (PNG + JSON) |
-| Quadros nas sequências | 120 | 176, com 120 imagens únicas |
+| Download sem compressão HTTP | 353.831 B | 316.670 B (PNG + JSON) |
+| Quadros nas sequências | 68 | 176, com 120 imagens únicas |
 | Mediana de carga pelo loader do Phaser | 1.095,6 ms | 779,2 ms |
 | Quadros da textura carregada | 702 | 120 |
 
-O atlas ficou **16.770 B acima da meta aproximada de 300 KB**. Mantém as duas sequências de ataque, o ciclo de caminhada e o halo animado nas quatro direções. Mesmo com esse excedente, o download é menor que o do LPC e a estimativa de memória cai 90,3%. A contagem LPC inclui a linha de spellcast uma vez e a linha de tiro usada pelo clipe de casting.
+O atlas ficou **16.670 B acima da meta aproximada de 300 KB**. Mantém as duas sequências de ataque, o ciclo de caminhada e o halo animado nas quatro direções. Mesmo com esse excedente, o download é menor que o do LPC e a estimativa de memória cai 90,3%. A contagem LPC (68) soma as linhas que a classe realmente toca nas quatro direções (parado, caminhada e a linha de spellcast, contada uma vez para os dois ataques); a classe não toca casting.
 
 Tempo de carga medido pelo método da GRI-36 (`megumin-check.mjs`, seção 1). Cada amostra roda o `preload` da própria definição visual do jogo numa cena-sonda do jogo em execução: `spritesheet` no LPC; `atlas` + `json` no atlas. As URLs vão sem cache, e a amostra termina no `complete` do loader. Só conta se a textura existir e, no atlas, se os dados de animação estiverem no cache JSON; as 14 amostras cumpriram isso.
 

@@ -3,7 +3,8 @@
  * shows its legacy visual and its atlas; the pilots view shows every rig atlas side by side.
  */
 import type { PreviewAsset } from "./previewAssets"
-import { legacyLayoutLabel, type PreviewLegacyAsset } from "./previewCompare"
+import { legacyLayoutLabel, type PreviewLegacyLayout } from "./previewCompare"
+import type { LpcAttackRows } from "../game/creature/visual/LpcSpritesheetLayout"
 
 /** Name (route `/preview/creature-pilotos`) of the view that puts every rig atlas side by side. */
 export const PILOTS_PREVIEW_NAME = "pilotos"
@@ -23,7 +24,7 @@ export function pilotsPreviewAsset(creatures: readonly PreviewAsset[]): PreviewA
 
 /** One column of sprites in every cell: a legacy spritesheet or a rig atlas. */
 export type CompareSource =
-    | ({ kind: "legacy"; key: string; label: string } & PreviewLegacyAsset)
+    | { kind: "legacy"; key: string; label: string; path: string; layout: PreviewLegacyLayout; attacks?: LpcAttackRows }
     | { kind: "atlas"; key: string; label: string; texture: string; json: string }
 
 /** Sprites per cell: legacy + atlas for a comparison, one atlas per pilot for the pilots view. */
@@ -35,7 +36,14 @@ export function compareSources(asset: PreviewAsset): CompareSource[] {
     }
     const sources: CompareSource[] = []
     if (asset.legacy) {
-        sources.push({ kind: "legacy", key: `preview-compare-legacy-${asset.name}`, label: "atual", ...asset.legacy })
+        sources.push({
+            kind: "legacy",
+            key: `preview-compare-legacy-${asset.name}`,
+            label: "atual",
+            path: asset.legacy.path,
+            layout: asset.legacy.layout,
+            ...(asset.legacy.attacks ? { attacks: asset.legacy.attacks } : {}),
+        })
     }
     if (asset.atlas) {
         sources.push({ kind: "atlas", key: `preview-compare-atlas-${asset.name}`, label: "novo", texture: asset.atlas.texture, json: asset.atlas.json })

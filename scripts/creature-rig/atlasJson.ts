@@ -1,7 +1,7 @@
 /** TexturePacker "JSON Hash" atlas plus the rig clip metadata the game reads. Pure. */
+import type { LpcAttackRows } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import { atlasAnimationName, atlasFrameName, type ExpandedClip } from "./clips.ts"
 import type { Point, RigDirection } from "./types.ts"
-import type { LegacyAnimationRows } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
 
 export interface Rect {
     x: number
@@ -53,11 +53,8 @@ export interface AtlasLegacyVisual {
     /** Path relative to public/assets. */
     path: string
     layout: "svg" | "lpc"
-    /**
-     * Rows the creature's class plays from the legacy sheet instead of the standard ones, per atlas
-     * action (e.g. both attacks from one spellcast row). The preview compares against them.
-     */
-    animations?: LegacyAnimationRows
+    /** LPC rows the class plays as its attacks, when they are not the default thrust and slash rows. */
+    attacks?: LpcAttackRows
 }
 
 export interface PlacedFrame {
@@ -90,6 +87,11 @@ export interface AtlasJsonInput {
     initialFrame: string
     frames: readonly PlacedFrame[]
     clips: readonly AtlasClip[]
+}
+
+function legacyAttackRowsJson(attacks: LpcAttackRows): LpcAttackRows {
+    const row = ({ startingFrame, usedFramesPerRow, impactFrame }: LpcAttackRows["attacking1"]) => ({ startingFrame, usedFramesPerRow, impactFrame })
+    return { attacking1: row(attacks.attacking1), attacking2: row(attacks.attacking2) }
 }
 
 export function buildCreatureAtlasJson(input: AtlasJsonInput): CreatureAtlasJson {
@@ -141,7 +143,7 @@ export function buildCreatureAtlasJson(input: AtlasJsonInput): CreatureAtlasJson
             legacy: {
                 path: input.legacy.path,
                 layout: input.legacy.layout,
-                ...(input.legacy.animations ? { animations: input.legacy.animations } : {}),
+                ...(input.legacy.attacks ? { attacks: legacyAttackRowsJson(input.legacy.attacks) } : {}),
             },
         },
     }

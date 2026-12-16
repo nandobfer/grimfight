@@ -1,4 +1,5 @@
 /** Creatures exported by `pnpm atlas:creatures`: rig, skin, timing reference and output paths. */
+import { DEMONIC_POSES, DEMONIC_RIG, DEMONIC_SKIN } from "../../assets-src/creatures/demonic/demonic.skin.ts"
 import { DRANHO_SKIN } from "../../assets-src/creatures/dranho/dranho.skin.ts"
 import { HUMANOID_FEET, HUMANOID_RIG } from "../../assets-src/creatures/rig/humanoid.ts"
 import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
@@ -12,8 +13,9 @@ import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creat
 import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
-import { LPC_SPELLCASTER_TIMING_REFERENCE, TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
-import { LPC_SPELLCASTER_LEGACY_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
+import { LPC_SPELLCASTER_TIMING_REFERENCE, lpcTimingReference, TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
+import { LPC_SHOOT_ATTACK_ROWS, type LpcAttackRows } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
+import { LPC_SPELLCASTER_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
 import type { Point, PoseLibrary, RigDef, SkinDef } from "./types.ts"
 
 /** Which game factory loads the atlas: `JsonAtlasCreatureVisualDefinition.character` or `.monster`. */
@@ -50,13 +52,13 @@ const INITIAL_FRAME = "idle_down_0"
 type EntryPaths = Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing">
 
 /** Atlas and legacy paths from `rigAtlasPaths`, the same function the game loads them with. */
-function migrationPaths(name: string, kind: CreatureRigKind, layout: LegacyLayout): Omit<EntryPaths, "portraitPath"> {
+function migrationPaths(name: string, kind: CreatureRigKind, layout: LegacyLayout, attacks?: LpcAttackRows): Omit<EntryPaths, "portraitPath"> {
     const paths = rigAtlasPaths({ name, kind, legacy: layout })
     return {
         texturePath: paths.texturePath,
         atlasPath: paths.atlasPath,
-        legacy: { path: paths.legacyPath, layout },
-        timing: TIMING_REFERENCES[layout],
+        legacy: { path: paths.legacyPath, layout, ...(attacks ? { attacks } : {}) },
+        timing: attacks ? lpcTimingReference(attacks) : TIMING_REFERENCES[layout],
     }
 }
 
@@ -73,14 +75,13 @@ function characterPaths(name: string, layout: LegacyLayout = "svg"): EntryPaths 
 }
 
 /**
- * Megumin plays one spellcast attack and the shoot row as casting instead of the standard LPC rows:
- * her legacy visual names those rows and her timing reference matches them (GRI-50).
+ * Megumin plays one spellcast attack instead of the two LPC attacks (`attacks` names that row for
+ * both) and her casting loop keeps the shoot-row cycle: her timing reference carries both (GRI-50).
  */
 function spellcasterCharacterPaths(name: string): EntryPaths {
-    const paths = characterPaths(name, "lpc")
     return {
-        ...paths,
-        legacy: { ...paths.legacy, animations: LPC_SPELLCASTER_LEGACY_ROWS },
+        ...migrationPaths(name, "character", "lpc", LPC_SPELLCASTER_ATTACK_ROWS),
+        portraitPath: rigPortraitPath(name),
         timing: LPC_SPELLCASTER_TIMING_REFERENCE,
     }
 }
@@ -88,9 +89,11 @@ function spellcasterCharacterPaths(name: string): EntryPaths {
 /**
  * Output and legacy paths of a monster atlas. Legacy monsters are LPC PNGs named `<name>.png`, so
  * the atlas is written as `<name>-rig.{png,json}` and the old sheet stays available for reversal.
+ * `attacks` names the LPC rows the class plays as its attacks when they are not the default ones:
+ * the clips then keep the impact of those rows and the preview shows them on the legacy side.
  */
-function monsterPaths(name: string): Omit<EntryPaths, "portraitPath"> {
-    return migrationPaths(name, "monster", "lpc")
+function monsterPaths(name: string, options: { attacks?: LpcAttackRows } = {}): Omit<EntryPaths, "portraitPath"> {
+    return migrationPaths(name, "monster", "lpc", options.attacks)
 }
 
 export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
@@ -128,6 +131,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...monsterPaths("zombie"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "demonic",
+        kind: "monster",
+        rig: DEMONIC_RIG,
+        skin: DEMONIC_SKIN,
+        poses: DEMONIC_POSES,
+        skinDir: "assets-src/creatures/demonic",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // The class throws both attacks from the LPC shooting row: the atlas keeps that impact.
+        ...monsterPaths("demonic", { attacks: LPC_SHOOT_ATTACK_ROWS }),
         initialFrame: INITIAL_FRAME,
     },
     {
