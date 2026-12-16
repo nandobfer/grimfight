@@ -481,17 +481,35 @@ async function battleChecks() {
         const fired = []
         // Game time elapsed since the cast, advanced by the deterministic steps below.
         let gameMs = 0
+        // Orb whose launch timer is running: each launch is tied to the timer (and orb) that made it,
+        // never matched by position, so close orbs cannot be confused.
+        let launchingOrb
         const fire = Fireball.prototype.fire
         Fireball.prototype.fire = function (to, x, y) {
-            fired.push({ owner: this.owner?.name, x: Math.round(x ?? this.x), y: Math.round(y ?? this.y), target: to?.name, targetIsCurrent: to === target, gameMs: Math.round(gameMs * 10) / 10 })
+            fired.push({ orb: launchingOrb, owner: this.owner?.name, x: x ?? this.x, y: y ?? this.y, target: to?.name, targetIsCurrent: to === target, gameMs: Math.round(gameMs * 10) / 10 })
             return fire.call(this, to, x, y)
         }
-        // The launch delay each orb programs, in the order the orbs are prepared (one timer per orb).
-        const delays = []
+        // One launch timer per orb. `prepareFlamingOrb` adds the orb to perRoundFx right before it
+        // programs the timer, so the orb is captured with its own timer when the timer is created.
+        const prepared = []
         const delayedCall = scene.time.delayedCall
-        scene.time.delayedCall = function (delay, ...rest) {
-            delays.push(Math.round(delay * 10) / 10)
-            return delayedCall.call(this, delay, ...rest)
+        scene.time.delayedCall = function (delay, callback, ...rest) {
+            const index = prepared.length
+            const orb = scene.perRoundFx.getChildren().at(-1)
+            prepared.push({ index, x: orb?.x, y: orb?.y, texture: orb?.texture?.key, isNewOrb: Boolean(orb) && !fxBefore.has(orb), delayMs: Math.round(delay * 10) / 10 })
+            return delayedCall.call(
+                this,
+                delay,
+                function (...args) {
+                    launchingOrb = index
+                    try {
+                        return callback.apply(this, args)
+                    } finally {
+                        launchingOrb = undefined
+                    }
+                },
+                ...rest
+            )
         }
         banguela.target = target
         try {
@@ -499,10 +517,7 @@ async function battleChecks() {
         } finally {
             scene.time.delayedCall = delayedCall
         }
-        const prepared = scene.perRoundFx
-            .getChildren()
-            .filter((object) => !fxBefore.has(object))
-            .map((orb, index) => ({ x: Math.round(orb.x), y: Math.round(orb.y), texture: orb.texture?.key, delayMs: delays[index] }))
+        const newOrbs = scene.perRoundFx.getChildren().filter((object) => !fxBefore.has(object)).length
         const firedAtCast = fired.length
         const clock = { paused: scene.time.paused, timeScale: scene.time.timeScale, events: scene.time.getAllEvents?.().length }
         // The launch delays run on the scene clock: step the game deterministically past the longest delay.
@@ -520,20 +535,24 @@ async function battleChecks() {
         const gameMsWaited = Math.round(gameMs)
         Fireball.prototype.fire = fire
         const leftover = scene.perRoundFx.getChildren().filter((object) => !fxBefore.has(object)).length
-        return { caster: { x: Math.round(banguela.x), y: Math.round(banguela.y) }, target: target.name, frameMs: Math.round((1000 / 60) * 10) / 10, delays, prepared, firedAtCast, fired, leftover, gameMsWaited, clock, before, after: resources() }
+        return { caster: { x: Math.round(banguela.x), y: Math.round(banguela.y) }, target: target.name, frameMs: Math.round((1000 / 60) * 10) / 10, prepared, newOrbs, firedAtCast, fired, leftover, gameMsWaited, clock, before, after: resources() }
     })
     if (!orbs.prepared.length) problems.push("flaming orbs: no orb prepared")
-    if (orbs.delays.length !== orbs.prepared.length) problems.push(`flaming orbs: ${orbs.delays.length} launch timers for ${orbs.prepared.length} orbs`)
+    if (orbs.newOrbs !== orbs.prepared.length || orbs.prepared.some((orb) => !orb.isNewOrb)) problems.push(`flaming orbs: ${orbs.prepared.length} launch timers for ${orbs.newOrbs} new orbs`)
     if (orbs.firedAtCast !== 0) problems.push("flaming orbs: fireballs launched at the cast instead of after the delay")
     if (orbs.fired.length !== orbs.prepared.length) problems.push(`flaming orbs: ${orbs.fired.length} fireballs for ${orbs.prepared.length} orbs`)
+    const launchesPerOrb = orbs.prepared.map((orb) => orbs.fired.filter((shot) => shot.orb === orb.index).length)
+    if (launchesPerOrb.some((count) => count !== 1)) problems.push(`flaming orbs: launches per orb ${launchesPerOrb}`)
     for (const shot of orbs.fired) {
-        const orb = orbs.prepared.find((candidate) => Math.abs(candidate.x - shot.x) <= 1 && Math.abs(candidate.y - shot.y) <= 1)
+        const orb = orbs.prepared[shot.orb]
         if (shot.owner !== "banguela" || !orb) {
-            problems.push(`flaming orbs: fireball ${JSON.stringify(shot)} not launched from an orb`)
+            problems.push(`flaming orbs: fireball ${JSON.stringify(shot)} not launched by an orb timer`)
             continue
         }
-        // Launched on the step that crosses the orb's own delay: not before it, at most one frame after.
-        if (!(shot.gameMs >= orb.delayMs - 0.01 && shot.gameMs <= orb.delayMs + orbs.frameMs + 0.01)) problems.push(`flaming orbs: orb programmed for ${orb.delayMs} ms launched at ${shot.gameMs} ms of game time`)
+        // From the position of the orb that programmed this timer.
+        if (shot.x !== orb.x || shot.y !== orb.y) problems.push(`flaming orbs: orb ${orb.index} at ${orb.x},${orb.y} launched from ${shot.x},${shot.y}`)
+        // On the step that crosses that orb's own delay: not before it, at most one frame after.
+        if (!(shot.gameMs >= orb.delayMs - 0.01 && shot.gameMs <= orb.delayMs + orbs.frameMs + 0.01)) problems.push(`flaming orbs: orb ${orb.index} programmed for ${orb.delayMs} ms launched at ${shot.gameMs} ms of game time`)
         if (shot.target !== orbs.target || !shot.targetIsCurrent) problems.push(`flaming orbs: fireball aimed at ${shot.target}, not at Banguela's target ${orbs.target}`)
     }
     if (orbs.leftover !== 0) problems.push(`flaming orbs: ${orbs.leftover} orbs left after launching`)

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
 // GRI-59: reverting Banguela for good is removing his `RIG_ATLAS_MIGRATIONS` entry and nothing else.
@@ -23,35 +23,32 @@ vi.mock("phaser", () => {
     )
 })
 
-/** The migration list without Banguela; every lookup goes through the trimmed list. */
+/**
+ * Only the entry is removed, from the real list, before anything reads it: every function of the
+ * module (`rigAtlasMigration`, `characterPortraitPath`, `migratedCreatureVisual`...) is the production
+ * one and sees the list as it would be after the edit. Nothing else is replaced.
+ */
 vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async (importOriginal) => {
     const actual = await importOriginal<typeof import("../../src/game/creature/visual/CreatureVisualMigration")>()
-    const list = actual.RIG_ATLAS_MIGRATIONS.filter((migration) => migration.name !== "banguela")
-    const rigAtlasMigration = (name: string) => list.find((migration) => migration.name === name)
-    const creatureVisualChoice = (name: string, legacy: ReadonlySet<string> = new Set()) => {
-        if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
-        return legacy.has(name) ? "legacy" : "atlas"
-    }
-    return {
-        ...actual,
-        RIG_ATLAS_MIGRATIONS: list,
-        rigAtlasMigration,
-        loadLegacyCreatureVisuals: () => new Set<string>(),
-        pageLegacyCreatureVisuals: () => new Set<string>(),
-        creatureVisualChoice,
-        characterPortraitPath: (name: string, legacy: ReadonlySet<string> = new Set()) => {
-            const migration = rigAtlasMigration(name)
-            if (migration?.kind === "character" && creatureVisualChoice(name, legacy) === "atlas") return actual.rigPortraitPath(name)
-            return actual.legacyPortraitPath(name)
-        },
-    }
+    const list = actual.RIG_ATLAS_MIGRATIONS as unknown as { name: string }[]
+    const index = list.findIndex((migration) => migration.name === "banguela")
+    // Already absent when the entry has really been deleted: the test then checks the edited list as is.
+    if (index >= 0) list.splice(index, 1)
+    return actual
 })
 
 import { Game } from "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import type { Character } from "../../src/game/creature/character/Character"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { RIG_ATLAS_MIGRATIONS, characterPortraitPath, legacyPortraitPath, legacyVisualPath } from "../../src/game/creature/visual/CreatureVisualMigration"
+import {
+    RIG_ATLAS_MIGRATIONS,
+    characterPortraitPath,
+    legacyPortraitPath,
+    legacyVisualPath,
+    rigAtlasMigration,
+    rigPortraitPath,
+} from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { LPC_SHOOT_CAST, LPC_SPELLCAST_ATTACK } from "../../src/game/creature/visual/LpcSpritesheetLayout"
@@ -79,7 +76,15 @@ describe("removing Banguela from the migration list (GRI-59)", () => {
     })
 
     it("the avatar shows the legacy portrait, which never left public/", () => {
+        // The production selector, with the choice of the page load and with any stored choice.
+        expect(rigAtlasMigration("banguela")).toBeUndefined()
+        expect(characterPortraitPath("banguela")).toBe(legacyPortraitPath("banguela"))
         expect(characterPortraitPath("banguela", new Set())).toBe(legacyPortraitPath("banguela"))
+        expect(characterPortraitPath("banguela", new Set(["banguela"]))).toBe(legacyPortraitPath("banguela"))
+        expect(characterPortraitPath("banguela", new Set())).not.toBe(rigPortraitPath("banguela"))
+        // The avatar takes its image from that selector (no React rendering in this suite).
+        const avatar = readFileSync(join(process.cwd(), "src/ui/CharacterSheet/CharacterAvatar.tsx"), "utf8")
+        expect(avatar).toContain("characterPortraitPath(props.name)")
         expect(existsSync(join(process.cwd(), "public/assets", legacyPortraitPath("banguela")))).toBe(true)
         expect(existsSync(join(process.cwd(), "public/assets", legacyVisualPath({ name: "banguela", kind: "character", legacy: "lpc" })))).toBe(true)
     })

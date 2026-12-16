@@ -74,13 +74,15 @@ of this branch (`banguela-check.json`):
   `attacking2`. Six attacks: each lands exactly once on frame 16 of 18, lasts 1000 ms at attack
   speed 1 (as before), and the `Fireball` leaves Banguela's position toward the target.
 - **Flaming Orbs:** the cast prepares the orbs around Banguela (`fx-torch`), each with its own launch
-  timer, and fires nothing at once. The game is then stepped frame by frame and every launch is
-  stamped with the game time since the cast: each orb fires one fireball from its own position on
-  the frame that crosses its programmed delay, never earlier and at most one frame later (orbs
-  programmed for 396.9 and 1029.4 ms fired at 400.0 and 1033.3 ms), aimed at Banguela's current
-  target. No orb is left and Banguela's resources stay at 1 texture / 20 animations.
-- **Fight:** 19.2 s of game stepped deterministically; Banguela plays idle, walking and both attacks;
-  body always `64x64@0,0`; drawn at the depth of its grid row in 76 of 76 samples.
+  timer, and fires nothing at once. Each launch is tied to the timer that made it (and to the orb
+  captured with that timer), never matched by position. The game is then stepped frame by frame and
+  every launch is stamped with the game time since the cast: each orb fires exactly one fireball,
+  from its own exact position, on the frame that crosses its own delay, never earlier and at most
+  one frame later (orb 0 programmed for 570.2 ms fired at 583.3 ms, orb 1 for 325.4 ms at 333.3 ms),
+  aimed at Banguela's current target. No orb is left and Banguela's resources stay at 1 texture / 20
+  animations.
+- **Fight:** 18.5 s of game stepped deterministically; Banguela plays idle, walking and both attacks;
+  body always `64x64@0,0`; drawn at the depth of its grid row in 68 of 68 samples.
   `battle-banguela.webp` is a frame taken while fighting, with atlas and legacy units on the field.
 
 ## 4. Memory, frames, download and load time
@@ -148,8 +150,11 @@ the default crop ends at the chest, where the folded wings and the claws paint b
   same keys; a saved Banguela is identical with either visual.
 - `__tests__/support/creatureWorld.ts` serves the atlas JSON from `rigAtlasPaths`, like the
   Preloader.
-- `__tests__/game-creatures/BanguelaMigrationRemoval.test.ts`: the registry and the avatar without
-  the migration entry (LPC sheet and own rows back, legacy portrait, the rest of the catalog intact).
+- `__tests__/game-creatures/BanguelaMigrationRemoval.test.ts`: removes only the entry from the real
+  list and loads the production registry and portrait selector (no replaced function): LPC sheet and
+  own rows back, legacy portrait from `characterPortraitPath` (the avatar's selector), the rest of
+  the catalog intact. Mutation checked: a selector that keeps the rig portrait for Banguela without
+  his entry turns it red.
 - Mutations checked (red, then restored green):
   - LPC character atlas back to `<name>.{png,json}`: 6 failures;
   - spellcaster reference impact replaced by the default LPC one: 5 failures;
@@ -168,7 +173,7 @@ docker run --rm --ipc=host -v <checkout>:/work -v <dir with node_modules/playwri
 ```
 
 `banguela-check.json` merges three runs: preview and load from a full run, battle from
-`GF_ONLY=battle` (with the game-clock check of each orb's launch), cost and reversal from
+`GF_ONLY=battle` (each orb's launch tied to its own timer and checked on the game clock), cost and reversal from
 `GF_ONLY=battle,cost`. The game code did not change between them; only the checks of the script did.
 
 ## Reverting for good
