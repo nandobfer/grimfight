@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down). Drawn over the rest pose of Mordred's rig (base humanoid joints, dagger in the L hand). -->
+  <g id="mo-f-boot">
+    <path d="M25.4 52.2 Q25.4 50.6 27.2 50.6 L29.2 50.6 Q31 50.6 31 52.2 L31 55.4 Q28 56.6 25.4 55.4 Z" fill="#16181e" />
+    <path d="M26.2 52 L30.2 52" stroke="#4a4f5c" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+  <g id="mo-f-thigh">
+    <path d="M25.6 42.6 L31.2 42.6 L31.4 49.6 L25 49.6 Z" fill="url(#mo-pants)" />
+  </g>
+  <g id="mo-f-shin">
+    <path d="M25 48.6 L31.4 48.6 L31.6 52.8 Q28.2 53.8 24.8 52.8 Z" fill="url(#mo-boot)" />
+    <path d="M25.1 49.4 L31.3 49.4" stroke="url(#mo-leather)" stroke-width="0.9" />
+  </g>
+  <g id="mo-f-upperarm">
+    <path d="M24.4 29.4 Q20.8 29.4 19.8 32 L18 38 L22.6 38.6 L24.4 33.4 Z" fill="url(#mo-sleeve)" />
+    <path d="M24 29.8 Q21.4 30 20.6 32" fill="none" stroke="#6a6f7c" stroke-width="0.5" />
+  </g>
+  <g id="mo-f-forearm">
+    <path d="M17.8 36.6 L22.8 37.2 L22.4 40.6 Q19.6 41.8 16.6 40.6 Z" fill="#1d1f25" />
+    <path d="M17.2 38.8 L22.6 39.3" stroke="url(#mo-leather)" stroke-width="0.8" />
+  </g>
+  <g id="mo-f-hand"><circle cx="19.5" cy="42.2" r="1.8" fill="url(#mo-glove)" /></g>
+
+  <g id="f-boot-l"><use href="#mo-f-boot" /></g>
+  <g id="f-boot-r"><use href="#mo-f-boot" transform="translate(8 0)" /></g>
+  <g id="f-shin-l"><use href="#mo-f-shin" /></g>
+  <g id="f-shin-r"><use href="#mo-f-shin" transform="translate(8 0)" /></g>
+  <g id="f-thigh-l"><use href="#mo-f-thigh" /></g>
+  <g id="f-thigh-r"><use href="#mo-f-thigh" transform="translate(8 0)" /></g>
+
+  <g id="f-pelvis">
+    <path d="M23.8 41.2 L40.2 41.2 L40.6 45.2 L23.4 45.2 Z" fill="url(#mo-pants)" />
+    <path d="M23.2 41.4 L27.8 41.4 L27.2 47.4 L22.8 46.4 Z" fill="url(#mo-cloth)" />
+    <path d="M40.8 41.4 L36.2 41.4 L36.8 47.4 L41.2 46.4 Z" fill="url(#mo-cloth)" />
+    <rect x="23.2" y="39.2" width="17.6" height="2.6" rx="0.8" fill="url(#mo-leather)" />
+    <rect x="30.4" y="39" width="3.2" height="3" rx="0.5" fill="none" stroke="url(#mo-bronze)" stroke-width="0.8" />
+  </g>
+
+  <g id="f-torso">
+    <path d="M24.2 29.4 Q32 27 39.8 29.4 L41 40.4 L23 40.4 Z" fill="url(#mo-cloth)" />
+    <path d="M32 34.6 L32 40" stroke="#0e0f13" stroke-width="0.6" />
+    <path d="M25.6 31 L38.6 40.2" stroke="url(#mo-leather)" stroke-width="1.4" stroke-linecap="round" />
+    <path d="M23 29.6 Q32 25.6 41 29.6 L41.6 33.2 Q36 36 32 34.6 Q28 36 22.4 33.2 Z" fill="url(#mo-hood)" />
+    <path d="M23.6 30 Q28 27.4 31 27.2" fill="none" stroke="#6a6f7c" stroke-width="0.6" />
+    <circle cx="26.2" cy="31.6" r="1.2" fill="url(#mo-bronze)" stroke="#5a3d16" stroke-width="0.3" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#mo-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#mo-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#mo-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#mo-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#mo-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#mo-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-dagger"><use href="#mo-dagger" transform="translate(19.5 41.5)" /></g>
+
+  <g id="f-head">
+    <ellipse cx="32" cy="23.2" rx="5.6" ry="6" fill="url(#mo-skin)" />
+    <path d="M26.4 21.6 Q32 16 37.6 21.6 Q32 19.6 26.4 21.6 Z" fill="#121419" opacity="0.7" />
+    <path d="M28.4 22.2 L30.8 22.6 M35.6 22.2 L33.2 22.6" stroke="#2a2026" stroke-width="0.7" stroke-linecap="round" />
+    <ellipse cx="29.8" cy="24.2" rx="1.05" ry="1.3" fill="#1f5f8a" />
+    <ellipse cx="34.2" cy="24.2" rx="1.05" ry="1.3" fill="#1f5f8a" />
+    <ellipse cx="29.9" cy="24.5" rx="0.6" ry="0.75" fill="#5cc0f0" />
+    <ellipse cx="34.3" cy="24.5" rx="0.6" ry="0.75" fill="#5cc0f0" />
+    <circle cx="29.5" cy="23.7" r="0.35" fill="#ffffff" />
+    <circle cx="33.9" cy="23.7" r="0.35" fill="#ffffff" />
+    <path d="M31.2 27.4 Q32 27.7 32.8 27.4" fill="none" stroke="#8a5e52" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+  <g id="f-hood">
+    <path d="M32 11.2 Q41.6 11.4 41.4 21.8 Q41.2 27.6 38.8 30.4 L25.2 30.4 Q22.8 27.6 22.6 21.8 Q22.4 11.4 32 11.2 Z M26.6 23.4 Q26.8 29.4 32 29.8 Q37.2 29.4 37.4 23.4 Q37 17.6 32 17.4 Q27 17.6 26.6 23.4 Z" fill="url(#mo-hood)" fill-rule="evenodd" />
+    <path d="M23.8 19.4 Q24.4 12.8 32 12.2" fill="none" stroke="#7a8090" stroke-width="0.8" stroke-linecap="round" />
+    <path d="M27 19.8 Q32 16.6 37 19.8" fill="none" stroke="#4a4f5c" stroke-width="0.6" />
+  </g>
+</svg>

@@ -9,6 +9,7 @@ import {
 } from "./JsonAtlasAnimation"
 import type { JsonAtlasData } from "./JsonAtlasAnimation"
 import { versionRuntimeAsset } from "./runtimeAssetUrl"
+import { rigAtlasPaths, type RigAtlasMigration } from "./CreatureVisualMigration"
 
 export interface JsonAtlasCreatureVisualConfig {
     textureKey: string
@@ -65,6 +66,12 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
             atlasPath: `spritesheets/monsters/${name}-rig.json`,
             initialFrame,
         })
+    }
+
+    /** Atlas of a creature listed in `RIG_ATLAS_MIGRATIONS`, at the paths `rigAtlasPaths` resolves. */
+    static migrated(migration: RigAtlasMigration, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
+        const { texturePath, atlasPath } = rigAtlasPaths(migration)
+        return new JsonAtlasCreatureVisualDefinition({ textureKey: migration.name, texturePath, atlasPath, initialFrame })
     }
 
     override preload(scene: Phaser.Scene): void {

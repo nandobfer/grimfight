@@ -1,0 +1,158 @@
+import { describe, expect, it, vi } from "vitest"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+
+// Mordred playing his rig atlas (GRI-47) in a fight: the real Rogue class, Creature, Monster and
+// CreatureGroup run here; only the Phaser engine is replaced by the permissive runtime stub.
+const phaser = await vi.hoisted(async () => {
+    const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
+    const runtime = createPhaserRuntimeStub()
+    ;(globalThis as Record<string, unknown>).Phaser = runtime
+    return { runtime }
+})
+
+vi.mock("phaser", () => {
+    const runtime = phaser.runtime
+    return new Proxy(
+        { __esModule: true },
+        {
+            get: (target, key) => (key === "default" ? runtime : key in target ? Reflect.get(target, key) : runtime[key]),
+            has: () => true,
+        }
+    )
+})
+
+import { Game } from "../../src/game/scenes/Game"
+import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
+import { CreatureGroup } from "../../src/game/creature/CreatureGroup"
+import { Monster } from "../../src/game/creature/monsters/Monster"
+import { facingFromAngle } from "../../src/game/creature/components/CreatureFacing"
+import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
+import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
+import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
+import { LPC_SPRITESHEET_IMPACT_FRAMES, lpcSpritesheetImpactFraction } from "../../src/game/creature/visual/LpcSpritesheetLayout"
+import { impactFraction } from "../../src/game/creature/visual/SvgSpritesheetLayout"
+import type { Creature } from "../../src/game/creature/Creature"
+import { createCreatureScene } from "../support/creatureWorld"
+import { permissive } from "../support/phaserRuntimeStub"
+
+void Game
+
+const CELL = 64
+const rowOf = (y: number) => Math.floor(y / CELL) + 1
+const migration = RIG_ATLAS_MIGRATIONS.find((entry) => entry.name === "mordred")!
+const atlas = JSON.parse(readFileSync(join(process.cwd(), "public/assets", rigAtlasPaths(migration).atlasPath), "utf8")) as JsonAtlasData
+
+class Dummy extends Monster {
+    constructor(scene: Game) {
+        super(scene, "test-monster")
+        this.baseMaxHealth = 10_000
+    }
+}
+
+/** A fight scene: a grid that maps y to rows (draw order), timers that never fire, particle bursts recorded. */
+function arena() {
+    const bursts: { x: number; y: number }[] = []
+    const { scene, anims } = createCreatureScene({
+        state: "fighting",
+        grid: permissive({ worldToCell: (_x: number, y: number) => ({ row: rowOf(y), col: 1 }), getBandForRow: () => null, updateCharacterCount() {} }),
+        add: permissive({
+            particles: (x: number, y: number) => {
+                bursts.push({ x, y })
+                return permissive({ explode() {}, destroy() {} })
+            },
+        }),
+        time: permissive({ timeScale: 1, delayedCall: () => permissive({ remove() {} }) }),
+        onHitFx() {},
+    })
+    const playerTeam = new CreatureGroup(scene, true) as CreatureGroup & { activeTraits: unknown[] }
+    playerTeam.activeTraits = []
+    const enemyTeam = new CreatureGroup(scene, true)
+    Object.assign(scene, { playerTeam, enemyTeam })
+
+    const mordred = CharacterRegistry.create("mordred", scene, "mordred-test") as Creature
+    playerTeam.add(mordred)
+    mordred.refreshStats()
+    mordred.teleportTo(2 * CELL, 2 * CELL)
+
+    const addEnemy = (x: number, y: number) => {
+        const enemy = new Dummy(scene)
+        enemyTeam.add(enemy)
+        enemy.refreshStats()
+        enemy.teleportTo(x, y)
+        return enemy
+    }
+    return { scene, anims, mordred, addEnemy, bursts }
+}
+
+describe("Mordred on his rig atlas (GRI-47)", () => {
+    it("is registered with his atlas from characters/mordred-rig, not the LPC sheet", () => {
+        const visual = CreatureVisualRegistry.get("mordred")
+        expect(visual).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+        const loaded: string[] = []
+        visual!.preload({ load: { atlas: (_key: string, texture: string) => loaded.push(texture), json: () => undefined } } as unknown as Phaser.Scene)
+        expect(loaded[0].split("?")[0]).toBe(rigAtlasPaths(migration).texturePath)
+        expect(loaded[0]).not.toContain("characters/mordred.png")
+    })
+
+    it("lands both strikes on the atlas impact frames, at the same moment as the LPC sheet", () => {
+        const { mordred } = arena()
+        const impacts = getJsonAtlasImpactFrames(atlas)
+        for (const action of ["attacking1", "attacking2"] as const) {
+            expect(mordred.getAttackAnimationImpactFrame(action)).toBe(impacts.get(action))
+            const frames = atlas.animations![`${action}_down`]!.length
+            expect(impactFraction(impacts.get(action)!, frames)).toBeCloseTo(lpcSpritesheetImpactFraction(action), 9)
+        }
+        // The legacy sheet landed both strikes on the same frame; the atlas keeps each one's fraction instead.
+        expect(LPC_SPRITESHEET_IMPACT_FRAMES.attacking1).toBe(LPC_SPRITESHEET_IMPACT_FRAMES.attacking2)
+    })
+
+    it.each([
+        { reason: "missing", data: undefined },
+        { reason: "missing the animations object", data: { frames: atlas.frames } },
+    ])("fails explicitly when the loaded atlas metadata is $reason", ({ data }) => {
+        const { scene } = createCreatureScene({ cache: { json: { get: () => data } } })
+        expect(() => CharacterRegistry.create("mordred", scene, "mordred-invalid")).toThrow('Atlas animation metadata not found for "mordred"')
+    })
+
+    it("Shadow Step: smoke where he leaves and where he lands, behind the farthest enemy, hit, facing it and drawn on its row at once", () => {
+        const { mordred, addEnemy, bursts } = arena()
+        const near = addEnemy(3 * CELL, 2 * CELL)
+        const far = addEnemy(2 * CELL, 6 * CELL)
+        far.facing = "up"
+        const start = { x: mordred.x, y: mordred.y }
+        const health = { near: near.health, far: far.health }
+
+        mordred.castAbility()
+
+        expect(mordred.target).toBe(far)
+        expect(Math.hypot(mordred.x - far.x, mordred.y - far.y)).toBeLessThan(Math.hypot(mordred.x - near.x, mordred.y - near.y))
+        // Behind: on the side the target is not facing ("up"), so below it.
+        expect(mordred.y).toBeGreaterThan(far.y)
+        expect(far.health).toBeLessThan(health.far)
+        expect(near.health).toBe(health.near)
+
+        expect(bursts).toHaveLength(2)
+        expect(bursts[0]).toEqual(start)
+        expect(bursts[1]).toEqual({ x: mordred.x, y: mordred.y })
+
+        expect(mordred.facing).toBe(facingFromAngle(Math.atan2(far.y - mordred.y, far.x - mordred.x)))
+        expect(mordred.depth).toBe(rowOf(mordred.y))
+        expect(mordred.casting).toBe(false)
+    })
+
+    it("repeated Mordreds share one texture and one set of animations", () => {
+        const { scene, anims } = createCreatureScene()
+        CharacterRegistry.create("mordred", scene, "mordred-a")
+        const created = anims.createCalls
+        for (let copy = 0; copy < 3; copy++) CharacterRegistry.create("mordred", scene, `mordred-${copy}`)
+
+        expect(anims.createCalls).toBe(created)
+        for (const direction of ["up", "left", "down", "right"]) {
+            const animation = anims.get(creatureAnimationKey("mordred", "attacking2", direction))
+            expect(new Set(animation.frames.map((frame) => frame.textureKey))).toEqual(new Set(["mordred"]))
+        }
+    })
+})

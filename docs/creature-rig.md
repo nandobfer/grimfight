@@ -10,9 +10,9 @@ swordsman) and the zombie (heavy monster, replacing an LPC sheet).
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie) |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/monsters/zombie-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago}-rig.webp` (GRI-87) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, mordred) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/characters/mordred-rig.{png,json}` (GRI-47), `public/assets/spritesheets/monsters/zombie-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago}-rig.webp` (GRI-87), `public/assets/portraits/mordred-rig.webp` (GRI-47) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
 | Size inventory and evidence | `docs/evidence/gri-36/` (Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`) |
 
@@ -157,10 +157,19 @@ The game, the preview and the exporter read the same layout modules.
 
 ## Character and monster atlases
 
-| Kind | Atlas (written by the exporter) | Legacy visual (kept for the reversal) | Game factory |
+| Kind | Atlas (written by the exporter) | Legacy visual (kept for the reversal) | Exporter paths |
 | --- | --- | --- | --- |
-| Character | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.character` |
-| Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.monster` |
+| Character (SVG sheet) | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `characterPaths` |
+| Character (LPC sheet, GRI-47) | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` | `lpcCharacterPaths` |
+| Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `monsterPaths` |
+
+One pure function decides these paths: `rigAtlasPaths` (`CreatureVisualMigration.ts`). The game
+loads the atlas through it (`JsonAtlasCreatureVisualDefinition.migrated`, called by
+`migratedCreatureVisual`), the exporter writes there (the three helpers above derive from it) and
+the tests read the committed atlas from it. A legacy LPC sheet is a PNG with the creature's name, so
+an atlas replacing one is always written as `<name>-rig`: it never overwrites the file the reversal
+plays. The /preview manifest lists a `<name>-rig` atlas under its `meta.creature`, so the route stays
+`/preview/creature-<name>`.
 
 The texture key is always the creature name, so the atlas and the legacy visual are
 interchangeable. Only one of them is registered per page load.
@@ -174,7 +183,7 @@ interchangeable. Only one of them is registered per page load.
    per view, the outline, the palette, the poses and the clips. Reuse the generic poses and clips
    with a style, or write your own with the same timing rules.
 3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`, with
-   `characterPaths` or `monsterPaths`.
+   `characterPaths`, `lpcCharacterPaths` or `monsterPaths`.
 4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>` and inspect the sheets. Then run
    `pnpm atlas:creatures` and commit the PNG, the JSON and the inventory. Finish with
    `pnpm atlas:creatures --check`.

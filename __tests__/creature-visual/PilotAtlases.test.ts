@@ -13,7 +13,7 @@ import { legacyPage } from "../../scripts/creature-rig/reference"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
 
-// GRI-35/GRI-36: every rigged creature (Dranho, Iago, Zombie) against its committed PNG + JSON
+// GRI-35/GRI-36/GRI-47: every rigged creature (Dranho, Iago, Zombie, Mordred) against its committed PNG + JSON
 // and the timing of the legacy visual it replaced (SVG or LPC).
 
 const root = process.cwd()
@@ -57,8 +57,8 @@ const inventory = JSON.parse(readFileSync(join(root, "docs/evidence/gri-36/inven
     creatures: { creature: string; before: { rgbaBytes: number; layout: string; visual: string }; after: { rgbaBytes: number } }[]
 }
 
-it("exports the three pilots of the rig pipeline: a light caster, a melee fighter and a monster", () => {
-    expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie"]))
+it("exports the pilots of the rig pipeline (a light caster, a melee fighter and a monster) and the migrated characters", () => {
+    expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "mordred"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.kind))).toEqual(new Set(["character", "monster"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.legacy.layout))).toEqual(new Set(["svg", "lpc"]))
 })
@@ -203,11 +203,16 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             scene: { anims, cache: { json: { get: () => atlas } } },
             setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
         } as unknown as Creature
-        const visual =
-            entry.kind === "monster" ? JsonAtlasCreatureVisualDefinition.monster(entry.name, entry.initialFrame) : JsonAtlasCreatureVisualDefinition.character(entry.name, entry.initialFrame)
+        const migration = RIG_ATLAS_MIGRATIONS.find((candidate) => candidate.name === entry.name)!
+        const visual = JsonAtlasCreatureVisualDefinition.migrated(migration, entry.initialFrame)
 
-        visual.preload({ load: { atlas: (_key: string, texture: string) => preloaded.push(texture), json: () => undefined } } as unknown as Phaser.Scene)
-        expect(preloaded[0].split("?")[0]).toBe(entry.texturePath)
+        visual.preload({
+            load: {
+                atlas: (_key: string, texture: string, atlasJson: string) => preloaded.push(texture, atlasJson),
+                json: (_key: string, json: string) => preloaded.push(json),
+            },
+        } as unknown as Phaser.Scene)
+        expect(preloaded.map((path) => path.split("?")[0])).toEqual([entry.texturePath, entry.atlasPath, entry.atlasPath])
         visual.createAnimations(host)
 
         for (const action of actions) {

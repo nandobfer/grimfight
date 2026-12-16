@@ -58,7 +58,7 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
         atlasSeconds: atlasFrames.length / previewFrameRate(action, atlasFrames.length, getJsonAtlasClipFrameRate(atlas, `${action}_down`, 12)),
     }
 }
-import { atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
+import { assetPreviewManifest, atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles, separateRenamedRigAtlases } from "../../vite/assetPreviewManifest.mjs"
 import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS } from "../../src/preview/previewCompare"
 import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset } from "../../src/preview/previewSources"
 import type { PreviewAsset } from "../../src/preview/previewAssets"
@@ -233,6 +233,35 @@ describe("preview manifest creature grouping", () => {
         const zombie = groupRigAtlasFiles(readdirSync(directory), read).find((group: { name: string }) => group.name === "zombie")
 
         expect(zombie).toEqual({ name: "zombie", atlas: { texture: "zombie-rig.png", json: "zombie-rig.json" }, legacy: { path: "spritesheets/monsters/zombie.png", layout: "lpc" } })
+    })
+
+    it("lists a character's <name>-rig atlas under its creature name, keeps SVG character atlases where they were (GRI-47)", () => {
+        const atlases: Record<string, unknown> = {
+            "mordred-rig.json": { frames: {}, animations: {}, meta: { creature: "mordred", legacy: { path: "spritesheets/characters/mordred.png", layout: "lpc" } } },
+            "iago.json": { frames: {}, animations: {}, meta: { creature: "iago", legacy: { path: "spritesheets/characters/iago.svg", layout: "svg" } } },
+        }
+        const files = ["mordred.png", "mordred-rig.png", "mordred-rig.json", "iago.svg", "iago.png", "iago.json", "nala.svg"]
+        const { rigAtlases, rest } = separateRenamedRigAtlases(files, (file: string) => atlases[file])
+
+        expect(rigAtlases).toEqual([{ name: "mordred", atlas: { texture: "mordred-rig.png", json: "mordred-rig.json" }, legacy: { path: "spritesheets/characters/mordred.png", layout: "lpc" } }])
+        expect(rest).toEqual(["mordred.png", "iago.svg", "iago.png", "iago.json", "nala.svg"])
+        const names = groupCreatureFiles(rest, (file: string) => file in atlases).map((group: { name: string }) => group.name)
+        expect(names).toEqual(["iago", "nala"])
+    })
+
+    it("the committed manifest compares Mordred's LPC sheet with his atlas at /preview/creature-mordred, with no mordred-rig creature", async () => {
+        const plugin = assetPreviewManifest()
+        const code = String(await plugin.load(plugin.resolveId("virtual:asset-preview-manifest")))
+        const manifest = JSON.parse(code.replace(/^export default /, "").replace(/;?\s*$/, "")) as {
+            creatures: { name: string; atlas?: { texture: string; json: string }; legacy?: { path: string; layout: string } }[]
+        }
+        const strip = (url: string) => url.split("?")[0]
+        const mordred = manifest.creatures.filter((creature) => creature.name.startsWith("mordred"))
+
+        expect(mordred.map((creature) => creature.name)).toEqual(["mordred"])
+        expect(strip(mordred[0].atlas!.texture)).toBe("/assets/spritesheets/characters/mordred-rig.png")
+        expect(strip(mordred[0].atlas!.json)).toBe("/assets/spritesheets/characters/mordred-rig.json")
+        expect({ ...mordred[0].legacy!, path: strip(mordred[0].legacy!.path) }).toEqual({ path: "/assets/spritesheets/characters/mordred.png", layout: "lpc" })
     })
 })
 

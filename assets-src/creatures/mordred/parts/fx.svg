@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and Mordred's effects. Slash and thrust art sits on the fxHand joint of each view; the gathering shade on fxAura (32, 32). -->
+  <g id="mo-shadow"><ellipse cx="32" cy="56" rx="12" ry="3.4" fill="#000000" opacity="0.34" /></g>
+
+  <g id="mo-slash-arc">
+    <path d="M-14 -4 Q0 9 14 -4 Q0 3.4 -14 -4 Z" fill="url(#mo-slash)" opacity="0.95" />
+    <path d="M-11 -1.6 Q0 6.4 11 -1.6" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.9" />
+  </g>
+  <g id="mo-thrust-burst">
+    <path d="M-11 -0.7 L5 -1.4 L5 1.4 L-11 0.7 Z" fill="url(#mo-slash)" opacity="0.85" />
+    <use href="#mo-spark" transform="translate(5 0) scale(1.1)" />
+    <path d="M-7 -3 L1 -2.8 M-8 2.8 L0 3" stroke="#eef2fa" stroke-width="0.6" opacity="0.8" />
+  </g>
+  <g id="mo-shade-ring">
+    <circle cx="32" cy="32" r="18" fill="url(#mo-smoke)" />
+    <path d="M32 15 Q45 16.4 48.6 28 M48.6 36 Q45 47.6 32 49 M32 49 Q19 47.6 15.4 36 M15.4 28 Q19 16.4 32 15" fill="none" stroke="#7a6b94" stroke-width="1.2" opacity="0.6" stroke-linecap="round" />
+    <circle cx="45" cy="21" r="1.6" fill="#3a3148" opacity="0.8" />
+    <circle cx="19" cy="43" r="1.6" fill="#3a3148" opacity="0.8" />
+    <circle cx="18" cy="22" r="1.2" fill="#5c4f72" opacity="0.7" />
+  </g>
+
+  <g id="f-shadow"><use href="#mo-shadow" /></g>
+  <g id="b-shadow"><use href="#mo-shadow" /></g>
+  <g id="s-shadow"><use href="#mo-shadow" /></g>
+
+  <g id="f-slash"><use href="#mo-slash-arc" transform="translate(32 45)" /></g>
+  <g id="b-slash"><use href="#mo-slash-arc" transform="translate(32 17) scale(1 -1)" /></g>
+  <g id="s-slash"><use href="#mo-slash-arc" transform="translate(20 35) rotate(90) scale(0.9)" /></g>
+
+  <g id="f-thrust"><use href="#mo-thrust-burst" transform="translate(32 45) rotate(90) scale(0.8)" /></g>
+  <g id="b-thrust"><use href="#mo-thrust-burst" transform="translate(32 17) rotate(-90) scale(0.8)" /></g>
+  <g id="s-thrust"><use href="#mo-thrust-burst" transform="translate(20 35) rotate(180)" /></g>
+
+  <g id="f-shade"><use href="#mo-shade-ring" /></g>
+  <g id="b-shade"><use href="#mo-shade-ring" /></g>
+  <g id="s-shade"><use href="#mo-shade-ring" /></g>
+</svg>

@@ -30,7 +30,7 @@ import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistr
 import type { Monster } from "../../src/game/creature/monsters/Monster"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
@@ -47,8 +47,7 @@ const pilots = RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)
 
 function atlasOf(name: string): JsonAtlasData {
     const migration = RIG_ATLAS_MIGRATIONS.find((entry) => entry.name === name)!
-    const file = migration.kind === "monster" ? `monsters/${name}-rig.json` : `characters/${name}.json`
-    return JSON.parse(readFileSync(join(process.cwd(), "public/assets/spritesheets", file), "utf8")) as JsonAtlasData
+    return JSON.parse(readFileSync(join(process.cwd(), "public/assets", rigAtlasPaths(migration).atlasPath), "utf8")) as JsonAtlasData
 }
 
 function build(name: string, scene: Game): Creature {
@@ -87,7 +86,7 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
 
     it("pilots and legacy creatures fight in one game: every animation exists, keys never collide, repeats add nothing", () => {
         const { scene, anims } = createCreatureScene()
-        const roster = ["dranho", "iago", "zombie", "arthas", "fandral", "skeleton", "slime"]
+        const roster = ["dranho", "iago", "zombie", "mordred", "arthas", "fandral", "skeleton", "slime"]
 
         for (const name of roster) build(name, scene)
         const afterFirst = anims.createCalls
@@ -96,6 +95,7 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
         for (let copy = 0; copy < 3; copy++) {
             build("zombie", scene)
             build("iago", scene)
+            build("mordred", scene)
         }
 
         expect(anims.createCalls).toBe(afterFirst)
@@ -175,6 +175,23 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
         }
         expect(anims.exists(creatureAnimationKey("zombie", "casting", "down"))).toBe(false)
         expect(anims.get(creatureAnimationKey("zombie", "walking", "down")).frames).toHaveLength(LPC_SPRITESHEET_ANIMATIONS.find((entry) => entry.key === "walking")!.usedFramesPerRow)
+    })
+
+    it("a legacy Mordred plays his LPC character sheet again (no casting row) under the same keys", () => {
+        const visual = migratedCreatureVisual("mordred", new Set(["mordred"]))
+        expect(visual).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
+        expect(visual).not.toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
+        const spritesheet = vi.fn()
+        visual.preload({ load: { spritesheet } } as unknown as Phaser.Scene)
+        expect(spritesheet).toHaveBeenCalledWith("mordred", expect.stringMatching(/^spritesheets\/characters\/mordred\.png(?:\?|$)/), expect.any(Object))
+        CreatureVisualRegistry.register("mordred", visual)
+        const { scene, anims } = createCreatureScene()
+        CharacterRegistry.create("mordred", scene, "mordred-legacy")
+
+        for (const animation of LPC_SPRITESHEET_ANIMATIONS) {
+            for (const direction of directions) expect(anims.exists(creatureAnimationKey("mordred", animation.key, direction))).toBe(true)
+        }
+        expect(anims.exists(creatureAnimationKey("mordred", "casting", "down"))).toBe(false)
     })
 
     it("a saved Iago comes back identical with either visual: saves never store the visual", () => {

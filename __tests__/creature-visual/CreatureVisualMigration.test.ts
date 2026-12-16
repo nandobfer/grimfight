@@ -5,6 +5,7 @@ import {
     characterPortraitPath,
     creatureVisualChoice,
     legacyPortraitPath,
+    rigAtlasPaths,
     rigPortraitPath,
     loadLegacyCreatureVisuals,
     saveLegacyCreatureVisuals,
@@ -76,6 +77,44 @@ describe("creature visual migration list", () => {
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "zombie")).toMatchObject({ kind: "monster", legacy: "lpc" })
     })
 
+    it("lists Mordred as a character replacing an LPC sheet (GRI-47)", () => {
+        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "mordred")).toEqual({ name: "mordred", kind: "character", legacy: "lpc" })
+    })
+
+    it("never writes an atlas over the legacy visual the reversal plays, and the legacy file stays in public/", () => {
+        for (const migration of RIG_ATLAS_MIGRATIONS) {
+            const paths = rigAtlasPaths(migration)
+            expect([paths.texturePath, paths.atlasPath], migration.name).not.toContain(paths.legacyPath)
+            expect(existsSync(join(process.cwd(), "public/assets", paths.legacyPath)), paths.legacyPath).toBe(true)
+            for (const file of [paths.texturePath, paths.atlasPath]) expect(existsSync(join(process.cwd(), "public/assets", file)), file).toBe(true)
+        }
+    })
+
+    it("keeps SVG character atlases beside their sheet and puts LPC ones (characters and monsters) under <name>-rig", () => {
+        expect(rigAtlasPaths({ name: "iago", kind: "character", legacy: "svg" })).toEqual({
+            texturePath: "spritesheets/characters/iago.png",
+            atlasPath: "spritesheets/characters/iago.json",
+            legacyPath: "spritesheets/characters/iago.svg",
+        })
+        expect(rigAtlasPaths({ name: "mordred", kind: "character", legacy: "lpc" })).toEqual({
+            texturePath: "spritesheets/characters/mordred-rig.png",
+            atlasPath: "spritesheets/characters/mordred-rig.json",
+            legacyPath: "spritesheets/characters/mordred.png",
+        })
+        expect(rigAtlasPaths({ name: "zombie", kind: "monster", legacy: "lpc" })).toEqual({
+            texturePath: "spritesheets/monsters/zombie-rig.png",
+            atlasPath: "spritesheets/monsters/zombie-rig.json",
+            legacyPath: "spritesheets/monsters/zombie.png",
+        })
+    })
+
+    it("the exporter writes every atlas where the game loads it and names the same legacy visual", () => {
+        for (const entry of CREATURE_RIGS) {
+            const paths = rigAtlasPaths({ name: entry.name, kind: entry.kind, legacy: entry.legacy.layout })
+            expect({ texturePath: entry.texturePath, atlasPath: entry.atlasPath, legacyPath: entry.legacy.path }, entry.name).toEqual(paths)
+        }
+    })
+
     it("plays the atlas by default and the legacy visual only for the creatures chosen", () => {
         const storage = memoryStorage()
         expect(creatureVisualChoice("iago", loadLegacyCreatureVisuals(storage))).toBe("atlas")
@@ -119,6 +158,11 @@ describe("character portrait choice", () => {
     it("shows the rig portrait while a migrated character plays its atlas", () => {
         expect(characterPortraitPath("dranho", none)).toBe("portraits/dranho-rig.webp")
         expect(characterPortraitPath("iago", none)).toBe("portraits/iago-rig.webp")
+        expect(characterPortraitPath("mordred", none)).toBe("portraits/mordred-rig.webp")
+    })
+
+    it("Mordred's legacy visual also brings back his legacy portrait", () => {
+        expect(characterPortraitPath("mordred", new Set(["mordred"]))).toBe("portraits/mordred.webp")
     })
 
     it("shows the legacy portrait when the legacy visual was chosen in the debug menu", () => {

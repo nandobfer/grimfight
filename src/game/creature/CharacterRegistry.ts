@@ -112,7 +112,8 @@ export class CharacterRegistry {
     }
 }
 
-CharacterRegistry.register("mordred", Rogue)
+// Rig atlas (GRI-47), replacing the LPC sheet: atlas or legacy visual per `RIG_ATLAS_MIGRATIONS` and the debug menu choice.
+CharacterRegistry.register("mordred", Rogue, migratedCreatureVisual("mordred"))
 CharacterRegistry.register("maximus", Knight)
 CharacterRegistry.register("laherce", Archer)
 CharacterRegistry.register("megumin", Mage)

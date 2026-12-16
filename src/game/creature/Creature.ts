@@ -495,6 +495,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     teleportTo(x: number, y: number) {
         this.setPosition(x, y)
         this.body.reset(x, y) // hard-sync body to sprite
+        // Draw order follows the new row at once, not on the next update (no frame behind/over the wrong units).
+        this.updateDepth()
         this.markMovedOutsidePhysics()
         this.emit("move", this, x, y)
     }

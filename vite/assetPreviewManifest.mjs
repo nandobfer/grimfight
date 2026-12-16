@@ -120,11 +120,40 @@ function comparisonLabel(name, legacy) {
     return `${name} (${legacy.layout.toUpperCase()} + atlas)`
 }
 
+/**
+ * Splits a directory into rig atlases saved under another name than their creature (`<name>-rig.*`,
+ * written when the legacy visual is an LPC `<name>.png` that must stay for the reversal) and the
+ * remaining files. The first are listed by their `meta.creature`, so the preview route stays
+ * `/preview/creature-<name>` and no `<name>-rig` entry appears.
+ *
+ * @param {string[]} fileNames
+ * @param {(jsonFileName: string) => unknown} readAtlas
+ * @returns {{ rigAtlases: ReturnType<typeof groupRigAtlasFiles>, rest: string[] }}
+ */
+export function separateRenamedRigAtlases(fileNames, readAtlas) {
+    const rigAtlases = groupRigAtlasFiles(fileNames, readAtlas).filter((group) => group.atlas.json !== `${group.name}.json`)
+    const taken = new Set(rigAtlases.flatMap((group) => [group.atlas.json, group.atlas.texture]))
+    return { rigAtlases, rest: fileNames.filter((fileName) => !taken.has(fileName)) }
+}
+
+function rigAtlasEntry(root, group) {
+    const legacy = legacyEntry(group.legacy)
+    if (!legacy) return undefined
+    return {
+        name: group.name,
+        label: comparisonLabel(group.name, legacy),
+        path: legacy.path,
+        atlas: { texture: toAssetUrl(path.join(root, group.atlas.texture)), json: toAssetUrl(path.join(root, group.atlas.json)) },
+        legacy,
+    }
+}
+
 function collectCharacterCreatures() {
     const root = path.resolve(process.cwd(), assetRoots.creatures)
     if (!fs.existsSync(root)) return []
 
-    return groupCreatureFiles(fileNamesIn(root), (jsonFileName) => readsAsCreatureAtlas(path.join(root, jsonFileName))).map((group) => {
+    const { rigAtlases, rest } = separateRenamedRigAtlases(fileNamesIn(root), (jsonFileName) => readCreatureAtlas(path.join(root, jsonFileName)))
+    const sheets = groupCreatureFiles(rest, (jsonFileName) => readsAsCreatureAtlas(path.join(root, jsonFileName))).map((group) => {
         const atlas = group.atlas
             ? { texture: toAssetUrl(path.join(root, group.atlas.texture)), json: toAssetUrl(path.join(root, group.atlas.json)) }
             : undefined
@@ -137,7 +166,8 @@ function collectCharacterCreatures() {
             ...(atlas ? { atlas } : {}),
             ...(legacy ? { legacy } : {}),
         }
-    }).filter((item) => item.path)
+    })
+    return [...sheets, ...rigAtlases.map((group) => rigAtlasEntry(root, group))].filter((item) => item?.path)
 }
 
 function collectMonsterRigAtlases() {
@@ -145,17 +175,7 @@ function collectMonsterRigAtlases() {
     if (!fs.existsSync(root)) return []
 
     return groupRigAtlasFiles(fileNamesIn(root), (jsonFileName) => readCreatureAtlas(path.join(root, jsonFileName)))
-        .map((group) => {
-            const legacy = legacyEntry(group.legacy)
-            if (!legacy) return undefined
-            return {
-                name: group.name,
-                label: comparisonLabel(group.name, legacy),
-                path: legacy.path,
-                atlas: { texture: toAssetUrl(path.join(root, group.atlas.texture)), json: toAssetUrl(path.join(root, group.atlas.json)) },
-                legacy,
-            }
-        })
+        .map((group) => rigAtlasEntry(root, group))
         .filter(Boolean)
 }
 
