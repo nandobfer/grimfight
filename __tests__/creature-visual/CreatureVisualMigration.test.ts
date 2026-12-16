@@ -5,7 +5,6 @@ import {
     characterPortraitPath,
     creatureVisualChoice,
     legacyPortraitPath,
-    rigAtlasPaths,
     rigPortraitPath,
     rigAtlasMigration,
     rigAtlasPaths,
@@ -82,17 +81,28 @@ describe("creature visual migration list", () => {
         ["skeleton", "monsters/skeleton-rig", "monsters/skeleton.png"],
         ["maximus", "characters/maximus-rig", "characters/maximus.png"],
         ["dracula", "characters/dracula-rig", "characters/dracula.png"],
+        ["megumin", "characters/megumin-rig", "characters/megumin.png"],
     ])("keeps %s's atlas paths separate from its legacy sheet", (name, base, legacy) => {
         const paths = rigAtlasPaths(rigAtlasMigration(name)!)
         expect(paths).toEqual({ texturePath: `spritesheets/${base}.png`, atlasPath: `spritesheets/${base}.json`, legacyPath: `spritesheets/${legacy}` })
         expect(paths.texturePath).not.toBe(paths.legacyPath)
     })
 
-    it("lists the pilots, the migrated skeleton and Maximus: characters and monsters, from SVG and LPC sheets", () => {
-        expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "skeleton", "maximus"]))
+    it("lists the pilots, the migrated skeleton, Maximus and Megumin: characters and monsters, from SVG and LPC sheets", () => {
+        expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "skeleton", "maximus", "megumin"]))
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "maximus")).toMatchObject({ kind: "character", legacy: "lpc" })
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "zombie")).toMatchObject({ kind: "monster", legacy: "lpc" })
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "skeleton")).toMatchObject({ kind: "monster", legacy: "lpc" })
+    })
+
+    it("uses the same choice for Megumin's visual and portrait", () => {
+        for (const [legacy, choice, portrait] of [
+            [new Set<string>(), "atlas", "megumin-rig.webp"],
+            [new Set(["megumin"]), "legacy", "megumin.webp"],
+        ] as const) {
+            expect(creatureVisualChoice("megumin", legacy)).toBe(choice)
+            expect(characterPortraitPath("megumin", legacy)).toBe(`portraits/${portrait}`)
+        }
     })
 
     it("lists Mordred as a character replacing an LPC sheet (GRI-47)", () => {

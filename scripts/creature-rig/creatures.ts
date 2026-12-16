@@ -5,6 +5,7 @@ import { HUMANOID_FEET, HUMANOID_RIG } from "../../assets-src/creatures/rig/huma
 import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
+import { MEGUMIN_POSES, MEGUMIN_RIG, MEGUMIN_SKIN } from "../../assets-src/creatures/megumin/megumin.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
 import { ARTHAS_POSES, ARTHAS_RIG, ARTHAS_SKIN } from "../../assets-src/creatures/arthas/arthas.skin.ts"
 import { LALATINA_POSES, LALATINA_RIG, LALATINA_SKIN } from "../../assets-src/creatures/lalatina/lalatina.skin.ts"
@@ -15,8 +16,9 @@ import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/C
 import { ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
-import { legacyAttackTimingReference, lpcTimingReference, TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
+import { legacyAttackTimingReference, LPC_SPELLCASTER_TIMING_REFERENCE, lpcTimingReference, TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
 import { LPC_SHOOT_ATTACK_ROWS, type LpcAttackRows } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
+import { LPC_SPELLCASTER_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
 import type { Point, PoseLibrary, RigAction, RigDef, SkinDef } from "./types.ts"
 
 /** Output directory and legacy layout mapping used by `rigAtlasPaths`. */
@@ -100,6 +102,18 @@ function lpcCharacterPaths(name: string, attack: LegacyAttackSheet): EntryPaths 
         legacy: { ...paths.legacy, attack: atlasLegacyAttack(attack) },
         timing: legacyAttackTimingReference(TIMING_REFERENCES.lpc, attack),
         legacyAttack: attack,
+    }
+}
+
+/**
+ * Megumin plays one spellcast attack instead of the two LPC attacks (`attacks` names that row for
+ * both) and her casting loop keeps the shoot-row cycle: her timing reference carries both (GRI-50).
+ */
+function spellcasterCharacterPaths(name: string): EntryPaths {
+    return {
+        ...migrationPaths(name, "character", "lpc", LPC_SPELLCASTER_ATTACK_ROWS),
+        portraitPath: rigPortraitPath(name),
+        timing: LPC_SPELLCASTER_TIMING_REFERENCE,
     }
 }
 
@@ -240,6 +254,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("dracula", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "megumin",
+        kind: "character",
+        rig: MEGUMIN_RIG,
+        skin: MEGUMIN_SKIN,
+        poses: MEGUMIN_POSES,
+        skinDir: "assets-src/creatures/megumin",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // The class plays one spellcast attack and the shoot row as casting (GRI-50).
+        ...spellcasterCharacterPaths("megumin"),
         initialFrame: INITIAL_FRAME,
     },
 ]
