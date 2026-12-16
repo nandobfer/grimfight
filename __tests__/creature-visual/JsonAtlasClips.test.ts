@@ -30,6 +30,7 @@ function host(anims: FakeAnimationManager, data: JsonAtlasData, name = "hero") {
         name,
         scene: { anims, cache: { json: { get: () => data } } },
         setAttackAnimationImpactFrame: (action: string, impact: number) => impacts.set(action, impact),
+        setVisualFeetRow: () => undefined,
     } as unknown as Creature
     return { creature, impacts }
 }
@@ -101,6 +102,18 @@ describe("rig atlas pilots registration", () => {
         expect(registry).toMatch(/CharacterRegistry\.register\("dranho", Dranho, migratedCreatureVisual\("dranho"\)\)/)
         expect(registry).toMatch(/CharacterRegistry\.register\("iago", Iago, migratedCreatureVisual\("iago"\)\)/)
         expect(registry).not.toMatch(/SvgSpritesheetCreatureVisualDefinition\.character\("(dranho|iago)"\)/)
+    })
+
+    it("registers Mordred through the migration list instead of the bare LPC sheet (GRI-47)", () => {
+        const registry = readFileSync(join(process.cwd(), "src/game/creature/CharacterRegistry.ts"), "utf8")
+        expect(registry).toMatch(/CharacterRegistry\.register\("mordred", Rogue, rigAtlasVisualOrDefault\("mordred"\)\)/)
+        expect(registry).not.toMatch(/CharacterRegistry\.register\("mordred", Rogue\)/)
+    })
+
+    it("registers Dracula through the migration list, falling back to his default LPC sheet without the entry (GRI-62)", () => {
+        const registry = readFileSync(join(process.cwd(), "src/game/creature/CharacterRegistry.ts"), "utf8")
+        expect(registry).toMatch(/CharacterRegistry\.register\("dracula", Dracula, rigAtlasVisualOrDefault\("dracula"\)\)/)
+        expect(registry).not.toMatch(/CharacterRegistry\.register\("dracula", Dracula\)/)
     })
 
     it("registers the zombie through the migration list", () => {

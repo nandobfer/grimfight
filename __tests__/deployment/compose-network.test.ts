@@ -69,13 +69,12 @@ describe("publicação de rede do container", () => {
         expect(read(".env.example")).toMatch(/^PORT=\d+$/m)
     })
 
-    it("usa a bridge padrão do Docker, sem criar uma rede (e sub-rede) por prévia", () => {
-        const compose = composeBase()
-
-        expect(compose).toMatch(/^\s+network_mode:\s*bridge\s*$/m)
-        expect(compose).not.toMatch(/^networks:/m)
-        expect(compose).not.toMatch(/^\s+networks:/m)
-        expect(composeDeploy()).not.toMatch(/network/)
+    it("usa a bridge padrão do Docker: prévias em projetos isolados não criam uma rede cada", () => {
+        // Uma rede `<projeto>_default` por prévia esgotou os pools de endereços do daemon.
+        expect(composeBase()).toMatch(/^\s+network_mode:\s*bridge\s*$/m)
+        expect(composeBase()).not.toMatch(/^networks:/m)
+        expect(composeBase()).not.toMatch(/network_mode:\s*host/)
+        expect(composeDeploy()).not.toMatch(/network_mode|networks:/)
     })
 
     it("não fixa o nome do container no compose base, permitindo prévia em projeto isolado", () => {

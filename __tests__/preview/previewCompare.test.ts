@@ -197,7 +197,7 @@ describe("preview manifest creature grouping", () => {
     it("pairs an SVG with a rig atlas only when both PNG and JSON exist and the JSON is an atlas", () => {
         const groups = groupCreatureFiles(
             ["archer.json", "archer_original.png", "dranho.svg", "dranho.png", "dranho.json", "rogue.json", "nala.svg", "maximus.png", "lonely.png", "lonely.json"],
-            (jsonFile: string) => jsonFile !== "lonely.json" ? { frames: {}, animations: {} } : undefined
+            (jsonFile: string) => jsonFile === "dranho.json" ? { frames: {}, animations: {} } : undefined
         )
 
         expect(groups).toEqual([
@@ -208,11 +208,11 @@ describe("preview manifest creature grouping", () => {
 
     it("finds the committed Dranho atlas next to its SVG", () => {
         const directory = join(process.cwd(), "public/assets/spritesheets/characters")
-        const isAtlas = (file: string) => {
+        const readAtlas = (file: string) => {
             const data = JSON.parse(readFileSync(join(directory, file), "utf8"))
             return data.frames && data.animations ? data : undefined
         }
-        const dranho = groupCreatureFiles(readdirSync(directory), isAtlas).find((group: { name: string }) => group.name === "dranho")
+        const dranho = groupCreatureFiles(readdirSync(directory), readAtlas).find((group: { name: string }) => group.name === "dranho")
 
         expect(dranho).toMatchObject({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
     })
@@ -251,6 +251,29 @@ describe("preview manifest creature grouping", () => {
         expect(legacyAnimationFrames(legacy.layout, "attacking1", 0, legacy.animations)).toMatchObject({ start: rows.find((row) => row.key === "attacking1")!.startingFrame })
         expect(atlasLegacyVisual(atlas(rows.filter((row) => row.key !== "attacking2")))).toEqual({ path: "spritesheets/characters/caster.png", layout: "lpc" })
         expect(atlasLegacyVisual(atlas([...rows, rows[0]]))).toEqual({ path: "spritesheets/characters/caster.png", layout: "lpc" })
+    })
+
+    it("serves the LPC sheet and the separately named Maximus and Dracula atlases from the same preview entry", () => {
+        const plugin = assetPreviewManifest()
+        const module = plugin.load(plugin.resolveId("virtual:asset-preview-manifest"))!
+        const { creatures } = JSON.parse(module.replace("export default ", "")) as { creatures: PreviewAsset[] }
+        const byName = new Map(creatures.map((creature) => [creature.name, creature]))
+        const asset = (file: string) => expect.stringContaining(`/assets/spritesheets/characters/${file}?v=`)
+
+        for (const name of ["jadis", "maximus", "dracula"]) {
+            expect(byName.has(`${name}-rig`), name).toBe(false)
+            expect(byName.get(name), name).toMatchObject({
+                label: `${name} (LPC + atlas)`,
+                atlas: { texture: asset(`${name}-rig.png`), json: asset(`${name}-rig.json`) },
+                legacy: { path: asset(`${name}.png`), layout: "lpc" },
+            })
+        }
+        for (const name of ["dranho", "iago"]) {
+            expect(byName.get(name)).toMatchObject({
+                atlas: { texture: asset(`${name}.png`), json: asset(`${name}.json`) },
+                legacy: { path: asset(`${name}.svg`), layout: "svg" },
+            })
+        }
     })
 
     it("pairs monster rig atlases with the legacy sheet named in their meta, and ignores the legacy sheets alone", () => {

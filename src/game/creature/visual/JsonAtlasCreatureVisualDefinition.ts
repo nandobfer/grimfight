@@ -1,5 +1,4 @@
 import type { Creature } from "../Creature"
-import type { RigAtlasFiles } from "./CreatureVisualMigration"
 import { creatureAnimationKey, ensureCreatureAnimation } from "./CreatureAnimationLibrary"
 import { CreatureVisualDefinition } from "./CreatureVisualDefinition"
 import {
@@ -10,6 +9,7 @@ import {
 } from "./JsonAtlasAnimation"
 import type { JsonAtlasData } from "./JsonAtlasAnimation"
 import { versionRuntimeAsset } from "./runtimeAssetUrl"
+import { rigAtlasPaths, type RigAtlasMigration } from "./CreatureVisualMigration"
 
 export interface JsonAtlasCreatureVisualConfig {
     textureKey: string
@@ -69,11 +69,17 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
     }
 
     /**
-     * Rig atlas of a migrated creature at the files `rigAtlasFiles` resolves (the exporter writes the
-     * same ones): `characters/<name>` for an SVG legacy, `<name>-rig` for monsters and LPC characters.
+     * Rig atlas of a creature in `RIG_ATLAS_MIGRATIONS`, at the paths the exporter wrote
+     * (`rigAtlasPaths`), keyed by the creature name like its legacy visual.
      */
-    static rig(name: string, { texturePath, atlasPath }: RigAtlasFiles, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
-        return new JsonAtlasCreatureVisualDefinition({ textureKey: name, texturePath, atlasPath, initialFrame })
+    static fromMigration(migration: RigAtlasMigration, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
+        const paths = rigAtlasPaths(migration)
+        return new JsonAtlasCreatureVisualDefinition({
+            textureKey: migration.name,
+            texturePath: paths.texturePath,
+            atlasPath: paths.atlasPath,
+            initialFrame,
+        })
     }
 
     override preload(scene: Phaser.Scene): void {
@@ -104,5 +110,7 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
         for (const [action, impactFrame] of getJsonAtlasImpactFrames(data)) {
             creature.setAttackAnimationImpactFrame(action, impactFrame)
         }
+        // Lets visual scale changes (the skeleton's Slam) keep the feet on the ground line.
+        creature.setVisualFeetRow(data.meta?.feet?.y)
     }
 }

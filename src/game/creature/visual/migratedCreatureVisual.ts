@@ -1,5 +1,5 @@
 import type { CreatureVisualDefinition } from "./CreatureVisualDefinition"
-import { creatureVisualChoice, pageLegacyCreatureVisuals, rigAtlasFiles, rigAtlasMigration } from "./CreatureVisualMigration"
+import { creatureVisualChoice, pageLegacyCreatureVisuals, rigAtlasMigration } from "./CreatureVisualMigration"
 import { JsonAtlasCreatureVisualDefinition } from "./JsonAtlasCreatureVisualDefinition"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./SpritesheetCreatureVisualDefinition"
 
@@ -16,7 +16,7 @@ export function migratedCreatureVisual(name: string, legacy: ReadonlySet<string>
     if (!migration) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
 
     if (creatureVisualChoice(name, legacy) === "atlas") {
-        return JsonAtlasCreatureVisualDefinition.rig(name, rigAtlasFiles(migration), RIG_ATLAS_INITIAL_FRAME)
+        return JsonAtlasCreatureVisualDefinition.fromMigration(migration, RIG_ATLAS_INITIAL_FRAME)
     }
 
     if (migration.legacy === "lpc") {
@@ -26,10 +26,12 @@ export function migratedCreatureVisual(name: string, legacy: ReadonlySet<string>
 }
 
 /**
- * For a creature whose legacy visual is its registry's default (an LPC character such as Jadis): its
- * migrated visual while it is listed in `RIG_ATLAS_MIGRATIONS`, otherwise undefined so the registry
- * falls back to the default sheet. Removing the entry reverts it for good without touching the registry.
+ * Registry form of `migratedCreatureVisual`: the migrated visual while the creature is listed in
+ * `RIG_ATLAS_MIGRATIONS`, otherwise `undefined`, so the registry installs its default legacy sheet.
+ * Removing the entry then reverts the creature for good with no other edit, and the registry keeps
+ * loading (and registering the rest of the catalog).
  */
-export function optionalMigratedCreatureVisual(name: string, legacy: ReadonlySet<string> = pageLegacyCreatureVisuals()): CreatureVisualDefinition | undefined {
-    return rigAtlasMigration(name) ? migratedCreatureVisual(name, legacy) : undefined
+export function rigAtlasVisualOrDefault(name: string, legacy?: ReadonlySet<string>): CreatureVisualDefinition | undefined {
+    if (!rigAtlasMigration(name)) return undefined
+    return migratedCreatureVisual(name, legacy)
 }
