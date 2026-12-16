@@ -90,16 +90,16 @@
       },
       "after": {
         "visual": "spritesheets/characters/lizwan-rig.png",
-        "page": "628x315x4",
-        "rgbaBytes": 791280,
-        "rgbaKiB": 772.7,
-        "fileBytes": 246391,
-        "pngBytes": 198730,
+        "page": "954x198x4",
+        "rgbaBytes": 755568,
+        "rgbaKiB": 737.9,
+        "fileBytes": 241797,
+        "pngBytes": 194159,
         "playedFrames": 136,
         "namedFrames": 116,
-        "uniqueFrames": 108
+        "uniqueFrames": 110
       },
-      "rgbaRatio": 0.069
+      "rgbaRatio": 0.066
     }
   ]
 }

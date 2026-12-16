@@ -1,8 +1,10 @@
 /**
  * Lizwan skin, rig and clips (GRI-52): the first character migrated from an LPC sheet. Keeps the
- * identity of lizwan.png (long green hood and capelet, pale face with green eyes, near-black tunic,
- * gloves and boots, silver buckle, short dagger) on a slim humanoid with a `weapon` bone in the
- * near hand. Art lives in ./parts/*.svg.
+ * body of lizwan.png (green capelet, pale face with green eyes, near-black tunic, gloves and boots,
+ * silver buckle, short dagger) but, by request, drops the hood: the head is uncovered, with white
+ * hair parted on the side and a low ponytail tied at the nape with a green ribbon (unlike Iago's
+ * high, dark one). A slim humanoid with a `weapon` bone in the near hand and a `ponytail` bone on
+ * the head, so the tail sways on its own. Art lives in ./parts/*.svg.
  *
  * Movement contrast with the other rigged creatures: a light, quick assassin. A low forward lean,
  * a short fast stride with little bounce, and dagger strikes that coil tight before snapping out.
@@ -12,10 +14,31 @@
  */
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, DEFAULT_WALK_STYLE, idlePose, layerPoses, loopPulse, plantFeet, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
-import type { BonePoseMap, ClipDef, PartDef, Pose, PoseLibrary, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
+import type { BonePoseMap, ClipDef, PartDef, Point, Pose, PoseLibrary, RigDef, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
+
+/** Nape where the ribbon ties the ponytail, per view (the tail hangs below it). */
+const PONYTAIL_NAPE: Record<RigView, Point> = {
+    front: { x: 37, y: 26.4 },
+    back: { x: 32, y: 28.6 },
+    side: { x: 35.2, y: 26.6 },
+}
+
+/**
+ * The same rig with a `ponytail` bone on the head, jointed at the nape. Local to Lizwan, like the
+ * weapon bone of `armedRig`: the generic humanoid and the other creatures keep their skeleton.
+ */
+function withPonytail(rig: RigDef): RigDef {
+    const withNape = (view: RigView) => ({ ...rig.joints[view], ponytail: PONYTAIL_NAPE[view] })
+    return {
+        ...rig,
+        name: `${rig.name}-ponytail`,
+        bones: [...rig.bones, { name: "ponytail", parent: "head" }],
+        joints: { front: withNape("front"), back: withNape("back"), side: withNape("side") },
+    }
+}
 
 /** Shoulders and hips half a pixel narrower than the base humanoid; the dagger is in the near (`L`) hand. */
-export const LIZWAN_RIG = armedRig(proportionedHumanoidRig("humanoid-lizwan", { shoulder: -0.5, hip: -0.5 }), "handL")
+export const LIZWAN_RIG = withPonytail(armedRig(proportionedHumanoidRig("humanoid-lizwan", { shoulder: -0.5, hip: -0.5 }), "handL"))
 
 const VIEW_PREFIX: Record<RigView, string> = { front: "f", back: "b", side: "s" }
 
@@ -35,7 +58,8 @@ function commonParts(view: RigView): PartDef[] {
         { id: `${p}-pelvis`, bone: "pelvis", view, layer: "body" },
         { id: `${p}-torso`, bone: "torso", view, layer: "body" },
         { id: `${p}-cape`, bone: "torso", view, layer: "body" },
-        { id: `${p}-hood`, bone: "head", view, layer: "body" },
+        { id: `${p}-hair`, bone: "head", view, layer: "body" },
+        { id: `${p}-ponytail`, bone: "ponytail", view, layer: "body" },
         { id: `${p}-upperarm-l`, bone: "upperArmL", view, layer: "body" },
         { id: `${p}-forearm-l`, bone: "lowerArmL", view, layer: "body" },
         { id: `${p}-hand-l`, bone: "handL", view, layer: "body" },
@@ -51,11 +75,11 @@ function commonParts(view: RigView): PartDef[] {
 const parts: PartDef[] = [
     ...commonParts("front"),
     { id: "f-head", bone: "head", view: "front", layer: "body" },
-    { id: "f-hood-rim", bone: "head", view: "front", layer: "body" },
+    { id: "f-hair-back", bone: "head", view: "front", layer: "body" },
     ...commonParts("back"),
+    { id: "b-head", bone: "head", view: "back", layer: "body" },
     ...commonParts("side"),
     { id: "s-head", bone: "head", view: "side", layer: "body" },
-    { id: "s-hood-rim", bone: "head", view: "side", layer: "body" },
 ]
 
 const legs = (p: string) => [`${p}-boot-l`, `${p}-boot-r`, `${p}-shin-l`, `${p}-shin-r`, `${p}-thigh-l`, `${p}-thigh-r`]
@@ -112,8 +136,20 @@ const walkGrip: Pose = {
     },
 }
 
+/**
+ * Ponytail swing (degrees) layered on a pose. In profile Lizwan faces left, so a negative turn lifts
+ * the tail back, away from the face; `lift` shortens it in the front and back views (tail raised
+ * toward or away from the camera).
+ */
+function ponytail(frontBack: number, side: number, lift = 0): Pose {
+    const sway = { rot: frontBack, sy: 1 - lift }
+    return { views: { front: { ponytail: sway }, back: { ponytail: sway }, side: { ponytail: { rot: side } } } }
+}
+
 function walk(index: number): Pose {
-    return lizwan(walkPose(index, WALK_FRAMES, LIZWAN_WALK_STYLE), walkGrip)
+    // The tail swings against the step and trails a little behind while moving.
+    const swing = Math.sin((2 * Math.PI * index) / WALK_FRAMES)
+    return lizwan(walkPose(index, WALK_FRAMES, LIZWAN_WALK_STYLE), walkGrip, ponytail(-7 * swing, -7 - 5 * swing))
 }
 
 /** Deadly Poison: the dagger raised before the face, venom dripping from it, the halo pulsing around him. */
@@ -130,7 +166,7 @@ function venom(index: number): Pose {
             side: { upperArmL: { rot: 124 }, lowerArmL: { rot: 36 }, weapon: { rot: 24 }, upperArmR: { rot: 26 }, lowerArmR: { rot: 30 } },
         },
         effects: { venom: 0.4 + 0.6 * pulse, drip: 0.5 + 0.5 * pulse, gleam: pulse },
-    })
+    }, ponytail(3 * pulse, -12 * pulse, 0.12 * pulse))
 }
 
 const poses: Record<string, Pose> = {
@@ -256,6 +292,27 @@ const poses: Record<string, Pose> = {
     }),
 }
 
+/**
+ * Ponytail per pose: it settles in the idle, swings forward on the anticipation, whips back on the
+ * impact and falls back on the follow-through.
+ */
+const PONYTAIL_SWING: Record<string, Pose> = {
+    idle_0: ponytail(0, 0),
+    idle_1: ponytail(2, -3),
+    atk1_ready: ponytail(0, -2),
+    atk1_draw: ponytail(4, 6),
+    atk1_coil: ponytail(6, 10),
+    atk1_stab: ponytail(-10, -26, 0.15),
+    atk1_follow: ponytail(-6, -16, 0.08),
+    atk1_recover: ponytail(-2, -6),
+    atk2_ready: ponytail(0, -2),
+    atk2_raise: ponytail(-5, 6),
+    atk2_cock: ponytail(-8, 10),
+    atk2_cut: ponytail(14, -24, 0.1),
+    atk2_recover: ponytail(6, -10),
+}
+for (const [name, swing] of Object.entries(PONYTAIL_SWING)) poses[name] = layerPoses(poses[name], swing)
+
 // Lunges with wide stances: the soles stay flat on the ground.
 for (const name of Object.keys(poses)) if (name.startsWith("atk")) poses[name] = plantFeet(poses[name])
 for (let index = 0; index < WALK_FRAMES; index++) poses[`walk_${index}`] = walk(index)
@@ -316,11 +373,11 @@ export const LIZWAN_SKIN: SkinDef = {
     sources: ["parts/defs.svg", "parts/fx.svg", "parts/front.svg", "parts/back.svg", "parts/side.svg"],
     parts,
     drawOrder: {
-        // The capelet covers the shoulders; the hood frames the face over it.
-        front: ["f-shadow", "f-venom", ...legs("f"), "f-pelvis", "f-torso", ...armR("f"), "f-upperarm-l", "f-cape", "f-hood", "f-head", "f-hood-rim", ...daggerArm("f"), "f-slash", "f-thrust"],
-        // Facing away: what happens in front of Lizwan is behind him on screen; the hood and capelet cover his back.
-        back: ["b-shadow", "b-slash", "b-thrust", "b-venom", "b-dagger", "b-gleam", "b-drip", ...legs("b"), "b-pelvis", "b-torso", "b-upperarm-l", "b-forearm-l", "b-hand-l", ...armR("b"), "b-cape", "b-hood"],
-        // Far arm and far leg behind the body, dagger arm over the capelet.
+        // The ponytail hangs behind the body (only a lock beside the neck shows); the capelet covers the shoulders, the hair frames the face.
+        front: ["f-shadow", "f-venom", "f-ponytail", ...legs("f"), "f-pelvis", "f-torso", ...armR("f"), "f-upperarm-l", "f-cape", "f-hair-back", "f-head", "f-hair", ...daggerArm("f"), "f-slash", "f-thrust"],
+        // Facing away: what happens in front of Lizwan is behind him on screen; the ponytail falls over the capelet.
+        back: ["b-shadow", "b-slash", "b-thrust", "b-venom", "b-dagger", "b-gleam", "b-drip", ...legs("b"), "b-pelvis", "b-torso", "b-upperarm-l", "b-forearm-l", "b-hand-l", ...armR("b"), "b-cape", "b-head", "b-hair", "b-ponytail"],
+        // Far arm and far leg behind the body, the ponytail over the capelet behind the head, dagger arm in front.
         side: [
             "s-shadow",
             "s-venom",
@@ -335,9 +392,9 @@ export const LIZWAN_SKIN: SkinDef = {
             "s-torso",
             "s-upperarm-l",
             "s-cape",
-            "s-hood",
+            "s-ponytail",
             "s-head",
-            "s-hood-rim",
+            "s-hair",
             ...daggerArm("s"),
             "s-slash",
             "s-thrust",
@@ -346,9 +403,10 @@ export const LIZWAN_SKIN: SkinDef = {
     outline: { color: "#130d14", alphaThreshold: 150 },
     palette: {
         outline: "#130d14",
-        hoodLight: "#64a42c",
-        hood: "#2f8136",
-        hoodDark: "#0b5c2f",
+        hair: "#e3e8ef",
+        hairDark: "#8d97a8",
+        ribbon: "#2f8136",
+        cape: "#1f6e33",
         tunic: "#22282a",
         tunicDark: "#101418",
         belt: "#281820",
@@ -361,7 +419,7 @@ export const LIZWAN_SKIN: SkinDef = {
         venom: "#84ec50",
     },
     clips: LIZWAN_CLIPS,
-    // The capelet spreads wider than the shoulders and reaches the bottom corners of the default crop
-    // (the round avatar cuts them), so the portrait frames a little more of the figure.
-    portrait: { crop: { x: 15, y: 10, size: 34 } },
+    // Without a hood the head sits lower: the crop starts lower than before so less empty space shows
+    // above the white hair, and stays wide enough that the capelet leaves the bottom corners clear.
+    portrait: { crop: { x: 16, y: 11, size: 32 } },
 }

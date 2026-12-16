@@ -1,10 +1,10 @@
 # GRI-52: Lizwan no atlas do rig 2D
 
-O atlas preserva o capuz verde, o rosto pálido com olhos verdes, a roupa escura com fivela prateada e a adaga curta. O novo idle usa a roupa completa; no LPC, o quadro de repouso mostra o tronco nu. O ciclo de casting existe na prévia, porque o LPC não possui essa linha. No jogo, Deadly Poison continua instantâneo e a aplicação de veneno continua no impacto do ataque.
+O atlas mantém a capa curta verde, o rosto pálido com olhos verdes, a roupa escura com fivela prateada e a adaga curta. A pedido do usuário, ele não usa mais o capuz do LPC: a cabeça fica descoberta, com cabelo branco repartido de lado, uma mecha sobre o olho direito e um rabo de cavalo baixo preso na nuca por uma fita verde. O rabo tem osso próprio, então balança contra o passo, vai para a frente na antecipação, chicoteia no impacto e sobe no casting. Ele fica baixo e branco para não se confundir com o rabo alto e escuro do Iago. A reversão do menu de debug continua mostrando o LPC original, de capuz, com o retrato antigo. O novo idle usa a roupa completa; no LPC, o quadro de repouso mostra o tronco nu. O ciclo de casting existe na prévia, porque o LPC não possui essa linha. No jogo, Deadly Poison continua instantâneo e a aplicação de veneno continua no impacto do ataque.
 
 ## Revisão visual
 
-- [Prévia de Lizwan a 1x](preview-lizwan-1x.png) e [quadros de impacto](preview-lizwan-impact.png): as quatro direções, a estocada em 8 ticks e o corte em 6, ambos com impacto no quinto. O legado mostra “sem animação” na linha de casting. Na direção `up`, a trilha do corte passa acima do capuz e a da estocada aparece ao lado da cabeça, no impacto e no acompanhamento, sem sair de trás do corpo.
+- [Prévia de Lizwan a 1x](preview-lizwan-1x.png) e [quadros de impacto](preview-lizwan-impact.png): as quatro direções, a estocada em 8 ticks e o corte em 6, ambos com impacto no quinto. O legado mostra “sem animação” na linha de casting. Na direção `up`, a trilha do corte passa acima da cabeça e a da estocada aparece ao lado da cabeça, no impacto e no acompanhamento, sem sair de trás do corpo.
 - [Impacto a 2x](preview-lizwan-impact-2x.png): a checagem confirma `scaleX` e `scaleY` iguais a 1 nos 16 sprites LPC e nos 20 do atlas antes do clique, e iguais a 2 depois dele. Com `setScale(1)` forçado na comparação, a checagem falhou nessa espera. Com a prévia pausada no impacto, “Próximo quadro” avançou as 36 animações em um quadro e “Quadro anterior” as levou de volta ao impacto. As quatro células LPC de casting continuaram com “sem animação”.
 - [Pilotos a 1x](preview-pilotos-1x.png) e [quadros de impacto](preview-pilotos-impact.png): Dranho, Iago, Lizwan e Zombie.
 - Folhas de contato [a 1x](lizwan-sheet-1x.png) e [a 4x](lizwan-sheet-4x.png), com [detalhe do retrato a 4x](lizwan-portrait-4x.png): inspeção do contorno, da antecipação dos golpes e do apoio dos pés. [Comparação dos retratos](lizwan-portrait-sizes.png): 64, 48, 35, 30 e 20 px, mais o recorte circular. A linha de cima é o legado.
@@ -16,13 +16,13 @@ Os dois Lizwans compartilharam uma textura e 20 definições de animação, com 
 
 | Medida | LPC | Rig |
 | --- | ---: | ---: |
-| Página carregada | 832 × 3456 | 628 × 315 |
-| Memória RGBA estimada | 11.232 KiB | 772,7 KiB |
-| Download dos arquivos de sprite | 278.138 B | 246.391 B (PNG + JSON) |
-| Frames reproduzidos | 100 | 136, de 108 recortes únicos |
-| Tempo de carga observado (mediana) | 1.793,9 ms | 1.650,3 ms |
+| Página carregada | 832 × 3456 | 954 × 198 |
+| Memória RGBA estimada | 11.232 KiB | 737,9 KiB |
+| Download dos arquivos de sprite | 278.138 B | 241.797 B (PNG + JSON) |
+| Frames reproduzidos | 100 | 136, de 110 recortes únicos |
+| Tempo de carga observado (mediana) | 915,7 ms | 1.068,3 ms |
 
-O atlas fica abaixo da meta de 300 KB e usa 93,1% menos memória RGBA estimada. O inventário do exportador está em [`../gri-36/inventory.json`](../gri-36/inventory.json). Os tempos de carga da tabela são as medianas gravadas em `check.json` na última execução da checagem. Eles variam bastante entre execuções e vêm de sete amostras por variante com URLs sem cache, no loader do jogo, em Chromium headless com SwiftShader. A medição de GPU desktop da GRI-36 fica fora desta entrega.
+O atlas fica abaixo da meta de 300 KB e usa 93,4% menos memória RGBA estimada. O inventário do exportador está em [`../gri-36/inventory.json`](../gri-36/inventory.json). Os tempos de carga da tabela são as medianas gravadas em `check.json` na última execução da checagem. Eles variam bastante entre execuções e vêm de sete amostras por variante com URLs sem cache, no loader do jogo, em Chromium headless com SwiftShader. A medição de GPU desktop da GRI-36 fica fora desta entrega.
 
 ## Testes
 
