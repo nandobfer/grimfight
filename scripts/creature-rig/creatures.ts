@@ -6,11 +6,14 @@ import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { MEGUMIN_POSES, MEGUMIN_RIG, MEGUMIN_SKIN } from "../../assets-src/creatures/megumin/megumin.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
+import { MAXIMUS_POSES, MAXIMUS_RIG, MAXIMUS_SKIN } from "../../assets-src/creatures/maximus/maximus.skin.ts"
+import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
+import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin.ts"
 import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
-import { LPC_SPELLCASTER_LEGACY_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
-import { LPC_SPELLCASTER_TIMING_REFERENCE, TIMING_REFERENCES } from "./reference.ts"
+import { LPC_SPELLCASTER_TIMING_REFERENCE, TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
+import { LPC_SPELLCASTER_LEGACY_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
 import type { Point, PoseLibrary, RigDef, SkinDef } from "./types.ts"
 
 /** Which game factory loads the atlas: `JsonAtlasCreatureVisualDefinition.character` or `.monster`. */
@@ -44,36 +47,41 @@ export const RIG_SUPERSAMPLE = 4
 const CREATURE_ORIGIN: Point = { x: 0.5, y: 0.75 }
 const INITIAL_FRAME = "idle_down_0"
 
-/** Output and legacy paths of a character atlas (`characters/<name>.{png,json}` next to `<name>.svg`). */
-function characterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing"> {
-    const { texturePath, atlasPath, legacyPath } = rigAtlasPaths({ name, kind: "character", legacy: "svg" })
+type EntryPaths = Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing">
+
+/** Atlas and legacy paths from `rigAtlasPaths`, the same function the game loads them with. */
+function migrationPaths(name: string, kind: CreatureRigKind, layout: LegacyLayout): Omit<EntryPaths, "portraitPath"> {
+    const paths = rigAtlasPaths({ name, kind, legacy: layout })
     return {
-        texturePath,
-        atlasPath,
-        // Same path the game resolves; the legacy `portraits/<name>.webp` stays for the reversal.
-        portraitPath: rigPortraitPath(name),
-        legacy: { path: legacyPath, layout: "svg" },
-        timing: TIMING_REFERENCES.svg,
+        texturePath: paths.texturePath,
+        atlasPath: paths.atlasPath,
+        legacy: { path: paths.legacyPath, layout },
+        timing: TIMING_REFERENCES[layout],
     }
 }
 
 /**
- * Output and legacy paths of a character that replaced an LPC sheet (`characters/<name>.png`): the
- * atlas is `<name>-rig.{png,json}` (the paths the game reads through `rigAtlasPaths`), so the old
- * sheet stays available for the reversal. `rows` and `timing` carry the class's own animation
- * contract when it does not play the standard LPC rows.
+ * Paths of a character atlas: `characters/<name>.{png,json}` next to a legacy `<name>.svg`, or
+ * `characters/<name>-rig.{png,json}` next to a legacy LPC `<name>.png` (never overwritten).
  */
-function lpcCharacterPaths(
-    name: string,
-    contract: { rows?: AtlasLegacyVisual["animations"]; timing: ClipTimingReference } = { timing: TIMING_REFERENCES.lpc }
-): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing"> {
-    const { texturePath, atlasPath, legacyPath } = rigAtlasPaths({ name, kind: "character", legacy: "lpc" })
+function characterPaths(name: string, layout: LegacyLayout = "svg"): EntryPaths {
     return {
-        texturePath,
-        atlasPath,
+        ...migrationPaths(name, "character", layout),
+        // Same path the game resolves; the legacy `portraits/<name>.webp` stays for the reversal.
         portraitPath: rigPortraitPath(name),
-        legacy: { path: legacyPath, layout: "lpc", ...(contract.rows ? { animations: contract.rows } : {}) },
-        timing: contract.timing,
+    }
+}
+
+/**
+ * Megumin plays one spellcast attack and the shoot row as casting instead of the standard LPC rows:
+ * her legacy visual names those rows and her timing reference matches them (GRI-50).
+ */
+function spellcasterCharacterPaths(name: string): EntryPaths {
+    const paths = characterPaths(name, "lpc")
+    return {
+        ...paths,
+        legacy: { ...paths.legacy, animations: LPC_SPELLCASTER_LEGACY_ROWS },
+        timing: LPC_SPELLCASTER_TIMING_REFERENCE,
     }
 }
 
@@ -81,14 +89,8 @@ function lpcCharacterPaths(
  * Output and legacy paths of a monster atlas. Legacy monsters are LPC PNGs named `<name>.png`, so
  * the atlas is written as `<name>-rig.{png,json}` and the old sheet stays available for reversal.
  */
-function monsterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "legacy" | "timing"> {
-    const { texturePath, atlasPath, legacyPath } = rigAtlasPaths({ name, kind: "monster", legacy: "lpc" })
-    return {
-        texturePath,
-        atlasPath,
-        legacy: { path: legacyPath, layout: "lpc" },
-        timing: TIMING_REFERENCES.lpc,
-    }
+function monsterPaths(name: string): Omit<EntryPaths, "portraitPath"> {
+    return migrationPaths(name, "monster", "lpc")
 }
 
 export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
@@ -141,6 +143,42 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         initialFrame: INITIAL_FRAME,
     },
     {
+        name: "maximus",
+        kind: "character",
+        rig: MAXIMUS_RIG,
+        skin: MAXIMUS_SKIN,
+        poses: MAXIMUS_POSES,
+        skinDir: "assets-src/creatures/maximus",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("maximus", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "mordred",
+        kind: "character",
+        rig: MORDRED_RIG,
+        skin: MORDRED_SKIN,
+        poses: MORDRED_POSES,
+        skinDir: "assets-src/creatures/mordred",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("mordred", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "dracula",
+        kind: "character",
+        rig: DRACULA_RIG,
+        skin: DRACULA_SKIN,
+        poses: DRACULA_POSES,
+        skinDir: "assets-src/creatures/dracula",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("dracula", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
         name: "megumin",
         kind: "character",
         rig: MEGUMIN_RIG,
@@ -150,7 +188,7 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         // The class plays one spellcast attack and the shoot row as casting (GRI-50).
-        ...lpcCharacterPaths("megumin", { rows: LPC_SPELLCASTER_LEGACY_ROWS, timing: LPC_SPELLCASTER_TIMING_REFERENCE }),
+        ...spellcasterCharacterPaths("megumin"),
         initialFrame: INITIAL_FRAME,
     },
 ]

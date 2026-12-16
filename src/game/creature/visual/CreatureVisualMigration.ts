@@ -28,6 +28,9 @@ export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "iago", kind: "character", legacy: "svg" },
     { name: "zombie", kind: "monster", legacy: "lpc" },
     { name: "skeleton", kind: "monster", legacy: "lpc" },
+    { name: "mordred", kind: "character", legacy: "lpc" },
+    { name: "maximus", kind: "character", legacy: "lpc" },
+    { name: "dracula", kind: "character", legacy: "lpc" },
     { name: "megumin", kind: "character", legacy: "lpc" },
 ]
 
@@ -38,6 +41,29 @@ export type CreatureVisualChoice = "atlas" | "legacy"
 
 export function rigAtlasMigration(name: string): RigAtlasMigration | undefined {
     return RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === name)
+}
+
+/** Files of a rig atlas and of the legacy visual it replaced, relative to public/assets. */
+export interface RigAtlasPaths {
+    texturePath: string
+    atlasPath: string
+    legacyPath: string
+}
+
+/**
+ * Where a rig atlas lives, for the exporter (writes it) and the game (loads it): the single source of
+ * these paths. The atlas never takes the legacy file's name, so the legacy visual stays in public/
+ * for the reversal:
+ * - character replacing an SVG: `characters/<name>.{png,json}` next to `<name>.svg`;
+ * - character replacing an LPC sheet (`characters/<name>.png`): `characters/<name>-rig.{png,json}`;
+ * - monster (legacy LPC `monsters/<name>.png`): `monsters/<name>-rig.{png,json}`.
+ */
+export function rigAtlasPaths(migration: RigAtlasMigration): RigAtlasPaths {
+    const { name, kind, legacy } = migration
+    const directory = kind === "monster" ? "spritesheets/monsters" : "spritesheets/characters"
+    const legacyPath = `${directory}/${name}.${legacy === "svg" ? "svg" : "png"}`
+    const base = kind === "character" && legacy === "svg" ? `${directory}/${name}` : `${directory}/${name}-rig`
+    return { texturePath: `${base}.png`, atlasPath: `${base}.json`, legacyPath }
 }
 
 /** Migrated creatures the player chose to see with their legacy visual. Unknown names and invalid data are dropped. */
@@ -81,31 +107,6 @@ export function saveLegacyCreatureVisuals(names: Iterable<string>, storage: Pick
 export function creatureVisualChoice(name: string, legacy: ReadonlySet<string> = loadLegacyCreatureVisuals()): CreatureVisualChoice {
     if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
     return legacy.has(name) ? "legacy" : "atlas"
-}
-
-export interface RigAtlasPaths {
-    /** Atlas page and JSON written by `pnpm atlas:creatures`, relative to public/assets. */
-    texturePath: string
-    atlasPath: string
-    /** Visual the atlas replaced, kept in public/ for the reversal. */
-    legacyPath: string
-}
-
-/**
- * Where a migrated creature's atlas and legacy visual live. A character that replaced an SVG keeps
- * `characters/<name>.{png,json}` next to `<name>.svg`; a legacy LPC sheet is already `<name>.png`
- * (characters and monsters), so its atlas is `<name>-rig.{png,json}` and the old sheet stays loadable.
- * Shared by the game (registries) and the exporter, so both read and write the same files.
- */
-export function rigAtlasPaths(migration: RigAtlasMigration): RigAtlasPaths {
-    const directory = migration.kind === "monster" ? "monsters" : "characters"
-    const base = `spritesheets/${directory}/${migration.name}`
-    const atlas = migration.kind === "monster" || migration.legacy === "lpc" ? `${base}-rig` : base
-    return {
-        texturePath: `${atlas}.png`,
-        atlasPath: `${atlas}.json`,
-        legacyPath: `${base}.${migration.legacy === "lpc" ? "png" : "svg"}`,
-    }
 }
 
 /** Portrait exported from the rig (`pnpm atlas:creatures`), relative to public/assets. */
