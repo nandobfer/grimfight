@@ -17,6 +17,10 @@ import { Aura } from "../systems/Aura/Aura"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { calculateRageFromDamageTaken, calculateResourceRegen } from "./CreatureResources"
 import { Lifetime } from "../tools/Lifetime"
+import { OnDemandGlow } from "../fx/OnDemandGlow"
+import { FlashRing } from "../fx/FlashRing"
+import type { GraphicsProfile } from "../systems/Graphics/GraphicsQuality"
+import { graphicsProfileOf } from "../systems/Graphics/SceneGraphics"
 import { ResourceScopes } from "../tools/ResourceScopes"
 import { creatureAnimationKey, ensureCreatureAnimation } from "./visual/CreatureAnimationLibrary"
 import { computeCreatureSpeeds, computeCreatureStats, resolveCreatureProfile, type CreatureProfileOverrides } from "./CreatureProfile"
@@ -528,12 +532,27 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     private auraGlowLifetime?: Lifetime
+    /** Requested aura (color/intensity); kept so a preset switch can re-apply it in place. */
+    private auraGlowSpec?: { color: number; maxIntensity: number }
 
-    /** Pulsing aura glow whose FX and tween live exactly as long as the creature (or until replaced/removed). */
+    /**
+     * Aura glow (boss marker). Its look follows the graphics profile: pulsing, static (no tween)
+     * or off. The FX and tween live exactly as long as the creature (or until replaced/removed).
+     */
     addGlow(color: number, maxIntensity: number) {
-        this.removeAuraGlow()
+        this.auraGlowSpec = { color, maxIntensity }
+        this.applyAuraGlow()
+    }
 
-        const glow = this.postFX.addGlow(color, 1, 0)
+    private applyAuraGlow() {
+        this.removeAuraGlowFx()
+        const spec = this.auraGlowSpec
+        if (!spec || !this.postFX) return
+
+        const mode = graphicsProfileOf(this.scene).glow.bossAura
+        if (mode === "off") return
+
+        const glow = this.postFX.addGlow(spec.color, 1, 0)
         glow.outerStrength = 6
         glow.innerStrength = 2
         this.auraGlow = glow
@@ -544,70 +563,72 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             glow.destroy()
             if (this.auraGlow === glow) this.auraGlow = undefined
         })
-        lifetime.addTween(
-            this.scene.tweens.add({
-                targets: glow,
-                outerStrength: { from: 1, to: maxIntensity },
-                innerStrength: { from: 1, to: maxIntensity },
-                duration: 1500,
-                yoyo: true,
-                repeat: -1,
-                ease: "Sine.easeInOut",
-            })
-        )
+        if (mode === "pulse") {
+            lifetime.addTween(
+                this.scene.tweens.add({
+                    targets: glow,
+                    outerStrength: { from: 1, to: spec.maxIntensity },
+                    innerStrength: { from: 1, to: spec.maxIntensity },
+                    duration: 1500,
+                    yoyo: true,
+                    repeat: -1,
+                    ease: "Sine.easeInOut",
+                })
+            )
+        } else {
+            const steady = (1 + spec.maxIntensity) / 2
+            glow.outerStrength = steady
+            glow.innerStrength = steady
+        }
         lifetime.bindTo(this, ["destroy"])
         this.auraGlowLifetime = lifetime
     }
 
-    private tempGlow?: Phaser.FX.Glow
-    private glowTween?: Phaser.Tweens.Tween
+    /** Flash glow, attached only during the flash. */
+    private flashGlow?: OnDemandGlow
     private savedPipeline?: string
+    /** Fallback flash drawn with Graphics (visible in WebGL and Canvas). */
+    private flashRing?: FlashRing
+
+    /**
+     * Short highlight (augment pick, untargetable phase...). Uses a glow flash when the graphics
+     * profile allows post FX, otherwise a ring drawn around the unit so the signal stays readable
+     * in every preset and in Canvas.
+     */
     glowTemporarily(color: number, intensity: number, duration: number) {
-        // optional: avoid doing Lights + Glow at once
-        if (!this.savedPipeline) this.savedPipeline = this.getPipelineName() as any
-        this.resetPipeline() // drop Light2D for the flash to halve passes
+        if (graphicsProfileOf(this.scene).glow.flashGlow && this.postFX) {
+            if (!this.flashGlow) this.flashGlow = new OnDemandGlow(this, { color })
+            this.flashGlow.setColor(color)
 
-        if (!this.tempGlow) this.tempGlow = this.postFX.addGlow(color, 0)
-        try {
-            ;(this.tempGlow as any).color = color
-        } catch {}
+            // avoid doing Lights + Glow at once
+            if (!this.savedPipeline) this.savedPipeline = this.getPipelineName() ?? undefined
+            this.resetPipeline() // drop Light2D for the flash to halve passes
 
-        this.glowTween?.remove()
-        this.tempGlow.outerStrength = 0
-        this.tempGlow.innerStrength = 0
-
-        this.glowTween = this.scene.tweens.add({
-            targets: this.tempGlow,
-            outerStrength: intensity,
-            duration: duration * 0.5,
-            yoyo: true,
-            ease: "Sine.easeInOut",
-            onComplete: () => {
+            const started = this.flashGlow.flash(intensity, duration, () => {
                 if (!this.active) return
-                if (this.tempGlow) this.tempGlow.outerStrength = 0
-                if (this.savedPipeline) this.setPipeline(this.savedPipeline)
-            },
-        })
+                this.restoreFlashPipeline()
+            })
+            if (started) return
+            this.restoreFlashPipeline()
+        }
+
+        if (!this.scene) return
+        if (!this.flashRing) this.flashRing = new FlashRing(this)
+        this.flashRing.play(color, duration)
     }
 
-    // glowTemporarily(color: number, intensity: number, duration: number) {
-    //     this.tempGlow = this.postFX.addGlow(color, 0)
-
-    //     this.scene.tweens.add({
-    //         targets: this.tempGlow,
-    //         duration: duration,
-    //         yoyo: true,
-    //         repeat: 0,
-    //         outerStrength: intensity,
-    //         ease: "Sine.easeInOut",
-    //         onComplete: () => {
-    //             this.tempGlow?.destroy()
-    //             this.tempGlow = undefined
-    //         },
-    //     })
-    // }
+    private restoreFlashPipeline() {
+        const pipeline = this.savedPipeline
+        this.savedPipeline = undefined
+        if (pipeline) this.setPipeline(pipeline)
+    }
 
     removeAuraGlow() {
+        this.auraGlowSpec = undefined
+        this.removeAuraGlowFx()
+    }
+
+    private removeAuraGlowFx() {
         if (this.auraGlowLifetime) {
             this.auraGlowLifetime.dispose()
             this.auraGlowLifetime = undefined
@@ -615,6 +636,18 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             this.auraGlow?.destroy()
         }
         this.auraGlow = undefined
+    }
+
+    /**
+     * Re-applies the visual-only parts of the creature after a graphics preset switch. Never
+     * touches stats or combat state. Subclasses with their own visuals extend it.
+     */
+    applyGraphicsProfile(profile: GraphicsProfile): void {
+        if (this.auraGlowSpec) this.applyAuraGlow()
+        if (!profile.glow.flashGlow && this.flashGlow?.attached) {
+            this.flashGlow.detach()
+            if (this.active) this.restoreFlashPipeline()
+        }
     }
 
     onHealFx() {

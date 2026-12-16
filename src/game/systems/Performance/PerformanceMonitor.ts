@@ -66,7 +66,7 @@ export interface PerformanceMonitorHost {
     pacing?: () => PacingSourceLike | undefined
     collectCounts(): ResourceCounts
     collectTextureSources(): Iterable<TextureSourceSize>
-    readState(): { gameState: string; gameSpeed: number }
+    readState(): { gameState: string; gameSpeed: number; graphicsPreset?: string }
     /** The page `performance` object (read for the non-standard heap info). */
     performance?: unknown
     now(): number
@@ -206,6 +206,7 @@ export class PerformanceMonitor {
             timestamp: this.host.now(),
             gameState: state.gameState,
             gameSpeed: state.gameSpeed,
+            ...(state.graphicsPreset === undefined ? {} : { graphicsPreset: state.graphicsPreset }),
             frame: {
                 fps: fps === null ? unavailable(NO_SAMPLES_REASON) : measured(fps),
                 loopFps: Number.isFinite(loopFps) && loopFps > 0 ? measured(loopFps, "Phaser loop smoothed rate") : unavailable(NO_SAMPLES_REASON),

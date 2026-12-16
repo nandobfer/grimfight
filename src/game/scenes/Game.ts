@@ -5,6 +5,9 @@ import { Scene } from "phaser"
 import { Grid } from "../tools/Grid"
 import { CharacterRegistry } from "../creature/CharacterRegistry"
 import { FireEffect } from "../fx/FireEffect"
+import { TorchLighting } from "../fx/TorchLighting"
+import { PARTICLE_BURST_STYLES, ParticleBurstPool } from "../fx/ParticleBurstPool"
+import { GraphicsQualityController } from "../systems/Graphics/GraphicsQualityController"
 import { generateEncounter } from "../tools/Encounter"
 import { PlayerTeam } from "../creature/character/PlayerTeam"
 import { Character, CharacterDto } from "../creature/character/Character"
@@ -85,6 +88,11 @@ export class Game extends Scene {
     floor = 1
     grid: Grid
     private fireEffects: Phaser.GameObjects.Group
+    /** Graphics preset (Econômico/Normal/Alto): lights, glow, particles and decorative detail. */
+    graphicsQuality?: GraphicsQualityController<Phaser.GameObjects.Light>
+    /** Shared, capped emitters for frequent bursts (hits, teleports). */
+    particleBursts?: ParticleBurstPool
+    private torchLighting?: TorchLighting
     goldCoinFx: GoldCoinFx
     shopkeeper: Shopkeeper
     tavern: Tavern
@@ -171,6 +179,7 @@ export class Game extends Scene {
         this.installTweenClockResync()
         this.resetRuntimeRunState()
         this.camera = this.cameras.main
+        this.createGraphicsQuality()
 
         this.createBackground()
         this.perRoundFx = this.add.group()
@@ -200,6 +209,7 @@ export class Game extends Scene {
         this.playerTeam.damageChart.reset()
         this.inventoryBag = new InventoryBag(this, this.inventory)
         this.createArenaTorches()
+        this.connectGraphicsQuality()
         this.buildFloor()
 
         this.onKeyD = () => {
@@ -275,6 +285,12 @@ export class Game extends Scene {
 
         this.inventoryBag?.dispose()
         this.inventoryBag = undefined
+
+        this.torchLighting?.dispose()
+        this.torchLighting = undefined
+        this.particleBursts?.dispose()
+        this.particleBursts = undefined
+        this.graphicsQuality?.dispose()
 
         this.shopkeeper?.dispose()
         this.tavern?.dispose()
@@ -384,7 +400,51 @@ export class Game extends Scene {
     }
 
     createLight() {
+        // Never disabled by a preset: Light2D objects are not drawn at all while lights are off.
         this.lights.enable().setAmbientColor(0xaaaaaa)
+    }
+
+    private createGraphicsQuality() {
+        const webgl = this.sys.game?.renderer?.type === Phaser.WEBGL
+        this.graphicsQuality = new GraphicsQualityController<Phaser.GameObjects.Light>({
+            capabilities: { webgl },
+            bus: EventBus,
+            lights: {
+                add: (x, y, radius, color, intensity) => this.lights?.addLight(x, y, radius, color, intensity),
+                remove: (light) => this.lights?.removeLight(light),
+            },
+            collectDynamicConsumers: () => this.collectGraphicsCreatures(),
+        })
+
+        const quality = this.graphicsQuality
+        this.particleBursts = new ParticleBurstPool(
+            (style, maxAliveParticles) => {
+                const { texture, config } = PARTICLE_BURST_STYLES[style]
+                return this.add.particles(0, 0, texture, { ...config, frequency: -1, emitting: false, maxAliveParticles })
+            },
+            () => quality.profile
+        )
+    }
+
+    /** Registers the scene-lifetime consumers once their objects exist and emits the state to the UI. */
+    private connectGraphicsQuality() {
+        const quality = this.graphicsQuality
+        if (!quality) return
+        if (this.particleBursts) quality.register(this.particleBursts)
+        if (this.torchLighting) quality.register(this.torchLighting)
+        quality.register(this.shopkeeper.npcGlow)
+        quality.register(this.tavern.npcGlow)
+        quality.emitState()
+    }
+
+    private collectGraphicsCreatures(): Creature[] {
+        const creatures: Creature[] = []
+        for (const team of [this.playerTeam, this.enemyTeam]) {
+            if (!team?.children) continue
+            // includes the team's minions
+            creatures.push(...team.getChildren(true))
+        }
+        return creatures
     }
 
     createBackground() {
@@ -1221,10 +1281,10 @@ export class Game extends Scene {
         this.fireEffects = this.add.group()
 
         // Add fire effects to corners
-        this.fireEffects.add(new FireEffect(this, topLeft.x, topLeft.y))
-        this.fireEffects.add(new FireEffect(this, topRight.x, topRight.y))
-        this.fireEffects.add(new FireEffect(this, bottomLeft.x, bottomLeft.y))
-        this.fireEffects.add(new FireEffect(this, bottomRight.x, bottomRight.y))
+        const torches = [topLeft, topRight, bottomLeft, bottomRight].map((corner) => new FireEffect(this, corner.x, corner.y))
+        for (const torch of torches) this.fireEffects.add(torch)
+        // Flicker follows the graphics profile (applied when registered in connectGraphicsQuality).
+        this.torchLighting = new TorchLighting(this.time, torches)
     }
 
     /** schedule a round end once; verify team is still wiped when it runs */

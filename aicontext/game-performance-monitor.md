@@ -7,6 +7,8 @@ The Game scene owns a `PerformanceMonitor` (`src/game/systems/Performance/`). It
 
 Enabling registers listeners on the game loop (`prestep`/`poststep`/`prerender`/`postrender`). Each frame only writes into fixed-capacity buffers (frame interval, step time, render CPU time, physics time). The frame interval is the loop's raw delta: the game enables smooth stepping, and the smoothed delta replaces spikes with history values, which would hide the stutters being measured. Resource counts and memory are read at a limited wall-clock rate, inside the render listener, through `GamePerformanceProbe`; the monitor itself is Phaser-free and receives the engine through a host interface. Snapshots are immutable and published with `subscribe`/`getState` for `useSyncExternalStore`. The monitor never logs.
 
+Graphics counts: besides scene lights, the probe reports the dynamic lights held by the graphics preset budget, the display objects with a post FX attached, the particle emitters on the display list and their alive particles; snapshots and the soak report environment carry the effective graphics preset (see `game-graphics-quality.md`).
+
 Every metric is typed as measured, estimated or unavailable. Values the browser or engine does not expose (GPU time, heap outside Chromium, timer lists when the Phaser Clock internals change) are reported unavailable with a reason, never guessed. Texture memory is an RGBA estimate from texture source sizes.
 
 ### Physics Timing

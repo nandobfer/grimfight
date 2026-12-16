@@ -2,12 +2,13 @@ import { Character } from "../creature/character/Character"
 import { CharacterStore } from "../creature/character/CharacterStore"
 import { Game } from "../scenes/Game"
 import { EventBus } from "../tools/EventBus"
+import { NpcGlow } from "../fx/NpcGlow"
 
 export class Shopkeeper extends Phaser.GameObjects.Image {
     declare scene: Game
     private costText: Phaser.GameObjects.Text
     private coinSprite: Phaser.GameObjects.Sprite
-    glowFx: Phaser.FX.Glow
+    readonly npcGlow: NpcGlow
     store: CharacterStore
     private onSellCharacter?: (character: Character) => void
 
@@ -19,7 +20,7 @@ export class Shopkeeper extends Phaser.GameObjects.Image {
         this.setPipeline("Light2D")
         scene.add.existing(this)
         this.setScale(0.2)
-        this.glowFx = this.postFX.addGlow(0xf0f000, 0)
+        this.npcGlow = new NpcGlow(this, 0xf0f000)
         this.store = this.scene.playerTeam.store
 
         this.costText = this.scene.add
@@ -91,23 +92,12 @@ export class Shopkeeper extends Phaser.GameObjects.Image {
         super.destroy(fromScene)
     }
 
-    private animateGlow(targetStrength: number) {
-        if (!this.glowFx) return
-
-        this.scene.tweens.add({
-            targets: this.glowFx,
-            outerStrength: targetStrength,
-            duration: 250, // Animation duration (ms)
-            ease: "Sine.easeOut", // Smooth easing
-        })
-    }
-
     onHoverGlow(active = true) {
-        this.animateGlow(active ? 5 : 0.5)
+        this.npcGlow.hover(active)
     }
 
     onCharacterDragGlow(active = true) {
-        this.animateGlow(active ? 2 : 0.5)
+        this.npcGlow.drag(active)
     }
 
     renderCharacterCost(character: Character) {

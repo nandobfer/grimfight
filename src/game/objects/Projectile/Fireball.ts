@@ -31,36 +31,9 @@ export class Fireball extends Projectile {
         }
 
         this.setTint(0xffff00)
-        this.addLightEffect()
+        this.addLightEffect({ color: 0xff6600, radius: 150, intensity: 1, minRadius: 80, maxRadius: 120, minIntensity: 3, maxIntensity: 4, duration: 300 })
 
         this.play(FIREBALL.animationKey)
-    }
-
-    addLightEffect() {
-        if (this.scene.lights) {
-            this.light = this.scene.lights.addLight(this.x, this.y, 150, 0xff6600, 1)
-
-            this.lightTween = this.scene.tweens.add({
-                targets: this.light,
-                radius: { from: 80, to: 120 },
-                intensity: { from: 3, to: 4 },
-                duration: 300,
-                yoyo: true,
-                repeat: -1,
-                ease: "Sine.easeInOut",
-            })
-
-            const handleUpdate = () => {
-                if (this.active && this.light) {
-                    this.light.setPosition(this.x, this.y)
-                }
-            }
-            this.scene.events.on("update", handleUpdate)
-            this.once("destroy", () => {
-                this.scene.events.off("update", handleUpdate)
-                this.light = undefined
-            })
-        }
     }
 
     override onHit(target: Creature) {

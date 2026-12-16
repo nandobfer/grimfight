@@ -1,5 +1,8 @@
 import { Game } from "../../scenes/Game"
 import { RagnarokMonster } from "./RagnarokMonster"
+import { OnDemandGlow } from "../../fx/OnDemandGlow"
+import { graphicsProfileOf } from "../../systems/Graphics/SceneGraphics"
+import type { GraphicsProfile } from "../../systems/Graphics/GraphicsQuality"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 
 export class Mantis extends RagnarokMonster {
@@ -15,7 +18,8 @@ export class Mantis extends RagnarokMonster {
 
     bonusAttackSpeed = 0
     missingHealthPercent = 1
-    auraGlow
+    /** Enrage glow, attached only while the mantis is hurt. */
+    private readonly enrageGlow: OnDemandGlow
 
     constructor(scene: Game) {
         super(scene, "mantis")
@@ -23,7 +27,7 @@ export class Mantis extends RagnarokMonster {
 
         this.setSize(this.width / 2, this.height / 2)
 
-        this.auraGlow = this.postFX.addGlow(0xff5555, 0)
+        this.enrageGlow = new OnDemandGlow(this, { color: 0xff5555, enabled: () => graphicsProfileOf(this.scene).glow.bossAura !== "off" })
     }
 
     override getAttackingAnimation(): string {
@@ -39,7 +43,13 @@ export class Mantis extends RagnarokMonster {
     scaleSpeedWithLife() {
         this.missingHealthPercent = 2 - this.health / this.maxHealth
         this.attackSpeed = this.baseAttackSpeed * this.bonusAttackSpeed * (this.missingHealthPercent * this.abilityPower * 0.05)
-        this.auraGlow.outerStrength = (this.missingHealthPercent - 1) * 1.5
+        const strength = (this.missingHealthPercent - 1) * 1.5
+        if (strength !== this.enrageGlow.strength) this.enrageGlow.setStrength(strength)
+    }
+
+    override applyGraphicsProfile(profile: GraphicsProfile): void {
+        super.applyGraphicsProfile(profile)
+        if (profile.glow.bossAura === "off") this.enrageGlow.detach()
     }
 
     override reset(): void {

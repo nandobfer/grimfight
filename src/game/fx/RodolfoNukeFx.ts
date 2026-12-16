@@ -1,6 +1,7 @@
 import Phaser from "phaser"
 import { Creature } from "../creature/Creature"
 import { Game } from "../scenes/Game"
+import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../systems/Graphics/SceneGraphics"
 
 const chargeMs = 320
 const totalMs = 620
@@ -27,6 +28,16 @@ export class RodolfoNukeFx {
 
     private readonly stop = () => this.cleanup()
 
+    /** A preset switch took the light back (already removed): drop its tween, keep the effect running unlit. */
+    private readonly onLightRevoked = () => {
+        if (this.lightTween) {
+            this.lightTween.stop()
+            this.scene.tweens.remove(this.lightTween)
+            this.lightTween = undefined
+        }
+        this.light = undefined
+    }
+
     constructor(caster: Creature, x: number, y: number, baseDamage: number, radius: number, source: string) {
         this.caster = caster
         this.scene = caster.scene
@@ -40,8 +51,8 @@ export class RodolfoNukeFx {
         this.graphic = this.scene.add.graphics().setDepth(depth).setBlendMode(Phaser.BlendModes.ADD)
         this.scene.perRoundFx.add(this.graphic)
 
-        if (this.scene.lights) {
-            this.light = this.scene.lights.addLight(x, y, radius, 0xa855f7, 2)
+        this.light = acquireDynamicLight(this.scene, x, y, radius, 0xa855f7, 2, this.onLightRevoked)
+        if (this.light && shouldAnimateDynamicLights(this.scene)) {
             this.lightTween = this.scene.tweens.add({
                 targets: this.light,
                 radius: { from: radius * 0.3, to: radius * 1.2 },
@@ -141,7 +152,7 @@ export class RodolfoNukeFx {
         }
 
         if (this.light) {
-            this.scene.lights?.removeLight(this.light)
+            releaseDynamicLight(this.scene, this.light)
             this.light = undefined
         }
 

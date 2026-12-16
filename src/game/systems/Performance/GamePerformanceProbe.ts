@@ -26,7 +26,18 @@ export function collectGameCounts(scene: Game): ResourceCounts {
     let creatureObjects = 0
     let creatureListeners = 0
     let modifierScopes = 0
+    let postFxObjects = 0
+    let particleEmitters = 0
+    let aliveParticles = 0
     for (const child of displayList) {
+        // post FX (glow) live as post pipelines of the object; the FX `list` only holds pre FX
+        const postPipelines = (child as { postPipelines?: unknown[] }).postPipelines
+        if (postPipelines && postPipelines.length > 0) postFxObjects += 1
+        const emitter = child as { getAliveParticleCount?: () => number }
+        if (typeof emitter.getAliveParticleCount === "function") {
+            particleEmitters += 1
+            aliveParticles += emitter.getAliveParticleCount()
+        }
         if (!(child instanceof Creature)) continue
         creatureObjects += 1
         creatureListeners += countEmitterListeners(child)
@@ -55,6 +66,12 @@ export function collectGameCounts(scene: Game): ResourceCounts {
         creatureListeners: measured(creatureListeners, "listeners on Creature objects of the display list"),
         modifierScopes: measured(modifierScopes, "item, trait and aura resource scopes held by those creatures"),
         lights: safeCount(() => scene.lights.getLightCount(), "lights plugin not available"),
+        dynamicLights: scene.graphicsQuality
+            ? measured(scene.graphicsQuality.lightBudget.inUse, "FX/projectile lights within the graphics preset budget")
+            : unavailable("graphics quality controller not ready"),
+        postFxObjects: measured(postFxObjects, "display objects with a post FX (glow) attached"),
+        particleEmitters: measured(particleEmitters, "particle emitters on the display list"),
+        aliveParticles: measured(aliveParticles, "alive particles of those emitters"),
         textures: safeCount(() => scene.textures.getTextureKeys().length, "texture manager not available"),
         inventoryItems: measured(scene.inventory.size),
     }
@@ -77,7 +94,7 @@ export function createGamePerformanceHost(scene: Game, physicsTiming?: PhysicsTi
         pacing,
         collectCounts: () => collectGameCounts(scene),
         collectTextureSources: () => collectTextureSources(scene),
-        readState: () => ({ gameState: scene.state, gameSpeed: scene.time.timeScale }),
+        readState: () => ({ gameState: scene.state, gameSpeed: scene.time.timeScale, graphicsPreset: scene.graphicsQuality?.preset }),
         performance: typeof performance === "undefined" ? undefined : performance,
         now: () => performance.now(),
     }

@@ -106,7 +106,7 @@ describe("aura FX and cleanup contracts", () => {
         expect(source).toContain("new FxLifecycle(EventBus, () => this.cleanup())")
         expect(source).toContain("this.lifecycle.start()")
         expect(methodBody(source, "override destroy(")).toContain("this.lifecycle.release()")
-        expect(methodBody(source, "addLightEffect(")).toContain("registerLightResources(this.lifecycle, this.scene, light, lightTween, handleUpdate")
+        expect(methodBody(source, "addLightEffect(")).toContain("registerLightResources(this.lifecycle, this.scene, light, lightTween, undefined")
     })
 
     it("re-firing a projectile (ricochets) re-arms its flight limit instead of stacking timers", () => {

@@ -1,6 +1,7 @@
 import type { Creature } from "../../creature/Creature"
 import type { DamageType } from "../../ui/DamageNumbers"
 import { calculateThresholdProtectedDamage } from "./ThresholdSurvivalFormulas"
+import { burstParticles, SMOKE_BURST_PARTICLES } from "../../fx/Blood"
 
 type UntargetableEntry = {
     key: string
@@ -95,17 +96,5 @@ function triggerThresholdUntargetable(creature: Creature, entry: UntargetableEnt
     creature.removeFromEnemyTarget(entry.duration)
     creature.glowTemporarily(0xffffff, 2, Math.min(entry.duration, 600))
 
-    const smokeParticles = creature.scene.add.particles(creature.x, creature.y, "blood", {
-        lifespan: { min: 300, max: 600 },
-        speed: { min: 20, max: 60 },
-        scale: { start: 0.4, end: 0 },
-        alpha: { start: 0.8, end: 0 },
-        quantity: 8,
-        tint: 0xffffff,
-        angle: { min: 0, max: 360 },
-        gravityY: -20,
-    })
-
-    smokeParticles.explode(15)
-    creature.scene.time.delayedCall(600, () => smokeParticles.destroy())
+    burstParticles(creature.scene, "smoke", creature.x, creature.y, SMOKE_BURST_PARTICLES)
 }
