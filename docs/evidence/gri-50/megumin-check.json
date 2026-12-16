@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7159/",
-  "checkedAt": "2026-12-16T18:49:24.054Z",
+  "checkedAt": "2026-12-16T19:07:18.174Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -14,21 +14,21 @@
         "spritesheet"
       ],
       "samples": [
-        1135.2,
-        1063,
-        1109.4,
-        801.3,
-        684.5,
-        994.4,
-        1532.5
+        1312.5,
+        1398,
+        1178.2,
+        938.5,
+        765.8,
+        1197.1,
+        225.2
       ],
       "notReady": 0,
       "page": {
         "width": 832,
         "height": 3456
       },
-      "textureFrames": 0,
-      "medianMs": 1063,
+      "textureFrames": 702,
+      "medianMs": 1178.2,
       "rgbaBytes": 11501568
     },
     {
@@ -38,27 +38,27 @@
         "json"
       ],
       "samples": [
-        1037.9,
-        891,
-        1106.5,
-        3134.4,
-        3209.2,
-        1888.2,
-        1405.9
+        285.7,
+        1274.5,
+        793.8,
+        889.7,
+        607.1,
+        1587.2,
+        1036.9
       ],
       "notReady": 0,
       "page": {
         "width": 1176,
         "height": 236
       },
-      "textureFrames": 0,
-      "medianMs": 1405.9,
+      "textureFrames": 120,
+      "medianMs": 889.7,
       "rgbaBytes": 1110144
     }
   ],
   "fight": {
     "requested": true,
-    "steps": 851,
+    "steps": 866,
     "endState": "idle",
     "beforeSecondCopy": {
       "textures": 1,
@@ -86,8 +86,8 @@
         "64x64"
       ],
       "depth": {
-        "samples": 1702,
-        "gridRow": 1702,
+        "samples": 1732,
+        "gridRow": 1732,
         "mismatches": []
       }
     },
@@ -240,6 +240,8 @@
       {
         "mage": "gri50-megumin-0",
         "step": 192,
+        "castEntryStep": 192,
+        "fullManaStep": 192,
         "mana": {
           "value": 120,
           "max": 120
@@ -263,17 +265,19 @@
       {
         "mage": "gri50-megumin-1",
         "step": 192,
+        "castEntryStep": 192,
+        "fullManaStep": 192,
         "mana": {
           "value": 120,
           "max": 120
         },
         "target": {
           "name": "skeleton",
-          "x": 463,
+          "x": 462,
           "y": 468
         },
         "explosion": {
-          "x": 463,
+          "x": 462,
           "y": 468,
           "depth": 4
         },
@@ -286,6 +290,8 @@
       {
         "mage": "gri50-megumin-0",
         "step": 624,
+        "castEntryStep": 624,
+        "fullManaStep": 624,
         "mana": {
           "value": 120,
           "max": 120
@@ -310,18 +316,20 @@
       {
         "mage": "gri50-megumin-1",
         "step": 732,
+        "castEntryStep": 732,
+        "fullManaStep": 732,
         "mana": {
           "value": 120,
           "max": 120
         },
         "target": {
           "name": "zombie",
-          "x": 266,
-          "y": 492
+          "x": 269,
+          "y": 489
         },
         "explosion": {
-          "x": 266,
-          "y": 492,
+          "x": 269,
+          "y": 489,
           "depth": 4
         },
         "created": [

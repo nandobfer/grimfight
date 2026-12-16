@@ -41,6 +41,8 @@ const PILOTS = [
     { name: "iago", kind: "character", legacy: { path: "spritesheets/characters/iago.svg", layout: "svg" }, atlas: { png: "spritesheets/characters/iago.png", json: "spritesheets/characters/iago.json" } },
     { name: "zombie", kind: "monster", legacy: { path: "spritesheets/monsters/zombie.png", layout: "lpc" }, atlas: { png: "spritesheets/monsters/zombie-rig.png", json: "spritesheets/monsters/zombie-rig.json" } },
 ]
+/** Atlases that must be in the collective route: the pilots, plus GF_REQUIRED_ATLASES (e.g. `megumin` for GRI-50). */
+const REQUIRED_ATLASES = [...new Set([...PILOTS.map((pilot) => pilot.name), ...(process.env.GF_REQUIRED_ATLASES?.split(",").filter(Boolean) ?? [])])]
 const LEGACY_KEY = "legacy-creature-visuals"
 const RUN_KEYS = ["progress", "characters", "bench", "store", "runjournal"]
 
@@ -198,11 +200,20 @@ async function previewChecks() {
                 cells.add(`${match[2]}-${match[3]}`)
                 byCreature.set(match[1], cells)
             }
-            for (const pilot of PILOTS) if (!byCreature.has(pilot.name)) problems.push(`preview pilotos: ${pilot.name} is missing`)
-            for (const [creature, cells] of byCreature) {
-                if (cells.size !== 20) problems.push(`preview pilotos: ${creature} shows ${cells.size} of 20 action/direction cells`)
+            // Expected list from the served manifest (the same module the preview route reads), not
+            // from the sprites: a creature in the manifest that the route fails to draw is reported.
+            const expected = await page.evaluate(async () => {
+                const { findPreviewAsset } = await import("/src/preview/previewAssets.ts")
+                return (findPreviewAsset("creature", "pilotos")?.pilots ?? []).map((pilot) => pilot.name).sort()
+            })
+            for (const name of REQUIRED_ATLASES) if (!expected.includes(name)) problems.push(`preview pilotos: ${name} is not in the served manifest`)
+            for (const name of expected) {
+                const cells = byCreature.get(name)?.size ?? 0
+                if (cells !== 20) problems.push(`preview pilotos: ${name} shows ${cells} of 20 action/direction cells`)
             }
-            if (atlas.length !== byCreature.size * 20 || legacy.length !== 0) problems.push(`preview pilotos: expected 0 legacy + ${byCreature.size * 20} atlas animations, got ${legacy.length} + ${atlas.length}`)
+            for (const name of byCreature.keys()) if (!expected.includes(name)) problems.push(`preview pilotos: ${name} is drawn but not in the served manifest`)
+            if (atlas.length !== expected.length * 20 || legacy.length !== 0) problems.push(`preview pilotos: expected 0 legacy + ${expected.length * 20} atlas animations, got ${legacy.length} + ${atlas.length}`)
+            result.pilotosExpected = expected
             result.pilotosCreatures = [...byCreature.keys()].sort()
         } else {
             const expectedLegacy = view === "zombie" ? 16 : 20

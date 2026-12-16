@@ -23,6 +23,9 @@ const URL = process.env.GF_URL ?? "http://127.0.0.1:7159/"
 const OUT = process.env.GF_OUT ?? dirname(fileURLToPath(import.meta.url))
 const LOAD_RUNS = Number(process.env.GF_LOAD_RUNS ?? 7)
 const STEP_MS = 1000 / 60
+const EXPECTED_ORIGIN = "0.5,0.75"
+const EXPECTED_FRAME = "64x64"
+const EXPECTED_BODY = "64x64@0,0"
 mkdirSync(OUT, { recursive: true })
 
 const median = (values) => {
@@ -101,8 +104,11 @@ async function loadChecks(page) {
                     const ready = Boolean(source) && (kind !== "atlas" || Boolean(data?.animations && Object.keys(data.animations).length))
                     game.scene.stop(probe)
                     game.scene.remove(probe)
+                    // Count before `remove`: it destroys the texture and empties its frames.
+                    const frames = texture ? texture.getFrameNames().length : 0
+                    const page = source ? { width: source.width, height: source.height } : null
                     if (texture) game.textures.remove(texture)
-                    resolve({ ms: elapsed, page: source ? { width: source.width, height: source.height } : null, ready, calls, frames: texture ? texture.getFrameNames().length : 0 })
+                    resolve({ ms: elapsed, page, ready, calls, frames })
                 })
                 visual.preload({ load })
                 const started = performance.now()
@@ -123,6 +129,7 @@ async function loadChecks(page) {
         return result
     }, LOAD_RUNS)
     for (const row of rows) {
+        if (row.textureFrames < 2) problems.push(`load ${row.visual}: the loaded texture has ${row.textureFrames} frames`)
         if (row.notReady > 0 || row.samples.length !== LOAD_RUNS) problems.push(`load ${row.visual}: ${row.notReady} of ${LOAD_RUNS} loads ended without the data to animate`)
         if (row.visual === "atlas" && !(row.loaderCalls.includes("atlas") && row.loaderCalls.includes("json"))) problems.push(`load atlas: the game definition did not load the atlas and its animation data (${row.loaderCalls})`)
     }
@@ -192,18 +199,35 @@ async function fightChecks(page) {
                 })
                 land()
             }
-            // `startCastingAbility` empties the mana before `castAbility`: read it on the way in.
-            let manaOnCast = null
+            // Step on which the mana bar filled, and the entry into `startCastingAbility` (which
+            // empties the mana before `castAbility`): the Explosion must follow both without delay.
+            // A gain that fills the bar may start the cast inside `gainMana` itself: then the bar
+            // filled on this very step.
+            let fullManaStep = null
+            let gaining = false
+            const gainMana = mage.gainMana.bind(mage)
+            mage.gainMana = (...args) => {
+                gaining = true
+                try {
+                    return gainMana(...args)
+                } finally {
+                    gaining = false
+                    if (fullManaStep === null && mage.mana >= mage.maxMana) fullManaStep = step
+                }
+            }
+            let castEntry = null
             const startCasting = mage.startCastingAbility.bind(mage)
             mage.startCastingAbility = () => {
-                manaOnCast = { value: Math.round(mage.mana), max: Math.round(mage.maxMana) }
+                const filled = mage.mana >= mage.maxMana && gaining ? step : fullManaStep
+                castEntry = { step, fullManaStep: filled, mana: { value: Math.round(mage.mana), max: Math.round(mage.maxMana) } }
+                fullManaStep = null
                 startCasting()
             }
             const cast = mage.castAbility.bind(mage)
             mage.castAbility = (...args) => {
                 const target = mage.target
-                const mana = manaOnCast
-                manaOnCast = null
+                const entry = castEntry
+                castEntry = null
                 const before = new Set(scene.children.list)
                 cast(...args)
                 const created = scene.children.list.filter((object) => !before.has(object))
@@ -211,7 +235,9 @@ async function fightChecks(page) {
                 explosions.push({
                     mage: mage.id,
                     step,
-                    mana,
+                    castEntryStep: entry?.step ?? null,
+                    fullManaStep: entry?.fullManaStep ?? null,
+                    mana: entry?.mana ?? null,
                     target: target ? { name: target.name, x: Math.round(target.x), y: Math.round(target.y) } : null,
                     explosion: explosion ? { x: Math.round(explosion.x), y: Math.round(explosion.y), depth: explosion.depth } : null,
                     created: created.map((object) => object.constructor?.name),
@@ -261,7 +287,14 @@ async function fightChecks(page) {
     if (!result.requested) problems.push("fight: the round did not start")
     if (JSON.stringify(result.beforeSecondCopy) !== JSON.stringify(result.afterSecondCopy)) problems.push("fight: the second Megumin added textures or animation definitions")
     if (result.beforeSecondCopy.textures !== 1 || result.beforeSecondCopy.animations !== 20) problems.push(`fight: Megumin uses ${result.beforeSecondCopy.textures} textures and ${result.beforeSecondCopy.animations} animation definitions`)
-    if (result.geometry.origins.length !== 1 || result.geometry.bodies.length !== 1 || result.geometry.frameSizes.length !== 1) problems.push(`fight: origin/body/frame size changed during the fight (${JSON.stringify(result.geometry)})`)
+    // Exact values of every creature sprite (origin of `Creature`, 64x64 frame, full-frame Arcade body).
+    for (const [label, values, expected] of [
+        ["origin", result.geometry.origins, EXPECTED_ORIGIN],
+        ["frame size", result.geometry.frameSizes, EXPECTED_FRAME],
+        ["body", result.geometry.bodies, EXPECTED_BODY],
+    ]) {
+        if (values.length !== 1 || values[0] !== expected) problems.push(`fight: ${label} ${JSON.stringify(values)}, expected only ${expected}`)
+    }
     if (result.geometry.depth.mismatches.length) problems.push(`fight: ${result.geometry.depth.mismatches.length} depth samples off the grid row`)
     if (result.fireballs.length === 0) problems.push("fight: no Fireball was released")
     for (const fireball of result.fireballs) {
@@ -275,6 +308,8 @@ async function fightChecks(page) {
     if (result.explosions.length === 0) problems.push("fight: no Explosion was cast")
     for (const cast of result.explosions) {
         if (!cast.mana || cast.mana.value < cast.mana.max) problems.push(`fight: Explosion cast outside a full mana bar (${JSON.stringify(cast.mana)})`)
+        if (cast.castEntryStep !== cast.step) problems.push(`fight: Explosion on step ${cast.step}, cast started on step ${cast.castEntryStep}`)
+        if (cast.fullManaStep === null || cast.step - cast.fullManaStep > 1) problems.push(`fight: Explosion on step ${cast.step}, mana full since step ${cast.fullManaStep}`)
         if (!cast.explosion || !cast.target || cast.explosion.x !== cast.target.x || cast.explosion.y !== cast.target.y) problems.push(`fight: Explosion away from its target (${JSON.stringify(cast)})`)
     }
     return result

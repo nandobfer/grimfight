@@ -11,11 +11,11 @@
 ## Combate e reversão
 
 - [Combate](combate.png): duas Megumins com Dranho e Fandral contra zombies e skeletons. A luta no Chromium foi avançada pelo loop do Phaser a passos fixos de 60 Hz; as duas cópias lançaram Fireball e Explosion.
-- [Luta medida com Phaser real](megumin-check.json) (`megumin-check.mjs`, [captura final](combate-final.png)). Duas Megumins com atlas, Dranho e Fandral contra dois zombies e dois skeletons, do início até o fim da rodada (851 passos de 60 Hz):
+- [Luta medida com Phaser real](megumin-check.json) (`megumin-check.mjs`, [captura final](combate-final.png)). Duas Megumins com atlas, Dranho e Fandral contra dois zombies e dois skeletons, do início até o fim da rodada (866 passos de 60 Hz):
   - **Recursos:** com uma ou duas cópias, a Megumin usa 1 textura (1176 × 236) e 20 definições de animação; a segunda cópia e a luta não criam nenhuma a mais.
-  - **Geometria:** nas 1.702 amostras das duas cópias, origem `0.5,0.75`, quadro 64 × 64 e corpo Arcade `64x64@0,0` constantes. A profundidade seguiu a linha do grid em todas as amostras.
+  - **Geometria:** nas 1.732 amostras das duas cópias, origem, quadro e corpo Arcade ficaram nos valores exigidos pelo script: `0.5,0.75`, 64 × 64 e `64x64@0,0`. Qualquer outro valor, mesmo constante, reprova a verificação. A profundidade seguiu a linha do grid em todas as amostras.
   - **Fireball:** 13 disparos, de `attacking1` e de `attacking2`, alternados. Todos saíram no 11º de 12 quadros, o impacto configurado pelo JSON, 1.650 ms após o início de um ataque de 2.000 ms (previsto: 1.667 ms, um passo de diferença).
-  - **Explosion:** 4 lançamentos, todos com a mana cheia. Em cada um, o efeito surgiu exatamente na posição do alvo.
+  - **Explosion:** 4 lançamentos, todos com a mana cheia. Em cada um, a barra encheu, o lançamento começou (`startCastingAbility`) e o efeito surgiu no mesmo passo (192, 192, 624 e 732). O efeito apareceu exatamente na posição do alvo.
 - A escolha entre `attacking1` e `attacking2` alterna por instância e não consome `Phaser.Math.RND`, o gerador também usado no loot. Atlas e LPC deixam o sorteio de loot na mesma sequência.
 - [Reversão para LPC](reversao-lpc.png) e [volta ao atlas](reversao-atlas.png): alternância pelo menu de debug, recarga e `Continuar`. O Chromium carregou as texturas esperadas nos dois modos. O andar, ouro, vidas, IDs, níveis e composição do time permaneceram iguais.
 - [Dados da sessão de validação](browser.json).
@@ -30,7 +30,8 @@ Fonte: [inventário gerado pelo exportador](../gri-36/inventory.json).
 | Memória de textura estimada em RGBA | 11.232 KiB | 1.084,1 KiB |
 | Download sem compressão HTTP | 353.831 B | 316.770 B (PNG + JSON) |
 | Quadros nas sequências | 120 | 176, com 120 imagens únicas |
-| Mediana de carga pelo loader do Phaser | 1.063 ms | 1.405,9 ms |
+| Mediana de carga pelo loader do Phaser | 1.178,2 ms | 889,7 ms |
+| Quadros da textura carregada | 702 | 120 |
 
 O atlas ficou **16.770 B acima da meta aproximada de 300 KB**. Mantém as duas sequências de ataque, o ciclo de caminhada e o halo animado nas quatro direções. Mesmo com esse excedente, o download é menor que o do LPC e a estimativa de memória cai 90,3%. A contagem LPC inclui a linha de spellcast uma vez e a linha de tiro usada pelo clipe de casting.
 
@@ -38,15 +39,15 @@ Tempo de carga medido pelo método da GRI-36 (`megumin-check.mjs`, seção 1). C
 
 | Variante | Amostras (ms) |
 | --- | --- |
-| LPC | 1135,2 · 1063 · 1109,4 · 801,3 · 684,5 · 994,4 · 1532,5 |
-| Atlas | 1037,9 · 891 · 1106,5 · 3134,4 · 3209,2 · 1888,2 · 1405,9 |
+| LPC | 1312,5 · 1398 · 1178,2 · 938,5 · 765,8 · 1197,1 · 225,2 |
+| Atlas | 285,7 · 1274,5 · 793,8 · 889,7 · 607,1 · 1587,2 · 1036,9 |
 
-A medição rodou no Chromium 160 headless, com WebGL por SwiftShader, contra o Vite de desenvolvimento, com o jogo rodando na mesma página. A dispersão é alta: duas amostras do atlas passaram de 3 s, e as faixas das variantes se sobrepõem. Por isso, esta execução não mostra diferença confiável de carga entre LPC e atlas. A mediana mais alta do atlas inclui a segunda requisição, o JSON de animação, que o LPC não tem. A comparação conclusiva fica com o critério 7 da GRI-36, em GPU física. O tempo não entra em `../gri-36/inventory.json`: o exportador gera esse arquivo de forma determinística, e `pnpm atlas:creatures --check` exige igualdade byte a byte; um valor de navegador o quebraria.
+A medição rodou no Chromium 160 headless, com WebGL por SwiftShader, contra o Vite de desenvolvimento, com o jogo rodando na mesma página. A dispersão é alta (de 225,2 a 1.398 ms no LPC; de 285,7 a 1.587,2 ms no atlas), e as faixas das variantes se sobrepõem. Na rodada anterior, com o mesmo script, as medianas tinham ficado na ordem inversa. Por isso, a medição não mostra diferença confiável de carga entre LPC e atlas. O atlas faz duas requisições, o PNG e o JSON de animação; o LPC faz uma. A contagem de quadros é lida antes de a sonda descartar a textura: 702 recortes de 64 px na folha LPC e 120 quadros nomeados no atlas. A comparação conclusiva fica com o critério 7 da GRI-36, em GPU física. O tempo não entra em `../gri-36/inventory.json`: o exportador gera esse arquivo de forma determinística, e `pnpm atlas:creatures --check` exige igualdade byte a byte; um valor de navegador o quebraria.
 
 ## Verificações automatizadas
 
 - `pnpm test`: inclui Fireball no impacto de cada ataque alternado do atlas e do LPC, sem chamadas a `Phaser.Math.RND`; Explosion na posição do alvo; registro compartilhado entre duas cópias; falhas explícitas para metadados ausentes ou malformados. Também cobre a remoção da Megumin de `RIG_ATLAS_MIGRATIONS`: ela volta à folha LPC padrão, e todos os personagens continuam registrados. Mutações confirmadas: com o registro antigo, o caso da lista falha; com o sorteio por `RND`, o caso do atlas falha.
-- `docs/evidence/gri-36/pilots-check.mjs`: a rota `/preview/creature-pilotos` passa a conferir cada criatura do manifesto (as cinco ações nas quatro direções de cada uma), em vez de um total fixo de três pilotos.
+- `docs/evidence/gri-36/pilots-check.mjs`: na rota `/preview/creature-pilotos`, a lista esperada vem do manifesto servido (`previewAssets`), não dos sprites desenhados. Cada criatura dessa lista precisa mostrar as cinco ações nas quatro direções. Uma criatura da lista que não for desenhada reprova a verificação. `GF_REQUIRED_ATLASES` exige nomes extras na lista. Reprodução nesta branch: `GF_ONLY=preview GF_REQUIRED_ATLASES=megumin` terminou sem problemas; manifesto e desenho trouxeram `dranho`, `iago`, `megumin` e `zombie`.
 - Prova de falha: um preload temporário de Node fez a leitura de `megumin-rig.json` lançar `ENOENT` no teste de combate do atlas. O caso falhou na leitura do caminho esperado e passou após retirar o preload.
 - `pnpm atlas:creatures --check`: os quatro atlases e seus portraits correspondem ao exportador.
 - O critério 7 da GRI-36, medição em GPU física, permanece pendente.
