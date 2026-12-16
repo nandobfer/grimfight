@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Jadis, the White Witch: snow-white gown and fur mantle, platinum hair, ice crown and wand. Light comes from the upper left. -->
+  <linearGradient id="jd-dress" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#fbfdff" />
+    <stop offset="0.5" stop-color="#d4dff0" />
+    <stop offset="1" stop-color="#8d9fbf" />
+  </linearGradient>
+  <linearGradient id="jd-dress-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#e6edf8" />
+    <stop offset="0.5" stop-color="#bccadf" />
+    <stop offset="1" stop-color="#7a8cae" />
+  </linearGradient>
+  <linearGradient id="jd-sleeve" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f2f6fc" />
+    <stop offset="1" stop-color="#a6b6d0" />
+  </linearGradient>
+  <linearGradient id="jd-fur" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.6" stop-color="#eef2f8" />
+    <stop offset="1" stop-color="#c3cddd" />
+  </linearGradient>
+  <linearGradient id="jd-crystal" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.45" stop-color="#cdf3ff" />
+    <stop offset="1" stop-color="#5fb8e0" />
+  </linearGradient>
+  <linearGradient id="jd-hair" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#fff8de" />
+    <stop offset="0.5" stop-color="#e6d6a2" />
+    <stop offset="1" stop-color="#aa955e" />
+  </linearGradient>
+  <linearGradient id="jd-hair-dark" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#e2d19a" />
+    <stop offset="0.6" stop-color="#b9a46b" />
+    <stop offset="1" stop-color="#857245" />
+  </linearGradient>
+  <radialGradient id="jd-skin" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="1" stop-color="#d8def0" />
+  </radialGradient>
+  <radialGradient id="jd-gold" cx="35%" cy="30%" r="75%">
+    <stop offset="0" stop-color="#fff4c2" />
+    <stop offset="0.55" stop-color="#f2c043" />
+    <stop offset="1" stop-color="#a86a12" />
+  </radialGradient>
+  <radialGradient id="jd-gem" cx="35%" cy="30%" r="75%">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.5" stop-color="#9fe6ff" />
+    <stop offset="1" stop-color="#2f8fc4" />
+  </radialGradient>
+  <radialGradient id="jd-frost" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.35" stop-color="#f0fcff" />
+    <stop offset="0.7" stop-color="#b4ecff" stop-opacity="0.75" />
+    <stop offset="1" stop-color="#6cc6ee" stop-opacity="0" />
+  </radialGradient>
+  <radialGradient id="jd-halo" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.85" />
+    <stop offset="0.45" stop-color="#cdf4ff" stop-opacity="0.45" />
+    <stop offset="1" stop-color="#6cc6ee" stop-opacity="0" />
+  </radialGradient>
+
+  <g id="jd-flake">
+    <path d="M0 -3.2 L0 3.2 M-2.8 -1.6 L2.8 1.6 M-2.8 1.6 L2.8 -1.6" stroke="#f6feff" stroke-width="0.8" stroke-linecap="round" />
+    <circle r="0.9" fill="#ffffff" />
+  </g>
+  <g id="jd-shard">
+    <path d="M-4.6 0 L-1 -1.3 L4.8 0 L-1 1.3 Z" fill="#f2fdff" />
+    <path d="M-4.6 0 L-1 -1.3 L4.8 0 Z" fill="#a8e9ff" />
+  </g>
+</svg>

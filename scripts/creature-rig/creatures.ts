@@ -4,6 +4,7 @@ import { DRANHO_SKIN } from "../../assets-src/creatures/dranho/dranho.skin.ts"
 import { HUMANOID_FEET, HUMANOID_RIG } from "../../assets-src/creatures/rig/humanoid.ts"
 import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
+import { JADIS_POSES, JADIS_RIG, JADIS_SKIN } from "../../assets-src/creatures/jadis/jadis.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { MEGUMIN_POSES, MEGUMIN_RIG, MEGUMIN_SKIN } from "../../assets-src/creatures/megumin/megumin.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
@@ -157,6 +158,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("iago"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "jadis",
+        kind: "character",
+        rig: JADIS_RIG,
+        skin: JADIS_SKIN,
+        poses: JADIS_POSES,
+        skinDir: "assets-src/creatures/jadis",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Her class plays the spellcast row for both attacks and the shoot row as its channel (like Megumin).
+        ...spellcasterCharacterPaths("jadis"),
         initialFrame: INITIAL_FRAME,
     },
     {

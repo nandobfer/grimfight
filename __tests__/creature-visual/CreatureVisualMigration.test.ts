@@ -5,9 +5,9 @@ import {
     characterPortraitPath,
     creatureVisualChoice,
     legacyPortraitPath,
+    rigAtlasPaths,
     rigPortraitPath,
     rigAtlasMigration,
-    rigAtlasPaths,
     loadLegacyCreatureVisuals,
     saveLegacyCreatureVisuals,
 } from "../../src/game/creature/visual/CreatureVisualMigration"
@@ -77,6 +77,7 @@ describe("creature visual migration list", () => {
     it.each([
         ["dranho", "characters/dranho", "characters/dranho.svg"],
         ["iago", "characters/iago", "characters/iago.svg"],
+        ["jadis", "characters/jadis-rig", "characters/jadis.png"],
         ["zombie", "monsters/zombie-rig", "monsters/zombie.png"],
         ["skeleton", "monsters/skeleton-rig", "monsters/skeleton.png"],
         ["laherce", "characters/laherce-rig", "characters/laherce.png"],
@@ -91,7 +92,7 @@ describe("creature visual migration list", () => {
     })
 
     it("lists the pilots, the migrated skeleton, Maximus and Megumin: characters and monsters, from SVG and LPC sheets", () => {
-        expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "skeleton", "maximus", "megumin"]))
+        expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)).toEqual(expect.arrayContaining(["dranho", "iago", "jadis", "zombie", "skeleton", "maximus", "megumin"]))
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "maximus")).toMatchObject({ kind: "character", legacy: "lpc" })
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "zombie")).toMatchObject({ kind: "monster", legacy: "lpc" })
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "skeleton")).toMatchObject({ kind: "monster", legacy: "lpc" })
@@ -197,6 +198,7 @@ describe("character portrait choice", () => {
     it("shows the rig portrait while a migrated character plays its atlas", () => {
         expect(characterPortraitPath("dranho", none)).toBe("portraits/dranho-rig.webp")
         expect(characterPortraitPath("iago", none)).toBe("portraits/iago-rig.webp")
+        expect(characterPortraitPath("jadis", none)).toBe("portraits/jadis-rig.webp")
         expect(characterPortraitPath("mordred", none)).toBe("portraits/mordred-rig.webp")
         expect(characterPortraitPath("maximus", none)).toBe("portraits/maximus-rig.webp")
         expect(characterPortraitPath("dracula", none)).toBe("portraits/dracula-rig.webp")
@@ -206,6 +208,10 @@ describe("character portrait choice", () => {
 
     it("Dracula's legacy visual also brings back his legacy portrait (GRI-62)", () => {
         expect(characterPortraitPath("dracula", new Set(["dracula"]))).toBe("portraits/dracula.webp")
+    })
+
+    it("Jadis's legacy visual also brings back her legacy portrait (GRI-51)", () => {
+        expect(characterPortraitPath("jadis", new Set(["jadis"]))).toBe("portraits/jadis.webp")
     })
 
     it("Mordred's legacy visual also brings back his legacy portrait", () => {
