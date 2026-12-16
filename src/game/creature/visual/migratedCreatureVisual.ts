@@ -25,6 +25,32 @@ export function migratedCreatureVisual(name: string, legacy: ReadonlySet<string>
     )
 }
 
+/**
+ * Visual of a character that shapeshifts into `forms` (Helyna). With a rig migration entry it is
+ * `migratedCreatureVisual`; without one (the migration reverted for good) it is the full LPC visual,
+ * the character and every form, so the registry never depends on the migration list to boot.
+ */
+export function shapeshiftCharacterVisual(
+    name: string,
+    forms: readonly string[],
+    migration: RigAtlasMigration | undefined = rigAtlasMigration(name),
+    legacy: ReadonlySet<string> = pageLegacyCreatureVisuals()
+): CreatureVisualDefinition {
+    if (!migration) return lpcShapeshiftCharacterVisual(name, forms)
+    if (migration.forms?.join() !== forms.join()) {
+        throw new Error(`Rig migration of "${name}" lists forms [${migration.forms?.join(", ") ?? ""}], expected [${forms.join(", ")}]`)
+    }
+    return migratedCreatureVisual(name, legacy)
+}
+
+/** The character and its forms from their LPC sheets (`characters/<name>.png`). */
+export function lpcShapeshiftCharacterVisual(name: string, forms: readonly string[]): ShapeshiftCreatureVisualDefinition {
+    return new ShapeshiftCreatureVisualDefinition(
+        SpritesheetCreatureVisualDefinition.character(name),
+        forms.map((form) => SpritesheetCreatureVisualDefinition.character(form))
+    )
+}
+
 /** One texture (the creature's own or a form's) in the chosen visual. */
 function textureVisual(texture: string, migration: RigAtlasMigration, choice: CreatureVisualChoice): CreatureVisualDefinition {
     if (choice === "atlas") {

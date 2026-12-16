@@ -301,4 +301,7 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
-  affected.
+  affected. A shapeshifting character (Helyna) needs no registry change: it is registered through
+  `shapeshiftCharacterVisual(name, forms)`, which plays the full LPC visual (the character and
+  every form sheet) when the entry is gone, with the legacy portrait. Its forms belong to the
+  character (`HELYNA_FORM_TEXTURES`), not to the migration list.

@@ -3,17 +3,32 @@
     "helyna": {
       "atlas": 20,
       "legacy": 16,
-      "valid": true
+      "valid": true,
+      "attacking1At2x": {
+        "anticipation": 4,
+        "impact": 5,
+        "follow": 6
+      }
     },
     "druid_bear": {
       "atlas": 20,
       "legacy": 16,
-      "valid": true
+      "valid": true,
+      "attacking1At2x": {
+        "anticipation": 4,
+        "impact": 5,
+        "follow": 6
+      }
     },
     "druid_cat": {
       "atlas": 20,
       "legacy": 16,
-      "valid": true
+      "valid": true,
+      "attacking1At2x": {
+        "anticipation": 4,
+        "impact": 5,
+        "follow": 6
+      }
     },
     "pilotos": {
       "atlas": 120,
@@ -24,18 +39,6 @@
   "reversal": "run keys unchanged",
   "atlas": {
     "legacy": false,
-    "state": "fighting",
-    "druidism": 1,
-    "animations": {
-      "before": 38,
-      "afterFirst": 98,
-      "afterCopies": 98
-    },
-    "reusedTextures": true,
-    "frameOnSwitch": [
-      "idle_down_0",
-      "idle_down_0"
-    ],
     "preloaded": [
       {
         "name": "helyna",
@@ -48,17 +51,17 @@
         "loads": [
           {
             "file": "helyna-rig.png",
-            "durationMs": 186,
+            "durationMs": 78,
             "decodedBodySize": 197521
           },
           {
             "file": "helyna-rig.json",
-            "durationMs": 180,
+            "durationMs": 75,
             "decodedBodySize": 46253
           },
           {
             "file": "helyna-rig.json",
-            "durationMs": 200,
+            "durationMs": 82,
             "decodedBodySize": 46253
           }
         ]
@@ -74,17 +77,17 @@
         "loads": [
           {
             "file": "druid_bear-rig.png",
-            "durationMs": 200,
+            "durationMs": 77,
             "decodedBodySize": 129980
           },
           {
             "file": "druid_bear-rig.json",
-            "durationMs": 199,
+            "durationMs": 76,
             "decodedBodySize": 46243
           },
           {
             "file": "druid_bear-rig.json",
-            "durationMs": 299,
+            "durationMs": 82,
             "decodedBodySize": 46243
           }
         ]
@@ -99,204 +102,1557 @@
         "atlas": true,
         "loads": [
           {
+            "file": "druid_cat-rig.json",
+            "durationMs": 78,
+            "decodedBodySize": 46227
+          },
+          {
+            "file": "druid_cat-rig.json",
+            "durationMs": 83,
+            "decodedBodySize": 46227
+          },
+          {
             "file": "druid_cat-rig.png",
-            "durationMs": 199,
+            "durationMs": 78,
             "decodedBodySize": 134909
-          },
-          {
-            "file": "druid_cat-rig.json",
-            "durationMs": 199,
-            "decodedBodySize": 46227
-          },
-          {
-            "file": "druid_cat-rig.json",
-            "durationMs": 299,
-            "decodedBodySize": 46227
           }
         ]
       }
     ],
-    "base": [
-      {
+    "final": {
+      "human": {
+        "form": "human",
         "texture": "helyna",
-        "frame": "idle_down_0",
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
         "scale": 1,
-        "animation": "helyna-idle-down",
-        "impact": 5,
         "origin": [
           0.5,
           0.75
         ],
-        "size": [
+        "frameSize": [
           64,
           64
         ],
-        "body": [
+        "display": [
           64,
           64
         ],
-        "depth": 4
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        }
       },
-      {
-        "texture": "helyna",
-        "frame": "idle_down_0",
-        "scale": 1,
-        "animation": "helyna-idle-down",
-        "impact": 5,
-        "origin": [
-          0.5,
-          0.75
-        ],
-        "size": [
-          64,
-          64
-        ],
-        "body": [
-          64,
-          64
-        ],
-        "depth": 4
-      },
-      {
-        "texture": "helyna",
-        "frame": "idle_down_0",
-        "scale": 1,
-        "animation": "helyna-idle-down",
-        "impact": 5,
-        "origin": [
-          0.5,
-          0.75
-        ],
-        "size": [
-          64,
-          64
-        ],
-        "body": [
-          64,
-          64
-        ],
-        "depth": 4
-      }
-    ],
-    "changed": [
-      {
-        "texture": "helyna",
-        "frame": "idle_down_0",
-        "scale": 1,
-        "animation": "helyna-idle-down",
-        "impact": 5,
-        "origin": [
-          0.5,
-          0.75
-        ],
-        "size": [
-          64,
-          64
-        ],
-        "body": [
-          64,
-          64
-        ],
-        "depth": 4
-      },
-      {
+      "bear": {
+        "form": "human",
         "texture": "druid_bear",
-        "frame": "idle_down_0",
-        "scale": 1.5,
-        "animation": "druid_bear-idle-down",
-        "impact": 5,
+        "x": 437.33814329588097,
+        "y": 407.21297196821934,
+        "scale": 1,
         "origin": [
           0.5,
           0.75
         ],
-        "size": [
+        "frameSize": [
           64,
           64
         ],
-        "body": [
+        "display": [
           64,
           64
         ],
-        "depth": 4
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 437.33814329588097,
+          "cy": 391.21297196821934
+        }
+      },
+      "jaguar": {
+        "form": "human",
+        "texture": "druid_cat",
+        "x": 356.79799642330937,
+        "y": 301.0423465438341,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 356.79799642330937,
+          "cy": 285.0423465438341
+        }
+      }
+    },
+    "log": [
+      {
+        "role": "bear",
+        "event": "shapeshift",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "formAfter": "bear",
+        "frameAfter": "idle_down_0",
+        "x": 453.47999999999996,
+        "y": 535.96,
+        "scale": 1.5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          96,
+          96
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 560,
+          "cy": 504
+        }
       },
       {
-        "texture": "druid_cat",
-        "frame": "idle_down_0",
+        "role": "jaguar",
+        "event": "shapeshift",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "formAfter": "cat",
+        "frameAfter": "idle_down_0",
+        "x": 312.52,
+        "y": 535.96,
         "scale": 1,
-        "animation": "druid_cat-idle-down",
-        "impact": 5,
         "origin": [
           0.5,
           0.75
         ],
-        "size": [
+        "frameSize": [
           64,
           64
         ],
-        "body": [
+        "display": [
           64,
           64
         ],
-        "depth": 4
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 640,
+          "cy": 544
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "drawRakeBite",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "target": {
+          "x": 383,
+          "y": 338.1866666666666
+        },
+        "x": 339.64319354595943,
+        "y": 300.1267261662639,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 339.64319354595943,
+          "cy": 284.1267261662639
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking2-right",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 339.05265759704804,
+        "y": 291.3798726661332,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 339.05265759704804,
+          "cy": 275.3798726661332
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking2-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking1-down",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 356.79799642330937,
+        "y": 301.0423465438341,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 356.79799642330937,
+          "cy": 285.0423465438341
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking1-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "bear",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "animation": "druid_bear-attacking2-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 437.33814329588097,
+        "y": 407.21297196821934,
+        "scale": 1.5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          96,
+          96
+        ],
+        "body": {
+          "w": 96,
+          "h": 96,
+          "cx": 437.33814329588097,
+          "cy": 383.21297196821934
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "jaguar",
+        "event": "drawRakeBite",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "target": {
+          "x": 390.8162062214102,
+          "y": 355.12070451787986
+        },
+        "x": 356.79799642330937,
+        "y": 301.0423465438341,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 356.79799642330937,
+          "cy": 285.0423465438341
+        }
+      },
+      {
+        "role": "bear",
+        "event": "hitBearCleave",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "bounds": {
+          "minX": 256.15310000000005,
+          "maxX": 509.84689999999995,
+          "minY": 297.35749999999996,
+          "maxY": 375.6825
+        },
+        "target": {
+          "x": 390.8162062214102,
+          "y": 355.12070451787986
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking1-down",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 356.79799642330937,
+        "y": 301.0423465438341,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 356.79799642330937,
+          "cy": 285.0423465438341
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking2-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "bear",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "animation": "druid_bear-attacking1-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 1,
+        "x": 437.33814329588097,
+        "y": 407.21297196821934,
+        "scale": 1.5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          96,
+          96
+        ],
+        "body": {
+          "w": 96,
+          "h": 96,
+          "cx": 437.33814329588097,
+          "cy": 383.21297196821934
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 381.8552916960954,
+          "y": 481.34322479579237,
+          "owner": false
+        }
+      },
+      {
+        "role": "bear",
+        "event": "hitBearCleave",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "bounds": {
+          "minX": 256.15310000000005,
+          "maxX": 509.84689999999995,
+          "minY": 297.35749999999996,
+          "maxY": 375.6825
+        },
+        "target": {
+          "x": 390.8162062214102,
+          "y": 355.12070451787986
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking1-down",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 1,
+        "x": 356.79799642330937,
+        "y": 301.0423465438341,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 356.79799642330937,
+          "cy": 285.0423465438341
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 387.75652203886295,
+          "y": 398.2191011920754,
+          "owner": false
+        }
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking2-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking2-down",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 1,
+        "x": 356.79799642330937,
+        "y": 301.0423465438341,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 356.79799642330937,
+          "cy": 285.0423465438341
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 385.3960299017559,
+          "y": 431.4687506335622,
+          "owner": false
+        }
+      },
+      {
+        "role": "bear",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "animation": "druid_bear-attacking2-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 1,
+        "x": 437.33814329588097,
+        "y": 407.21297196821934,
+        "scale": 1.5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          96,
+          96
+        ],
+        "body": {
+          "w": 96,
+          "h": 96,
+          "cx": 437.33814329588097,
+          "cy": 383.21297196821934
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 387.75652203886295,
+          "y": 398.2191011920754,
+          "owner": false
+        }
+      },
+      {
+        "role": "bear",
+        "event": "hitBearCleave",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "bounds": {
+          "minX": 256.15310000000005,
+          "maxX": 509.84689999999995,
+          "minY": 297.35749999999996,
+          "maxY": 375.6825
+        },
+        "target": {
+          "x": 390.8162062214102,
+          "y": 355.12070451787986
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking1-down",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 356.79799642330937,
+        "y": 301.0423465438341,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 356.79799642330937,
+          "cy": 285.0423465438341
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking2-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "bear",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "animation": "druid_bear-attacking1-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 1,
+        "x": 437.33814329588097,
+        "y": 407.21297196821934,
+        "scale": 1.5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          96,
+          96
+        ],
+        "body": {
+          "w": 96,
+          "h": 96,
+          "cx": 437.33814329588097,
+          "cy": 383.21297196821934
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 380.67504562754186,
+          "y": 497.96804951653576,
+          "owner": false
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "drawRakeBite",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "target": {
+          "x": 390.8162062214102,
+          "y": 355.12070451787986
+        },
+        "x": 356.79799642330937,
+        "y": 301.0423465438341,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 356.79799642330937,
+          "cy": 285.0423465438341
+        }
+      },
+      {
+        "role": "bear",
+        "event": "hitBearCleave",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "bounds": {
+          "minX": 256.15310000000005,
+          "maxX": 509.84689999999995,
+          "minY": 297.35749999999996,
+          "maxY": 375.6825
+        },
+        "target": {
+          "x": 390.8162062214102,
+          "y": 355.12070451787986
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking1-down",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 356.79799642330937,
+        "y": 301.0423465438341,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 356.79799642330937,
+          "cy": 285.0423465438341
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking2-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "bear",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "animation": "druid_bear-attacking2-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 437.33814329588097,
+        "y": 407.21297196821934,
+        "scale": 1.5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          96,
+          96
+        ],
+        "body": {
+          "w": 96,
+          "h": 96,
+          "cx": 437.33814329588097,
+          "cy": 383.21297196821934
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking1-down",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 356.79799642330937,
+        "y": 301.0423465438341,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 356.79799642330937,
+          "cy": 285.0423465438341
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "bear",
+        "event": "hitBearCleave",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "bounds": {
+          "minX": 256.15310000000005,
+          "maxX": 509.84689999999995,
+          "minY": 297.35749999999996,
+          "maxY": 375.6825
+        },
+        "target": {
+          "x": 390.8162062214102,
+          "y": 355.12070451787986
+        }
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking2-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "bear",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "animation": "druid_bear-attacking1-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 1,
+        "x": 437.33814329588097,
+        "y": 407.21297196821934,
+        "scale": 1.5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          96,
+          96
+        ],
+        "body": {
+          "w": 96,
+          "h": 96,
+          "cx": 437.33814329588097,
+          "cy": 383.21297196821934
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 383.0355377646489,
+          "y": 464.718400075049,
+          "owner": false
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking1-down",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 1,
+        "x": 356.79799642330937,
+        "y": 301.0423465438341,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 356.79799642330937,
+          "cy": 285.0423465438341
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 388.3466450731397,
+          "y": 389.9066888317037,
+          "owner": false
+        }
+      },
+      {
+        "role": "bear",
+        "event": "hitBearCleave",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "bounds": {
+          "minX": 256.15310000000005,
+          "maxX": 509.84689999999995,
+          "minY": 297.35749999999996,
+          "maxY": 375.6825
+        },
+        "target": {
+          "x": 390.8162062214102,
+          "y": 355.12070451787986
+        }
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking2-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking1-down",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 1,
+        "x": 356.79799642330937,
+        "y": 301.0423465438341,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 356.79799642330937,
+          "cy": 285.0423465438341
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 383.0355377646489,
+          "y": 464.718400075049,
+          "owner": false
+        }
+      },
+      {
+        "role": "bear",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "animation": "druid_bear-attacking2-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 1,
+        "x": 437.33814329588097,
+        "y": 407.21297196821934,
+        "scale": 1.5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          96,
+          96
+        ],
+        "body": {
+          "w": 96,
+          "h": 96,
+          "cx": 437.33814329588097,
+          "cy": 383.21297196821934
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 388.3466450731397,
+          "y": 389.9066888317037,
+          "owner": false
+        }
+      },
+      {
+        "role": "bear",
+        "event": "hitBearCleave",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "bounds": {
+          "minX": 256.15310000000005,
+          "maxX": 509.84689999999995,
+          "minY": 297.35749999999996,
+          "maxY": 375.6825
+        },
+        "target": {
+          "x": 390.8162062214102,
+          "y": 355.12070451787986
+        }
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking1-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking1-down",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 1,
+        "x": 356.79799642330937,
+        "y": 301.0423465438341,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 356.79799642330937,
+          "cy": 285.0423465438341
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 383.0355377646489,
+          "y": 464.718400075049,
+          "owner": false
+        }
+      },
+      {
+        "role": "bear",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "animation": "druid_bear-attacking2-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 437.33814329588097,
+        "y": 407.21297196821934,
+        "scale": 1.5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          96,
+          96
+        ],
+        "body": {
+          "w": 96,
+          "h": 96,
+          "cx": 437.33814329588097,
+          "cy": 383.21297196821934
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "bear",
+        "event": "hitBearCleave",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "bounds": {
+          "minX": 256.15310000000005,
+          "maxX": 509.84689999999995,
+          "minY": 297.35749999999996,
+          "maxY": 375.6825
+        },
+        "target": {
+          "x": 390.8162062214102,
+          "y": 355.12070451787986
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking1-down",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 356.79799642330937,
+        "y": 301.0423465438341,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 356.79799642330937,
+          "cy": 285.0423465438341
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking1-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "bear",
+        "event": "returnToHuman",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "formAfter": "human",
+        "textureAfter": "helyna",
+        "frameAfter": "idle_down_0",
+        "x": 437.33814329588097,
+        "y": 407.21297196821934,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 96,
+          "h": 96,
+          "cx": 437.33814329588097,
+          "cy": 383.21297196821934
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "returnToHuman",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "formAfter": "human",
+        "textureAfter": "helyna",
+        "frameAfter": "idle_down_0",
+        "x": 356.79799642330937,
+        "y": 301.0423465438341,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 356.79799642330937,
+          "cy": 285.0423465438341
+        }
       }
     ],
-    "restored": [
-      {
-        "texture": "helyna",
-        "frame": "idle_down_0",
-        "scale": 1,
-        "animation": "druid_bear-idle-down",
-        "impact": 5,
-        "origin": [
-          0.5,
-          0.75
-        ],
-        "size": [
-          64,
-          64
-        ],
-        "body": [
-          64,
-          64
-        ],
-        "depth": 4
-      },
-      {
-        "texture": "helyna",
-        "frame": "idle_down_0",
-        "scale": 1,
-        "animation": "druid_cat-idle-down",
-        "impact": 5,
-        "origin": [
-          0.5,
-          0.75
-        ],
-        "size": [
-          64,
-          64
-        ],
-        "body": [
-          64,
-          64
-        ],
-        "depth": 1
-      }
-    ]
-  },
-  "legacy": {
-    "legacy": true,
     "state": "fighting",
     "druidism": 1,
     "animations": {
-      "before": 118,
-      "afterFirst": 118,
-      "afterCopies": 118
+      "before": 38,
+      "afterFirst": 98,
+      "afterCopies": 98
     },
-    "reusedTextures": true,
-    "frameOnSwitch": [
-      0,
-      0
-    ],
+    "reusedTextures": true
+  },
+  "legacy": {
+    "legacy": true,
     "preloaded": [
       {
         "name": "helyna",
@@ -309,7 +1665,7 @@
         "loads": [
           {
             "file": "helyna.png",
-            "durationMs": 164,
+            "durationMs": 9,
             "decodedBodySize": 262710
           }
         ]
@@ -325,7 +1681,7 @@
         "loads": [
           {
             "file": "druid_bear.png",
-            "durationMs": 179,
+            "durationMs": 8,
             "decodedBodySize": 224053
           }
         ]
@@ -341,178 +1697,1470 @@
         "loads": [
           {
             "file": "druid_cat.png",
-            "durationMs": 147,
+            "durationMs": 12,
             "decodedBodySize": 220178
           }
         ]
       }
     ],
-    "base": [
-      {
+    "final": {
+      "human": {
+        "form": "human",
         "texture": "helyna",
-        "frame": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
         "scale": 1,
-        "animation": "helyna-idle-down",
-        "impact": 5,
         "origin": [
           0.5,
           0.75
         ],
-        "size": [
+        "frameSize": [
           64,
           64
         ],
-        "body": [
+        "display": [
           64,
           64
         ],
-        "depth": 4
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        }
       },
-      {
+      "bear": {
+        "form": "human",
         "texture": "helyna",
-        "frame": 0,
+        "x": 434.99112353191987,
+        "y": 397.72677439809684,
         "scale": 1,
-        "animation": "helyna-idle-down",
-        "impact": 5,
         "origin": [
           0.5,
           0.75
         ],
-        "size": [
+        "frameSize": [
           64,
           64
         ],
-        "body": [
+        "display": [
           64,
           64
         ],
-        "depth": 4
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 434.99112353191987,
+          "cy": 381.72677439809684
+        }
       },
-      {
+      "jaguar": {
+        "form": "human",
         "texture": "helyna",
-        "frame": 0,
+        "x": 426.7539861061683,
+        "y": 316.4530161072864,
         "scale": 1,
-        "animation": "helyna-idle-down",
-        "impact": 5,
         "origin": [
           0.5,
           0.75
         ],
-        "size": [
+        "frameSize": [
           64,
           64
         ],
-        "body": [
+        "display": [
           64,
           64
         ],
-        "depth": 4
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 426.7539861061683,
+          "cy": 300.4530161072864
+        }
       }
-    ],
-    "changed": [
+    },
+    "log": [
       {
+        "role": "bear",
+        "event": "shapeshift",
+        "state": "fighting",
+        "form": "human",
         "texture": "helyna",
-        "frame": 312,
-        "scale": 1,
-        "animation": "helyna-idle-down",
-        "impact": 5,
-        "origin": [
-          0.5,
-          0.75
-        ],
-        "size": [
-          64,
-          64
-        ],
-        "body": [
-          64,
-          64
-        ],
-        "depth": 4
-      },
-      {
-        "texture": "druid_bear",
-        "frame": 312,
+        "formAfter": "bear",
+        "frameAfter": 0,
+        "x": 453.47999999999996,
+        "y": 535.96,
         "scale": 1.5,
-        "animation": "druid_bear-idle-down",
-        "impact": 5,
         "origin": [
           0.5,
           0.75
         ],
-        "size": [
+        "frameSize": [
           64,
           64
         ],
-        "body": [
-          64,
-          64
+        "display": [
+          96,
+          96
         ],
-        "depth": 4
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 560,
+          "cy": 504
+        }
       },
       {
-        "texture": "druid_cat",
-        "frame": 312,
+        "role": "jaguar",
+        "event": "shapeshift",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "formAfter": "cat",
+        "frameAfter": 0,
+        "x": 312.52,
+        "y": 535.96,
         "scale": 1,
-        "animation": "druid_cat-idle-down",
-        "impact": 5,
         "origin": [
           0.5,
           0.75
         ],
-        "size": [
+        "frameSize": [
           64,
           64
         ],
-        "body": [
+        "display": [
           64,
           64
         ],
-        "depth": 4
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 640,
+          "cy": 544
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "drawRakeBite",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "target": {
+          "x": 383,
+          "y": 343.1866666666665
+        },
+        "x": 439.78571680220887,
+        "y": 319.2316051987697,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 439.78571680220887,
+          "cy": 303.2316051987697
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking1-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 439.78571680220887,
+        "y": 319.2316051987697,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 439.78571680220887,
+          "cy": 303.2316051987697
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking2-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking1-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 426.7539861061683,
+        "y": 316.4530161072864,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 426.7539861061683,
+          "cy": 300.4530161072864
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking2-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "bear",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "animation": "druid_bear-attacking2-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 434.99112353191987,
+        "y": 397.72677439809684,
+        "scale": 1.5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          96,
+          96
+        ],
+        "body": {
+          "w": 96,
+          "h": 96,
+          "cx": 434.99112353191987,
+          "cy": 373.72677439809684
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "jaguar",
+        "event": "drawRakeBite",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "target": {
+          "x": 379.767581378399,
+          "y": 355.1475157784363
+        },
+        "x": 426.7539861061683,
+        "y": 316.4530161072864,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 426.7539861061683,
+          "cy": 300.4530161072864
+        }
+      },
+      {
+        "role": "bear",
+        "event": "hitBearCleave",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "bounds": {
+          "minX": 341.9625,
+          "maxX": 424.0375,
+          "minY": 216.41809999999998,
+          "maxY": 456.6219
+        },
+        "target": {
+          "x": 379.767581378399,
+          "y": 355.1475157784363
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking1-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 426.7539861061683,
+        "y": 316.4530161072864,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 426.7539861061683,
+          "cy": 300.4530161072864
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking2-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "bear",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "animation": "druid_bear-attacking2-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 434.99112353191987,
+        "y": 397.72677439809684,
+        "scale": 1.5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          96,
+          96
+        ],
+        "body": {
+          "w": 96,
+          "h": 96,
+          "cx": 434.99112353191987,
+          "cy": 373.72677439809684
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "bear",
+        "event": "hitBearCleave",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "bounds": {
+          "minX": 341.9625,
+          "maxX": 424.0375,
+          "minY": 216.41809999999998,
+          "maxY": 456.6219
+        },
+        "target": {
+          "x": 379.767581378399,
+          "y": 355.1475157784363
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking2-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 426.7539861061683,
+        "y": 316.4530161072864,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 426.7539861061683,
+          "cy": 300.4530161072864
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking1-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking1-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 1,
+        "x": 426.7539861061683,
+        "y": 316.4530161072864,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 426.7539861061683,
+          "cy": 300.4530161072864
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 379.4148559458396,
+          "y": 397.8889056975853,
+          "owner": false
+        }
+      },
+      {
+        "role": "bear",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "animation": "druid_bear-attacking1-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 434.99112353191987,
+        "y": 397.72677439809684,
+        "scale": 1.5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          96,
+          96
+        ],
+        "body": {
+          "w": 96,
+          "h": 96,
+          "cx": 434.99112353191987,
+          "cy": 373.72677439809684
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "bear",
+        "event": "hitBearCleave",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "bounds": {
+          "minX": 341.9625,
+          "maxX": 424.0375,
+          "minY": 216.41809999999998,
+          "maxY": 456.6219
+        },
+        "target": {
+          "x": 379.767581378399,
+          "y": 355.1475157784363
+        }
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking1-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking2-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 1,
+        "x": 426.7539861061683,
+        "y": 316.4530161072864,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 426.7539861061683,
+          "cy": 300.4530161072864
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 379.1397803319884,
+          "y": 431.2211040126946,
+          "owner": false
+        }
+      },
+      {
+        "role": "bear",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "animation": "druid_bear-attacking1-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 434.99112353191987,
+        "y": 397.72677439809684,
+        "scale": 1.5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          96,
+          96
+        ],
+        "body": {
+          "w": 96,
+          "h": 96,
+          "cx": 434.99112353191987,
+          "cy": 373.72677439809684
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "bear",
+        "event": "hitBearCleave",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "bounds": {
+          "minX": 341.9625,
+          "maxX": 424.0375,
+          "minY": 216.41809999999998,
+          "maxY": 456.6219
+        },
+        "target": {
+          "x": 379.767581378399,
+          "y": 355.1475157784363
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "drawRakeBite",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "target": {
+          "x": 379.767581378399,
+          "y": 355.1475157784363
+        },
+        "x": 426.7539861061683,
+        "y": 316.4530161072864,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 426.7539861061683,
+          "cy": 300.4530161072864
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking2-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 426.7539861061683,
+        "y": 316.4530161072864,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 426.7539861061683,
+          "cy": 300.4530161072864
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking2-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "bear",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "animation": "druid_bear-attacking2-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 434.99112353191987,
+        "y": 397.72677439809684,
+        "scale": 1.5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          96,
+          96
+        ],
+        "body": {
+          "w": 96,
+          "h": 96,
+          "cx": 434.99112353191987,
+          "cy": 373.72677439809684
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "bear",
+        "event": "hitBearCleave",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "bounds": {
+          "minX": 341.9625,
+          "maxX": 424.0375,
+          "minY": 216.41809999999998,
+          "maxY": 456.6219
+        },
+        "target": {
+          "x": 379.767581378399,
+          "y": 355.1475157784363
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking1-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 426.7539861061683,
+        "y": 316.4530161072864,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 426.7539861061683,
+          "cy": 300.4530161072864
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking1-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "bear",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "animation": "druid_bear-attacking2-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 434.99112353191987,
+        "y": 397.72677439809684,
+        "scale": 1.5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          96,
+          96
+        ],
+        "body": {
+          "w": 96,
+          "h": 96,
+          "cx": 434.99112353191987,
+          "cy": 373.72677439809684
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "bear",
+        "event": "hitBearCleave",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "bounds": {
+          "minX": 341.9625,
+          "maxX": 424.0375,
+          "minY": 216.41809999999998,
+          "maxY": 456.6219
+        },
+        "target": {
+          "x": 379.767581378399,
+          "y": 355.1475157784363
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking2-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 426.7539861061683,
+        "y": 316.4530161072864,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 426.7539861061683,
+          "cy": 300.4530161072864
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking1-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking1-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 426.7539861061683,
+        "y": 316.4530161072864,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 426.7539861061683,
+          "cy": 300.4530161072864
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "bear",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "animation": "druid_bear-attacking2-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 434.99112353191987,
+        "y": 397.72677439809684,
+        "scale": 1.5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          96,
+          96
+        ],
+        "body": {
+          "w": 96,
+          "h": 96,
+          "cx": 434.99112353191987,
+          "cy": 373.72677439809684
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "bear",
+        "event": "hitBearCleave",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "bounds": {
+          "minX": 341.9625,
+          "maxX": 424.0375,
+          "minY": 216.41809999999998,
+          "maxY": 456.6219
+        },
+        "target": {
+          "x": 379.767581378399,
+          "y": 355.1475157784363
+        }
+      },
+      {
+        "role": "human",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "human",
+        "texture": "helyna",
+        "animation": "helyna-attacking1-up",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 378.31455349043483,
+        "y": 531.2176989580225,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 378.31455349043483,
+          "cy": 515.2176989580225
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 378.31455349043483,
+          "y": 531.2176989580225,
+          "owner": true
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking2-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 1,
+        "x": 426.7539861061683,
+        "y": 316.4530161072864,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 426.7539861061683,
+          "cy": 300.4530161072864
+        },
+        "projectilesAfter": 1,
+        "arrow": {
+          "x": 379.0022425250628,
+          "y": 447.8872031702493,
+          "owner": false
+        }
+      },
+      {
+        "role": "bear",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "animation": "druid_bear-attacking1-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 434.99112353191987,
+        "y": 397.72677439809684,
+        "scale": 1.5,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          96,
+          96
+        ],
+        "body": {
+          "w": 96,
+          "h": 96,
+          "cx": 434.99112353191987,
+          "cy": 373.72677439809684
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "bear",
+        "event": "hitBearCleave",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "bounds": {
+          "minX": 341.9625,
+          "maxX": 424.0375,
+          "minY": 216.41809999999998,
+          "maxY": 456.6219
+        },
+        "target": {
+          "x": 379.767581378399,
+          "y": 355.1475157784363
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "landAttack",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "animation": "druid_cat-attacking1-left",
+        "frame": 5,
+        "impact": 5,
+        "projectiles": 0,
+        "x": 426.7539861061683,
+        "y": 316.4530161072864,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 426.7539861061683,
+          "cy": 300.4530161072864
+        },
+        "projectilesAfter": 0
+      },
+      {
+        "role": "bear",
+        "event": "returnToHuman",
+        "state": "fighting",
+        "form": "bear",
+        "texture": "druid_bear",
+        "formAfter": "human",
+        "textureAfter": "helyna",
+        "frameAfter": 0,
+        "x": 434.99112353191987,
+        "y": 397.72677439809684,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 96,
+          "h": 96,
+          "cx": 434.99112353191987,
+          "cy": 373.72677439809684
+        }
+      },
+      {
+        "role": "jaguar",
+        "event": "returnToHuman",
+        "state": "fighting",
+        "form": "cat",
+        "texture": "druid_cat",
+        "formAfter": "human",
+        "textureAfter": "helyna",
+        "frameAfter": 0,
+        "x": 426.7539861061683,
+        "y": 316.4530161072864,
+        "scale": 1,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "frameSize": [
+          64,
+          64
+        ],
+        "display": [
+          64,
+          64
+        ],
+        "body": {
+          "w": 64,
+          "h": 64,
+          "cx": 426.7539861061683,
+          "cy": 300.4530161072864
+        }
       }
     ],
-    "restored": [
-      {
-        "texture": "helyna",
-        "frame": 0,
-        "scale": 1,
-        "animation": "druid_bear-idle-down",
-        "impact": 5,
-        "origin": [
-          0.5,
-          0.75
-        ],
-        "size": [
-          64,
-          64
-        ],
-        "body": [
-          64,
-          64
-        ],
-        "depth": 4
-      },
-      {
-        "texture": "helyna",
-        "frame": 0,
-        "scale": 1,
-        "animation": "druid_cat-idle-down",
-        "impact": 5,
-        "origin": [
-          0.5,
-          0.75
-        ],
-        "size": [
-          64,
-          64
-        ],
-        "body": [
-          64,
-          64
-        ],
-        "depth": 1
-      }
-    ]
+    "state": "fighting",
+    "druidism": 1,
+    "animations": {
+      "before": 118,
+      "afterFirst": 118,
+      "afterCopies": 118
+    },
+    "reusedTextures": true
   },
   "failures": []
 }

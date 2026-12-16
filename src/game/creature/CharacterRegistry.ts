@@ -47,7 +47,8 @@ import { Edno } from "./classes/Edno"
 import type { CreatureVisualDefinition } from "./visual/CreatureVisualDefinition"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./visual/SpritesheetCreatureVisualDefinition"
-import { migratedCreatureVisual } from "./visual/migratedCreatureVisual"
+import { migratedCreatureVisual, shapeshiftCharacterVisual } from "./visual/migratedCreatureVisual"
+import { HELYNA_FORM_TEXTURES } from "./classes/HelynaForms"
 
 // Create a character registry
 export class CharacterRegistry {
@@ -121,7 +122,7 @@ CharacterRegistry.register("lizwan", Lizwan)
 CharacterRegistry.register("zairon", Necromancer)
 CharacterRegistry.register("grok", Barbarian)
 CharacterRegistry.register("statikk", Statikk)
-CharacterRegistry.register("helyna", Helyna, migratedCreatureVisual("helyna"))
+CharacterRegistry.register("helyna", Helyna, shapeshiftCharacterVisual("helyna", HELYNA_FORM_TEXTURES))
 CharacterRegistry.register("arthas", Arthas)
 CharacterRegistry.register("vania", Vania)
 CharacterRegistry.register("banguela", Banguela)

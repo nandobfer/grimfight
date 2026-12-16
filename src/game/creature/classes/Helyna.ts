@@ -560,7 +560,7 @@ ${human}`
         else this.setTexture(textureKey, visual?.initialFrame)
     }
 
-    /** The form textures (`druid_bear`, `druid_cat`) and their animations come from her registered visual. */
+    /** The form textures (`HELYNA_FORM_TEXTURES`) and their animations come from her registered visual. */
     override getAnimationTextureName(): string {
         return this.druidForm === "human" ? this.name : `druid_${this.druidForm}`
     }

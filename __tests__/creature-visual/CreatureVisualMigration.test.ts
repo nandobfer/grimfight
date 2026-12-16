@@ -99,7 +99,7 @@ describe("creature visual migration list", () => {
 
     it("registers Helyna and her forms through one visual definition", () => {
         const source = (file: string) => readFileSync(join(process.cwd(), `src/game/${file}`), "utf8")
-        expect(source("creature/CharacterRegistry.ts")).toContain('register("helyna", Helyna, migratedCreatureVisual("helyna"))')
+        expect(source("creature/CharacterRegistry.ts")).toContain('register("helyna", Helyna, shapeshiftCharacterVisual("helyna", HELYNA_FORM_TEXTURES))')
         expect(source("creature/classes/Helyna.ts")).not.toMatch(/override extractAnimationsFromSpritesheet/)
         expect(source("scenes/Preloader.ts")).not.toMatch(/druid_(bear|cat)/)
     })
