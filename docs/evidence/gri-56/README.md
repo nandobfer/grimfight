@@ -48,7 +48,20 @@ A tolerância é de dois passos do relógio medido, porque cada evento só acont
 
 O cleave é medido no relógio dos tweens porque o `TweenManager` do Phaser avança por `Date.now()` (com `maxLag`/`lagSkip`), e não pelo delta limitado do laço. Com o host carregado (cerca de 1,7 quadro por segundo), o corte chegava entre 33 e 100 ms de combate depois do impacto, contra cerca de 175 ms esperados. No relógio dos tweens, o intervalo bate. Esse descompasso é do motor e já existe na `main`, porque o corte é o mesmo do Fandral e esta tarefa não o alterou. A 60 quadros por segundo os dois relógios coincidem.
 
-**Física na troca.** Depois de cada `shapeshift` e `returnToHuman`, o roteiro amostra o corpo no primeiro passo de física, depois que o pós-update do mundo sincroniza o sprite (eventos `shapeshift:step` e `returnToHuman:step`). O corpo tem de ter o tamanho do quadro desenhado na escala nova e ficar centrado nele. Tamanho, deslocamento e escala no ataque e nesses passos, por forma, são idênticos entre atlas e LPC.
+**Física na troca.** Depois de cada `shapeshift` e `returnToHuman`, o roteiro lê o corpo duas vezes:
+
+- **`*:step`, dentro do primeiro passo de física** (evento `worldstep`): já depois da integração e da separação dos colliders desse passo, mas antes de o sprite acompanhar o corpo. Um quadro a 2× pode ter mais de um passo (`stepsLastFrame` fica no relatório), por isso esta leitura não espera o fim do quadro. O roteiro confere o ponto de partida do passo, o `prevFrame` que o Arcade copiou do sprite, e não a posição final. Assim o deslocamento ainda não aplicado ao sprite não conta. O corpo tem de ter começado o passo com o tamanho do quadro na escala nova (96 px no urso a 1,5×) e centrado nele.
+- **`*:sync`, depois do pós-update do mundo:** verificação separada de que o sprite seguiu o corpo e continua centrado nele.
+
+Tamanho, deslocamento e escala no ataque, no início do primeiro passo e depois da sincronização, por forma, são idênticos entre atlas e LPC.
+
+Na execução registrada, nos dois visuais:
+
+- o urso começou o primeiro passo com 96 px, centrado no quadro;
+- a onça e as voltas à humana começaram com 64 px, também centradas;
+- no passo da onça, o corpo já tinha andado cerca de 1 px na horizontal e 3 px na vertical, e o sprite só acompanhou na sincronização.
+
+Nesses quadros houve um passo por quadro (`stepsLastFrame` = 1), porque o Phaser limita o delta quando o laço está lento. A leitura dentro do passo continua valendo quando o quadro tem vários passos.
 
 As páginas e definições de animação das três formas são compartilhadas entre as cópias.
 

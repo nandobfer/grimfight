@@ -157,9 +157,15 @@ async function combat(legacy) {
         }
         // The Arcade body after the first physics step that follows a form change, once the world's
         // post-update has synced the sprite to it (mid-step the body is ahead by its velocity).
-        const afterNextStep = (role, unit, event) => scene.physics.world.once("worldstep", () => scene.events.once("postupdate", () => {
-            log.push({ role, event: `${event}:step`, t: clock.nowMs, dt: clock.frameDeltaMs, form: unit.druidForm, texture: unit.texture.key, ...body(unit) })
-        }))
+        const afterNextStep = (role, unit, event) => scene.physics.world.once("worldstep", () => {
+            const sample = body(unit)
+            sample.body.prevFrameX = unit.body.prevFrame.x
+            sample.body.prevFrameY = unit.body.prevFrame.y
+            log.push({ role, event: `${event}:step`, t: clock.nowMs, dt: clock.frameDeltaMs, stepsLastFrame: scene.physics.world.stepsLastFrame, form: unit.druidForm, texture: unit.texture.key, ...sample })
+            scene.events.once("postupdate", () => {
+                log.push({ role, event: `${event}:sync`, t: clock.nowMs, dt: clock.frameDeltaMs, form: unit.druidForm, texture: unit.texture.key, ...body(unit) })
+            })
+        })
         for (const [role, unit] of Object.entries(units)) {
             unit.getPlacement = () => placements[role]
             wrap(role, unit, "startAttack", {
@@ -348,26 +354,44 @@ async function combat(legacy) {
     const late = report.timingChecks.filter(({ ok }) => !ok)
     assert.deepEqual(late, [], `events off their expected time: ${JSON.stringify(late)}`)
 
-    // The first physics step after each form change: the body follows the new frame and scale at once.
+    // The first physics step after each form change, read inside that step (`worldstep`, after its
+    // integration and its collider separation, before the sprite follows the body). The body must
+    // have started that step on the new frame and scale: `prevFrame` is where Arcade took it from
+    // the sprite, and `position - prevFrame` is the movement not yet applied to the sprite.
+    const changes = report.log.filter((entry) => entry.event === "shapeshift" || entry.event === "returnToHuman").length
+    const displayCenter = (entry) => ({ x: entry.x + (0.5 - entry.origin[0]) * entry.display[0], y: entry.y + (0.5 - entry.origin[1]) * entry.display[1] })
     const steps = report.log.filter((entry) => entry.event.endsWith(":step"))
-    assert.equal(steps.length, report.log.filter((entry) => entry.event === "shapeshift" || entry.event === "returnToHuman").length)
+    assert.equal(steps.length, changes)
     for (const step of steps) {
-        const center = { x: step.x + (0.5 - step.origin[0]) * step.display[0], y: step.y + (0.5 - step.origin[1]) * step.display[1] }
-        assert(Math.abs(step.body.cx - center.x) <= 1 && Math.abs(step.body.cy - center.y) <= 1, `${step.role} ${step.event}: body off its frame ${JSON.stringify(step)}`)
-        assert.deepEqual([step.body.w, step.body.h], step.display, `${step.role} ${step.event}: body not resized with the form`)
+        const center = displayCenter(step)
+        const start = { x: step.body.prevFrameX + step.body.w / 2, y: step.body.prevFrameY + step.body.h / 2 }
+        assert(Math.abs(start.x - center.x) <= 1 && Math.abs(start.y - center.y) <= 1, `${step.role} ${step.event}: body started the step off its frame ${JSON.stringify(step)}`)
+        assert.deepEqual([step.body.w, step.body.h], step.display, `${step.role} ${step.event}: body not resized with the form in its first step`)
+    }
+    // Visual sync, separately: after the world's post-update the sprite has followed the body.
+    const syncs = report.log.filter((entry) => entry.event.endsWith(":sync"))
+    assert.equal(syncs.length, changes)
+    for (const sync of syncs) {
+        const center = displayCenter(sync)
+        assert(Math.abs(sync.body.cx - center.x) <= 1 && Math.abs(sync.body.cy - center.y) <= 1, `${sync.role} ${sync.event}: sprite not synced to its body ${JSON.stringify(sync)}`)
+        assert.deepEqual([sync.body.w, sync.body.h], sync.display)
     }
     return report
 }
 
 /**
- * Per form, the Arcade body relative to the sprite (on attacks and on the first physics step after
- * each form change), which both visuals must share.
+ * Per form, the Arcade body relative to the sprite, which both visuals must share: on attacks, at
+ * the start of the first physics step after each form change (from `prevFrame`, so the step's own
+ * movement does not count) and after the sync that follows it.
  */
 function bodyGeometry(report) {
     const geometry = {}
-    for (const entry of report.log.filter((other) => other.event === "landAttack" || other.event.endsWith(":step"))) {
+    for (const entry of report.log.filter((other) => other.event === "landAttack" || other.event.endsWith(":step") || other.event.endsWith(":sync"))) {
         const key = entry.event === "landAttack" ? `attack:${entry.form}` : `${entry.role}:${entry.event}`
-        geometry[key] ??= { size: [entry.body.w, entry.body.h], offset: [Math.round(entry.body.cx - entry.x), Math.round(entry.body.cy - entry.y)], display: entry.display, scale: entry.scale }
+        const center = entry.event.endsWith(":step")
+            ? { x: entry.body.prevFrameX + entry.body.w / 2, y: entry.body.prevFrameY + entry.body.h / 2 }
+            : { x: entry.body.cx, y: entry.body.cy }
+        geometry[key] ??= { size: [entry.body.w, entry.body.h], offset: [Math.round(center.x - entry.x), Math.round(center.y - entry.y)], display: entry.display, scale: entry.scale }
     }
     return geometry
 }
