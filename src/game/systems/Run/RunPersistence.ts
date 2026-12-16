@@ -114,6 +114,16 @@ export class RunPersistence {
         }
     }
 
+    /**
+     * Drops the writes kept in memory for a state that is being replaced by the saved run (scene
+     * (re)load): their producers read objects of the run that is discarded. Only the durable
+     * journal is recovered from storage.
+     */
+    discardPending(): void {
+        this.unsaved = new Map()
+        if (this.depth === 0) this.queued.clear()
+    }
+
     /** Finishes a commit whose key writes were interrupted (called before loading the run). */
     recover(): void {
         if (areRunStorageWritesSuspended()) return

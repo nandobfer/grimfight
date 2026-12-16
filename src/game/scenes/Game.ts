@@ -1276,7 +1276,9 @@ export class Game extends Scene {
      * order (bench, store, progress, board) is the order the random offers always used.
      */
     loadRun() {
-        // a commit interrupted by a failed write is completed before anything is read
+        // the run is rebuilt from storage: writes kept in memory for the replaced run are dropped,
+        // and a commit interrupted by a failed write is completed before anything is read
+        this.runPersistence.discardPending()
         this.runPersistence.recover()
         this.runPersistence.batch(() => {
             this.runPersistence.hydrate(() => {

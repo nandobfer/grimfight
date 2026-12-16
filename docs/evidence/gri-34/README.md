@@ -56,6 +56,14 @@ A fixture sintética fica em `__tests__/fixtures/saves/v1.13.2/` e segue os form
 
 Mutação: sem retenção, sem filtro do histórico e sem preservar o histórico pendente, os casos acima ficam vermelhos.
 
+## Revisão, rodada 3 (achado F10)
+
+| Achado | Correção | Teste |
+| --- | --- | --- |
+| F10 · reinício da cena grava parte de compra descartada | `loadRun` chama `RunPersistence.discardPending` antes de `recover`: gravações retidas da run substituída são descartadas e só o journal durável é recuperado. | `RunPersistence.test.ts` › *drops the writes kept for a replaced state…*; `RunSceneFlows.test.ts` › *a scene restart drops the unsaved purchase…* (compra com journal cheio, reinício da mesma instância, save só de progresso, recarga) |
+
+Mutação: sem a chamada a `discardPending` em `loadRun`, o caso de cena fica vermelho.
+
 ## Prova por mutação
 
 Cada guarda foi removida, o caso rodou isolado, ficou vermelho e a guarda foi restaurada:

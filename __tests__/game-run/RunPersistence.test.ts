@@ -144,6 +144,24 @@ describe("RunPersistence", () => {
         expect(persistence.hasUnsavedChanges).toBe(false)
     })
 
+    it("drops the writes kept for a replaced state, keeping the durable journal", () => {
+        const { data, storage } = recordingStorage({ progress: "saved progress" })
+        let journalFull = true
+        const failing = { ...storage, setItem: (key: string, value: string) => (journalFull && key === RUN_JOURNAL_KEY ? quota() : storage.setItem(key, value)) }
+        const persistence = new RunPersistence(() => failing)
+        persistence.batch(() => {
+            persistence.request("bench", () => "replaced bench")
+            persistence.request("progress", () => "replaced progress")
+        })
+
+        persistence.discardPending()
+        journalFull = false
+        persistence.request("progress", () => "reloaded progress")
+
+        expect(persistence.hasUnsavedChanges).toBe(false)
+        expect(Object.fromEntries(data)).toEqual({ progress: "reloaded progress" })
+    })
+
     it("reads only the valid entries of the history", () => {
         const valid = { floor: 3, finishedAt: 1, comp: [], augments: [] }
         const { persistence } = recordingStorage({ [GAME_RECORDS_KEY]: JSON.stringify([valid, null, 4, [], { ...valid, floor: 5, runId: "run-a" }]) })

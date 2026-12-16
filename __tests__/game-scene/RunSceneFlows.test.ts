@@ -961,6 +961,35 @@ describe("a failed write never leaves a half-saved run", () => {
         expect(runState(reload().game)).toEqual(after)
     })
 
+    it("a scene restart drops the unsaved purchase, so a later progress save can't write part of it", () => {
+        loadFixtureSave()
+        const { game } = createScene()
+        game.loadRun()
+        const before = JSON.parse(JSON.stringify(runState(game)))
+        const offer = game.playerTeam.store.items.find((item) => !item.sold)!
+        failingKeys.add(RUN_JOURNAL_KEY)
+        expect(game.playerTeam.store.buy(offer)).toBe(true)
+        const replacedTeam = game.playerTeam
+
+        // the same scene instance restarts (e.g. after a soak): runtime state reset as Game.create does,
+        // a new team and the run reloaded from storage
+        ;(game as unknown as { resetRuntimeRunState(): void }).resetRuntimeRunState()
+        game.enemyTeam.augments.clear()
+        const team = new PlayerTeam(game, true)
+        Object.assign(team, { damageChart: { reset: vi.fn(), flush: vi.fn(), dispose: vi.fn() } })
+        game.playerTeam = team
+        game.loadRun()
+        expect(game.runPersistence.hasUnsavedChanges).toBe(false)
+        expect(JSON.parse(JSON.stringify(runState(game)))).toEqual(before)
+
+        // with room again, a save of the progress alone writes only the reloaded run
+        failingKeys.clear()
+        game.saveProgress()
+
+        expect(replacedTeam).not.toBe(game.playerTeam)
+        expect(runState(reload().game)).toEqual(before)
+    })
+
     it("the last defeat with an invalid entry in the history records the run and starts the new one", () => {
         loadFixtureSave()
         const progress = JSON.parse(fixture("progress"))
