@@ -1,8 +1,10 @@
 /**
  * Frank skin, rig and clips (GRI-60): the first playable character to replace a legacy LPC sheet.
  * Keeps the identity of frank.png (pale yellow-green stitched skin, a tall flat-topped head with a
- * black crop of hair, iron bolts on both sides of the neck, ice-blue eyes, bare muscled torso and a
- * dark green contour) on a broad build: wide shoulders, heavy arms and a big head.
+ * black crop of hair, iron bolts on both sides of the neck, ice-blue eyes and a
+ * dark green contour) on a broad build: wide shoulders, heavy arms and a big head. He wears torn,
+ * bloody morgue clothes (a pale linen shirt ripped open at the chest, ragged short sleeves, dark
+ * trousers torn off at mid-shin), drawn inside the body parts so every clip shows the same outfit.
  *
  * Movement contrast with the zombie: upright and stiff instead of hunched, a heavy stomping gait
  * with locked knees, and two short brawler strikes (a reaching grab and a hook from the other fist)
@@ -323,6 +325,11 @@ export const FRANK_SKIN: SkinDef = {
         bolt: "#4b444c",
         eye: "#57cee4",
         spark: "#a5f3fc",
+        shirt: "#bfc3ad",
+        pants: "#323a4b",
+        belt: "#8a7a5a",
+        blood: "#5a1a1e",
+        bloodFresh: "#8e2a2a",
     },
     clips: FRANK_CLIPS,
     // First idle pose (front). The broad shoulders reach the bottom corners of the default crop.

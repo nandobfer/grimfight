@@ -36,6 +36,7 @@ import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedC
 import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCreatureScene } from "../support/creatureWorld"
 import { FRANK_POSES, FRANK_SKIN } from "../../assets-src/creatures/frank/frank.skin"
+import { extractSvgContent } from "../../scripts/creature-rig/compose"
 
 void Game
 
@@ -70,7 +71,57 @@ describe("Frank's attack contract (GRI-60)", () => {
     })
 })
 
+/** The art of one part: its group plus every `<use>` target it pulls in, as the exporter composes it. */
+function partArt(defs: string, id: string, seen = new Set<string>()): string {
+    if (seen.has(id)) return ""
+    seen.add(id)
+    const start = defs.search(new RegExp(`<g id="${id}"[\\s>]`))
+    if (start < 0) return ""
+    let depth = 0
+    const tag = /<(\/?)g[\s>]/g
+    tag.lastIndex = start
+    let end = defs.length
+    for (let match = tag.exec(defs); match; match = tag.exec(defs)) {
+        depth += match[1] ? -1 : 1
+        if (depth === 0) {
+            end = match.index + match[0].length
+            break
+        }
+    }
+    const group = defs.slice(start, end)
+    const used = [...group.matchAll(/href="#([^"]+)"/g)].map((match) => partArt(defs, match[1], seen))
+    return [group, ...used].join("\n")
+}
+
 describe("Frank's rig skin", () => {
+    it("wears torn, bloody clothes in every view, on every part every clip draws", () => {
+        const dir = join(process.cwd(), "assets-src/creatures/frank")
+        const defs = FRANK_SKIN.sources.map((source) => extractSvgContent(readFileSync(join(dir, source), "utf8"))).join("\n")
+        const kit: Record<string, RegExp> = {
+            torso: /#fr-shirt\b/,
+            upperArmL: /#fr-shirt(-far)?\b/,
+            upperArmR: /#fr-shirt(-far)?\b/,
+            pelvis: /#fr-pants\b/,
+            thighL: /#fr-pants(-far)?\b/,
+            thighR: /#fr-pants(-far)?\b/,
+            shinL: /#fr-pants(-far)?\b/,
+            shinR: /#fr-pants(-far)?\b/,
+        }
+        for (const view of ["front", "back", "side"] as const) {
+            const drawn = new Set(FRANK_SKIN.drawOrder[view])
+            for (const [bone, cloth] of Object.entries(kit)) {
+                const parts = FRANK_SKIN.parts.filter((part) => part.view === view && part.bone === bone)
+                expect(parts.length, `${view} ${bone}`).toBeGreaterThan(0)
+                for (const part of parts) {
+                    expect(drawn.has(part.id), `${part.id} is drawn`).toBe(true)
+                    expect(partArt(defs, part.id), `${part.id} is clothed`).toMatch(cloth)
+                }
+            }
+            const torso = FRANK_SKIN.parts.find((part) => part.view === view && part.bone === "torso")!
+            expect(partArt(defs, torso.id), `${torso.id} is bloodied`).toMatch(/#fr-blood\b/)
+        }
+    })
+
     it("exports his portrait from the first idle pose in the front view", () => {
         const firstIdle = FRANK_SKIN.clips.find((clip) => clip.action === "idle")!.frames[0].pose
         expect(FRANK_SKIN.portrait?.pose ?? firstIdle).toBe(firstIdle)

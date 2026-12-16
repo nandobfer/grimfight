@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-16T21:41:35.763Z",
+  "checkedAt": "2026-12-16T23:56:45.073Z",
   "browser": "chromium 159.0.8154.6",
   "atlas": {
     "hud": [
@@ -57,27 +57,27 @@
     ],
     "history": [
       {
-        "src": "assets/portraits/lucio.webp",
+        "src": "assets/portraits/dracula.webp",
         "size": 40,
         "loaded": true
       },
       {
-        "src": "assets/portraits/chichi.webp",
+        "src": "assets/portraits/vania.webp",
         "size": 40,
         "loaded": true
       },
       {
-        "src": "assets/portraits/arthas.webp",
+        "src": "assets/portraits/vania.webp",
         "size": 40,
         "loaded": true
       },
       {
-        "src": "assets/portraits/melo.webp",
+        "src": "assets/portraits/clover.webp",
         "size": 40,
         "loaded": true
       },
       {
-        "src": "assets/portraits/saulo.webp",
+        "src": "assets/portraits/grok.webp",
         "size": 40,
         "loaded": true
       },
@@ -154,27 +154,27 @@
     ],
     "history": [
       {
-        "src": "assets/portraits/lucio.webp",
+        "src": "assets/portraits/dracula.webp",
         "size": 40,
         "loaded": true
       },
       {
-        "src": "assets/portraits/chichi.webp",
+        "src": "assets/portraits/vania.webp",
         "size": 40,
         "loaded": true
       },
       {
-        "src": "assets/portraits/arthas.webp",
+        "src": "assets/portraits/vania.webp",
         "size": 40,
         "loaded": true
       },
       {
-        "src": "assets/portraits/melo.webp",
+        "src": "assets/portraits/clover.webp",
         "size": 40,
         "loaded": true
       },
       {
-        "src": "assets/portraits/saulo.webp",
+        "src": "assets/portraits/grok.webp",
         "size": 40,
         "loaded": true
       },
@@ -248,27 +248,27 @@
     }
   ],
   "requested": {
-    "portraits/arthas.webp": 200,
-    "portraits/chichi.webp": 200,
-    "portraits/clover.webp": 200,
-    "portraits/edno.webp": 200,
+    "portraits/chichi.webp": 304,
+    "portraits/clover.webp": 304,
+    "portraits/dracula.webp": 304,
+    "portraits/edno.webp": 304,
+    "portraits/fandral.webp": 304,
     "portraits/frank-rig.webp": 200,
     "portraits/frank.webp": 200,
-    "portraits/grok.webp": 200,
-    "portraits/iago-rig.webp": 200,
-    "portraits/laherce.webp": 200,
-    "portraits/lalatina.webp": 200,
-    "portraits/lucio.webp": 200,
-    "portraits/maximus.webp": 200,
-    "portraits/melo.webp": 200,
-    "portraits/mordred.webp": 200,
-    "portraits/ragnaros.webp": 200,
+    "portraits/grok.webp": 304,
+    "portraits/helyna.webp": 304,
+    "portraits/iago-rig.webp": 304,
+    "portraits/laherce.webp": 304,
+    "portraits/lalatina.webp": 304,
+    "portraits/maximus.webp": 304,
+    "portraits/mordred.webp": 304,
+    "portraits/ragnaros.webp": 304,
     "portraits/rodolfo.webp": 200,
-    "portraits/rokmora.webp": 200,
-    "portraits/saulo.webp": 200,
-    "portraits/silvia.webp": 200,
-    "portraits/vania.webp": 200,
-    "portraits/ymir.webp": 200
+    "portraits/rokmora.webp": 304,
+    "portraits/saulo.webp": 304,
+    "portraits/silvia.webp": 304,
+    "portraits/vania.webp": 304,
+    "portraits/ymir.webp": 304
   },
   "problems": []
 }

@@ -20,6 +20,8 @@ The timing the clips must keep comes from the layout of the visual they replace.
 
 A legacy LPC class that played an attack of its own (one row, under its own animation name) is moved to the standard contract before migrating: the class picks `attacking1`/`attacking2` like the others, its legacy sheet plays that row in both (with the class's impact frame per action), and the atlas brings its own two strikes landing at that row's impact moment. The row lives in a dependency-free module (Frank: `FrankAttack.ts`) read by the class, by the exporter's timing reference (`lpcAttackRowTimingReference`), by the inventory and, through `meta.legacy.attackRow`, by the preview.
 
+Clothing and other outfit details that do not move on their own (Frank's torn, bloody shirt and trousers) are drawn inside the body parts of each bone, not as extra parts. Every frame of every clip then wears the same outfit, and a test checks that each torso, pelvis, leg and upper-arm part of every view carries it.
+
 ### Migration And Reversal Of Rigged Creatures
 The creatures that play a rig atlas are listed in `RIG_ATLAS_MIGRATIONS` (`src/game/creature/visual/CreatureVisualMigration.ts`, no Phaser), each with its kind (character or monster) and legacy layout. Character and monster registries register them through `migratedCreatureVisual(name)` (or `rigAtlasVisualOrDefault(name)`, which falls back to the registry's default sheet when the entry is removed), which returns the atlas definition, or the legacy SVG or LPC definition when the player chose the legacy visual. The choice is read once, when each creature is registered. Both definitions use the creature name as texture key, and only one is registered per page load.
 

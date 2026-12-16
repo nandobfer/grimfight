@@ -19,10 +19,6 @@
     <stop offset="0.55" stop-color="#c7cf83" />
     <stop offset="1" stop-color="#7f9c6c" />
   </linearGradient>
-  <linearGradient id="fr-trunks" x1="0.2" y1="0" x2="0.8" y2="1">
-    <stop offset="0" stop-color="#8aa572" />
-    <stop offset="1" stop-color="#4a7a69" />
-  </linearGradient>
   <linearGradient id="fr-hair" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#3a1a22" />
     <stop offset="1" stop-color="#260d14" />
@@ -48,6 +44,38 @@
     <stop offset="0.88" stop-color="#a5f3fc" stop-opacity="0.5" />
     <stop offset="1" stop-color="#1e5a73" stop-opacity="0" />
   </radialGradient>
+
+  <!-- Torn morgue clothes: a dirty pale linen shirt and dark blue-grey twill trousers (unlike the zombie's brown rag and purple-grey pants). -->
+  <linearGradient id="fr-shirt" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#e4e6d6" />
+    <stop offset="0.55" stop-color="#bfc3ad" />
+    <stop offset="1" stop-color="#868c76" />
+  </linearGradient>
+  <linearGradient id="fr-shirt-far" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#a7ab96" />
+    <stop offset="1" stop-color="#676d5d" />
+  </linearGradient>
+  <linearGradient id="fr-pants" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#5e6a80" />
+    <stop offset="1" stop-color="#323a4b" />
+  </linearGradient>
+  <linearGradient id="fr-pants-far" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#465062" />
+    <stop offset="1" stop-color="#262c39" />
+  </linearGradient>
+  <!-- Dried blood splat (dark rim, fresher centre). -->
+  <g id="fr-blood">
+    <path d="M-1.8 -0.4 Q-1.6 -1.6 -0.2 -1.4 Q0.6 -2 1.6 -1.2 Q2.2 -0.2 1.4 0.8 Q0.4 1.6 -0.8 1.2 Q-2 0.8 -1.8 -0.4 Z" fill="#5a1a1e" />
+    <ellipse cx="0" cy="-0.2" rx="1" ry="0.7" fill="#8e2a2a" />
+  </g>
+  <!-- Blood running down from a splat. -->
+  <g id="fr-blood-drip">
+    <path d="M-0.5 0 L0.5 0 L0.4 2.6 Q0 3.4 -0.4 2.6 Z" fill="#5a1a1e" />
+  </g>
+  <!-- A rip in the cloth showing the dark lining. -->
+  <g id="fr-tear">
+    <path d="M-1.6 -1 L0.2 -0.4 L-0.6 0.4 L1.6 1.2 L-0.2 1 L0.2 0.2 Z" fill="#2b2a26" opacity="0.85" />
+  </g>
 
   <!-- Iron bolt, its axis on x (the head drawings place and mirror it). -->
   <g id="fr-bolt-iron">
