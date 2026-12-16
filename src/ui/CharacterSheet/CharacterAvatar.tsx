@@ -1,5 +1,6 @@
 import React from 'react'
 import {Avatar} from '@mui/material'
+import { characterPortraitPath } from '../../game/creature/visual/CreatureVisualMigration'
 
 interface CharacterAvatarProps {
     name: string
@@ -12,7 +13,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = (props) => {
     return (
         <Avatar
             variant={props.variant}
-            src={`assets/portraits/${props.name}.webp`}
+            src={`assets/${characterPortraitPath(props.name)}`}
             sx={{
                 bgcolor: props.highlight ? "info.main" : "primary.main",
                 width: props.size,
