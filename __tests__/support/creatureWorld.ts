@@ -1,6 +1,16 @@
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
 import { Game } from "../../src/game/scenes/Game"
 import { FakeAnimationManager } from "./fakeAnimationManager"
 import { permissive } from "./phaserRuntimeStub"
+
+/** JSON cache double: serves the committed creature atlases (`<name>-atlas-data`) like the Preloader would. */
+function committedAtlasJson(key: unknown): unknown {
+    const match = /^(.+)-atlas-data$/.exec(String(key))
+    if (!match) return undefined
+    const file = join(process.cwd(), "public/assets/spritesheets/characters", `${match[1]}.json`)
+    return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined
+}
 
 /**
  * A Game scene for building real creatures under the Phaser runtime stub. Tests that use it
@@ -12,6 +22,7 @@ export function createCreatureScene(overrides: Record<string, unknown> = {}) {
     const scene = permissive(Object.create(Game.prototype) as Game & Record<string, unknown>)
     Object.assign(scene, {
         anims,
+        cache: permissive({ json: permissive({ get: committedAtlasJson }) }),
         state: "idle",
         grid: permissive({ worldToCell: () => null, getBandForRow: () => null, updateCharacterCount() {} }),
         ...overrides,

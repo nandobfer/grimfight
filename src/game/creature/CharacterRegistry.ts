@@ -47,6 +47,7 @@ import { Edno } from "./classes/Edno"
 import type { CreatureVisualDefinition } from "./visual/CreatureVisualDefinition"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./visual/SpritesheetCreatureVisualDefinition"
+import { JsonAtlasCreatureVisualDefinition } from "./visual/JsonAtlasCreatureVisualDefinition"
 
 // Create a character registry
 export class CharacterRegistry {
@@ -139,7 +140,8 @@ CharacterRegistry.register("ragnaros", Ragnaros, SvgSpritesheetCreatureVisualDef
 CharacterRegistry.register("yue", Yue, SvgSpritesheetCreatureVisualDefinition.character("yue"))
 CharacterRegistry.register("jacrost", Jacrost, SvgSpritesheetCreatureVisualDefinition.character("jacrost"))
 CharacterRegistry.register("melisandre", Melisandre, SvgSpritesheetCreatureVisualDefinition.character("melisandre"))
-CharacterRegistry.register("dranho", Dranho, SvgSpritesheetCreatureVisualDefinition.character("dranho"))
+// GRI-35 (D2, 15/12/2026): Dranho plays the rig atlas from `pnpm atlas:creatures`; dranho.svg stays only for /preview.
+CharacterRegistry.register("dranho", Dranho, JsonAtlasCreatureVisualDefinition.character("dranho", "idle_down_0"))
 CharacterRegistry.register("robilton", Robilton, SvgSpritesheetCreatureVisualDefinition.character("robilton"))
 CharacterRegistry.register("silvia", Silvia, SvgSpritesheetCreatureVisualDefinition.character("silvia"))
 CharacterRegistry.register("clover", Clover, SvgSpritesheetCreatureVisualDefinition.character("clover"))

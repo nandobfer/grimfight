@@ -3,10 +3,12 @@ import { creatureAnimationKey, ensureCreatureAnimation } from "./CreatureAnimati
 import { CreatureVisualDefinition } from "./CreatureVisualDefinition"
 import {
     assertJsonAtlasAnimationFrames,
-    getJsonAtlasFrameRate,
+    getJsonAtlasClipFrameRate,
+    getJsonAtlasImpactFrames,
     parseJsonAtlasAnimationName,
 } from "./JsonAtlasAnimation"
 import type { JsonAtlasData } from "./JsonAtlasAnimation"
+import { versionRuntimeAsset } from "./runtimeAssetUrl"
 
 export interface JsonAtlasCreatureVisualConfig {
     textureKey: string
@@ -32,13 +34,17 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
         super()
         this.textureKey = config.textureKey
         this.initialFrame = config.initialFrame
-        this.texturePath = config.texturePath
-        this.atlasPath = config.atlasPath
+        this.texturePath = versionRuntimeAsset(config.texturePath)
+        this.atlasPath = versionRuntimeAsset(config.atlasPath)
         this.jsonKey = config.jsonKey ?? `${config.textureKey}-atlas-data`
         this.fallbackFrameRate = config.frameRate ?? 12
         this.repeat = config.repeat ?? -1
     }
 
+    /**
+     * `initialFrame` must name a full-size source frame (the exporter writes `idle_down_0`):
+     * the Arcade body is sized from the frame the sprite is created with.
+     */
     static character(name: string, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
         return new JsonAtlasCreatureVisualDefinition({
             textureKey: name,
@@ -59,8 +65,6 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
             throw new Error(`Atlas animation metadata not found for "${this.textureKey}"`)
         }
 
-        const frameRate = getJsonAtlasFrameRate(data, this.fallbackFrameRate)
-
         for (const [atlasAnimationName, frameNames] of Object.entries(data.animations)) {
             if (!frameNames?.length) continue
 
@@ -70,9 +74,13 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
             ensureCreatureAnimation(creature.scene.anims, {
                 key: creatureAnimationKey(creature.name, action, direction),
                 frames: frameNames.map((frame) => ({ key: this.textureKey, frame })),
-                frameRate,
+                frameRate: getJsonAtlasClipFrameRate(data, atlasAnimationName, this.fallbackFrameRate),
                 repeat: this.repeat,
             })
+        }
+
+        for (const [action, impactFrame] of getJsonAtlasImpactFrames(data)) {
+            creature.setAttackAnimationImpactFrame(action, impactFrame)
         }
     }
 }

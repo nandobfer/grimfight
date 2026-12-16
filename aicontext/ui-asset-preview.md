@@ -8,10 +8,12 @@ The React app exposes a development-oriented `/preview` route for visual inspect
 The preview page owns its URL state through browser history. Selecting an item in the sidebar updates the path to the compact route, and browser back/forward rehydrates the selected asset from the URL.
 
 ### Asset Manifest
-Previewable assets are discovered at Vite dev/build time by a virtual manifest module. The manifest scans public creature SVG spritesheets, portrait images, and FX SVG spritesheets, then exposes their public asset paths to the React preview UI. This keeps the preview list aligned with files under `public/assets` without moving visual assets into `src` or hardcoding filenames in React components.
+Previewable assets are discovered at Vite dev/build time by a virtual manifest module. The manifest scans public creature SVG spritesheets, portrait images, and FX SVG spritesheets, then exposes their public asset paths to the React preview UI. Creature files are grouped by name: a creature also gets an `atlas` entry when both `<name>.png` and `<name>.json` exist and the JSON is a creature atlas (it has `animations`); lone legacy JSON or PNG files are not atlases. This keeps the preview list aligned with files under `public/assets` without moving visual assets into `src` or hardcoding filenames in React components.
 
 ### Rendering Contract
 Creature SVG spritesheets are rendered in an isolated Phaser instance created only for the preview page. The preview loads the selected SVG as a fixed-frame spritesheet and displays every standard creature action/direction animation simultaneously in a labeled grid.
+
+Creatures with a rig atlas open in comparison mode: each action/direction cell shows the current SVG and the atlas side by side, both anchored on the creature origin. Attacks preview at attack speed 1 (as the game plays them, frame rate = frame count) and loops keep their own rate, so each pair stays in phase. React controls drive a small playback controller (no game EventBus): play/pause, previous/next frame (stepping pauses and selects the target frame by circular index), realign every pair on the first frame or on its impact frame, zoom 1x (real scale, one canvas pixel per CSS pixel, no smoothing), 2x or 4x, and guides (origin cross, feet line, 64x64 frame, atlas trim). Each sprite shows its frame counter and flags the attack impact frame. Changing the zoom rebuilds the isolated preview game; the scene unsubscribes from the controller on shutdown.
 
 Portrait previews render as a static image because portraits are already final still assets.
 
