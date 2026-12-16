@@ -10,8 +10,9 @@ import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_FRAME_SIZE, impactFraction 
 import { packingProblems } from "../../scripts/fire-atlas/pack"
 import { CREATURE_RIGS, type CreatureRigEntry } from "../../scripts/creature-rig/creatures"
 import { legacyPage } from "../../scripts/creature-rig/reference"
+import { legacyClassAttack, legacyClassAttackImpactFraction, type LegacyClassAttack } from "../../src/game/creature/visual/LegacyClassAttacks"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
-import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 
 // GRI-35/GRI-36: every rigged creature (Dranho, Iago, Zombie) against its committed PNG + JSON
 // and the timing of the legacy visual it replaced (SVG or LPC).
@@ -30,7 +31,7 @@ type CommittedAtlas = JsonAtlasData & {
         feet: { x: number; y: number }
         origin: { x: number; y: number }
         creature: string
-        legacy: { path: string; layout: "svg" | "lpc" }
+        legacy: { path: string; layout: "svg" | "lpc"; attack?: LegacyClassAttack }
     }
 }
 
@@ -72,6 +73,19 @@ it("plays every exported atlas in the game through the migration list, with the 
 
 describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s rig atlas (committed PNG + JSON)", (_name, entry) => {
     const atlas = readAtlas(entry)
+
+    it("lands both attacks at the moment of the legacy class attack, when the class played one of its own (GRI-61)", () => {
+        const attack = legacyClassAttack(entry.name)
+        expect(atlas.meta.legacy.attack).toEqual(attack)
+        if (!attack) return
+        const impacts = getJsonAtlasImpactFrames(atlas)
+        for (const action of ["attacking1", "attacking2"] as const) {
+            expect(entry.timing.impactFractions[action]).toBeCloseTo(legacyClassAttackImpactFraction(attack), 9)
+            for (const direction of directions) {
+                expect(impactFraction(impacts.get(action)!, atlas.animations[`${action}_${direction}`].length)).toBeCloseTo(legacyClassAttackImpactFraction(attack), 9)
+            }
+        }
+    })
 
     it("has the five standard actions in the four directions, all frames present", () => {
         const expected = actions.flatMap((action) => directions.map((direction) => `${action}_${direction}`)).sort()
@@ -184,7 +198,7 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
 
     it("uses less RGBA texture memory than the legacy page, as recorded in the inventory", async () => {
         const measured = entry.legacy.layout === "lpc" ? await sharp(publicFile(entry.legacy.path)).metadata() : undefined
-        const page = legacyPage(entry.legacy.layout, measured ? { width: measured.width!, height: measured.height! } : undefined)
+        const page = legacyPage(entry.legacy.layout, measured ? { width: measured.width!, height: measured.height! } : undefined, entry.legacy.attack)
         const legacyBytes = page.width * page.height * 4
         const atlasBytes = atlas.meta.size.w * atlas.meta.size.h * 4
         expect(atlasBytes).toBeLessThan(legacyBytes)
@@ -205,11 +219,15 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
             setVisualFeetRow: (row: number | undefined) => (feetRow = row),
         } as unknown as Creature
-        const visual =
-            entry.kind === "monster" ? JsonAtlasCreatureVisualDefinition.monster(entry.name, entry.initialFrame) : JsonAtlasCreatureVisualDefinition.character(entry.name, entry.initialFrame)
+        // The factory the game registers the creature with (`migratedCreatureVisual`), at the paths of `rigAtlasPaths`.
+        const visual = JsonAtlasCreatureVisualDefinition.migrated(rigAtlasMigration(entry.name)!, entry.initialFrame)
 
-        visual.preload({ load: { atlas: (_key: string, texture: string) => preloaded.push(texture), json: () => undefined } } as unknown as Phaser.Scene)
+        const preloadedJson: string[] = []
+        visual.preload({
+            load: { atlas: (_key: string, texture: string) => preloaded.push(texture), json: (_key: string, json: string) => preloadedJson.push(json) },
+        } as unknown as Phaser.Scene)
         expect(preloaded[0].split("?")[0]).toBe(entry.texturePath)
+        expect(preloadedJson[0].split("?")[0]).toBe(entry.atlasPath)
         visual.createAnimations(host)
 
         for (const action of actions) {

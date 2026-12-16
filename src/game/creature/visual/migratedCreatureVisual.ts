@@ -15,11 +15,7 @@ export function migratedCreatureVisual(name: string, legacy: ReadonlySet<string>
     const migration = rigAtlasMigration(name)
     if (!migration) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
 
-    if (creatureVisualChoice(name, legacy) === "atlas") {
-        return migration.kind === "monster"
-            ? JsonAtlasCreatureVisualDefinition.monster(name, RIG_ATLAS_INITIAL_FRAME)
-            : JsonAtlasCreatureVisualDefinition.character(name, RIG_ATLAS_INITIAL_FRAME)
-    }
+    if (creatureVisualChoice(name, legacy) === "atlas") return JsonAtlasCreatureVisualDefinition.migrated(migration, RIG_ATLAS_INITIAL_FRAME)
 
     if (migration.legacy === "lpc") {
         return migration.kind === "monster" ? SpritesheetCreatureVisualDefinition.monster(name) : SpritesheetCreatureVisualDefinition.character(name)

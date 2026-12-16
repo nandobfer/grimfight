@@ -100,6 +100,31 @@
         "uniqueFrames": 112
       },
       "rgbaRatio": 0.065
+    },
+    {
+      "creature": "reno",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/reno.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 268490,
+        "frames": 76
+      },
+      "after": {
+        "visual": "spritesheets/characters/reno-rig.png",
+        "page": "1488x170x4",
+        "rgbaBytes": 1011840,
+        "rgbaKiB": 988.1,
+        "fileBytes": 277383,
+        "pngBytes": 223549,
+        "playedFrames": 208,
+        "namedFrames": 128,
+        "uniqueFrames": 124
+      },
+      "rgbaRatio": 0.088
     }
   ]
 }

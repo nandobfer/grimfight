@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down) over the rest pose of the Reno rig: broad shoulders, bare arms, big ice gloves, spiky silver hair. -->
+  <g id="re-f-boot">
+    <path d="M24 52.4 Q24.2 50.8 26 50.8 L29.2 50.8 Q31 51 31 52.8 L31.2 55.6 Q27.6 56.6 23.8 55.6 Z" fill="url(#re-pants)" />
+    <path d="M24.4 54.4 Q27.4 55.2 30.8 54.4" fill="none" stroke="#9fbbcb" stroke-width="0.6" />
+  </g>
+  <g id="re-f-shin">
+    <path d="M24.6 48.2 L30.6 48.2 L30.6 51.6 Q27.6 52.4 24.6 51.6 Z" fill="url(#re-pants)" />
+    <path d="M24.8 49.4 Q27.6 50 30.4 49.4" fill="none" stroke="#9fbbcb" stroke-width="0.5" />
+  </g>
+  <g id="re-f-thigh">
+    <path d="M24.4 42.6 L30.8 42.6 L30.6 49.2 L24.6 49.2 Z" fill="url(#re-pants)" />
+    <path d="M27.8 43.6 L27.8 48.4" stroke="#9fbbcb" stroke-width="0.5" />
+  </g>
+  <g id="re-f-upperarm">
+    <path d="M24.6 30.6 Q20.4 29.8 19.2 32.6 L17.6 37.4 L21.6 38.4 L24.2 34.6 Z" fill="url(#re-limb)" />
+    <path d="M20.2 33.4 Q21.4 32.4 22.8 33" fill="none" stroke="#e4a47c" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+  <g id="re-f-forearm">
+    <path d="M17.4 36.6 L21.4 37.4 L20.8 40.6 L16.8 40 Z" fill="url(#re-limb)" />
+    <path d="M16.6 39.2 L21 40 L20.6 42.2 L16.2 41.6 Z" fill="url(#re-glove)" />
+    <path d="M16.6 39.2 L21 40" stroke="#57cee4" stroke-width="0.5" />
+  </g>
+  <g id="re-f-hand">
+    <path d="M14.8 42.6 Q15.4 40.6 18 40.6 Q20.8 40.6 21.4 42.8 L21.4 45.4 Q20.2 47.6 17.8 47.6 Q15.2 47.4 14.8 45.2 Z" fill="url(#re-glove)" />
+    <path d="M16.4 45.6 L16.6 47 M18 45.8 L18 47.4 M19.6 45.6 L19.6 47" stroke="#9fbbcb" stroke-width="0.5" />
+    <path d="M15.8 42.4 Q17.6 41.6 19.4 42.2" fill="none" stroke="#ffffff" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+
+  <g id="f-foot-l"><use href="#re-f-boot" /></g>
+  <g id="f-foot-r"><use href="#re-f-boot" transform="translate(9 0)" /></g>
+  <g id="f-shin-l"><use href="#re-f-shin" /></g>
+  <g id="f-shin-r"><use href="#re-f-shin" transform="translate(9 0)" /></g>
+  <g id="f-thigh-l"><use href="#re-f-thigh" /></g>
+  <g id="f-thigh-r"><use href="#re-f-thigh" transform="translate(9 0)" /></g>
+
+  <g id="f-pelvis">
+    <path d="M23.4 40.8 L40.6 40.8 L41 45.2 L23 45.2 Z" fill="url(#re-pants)" />
+    <path d="M23.4 40.6 L40.6 40.6 L40.8 42.8 L23.2 42.8 Z" fill="#31313e" />
+    <rect x="30.4" y="40.9" width="3.2" height="1.8" rx="0.3" fill="#b8bbbc" />
+    <rect x="31.2" y="41.4" width="1.6" height="0.8" fill="#484e57" />
+  </g>
+
+  <g id="f-torso">
+    <path d="M24.6 31.2 Q32 28.6 39.4 31.2 L40 34.4 L24 34.4 Z" fill="url(#re-skin)" />
+    <rect x="29.6" y="27.6" width="4.8" height="3.6" fill="#ae6b3f" />
+    <path d="M26.6 31 Q29 33.8 32 33.8 Q35 33.8 37.4 31 L39.4 32.2 L40 39.2 Q32 40.4 24 39.2 L24.6 32.2 Z" fill="url(#re-top)" />
+    <path d="M26.8 31.2 Q29 33.4 32 33.4 Q35 33.4 37.2 31.2" fill="none" stroke="#586b90" stroke-width="0.6" />
+    <path d="M26.4 34.6 Q27.6 36.6 27 38.2" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-linecap="round" opacity="0.9" />
+    <path d="M24 38.4 Q32 39.8 40 38.4 L40.2 41.2 Q32 42.4 23.8 41.2 Z" fill="url(#re-band)" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#re-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#re-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#re-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#re-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#re-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#re-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="f-head">
+    <path d="M25.2 22.4 L24.6 24.6 L25.8 25.6 Z M38.8 22.4 L39.4 24.6 L38.2 25.6 Z" fill="#ae6b3f" />
+    <path d="M26 22 Q25.8 16.4 32 16.2 Q38.2 16.4 38 22 Q38 27.4 35.2 29.6 Q32 31 28.8 29.6 Q26 27.4 26 22 Z" fill="url(#re-skin)" />
+    <path d="M27.4 21.6 L30.6 22.6 M36.6 21.6 L33.4 22.6" stroke="#281820" stroke-width="0.9" stroke-linecap="round" />
+    <path d="M27.8 23.2 L30.6 23.4 L30.4 25 L28 24.8 Z M36.2 23.2 L33.4 23.4 L33.6 25 L36 24.8 Z" fill="#ffffff" />
+    <rect x="29" y="23.3" width="1.5" height="1.7" fill="#57cee4" />
+    <rect x="33.5" y="23.3" width="1.5" height="1.7" fill="#57cee4" />
+    <rect x="29.6" y="23.6" width="0.8" height="1.2" fill="#2a3c49" />
+    <rect x="33.6" y="23.6" width="0.8" height="1.2" fill="#2a3c49" />
+    <path d="M31.4 25.6 L32 26.6 L32.6 25.6" fill="none" stroke="#7f4c31" stroke-width="0.5" />
+    <path d="M30.2 28 Q32 28.6 33.8 28" fill="none" stroke="#7f4c31" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+
+  <g id="f-hair">
+    <path
+      d="M25.2 25.4 L23 22.6 L24.8 21.8 L22 18.4 L24.8 17.6 L23 13.6 L26.4 14 L25.8 9.6 L29 12 L29.8 7 L32.4 10.6 L34.6 6.6 L35.6 11 L38.6 8.6 L38 13 L41.2 12.6 L39.4 16.4 L42.2 17.8 L39.6 19.6 L41.6 22.4 L39 22.4 L38.8 25.4 L37.8 21.6 L36.4 19.4 L35.4 21.8 L33.8 18.8 L32 21.8 L30.2 18.8 L28.6 21.8 L27.6 19.4 L26.2 21.6 Z"
+      fill="url(#re-hair)"
+    />
+    <path d="M27.2 16 L28.4 19 M30.4 11.6 L31 16.4 M33.6 11.8 L33.2 16.6 M36.6 13.6 L35.8 17.6 M24.6 19 L26.2 20.2 M39.6 18.6 L38.2 20" fill="none" stroke="#8b9498" stroke-width="0.6" stroke-linecap="round" />
+    <path d="M27.6 12.6 L28.8 15.4 M31.6 9.4 L32 12.4" fill="none" stroke="#ffffff" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+</svg>

@@ -1,6 +1,7 @@
 /** TexturePacker "JSON Hash" atlas plus the rig clip metadata the game reads. Pure. */
 import { atlasAnimationName, atlasFrameName, type ExpandedClip } from "./clips.ts"
 import type { Point, RigDirection } from "./types.ts"
+import type { LegacyClassAttack } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
 
 export interface Rect {
     x: number
@@ -52,6 +53,8 @@ export interface AtlasLegacyVisual {
     /** Path relative to public/assets. */
     path: string
     layout: "svg" | "lpc"
+    /** Single attack the legacy class plays instead of the layout's attack rows (`LegacyClassAttacks`). */
+    attack?: LegacyClassAttack
 }
 
 export interface PlacedFrame {
@@ -132,7 +135,7 @@ export function buildCreatureAtlasJson(input: AtlasJsonInput): CreatureAtlasJson
             source: input.source,
             uniqueFrames: input.uniqueFrames,
             creature: input.creature,
-            legacy: { path: input.legacy.path, layout: input.legacy.layout },
+            legacy: { path: input.legacy.path, layout: input.legacy.layout, ...(input.legacy.attack ? { attack: { ...input.legacy.attack } } : {}) },
         },
     }
 }

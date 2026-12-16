@@ -16,6 +16,7 @@ import {
     SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
     svgSpritesheetFrameRate,
 } from "../game/creature/visual/SvgSpritesheetLayout"
+import type { LegacyClassAttack } from "../game/creature/visual/LegacyClassAttacks"
 
 export const PREVIEW_ZOOM_LEVELS = [1, 2, 4] as const
 export type PreviewZoom = (typeof PREVIEW_ZOOM_LEVELS)[number]
@@ -40,11 +41,23 @@ export interface LegacyAnimationFrames {
 
 /**
  * Frames a legacy visual plays for an action and direction column, or `undefined` when the legacy
- * layout has no such animation (LPC sheets have no casting row).
+ * layout has no such animation (LPC sheets have no casting row). A class with a legacy attack of its
+ * own (`classAttack`) plays that attack in place of both attack rows: the preview shows what the
+ * class really played next to the atlas attacks that replace it.
  */
-export function legacyAnimationFrames(layout: PreviewLegacyLayout, action: string, column: number): LegacyAnimationFrames | undefined {
-    const animations = layout === "svg" ? SVG_SPRITESHEET_ANIMATIONS : LPC_SPRITESHEET_ANIMATIONS
+export function legacyAnimationFrames(layout: PreviewLegacyLayout, action: string, column: number, classAttack?: LegacyClassAttack): LegacyAnimationFrames | undefined {
     const perRow = layout === "svg" ? SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW : LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
+    if (classAttack && (action === "attacking1" || action === "attacking2")) {
+        const start = classAttack.startingFrame + column * perRow
+        return {
+            start,
+            end: start + classAttack.usedFramesPerRow - 1,
+            frameCount: classAttack.usedFramesPerRow,
+            frameRate: layout === "svg" ? svgSpritesheetFrameRate(classAttack.usedFramesPerRow) : lpcSpritesheetFrameRate(classAttack.usedFramesPerRow),
+            impactFrame: classAttack.impactFrame,
+        }
+    }
+    const animations = layout === "svg" ? SVG_SPRITESHEET_ANIMATIONS : LPC_SPRITESHEET_ANIMATIONS
     const animation = animations.find((entry) => entry.key === action)
     if (!animation) return undefined
     const start = animation.startingFrame + column * perRow

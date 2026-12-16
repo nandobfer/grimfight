@@ -168,6 +168,8 @@ Reno é um personagem jogável registrado como `reno`. Ele não usa mana para co
 
 `scaleAdFromAs` recalcula o dano convertido a partir do attack speed atual, `update` detecta mudanças nesse atributo e `refreshStats` reseta a conversão e o contador de ataques. Periodicamente, seu ataque transforma o projétil em um disparo especial com dano frio adicional.
 
+O visual do Reno usa o atlas do rig de criaturas. O atlas `characters/reno-rig.{png,json}` substitui a folha LPC `reno.png`, e o portrait `portraits/reno-rig.webp` sai do mesmo rig. A folha e o portrait antigos continuam no projeto para a comparação e para voltar ao visual antigo. A identidade segue as linhas de caminhada e estocada da folha: cabelo prateado espetado, regata branco-azulada, luvas de gelo. As linhas de idle da folha antiga divergem (sem camisa e com um arco), e o atlas não as segue. Na folha antiga, a classe toca um único soco (`attacking`, contrato em `LegacyClassAttacks.ts`). Com o atlas, ela alterna os dois ataques padrão (soco de gelo e estalo de dedos que lança estilhaços), como as outras criaturas. Os dois caem no mesmo momento do soco antigo, e o projétil do Frozen Fingers sai nesse momento. A ação `casting` existe no atlas (halo de gelo), embora a classe não conjure (ver `creature-visual-assets.md`).
+
 ### Rokmora
 Rokmora é um personagem jogável registrado como `rokmora`, com os traits `Druid` e `Colossi`. Ele usa os atributos base de Lalatina para vida, ataque, velocidade e cadência, mas não usa mana para conjurar e opera como personagem de habilidade passiva.
 

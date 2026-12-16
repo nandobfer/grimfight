@@ -3,14 +3,22 @@ import { join } from "node:path"
 import { Game } from "../../src/game/scenes/Game"
 import { FakeAnimationManager } from "./fakeAnimationManager"
 import { permissive } from "./phaserRuntimeStub"
+import { rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 
 /**
  * JSON cache double: serves the committed creature atlases (`<name>-atlas-data`) like the Preloader
- * would, from `characters/<name>.json` or, for monsters, `monsters/<name>-rig.json`.
+ * would. A creature listed in `RIG_ATLAS_MIGRATIONS` is read from the path the game loads it from
+ * (`rigAtlasPaths`: `characters/<name>.json`, or `<name>-rig.json` next to a legacy PNG sheet);
+ * other names fall back to `characters/<name>.json` or `monsters/<name>-rig.json`.
  */
 export function committedAtlasJson(key: unknown): unknown {
     const match = /^(.+)-atlas-data$/.exec(String(key))
     if (!match) return undefined
+    const migration = rigAtlasMigration(match[1])
+    if (migration) {
+        const file = join(process.cwd(), "public/assets", rigAtlasPaths(migration).atlasPath)
+        return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined
+    }
     const candidates = [
         join(process.cwd(), "public/assets/spritesheets/characters", `${match[1]}.json`),
         join(process.cwd(), "public/assets/spritesheets/monsters", `${match[1]}-rig.json`),

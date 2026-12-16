@@ -3,6 +3,7 @@ import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
+import { RENO_LEGACY_ATTACK } from "../visual/LegacyClassAttacks"
 
 /** Converted AD is live state: a fresh unit (store offer) has converted nothing yet. */
 type RenoSheet = CharacterSheet & { convertedAttackDamage?: number }
@@ -47,13 +48,24 @@ Passive: Your attack speed is locked at [warning.main:${
         return { ...super.abilitySheet(), convertedAttackDamage: this.convertedAttackDamage }
     }
 
+    /**
+     * Set while the legacy LPC visual plays: its single punch comes from `RENO_LEGACY_ATTACK`. With the
+     * rig atlas (GRI-61) Reno picks `attacking1` or `attacking2` like the other creatures, and the atlas
+     * sets their impact frames. Declared without an initializer: it is set inside the base constructor
+     * (`createAnimations`), before field initializers would run and reset it.
+     */
+    private declare usesLegacyAttack?: boolean
+
     override getAttackingAnimation(): string {
-        return `attacking`
+        return this.usesLegacyAttack === true ? RENO_LEGACY_ATTACK.action : super.getAttackingAnimation()
     }
 
+    /** Legacy visual only: `JsonAtlasCreatureVisualDefinition` never calls it. */
     override extractAttackingAnimation() {
-        this.attackAnimationImpactFrame = 6
-        this.extractAnimationsFromSpritesheet("attacking", 52, 8)
+        const attack = RENO_LEGACY_ATTACK
+        this.usesLegacyAttack = true
+        this.attackAnimationImpactFrame = attack.impactFrame
+        this.extractAnimationsFromSpritesheet(attack.action, attack.startingFrame, attack.usedFramesPerRow)
     }
 
     override landAttack() {

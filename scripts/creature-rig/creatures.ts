@@ -5,10 +5,12 @@ import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
-import { rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
+import { RENO_POSES, RENO_RIG, RENO_SKIN } from "../../assets-src/creatures/reno/reno.skin.ts"
+import { rigAtlasPaths, rigPortraitPath, type LegacyVisualLayout } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
+import { legacyClassAttack } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
-import { TIMING_REFERENCES } from "./reference.ts"
+import { legacyClassAttackTimingReference, TIMING_REFERENCES } from "./reference.ts"
 import type { Point, PoseLibrary, RigDef, SkinDef } from "./types.ts"
 
 /** Which game factory loads the atlas: `JsonAtlasCreatureVisualDefinition.character` or `.monster`. */
@@ -42,30 +44,30 @@ export const RIG_SUPERSAMPLE = 4
 const CREATURE_ORIGIN: Point = { x: 0.5, y: 0.75 }
 const INITIAL_FRAME = "idle_down_0"
 
-/** Output and legacy paths of a character atlas (`characters/<name>.{png,json}` next to `<name>.svg`). */
-function characterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing"> {
+type EntryPaths = Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing">
+
+/**
+ * Output and legacy paths of a rig atlas, from the same rule the game loads it with (`rigAtlasPaths`):
+ * a character replacing an SVG writes `characters/<name>.{png,json}`; a legacy PNG sheet (LPC
+ * characters and monsters) keeps `<name>.png` for the reversal and the atlas is `<name>-rig.{png,json}`.
+ * A class with a legacy attack of its own (`LegacyClassAttacks`) lands both rig attacks at its moment.
+ */
+function rigEntryPaths(name: string, kind: CreatureRigKind, layout: LegacyVisualLayout): EntryPaths {
+    const paths = rigAtlasPaths({ name, kind, legacy: layout })
+    const attack = legacyClassAttack(name)
+    const base = TIMING_REFERENCES[layout]
     return {
-        texturePath: `spritesheets/characters/${name}.png`,
-        atlasPath: `spritesheets/characters/${name}.json`,
-        // Same path the game resolves; the legacy `portraits/<name>.webp` stays for the reversal.
-        portraitPath: rigPortraitPath(name),
-        legacy: { path: `spritesheets/characters/${name}.svg`, layout: "svg" },
-        timing: TIMING_REFERENCES.svg,
+        texturePath: paths.texturePath,
+        atlasPath: paths.atlasPath,
+        // Characters only: the same path the game resolves; the legacy `portraits/<name>.webp` stays for the reversal.
+        ...(kind === "character" ? { portraitPath: rigPortraitPath(name) } : {}),
+        legacy: { path: paths.legacyPath, layout, ...(attack ? { attack } : {}) },
+        timing: attack ? legacyClassAttackTimingReference(base, attack) : base,
     }
 }
 
-/**
- * Output and legacy paths of a monster atlas. Legacy monsters are LPC PNGs named `<name>.png`, so
- * the atlas is written as `<name>-rig.{png,json}` and the old sheet stays available for reversal.
- */
-function monsterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "legacy" | "timing"> {
-    return {
-        texturePath: `spritesheets/monsters/${name}-rig.png`,
-        atlasPath: `spritesheets/monsters/${name}-rig.json`,
-        legacy: { path: `spritesheets/monsters/${name}.png`, layout: "lpc" },
-        timing: TIMING_REFERENCES.lpc,
-    }
-}
+const characterPaths = (name: string, layout: LegacyVisualLayout = "svg") => rigEntryPaths(name, "character", layout)
+const monsterPaths = (name: string) => rigEntryPaths(name, "monster", "lpc")
 
 export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
     {
@@ -114,6 +116,18 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...monsterPaths("skeleton"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "reno",
+        kind: "character",
+        rig: RENO_RIG,
+        skin: RENO_SKIN,
+        poses: RENO_POSES,
+        skinDir: "assets-src/creatures/reno",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("reno", "lpc"),
         initialFrame: INITIAL_FRAME,
     },
 ]

@@ -1,6 +1,7 @@
 import manifest from "virtual:asset-preview-manifest"
 import type { PreviewAssetType } from "./previewRoute"
 import type { PreviewLegacyLayout } from "./previewCompare"
+import type { LegacyClassAttack } from "../game/creature/visual/LegacyClassAttacks"
 import { pilotsPreviewAsset } from "./previewSources"
 
 export interface PreviewAsset {
@@ -10,8 +11,8 @@ export interface PreviewAsset {
     path: string
     /** Creature rig atlas; with a `legacy` visual too, the preview compares both side by side. */
     atlas?: { texture: string; json: string }
-    /** Visual the rig atlas replaced (SVG or LPC spritesheet). */
-    legacy?: { path: string; layout: PreviewLegacyLayout }
+    /** Visual the rig atlas replaced (SVG or LPC spritesheet), and the single attack its class played instead of the layout's attack rows. */
+    legacy?: { path: string; layout: PreviewLegacyLayout; attack?: LegacyClassAttack }
     /** Pilots view: every rig atlas next to each other. */
     pilots?: PreviewAsset[]
 }
