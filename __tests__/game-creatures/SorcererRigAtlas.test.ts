@@ -73,6 +73,94 @@ it.each([
     expect(played().filter((key) => key === idle)).toHaveLength(1)
 })
 
+/** `play` as Phaser 3.90 does it: replacing the current animation stops it (`animationstop`). */
+function fakePlayback(jadis: ReturnType<typeof CharacterRegistry.create>) {
+    const state: { current?: string; repeat?: number } = {}
+    const play = vi.fn((config: string | { key: string; repeat?: number }, ignoreIfPlaying?: boolean) => {
+        const key = typeof config === "string" ? config : config.key
+        if (ignoreIfPlaying && state.current === key) return jadis
+        if (state.current) {
+            state.current = undefined
+            jadis.emit("animationstop")
+        }
+        state.current = key
+        state.repeat = typeof config === "string" ? undefined : config.repeat
+        return jadis
+    })
+    const complete = () => {
+        state.current = undefined
+        jadis.emit("animationcomplete")
+    }
+    Object.assign(jadis, { play, anims: { get: () => null } })
+    return { state, play, complete }
+}
+
+it.each([
+    ["atlas", new Set<string>()],
+    ["legacy LPC", new Set(["jadis"])],
+])("lets the %s attack in progress land its IceShard when the mana fills before the impact", (_visual, legacy) => {
+    CreatureVisualRegistry.register("jadis", migratedCreatureVisual("jadis", legacy))
+    const { scene, anims } = createCreatureScene({ state: "fighting" })
+    const jadis = CharacterRegistry.create("jadis", scene, "busy-jadis")
+    jadis.refreshStats()
+    const target = CharacterRegistry.create("arthas", scene, "shard-target")
+    jadis.target = target
+    const playback = fakePlayback(jadis)
+    vi.spyOn(jadis, "updateFacingDirection").mockImplementation(() => { jadis.facing = "down" })
+    vi.spyOn(Phaser.Math.RND, "weightedPick").mockReturnValue(1)
+    const attack = creatureAnimationKey("jadis", "attacking1", "down")
+    const impact = jadis.getAttackAnimationImpactFrame("attacking1")
+    const frames = anims.get(attack).frames.length
+
+    jadis.startAttack()
+    expect(playback.state.current).toBe(attack)
+    for (let index = 1; index < impact; index++) jadis.emit("animationupdate", { key: attack }, { index })
+
+    // Regeneration fills the mana during the anticipation: the storm starts right away...
+    jadis.mana = jadis.maxMana - 1
+    jadis.regenMana(60_000)
+    expect(storms).toHaveLength(1)
+    // ...but the attack keeps playing and still lands once, on its impact frame.
+    expect(playback.state.current).toBe(attack)
+    for (let index = impact; index <= frames; index++) {
+        jadis.emit("animationupdate", { key: attack }, { index })
+        expect(fire).toHaveBeenCalledTimes(1)
+    }
+    expect(fire).toHaveBeenCalledExactlyOnceWith(target)
+
+    playback.complete()
+    expect(jadis.attacking).toBe(false)
+    expect(playback.state).toEqual({ current: creatureAnimationKey("jadis", "casting", "down"), repeat: -1 })
+    expect(fire).toHaveBeenCalledTimes(1)
+})
+
+it("keeps the channel pose until the last of two overlapping storms ends (Sorcerer trait recast)", () => {
+    const { scene } = createCreatureScene({ state: "fighting" })
+    const jadis = CharacterRegistry.create("jadis", scene, "twin-storm-jadis")
+    jadis.refreshStats()
+    jadis.target = CharacterRegistry.create("arthas", scene, "twin-target")
+    const playback = fakePlayback(jadis)
+    vi.spyOn(jadis, "updateFacingDirection").mockImplementation(() => { jadis.facing = "right" })
+    const casting = creatureAnimationKey("jadis", "casting", "right")
+    const locks = () => [jadis.attackLocked, jadis.manaLocked, jadis.moveLocked]
+
+    // Her own cast, then the trait's second cast while the first storm still rages.
+    jadis.castAbility()
+    jadis.castAbility(0.5)
+    expect(storms).toHaveLength(2)
+    expect(playback.state.current).toBe(casting)
+
+    // The first storm ends: the second keeps her channeling.
+    jadis.stopChanneling()
+    expect(playback.state.current).toBe(casting)
+    expect(locks()).toEqual([true, true, true])
+
+    // The last storm ends: back to idle, unlocked.
+    jadis.stopChanneling()
+    expect(playback.state.current).toBe(creatureAnimationKey("jadis", "idle", "right"))
+    expect(locks()).toEqual([false, false, false])
+})
+
 it("falls back to the LPC sheet and the legacy portrait once her migration entry is removed", async () => {
     vi.resetModules()
     const migration = await import("../../src/game/creature/visual/CreatureVisualMigration")

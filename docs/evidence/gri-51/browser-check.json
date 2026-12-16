@@ -201,6 +201,23 @@
         "shardFromCaster": true
       }
     ],
+    "castMidAttack": {
+      "attack": "jadis-attacking1-up",
+      "frameAtCast": 1,
+      "storms": 1,
+      "keyAfterCast": "jadis-attacking1-up",
+      "landed": [
+        {
+          "key": "jadis-attacking1-up",
+          "frame": 16,
+          "depth": 4,
+          "row": 4,
+          "shardFromCaster": true
+        }
+      ],
+      "channel": "jadis-casting-up",
+      "loops": -1
+    },
     "effects": {
       "state": "fighting",
       "stormOnTarget": true,
@@ -212,6 +229,10 @@
       }
     },
     "afterStorm": {
+      "whileSecond": {
+        "key": "jadis-casting-up",
+        "attackLocked": true
+      },
       "key": "jadis-idle-up",
       "attackLocked": false
     }

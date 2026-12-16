@@ -17,8 +17,10 @@ export class Sorcerer extends Character {
         abilityName: "Blizzard",
     }
 
-    /** Channeling a Blizzard: from the cast until the storm releases her. */
-    private channeling = false
+    /** Storms still channeled: one per cast, released by each storm when it ends. */
+    private channels = 0
+    /** Pending switch to the channel loop once the attack in progress finishes. */
+    private channelAfterAttack?: () => void
 
     constructor(scene: Game, id: string) {
         super(scene, "jadis", id)
@@ -62,35 +64,71 @@ export class Sorcerer extends Character {
         this.casting = false
     }
 
-    /** While the storm lasts Jadis holds her channel pose (the atlas casting clip or the LPC shoot row). */
+    /**
+     * While her storms last Jadis holds her channel pose (the atlas casting clip or the LPC shoot
+     * row). Each storm opens its own channel, so overlapping casts (the Sorcerer trait) keep it.
+     */
     override startChanneling(): void {
         super.startChanneling()
-        this.channeling = true
+        this.channels++
         this.updateFacingDirection()
         this.playChannelAnimation()
     }
 
-    /** The storm ended (`Blizzard` releases its caster): back to the idle loop. */
+    /** A storm ended (`Blizzard` releases its caster once): back to idle when it was the last one. */
     override stopChanneling(): void {
+        if (this.channels > 1) {
+            this.channels--
+            return
+        }
+
         super.stopChanneling()
-        if (!this.channeling) return
-        this.channeling = false
+        if (this.channels === 0) return
+        this.channels = 0
+        this.cancelChannelAfterAttack()
         if (this.active) this.idle()
     }
 
-    /** Retargeting while the storm lasts must not drop the channel pose. */
+    /** Retargeting while a storm lasts must not drop the channel pose. */
     override idle(): void {
-        if (this.channeling) this.playChannelAnimation()
+        if (this.channels > 0) this.playChannelAnimation()
         else super.idle()
     }
 
+    /**
+     * An attack in progress finishes first, so its impact still lands: the loop starts when the
+     * attack animation completes or stops.
+     */
     private playChannelAnimation(): void {
+        if (this.attacking) {
+            this.channelAfterAttack ??= this.waitForAttackEnd()
+            return
+        }
         this.play({ key: `${this.getAnimationTextureName()}-casting-${this.facing}`, repeat: -1 }, true)
+    }
+
+    private waitForAttackEnd(): () => void {
+        // Registered after the attack's own cleanup, so `attacking` is already false when it runs.
+        const resume = () => {
+            this.cancelChannelAfterAttack()
+            if (this.channels > 0 && this.active) this.playChannelAnimation()
+        }
+        this.on("animationcomplete", resume)
+        this.on("animationstop", resume)
+        return resume
+    }
+
+    private cancelChannelAfterAttack(): void {
+        if (!this.channelAfterAttack) return
+        this.off("animationcomplete", this.channelAfterAttack)
+        this.off("animationstop", this.channelAfterAttack)
+        this.channelAfterAttack = undefined
     }
 
     override refreshStats(): void {
         super.refreshStats()
-        this.channeling = false
+        this.channels = 0
+        this.cancelChannelAfterAttack()
         this.manaLocked = false
         this.attackLocked = false
     }

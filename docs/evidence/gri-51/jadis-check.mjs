@@ -193,6 +193,50 @@ async function gameChecks() {
         assert.equal(impact.frame, battleAtlas.clips[impact.key.replace("jadis-", "").replace("-", "_")].impactFrame)
         if (impact.row) assert.equal(impact.depth, impact.row)
     }
+    // The mana fills during an attack's anticipation: the storm starts, the attack still lands, then she channels.
+    result.battle.castMidAttack = await page.evaluate(() => {
+        const game = window.__gri51Game
+        const scene = game.scene.getScene("Game")
+        const jadis = scene.playerTeam.getChildren().find((unit) => unit.name === "jadis")
+        const target = scene.enemyTeam.getChildren().find((unit) => unit.name === "zombie")
+        game.loop.sleep()
+        try {
+            // Start from a free caster: no storm left, no attack in progress.
+            for (const storm of scene.children.list.filter((object) => object.caster === jadis)) storm.destroy()
+            for (let frame = 0; jadis.attacking && frame < 180; frame++) jadis.anims.update(frame * 16.67, 16.67)
+            const shardsBefore = window.__gri51Impacts.length
+            jadis.target = target
+            if (!jadis.attackLocked && jadis.attacking) throw new Error("Jadis is still attacking")
+            jadis.startAttack()
+            const attack = jadis.anims.currentAnim.key
+            jadis.anims.update(0, 16.67)
+            jadis.anims.update(16.67, 16.67)
+            const frameAtCast = jadis.anims.currentFrame.index
+            jadis.mana = jadis.maxMana - 1
+            jadis.regenMana(60_000)
+            const storms = scene.children.list.filter((object) => object.caster === jadis && object.active).length
+            const keyAfterCast = jadis.anims.currentAnim.key
+            for (let frame = 2; jadis.attacking && frame < 180; frame++) jadis.anims.update(frame * 16.67, 16.67)
+            const landed = window.__gri51Impacts.slice(shardsBefore)
+            const result = { attack, frameAtCast, storms, keyAfterCast, landed, channel: jadis.anims.currentAnim.key, loops: jadis.anims.repeat }
+            for (const storm of scene.children.list.filter((object) => object.caster === jadis)) storm.destroy()
+            return result
+        } finally {
+            game.loop.wake()
+        }
+    })
+    {
+        const { attack, frameAtCast, storms, keyAfterCast, landed, channel, loops } = result.battle.castMidAttack
+        const impactFrame = battleAtlas.clips[attack.replace("jadis-", "").replace("-", "_")].impactFrame
+        assert(frameAtCast < impactFrame)
+        assert.equal(storms, 1)
+        assert.equal(keyAfterCast, attack)
+        assert.equal(landed.length, 1)
+        assert.equal(landed[0].frame, impactFrame)
+        assert(landed[0].shardFromCaster)
+        assert.match(channel, /^jadis-casting-/)
+        assert.equal(loops, -1)
+    }
     result.battle.effects = await page.evaluate(() => {
         const scene = window.__gri51Game.scene.getScene("Game")
         const jadis = scene.playerTeam.getChildren().find((unit) => unit.name === "jadis")
@@ -210,10 +254,16 @@ async function gameChecks() {
     result.battle.afterStorm = await page.evaluate(async () => {
         const scene = window.__gri51Game.scene.getScene("Game")
         const jadis = scene.playerTeam.getChildren().find((unit) => unit.name === "jadis")
-        const storm = scene.children.list.find((object) => object.caster === jadis)
-        storm.destroy()
-        return { key: jadis.anims.currentAnim?.key, attackLocked: jadis.attackLocked }
+        // The Sorcerer trait recasts while the first storm rages: the first one ending keeps the channel.
+        jadis.castAbility(0.5)
+        const [first, second] = scene.children.list.filter((object) => object.caster === jadis && object.active)
+        first.destroy()
+        const whileSecond = { key: jadis.anims.currentAnim?.key, attackLocked: jadis.attackLocked }
+        second.destroy()
+        return { whileSecond, key: jadis.anims.currentAnim?.key, attackLocked: jadis.attackLocked }
     })
+    assert.match(result.battle.afterStorm.whileSecond.key, /^jadis-casting-/)
+    assert.equal(result.battle.afterStorm.whileSecond.attackLocked, true)
     assert.match(result.battle.afterStorm.key, /^jadis-(idle|attacking[12]|walking)-/)
     assert.equal(result.battle.afterStorm.attackLocked, false)
     await shot("battle")
