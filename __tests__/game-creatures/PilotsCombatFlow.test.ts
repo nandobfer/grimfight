@@ -150,24 +150,35 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
         expect(CreatureVisualRegistry.get("zombie")?.textureKey).toBe("zombie")
     })
 
-    it("Maximus casts Raise Shield when his mana fills in a fight: shield and FX at his position, at that moment", () => {
+    /** A fighting Maximus whose Raise Shield FX are collected and whose mana is read as each cast starts. */
+    function fightingMaximus(id: string) {
         const add = vi.fn<(object: unknown) => void>()
         const { scene } = createCreatureScene({ state: "fighting" })
-        const maximus = CharacterRegistry.create("maximus", scene, "shield") as Knight
+        const maximus = CharacterRegistry.create("maximus", scene, id) as Knight
         maximus.calculateStats()
         maximus.refreshStats()
         Object.assign(scene, { add: { existing: add } })
         const effects = () => add.mock.calls.map(([object]) => object).filter((object): object is MagicShieldFx => object instanceof MagicShieldFx)
+        // Mana when the cast starts, before `startCastingAbility` empties the bar.
+        const manaAtCastStart: number[] = []
+        const startCasting = maximus.startCastingAbility.bind(maximus)
+        maximus.startCastingAbility = () => {
+            manaAtCastStart.push(maximus.mana)
+            startCasting()
+        }
+        return { maximus, effects, manaAtCastStart }
+    }
+
+    it("Maximus casts Raise Shield when his mana fills in a fight: shield and FX at his position, at that moment", () => {
+        const { maximus, effects, manaAtCastStart } = fightingMaximus("shield")
         const cast = vi.spyOn(maximus, "castAbility")
-        const casts: { at: [number, number]; manaBefore: number; shieldBefore: number; effects: number }[] = []
-        let manaBefore = maximus.mana
+        const casts: { at: [number, number]; shieldBefore: number; effects: number }[] = []
         let shieldBefore = maximus.shield
-        maximus.on("cast", () => casts.push({ at: [maximus.x, maximus.y], manaBefore, shieldBefore, effects: effects().length }))
+        maximus.on("cast", () => casts.push({ at: [maximus.x, maximus.y], shieldBefore, effects: effects().length }))
 
         // Regeneration and landed hits, as in combat, while he walks; no direct call to the ability.
         for (let step = 1; step <= 2000 && casts.length === 0; step++) {
             maximus.setPosition(100 + step, 180 + step / 2)
-            manaBefore = maximus.mana
             shieldBefore = maximus.shield
             expect(effects()).toHaveLength(0)
             maximus.selfUpdate(50)
@@ -176,13 +187,32 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
 
         expect(cast).toHaveBeenCalledOnce()
         expect(casts).toHaveLength(1)
+        expect(manaAtCastStart).toEqual([maximus.maxMana])
         const [{ at, effects: created }] = casts
-        expect(casts[0].manaBefore).toBeLessThan(maximus.maxMana)
         expect(created).toBe(1)
         expect(effects()[0]).toMatchObject({ x: at[0], y: at[1], sprite: "magic_shield" })
         expect(maximus.shield).toBeGreaterThan(casts[0].shieldBefore)
         expect(maximus.mana).toBe(0)
         expect(maximus.casting).toBe(false)
+        effects()[0].cleanup()
+    })
+
+    it("Maximus does not raise his shield one gain short of a full bar, and does on the gain that fills it", () => {
+        const { maximus, effects, manaAtCastStart } = fightingMaximus("threshold")
+        const short = maximus.maxMana * 0.99
+
+        maximus.gainMana(short)
+
+        expect(maximus.mana).toBe(short)
+        expect(manaAtCastStart).toEqual([])
+        expect(maximus.shield).toBe(0)
+        expect(effects()).toHaveLength(0)
+
+        maximus.gainMana(maximus.maxMana - short)
+
+        expect(manaAtCastStart).toEqual([maximus.maxMana])
+        expect(maximus.shield).toBeGreaterThan(0)
+        expect(effects()).toHaveLength(1)
         effects()[0].cleanup()
     })
 })

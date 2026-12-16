@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-16T18:55:54.056Z",
+  "checkedAt": "2026-12-16T19:07:16.942Z",
   "browser": "159.0.8154.6",
   "renderer": "Chromium headless / SwiftShader",
   "preview": {
@@ -127,40 +127,40 @@
       "width": 832,
       "height": 3456,
       "rgbaBytes": 11501568,
-      "medianMs": 1900.6000001430511,
+      "medianMs": 722.2999999523163,
       "samples": [
         {
-          "ms": 1900.6000001430511,
+          "ms": 529,
           "width": 832,
           "height": 3456
         },
         {
-          "ms": 1804.4000000953674,
+          "ms": 507.2000000476837,
           "width": 832,
           "height": 3456
         },
         {
-          "ms": 2495.5,
+          "ms": 722.2999999523163,
           "width": 832,
           "height": 3456
         },
         {
-          "ms": 1758.5,
+          "ms": 781.7000000476837,
           "width": 832,
           "height": 3456
         },
         {
-          "ms": 1907.2999999523163,
+          "ms": 231.09999990463257,
           "width": 832,
           "height": 3456
         },
         {
-          "ms": 2693.5999999046326,
+          "ms": 1452.7999999523163,
           "width": 832,
           "height": 3456
         },
         {
-          "ms": 894.9000000953674,
+          "ms": 1246.1000001430511,
           "width": 832,
           "height": 3456
         }
@@ -171,40 +171,40 @@
       "width": 716,
       "height": 253,
       "rgbaBytes": 724592,
-      "medianMs": 1297.2000000476837,
+      "medianMs": 824.7000000476837,
       "samples": [
         {
-          "ms": 1098.0999999046326,
+          "ms": 897.5999999046326,
           "width": 716,
           "height": 253
         },
         {
-          "ms": 1132.2000000476837,
+          "ms": 1479.0999999046326,
           "width": 716,
           "height": 253
         },
         {
-          "ms": 1297.2000000476837,
+          "ms": 1712.6000001430511,
           "width": 716,
           "height": 253
         },
         {
-          "ms": 1902.9000000953674,
+          "ms": 281.5,
           "width": 716,
           "height": 253
         },
         {
-          "ms": 1485.0999999046326,
+          "ms": 779,
           "width": 716,
           "height": 253
         },
         {
-          "ms": 1271.2000000476837,
+          "ms": 824.7000000476837,
           "width": 716,
           "height": 253
         },
         {
-          "ms": 1801.8000001907349,
+          "ms": 777.4000000953674,
           "width": 716,
           "height": 253
         }
@@ -256,21 +256,24 @@
     ],
     "cast": {
       "at": [
-        382.32713395838215,
-        444.5389331866983
+        381.5288164263997,
+        445.0986721205138
       ],
       "effectsAt": [
         [
-          453.7342719405828,
-          444.6983821390589
+          456.37428711189403,
+          444.2323726236346
         ],
         [
-          382.32713395838215,
-          444.5389331866983
+          381.5288164263997,
+          445.0986721205138
         ]
       ],
       "shieldBefore": 0,
       "shieldAfter": 92.5,
+      "manaAtCastStart": [
+        120
+      ],
       "manaAfter": 0,
       "maxMana": 120,
       "state": "fighting",
@@ -289,7 +292,7 @@
         "boardY": 535.96,
         "id": "gri48-saved",
         "name": "maximus",
-        "abilityDescription": "Gains a shield that absorbs [success.main:99][info.main: (100% AP)] + [success.main:(10% HP)] damage.",
+        "abilityDescription": "Gains a shield that absorbs [success.main:93][info.main: (100% AP)] + [success.main:(10% HP)] damage.",
         "baseCritDamageMultiplier": 2,
         "items": []
       },
@@ -313,7 +316,7 @@
         "boardY": 535.96,
         "id": "gri48-saved",
         "name": "maximus",
-        "abilityDescription": "Gains a shield that absorbs [success.main:99][info.main: (100% AP)] + [success.main:(10% HP)] damage.",
+        "abilityDescription": "Gains a shield that absorbs [success.main:93][info.main: (100% AP)] + [success.main:(10% HP)] damage.",
         "baseCritDamageMultiplier": 2,
         "items": []
       },
@@ -337,7 +340,7 @@
         "boardY": 535.96,
         "id": "gri48-saved",
         "name": "maximus",
-        "abilityDescription": "Gains a shield that absorbs [success.main:99][info.main: (100% AP)] + [success.main:(10% HP)] damage.",
+        "abilityDescription": "Gains a shield that absorbs [success.main:93][info.main: (100% AP)] + [success.main:(10% HP)] damage.",
         "baseCritDamageMultiplier": 2,
         "items": []
       },

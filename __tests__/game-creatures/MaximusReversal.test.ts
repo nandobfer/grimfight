@@ -21,21 +21,13 @@ vi.mock("phaser", () => {
     )
 })
 
+// The entry is removed from the real list itself, before any registry reads it: every function of the
+// module (migration lookup, visual choice, portrait choice) stays the production one.
 vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async (importOriginal) => {
     const original = await importOriginal<typeof import("../../src/game/creature/visual/CreatureVisualMigration")>()
-    const migrations = original.RIG_ATLAS_MIGRATIONS.filter((migration) => migration.name !== "maximus")
-    const rigAtlasMigration = (name: string) => migrations.find((migration) => migration.name === name)
-    return {
-        ...original,
-        RIG_ATLAS_MIGRATIONS: migrations,
-        rigAtlasMigration,
-        creatureVisualChoice: (name: string, legacy: ReadonlySet<string> = new Set()) => {
-            if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
-            return legacy.has(name) ? "legacy" : "atlas"
-        },
-        characterPortraitPath: (name: string) =>
-            rigAtlasMigration(name)?.kind === "character" ? original.rigPortraitPath(name) : original.legacyPortraitPath(name),
-    }
+    const list = original.RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
+    list.splice(list.findIndex((migration) => migration.name === "maximus"), 1)
+    return original
 })
 
 import { Game } from "../../src/game/scenes/Game"
@@ -44,7 +36,7 @@ import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistr
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
-import { RIG_ATLAS_MIGRATIONS, characterPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, characterPortraitPath, rigAtlasMigration, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 
 void Game
 void MonsterRegistry
@@ -52,6 +44,8 @@ void MonsterRegistry
 describe("Maximus without an entry in RIG_ATLAS_MIGRATIONS", () => {
     it("loads the registries with Maximus back on his LPC sheet and the rest of the catalogue untouched", () => {
         expect(RIG_ATLAS_MIGRATIONS.some((migration) => migration.name === "maximus")).toBe(false)
+        expect(rigAtlasMigration("maximus")).toBeUndefined()
+        expect(RIG_ATLAS_MIGRATIONS.length).toBeGreaterThan(0)
         expect(CharacterRegistry.getAllRegistered()).toContain("maximus")
 
         const maximus = CreatureVisualRegistry.get("maximus")!

@@ -132,10 +132,17 @@ async function battle() {
             let shieldBefore = maximus.shield
             let rowBefore
             let cast
+            // Mana when the cast starts, before startCastingAbility empties the bar.
+            const manaAtCastStart = []
+            const startCasting = maximus.startCastingAbility
+            maximus.startCastingAbility = function () {
+                manaAtCastStart.push(this.mana)
+                return startCasting.call(this)
+            }
             maximus.once("cast", () => {
                 const effects = scene.children.list.filter((object) => object instanceof MagicShieldFx && !existing.has(object))
                 cast = { at: [maximus.x, maximus.y], effectsAt: effects.map((effect) => [effect.x, effect.y]), shieldBefore, shieldAfter: maximus.shield,
-                    manaAfter: maximus.mana, maxMana: maximus.maxMana, state: scene.state, row: scene.grid.worldToCell(maximus.x, maximus.y)?.row, rowBefore, depth: maximus.depth }
+                    manaAtCastStart: [...manaAtCastStart], manaAfter: maximus.mana, maxMana: maximus.maxMana, state: scene.state, row: scene.grid.worldToCell(maximus.x, maximus.y)?.row, rowBefore, depth: maximus.depth }
             })
             let steps = 0
             for (; steps < 60 * 60 && !cast; steps++) {
@@ -154,6 +161,7 @@ async function battle() {
     for (const attack of result.attacks) assert.deepEqual(attack.hits, [attack.configured])
     assert(result.cast, "Maximus never cast Raise Shield from his mana")
     assert.equal(result.cast.state, "fighting")
+    assert.deepEqual(result.cast.manaAtCastStart, [result.cast.maxMana])
     assert.equal(result.cast.manaAfter, 0)
     assert(result.cast.row > 0)
     assert([result.cast.row, result.cast.rowBefore].includes(result.cast.depth))
