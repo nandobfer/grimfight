@@ -37,13 +37,14 @@ Limitações conhecidas:
 | --- | --- |
 | Textura e quadro inicial | `vania` em `idle_down_0`, página 752×277 |
 | Sprite, origem e corpo | 64×64, origem 0,5, 0,75, corpo Arcade 64×64@0,0 na criação e em todos os quadros do combate |
-| Profundidade | 62 de 62 amostras na profundidade da linha da arena |
+| Profundidade | 31 de 31 amostras na profundidade da linha da arena |
 | Unidades repetidas | 1 textura e 20 definições de animação; mais cópias não acrescentam nenhuma |
 | Ataque controlado (atlas, velocidade 1,35) | `attacking1` e `attacking2` duraram 750 ms (esperado 741 ms). `landAttack` foi chamado uma vez, no quadro 6/8 (configurado 6), aos 467 ms |
-| Silver Bolt no combate (atlas) | 47 disparos, todos no quadro de impacto da animação tocada, nos dois ataques. As 47 flechas saíram da origem da Vania e já estavam visíveis nesse quadro. Os 47 clarões ficaram no ponto da besta, calculado pelo script a partir da tabela, independentemente da classe (por exemplo, `attacking1-left: -21,-17` e `attacking1-up: -9,-18` em relação à origem), e foram prateados exatamente nos Silver Bolts. Houve 15 Silver Bolts, sempre no 3º ataque, todos com luz sobre a flecha |
-| Silver Bolt no combate (legado LPC, página 832×3456) | 41 disparos, todos no impacto, com a flecha visível na origem da Vania (`0,0`) e sem clarão, como antes. Houve 13 Silver Bolts, sempre no 3º ataque, todos com luz sobre a flecha |
-| Corpo físico da flecha | Lido do Arcade do Phaser real em cada disparo (`bodyFromOrigin`): o centro do corpo ficou em `0, -8` da origem da Vania em todos os 47 disparos do atlas e nos 41 do LPC. O visual não move a flecha nem o corpo, então a trajetória e quem a flecha atinge são os mesmos nos dois visuais |
-| Flecha visível em todo o voo | Medido a cada quadro do `preUpdate` real: no atlas, 427 quadros de voo, todos com a flecha visível; no LPC, 347, todos visíveis. Os voos mais curtos que acertaram tiveram 33 px no atlas e no LPC, dentro do trecho em que a flecha antes ficava oculta, e foram vistos do disparo ao contato. O script falha se a flecha estiver oculta em qualquer quadro do voo, se não for vista no quadro de impacto ou se o clarão faltar ou sair do ponto da besta |
+| Silver Bolt no combate (atlas) | 26 disparos, todos no quadro de impacto da animação tocada, nos dois ataques. As 26 flechas saíram da origem da Vania e já estavam visíveis nesse quadro. Os 26 clarões ficaram no ponto da besta, calculado pelo script a partir da tabela, independentemente da classe (por exemplo, `attacking1-left: -21,-17` e `attacking1-up: -9,-18` em relação à origem), e foram prateados exatamente nos Silver Bolts. Houve 8 Silver Bolts, sempre no 3º ataque; 6 receberam luz sobre a flecha (o orçamento de luzes dinâmicas da cena recusou duas) |
+| Silver Bolt no combate (legado LPC, página 832×3456) | 46 disparos, todos no impacto, com a flecha visível na origem da Vania (`0,0`) e sem clarão, como antes. Houve 14 Silver Bolts, sempre no 3º ataque, todos com luz sobre a flecha |
+| Corpo físico da flecha | Lido do Arcade do Phaser real em cada disparo (`bodyFromOrigin`): o centro do corpo ficou em `0, -8` da origem da Vania em todos os 26 disparos do atlas e nos 46 do LPC. O visual não move a flecha nem o corpo, então a trajetória e quem a flecha atinge são os mesmos nos dois visuais |
+| Flecha visível em todo o voo | Medido a cada quadro do `preUpdate` real: no atlas, 159 quadros de voo, todos com a flecha visível; no LPC, 347, todos visíveis |
+| Acerto a curta distância | Contato real registrado no `onHit` da flecha, chamado pelo overlap do Arcade com uma criatura; destruições por parede, expiração ou limpeza da rodada ficam de fora. Todos os disparos acertaram uma criatura (26 no atlas, 46 no LPC). Com até 40 px de voo, o trecho do F8, houve 14 acertos no atlas (os mais curtos com 8 e 25 px) e 15 no LPC (25 px). Todos causaram dano (`takeDamage` chamado) e a flecha estava visível no contato e em todos os quadros antes dele. O script falha se não houver nenhum acerto assim, se um acerto não causar dano ou se a flecha não tiver sido vista até o impacto, e também se a flecha estiver oculta em qualquer quadro, se não for vista no quadro de impacto ou se o clarão faltar ou sair do ponto da besta |
 | Disparo no mesmo quadro | [Captura](battle-silver-bolt.webp) do quadro em que um Silver Bolt sai (`attacking1-up`, quadro 6/8): sprite e flecha visível em 383, 536, luz sobre a flecha e clarão prateado na besta, em 373,8, 518,4 (`shotCapture`) |
 
 O Vitest repete essas verificações no stub do Phaser (`__tests__/game-creatures/VaniaRigAtlas.test.ts` e `PilotsCombatFlow.test.ts`):
@@ -53,7 +54,7 @@ O Vitest repete essas verificações no stub do Phaser (`__tests__/game-creature
 - definições compartilhadas entre unidades repetidas;
 - Vania no mesmo combate que os pilotos (incluindo o Skeleton) e Laherce, Arthas e Armored Skeleton legados;
 - a flecha e a luz do Silver Bolt saem da origem da Vania nos dois visuais, visíveis no quadro de impacto, e só o atlas mostra o clarão no ponto da besta (prateado no Silver Bolt);
-- com `Arrow.fire` real e a regra de posicionamento do corpo do Arcade, um inimigo colado à Vania, na linha do tiro, é o primeiro atingido, e a flecha aparece sobre o próprio corpo em todos os quadros até o contato, com o atlas e com o LPC;
+- com `Arrow.fire` real e a regra de posicionamento do corpo do Arcade, um inimigo colado à Vania, na linha do tiro, é o primeiro atingido, e a flecha aparece sobre o próprio corpo em todos os quadros até o contato, com o atlas e com o LPC; no contato, o callback de overlap real da flecha dá o dano a esse inimigo (verdadeiro no Silver Bolt), encerra a flecha e o alvo atrás dele não é atingido;
 - o clarão é desenhado no ponto e na direção do tiro, acima da Vania, entra em `perRoundFx` e libera gráfico e tween ao terminar ou quando a limpeza do andar o destrói antes;
 - a alternância dos ataques não chama o gerador aleatório do Phaser.
 
@@ -71,10 +72,10 @@ Para reverter de vez, basta remover a entrada de `RIG_ATLAS_MIGRATIONS`. A Vania
 | Memória RGBA | 11.232 KiB | 813,7 KiB (7,2%) |
 | Download | 235.459 bytes (PNG) | 238.376 bytes (PNG 186.302 + JSON 52.074) |
 | Quadros | 76 usados (a linha de estocada conta uma vez) | 144 reproduzidos, 128 nomeados, 112 únicos |
-| Mediana de carga fria, 3 amostras | 1.176,5 ms | 769,3 ms |
+| Mediana de carga fria, 3 amostras | 1.701,4 ms | 2.205,2 ms |
 
 - O atlas fica dentro do orçamento de cerca de 300 KB (PNG + JSON). O download é 1,2% maior que o da folha LPC, e a memória de textura cai 92,8%.
-- A carga mede o `preload` real de cada visual, com o cache contornado, e inclui download e processamento. O ambiente foi Chromium headless com SwiftShader, com Vite local e amostras ruidosas (LPC de 825,4 a 1.696,7 ms, atlas de 769,1 a 1.909,3 ms; em rodadas anteriores, na mesma máquina, as medianas LPC/atlas foram 114,7/71,3 ms, 1.317,6/882,4 ms, 717,9/722,9 ms, 1.673,5/2.796,2 ms e 1.159,8/1.127,9 ms). A diferença de carga não é conclusiva neste ambiente.
+- A carga mede o `preload` real de cada visual, com o cache contornado, e inclui download e processamento. O ambiente foi Chromium headless com SwiftShader, com Vite local e amostras ruidosas (LPC de 1.675,8 a 2.512,7 ms, atlas de 1.989,3 a 2.690,5 ms, com a máquina carregada; em rodadas anteriores, na mesma máquina, as medianas LPC/atlas foram 114,7/71,3 ms, 1.317,6/882,4 ms, 717,9/722,9 ms, 1.673,5/2.796,2 ms, 1.159,8/1.127,9 ms e 1.176,5/769,3 ms). A diferença de carga não é conclusiva neste ambiente.
 - O critério 7 da GRI-36 (medir o custo num desktop com GPU) segue aberto.
 
 ## Reprodução

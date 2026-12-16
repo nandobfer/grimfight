@@ -35,6 +35,7 @@ import { LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW, lpcAttackRowImpactFraction, VANIA
 import { migratedCreatureVisual, rigAtlasVisualOrDefault } from "../../src/game/creature/visual/migratedCreatureVisual"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCreatureScene } from "../support/creatureWorld"
+import { permissive } from "../support/phaserRuntimeStub"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
 import type { Vania } from "../../src/game/creature/classes/Vania"
 import { VANIA_ATLAS_MUZZLE } from "../../src/game/creature/classes/VaniaCrossbow"
@@ -248,20 +249,39 @@ describe("Vania on her rig atlas (GRI-58)", () => {
         expect(flash.mock.results[0].value).toBeUndefined()
     })
 
-    it.each(["atlas", "legacy"] as const)("with the %s visual, an enemy hit within the first pixels of flight is hit by a bolt seen on every frame", (visual) => {
+    it.each([
+        ["atlas", "arrow"],
+        ["legacy", "arrow"],
+        ["atlas", "Silver Bolt"],
+        ["legacy", "Silver Bolt"],
+    ] as const)("with the %s visual, an enemy right in front of her takes the %s, seen on every frame up to the contact", (visual, shot) => {
         if (visual === "legacy") CreatureVisualRegistry.register("vania", migratedCreatureVisual("vania", new Set(["vania"])))
-        const { scene } = createCreatureScene()
-        const vania = CharacterRegistry.create("vania", scene, `vania-${visual}-close`) as Vania
-        const target = CharacterRegistry.create("vania", scene, `vania-${visual}-close-target`)
-        const blocker = CharacterRegistry.create("vania", scene, `vania-${visual}-close-blocker`)
+        // The arrow's real overlap callbacks, as Arcade would run them on contact.
+        const overlaps: { group: unknown; hit: (projectile: unknown, enemy: unknown) => void }[] = []
+        const physics = permissive({
+            add: permissive({
+                overlap: (_object: unknown, group: unknown, hit: (projectile: unknown, enemy: unknown) => void) => {
+                    overlaps.push({ group, hit })
+                    return permissive({})
+                },
+            }),
+        })
+        const { scene } = createCreatureScene({ physics })
+        const vania = CharacterRegistry.create("vania", scene, `vania-${visual}-${shot}-close`) as Vania
+        const target = CharacterRegistry.create("vania", scene, `vania-${visual}-${shot}-close-target`)
+        const blocker = CharacterRegistry.create("vania", scene, `vania-${visual}-${shot}-close-blocker`)
         const radii = new Map<Creature, number>([
             [target, 32],
             [blocker, 8],
         ])
         target.setPosition(300, 200)
-        // Right in front of her, across the line the arrow flies on: its edge is a few pixels away.
+        if (shot === "Silver Bolt") vania.attacksCount = 2
+        const before = overlaps.length
         const arrow = shoot(scene, vania, target, "attacking1", "right")
+        const arrowOverlaps = overlaps.slice(before)
+        expect(arrowOverlaps.length).toBeGreaterThan(0)
         const body = arrowBody(arrow)
+        // Right in front of her, across the line the arrow flies on.
         blocker.setPosition(body.center.x + 30, body.center.y)
 
         const order = [blocker, target]
@@ -280,6 +300,19 @@ describe("Vania on her rig atlas (GRI-58)", () => {
         }
         const last = drawn.at(-1)!
         expect(Math.hypot(last.center.x - blocker.x, last.center.y - blocker.y)).toBeLessThanOrEqual(radii.get(blocker)! + 5)
+
+        // The contact: Arcade runs the arrow's overlap callback with the enemy it touches.
+        const blockerDamage = vi.spyOn(blocker, "takeDamage").mockImplementation(() => undefined)
+        const targetDamage = vi.spyOn(target, "takeDamage").mockImplementation(() => undefined)
+        expect(arrow.visible && arrow.alpha > 0, "seen right before the impact").toBe(true)
+        arrowOverlaps[0].hit(arrow, blocker)
+        expect(blockerDamage).toHaveBeenCalledTimes(1)
+        expect(blockerDamage.mock.calls[0][1]).toBe(vania)
+        if (shot === "Silver Bolt") expect(blockerDamage.mock.calls[0][2]).toBe("true")
+        expect(arrow.active, "the arrow ends on the hit").toBe(false)
+        // Spent on the close enemy: touching the target afterwards does nothing.
+        for (const overlap of arrowOverlaps) overlap.hit(arrow, target)
+        expect(targetDamage).not.toHaveBeenCalled()
     })
 
     it("repeated Vanias reuse the shared animations and texture", () => {

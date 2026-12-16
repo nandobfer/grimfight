@@ -673,9 +673,31 @@ async function watchBolts(featured) {
                         if (this.active) entry.frames[this.visible && this.alpha > 0 ? "seen" : "hidden"] += 1
                         return result
                     }
-                    arrow.once("destroy", () => {
-                        entry.end = { traveled: Math.round(Math.hypot(arrow.x - arrow.startX, arrow.y - arrow.startY)) }
-                    })
+                    // A real contact: the overlap callback ran `onHit` with a creature (walls, expiry
+                    // and the round cleanup destroy the arrow without it). Records whether the
+                    // creature took the shot and whether the arrow was seen up to that moment.
+                    const hit = arrow.onHit
+                    arrow.onHit = function (creature, ...rest) {
+                        const takeDamage = creature.takeDamage
+                        let damaged = 0
+                        creature.takeDamage = function (...damageArgs) {
+                            damaged += 1
+                            return takeDamage.apply(this, damageArgs)
+                        }
+                        const seen = this.visible && this.alpha > 0
+                        try {
+                            return hit.call(this, creature, ...rest)
+                        } finally {
+                            creature.takeDamage = takeDamage
+                            entry.hit = {
+                                creature: creature.id ?? creature.name,
+                                traveled: Math.round(Math.hypot(this.x - this.startX, this.y - this.startY)),
+                                damaged,
+                                seen,
+                                seenEveryFrame: seen && entry.frames.hidden === 0,
+                            }
+                        }
+                    }
                 }
                 entry.arrows = entry.arrows.map((arrow) => {
                     // Where Phaser places the hit body for the current transform (read only).
@@ -732,6 +754,9 @@ async function captureSilverBolt(page) {
     return data
 }
 
+/** Flight distance under which a hit counts as point blank: the stretch F8 of GRI-58 was about. */
+const SHORT_HIT_PX = 40
+
 async function readBolts(page, visual) {
     const result = await page.evaluate((featured) => {
         const texture = window.__gri36Game.textures.get(featured)?.source?.[0]
@@ -753,7 +778,11 @@ async function readBolts(page, visual) {
         if (result.atlas && (!near(shot.flash, shot.expected) || shot.flash.silver !== (shot.attackNumber === 3))) problems.push(`${label}: no crossbow flash where the crossbow fires ${JSON.stringify(shot)}`)
         if (!result.atlas && shot.flash) problems.push(`${label}: crossbow flash with the LPC sheet ${JSON.stringify(shot)}`)
         if (shot.frames?.hidden) problems.push(`${label}: arrow hidden on ${shot.frames.hidden} frames of its flight`)
+        if (shot.hit && (!shot.hit.damaged || !shot.hit.seenEveryFrame)) problems.push(`${label}: hit without damage or not seen up to the impact ${JSON.stringify(shot.hit)}`)
     }
+    // F8 of GRI-58: an enemy right in front of her is hit by an arrow seen before the impact.
+    const shortHits = shots.filter((shot) => shot.hit && shot.hit.traveled <= SHORT_HIT_PX)
+    if (!shortHits.some((shot) => shot.hit.damaged && shot.hit.seenEveryFrame)) problems.push(`${label}: no hit within ${SHORT_HIT_PX}px of flight, seen up to the impact, among ${shots.filter((shot) => shot.hit).length} hits`)
     const silver = shots.filter((shot) => shot.arrows[0]?.silver)
     if (shots.length >= 3 && silver.length === 0) problems.push(`${label}: no Silver Bolt in ${shots.length} shots`)
     return {
@@ -766,7 +795,10 @@ async function readBolts(page, visual) {
         crossbowFlashes: shots.filter((shot) => shot.flash && shot.expected && Math.abs(shot.flash.x - shot.expected.x) < 0.01 && Math.abs(shot.flash.y - shot.expected.y) < 0.01).length,
         // Seen on every frame of the flight; shortest flights show arrows that hit close to her.
         flightFrames: shots.reduce((sum, shot) => ({ seen: sum.seen + (shot.frames?.seen ?? 0), hidden: sum.hidden + (shot.frames?.hidden ?? 0) }), { seen: 0, hidden: 0 }),
-        shortestFlights: shots.filter((shot) => shot.end).map((shot) => shot.end.traveled).sort((a, b) => a - b).slice(0, 5),
+        // Only real contacts with a creature (walls, expiry and the round cleanup are left out).
+        hits: shots.filter((shot) => shot.hit).length,
+        shortHits: `${shortHits.filter((shot) => shot.hit.damaged && shot.hit.seenEveryFrame).length}/${shortHits.length} within ${SHORT_HIT_PX}px dealt damage and were seen up to the impact`,
+        shortestHits: shots.filter((shot) => shot.hit).map((shot) => shot.hit.traveled).sort((a, b) => a - b).slice(0, 5),
         // The hit body must sit at the same place relative to her origin in every shot and with both visuals.
         bodyFromOrigin: [...new Set(shots.map((shot) => JSON.stringify(shot.arrows[0]?.bodyFromOrigin)))],
         flashOffsets: [...new Set(shots.filter((shot) => shot.flash).map((shot) => `${shot.animation.split("-").slice(1).join("-")}: ${Math.round(shot.flash.x - shot.at.x)},${Math.round(shot.flash.y - shot.at.y)}`))].sort(),

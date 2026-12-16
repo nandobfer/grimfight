@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-16T21:01:58.355Z",
+  "checkedAt": "2026-12-16T21:19:27.738Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -81,16 +81,16 @@
         "spritesheet"
       ],
       "samples": [
-        1176.5,
-        1696.7,
-        825.4
+        1675.8,
+        2512.7,
+        1701.4
       ],
       "notReady": 0,
       "page": {
         "width": 832,
         "height": 3456
       },
-      "medianMs": 1176.5,
+      "medianMs": 1701.4,
       "rgbaBytes": 11501568
     },
     {
@@ -102,16 +102,16 @@
         "json"
       ],
       "samples": [
-        769.3,
-        769.1,
-        1909.3
+        1989.3,
+        2205.2,
+        2690.5
       ],
       "notReady": 0,
       "page": {
         "width": 752,
         "height": 277
       },
-      "medianMs": 769.3,
+      "medianMs": 2205.2,
       "rgbaBytes": 833216
     }
   ],
@@ -280,22 +280,24 @@
     ],
     "bolts": {
       "page": "752x277",
-      "shots": 47,
-      "silverBolts": 15,
-      "litSilverBolts": 15,
-      "onImpactFrame": 47,
-      "seenOnImpactFrame": 47,
-      "crossbowFlashes": 47,
+      "shots": 26,
+      "silverBolts": 8,
+      "litSilverBolts": 6,
+      "onImpactFrame": 26,
+      "seenOnImpactFrame": 26,
+      "crossbowFlashes": 26,
       "flightFrames": {
-        "seen": 427,
+        "seen": 159,
         "hidden": 0
       },
-      "shortestFlights": [
-        33,
-        33,
-        33,
-        33,
-        33
+      "hits": 26,
+      "shortHits": "14/14 within 40px dealt damage and were seen up to the impact",
+      "shortestHits": [
+        8,
+        8,
+        8,
+        25,
+        25
       ],
       "bodyFromOrigin": [
         "{\"x\":0,\"y\":-8}"
@@ -336,8 +338,12 @@
             "seen": 17,
             "hidden": 0
           },
-          "end": {
-            "traveled": 142
+          "hit": {
+            "creature": "ab68031e-21f2-49fd-9d39-726189ab162e",
+            "traveled": 142,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
           },
           "arrow": {
             "x": 383,
@@ -376,8 +382,12 @@
             "seen": 16,
             "hidden": 0
           },
-          "end": {
-            "traveled": 133
+          "hit": {
+            "creature": "5279e24e-4d02-4d00-bb1e-baaaa40d2a0d",
+            "traveled": 133,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
           },
           "arrow": {
             "x": 453.47999999999996,
@@ -413,11 +423,15 @@
             "silver": false
           },
           "frames": {
-            "seen": 13,
+            "seen": 14,
             "hidden": 0
           },
-          "end": {
-            "traveled": 108
+          "hit": {
+            "creature": "ab68031e-21f2-49fd-9d39-726189ab162e",
+            "traveled": 117,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
           },
           "arrow": {
             "x": 383,
@@ -456,8 +470,12 @@
             "seen": 12,
             "hidden": 0
           },
-          "end": {
-            "traveled": 100
+          "hit": {
+            "creature": "5279e24e-4d02-4d00-bb1e-baaaa40d2a0d",
+            "traveled": 100,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
           },
           "arrow": {
             "x": 453.47999999999996,
@@ -496,8 +514,12 @@
             "seen": 10,
             "hidden": 0
           },
-          "end": {
-            "traveled": 83
+          "hit": {
+            "creature": "ab68031e-21f2-49fd-9d39-726189ab162e",
+            "traveled": 83,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
           },
           "arrow": {
             "x": 383,
@@ -539,8 +561,12 @@
             "seen": 8,
             "hidden": 0
           },
-          "end": {
-            "traveled": 67
+          "hit": {
+            "creature": "5279e24e-4d02-4d00-bb1e-baaaa40d2a0d",
+            "traveled": 67,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
           },
           "arrow": {
             "x": 453.47999999999996,
@@ -562,22 +588,24 @@
     },
     "legacyBolts": {
       "page": "832x3456",
-      "shots": 41,
-      "silverBolts": 13,
-      "litSilverBolts": 13,
-      "onImpactFrame": 41,
-      "seenOnImpactFrame": 41,
+      "shots": 46,
+      "silverBolts": 14,
+      "litSilverBolts": 14,
+      "onImpactFrame": 46,
+      "seenOnImpactFrame": 46,
       "crossbowFlashes": 0,
       "flightFrames": {
         "seen": 347,
         "hidden": 0
       },
-      "shortestFlights": [
-        0,
-        33,
-        33,
-        33,
-        33
+      "hits": 46,
+      "shortHits": "15/15 within 40px dealt damage and were seen up to the impact",
+      "shortestHits": [
+        25,
+        25,
+        25,
+        25,
+        25
       ],
       "bodyFromOrigin": [
         "{\"x\":0,\"y\":-8}"
@@ -609,8 +637,12 @@
             "seen": 17,
             "hidden": 0
           },
-          "end": {
-            "traveled": 142
+          "hit": {
+            "creature": "ab48ab5a-75d9-4c08-8858-79749ceaf806",
+            "traveled": 142,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
           },
           "arrow": {
             "x": 383,
@@ -645,8 +677,12 @@
             "seen": 16,
             "hidden": 0
           },
-          "end": {
-            "traveled": 133
+          "hit": {
+            "creature": "fa5237ce-386a-4b7d-8c57-315f553ca590",
+            "traveled": 133,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
           },
           "arrow": {
             "x": 453.47999999999996,
@@ -681,8 +717,12 @@
             "seen": 13,
             "hidden": 0
           },
-          "end": {
-            "traveled": 108
+          "hit": {
+            "creature": "ab48ab5a-75d9-4c08-8858-79749ceaf806",
+            "traveled": 108,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
           },
           "arrow": {
             "x": 383,
@@ -717,8 +757,12 @@
             "seen": 12,
             "hidden": 0
           },
-          "end": {
-            "traveled": 100
+          "hit": {
+            "creature": "fa5237ce-386a-4b7d-8c57-315f553ca590",
+            "traveled": 100,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
           },
           "arrow": {
             "x": 453.47999999999996,
@@ -750,11 +794,15 @@
           },
           "flash": null,
           "frames": {
-            "seen": 9,
+            "seen": 10,
             "hidden": 0
           },
-          "end": {
-            "traveled": 75
+          "hit": {
+            "creature": "ab48ab5a-75d9-4c08-8858-79749ceaf806",
+            "traveled": 83,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
           },
           "arrow": {
             "x": 383,
@@ -792,8 +840,12 @@
             "seen": 8,
             "hidden": 0
           },
-          "end": {
-            "traveled": 67
+          "hit": {
+            "creature": "fa5237ce-386a-4b7d-8c57-315f553ca590",
+            "traveled": 67,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
           },
           "arrow": {
             "x": 453.47999999999996,
@@ -856,52 +908,53 @@
       }
     },
     "combat": {
-      "steps": 1500,
-      "gameSeconds": 25,
-      "state": "fighting",
+      "steps": 842,
+      "gameSeconds": 14,
+      "state": "idle",
       "played": {
-        "vania-attacking1-up": 511,
-        "dranho-casting-up": 481,
-        "iago-attacking1-up": 93,
-        "fandral-attacking1-up": 192,
-        "zombie-attacking1-down": 1284,
-        "zombie-walking-down": 280,
+        "vania-attacking1-up": 336,
+        "dranho-casting-up": 618,
+        "iago-attacking2-up": 172,
+        "fandral-attacking2-up": 629,
+        "zombie-attacking2-down": 727,
+        "zombie-walking-down": 139,
         "skeleton-walking-down": 61,
-        "skeleton-attacking1-down": 252,
-        "slime-walking-down": 124,
-        "vania-attacking2-up": 457,
-        "iago-attacking2-up": 83,
-        "zombie-attacking2-down": 649,
-        "slime-attacking2-down": 106,
-        "fandral-attacking2-up": 640,
-        "slime-attacking1-down": 186,
-        "vania-idle-up": 2,
+        "skeleton-attacking2-down": 242,
+        "slime-walking-down": 167,
+        "skeleton-attacking1-down": 191,
+        "vania-attacking2-up": 337,
+        "fandral-attacking1-up": 212,
+        "iago-attacking1-up": 50,
+        "zombie-attacking1-down": 995,
+        "slime-walking-left": 1031,
+        "slime-attacking1-left": 424,
         "iago-idle-up": 1,
-        "iago-walking-left": 150,
-        "iago-attacking1-left": 532,
-        "slime-idle-down": 169,
-        "iago-idle-left": 2,
-        "vania-attacking2-left": 448,
-        "vania-attacking1-left": 450,
-        "iago-attacking2-left": 153,
-        "zombie-idle-down": 4,
-        "zombie-attacking1-right": 195,
-        "slime-attacking2-right": 240,
-        "slime-idle-up": 1,
-        "slime-idle-left": 1,
-        "slime-attacking1-up": 180,
-        "slime-attacking1-left": 120,
-        "slime-attacking2-left": 84,
-        "zombie-walking-left": 29,
-        "zombie-attacking2-right": 240,
-        "zombie-attacking1-left": 121,
-        "slime-attacking2-up": 26,
-        "slime-attacking1-right": 10,
-        "vania-idle-left": 2,
-        "zombie-attacking2-left": 200,
-        "zombie-idle-left": 1,
-        "zombie-idle-right": 1,
-        "zombie-walking-right": 195
+        "iago-walking-left": 79,
+        "slime-idle-down": 435,
+        "iago-attacking1-left": 42,
+        "vania-idle-up": 1,
+        "iago-idle-left": 1,
+        "vania-attacking2-left": 153,
+        "slime-idle-left": 19,
+        "slime-attacking2-left": 203,
+        "vania-attacking1-left": 135,
+        "iago-attacking1-down": 237,
+        "slime-attacking2-down": 247,
+        "zombie-idle-down": 2,
+        "zombie-attacking1-up": 242,
+        "iago-attacking2-down": 102,
+        "slime-attacking1-down": 149,
+        "slime-walking-right": 31,
+        "slime-attacking2-right": 30,
+        "slime-idle-right": 1,
+        "slime-walking-up": 135,
+        "slime-attacking2-up": 210,
+        "zombie-walking-left": 162,
+        "zombie-walking-up": 8,
+        "zombie-attacking2-up": 235,
+        "zombie-idle-up": 1,
+        "slime-idle-up": 32,
+        "zombie-attacking1-left": 15
       },
       "bodies": {
         "vania": [
@@ -920,54 +973,62 @@
           "64x64@0,0"
         ],
         "skeleton": [
-          "64x64@0,0"
+          "64x64@0,0",
+          "64.00394751707415x64.00394751707415@0,0.0004934092008141988",
+          "64.0403918641496x64.0403918641496@0,0.005045798499835996",
+          "64.06953895144395x64.06953895144395@0,0.008682934521708319",
+          "64.0984932752389x64.0984932752389@0,0.01229274139920733",
+          "64.13243836003736x64.13243836003736@0,0.016520608094623412",
+          "64.0025264857336x64.0025264857336@0,0.000315798250142052",
+          "64.0127875991282x64.0127875991282@0,0.0015981305745711438",
+          "64.02667257572776x64.02667257572776@0,0.0033326830403339613"
         ],
         "slime": [
           "64x64@0,0",
           "32x32@0,0",
-          "24x24@0,0"
+          "16x16@0,0"
         ]
       },
       "depthChecks": {
         "vania": {
-          "samples": 62,
-          "gridRow": 62,
+          "samples": 31,
+          "gridRow": 31,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "dranho": {
+          "samples": 20,
+          "gridRow": 20,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "iago": {
+          "samples": 22,
+          "gridRow": 22,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "fandral": {
+          "samples": 28,
+          "gridRow": 28,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "zombie": {
+          "samples": 84,
+          "gridRow": 84,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton": {
           "samples": 16,
           "gridRow": 16,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
-        "iago": {
-          "samples": 33,
-          "gridRow": 33,
-          "notUpdatedByGame": 0,
-          "mismatches": []
-        },
-        "fandral": {
-          "samples": 27,
-          "gridRow": 27,
-          "notUpdatedByGame": 0,
-          "mismatches": []
-        },
-        "zombie": {
-          "samples": 105,
-          "gridRow": 105,
-          "notUpdatedByGame": 0,
-          "mismatches": []
-        },
-        "skeleton": {
-          "samples": 9,
-          "gridRow": 9,
-          "notUpdatedByGame": 0,
-          "mismatches": []
-        },
         "slime": {
-          "samples": 41,
-          "gridRow": 41,
+          "samples": 107,
+          "gridRow": 107,
           "notUpdatedByGame": 0,
           "mismatches": []
         }
