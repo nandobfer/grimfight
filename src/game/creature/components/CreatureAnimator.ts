@@ -3,6 +3,7 @@ import { creatureAnimationKey, ensureCreatureAnimation } from "../visual/Creatur
 import type { Creature } from "../Creature"
 import type { Direction } from "./CreatureFacing"
 import { lpcSpritesheetAnimation } from "../visual/LpcSpritesheetLayout"
+import { spritesheetDirectionFrames } from "../visual/LegacyAttackSheets"
 
 const DIRECTIONS: Direction[] = ["up", "left", "down", "right"]
 
@@ -40,19 +41,16 @@ export class CreatureAnimator {
 
     /** Four directions of one action (up > left > down > right), shared by every copy of the visual. */
     extractFromSpritesheet(key: string, startingFrame: number, usedFramesPerRow: number, totalFramesPerRow: number, texture: string, identifier: string) {
-        let currentFrameCount = startingFrame
-        const offsetFrames = totalFramesPerRow - usedFramesPerRow
         const animations: Phaser.Animations.Animation[] = []
         const manager = this.owner.scene.anims
 
-        for (const direction of DIRECTIONS) {
+        for (const [column, direction] of DIRECTIONS.entries()) {
             const animation = ensureCreatureAnimation(manager, {
                 key: creatureAnimationKey(identifier, key, direction),
-                frames: manager.generateFrameNumbers(texture, { start: currentFrameCount, end: currentFrameCount + usedFramesPerRow - 1 }),
+                frames: manager.generateFrameNumbers(texture, spritesheetDirectionFrames(startingFrame, usedFramesPerRow, totalFramesPerRow, column)),
                 frameRate: usedFramesPerRow + 1,
                 repeat: -1,
             })
-            currentFrameCount += usedFramesPerRow + offsetFrames
             animations.push(animation)
         }
 

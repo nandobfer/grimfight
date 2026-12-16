@@ -118,6 +118,21 @@ export function compareLayout(zoom: number, columns: number, rows: number, sprit
     }
 }
 
+/**
+ * Largest canvas side the comparison draws on. WebGL clamps `gl.viewport` to the device's
+ * MAX_VIEWPORT_DIMS, and 4096 is the smallest value common devices report.
+ */
+export const PREVIEW_MAX_CANVAS_SIZE = 4096
+
+/**
+ * Canvas of the comparison: only the visible part of the grid, never larger than the grid or than
+ * `PREVIEW_MAX_CANVAS_SIZE`. The page scrolls over the whole grid and the camera follows it.
+ */
+export function previewViewportSize(layout: Pick<CompareLayout, "width" | "height">, visible: { width: number; height: number }): { width: number; height: number } {
+    const side = (grid: number, shown: number) => Math.max(1, Math.min(grid, Math.floor(shown), PREVIEW_MAX_CANVAS_SIZE))
+    return { width: side(layout.width, visible.width), height: side(layout.height, visible.height) }
+}
+
 export interface CompareCell {
     /** Cell rectangle (top-left and size). */
     x: number

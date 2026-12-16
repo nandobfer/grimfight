@@ -9,18 +9,104 @@
     "impact": {
       "legacy": 4,
       "atlas": 7
+    },
+    "viewports": {
+      "2x": {
+        "canvasOnPage": {
+          "left": 0,
+          "top": 0,
+          "width": 4096,
+          "height": 1800
+        },
+        "visibleArea": {
+          "width": 4096,
+          "height": 1800
+        },
+        "grid": {
+          "width": 6432,
+          "height": 2296
+        },
+        "canvas": {
+          "width": 4096,
+          "height": 1800
+        },
+        "scroller": {
+          "width": 4096,
+          "clientWidth": 4096,
+          "clientHeight": 1800
+        },
+        "window": {
+          "width": 5200,
+          "height": 1800
+        },
+        "deviceMaxViewport": [
+          8192,
+          8192
+        ],
+        "scroll": {
+          "x": 2336,
+          "y": 496
+        },
+        "camera": {
+          "x": 2336,
+          "y": 496
+        },
+        "arthasInView": true
+      },
+      "4x": {
+        "canvasOnPage": {
+          "left": 0,
+          "top": 0,
+          "width": 4096,
+          "height": 1800
+        },
+        "visibleArea": {
+          "width": 4096,
+          "height": 1800
+        },
+        "grid": {
+          "width": 12576,
+          "height": 4216
+        },
+        "canvas": {
+          "width": 4096,
+          "height": 1800
+        },
+        "scroller": {
+          "width": 4096,
+          "clientWidth": 4096,
+          "clientHeight": 1800
+        },
+        "window": {
+          "width": 5200,
+          "height": 1800
+        },
+        "deviceMaxViewport": [
+          8192,
+          8192
+        ],
+        "scroll": {
+          "x": 8480,
+          "y": 2416
+        },
+        "camera": {
+          "x": 8480,
+          "y": 2416
+        },
+        "arthasInView": true
+      }
     }
   },
   "load": {
     "atlas": {
       "samples": [
-        303,
-        401,
-        504,
-        90,
-        307
+        1887,
+        1087,
+        1823,
+        2191,
+        711
       ],
-      "medianMs": 307,
+      "medianMs": 1823,
       "pages": [
         {
           "width": 692,
@@ -30,13 +116,13 @@
     },
     "legacy": {
       "samples": [
-        267,
-        513,
-        373,
-        204,
-        403
+        1879,
+        1400,
+        1892,
+        1697,
+        1912
       ],
-      "medianMs": 373,
+      "medianMs": 1879,
       "pages": [
         {
           "width": 832,
@@ -117,12 +203,6 @@
     {
       "key": "ice1",
       "atEnemy": true,
-      "atTarget": false,
-      "elapsed": 0
-    },
-    {
-      "key": "ice1",
-      "atEnemy": true,
       "atTarget": true,
       "elapsed": 0
     },
@@ -131,8 +211,77 @@
       "atEnemy": true,
       "atTarget": false,
       "elapsed": 0
+    },
+    {
+      "key": "ice1",
+      "atEnemy": true,
+      "atTarget": true,
+      "elapsed": 0
     }
   ],
+  "fight": {
+    "state": "fighting",
+    "elapsedMs": 5017,
+    "attacks": [
+      {
+        "key": "arthas-attacking1-up",
+        "variant": "attacking1",
+        "start": 1033.3333333333323,
+        "impacts": [
+          7
+        ],
+        "configuredImpact": 7,
+        "expectedMs": 1333,
+        "status": "completed",
+        "durationMs": 1317,
+        "target": "skeleton"
+      },
+      {
+        "key": "arthas-attacking1-up",
+        "variant": "attacking1",
+        "start": 2366.6666666666674,
+        "impacts": [
+          7
+        ],
+        "configuredImpact": 7,
+        "expectedMs": 1333,
+        "status": "completed",
+        "durationMs": 1317,
+        "target": "skeleton"
+      },
+      {
+        "key": "arthas-attacking2-up",
+        "variant": "attacking2",
+        "start": 3699.9999999999886,
+        "impacts": [
+          7
+        ],
+        "configuredImpact": 7,
+        "expectedMs": 1333,
+        "status": "completed",
+        "durationMs": 1317,
+        "target": "skeleton"
+      }
+    ],
+    "casts": 2,
+    "frostEffects": 4,
+    "bodyRelative": [
+      "0.00,0.00,0.5,0.75"
+    ],
+    "bodySizes": [
+      "64x64"
+    ],
+    "summary": {
+      "attacking1": {
+        "completed": 2,
+        "interrupted": 0
+      },
+      "attacking2": {
+        "completed": 1,
+        "interrupted": 0
+      }
+    }
+  },
   "portrait": {
     "atlas": {
       "src": "assets/portraits/arthas-rig.webp",

@@ -57,10 +57,20 @@ export function legacyAttackImpactFraction(sheet: LegacyAttackSheet): number {
     return (sheet.impactFrame - 1) / sheet.usedFramesPerRow
 }
 
-/** Frame range (inclusive) of one direction row: 0 up, 1 left, 2 down, 3 right. */
+/**
+ * Frame range (inclusive) one direction row of a fixed-grid spritesheet plays: rows go up > left >
+ * down > right (`column` 0 to 3). The game (`CreatureAnimator.extractFromSpritesheet`) and the
+ * asset preview build their animations from this same range.
+ */
+export function spritesheetDirectionFrames(startingFrame: number, usedFramesPerRow: number, totalFramesPerRow: number, column: number): { start: number; end: number } {
+    const start = startingFrame + column * totalFramesPerRow
+    return { start, end: start + usedFramesPerRow - 1 }
+}
+
+/** Frame range (inclusive) of one direction row of a legacy attack sheet: 0 up, 1 left, 2 down, 3 right. */
 export function legacyAttackFrames(sheet: Pick<LegacyAttackSheet, "startingFrame" | "totalFramesPerRow" | "usedFramesPerRow" | "impactFrame">, column: number) {
-    const start = sheet.startingFrame + column * sheet.totalFramesPerRow
-    return { start, end: start + sheet.usedFramesPerRow - 1, frameCount: sheet.usedFramesPerRow, impactFrame: sheet.impactFrame }
+    const range = spritesheetDirectionFrames(sheet.startingFrame, sheet.usedFramesPerRow, sheet.totalFramesPerRow, column)
+    return { ...range, frameCount: sheet.usedFramesPerRow, impactFrame: sheet.impactFrame }
 }
 
 /** Frames the sheet plays in the four directions. */

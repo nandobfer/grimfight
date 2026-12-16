@@ -31,7 +31,8 @@ import type { Monster } from "../../src/game/creature/monsters/Monster"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
-import { ARTHAS_ATTACK_SHEET } from "../../src/game/creature/visual/LegacyAttackSheets"
+import { ARTHAS_ATTACK_SHEET, type LegacyAttackPreview } from "../../src/game/creature/visual/LegacyAttackSheets"
+import { legacyAnimationFrames } from "../../src/preview/previewCompare"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
@@ -178,6 +179,15 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
         expect(old.getAttackAnimationImpactFrame(sheet.action)).toBe(sheet.impactFrame)
         const attackKey = creatureAnimationKey(name, sheet.action, "down")
         expect(anims.get(attackKey).frames).toHaveLength(sheet.usedFramesPerRow)
+        // The preview reads the sheet from the atlas `meta.legacy.attack`: it must show the frames the game plays.
+        const previewAttack = (atlasOf(name).meta as { legacy: { attack: LegacyAttackPreview } }).legacy.attack
+        for (const [column, direction] of directions.entries()) {
+            const played = anims.get(creatureAnimationKey(name, sheet.action, direction)).frames
+            const shown = legacyAnimationFrames("lpc", "attacking1", column, previewAttack)!
+            expect(new Set(played.map((frame) => frame.textureKey))).toEqual(new Set([sheet.textureKey]))
+            expect(played.map((frame) => frame.textureFrame)).toEqual(Array.from({ length: shown.end - shown.start + 1 }, (_, index) => shown.start + index))
+            expect(shown.impactFrame).toBe(old.getAttackAnimationImpactFrame(sheet.action))
+        }
         expect(anims.exists(creatureAnimationKey(name, "attacking1", "down"))).toBe(false)
         const setOrigin = vi.fn()
         const setOffset = vi.fn()

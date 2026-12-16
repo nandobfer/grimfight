@@ -47,7 +47,55 @@ const previewSprites = () => page.evaluate(() => window.gri57Game.scene.getScene
     })))
 const button = (name) => page.getByRole("button", { name, exact: true })
 
+/**
+ * The canvas covers only the visible region (at most PREVIEW_MAX_CANVAS_SIZE per side, the smallest
+ * MAX_VIEWPORT_DIMS of common devices); scrolling to the far corner must move the camera with it.
+ */
+async function checkScrolledViewport(name) {
+    const result = await page.evaluate(async () => {
+        const scroller = document.querySelector('[data-testid="preview-compare-scroll"]')
+        const game = window.gri57Game
+        const gl = game.renderer.gl
+        scroller.scrollTo(scroller.scrollWidth, scroller.scrollHeight)
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        const camera = game.scene.getScenes(true)[0].cameras.main
+        const view = camera.worldView
+        const arthas = game.scene.getScenes(true)[0].children.list.filter((object) => object.anims?.currentAnim && object.texture.key.endsWith("-arthas"))
+        // Where the page actually shows the canvas: it must cover the scroll area's visible box.
+        const box = scroller.getBoundingClientRect()
+        const shown = game.canvas.getBoundingClientRect()
+        const area = { left: box.left + scroller.clientLeft, top: box.top + scroller.clientTop, width: scroller.clientWidth, height: scroller.clientHeight }
+        return {
+            canvasOnPage: { left: shown.left - area.left, top: shown.top - area.top, width: shown.width, height: shown.height },
+            visibleArea: { width: area.width, height: area.height },
+            grid: { width: scroller.scrollWidth, height: scroller.scrollHeight },
+            canvas: { width: game.canvas.width, height: game.canvas.height },
+            scroller: { width: scroller.getBoundingClientRect().width, clientWidth: scroller.clientWidth, clientHeight: scroller.clientHeight },
+            window: { width: window.innerWidth, height: window.innerHeight },
+            deviceMaxViewport: gl ? [...gl.getParameter(gl.MAX_VIEWPORT_DIMS)] : null,
+            scroll: { x: scroller.scrollLeft, y: scroller.scrollTop },
+            camera: { x: camera.scrollX, y: camera.scrollY },
+            arthasInView: arthas.some(({ x, y }) => view.contains(x, y)),
+        }
+    })
+    assert(result.grid.width > 4096, `grid ${result.grid.width} px wide`)
+    assert(result.canvas.width <= 4096 && result.canvas.height <= 4096, `canvas ${result.canvas.width}x${result.canvas.height}`)
+    assert.deepEqual(result.camera, result.scroll)
+    // The far edge of the grid is reachable: the camera's right and bottom edges meet the grid's.
+    assert(result.camera.x + result.canvas.width >= result.grid.width - 1, `right edge: camera ${result.camera.x} + ${result.canvas.width} < ${result.grid.width}`)
+    assert(result.camera.y + result.canvas.height >= result.grid.height - 1, `bottom edge: camera ${result.camera.y} + ${result.canvas.height} < ${result.grid.height}`)
+    assert(result.arthasInView, "Arthas (last column) is not drawn after scrolling to the corner")
+    const { canvasOnPage, visibleArea } = result
+    assert(Math.abs(canvasOnPage.left) <= 1 && Math.abs(canvasOnPage.top) <= 1, `canvas is ${canvasOnPage.left},${canvasOnPage.top} px away from the visible scroll area`)
+    assert(canvasOnPage.width >= visibleArea.width - 1 && canvasOnPage.height >= visibleArea.height - 1, `canvas ${canvasOnPage.width}x${canvasOnPage.height} does not cover ${visibleArea.width}x${visibleArea.height}`)
+    // Capture what the page shows (the rendered scroll area), not the canvas buffer.
+    await page.locator('[data-testid="preview-compare-scroll"]').screenshot({ path: join(out, `${name}.png`) })
+    return result
+}
+
 async function checkPreview() {
+    // Large enough to show the whole Arthas grid at 2x on one canvas for the captures.
+    await page.setViewportSize({ width: 4000, height: 2900 })
     await page.goto(new URL("preview/creature-arthas", base).href, { waitUntil: "domcontentloaded" })
     await button("1x (escala real)").click()
     await waitPreview(1)
@@ -76,7 +124,18 @@ async function checkPreview() {
     assert.equal(pilots.length, 80)
     assert.equal(pilots.filter(({ texture }) => texture.endsWith("-arthas")).length, 20)
     await canvasShot("preview-pilotos-impact")
-    return { legacy: legacy.length, atlas: atlas.length, pilots: pilots.length, impact: { legacy: 4, atlas: 7 } }
+    // A window wider than the canvas limit: the scroll area must stay within the canvas so the
+    // last columns of the grid remain reachable.
+    await page.setViewportSize({ width: 5200, height: 1800 })
+    const viewports = {}
+    for (const zoom of [2, 4]) {
+        await button(`${zoom}x`).click()
+        await waitPreview(zoom)
+        viewports[`${zoom}x`] = await checkScrolledViewport(`preview-pilotos-${zoom}x-scrolled`)
+        assert(viewports[`${zoom}x`].window.width > 4096, "window must be wider than the canvas limit")
+    }
+    await page.setViewportSize({ width: 1760, height: 1080 })
+    return { legacy: legacy.length, atlas: atlas.length, pilots: pilots.length, impact: { legacy: 4, atlas: 7 }, viewports }
 }
 
 async function waitGame() {
@@ -208,6 +267,122 @@ async function checkAttacks() {
     })
 }
 
+/**
+ * Mixed fight through the normal round flow: the round starts, the game steps on a fixed 60 FPS clock
+ * and the AI chooses targets, attacks and casts. Records every Arthas attack (animation key, impact
+ * frames, duration from animation start to end), the Frost Strike casts with their effects, and the
+ * Arcade body position relative to the sprite on every step, attacks included.
+ */
+async function checkMixedFight() {
+    const result = await page.evaluate(() => {
+        const game = window.gri57Game
+        const scene = game.scene.getScene("Game")
+        const unit = window.gri57Arthas
+        const tick = 1000 / 60
+        const attacks = []
+        let current
+        let elapsed = 0
+        let casts = 0
+        let frostEffects = 0
+        const bodyRelative = new Set()
+        const bodySizes = new Set()
+        const land = unit.landAttack
+        const cast = unit.castAbility
+        const existing = scene.add.existing
+        // Every attack is recorded from its start until it completes or is interrupted (another
+        // animation starts, or the animation stops). An interruption is legitimate only when the
+        // attack can no longer land: target gone, round over, a cast in progress or a frozen unit.
+        const finish = (status, extra = {}) => {
+            if (!current) return
+            attacks.push({
+                ...current,
+                status,
+                durationMs: Math.round(elapsed - current.start),
+                ...(status === "interrupted"
+                    ? { legitimate: !current.target?.active || scene.state !== "fighting" || unit.casting || unit.frozen, targetActive: Boolean(current.target?.active), casting: Boolean(unit.casting) }
+                    : {}),
+                ...extra,
+            })
+            current = undefined
+        }
+        const onStart = (animation) => {
+            if (current && animation.key !== current.key) finish("interrupted", { by: animation.key })
+            if (!/-attacking/.test(animation.key)) return
+            current = {
+                key: animation.key,
+                variant: animation.key.split("-")[1],
+                start: elapsed,
+                impacts: [],
+                configuredImpact: unit.getAttackAnimationImpactFrame(animation.key.split("-")[1]),
+                expectedMs: Math.round(1000 / unit.getAttackingSpeed()),
+                target: unit.target,
+            }
+        }
+        const onComplete = (animation) => {
+            if (current && animation.key === current.key) finish("completed")
+        }
+        const onStop = (animation) => {
+            if (current && animation.key === current.key) finish("interrupted", { by: "stop" })
+        }
+        unit.on("animationstart", onStart)
+        unit.on("animationcomplete", onComplete)
+        unit.on("animationstop", onStop)
+        unit.landAttack = function (...args) {
+            current?.impacts.push(this.anims.currentFrame?.index)
+            return land.apply(this, args)
+        }
+        unit.castAbility = function (...args) {
+            casts += 1
+            return cast.apply(this, args)
+        }
+        scene.add.existing = function (object) {
+            if (["ice_slash", "ice1"].includes(object.texture?.key)) frostEffects += 1
+            return existing.call(this, object)
+        }
+        game.loop.sleep()
+        let time = scene.time.now
+        try {
+            scene.requestStartRound()
+            // Nudge only the resource: the cast itself comes from the normal mana flow of the fight.
+            unit.mana = unit.maxMana * 0.9
+            const completedVariants = () => new Set(attacks.filter((attack) => attack.status === "completed").map((attack) => attack.variant))
+            // Units are kept alive so the fight lasts until both variants and a cast were seen; the
+            // AI, targeting, attacks and the mana flow run untouched.
+            const units = [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()]
+            for (let step = 0; step < 60 * 60 && (completedVariants().size < 2 || casts < 1) && scene.state === "fighting"; step++) {
+                for (const creature of units) if (creature.active) creature.health = creature.maxHealth
+                time += tick
+                elapsed += tick
+                game.headlessStep(time, tick)
+                if (!unit.active || !unit.body) break
+                const scale = unit.scaleX
+                bodyRelative.add(`${(unit.body.x - (unit.x - unit.displayOriginX * scale)).toFixed(2)},${(unit.body.y - (unit.y - unit.displayOriginY * scale)).toFixed(2)},${unit.originX},${unit.originY}`)
+                bodySizes.add(`${unit.body.sourceWidth}x${unit.body.sourceHeight}`)
+            }
+            finish("open")
+            return {
+                state: scene.state,
+                elapsedMs: Math.round(elapsed),
+                attacks: attacks.map(({ target, ...attack }) => ({ ...attack, target: target?.name })),
+                casts,
+                frostEffects,
+                bodyRelative: [...bodyRelative],
+                bodySizes: [...bodySizes],
+            }
+        } finally {
+            unit.off("animationstart", onStart)
+            unit.off("animationcomplete", onComplete)
+            unit.off("animationstop", onStop)
+            unit.landAttack = land
+            unit.castAbility = cast
+            scene.add.existing = existing
+            game.loop.wake()
+        }
+    })
+    await shot("battle-arthas")
+    return result
+}
+
 async function captureSwing(glow) {
     const state = await page.evaluate((activeGlow) => {
         const unit = window.gri57Arthas
@@ -321,9 +496,29 @@ try {
     }
     evidence.swings = [await captureSwing(false), await captureSwing(true)]
     evidence.frostStrike = await checkFrostStrike()
-    await page.evaluate(() => window.gri57Game.scene.getScene("Game").requestStartRound())
-    await page.waitForFunction(() => window.gri57Game.scene.getScene("Game").state === "fighting")
-    await shot("battle-arthas")
+    evidence.fight = await checkMixedFight()
+    const { fight } = evidence
+    assert.equal(fight.state, "fighting")
+    for (const variant of ["attacking1", "attacking2"]) {
+        assert(fight.attacks.some((attack) => attack.variant === variant && attack.status === "completed"), `no completed ${variant} in the fight`)
+    }
+    for (const attack of fight.attacks) {
+        if (attack.status === "completed") {
+            assert.deepEqual(attack.impacts, [attack.configuredImpact], `${attack.key}: impacts ${attack.impacts}`)
+            assert(Math.abs(attack.durationMs - attack.expectedMs) <= 2 * (1000 / 60) + 1, `${attack.key} lasted ${attack.durationMs} ms, expected ${attack.expectedMs}`)
+        } else if (attack.status === "interrupted") {
+            // An interrupted attack never lands twice, and before its impact only a legitimate reason may stop it.
+            assert(attack.impacts.length <= 1, `${attack.key}: impacts ${attack.impacts}`)
+            if (attack.impacts.length === 0) assert(attack.legitimate, `${attack.key} interrupted before its impact by ${attack.by} with the target alive`)
+        }
+    }
+    fight.summary = Object.fromEntries(["attacking1", "attacking2"].map((variant) => {
+        const of = fight.attacks.filter((attack) => attack.variant === variant)
+        return [variant, { completed: of.filter((attack) => attack.status === "completed").length, interrupted: of.filter((attack) => attack.status === "interrupted").length }]
+    }))
+    assert(fight.casts >= 1 && fight.frostEffects >= 1, "Arthas did not cast Frost Strike in the fight")
+    assert.equal(fight.bodyRelative.length, 1, `body moved relative to the sprite: ${JSON.stringify(fight.bodyRelative)}`)
+    assert.deepEqual(fight.bodySizes, ["64x64"])
     // Start a separate prepared run for the reversal so combat rewards do not enter the comparison.
     await page.reload()
     await button("Continuar").click()
