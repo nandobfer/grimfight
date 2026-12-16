@@ -21,23 +21,23 @@
   "load": {
     "legacy": {
       "samples": [
-        1995.4,
-        2092.3,
-        1932.5,
-        1835.2,
-        1000.8
+        599.1,
+        1572.8,
+        1829.6,
+        2001.2,
+        1702.5
       ],
-      "medianMs": 1932.5
+      "medianMs": 1702.5
     },
     "atlas": {
       "samples": [
-        7161.5,
-        3300.6,
-        1545.9,
-        2499.7,
-        2777.3
+        789.3,
+        1097.6,
+        3211.5,
+        1978.4,
+        1525
       ],
-      "medianMs": 2777.3
+      "medianMs": 1525
     }
   },
   "battle": {
@@ -203,7 +203,17 @@
     ],
     "effects": {
       "state": "fighting",
-      "stormOnTarget": true
+      "stormOnTarget": true,
+      "channel": {
+        "key": "jadis-casting-up",
+        "facing": "up",
+        "playing": true,
+        "loops": -1
+      }
+    },
+    "afterStorm": {
+      "key": "jadis-idle-up",
+      "attackLocked": false
     }
   },
   "reversal": {
@@ -219,16 +229,16 @@
     },
     "pages": {
       "atlas": [
-        1450,
-        177
+        1103,
+        235
       ],
       "legacy": [
         832,
         3456
       ],
       "restored": [
-        1450,
-        177
+        1103,
+        235
       ]
     },
     "runKeysUnchanged": true

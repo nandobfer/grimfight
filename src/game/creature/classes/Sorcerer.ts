@@ -17,6 +17,9 @@ export class Sorcerer extends Character {
         abilityName: "Blizzard",
     }
 
+    /** Channeling a Blizzard: from the cast until the storm releases her. */
+    private channeling = false
+
     constructor(scene: Game, id: string) {
         super(scene, "jadis", id)
     }
@@ -59,8 +62,35 @@ export class Sorcerer extends Character {
         this.casting = false
     }
 
+    /** While the storm lasts Jadis holds her channel pose (the atlas casting clip or the LPC shoot row). */
+    override startChanneling(): void {
+        super.startChanneling()
+        this.channeling = true
+        this.updateFacingDirection()
+        this.playChannelAnimation()
+    }
+
+    /** The storm ended (`Blizzard` releases its caster): back to the idle loop. */
+    override stopChanneling(): void {
+        super.stopChanneling()
+        if (!this.channeling) return
+        this.channeling = false
+        if (this.active) this.idle()
+    }
+
+    /** Retargeting while the storm lasts must not drop the channel pose. */
+    override idle(): void {
+        if (this.channeling) this.playChannelAnimation()
+        else super.idle()
+    }
+
+    private playChannelAnimation(): void {
+        this.play({ key: `${this.getAnimationTextureName()}-casting-${this.facing}`, repeat: -1 }, true)
+    }
+
     override refreshStats(): void {
         super.refreshStats()
+        this.channeling = false
         this.manaLocked = false
         this.attackLocked = false
     }

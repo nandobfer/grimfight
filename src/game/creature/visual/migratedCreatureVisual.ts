@@ -24,3 +24,12 @@ export function migratedCreatureVisual(name: string, legacy: ReadonlySet<string>
     }
     return migration.kind === "monster" ? SvgSpritesheetCreatureVisualDefinition.monster(name) : SvgSpritesheetCreatureVisualDefinition.character(name)
 }
+
+/**
+ * For a creature whose legacy visual is its registry's default (an LPC character such as Jadis): its
+ * migrated visual while it is listed in `RIG_ATLAS_MIGRATIONS`, otherwise undefined so the registry
+ * falls back to the default sheet. Removing the entry reverts it for good without touching the registry.
+ */
+export function optionalMigratedCreatureVisual(name: string, legacy: ReadonlySet<string> = pageLegacyCreatureVisuals()): CreatureVisualDefinition | undefined {
+    return rigAtlasMigration(name) ? migratedCreatureVisual(name, legacy) : undefined
+}

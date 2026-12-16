@@ -72,10 +72,15 @@ function readCreatureAtlas(file) {
     }
 }
 
-const lpcActions = new Set(["idle", "walking", "attacking1", "attacking2", "casting"])
+/** Rows every LPC visual plays; `casting` is optional (the default LPC creatures have none, like `lpcTimingReference`). */
+const requiredLpcActions = ["idle", "walking", "attacking1", "attacking2"]
+const lpcActions = new Set([...requiredLpcActions, "casting"])
 
 function validLpcRows(rows) {
-    return Array.isArray(rows) && rows.length === lpcActions.size && new Set(rows.map((row) => row?.key)).size === lpcActions.size && rows.every((row) => {
+    if (!Array.isArray(rows)) return false
+    const keys = rows.map((row) => row?.key)
+    if (new Set(keys).size !== rows.length || !requiredLpcActions.every((key) => keys.includes(key))) return false
+    return rows.every((row) => {
         if (!row || !lpcActions.has(row.key) || !Number.isInteger(row.startingFrame) || row.startingFrame < 0 ||
             !Number.isInteger(row.usedFramesPerRow) || row.usedFramesPerRow < 1) return false
         if (row.startingFrame % LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW + row.usedFramesPerRow > LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW) return false

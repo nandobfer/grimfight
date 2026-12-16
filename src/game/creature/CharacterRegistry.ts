@@ -47,7 +47,7 @@ import { Edno } from "./classes/Edno"
 import type { CreatureVisualDefinition } from "./visual/CreatureVisualDefinition"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./visual/SpritesheetCreatureVisualDefinition"
-import { migratedCreatureVisual } from "./visual/migratedCreatureVisual"
+import { migratedCreatureVisual, optionalMigratedCreatureVisual } from "./visual/migratedCreatureVisual"
 
 // Create a character registry
 export class CharacterRegistry {
@@ -116,7 +116,8 @@ CharacterRegistry.register("mordred", Rogue)
 CharacterRegistry.register("maximus", Knight)
 CharacterRegistry.register("laherce", Archer)
 CharacterRegistry.register("megumin", Mage)
-CharacterRegistry.register("jadis", Sorcerer, migratedCreatureVisual("jadis"))
+// Without her RIG_ATLAS_MIGRATIONS entry she falls back to the default LPC sheet.
+CharacterRegistry.register("jadis", Sorcerer, optionalMigratedCreatureVisual("jadis"))
 CharacterRegistry.register("lizwan", Lizwan)
 CharacterRegistry.register("zairon", Necromancer)
 CharacterRegistry.register("grok", Barbarian)

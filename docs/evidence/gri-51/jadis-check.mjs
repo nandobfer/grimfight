@@ -200,9 +200,22 @@ async function gameChecks() {
         jadis.target = target
         jadis.castAbility()
         const storm = scene.children.list.find((object) => object.caster === jadis && object.target === target)
-        return { state: scene.state, stormOnTarget: storm?.x === target.x && storm?.y === target.y }
+        const channel = { key: jadis.anims.currentAnim?.key, facing: jadis.facing, playing: jadis.anims.isPlaying, loops: jadis.anims.repeat }
+        return { state: scene.state, stormOnTarget: storm?.x === target.x && storm?.y === target.y, channel }
     })
-    assert.deepEqual(result.battle.effects, { state: "fighting", stormOnTarget: true })
+    const { channel, ...effects } = result.battle.effects
+    assert.deepEqual(effects, { state: "fighting", stormOnTarget: true })
+    assert.deepEqual(channel, { key: `jadis-casting-${channel.facing}`, facing: channel.facing, playing: true, loops: -1 })
+    // The storm releases her when it ends: back to idle.
+    result.battle.afterStorm = await page.evaluate(async () => {
+        const scene = window.__gri51Game.scene.getScene("Game")
+        const jadis = scene.playerTeam.getChildren().find((unit) => unit.name === "jadis")
+        const storm = scene.children.list.find((object) => object.caster === jadis)
+        storm.destroy()
+        return { key: jadis.anims.currentAnim?.key, attackLocked: jadis.attackLocked }
+    })
+    assert.match(result.battle.afterStorm.key, /^jadis-(idle|attacking[12]|walking)-/)
+    assert.equal(result.battle.afterStorm.attackLocked, false)
     await shot("battle")
 }
 

@@ -9,7 +9,7 @@
  * as the shoot row. Art lives in ./parts/*.svg.
  */
 import { armedRig, HUMANOID_RIG } from "../rig/humanoid.ts"
-import { DEFAULT_WALK_STYLE, frontArms, idlePose, layerPoses, loopPulse, restArms, sideArms, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
+import { DEFAULT_WALK_STYLE, frontArms, idlePose, layerPoses, loopPulse, plantFeet, restArms, sideArms, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
 import type { ClipDef, PartDef, Pose, PoseLibrary, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
 
 /** The base humanoid build with the wand held in the near hand. */
@@ -61,11 +61,16 @@ const wandArm = (p: string) => [`${p}-upperarm-l`, `${p}-forearm-l`, `${p}-wand`
 
 // --- Poses -------------------------------------------------------------------------------------
 
-/** A light glide: a shorter stride than Dranho's (the long dress), feet barely lifted. */
+/**
+ * A light glide: a shorter stride than Dranho's (the long dress), feet barely lifted. The pelvis
+ * neither bobs nor sways, so the planted boot never sinks below the ground line.
+ */
 export const JADIS_WALK_STYLE: WalkStyle = {
     ...DEFAULT_WALK_STYLE,
     stride: 22,
     knee: 22,
+    bob: 0,
+    pelvisSway: 0,
     lean: -2,
     armSwing: 16,
     lift: 1.2,
@@ -202,7 +207,8 @@ const poses: Record<string, Pose> = {
     },
 }
 
-for (let index = 0; index < WALK_FRAMES; index++) poses[`walk_${index}`] = walkPose(index, WALK_FRAMES, JADIS_WALK_STYLE)
+// Flat soles in the side view: a swung leg must not tip its heel or toe below the ground line.
+for (let index = 0; index < WALK_FRAMES; index++) poses[`walk_${index}`] = plantFeet(walkPose(index, WALK_FRAMES, JADIS_WALK_STYLE))
 for (let index = 0; index < JADIS_CHANNEL_POSES; index++) poses[`cast_${index}`] = channel(index)
 
 export const JADIS_POSES: PoseLibrary = poses

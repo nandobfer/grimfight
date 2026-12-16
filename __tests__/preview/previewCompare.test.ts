@@ -241,6 +241,18 @@ describe("preview manifest creature grouping", () => {
         expect(pilotsPreviewAsset(creatures)?.pilots?.map((asset) => asset.name)).toContain("jadis")
     })
 
+    it("keeps custom LPC attack rows without a casting row and drops rows missing a required action", () => {
+        const rows = LPC_SPELLCASTER_ROWS.filter((row) => row.key !== "casting")
+        const atlas = (animations: unknown) => ({ meta: { creature: "caster", legacy: { path: "spritesheets/characters/caster.png", layout: "lpc", animations } } })
+        const groups = groupCreatureFiles(["caster.png", "caster-rig.png", "caster-rig.json"], () => ({ frames: {}, animations: {}, ...atlas(rows) }))
+
+        expect(groups).toEqual([{ name: "caster", atlas: { texture: "caster-rig.png", json: "caster-rig.json" }, legacy: { path: "spritesheets/characters/caster.png", layout: "lpc", animations: rows } }])
+        const legacy = groups[0].legacy!
+        expect(legacyAnimationFrames(legacy.layout, "attacking1", 0, legacy.animations)).toMatchObject({ start: rows.find((row) => row.key === "attacking1")!.startingFrame })
+        expect(atlasLegacyVisual(atlas(rows.filter((row) => row.key !== "attacking2")))).toEqual({ path: "spritesheets/characters/caster.png", layout: "lpc" })
+        expect(atlasLegacyVisual(atlas([...rows, rows[0]]))).toEqual({ path: "spritesheets/characters/caster.png", layout: "lpc" })
+    })
+
     it("pairs monster rig atlases with the legacy sheet named in their meta, and ignores the legacy sheets alone", () => {
         const atlases: Record<string, unknown> = {
             "zombie-rig.json": { frames: {}, animations: {}, meta: { creature: "zombie", legacy: { path: "spritesheets/monsters/zombie.png", layout: "lpc" } } },
