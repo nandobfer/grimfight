@@ -5,15 +5,17 @@ import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
+import { MAXIMUS_POSES, MAXIMUS_RIG, MAXIMUS_SKIN } from "../../assets-src/creatures/maximus/maximus.skin.ts"
+import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
 import { CHICHI_POSES, CHICHI_RIG, CHICHI_SKIN } from "../../assets-src/creatures/chichi/chichi.skin.ts"
-import { rigAtlasPaths, rigPortraitPath, type RigAtlasKind, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
+import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
 import { TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
 import type { Point, PoseLibrary, RigDef, SkinDef } from "./types.ts"
 
-/** Character or monster: the same kinds as `RIG_ATLAS_MIGRATIONS`. */
-export type CreatureRigKind = RigAtlasKind
+/** Which game factory loads the atlas: `JsonAtlasCreatureVisualDefinition.character` or `.monster`. */
+export type CreatureRigKind = "character" | "monster"
 
 export interface CreatureRigEntry {
     name: string
@@ -45,22 +47,33 @@ const INITIAL_FRAME = "idle_down_0"
 
 type EntryPaths = Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing">
 
-/**
- * Output and legacy paths of a migrated creature, from the same `rigAtlasPaths` the game loads, so
- * the atlas never overwrites the legacy file kept for the reversal. Characters also get the rig
- * portrait (the legacy `portraits/<name>.webp` stays for the reversal); monsters have none.
- */
-function migrationPaths(name: string, kind: RigAtlasKind, legacy: LegacyLayout): EntryPaths {
-    const paths = rigAtlasPaths({ name, kind, legacy })
+/** Atlas and legacy paths from `rigAtlasPaths`, the same function the game loads them with. */
+function migrationPaths(name: string, kind: CreatureRigKind, layout: LegacyLayout): Omit<EntryPaths, "portraitPath"> {
+    const paths = rigAtlasPaths({ name, kind, legacy: layout })
     return {
         texturePath: paths.texturePath,
         atlasPath: paths.atlasPath,
-        ...(kind === "character" ? { portraitPath: rigPortraitPath(name) } : {}),
-        legacy: { path: paths.legacyPath, layout: legacy },
-        timing: TIMING_REFERENCES[legacy],
+        legacy: { path: paths.legacyPath, layout },
+        timing: TIMING_REFERENCES[layout],
     }
 }
 
+/**
+ * Paths of a character atlas: `characters/<name>.{png,json}` next to a legacy `<name>.svg`, or
+ * `characters/<name>-rig.{png,json}` next to a legacy LPC `<name>.png` (never overwritten).
+ */
+function characterPaths(name: string, layout: LegacyLayout = "svg"): EntryPaths {
+    return {
+        ...migrationPaths(name, "character", layout),
+        // Same path the game resolves; the legacy `portraits/<name>.webp` stays for the reversal.
+        portraitPath: rigPortraitPath(name),
+    }
+}
+
+/**
+ * Output and legacy paths of a monster atlas. Legacy monsters are LPC PNGs named `<name>.png`, so
+ * the atlas is written as `<name>-rig.{png,json}` and the old sheet stays available for reversal.
+ */
 /**
  * The migration an exported atlas was written for (name, kind and replaced layout), read from the
  * entry itself. An atlas stays exported (and in the preview) when its creature is removed from
@@ -70,12 +83,9 @@ export function exportedRigMigration(entry: Pick<CreatureRigEntry, "name" | "kin
     return { name: entry.name, kind: entry.kind, legacy: entry.legacy.layout }
 }
 
-/** Character replacing an SVG sheet: `characters/<name>.{png,json}` next to `<name>.svg`. */
-const characterPaths = (name: string) => migrationPaths(name, "character", "svg")
-/** Character replacing an LPC sheet: `characters/<name>-rig.{png,json}` next to `<name>.png`. */
-const lpcCharacterPaths = (name: string) => migrationPaths(name, "character", "lpc")
-/** Monster replacing an LPC sheet: `monsters/<name>-rig.{png,json}` next to `<name>.png`. */
-const monsterPaths = (name: string) => migrationPaths(name, "monster", "lpc")
+function monsterPaths(name: string): Omit<EntryPaths, "portraitPath"> {
+    return migrationPaths(name, "monster", "lpc")
+}
 
 export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
     {
@@ -127,6 +137,30 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         initialFrame: INITIAL_FRAME,
     },
     {
+        name: "maximus",
+        kind: "character",
+        rig: MAXIMUS_RIG,
+        skin: MAXIMUS_SKIN,
+        poses: MAXIMUS_POSES,
+        skinDir: "assets-src/creatures/maximus",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("maximus", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "mordred",
+        kind: "character",
+        rig: MORDRED_RIG,
+        skin: MORDRED_SKIN,
+        poses: MORDRED_POSES,
+        skinDir: "assets-src/creatures/mordred",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("mordred", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
         name: "chichi",
         kind: "character",
         rig: CHICHI_RIG,
@@ -135,7 +169,7 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         skinDir: "assets-src/creatures/chichi",
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
-        ...lpcCharacterPaths("chichi"),
+        ...characterPaths("chichi", "lpc"),
         initialFrame: INITIAL_FRAME,
     },
 ]

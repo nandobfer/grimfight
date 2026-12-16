@@ -18,10 +18,7 @@
   (`0.0.0.0:${PORT}`), então a aplicação responde direto em IP:porta sem
   depender de proxy reverso; `PORT` é obrigatório e vem do `.env`. O compose base
   não fixa `container_name`, permitindo que prévias subam em projeto Compose
-  isolado (`docker compose -p <projeto>`). Ele usa `network_mode: bridge` (rede
-  padrão do daemon), para que cada prévia não crie uma rede `<projeto>_default`: o
-  daemon rootless esgota os pools de endereços ("all predefined address pools have
-  been fully subnetted") quando há muitas redes de projeto.
+  isolado (`docker compose -p <projeto>`).
 - Mantém manifests/imagens para rollback manual; remove apenas o arquivo da imagem
   após a tentativa de recriação. Não há rollback automático ou prune global.
 - O deploy executa TypeScript com Node nativo, sem instalar dependências. Cache de

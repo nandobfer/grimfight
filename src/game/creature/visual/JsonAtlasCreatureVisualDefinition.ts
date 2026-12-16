@@ -68,10 +68,18 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
         })
     }
 
-    /** Atlas of a creature listed in `RIG_ATLAS_MIGRATIONS`, at the paths `rigAtlasPaths` resolves. */
-    static migrated(migration: RigAtlasMigration, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
-        const { texturePath, atlasPath } = rigAtlasPaths(migration)
-        return new JsonAtlasCreatureVisualDefinition({ textureKey: migration.name, texturePath, atlasPath, initialFrame })
+    /**
+     * Rig atlas of a creature in `RIG_ATLAS_MIGRATIONS`, at the paths the exporter wrote
+     * (`rigAtlasPaths`), keyed by the creature name like its legacy visual.
+     */
+    static fromMigration(migration: RigAtlasMigration, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
+        const paths = rigAtlasPaths(migration)
+        return new JsonAtlasCreatureVisualDefinition({
+            textureKey: migration.name,
+            texturePath: paths.texturePath,
+            atlasPath: paths.atlasPath,
+            initialFrame,
+        })
     }
 
     override preload(scene: Phaser.Scene): void {

@@ -104,6 +104,12 @@ describe("rig atlas pilots registration", () => {
         expect(registry).not.toMatch(/SvgSpritesheetCreatureVisualDefinition\.character\("(dranho|iago)"\)/)
     })
 
+    it("registers Mordred through the migration list instead of the bare LPC sheet (GRI-47)", () => {
+        const registry = readFileSync(join(process.cwd(), "src/game/creature/CharacterRegistry.ts"), "utf8")
+        expect(registry).toMatch(/CharacterRegistry\.register\("mordred", Rogue, rigAtlasVisualOrDefault\("mordred"\)\)/)
+        expect(registry).not.toMatch(/CharacterRegistry\.register\("mordred", Rogue\)/)
+    })
+
     it("registers the zombie through the migration list", () => {
         const registry = readFileSync(join(process.cwd(), "src/game/creature/monsters/MonsterRegistry.ts"), "utf8")
         expect(registry).toMatch(/MonsterRegistry\.register\("zombie", Zombie, true, migratedCreatureVisual\("zombie"\)\)/)

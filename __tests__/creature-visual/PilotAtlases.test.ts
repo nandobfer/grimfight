@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { existsSync, readFileSync } from "node:fs"
-import { join } from "node:path"
+import { basename, join } from "node:path"
 import sharp from "sharp"
 import type { Creature } from "../../src/game/creature/Creature"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
@@ -10,11 +10,11 @@ import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_FRAME_SIZE, impactFraction 
 import { packingProblems } from "../../scripts/fire-atlas/pack"
 import { CREATURE_RIGS, exportedRigMigration, type CreatureRigEntry } from "../../scripts/creature-rig/creatures"
 import { rigCatalogProblems } from "../support/rigCatalog"
-import { legacyPage } from "../../scripts/creature-rig/reference"
+import { legacyPage, TIMING_REFERENCES } from "../../scripts/creature-rig/reference"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 
-// GRI-35/GRI-36: every rigged creature (Dranho, Iago, Zombie) against its committed PNG + JSON
+// GRI-35/GRI-36/GRI-47: every rigged creature (Dranho, Iago, Zombie, Mordred) against its committed PNG + JSON
 // and the timing of the legacy visual it replaced (SVG or LPC).
 
 const root = process.cwd()
@@ -28,6 +28,7 @@ type CommittedAtlas = JsonAtlasData & {
     animations: Record<string, string[]>
     meta: {
         size: { w: number; h: number }
+        image: string
         feet: { x: number; y: number }
         origin: { x: number; y: number }
         creature: string
@@ -58,10 +59,18 @@ const inventory = JSON.parse(readFileSync(join(root, "docs/evidence/gri-36/inven
     creatures: { creature: string; before: { rgbaBytes: number; layout: string; visual: string }; after: { rgbaBytes: number } }[]
 }
 
-it("exports the three pilots of the rig pipeline: a light caster, a melee fighter and a monster", () => {
-    expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie"]))
+it("exports the pilots of the rig pipeline (a light caster, a melee fighter and a monster) and the migrated characters", () => {
+    expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "mordred"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.kind))).toEqual(new Set(["character", "monster"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.legacy.layout))).toEqual(new Set(["svg", "lpc"]))
+})
+
+it("exports Maximus (GRI-48), the first character replacing an LPC sheet, next to the sheet and never over it", () => {
+    const maximus = CREATURE_RIGS.find((entry) => entry.name === "maximus")!
+    expect(maximus).toMatchObject({ kind: "character", legacy: { path: "spritesheets/characters/maximus.png", layout: "lpc" }, timing: TIMING_REFERENCES.lpc })
+    expect([maximus.texturePath, maximus.atlasPath]).toEqual(["spritesheets/characters/maximus-rig.png", "spritesheets/characters/maximus-rig.json"])
+    expect(maximus.portraitPath).toBe("portraits/maximus-rig.webp")
+    expect(existsSync(publicFile("portraits/maximus.webp"))).toBe(true)
 })
 
 it("plays every migrated creature from an exported atlas of the same kind and legacy layout, written where the game loads it", () => {
@@ -225,28 +234,36 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         expect(row.after.rgbaBytes).toBe(atlasBytes)
     })
 
-    it("loads through its JsonAtlasCreatureVisualDefinition factory without manual changes", () => {
+    it("loads through its JsonAtlasCreatureVisualDefinition factory without manual changes", async () => {
         const anims = new FakeAnimationManager()
         const impacts = new Map<string, number>()
-        const preloaded: string[] = []
+        const files: { texture?: string; atlas?: string; metadata?: string } = {}
+        const cache = new Map<string, unknown>()
         let feetRow: number | undefined
         const host = {
             name: entry.name,
-            scene: { anims, cache: { json: { get: () => atlas } } },
+            scene: { anims, cache: { json: cache } },
             setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
             setVisualFeetRow: (row: number | undefined) => (feetRow = row),
         } as unknown as Creature
-        const visual = JsonAtlasCreatureVisualDefinition.migrated(exportedRigMigration(entry), entry.initialFrame)
+        // The factory the game registers migrated creatures with (`migratedCreatureVisual`), for the
+        // migration the atlas was exported for (valid even after a creature is reverted for good).
+        const visual = JsonAtlasCreatureVisualDefinition.fromMigration(exportedRigMigration(entry), entry.initialFrame)
 
-        const loadedJson: string[] = []
-        visual.preload({
-            load: {
-                atlas: (_key: string, texture: string, json: string) => (preloaded.push(texture), loadedJson.push(json)),
-                json: (_key: string, json: string) => loadedJson.push(json),
+        visual.preload({ load: {
+            atlas: (_key: string, texture: string, data: string) => {
+                files.texture = texture.split("?")[0]
+                files.atlas = data.split("?")[0]
             },
-        } as unknown as Phaser.Scene)
-        expect(preloaded[0].split("?")[0]).toBe(entry.texturePath)
-        expect(new Set(loadedJson.map((path) => path.split("?")[0]))).toEqual(new Set([entry.atlasPath]))
+            json: (key: string, data: string) => {
+                files.metadata = data.split("?")[0]
+                cache.set(key, JSON.parse(readFileSync(publicFile(files.metadata), "utf8")))
+            },
+        } } as unknown as Phaser.Scene)
+        expect(files).toEqual({ texture: entry.texturePath, atlas: entry.atlasPath, metadata: entry.atlasPath })
+        expect(basename(files.texture!)).toBe(atlas.meta.image)
+        const image = await sharp(publicFile(files.texture!)).metadata()
+        expect([image.width, image.height]).toEqual([atlas.meta.size.w, atlas.meta.size.h])
         visual.createAnimations(host)
 
         for (const action of actions) {
@@ -259,5 +276,10 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         expect(Object.fromEntries(impacts)).toEqual(Object.fromEntries(getJsonAtlasImpactFrames(atlas)))
         // The creature learns where its feet are, so visual scale changes can keep them on the ground.
         expect(feetRow).toBe(entry.feet.y)
+
+        for (const key of cache.keys()) cache.set(key, { frames: atlas.frames })
+        expect(() => visual.createAnimations(host)).toThrow(`Atlas animation metadata not found for "${entry.name}"`)
+        cache.clear()
+        expect(() => visual.createAnimations(host)).toThrow(`Atlas animation metadata not found for "${entry.name}"`)
     })
 })

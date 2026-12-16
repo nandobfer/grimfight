@@ -19,12 +19,13 @@ The raw data comes from three sources:
 ## Character atlas next to an LPC sheet
 
 Character atlases used to be written to `characters/<name>.{png,json}`, which would overwrite
-`characters/chichi.png`, the sheet the reversal plays. `rigAtlasPaths`
-(`CreatureVisualMigration.ts`) now resolves the paths of every migrated creature from its
-`RIG_ATLAS_MIGRATIONS` entry. A character that replaced an LPC sheet writes
-`characters/<name>-rig.{png,json}`. The exporter (`lpcCharacterPaths`), the game
-(`JsonAtlasCreatureVisualDefinition.migrated`) and the tests use the same function. Dranho and Iago
-keep their paths: `--check` stays green for every earlier atlas, byte for byte.
+`characters/chichi.png`, the sheet the reversal plays. Chichi follows the LPC character path that
+Maximus (GRI-48) and Mordred (GRI-47) brought to `main`: `rigAtlasPaths`
+(`CreatureVisualMigration.ts`) resolves `characters/<name>-rig.{png,json}` from her
+`RIG_ATLAS_MIGRATIONS` entry, and the exporter (`characterPaths("chichi", "lpc")`), the game
+(`JsonAtlasCreatureVisualDefinition.fromMigration`) and the tests use the same function. The three
+LPC characters stay in the migration list, the exporter and the preview side by side; the other
+atlases keep their paths (`--check` stays green, byte for byte).
 
 An exported atlas stays valid when its creature is reverted for good (entry removed from
 `RIG_ATLAS_MIGRATIONS`). Its paths come from the exporter entry itself (`exportedRigMigration`), so
@@ -33,7 +34,7 @@ the atlas stays in the preview. The tests check every active migration against i
 the Chichi entry actually removed (`ChichiMigrationRemoval.test.ts`).
 
 The preview lists the `chichi-rig` atlas under its `meta.creature`, so the route stays
-`/preview/creature-chichi` (`separateRenamedRigAtlases` in `vite/assetPreviewManifest.mjs`).
+`/preview/creature-chichi` (`groupCreatureFiles` in `vite/assetPreviewManifest.mjs`).
 
 ## 1. Comparison in the preview (5 actions x 4 directions, pause, frame by frame)
 
