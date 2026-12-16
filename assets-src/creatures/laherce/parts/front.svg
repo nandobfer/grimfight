@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down). Drawn over the rest pose of Laherce's rig (shoulders a pixel narrower than the base humanoid). -->
+  <g id="la-boot">
+    <path d="M25.4 52 Q25.4 50.4 27.2 50.4 L29 50.4 Q30.8 50.4 30.8 52 L30.8 55.4 Q28.1 56.4 25.4 55.4 Z" fill="#132a1b" />
+    <path d="M26.2 51.6 L30 51.6" stroke="#3f7a4a" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+  <g id="la-f-thigh">
+    <path d="M25.6 42.6 L31 42.6 L31.2 49.6 L25.2 49.6 Z" fill="url(#la-pants)" />
+  </g>
+  <g id="la-f-shin">
+    <path d="M25.4 48.6 L31.2 48.6 L31 52.6 L25.6 52.6 Z" fill="url(#la-pants)" />
+  </g>
+  <g id="la-f-upperarm">
+    <path d="M26 29.4 Q22.6 29.2 21.6 31.8 L19.8 37.8 L23.8 38.4 L25.6 33.4 Z" fill="url(#la-skin)" />
+  </g>
+  <g id="la-f-forearm">
+    <path d="M18.8 36.4 L24 37.2 L23.6 40.8 Q20.8 42 17.6 40.6 Z" fill="url(#la-glove)" />
+    <path d="M19 37.4 L23.6 38" stroke="#8ad870" stroke-width="0.5" opacity="0.8" />
+  </g>
+  <g id="la-f-hand"><circle cx="20.5" cy="42.4" r="1.9" fill="url(#la-glove)" /></g>
+
+  <g id="f-boot-l"><use href="#la-boot" /></g>
+  <g id="f-boot-r"><use href="#la-boot" transform="translate(8 0)" /></g>
+  <g id="f-shin-l"><use href="#la-f-shin" /></g>
+  <g id="f-shin-r"><use href="#la-f-shin" transform="translate(8 0)" /></g>
+  <g id="f-thigh-l"><use href="#la-f-thigh" /></g>
+  <g id="f-thigh-r"><use href="#la-f-thigh" transform="translate(8 0)" /></g>
+
+  <g id="f-pelvis">
+    <path d="M24.4 41.2 L39.6 41.2 L40 45.2 L24 45.2 Z" fill="url(#la-pants)" />
+    <rect x="24" y="39.2" width="16" height="2.6" rx="0.8" fill="#5a3a1e" />
+    <rect x="30.6" y="39.3" width="2.8" height="2.4" rx="0.4" fill="#d8b45a" />
+  </g>
+
+  <g id="f-torso">
+    <path d="M25 29.6 Q32 27.2 39 29.6 L39.8 40.4 L24.2 40.4 Z" fill="url(#la-vest)" />
+    <use href="#la-camo" transform="translate(27.6 32.4)" />
+    <use href="#la-camo" transform="translate(29 36.6) scale(-0.8 0.8)" />
+    <path d="M29.4 28.4 L32 31.8 L34.6 28.4 Z" fill="url(#la-skin)" />
+    <path d="M29 28.6 L32 32.4 L35 28.6" fill="none" stroke="#16361c" stroke-width="0.6" />
+    <path d="M37.6 29.4 L26.8 39.8" stroke="#795737" stroke-width="1" />
+  </g>
+  <g id="f-quiver"><use href="#la-quiver" transform="translate(39 32) rotate(18)" /></g>
+
+  <g id="f-upperarm-l"><use href="#la-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#la-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#la-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#la-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#la-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#la-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-bow"><use href="#la-f-bow-shape" transform="translate(20.5 41.5)" /></g>
+  <!-- Arrow aimed at the viewer: the head and the shaft end show over the grip. -->
+  <g id="f-arrow">
+    <path d="M20.5 39.2 L22.1 41.5 L20.5 43.8 L18.9 41.5 Z" fill="#dfe3ec" stroke="#5b6274" stroke-width="0.3" />
+    <circle cx="20.5" cy="41.5" r="0.6" fill="#6b4220" />
+  </g>
+
+  <g id="f-hair-back">
+    <path d="M25 17.6 Q23.4 26 25.4 32 Q27.6 27.4 27.4 21.6 Z" fill="url(#la-hair-dark)" />
+    <path d="M39 17.6 Q40.6 26 38.6 32 Q36.4 27.4 36.6 21.6 Z" fill="url(#la-hair-dark)" />
+  </g>
+  <g id="f-head">
+    <ellipse cx="32" cy="21.8" rx="6.2" ry="6.4" fill="url(#la-skin)" />
+    <ellipse cx="29.8" cy="22.6" rx="1.05" ry="1.3" fill="#1e8a2c" />
+    <ellipse cx="34.2" cy="22.6" rx="1.05" ry="1.3" fill="#1e8a2c" />
+    <circle cx="30.1" cy="22.1" r="0.4" fill="#ffffff" />
+    <circle cx="34.5" cy="22.1" r="0.4" fill="#ffffff" />
+    <path d="M31 25.9 Q32 26.3 33 25.9" fill="none" stroke="#5a2e18" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+  <g id="f-hair">
+    <path d="M28.6 15 Q27 6.6 32.6 4.8 Q38.4 5.6 36.6 14.4 Q35 11.8 32.6 12.6 Q30.4 11.8 28.6 15 Z" fill="url(#la-hair)" />
+    <path d="M25.6 21.6 Q25 14 32 13.4 Q39 14 38.4 21.6 Q37.4 18 35 17.8 Q33.6 19.6 32 18.2 Q30 19.8 28.6 18 Q26.6 18.4 25.6 21.6 Z" fill="url(#la-hair)" />
+    <path d="M30.4 7.4 Q31.6 6.2 33.4 6.4 M28.4 15.6 Q30 14.6 31.6 14.8" fill="none" stroke="#c4ffac" stroke-width="0.5" opacity="0.8" />
+    <path d="M26 21 L22.4 18.2 L26.4 23.6 Z" fill="url(#la-skin)" />
+    <path d="M38 21 L41.6 18.2 L37.6 23.6 Z" fill="url(#la-skin)" />
+  </g>
+</svg>

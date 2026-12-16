@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Lalatina's parts (palette of lalatina.png and lalatina_attacking.png: golden plate armor with amber shading, red cape, long blond hair, white kite shield with a red cross, steel longsword with a gold hilt). Light from the upper left. -->
+  <linearGradient id="la-armor" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#ffd98a" />
+    <stop offset="0.45" stop-color="#e09a32" />
+    <stop offset="1" stop-color="#8c4a12" />
+  </linearGradient>
+  <linearGradient id="la-armor-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#e8b05a" />
+    <stop offset="1" stop-color="#7a3e10" />
+  </linearGradient>
+  <linearGradient id="la-plate" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff0b8" />
+    <stop offset="0.5" stop-color="#f0b448" />
+    <stop offset="1" stop-color="#a85e16" />
+  </linearGradient>
+  <linearGradient id="la-legs" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#e8a640" />
+    <stop offset="1" stop-color="#8a4612" />
+  </linearGradient>
+  <linearGradient id="la-boot" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#9a5a22" />
+    <stop offset="1" stop-color="#4a2410" />
+  </linearGradient>
+  <linearGradient id="la-hair" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#fff2a0" />
+    <stop offset="0.5" stop-color="#f2c84a" />
+    <stop offset="1" stop-color="#b8861c" />
+  </linearGradient>
+  <radialGradient id="la-skin" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#ffe8d4" />
+    <stop offset="1" stop-color="#e0b08e" />
+  </radialGradient>
+  <linearGradient id="la-cape" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#e2343a" />
+    <stop offset="1" stop-color="#7a0e16" />
+  </linearGradient>
+  <linearGradient id="la-steel" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f4f6fa" />
+    <stop offset="1" stop-color="#8a90a2" />
+  </linearGradient>
+  <linearGradient id="la-blade" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.45" stop-color="#d4d8e2" />
+    <stop offset="1" stop-color="#8a90a2" />
+  </linearGradient>
+  <linearGradient id="la-gold" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff0a0" />
+    <stop offset="1" stop-color="#c8861c" />
+  </linearGradient>
+  <linearGradient id="la-shield" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.6" stop-color="#e8eaf0" />
+    <stop offset="1" stop-color="#a8acbc" />
+  </linearGradient>
+  <linearGradient id="la-holy" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#ffe680" stop-opacity="0" />
+    <stop offset="0.5" stop-color="#ffd860" stop-opacity="0.75" />
+    <stop offset="1" stop-color="#fffbe0" />
+  </linearGradient>
+  <radialGradient id="la-glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.45" stop-color="#fff0a0" stop-opacity="0.85" />
+    <stop offset="1" stop-color="#ffd040" stop-opacity="0" />
+  </radialGradient>
+
+  <!-- Steel longsword held at the grip (the hand joint), blade hanging below the hand. Authored at the origin; each view places it on its hand. -->
+  <g id="la-sword">
+    <rect x="-0.9" y="-3.8" width="1.8" height="4" rx="0.5" fill="#6a3410" />
+    <circle cx="0" cy="-4.2" r="1" fill="url(#la-gold)" />
+    <path d="M-3 0.9 L3 0.9 L2.4 2.3 L-2.4 2.3 Z" fill="url(#la-gold)" stroke="#7a4a10" stroke-width="0.3" />
+    <path d="M-1.1 2.3 L1.1 2.3 L1 15.4 L0 17.6 L-1 15.4 Z" fill="url(#la-blade)" stroke="#5a6070" stroke-width="0.35" />
+    <path d="M0 3 L0 15.6" stroke="#ffffff" stroke-width="0.4" opacity="0.9" />
+  </g>
+
+  <!-- White kite shield with a red cross and a gold rim, centered on the hand that holds it. -->
+  <g id="la-shield-face">
+    <path d="M-5.6 -6.4 Q0 -7.8 5.6 -6.4 L5.2 1.2 Q4 5.6 0 8.4 Q-4 5.6 -5.2 1.2 Z" fill="url(#la-shield)" stroke="url(#la-gold)" stroke-width="0.9" />
+    <path d="M-1 -5.4 L1 -5.4 L1 -1.8 L3.8 -1.8 L3.8 0.2 L1 0.2 L1 5.6 L-1 5.6 L-1 0.2 L-3.8 0.2 L-3.8 -1.8 L-1 -1.8 Z" fill="#d42a30" />
+  </g>
+  <!-- Back of the same shield (wood and straps), seen from behind. -->
+  <g id="la-shield-back">
+    <path d="M-5.6 -6.4 Q0 -7.8 5.6 -6.4 L5.2 1.2 Q4 5.6 0 8.4 Q-4 5.6 -5.2 1.2 Z" fill="#9a6a3a" stroke="url(#la-gold)" stroke-width="0.9" />
+    <path d="M-3.6 -2.4 L3.6 -2.4 M-3.2 2 L3.2 2" stroke="#5a3a1a" stroke-width="0.9" />
+  </g>
+  <!-- Shield seen edge-on (side view): a narrow curved board. -->
+  <g id="la-shield-edge">
+    <path d="M-1.6 -7 Q1.4 -6.6 1.8 -5.4 L1.8 2 Q1.4 6 -0.4 8.6 Q-1.6 6 -1.8 2 Z" fill="url(#la-shield)" stroke="url(#la-gold)" stroke-width="0.8" />
+    <path d="M0 -4.6 L0 5.2" stroke="#d42a30" stroke-width="1.2" />
+  </g>
+  <g id="la-spark">
+    <path d="M0 -3 L0.8 -0.8 L3 0 L0.8 0.8 L0 3 L-0.8 0.8 L-3 0 L-0.8 -0.8 Z" fill="#fffbe0" />
+  </g>
+  <g id="la-mote">
+    <path d="M0 -2.2 L0.9 0 L0 2.2 L-0.9 0 Z" fill="#fff0a0" stroke="#e8a83a" stroke-width="0.3" />
+  </g>
+</svg>

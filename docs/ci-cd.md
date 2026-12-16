@@ -162,6 +162,10 @@ PORT=7091 docker compose -p grimfight-gri-14 up -d --build
 - Não é necessário editar o nginx do host nem criar proxy reverso para abrir a
   prévia por IP:porta; o proxy de produção continua funcionando via
   `127.0.0.1:${PORT}` (TLS).
+- O serviço usa `network_mode: bridge` (rede padrão do daemon): cada projeto `-p` de
+  prévia não cria uma rede `<projeto>_default`, que esgotaria os pools de endereço do
+  daemon (`all predefined address pools have been fully subnetted`). Redes antigas de
+  prévias já removidas podem ser limpas com `docker network prune`.
 - O firewall do host/provedor precisa liberar a porta reservada: bind correto não
   abre porta bloqueada externamente.
 - Confira a configuração resolvida antes de subir, sem executar build:

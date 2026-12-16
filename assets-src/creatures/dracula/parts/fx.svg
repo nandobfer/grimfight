@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and Dracula's effects: the blood aura of the channel on fxAura (32, 32), the claw stab burst of the first
+       strike and the three claw rakes of the second one on fxHand. -->
+  <g id="dr-shadow"><ellipse cx="32" cy="56" rx="12.5" ry="3.4" fill="#000000" opacity="0.36" /></g>
+
+  <g id="dr-blood-aura">
+    <circle cx="32" cy="32" r="19" fill="url(#dr-aura)" />
+    <path d="M16 36 Q19 27 26 30 Q31 23 38 27 Q45 25 48 34" fill="none" stroke="#f87171" stroke-width="1" opacity="0.6" stroke-linecap="round" />
+    <use href="#dr-drop" transform="translate(16 26)" />
+    <use href="#dr-drop" transform="translate(47 23) scale(0.8)" />
+    <use href="#dr-drop" transform="translate(43 45) scale(0.9)" />
+    <use href="#dr-drop" transform="translate(21 45) scale(0.75)" />
+  </g>
+  <g id="dr-stab-burst">
+    <circle r="5.6" fill="url(#dr-burst)" />
+    <path d="M-4.6 -2.6 L3.6 -0.6 M-5 0.6 L4.4 1.2 M-4.4 3.4 L3.4 2.8" fill="none" stroke="#fff1f2" stroke-width="0.7" stroke-linecap="round" />
+    <path d="M-4.2 -2 L3.2 -0.4 M-4.6 1 L4 1.4 M-4 3.6 L3 3" fill="none" stroke="#b91c1c" stroke-width="0.35" stroke-linecap="round" />
+  </g>
+  <g id="dr-claw-rake">
+    <path d="M-9 -6 Q0 -1 9 -6 Q0 -3 -9 -6 Z M-10 -1 Q0 4 10 -1 Q0 2 -10 -1 Z M-9 4 Q0 9 9 4 Q0 7 -9 4 Z" fill="#fecaca" opacity="0.92" />
+    <path d="M-7 -4.8 Q0 -1.6 7 -4.8 M-8 0.2 Q0 3.4 8 0.2 M-7 5.2 Q0 8.4 7 5.2" fill="none" stroke="#b91c1c" stroke-width="0.6" opacity="0.9" />
+  </g>
+
+  <g id="f-shadow"><use href="#dr-shadow" /></g>
+  <g id="b-shadow"><use href="#dr-shadow" /></g>
+  <g id="s-shadow"><use href="#dr-shadow" /></g>
+
+  <g id="f-aura"><use href="#dr-blood-aura" /></g>
+  <g id="b-aura"><use href="#dr-blood-aura" /></g>
+  <g id="s-aura"><use href="#dr-blood-aura" /></g>
+
+  <g id="f-stab"><use href="#dr-stab-burst" transform="translate(32 43) rotate(90)" /></g>
+  <!-- Back view: at the raised claw beside the head (screen-left), outside the hair, so the contact reads from behind. -->
+  <g id="b-stab"><use href="#dr-stab-burst" transform="translate(19 15) rotate(-110) scale(0.9)" /></g>
+  <g id="s-stab"><use href="#dr-stab-burst" transform="translate(18 35) rotate(180)" /></g>
+
+  <g id="f-rake"><use href="#dr-claw-rake" transform="translate(32 42) rotate(-20) scale(0.9)" /></g>
+  <g id="b-rake"><use href="#dr-claw-rake" transform="translate(17 18) rotate(-30) scale(0.9 -0.9)" /></g>
+  <g id="s-rake"><use href="#dr-claw-rake" transform="translate(19 37) rotate(70) scale(0.85)" /></g>
+</svg>

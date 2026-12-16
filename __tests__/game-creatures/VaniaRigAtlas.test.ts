@@ -31,7 +31,7 @@ import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureV
 import { characterPortraitPath, rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW, lpcAttackRowImpactFraction, VANIA_ATTACK_ROW } from "../../src/game/creature/visual/LpcSpritesheetLayout"
+import { LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW, lpcAttackRowImpactFraction, VANIA_ATTACK_ROW, VANIA_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { migratedCreatureVisual, rigAtlasVisualOrDefault } from "../../src/game/creature/visual/migratedCreatureVisual"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCreatureScene } from "../support/creatureWorld"
@@ -46,7 +46,7 @@ const directions = ["up", "left", "down", "right"] as const
 const attacks = ["attacking1", "attacking2"] as const
 
 function atlas(): JsonAtlasData & { animations: Record<string, string[]>; meta: { legacy: unknown } } {
-    const { atlasPath } = rigAtlasPaths("vania", "character", "lpc")
+    const { atlasPath } = rigAtlasPaths({ name: "vania", kind: "character", legacy: "lpc" })
     return JSON.parse(readFileSync(join(process.cwd(), "public/assets", atlasPath), "utf8"))
 }
 
@@ -158,11 +158,12 @@ afterEach(() => {
 describe("Vania on her rig atlas (GRI-58)", () => {
     it("is a migrated LPC character whose atlas sits next to, not over, the legacy sheet and portrait", () => {
         expect(rigAtlasMigration("vania")).toEqual({ name: "vania", kind: "character", legacy: "lpc" })
-        expect(rigAtlasPaths("vania", "character", "lpc")).toEqual({
+        expect(rigAtlasPaths({ name: "vania", kind: "character", legacy: "lpc" })).toEqual({
             texturePath: "spritesheets/characters/vania-rig.png",
             atlasPath: "spritesheets/characters/vania-rig.json",
+            legacyPath: "spritesheets/characters/vania.png",
         })
-        expect(atlas().meta.legacy).toEqual({ path: "spritesheets/characters/vania.png", layout: "lpc", attackRow: VANIA_ATTACK_ROW })
+        expect(atlas().meta.legacy).toEqual({ path: "spritesheets/characters/vania.png", layout: "lpc", attacks: VANIA_ATTACK_ROWS })
         expect(registered).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         expect(characterPortraitPath("vania", new Set())).toBe("portraits/vania-rig.webp")
         expect(characterPortraitPath("vania", new Set(["vania"]))).toBe("portraits/vania.webp")

@@ -3038,10 +3038,17 @@
     "legacy": {
       "path": "spritesheets/characters/vania.png",
       "layout": "lpc",
-      "attackRow": {
-        "startingFrame": 52,
-        "usedFramesPerRow": 8,
-        "impactFrame": 6
+      "attacks": {
+        "attacking1": {
+          "startingFrame": 52,
+          "usedFramesPerRow": 8,
+          "impactFrame": 6
+        },
+        "attacking2": {
+          "startingFrame": 52,
+          "usedFramesPerRow": 8,
+          "impactFrame": 6
+        }
       }
     }
   }

@@ -5,8 +5,8 @@
 // Runs against the Vite dev server of this branch. It imports the game registries from the dev
 // server (/src/...) to build fixed rosters, so it only runs on a checkout that has GRI-36.
 //
-// 1. Preview: /preview/creature-<pilot> (legacy | atlas) and /preview/creature-pilotos (the three
-//    atlases side by side). Captures 1x, 2x and 4x, steps paused animations frame by frame, realigns
+// 1. Preview: /preview/creature-<pilot> (legacy | atlas) and /preview/creature-pilotos (every rig
+//    atlas of the manifest side by side, each with five actions in four directions). Captures 1x, 2x and 4x, steps paused animations frame by frame, realigns
 //    on frame 1 and on the impact, and checks that every compared animation has all its frames.
 // 2. Load: loads each pilot's legacy visual and atlas N times in a probe scene of the running game
 //    (cache-busting URLs) and records the time from load start to texture ready, plus the RGBA page.
@@ -36,33 +36,33 @@ const MIN_COST_FRAMES = Number(process.env.GF_MIN_COST_FRAMES ?? 60)
 const EXPECTED_BODY = "64x64@0,0"
 const LPC_FRAMES_PER_ROW = 13
 /**
- * GF_CREATURE=<name> checks one migrated creature on top of the GRI-36 pilots (battle, Silver Bolt,
- * reversal, history portrait). Its LPC page is what the legacy visual loads.
+ * GF_CREATURE=<name> checks one migrated creature on top of the GRI-36 pilots (battle, reversal,
+ * history portrait). Its LPC page is what the legacy visual loads. Laherce (GRI-49) is checked on
+ * her Volley, Vania (GRI-58) on her bolts and crossbow flash.
  */
 const FEATURED_CREATURES = {
+    laherce: { legacyPage: "832x3968", players: ["laherce", "laherce", "dranho", "iago", "fandral"] },
     vania: { legacyPage: "832x3456", players: ["vania", "vania", "dranho", "iago", "fandral"] },
 }
-const FEATURED = process.env.GF_CREATURE
-if (FEATURED && !FEATURED_CREATURES[FEATURED]) throw new Error(`GF_CREATURE=${FEATURED} has no check settings`)
+const FEATURED = FEATURED_CREATURES[process.env.GF_CREATURE] ? process.env.GF_CREATURE : undefined
 const CHECK_FEATURED = Boolean(FEATURED)
+const CHECK_LAHERCE = FEATURED === "laherce"
+const CHECK_VANIA = FEATURED === "vania"
 mkdirSync(OUT, { recursive: true })
 
-/**
- * Rig atlases this script knows how to check (paths of the legacy visual and the atlas). The pilots
- * view shows every migrated creature: its expected size comes from `RIG_ATLAS_MIGRATIONS` of the
- * running checkout, not from this list.
- */
+/** Every rig atlas the manifest lists: /preview/creature-pilotos shows all of them in any mode. */
 const RIG_ATLASES = [
     { name: "dranho", kind: "character", legacy: { path: "spritesheets/characters/dranho.svg", layout: "svg" }, atlas: { png: "spritesheets/characters/dranho.png", json: "spritesheets/characters/dranho.json" } },
     { name: "iago", kind: "character", legacy: { path: "spritesheets/characters/iago.svg", layout: "svg" }, atlas: { png: "spritesheets/characters/iago.png", json: "spritesheets/characters/iago.json" } },
     { name: "zombie", kind: "monster", legacy: { path: "spritesheets/monsters/zombie.png", layout: "lpc" }, atlas: { png: "spritesheets/monsters/zombie-rig.png", json: "spritesheets/monsters/zombie-rig.json" } },
-    { name: "skeleton", kind: "monster", legacy: { path: "spritesheets/monsters/skeleton.png", layout: "lpc" }, atlas: { png: "spritesheets/monsters/skeleton-rig.png", json: "spritesheets/monsters/skeleton-rig.json" } },
+    { name: "laherce", kind: "character", legacy: { path: "spritesheets/characters/laherce.png", layout: "lpc" }, atlas: { png: "spritesheets/characters/laherce-rig.png", json: "spritesheets/characters/laherce-rig.json" } },
     { name: "vania", kind: "character", legacy: { path: "spritesheets/characters/vania.png", layout: "lpc" }, atlas: { png: "spritesheets/characters/vania-rig.png", json: "spritesheets/characters/vania-rig.json" } },
 ]
-const GRI36_PILOTS = ["dranho", "iago", "zombie"]
 /** Creatures this run checks in battle and reversal: the GRI-36 pilots, plus the featured creature in its mode. */
-const PILOTS = RIG_ATLASES.filter(({ name }) => GRI36_PILOTS.includes(name) || name === FEATURED)
+const PILOTS = RIG_ATLASES.filter(({ name }) => name === FEATURED || !FEATURED_CREATURES[name])
 const measuredPilots = CHECK_FEATURED ? PILOTS.filter(({ name }) => name === FEATURED) : PILOTS
+/** Atlases that must be in the collective route: the pilots, plus GF_REQUIRED_ATLASES (e.g. `megumin` for GRI-50). */
+const REQUIRED_ATLASES = [...new Set([...PILOTS.map((pilot) => pilot.name), ...(process.env.GF_REQUIRED_ATLASES?.split(",").filter(Boolean) ?? [])])]
 const LEGACY_KEY = "legacy-creature-visuals"
 const RUN_KEYS = ["progress", "characters", "bench", "store", "runjournal"]
 
@@ -206,7 +206,8 @@ async function previewChecks() {
         if (aligned.some((sprite) => sprite.frame !== 1 || !sprite.paused)) problems.push(`preview ${view}: not every sprite realigned (paused) on frame 1`)
         // A class attacking on a row of its own: stepping from the start reaches the impact of both
         // attacks, on both sides, on the same click (the atlas has as many ticks as the row).
-        const ownRow = view === "pilotos" ? undefined : await legacyAttackRow(page, view)
+        const ownRows = view === "pilotos" ? undefined : await legacyAttackRows(page, view)
+        const ownRow = ownRows?.attacking1
         let steppedToImpact
         if (ownRow) {
             for (let step = 1; step < ownRow.impactFrame; step++) {
@@ -226,40 +227,66 @@ async function previewChecks() {
         const attackSprites = atImpact.filter((sprite) => /-attacking[12]-/.test(sprite.key ?? "")).length
         const onImpact = await impactLabels()
         if (onImpact !== attackSprites) problems.push(`preview ${view}: ${onImpact} of ${attackSprites} attack sprites on their impact frame`)
-        const attackRow = view === "pilotos" ? undefined : await legacyAttackRow(page, view)
-        if (attackRow) checkLegacyAttackRow(view, attackRow, atImpact)
+        const attacks = view === "pilotos" ? undefined : await legacyAttackRows(page, view)
+        if (attacks) checkLegacyAttackRows(view, attacks, atImpact)
         await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-impact.png`), timeout: 120000 })
         shots.push(`preview-${view}-impact.png`)
 
-        const expectedAtlas = view === "pilotos" ? (await migratedCatalog(page)).length * 20 : 20
-        const expectedLegacy = view === "pilotos" ? 0 : RIG_ATLASES.find(({ name }) => name === view)?.legacy.layout === "lpc" ? 16 : 20
-        if (atlas.length !== expectedAtlas || legacy.length !== expectedLegacy) problems.push(`preview ${view}: expected ${expectedLegacy} legacy + ${expectedAtlas} atlas animations, got ${legacy.length} + ${atlas.length}`)
-        result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}`, ...(attackRow ? { legacyAttackRow: attackRow } : {}), ...(steppedToImpact ? { steppedToImpact } : {}) }
+        if (view === "pilotos") {
+            // The collective route lists every rig atlas of the manifest (more than these pilots as
+            // creatures migrate): each one must show the five actions in the four directions.
+            const byCreature = new Map()
+            for (const sprite of atlas) {
+                const match = /^preview-compare-atlas-(.+)-(idle|walking|attacking1|attacking2|casting)-(up|left|down|right)$/.exec(sprite.key ?? "")
+                if (!match || sprite.texture !== `preview-compare-atlas-${match[1]}`) {
+                    problems.push(`preview pilotos: unexpected atlas animation ${sprite.key} on ${sprite.texture}`)
+                    continue
+                }
+                const cells = byCreature.get(match[1]) ?? new Set()
+                cells.add(`${match[2]}-${match[3]}`)
+                byCreature.set(match[1], cells)
+            }
+            // Expected list from the served manifest (the same module the preview route reads), not
+            // from the sprites: a creature in the manifest that the route fails to draw is reported.
+            const expected = await page.evaluate(async () => {
+                const { findPreviewAsset } = await import("/src/preview/previewAssets.ts")
+                return (findPreviewAsset("creature", "pilotos")?.pilots ?? []).map((pilot) => pilot.name).sort()
+            })
+            for (const name of REQUIRED_ATLASES) if (!expected.includes(name)) problems.push(`preview pilotos: ${name} is not in the served manifest`)
+            for (const name of expected) {
+                const cells = byCreature.get(name)?.size ?? 0
+                if (cells !== 20) problems.push(`preview pilotos: ${name} shows ${cells} of 20 action/direction cells`)
+            }
+            for (const name of byCreature.keys()) if (!expected.includes(name)) problems.push(`preview pilotos: ${name} is drawn but not in the served manifest`)
+            if (atlas.length !== expected.length * 20 || legacy.length !== 0) problems.push(`preview pilotos: expected 0 legacy + ${expected.length * 20} atlas animations, got ${legacy.length} + ${atlas.length}`)
+            result.pilotosExpected = expected
+            result.pilotosCreatures = [...byCreature.keys()].sort()
+        } else {
+            const expectedLegacy = RIG_ATLASES.find(({ name }) => name === view)?.legacy.layout === "lpc" ? 16 : 20
+            if (atlas.length !== 20 || legacy.length !== expectedLegacy) problems.push(`preview ${view}: expected ${expectedLegacy} legacy + 20 atlas animations, got ${legacy.length} + ${atlas.length}`)
+        }
+        result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}`, ...(attacks ? { legacyAttacks: attacks } : {}), ...(steppedToImpact ? { steppedToImpact } : {}) }
     }
     await page.close()
     return result
 }
 
-/** Names in `RIG_ATLAS_MIGRATIONS` of the checkout the dev server runs: every one has an atlas in the pilots view. */
-async function migratedCatalog(page) {
-    return page.evaluate(async () => (await import("/src/game/creature/visual/CreatureVisualMigration.ts")).RIG_ATLAS_MIGRATIONS.map(({ name }) => name))
-}
-
-/** `meta.legacy.attackRow` of a creature's committed rig atlas, read over HTTP like the preview manifest. */
-async function legacyAttackRow(page, name) {
+/** `meta.legacy.attacks` of a creature's committed rig atlas, read over HTTP like the preview manifest. */
+async function legacyAttackRows(page, name) {
     const pilot = RIG_ATLASES.find((entry) => entry.name === name)
     if (!pilot) return undefined
-    return page.evaluate(async (json) => (await (await fetch(`/assets/${json}`)).json()).meta?.legacy?.attackRow, pilot.atlas.json)
+    return page.evaluate(async (json) => (await (await fetch(`/assets/${json}`)).json()).meta?.legacy?.attacks, pilot.atlas.json)
 }
 
 /**
- * The legacy attack cells must play the declared row (both attacks, four directions) and stop on its
+ * The legacy attack cells must play the declared rows (both attacks, four directions) and stop on its
  * impact frame. The default LPC rows also exist in the sheet and carry impact labels, so only the
  * frame indices tell them apart.
  */
-function checkLegacyAttackRow(view, row, atImpact) {
+function checkLegacyAttackRows(view, attacks, atImpact) {
     const directions = ["up", "left", "down", "right"]
     for (const action of ["attacking1", "attacking2"]) {
+        const row = attacks[action]
         directions.forEach((direction, column) => {
             const sprite = atImpact.find((entry) => entry.texture.includes("preview-compare-legacy-") && entry.key?.endsWith(`-${action}-${direction}`))
             const start = row.startingFrame + column * LPC_FRAMES_PER_ROW
@@ -515,7 +542,8 @@ async function battleChecks() {
     }
 
     log("battle", "fight")
-    if (CHECK_FEATURED) await page.evaluate(watchBolts, FEATURED)
+    if (CHECK_VANIA) await page.evaluate(watchBolts, FEATURED)
+    if (CHECK_LAHERCE) await page.evaluate(watchVolleys)
     await startFight(page)
 
     if (CHECK_FEATURED) {
@@ -527,7 +555,7 @@ async function battleChecks() {
             return true
         }, FEATURED)
         await page.locator("canvas").first().screenshot({ path: join(OUT, "battle-pilots.png"), timeout: 120000 })
-        shotCapture = await captureSilverBolt(page)
+        if (CHECK_VANIA) shotCapture = await captureSilverBolt(page)
     }
 
     // The fight itself, stepped deterministically.
@@ -589,7 +617,8 @@ async function battleChecks() {
         await sleep(600)
         await page.locator("canvas").first().screenshot({ path: join(OUT, "battle-pilots.png"), timeout: 120000 })
     }
-    const bolts = CHECK_FEATURED ? await readBolts(page, "atlas") : undefined
+    const bolts = CHECK_VANIA ? await readBolts(page, "atlas") : undefined
+    const volley = CHECK_LAHERCE ? await readVolleys(page, "atlas") : undefined
     for (const pilot of PILOTS) {
         if (!Object.keys(combat.played).some((key) => key.startsWith(`${pilot.name}-`))) problems.push(`battle: ${pilot.name} played no animation`)
         // The Arcade body keeps the geometry of the legacy creatures: the full 64x64 frame, no offset.
@@ -605,13 +634,14 @@ async function battleChecks() {
         if (PILOTS.some((pilot) => pilot.name === unit.name) && unit.frame !== "idle_down_0") problems.push(`battle: ${unit.name} created with frame ${unit.frame}`)
     }
     await page.close()
-    const legacyBolts = CHECK_FEATURED ? await legacyBoltChecks() : undefined
+    const legacyBolts = CHECK_VANIA ? await legacyBoltChecks() : undefined
     if (bolts && legacyBolts) {
         if (bolts.bodyFromOrigin.length !== 1 || JSON.stringify(bolts.bodyFromOrigin) !== JSON.stringify(legacyBolts.bodyFromOrigin)) {
             problems.push(`Silver Bolt: hit body differs between visuals or shots (atlas ${bolts.bodyFromOrigin.join(" ")}, legacy ${legacyBolts.bodyFromOrigin.join(" ")})`)
         }
     }
-    return { units, resources, resourcesAfterRepeats, attacks, bolts, legacyBolts, shotCapture, combat }
+    const legacyVolley = CHECK_LAHERCE ? await legacyVolleyChecks() : undefined
+    return { units, resources, resourcesAfterRepeats, attacks, bolts, legacyBolts, shotCapture, volley, legacyVolley, combat }
 }
 
 /**
@@ -719,6 +749,42 @@ async function watchBolts(featured) {
 }
 
 /**
+ * Records every Volley the game itself starts during the fight (no direct call): the moment the
+ * mana bar fills runs `startCastingAbility`, which must create the whole Volley right then, at the
+ * archer's position, once per full bar. Arrows are recorded as the projectile group receives them.
+ */
+function watchVolleys() {
+    const game = window.__gri36Game
+    const scene = game.scene.getScene("Game")
+    const record = (window.__gri49Volleys = { casts: [], castAbilityCalls: 0 })
+    let current
+    const add = scene.projectiles.add
+    scene.projectiles.add = function (child, ...rest) {
+        current?.arrows.push({ x: child.x, y: child.y, texture: child.texture.key })
+        return add.call(this, child, ...rest)
+    }
+    for (const archer of scene.playerTeam.getChildren().filter(({ name }) => name === "laherce")) {
+        const cast = archer.castAbility
+        archer.castAbility = function (...args) {
+            record.castAbilityCalls += 1
+            return cast.apply(this, args)
+        }
+        const start = archer.startCastingAbility
+        archer.startCastingAbility = function (...args) {
+            const entry = { archer: this.id, time: Math.round(scene.time.now), state: scene.state, mana: this.mana, maxMana: this.maxMana, at: { x: this.x, y: this.y }, arrows: [] }
+            current = entry
+            try {
+                return start.apply(this, args)
+            } finally {
+                current = undefined
+                entry.manaAfter = this.mana
+                record.casts.push(entry)
+            }
+        }
+    }
+}
+
+/**
  * Steps the fight until the next Silver Bolt leaves, renders that very frame (the sprite on its
  * impact frame and the arrow just created) and captures the area around the shooter at 4x.
  */
@@ -808,6 +874,24 @@ async function readBolts(page, visual) {
     }
 }
 
+async function readVolleys(page, visual) {
+    const result = await page.evaluate(async () => {
+        const { LAHERCE_VOLLEY_ARROWS } = await import("/src/game/creature/classes/LaherceVolley.ts")
+        const scene = window.__gri36Game.scene.getScene("Game")
+        const texture = window.__gri36Game.textures.get("laherce")?.source?.[0]
+        return { expected: LAHERCE_VOLLEY_ARROWS, page: texture ? `${texture.width}x${texture.height}` : null, state: scene.state, ...window.__gri49Volleys }
+    })
+    const label = `Volley (${visual})`
+    if (result.casts.length === 0) problems.push(`${label}: the fight ended without a Volley`)
+    if (result.castAbilityCalls !== result.casts.length) problems.push(`${label}: ${result.castAbilityCalls} casts for ${result.casts.length} full mana bars`)
+    for (const cast of result.casts) {
+        if (cast.state !== "fighting" || cast.mana !== cast.maxMana || cast.manaAfter !== 0) problems.push(`${label}: cast outside a full bar in fighting ${JSON.stringify(cast)}`)
+        if (cast.arrows.length !== result.expected) problems.push(`${label}: ${cast.arrows.length} arrows created when the bar filled, expected ${result.expected}`)
+        if (!cast.arrows.every(({ x, y, texture }) => x === cast.at.x && y === cast.at.y && texture === "arrow")) problems.push(`${label}: arrows away from the archer ${JSON.stringify(cast)}`)
+    }
+    return { ...result, casts: result.casts.map(({ arrows, ...cast }) => ({ ...cast, arrows: arrows.length })) }
+}
+
 /** The same shots on the legacy LPC sheet, chosen like the debug menu does (saved choice, then load). */
 async function legacyBoltChecks() {
     log("battle", "legacy bolts")
@@ -837,6 +921,39 @@ async function legacyBoltChecks() {
     const result = await readBolts(page, "legacy")
     const expected = FEATURED_CREATURES[FEATURED].legacyPage
     if (result.page !== expected) problems.push(`Silver Bolt (legacy): ${FEATURED} texture ${result.page}, expected the LPC sheet ${expected}`)
+    await page.evaluate(([key]) => localStorage.removeItem(key), [LEGACY_KEY])
+    await page.close()
+    return result
+}
+
+/** The same Volley observation on the legacy LPC sheet, chosen like the debug menu does (saved choice, then load). */
+async function legacyVolleyChecks() {
+    log("battle", "legacy volley")
+    const page = await openPage()
+    await page.goto(URL)
+    await page.evaluate(([key]) => localStorage.setItem(key, JSON.stringify(["laherce"])), [LEGACY_KEY])
+    await startNewRun(page)
+    await installRoster(page)
+    await page.evaluate(() => window.__gri36Roster(["laherce", "laherce", "dranho", "iago", "fandral"], ["zombie", "zombie", "zombie", "skeleton", "skeleton", "slime"]))
+    await sleep(500)
+    await page.evaluate(watchVolleys)
+    await startFight(page)
+    await page.evaluate(() => {
+        const game = window.__gri36Game
+        const scene = game.scene.getScene("Game")
+        game.loop.sleep()
+        let time = performance.now()
+        try {
+            for (let steps = 0; steps < 60 * 25 && scene.state === "fighting"; steps++) {
+                time += 1000 / 60
+                game.headlessStep(time, 1000 / 60)
+            }
+        } finally {
+            game.loop.wake()
+        }
+    })
+    const result = await readVolleys(page, "legacy")
+    if (result.page !== "832x3968") problems.push(`Volley (legacy): laherce texture ${result.page}, expected the LPC sheet`)
     await page.evaluate(([key]) => localStorage.removeItem(key), [LEGACY_KEY])
     await page.close()
     return result
