@@ -40,12 +40,17 @@ The preview lists the `chichi-rig` atlas under its `meta.creature`, so the route
 
 - `/preview/creature-chichi` shows the legacy LPC sheet and the atlas side by side. The legacy
   casting cell shows "sem animação", as on the zombie and the skeleton.
-- `/preview/creature-pilotos` now shows five atlases: Chichi, Dranho, Iago, Skeleton and Zombie.
+- `/preview/creature-pilotos` shows every rig atlas of the served manifest. After the merges with
+  `origin/main` that is ten: Chichi, Demonic, Dracula, Dranho, Iago, Maximus, Megumin, Mordred,
+  Skeleton and Zombie. The script reads the expected list from the manifest the route uses
+  (`findPreviewAsset("creature", "pilotos")`, as `docs/evidence/gri-36/pilots-check.mjs` does), so it
+  follows the catalog. It requires Chichi in that list and the 20 action/direction cells of every
+  listed creature, Chichi's included, and reports a creature drawn but not listed.
 
 | View | Compared animations (legacy + atlas) | Attack sprites on their impact frame after "Ir ao impacto" |
 | --- | --- | --- |
 | chichi | 16 + 20 (no casting on LPC) | 16/16 |
-| pilotos | 0 + 100 | 40/40 |
+| pilotos | 0 + 200 (10 atlases x 20; Chichi: 20 of 20 cells) | 80/80 |
 
 The script also checks three more things: every compared animation has all of its frames,
 stepping moves the paused animations, and realigning puts every sprite back on frame 1.
@@ -54,7 +59,9 @@ stepping moves the paused animations, and realigning puts every sprite back on f
 
 - `preview-chichi-1x.webp` (real scale), `preview-chichi-2x.webp` and
   `preview-chichi-impact.webp` (2x, on the impact);
-- `preview-pilotos-1x.webp` and `preview-pilotos-stepped.webp`.
+- `preview-pilotos-1x.webp` and `preview-pilotos-stepped.webp`. With ten atlases the pilots view is
+  captured at 1x and 2x only: at 4x its canvas passes the framebuffer size of the headless software
+  renderer (SwiftShader), which fails with "Incomplete Attachment".
 
 **Artistic reading at game size (1x and 2x):**
 

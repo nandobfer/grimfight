@@ -24,6 +24,14 @@
       },
       "stepped": [
         [
+          "2/8",
+          "2/8"
+        ],
+        [
+          "3/8",
+          "3/8"
+        ],
+        [
           "4/8",
           "4/8"
         ],
@@ -38,14 +46,6 @@
         [
           "7/8",
           "7/8"
-        ],
-        [
-          "8/8",
-          "8/8"
-        ],
-        [
-          "1/8",
-          "1/8"
         ]
       ],
       "attackSpritesOnImpact": "16/16"
@@ -54,60 +54,114 @@
       "shots": [
         "preview-pilotos-1x.png",
         "preview-pilotos-2x.png",
-        "preview-pilotos-4x.png",
         "preview-pilotos-stepped.png",
         "preview-pilotos-impact.png"
       ],
       "animations": {
         "legacy": 0,
-        "atlas": 100
+        "atlas": 200
       },
       "stepped": [
         [
-          "2/8",
-          "2/8",
-          "2/8",
-          "2/8",
-          "2/8"
-        ],
-        [
-          "3/8",
-          "3/8",
-          "3/8",
-          "3/8",
-          "3/8"
-        ],
-        [
-          "4/8",
-          "4/8",
-          "4/8",
-          "4/8",
-          "4/8"
-        ],
-        [
-          "5/8",
-          "5/8",
-          "5/8",
-          "5/8",
-          "5/8"
-        ],
-        [
+          "6/8",
+          "10/13",
           "6/8",
           "6/8",
+          "6/8",
+          "6/8",
+          "9/12",
           "6/8",
           "6/8",
           "6/8"
         ],
         [
           "7/8",
+          "11/13",
           "7/8",
+          "7/8",
+          "7/8",
+          "7/8",
+          "10/12",
           "7/8",
           "7/8",
           "7/8"
+        ],
+        [
+          "8/8",
+          "12/13",
+          "8/8",
+          "8/8",
+          "8/8",
+          "8/8",
+          "11/12",
+          "8/8",
+          "8/8",
+          "8/8"
+        ],
+        [
+          "1/8",
+          "13/13",
+          "1/8",
+          "1/8",
+          "1/8",
+          "1/8",
+          "12/12",
+          "1/8",
+          "1/8",
+          "1/8"
+        ],
+        [
+          "2/8",
+          "1/13",
+          "2/8",
+          "2/8",
+          "2/8",
+          "2/8",
+          "1/12",
+          "2/8",
+          "2/8",
+          "2/8"
+        ],
+        [
+          "3/8",
+          "2/13",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "2/12",
+          "3/8",
+          "3/8",
+          "3/8"
         ]
       ],
-      "attackSpritesOnImpact": "40/40"
-    }
+      "attackSpritesOnImpact": "80/80"
+    },
+    "pilotosExpected": [
+      "chichi",
+      "demonic",
+      "dracula",
+      "dranho",
+      "iago",
+      "maximus",
+      "megumin",
+      "mordred",
+      "skeleton",
+      "zombie"
+    ],
+    "pilotosCreatures": [
+      "chichi",
+      "demonic",
+      "dracula",
+      "dranho",
+      "iago",
+      "maximus",
+      "megumin",
+      "mordred",
+      "skeleton",
+      "zombie"
+    ],
+    "pilotosChichiCells": 20
   },
   "load": [
     {
@@ -872,5 +926,10 @@
       "command": "GF_ONLY=cost GF_COST_SECONDS=150"
     },
     "reason": "load, cost and reversal measured again on the final atlas (kung fu strikes, merged with origin/main); every section records the SHA-256 of the files it measured (assets.sha256). A first cost run in that round sampled 90 s while the host load average was above 30 and got 48 legacy frames, under the 60-frame minimum; it was run again with 150 s."
+  },
+  "previewRun": {
+    "checkedAt": "2026-12-16T22:45:24.340Z",
+    "command": "GF_ONLY=preview",
+    "reason": "after the merges with origin/main the collective view lists every rig atlas of the served manifest (10); the expected creatures now come from that manifest, Chichi's column is checked explicitly, and the view is captured at 1x and 2x (at 4x its canvas passes the framebuffer size of the headless software renderer)."
   }
 }

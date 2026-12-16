@@ -51,7 +51,7 @@ const ATLAS_PAGE = (() => {
 const STEP_MS_NODE = 1000 / 60
 mkdirSync(OUT, { recursive: true })
 
-/** Every creature that plays a rig atlas after GRI-65 (the pilots view and the shared-resource checks use them all). */
+/** Migrated creatures the battle and shared-resource checks build (the pilots view reads its list from the served manifest). */
 const MIGRATED = [
     { name: "dranho", kind: "character", legacy: { path: "spritesheets/characters/dranho.svg", layout: "svg" } },
     { name: "iago", kind: "character", legacy: { path: "spritesheets/characters/iago.svg", layout: "svg" } },
@@ -163,7 +163,10 @@ async function previewChecks() {
         await activeScene()
         await sleep(1200)
         const shots = []
-        for (const zoom of ["1x (escala real)", "2x", "4x"]) {
+        // The pilots view lists every atlas of the catalog: at 4x its canvas passes the framebuffer
+        // size of the headless software renderer (SwiftShader), so it is captured at 1x and 2x.
+        const zooms = view === "pilotos" ? ["1x (escala real)", "2x"] : ["1x (escala real)", "2x", "4x"]
+        for (const zoom of zooms) {
             log("preview", view, zoom)
             await page.getByRole("button", { name: zoom, exact: true }).click()
             await activeScene()
@@ -206,11 +209,42 @@ async function previewChecks() {
         await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-impact.png`), timeout: 120000 })
         shots.push(`preview-${view}-impact.png`)
 
-        const expectedAtlas = view === "pilotos" ? MIGRATED.length * 20 : 20
-        // LPC sheets have no casting row: 4 actions x 4 directions on the legacy side.
-        const expectedLegacy = view === "pilotos" ? 0 : 16
-        if (atlas.length !== expectedAtlas || legacy.length !== expectedLegacy) problems.push(`preview ${view}: expected ${expectedLegacy} legacy + ${expectedAtlas} atlas animations, got ${legacy.length} + ${atlas.length}`)
         result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}` }
+        if (view === "pilotos") {
+            // The collective route lists every rig atlas of the served manifest (the catalog grows as
+            // creatures migrate): each one must show the five actions in the four directions, and
+            // Chichi's column must be there.
+            const byCreature = new Map()
+            for (const sprite of atlas) {
+                const match = /^preview-compare-atlas-(.+)-(idle|walking|attacking1|attacking2|casting)-(up|left|down|right)$/.exec(sprite.key ?? "")
+                if (!match || sprite.texture !== `preview-compare-atlas-${match[1]}`) {
+                    problems.push(`preview pilotos: unexpected atlas animation ${sprite.key} on ${sprite.texture}`)
+                    continue
+                }
+                const cells = byCreature.get(match[1]) ?? new Set()
+                cells.add(`${match[2]}-${match[3]}`)
+                byCreature.set(match[1], cells)
+            }
+            // Expected list from the served manifest (the same module the preview route reads), not
+            // from the sprites: a creature in the manifest that the route fails to draw is reported.
+            const expected = await page.evaluate(async () => {
+                const { findPreviewAsset } = await import("/src/preview/previewAssets.ts")
+                return (findPreviewAsset("creature", "pilotos")?.pilots ?? []).map((pilot) => pilot.name).sort()
+            })
+            if (!expected.includes(CHICHI.name)) problems.push(`preview pilotos: ${CHICHI.name} is not in the served manifest`)
+            for (const name of expected) {
+                const cells = byCreature.get(name)?.size ?? 0
+                if (cells !== 20) problems.push(`preview pilotos: ${name} shows ${cells} of 20 action/direction cells`)
+            }
+            for (const name of byCreature.keys()) if (!expected.includes(name)) problems.push(`preview pilotos: ${name} is drawn but not in the served manifest`)
+            if (atlas.length !== expected.length * 20 || legacy.length !== 0) problems.push(`preview pilotos: expected 0 legacy + ${expected.length * 20} atlas animations, got ${legacy.length} + ${atlas.length}`)
+            result.pilotosExpected = expected
+            result.pilotosCreatures = [...byCreature.keys()].sort()
+            result.pilotosChichiCells = byCreature.get(CHICHI.name)?.size ?? 0
+        } else {
+            // LPC sheets have no casting row: 4 actions x 4 directions on the legacy side.
+            if (atlas.length !== 20 || legacy.length !== 16) problems.push(`preview ${view}: expected 16 legacy + 20 atlas animations, got ${legacy.length} + ${atlas.length}`)
+        }
     }
     await page.close()
     return result
