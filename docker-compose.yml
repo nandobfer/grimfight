@@ -7,6 +7,11 @@ services:
       network: host
     image: nandoburgos/grimfight
     restart: always
+    # Bridge padrão do Docker, sem rede própria do projeto: cada prévia (`-p`) criava a sua
+    # `<projeto>_default` e, com muitas prévias vivas, o pool de endereços do daemon rootless
+    # esgotava ("all predefined address pools have been fully subnetted"). A porta continua
+    # publicada normalmente; este serviço é único e não precisa de DNS entre serviços.
+    network_mode: bridge
     ports:
       # O nginx do container escuta fixo em 8080. A publicação é feita em todas
       # as interfaces (0.0.0.0) para o serviço responder direto em IP:porta, sem

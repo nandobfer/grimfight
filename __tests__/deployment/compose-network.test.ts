@@ -69,6 +69,15 @@ describe("publicação de rede do container", () => {
         expect(read(".env.example")).toMatch(/^PORT=\d+$/m)
     })
 
+    it("usa a bridge padrão do Docker, sem criar uma rede (e sub-rede) por prévia", () => {
+        const compose = composeBase()
+
+        expect(compose).toMatch(/^\s+network_mode:\s*bridge\s*$/m)
+        expect(compose).not.toMatch(/^networks:/m)
+        expect(compose).not.toMatch(/^\s+networks:/m)
+        expect(composeDeploy()).not.toMatch(/network/)
+    })
+
     it("não fixa o nome do container no compose base, permitindo prévia em projeto isolado", () => {
         expect(composeBase()).not.toMatch(/^\s*container_name:/m)
     })
