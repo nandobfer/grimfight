@@ -4,6 +4,7 @@ import {
     GAME_RECORDS_KEY,
     removeRunStorage,
     RUN_JOURNAL_KEY,
+    RUN_STORAGE_KEYS,
     RunWriteKey,
     StorageLike,
     writeRunStorage,
@@ -55,6 +56,8 @@ export class RunPersistence {
     private depth = 0
     private hydrating = false
     private readonly queued = new Map<RunDataKey, RunValueProducer>()
+    /** Keys of transitions whose write failed: written together with the next commit. */
+    private unsaved = new Map<RunDataKey, RunValueProducer>()
 
     constructor(private readonly storage: () => StorageLike = () => localStorage) {}
 
@@ -142,9 +145,49 @@ export class RunPersistence {
         }
     }
 
+    /** The saved run history; entries that are not records (null, numbers, lists) are left out. */
     readRecords(): GameRecord[] {
         const { value } = this.read(GAME_RECORDS_KEY)
-        return Array.isArray(value) ? (value as GameRecord[]) : []
+        return Array.isArray(value) ? (value.filter(isRecord) as unknown as GameRecord[]) : []
+    }
+
+    /**
+     * Removes the saved run ("New Game"). The run history of a commit that was not fully copied
+     * yet is written first, so a finished run is never lost with the run keys. Returns whether the
+     * run keys were removed (nothing is touched while run writes are suspended).
+     */
+    clearRun(): boolean {
+        if (areRunStorageWritesSuspended()) return false
+        const storage = this.storage()
+        const journal = this.readJournal()
+        if (journal && GAME_RECORDS_KEY in journal) {
+            try {
+                writeRunStorage(GAME_RECORDS_KEY, journal[GAME_RECORDS_KEY], storage)
+            } catch (error) {
+                // the journal (with the history) is kept; only the run keys are cleared
+                console.error("Error saving the run history; the pending commit is kept:", error)
+                this.clearRunKeys(storage, true)
+                this.unsaved.clear()
+                return true
+            }
+        }
+        this.clearRunKeys(storage, false)
+        this.unsaved.clear()
+        return true
+    }
+
+    private clearRunKeys(storage: StorageLike, keepJournal: boolean): void {
+        for (const key of RUN_STORAGE_KEYS) {
+            if (keepJournal && key === RUN_JOURNAL_KEY) continue
+            removeRunStorage(key, storage)
+        }
+        if (keepJournal) {
+            // what is left of the journal is only the history
+            const journal = this.readJournal()
+            if (journal?.[GAME_RECORDS_KEY] !== undefined) {
+                writeRunStorage(RUN_JOURNAL_KEY, JSON.stringify({ [GAME_RECORDS_KEY]: journal[GAME_RECORDS_KEY] }), storage)
+            }
+        }
     }
 
     /**
@@ -160,23 +203,35 @@ export class RunPersistence {
         })
     }
 
+    /** Whether a transition could not be written yet (its keys go with the next save). */
+    get hasUnsavedChanges(): boolean {
+        return this.unsaved.size > 0
+    }
+
     private enqueue(key: RunDataKey, produce: RunValueProducer): void {
         if (this.depth > 0) {
             this.queued.set(key, produce)
             return
         }
-        this.commit([[key, produce]])
+        this.commit(new Map([[key, produce]]))
     }
 
     private flush(): void {
-        const producers = COMMIT_ORDER.filter((key) => this.queued.has(key)).map((key) => [key, this.queued.get(key) as RunValueProducer] as const)
+        const producers = new Map(this.queued)
         this.queued.clear()
         this.commit(producers)
     }
 
-    /** Writes every key of one transition, or none of them. */
-    private commit(producers: ReadonlyArray<readonly [RunDataKey, RunValueProducer]>): void {
-        if (producers.length === 0 || areRunStorageWritesSuspended()) return
+    /**
+     * Writes every key of one transition, or none of them. Keys of an earlier transition whose
+     * write failed are retried in the same commit (built from the current state), so a later,
+     * smaller save can never land without them.
+     */
+    private commit(requested: ReadonlyMap<RunDataKey, RunValueProducer>): void {
+        if (requested.size === 0 || areRunStorageWritesSuspended()) return
+
+        const merged = new Map([...this.unsaved, ...requested])
+        const producers = COMMIT_ORDER.filter((key) => merged.has(key)).map((key) => [key, merged.get(key) as RunValueProducer] as const)
 
         const entries: Array<[RunDataKey, string]> = []
         try {
@@ -194,8 +249,11 @@ export class RunPersistence {
             try {
                 writeRunStorage(key, value, storage)
             } catch (error) {
-                console.error(`Error saving ${key}; the previous save is kept:`, error)
+                console.error(`Error saving ${key}; the previous save is kept and it is retried with the next save:`, error)
+                this.unsaved = merged
+                return
             }
+            this.unsaved = new Map()
             return
         }
 
@@ -203,9 +261,12 @@ export class RunPersistence {
         try {
             writeRunStorage(RUN_JOURNAL_KEY, JSON.stringify(journal), storage)
         } catch (error) {
-            console.error("Error saving the run; the previous save is kept:", error)
+            console.error("Error saving the run; the previous save is kept and it is retried with the next save:", error)
+            this.unsaved = merged
             return
         }
+        // journaled: from here every read sees the whole commit
+        this.unsaved = new Map()
         this.applyJournal(journal)
     }
 

@@ -118,6 +118,87 @@ describe("RunPersistence", () => {
         expect(Object.fromEntries(data)).toEqual({ characters: "board 1", progress: "progress 1", store: "store 2" })
     })
 
+    it("retries a transition that could not be saved together with the next save, never a part of it", () => {
+        const { data, storage } = recordingStorage({ characters: "old board", progress: "old progress" })
+        let journalFull = true
+        const failing = { ...storage, setItem: (key: string, value: string) => (journalFull && key === RUN_JOURNAL_KEY ? quota() : storage.setItem(key, value)) }
+        const persistence = new RunPersistence(() => failing)
+        let gold = 10
+
+        // a purchase: board and gold, but the journal does not fit
+        persistence.batch(() => {
+            persistence.request("characters", () => "bought board")
+            persistence.request("progress", () => `gold ${gold}`)
+        })
+        expect(persistence.hasUnsavedChanges).toBe(true)
+
+        // a later, smaller save (only the progress) would fit alone: it is not written without the purchase
+        gold = 7
+        persistence.request("progress", () => `gold ${gold}`)
+        expect(Object.fromEntries(data)).toEqual({ characters: "old board", progress: "old progress" })
+
+        // with room again, the next save writes both transitions at once
+        journalFull = false
+        persistence.request("progress", () => `gold ${gold}`)
+        expect(Object.fromEntries(data)).toEqual({ characters: "bought board", progress: "gold 7" })
+        expect(persistence.hasUnsavedChanges).toBe(false)
+    })
+
+    it("reads only the valid entries of the history", () => {
+        const valid = { floor: 3, finishedAt: 1, comp: [], augments: [] }
+        const { persistence } = recordingStorage({ [GAME_RECORDS_KEY]: JSON.stringify([valid, null, 4, [], { ...valid, floor: 5, runId: "run-a" }]) })
+
+        expect(persistence.readRecords().map((record) => record.floor)).toEqual([3, 5])
+        persistence.appendRecord({ ...valid, floor: 8, runId: "run-a" } as GameRecord)
+        expect(persistence.readRecords().map((record) => record.floor)).toEqual([3, 8])
+    })
+
+    it("a new game keeps the history of a commit that was not copied yet", () => {
+        const earlier = { floor: 3, finishedAt: 1, comp: [], augments: [] }
+        const finished = { floor: 12, finishedAt: 2, comp: [], augments: [], runId: "run-a" }
+        const { data, persistence } = recordingStorage({
+            [GAME_RECORDS_KEY]: JSON.stringify([earlier]),
+            progress: "old progress",
+            characters: "old board",
+            [RUN_JOURNAL_KEY]: JSON.stringify({ [GAME_RECORDS_KEY]: JSON.stringify([earlier, finished]), progress: "new run" }),
+        })
+
+        expect(persistence.clearRun()).toBe(true)
+
+        expect(persistence.readRecords().map((record) => record.floor)).toEqual([3, 12])
+        expect([...data.keys()]).toEqual([GAME_RECORDS_KEY])
+    })
+
+    it("a new game that can't save the pending history keeps it for the next load", () => {
+        const finished = { floor: 12, finishedAt: 2, comp: [], augments: [], runId: "run-a" }
+        const { data, storage } = recordingStorage({
+            progress: "old progress",
+            [RUN_JOURNAL_KEY]: JSON.stringify({ [GAME_RECORDS_KEY]: JSON.stringify([finished]), progress: "new run" }),
+        })
+        let full = true
+        const failing = { ...storage, setItem: (key: string, value: string) => (full && key === GAME_RECORDS_KEY ? quota() : storage.setItem(key, value)) }
+        const persistence = new RunPersistence(() => failing)
+
+        persistence.clearRun()
+
+        expect(data.has("progress")).toBe(false)
+        expect(JSON.parse(data.get(RUN_JOURNAL_KEY)!)).toEqual({ [GAME_RECORDS_KEY]: JSON.stringify([finished]) })
+        full = false
+        persistence.recover()
+        expect(persistence.readRecords().map((record) => record.floor)).toEqual([12])
+        expect([...data.keys()]).toEqual([GAME_RECORDS_KEY])
+    })
+
+    it("a new game removes nothing while run writes are suspended", () => {
+        const { data, persistence } = recordingStorage({ progress: "real" })
+        setRunStorageWritesSuspended(true)
+
+        expect(persistence.clearRun()).toBe(false)
+
+        setRunStorageWritesSuspended(false)
+        expect(data.get("progress")).toBe("real")
+    })
+
     it("writes nothing when building one of the values fails", () => {
         const { writes, persistence } = recordingStorage()
 

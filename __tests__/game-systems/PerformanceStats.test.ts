@@ -226,9 +226,10 @@ describe("RunStorage", () => {
         expect(persistence).toContain("writeRunStorage(RUN_JOURNAL_KEY, JSON.stringify(journal), storage)")
         expect(persistence).toContain("writeRunStorage(key, journal[key], storage)")
         expect(persistence).not.toContain("setItem(")
-        // the only removal is the journal of a commit already copied to its keys
-        expect(persistence.match(/removeRunStorage\(/g)).toHaveLength(1)
+        // removals: the journal of a commit already copied to its keys, and the run keys on New Game
+        expect(persistence.match(/removeRunStorage\(/g)).toHaveLength(2)
         expect(persistence).toContain("removeRunStorage(RUN_JOURNAL_KEY, storage)")
+        expect(persistence).toContain("for (const key of RUN_STORAGE_KEYS) {\n            if (keepJournal && key === RUN_JOURNAL_KEY) continue\n            removeRunStorage(key, storage)")
         expect(sources.join("\n")).toMatch(/runPersistence\.request\("progress"/)
         expect(sources.join("\n")).toMatch(/runPersistence\.request\("characters"/)
         expect(sources.join("\n")).toMatch(/requestRunWrite\(this\.scene, "store"/)

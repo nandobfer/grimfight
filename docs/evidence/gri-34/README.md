@@ -46,6 +46,16 @@ A fixture sintética fica em `__tests__/fixtures/saves/v1.13.2/` e segue os form
 | F6 · bigorna em combate | `claimItemChoice` exige preparação; botão e diálogo indisponíveis em combate. | `RunSceneFlows.test.ts` › *refuses the special item choice during combat…* |
 | F7 · interface com oferta descartada | A progressão avisa (`choice-offers-expired`) quando descarta as ofertas; os modais fecham e somem com a oferta, também quando a cena a recusa por não existir mais. | `RunSceneFlows.test.ts` › *offers the player skipped* |
 
+## Revisão, rodada 2 (achados F1, F8 e F9)
+
+| Achado | Correção | Teste |
+| --- | --- | --- |
+| F1 · gravação posterior cobra compra não salva | Um commit que falha ao gravar fica retido e entra inteiro no próximo commit; um save menor nunca vai sozinho. | `RunPersistence.test.ts` › *retries a transition that could not be saved…*; `RunSceneFlows.test.ts` › compra com journal cheio seguida de escolha de augment (recarga = antes das duas; com espaço = as duas) |
+| F8 · entrada nula no histórico | `readRecords` filtra entradas que não são recordes. | `RunPersistence.test.ts` › *reads only the valid entries of the history*; `RunSceneFlows.test.ts` › *the last defeat with an invalid entry in the history…* |
+| F9 · Nova Partida descarta recorde no journal | `MainMenu.clearSavedRun` usa `RunPersistence.clearRun`, que grava o histórico pendente antes de apagar a run (ou o mantém no journal). | `RunPersistence.test.ts` › *a new game keeps the history…*, *…can't save the pending history…*; `RunSceneFlows.test.ts` › *a new game from the main menu keeps a finished run…* |
+
+Mutação: sem retenção, sem filtro do histórico e sem preservar o histórico pendente, os casos acima ficam vermelhos.
+
 ## Prova por mutação
 
 Cada guarda foi removida, o caso rodou isolado, ficou vermelho e a guarda foi restaurada:

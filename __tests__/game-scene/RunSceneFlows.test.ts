@@ -109,6 +109,7 @@ const { calculateFloorVictoryReward, calculateFloorVictoryExtraLives, calculateD
 const { isBossFloor } = await import("../../src/game/tools/BossFloor")
 const { STARTING_PLAYER_GOLD, STARTING_PLAYER_LIVES } = await import("../../src/game/systems/Run/RunProgression")
 const { RUN_JOURNAL_KEY } = await import("../../src/game/tools/RunStorage")
+const { RunPersistence } = await import("../../src/game/systems/Run/RunPersistence")
 
 type GameInstance = InstanceType<typeof Game>
 
@@ -921,6 +922,92 @@ describe("a failed write never leaves a half-saved run", () => {
         expect(storedRun()).toEqual(stored)
         failingKeys.clear()
         expect(runState(reload().game)).toEqual(before)
+    })
+
+    it("a purchase that could not be saved is not lost or half-saved by a later augment choice", () => {
+        loadFixtureSave()
+        const { game } = createScene()
+        game.loadRun()
+        const before = JSON.parse(JSON.stringify(runState(game)))
+        const offer = game.playerTeam.store.items.find((item) => !item.sold)!
+        const augment = AugmentsRegistry.create("colossus")
+        game.runProgression.offerAugments([augment])
+        failingKeys.add(RUN_JOURNAL_KEY)
+
+        game.playerTeam.store.buy(offer)
+        // the augment saves only the progress, which alone would fit
+        expect(game.chooseAugment(augment)).toBe(true)
+
+        // nothing reached storage: a reload is the run before both actions, gold included
+        failingKeys.clear()
+        expect(runState(reload().game)).toEqual(before)
+    })
+
+    it("a purchase that could not be saved is written whole with the next save once there is room", () => {
+        loadFixtureSave()
+        const { game } = createScene()
+        game.loadRun()
+        const offer = game.playerTeam.store.items.find((item) => !item.sold)!
+        const augment = AugmentsRegistry.create("colossus")
+        game.runProgression.offerAugments([augment])
+        failingKeys.add(RUN_JOURNAL_KEY)
+        game.playerTeam.store.buy(offer)
+
+        failingKeys.clear()
+        expect(game.chooseAugment(augment)).toBe(true)
+        const after = runState(game)
+
+        expect(after.bench.map((dto) => dto.id).concat(after.board.map((unit) => unit.id))).toContain(offer.character.id)
+        expect(runState(reload().game)).toEqual(after)
+    })
+
+    it("the last defeat with an invalid entry in the history records the run and starts the new one", () => {
+        loadFixtureSave()
+        const progress = JSON.parse(fixture("progress"))
+        progress.playerLives = 1
+        localData.set("progress", JSON.stringify(progress))
+        const earlier = { floor: 4, finishedAt: 1, comp: [], augments: [] }
+        localData.set("gamerecords", JSON.stringify([earlier, null]))
+        const { game, frame } = createScene()
+        game.loadRun()
+        game.startRound()
+
+        for (const unit of game.playerTeam.getChildren()) unit.active = false
+        game.finishRound()
+        frame()
+        frame()
+
+        const records = JSON.parse(localData.get("gamerecords")!) as Array<{ floor: number }>
+        expect(records.map((record) => record.floor)).toEqual([earlier.floor, progress.floor])
+        const { game: reloaded } = reload()
+        expect(runState(reloaded).progress).toEqual({ floor: 1, gold: STARTING_PLAYER_GOLD, lives: STARTING_PLAYER_LIVES, claimed: [] })
+        expect(runState(reloaded)).toEqual(runState(game))
+    })
+
+    it("a new game from the main menu keeps a finished run whose history was not copied yet", () => {
+        loadFixtureSave()
+        const progress = JSON.parse(fixture("progress"))
+        progress.playerLives = 1
+        localData.set("progress", JSON.stringify(progress))
+        const { game, frame } = createScene()
+        game.loadRun()
+        game.startRound()
+        failingKeys.add("gamerecords")
+
+        for (const unit of game.playerTeam.getChildren()) unit.active = false
+        game.finishRound()
+        frame()
+        frame()
+        expect(localData.has(RUN_JOURNAL_KEY)).toBe(true)
+        expect(localData.has("gamerecords")).toBe(false)
+
+        // after a page reload, the player picks New Game in the main menu
+        failingKeys.clear()
+        new RunPersistence().clearRun()
+
+        expect((JSON.parse(localData.get("gamerecords")!) as Array<{ floor: number }>).map((record) => record.floor)).toEqual([progress.floor])
+        expect([...localData.keys()]).toEqual(["gamerecords"])
+        expect(readFileSync(join(process.cwd(), "src/ui/MainMenu/MainMenu.tsx"), "utf8")).toContain("new RunPersistence().clearRun()")
     })
 
     it("a run end that fails records nothing, and the retried end records the run once", () => {

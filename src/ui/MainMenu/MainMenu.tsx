@@ -5,13 +5,13 @@ import { Logo } from "../components/Logo"
 import { RecordHistory } from "../GameMenu/RecordHistory/RecordHistory"
 import { useMuiTheme } from "../hooks/useMuiTheme"
 import { RUN_STORAGE_KEYS } from "../../game/tools/RunStorage"
+import { RunPersistence } from "../../game/systems/Run/RunPersistence"
 
 const hasSavedRun = () => RUN_STORAGE_KEYS.some((key) => localStorage.getItem(key) !== null)
 
+/** New Game: the run writer drops the run keys, keeping the history of a pending commit. */
 export const clearSavedRun = () => {
-    for (const key of RUN_STORAGE_KEYS) {
-        localStorage.removeItem(key)
-    }
+    new RunPersistence().clearRun()
 }
 
 interface MainMenuProps {
