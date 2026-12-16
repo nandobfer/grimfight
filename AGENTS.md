@@ -144,6 +144,12 @@ Antes de implementar, leia nesta ordem:
 - Não gere pixel art literal com milhares de retângulos `1x1`; use partes modulares em `<defs>` e instâncias por frame com `<use>` e `transform`.
 - Preserve a compatibilidade futura com `SpritesheetCreatureVisualDefinition`: o SVG deve permitir extração por frame indexado, com `frameWidth: 64`, `frameHeight: 64` e `totalFramesPerRow: 9`.
 
+### Rig 2D e atlas de criaturas
+
+- Se o usuário solicitar criação, alteração ou exportação de criatura animada por rig, pose ou atlas PNG + JSON de criatura, leia obrigatoriamente `docs/creature-rig.md`.
+- As fontes ficam em `assets-src/creatures/` e o motor em `scripts/creature-rig/`; gere o atlas com `pnpm atlas:creatures` (confira com `--check`) e nunca edite o PNG/JSON gerado à mão.
+- O atlas deve manter quadros 64x64, o pivô dos pés, a duração dos loops e o momento de impacto do visual substituído; o jogo só reproduz quadros pré-renderizados.
+
 ### Creature visuals procedurais com Phaser Graphics
 
 - Se o usuário solicitar criação, alteração ou integração de criatura, personagem ou monstro usando Phaser Graphics, textura procedural ou visual procedural, leia obrigatoriamente `docs/procedural-creature-visuals.md`.

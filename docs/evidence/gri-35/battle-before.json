@@ -1,0 +1,98 @@
+{
+  "label": "before",
+  "url": "http://127.0.0.1:7155/",
+  "checkedAt": "2026-12-16T01:49:20.351Z",
+  "game": {
+    "before": {
+      "texture": "dranho",
+      "textureFrames": 181,
+      "sourceImage": {
+        "w": 576,
+        "h": 1280
+      },
+      "frame": 18,
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.75
+      },
+      "body": {
+        "w": 64,
+        "h": 64,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "cadence": {
+        "idle": {
+          "frames": 2,
+          "frameRate": 3,
+          "cycleMs": 667
+        },
+        "walking": {
+          "frames": 9,
+          "frameRate": 10,
+          "cycleMs": 900
+        },
+        "attacking1": {
+          "frames": 8,
+          "frameRate": 9,
+          "cycleMs": 889
+        },
+        "attacking2": {
+          "frames": 6,
+          "frameRate": 7,
+          "cycleMs": 857
+        },
+        "casting": {
+          "frames": 7,
+          "frameRate": 8,
+          "cycleMs": 875
+        }
+      },
+      "impacts": {
+        "attacking1": {
+          "impactFrame": 5,
+          "frames": 8,
+          "fraction": 0.5
+        },
+        "attacking2": {
+          "impactFrame": 4,
+          "frames": 6,
+          "fraction": 0.5
+        }
+      }
+    },
+    "combat": {
+      "steps": 252,
+      "gameSeconds": 4.2,
+      "played": {
+        "dranho-walking-up": 96,
+        "dranho-casting-up": 155,
+        "dranho-idle-up": 1
+      },
+      "channelTicks": 4,
+      "bodies": [
+        "64x64@0,0"
+      ],
+      "frame": 144,
+      "ended": {
+        "state": "fighting",
+        "dranhoActive": true,
+        "dranhoHealth": 260,
+        "enemiesAlive": 1
+      }
+    }
+  },
+  "requests": [
+    {
+      "page": "http://127.0.0.1:7155/",
+      "url": "/assets/spritesheets/characters/dranho.svg",
+      "status": 200
+    }
+  ],
+  "problems": [],
+  "ok": true
+}

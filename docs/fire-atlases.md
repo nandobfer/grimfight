@@ -8,7 +8,7 @@ the repository, outside the game load.
 | --- | --- |
 | Original frames (never loaded, not in `dist`, not in the Docker context) | `assets-src/particles/fx1/` (with `License.txt`) |
 | Manifest (single source of truth, Phaser-free) | `src/game/fx/FireTextures.ts` |
-| Generator | `scripts/build-fire-atlases.ts` (pure helpers in `scripts/fire-atlas/`) |
+| Generator | `scripts/build-fire-atlases.ts` (pure helpers in `scripts/fire-atlas/`; `trim.ts` and `pack.ts` are also used by the creature rig exporter, see `docs/creature-rig.md`) |
 | Generated atlases (committed) | `public/assets/particles/fire/{fireball,firehit,torch}.{png,json}` |
 | Inventory before/after | `docs/evidence/gri-24/inventory.json` |
 

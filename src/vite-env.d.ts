@@ -7,6 +7,8 @@ declare module "virtual:asset-preview-manifest" {
         name: string
         label: string
         path: string
+        /** Rig atlas of a creature (PNG + JSON), compared side by side with its SVG in /preview. */
+        atlas?: { texture: string; json: string }
     }
 
     export interface PreviewAssetManifest {

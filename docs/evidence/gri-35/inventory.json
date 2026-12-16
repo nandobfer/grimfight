@@ -1,0 +1,28 @@
+{
+  "method": "width x height x 4 per loaded texture page (RGBA, empty space included); the SVG spritesheet is rasterized by Phaser at its full 576x1280 size. fileBytes = bytes downloaded (SVG, or PNG + JSON).",
+  "creatures": [
+    {
+      "creature": "dranho",
+      "before": {
+        "visual": "spritesheets/characters/dranho.svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 39989,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/dranho.png",
+        "page": "1004x230x4",
+        "rgbaBytes": 923680,
+        "rgbaKiB": 902,
+        "fileBytes": 251314,
+        "pngBytes": 203906,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.313
+    }
+  ]
+}

@@ -1,12 +1,7 @@
 import type { Creature } from "../Creature"
 import { CreatureVisualDefinition } from "./CreatureVisualDefinition"
-
-function versionRuntimeAsset(path: string): string {
-    const version = typeof __ASSET_VERSION__ === "string" ? __ASSET_VERSION__ : "dev"
-    const separator = path.includes("?") ? "&" : "?"
-
-    return `${path}${separator}v=${encodeURIComponent(version)}`
-}
+import { versionRuntimeAsset } from "./runtimeAssetUrl"
+import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES, SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from "./SvgSpritesheetLayout"
 
 export interface SpritesheetCreatureVisualConfig {
     textureKey: string
@@ -65,17 +60,10 @@ export class SpritesheetCreatureVisualDefinition extends CreatureVisualDefinitio
     }
 }
 
-const svgSpritesheetTotalFramesPerRow = 9
-const svgSpritesheetAttacking1ImpactFrame = 5
-const svgSpritesheetAttacking2ImpactFrame = 4
-
-const svgSpritesheetAnimations = [
-    { key: "idle", startingFrame: 0, usedFramesPerRow: 2 },
-    { key: "walking", startingFrame: 36, usedFramesPerRow: 9 },
-    { key: "attacking1", startingFrame: 72, usedFramesPerRow: 8 },
-    { key: "attacking2", startingFrame: 108, usedFramesPerRow: 6 },
-    { key: "casting", startingFrame: 144, usedFramesPerRow: 7 },
-] as const
+const svgSpritesheetTotalFramesPerRow = SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW
+const svgSpritesheetAttacking1ImpactFrame = SVG_SPRITESHEET_IMPACT_FRAMES.attacking1
+const svgSpritesheetAttacking2ImpactFrame = SVG_SPRITESHEET_IMPACT_FRAMES.attacking2
+const svgSpritesheetAnimations = SVG_SPRITESHEET_ANIMATIONS
 
 export class SvgSpritesheetCreatureVisualDefinition extends SpritesheetCreatureVisualDefinition {
     private readonly createAttackingAlias: boolean

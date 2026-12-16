@@ -9,6 +9,11 @@ Atlas characters register an explicit visual definition that loads `spritesheets
 
 The atlas animation metadata is converted to the same Phaser animation keys used by the combat code: `<character>-<action>-<direction>`. This keeps movement, idle, attack, drag ghosts, and ability code compatible with both asset formats.
 
+An atlas may also carry a `clips` block per animation. The definition then plays each animation at its own clip rate (falling back to the atlas-wide rate) and hands the attack impact frame of each action to the creature, which uses it to time `landAttack`. Every direction of an action must agree on the impact frame. Held poses are already expanded into repeated frame names, so attack timing (scaled by attack speed) keeps the impact at the same fraction of the animation. Atlas URLs carry the build asset version like the spritesheet URLs. Atlas characters must register a full-size `initialFrame` (the rig exporter writes `idle_down_0` first), because the Arcade body is sized from the frame the sprite is created with.
+
+### Rigged Creatures (Offline 2D Rig)
+Creatures can be animated with the reusable 2D rig in `scripts/creature-rig/` and `assets-src/creatures/` (humanoid skeleton, pose library, per-creature skin of modular SVG parts) and exported by `pnpm atlas:creatures` to the JSON atlas format above (`docs/creature-rig.md`). The game only plays the pre-rendered frames; no skeleton runs in combat. The exporter refuses clips that change the timing of the visual being replaced (loop length, attack impact fraction), poses that move the feet pivot, and drawings cut by the frame border. Dranho is the first rigged creature; his former SVG stays in `public/` only for the side-by-side preview.
+
 ### SVG Spritesheet Character Visuals
 Playable characters can also register an explicit SVG spritesheet visual definition for the geometric creature format documented in `docs/svg-spritesheets.md`. These assets live under `spritesheets/characters/<name>.svg` and are loaded as fixed-size Phaser spritesheets, not as named atlases.
 

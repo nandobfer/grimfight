@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down). Every part is drawn over the rest pose in frame pixels. -->
+  <g id="dr-boot">
+    <path d="M25 51.6 Q25 49.8 26.8 49.8 L29.2 49.8 Q31 49.8 31 51.6 L31 55.2 Q28 56.4 25 55.2 Z" fill="#3d2575" />
+    <path d="M26.1 51.4 L28.9 51.4" stroke="#6b4aa3" stroke-width="0.9" stroke-linecap="round" />
+  </g>
+  <g id="dr-f-upperarm">
+    <path d="M25 29.4 Q21.6 29.4 20.6 31.6 L18.6 37.6 L22.8 38.4 L24.6 33 Z" fill="url(#dr-sleeve)" />
+  </g>
+  <g id="dr-f-forearm">
+    <path d="M18.4 36.4 L22.9 37.2 L23.2 41.6 Q20.2 43 16.4 41.4 Z" fill="#6d28d9" />
+    <path d="M16.6 41.3 Q20.2 42.8 23.1 41.5" fill="none" stroke="#f5b941" stroke-width="0.9" />
+  </g>
+  <g id="dr-f-hand"><circle cx="19.6" cy="43.2" r="1.9" fill="url(#dr-skin)" /></g>
+  <g id="dr-f-glow"><circle cx="19.6" cy="43.2" r="4.4" fill="url(#dr-arcane)" /></g>
+
+  <g id="f-boot-l"><use href="#dr-boot" /></g>
+  <g id="f-boot-r"><use href="#dr-boot" transform="translate(8 0)" /></g>
+
+  <g id="f-skirt">
+    <path d="M23.5 40 L40.5 40 Q42.3 45.6 44.8 50.8 Q32 52.8 19.2 50.8 Q21.7 45.6 23.5 40 Z" fill="url(#dr-robe)" />
+    <path d="M38 41 Q40.8 46 43.4 50.6 L40.6 51.8 Q38.8 46 37 41 Z" fill="#2e1065" opacity="0.35" />
+    <path d="M29.5 40 L34.5 40 L35.2 51.6 Q32 52 28.8 51.6 Z" fill="#2e1065" opacity="0.85" />
+    <path d="M29.5 40.2 L28.9 51.5 M34.5 40.2 L35.1 51.5" stroke="#f5b941" stroke-width="0.8" />
+    <path d="M19.6 50.9 Q32 52.8 44.4 50.9" fill="none" stroke="#f5b941" stroke-width="1.1" />
+  </g>
+
+  <g id="f-torso">
+    <path d="M24.5 29.5 Q32 26.5 39.5 29.5 L41 41.5 L23 41.5 Z" fill="url(#dr-robe)" />
+    <path d="M28.5 28 L32 33.5 L35.5 28 Z" fill="#2e1065" />
+    <path d="M27.5 28.5 L31 38 M36.5 28.5 L33 38" stroke="#f5b941" stroke-width="1.2" stroke-linecap="round" />
+    <rect x="23" y="38.6" width="18" height="3" rx="1" fill="#2e1065" />
+    <use href="#dr-rune" transform="translate(32 40.1) scale(0.8)" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#dr-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#dr-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#dr-f-hand" /></g>
+  <g id="f-glow-l"><use href="#dr-f-glow" /></g>
+  <g id="f-upperarm-r"><use href="#dr-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#dr-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#dr-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-glow-r"><use href="#dr-f-glow" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="f-head">
+    <ellipse cx="32" cy="21.5" rx="6.2" ry="6.6" fill="url(#dr-skin)" />
+    <path d="M25.6 20.2 Q27 15 32 14.6 Q37 15 38.4 20.2 Q36 17.8 33.6 18.6 Q32.6 16.8 30.6 18.2 Q28 17.4 25.6 20.2 Z" fill="#5b3520" />
+    <path d="M32.6 15 Q35.6 16 36.4 19.4 Q34.6 18 33.4 18.4 Z" fill="#a78bfa" />
+    <ellipse cx="29.6" cy="22.4" rx="1.05" ry="1.35" fill="#24140d" />
+    <ellipse cx="34.4" cy="22.4" rx="1.05" ry="1.35" fill="#24140d" />
+    <circle cx="29.95" cy="21.95" r="0.38" fill="#ffffff" />
+    <circle cx="34.75" cy="21.95" r="0.38" fill="#ffffff" />
+    <path d="M30.8 25.6 Q32 26.4 33.2 25.6" fill="none" stroke="#7c4a36" stroke-width="0.8" stroke-linecap="round" />
+  </g>
+
+  <g id="f-hood">
+    <path d="M32 6.4 Q24 8.6 21.6 16.8 Q20.6 24.6 24.4 29.6 L27.6 28.6 Q25.6 24 26 19.6 Q27 14.6 32 14 Q37 14.6 38 19.6 Q38.4 24 36.4 28.6 L39.6 29.6 Q43.4 24.6 42.4 16.8 Q40 8.6 32 6.4 Z" fill="url(#dr-hood)" />
+    <path d="M26 19.6 Q27 14.6 32 14 Q37 14.6 38 19.6 Q35 16.2 32 16 Q29 16.2 26 19.6 Z" fill="#2e1065" opacity="0.7" />
+    <path d="M27.6 28.6 Q25.6 24 26 19.6 Q27 14.6 32 14 Q37 14.6 38 19.6 Q38.4 24 36.4 28.6" fill="none" stroke="#f5b941" stroke-width="0.9" />
+  </g>
+</svg>

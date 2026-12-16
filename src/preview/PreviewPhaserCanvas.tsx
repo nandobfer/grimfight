@@ -3,9 +3,198 @@ import * as Phaser from "phaser"
 import type { PreviewAsset } from "./previewAssets"
 import { gameFpsConfig } from "../game/systems/Performance/FramePacing"
 import { creaturePreviewAnimations, creaturePreviewDirections, creaturePreviewTotalFramesPerRow, fxPreviewFrameCount } from "./previewAnimations"
+import { getJsonAtlasClipFrameRate, type CreatureJsonAtlasAnimationName, type JsonAtlasData } from "../game/creature/visual/JsonAtlasAnimation"
+import { svgSpritesheetFrameRate } from "../game/creature/visual/SvgSpritesheetLayout"
+import {
+    compareCell,
+    compareLayout,
+    frameCounterLabel,
+    isImpactFrame,
+    legacyImpactFrame,
+    overlayGeometry,
+    PREVIEW_CREATURE_ORIGIN,
+    spriteAnchor,
+    type PreviewCommand,
+    type PreviewPlaybackController,
+    type PreviewZoom,
+} from "./previewCompare"
 
 interface PreviewPhaserCanvasProps {
     asset: PreviewAsset
+    /** Present for creatures with a rig atlas: side-by-side comparison at this zoom. */
+    compare?: { zoom: PreviewZoom; controller: PreviewPlaybackController }
+}
+
+interface ComparedSprite {
+    sprite: Phaser.GameObjects.Sprite
+    box: { x: number; y: number }
+    counter: Phaser.GameObjects.Text
+    overlay: Phaser.GameObjects.Graphics
+    impactFrame?: number
+    atlas: boolean
+}
+
+type FrameData = { spriteSourceSize?: { x: number; y: number; w: number; h: number } }
+
+/**
+ * Current SVG spritesheet (left) and rig atlas (right) of a creature, for every action and
+ * direction, placed with the creature origin. Playback, frame stepping and overlays follow the
+ * React controls through the controller; zoom changes rebuild the preview game.
+ */
+class CreatureCompareScene extends Phaser.Scene {
+    private readonly compared: ComparedSprite[] = []
+    private feet?: { x: number; y: number }
+
+    constructor(
+        private readonly asset: PreviewAsset,
+        private readonly zoom: PreviewZoom,
+        private readonly controller: PreviewPlaybackController
+    ) {
+        super(`CreatureCompareScene-${asset.name}-${zoom}`)
+    }
+
+    private get hasSvg(): boolean {
+        return this.asset.path.split("?")[0].endsWith(".svg")
+    }
+
+    private get currentKey(): string {
+        return `preview-compare-svg-${this.asset.name}`
+    }
+
+    private get atlasKey(): string {
+        return `preview-compare-atlas-${this.asset.name}`
+    }
+
+    preload(): void {
+        if (this.hasSvg) this.load.spritesheet(this.currentKey, this.asset.path, { frameWidth: 64, frameHeight: 64 })
+        if (this.asset.atlas) {
+            this.load.atlas(this.atlasKey, this.asset.atlas.texture, this.asset.atlas.json)
+            this.load.json(`${this.atlasKey}-data`, this.asset.atlas.json)
+        }
+    }
+
+    create(): void {
+        this.cameras.main.setBackgroundColor("#10131c")
+        const data = this.cache.json.get(`${this.atlasKey}-data`) as JsonAtlasData | undefined
+        this.feet = data?.meta?.feet
+        const layout = compareLayout(this.zoom, creaturePreviewDirections.length, creaturePreviewAnimations.length)
+
+        this.add
+            .text(16, 14, `${this.asset.name}: atual (SVG) | novo (atlas)  ·  ${this.zoom}x`, { color: "#f8fafc", fontFamily: "monospace", fontSize: "16px" })
+            .setDepth(3)
+        this.add
+            .text(16, 34, "cruz = origem · amarelo = pés · cinza = quadro 64x64 · ciano = recorte", { color: "#94a3b8", fontFamily: "monospace", fontSize: "12px" })
+            .setDepth(3)
+
+        for (const [row, animation] of creaturePreviewAnimations.entries()) {
+            for (const [column, direction] of creaturePreviewDirections.entries()) {
+                const cell = compareCell(layout, row, column)
+                this.add.rectangle(cell.x + cell.width / 2, cell.y + cell.height / 2, cell.width - 8, cell.height - 8, 0x171b27, 0.88).setStrokeStyle(1, 0x334155, 0.8)
+                this.add
+                    .text(cell.x + cell.width / 2, cell.labelY, `${animation.key} ${direction}`, { color: "#cbd5e1", fontFamily: "monospace", fontSize: "12px" })
+                    .setOrigin(0.5)
+                    .setDepth(3)
+
+                if (this.hasSvg) {
+                    const key = `${this.currentKey}-${animation.key}-${direction}`
+                    const start = animation.startingFrame + column * creaturePreviewTotalFramesPerRow
+                    if (!this.anims.exists(key)) {
+                        this.anims.create({
+                            key,
+                            frames: this.anims.generateFrameNumbers(this.currentKey, { start, end: start + animation.usedFramesPerRow - 1 }),
+                            frameRate: svgSpritesheetFrameRate(animation.usedFramesPerRow),
+                            repeat: -1,
+                        })
+                    }
+                    this.track(cell.current, cell.counterY, this.currentKey, key, legacyImpactFrame(animation.key), false)
+                }
+
+                const atlasName = `${animation.key}_${direction}` as CreatureJsonAtlasAnimationName
+                const frames = data?.animations?.[atlasName]
+                if (data && frames?.length) {
+                    const key = `${this.atlasKey}-${animation.key}-${direction}`
+                    if (!this.anims.exists(key)) {
+                        this.anims.create({
+                            key,
+                            frames: frames.map((frame) => ({ key: this.atlasKey, frame })),
+                            frameRate: getJsonAtlasClipFrameRate(data, atlasName, 12),
+                            repeat: -1,
+                        })
+                    }
+                    this.track(cell.atlas, cell.counterY, this.atlasKey, key, data.clips?.[atlasName]?.impactFrame, true)
+                }
+            }
+        }
+
+        const unsubscribe = this.controller.subscribe((command) => this.apply(command))
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, unsubscribe)
+        this.events.once(Phaser.Scenes.Events.DESTROY, unsubscribe)
+        if (!this.controller.playing) this.apply({ type: "pause" })
+    }
+
+    private track(box: { x: number; y: number }, counterY: number, texture: string, animationKey: string, impactFrame: number | undefined, atlas: boolean): void {
+        const anchor = spriteAnchor(box, this.zoom)
+        const sprite = this.add.sprite(anchor.x, anchor.y, texture).setOrigin(PREVIEW_CREATURE_ORIGIN.x, PREVIEW_CREATURE_ORIGIN.y).setScale(this.zoom).setDepth(1)
+        const counter = this.add
+            .text(box.x + (64 * this.zoom) / 2, counterY, "", { color: "#94a3b8", fontFamily: "monospace", fontSize: "11px" })
+            .setOrigin(0.5)
+            .setDepth(3)
+        const overlay = this.add.graphics().setDepth(2).setVisible(this.controller.overlays)
+        const entry: ComparedSprite = { sprite, box, counter, overlay, impactFrame, atlas }
+        this.compared.push(entry)
+
+        sprite.on(Phaser.Animations.Events.ANIMATION_UPDATE, () => this.refresh(entry))
+        sprite.play(animationKey)
+        this.refresh(entry)
+    }
+
+    private refresh(entry: ComparedSprite): void {
+        const current = entry.sprite.anims.currentFrame
+        if (!current) return
+        const frameNumber = current.index
+        const total = entry.sprite.anims.getTotalFrames()
+        const impact = isImpactFrame(frameNumber, entry.impactFrame)
+        entry.counter.setText(`${entry.atlas ? "novo" : "atual"} ${frameCounterLabel(frameNumber, total, entry.impactFrame)}`)
+        entry.counter.setColor(impact ? "#f87171" : "#94a3b8")
+
+        const trim = entry.atlas ? (entry.sprite.frame as unknown as { data?: FrameData }).data?.spriteSourceSize : undefined
+        const geometry = overlayGeometry(entry.box, this.zoom, this.feet, trim)
+        const graphics = entry.overlay.clear()
+        graphics.lineStyle(1, impact ? 0xf87171 : 0x475569, 0.9).strokeRect(geometry.frame.x, geometry.frame.y, geometry.frame.width, geometry.frame.height)
+        if (geometry.trim) graphics.lineStyle(1, 0x22d3ee, 0.8).strokeRect(geometry.trim.x, geometry.trim.y, geometry.trim.width, geometry.trim.height)
+        if (geometry.feetY !== undefined) {
+            graphics.lineStyle(1, 0xfacc15, 0.8).lineBetween(geometry.frame.x, geometry.feetY, geometry.frame.x + geometry.frame.width, geometry.feetY)
+        }
+        graphics
+            .lineStyle(1, 0xf472b6, 1)
+            .lineBetween(geometry.origin.x - 4, geometry.origin.y, geometry.origin.x + 4, geometry.origin.y)
+            .lineBetween(geometry.origin.x, geometry.origin.y - 4, geometry.origin.x, geometry.origin.y + 4)
+    }
+
+    private apply(command: PreviewCommand): void {
+        for (const entry of this.compared) {
+            if (!entry.sprite.active) continue
+            switch (command.type) {
+                case "play":
+                    entry.sprite.anims.resume()
+                    break
+                case "pause":
+                    entry.sprite.anims.pause()
+                    break
+                case "step":
+                    entry.sprite.anims.pause()
+                    for (let count = 0; count < Math.abs(command.delta); count++) {
+                        if (command.delta > 0) entry.sprite.anims.nextFrame()
+                        else entry.sprite.anims.previousFrame()
+                    }
+                    break
+                case "overlays":
+                    entry.overlay.setVisible(command.visible)
+                    break
+            }
+            this.refresh(entry)
+        }
+    }
 }
 
 class AssetPreviewScene extends Phaser.Scene {
@@ -115,12 +304,33 @@ class AssetPreviewScene extends Phaser.Scene {
     }
 }
 
-export function PreviewPhaserCanvas({ asset }: PreviewPhaserCanvasProps) {
+export function PreviewPhaserCanvas({ asset, compare }: PreviewPhaserCanvasProps) {
     const containerRef = useRef<HTMLDivElement | null>(null)
+    const zoom = compare?.zoom
+    const controller = compare?.controller
 
     useLayoutEffect(() => {
         const container = containerRef.current
         if (!container) return undefined
+
+        if (zoom && controller) {
+            // Real scale: one canvas pixel per CSS pixel and no smoothing, so 1x is the in-game size.
+            const layout = compareLayout(zoom, creaturePreviewDirections.length, creaturePreviewAnimations.length)
+            const compareGame = new Phaser.Game({
+                type: Phaser.AUTO,
+                parent: container,
+                width: layout.width,
+                height: layout.height,
+                transparent: false,
+                pixelArt: true,
+                scene: new CreatureCompareScene(asset, zoom, controller),
+                scale: { mode: Phaser.Scale.NONE },
+                fps: gameFpsConfig(),
+            })
+            return () => {
+                compareGame.destroy(true)
+            }
+        }
 
         const game = new Phaser.Game({
             type: Phaser.AUTO,
@@ -141,7 +351,7 @@ export function PreviewPhaserCanvas({ asset }: PreviewPhaserCanvasProps) {
         return () => {
             game.destroy(true)
         }
-    }, [asset])
+    }, [asset, zoom, controller])
 
-    return <div ref={containerRef} style={{ width: "100%", height: "100%", minHeight: 360 }} />
+    return <div ref={containerRef} style={{ width: "100%", height: "100%", minHeight: 360, overflow: zoom ? "auto" : undefined }} />
 }

@@ -1,0 +1,80 @@
+/** Builds the SVG of one rig frame: skin parts placed by the solved skeleton. Pure (strings in, string out). */
+import { partMatrix, solveSkeleton, type Matrix } from "./skeleton.ts"
+import type { PartDef, Pose, RigDef, RigView, SkinDef } from "./types.ts"
+
+/** Inner content of an SVG document (definitions and groups), without the XML prolog and root element. */
+export function extractSvgContent(svg: string): string {
+    const open = /<svg\b[^>]*>/i.exec(svg)
+    const close = svg.lastIndexOf("</svg>")
+    if (!open || close < 0) throw new Error("Part source is not an <svg> document")
+    return svg.slice(open.index + open[0].length, close).trim()
+}
+
+/** Every `id` declared in a part source. */
+export function declaredIds(content: string): Set<string> {
+    return new Set([...content.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]))
+}
+
+function formatNumber(value: number): string {
+    const rounded = Math.round(value * 10000) / 10000
+    return Object.is(rounded, -0) ? "0" : String(rounded)
+}
+
+export function formatMatrix(matrix: Matrix): string {
+    return `matrix(${matrix.map(formatNumber).join(" ")})`
+}
+
+export type ComposeLayers = "all" | "body"
+
+export interface ComposeOptions {
+    /** Rendered pixel size (the viewBox stays the rig frame size): supersampling factor × frame size. */
+    renderSize: number
+    layers: ComposeLayers
+}
+
+function partById(skin: SkinDef): Map<string, PartDef> {
+    const parts = new Map<string, PartDef>()
+    for (const part of skin.parts) {
+        if (parts.has(part.id)) throw new Error(`Skin "${skin.name}" declares part "${part.id}" twice`)
+        parts.set(part.id, part)
+    }
+    return parts
+}
+
+/** Opacity of a part for a pose: 1, or its effect intensity clamped to [0, 1] (0 = not drawn). */
+export function partOpacity(part: PartDef, pose: Pose): number {
+    if (!part.effect) return 1
+    return Math.min(1, Math.max(0, pose.effects?.[part.effect] ?? 0))
+}
+
+/**
+ * SVG of one frame in one view. `layers: "body"` keeps only the silhouette parts (used to find
+ * the outline); `"all"` draws shadow, effects and body in the view's draw order.
+ */
+export function composeFrameSvg(rig: RigDef, skin: SkinDef, defs: string, pose: Pose, view: RigView, options: ComposeOptions): string {
+    const parts = partById(skin)
+    const world = solveSkeleton(rig, pose, view)
+    const uses: string[] = []
+
+    for (const id of skin.drawOrder[view]) {
+        const part = parts.get(id)
+        if (!part) throw new Error(`Draw order of ${view} references unknown part "${id}"`)
+        if (part.view !== view) throw new Error(`Part "${id}" belongs to the ${part.view} view, not ${view}`)
+        if (options.layers === "body" && part.layer !== "body") continue
+
+        const opacity = partOpacity(part, pose)
+        if (opacity <= 0) continue
+
+        const transform = formatMatrix(partMatrix(rig, world, view, part.bone))
+        const alpha = opacity < 1 ? ` opacity="${formatNumber(opacity)}"` : ""
+        uses.push(`<use href="#${id}" xlink:href="#${id}" transform="${transform}"${alpha}/>`)
+    }
+
+    const size = rig.frameSize
+    return [
+        `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${options.renderSize}" height="${options.renderSize}" viewBox="0 0 ${size} ${size}">`,
+        `<defs>${defs}</defs>`,
+        ...uses,
+        `</svg>`,
+    ].join("\n")
+}
