@@ -37,6 +37,8 @@ export interface RecordedTween {
 
 export interface ArenaOptions {
     state?: "fighting" | "idle"
+    /** Enemy team to use instead of a plain CreatureGroup (e.g. a real EnemyTeam). */
+    enemyTeam?: (scene: Game) => CreatureGroup
 }
 
 export function createCombatArena(options: ArenaOptions = {}) {
@@ -107,7 +109,7 @@ export function createCombatArena(options: ArenaOptions = {}) {
 
     const playerTeam = new CreatureGroup(scene, true) as CreatureGroup & { activeTraits: unknown[] }
     playerTeam.activeTraits = []
-    const enemyTeam = new CreatureGroup(scene, true)
+    const enemyTeam = options.enemyTeam?.(scene) ?? new CreatureGroup(scene, true)
     Object.assign(scene, { playerTeam, enemyTeam })
 
     const combatants = (): Creature[] => [
