@@ -1,22 +1,25 @@
-import { existsSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { Game } from "../../src/game/scenes/Game"
 import { FakeAnimationManager } from "./fakeAnimationManager"
 import { permissive } from "./phaserRuntimeStub"
+import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 
 /**
- * JSON cache double: serves the committed creature atlases (`<name>-atlas-data`) like the Preloader
- * would, from `characters/<name>.json` or, for monsters, `monsters/<name>-rig.json`.
+ * JSON cache double: captures the same URL and key as the production preload and reads the
+ * committed asset at that URL. A missing file is an error, as it is in the game.
  */
 function committedAtlasJson(key: unknown): unknown {
     const match = /^(.+)-atlas-data$/.exec(String(key))
     if (!match) return undefined
-    const candidates = [
-        join(process.cwd(), "public/assets/spritesheets/characters", `${match[1]}.json`),
-        join(process.cwd(), "public/assets/spritesheets/monsters", `${match[1]}-rig.json`),
-    ]
-    const file = candidates.find((candidate) => existsSync(candidate))
-    return file ? JSON.parse(readFileSync(file, "utf8")) : undefined
+    let data: unknown
+    CreatureVisualRegistry.get(match[1])?.preload({ load: {
+        atlas() {}, spritesheet() {},
+        json(cacheKey: string, url: string) {
+            if (cacheKey === key) data = JSON.parse(readFileSync(join(process.cwd(), "public/assets", url.split("?")[0]), "utf8"))
+        },
+    } } as unknown as Phaser.Scene)
+    return data
 }
 
 /**

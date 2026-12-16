@@ -1,0 +1,155 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "renderer": "headless WebGL / SwiftShader",
+  "problems": [],
+  "preview": {
+    "legacy": 16,
+    "atlas": 20,
+    "pilots": 80,
+    "impact": {
+      "legacy": 4,
+      "atlas": 7
+    }
+  },
+  "load": {
+    "atlas": {
+      "samples": [
+        303,
+        401,
+        504,
+        90,
+        307
+      ],
+      "medianMs": 307,
+      "pages": [
+        {
+          "width": 692,
+          "height": 372
+        }
+      ]
+    },
+    "legacy": {
+      "samples": [
+        267,
+        513,
+        373,
+        204,
+        403
+      ],
+      "medianMs": 373,
+      "pages": [
+        {
+          "width": 832,
+          "height": 3456
+        },
+        {
+          "width": 1152,
+          "height": 768
+        }
+      ]
+    }
+  },
+  "battle": {
+    "resources": [
+      1,
+      20
+    ],
+    "frame": "idle_down_0"
+  },
+  "attacks": {
+    "before": {
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "depth": 4,
+    "results": [
+      {
+        "variant": "attacking1",
+        "hits": [
+          7
+        ],
+        "expected": 7,
+        "widestTrim": 154
+      },
+      {
+        "variant": "attacking2",
+        "hits": [
+          7
+        ],
+        "expected": 7,
+        "widestTrim": 153
+      }
+    ]
+  },
+  "swings": [
+    {
+      "frame": "attacking1_left_3",
+      "glow": false,
+      "pipeline": "Light2D"
+    },
+    {
+      "frame": "attacking1_left_3",
+      "glow": true,
+      "pipeline": "Light2D"
+    }
+  ],
+  "frostStrike": [
+    {
+      "key": "ice_slash",
+      "atEnemy": true,
+      "atTarget": true,
+      "elapsed": 0
+    },
+    {
+      "key": "ice_slash",
+      "atEnemy": true,
+      "atTarget": true,
+      "elapsed": 500
+    },
+    {
+      "key": "ice_slash",
+      "atEnemy": true,
+      "atTarget": true,
+      "elapsed": 0
+    },
+    {
+      "key": "ice1",
+      "atEnemy": true,
+      "atTarget": false,
+      "elapsed": 0
+    },
+    {
+      "key": "ice1",
+      "atEnemy": true,
+      "atTarget": true,
+      "elapsed": 0
+    },
+    {
+      "key": "ice1",
+      "atEnemy": true,
+      "atTarget": false,
+      "elapsed": 0
+    }
+  ],
+  "portrait": {
+    "atlas": {
+      "src": "assets/portraits/arthas-rig.webp",
+      "width": 48
+    },
+    "legacy": {
+      "src": "assets/portraits/arthas.webp",
+      "width": 48
+    }
+  },
+  "reversal": {
+    "sameTeam": true,
+    "sameFloor": true,
+    "sameGold": true,
+    "sameLives": true,
+    "sameBench": true,
+    "sameStore": true,
+    "legacyAttackTexture": true
+  }
+}

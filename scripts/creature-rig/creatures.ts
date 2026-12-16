@@ -4,13 +4,15 @@ import { HUMANOID_FEET, HUMANOID_RIG } from "../../assets-src/creatures/rig/huma
 import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
-import { rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
+import { ARTHAS_POSES, ARTHAS_RIG, ARTHAS_SKIN } from "../../assets-src/creatures/arthas/arthas.skin.ts"
+import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
+import { ARTHAS_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
-import { TIMING_REFERENCES } from "./reference.ts"
-import type { Point, PoseLibrary, RigDef, SkinDef } from "./types.ts"
+import { legacyAttackTimingReference, TIMING_REFERENCES } from "./reference.ts"
+import type { Point, PoseLibrary, RigAction, RigDef, SkinDef } from "./types.ts"
 
-/** Which game factory loads the atlas: `JsonAtlasCreatureVisualDefinition.character` or `.monster`. */
+/** Output directory and legacy layout mapping used by `rigAtlasPaths`. */
 export type CreatureRigKind = "character" | "monster"
 
 export interface CreatureRigEntry {
@@ -35,21 +37,54 @@ export interface CreatureRigEntry {
     /** Timing the clips must keep (loop lengths and impact moments of the legacy visual). */
     timing: ClipTimingReference
     initialFrame: string
+    /**
+     * Pixels an action may paint past the 64x64 frame on every side (overflow, GRI-57): a swing
+     * wider than the creature. The logical frame (origin, feet, Arcade body) does not change.
+     */
+    drawMargins?: Partial<Record<RigAction, number>>
+    /** Larger attack sheet the legacy class plays (`LegacyAttackSheets`): timing, preview and inventory. */
+    legacyAttack?: LegacyAttackSheet
 }
 
 export const RIG_SUPERSAMPLE = 4
 const CREATURE_ORIGIN: Point = { x: 0.5, y: 0.75 }
 const INITIAL_FRAME = "idle_down_0"
 
+type EntryPaths = Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing" | "legacyAttack">
+
 /** Output and legacy paths of a character atlas (`characters/<name>.{png,json}` next to `<name>.svg`). */
-function characterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing"> {
+function characterPaths(name: string): EntryPaths {
+    const paths = rigAtlasPaths({ name, kind: "character", legacy: "svg" })
     return {
-        texturePath: `spritesheets/characters/${name}.png`,
-        atlasPath: `spritesheets/characters/${name}.json`,
+        texturePath: paths.texturePath,
+        atlasPath: paths.atlasPath,
         // Same path the game resolves; the legacy `portraits/<name>.webp` stays for the reversal.
         portraitPath: rigPortraitPath(name),
-        legacy: { path: `spritesheets/characters/${name}.svg`, layout: "svg" },
+        legacy: { path: paths.legacyPath, layout: "svg" },
         timing: TIMING_REFERENCES.svg,
+    }
+}
+
+/** Legacy attack sheet as the atlas JSON names it (`meta.legacy.attack`), for the preview. */
+function atlasLegacyAttack(sheet: LegacyAttackSheet): NonNullable<AtlasLegacyVisual["attack"]> {
+    const { path, frameSize, action, startingFrame, usedFramesPerRow, totalFramesPerRow, impactFrame, origin } = sheet
+    return { path, frameSize, action, startingFrame, usedFramesPerRow, totalFramesPerRow, impactFrame, origin: { ...origin } }
+}
+
+/**
+ * Output and legacy paths of an LPC character atlas. The legacy sheet is `characters/<name>.png`,
+ * so the atlas is `<name>-rig.{png,json}` and the old sheet stays available for reversal. A class
+ * that attacks from a larger sheet of its own keeps that sheet's impact moment in both attacks.
+ */
+function lpcCharacterPaths(name: string, attack?: LegacyAttackSheet): EntryPaths {
+    const paths = rigAtlasPaths({ name, kind: "character", legacy: "lpc" })
+    return {
+        texturePath: paths.texturePath,
+        atlasPath: paths.atlasPath,
+        portraitPath: rigPortraitPath(name),
+        legacy: { path: paths.legacyPath, layout: "lpc", ...(attack ? { attack: atlasLegacyAttack(attack) } : {}) },
+        timing: attack ? legacyAttackTimingReference(TIMING_REFERENCES.lpc, attack) : TIMING_REFERENCES.lpc,
+        ...(attack ? { legacyAttack: attack } : {}),
     }
 }
 
@@ -57,14 +92,18 @@ function characterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "a
  * Output and legacy paths of a monster atlas. Legacy monsters are LPC PNGs named `<name>.png`, so
  * the atlas is written as `<name>-rig.{png,json}` and the old sheet stays available for reversal.
  */
-function monsterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "legacy" | "timing"> {
+function monsterPaths(name: string): EntryPaths {
+    const paths = rigAtlasPaths({ name, kind: "monster", legacy: "lpc" })
     return {
-        texturePath: `spritesheets/monsters/${name}-rig.png`,
-        atlasPath: `spritesheets/monsters/${name}-rig.json`,
-        legacy: { path: `spritesheets/monsters/${name}.png`, layout: "lpc" },
+        texturePath: paths.texturePath,
+        atlasPath: paths.atlasPath,
+        legacy: { path: paths.legacyPath, layout: "lpc" },
         timing: TIMING_REFERENCES.lpc,
     }
 }
+
+/** Margin of the attack overflow: the drawing area is the frame plus one frame around it (192x192). */
+const ATTACK_OVERFLOW = 64
 
 export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
     {
@@ -102,5 +141,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         ...monsterPaths("zombie"),
         initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "arthas",
+        kind: "character",
+        rig: ARTHAS_RIG,
+        skin: ARTHAS_SKIN,
+        poses: ARTHAS_POSES,
+        skinDir: "assets-src/creatures/arthas",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...lpcCharacterPaths("arthas", ARTHAS_ATTACK_SHEET),
+        initialFrame: INITIAL_FRAME,
+        // The frost swing reaches well past the creature, as the legacy 192x192 attack sheet did.
+        drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW },
     },
 ]

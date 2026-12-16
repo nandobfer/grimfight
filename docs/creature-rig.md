@@ -3,7 +3,8 @@
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
 skeleton is computed during combat. The three pilots are Dranho (light caster), Iago (melee
-swordsman) and the zombie (heavy monster, replacing an LPC sheet).
+swordsman) and the zombie (heavy monster, replacing an LPC sheet). Arthas is the first LPC
+character migration and the first rig with an attack that paints beyond its logical frame.
 
 | Item | Path |
 | --- | --- |
@@ -11,8 +12,8 @@ swordsman) and the zombie (heavy monster, replacing an LPC sheet).
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
 | Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie) |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/monsters/zombie-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago}-rig.webp` (GRI-87) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,arthas-rig}.{png,json}`, `public/assets/spritesheets/monsters/zombie-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,arthas}-rig.webp` |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
 | Size inventory and evidence | `docs/evidence/gri-36/` (Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`) |
 
@@ -84,15 +85,15 @@ These rules are set for reading the creature at the real 64x64 scale of the game
      margin on every side (`scripts/creature-rig/render.ts`);
    - it rasterizes it at 4x and reduces it to frame pixels;
    - it renders the `body` layer separately and paints the 1 px contour around it;
-   - it fails if any visible part paints outside the 64x64 frame. Each part's rest-pose bounds
+    - it fails if any visible part paints outside the drawing area (64x64 by default). Each part's rest-pose bounds
      (strokes and effects included) are measured once from its own render and transformed by its
      bone matrix. A box entirely outside the frame is a lost part, reported by name however far it
      went. A box crossing the edge is confirmed on the part's own posed raster, which covers the
      whole box, so the transparent corners of a rotated box never block a frame that fits. The raster
      with margin also catches pixels (and the contour) outside the frame. A part with no art
      near the frame at rest is rejected because it cannot be bounded;
-   - it crops the 64x64 frame and mirrors `left` into `right`;
-   - it fails if a visible pixel touches the frame border (a cut drawing).
+    - it crops the drawing area and mirrors `left` into `right`;
+    - it fails if a visible pixel touches the drawing-area border (a cut drawing).
 3. It trims transparent borders, merges identical frames and packs one page. The trim and pack
    helpers are shared with the fire atlases in `scripts/fire-atlas/`.
 4. It writes the PNG, then the JSON (TexturePacker JSON Hash), then the inventory.
@@ -105,7 +106,8 @@ These rules are set for reading the creature at the real 64x64 scale of the game
   expanded into repeated names, so every frame lasts `1 / frameRate` and attack timing (which
   Phaser scales by attack speed) keeps the impact at the same fraction.
 - **`clips`:** for each animation, `frameRate`, `impactFrame` (1-based Phaser index; attacks
-  only), `holds`, `direction` and `mirroredFrom` (on `right`).
+   only), `holds`, `direction` and `mirroredFrom` (on `right`). An overflowing clip includes
+   `drawArea` in logical frame coordinates.
 - **`meta`:**
   - `size`, `frameSize` and `supersample`;
   - `origin`: the creature origin 0.5, 0.75;
@@ -118,7 +120,8 @@ keep working (atlas-wide `meta.framerate`).
 
 The JSON also names its creature and the visual it replaced, for the preview and the reversal:
 `meta.creature` and `meta.legacy` (`{ path, layout }`, path relative to `public/assets`, layout
-`svg` or `lpc`).
+`svg` or `lpc`). `meta.legacy.attack` optionally describes the separate sheet actually used by
+the legacy attack (relative path, frame size and rows, origin, impact frame).
 
 ## Variations: proportions, weapons and movement (GRI-36)
 
@@ -155,12 +158,35 @@ The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` 
 
 The game, the preview and the exporter read the same layout modules.
 
+### Attacks that extend past the logical frame (GRI-57)
+
+Use the same 64×64 rig and feet pivot. For an attack whose art extends farther, declare a
+`drawMargins` entry for that action in `CREATURE_RIGS`. Arthas uses a margin of 64 px on every
+side for `attacking1` and `attacking2`: a 192×192 drawing area centered on the logical frame.
+Idle, walking and casting keep the ordinary drawing area.
+
+Author parts and poses in logical frame coordinates. The exporter checks the composed raster
+including its outline and the transformed visible parts against the extended area, and mirrors
+the entire area. It packs just the trimmed pixels. In the atlas, `sourceSize` stays 64×64;
+`spriteSourceSize.x/y` are relative to the logical frame and may be negative. Phaser draws those
+trimmed pixels at their offset. The sprite origin, initial frame, feet pivot and Arcade body stay
+the same through the whole clip. Don't scale the attack down or add origin/body-offset hooks to
+the atlas path. Verify the attack in combat under the renderer and graphics settings used by the
+game, including creature glow, and verify that nothing visible drops below the feet line.
+
+For a migration from a separate legacy attack sheet, describe the sheet in `LegacyAttackSheets.ts`.
+The LPC character visual preloads it; the rig visual does not. Use its impact fraction for both
+atlas attack variants, and declare the sheet under `meta.legacy.attack` for the comparison and in
+the inventory input. The preview shows the single legacy attack beside each rig variant at its
+real scale and with its original anchor. Both legacy textures must stay available for reversal.
+
 ## Character and monster atlases
 
 | Kind | Atlas (written by the exporter) | Legacy visual (kept for the reversal) | Game factory |
 | --- | --- | --- | --- |
-| Character | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.character` |
-| Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.monster` |
+| SVG character | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.migrated` |
+| LPC character | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` (+ separate attack sheet when used) | `JsonAtlasCreatureVisualDefinition.migrated` |
+| Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.migrated` |
 
 The texture key is always the creature name, so the atlas and the legacy visual are
 interchangeable. Only one of them is registered per page load.
@@ -174,7 +200,7 @@ interchangeable. Only one of them is registered per page load.
    per view, the outline, the palette, the poses and the clips. Reuse the generic poses and clips
    with a style, or write your own with the same timing rules.
 3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`, with
-   `characterPaths` or `monsterPaths`.
+   `characterPaths`, `lpcCharacterPaths` or `monsterPaths` (all use `rigAtlasPaths`).
 4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>` and inspect the sheets. Then run
    `pnpm atlas:creatures` and commit the PNG, the JSON and the inventory. Finish with
    `pnpm atlas:creatures --check`.
@@ -280,4 +306,6 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
-  affected.
+  affected. For an LPC character with a separate legacy attack sheet, such as Arthas,
+  `migratedCreatureVisual` falls back to the LPC character definition when the migration entry is
+  removed, so the character register call can stay as is.

@@ -58,7 +58,8 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
         atlasSeconds: atlasFrames.length / previewFrameRate(action, atlasFrames.length, getJsonAtlasClipFrameRate(atlas, `${action}_down`, 12)),
     }
 }
-import { atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
+import { assetPreviewManifest, atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
+import { ARTHAS_ATTACK_SHEET } from "../../src/game/creature/visual/LegacyAttackSheets"
 import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS } from "../../src/preview/previewCompare"
 import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset } from "../../src/preview/previewSources"
 import type { PreviewAsset } from "../../src/preview/previewAssets"
@@ -193,6 +194,34 @@ describe("preview comparison helpers", () => {
 })
 
 describe("preview manifest creature grouping", () => {
+    it("serves Arthas by creature name with both legacy sheets and the atlas drawing margin", () => {
+        const plugin = assetPreviewManifest()
+        const id = plugin.resolveId("virtual:asset-preview-manifest")!
+        const manifest = JSON.parse(plugin.load(id)!.replace(/^export default /, ""))
+        const arthas = manifest.creatures.find(({ name }: { name: string }) => name === "arthas")
+        expect(arthas.atlas.texture).toMatch(/\/arthas-rig\.png\?v=/)
+        expect(arthas.atlas.drawMargin).toBe(64)
+        expect(arthas.legacy.path).toMatch(/\/arthas\.png\?v=/)
+        expect(arthas.legacy.attack.path).toMatch(/\/arthas_attacking\.png\?v=/)
+        expect(manifest.creatures.filter(({ name }: { name: string }) => /^(arthas(?:-rig)?|dranho|iago)$/.test(name)).map(({ name }: { name: string }) => name)).toEqual(["arthas", "dranho", "iago"])
+        expect(pilotsPreviewAsset(manifest.creatures)?.pilots?.map(({ name }) => name)).toContain("arthas")
+
+        for (const action of ["attacking1", "attacking2"]) {
+            for (let column = 0; column < 4; column++) {
+                const sheet = ARTHAS_ATTACK_SHEET
+                expect(legacyAnimationFrames("lpc", action, column, arthas.legacy.attack)).toMatchObject({
+                    start: sheet.startingFrame + column * sheet.totalFramesPerRow,
+                    frameCount: sheet.usedFramesPerRow,
+                    impactFrame: sheet.impactFrame,
+                    attack: { frameSize: sheet.frameSize, origin: sheet.origin },
+                })
+            }
+        }
+        expect(legacyAnimationFrames("lpc", "casting", 0, arthas.legacy.attack)).toBeUndefined()
+        const layout = compareLayout(2, 4, 5, 2, arthas.atlas.drawMargin)
+        expect(compareCell(layout, 0, 0).atlas.x - compareCell(layout, 0, 0).current.x).toBeGreaterThan(192 * 2)
+    })
+
     it("pairs an SVG with a rig atlas only when both PNG and JSON exist and the JSON is an atlas", () => {
         const groups = groupCreatureFiles(
             ["archer.json", "archer_original.png", "dranho.svg", "dranho.png", "dranho.json", "rogue.json", "nala.svg", "maximus.png", "lonely.png", "lonely.json"],

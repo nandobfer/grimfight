@@ -1,5 +1,5 @@
 {
-  "method": "width x height x 4 per loaded texture page (RGBA, empty space included); an SVG spritesheet is rasterized by Phaser at its full 576x1280 size and an LPC PNG is loaded whole. fileBytes = bytes downloaded (SVG or PNG, or atlas PNG + JSON).",
+  "method": "width x height x 4 per loaded texture page (RGBA, empty space included); an SVG spritesheet is rasterized by Phaser at its full 576x1280 size and an LPC PNG is loaded whole. A legacy class attack sheet (before.attackSheet) is a second legacy texture, summed into before.rgbaBytes, fileBytes and frames. fileBytes = bytes downloaded (SVG or PNG, or atlas PNG + JSON).",
   "creatures": [
     {
       "creature": "dranho",
@@ -75,6 +75,39 @@
         "uniqueFrames": 112
       },
       "rgbaRatio": 0.07
+    },
+    {
+      "creature": "arthas",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/arthas.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 15040512,
+        "rgbaKiB": 14688,
+        "fileBytes": 272175,
+        "frames": 64,
+        "attackSheet": {
+          "visual": "spritesheets/characters/arthas_attacking.png",
+          "page": "1152x768x4",
+          "rgbaBytes": 3538944,
+          "rgbaKiB": 3456,
+          "fileBytes": 28698,
+          "frames": 20
+        }
+      },
+      "after": {
+        "visual": "spritesheets/characters/arthas-rig.png",
+        "page": "692x372x4",
+        "rgbaBytes": 1029696,
+        "rgbaKiB": 1005.6,
+        "fileBytes": 247410,
+        "pngBytes": 196746,
+        "playedFrames": 152,
+        "namedFrames": 120,
+        "uniqueFrames": 92
+      },
+      "rgbaRatio": 0.068
     }
   ]
 }

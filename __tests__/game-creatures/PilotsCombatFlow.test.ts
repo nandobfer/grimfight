@@ -30,7 +30,8 @@ import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistr
 import type { Monster } from "../../src/game/creature/monsters/Monster"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { ARTHAS_ATTACK_SHEET } from "../../src/game/creature/visual/LegacyAttackSheets"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
@@ -47,8 +48,8 @@ const pilots = RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)
 
 function atlasOf(name: string): JsonAtlasData {
     const migration = RIG_ATLAS_MIGRATIONS.find((entry) => entry.name === name)!
-    const file = migration.kind === "monster" ? `monsters/${name}-rig.json` : `characters/${name}.json`
-    return JSON.parse(readFileSync(join(process.cwd(), "public/assets/spritesheets", file), "utf8")) as JsonAtlasData
+    const { atlasPath } = rigAtlasPaths(migration)
+    return JSON.parse(readFileSync(join(process.cwd(), "public/assets", atlasPath), "utf8")) as JsonAtlasData
 }
 
 function build(name: string, scene: Game): Creature {
@@ -153,6 +154,40 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
     const registered = new Map(pilots.map((name) => [name, CreatureVisualRegistry.get(name)!]))
     afterEach(() => {
         for (const [name, visual] of registered) CreatureVisualRegistry.register(name, visual)
+    })
+
+    it("loads Arthas's attack sheet only in legacy mode and plays the correct attack action", () => {
+        const name = "arthas"
+        const sheet = ARTHAS_ATTACK_SHEET
+        const load = { atlas: vi.fn(), json: vi.fn(), spritesheet: vi.fn() }
+        const loaderScene = { load } as unknown as Phaser.Scene
+        migratedCreatureVisual(name, new Set()).preload(loaderScene)
+        expect(load.spritesheet).not.toHaveBeenCalled()
+        const rigged = createCreatureScene()
+        const arthas = build(name, rigged.scene)
+        expect(["attacking1", "attacking2"]).toContain(arthas.getAttackingAnimation())
+        expect(rigged.anims.exists(creatureAnimationKey(name, sheet.action, "down"))).toBe(false)
+
+        const legacy = migratedCreatureVisual(name, new Set([name]))
+        legacy.preload(loaderScene)
+        expect(load.spritesheet).toHaveBeenCalledWith(sheet.textureKey, expect.stringContaining(sheet.path), { frameWidth: sheet.frameSize })
+        CreatureVisualRegistry.register(name, legacy)
+        const { scene, anims } = createCreatureScene()
+        const old = build(name, scene)
+        expect(old.getAttackingAnimation()).toBe(sheet.action)
+        expect(old.getAttackAnimationImpactFrame(sheet.action)).toBe(sheet.impactFrame)
+        const attackKey = creatureAnimationKey(name, sheet.action, "down")
+        expect(anims.get(attackKey).frames).toHaveLength(sheet.usedFramesPerRow)
+        expect(anims.exists(creatureAnimationKey(name, "attacking1", "down"))).toBe(false)
+        const setOrigin = vi.fn()
+        const setOffset = vi.fn()
+        Object.assign(old, { setOrigin, body: { setOffset } })
+        old.emit("animationstart", { key: attackKey })
+        expect(setOrigin).toHaveBeenLastCalledWith(sheet.origin.x, sheet.origin.y)
+        expect(setOffset).toHaveBeenLastCalledWith(sheet.bodyOffset.x, sheet.bodyOffset.y)
+        old.emit("animationstart", { key: creatureAnimationKey(name, "idle", "down") })
+        expect(setOrigin).toHaveBeenLastCalledWith(0.5, 0.75)
+        expect(setOffset).toHaveBeenLastCalledWith(0, 0)
     })
 
     it("picks the legacy SVG or LPC visual only for the creatures chosen", () => {

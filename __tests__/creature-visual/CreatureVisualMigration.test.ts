@@ -119,6 +119,8 @@ describe("character portrait choice", () => {
     it("shows the rig portrait while a migrated character plays its atlas", () => {
         expect(characterPortraitPath("dranho", none)).toBe("portraits/dranho-rig.webp")
         expect(characterPortraitPath("iago", none)).toBe("portraits/iago-rig.webp")
+        expect(characterPortraitPath("arthas", none)).toBe("portraits/arthas-rig.webp")
+        expect(characterPortraitPath("arthas", new Set(["arthas"]))).toBe("portraits/arthas.webp")
     })
 
     it("shows the legacy portrait when the legacy visual was chosen in the debug menu", () => {
