@@ -498,6 +498,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     teleportTo(x: number, y: number) {
         this.setPosition(x, y)
         this.body.reset(x, y) // hard-sync body to sprite
+        // Draw order follows the new row at once, not on the next update (no frame behind/over the wrong units).
+        this.updateDepth()
         this.markMovedOutsidePhysics()
         this.emit("move", this, x, y)
     }
@@ -762,6 +764,11 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         }
 
         this.facing = facingFromAngle(Phaser.Math.Angle.Between(this.x, this.y, this.target.x, this.target.y))
+    }
+
+    /** Turns the animation playing now toward `facing`, on the same frame (see `CreatureAnimator`). */
+    faceCurrentDirection() {
+        this.animator.faceCurrentDirection()
     }
 
     getOppositeDirection(): Direction {
@@ -1091,7 +1098,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     updateDepth() {
         const currentRow = this.scene.grid.worldToCell(this.x, this.y)?.row
-        if (currentRow && this.active) {
+        // Row 0 is a real row: only a position off the grid keeps the last depth.
+        if (currentRow !== undefined && this.active) {
             this.setDepth(currentRow)
         }
     }
