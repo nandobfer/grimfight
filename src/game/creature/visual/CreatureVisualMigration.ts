@@ -28,6 +28,7 @@ export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "iago", kind: "character", legacy: "svg" },
     { name: "zombie", kind: "monster", legacy: "lpc" },
     { name: "skeleton", kind: "monster", legacy: "lpc" },
+    { name: "zairon", kind: "character", legacy: "lpc" },
 ]
 
 /** Own key, outside the run keys: a new run never clears it and saves never read it. */
@@ -80,6 +81,29 @@ export function saveLegacyCreatureVisuals(names: Iterable<string>, storage: Pick
 export function creatureVisualChoice(name: string, legacy: ReadonlySet<string> = loadLegacyCreatureVisuals()): CreatureVisualChoice {
     if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
     return legacy.has(name) ? "legacy" : "atlas"
+}
+
+/** Files of a rig atlas and of the visual it replaced, relative to public/assets. */
+export interface RigAtlasPaths {
+    texturePath: string
+    atlasPath: string
+    /** Legacy sheet kept for the reversal: `<name>.svg` or the LPC `<name>.png`. */
+    legacyPath: string
+}
+
+/**
+ * Where the exporter writes a rig atlas and where the game loads it. An LPC legacy sheet already
+ * takes `<name>.png`, so its atlas is `<name>-rig.{png,json}` (characters and monsters alike) and
+ * the legacy sheet stays for the reversal; next to an SVG sheet the atlas is `<name>.{png,json}`.
+ */
+export function rigAtlasPaths(migration: Pick<RigAtlasMigration, "name" | "kind" | "legacy">): RigAtlasPaths {
+    const directory = migration.kind === "monster" ? "spritesheets/monsters" : "spritesheets/characters"
+    const atlas = migration.kind === "monster" || migration.legacy === "lpc" ? `${migration.name}-rig` : migration.name
+    return {
+        texturePath: `${directory}/${atlas}.png`,
+        atlasPath: `${directory}/${atlas}.json`,
+        legacyPath: `${directory}/${migration.name}.${migration.legacy === "lpc" ? "png" : "svg"}`,
+    }
 }
 
 /** Portrait exported from the rig (`pnpm atlas:creatures`), relative to public/assets. */

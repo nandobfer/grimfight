@@ -196,7 +196,7 @@ describe("preview manifest creature grouping", () => {
     it("pairs an SVG with a rig atlas only when both PNG and JSON exist and the JSON is an atlas", () => {
         const groups = groupCreatureFiles(
             ["archer.json", "archer_original.png", "dranho.svg", "dranho.png", "dranho.json", "rogue.json", "nala.svg", "maximus.png", "lonely.png", "lonely.json"],
-            (jsonFile: string) => jsonFile !== "lonely.json"
+            (jsonFile: string) => jsonFile === "dranho.json" ? {} : undefined
         )
 
         expect(groups).toEqual([
@@ -205,15 +205,23 @@ describe("preview manifest creature grouping", () => {
         ])
     })
 
-    it("finds the committed Dranho atlas next to its SVG", () => {
+    it("groups committed character atlases by their creature name for both SVG and LPC legacies", () => {
         const directory = join(process.cwd(), "public/assets/spritesheets/characters")
-        const isAtlas = (file: string) => {
+        const readAtlas = (file: string) => {
             const data = JSON.parse(readFileSync(join(directory, file), "utf8"))
-            return Boolean(data.frames && data.animations)
+            return data.frames && data.animations ? data : undefined
         }
-        const dranho = groupCreatureFiles(readdirSync(directory), isAtlas).find((group: { name: string }) => group.name === "dranho")
-
-        expect(dranho).toEqual({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
+        const groups = groupCreatureFiles(readdirSync(directory), readAtlas)
+        for (const name of ["dranho", "iago"]) {
+            expect(groups.filter((group: { name: string }) => group.name === name)).toEqual([{
+                name, svg: `${name}.svg`, atlas: { texture: `${name}.png`, json: `${name}.json` },
+                legacy: { path: `spritesheets/characters/${name}.svg`, layout: "svg" },
+            }])
+        }
+        expect(groups.filter((group: { name: string }) => group.name.startsWith("zairon"))).toEqual([{
+            name: "zairon", atlas: { texture: "zairon-rig.png", json: "zairon-rig.json" },
+            legacy: { path: "spritesheets/characters/zairon.png", layout: "lpc" },
+        }])
     })
 
     it("pairs monster rig atlases with the legacy sheet named in their meta, and ignores the legacy sheets alone", () => {

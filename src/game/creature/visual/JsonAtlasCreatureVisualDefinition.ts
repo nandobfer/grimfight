@@ -9,6 +9,7 @@ import {
 } from "./JsonAtlasAnimation"
 import type { JsonAtlasData } from "./JsonAtlasAnimation"
 import { versionRuntimeAsset } from "./runtimeAssetUrl"
+import { rigAtlasPaths, type RigAtlasMigration } from "./CreatureVisualMigration"
 
 export interface JsonAtlasCreatureVisualConfig {
     textureKey: string
@@ -46,12 +47,7 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
      * the Arcade body is sized from the frame the sprite is created with.
      */
     static character(name: string, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
-        return new JsonAtlasCreatureVisualDefinition({
-            textureKey: name,
-            texturePath: `spritesheets/characters/${name}.png`,
-            atlasPath: `spritesheets/characters/${name}.json`,
-            initialFrame,
-        })
+        return JsonAtlasCreatureVisualDefinition.migrated({ name, kind: "character", legacy: "svg" }, initialFrame)
     }
 
     /**
@@ -59,10 +55,16 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
      * `monsters/<name>-rig.{png,json}` and the old sheet stays loadable for the reversal.
      */
     static monster(name: string, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
+        return JsonAtlasCreatureVisualDefinition.migrated({ name, kind: "monster", legacy: "lpc" }, initialFrame)
+    }
+
+    /** Rig atlas of a migrated creature, at the paths the exporter writes (`rigAtlasPaths`). */
+    static migrated(migration: Pick<RigAtlasMigration, "name" | "kind" | "legacy">, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
+        const paths = rigAtlasPaths(migration)
         return new JsonAtlasCreatureVisualDefinition({
-            textureKey: name,
-            texturePath: `spritesheets/monsters/${name}-rig.png`,
-            atlasPath: `spritesheets/monsters/${name}-rig.json`,
+            textureKey: migration.name,
+            texturePath: paths.texturePath,
+            atlasPath: paths.atlasPath,
             initialFrame,
         })
     }

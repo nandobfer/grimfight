@@ -6,6 +6,7 @@ import {
     creatureVisualChoice,
     legacyPortraitPath,
     rigPortraitPath,
+    rigAtlasPaths,
     loadLegacyCreatureVisuals,
     saveLegacyCreatureVisuals,
 } from "../../src/game/creature/visual/CreatureVisualMigration"
@@ -71,10 +72,20 @@ function host(overrides: Partial<CreatureVisualSwitchHost> = {}) {
 }
 
 describe("creature visual migration list", () => {
-    it("lists the pilots and the migrated skeleton: characters and monsters, from SVG and LPC sheets", () => {
-        expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "skeleton"]))
+    it("lists characters and monsters migrated from SVG and LPC sheets", () => {
+        expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "skeleton", "zairon"]))
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "zombie")).toMatchObject({ kind: "monster", legacy: "lpc" })
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "skeleton")).toMatchObject({ kind: "monster", legacy: "lpc" })
+        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "zairon")).toMatchObject({ kind: "character", legacy: "lpc" })
+    })
+
+    it.each([
+        ["dranho", "spritesheets/characters/dranho", "spritesheets/characters/dranho.svg"],
+        ["zombie", "spritesheets/monsters/zombie-rig", "spritesheets/monsters/zombie.png"],
+        ["zairon", "spritesheets/characters/zairon-rig", "spritesheets/characters/zairon.png"],
+    ])("keeps the atlas of %s separate from its legacy sheet", (name, base, legacyPath) => {
+        const migration = RIG_ATLAS_MIGRATIONS.find((entry) => entry.name === name)!
+        expect(rigAtlasPaths(migration)).toEqual({ texturePath: `${base}.png`, atlasPath: `${base}.json`, legacyPath })
     })
 
     it("plays the atlas by default and the legacy visual only for the creatures chosen", () => {
@@ -116,6 +127,19 @@ describe("creature visual migration list", () => {
 
 describe("character portrait choice", () => {
     const none = new Set<string>()
+
+    it("switches Zairon's portrait with the sprite and uses the legacy path if the migration is removed", () => {
+        expect(characterPortraitPath("zairon", none)).toBe("portraits/zairon-rig.webp")
+        expect(characterPortraitPath("zairon", new Set(["zairon"]))).toBe("portraits/zairon.webp")
+        const list = RIG_ATLAS_MIGRATIONS as Array<(typeof RIG_ATLAS_MIGRATIONS)[number]>
+        const index = list.findIndex((migration) => migration.name === "zairon")
+        const [migration] = list.splice(index, 1)
+        try {
+            expect(characterPortraitPath("zairon", none)).toBe("portraits/zairon.webp")
+        } finally {
+            list.splice(index, 0, migration)
+        }
+    })
 
     it("shows the rig portrait while a migrated character plays its atlas", () => {
         expect(characterPortraitPath("dranho", none)).toBe("portraits/dranho-rig.webp")
