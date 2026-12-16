@@ -38,13 +38,14 @@ void Game
 const directions = ["up", "left", "down", "right"] as const
 
 describe("LPC spritesheet layout", () => {
+    // Armored Skeleton keeps the default LPC sheet (the skeleton itself moved to a rig atlas in GRI-38).
     it("drives the rows a default LPC monster plays, direction after direction", () => {
         const { scene, anims } = createCreatureScene()
-        const skeleton = MonsterRegistry.create("skeleton", scene)
+        const skeleton = MonsterRegistry.create("armored_skeleton", scene)
 
         for (const animation of LPC_SPRITESHEET_ANIMATIONS) {
             directions.forEach((direction, row) => {
-                const played = anims.get(creatureAnimationKey("skeleton", animation.key, direction))
+                const played = anims.get(creatureAnimationKey("armored_skeleton", animation.key, direction))
                 const start = animation.startingFrame + row * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
                 expect(played.frames.map((frame) => Number(frame.textureFrame))).toEqual(Array.from({ length: animation.usedFramesPerRow }, (_, index) => start + index))
                 expect(played.frameRate).toBe(lpcSpritesheetFrameRate(animation.usedFramesPerRow))
@@ -56,7 +57,7 @@ describe("LPC spritesheet layout", () => {
 
     it("the default impact frame is the creature default the LPC attacks land on", () => {
         const { scene } = createCreatureScene()
-        expect(MonsterRegistry.create("skeleton", scene).attackAnimationImpactFrame).toBe(LPC_SPRITESHEET_DEFAULT_IMPACT_FRAME)
+        expect(MonsterRegistry.create("armored_skeleton", scene).attackAnimationImpactFrame).toBe(LPC_SPRITESHEET_DEFAULT_IMPACT_FRAME)
     })
 
     it("derives loop lengths and impact moments from the frame counts", () => {

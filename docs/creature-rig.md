@@ -1,21 +1,24 @@
-# 2D creature rig and atlas export (GRI-35, GRI-36)
+# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
 skeleton is computed during combat. The three pilots are Dranho (light caster), Iago (melee
-swordsman) and the zombie (heavy monster, replacing an LPC sheet). Arthas is the first LPC
-character migration and the first rig with an attack that paints beyond its logical frame.
+swordsman) and the zombie (heavy monster, replacing an LPC sheet). The skeleton (GRI-38) is the
+first creature migrated after the pilots, and the base of the skeleton family. Maximus (GRI-48) is
+the first playable character to replace an LPC sheet; his guard keeps the shield and sword in idle.
+Arthas (GRI-57) is the first rig with an attack that paints beyond its logical frame.
 
 | Item | Path |
 | --- | --- |
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie) |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,arthas-rig}.{png,json}`, `public/assets/spritesheets/monsters/zombie-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,arthas}-rig.webp` |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton, maximus, arthas) |
+| Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,maximus-rig,arthas-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,maximus,arthas}-rig.webp` (GRI-87) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -145,6 +148,36 @@ skeleton or the poses other creatures were exported with.
 - **Planted feet:** `plantFeet(pose)` turns each foot back by its leg's rotation in the side view.
   Lunges then keep the soles on the ground.
 
+## Skeleton family (GRI-38)
+
+Skeleton, Armored Skeleton, Skeleton Archer, Assassin, Necromancer, Drainer, Pyromancer and
+Cryomancer share the same LPC body with different gear. `assets-src/creatures/skeleton/skeletonFamily.ts`
+holds what they share:
+
+- `SKELETON_RIG`, the humanoid rig with skeleton proportions and no weapon bone;
+- the bone parts in `assets-src/creatures/skeleton/parts/` (`defs`, `fx`, `front`, `back`,
+  `side`): skull, rib cage over a dark hollow, spine, pelvis and limbs, plus the shadow and the
+  bone dust of the channel loop;
+- `SKELETON_PALETTE` and `SKELETON_OUTLINE`, sampled from `skeleton.png`;
+- `skeletonPosture` and `skeleton(...)`, a stooped posture that every pose layers on;
+- `skeletonIdle`, `skeletonWalk` (`SKELETON_WALK_STYLE`, short dry steps and a rattling skull) and
+  `skeletonCast`, collected by `skeletonLoopPoses()`;
+- `skeletonLoopClips()`: idle, walking and casting on the LPC timing.
+
+A variant skin lives in `assets-src/creatures/<variant>/`. It composes the base this way:
+
+- **Sources:** `skeletonFamilySources("sibling")` (`../skeleton/parts/*.svg`) plus its own gear
+  file. The gear part ids must not collide with the family ids (`f-`, `b-` and `s-` plus the bone
+  names, and the `sk-` definitions).
+- **Parts:** `skeletonBoneParts(view)` plus its gear and strike parts.
+- **Draw order:** `skeletonDrawOrder(view, { behind, torso, head, front })` puts the gear behind
+  the body, over the torso, over the skull or in front of everything.
+- **Poses:** its attack poses are layered over `skeleton(...)`, with `plantFeet` on lunges.
+- **Rig:** `armedRig(SKELETON_RIG, hand)` when it holds a weapon (bow, dagger, staff).
+
+The Skeleton (`skeleton.skin.ts`) is the unarmed member: a jab (LPC thrust row) and an overhead
+claw swipe (LPC slash row), both landing on frame 5.
+
 ## Timing reference per legacy layout
 
 The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` comes from
@@ -182,13 +215,15 @@ real scale and with its original anchor. Both legacy textures must stay availabl
 
 ## Character and monster atlases
 
-| Kind | Atlas (written by the exporter) | Legacy visual (kept for the reversal) | Game factory |
-| --- | --- | --- | --- |
-| SVG character | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.migrated` |
-| LPC character | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` (+ separate attack sheet when used) | `JsonAtlasCreatureVisualDefinition.migrated` |
-| Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.migrated` |
+| Kind and legacy layout | Atlas (written by the exporter) | Legacy visual (kept for the reversal) |
+| --- | --- | --- |
+| Character, SVG | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` |
+| Character, LPC | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` (+ separate attack sheet when the class has one) |
+| Monster, LPC | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` |
 
-The texture key is always the creature name, so the atlas and the legacy visual are
+The exporter and `JsonAtlasCreatureVisualDefinition.fromMigration` resolve the paths through
+`rigAtlasPaths`. The preview uses `meta.creature` to group the atlas under the creature's name,
+and `meta.legacy` to find the original sheet. The texture key is always the creature name, so the atlas and the legacy visual are
 interchangeable. Only one of them is registered per page load.
 
 ## Adding the next creature (gradual migration)
@@ -200,7 +235,8 @@ interchangeable. Only one of them is registered per page load.
    per view, the outline, the palette, the poses and the clips. Reuse the generic poses and clips
    with a style, or write your own with the same timing rules.
 3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`, with
-   `characterPaths`, `lpcCharacterPaths` or `monsterPaths` (all use `rigAtlasPaths`).
+   `characterPaths(name, layout)` (`"svg"` or `"lpc"`), `lpcCharacterPaths(name, attackSheet)` (an LPC
+   character whose class attacks from a larger sheet, such as Arthas) or `monsterPaths(name)` (LPC).
 4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>` and inspect the sheets. Then run
    `pnpm atlas:creatures` and commit the PNG, the JSON and the inventory. Finish with
    `pnpm atlas:creatures --check`.
@@ -306,6 +342,16 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
-  affected. For an LPC character with a separate legacy attack sheet, such as Arthas,
-  `migratedCreatureVisual` falls back to the LPC character definition when the migration entry is
-  removed, so the character register call can stay as is.
+  affected. For an LPC character with a separate legacy attack sheet, such as Arthas, registered
+  with `rigAtlasVisualOrDefault(name)`, removing the entry is the whole reversal too: the default
+  LPC character definition preloads that sheet. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton) falls back to
+  the default sheet on its own, so removing the entry is the whole reversal.
+
+## Scale changes on the feet line
+
+The atlas JSON declares the feet row (`meta.feet`); the game hands it to the creature
+(`setVisualFeetRow`). A visual scale change, such as the skeleton's Slam, keeps the feet on the
+ground through `Creature.anchorScaleOnFeet`. The origin follows the scale and the body offset
+compensates it, so the position, the body and the hitbox stay where they would be without the
+anchoring (`src/game/creature/visual/FeetAnchor.ts`). Legacy sheets declare no feet row and keep
+scaling around the origin.

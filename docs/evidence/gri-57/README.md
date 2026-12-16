@@ -31,8 +31,8 @@ O atlas ocupa cerca de 93% menos memória de textura e fica abaixo do orçamento
 ## Verificações automatizadas
 
 - `pnpm atlas:creatures --check`: atlas e portraits conferem; os três pilotos anteriores preservaram seus arquivos.
-- `pnpm test --maxWorkers=4`: 2.437 testes passaram e um foi pulado. Remover temporariamente a checagem da caixa transformada fez os dois testes de limite falharem; voltaram a passar com a checagem restaurada.
-- `pnpm exec tsc --noEmit`: mesmos diagnósticos do commit-base, sem diagnóstico novo.
+- `pnpm test --maxWorkers=4`: 2.499 testes passaram e um foi pulado (após integrar a `main` com Skeleton e Maximus). Remover temporariamente a checagem da caixa transformada fez os dois testes de limite falharem; voltaram a passar com a checagem restaurada.
+- `pnpm exec tsc --noEmit`: mesmos diagnósticos do commit-base, sem diagnóstico novo (só mudou a contagem de propriedades num diagnóstico já existente, porque a `main` acrescentou propriedades à `Creature`).
 
 ## Reprodução
 

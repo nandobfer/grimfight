@@ -47,7 +47,7 @@ import { Edno } from "./classes/Edno"
 import type { CreatureVisualDefinition } from "./visual/CreatureVisualDefinition"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./visual/SpritesheetCreatureVisualDefinition"
-import { migratedCreatureVisual } from "./visual/migratedCreatureVisual"
+import { migratedCreatureVisual, rigAtlasVisualOrDefault } from "./visual/migratedCreatureVisual"
 
 // Create a character registry
 export class CharacterRegistry {
@@ -113,7 +113,7 @@ export class CharacterRegistry {
 }
 
 CharacterRegistry.register("mordred", Rogue)
-CharacterRegistry.register("maximus", Knight)
+CharacterRegistry.register("maximus", Knight, rigAtlasVisualOrDefault("maximus"))
 CharacterRegistry.register("laherce", Archer)
 CharacterRegistry.register("megumin", Mage)
 CharacterRegistry.register("jadis", Sorcerer)
@@ -122,7 +122,7 @@ CharacterRegistry.register("zairon", Necromancer)
 CharacterRegistry.register("grok", Barbarian)
 CharacterRegistry.register("statikk", Statikk)
 CharacterRegistry.register("helyna", Helyna)
-CharacterRegistry.register("arthas", Arthas, migratedCreatureVisual("arthas"))
+CharacterRegistry.register("arthas", Arthas, rigAtlasVisualOrDefault("arthas"))
 CharacterRegistry.register("vania", Vania)
 CharacterRegistry.register("banguela", Banguela)
 CharacterRegistry.register("frank", Frank)
