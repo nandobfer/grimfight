@@ -59,6 +59,22 @@ export function flipHorizontal(frame: Uint8Array, width: number, height: number)
     return out
 }
 
+/**
+ * True when a canvas rendered with `margin` pixels around a `frameSize` frame has a visible pixel
+ * outside the frame: that art would be cut, partly or entirely, by the 64x64 frame.
+ */
+export function visibleOutsideFrame(canvas: Uint8Array, frameSize: number, margin: number): boolean {
+    const size = frameSize + margin * 2
+    if (canvas.length < size * size * 4) throw new Error(`RGBA buffer too small for ${size}x${size}`)
+    for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+            const inside = x >= margin && y >= margin && x < margin + frameSize && y < margin + frameSize
+            if (!inside && canvas[(y * size + x) * 4 + 3] > 0) return true
+        }
+    }
+    return false
+}
+
 /** True when a visible pixel touches the frame border (the drawing would be cut by the frame). */
 export function borderContact(frame: Uint8Array, width: number, height: number): boolean {
     for (let x = 0; x < width; x++) {

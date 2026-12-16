@@ -46,6 +46,7 @@ export function expandClip(clip: ClipDef): ExpandedClip {
 
     clip.frames.forEach((frame, index) => {
         const hold = frame.hold ?? 1
+        if (!isValidHold(hold)) throw new Error(`${clip.action}: hold of "${frame.pose}" must be a positive integer, got ${hold}`)
         if (frame.impact && impactFrame === undefined) impactFrame = sequence.length + 1
         poses.push(frame.pose)
         holds.push(hold)
@@ -53,6 +54,11 @@ export function expandClip(clip: ClipDef): ExpandedClip {
     })
 
     return { action: clip.action, frameRate: clip.frameRate, poses, holds, sequence, impactFrame }
+}
+
+/** Finite positive integer: anything else (0, fractions, Infinity, NaN) cannot be expanded into frames. */
+export function isValidHold(hold: number): boolean {
+    return Number.isInteger(hold) && hold >= 1
 }
 
 export function clipCycleSeconds(clip: ExpandedClip): number {
@@ -78,11 +84,17 @@ export function clipProblems(clips: readonly ClipDef[], poses: PoseLibrary, refe
         if (!(clip.frameRate > 0)) problems.push(`${clip.action}: frame rate must be positive`)
         if (clip.frames.length === 0) problems.push(`${clip.action}: has no frames`)
 
+        let validHolds = true
         for (const frame of clip.frames) {
             if (!poses[frame.pose]) problems.push(`${clip.action}: unknown pose "${frame.pose}"`)
             const hold = frame.hold ?? 1
-            if (!Number.isInteger(hold) || hold < 1) problems.push(`${clip.action}: hold of "${frame.pose}" must be a positive integer`)
+            if (!isValidHold(hold)) {
+                problems.push(`${clip.action}: hold of "${frame.pose}" must be a positive integer`)
+                validHolds = false
+            }
         }
+        // Timing checks need the expanded clip; an invalid hold (e.g. Infinity) cannot be expanded.
+        if (!validHolds) continue
 
         const impacts = clip.frames.filter((frame) => frame.impact).length
         const expanded = expandClip(clip)

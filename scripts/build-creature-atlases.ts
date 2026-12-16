@@ -17,14 +17,15 @@ import sharp from "sharp"
 import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_FRAME_SIZE, SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from "../src/game/creature/visual/SvgSpritesheetLayout.ts"
 import { packAtlas, packingProblems, type PackItem } from "./fire-atlas/pack.ts"
 import { blitRgba, cropRgba, frameDedupeKey, trimRect, type Rect } from "./fire-atlas/trim.ts"
+import { renderRigFrame, type RenderedRigFrame } from "./creature-rig/render.ts"
 import { buildCreatureAtlasJson, type AtlasClip, type CreatureAtlasJson, type PlacedFrame } from "./creature-rig/atlasJson.ts"
 import { atlasFrameName, clipProblems, expandClip, RIG_DIRECTIONS } from "./creature-rig/clips.ts"
-import { composeFrameSvg, declaredIds, extractSvgContent } from "./creature-rig/compose.ts"
+import { declaredIds, extractSvgContent } from "./creature-rig/compose.ts"
 import { CREATURE_RIGS, RIG_SUPERSAMPLE, type CreatureRigEntry } from "./creature-rig/creatures.ts"
-import { applyOutline, borderContact, flipHorizontal, outlineMask, parseHexColor } from "./creature-rig/outline.ts"
+import { borderContact, flipHorizontal } from "./creature-rig/outline.ts"
 import { SVG_TIMING_REFERENCE } from "./creature-rig/reference.ts"
 import { rootContact, viewForDirection } from "./creature-rig/skeleton.ts"
-import type { RigDirection, RigView } from "./creature-rig/types.ts"
+import type { RigDirection } from "./creature-rig/types.ts"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const PUBLIC_ASSETS = join(ROOT, "public/assets")
@@ -59,29 +60,6 @@ function loadDefs(entry: CreatureRigEntry): string {
     return defs
 }
 
-async function rasterize(svg: string, frameSize: number): Promise<Uint8Array> {
-    const { data, info } = await sharp(Buffer.from(svg))
-        .ensureAlpha()
-        .resize(frameSize, frameSize, { fit: "fill", kernel: "lanczos3" })
-        .raw()
-        .toBuffer({ resolveWithObject: true })
-    if (info.channels !== 4 || info.width !== frameSize || info.height !== frameSize) {
-        throw new Error(`Unexpected raster output ${info.width}x${info.height}x${info.channels}`)
-    }
-    return new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
-}
-
-/** One view of one pose, outlined, at the final frame size. */
-async function renderPose(entry: CreatureRigEntry, defs: string, poseName: string, view: RigView): Promise<Uint8Array> {
-    const { rig, skin } = entry
-    const pose = entry.poses[poseName]
-    const renderSize = rig.frameSize * RIG_SUPERSAMPLE
-    const full = await rasterize(composeFrameSvg(rig, skin, defs, pose, view, { renderSize, layers: "all" }), rig.frameSize)
-    const body = await rasterize(composeFrameSvg(rig, skin, defs, pose, view, { renderSize, layers: "body" }), rig.frameSize)
-    applyOutline(full, outlineMask(body, rig.frameSize, rig.frameSize, skin.outline.alphaThreshold), parseHexColor(skin.outline.color))
-    return full
-}
-
 async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatureAtlas> {
     const { rig, skin } = entry
     if (rig.frameSize !== SVG_SPRITESHEET_FRAME_SIZE) throw new Error(`${entry.name}: frames must be ${SVG_SPRITESHEET_FRAME_SIZE}px like the creature body`)
@@ -92,7 +70,7 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
     const defs = loadDefs(entry)
     const rendered: RenderedFrame[] = []
     const atlasClips: AtlasClip[] = []
-    const cache = new Map<string, Uint8Array>()
+    const cache = new Map<string, RenderedRigFrame>()
 
     for (const clip of skin.clips) {
         const expanded = expandClip(clip)
@@ -107,14 +85,15 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
                 }
 
                 const key = `${poseName}|${view}`
-                let pixels = cache.get(key)
-                if (!pixels) {
-                    pixels = await renderPose(entry, defs, poseName, view)
-                    cache.set(key, pixels)
+                let render = cache.get(key)
+                if (!render) {
+                    render = await renderRigFrame(rig, skin, defs, entry.poses[poseName], view, RIG_SUPERSAMPLE)
+                    cache.set(key, render)
                 }
-                if (mirrored) pixels = flipHorizontal(pixels, rig.frameSize, rig.frameSize)
-
                 const name = atlasFrameName(clip.action, direction as RigDirection, poseIndex)
+                if (render.cut) throw new Error(`${entry.name}: ${name} has art outside the 64x64 frame (it would be cut or lost)`)
+                const pixels = mirrored ? flipHorizontal(render.pixels, rig.frameSize, rig.frameSize) : render.pixels
+
                 if (borderContact(pixels, rig.frameSize, rig.frameSize)) throw new Error(`${entry.name}: ${name} touches the frame border (it would be cut)`)
                 rendered.push({ name, pixels })
             }

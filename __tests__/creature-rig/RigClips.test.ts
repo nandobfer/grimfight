@@ -83,12 +83,22 @@ describe("rig clips", () => {
 
     it("fails on missing actions, unknown poses, invalid holds and impacts outside attacks", () => {
         const clips = matchingClips().filter((entry) => entry.action !== "casting")
-        clips[0] = { ...clips[0], frames: [{ pose: "missing", hold: 0, impact: true }] }
+        clips[0] = { ...clips[0], frames: [{ pose: "missing", impact: true }] }
+        clips[1] = { ...clips[1], frames: [{ pose: "a", hold: 0 }] }
 
         const problems = clipProblems(clips, poses, SVG_TIMING_REFERENCE).join("\n")
         expect(problems).toMatch(/casting: expected one clip, found 0/)
         expect(problems).toMatch(/unknown pose "missing"/)
-        expect(problems).toMatch(/hold of "missing" must be a positive integer/)
+        expect(problems).toMatch(/hold of "a" must be a positive integer/)
         expect(problems).toMatch(/only attacks carry an impact pose/)
+    })
+
+    it("reports a non-finite hold without trying to expand it", () => {
+        for (const hold of [Number.POSITIVE_INFINITY, Number.NaN, 1.5]) {
+            const clips = matchingClips().map((entry) => (entry.action === "walking" ? { ...entry, frames: [{ pose: "a", hold }, ...entry.frames] } : entry))
+
+            expect(clipProblems(clips, poses, SVG_TIMING_REFERENCE).join()).toMatch(/walking: hold of "a" must be a positive integer/)
+            expect(() => expandClip(clips.find((entry) => entry.action === "walking")!)).toThrow(/positive integer/)
+        }
     })
 })

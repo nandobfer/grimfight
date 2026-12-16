@@ -6,14 +6,18 @@ import { creaturePreviewAnimations, creaturePreviewDirections, creaturePreviewTo
 import { getJsonAtlasClipFrameRate, type CreatureJsonAtlasAnimationName, type JsonAtlasData } from "../game/creature/visual/JsonAtlasAnimation"
 import { svgSpritesheetFrameRate } from "../game/creature/visual/SvgSpritesheetLayout"
 import {
+    alignedFrameNumber,
     compareCell,
     compareLayout,
     frameCounterLabel,
     isImpactFrame,
     legacyImpactFrame,
     overlayGeometry,
+    previewFrameRate,
     PREVIEW_CREATURE_ORIGIN,
+    selectAnimationFrame,
     spriteAnchor,
+    stepAnimationFrame,
     type PreviewCommand,
     type PreviewPlaybackController,
     type PreviewZoom,
@@ -102,7 +106,7 @@ class CreatureCompareScene extends Phaser.Scene {
                         this.anims.create({
                             key,
                             frames: this.anims.generateFrameNumbers(this.currentKey, { start, end: start + animation.usedFramesPerRow - 1 }),
-                            frameRate: svgSpritesheetFrameRate(animation.usedFramesPerRow),
+                            frameRate: previewFrameRate(animation.key, animation.usedFramesPerRow, svgSpritesheetFrameRate(animation.usedFramesPerRow)),
                             repeat: -1,
                         })
                     }
@@ -117,7 +121,7 @@ class CreatureCompareScene extends Phaser.Scene {
                         this.anims.create({
                             key,
                             frames: frames.map((frame) => ({ key: this.atlasKey, frame })),
-                            frameRate: getJsonAtlasClipFrameRate(data, atlasName, 12),
+                            frameRate: previewFrameRate(animation.key, frames.length, getJsonAtlasClipFrameRate(data, atlasName, 12)),
                             repeat: -1,
                         })
                     }
@@ -183,10 +187,11 @@ class CreatureCompareScene extends Phaser.Scene {
                     break
                 case "step":
                     entry.sprite.anims.pause()
-                    for (let count = 0; count < Math.abs(command.delta); count++) {
-                        if (command.delta > 0) entry.sprite.anims.nextFrame()
-                        else entry.sprite.anims.previousFrame()
-                    }
+                    stepAnimationFrame(entry.sprite.anims, command.delta)
+                    break
+                case "align":
+                    entry.sprite.anims.pause()
+                    selectAnimationFrame(entry.sprite.anims, alignedFrameNumber(command.to, entry.impactFrame))
                     break
                 case "overlays":
                     entry.overlay.setVisible(command.visible)

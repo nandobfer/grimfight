@@ -115,6 +115,49 @@ export function legacyImpactFrame(action: string): number | undefined {
     return action === "attacking1" || action === "attacking2" ? SVG_SPRITESHEET_IMPACT_FRAMES[action] : undefined
 }
 
+/**
+ * Frame rate of a compared animation. Attacks play in the game at `frames × attack speed`, so
+ * both visuals preview them at attack speed 1 (one attack per second): the pair stays in the same
+ * phase and both impacts show together. Loops keep their own rate (their loop lengths match).
+ */
+export function previewFrameRate(action: string, frameCount: number, loopFrameRate: number): number {
+    return action === "attacking1" || action === "attacking2" ? frameCount : loopFrameRate
+}
+
+/** The part of a Phaser `AnimationState` the preview drives. */
+export interface SteppableAnimation<F> {
+    readonly currentFrame: { index: number } | null
+    readonly currentAnim: { frames: readonly F[] } | null
+    setCurrentFrame(frame: F): unknown
+}
+
+/** Shows the 1-based `frameNumber` (clamped to the animation). Returns the frame shown. */
+export function selectAnimationFrame<F>(anims: SteppableAnimation<F>, frameNumber: number): number | undefined {
+    const frames = anims.currentAnim?.frames
+    if (!frames?.length) return undefined
+    const index = Math.min(frames.length, Math.max(1, Math.round(frameNumber))) - 1
+    anims.setCurrentFrame(frames[index])
+    return index + 1
+}
+
+/**
+ * Steps `delta` frames with wrap-around by selecting the target frame explicitly (Phaser's
+ * `previousFrame` on the first frame of a loop moves forward instead of to the last frame).
+ */
+export function stepAnimationFrame<F>(anims: SteppableAnimation<F>, delta: number): number | undefined {
+    const frames = anims.currentAnim?.frames
+    if (!frames?.length) return undefined
+    const current = (anims.currentFrame?.index ?? 1) - 1
+    return selectAnimationFrame(anims, stepFrameIndex(current, frames.length, delta) + 1)
+}
+
+export type PreviewAlignTarget = "start" | "impact"
+
+/** Frame a compared sprite shows when the pair is realigned: the first frame, or its impact frame. */
+export function alignedFrameNumber(target: PreviewAlignTarget, impactFrame: number | undefined): number {
+    return target === "impact" && impactFrame !== undefined ? impactFrame : 1
+}
+
 export function isImpactFrame(frameNumber: number, impactFrame: number | undefined): boolean {
     return impactFrame !== undefined && frameNumber === impactFrame
 }
@@ -123,7 +166,12 @@ export function frameCounterLabel(frameNumber: number, frameCount: number, impac
     return `${frameNumber}/${frameCount}${isImpactFrame(frameNumber, impactFrame) ? " impacto" : ""}`
 }
 
-export type PreviewCommand = { type: "play" } | { type: "pause" } | { type: "step"; delta: number } | { type: "overlays"; visible: boolean }
+export type PreviewCommand =
+    | { type: "play" }
+    | { type: "pause" }
+    | { type: "step"; delta: number }
+    | { type: "align"; to: PreviewAlignTarget }
+    | { type: "overlays"; visible: boolean }
 
 /** Playback state of the comparison, driven by the React controls and read by the Phaser scene. */
 export class PreviewPlaybackController {
@@ -150,6 +198,12 @@ export class PreviewPlaybackController {
     step(delta: number): void {
         this.setPlaying(false)
         this.emit({ type: "step", delta })
+    }
+
+    /** Puts every compared pair on the same frame (start or impact); aligning pauses too. */
+    align(to: PreviewAlignTarget): void {
+        this.setPlaying(false)
+        this.emit({ type: "align", to })
     }
 
     setOverlays(visible: boolean): void {

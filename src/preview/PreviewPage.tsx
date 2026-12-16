@@ -176,6 +176,10 @@ function CreatureComparePreview({ asset }: { asset: PreviewAsset }) {
         controller.step(delta)
         setPlaying(controller.playing)
     }
+    const align = (to: "start" | "impact") => {
+        controller.align(to)
+        setPlaying(controller.playing)
+    }
     const toggleOverlays = (visible: boolean) => {
         controller.setOverlays(visible)
         setOverlays(visible)
@@ -192,6 +196,12 @@ function CreatureComparePreview({ asset }: { asset: PreviewAsset }) {
                 </Button>
                 <Button size="small" variant="outlined" onClick={() => step(1)}>
                     Próximo quadro
+                </Button>
+                <Button size="small" variant="outlined" onClick={() => align("start")}>
+                    Alinhar no início
+                </Button>
+                <Button size="small" variant="outlined" onClick={() => align("impact")}>
+                    Ir ao impacto
                 </Button>
                 <ToggleButtonGroup size="small" exclusive value={zoom} onChange={(_, value: PreviewZoom | null) => value && setZoom(value)}>
                     {PREVIEW_ZOOM_LEVELS.map((level) => (

@@ -1,7 +1,7 @@
 {
   "label": "before",
   "url": "http://127.0.0.1:7155/",
-  "checkedAt": "2026-12-16T01:49:20.351Z",
+  "checkedAt": "2026-12-16T01:59:41.643Z",
   "game": {
     "before": {
       "texture": "dranho",
@@ -65,11 +65,45 @@
         }
       }
     },
+    "attacks": [
+      {
+        "variant": "attacking1",
+        "started": true,
+        "attackSpeed": 0.45,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 1117,
+          "frame": 5,
+          "frames": 8,
+          "key": "dranho-attacking1-up"
+        },
+        "lands": 1,
+        "durationMs": 2233,
+        "expectedMs": 2222,
+        "landedFraction": 0.5
+      },
+      {
+        "variant": "attacking2",
+        "started": true,
+        "attackSpeed": 0.45,
+        "configuredImpact": 4,
+        "landed": {
+          "ms": 1117,
+          "frame": 4,
+          "frames": 6,
+          "key": "dranho-attacking2-up"
+        },
+        "lands": 1,
+        "durationMs": 2233,
+        "expectedMs": 2222,
+        "landedFraction": 0.5
+      }
+    ],
     "combat": {
-      "steps": 252,
-      "gameSeconds": 4.2,
+      "steps": 830,
+      "gameSeconds": 13.8,
       "played": {
-        "dranho-walking-up": 96,
+        "dranho-walking-up": 674,
         "dranho-casting-up": 155,
         "dranho-idle-up": 1
       },
@@ -77,11 +111,11 @@
       "bodies": [
         "64x64@0,0"
       ],
-      "frame": 144,
+      "frame": 146,
       "ended": {
         "state": "fighting",
         "dranhoActive": true,
-        "dranhoHealth": 260,
+        "dranhoHealth": 218,
         "enemiesAlive": 1
       }
     }

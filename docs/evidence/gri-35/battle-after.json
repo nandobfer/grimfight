@@ -1,15 +1,21 @@
 {
   "label": "after",
   "url": "http://127.0.0.1:7155/",
-  "checkedAt": "2026-12-16T01:50:45.057Z",
+  "checkedAt": "2026-12-16T02:00:25.494Z",
   "preview": {
     "shots": [
       "preview-compare-1x.png",
       "preview-compare-2x.png",
       "preview-compare-4x.png",
-      "preview-compare-stepped.png"
+      "preview-compare-stepped.png",
+      "preview-compare-impact.png"
     ],
     "stepped": [
+      {
+        "frame": 3,
+        "total": 8,
+        "paused": true
+      },
       {
         "frame": 4,
         "total": 8,
@@ -64,13 +70,52 @@
         "frame": 6,
         "total": 8,
         "paused": true
-      },
-      {
-        "frame": 7,
-        "total": 8,
-        "paused": true
       }
     ],
+    "navigation": {
+      "aligned": {
+        "attacking1": {
+          "svg": 1,
+          "atlas": 1
+        },
+        "attacking2": {
+          "svg": 1,
+          "atlas": 1
+        },
+        "walking": {
+          "svg": 1,
+          "atlas": 1
+        }
+      },
+      "backFromFirst": {
+        "attacking1": {
+          "svg": 8,
+          "atlas": 8
+        },
+        "attacking2": {
+          "svg": 6,
+          "atlas": 6
+        },
+        "walking": {
+          "svg": 9,
+          "atlas": 9
+        }
+      },
+      "atImpact": {
+        "attacking1": {
+          "svg": 5,
+          "atlas": 5
+        },
+        "attacking2": {
+          "svg": 4,
+          "atlas": 4
+        },
+        "walking": {
+          "svg": 1,
+          "atlas": 1
+        }
+      }
+    },
     "animations": {
       "svg": 20,
       "atlas": 20
@@ -126,7 +171,7 @@
         "w": 1004,
         "h": 230
       },
-      "frame": "idle_down_1",
+      "frame": "idle_down_0",
       "size": {
         "w": 64,
         "h": 64
@@ -181,23 +226,58 @@
         }
       }
     },
-    "combat": {
-      "steps": 244,
-      "gameSeconds": 4.1,
-      "played": {
-        "dranho-walking-up": 88,
-        "dranho-casting-up": 156
+    "attacks": [
+      {
+        "variant": "attacking1",
+        "started": true,
+        "attackSpeed": 0.45,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 1117,
+          "frame": 5,
+          "frames": 8,
+          "key": "dranho-attacking1-up"
+        },
+        "lands": 1,
+        "durationMs": 2233,
+        "expectedMs": 2222,
+        "landedFraction": 0.5
       },
-      "channelTicks": 4,
+      {
+        "variant": "attacking2",
+        "started": true,
+        "attackSpeed": 0.45,
+        "configuredImpact": 4,
+        "landed": {
+          "ms": 1117,
+          "frame": 4,
+          "frames": 6,
+          "key": "dranho-attacking2-up"
+        },
+        "lands": 1,
+        "durationMs": 2233,
+        "expectedMs": 2222,
+        "landedFraction": 0.5
+      }
+    ],
+    "combat": {
+      "steps": 365,
+      "gameSeconds": 6.1,
+      "played": {
+        "dranho-walking-up": 325,
+        "dranho-idle-up": 1,
+        "dranho-casting-up": 39
+      },
+      "channelTicks": 1,
       "bodies": [
         "64x64@0,0"
       ],
-      "frame": "casting_up_0",
+      "frame": "idle_down_0",
       "ended": {
-        "state": "fighting",
+        "state": "idle",
         "dranhoActive": true,
         "dranhoHealth": 260,
-        "enemiesAlive": 2
+        "enemiesAlive": 3
       }
     }
   },

@@ -18,6 +18,8 @@ Owner decisions (15/12/2026):
 - The exporter fails on any of these problems:
   - clips whose timing differs from the current SVG (attack impact fraction, loop length);
   - a pose that moves the ground contact off the feet pivot;
+  - visible art outside the 64x64 frame: frames are rendered with a one-frame margin around
+    them, so a part posed entirely out of the frame is reported instead of silently lost;
   - a visible pixel touching the 64x64 frame border;
   - invalid packing.
 - `__tests__/creature-visual/DranhoAtlas.test.ts` checks the committed atlas:
@@ -39,15 +41,24 @@ cell, for idle, walking, attacking1, attacking2 and casting in up, left, down an
 
 - **Controls:**
   - 1x zoom (real scale: one canvas pixel per CSS pixel), 2x and 4x (nearest);
-  - play/pause and previous/next frame;
+  - play/pause and previous/next frame, chosen explicitly by circular index (back from the
+    first frame goes to the last);
+  - "Alinhar no início" puts every pair on frame 1, and "Ir ao impacto" puts both sides on
+    their impact frame. Attacks preview at attack speed 1 (frames per second = frame count, as
+    in the game) and loops keep their own rate, so each pair stays in the same phase while
+    playing;
   - guides: origin cross, feet line, 64x64 frame and trim rectangle;
   - a frame counter per sprite, flagged "impacto" on the impact frame.
 - **Captures:**
   - `preview-compare-1x.webp`, `preview-compare-2x.webp` and `preview-compare-4x.webp`;
-  - `preview-compare-stepped.webp`: paused, after stepping frame by frame.
+  - `preview-compare-stepped.webp`: paused, after stepping frame by frame;
+  - `preview-compare-impact.webp`: both sides of every attack on their impact frame.
 - `battle-check.mjs` checks the 20 + 20 compared animations (all frames present in their
-  textures). It also checks that stepping advances the paused animations (`battle-after.json` →
-  `preview.stepped`).
+  textures). It also checks, in Phaser, that stepping advances the paused animations
+  (`battle-after.json` → `preview.stepped`) and the pair navigation (`preview.navigation`):
+  - after realigning, both sides of attacking1, attacking2 and walking are on 1;
+  - going back from 1 wraps to the last frame on both sides (8/8, 6/6, 9/9);
+  - "Ir ao impacto" shows attacking1 on 5/5 and attacking2 on 4/4.
 
 ## 3. Battle: movement, attacks and channel
 
@@ -72,16 +83,24 @@ advanced with `Game.headlessStep`.
 | attacking2 impact | frame 4 of 6 → 0.5 of the attack | frame 4 of 6 → 0.5 |
 | Played in combat | `dranho-walking-up`, `dranho-casting-up` | `dranho-walking-up`, `dranho-casting-up` |
 | Channel damage ticks | 4 | 4 |
+| Controlled attacking1 (attack speed 0.45) | 2233 ms; landAttack once, on frame 5/8 at 1117 ms (0.5) | 2233 ms; landAttack once, on frame 5/8 at 1117 ms (0.5) |
+| Controlled attacking2 (attack speed 0.45) | 2233 ms; landAttack once, on frame 4/6 at 1117 ms (0.5) | 2233 ms; landAttack once, on frame 4/6 at 1117 ms (0.5) |
 
 The attack animation duration is `frames / (frames × attack speed)`: it does not depend on the
 frame count, so the attack cadence is unchanged and the impact lands at the same fraction.
 
 Dranho never plays `attacking1`/`attacking2` in combat: his passive only walks and channels, and
-`landAttack` does nothing. His attacks are therefore checked by:
+`landAttack` does nothing. That is why the script adds a controlled attack scenario, before the
+fight and with the passive untouched:
 
-- the impact metadata above, read from the live creature (`getAttackAnimationImpactFrame`);
-- the unit tests;
-- the `/preview` frame stepping.
+- it picks each variant and observes `landAttack` on that Dranho instance;
+- it plays the attack through the game's own path (`startAttack` → `onAnimationFrame` →
+  impact callback), at his real attack speed, stepping the game 1/60 s at a time;
+- it fails unless the callback fires exactly once, on the configured frame, during that attack's
+  animation, and the attack lasts `1000 / attack speed` ms (within two steps).
+
+Before and after give the same duration, impact frame and impact moment
+(`battle-*.json` → `game.attacks`).
 
 Combat captures: `game-before-combat.webp` and `game-after-combat.webp`. Raw data:
 `battle-before.json` and `battle-after.json`.

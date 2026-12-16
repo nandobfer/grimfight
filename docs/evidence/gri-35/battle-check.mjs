@@ -97,6 +97,33 @@ if (PREVIEW) {
     }
     shots.push("preview-compare-stepped.png")
 
+    // Pair navigation in real Phaser: realign, step back from the first frame, jump to the impact.
+    const pairFrames = () =>
+        page.evaluate(() => {
+            const scene = window.__gri35Game.scene.getScenes(true)[0]
+            const sprites = scene.children.list.filter((object) => object.type === "Sprite")
+            const frameOf = (kind, action) => sprites.find((sprite) => sprite.texture.key.includes(kind) && sprite.anims.currentAnim?.key.endsWith(`-${action}-down`))?.anims.currentFrame?.index
+            return Object.fromEntries(["attacking1", "attacking2", "walking"].map((action) => [action, { svg: frameOf("svg", action), atlas: frameOf("atlas", action) }]))
+        })
+    await page.getByRole("button", { name: "Alinhar no início" }).click()
+    await sleep(150)
+    const aligned = await pairFrames()
+    await page.getByRole("button", { name: "Quadro anterior" }).click()
+    await sleep(150)
+    const backFromFirst = await pairFrames()
+    await page.getByRole("button", { name: "Ir ao impacto" }).click()
+    await sleep(150)
+    const atImpact = await pairFrames()
+    await page.locator("canvas").first().screenshot({ path: join(OUT, "preview-compare-impact.png"), timeout: 120000 })
+    shots.push("preview-compare-impact.png")
+    const navigation = { aligned, backFromFirst, atImpact }
+    for (const action of ["attacking1", "attacking2", "walking"]) {
+        if (aligned[action].svg !== 1 || aligned[action].atlas !== 1) problems.push(`preview: ${action} not realigned on frame 1 (${JSON.stringify(aligned[action])})`)
+        if (backFromFirst[action].svg === 2 || backFromFirst[action].atlas === 2) problems.push(`preview: ${action} stepped forward when going back from frame 1`)
+    }
+    if (backFromFirst.attacking1.svg !== 8 || backFromFirst.attacking1.atlas !== 8) problems.push(`preview: attacking1 back from 1/8 did not wrap to 8/8 (${JSON.stringify(backFromFirst.attacking1)})`)
+    if (atImpact.attacking1.svg !== 5 || atImpact.attacking1.atlas !== 5 || atImpact.attacking2.svg !== 4 || atImpact.attacking2.atlas !== 4) problems.push(`preview: impacts not shown together (${JSON.stringify(atImpact)})`)
+
     const animations = await page.evaluate(() => {
         const game = window.__gri35Game
         const scene = game.scene.getScenes(true)[0]
@@ -120,7 +147,7 @@ if (PREVIEW) {
     const steppedFrames = stepped.map((state) => state.frame)
     if (new Set(steppedFrames).size < 2 || stepped.some((state) => !state.paused)) problems.push(`preview: frame stepping did not advance a paused animation (${JSON.stringify(stepped)})`)
 
-    evidence.preview = { shots, stepped, animations: { svg: svgAnimations.length, atlas: atlasAnimations.length }, sample: animations.slice(0, 4) }
+    evidence.preview = { shots, stepped, navigation, animations: { svg: svgAnimations.length, atlas: atlasAnimations.length }, sample: animations.slice(0, 4) }
     await page.close()
 }
 
@@ -174,6 +201,77 @@ if (PREVIEW) {
     if (!before) problems.push("game: Dranho was not spawned on the board")
     log("before combat", JSON.stringify(before))
 
+    // Controlled attack scenario: Dranho's passive never attacks, so both clips are played here
+    // through the game's own attack path (Creature.startAttack -> onAnimationFrame -> landAttack),
+    // at his real attack speed, with the game advanced step by step. The passive is untouched;
+    // only the attack variant is chosen and landAttack is observed on this instance.
+    const attacks = await page.evaluate(() => {
+        const game = window.__gri35Game
+        const scene = game.scene.getScene("Game")
+        const dranho = scene.playerTeam.getChildren().find((creature) => creature.name === "dranho")
+        const enemy = scene.enemyTeam.getChildren().find((creature) => creature.active)
+        if (!dranho || !enemy) return { error: "no Dranho or enemy" }
+        const original = { getAttackingAnimation: dranho.getAttackingAnimation, landAttack: dranho.landAttack, target: dranho.target }
+        const delta = 1000 / 60
+        const results = []
+        game.loop.sleep()
+        let time = performance.now()
+        try {
+            for (const variant of ["attacking1", "attacking2"]) {
+                let elapsed = 0
+                let landed = null
+                let lands = 0
+                dranho.getAttackingAnimation = () => variant
+                dranho.landAttack = function () {
+                    lands += 1
+                    landed ??= { ms: Math.round(elapsed), frame: this.anims.currentFrame?.index, frames: this.anims.getTotalFrames(), key: this.anims.currentAnim?.key }
+                }
+                dranho.target = enemy
+                dranho.attacking = false
+                dranho.startAttack()
+                const started = dranho.attacking
+                while (dranho.attacking && elapsed < 10000) {
+                    time += delta
+                    elapsed += delta
+                    game.headlessStep(time, delta)
+                }
+                const attackSpeed = dranho.getAttackingSpeed()
+                const configuredImpact = dranho.getAttackAnimationImpactFrame(variant)
+                const expectedMs = 1000 / attackSpeed
+                results.push({
+                    variant,
+                    started,
+                    attackSpeed: Math.round(attackSpeed * 1000) / 1000,
+                    configuredImpact,
+                    landed,
+                    lands,
+                    durationMs: Math.round(elapsed),
+                    expectedMs: Math.round(expectedMs),
+                    landedFraction: landed ? Math.round((landed.ms / elapsed) * 1000) / 1000 : null,
+                })
+            }
+        } finally {
+            game.loop.wake()
+            dranho.getAttackingAnimation = original.getAttackingAnimation
+            dranho.landAttack = original.landAttack
+            dranho.target = original.target
+            dranho.attacking = false
+            dranho.idle?.()
+        }
+        return results
+    })
+    log("attacks", JSON.stringify(attacks))
+    const tick = 1000 / 60
+    for (const attack of Array.isArray(attacks) ? attacks : []) {
+        if (!attack.started || !attack.landed || attack.lands !== 1) problems.push(`attack ${attack.variant}: the impact callback did not fire exactly once (${JSON.stringify(attack)})`)
+        else {
+            if (attack.landed.frame !== attack.configuredImpact) problems.push(`attack ${attack.variant}: callback fired on frame ${attack.landed.frame}, configured ${attack.configuredImpact}`)
+            if (!attack.landed.key?.startsWith(`dranho-${attack.variant}-`)) problems.push(`attack ${attack.variant}: callback fired during ${attack.landed.key}`)
+            if (Math.abs(attack.durationMs - attack.expectedMs) > 2 * tick) problems.push(`attack ${attack.variant}: lasted ${attack.durationMs} ms, expected ${attack.expectedMs} ms`)
+        }
+    }
+    if (!Array.isArray(attacks)) problems.push(`attacks: ${attacks.error}`)
+
     await page.keyboard.press("Space")
     await page.waitForFunction(() => window.__gri35Game.scene.getScene("Game").state === "fighting", null, { timeout: 60000 })
 
@@ -223,7 +321,7 @@ if (PREVIEW) {
     if (combat.channelTicks === 0) problems.push("game: the channel dealt no damage")
     if (combat.bodies.length !== 1) problems.push(`game: the body changed during combat ${JSON.stringify(combat.bodies)}`)
 
-    evidence.game = { before, combat }
+    evidence.game = { before, attacks, combat }
     await page.close()
 }
 

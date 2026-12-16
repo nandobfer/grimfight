@@ -68,13 +68,17 @@ These rules are set for reading the creature at the real 64x64 scale of the game
    `SvgSpritesheetLayout.ts`, read through `scripts/creature-rig/reference.ts`:
    - one clip per action;
    - exactly one impact in each attack, landing at the same fraction of the animation;
-   - loop length (idle, walking, casting) within one tick of the current one.
+   - loop length (idle, walking, casting) within one tick of the current one;
+   - every `hold` a finite positive integer (an invalid hold is reported and never expanded).
 2. For every clip, direction and distinct pose:
    - it checks that the root stays on the feet pivot;
-   - it composes the frame SVG (`<use>` of each part with its bone matrix);
-   - it rasterizes it at 4x and reduces it to 64x64;
+   - it composes the frame SVG (`<use>` of each part with its bone matrix), with a one-frame
+     margin on every side (`scripts/creature-rig/render.ts`);
+   - it rasterizes it at 4x and reduces it to frame pixels;
    - it renders the `body` layer separately and paints the 1 px contour around it;
-   - it mirrors `left` into `right`;
+   - it fails if any visible pixel lies outside the 64x64 frame: art posed out of the frame,
+     even entirely, is reported instead of lost;
+   - it crops the 64x64 frame and mirrors `left` into `right`;
    - it fails if a visible pixel touches the frame border (a cut drawing).
 3. It trims transparent borders, merges identical frames and packs one page. The trim and pack
    helpers are shared with the fire atlases in `scripts/fire-atlas/`.

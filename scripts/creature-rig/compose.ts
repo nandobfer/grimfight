@@ -27,9 +27,14 @@ export function formatMatrix(matrix: Matrix): string {
 export type ComposeLayers = "all" | "body"
 
 export interface ComposeOptions {
-    /** Rendered pixel size (the viewBox stays the rig frame size): supersampling factor × frame size. */
+    /** Rendered pixel size of the whole canvas (frame plus margins): supersampling factor × canvas size. */
     renderSize: number
     layers: ComposeLayers
+    /**
+     * Frame-pixel margin drawn around the frame on every side (default 0). Rendering with a margin
+     * keeps art placed outside the frame visible, so the exporter can reject it instead of losing it.
+     */
+    margin?: number
 }
 
 function partById(skin: SkinDef): Map<string, PartDef> {
@@ -70,9 +75,10 @@ export function composeFrameSvg(rig: RigDef, skin: SkinDef, defs: string, pose: 
         uses.push(`<use href="#${id}" xlink:href="#${id}" transform="${transform}"${alpha}/>`)
     }
 
-    const size = rig.frameSize
+    const margin = options.margin ?? 0
+    const size = rig.frameSize + margin * 2
     return [
-        `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${options.renderSize}" height="${options.renderSize}" viewBox="0 0 ${size} ${size}">`,
+        `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${options.renderSize}" height="${options.renderSize}" viewBox="${-margin} ${-margin} ${size} ${size}">`,
         `<defs>${defs}</defs>`,
         ...uses,
         `</svg>`,
