@@ -60,6 +60,66 @@ function hitsDuring(creature: Creature, action: (typeof attacks)[number], frameC
     return hits
 }
 
+/**
+ * Arcade body double with the placement rule of Phaser's `Body.updateFromGameObject`: the body sits at
+ * `x + scaleX · (offset.x − displayOriginX)`, rotation ignored. The arrow keeps it for its flight.
+ */
+function installArcadeBody(arrow: Arrow) {
+    const body = {
+        offset: { x: 0, y: 0 },
+        velocity: { x: 0, y: 0 },
+        setOffset(x: number, y: number) {
+            body.offset = { x, y }
+            return body
+        },
+    }
+    // The arrow texture (particles/arrow.webp, 640x320) with the Arrow origin (0, 0.5).
+    Object.assign(arrow, { body, displayOriginX: 0, displayOriginY: 160 })
+}
+
+/** Radius of the arrow's hit circle (`Projectile` calls `setCircle(2)` in texture pixels). */
+const ARROW_HIT_RADIUS = 2
+
+/** Body position for the arrow drawn at (x, y); without `offset`, the one its launch from (x, y) gives it. */
+function bodyAt(arrow: Arrow, x: number, y: number, offset = { x: 0, y: 0 }) {
+    return { x: x + arrow.scaleX * (offset.x - arrow.displayOriginX), y: y + arrow.scaleY * (offset.y - arrow.displayOriginY) }
+}
+
+function arrowBody(arrow: Arrow) {
+    const corner = bodyAt(arrow, arrow.x, arrow.y, arrow.body.offset)
+    const center = { x: corner.x + ARROW_HIT_RADIUS * arrow.scaleX, y: corner.y + ARROW_HIT_RADIUS * arrow.scaleY }
+    return { start: corner, center, direction: { x: Math.cos(arrow.rotation), y: Math.sin(arrow.rotation) } }
+}
+
+/** Distance along a straight flight at which it comes within `radius` of a creature, if it ever does. */
+function reach(start: { x: number; y: number }, direction: { x: number; y: number }, enemy: Creature, radius: number): number | undefined {
+    const along = (enemy.x - start.x) * direction.x + (enemy.y - start.y) * direction.y
+    if (along < 0) return undefined
+    const across = Math.hypot(start.x + direction.x * along - enemy.x, start.y + direction.y * along - enemy.y)
+    return across <= radius ? along : undefined
+}
+
+/** Vania at (100, 200) lands one attack on the target, through the real `landAttack` and `Arrow.fire`. */
+function shoot(scene: { state: string }, vania: Vania, target: Creature, attack: (typeof attacks)[number], direction: (typeof directions)[number]): Arrow {
+    scene.state = "fighting"
+    vania.setPosition(100, 200)
+    Object.assign(vania, { target, active: true, anims: { ...vania.anims, currentAnim: { key: creatureAnimationKey("vania", attack, direction) } } })
+    let fired: Arrow | undefined
+    const fire = Arrow.prototype.fire
+    const spy = vi.spyOn(Arrow.prototype, "fire").mockImplementation(function (this: Arrow, ...args: Parameters<Arrow["fire"]>) {
+        installArcadeBody(this)
+        fired = this
+        return fire.apply(this, args)
+    })
+    try {
+        vania.landAttack()
+    } finally {
+        spy.mockRestore()
+    }
+    if (!fired) throw new Error("landAttack fired no arrow")
+    return fired
+}
+
 const registered = CreatureVisualRegistry.get("vania")!
 
 afterEach(() => {
@@ -116,30 +176,55 @@ describe("Vania on her rig atlas (GRI-58)", () => {
         expect(calls).toEqual([])
     })
 
-    it("fires the bolt (and the Silver Bolt light) from the crossbow drawn on the impact frame", () => {
+    it("draws the bolt (and the Silver Bolt light) at the crossbow on the impact frame, with the body on the old line", () => {
         const { scene } = createCreatureScene()
         const vania = CharacterRegistry.create("vania", scene, "vania-muzzle") as Vania
         const target = CharacterRegistry.create("vania", scene, "vania-target")
-        vania.setPosition(100, 200)
-        Object.assign(vania, { target, active: true })
-        const launches: { x: number; y: number }[] = []
-        vi.spyOn(Arrow.prototype, "fire").mockImplementation(function (this: Arrow, _target, startX, startY) {
-            launches.push({ x: startX!, y: startY! })
-            return this
-        })
+        target.setPosition(300, 260)
         const silver = vi.spyOn(vania, "makeSilverBolt").mockImplementation(() => undefined)
 
         for (const attack of attacks) {
             for (const direction of directions) {
-                Object.assign(vania, { anims: { ...vania.anims, currentAnim: { key: creatureAnimationKey("vania", attack, direction) } } })
-                const expected = { x: 100 + VANIA_ATLAS_MUZZLE[attack][direction].x * vania.scaleX, y: 200 + VANIA_ATLAS_MUZZLE[attack][direction].y * vania.scaleY }
-                vania.landAttack()
-                expect(launches.at(-1), `${attack} ${direction}`).toEqual(expected)
+                const offset = VANIA_ATLAS_MUZZLE[attack][direction]
+                const arrow = shoot(scene, vania, target, attack, direction)
+                // Drawn at the crossbow...
+                expect({ x: arrow.x, y: arrow.y }, `${attack} ${direction}`).toEqual({ x: 100 + offset.x * vania.scaleX, y: 200 + offset.y * vania.scaleY })
+                // ...while the body sits where an arrow launched from her origin has it.
+                expect(arrowBody(arrow).start, `${attack} ${direction}`).toEqual(bodyAt(arrow, 100, 200))
             }
         }
         // Every third shot is the Silver Bolt, lit from the same crossbow point.
         expect(silver).toHaveBeenCalled()
-        for (const [, from] of silver.mock.calls) expect(launches).toContainEqual(from)
+        for (const [, from] of silver.mock.calls) expect(from).not.toEqual({ x: 100, y: 200 })
+    })
+
+    it.each(["atlas", "legacy"] as const)("with the %s visual, an enemy crossing only the drawn line never takes the arrow from the target", (visual) => {
+        if (visual === "legacy") CreatureVisualRegistry.register("vania", migratedCreatureVisual("vania", new Set(["vania"])))
+        const { scene } = createCreatureScene()
+        const vania = CharacterRegistry.create("vania", scene, `vania-${visual}-crossing`) as Vania
+        const target = CharacterRegistry.create("vania", scene, `vania-${visual}-target`)
+        const blocker = CharacterRegistry.create("vania", scene, `vania-${visual}-blocker`)
+        const drawnY = 200 + VANIA_ATLAS_MUZZLE.attacking1.right.y
+        const radii = new Map<Creature, number>([
+            [target, 32],
+            [blocker, 16],
+        ])
+        target.setPosition(300, 200)
+        // The blocker's lower edge reaches just past the line the atlas draws the arrow on, and stops
+        // well short of the line the arrow's body flies on.
+        blocker.setPosition(200, drawnY - radii.get(blocker)! + 2)
+
+        const arrow = shoot(scene, vania, target, "attacking1", "right")
+        const body = arrowBody(arrow)
+        const firstHit = [blocker, target]
+            .map((enemy) => ({ enemy, along: reach(body.center, body.direction, enemy, radii.get(enemy)!) }))
+            .filter((hit) => hit.along !== undefined)
+            .sort((left, right) => left.along! - right.along!)[0]?.enemy
+
+        expect(firstHit).toBe(target)
+        expect(body.start).toEqual(bodyAt(arrow, 100, 200))
+        if (visual === "atlas") expect(reach({ x: arrow.x, y: arrow.y }, body.direction, blocker, radii.get(blocker)!), "the drawn arrow does cross the blocker").toBeDefined()
+        else expect({ x: arrow.x, y: arrow.y }).toEqual({ x: 100, y: 200 })
     })
 
     it("repeated Vanias reuse the shared animations and texture", () => {

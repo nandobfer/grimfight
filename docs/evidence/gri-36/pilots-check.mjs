@@ -606,6 +606,11 @@ async function battleChecks() {
     }
     await page.close()
     const legacyBolts = CHECK_FEATURED ? await legacyBoltChecks() : undefined
+    if (bolts && legacyBolts) {
+        if (bolts.bodyFromOrigin.length !== 1 || JSON.stringify(bolts.bodyFromOrigin) !== JSON.stringify(legacyBolts.bodyFromOrigin)) {
+            problems.push(`Silver Bolt: hit body differs between visuals or shots (atlas ${bolts.bodyFromOrigin.join(" ")}, legacy ${legacyBolts.bodyFromOrigin.join(" ")})`)
+        }
+    }
     return { units, resources, resourcesAfterRepeats, attacks, bolts, legacyBolts, shotCapture, combat }
 }
 
@@ -651,13 +656,18 @@ async function watchBolts(featured) {
                 return land.apply(this, args)
             } finally {
                 current = undefined
-                entry.arrows = entry.arrows.map((arrow) => ({
+                entry.arrows = entry.arrows.map((arrow) => {
+                    // Where Phaser places the hit body for the current transform (read only).
+                    arrow.body?.updateFromGameObject()
+                    return {
                     x: arrow.x,
                     y: arrow.y,
+                    bodyFromOrigin: arrow.body ? { x: Math.round((arrow.body.center.x - this.x) * 100) / 100, y: Math.round((arrow.body.center.y - this.y) * 100) / 100 } : null,
                     texture: arrow.texture.key,
                     silver: arrow.pipeline?.name === "Light2D",
                     light: arrow.light ? { x: arrow.light.x, y: arrow.light.y } : null,
-                }))
+                    }
+                })
                 record.shots.push(entry)
             }
         }
@@ -727,6 +737,9 @@ async function readBolts(page, visual) {
         litSilverBolts: silver.filter((shot) => shot.arrows[0].light).length,
         onImpactFrame: shots.filter((shot) => shot.frame === shot.impactFrame).length,
         launchedFromCrossbow: shots.filter((shot) => shot.expected && shot.arrows[0] && Math.abs(shot.arrows[0].x - shot.expected.x) < 0.01 && Math.abs(shot.arrows[0].y - shot.expected.y) < 0.01).length,
+        // The hit body must sit at the same place relative to her origin in every shot and with both
+        // visuals: only the drawing leaves the crossbow.
+        bodyFromOrigin: [...new Set(shots.map((shot) => JSON.stringify(shot.arrows[0]?.bodyFromOrigin)))],
         launchOffsets: [...new Set(shots.map((shot) => `${shot.animation.split("-").slice(1).join("-")}: ${Math.round(shot.arrows[0]?.x - shot.at.x)},${Math.round(shot.arrows[0]?.y - shot.at.y)}`))].sort(),
         atlas: result.atlas,
         animations: [...new Set(shots.map((shot) => shot.animation.replace(/-(up|down|left|right)$/, "")))].sort(),

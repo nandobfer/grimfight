@@ -73,8 +73,10 @@ export class Vania extends Character {
 
         this.attacksCount += 1
 
+        const arrow = new Arrow(this.scene, this.x, this.y, this)
+        // Only the drawing (arrow and Silver Bolt light) leaves the crossbow: the arrow's body flies
+        // from her origin, as with the LPC sheet, so the visual never changes who the arrow hits.
         const muzzle = this.muzzle()
-        const arrow = new Arrow(this.scene, muzzle.x, muzzle.y, this)
 
         if (this.attacksCount === 3) {
             this.attacksCount = 0
@@ -82,7 +84,8 @@ export class Vania extends Character {
             this.makeSilverBolt(arrow, muzzle)
         }
 
-        arrow.fire(this.target, muzzle.x, muzzle.y)
+        arrow.fire(this.target)
+        arrow.displaceVisual(muzzle.x - this.x, muzzle.y - this.y)
     }
 
     makeSilverBolt(arrow: Arrow, from: { x: number; y: number } = this) {

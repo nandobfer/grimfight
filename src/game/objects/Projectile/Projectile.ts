@@ -149,6 +149,19 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         return this
     }
 
+    /**
+     * Draws the projectile `(dx, dy)` world pixels away from its physics body, for the rest of the
+     * flight. Presentation only: the Arcade body keeps the position, trajectory and overlaps it had,
+     * because the body offset takes back the shift (Arcade places the body at
+     * `x + scaleX · (offset.x − displayOriginX)`, without rotation). Call it after launching.
+     */
+    displaceVisual(dx: number, dy: number): this {
+        if (this.lifecycle.disposed || !this.body || (dx === 0 && dy === 0)) return this
+        this.setPosition(this.x + dx, this.y + dy)
+        this.body.setOffset(this.body.offset.x - dx / this.scaleX, this.body.offset.y - dy / this.scaleY)
+        return this
+    }
+
     /** Longest straight line inside the visible arena. */
     protected maxFlightDistance(): number {
         const camera = this.scene?.cameras?.main
