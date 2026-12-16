@@ -14,6 +14,7 @@ import { clipProblems } from "../../scripts/creature-rig/clips"
 import { LPC_SHOOT_ATTACK_ROWS, LPC_SPRITESHEET_SHOOT_ANIMATION, lpcSpritesheetAnimation } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { legacyAttackPlayedFrames } from "../../src/game/creature/visual/LegacyAttackSheets"
 
 // GRI-35/GRI-36/GRI-47: every rigged creature (Dranho, Iago, Zombie, Mordred) against its committed PNG + JSON
 // and the timing of the legacy visual it replaced (SVG or LPC).
@@ -61,7 +62,7 @@ const inventory = JSON.parse(readFileSync(join(root, "docs/evidence/gri-36/inven
 }
 
 it("exports the pilots of the rig pipeline (a light caster, a melee fighter and a monster) and the migrated characters", () => {
-    expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "mordred"]))
+    expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "mordred", "megumin"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.kind))).toEqual(new Set(["character", "monster"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.legacy.layout))).toEqual(new Set(["svg", "lpc"]))
 })
@@ -209,7 +210,7 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         expect(atlasBytes).toBeLessThan(legacyBytes)
 
         const row = inventory.creatures.find((creature) => creature.creature === entry.name)!
-        expect(row.before).toMatchObject({ rgbaBytes: legacyBytes, layout: entry.legacy.layout, visual: entry.legacy.path })
+        expect(row.before).toMatchObject({ rgbaBytes: legacyBytes, layout: entry.legacy.layout, visual: entry.legacy.path, frames: page.playedFrames + (entry.legacyAttack ? legacyAttackPlayedFrames(entry.legacyAttack) : 0) })
         expect(row.after.rgbaBytes).toBe(atlasBytes)
     })
 

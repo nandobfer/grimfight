@@ -67,6 +67,7 @@ function assetPreviewManifestCreatures() {
     const plugin = assetPreviewManifest()
     return JSON.parse(plugin.load(plugin.resolveId("virtual:asset-preview-manifest")!)!.replace(/^export default /, "")).creatures
 }
+import { LPC_SPELLCASTER_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout"
 import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset } from "../../src/preview/previewSources"
 import type { PreviewAsset } from "../../src/preview/previewAssets"
 import { parsePreviewRoute } from "../../src/preview/previewRoute"
@@ -285,6 +286,31 @@ describe("preview manifest creature grouping", () => {
         const canvas = previewViewportSize(grid, visible)
         expect(grid.width - visible.width + canvas.width).toBe(grid.width)
         expect(grid.height - visible.height + canvas.height).toBe(grid.height)
+    })
+
+    it("groups the committed Megumin atlas by creature and compares her spellcast attack", () => {
+        const directory = join(process.cwd(), "public/assets/spritesheets/characters")
+        const data = JSON.parse(readFileSync(join(directory, "megumin-rig.json"), "utf8"))
+        expect(groupCreatureFiles(["megumin.png", "megumin-rig.png", "megumin-rig.json"], (file: string) => (file === "megumin-rig.json" ? data : undefined))).toEqual([
+            {
+                name: "megumin",
+                atlas: { texture: "megumin-rig.png", json: "megumin-rig.json" },
+                legacy: { path: "spritesheets/characters/megumin.png", layout: "lpc", attacks: LPC_SPELLCASTER_ATTACK_ROWS },
+            },
+        ])
+        const legacy = atlasLegacyVisual(data)!
+        expect(legacy).toEqual({ path: "spritesheets/characters/megumin.png", layout: "lpc", attacks: LPC_SPELLCASTER_ATTACK_ROWS })
+        for (const action of ["attacking1", "attacking2"] as const) {
+            const row = LPC_SPELLCASTER_ATTACK_ROWS[action]
+            for (let column = 0; column < 4; column++) {
+                expect(legacyAnimationFrames(legacy.layout, action, column, legacy.attacks)).toMatchObject({
+                    start: row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
+                    frameCount: row.usedFramesPerRow,
+                    frameRate: lpcSpritesheetFrameRate(row.usedFramesPerRow),
+                    impactFrame: row.impactFrame,
+                })
+            }
+        }
     })
 
     it("pairs an SVG with a rig atlas only when both PNG and JSON exist and the JSON is an atlas", () => {

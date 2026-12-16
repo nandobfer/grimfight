@@ -20,6 +20,7 @@ import {
     svgSpritesheetImpactFraction,
 } from "../../src/game/creature/visual/SvgSpritesheetLayout.ts"
 import { legacyAttackImpactFraction, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
+import { LPC_SPELLCASTER_ATTACK_ROWS, LPC_SPELLCASTER_CASTING, lpcRowCycleSeconds } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
 import type { ClipTimingReference } from "./clips.ts"
 
 /** Layout of the visual a rig atlas replaces. */
@@ -113,4 +114,14 @@ export function legacyPage(layout: LegacyLayout, measured?: { width: number; hei
         height: measured.height,
         playedFrames: attackSheet ? played(LPC_SPRITESHEET_ANIMATIONS) : (loops + attackRows.reduce((sum, frames) => sum + frames, 0)) * 4,
     }
+}
+
+/**
+ * Megumin (GRI-50): both atlas attacks land where her single LPC spellcast attack lands, and the
+ * casting loop keeps the cycle of the shoot row of her sheet (her class never plays it, but the
+ * atlas loop mirrors the length it always had).
+ */
+export const LPC_SPELLCASTER_TIMING_REFERENCE: ClipTimingReference = {
+    ...lpcTimingReference(LPC_SPELLCASTER_ATTACK_ROWS),
+    cycles: { ...lpcTimingReference().cycles, casting: lpcRowCycleSeconds(LPC_SPELLCASTER_CASTING) },
 }
