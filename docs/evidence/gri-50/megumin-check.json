@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7159/",
-  "checkedAt": "2026-12-16T19:07:18.174Z",
+  "checkedAt": "2026-12-16T19:11:51.155Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -14,13 +14,13 @@
         "spritesheet"
       ],
       "samples": [
-        1312.5,
-        1398,
-        1178.2,
-        938.5,
-        765.8,
-        1197.1,
-        225.2
+        1486.1,
+        1107.9,
+        1186,
+        784.3,
+        485.4,
+        1095.6,
+        204.7
       ],
       "notReady": 0,
       "page": {
@@ -28,7 +28,7 @@
         "height": 3456
       },
       "textureFrames": 702,
-      "medianMs": 1178.2,
+      "medianMs": 1095.6,
       "rgbaBytes": 11501568
     },
     {
@@ -38,13 +38,13 @@
         "json"
       ],
       "samples": [
-        285.7,
-        1274.5,
-        793.8,
-        889.7,
-        607.1,
-        1587.2,
-        1036.9
+        513.8,
+        820.3,
+        965.1,
+        729.4,
+        893.5,
+        701,
+        779.2
       ],
       "notReady": 0,
       "page": {
@@ -52,13 +52,13 @@
         "height": 236
       },
       "textureFrames": 120,
-      "medianMs": 889.7,
+      "medianMs": 779.2,
       "rgbaBytes": 1110144
     }
   ],
   "fight": {
     "requested": true,
-    "steps": 866,
+    "steps": 1145,
     "endState": "idle",
     "beforeSecondCopy": {
       "textures": 1,
@@ -86,8 +86,8 @@
         "64x64"
       ],
       "depth": {
-        "samples": 1732,
-        "gridRow": 1732,
+        "samples": 2290,
+        "gridRow": 2290,
         "mismatches": []
       }
     },
@@ -193,29 +193,7 @@
       },
       {
         "mage": "gri50-megumin-1",
-        "step": 724,
-        "key": "megumin-attacking1-left",
-        "frame": 11,
-        "frames": 12,
-        "configuredImpact": 11,
-        "msSinceAttackStart": 1650,
-        "attackMs": 2000,
-        "expectedMs": 1667
-      },
-      {
-        "mage": "gri50-megumin-0",
-        "step": 725,
-        "key": "megumin-attacking1-left",
-        "frame": 11,
-        "frames": 12,
-        "configuredImpact": 11,
-        "msSinceAttackStart": 1650,
-        "attackMs": 2000,
-        "expectedMs": 1667
-      },
-      {
-        "mage": "gri50-megumin-1",
-        "step": 844,
+        "step": 653,
         "key": "megumin-attacking2-left",
         "frame": 11,
         "frames": 12,
@@ -226,7 +204,84 @@
       },
       {
         "mage": "gri50-megumin-0",
-        "step": 845,
+        "step": 773,
+        "key": "megumin-attacking1-left",
+        "frame": 11,
+        "frames": 12,
+        "configuredImpact": 11,
+        "msSinceAttackStart": 1650,
+        "attackMs": 2000,
+        "expectedMs": 1667
+      },
+      {
+        "mage": "gri50-megumin-1",
+        "step": 773,
+        "key": "megumin-attacking1-left",
+        "frame": 11,
+        "frames": 12,
+        "configuredImpact": 11,
+        "msSinceAttackStart": 1650,
+        "attackMs": 2000,
+        "expectedMs": 1667
+      },
+      {
+        "mage": "gri50-megumin-0",
+        "step": 893,
+        "key": "megumin-attacking2-left",
+        "frame": 11,
+        "frames": 12,
+        "configuredImpact": 11,
+        "msSinceAttackStart": 1650,
+        "attackMs": 2000,
+        "expectedMs": 1667
+      },
+      {
+        "mage": "gri50-megumin-1",
+        "step": 893,
+        "key": "megumin-attacking2-left",
+        "frame": 11,
+        "frames": 12,
+        "configuredImpact": 11,
+        "msSinceAttackStart": 1650,
+        "attackMs": 2000,
+        "expectedMs": 1667
+      },
+      {
+        "mage": "gri50-megumin-0",
+        "step": 1013,
+        "key": "megumin-attacking1-left",
+        "frame": 11,
+        "frames": 12,
+        "configuredImpact": 11,
+        "msSinceAttackStart": 1650,
+        "attackMs": 2000,
+        "expectedMs": 1667
+      },
+      {
+        "mage": "gri50-megumin-1",
+        "step": 1013,
+        "key": "megumin-attacking1-left",
+        "frame": 11,
+        "frames": 12,
+        "configuredImpact": 11,
+        "msSinceAttackStart": 1650,
+        "attackMs": 2000,
+        "expectedMs": 1667
+      },
+      {
+        "mage": "gri50-megumin-0",
+        "step": 1133,
+        "key": "megumin-attacking2-left",
+        "frame": 11,
+        "frames": 12,
+        "configuredImpact": 11,
+        "msSinceAttackStart": 1650,
+        "attackMs": 2000,
+        "expectedMs": 1667
+      },
+      {
+        "mage": "gri50-megumin-1",
+        "step": 1133,
         "key": "megumin-attacking2-left",
         "frame": 11,
         "frames": 12,
@@ -248,11 +303,11 @@
         },
         "target": {
           "name": "zombie",
-          "x": 382,
+          "x": 380,
           "y": 467
         },
         "explosion": {
-          "x": 382,
+          "x": 380,
           "y": 467,
           "depth": 4
         },
@@ -273,12 +328,12 @@
         },
         "target": {
           "name": "skeleton",
-          "x": 462,
-          "y": 468
+          "x": 460,
+          "y": 467
         },
         "explosion": {
-          "x": 462,
-          "y": 468,
+          "x": 460,
+          "y": 467,
           "depth": 4
         },
         "created": [
@@ -298,11 +353,36 @@
         },
         "target": {
           "name": "zombie",
-          "x": 382,
+          "x": 380,
           "y": 467
         },
         "explosion": {
-          "x": 382,
+          "x": 380,
+          "y": 467,
+          "depth": 4
+        },
+        "created": [
+          "Container2",
+          "FireHit",
+          "Explosion"
+        ]
+      },
+      {
+        "mage": "gri50-megumin-1",
+        "step": 672,
+        "castEntryStep": 672,
+        "fullManaStep": 672,
+        "mana": {
+          "value": 120,
+          "max": 120
+        },
+        "target": {
+          "name": "zombie",
+          "x": 380,
+          "y": 467
+        },
+        "explosion": {
+          "x": 380,
           "y": 467,
           "depth": 4
         },
@@ -314,27 +394,27 @@
         ]
       },
       {
-        "mage": "gri50-megumin-1",
-        "step": 732,
-        "castEntryStep": 732,
-        "fullManaStep": 732,
+        "mage": "gri50-megumin-0",
+        "step": 1145,
+        "castEntryStep": 1145,
+        "fullManaStep": 1145,
         "mana": {
           "value": 120,
           "max": 120
         },
         "target": {
           "name": "zombie",
-          "x": 269,
-          "y": 489
+          "x": 268,
+          "y": 491
         },
         "explosion": {
-          "x": 269,
-          "y": 489,
+          "x": 268,
+          "y": 491,
           "depth": 4
         },
         "created": [
           "Container2",
-          "FireHit",
+          "Image3",
           "Explosion"
         ]
       }

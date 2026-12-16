@@ -18,6 +18,7 @@ import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import os from "node:os"
+import { castTimingProblems, installManaProbe } from "./manaProbe.mjs"
 
 const URL = process.env.GF_URL ?? "http://127.0.0.1:7159/"
 const OUT = process.env.GF_OUT ?? dirname(fileURLToPath(import.meta.url))
@@ -137,7 +138,8 @@ async function loadChecks(page) {
 }
 
 async function fightChecks(page) {
-    const result = await page.evaluate(async (stepMs) => {
+    const result = await page.evaluate(async ({ stepMs, probeSource }) => {
+        const installManaProbe = (0, eval)(`(${probeSource})`)
         const { CharacterRegistry } = await import("/src/game/creature/CharacterRegistry.ts")
         const { MonsterRegistry } = await import("/src/game/creature/monsters/MonsterRegistry.ts")
         const game = window.__gri50Game
@@ -199,35 +201,12 @@ async function fightChecks(page) {
                 })
                 land()
             }
-            // Step on which the mana bar filled, and the entry into `startCastingAbility` (which
-            // empties the mana before `castAbility`): the Explosion must follow both without delay.
-            // A gain that fills the bar may start the cast inside `gainMana` itself: then the bar
-            // filled on this very step.
-            let fullManaStep = null
-            let gaining = false
-            const gainMana = mage.gainMana.bind(mage)
-            mage.gainMana = (...args) => {
-                gaining = true
-                try {
-                    return gainMana(...args)
-                } finally {
-                    gaining = false
-                    if (fullManaStep === null && mage.mana >= mage.maxMana) fullManaStep = step
-                }
-            }
-            let castEntry = null
-            const startCasting = mage.startCastingAbility.bind(mage)
-            mage.startCastingAbility = () => {
-                const filled = mage.mana >= mage.maxMana && gaining ? step : fullManaStep
-                castEntry = { step, fullManaStep: filled, mana: { value: Math.round(mage.mana), max: Math.round(mage.maxMana) } }
-                fullManaStep = null
-                startCasting()
-            }
+            // Step on which the mana bar filled and entry into `startCastingAbility` (manaProbe.mjs).
+            const manaProbe = installManaProbe(mage, () => step)
             const cast = mage.castAbility.bind(mage)
             mage.castAbility = (...args) => {
                 const target = mage.target
-                const entry = castEntry
-                castEntry = null
+                const entry = manaProbe.takeCastEntry()
                 const before = new Set(scene.children.list)
                 cast(...args)
                 const created = scene.children.list.filter((object) => !before.has(object))
@@ -282,7 +261,7 @@ async function fightChecks(page) {
             fireballs,
             explosions,
         }
-    }, STEP_MS)
+    }, { stepMs: STEP_MS, probeSource: installManaProbe.toString() })
 
     if (!result.requested) problems.push("fight: the round did not start")
     if (JSON.stringify(result.beforeSecondCopy) !== JSON.stringify(result.afterSecondCopy)) problems.push("fight: the second Megumin added textures or animation definitions")
@@ -307,9 +286,7 @@ async function fightChecks(page) {
     if (!result.fireballs.some((fireball) => fireball.key?.includes("attacking1")) || !result.fireballs.some((fireball) => fireball.key?.includes("attacking2"))) problems.push("fight: both atlas attacks should have played")
     if (result.explosions.length === 0) problems.push("fight: no Explosion was cast")
     for (const cast of result.explosions) {
-        if (!cast.mana || cast.mana.value < cast.mana.max) problems.push(`fight: Explosion cast outside a full mana bar (${JSON.stringify(cast.mana)})`)
-        if (cast.castEntryStep !== cast.step) problems.push(`fight: Explosion on step ${cast.step}, cast started on step ${cast.castEntryStep}`)
-        if (cast.fullManaStep === null || cast.step - cast.fullManaStep > 1) problems.push(`fight: Explosion on step ${cast.step}, mana full since step ${cast.fullManaStep}`)
+        for (const problem of castTimingProblems(cast)) problems.push(`fight: ${problem}`)
         if (!cast.explosion || !cast.target || cast.explosion.x !== cast.target.x || cast.explosion.y !== cast.target.y) problems.push(`fight: Explosion away from its target (${JSON.stringify(cast)})`)
     }
     return result
