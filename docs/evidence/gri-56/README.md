@@ -4,6 +4,17 @@ Helyna humana mantém o cabelo verde comprido, a túnica marrom, a faixa de folh
 
 **Identidade das formas animais (decisão D1 do plano aprovado):** a preservação da identidade do LPC vale só para a forma humana. O dono do produto decidiu, no planejamento, que o urso e o gato deixam de ser os bípedes do LPC (homem-javali marrom e felino cinza com adorno rosa) e passam a ser animais quadrúpedes: um urso e uma onça, porque Helyna é uma druida metamorfa. A mudança de silhueta, postura, paleta e adornos nas comparações com o LPC é intencional e aprovada; o colar de folhas verde liga as duas formas à druida. O urso mantém a escala de 1,5× em jogo; em torno da origem `(0,5; 0,75)`, a linha visual dos pés desce cerca de quatro pixels, como no LPC.
 
+**Onça maior (plano v2).** A pedido do dono do produto, a onça foi desenhada 20% maior (`DRUID_CAT_SCALE`). A figura cresce a partir dos pés, pela escala do osso `root` em todas as poses; a escala em jogo, a hitbox de 64 px e o LPC não mudam. Para caber no quadro de 64, a ponta da cauda passou a curvar para cima, o bote avança menos e os efeitos da garra e da mordida ficam mais perto do focinho (`fxInset`). Área opaca da onça, antes → depois:
+
+| Vista | Antes (L × A) | Depois (L × A) |
+| --- | --- | --- |
+| Perfil parado | 46 × 27 | 51 × 31 |
+| De frente | 20 × 26 | 24 × 31 |
+| De costas | 20 × 31 | 24 × 37 |
+| Ataque de perfil (com o efeito) | 53 × 32 | 55 × 37 |
+
+Na tela, a onça fica com cerca de 31 px de altura parada, ante ~42 px da Helyna e do urso a 1,5×: maior que antes, mas ainda a forma mais baixa e alongada.
+
 ## Prévia e retrato
 
 | Visual | Escala real | Impacto (1×) | Revisão a 2× | Antecipação · impacto · acompanhamento (2×) |
@@ -46,6 +57,8 @@ A tolerância é de dois passos do relógio medido, porque cada evento só acont
 - as duas transformações voltaram em `10000/10000` ms;
 - o cleave caiu a 264 ms do impacto contra 175 ms esperados, com tolerância de 133 ms. São quatro passos de 66 ms do relógio dos tweens, já que o tween começa no quadro seguinte ao impacto.
 
+A tolerância do cleave usa o maior passo dos tweens entre o impacto e o golpe, registrado quadro a quadro em `tweenTrace`. Na execução atual (plano v2, onça maior), o LPC repetiu os 264 ms em todos os golpes. No atlas, metade dos golpes também caiu em 264 ms; nos outros, o host travou o laço headless entre o impacto e o golpe, e um passo de tween chegou a ~1 s (o `maxLag` do Phaser limita esse passo). Esses golpes caíram entre 0,9 e 1,6 s, dentro da tolerância correspondente, e por isso só confirmam a ordem dos eventos, não o tempo fino. Nessa execução, a mudança da onça não tocou o urso nem o cleave: o atlas do urso é o mesmo, byte a byte. Uma repetição para ter um traço limpo foi interrompida pelo host no meio do combate, sem mensagem de erro do roteiro.
+
 O cleave é medido no relógio dos tweens porque o `TweenManager` do Phaser avança por `Date.now()` (com `maxLag`/`lagSkip`), e não pelo delta limitado do laço. Com o host carregado (cerca de 1,7 quadro por segundo), o corte chegava entre 33 e 100 ms de combate depois do impacto, contra cerca de 175 ms esperados. No relógio dos tweens, o intervalo bate. Esse descompasso é do motor e já existe na `main`, porque o corte é o mesmo do Fandral e esta tarefa não o alterou. A 60 quadros por segundo os dois relógios coincidem.
 
 **Física na troca.** Depois de cada `shapeshift` e `returnToHuman`, o roteiro lê o corpo duas vezes:
@@ -79,9 +92,9 @@ Valores de [`gri-36/inventory.json`](../gri-36/inventory.json). Download é o ta
 | --- | ---: | ---: | ---: |
 | Helyna | 262.710 → 243.774 B | 11.232 → 681,4 KiB | 100 → 136 (112) |
 | Urso | 224.053 → 176.223 B | 11.232 → 478,1 KiB | 100 → 136 (92) |
-| Onça | 220.178 → 181.136 B | 11.232 → 492,6 KiB | 100 → 136 (92) |
+| Onça | 220.178 → 222.601 B | 11.232 → 662,5 KiB | 100 → 136 (92) |
 
-Os três atlas somam 601.133 bytes, ante 706.941 bytes dos LPC. As páginas caem de 32,9 MiB para 1,61 MiB (cerca de 95% a menos). Cada atlas fica abaixo de 300 KB. A medição de desempenho em GPU desktop do critério 7 da GRI-36 permanece aberta; as capturas usaram Chromium headless com SwiftShader.
+Os três atlas somam 642.598 bytes, ante 706.941 bytes dos LPC. As páginas caem de 32,9 MiB para 1,78 MiB (cerca de 95% a menos). Cada atlas fica abaixo de 300 KB. A medição de desempenho em GPU desktop do critério 7 da GRI-36 permanece aberta; as capturas usaram Chromium headless com SwiftShader.
 
 O relatório de rede confirma um PNG por forma e as leituras do JSON pelo loader do atlas e pelo cache de animações. No modo LPC, a cena carrega apenas os três PNGs originais. Os tempos do relatório são de uma execução local e não representam um benchmark.
 

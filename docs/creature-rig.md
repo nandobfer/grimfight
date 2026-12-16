@@ -209,6 +209,11 @@ legs, and a segmented tail. Author the side view facing left, the front view wit
 forelegs closest to the camera, and the back view with the rump and tail closest. The ground pivot
 is shared with the humanoids. `quadrupedPoses.ts` supplies the diagonal gait, paw alignment and
 layered attack and roar poses; each animal tunes its own gait and the amount of lift and reach.
+`quadrupedActionPoses` also takes a figure `scale` (applied to the `root` bone of every pose, so the
+animal grows from the feet and paws, shadow and ground line stay put) and an `fxInset` that pulls the
+claw and bite effects toward the body. Use the scale for an animal shown at 1x in the game that must
+read larger without changing its in-game scale or hitbox (the jaguar, `DRUID_CAT_SCALE`); the bear
+is drawn smaller instead and scaled by the game.
 
 ## Portraits
 

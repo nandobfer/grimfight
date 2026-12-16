@@ -140,16 +140,16 @@
       },
       "after": {
         "visual": "spritesheets/characters/druid_cat-rig.png",
-        "page": "296x426x4",
-        "rgbaBytes": 504384,
-        "rgbaKiB": 492.6,
-        "fileBytes": 181136,
-        "pngBytes": 134909,
+        "page": "218x778x4",
+        "rgbaBytes": 678416,
+        "rgbaKiB": 662.5,
+        "fileBytes": 222601,
+        "pngBytes": 176401,
         "playedFrames": 136,
         "namedFrames": 112,
         "uniqueFrames": 92
       },
-      "rgbaRatio": 0.044
+      "rgbaRatio": 0.059
     }
   ]
 }

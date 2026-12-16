@@ -151,9 +151,17 @@ interface QuadrupedActionStyle {
     leap: number
     /** Positive for a raised roar, negative for a crouched snarl. */
     roar: number
+    /**
+     * Size of the whole figure (default 1), applied to the `root` bone of every pose: it scales around
+     * the feet joint, so paws, shadow and ground line stay on the same pixel. For an animal shown at
+     * 1x in the game that has to read larger without changing its in-game scale (and hitbox).
+     */
+    scale?: number
+    /** Side view: claw and bite effects moved back toward the body (frame pixels, default 0). */
+    fxInset?: number
 }
 
-export function quadrupedActionPoses({ walk, rear, reach, leap, roar }: QuadrupedActionStyle): PoseLibrary {
+export function quadrupedActionPoses({ walk, rear, reach, leap, roar, scale = 1, fxInset = 0 }: QuadrupedActionStyle): PoseLibrary {
     const swipeReady: Pose = {
         bones: { chest: { y: -rear }, frontLowerL: { y: -2 }, tail: { rot: -9 } },
         views: {
@@ -223,5 +231,9 @@ export function quadrupedActionPoses({ walk, rear, reach, leap, roar }: Quadrupe
             effects: { roar: 0.2 + 0.55 * pulse },
         })
     }
-    return Object.fromEntries(Object.entries(poses).map(([name, pose]) => [name, plantPaws(pose)]))
+    const figure: Pose = {
+        ...(scale === 1 ? {} : { bones: { root: { sx: scale, sy: scale } } }),
+        ...(fxInset === 0 ? {} : { views: { side: { fxHand: { x: fxInset } } } }),
+    }
+    return Object.fromEntries(Object.entries(poses).map(([name, pose]) => [name, layerPoses(plantPaws(pose), figure)]))
 }

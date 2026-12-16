@@ -137,11 +137,12 @@ async function combat(legacy) {
         // Date.now(), scaled by game speed, with long gaps cut by maxLag/lagSkip. It only matches
         // the combat clock at a steady frame rate, so tween-driven events are timed on it.
         const tweenNow = () => scene.tweens.time * 1000 * scene.tweens.timeScale
-        const tweenSteps = { last: tweenNow(), current: 0, max: 0 }
+        const tweenSteps = { last: tweenNow(), current: 0, max: 0, trace: [] }
         const trackTween = () => {
             const now = tweenNow()
             tweenSteps.current = now - tweenSteps.last
             tweenSteps.max = Math.max(tweenSteps.max, tweenSteps.current)
+            tweenSteps.trace.push([now, tweenSteps.current])
             tweenSteps.last = now
         }
         scene.events.on("postupdate", trackTween)
@@ -280,7 +281,7 @@ async function combat(legacy) {
             const resources = performance.getEntriesByType("resource").filter(({ name: url }) => new URL(url).pathname.includes(`/characters/${name}${legacy ? "." : "-rig."}`))
             return { name, page, rgbaBytes: page[0] * page[1] * 4, atlas: texture.has("idle_down_0"), loads: resources.map(({ name: url, duration, decodedBodySize }) => ({ file: new URL(url).pathname.split("/").at(-1), durationMs: Math.round(duration), decodedBodySize })) }
         })
-        return { legacy, preloaded, final: Object.fromEntries(Object.entries(units).map(([role, unit]) => [role, { form: unit.druidForm, texture: unit.texture.key, ...body(unit) }])), log, maxTweenStepMs: tweenSteps.max }
+        return { legacy, preloaded, final: Object.fromEntries(Object.entries(units).map(([role, unit]) => [role, { form: unit.druidForm, texture: unit.texture.key, ...body(unit) }])), log, maxTweenStepMs: tweenSteps.max, tweenTrace: tweenSteps.trace }
     }, { legacy, forms })
     Object.assign(report, setup)
 
@@ -344,7 +345,10 @@ async function combat(legacy) {
     for (const cleave of report.log.filter((entry) => entry.event === "hitBearCleave")) {
         const land = previous(cleave, "landAttack", (other) => other.form === "bear")
         // Tolerance from the tween steps around this cleave (one late frame can stretch a single step).
-        within("bear cleave after its impact frame", cleave.tween - land.tween, report.timing.cleaveMs, "tween", 2 * Math.max(land.tweenStep, cleave.tweenStep) + 1)
+        // Tolerance: two of the largest tween steps between the impact and the cleave (a stalled
+        // headless frame can make one step much longer than the others; maxLag caps it).
+        const steps = report.tweenTrace.filter(([at]) => at > land.tween && at <= cleave.tween + 0.001).map(([, step]) => step)
+        within("bear cleave after its impact frame", cleave.tween - land.tween, report.timing.cleaveMs, "tween", 2 * Math.max(land.tweenStep, cleave.tweenStep, ...steps) + 1)
     }
     for (const back of report.log.filter((entry) => entry.event === "returnToHuman")) {
         within(`${back.role} transformation`, back.t - previous(back, "shapeshift").t, report.timing.transformationMs)

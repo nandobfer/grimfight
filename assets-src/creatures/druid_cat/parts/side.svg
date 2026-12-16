@@ -2,7 +2,7 @@
   <!-- Broad skull, muscular hindquarter, low chest and a long, ringed tail. -->
   <g id="ja-side-shoulder"><path d="M22 42Q24 39 28 41L27 50.8H23.5Z" fill="url(#ja-gold)"/><path d="M23 44l2-.5m-.8 3.8 1.6.1" stroke="#4d301c" stroke-width=".8"/></g>
   <g id="ja-side-shin"><path d="M23.6 48.5 26.8 48.5 26.2 54 23.8 54Z" fill="url(#ja-gold)"/></g>
-  <g id="ja-side-paw"><path d="M21.1 55.5Q21.4 52.6 24 52.8H26.5V55.5Z" fill="url(#ja-belly)"/><path d="M22.3 54.4v1m1-.9v1" stroke="#8f592c" stroke-width=".45"/></g>
+  <g id="ja-side-paw"><path d="M21.1 55.7Q21.4 52.6 24 52.8H26.5V55.7Z" fill="url(#ja-belly)"/><path d="M22.3 54.4v1m1-.9v1" stroke="#8f592c" stroke-width=".45"/></g>
   <g id="ja-side-haunch"><path d="M35.6 43Q38 38.5 43.5 40.5Q45.1 42 43 46.5L40.8 50.5H37.4Z" fill="url(#ja-gold)"/><use href="#ja-rosette" transform="translate(40 43) scale(.7)"/></g>
   <g id="ja-side-hock"><path d="M38.6 48.8H42L40.4 54.1H37.5Z" fill="url(#ja-gold)"/></g>
   <use id="s-front-upper-l" href="#ja-side-shoulder"/><use id="s-front-upper-r" href="#ja-side-shoulder" transform="translate(3 -1)" opacity=".8"/>
@@ -11,7 +11,7 @@
   <use id="s-hind-upper-l" href="#ja-side-haunch"/><use id="s-hind-upper-r" href="#ja-side-haunch" transform="translate(-3 -1)" opacity=".8"/>
   <use id="s-hind-lower-l" href="#ja-side-hock"/><use id="s-hind-lower-r" href="#ja-side-hock" transform="translate(-3 -1)" opacity=".8"/>
   <use id="s-hind-paw-l" href="#ja-side-paw" transform="translate(14)"/><use id="s-hind-paw-r" href="#ja-side-paw" transform="translate(11 -1)" opacity=".8"/>
-  <g id="s-tail-tip"><path d="M46 41Q49 46 52 46Q55 46 55.4 43" fill="none" stroke="url(#ja-gold)" stroke-width="2.1" stroke-linecap="round"/><path d="M49.7 45.2l.5-1.2m2.1 2 .1-1.5m2.6-.4.7-1.6" stroke="#34201a" stroke-width=".9" stroke-linecap="round"/></g>
+  <g id="s-tail-tip"><path d="M46 41Q48.6 45.6 51 44Q53.2 42.4 51.8 39.2" fill="none" stroke="url(#ja-gold)" stroke-width="2.1" stroke-linecap="round"/><path d="M48.2 44.4l.4-1.3m2.2.6-.8-1.1m1.4-2.2-1.5.3" stroke="#34201a" stroke-width=".9" stroke-linecap="round"/></g>
   <g id="s-tail"><path d="M42.5 39Q46 38 48 42.7" fill="none" stroke="url(#ja-gold)" stroke-width="2.5"/><path d="M45.4 39.4l-.7 1.6" stroke="#34201a" stroke-width=".9"/></g>
   <g id="s-rump"><path d="M30 37.8Q39 35.2 43.7 37.6Q48 41.2 43.2 45.7L34.8 47.1 28 45Z" fill="url(#ja-gold)"/><path d="M31 44Q38 45.2 43.2 43.6L41.7 46.2 34.4 47.6Z" fill="url(#ja-belly)"/><use href="#ja-rosette" transform="translate(36 40.3)"/><use href="#ja-rosette" transform="translate(41.8 39.5) scale(.77)"/><use href="#ja-rosette" transform="translate(40 43.8) scale(.62)"/></g>
   <g id="s-chest"><path d="M21 39.4Q24 35.7 31 36.6L37 39.4 35.3 45.9Q30 47.7 24.5 47L21 44Z" fill="url(#ja-gold)"/><path d="M22.2 42.6Q29 46.3 35.4 44.5L35.3 46.3Q28 49 24.1 46.6Z" fill="url(#ja-belly)"/><use href="#ja-rosette" transform="translate(27.7 39.5) scale(.8)"/><use href="#ja-rosette" transform="translate(32.1 41.8) scale(.72)"/></g>
