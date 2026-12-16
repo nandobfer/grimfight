@@ -123,15 +123,27 @@ async function battle() {
                 attacks.push({ action, hits, configured: maximus.getAttackAnimationImpactFrame(action) })
             }
             Object.assign(maximus, saved)
+            // Raise Shield through the normal flow: mana from regeneration and hits until the bar is full.
+            // Nobody dies, so the reference fight lasts until Maximus casts.
+            for (const unit of [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()]) unit.takeDamage = () => 0
             scene.requestStartRound()
             for (let count = 0; count < 20 && scene.state !== "fighting"; count++) step()
-            const shieldBefore = maximus.shield
-            const castAt = [maximus.x, maximus.y]
-            maximus.castAbility()
-            const effect = scene.children.list.find((object) => object instanceof MagicShieldFx && object.x === castAt[0] && object.y === castAt[1])
-            const row = scene.grid.worldToCell(maximus.x, maximus.y)?.row
-            return { initial, before, after: resources(), attacks, state: scene.state, row, depth: maximus.depth,
-                shield: { before: shieldBefore, after: maximus.shield, castAt, effectAt: effect ? [effect.x, effect.y] : null } }
+            const existing = new Set(scene.children.list.filter((object) => object instanceof MagicShieldFx))
+            let shieldBefore = maximus.shield
+            let rowBefore
+            let cast
+            maximus.once("cast", () => {
+                const effects = scene.children.list.filter((object) => object instanceof MagicShieldFx && !existing.has(object))
+                cast = { at: [maximus.x, maximus.y], effectsAt: effects.map((effect) => [effect.x, effect.y]), shieldBefore, shieldAfter: maximus.shield,
+                    manaAfter: maximus.mana, maxMana: maximus.maxMana, state: scene.state, row: scene.grid.worldToCell(maximus.x, maximus.y)?.row, rowBefore, depth: maximus.depth }
+            })
+            let steps = 0
+            for (; steps < 60 * 60 && !cast; steps++) {
+                shieldBefore = maximus.shield
+                rowBefore = scene.grid.worldToCell(maximus.x, maximus.y)?.row
+                step()
+            }
+            return { initial, before, after: resources(), attacks, cast: cast && { ...cast, afterSeconds: Math.round((steps / 60) * 10) / 10 } }
         } finally {
             game.loop.wake()
         }
@@ -140,11 +152,14 @@ async function battle() {
     assert.deepEqual(result.before, { textures: 1, animations: 20 })
     assert.deepEqual(result.after, result.before)
     for (const attack of result.attacks) assert.deepEqual(attack.hits, [attack.configured])
-    assert.equal(result.state, "fighting")
-    assert(result.row > 0)
-    assert.equal(result.depth, result.row)
-    assert(result.shield.after > result.shield.before)
-    assert.deepEqual(result.shield.effectAt, result.shield.castAt)
+    assert(result.cast, "Maximus never cast Raise Shield from his mana")
+    assert.equal(result.cast.state, "fighting")
+    assert.equal(result.cast.manaAfter, 0)
+    assert(result.cast.row > 0)
+    assert([result.cast.row, result.cast.rowBefore].includes(result.cast.depth))
+    assert(result.cast.shieldAfter > result.cast.shieldBefore)
+    // The second Maximus of the roster may fill his bar in the same frame and add his own shield FX.
+    assert(result.cast.effectsAt.some(([x, y]) => x === result.cast.at[0] && y === result.cast.at[1]), "no Raise Shield FX at Maximus's position")
     await capture("battle")
     return result
 }

@@ -47,7 +47,7 @@ import { Edno } from "./classes/Edno"
 import type { CreatureVisualDefinition } from "./visual/CreatureVisualDefinition"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./visual/SpritesheetCreatureVisualDefinition"
-import { migratedCreatureVisual } from "./visual/migratedCreatureVisual"
+import { migratedCreatureVisual, migratedOrLegacyCreatureVisual } from "./visual/migratedCreatureVisual"
 
 // Create a character registry
 export class CharacterRegistry {
@@ -113,7 +113,7 @@ export class CharacterRegistry {
 }
 
 CharacterRegistry.register("mordred", Rogue)
-CharacterRegistry.register("maximus", Knight, migratedCreatureVisual("maximus"))
+CharacterRegistry.register("maximus", Knight, migratedOrLegacyCreatureVisual("maximus", () => SpritesheetCreatureVisualDefinition.character("maximus")))
 CharacterRegistry.register("laherce", Archer)
 CharacterRegistry.register("megumin", Mage)
 CharacterRegistry.register("jadis", Sorcerer)

@@ -24,3 +24,16 @@ export function migratedCreatureVisual(name: string, legacy: ReadonlySet<string>
     }
     return migration.kind === "monster" ? SvgSpritesheetCreatureVisualDefinition.monster(name) : SvgSpritesheetCreatureVisualDefinition.character(name)
 }
+
+/**
+ * `migratedCreatureVisual` while the creature is listed in `RIG_ATLAS_MIGRATIONS`, its own legacy
+ * visual once the entry is removed: dropping the entry reverts the creature for good instead of
+ * breaking the registry at load time.
+ */
+export function migratedOrLegacyCreatureVisual(
+    name: string,
+    legacyVisual: () => CreatureVisualDefinition,
+    legacy: ReadonlySet<string> = pageLegacyCreatureVisuals()
+): CreatureVisualDefinition {
+    return rigAtlasMigration(name) ? migratedCreatureVisual(name, legacy) : legacyVisual()
+}

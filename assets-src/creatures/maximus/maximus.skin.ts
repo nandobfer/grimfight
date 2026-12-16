@@ -15,6 +15,7 @@
  */
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, DEFAULT_WALK_STYLE, idlePose, layerPoses, loopPulse, plantFeet, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
+import { apply, solveSkeleton } from "../../../scripts/creature-rig/skeleton.ts"
 import type { BonePoseMap, ClipDef, PartDef, Pose, PoseLibrary, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
 
 /** Broad shoulders and hips, the helm a little lower; the sword is held in the `R` hand. */
@@ -126,8 +127,10 @@ function bulwark(index: number): Pose {
     })
 }
 
+const REST_POSE = idlePose(0, 0, restingGuard.views)
+
 const poses: Record<string, Pose> = {
-    idle_0: idlePose(0, 0, restingGuard.views),
+    idle_0: REST_POSE,
     idle_1: layerPoses(idlePose(0.6, 0, restingGuard.views), { views: { side: { head: { rot: 2 } } } }),
 
     // First strike: a thrust. The sword is drawn back along the hip behind the shield, then the
@@ -227,16 +230,40 @@ const poses: Record<string, Pose> = {
     }),
 }
 
+const GROUNDED_VIEWS: readonly RigView[] = ["front", "back", "side"]
+const LEGS = [
+    { thigh: "thighL", foot: "footL" },
+    { thigh: "thighR", foot: "footR" },
+] as const
+
+function ankleY(pose: Pose, view: RigView, foot: string): number {
+    return apply(solveSkeleton(MAXIMUS_RIG, pose, view).get(foot)!, { x: 0, y: 0 }).y
+}
+
 /**
- * Portrait: the guard with the shield brought up before the chest and the sword hand drawn in, so the
- * helm, the shield face and the plate read at the avatar sizes and the corners stay empty.
+ * Keeps the soles on the ground line in every view: the legs hang from the pelvis, so a lowered
+ * pelvis or a bent stance would push the ankles below their resting height. Each leg that sinks is
+ * lifted back from the thigh (twice, since a rotated pelvis turns the thigh offset slightly).
  */
-poses.portrait = layerPoses(guard, {
-    views: { front: { upperArmL: { rot: -6 }, lowerArmL: { rot: -14 }, handL: { rot: 20 }, upperArmR: { rot: 8 }, lowerArmR: { rot: 22 }, weapon: { rot: -30 } } },
-})
+function groundLegs(pose: Pose): Pose {
+    let grounded = pose
+    for (let pass = 0; pass < 2; pass++) {
+        const views: Partial<Record<RigView, BonePoseMap>> = {}
+        for (const view of GROUNDED_VIEWS) {
+            const map: Record<string, { y: number }> = {}
+            for (const { thigh, foot } of LEGS) {
+                const drop = ankleY(grounded, view, foot) - ankleY(REST_POSE, view, foot)
+                if (drop > 0) map[thigh] = { y: -drop }
+            }
+            views[view] = map
+        }
+        grounded = layerPoses(grounded, { views })
+    }
+    return grounded
+}
 
 // Attacks shift the weight with wide stances: the soles stay flat on the ground.
-for (const name of Object.keys(poses)) if (name.startsWith("atk")) poses[name] = plantFeet(poses[name])
+for (const name of Object.keys(poses)) if (name.startsWith("atk")) poses[name] = groundLegs(plantFeet(poses[name]))
 for (let index = 0; index < WALK_FRAMES; index++) poses[`walk_${index}`] = walk(index)
 for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = bulwark(index)
 
@@ -332,5 +359,5 @@ export const MAXIMUS_SKIN: SkinDef = {
         bulwark: "#ffe9a8",
     },
     clips: MAXIMUS_CLIPS,
-    portrait: { pose: "portrait", crop: { x: 15, y: 11, size: 34 } },
+    portrait: { crop: { x: 13, y: 9, size: 38 } },
 }

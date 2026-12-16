@@ -150,21 +150,40 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
         expect(CreatureVisualRegistry.get("zombie")?.textureKey).toBe("zombie")
     })
 
-    it("Maximus gains a shield and creates Raise Shield's combat FX at his position", () => {
+    it("Maximus casts Raise Shield when his mana fills in a fight: shield and FX at his position, at that moment", () => {
         const add = vi.fn<(object: unknown) => void>()
         const { scene } = createCreatureScene({ state: "fighting" })
         const maximus = CharacterRegistry.create("maximus", scene, "shield") as Knight
         maximus.calculateStats()
+        maximus.refreshStats()
         Object.assign(scene, { add: { existing: add } })
-        maximus.setPosition(120, 180)
+        const effects = () => add.mock.calls.map(([object]) => object).filter((object): object is MagicShieldFx => object instanceof MagicShieldFx)
+        const cast = vi.spyOn(maximus, "castAbility")
+        const casts: { at: [number, number]; manaBefore: number; shieldBefore: number; effects: number }[] = []
+        let manaBefore = maximus.mana
+        let shieldBefore = maximus.shield
+        maximus.on("cast", () => casts.push({ at: [maximus.x, maximus.y], manaBefore, shieldBefore, effects: effects().length }))
 
-        maximus.castAbility()
+        // Regeneration and landed hits, as in combat, while he walks; no direct call to the ability.
+        for (let step = 1; step <= 2000 && casts.length === 0; step++) {
+            maximus.setPosition(100 + step, 180 + step / 2)
+            manaBefore = maximus.mana
+            shieldBefore = maximus.shield
+            expect(effects()).toHaveLength(0)
+            maximus.selfUpdate(50)
+            if (step % 10 === 0) maximus.onHit(undefined)
+        }
 
-        const effect = add.mock.calls.map(([object]) => object).find((object) => object instanceof MagicShieldFx)
-        expect(effect).toMatchObject({ x: 120, y: 180, sprite: "magic_shield" })
-        expect(maximus.shield).toBeGreaterThan(0)
+        expect(cast).toHaveBeenCalledOnce()
+        expect(casts).toHaveLength(1)
+        const [{ at, effects: created }] = casts
+        expect(casts[0].manaBefore).toBeLessThan(maximus.maxMana)
+        expect(created).toBe(1)
+        expect(effects()[0]).toMatchObject({ x: at[0], y: at[1], sprite: "magic_shield" })
+        expect(maximus.shield).toBeGreaterThan(casts[0].shieldBefore)
+        expect(maximus.mana).toBe(0)
         expect(maximus.casting).toBe(false)
-        effect?.cleanup()
+        effects()[0].cleanup()
     })
 })
 
