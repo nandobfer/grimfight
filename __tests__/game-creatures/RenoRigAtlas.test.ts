@@ -23,6 +23,48 @@ vi.mock("phaser", () => {
     )
 })
 
+/** Shards Reno builds: where they were built, whether they were fired, and the big shot's changes. */
+interface ShardRecord {
+    x: number
+    y: number
+    scale: number
+    bigHit: boolean
+    fire: ReturnType<typeof vi.fn>
+}
+const shards = vi.hoisted(() => [] as ShardRecord[])
+
+vi.mock("../../src/game/objects/Projectile/IceShard", () => ({
+    IceShard: class {
+        damageType = "cold"
+        destroyOnWallHit = true
+        speed: number
+        width = 64
+        height = 64
+        record: ShardRecord
+        constructor(_scene: unknown, x: number, y: number, _owner: unknown, speed: number) {
+            this.speed = speed
+            this.record = { x, y, scale: 0.15, bigHit: false, fire: vi.fn() }
+            shards.push(this.record)
+        }
+        get scale() {
+            return this.record.scale
+        }
+        setScale(scale: number) {
+            this.record.scale = scale
+            return this
+        }
+        setSize() {
+            return this
+        }
+        set onHit(_handler: unknown) {
+            this.record.bigHit = true
+        }
+        fire(target: unknown) {
+            this.record.fire(target)
+        }
+    },
+}))
+
 import { Game } from "../../src/game/scenes/Game"
 import type { Character } from "../../src/game/creature/character/Character"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
@@ -31,7 +73,9 @@ import { characterPortraitPath, legacyPortraitPath, rigAtlasMigration, rigAtlasP
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { RENO_LEGACY_ATTACK } from "../../src/game/creature/visual/LegacyClassAttacks"
+import { LEGACY_CLASS_ATTACK_ACTION, RENO_LEGACY_ATTACK } from "../../src/game/creature/visual/LegacyClassAttacks"
+import { RENO_SHOT_RELEASE, type RenoShot } from "../../src/game/creature/visual/RenoBowShot"
+import type { Reno } from "../../src/game/creature/classes/Reno"
 import { LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
@@ -65,25 +109,22 @@ describe("Reno on the rig atlas (GRI-61)", () => {
         expect(paths.legacyPath).toBe("spritesheets/characters/reno.png")
     })
 
-    it("alternates the standard attacks of his atlas, both landing on the impact frame the atlas declares", () => {
+    it("alternates the two bow shots of his atlas without drawing from the gameplay RNG, both landing on the impact frame the atlas declares", () => {
         const { scene, anims } = createCreatureScene()
         const reno = CharacterRegistry.create("reno", scene, "reno-atlas") as Character
         const impacts = getJsonAtlasImpactFrames(renoAtlas())
+        const rng = vi.spyOn(phaser.runtime.Math.RND, "weightedPick")
 
-        // The base creature draws between the two standard attacks: each draw reaches its own attack.
-        const draw = vi.spyOn(phaser.runtime.Math.RND, "weightedPick")
-        for (const [index, action] of ["attacking1", "attacking2"].entries()) {
-            draw.mockImplementation(<T>(array: T[]) => array[index])
-            expect(reno.getAttackingAnimation()).toBe(action)
-        }
-        draw.mockRestore()
-        for (const picked of attacksPicked(reno)) expect(["attacking1", "attacking2"]).toContain(picked)
+        const picked = Array.from({ length: 6 }, () => reno.getAttackingAnimation())
+        expect(picked).toEqual(["attacking1", "attacking2", "attacking1", "attacking2", "attacking1", "attacking2"])
+        // Switching the visual never shifts the run's draws (loot, encounters): no gameplay draw here.
+        expect(rng).not.toHaveBeenCalled()
         for (const action of ["attacking1", "attacking2"] as const) {
             expect(reno.getAttackAnimationImpactFrame(action)).toBe(impacts.get(action))
             for (const direction of directions) expect(anims.exists(creatureAnimationKey("reno", action, direction))).toBe(true)
         }
         // The legacy single attack is never created with the atlas.
-        expect(anims.exists(creatureAnimationKey("reno", RENO_LEGACY_ATTACK.action, "down"))).toBe(false)
+        expect(anims.exists(creatureAnimationKey("reno", LEGACY_CLASS_ATTACK_ACTION, "down"))).toBe(false)
     })
 
     it("repeated units add no animation or texture", () => {
@@ -95,27 +136,24 @@ describe("Reno on the rig atlas (GRI-61)", () => {
         expect(CreatureVisualRegistry.get("reno")?.textureKey).toBe("reno")
     })
 
-    it("his attack (and so the Frozen Fingers shard) lands once, on the impact frame of the attack he picked", () => {
+    it("his attack lands once, on the impact frame of the shot the game's attack path chose", () => {
         const { scene } = createCreatureScene()
         const reno = CharacterRegistry.create("reno", scene, "reno-shot") as Character
         const landed = vi.spyOn(reno, "landAttack").mockImplementation(() => undefined)
         const listened = vi.spyOn(reno, "onAnimationFrame")
-        const draw = vi.spyOn(phaser.runtime.Math.RND, "weightedPick")
         Object.assign(reno, { anims: { get: () => null }, play: () => reno, target: { active: true }, facing: "down", updateFacingDirection: () => undefined })
 
-        // The game's own attack path picks the variant (no stub on getAttackingAnimation): each draw plays its attack.
-        for (const [drawIndex, action] of (["attacking1", "attacking2"] as const).entries()) {
-            draw.mockImplementation(<T>(array: T[]) => array[drawIndex])
+        for (const action of ["attacking1", "attacking2"] as const) {
             landed.mockClear()
             listened.mockClear()
             reno.attacking = false
             reno.startAttack()
 
             const key = creatureAnimationKey("reno", action, "down")
+            const impact = reno.getAttackAnimationImpactFrame(action)
             expect(listened).toHaveBeenCalledTimes(1)
             expect(listened.mock.calls[0][0]).toBe(key)
-            expect(listened.mock.calls[0][1]).toBe(reno.getAttackAnimationImpactFrame(action))
-            const impact = reno.getAttackAnimationImpactFrame(action)
+            expect(listened.mock.calls[0][1]).toBe(impact)
             const frameCount = scene.anims.get(key).frames.length
             expect(impact).toBeGreaterThan(1)
             for (let index = 1; index <= frameCount; index++) {
@@ -125,6 +163,31 @@ describe("Reno on the rig atlas (GRI-61)", () => {
             reno.emit("animationcomplete")
             expect(reno.attacking).toBe(false)
         }
+    })
+
+    it("Frozen Fingers: the real landAttack fires one shard per attack from the bow's release point, the fifth one big", () => {
+        const { scene } = createCreatureScene()
+        const reno = CharacterRegistry.create("reno", scene, "reno-frozen") as Reno
+        const target = { active: true }
+        Object.assign(reno, { target, x: 300, y: 400, active: true, glowTemporarily: () => undefined })
+        shards.length = 0
+
+        const facings = ["left", "right", "down", "up", "left"] as const
+        for (const [index, facing] of facings.entries()) {
+            reno.facing = facing
+            const shot = reno.getAttackingAnimation() as RenoShot
+            reno.landAttack()
+            const shard = shards[index]
+            const offset = RENO_SHOT_RELEASE[shot][facing]
+            expect(shard.x, `${shot} ${facing}`).toBeCloseTo(300 + offset.x * reno.scaleX, 6)
+            expect(shard.y, `${shot} ${facing}`).toBeCloseTo(400 + offset.y * reno.scaleY, 6)
+            expect(shard.fire).toHaveBeenCalledWith(target)
+        }
+        expect(shards).toHaveLength(facings.length)
+        // The fifth attack is the big shot: a larger shard with its own hit.
+        expect(shards[4].scale).toBeGreaterThan(shards[0].scale)
+        expect(shards.slice(0, 4).every((shard) => !shard.bigHit)).toBe(true)
+        expect(shards[4].bigHit).toBe(true)
     })
 })
 
@@ -138,10 +201,17 @@ describe("Reno back on his legacy visual (GRI-61)", () => {
         const { scene, anims } = createCreatureScene()
         const reno = CharacterRegistry.create("reno", scene, "reno-legacy") as Character
 
-        expect(attacksPicked(reno)).toEqual(new Set([RENO_LEGACY_ATTACK.action]))
-        expect(reno.getAttackAnimationImpactFrame(RENO_LEGACY_ATTACK.action)).toBe(RENO_LEGACY_ATTACK.impactFrame)
+        const rng = vi.spyOn(phaser.runtime.Math.RND, "weightedPick")
+        expect(attacksPicked(reno)).toEqual(new Set([LEGACY_CLASS_ATTACK_ACTION]))
+        expect(rng).not.toHaveBeenCalled()
+        // No bow on the legacy sheet: the shard leaves from the sprite origin, as before the migration.
+        shards.length = 0
+        Object.assign(reno, { target: { active: true }, x: 120, y: 80, active: true, facing: "left" })
+        ;(reno as Reno).landAttack()
+        expect(shards[0]).toMatchObject({ x: 120, y: 80 })
+        expect(reno.getAttackAnimationImpactFrame(LEGACY_CLASS_ATTACK_ACTION)).toBe(RENO_LEGACY_ATTACK.impactFrame)
         for (const [column, direction] of directions.entries()) {
-            const animation = anims.get(creatureAnimationKey("reno", RENO_LEGACY_ATTACK.action, direction))
+            const animation = anims.get(creatureAnimationKey("reno", LEGACY_CLASS_ATTACK_ACTION, direction))
             const start = RENO_LEGACY_ATTACK.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
             expect(animation.frames.map((frame) => Number(frame.textureFrame))).toEqual(Array.from({ length: RENO_LEGACY_ATTACK.usedFramesPerRow }, (_, index) => start + index))
             expect(anims.exists(creatureAnimationKey("reno", "attacking1", direction))).toBe(false)

@@ -2,17 +2,18 @@ import { describe, expect, it } from "vitest"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
-import { legacyClassAttackTimingReference, legacyPage, TIMING_REFERENCES } from "../../scripts/creature-rig/reference"
+import { legacyPage, lpcTimingReference, TIMING_REFERENCES } from "../../scripts/creature-rig/reference"
 import { RIG_ATLAS_MIGRATIONS, rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
-import { legacyClassAttack, legacyClassAttackImpactFraction, RENO_LEGACY_ATTACK } from "../../src/game/creature/visual/LegacyClassAttacks"
-import { LPC_SPRITESHEET_ANIMATIONS, LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from "../../src/game/creature/visual/LpcSpritesheetLayout"
+import { RENO_LEGACY_ATTACK, RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks"
+import { LPC_SPRITESHEET_ANIMATIONS, LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW, lpcAttackRowImpactFraction } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { legacyAnimationFrames } from "../../src/preview/previewCompare"
-import { assetPreviewManifest, atlasLegacyVisual, groupCreatureFiles, splitCharacterRigAtlases } from "../../vite/assetPreviewManifest.mjs"
+import { assetPreviewManifest } from "../../vite/assetPreviewManifest.mjs"
 import type { PreviewAsset } from "../../src/preview/previewAssets"
 import { compareSources } from "../../src/preview/previewSources"
 
-// GRI-61: the first character migrated from an LPC sheet. One path rule for the exporter and the game,
-// and one contract for the single attack the class played on its legacy sheet.
+// GRI-61: the first character migrated from an LPC sheet with a single legacy attack of its own. It
+// goes through the shared contracts already on main: `rigAtlasPaths` for the files and the LPC
+// attack rows (`LpcAttackRows`, as the Demonic's shooting row) for the exporter timing and the preview.
 
 const publicFile = (path: string) => join(process.cwd(), "public/assets", path)
 
@@ -51,64 +52,38 @@ describe("rig atlas paths: one rule for the exporter and the game", () => {
     })
 })
 
-describe("legacy class attack contract (Reno's single punch)", () => {
-    it("is the creature's own attack: a known LPC row, with the impact inside it", () => {
-        expect(legacyClassAttack("reno")).toBe(RENO_LEGACY_ATTACK)
-        expect(legacyClassAttack("dranho")).toBeUndefined()
+describe("Reno's single legacy attack on the shared LPC attack-row contract", () => {
+    it("is one LPC row, with the impact inside it, standing for both attacks", () => {
         expect(RENO_LEGACY_ATTACK.startingFrame % LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW).toBe(0)
         expect(RENO_LEGACY_ATTACK.impactFrame).toBeGreaterThan(1)
         expect(RENO_LEGACY_ATTACK.impactFrame).toBeLessThanOrEqual(RENO_LEGACY_ATTACK.usedFramesPerRow)
+        expect(RENO_LEGACY_ATTACK_ROWS).toEqual({ attacking1: RENO_LEGACY_ATTACK, attacking2: RENO_LEGACY_ATTACK })
     })
 
     it("sets both rig attacks on its impact moment and keeps the loops of the layout", () => {
-        const base = TIMING_REFERENCES.lpc
-        const timing = legacyClassAttackTimingReference(base, RENO_LEGACY_ATTACK)
-        const fraction = legacyClassAttackImpactFraction(RENO_LEGACY_ATTACK)
+        const timing = lpcTimingReference(RENO_LEGACY_ATTACK_ROWS)
+        const fraction = lpcAttackRowImpactFraction(RENO_LEGACY_ATTACK)
         expect(timing.impactFractions).toEqual({ attacking1: fraction, attacking2: fraction })
-        expect(timing.cycles).toEqual(base.cycles)
+        expect(timing.cycles).toEqual(TIMING_REFERENCES.lpc.cycles)
         const reno = CREATURE_RIGS.find((entry) => entry.name === "reno")!
         expect(reno.timing).toEqual(timing)
-        expect(reno.legacy.attack).toEqual(RENO_LEGACY_ATTACK)
+        expect(reno.legacy.attacks).toEqual(RENO_LEGACY_ATTACK_ROWS)
     })
 
-    it("the legacy page counts the frames the class really plays: its attack in place of the layout's attack rows", () => {
+    it("the committed atlas declares it in `meta.legacy.attacks`", () => {
+        const atlas = JSON.parse(readFileSync(publicFile(rigAtlasPaths(rigAtlasMigration("reno")!).atlasPath), "utf8")) as { meta: { legacy: unknown } }
+        expect(atlas.meta.legacy).toEqual({ path: "spritesheets/characters/reno.png", layout: "lpc", attacks: RENO_LEGACY_ATTACK_ROWS })
+    })
+
+    it("the legacy page counts the frames the class really plays: its single row once", () => {
         const measured = { width: LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW * 64, height: 64 * 54 }
         const loops = LPC_SPRITESHEET_ANIMATIONS.filter((animation) => animation.key === "idle" || animation.key === "walking").reduce((sum, animation) => sum + animation.usedFramesPerRow, 0)
-        expect(legacyPage("lpc", measured, RENO_LEGACY_ATTACK).playedFrames).toBe((loops + RENO_LEGACY_ATTACK.usedFramesPerRow) * 4)
-        const all = LPC_SPRITESHEET_ANIMATIONS.reduce((sum, animation) => sum + animation.usedFramesPerRow, 0)
-        expect(legacyPage("lpc", measured).playedFrames).toBe(all * 4)
+        expect(legacyPage("lpc", measured, RENO_LEGACY_ATTACK_ROWS).playedFrames).toBe((loops + RENO_LEGACY_ATTACK.usedFramesPerRow) * 4)
     })
 })
 
-describe("preview of a class with its own legacy attack", () => {
-    it("shows the class attack (row, frames and impact) in both attack rows, and no casting", () => {
-        for (const action of ["attacking1", "attacking2"]) {
-            for (let column = 0; column < 4; column++) {
-                const frames = legacyAnimationFrames("lpc", action, column, RENO_LEGACY_ATTACK)!
-                const start = RENO_LEGACY_ATTACK.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-                expect(frames).toMatchObject({ start, end: start + RENO_LEGACY_ATTACK.usedFramesPerRow - 1, frameCount: RENO_LEGACY_ATTACK.usedFramesPerRow, impactFrame: RENO_LEGACY_ATTACK.impactFrame })
-            }
-        }
-        expect(legacyAnimationFrames("lpc", "casting", 0, RENO_LEGACY_ATTACK)).toBeUndefined()
-        // Loops still come from the layout.
-        expect(legacyAnimationFrames("lpc", "walking", 2, RENO_LEGACY_ATTACK)).toEqual(legacyAnimationFrames("lpc", "walking", 2))
-    })
-
-    it("the manifest lists `reno-rig.{png,json}` as Reno (never as a creature named reno-rig), with its legacy attack", () => {
-        const atlases: Record<string, unknown> = {
-            "reno-rig.json": { frames: {}, animations: {}, meta: { creature: "reno", legacy: { path: "spritesheets/characters/reno.png", layout: "lpc", attack: RENO_LEGACY_ATTACK } } },
-            "dranho.json": { frames: {}, animations: {}, meta: { creature: "dranho", legacy: { path: "spritesheets/characters/dranho.svg", layout: "svg" } } },
-        }
-        const files = ["reno-rig.json", "reno-rig.png", "reno.png", "dranho.json", "dranho.png", "dranho.svg", "nala.svg"]
-        const { rigAtlases, rest } = splitCharacterRigAtlases(files, (file: string) => atlases[file])
-
-        expect(rigAtlases.map((group) => group.name)).toEqual(["reno"])
-        expect(rigAtlases[0].legacy).toEqual({ path: "spritesheets/characters/reno.png", layout: "lpc", attack: RENO_LEGACY_ATTACK })
-        const svgGroups = groupCreatureFiles(rest, (file: string) => Boolean(atlases[file]))
-        expect(svgGroups.map((group) => group.name)).toEqual(["dranho", "nala"])
-    })
-
-    it("carries Reno's legacy attack from the real manifest through compareSources to the legacy frames of both attack rows", () => {
+describe("preview of Reno", () => {
+    it("carries the legacy attack from the real manifest through compareSources to the legacy frames of both attack rows", () => {
         // The manifest the preview imports, built from the committed files under public/assets.
         const plugin = assetPreviewManifest()
         const id = plugin.resolveId("virtual:asset-preview-manifest")!
@@ -119,25 +94,17 @@ describe("preview of a class with its own legacy attack", () => {
         expect(reno?.atlas?.json).toMatch(/^\/assets\/spritesheets\/characters\/reno-rig\.json\?v=/)
 
         const legacy = compareSources({ ...reno!, type: "creature" }).find((source) => source.kind === "legacy")
-        expect(legacy?.kind === "legacy" && legacy.path).toMatch(/^\/assets\/spritesheets\/characters\/reno\.png\?v=/)
         if (legacy?.kind !== "legacy") throw new Error("Reno has no legacy source")
-        expect(legacy.attack).toEqual(RENO_LEGACY_ATTACK)
+        expect(legacy.path).toMatch(/^\/assets\/spritesheets\/characters\/reno\.png\?v=/)
+        expect(legacy.attacks).toEqual(RENO_LEGACY_ATTACK_ROWS)
         for (const action of ["attacking1", "attacking2"]) {
             for (let column = 0; column < 4; column++) {
-                const frames = legacyAnimationFrames(legacy.layout, action, column, legacy.attack)!
+                const frames = legacyAnimationFrames(legacy.layout, action, column, legacy.attacks)!
                 expect(frames.start, `${action} ${column}`).toBe(RENO_LEGACY_ATTACK.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW)
                 expect(frames.frameCount).toBe(RENO_LEGACY_ATTACK.usedFramesPerRow)
                 expect(frames.impactFrame).toBe(RENO_LEGACY_ATTACK.impactFrame)
             }
         }
-
-        // The comparison scene hands each legacy source's attack to the frame ranges it plays.
-        const scene = readFileSync(join(process.cwd(), "src/preview/PreviewPhaserCanvas.tsx"), "utf8")
-        expect(scene).toContain("legacyAnimationFrames(source.layout, animation.key, column, source.attack)")
-    })
-
-    it("drops a malformed legacy attack instead of guessing frames", () => {
-        expect(atlasLegacyVisual({ meta: { legacy: { path: "x.png", layout: "lpc", attack: { action: "attacking", startingFrame: 52, usedFramesPerRow: 8, impactFrame: 9 } } } })).toEqual({ path: "x.png", layout: "lpc" })
-        expect(atlasLegacyVisual({ meta: { legacy: { path: "x.png", layout: "lpc", attack: { action: "slash" } } } })).toEqual({ path: "x.png", layout: "lpc" })
+        expect(legacyAnimationFrames(legacy.layout, "casting", 0, legacy.attacks)).toBeUndefined()
     })
 })

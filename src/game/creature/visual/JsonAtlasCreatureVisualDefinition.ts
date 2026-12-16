@@ -69,10 +69,10 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
     }
 
     /**
-     * Rig atlas of a creature listed in `RIG_ATLAS_MIGRATIONS`, at the paths the exporter writes
-     * (`rigAtlasPaths`): next to an SVG legacy visual, or `<name>-rig` next to a legacy LPC sheet.
+     * Rig atlas of a creature in `RIG_ATLAS_MIGRATIONS`, at the paths the exporter wrote
+     * (`rigAtlasPaths`), keyed by the creature name like its legacy visual.
      */
-    static migrated(migration: RigAtlasMigration, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
+    static fromMigration(migration: RigAtlasMigration, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
         const paths = rigAtlasPaths(migration)
         return new JsonAtlasCreatureVisualDefinition({
             textureKey: migration.name,

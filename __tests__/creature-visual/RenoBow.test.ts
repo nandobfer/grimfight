@@ -9,8 +9,10 @@ import {
     RENO_SKIN,
     RENO_STRING_EFFECTS,
     renoBowTips,
+    renoReleasePoint,
     type BowDraw,
 } from "../../assets-src/creatures/reno/reno.skin"
+import { RENO_SHOT_RELEASE } from "../../src/game/creature/visual/RenoBowShot"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
 import { mirrorPoint, viewForDirection } from "../../scripts/creature-rig/skeleton"
 import type { Pose, RigView } from "../../scripts/creature-rig/types"
@@ -25,6 +27,8 @@ const DRAWS = Object.keys(RENO_BOW.nock) as BowDraw[]
 const CLEARANCE = 2
 
 const effect = (pose: Pose, name: string) => pose.effects?.[name] ?? 0
+const renoEntry = CREATURE_RIGS.find((rig) => rig.name === "reno")!
+const ORIGIN = { x: renoEntry.origin.x * RENO_RIG.frameSize, y: renoEntry.origin.y * RENO_RIG.frameSize }
 const clipFrames = RENO_SKIN.clips.flatMap((clip) => clip.frames.map((frame, index) => ({ clip, frame, index })))
 
 describe("Reno's ice longbow (GRI-61)", () => {
@@ -35,8 +39,11 @@ describe("Reno's ice longbow (GRI-61)", () => {
         expect(RENO_RIG.bones.find((bone) => bone.name === "weapon")?.parent).toBe("handL")
     })
 
-    it("is part of the kit in every frame of every clip and in the portrait, in every view", () => {
-        const poses = [...new Set([...clipFrames.map(({ frame }) => frame.pose), RENO_SKIN.portrait!.pose!])]
+    it("is part of the kit in every frame of every clip (the portrait is the first idle pose), in every view", () => {
+        // The portrait is exported from the first idle pose in the front view (docs/creature-rig.md).
+        expect(RENO_SKIN.portrait?.pose).toBeUndefined()
+        expect(RENO_SKIN.clips.find((clip) => clip.action === "idle")!.frames[0].pose).toBe("idle_0")
+        const poses = [...new Set(clipFrames.map(({ frame }) => frame.pose))]
         for (const view of VIEWS) {
             const bow = RENO_SKIN.parts.find((part) => part.view === view && part.id.endsWith(`-${RENO_BOW_PART}`))
             expect(bow, view).toMatchObject({ bone: "weapon", layer: "body" })
@@ -73,7 +80,7 @@ describe("Reno's ice longbow (GRI-61)", () => {
 
     it("keeps both tips above the feet line and inside the frame, in every frame and direction", () => {
         const size = RENO_RIG.frameSize
-        const poses = [...new Set([...clipFrames.map(({ frame }) => frame.pose), RENO_SKIN.portrait!.pose!])]
+        const poses = [...new Set(clipFrames.map(({ frame }) => frame.pose))]
         for (const name of poses) {
             for (const direction of DIRECTIONS) {
                 const { view, mirrored } = viewForDirection(direction)
@@ -85,6 +92,18 @@ describe("Reno's ice longbow (GRI-61)", () => {
                     expect(point.x, where).toBeGreaterThanOrEqual(CLEARANCE)
                     expect(point.x, where).toBeLessThanOrEqual(size - CLEARANCE)
                 }
+            }
+        }
+    })
+
+    it("the game fires the shard from the release point the skin draws, for each shot and direction", () => {
+        for (const shot of ["attacking1", "attacking2"] as const) {
+            for (const direction of DIRECTIONS) {
+                const point = renoReleasePoint(shot, direction)
+                const offset = RENO_SHOT_RELEASE[shot][direction]
+                // Frame pixels relative to the sprite origin (the exported entry's origin on the 64x64 frame).
+                expect(Math.abs(point.x - ORIGIN.x - offset.x), `${shot} ${direction} x`).toBeLessThanOrEqual(0.1)
+                expect(Math.abs(point.y - ORIGIN.y - offset.y), `${shot} ${direction} y`).toBeLessThanOrEqual(0.1)
             }
         }
     })

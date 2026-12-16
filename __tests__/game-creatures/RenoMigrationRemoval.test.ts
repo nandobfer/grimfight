@@ -45,7 +45,7 @@ import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAni
 import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { RENO_LEGACY_ATTACK } from "../../src/game/creature/visual/LegacyClassAttacks"
+import { LEGACY_CLASS_ATTACK_ACTION } from "../../src/game/creature/visual/LegacyClassAttacks"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCreatureScene } from "../support/creatureWorld"
 
@@ -61,8 +61,8 @@ describe("removing Reno from the migration list (GRI-61)", () => {
 
         const { scene, anims } = createCreatureScene()
         const reno = CharacterRegistry.create("reno", scene, "reno-reverted") as Character
-        expect(reno.getAttackingAnimation()).toBe(RENO_LEGACY_ATTACK.action)
-        expect(anims.exists(creatureAnimationKey("reno", RENO_LEGACY_ATTACK.action, "down"))).toBe(true)
+        expect(reno.getAttackingAnimation()).toBe(LEGACY_CLASS_ATTACK_ACTION)
+        expect(anims.exists(creatureAnimationKey("reno", LEGACY_CLASS_ATTACK_ACTION, "down"))).toBe(true)
         expect(anims.exists(creatureAnimationKey("reno", "attacking1", "down"))).toBe(false)
     })
 

@@ -8,6 +8,7 @@ import {
     stepAnimationFrame,
     type SteppableAnimation,
     compareCell,
+    compareCounterLabel,
     compareLayout,
     frameCounterLabel,
     isImpactFrame,
@@ -58,19 +59,50 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
         atlasSeconds: atlasFrames.length / previewFrameRate(action, atlasFrames.length, getJsonAtlasClipFrameRate(atlas, `${action}_down`, 12)),
     }
 }
-import { atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
+import { assetPreviewManifest, atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
+
 import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS } from "../../src/preview/previewCompare"
 import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset } from "../../src/preview/previewSources"
 import type { PreviewAsset } from "../../src/preview/previewAssets"
 import { parsePreviewRoute } from "../../src/preview/previewRoute"
 import {
+    LPC_SHOOT_ATTACK_ROWS,
     LPC_SPRITESHEET_ANIMATIONS,
     LPC_SPRITESHEET_IMPACT_FRAMES,
+    LPC_SPRITESHEET_SHOOT_ANIMATION,
     LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
     lpcSpritesheetFrameRate,
 } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 
+it("compares both Demonic attacks to the real legacy shooting row in all directions", () => {
+    const directory = join(process.cwd(), "public/assets/spritesheets/monsters")
+    const groups = groupRigAtlasFiles(readdirSync(directory), (file: string) => JSON.parse(readFileSync(join(directory, file), "utf8")))
+    const demonic = groups.find((group: { name: string }) => group.name === "demonic")!
+    expect(demonic.legacy.attacks).toEqual(LPC_SHOOT_ATTACK_ROWS)
+    const row = LPC_SPRITESHEET_SHOOT_ANIMATION
+    for (const action of ["attacking1", "attacking2"]) {
+        for (let column = 0; column < 4; column++) {
+            const start = row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
+            expect(legacyAnimationFrames("lpc", action, column, demonic.legacy.attacks)).toMatchObject({
+                start,
+                end: start + row.usedFramesPerRow - 1,
+                frameCount: row.usedFramesPerRow,
+                impactFrame: row.impactFrame,
+            })
+        }
+    }
+    expect(legacyAnimationFrames("lpc", "casting", 0, demonic.legacy.attacks)).toBeUndefined()
+    const invalid = { ...demonic.legacy, attacks: { ...LPC_SHOOT_ATTACK_ROWS, attacking2: { ...row, impactFrame: row.usedFramesPerRow + 1 } } }
+    expect(atlasLegacyVisual({ meta: { legacy: invalid } })).not.toHaveProperty("attacks")
+})
+
 describe("preview comparison helpers", () => {
+    it("separates the Demonic name and the impact counter at real scale", () => {
+        const impact = frameCounterLabel(9, 13, 9)
+        expect(compareCounterLabel("demonic", impact, 1)).toBe("demonic\n9/13 impacto")
+        expect(compareCounterLabel("demonic", impact, 2)).toBe("demonic 9/13 impacto")
+    })
+
     it("steps frames forward and backward, wrapping around the animation", () => {
         expect(stepFrameIndex(0, 4, 1)).toBe(1)
         expect(stepFrameIndex(3, 4, 1)).toBe(0)
@@ -196,7 +228,7 @@ describe("preview manifest creature grouping", () => {
     it("pairs an SVG with a rig atlas only when both PNG and JSON exist and the JSON is an atlas", () => {
         const groups = groupCreatureFiles(
             ["archer.json", "archer_original.png", "dranho.svg", "dranho.png", "dranho.json", "rogue.json", "nala.svg", "maximus.png", "lonely.png", "lonely.json"],
-            (jsonFile: string) => jsonFile !== "lonely.json"
+            (jsonFile: string) => jsonFile === "dranho.json" ? { frames: {}, animations: {} } : undefined
         )
 
         expect(groups).toEqual([
@@ -207,13 +239,36 @@ describe("preview manifest creature grouping", () => {
 
     it("finds the committed Dranho atlas next to its SVG", () => {
         const directory = join(process.cwd(), "public/assets/spritesheets/characters")
-        const isAtlas = (file: string) => {
+        const readAtlas = (file: string) => {
             const data = JSON.parse(readFileSync(join(directory, file), "utf8"))
-            return Boolean(data.frames && data.animations)
+            return data.frames && data.animations ? data : undefined
         }
-        const dranho = groupCreatureFiles(readdirSync(directory), isAtlas).find((group: { name: string }) => group.name === "dranho")
+        const dranho = groupCreatureFiles(readdirSync(directory), readAtlas).find((group: { name: string }) => group.name === "dranho")
 
-        expect(dranho).toEqual({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
+        expect(dranho).toMatchObject({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
+    })
+
+    it("serves the LPC sheet and the separately named Maximus and Dracula atlases from the same preview entry", () => {
+        const plugin = assetPreviewManifest()
+        const module = plugin.load(plugin.resolveId("virtual:asset-preview-manifest"))!
+        const { creatures } = JSON.parse(module.replace("export default ", "")) as { creatures: PreviewAsset[] }
+        const byName = new Map(creatures.map((creature) => [creature.name, creature]))
+        const asset = (file: string) => expect.stringContaining(`/assets/spritesheets/characters/${file}?v=`)
+
+        for (const name of ["maximus", "dracula"]) {
+            expect(byName.has(`${name}-rig`), name).toBe(false)
+            expect(byName.get(name), name).toMatchObject({
+                label: `${name} (LPC + atlas)`,
+                atlas: { texture: asset(`${name}-rig.png`), json: asset(`${name}-rig.json`) },
+                legacy: { path: asset(`${name}.png`), layout: "lpc" },
+            })
+        }
+        for (const name of ["dranho", "iago"]) {
+            expect(byName.get(name)).toMatchObject({
+                atlas: { texture: asset(`${name}.png`), json: asset(`${name}.json`) },
+                legacy: { path: asset(`${name}.svg`), layout: "svg" },
+            })
+        }
     })
 
     it("pairs monster rig atlases with the legacy sheet named in their meta, and ignores the legacy sheets alone", () => {

@@ -9,8 +9,9 @@
  * Movement: an athletic archer. A springy walk with the bow upright in the near hand, and two shots
  * that leave on the impact frame: a charged shot (nock, half draw, full draw, release) and a quick
  * canted shot that throws a volley of frost shards. Reno played a single attack on his legacy sheet;
- * with the atlas he alternates both like the other creatures (owner decision D1), and both release
- * at the moment that attack landed (`RENO_LEGACY_ATTACK`, `legacyClassAttackTimingReference`).
+ * with the atlas he alternates both (owner decision D1), and both release at the moment that attack
+ * landed (`RENO_LEGACY_ATTACK_ROWS`, through `lpcTimingReference`). The ice shard leaves from the
+ * release point of the shot (`renoReleasePoint`, copied for the game in `RenoBowShot.ts`).
  *
  * The bow sits on the `weapon` bone of the near hand (`armedRig(..., "handL")`). Every pose is built
  * by `archer`: the bow hand reaches its grip point (two-bone reach), the bow turns to its world angle
@@ -18,8 +19,8 @@
  */
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, DEFAULT_WALK_STYLE, idlePose, layerPoses, loopPulse, plantFeet, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
-import { apply, partMatrix, resolveBonePoses, solveSkeleton, type Matrix } from "../../../scripts/creature-rig/skeleton.ts"
-import type { ClipDef, PartDef, Point, Pose, PoseLibrary, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
+import { apply, mirrorPoint, partMatrix, resolveBonePoses, solveSkeleton, viewForDirection, type Matrix } from "../../../scripts/creature-rig/skeleton.ts"
+import type { ClipDef, PartDef, Point, Pose, PoseLibrary, RigDirection, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
 
 /** Broad shoulders and slightly wider hips; the big hair comes from the parts. The bow is in the near hand. */
 export const RENO_RIG = armedRig(proportionedHumanoidRig("humanoid-reno", { shoulder: 1.5, hip: 0.5, arm: 0.5 }), "handL")
@@ -41,6 +42,19 @@ export type BowDraw = keyof typeof RENO_BOW.nock
 export function renoBowRestPoint(view: RigView, point: Point): Point {
     const grip = RENO_RIG.joints[view].weapon
     return { x: grip.x + point.x * RENO_BOW.viewScale[view], y: grip.y + point.y }
+}
+
+/** Bow-space point where the shot leaves the bow: the center of the release flash, before the belly. */
+export const RENO_BOW_RELEASE: Point = { x: -7, y: 0 }
+
+/** Where the shot leaves the bow on the impact frame of an attack, in frame pixels of a direction. */
+export function renoReleasePoint(action: "attacking1" | "attacking2", direction: RigDirection): Point {
+    const clip = RENO_CLIPS.find((entry) => entry.action === action)!
+    const pose = RENO_POSES[clip.frames.find((frame) => frame.impact)!.pose]
+    const { view, mirrored } = viewForDirection(direction)
+    const matrix = partMatrix(RENO_RIG, solveSkeleton(RENO_RIG, pose, view), view, "weapon")
+    const point = apply(matrix, renoBowRestPoint(view, RENO_BOW_RELEASE))
+    return mirrored ? mirrorPoint(point, RENO_RIG.frameSize) : point
 }
 
 /** Both crystal tips of the bow in frame pixels of a view, for a pose. */
@@ -234,8 +248,8 @@ function sameFrontBack(hold: BowHold, side: BowHold): Readonly<Record<RigView, B
  */
 function carry(lift = 0, swing = 0): Readonly<Record<RigView, BowHold>> {
     return {
-        front: { grip: { x: 17.5, y: 29.3 + lift }, angle: -4 + swing, drawHand: { x: 45.5, y: 42 + lift } },
-        back: { grip: { x: 17.5, y: 29.3 + lift }, angle: -4 - swing, drawHand: { x: 45.5, y: 42 + lift } },
+        front: { grip: { x: 17.5, y: 29.3 + lift }, angle: -4 + swing, drawHand: { x: 44, y: 42.5 + lift } },
+        back: { grip: { x: 17.5, y: 29.3 + lift }, angle: -4 - swing, drawHand: { x: 44, y: 42.5 + lift } },
         side: { grip: { x: 24, y: 29.3 + lift }, angle: -8 + swing, drawHand: { x: 36.5, y: 41 + lift } },
     }
 }
@@ -319,8 +333,6 @@ function cast(index: number): Pose {
 const poses: Record<string, Pose> = {
     idle_0: archer(idlePose(0, 0.25, {}), carry(0), "rest", { effects: { bowGlow: 0.25 } }),
     idle_1: archer(idlePose(0.8, 0.45, {}), carry(0.6, 1.5), "rest", { effects: { bowGlow: 0.4 } }),
-    // Portrait (GRI-87): the bow upright beside him, its upper limb and crystal tip next to his face.
-    portrait: archer(idlePose(0, 0.35, {}), { ...carry(-1), front: { grip: { x: 21, y: 29.5 }, angle: -3, drawHand: { x: 45.5, y: 42 } } }, "rest", { effects: { bowGlow: 0.5 } }),
 
     // Both shots start and end in the same guard (the bow raised, string free): one pose, so one atlas frame per direction.
     // Charged shot: from guard, nock, half draw, full draw and aim, release (impact), let the bow ring, back to guard.
@@ -427,7 +439,8 @@ export const RENO_SKIN: SkinDef = {
     outline: { color: RENO_PALETTE.outline, alphaThreshold: 150 },
     palette: { ...RENO_PALETTE },
     clips: RENO_CLIPS,
-    // Head and chest with the upper limb and crystal tip of the bow beside the face; the lower limb
-    // leaves through the bottom edge, away from the corners the round avatar cuts.
-    portrait: { pose: "portrait", crop: { x: 14, y: 4, size: 36 } },
+    // The first idle pose in the front view (docs/creature-rig.md, "Portraits"), cropped wider than the
+    // default so the upper limb and crystal tip of the bow stand beside the face; the lower limb leaves
+    // through the bottom edge, away from the corners the round avatar cuts.
+    portrait: { crop: { x: 11, y: 4, size: 36 } },
 }

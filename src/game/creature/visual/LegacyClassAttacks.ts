@@ -1,41 +1,19 @@
 /**
- * Attack contracts of character classes that, on their legacy LPC sheet, play a single attack of
- * their own instead of the layout's `attacking1`/`attacking2` rows (GRI-61). Dependency-free so the
- * class, the offline atlas exporter (its timing reference and inventory) and the asset preview read
- * the same row, frame count and impact frame.
+ * Single attack a character class plays on its legacy LPC sheet instead of the layout's two attack
+ * rows (GRI-61). Dependency-free (types only), so the class, the atlas exporter and the asset
+ * preview read the same row.
  *
- * With a rig atlas the class plays the standard `attacking1`/`attacking2` like the other creatures,
- * and both land at the moment this attack landed on the legacy sheet.
+ * The exporter and the preview use the shared LPC attack-row contract (`LpcAttackRows`, the one the
+ * Demonic shooting row uses): the single row stands for both `attacking1` and `attacking2`, so both
+ * rig attacks land at its impact moment and the preview shows it on both legacy attack rows.
  */
+import type { LpcAttackRow, LpcAttackRows } from "./LpcSpritesheetLayout"
 
-export interface LegacyClassAttack {
-    /** Animation key the class plays on its legacy sheet. */
-    action: "attacking"
-    /** First frame of the `up` row (rows go up > left > down > right). */
-    startingFrame: number
-    usedFramesPerRow: number
-    /** Frame (1-based) on which the attack lands. */
-    impactFrame: number
-}
+/** Animation key the class creates and plays on its legacy sheet. */
+export const LEGACY_CLASS_ATTACK_ACTION = "attacking"
 
 /** Reno's Frozen Fingers punch: the LPC thrust row with a later impact than the default. */
-export const RENO_LEGACY_ATTACK: LegacyClassAttack = {
-    action: "attacking",
-    startingFrame: 52,
-    usedFramesPerRow: 8,
-    impactFrame: 6,
-}
+export const RENO_LEGACY_ATTACK: LpcAttackRow = { startingFrame: 52, usedFramesPerRow: 8, impactFrame: 6 }
 
-const LEGACY_CLASS_ATTACKS: Readonly<Record<string, LegacyClassAttack>> = {
-    reno: RENO_LEGACY_ATTACK,
-}
-
-/** The legacy single attack of a class, if it has one. */
-export function legacyClassAttack(name: string): LegacyClassAttack | undefined {
-    return LEGACY_CLASS_ATTACKS[name]
-}
-
-/** Fraction of the attack elapsed when its impact frame starts (attacks play at `frames × attack speed`). */
-export function legacyClassAttackImpactFraction(attack: LegacyClassAttack): number {
-    return (attack.impactFrame - 1) / attack.usedFramesPerRow
-}
+/** Reno's single legacy attack for both atlas attacks (exporter timing, `meta.legacy.attacks`, preview). */
+export const RENO_LEGACY_ATTACK_ROWS: LpcAttackRows = { attacking1: RENO_LEGACY_ATTACK, attacking2: RENO_LEGACY_ATTACK }

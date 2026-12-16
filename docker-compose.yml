@@ -7,10 +7,11 @@ services:
       network: host
     image: nandoburgos/grimfight
     restart: always
-    # Rede bridge padrão do Docker, sem criar a rede `<projeto>_default`: cada prévia
-    # (projeto `-p`) criaria uma sub-rede própria e o daemon já esgotou os pools de
-    # endereços ("all predefined address pools have been fully subnetted"). O serviço
-    # é único e só precisa da porta publicada, então não depende de rede dedicada.
+    # Site estático que só publica uma porta: usa a rede bridge padrão do Docker em
+    # vez de criar uma rede `<projeto>_default` por projeto Compose. Cada prévia do
+    # Opex sobe em um projeto próprio (`-p`), e as redes criadas esgotavam os pools
+    # de endereços do daemon ("all predefined address pools have been fully subnetted").
+    # A publicação 0.0.0.0:${PORT}:8080 continua igual na bridge padrão.
     network_mode: bridge
     ports:
       # O nginx do container escuta fixo em 8080. A publicação é feita em todas

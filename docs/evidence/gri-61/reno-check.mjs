@@ -42,6 +42,8 @@ const MIGRATED = [
     { name: "skeleton", kind: "monster", legacy: { path: "spritesheets/monsters/skeleton.png", layout: "lpc" } },
     { name: "reno", kind: "character", legacy: { path: "spritesheets/characters/reno.png", layout: "lpc" } },
 ]
+/** Rig atlases integrated on main besides those above (GRI-46/47/48/62): only the pilots view shows them here. */
+const OTHER_ATLASES = ["demonic", "mordred", "maximus", "dracula"]
 /** The creature this change migrates. */
 const RENO = MIGRATED.find((creature) => creature.name === "reno")
 const PILOTS = [RENO]
@@ -144,7 +146,9 @@ async function previewChecks() {
         await activeScene()
         await sleep(1200)
         const shots = []
-        for (const zoom of ["1x (escala real)", "2x", "4x"]) {
+        // With the nine atlases now on main, the pilots view at 4x needs a framebuffer larger than
+        // headless SwiftShader allocates ("Incomplete Attachment"): that view is captured at 1x and 2x.
+        for (const zoom of view === "pilotos" ? ["1x (escala real)", "2x"] : ["1x (escala real)", "2x", "4x"]) {
             log("preview", view, zoom)
             await page.getByRole("button", { name: zoom, exact: true }).click()
             await activeScene()
@@ -187,7 +191,7 @@ async function previewChecks() {
         await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-impact.png`), timeout: 120000 })
         shots.push(`preview-${view}-impact.png`)
 
-        const expectedAtlas = view === "pilotos" ? MIGRATED.length * 20 : 20
+        const expectedAtlas = view === "pilotos" ? (MIGRATED.length + OTHER_ATLASES.length) * 20 : 20
         // LPC sheets have no casting row: 4 actions x 4 directions on the legacy side.
         const expectedLegacy = view === "pilotos" ? 0 : 16
         if (atlas.length !== expectedAtlas || legacy.length !== expectedLegacy) problems.push(`preview ${view}: expected ${expectedLegacy} legacy + ${expectedAtlas} atlas animations, got ${legacy.length} + ${atlas.length}`)
@@ -379,98 +383,142 @@ async function battleChecks() {
         if (resources[pilot.name].animations !== 20) problems.push(`battle: ${pilot.name} has ${resources[pilot.name].animations} animation definitions (expected 5 actions x 4 directions)`)
         if (JSON.stringify(resourcesAfterRepeats[pilot.name]) !== JSON.stringify({ textures: resources[pilot.name].textures, animations: resources[pilot.name].animations })) problems.push(`battle: repeating ${pilot.name} added resources`)
     }
-    await page.evaluate(({ players, enemies }) => window.__gri61Roster(players, enemies), { players, enemies })
-
-    // Controlled attacks: Reno's two atlas variants through the game's own attack path, with the real
-    // Frozen Fingers (no stub on landAttack): five attacks in a row, the fifth fires the big shard.
+    // Frozen Fingers in a real round (state "fighting"): one atlas Reno against one controlled
+    // skeleton. Nothing on Reno is stubbed (attack choice, landAttack, IceShard, its hit): the script
+    // only watches. Reno is kept alive and the skeleton is given a large health pool so five attacks
+    // land on the same target.
     log("battle", "attacks")
-    const attacks = await page.evaluate(() => {
+    await page.evaluate(() => window.__gri61Roster(["reno"], ["skeleton"]))
+    await page.evaluate(() => {
+        const scene = window.__gri61Game.scene.getScene("Game")
+        const [reno] = scene.playerTeam.getChildren()
+        const [target] = scene.enemyTeam.getChildren()
+        reno.body.reset(scene.scale.width * 0.5, scene.scale.height * 0.7)
+        target.body.reset(scene.scale.width * 0.3, scene.scale.height * 0.4)
+    })
+    await startFight(page)
+    const attacks = await page.evaluate(async () => {
+        const { RENO_SHOT_RELEASE } = await import("/src/game/creature/visual/RenoBowShot.ts")
         const game = window.__gri61Game
         const scene = game.scene.getScene("Game")
         const reno = scene.playerTeam.getChildren().find((creature) => creature.name === "reno")
-        const target = scene.enemyTeam.getChildren().find((creature) => creature.name === "skeleton")
-        const results = []
-        const original = { getAttackingAnimation: reno.getAttackingAnimation, landAttack: reno.landAttack, target: reno.target }
-        const realLandAttack = reno.landAttack
-        reno.attacksCount = 0
+        const target = scene.enemyTeam.getChildren()[0]
+        reno.takeDamage = () => 0
+        target.maxHealth = 1e7
+        target.health = 1e7
+        const shots = []
+        const hits = []
+        let step = 0
+        const realLand = reno.landAttack
+        const realAdd = scene.projectiles.add
+        let pending = null
+        scene.projectiles.add = function (child, ...rest) {
+            // Projectiles register themselves while built (before their owner is set): only during landAttack.
+            if (pending) pending.shards.push(child)
+            return realAdd.call(this, child, ...rest)
+        }
+        reno.landAttack = function (...args) {
+            const shot = this.anims.currentAnim?.key?.split("-")[1]
+            const release = RENO_SHOT_RELEASE[shot]?.[this.facing]
+            pending = {
+                step,
+                state: scene.state,
+                key: this.anims.currentAnim?.key,
+                frame: this.anims.currentFrame?.index,
+                configuredImpact: this.getAttackAnimationImpactFrame(shot),
+                facing: this.facing,
+                renoAt: { x: this.x, y: this.y },
+                expectedFrom: release ? { x: this.x + release.x * this.scaleX, y: this.y + release.y * this.scaleY } : null,
+                attacksCount: this.attacksCount + 1,
+                shards: [],
+            }
+            realLand.apply(this, args)
+            const record = pending
+            pending = null
+            record.shards = record.shards.map((shard) => ({ object: shard, from: { x: shard.x, y: shard.y }, scale: shard.scale, path: [] }))
+            shots.push(record)
+        }
+        const realTakeDamage = target.takeDamage
+        target.takeDamage = function (damage, source, type, crit, ...rest) {
+            const before = this.health
+            const result = realTakeDamage.call(this, damage, source, type, crit, ...rest)
+            if (source === reno) hits.push({ step, damage: Math.round(damage), type, crit: Boolean(crit), healthBefore: Math.round(before), healthAfter: Math.round(this.health), shot: shots.length, at: { x: this.x, y: this.y } })
+            return result
+        }
+        const damageTexts = () =>
+            scene.children.list
+                .filter((child) => child.visible && child.front && typeof child.front.text === "string" && child.depth >= 10000)
+                .map((child) => ({ text: child.front.text, x: child.x, y: child.y }))
         game.loop.sleep()
         let time = performance.now()
         try {
-            for (let attack = 1; attack <= 5; attack++) {
-                const variant = attack % 2 === 1 ? "attacking1" : "attacking2"
-                let elapsed = 0
-                let landed = null
-                let lands = 0
-                reno.getAttackingAnimation = () => variant
-                reno.landAttack = function (...args) {
-                    lands += 1
-                    // Every projectile registers itself in `scene.projectiles` when it is built; the
-                    // controlled attacks run between rounds, so the shard may be cleaned up right after.
-                    const shards = []
-                    const add = scene.projectiles.add
-                    scene.projectiles.add = function (child, ...rest) {
-                        shards.push({ shard: child, scale: child.scale })
-                        return add.call(this, child, ...rest)
-                    }
-                    const at = { x: this.x, y: this.y }
-                    try {
-                        realLandAttack.apply(this, args)
-                    } finally {
-                        scene.projectiles.add = add
-                    }
-                    landed ??= {
-                        ms: Math.round(elapsed),
-                        frame: this.anims.currentFrame?.index,
-                        frames: this.anims.getTotalFrames(),
-                        key: this.anims.currentAnim?.key,
-                        renoAt: { x: Math.round(at.x), y: Math.round(at.y) },
-                        // Position at creation and scale after the shot is set up (the fifth one is the big shard).
-                        shards: shards.map(({ shard, scale }) => ({ type: shard.constructor.name, texture: shard.texture?.key, from: { x: Math.round(shard.x), y: Math.round(shard.y) }, createdScale: Math.round(scale * 1000) / 1000, scale: Math.round(shard.scale * 1000) / 1000 })),
-                    }
-                }
-                reno.target = target
-                reno.attacking = false
-                reno.startAttack()
-                const started = reno.attacking
-                while (reno.attacking && elapsed < 10000) {
-                    time += 1000 / 60
-                    elapsed += 1000 / 60
-                    game.headlessStep(time, 1000 / 60)
-                }
-                results.push({
-                    creature: reno.name,
-                    attack,
-                    variant,
-                    started,
-                    configuredImpact: reno.getAttackAnimationImpactFrame(variant),
-                    landed,
-                    lands,
-                    durationMs: Math.round(elapsed),
-                    expectedMs: Math.round(1000 / reno.getAttackingSpeed()),
-                })
+            while (step < 60 * 40 && scene.state === "fighting" && hits.length < 5) {
+                time += 1000 / 60
+                step += 1
+                const hitsBefore = hits.length
+                game.headlessStep(time, 1000 / 60)
+                for (const shot of shots) for (const shard of shot.shards) if (shard.object.active && shard.path.length < 600) shard.path.push({ x: shard.object.x, y: shard.object.y })
+                // The damage text appears with the hit: read it in the step the target lost health.
+                for (const hit of hits.slice(hitsBefore)) hit.texts = damageTexts().filter((text) => Math.hypot(text.x - hit.at.x, text.y - hit.at.y) <= 64)
             }
         } finally {
-            Object.assign(reno, original)
-            reno.attacking = false
-            reno.idle?.()
+            reno.landAttack = realLand
+            scene.projectiles.add = realAdd
+            target.takeDamage = realTakeDamage
             game.loop.wake()
         }
-        return results
-    })
-    for (const attack of attacks) {
-        if (!attack.started || attack.lands !== 1) problems.push(`attack ${attack.attack} ${attack.variant}: impact callback did not fire exactly once`)
-        else {
-            if (attack.landed.frame !== attack.configuredImpact) problems.push(`attack ${attack.attack} ${attack.variant}: landed on frame ${attack.landed.frame}, configured ${attack.configuredImpact}`)
-            if (attack.landed.shards.length !== 1) problems.push(`attack ${attack.attack}: ${attack.landed.shards.length} Frozen Fingers shards fired, expected 1`)
-            for (const shard of attack.landed.shards) {
-                if (Math.abs(shard.from.x - attack.landed.renoAt.x) > 1 || Math.abs(shard.from.y - attack.landed.renoAt.y) > 1) problems.push(`attack ${attack.attack}: shard left from ${JSON.stringify(shard.from)}, Reno at ${JSON.stringify(attack.landed.renoAt)}`)
-            }
+        const round = (point) => (point ? { x: Math.round(point.x * 10) / 10, y: Math.round(point.y * 10) / 10 } : point)
+        const result = {
+            shots: shots.map((shot) => ({
+                ...shot,
+                renoAt: round(shot.renoAt),
+                expectedFrom: round(shot.expectedFrom),
+                shards: shot.shards.map((shard) => {
+                    const last = shard.path.at(-1) ?? shard.from
+                    return {
+                        from: round(shard.from),
+                        scale: Math.round(shard.scale * 1000) / 1000,
+                        flewPx: Math.round(Math.hypot(last.x - shard.from.x, last.y - shard.from.y)),
+                        startDistanceToTarget: Math.round(Math.hypot(target.x - shard.from.x, target.y - shard.from.y)),
+                        endDistanceToTarget: Math.round(Math.hypot(target.x - last.x, target.y - last.y)),
+                    }
+                }),
+            })),
+            hits,
+            steps: step,
         }
-        if (Math.abs(attack.durationMs - attack.expectedMs) > 2 * (1000 / 60)) problems.push(`attack ${attack.attack} ${attack.variant}: lasted ${attack.durationMs} ms, expected ${attack.expectedMs}`)
+        scene.resetFloor?.()
+        return result
+    })
+    await page.waitForFunction(() => window.__gri61Game.scene.getScene("Game").state === "idle", null, { timeout: 300000 }).catch(() => problems.push("attacks: the round did not go back to idle"))
+    await sleep(1500)
+    if (attacks.shots.length < 5) problems.push(`attacks: ${attacks.shots.length} shots in ${attacks.steps} steps, expected 5`)
+    for (const [index, shot] of attacks.shots.slice(0, 5).entries()) {
+        const label = `attack ${index + 1} (${shot.key})`
+        if (shot.state !== "fighting") problems.push(`${label}: fired in state ${shot.state}`)
+        if (shot.frame !== shot.configuredImpact) problems.push(`${label}: released on frame ${shot.frame}, configured ${shot.configuredImpact}`)
+        if (shot.shards.length !== 1) problems.push(`${label}: ${shot.shards.length} shards fired, expected 1`)
+        const shard = shot.shards[0]
+        if (!shard || !shot.expectedFrom) continue
+        if (Math.abs(shard.from.x - shot.expectedFrom.x) > 1 || Math.abs(shard.from.y - shot.expectedFrom.y) > 1) problems.push(`${label}: shard left from ${JSON.stringify(shard.from)}, bow release at ${JSON.stringify(shot.expectedFrom)}`)
+        if (!(shard.flewPx > 0 && shard.endDistanceToTarget < shard.startDistanceToTarget)) problems.push(`${label}: the shard did not fly toward the target ${JSON.stringify(shard)}`)
     }
-    const regularShard = attacks[0]?.landed?.shards?.[0]
-    const bigShard = attacks[4]?.landed?.shards?.[0]
-    if (!(bigShard && regularShard && bigShard.scale > regularShard.scale)) problems.push(`attack 5: the Frozen Fingers big shard was not fired (${JSON.stringify(bigShard)} vs ${JSON.stringify(regularShard)})`)
+    const variants = attacks.shots.slice(0, 5).map((shot) => shot.key?.split("-")[1])
+    if (variants.join() !== "attacking1,attacking2,attacking1,attacking2,attacking1") problems.push(`attacks: shots ${variants.join()}, expected the two bow shots alternating`)
+    if (attacks.hits.length < 5) problems.push(`attacks: ${attacks.hits.length} hits on the target, expected 5`)
+    for (const [index, hit] of attacks.hits.slice(0, 5).entries()) {
+        if (!(hit.healthAfter < hit.healthBefore)) problems.push(`hit ${index + 1}: target health ${hit.healthBefore} -> ${hit.healthAfter}`)
+        // The number shown is the damage after mitigation: the health the target lost.
+        const lost = String(hit.healthBefore - hit.healthAfter)
+        if (!hit.texts?.some((text) => text.text.includes(lost) || text.text.includes(String(hit.damage)))) problems.push(`hit ${index + 1}: no damage text ${hit.damage} next to the target (${JSON.stringify(hit.texts)})`)
+    }
+    const regular = attacks.hits.slice(0, 4)
+    const fifth = attacks.hits[4]
+    if (!fifth || fifth.type !== "cold" || regular.some((hit) => hit.type === "cold")) problems.push(`hit 5: the big shot did not deal its cold hit (${JSON.stringify(attacks.hits.map((hit) => hit.type))})`)
+    const fifthShard = attacks.shots[4]?.shards[0]
+    if (!(fifthShard && attacks.shots[0]?.shards[0] && fifthShard.scale > attacks.shots[0].shards[0].scale)) problems.push("attack 5: the big shard was not fired")
+
+    await page.evaluate(({ players, enemies }) => window.__gri61Roster(players, enemies), { players, enemies })
     // The fight itself, stepped deterministically.
     log("battle", "fight")
     await startFight(page)

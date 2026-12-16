@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Side view (facing left; mirrored for the right direction). L = near limb, R = far limb. The wings rise from the
+       shoulder blades behind the back; the coat tails flare backward and the hair sweeps back in spikes. -->
+  <path id="dr-s-wing-membrane" d="M35 32 L37.6 27.6 L47 21.4 L54.4 17.6 L53.2 23 L52.4 29.4 L49.4 27.8 L47.8 34 L44.8 31.2 L41.6 36.6 L39.4 33.4 L36.4 36 Z" />
+  <g id="dr-s-wing-bones">
+    <path d="M47 21.4 L52.4 29.4 M47 21.4 L47.8 34 M46.4 22 L41.6 36.6" fill="none" stroke="#6c727c" stroke-width="0.6" stroke-linecap="round" />
+    <path d="M35.4 31.6 L47 21.4 L54.4 17.6" fill="none" stroke="#8b9498" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M47 21.4 L46.6 18.8 L48.4 20.8 Z" fill="#b8bbbc" />
+  </g>
+  <g id="dr-s-boot">
+    <path d="M24.6 53.8 Q24.8 52.4 26.6 52.2 L28.4 51.4 L31.6 51.4 L31.8 55.8 L25 55.8 Q24.2 55.2 24.6 53.8 Z" fill="#1d1d21" />
+    <path d="M25.6 53.4 Q27 52.8 28.6 52.6" fill="none" stroke="#484e57" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+  <g id="dr-s-shin">
+    <path d="M27.2 48.2 L32.4 48.2 L32.2 52 L27.6 52 Z" fill="url(#dr-pants)" />
+  </g>
+  <g id="dr-s-thigh">
+    <path d="M27.4 42.6 L33 42.6 L32.8 49.2 L27.2 49.2 Z" fill="url(#dr-pants)" />
+  </g>
+
+  <g id="s-wing-r"><use href="#dr-s-wing-membrane" transform="translate(1.5 -1)" fill="url(#dr-wing-far)" /></g>
+  <g id="s-wing-l">
+    <use href="#dr-s-wing-membrane" fill="url(#dr-wing)" />
+    <use href="#dr-s-wing-bones" />
+  </g>
+
+  <g id="s-foot-l"><use href="#dr-s-boot" /></g>
+  <g id="s-foot-r"><use href="#dr-s-boot" transform="translate(5 0)" opacity="0.85" /></g>
+  <g id="s-shin-l"><use href="#dr-s-shin" /></g>
+  <g id="s-shin-r"><use href="#dr-s-shin" transform="translate(4.4 0)" /></g>
+  <g id="s-thigh-l"><use href="#dr-s-thigh" /></g>
+  <g id="s-thigh-r"><use href="#dr-s-thigh" transform="translate(4 0)" /></g>
+
+  <!-- Coat tails flaring behind him; the front edge stays short over the trousers. -->
+  <g id="s-pelvis">
+    <path d="M27 40.6 L38.4 40.6 L41.6 50 L36.6 49.2 L34.4 46.4 L27.6 45.6 Z" fill="url(#dr-coat)" />
+    <path d="M41.6 50 L36.6 49.2" fill="none" stroke="#832121" stroke-width="0.7" stroke-linecap="round" />
+    <path d="M27 41.2 L38.4 41.2" stroke="#101414" stroke-width="1" />
+  </g>
+
+  <g id="s-upperarm-r">
+    <path d="M36 31 Q33.4 30.6 33 33.4 L33 37.4 L36.6 37.6 L37 34 Z" fill="url(#dr-coat-far)" />
+  </g>
+  <g id="s-forearm-r">
+    <path d="M33.2 36.6 L36.6 37 L36.4 42.4 L33 42.2 Z" fill="url(#dr-coat-far)" />
+    <path d="M33 41.4 L36.4 41.6 L36.4 42.6 L33 42.4 Z" fill="#551c22" />
+  </g>
+  <g id="s-hand-r">
+    <path d="M33 42.2 L36.6 42.4 L36.6 44.6 L35.8 46.2 L35.1 44.8 L34.4 46.2 L33.7 44.8 L33 45.8 Z" fill="#cc8665" />
+  </g>
+
+  <g id="s-torso">
+    <path d="M33.6 30.6 L35.4 24.8 L37.2 30.6 Z" fill="url(#dr-coat)" />
+    <path d="M35.2 26.2 L35.8 29.8" stroke="#832121" stroke-width="0.6" stroke-linecap="round" />
+    <path d="M26.6 31.8 Q31 29 37.2 30.6 Q39 35 38.4 42 L27 42 Q26 36 26.6 31.8 Z" fill="url(#dr-coat)" />
+    <path d="M26.6 32.4 L29 31.4 L28.4 41.8 L27 41.8 Q26.2 36 26.6 32.4 Z" fill="url(#dr-vest)" />
+    <path d="M29 31.4 L30.4 31.2 L29.2 37 Z" fill="#2a3034" />
+    <path d="M36.8 32.4 Q38 36 37.6 41.4" fill="none" stroke="#3a4248" stroke-width="0.5" stroke-linecap="round" />
+  </g>
+
+  <g id="s-head">
+    <path d="M30 27.4 L33 27.4 L33.2 31 L30.4 31 Z" fill="#cc8665" />
+    <path d="M25.4 21 L26.4 15 L29.6 12.4 L30.4 14.2 L33.6 11 L34 14 L38 12.6 L37.2 16 L41 16.6 L38.6 19.4 L41.6 22.6 L38 23.2 L39.4 27 L35.8 26.4 L34.6 29.4 L33.6 25 L30 21 Z" fill="url(#dr-hair)" />
+    <path d="M25 22.6 Q25 17.4 30.4 17 Q35.6 17.4 35.6 23 Q35.6 27.4 33 29.6 L27.6 29.8 Q26 29.4 25.6 27.8 L24.4 27 L25.2 25 Z" fill="url(#dr-skin)" />
+    <path d="M33.4 22 L36.4 19.8 L34 25.2 Z" fill="url(#dr-skin)" />
+    <path d="M33.6 22.6 L35.2 21.4" stroke="#cc8665" stroke-width="0.4" stroke-linecap="round" />
+    <path d="M25.6 21.6 L28.4 22.2" fill="none" stroke="#4a5057" stroke-width="0.7" stroke-linecap="round" />
+    <ellipse cx="27" cy="23.6" rx="1.2" ry="1.3" fill="#101414" />
+    <circle cx="26.9" cy="23.7" r="0.8" fill="url(#dr-eye)" />
+    <path d="M25 27.2 L27 27.4" fill="none" stroke="#832121" stroke-width="0.6" stroke-linecap="round" />
+    <path d="M25.7 27.4 L26 28.6 L26.4 27.4 Z" fill="#ffffff" />
+    <path d="M25 21.8 L25.8 17.6 L29 16 L33.6 16.4 L35.4 18.6 L32.4 18.4 L31.4 20.4 L30.2 18.6 L28.8 21 L27.8 19 L26.6 21.6 L26 19.8 Z" fill="url(#dr-hair)" />
+    <path d="M30.4 14.2 L32 20 M34 14 L34.4 19 M37.2 16 L36.6 20.6" fill="none" stroke="#6e777c" stroke-width="0.45" stroke-linecap="round" />
+  </g>
+
+  <g id="s-upperarm-l">
+    <path d="M32.8 31 Q29.4 30.6 28.8 33.4 L28.2 37.4 L32 37.8 L32.6 34 Z" fill="url(#dr-coat)" />
+  </g>
+  <g id="s-forearm-l">
+    <path d="M28.2 36.6 L31.8 37 L31.2 42.4 L27.6 42.2 Z" fill="url(#dr-coat)" />
+    <path d="M27.6 41.4 L31.3 41.7 L31.2 42.8 L27.5 42.5 Z" fill="url(#dr-vest)" />
+  </g>
+  <g id="s-hand-l">
+    <path d="M27.4 42.4 L31.2 42.6 L31.2 44.6 L30.4 46.4 L29.7 44.8 L29 46.4 L28.3 44.8 L27.4 46 Z" fill="url(#dr-hand)" />
+    <path d="M30.4 46.4 L30.3 47.2 M29 46.4 L28.9 47.2" stroke="#2a3034" stroke-width="0.5" stroke-linecap="round" />
+  </g>
+</svg>
