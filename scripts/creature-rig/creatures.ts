@@ -5,6 +5,9 @@ import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
+import { MAXIMUS_POSES, MAXIMUS_RIG, MAXIMUS_SKIN } from "../../assets-src/creatures/maximus/maximus.skin.ts"
+import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
+import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin.ts"
 import { ZAIRON_POSES, ZAIRON_RIG, ZAIRON_SKIN } from "../../assets-src/creatures/zairon/zairon.skin.ts"
 import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
@@ -45,8 +48,8 @@ const INITIAL_FRAME = "idle_down_0"
 
 type EntryPaths = Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing">
 
-/** Output and legacy paths of an atlas: the same `rigAtlasPaths` the game loads it from. */
-function atlasPaths(name: string, kind: CreatureRigKind, layout: LegacyLayout): Omit<EntryPaths, "portraitPath"> {
+/** Atlas and legacy paths from `rigAtlasPaths`, the same function the game loads them with. */
+function migrationPaths(name: string, kind: CreatureRigKind, layout: LegacyLayout): Omit<EntryPaths, "portraitPath"> {
     const paths = rigAtlasPaths({ name, kind, legacy: layout })
     return {
         texturePath: paths.texturePath,
@@ -57,20 +60,23 @@ function atlasPaths(name: string, kind: CreatureRigKind, layout: LegacyLayout): 
 }
 
 /**
- * Output and legacy paths of a character atlas: `characters/<name>.{png,json}` next to `<name>.svg`,
- * or `characters/<name>-rig.{png,json}` next to an LPC `<name>.png`. The rig portrait goes to the
- * path the game resolves; the legacy `portraits/<name>.webp` stays for the reversal.
+ * Paths of a character atlas: `characters/<name>.{png,json}` next to a legacy `<name>.svg`, or
+ * `characters/<name>-rig.{png,json}` next to a legacy LPC `<name>.png` (never overwritten).
  */
 function characterPaths(name: string, layout: LegacyLayout = "svg"): EntryPaths {
-    return { ...atlasPaths(name, "character", layout), portraitPath: rigPortraitPath(name) }
+    return {
+        ...migrationPaths(name, "character", layout),
+        // Same path the game resolves; the legacy `portraits/<name>.webp` stays for the reversal.
+        portraitPath: rigPortraitPath(name),
+    }
 }
 
 /**
  * Output and legacy paths of a monster atlas. Legacy monsters are LPC PNGs named `<name>.png`, so
  * the atlas is written as `<name>-rig.{png,json}` and the old sheet stays available for reversal.
  */
-function monsterPaths(name: string): EntryPaths {
-    return atlasPaths(name, "monster", "lpc")
+function monsterPaths(name: string): Omit<EntryPaths, "portraitPath"> {
+    return migrationPaths(name, "monster", "lpc")
 }
 
 export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
@@ -120,6 +126,42 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...monsterPaths("skeleton"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "maximus",
+        kind: "character",
+        rig: MAXIMUS_RIG,
+        skin: MAXIMUS_SKIN,
+        poses: MAXIMUS_POSES,
+        skinDir: "assets-src/creatures/maximus",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("maximus", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "mordred",
+        kind: "character",
+        rig: MORDRED_RIG,
+        skin: MORDRED_SKIN,
+        poses: MORDRED_POSES,
+        skinDir: "assets-src/creatures/mordred",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("mordred", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "dracula",
+        kind: "character",
+        rig: DRACULA_RIG,
+        skin: DRACULA_SKIN,
+        poses: DRACULA_POSES,
+        skinDir: "assets-src/creatures/dracula",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("dracula", "lpc"),
         initialFrame: INITIAL_FRAME,
     },
     {

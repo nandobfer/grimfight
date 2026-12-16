@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limb art; the backplate has a spine ridge, the helm a neck guard, and the shield shows its wooden back. -->
+  <g id="b-foot-l"><use href="#mx-sabaton" /></g>
+  <g id="b-foot-r"><use href="#mx-sabaton" transform="translate(9 0)" /></g>
+  <g id="b-shin-l"><use href="#mx-f-shin" /></g>
+  <g id="b-shin-r"><use href="#mx-f-shin" transform="translate(9 0)" /></g>
+  <g id="b-thigh-l"><use href="#mx-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#mx-f-thigh" transform="translate(9 0)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M24.4 41.6 L39.6 41.6 L40.6 46.4 L23.4 46.4 Z" fill="url(#mx-steel-back)" />
+    <path d="M28 41.8 L27.6 46.2 M36 41.8 L36.4 46.2" stroke="#4c4e5a" stroke-width="0.5" />
+    <rect x="24" y="39.4" width="16" height="2.4" rx="0.8" fill="url(#mx-leather)" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M23.8 29.2 Q32 27.4 40.2 29.2 L40.8 35.6 Q40 40.4 32 40.8 Q24 40.4 23.2 35.6 Z" fill="url(#mx-steel-back)" />
+    <path d="M32 28.6 L32 40.4" stroke="#4c4e5a" stroke-width="0.8" />
+    <path d="M25 33.4 Q32 35 39 33.4" fill="none" stroke="#4c4e5a" stroke-width="0.5" opacity="0.8" />
+    <path d="M25.4 30.4 Q27.6 29.2 30 29.4" fill="none" stroke="#e4e6ee" stroke-width="0.6" opacity="0.7" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#mx-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#mx-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#mx-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#mx-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#mx-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#mx-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-sword"><use href="#mx-sword" transform="translate(46 41.5)" /></g>
+  <g id="b-shield"><use href="#mx-kite-back" transform="translate(19.6 41.2)" /></g>
+
+  <g id="b-head">
+    <path d="M25.2 24 Q32 26 38.8 24 L38.6 28.4 Q32 30 25.4 28.4 Z" fill="url(#mx-iron)" />
+    <ellipse cx="32" cy="21" rx="7.6" ry="7.6" fill="url(#mx-helm-back)" />
+    <path d="M32 13.6 L32 27.6" stroke="#5b5e6b" stroke-width="0.8" />
+    <path d="M25 23.4 Q32 25.6 39 23.4" fill="none" stroke="#3a3c47" stroke-width="0.7" />
+    <path d="M27.6 15.4 Q29.2 14.2 31 14" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.7" stroke-linecap="round" />
+  </g>
+</svg>
