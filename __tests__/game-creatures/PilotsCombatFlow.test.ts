@@ -88,8 +88,9 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
 
     it("pilots and legacy creatures fight in one game: every animation exists, keys never collide, repeats add nothing", () => {
         const { scene, anims } = createCreatureScene()
-        // Every migrated creature next to legacy SVG, LPC and procedural ones.
-        const roster = [...pilots, "arthas", "fandral", "skeleton", "slime"]
+        // Every migrated creature next to legacy SVG, LPC and procedural ones. The demonic and the zombie
+        // are repeated below, so they are in the first pass whether or not they are still migrated.
+        const roster = [...new Set([...pilots, "zombie", "demonic", "iago"]), "arthas", "fandral", "skeleton", "slime"]
 
         for (const name of roster) build(name, scene)
         const afterFirst = anims.createCalls
@@ -153,14 +154,18 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
 })
 
 describe("returning a pilot to its legacy visual (GRI-36)", () => {
-    const registered = new Map(pilots.map((name) => [name, CreatureVisualRegistry.get(name)!]))
+    const registered = new Map([...new Set([...pilots, "demonic"])].map((name) => [name, CreatureVisualRegistry.get(name)!]))
     afterEach(() => {
         for (const [name, visual] of registered) CreatureVisualRegistry.register(name, visual)
     })
 
     it.each(["atlas", "legacy"])("Demonic's %s attacks launch one Fireball on the shooting impact", (visual) => {
         const name = "demonic"
-        CreatureVisualRegistry.register(name, migratedCreatureVisual(name, visual === "legacy" ? new Set([name]) : new Set()))
+        // The exported atlas and the LPC sheet, set explicitly: neither depends on the migration list.
+        CreatureVisualRegistry.register(
+            name,
+            visual === "legacy" ? SpritesheetCreatureVisualDefinition.monster(name) : JsonAtlasCreatureVisualDefinition.monster(name, RIG_ATLAS_INITIAL_FRAME)
+        )
         const { scene, anims } = createCreatureScene({ state: "fighting", playerTeam: { contains: () => false, minions: {} } })
         const creature = MonsterRegistry.create(name, scene)
         const target = MonsterRegistry.create("zombie", scene)
