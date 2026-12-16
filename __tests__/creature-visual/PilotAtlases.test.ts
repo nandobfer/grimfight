@@ -73,6 +73,11 @@ it("plays every exported atlas in the game through the migration list, with the 
 describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s rig atlas (committed PNG + JSON)", (_name, entry) => {
     const atlas = readAtlas(entry)
 
+    it("preserves the legacy file at a path distinct from both atlas files", () => {
+        expect([entry.texturePath, entry.atlasPath]).not.toContain(entry.legacy.path)
+        expect(existsSync(publicFile(entry.legacy.path))).toBe(true)
+    })
+
     it("has the five standard actions in the four directions, all frames present", () => {
         const expected = actions.flatMap((action) => directions.map((direction) => `${action}_${direction}`)).sort()
         expect(Object.keys(atlas.animations).sort()).toEqual(expected)
@@ -204,7 +209,9 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
         } as unknown as Creature
         const visual =
-            entry.kind === "monster" ? JsonAtlasCreatureVisualDefinition.monster(entry.name, entry.initialFrame) : JsonAtlasCreatureVisualDefinition.character(entry.name, entry.initialFrame)
+            entry.kind === "monster"
+                ? JsonAtlasCreatureVisualDefinition.monster(entry.name, entry.initialFrame)
+                : JsonAtlasCreatureVisualDefinition.character(entry.name, entry.initialFrame, entry.legacy.layout)
 
         visual.preload({ load: { atlas: (_key: string, texture: string) => preloaded.push(texture), json: () => undefined } } as unknown as Phaser.Scene)
         expect(preloaded[0].split("?")[0]).toBe(entry.texturePath)

@@ -30,7 +30,8 @@ import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistr
 import type { Monster } from "../../src/game/creature/monsters/Monster"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { Dot } from "../../src/game/objects/StatusEffect/Dot"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
@@ -47,8 +48,8 @@ const pilots = RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)
 
 function atlasOf(name: string): JsonAtlasData {
     const migration = RIG_ATLAS_MIGRATIONS.find((entry) => entry.name === name)!
-    const file = migration.kind === "monster" ? `monsters/${name}-rig.json` : `characters/${name}.json`
-    return JSON.parse(readFileSync(join(process.cwd(), "public/assets/spritesheets", file), "utf8")) as JsonAtlasData
+    const { atlasPath } = rigAtlasPaths(migration.kind, migration.legacy, name)
+    return JSON.parse(readFileSync(join(process.cwd(), "public/assets", atlasPath), "utf8")) as JsonAtlasData
 }
 
 function build(name: string, scene: Game): Creature {
@@ -87,7 +88,7 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
 
     it("pilots and legacy creatures fight in one game: every animation exists, keys never collide, repeats add nothing", () => {
         const { scene, anims } = createCreatureScene()
-        const roster = ["dranho", "iago", "zombie", "arthas", "fandral", "skeleton", "slime"]
+        const roster = ["dranho", "iago", "zombie", "lizwan", "arthas", "fandral", "skeleton", "slime"]
 
         for (const name of roster) build(name, scene)
         const afterFirst = anims.createCalls
@@ -147,12 +148,43 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
         expect(anims.createCalls).toBe(created)
         expect(CreatureVisualRegistry.get("zombie")?.textureKey).toBe("zombie")
     })
+
+    it.each(["attacking1", "attacking2"] as const)("Lizwan applies poison only at the %s impact", (action) => {
+        const { scene } = createCreatureScene()
+        const lizwan = build("lizwan", scene)
+        const target = build("zombie", scene)
+        const plays = observePlays(lizwan)
+        lizwan.target = target
+        vi.spyOn(lizwan, "getAttackingAnimation").mockReturnValue(action)
+        vi.spyOn(target, "takeDamage").mockImplementation(() => 0)
+
+        lizwan.startAttack()
+        const { key } = plays[0]
+        const impact = getJsonAtlasImpactFrames(atlasOf("lizwan")).get(action)!
+        const poisons = () => [...target.statusEffects].filter((effect) => effect instanceof Dot && effect.damageType === "poison")
+        lizwan.emit("animationupdate", { key }, { index: impact - 1 })
+        expect(poisons()).toHaveLength(0)
+        lizwan.emit("animationupdate", { key }, { index: impact })
+        lizwan.emit("animationupdate", { key }, { index: impact + 1 })
+        lizwan.emit("animationcomplete")
+        expect(poisons()).toHaveLength(1)
+    })
 })
 
 describe("returning a pilot to its legacy visual (GRI-36)", () => {
     const registered = new Map(pilots.map((name) => [name, CreatureVisualRegistry.get(name)!]))
     afterEach(() => {
         for (const [name, visual] of registered) CreatureVisualRegistry.register(name, visual)
+    })
+
+    it("preloads the Lizwan atlas and restores the original LPC texture on reversal", () => {
+        const load = { atlas: vi.fn(), json: vi.fn(), spritesheet: vi.fn() }
+        const scene = { load } as unknown as Phaser.Scene
+        migratedCreatureVisual("lizwan", new Set()).preload(scene)
+        expect(load.atlas).toHaveBeenCalledWith("lizwan", expect.stringMatching(/characters\/lizwan-rig\.png(?:\?|$)/), expect.stringMatching(/characters\/lizwan-rig\.json(?:\?|$)/))
+        expect(load.json).toHaveBeenCalledWith("lizwan-atlas-data", expect.stringMatching(/characters\/lizwan-rig\.json(?:\?|$)/))
+        migratedCreatureVisual("lizwan", new Set(["lizwan"])).preload(scene)
+        expect(load.spritesheet).toHaveBeenCalledWith("lizwan", expect.stringMatching(/characters\/lizwan\.png(?:\?|$)/), expect.objectContaining({ frameWidth: 64 }))
     })
 
     it("picks the legacy SVG or LPC visual only for the creatures chosen", () => {

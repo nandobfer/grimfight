@@ -18,7 +18,7 @@ export function migratedCreatureVisual(name: string, legacy: ReadonlySet<string>
     if (creatureVisualChoice(name, legacy) === "atlas") {
         return migration.kind === "monster"
             ? JsonAtlasCreatureVisualDefinition.monster(name, RIG_ATLAS_INITIAL_FRAME)
-            : JsonAtlasCreatureVisualDefinition.character(name, RIG_ATLAS_INITIAL_FRAME)
+            : JsonAtlasCreatureVisualDefinition.character(name, RIG_ATLAS_INITIAL_FRAME, migration.legacy)
     }
 
     if (migration.legacy === "lpc") {

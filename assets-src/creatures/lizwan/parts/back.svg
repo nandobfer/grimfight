@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limb art; the hood covers the whole head and the capelet falls to a point down the back. -->
+  <g id="b-boot-l"><use href="#lz-f-boot" /></g>
+  <g id="b-boot-r"><use href="#lz-f-boot" transform="translate(7 0)" /></g>
+  <g id="b-shin-l"><use href="#lz-f-shin" /></g>
+  <g id="b-shin-r"><use href="#lz-f-shin" transform="translate(7 0)" /></g>
+  <g id="b-thigh-l"><use href="#lz-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#lz-f-thigh" transform="translate(7 0)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M23.8 40.6 L40.2 40.6 L41 46 Q32 47 23 46 Z" fill="url(#lz-tunic)" />
+    <rect x="23.6" y="41.2" width="16.8" height="2.6" rx="0.8" fill="#281820" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M24.4 29.6 Q32 28 39.6 29.6 L40.8 41.2 L23.2 41.2 Z" fill="url(#lz-tunic)" />
+  </g>
+
+  <g id="b-cape">
+    <path d="M23.4 29 Q32 26.6 40.6 29 L47.4 37.4 Q45 39.6 41.6 38.4 Q36.8 39.6 32 41.6 Q27.2 39.6 22.4 38.4 Q19 39.6 16.6 37.4 Z" fill="url(#lz-hood-back)" />
+    <path d="M32 32.6 L32 40.6 M26.6 33 Q27.6 35.6 26.2 38.8 M37.4 33 Q36.4 35.6 37.8 38.8 M20.6 34.4 Q22 36 21.6 38.2 M43.4 34.4 Q42 36 42.4 38.2" fill="none" stroke="#0b4a28" stroke-width="0.8" stroke-linecap="round" />
+    <path d="M17.6 37 L23.2 30.2" fill="none" stroke="#84c04a" stroke-width="0.7" stroke-linecap="round" opacity="0.75" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#lz-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#lz-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#lz-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#lz-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#lz-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#lz-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-dagger"><use href="#lz-dagger" transform="translate(20 41.5)" /></g>
+
+  <g id="b-hood">
+    <path d="M32 12 C39.4 12 43.2 17 43 23.2 C42.8 27.6 41.6 30.4 39.8 32.6 Q32 34.6 24.2 32.6 C22.4 30.4 21.2 27.6 21 23.2 C20.8 17 24.6 12 32 12 Z" fill="url(#lz-hood)" />
+    <path d="M23.6 17 Q26.4 13.2 31 12.8" fill="none" stroke="#84c04a" stroke-width="0.9" stroke-linecap="round" opacity="0.85" />
+    <path d="M32 14 Q33.2 20 31.6 26 Q30.6 29.6 32 33 M26.6 19 Q27.8 24 26.2 29.6 M37.4 19 Q36.2 24 37.8 29.6" fill="none" stroke="#0b5c2f" stroke-width="0.9" stroke-linecap="round" />
+  </g>
+</svg>

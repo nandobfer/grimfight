@@ -196,7 +196,7 @@ describe("preview manifest creature grouping", () => {
     it("pairs an SVG with a rig atlas only when both PNG and JSON exist and the JSON is an atlas", () => {
         const groups = groupCreatureFiles(
             ["archer.json", "archer_original.png", "dranho.svg", "dranho.png", "dranho.json", "rogue.json", "nala.svg", "maximus.png", "lonely.png", "lonely.json"],
-            (jsonFile: string) => jsonFile !== "lonely.json"
+            (jsonFile: string) => jsonFile === "lonely.json" ? {} : { frames: {}, animations: {} }
         )
 
         expect(groups).toEqual([
@@ -205,15 +205,18 @@ describe("preview manifest creature grouping", () => {
         ])
     })
 
-    it("finds the committed Dranho atlas next to its SVG", () => {
+    it("groups the committed Dranho SVG and the Lizwan LPC sheet with their respective atlases", () => {
         const directory = join(process.cwd(), "public/assets/spritesheets/characters")
-        const isAtlas = (file: string) => {
-            const data = JSON.parse(readFileSync(join(directory, file), "utf8"))
-            return Boolean(data.frames && data.animations)
-        }
-        const dranho = groupCreatureFiles(readdirSync(directory), isAtlas).find((group: { name: string }) => group.name === "dranho")
-
-        expect(dranho).toEqual({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
+        const read = (file: string) => JSON.parse(readFileSync(join(directory, file), "utf8"))
+        const groups = groupCreatureFiles(readdirSync(directory), read)
+        expect(groups.find((group: { name: string }) => group.name === "dranho")).toEqual({
+            name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" },
+            legacy: { path: "spritesheets/characters/dranho.svg", layout: "svg" },
+        })
+        expect(groups.filter((group: { name: string }) => group.name.startsWith("lizwan"))).toEqual([{
+            name: "lizwan", atlas: { texture: "lizwan-rig.png", json: "lizwan-rig.json" },
+            legacy: { path: "spritesheets/characters/lizwan.png", layout: "lpc" },
+        }])
     })
 
     it("pairs monster rig atlases with the legacy sheet named in their meta, and ignores the legacy sheets alone", () => {

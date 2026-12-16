@@ -6,6 +6,7 @@ import {
     creatureVisualChoice,
     legacyPortraitPath,
     rigPortraitPath,
+    rigAtlasPaths,
     loadLegacyCreatureVisuals,
     saveLegacyCreatureVisuals,
 } from "../../src/game/creature/visual/CreatureVisualMigration"
@@ -87,6 +88,19 @@ describe("creature visual migration list", () => {
         expect(() => creatureVisualChoice("skeleton", legacy)).toThrow(/not a creature migrated/)
     })
 
+    it.each([
+        ["character", "svg", "dranho", "characters/dranho", "svg"],
+        ["character", "svg", "iago", "characters/iago", "svg"],
+        ["monster", "lpc", "zombie", "monsters/zombie-rig", "png"],
+        ["character", "lpc", "lizwan", "characters/lizwan-rig", "png"],
+    ] as const)("keeps the %s %s atlas paths for %s", (kind, layout, name, base, extension) => {
+        expect(rigAtlasPaths(kind, layout, name)).toEqual({
+            texturePath: `spritesheets/${base}.png`,
+            atlasPath: `spritesheets/${base}.json`,
+            legacyPath: `spritesheets/${base.replace(/-rig$/, "")}.${extension}`,
+        })
+    })
+
     it("drops unknown names and invalid data instead of failing", () => {
         expect(loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: "not json" }))).toEqual(new Set())
         expect(loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify({ zombie: true }) }))).toEqual(new Set())
@@ -119,11 +133,13 @@ describe("character portrait choice", () => {
     it("shows the rig portrait while a migrated character plays its atlas", () => {
         expect(characterPortraitPath("dranho", none)).toBe("portraits/dranho-rig.webp")
         expect(characterPortraitPath("iago", none)).toBe("portraits/iago-rig.webp")
+        expect(characterPortraitPath("lizwan", none)).toBe("portraits/lizwan-rig.webp")
     })
 
     it("shows the legacy portrait when the legacy visual was chosen in the debug menu", () => {
         const legacy = loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["dranho"]) }))
         expect(characterPortraitPath("dranho", legacy)).toBe("portraits/dranho.webp")
+        expect(characterPortraitPath("lizwan", new Set(["lizwan"]))).toBe("portraits/lizwan.webp")
         expect(characterPortraitPath("iago", legacy)).toBe("portraits/iago-rig.webp")
     })
 

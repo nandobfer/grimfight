@@ -1,22 +1,28 @@
-import { existsSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { Game } from "../../src/game/scenes/Game"
+import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { FakeAnimationManager } from "./fakeAnimationManager"
 import { permissive } from "./phaserRuntimeStub"
 
 /**
- * JSON cache double: serves the committed creature atlases (`<name>-atlas-data`) like the Preloader
- * would, from `characters/<name>.json` or, for monsters, `monsters/<name>-rig.json`.
+ * JSON cache double: use the registered visual's preload URLs so a broken runtime path also fails
+ * here. The browser evidence exercises Phaser's actual PNG and JSON decoding.
  */
 function committedAtlasJson(key: unknown): unknown {
     const match = /^(.+)-atlas-data$/.exec(String(key))
     if (!match) return undefined
-    const candidates = [
-        join(process.cwd(), "public/assets/spritesheets/characters", `${match[1]}.json`),
-        join(process.cwd(), "public/assets/spritesheets/monsters", `${match[1]}-rig.json`),
-    ]
-    const file = candidates.find((candidate) => existsSync(candidate))
-    return file ? JSON.parse(readFileSync(file, "utf8")) : undefined
+    const readAsset = (url: string) => readFileSync(join(process.cwd(), "public/assets", url.split("?")[0]))
+    let data: unknown
+    CreatureVisualRegistry.get(match[1])?.preload(permissive({
+        load: permissive({
+            atlas: (_key: string, texture: string) => { readAsset(texture) },
+            json: (jsonKey: string, url: string) => {
+                if (jsonKey === key) data = JSON.parse(readAsset(url).toString("utf8"))
+            },
+        }),
+    }) as unknown as Phaser.Scene)
+    return data
 }
 
 /**

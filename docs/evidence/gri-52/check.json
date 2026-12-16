@@ -1,0 +1,282 @@
+{
+  "browser": "159.0.8154.6",
+  "renderer": "Chromium headless / SwiftShader",
+  "preview": {
+    "lizwan": {
+      "legacy": 16,
+      "atlas": 20,
+      "missingCasting": 4,
+      "allFramesPresent": true,
+      "attacks": 16,
+      "impactLabels": 16
+    },
+    "pilotos": {
+      "legacy": 0,
+      "atlas": 80,
+      "missingCasting": 0,
+      "allFramesPresent": true,
+      "attacks": 32,
+      "impactLabels": 32
+    }
+  },
+  "errors": [],
+  "load": {
+    "legacy": {
+      "samplesMs": [
+        1120.1,
+        802.8,
+        1527.3,
+        1504.3,
+        1217.9,
+        2494.5,
+        1191.6
+      ],
+      "medianMs": 1217.9
+    },
+    "atlas": {
+      "samplesMs": [
+        1487.7,
+        1776.4,
+        1822.7,
+        2375.6,
+        621.4,
+        1984.6,
+        1216.5
+      ],
+      "medianMs": 1776.4
+    }
+  },
+  "units": {
+    "units": [
+      {
+        "name": "lizwan",
+        "texture": "lizwan",
+        "initialFrame": "idle_down_0",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "initialFrame": "idle_down_0",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "arthas",
+        "texture": "arthas",
+        "initialFrame": 312,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "initialFrame": "idle_down_0",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "lizwan",
+        "texture": "lizwan",
+        "initialFrame": "idle_down_0",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      }
+    ],
+    "first": {
+      "textures": 1,
+      "animations": 20
+    },
+    "second": {
+      "textures": 1,
+      "animations": 20
+    }
+  },
+  "atlas": {
+    "run": {
+      "floor": 1,
+      "gold": 1,
+      "lives": 10,
+      "units": [
+        {
+          "level": 1,
+          "boardX": 453.47999999999996,
+          "boardY": 535.96,
+          "id": "gri52-0",
+          "name": "lizwan",
+          "abilityDescription": "Attacks apply a stack of deadly poison. The poison deals [info.main:3 (5% AP)] damage per second. Lasts 10 seconds and [primary.main:stacks indefinitely]. On cast, catalyzes poison on the target, dealing [info.main:30%] of the remaining poison damage.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        },
+        {
+          "level": 1,
+          "boardX": 312.52,
+          "boardY": 535.96,
+          "id": "gri52-1",
+          "name": "iago",
+          "abilityDescription": "Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        },
+        {
+          "level": 1,
+          "boardX": 383,
+          "boardY": 535.96,
+          "id": "gri52-2",
+          "name": "arthas",
+          "abilityDescription": "Passive: Steals [primary.main:20%] of all damage dealt.\n\n1st cast: Strikes the current target with a frost strike, dealing [error.main:95 (200% AD)] [info.main: (30% AP)] damage.\n2nd cast: Strikes the area in front of you, dealing [error.main:55 (100% AD)] [info.main: (30% AP)] damage to hit enemies.\n3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:45 (75% AD)] [info.main: (30% AP)] damage to each one.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        },
+        {
+          "level": 1,
+          "boardX": 242.04000000000002,
+          "boardY": 535.96,
+          "id": "gri52-3",
+          "name": "dranho",
+          "abilityDescription": "[primary.main:Passiva]: Dranho [warning.main:não ataca] nem conjura. Enquanto tiver um alvo válido em alcance, canaliza energia arcana continuamente, causando [info.main:28 (28% AP + 28% da média de AP dos aliados)] de dano sombrio periodicamente.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        },
+        {
+          "level": 1,
+          "boardX": 523.96,
+          "boardY": 535.96,
+          "id": "gri52-4",
+          "name": "lizwan",
+          "abilityDescription": "Attacks apply a stack of deadly poison. The poison deals [info.main:3 (5% AP)] damage per second. Lasts 10 seconds and [primary.main:stacks indefinitely]. On cast, catalyzes poison on the target, dealing [info.main:30%] of the remaining poison damage.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        }
+      ]
+    },
+    "page": [
+      944,
+      207
+    ],
+    "choice": null,
+    "portrait": "assets/portraits/lizwan-rig.webp"
+  },
+  "legacy": {
+    "run": {
+      "floor": 1,
+      "gold": 1,
+      "lives": 10,
+      "units": [
+        {
+          "level": 1,
+          "boardX": 453.47999999999996,
+          "boardY": 535.96,
+          "id": "gri52-0",
+          "name": "lizwan",
+          "abilityDescription": "Attacks apply a stack of deadly poison. The poison deals [info.main:3 (5% AP)] damage per second. Lasts 10 seconds and [primary.main:stacks indefinitely]. On cast, catalyzes poison on the target, dealing [info.main:30%] of the remaining poison damage.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        },
+        {
+          "level": 1,
+          "boardX": 312.52,
+          "boardY": 535.96,
+          "id": "gri52-1",
+          "name": "iago",
+          "abilityDescription": "Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        },
+        {
+          "level": 1,
+          "boardX": 383,
+          "boardY": 535.96,
+          "id": "gri52-2",
+          "name": "arthas",
+          "abilityDescription": "Passive: Steals [primary.main:20%] of all damage dealt.\n\n1st cast: Strikes the current target with a frost strike, dealing [error.main:95 (200% AD)] [info.main: (30% AP)] damage.\n2nd cast: Strikes the area in front of you, dealing [error.main:55 (100% AD)] [info.main: (30% AP)] damage to hit enemies.\n3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:45 (75% AD)] [info.main: (30% AP)] damage to each one.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        },
+        {
+          "level": 1,
+          "boardX": 242.04000000000002,
+          "boardY": 535.96,
+          "id": "gri52-3",
+          "name": "dranho",
+          "abilityDescription": "[primary.main:Passiva]: Dranho [warning.main:não ataca] nem conjura. Enquanto tiver um alvo válido em alcance, canaliza energia arcana continuamente, causando [info.main:28 (28% AP + 28% da média de AP dos aliados)] de dano sombrio periodicamente.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        },
+        {
+          "level": 1,
+          "boardX": 523.96,
+          "boardY": 535.96,
+          "id": "gri52-4",
+          "name": "lizwan",
+          "abilityDescription": "Attacks apply a stack of deadly poison. The poison deals [info.main:3 (5% AP)] damage per second. Lasts 10 seconds and [primary.main:stacks indefinitely]. On cast, catalyzes poison on the target, dealing [info.main:30%] of the remaining poison damage.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        }
+      ]
+    },
+    "page": [
+      832,
+      3456
+    ],
+    "choice": "[\"lizwan\"]",
+    "portrait": "assets/portraits/lizwan.webp"
+  },
+  "poisonHits": [
+    {
+      "id": "gri52-0",
+      "frame": 5,
+      "action": "lizwan-attacking1-up",
+      "depth": 4,
+      "target": "skeleton"
+    },
+    {
+      "id": "gri52-4",
+      "frame": 5,
+      "action": "lizwan-attacking2-up",
+      "depth": 4,
+      "target": "skeleton"
+    }
+  ]
+}

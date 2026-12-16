@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down). Drawn over the rest pose of Lizwan's rig (shoulders and hips half a pixel narrower than the base humanoid). -->
+  <g id="lz-f-boot">
+    <path d="M25.4 51.2 Q25.4 50.2 26.6 50.2 L30.4 50.2 Q31.6 50.2 31.6 51.4 L31.7 55.2 Q28.5 56.2 25.3 55.2 Z" fill="url(#lz-boot)" />
+    <path d="M26.2 51.4 L30.6 51.4" stroke="#4a5057" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+  <g id="lz-f-thigh">
+    <path d="M26 42.6 L31.2 42.6 L31.4 49.8 L25.8 49.8 Z" fill="url(#lz-pants)" />
+    <path d="M28.6 43.4 L28.4 49.2" stroke="#080a0a" stroke-width="0.5" opacity="0.6" />
+  </g>
+  <g id="lz-f-shin">
+    <path d="M25.8 48.8 L31.4 48.8 L31.6 51.6 L25.6 51.6 Z" fill="url(#lz-pants)" />
+  </g>
+  <g id="lz-f-upperarm">
+    <path d="M25.6 30.2 Q22.2 30 21.4 32.2 L20.4 37.8 L24.2 38.4 L25.4 33.4 Z" fill="url(#lz-skin)" />
+  </g>
+  <g id="lz-f-forearm">
+    <path d="M18.4 36.4 L23.8 36.8 L23.4 41.6 Q20.6 42.8 17.8 41.4 Z" fill="url(#lz-glove)" />
+    <path d="M18.6 37.4 L23.4 37.8" stroke="#64584e" stroke-width="0.6" opacity="0.8" />
+  </g>
+  <g id="lz-f-hand"><circle cx="20" cy="42.6" r="1.9" fill="#1c2222" /></g>
+
+  <g id="f-boot-l"><use href="#lz-f-boot" /></g>
+  <g id="f-boot-r"><use href="#lz-f-boot" transform="translate(7 0)" /></g>
+  <g id="f-shin-l"><use href="#lz-f-shin" /></g>
+  <g id="f-shin-r"><use href="#lz-f-shin" transform="translate(7 0)" /></g>
+  <g id="f-thigh-l"><use href="#lz-f-thigh" /></g>
+  <g id="f-thigh-r"><use href="#lz-f-thigh" transform="translate(7 0)" /></g>
+
+  <g id="f-pelvis">
+    <path d="M23.8 40.6 L40.2 40.6 L41 46 Q32 47 23 46 Z" fill="url(#lz-tunic)" />
+    <rect x="23.6" y="41.2" width="16.8" height="2.6" rx="0.8" fill="#281820" />
+    <rect x="30.4" y="40.9" width="3.2" height="3.2" rx="0.4" fill="#1d131e" stroke="#a8c4b1" stroke-width="0.8" />
+    <path d="M32 43.6 L32 46.6" stroke="#080a0a" stroke-width="0.5" opacity="0.7" />
+  </g>
+
+  <g id="f-torso">
+    <path d="M24.4 29.6 Q32 27.6 39.6 29.6 L40.8 41.2 L23.2 41.2 Z" fill="url(#lz-tunic)" />
+    <path d="M32 32 L32 40.8" stroke="#080a0a" stroke-width="0.6" opacity="0.7" />
+    <path d="M26.4 34 L28.4 40 M37.6 34 L35.6 40" stroke="#4a5057" stroke-width="0.5" opacity="0.6" />
+  </g>
+
+  <g id="f-cape">
+    <path d="M23.4 29 Q32 26.6 40.6 29 L47.4 37.4 Q45 39.6 41.6 38.4 L38.6 39.8 Q35.2 38.6 32 39.4 Q28.8 38.6 25.4 39.8 L22.4 38.4 Q19 39.6 16.6 37.4 Z" fill="url(#lz-cape)" />
+    <path d="M20.4 34.4 Q21.8 36 21.4 38.2 M43.6 34.4 Q42.2 36 42.6 38.2 M27.4 33.6 Q28.2 36.2 27 38.8 M36.6 33.6 Q35.8 36.2 37 38.8" fill="none" stroke="#0b4a28" stroke-width="0.8" stroke-linecap="round" />
+    <path d="M17.6 37 L23.2 30.2 M46.4 37 L40.8 30.2" fill="none" stroke="#84c04a" stroke-width="0.7" stroke-linecap="round" opacity="0.75" />
+  </g>
+
+  <g id="f-hood">
+    <path d="M32 12 C39.4 12 43.2 17 43 23.2 C42.8 27.6 41.6 30.4 39.8 32.2 L24.2 32.2 C22.4 30.4 21.2 27.6 21 23.2 C20.8 17 24.6 12 32 12 Z" fill="url(#lz-hood)" />
+    <path d="M23.6 17 Q26.4 13.2 31 12.8" fill="none" stroke="#84c04a" stroke-width="0.9" stroke-linecap="round" opacity="0.85" />
+    <path d="M38.4 15.4 Q41.2 18.6 40.8 23.6 M40.6 26.4 Q40 29.6 38.6 31.4 M34.6 13.2 Q37.6 15 38.6 18.4 M23 22.6 Q22.8 27.4 24.4 30.6" fill="none" stroke="#0b5c2f" stroke-width="0.9" stroke-linecap="round" />
+    <ellipse cx="32" cy="25.2" rx="6.8" ry="7.4" fill="#130d14" />
+  </g>
+  <g id="f-head">
+    <ellipse cx="32" cy="26.6" rx="5.9" ry="6" fill="url(#lz-skin)" />
+    <path d="M26 25.2 Q31.6 18.6 38.2 24 Q35.2 21.8 32.2 22 Q29.2 22.2 26 25.2 Z" fill="#130d14" />
+    <path d="M26.4 23.4 Q25.8 27.8 28.2 31.6 L26.9 31.6 Q25.4 27.6 26.4 23.4 Z" fill="#214437" />
+    <ellipse cx="29.5" cy="27" rx="1.15" ry="1.35" fill="#64a42c" />
+    <ellipse cx="34.5" cy="27" rx="1.15" ry="1.35" fill="#64a42c" />
+    <circle cx="29.8" cy="26.6" r="0.5" fill="#d8ff9a" />
+    <circle cx="34.8" cy="26.6" r="0.5" fill="#d8ff9a" />
+    <path d="M31 30.6 Q32 31 33 30.6" fill="none" stroke="#cc8665" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+  <g id="f-hood-rim">
+    <path d="M25.4 31.4 Q24 20.2 32 17.6 Q40 20.2 38.6 31.4" fill="none" stroke="#2f8136" stroke-width="1.2" stroke-linecap="round" />
+    <path d="M26.4 20.6 Q29 18.4 32 18.2" fill="none" stroke="#64a42c" stroke-width="0.6" stroke-linecap="round" />
+    <path d="M24.4 32 Q32 33.4 39.6 32" fill="none" stroke="#0b4a28" stroke-width="0.9" stroke-linecap="round" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#lz-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#lz-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#lz-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#lz-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#lz-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#lz-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-dagger"><use href="#lz-dagger" transform="translate(20 41.5)" /></g>
+</svg>

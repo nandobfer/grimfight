@@ -3,16 +3,17 @@
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
 skeleton is computed during combat. The three pilots are Dranho (light caster), Iago (melee
-swordsman) and the zombie (heavy monster, replacing an LPC sheet).
+swordsman) and the zombie (heavy monster, replacing an LPC sheet). Lizwan (GRI-52) is the first
+playable character migrated from an LPC sheet.
 
 | Item | Path |
 | --- | --- |
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie) |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/monsters/zombie-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago}-rig.webp` (GRI-87) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, lizwan) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,lizwan-rig}.{png,json}`, `public/assets/spritesheets/monsters/zombie-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,lizwan}-rig.webp` |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
 | Size inventory and evidence | `docs/evidence/gri-36/` (Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`) |
 
@@ -159,11 +160,14 @@ The game, the preview and the exporter read the same layout modules.
 
 | Kind | Atlas (written by the exporter) | Legacy visual (kept for the reversal) | Game factory |
 | --- | --- | --- | --- |
-| Character | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.character` |
+| Character (SVG legacy) | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.character` |
+| Character (LPC legacy) | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` | `JsonAtlasCreatureVisualDefinition.character` with `legacy = "lpc"` |
 | Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.monster` |
 
-The texture key is always the creature name, so the atlas and the legacy visual are
-interchangeable. Only one of them is registered per page load.
+`rigAtlasPaths` provides these paths to both the exporter and the game. The texture key is always
+the creature name, so the atlas and the legacy visual are interchangeable. Only one of them is
+registered per page load. The preview groups the two visuals by `meta.creature`, including atlases
+whose filenames end in `-rig`.
 
 ## Adding the next creature (gradual migration)
 
