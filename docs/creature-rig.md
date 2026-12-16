@@ -28,7 +28,8 @@ pnpm atlas:creatures --sheet /tmp/opencode/x  # also write contact sheets (1x an
 ```
 
 `CREATURE_ATLAS_PUBLIC_DIR` redirects the output and the files `--check` compares (the exporter tests
-use a temporary directory). `sharp` (devDependency) rasterizes the SVG. Node 24+ runs the TypeScript directly, so the rig
+use a temporary directory). A redirected export never writes `docs/evidence/gri-36/inventory.json`,
+which measures the committed assets. `sharp` (devDependency) rasterizes the SVG. Node 24+ runs the TypeScript directly, so the rig
 sources use only erasable syntax: no `enum` and no parameter properties.
 
 ## Style guide (stylized fantasy, real game scale)

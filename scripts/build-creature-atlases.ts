@@ -33,7 +33,8 @@ import type { RigDirection } from "./creature-rig/types.ts"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 /** `CREATURE_ATLAS_PUBLIC_DIR` points the output (and the committed files compared by --check) elsewhere: the exporter tests use a temporary directory. */
-const PUBLIC_ASSETS = process.env.CREATURE_ATLAS_PUBLIC_DIR ? resolve(process.env.CREATURE_ATLAS_PUBLIC_DIR) : join(ROOT, "public/assets")
+const REDIRECTED = Boolean(process.env.CREATURE_ATLAS_PUBLIC_DIR)
+const PUBLIC_ASSETS = REDIRECTED ? resolve(process.env.CREATURE_ATLAS_PUBLIC_DIR!) : join(ROOT, "public/assets")
 const INVENTORY_PATH = join(ROOT, "docs/evidence/gri-36/inventory.json")
 const PADDING = 2
 const MAX_PAGE_SIZE = 2048
@@ -422,7 +423,10 @@ async function main() {
     for (const atlas of atlases) {
         writeFileSync(join(PUBLIC_ASSETS, atlas.entry.atlasPath), `${JSON.stringify(atlas.json, null, 2)}\n`)
     }
-    if (!only) {
+    // The committed inventory measures the committed assets; a redirected export never writes it.
+    if (REDIRECTED) {
+        console.log(`wrote ${atlases.length} creature atlas(es) in ${PUBLIC_ASSETS} (inventory skipped: CREATURE_ATLAS_PUBLIC_DIR is set)`)
+    } else if (!only) {
         mkdirSync(dirname(INVENTORY_PATH), { recursive: true })
         writeFileSync(INVENTORY_PATH, `${JSON.stringify(report, null, 2)}\n`)
         console.log(`wrote ${atlases.length} creature atlas(es) and ${INVENTORY_PATH.replace(`${ROOT}/`, "")}`)
