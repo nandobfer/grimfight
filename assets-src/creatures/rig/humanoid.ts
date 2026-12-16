@@ -177,3 +177,32 @@ export function armedRig(rig: RigDef, hand: "handL" | "handR" = "handL"): RigDef
         joints: { front: withGrip("front"), back: withGrip("back"), side: withGrip("side") },
     }
 }
+
+/** Roots of a pair of wings per view (frame pixels of the rest pose): the shoulder blades. */
+export type WingRoots = Readonly<Record<RigView, { wingL: Point; wingR: Point }>>
+
+/**
+ * Shoulder blades of the humanoid rig: either side of the spine in the front and back views, and
+ * behind the shoulders in the side view (it faces left, so the back is on the right; `L` is the near
+ * wing, `R` the far one).
+ */
+export const HUMANOID_WING_ROOTS: WingRoots = {
+    front: { wingL: { x: 29, y: 32 }, wingR: { x: 35, y: 32 } },
+    back: { wingL: { x: 29, y: 32 }, wingR: { x: 35, y: 32 } },
+    side: { wingL: { x: 35, y: 32 }, wingR: { x: 36.5, y: 31 } },
+}
+
+/**
+ * The same rig with a pair of wings (`wingL`, `wingR`) on the torso. They follow the body and flap
+ * on their own (rotation and scale around the shoulder blades). A separate rig, like `armedRig`:
+ * creatures without wings keep their exact skeleton.
+ */
+export function wingedRig(rig: RigDef, roots: WingRoots = HUMANOID_WING_ROOTS): RigDef {
+    const withWings = (view: RigView) => ({ ...rig.joints[view], ...roots[view] })
+    return {
+        ...rig,
+        name: `${rig.name}-winged`,
+        bones: [...rig.bones, { name: "wingL", parent: "torso" }, { name: "wingR", parent: "torso" }],
+        joints: { front: withWings("front"), back: withWings("back"), side: withWings("side") },
+    }
+}

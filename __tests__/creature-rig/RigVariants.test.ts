@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest"
-import { HUMANOID_FEET, HUMANOID_JOINTS, HUMANOID_RIG, armedRig, proportionedHumanoidRig } from "../../assets-src/creatures/rig/humanoid"
+import { HUMANOID_FEET, HUMANOID_JOINTS, HUMANOID_RIG, HUMANOID_WING_ROOTS, armedRig, proportionedHumanoidRig, wingedRig } from "../../assets-src/creatures/rig/humanoid"
 import { DEFAULT_WALK_STYLE, HUMANOID_POSES, WALK_FRAMES, layerPoses, plantFeet, walkPose } from "../../assets-src/creatures/rig/poses"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin"
+import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin"
+import { solveSkeleton } from "../../scripts/creature-rig/skeleton"
 import { clipProblems, RIG_DIRECTIONS } from "../../scripts/creature-rig/clips"
 import { LPC_TIMING_REFERENCE, SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
 import { resolveBonePoses, rootContact } from "../../scripts/creature-rig/skeleton"
@@ -50,6 +52,33 @@ describe("humanoid variations", () => {
         expect(JSON.stringify(HUMANOID_RIG)).toBe(before)
     })
 
+    it("a winged rig adds two wings on the torso at the shoulder blades and leaves the base rig untouched (GRI-62)", () => {
+        const before = JSON.stringify(HUMANOID_RIG)
+        const winged = wingedRig(HUMANOID_RIG)
+
+        expect(winged.bones.map((bone) => bone.name)).toEqual([...HUMANOID_RIG.bones.map((bone) => bone.name), "wingL", "wingR"])
+        expect(winged.bones.slice(-2)).toEqual([
+            { name: "wingL", parent: "torso" },
+            { name: "wingR", parent: "torso" },
+        ])
+        for (const view of views) {
+            expect(winged.joints[view].wingL).toEqual(HUMANOID_WING_ROOTS[view].wingL)
+            expect(winged.joints[view].wingR).toEqual(HUMANOID_WING_ROOTS[view].wingR)
+            for (const bone of HUMANOID_RIG.bones) expect(winged.joints[view][bone.name]).toEqual(HUMANOID_RIG.joints[view][bone.name])
+        }
+        expect(JSON.stringify(HUMANOID_RIG)).toBe(before)
+    })
+
+    it("the wings follow the torso: a torso lean carries their roots with it", () => {
+        const rig = wingedRig(HUMANOID_RIG)
+        const rest = solveSkeleton(rig, {}, "side")
+        const leaning = solveSkeleton(rig, { views: { side: { torso: { rot: -20 } } } }, "side")
+        expect(leaning.get("wingL")).not.toEqual(rest.get("wingL"))
+        expect(leaning.get("wingR")).not.toEqual(rest.get("wingR"))
+        // A bone outside the torso chain does not move.
+        expect(leaning.get("thighL")).toEqual(rest.get("thighL"))
+    })
+
     it("layering poses adds rotations and offsets, multiplies scales and lets later effects win", () => {
         const layered = layerPoses(
             { bones: { torso: { rot: 2, y: 1, sx: 2 } }, views: { side: { head: { rot: 3 } } }, effects: { glow: 0.2 } },
@@ -71,6 +100,7 @@ describe("humanoid variations", () => {
 describe.each([
     ["iago", IAGO_RIG, IAGO_POSES, IAGO_SKIN],
     ["zombie", ZOMBIE_RIG, ZOMBIE_POSES, ZOMBIE_SKIN],
+    ["dracula", DRACULA_RIG, DRACULA_POSES, DRACULA_SKIN],
 ] as const)("%s rig and clips", (_name, rig, poses, skin) => {
     it("keeps the ground contact on the standard feet pivot in every pose and direction", () => {
         for (const [poseName, pose] of Object.entries(poses)) {
@@ -106,6 +136,11 @@ describe("timing references per legacy layout", () => {
     it("validates Iago against his SVG timing and the zombie against its LPC timing", () => {
         expect(clipProblems(IAGO_SKIN.clips, IAGO_POSES, SVG_TIMING_REFERENCE)).toEqual([])
         expect(clipProblems(ZOMBIE_SKIN.clips, ZOMBIE_POSES, LPC_TIMING_REFERENCE)).toEqual([])
+    })
+
+    it("validates Dracula against the LPC timing of dracula.png, and rejects his clips against the SVG timing (GRI-62)", () => {
+        expect(clipProblems(DRACULA_SKIN.clips, DRACULA_POSES, LPC_TIMING_REFERENCE)).toEqual([])
+        expect(clipProblems(DRACULA_SKIN.clips, DRACULA_POSES, SVG_TIMING_REFERENCE).join("\n")).toMatch(/attacking2: impact lands at/)
     })
 
     it("rejects the zombie clips against the SVG timing: its second attack lands at the LPC moment", () => {

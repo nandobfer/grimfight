@@ -30,6 +30,7 @@ export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "skeleton", kind: "monster", legacy: "lpc" },
     { name: "mordred", kind: "character", legacy: "lpc" },
     { name: "maximus", kind: "character", legacy: "lpc" },
+    { name: "dracula", kind: "character", legacy: "lpc" },
 ]
 
 /** Own key, outside the run keys: a new run never clears it and saves never read it. */
