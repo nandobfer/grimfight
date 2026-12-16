@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and arcane effects. Halo art is centered on the fxAura joint (32, 32); orb and burst art on the origin. -->
+  <g id="dr-shadow"><ellipse cx="32" cy="56" rx="13" ry="3.6" fill="#000000" opacity="0.34" /></g>
+
+  <g id="dr-aura-disc">
+    <circle cx="32" cy="32" r="19" fill="url(#dr-halo)" />
+    <circle cx="32" cy="32" r="16" fill="none" stroke="#ddd6fe" stroke-width="1.2" opacity="0.6" />
+    <path d="M32 14 L35 29 L50 32 L35 35 L32 50 L29 35 L14 32 L29 29 Z" fill="#ddd6fe" opacity="0.18" />
+    <use href="#dr-rune" transform="translate(32 16) scale(0.6)" />
+    <use href="#dr-rune" transform="translate(48 32) scale(0.6)" />
+    <use href="#dr-rune" transform="translate(32 48) scale(0.6)" />
+    <use href="#dr-rune" transform="translate(16 32) scale(0.6)" />
+  </g>
+  <g id="dr-aura-sparks">
+    <use href="#dr-spark" transform="translate(19 25) scale(0.6)" />
+    <use href="#dr-spark" transform="translate(45 38) rotate(20) scale(0.5)" />
+    <use href="#dr-spark" transform="translate(40 17) scale(0.45)" />
+  </g>
+
+  <g id="dr-orb">
+    <circle r="4.8" fill="url(#dr-arcane)" />
+    <circle r="3.4" fill="none" stroke="#c4b5fd" stroke-width="0.7" opacity="0.85" />
+    <circle r="1.7" fill="#ffffff" />
+  </g>
+  <g id="dr-burst">
+    <circle r="6.4" fill="url(#dr-halo)" />
+    <path d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z" fill="#fde68a" opacity="0.85" />
+    <circle r="4.8" fill="none" stroke="#ede9fe" stroke-width="1" opacity="0.9" />
+    <use href="#dr-rune" transform="scale(1.1)" />
+  </g>
+
+  <g id="f-shadow"><use href="#dr-shadow" /></g>
+  <g id="b-shadow"><use href="#dr-shadow" /></g>
+  <g id="s-shadow"><use href="#dr-shadow" /></g>
+  <g id="f-aura-back"><use href="#dr-aura-disc" /></g>
+  <g id="b-aura-back"><use href="#dr-aura-disc" /></g>
+  <g id="s-aura-back"><use href="#dr-aura-disc" /></g>
+  <g id="f-aura-front"><use href="#dr-aura-sparks" /></g>
+  <g id="b-aura-front"><use href="#dr-aura-sparks" /></g>
+  <g id="s-aura-front"><use href="#dr-aura-sparks" /></g>
+  <g id="f-orb"><use href="#dr-orb" transform="translate(32 45)" /></g>
+  <g id="b-orb"><use href="#dr-orb" transform="translate(32 17)" /></g>
+  <g id="s-orb"><use href="#dr-orb" transform="translate(20 35)" /></g>
+  <g id="f-burst"><use href="#dr-burst" transform="translate(32 45)" /></g>
+  <g id="b-burst"><use href="#dr-burst" transform="translate(32 17)" /></g>
+  <g id="s-burst"><use href="#dr-burst" transform="translate(20 35)" /></g>
+</svg>

@@ -6,6 +6,12 @@ export interface PreviewAsset {
     name: string
     label: string
     path: string
+    /** Creature rig atlas; with an SVG `path` too, the preview compares both side by side. */
+    atlas?: { texture: string; json: string }
+}
+
+export function isCreatureComparison(asset: PreviewAsset): boolean {
+    return asset.type === "creature" && Boolean(asset.atlas) && asset.path.split("?")[0].endsWith(".svg")
 }
 
 export const previewAssetLabels: Record<PreviewAssetType, string> = {
