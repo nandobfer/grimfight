@@ -133,6 +133,39 @@
         "uniqueFrames": 92
       },
       "rgbaRatio": 0.068
+    },
+    {
+      "creature": "lalatina",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/lalatina.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 15040512,
+        "rgbaKiB": 14688,
+        "fileBytes": 198207,
+        "frames": 64,
+        "attackSheet": {
+          "visual": "spritesheets/characters/lalatina_attacking.png",
+          "page": "1152x768x4",
+          "rgbaBytes": 3538944,
+          "rgbaKiB": 3456,
+          "fileBytes": 36001,
+          "frames": 20
+        }
+      },
+      "after": {
+        "visual": "spritesheets/characters/lalatina-rig.png",
+        "page": "848x314x4",
+        "rgbaBytes": 1065088,
+        "rgbaKiB": 1040.1,
+        "fileBytes": 282178,
+        "pngBytes": 231472,
+        "playedFrames": 152,
+        "namedFrames": 120,
+        "uniqueFrames": 92
+      },
+      "rgbaRatio": 0.071
     }
   ]
 }

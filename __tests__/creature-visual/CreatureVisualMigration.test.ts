@@ -6,6 +6,8 @@ import {
     creatureVisualChoice,
     legacyPortraitPath,
     rigPortraitPath,
+    rigAtlasMigration,
+    rigAtlasPaths,
     loadLegacyCreatureVisuals,
     saveLegacyCreatureVisuals,
 } from "../../src/game/creature/visual/CreatureVisualMigration"
@@ -122,6 +124,21 @@ describe("character portrait choice", () => {
         expect(characterPortraitPath("iago", none)).toBe("portraits/iago-rig.webp")
         expect(characterPortraitPath("arthas", none)).toBe("portraits/arthas-rig.webp")
         expect(characterPortraitPath("arthas", new Set(["arthas"]))).toBe("portraits/arthas.webp")
+        expect(characterPortraitPath("lalatina", none)).toBe("portraits/lalatina-rig.webp")
+        expect(characterPortraitPath("lalatina", new Set(["lalatina"]))).toBe("portraits/lalatina.webp")
+    })
+
+    it("writes an LPC character atlas next to its legacy sheet, which stays for the reversal", () => {
+        const migration = rigAtlasMigration("lalatina")!
+        expect(migration).toEqual({ name: "lalatina", kind: "character", legacy: "lpc" })
+        expect(rigAtlasPaths(migration)).toEqual({
+            texturePath: "spritesheets/characters/lalatina-rig.png",
+            atlasPath: "spritesheets/characters/lalatina-rig.json",
+            legacyPath: "spritesheets/characters/lalatina.png",
+        })
+        for (const path of ["spritesheets/characters/lalatina.png", "spritesheets/characters/lalatina_attacking.png", "portraits/lalatina.webp"]) {
+            expect(existsSync(join(process.cwd(), "public/assets", path)), path).toBe(true)
+        }
     })
 
     it("shows the legacy portrait when the legacy visual was chosen in the debug menu", () => {

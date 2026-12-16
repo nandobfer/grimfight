@@ -86,7 +86,7 @@ describe("copies of a visual share its animation definitions", () => {
         expect(anims.createCalls).toBe(afterFirstWave)
     })
 
-    it("special variants keep their own keys (Helyna forms, large legacy attacks, Arthas atlas, slime, monster attack alias)", () => {
+    it("special variants keep their own keys (Helyna forms, large legacy attacks, Arthas and Lalatina atlases, slime, monster attack alias)", () => {
         const { scene, anims } = createCreatureScene()
         for (const name of ["helyna", "statikk", "freud", "arthas", "lalatina"]) CharacterRegistry.create(name, scene, name)
         for (const name of ["slime", "demonic", "skeleton_pyromancer"]) MonsterRegistry.create(name, scene)
@@ -99,11 +99,13 @@ describe("copies of a visual share its animation definitions", () => {
         }
         expect(anims.get(creatureAnimationKey("statikk", "attacking2", "down")).frames[0].textureKey).toBe("statikk_attacking")
         expect(anims.get(creatureAnimationKey("freud", "attacking1", "down")).frames[0].textureKey).toBe("freud_attacking")
-        for (const action of ["attacking1", "attacking2"]) {
-            expect(anims.get(creatureAnimationKey("arthas", action, "down")).frames[0].textureKey).toBe("arthas")
+        // Atlas characters that replaced a large legacy attack sheet play both rig attacks, never the sheet.
+        for (const name of ["arthas", "lalatina"]) {
+            for (const action of ["attacking1", "attacking2"]) {
+                expect(anims.get(creatureAnimationKey(name, action, "down")).frames[0].textureKey).toBe(name)
+            }
+            expect(anims.exists(creatureAnimationKey(name, "attacking", "down"))).toBe(false)
         }
-        expect(anims.exists(creatureAnimationKey("arthas", "attacking", "down"))).toBe(false)
-        expect(anims.get(creatureAnimationKey("lalatina", "attacking", "down")).frames[0].textureKey).toBe("lalatina_attacking")
         expect(anims.exists(creatureAnimationKey("skeleton_pyromancer", "attacking", "down"))).toBe(true)
     })
 

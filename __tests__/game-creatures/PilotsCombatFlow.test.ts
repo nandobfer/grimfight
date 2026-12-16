@@ -31,7 +31,7 @@ import type { Monster } from "../../src/game/creature/monsters/Monster"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
-import { ARTHAS_ATTACK_SHEET, type LegacyAttackPreview } from "../../src/game/creature/visual/LegacyAttackSheets"
+import { LEGACY_ATTACK_SHEETS, type LegacyAttackPreview } from "../../src/game/creature/visual/LegacyAttackSheets"
 import { legacyAnimationFrames } from "../../src/preview/previewCompare"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
@@ -163,17 +163,17 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
         for (const [name, visual] of registered) CreatureVisualRegistry.register(name, visual)
     })
 
-    it("loads Arthas's attack sheet only in legacy mode and plays the correct attack action", () => {
-        const name = "arthas"
-        const sheet = ARTHAS_ATTACK_SHEET
+    it.each(LEGACY_ATTACK_SHEETS.map((sheet) => [sheet.creature, sheet] as const))("%s loads its attack sheet only in legacy mode and plays the correct attack action", (name, sheet) => {
         const load = { atlas: vi.fn(), json: vi.fn(), spritesheet: vi.fn() }
         const loaderScene = { load } as unknown as Phaser.Scene
         migratedCreatureVisual(name, new Set()).preload(loaderScene)
         expect(load.spritesheet).not.toHaveBeenCalled()
         const rigged = createCreatureScene()
-        const arthas = build(name, rigged.scene)
-        expect(["attacking1", "attacking2"]).toContain(arthas.getAttackingAnimation())
+        const rig = build(name, rigged.scene)
+        expect(["attacking1", "attacking2"]).toContain(rig.getAttackingAnimation())
         expect(rigged.anims.exists(creatureAnimationKey(name, sheet.action, "down"))).toBe(false)
+        // The atlas path keeps the creature origin and body: no listener swaps them during attacks.
+        expect(rig.listenerCount("animationstart")).toBe(0)
 
         const legacy = migratedCreatureVisual(name, new Set([name]))
         legacy.preload(loaderScene)
@@ -204,6 +204,20 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
         old.emit("animationstart", { key: creatureAnimationKey(name, "idle", "down") })
         expect(setOrigin).toHaveBeenLastCalledWith(0.5, 0.75)
         expect(setOffset).toHaveBeenLastCalledWith(0, 0)
+        // Destroying the sprite drops the origin swap with it.
+        old.emit("destroy")
+        expect(old.listenerCount("animationstart")).toBe(0)
+    })
+
+    it("every character with a legacy attack sheet is migrated as an LPC character and declares that sheet", () => {
+        for (const sheet of LEGACY_ATTACK_SHEETS) {
+            expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === sheet.creature)).toEqual({ name: sheet.creature, kind: "character", legacy: "lpc" })
+            expect((atlasOf(sheet.creature).meta as { legacy: { attack: LegacyAttackPreview } }).legacy.attack).toMatchObject({
+                path: sheet.path,
+                frameSize: sheet.frameSize,
+                impactFrame: sheet.impactFrame,
+            })
+        }
     })
 
     it("picks the legacy SVG or LPC visual only for the creatures chosen", () => {

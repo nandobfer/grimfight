@@ -29,6 +29,7 @@ export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "zombie", kind: "monster", legacy: "lpc" },
     { name: "skeleton", kind: "monster", legacy: "lpc" },
     { name: "arthas", kind: "character", legacy: "lpc" },
+    { name: "lalatina", kind: "character", legacy: "lpc" },
 ]
 
 /** Files of a migrated creature, relative to public/assets. */

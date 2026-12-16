@@ -1,4 +1,4 @@
-# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38)
+# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-57, GRI-66)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
@@ -19,7 +19,7 @@ frame; Lalatina (GRI-66) follows the same pattern.
 | Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,arthas-rig,lalatina-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton}-rig.{png,json}` |
 | Generated portraits (committed) | `public/assets/portraits/{dranho,iago,arthas,lalatina}-rig.webp` (GRI-87) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -208,11 +208,38 @@ the same through the whole clip. Don't scale the attack down or add origin/body-
 the atlas path. Verify the attack in combat under the renderer and graphics settings used by the
 game, including creature glow, and verify that nothing visible drops below the feet line.
 
-For a migration from a separate legacy attack sheet, describe the sheet in `LegacyAttackSheets.ts`.
-The LPC character visual preloads it; the rig visual does not. Use its impact fraction for both
-atlas attack variants, and declare the sheet under `meta.legacy.attack` for the comparison and in
-the inventory input. The preview shows the single legacy attack beside each rig variant at its
-real scale and with its original anchor. Both legacy textures must stay available for reversal.
+#### Standard for legacy attack sheets larger than the frame (owner decision, 16/12/2026)
+
+The GRI-57 solution is **the** pattern for every creature whose legacy class plays its attack
+from a separate sheet with frames larger than 64x64 (it overrides `extractAttackingAnimation` with
+its own texture, origin and body offset). Arthas (GRI-57) and Lalatina (GRI-66) follow it; the next
+ones (for example Statikk and Freud, with 128x128 sheets) must follow it too. Do not shrink the
+swing into 64x64, do not export a single `attacking` action and do not invent another variant.
+
+1. **Sheet:** describe it in `src/game/creature/visual/LegacyAttackSheets.ts` (texture key, path,
+   frame size, action, frames, impact frame, origin and body offset) and add it to
+   `LEGACY_ATTACK_SHEETS`. The game, the preview and the exporter read this one description.
+2. **Class:** override only `protected get legacyAttackSheet()` to return that sheet. `Character`
+   does the rest: with the legacy visual it extracts the sheet, uses its impact frame and swaps
+   origin and body offset while it plays (the listener leaves with the sprite); with the atlas it
+   picks `attacking1` or `attacking2` like every other creature and the atlas sets their impact
+   frames. Remove the old `getAttackingAnimation`/`extractAttackingAnimation` overrides.
+3. **Loading:** remove the sheet from `Preloader`. `SpritesheetCreatureVisualDefinition.character`
+   preloads it for the legacy visual only, so the atlas page never downloads it.
+4. **Exporter entry:** `lpcCharacterPaths(name, SHEET)` (atlas in
+   `characters/<name>-rig.{png,json}`, legacy LPC sheet kept, timing from
+   `legacyAttackTimingReference`, so both rig attacks land at the sheet's impact fraction; the
+   loops keep the LPC timing and the new casting loop the SVG cycle) and
+   `drawMargins: { attacking1: 64, attacking2: 64 }` when the swing reaches past the frame.
+5. **Art:** the five standard actions; the two attacks are variants of the legacy swing, with at
+   least two ticks of anticipation, the impact and a follow-through, and nothing below the feet
+   line.
+6. **Comparison and inventory:** the atlas JSON declares the sheet under `meta.legacy.attack`, so the
+   preview shows the single legacy attack, at its real scale and with its original anchor, beside
+   each rig variant, and the inventory adds the sheet to the legacy texture memory and download.
+7. **Reversal:** both legacy textures stay in `public/`. Removing the entry from
+   `RIG_ATLAS_MIGRATIONS` brings back the LPC visual with its sheet (`migratedCreatureVisual`), with
+   no other edit.
 
 ## Character and monster atlases
 
@@ -234,7 +261,10 @@ interchangeable. Only one of them is registered per page load.
    per view, the outline, the palette, the poses and the clips. Reuse the generic poses and clips
    with a style, or write your own with the same timing rules.
 3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`, with
-   `characterPaths`, `lpcCharacterPaths` or `monsterPaths` (all use `rigAtlasPaths`).
+   `characterPaths`, `lpcCharacterPaths` or `monsterPaths` (all use `rigAtlasPaths`). If the
+   legacy class attacks from its own sheet larger than 64x64, follow "Standard for legacy attack
+   sheets larger than the frame" (`LegacyAttackSheets`, `lpcCharacterPaths(name, sheet)`,
+   `drawMargins` and the `legacyAttackSheet` getter on the class).
 4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>` and inspect the sheets. Then run
    `pnpm atlas:creatures` and commit the PNG, the JSON and the inventory. Finish with
    `pnpm atlas:creatures --check`.
