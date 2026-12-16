@@ -10,7 +10,9 @@ Arthas (GRI-57) is the first rig with an attack that paints beyond its logical f
 (GRI-66) follows the same pattern. Dracula (GRI-62) is the first winged rig. Megumin (GRI-50) is
 the first spellcaster with her own animation contract (one spellcast attack and a shoot-row
 casting loop). Jadis (GRI-51), a frost caster in the look of the White Witch, reuses that contract
-(both attacks play the spellcast row).
+(both attacks play the spellcast row). Lizwan (GRI-52) replaces his LPC hood with an uncovered head
+and a low white ponytail on its own `ponytail` bone (local to his rig, so the humanoid skeleton and
+the other creatures are unchanged); his legacy LPC sheet and portrait stay for the reversal.
 Reno (GRI-61) is the first archer: a huge ice longbow on the `weapon` bone, and a class that
 played a single attack row of its own 64x64 LPC sheet.
 
@@ -19,13 +21,13 @@ played a single attack row of its own 64x64 LPC sheet.
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, reno) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, reno) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
 | Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,reno-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,reno}-rig.webp` (GRI-87) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,reno-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,reno}-rig.webp` (GRI-87) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Reno: `docs/evidence/gri-61/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Reno: `docs/evidence/gri-61/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 

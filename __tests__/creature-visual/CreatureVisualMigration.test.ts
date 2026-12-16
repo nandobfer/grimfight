@@ -83,6 +83,7 @@ describe("creature visual migration list", () => {
         ["laherce", "characters/laherce-rig", "characters/laherce.png"],
         ["maximus", "characters/maximus-rig", "characters/maximus.png"],
         ["dracula", "characters/dracula-rig", "characters/dracula.png"],
+        ["lizwan", "characters/lizwan-rig", "characters/lizwan.png"],
         ["zairon", "characters/zairon-rig", "characters/zairon.png"],
         ["megumin", "characters/megumin-rig", "characters/megumin.png"],
     ])("keeps %s's atlas paths separate from its legacy sheet", (name, base, legacy) => {
@@ -198,6 +199,7 @@ describe("character portrait choice", () => {
     it("shows the rig portrait while a migrated character plays its atlas", () => {
         expect(characterPortraitPath("dranho", none)).toBe("portraits/dranho-rig.webp")
         expect(characterPortraitPath("iago", none)).toBe("portraits/iago-rig.webp")
+        expect(characterPortraitPath("lizwan", none)).toBe("portraits/lizwan-rig.webp")
         expect(characterPortraitPath("jadis", none)).toBe("portraits/jadis-rig.webp")
         expect(characterPortraitPath("mordred", none)).toBe("portraits/mordred-rig.webp")
         expect(characterPortraitPath("maximus", none)).toBe("portraits/maximus-rig.webp")
@@ -241,6 +243,7 @@ describe("character portrait choice", () => {
         const legacy = loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["dranho", "maximus"]) }))
         expect(characterPortraitPath("dranho", legacy)).toBe("portraits/dranho.webp")
         expect(characterPortraitPath("maximus", legacy)).toBe("portraits/maximus.webp")
+        expect(characterPortraitPath("lizwan", new Set(["lizwan"]))).toBe("portraits/lizwan.webp")
         expect(characterPortraitPath("iago", legacy)).toBe("portraits/iago-rig.webp")
     })
 
