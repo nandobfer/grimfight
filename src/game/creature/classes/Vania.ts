@@ -1,3 +1,4 @@
+import { CrossbowMuzzleFlash } from "../../fx/CrossbowMuzzleFlash"
 import { Arrow } from "../../objects/Projectile/Arrow"
 import { Game } from "../../scenes/Game"
 import { acquireDynamicLight } from "../../systems/Graphics/SceneGraphics"
@@ -56,7 +57,7 @@ export class Vania extends Character {
         return `attacking${this.attackVariant}`
     }
 
-    /** Where the bolt leaves: the drawn crossbow with the rig atlas, the sprite origin with the LPC sheet. */
+    /** Where the shot flash sits: the drawn crossbow with the rig atlas, the sprite origin with the LPC sheet. */
     muzzle(): { x: number; y: number } {
         const atlas = CreatureVisualRegistry.get(this.name) instanceof JsonAtlasCreatureVisualDefinition
         return vaniaMuzzle(this, vaniaShotFrame(this.anims?.currentAnim?.key), atlas)
@@ -73,19 +74,26 @@ export class Vania extends Character {
 
         this.attacksCount += 1
 
+        // The arrow flies, visible from the first frame, from her origin on the same line as with the
+        // LPC sheet: what is seen is where it can hit, and the visual never changes who it hits.
         const arrow = new Arrow(this.scene, this.x, this.y, this)
-        // Only the drawing (arrow and Silver Bolt light) leaves the crossbow: the arrow's body flies
-        // from her origin, as with the LPC sheet, so the visual never changes who the arrow hits.
-        const muzzle = this.muzzle()
+        const silver = this.attacksCount === 3
 
-        if (this.attacksCount === 3) {
+        if (silver) {
             this.attacksCount = 0
 
-            this.makeSilverBolt(arrow, muzzle)
+            this.makeSilverBolt(arrow)
         }
 
         arrow.fire(this.target)
-        arrow.displaceVisual(muzzle.x - this.x, muzzle.y - this.y)
+        this.flashCrossbow(arrow.rotation, silver)
+    }
+
+    /** With the rig atlas, a short flash marks the drawn crossbow firing; the LPC sheet has none. */
+    flashCrossbow(angle: number, silver: boolean): CrossbowMuzzleFlash | undefined {
+        const muzzle = this.muzzle()
+        if (muzzle.x === this.x && muzzle.y === this.y) return undefined
+        return new CrossbowMuzzleFlash(this.scene, muzzle.x, muzzle.y, angle, this.depth + 1, silver)
     }
 
     makeSilverBolt(arrow: Arrow, from: { x: number; y: number } = this) {

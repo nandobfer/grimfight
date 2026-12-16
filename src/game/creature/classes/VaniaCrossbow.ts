@@ -1,5 +1,5 @@
 /**
- * Where Vania's bolt is drawn leaving the crossbow (GRI-58). Pure (no Phaser): the class, the tests and the
+ * Where Vania's drawn crossbow fires, for its shot flash (GRI-58). Pure (no Phaser): the class, the tests and the
  * rig sources read the same table.
  *
  * The rig atlas draws the crossbow away from the sprite origin: the shot happens at shoulder height,
@@ -43,9 +43,9 @@ export function vaniaShotFrame(animationKey: string | undefined): { attack: Vani
 }
 
 /**
- * World point the bolt (and the Silver Bolt light) is drawn from: the crossbow on the impact frame
- * of the attack being drawn with the rig atlas; the sprite origin otherwise (legacy sheet, or no
- * attack animation playing). Presentation only: the arrow's hit body always flies from the origin.
+ * World point of the shot flash: the crossbow on the impact frame of the attack being drawn with the
+ * rig atlas; the sprite origin otherwise (legacy sheet, or no attack animation playing). Presentation
+ * only: the arrow itself (and the Silver Bolt light) always flies from the origin.
  */
 export function vaniaMuzzle(
     origin: { x: number; y: number; scaleX: number; scaleY: number },

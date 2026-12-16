@@ -616,10 +616,11 @@ async function battleChecks() {
 
 /**
  * Records every shot the featured crossbow creature (Vania) fires in the fight, without calling it:
- * the game runs `landAttack` on the impact frame of the attack animation, which must create one arrow
- * where the drawn crossbow is (the rig atlas table of `VaniaCrossbow.ts`, applied here independently
- * of the class) or at her origin with the LPC sheet; every third one is the Silver Bolt, a lit arrow
- * whose light starts on the same point. Arrows are recorded as the projectile group receives them.
+ * the game runs `landAttack` on the impact frame of the attack animation, which must create one arrow,
+ * seen from that frame on, at her origin (its hit line, the same with both visuals). With the rig
+ * atlas a shot flash marks the drawn crossbow (the table of `VaniaCrossbow.ts`, applied here
+ * independently of the class); the LPC sheet has none. Every third shot is the Silver Bolt, a lit
+ * arrow whose light rides it. Arrows are recorded as the projectile group receives them.
  */
 async function watchBolts(featured) {
     const game = window.__gri36Game
@@ -640,6 +641,12 @@ async function watchBolts(featured) {
             const key = this.anims.currentAnim?.key ?? ""
             const [, action, direction] = key.split("-")
             const offset = atlas ? VANIA_ATLAS_MUZZLE[action]?.[direction] : { x: 0, y: 0 }
+            const flash = this.flashCrossbow
+            this.flashCrossbow = function (...flashArgs) {
+                const created = flash.apply(this, flashArgs)
+                entry.flash = created ? { x: created.graphic.x, y: created.graphic.y, silver: flashArgs[1] } : null
+                return created
+            }
             const entry = {
                 shooter: this.id,
                 state: scene.state,
@@ -655,50 +662,32 @@ async function watchBolts(featured) {
             try {
                 return land.apply(this, args)
             } finally {
+                this.flashCrossbow = flash
                 current = undefined
                 for (const arrow of entry.arrows) {
-                    // Where the arrow is drawn when its flight ends (hit or wall): back on its body.
-                    const settle = () => {
-                        const shift = arrow.visualShift ?? { x: 0, y: 0 }
-                        entry.end = {
-                            shift: { x: Math.round(shift.x * 1000) / 1000, y: Math.round(shift.y * 1000) / 1000 },
-                            traveled: Math.round(Math.hypot(arrow.x - shift.x - arrow.startX, arrow.y - shift.y - arrow.startY)),
-                        }
-                    }
-                    arrow.once("destroy", settle)
-                    // Every frame of the flight: seen (alpha > 0) only while drawn on its body.
-                    entry.frames = { seen: 0, seenOffBody: 0, hidden: 0 }
+                    // Every frame of the flight: the arrow must be seen (visible, alpha > 0) on its body.
+                    entry.frames = { seen: 0, hidden: 0 }
                     const update = arrow.preUpdate
                     arrow.preUpdate = function (...args) {
                         const result = update.apply(this, args)
-                        const shift = this.visualShift ?? { x: 0, y: 0 }
-                        const onBody = shift.x === 0 && shift.y === 0
-                        if (this.alpha > 0) entry.frames[onBody ? "seen" : "seenOffBody"] += 1
-                        else entry.frames.hidden += 1
+                        if (this.active) entry.frames[this.visible && this.alpha > 0 ? "seen" : "hidden"] += 1
                         return result
                     }
-                    const wall = arrow.onHitWall
-                    arrow.onHitWall = function (...args) {
-                        // Called inside the physics step: the body is already separated from the wall.
-                        const stopped = { x: this.body.position.x, y: this.body.position.y }
-                        const result = wall.apply(this, args)
-                        settle()
-                        const body = this.body
-                        const drawnBody = { x: this.x + this.scaleX * (body.offset.x - this.displayOriginX), y: this.y + this.scaleY * (body.offset.y - this.displayOriginY) }
-                        entry.wall = { gap: Math.round(Math.hypot(drawnBody.x - stopped.x, drawnBody.y - stopped.y) * 1000) / 1000, alpha: this.alpha }
-                        return result
-                    }
+                    arrow.once("destroy", () => {
+                        entry.end = { traveled: Math.round(Math.hypot(arrow.x - arrow.startX, arrow.y - arrow.startY)) }
+                    })
                 }
                 entry.arrows = entry.arrows.map((arrow) => {
                     // Where Phaser places the hit body for the current transform (read only).
                     arrow.body?.updateFromGameObject()
                     return {
-                    x: arrow.x,
-                    y: arrow.y,
-                    bodyFromOrigin: arrow.body ? { x: Math.round((arrow.body.center.x - this.x) * 100) / 100, y: Math.round((arrow.body.center.y - this.y) * 100) / 100 } : null,
-                    texture: arrow.texture.key,
-                    silver: arrow.pipeline?.name === "Light2D",
-                    light: arrow.light ? { x: arrow.light.x, y: arrow.light.y } : null,
+                        x: arrow.x,
+                        y: arrow.y,
+                        seen: arrow.visible && arrow.alpha > 0,
+                        bodyFromOrigin: arrow.body ? { x: Math.round((arrow.body.center.x - this.x) * 100) / 100, y: Math.round((arrow.body.center.y - this.y) * 100) / 100 } : null,
+                        texture: arrow.texture.key,
+                        silver: arrow.pipeline?.name === "Light2D",
+                        light: arrow.light ? { x: arrow.light.x, y: arrow.light.y } : null,
                     }
                 })
                 record.shots.push(entry)
@@ -756,22 +745,16 @@ async function readBolts(page, visual) {
         if (shot.frame !== shot.impactFrame) problems.push(`${label}: shot on frame ${shot.frame}, impact frame ${shot.impactFrame} (${shot.animation})`)
         if (shot.arrows.length !== 1) problems.push(`${label}: ${shot.arrows.length} arrows for one shot`)
         const [arrow] = shot.arrows
-        const near = (point) => point && shot.expected && Math.abs(point.x - shot.expected.x) < 0.01 && Math.abs(point.y - shot.expected.y) < 0.01
-        if (arrow && (!near(arrow) || arrow.texture !== "arrow")) problems.push(`${label}: arrow away from the crossbow ${JSON.stringify(shot)}`)
-        if (arrow?.light && !near(arrow.light)) problems.push(`${label}: Silver Bolt light away from the crossbow ${JSON.stringify(shot)}`)
+        const near = (point, to) => point && to && Math.abs(point.x - to.x) < 0.01 && Math.abs(point.y - to.y) < 0.01
+        if (arrow && (!near(arrow, shot.at) || arrow.texture !== "arrow")) problems.push(`${label}: arrow away from her origin ${JSON.stringify(shot)}`)
+        if (arrow && !arrow.seen) problems.push(`${label}: arrow not seen on its impact frame ${JSON.stringify(shot)}`)
+        if (arrow?.light && !near(arrow.light, shot.at)) problems.push(`${label}: Silver Bolt light away from the arrow ${JSON.stringify(shot)}`)
         if (arrow && arrow.silver !== (shot.attackNumber === 3)) problems.push(`${label}: attack ${shot.attackNumber} silver=${arrow.silver}`)
+        if (result.atlas && (!near(shot.flash, shot.expected) || shot.flash.silver !== (shot.attackNumber === 3))) problems.push(`${label}: no crossbow flash where the crossbow fires ${JSON.stringify(shot)}`)
+        if (!result.atlas && shot.flash) problems.push(`${label}: crossbow flash with the LPC sheet ${JSON.stringify(shot)}`)
+        if (shot.frames?.hidden) problems.push(`${label}: arrow hidden on ${shot.frames.hidden} frames of its flight`)
     }
     const silver = shots.filter((shot) => shot.arrows[0]?.silver)
-    const PROJECTILE_VISUAL_CONVERGENCE_DISTANCE = await page.evaluate(async () => (await import("/src/game/objects/Projectile/ProjectileVisualShift.ts")).PROJECTILE_VISUAL_CONVERGENCE_DISTANCE)
-    for (const shot of shots) {
-        if (!shot.end) continue
-        const onBody = shot.end.shift.x === 0 && shot.end.shift.y === 0
-        if (!onBody && shot.end.traveled >= PROJECTILE_VISUAL_CONVERGENCE_DISTANCE) problems.push(`${label}: arrow ended ${shot.end.traveled}px away still drawn off its body ${JSON.stringify(shot.end.shift)}`)
-    }
-    for (const shot of shots) {
-        if (shot.frames?.seenOffBody) problems.push(`${label}: arrow seen off its body on ${shot.frames.seenOffBody} frames`)
-        if (shot.wall && shot.wall.gap > 0.01) problems.push(`${label}: arrow lodged ${shot.wall.gap}px away from where its body stopped`)
-    }
     if (shots.length >= 3 && silver.length === 0) problems.push(`${label}: no Silver Bolt in ${shots.length} shots`)
     return {
         page: result.page,
@@ -779,14 +762,14 @@ async function readBolts(page, visual) {
         silverBolts: silver.length,
         litSilverBolts: silver.filter((shot) => shot.arrows[0].light).length,
         onImpactFrame: shots.filter((shot) => shot.frame === shot.impactFrame).length,
-        launchedFromCrossbow: shots.filter((shot) => shot.expected && shot.arrows[0] && Math.abs(shot.arrows[0].x - shot.expected.x) < 0.01 && Math.abs(shot.arrows[0].y - shot.expected.y) < 0.01).length,
-        // The hit body must sit at the same place relative to her origin in every shot and with both
-        // visuals: only the drawing leaves the crossbow.
-        endedOnBody: `${shots.filter((shot) => shot.end && shot.end.shift.x === 0 && shot.end.shift.y === 0).length}/${shots.filter((shot) => shot.end).length}`,
-        flightFrames: shots.reduce((sum, shot) => ({ seen: sum.seen + (shot.frames?.seen ?? 0), seenOffBody: sum.seenOffBody + (shot.frames?.seenOffBody ?? 0), hidden: sum.hidden + (shot.frames?.hidden ?? 0) }), { seen: 0, seenOffBody: 0, hidden: 0 }),
-        wallHits: `${shots.filter((shot) => shot.wall && shot.wall.gap <= 0.01).length}/${shots.filter((shot) => shot.wall).length} lodged where the body stopped`,
+        seenOnImpactFrame: shots.filter((shot) => shot.arrows[0]?.seen).length,
+        crossbowFlashes: shots.filter((shot) => shot.flash && shot.expected && Math.abs(shot.flash.x - shot.expected.x) < 0.01 && Math.abs(shot.flash.y - shot.expected.y) < 0.01).length,
+        // Seen on every frame of the flight; shortest flights show arrows that hit close to her.
+        flightFrames: shots.reduce((sum, shot) => ({ seen: sum.seen + (shot.frames?.seen ?? 0), hidden: sum.hidden + (shot.frames?.hidden ?? 0) }), { seen: 0, hidden: 0 }),
+        shortestFlights: shots.filter((shot) => shot.end).map((shot) => shot.end.traveled).sort((a, b) => a - b).slice(0, 5),
+        // The hit body must sit at the same place relative to her origin in every shot and with both visuals.
         bodyFromOrigin: [...new Set(shots.map((shot) => JSON.stringify(shot.arrows[0]?.bodyFromOrigin)))],
-        launchOffsets: [...new Set(shots.map((shot) => `${shot.animation.split("-").slice(1).join("-")}: ${Math.round(shot.arrows[0]?.x - shot.at.x)},${Math.round(shot.arrows[0]?.y - shot.at.y)}`))].sort(),
+        flashOffsets: [...new Set(shots.filter((shot) => shot.flash).map((shot) => `${shot.animation.split("-").slice(1).join("-")}: ${Math.round(shot.flash.x - shot.at.x)},${Math.round(shot.flash.y - shot.at.y)}`))].sort(),
         atlas: result.atlas,
         animations: [...new Set(shots.map((shot) => shot.animation.replace(/-(up|down|left|right)$/, "")))].sort(),
         sample: shots.slice(0, 6).map(({ arrows, ...shot }) => ({ ...shot, arrow: arrows[0] })),

@@ -38,7 +38,6 @@ import { createCreatureScene } from "../support/creatureWorld"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
 import type { Vania } from "../../src/game/creature/classes/Vania"
 import { VANIA_ATLAS_MUZZLE } from "../../src/game/creature/classes/VaniaCrossbow"
-import { PROJECTILE_VISUAL_CONVERGENCE_DISTANCE } from "../../src/game/objects/Projectile/ProjectileVisualShift"
 
 void Game
 
@@ -108,22 +107,19 @@ function reach(start: { x: number; y: number }, direction: { x: number; y: numbe
 }
 
 /**
- * Flies an arrow `distance` pixels in steps the way the game does: Arcade moves the arrow with its
- * body (postUpdate), then the next frame runs the arrow's `preUpdate`. Returns where it is drawn.
+ * Flies an arrow `distance` pixels in steps the way the game does (Arcade moves the arrow with its
+ * body). Returns, per frame, how the arrow is drawn and where its body is.
  */
 function fly(arrow: Arrow, direction: { x: number; y: number }, distance: number) {
-    const drawn: { x: number; y: number; alpha: number; shift: { x: number; y: number }; flown: { x: number; y: number } }[] = []
+    const drawn: { x: number; y: number; visible: boolean; alpha: number; body: { x: number; y: number }; center: { x: number; y: number } }[] = []
     const step = 5
-    const start = { x: arrow.startX, y: arrow.startY }
     const record = () => {
-        const shift = arrow.visualShift
-        drawn.push({ x: arrow.x, y: arrow.y, alpha: arrow.alpha, shift, flown: { x: arrow.x - shift.x - start.x, y: arrow.y - shift.y - start.y } })
+        const { start, center } = arrowBody(arrow)
+        drawn.push({ x: arrow.x, y: arrow.y, visible: arrow.visible, alpha: arrow.alpha, body: start, center })
     }
     record()
     for (let flown = step; flown <= distance; flown += step) {
         arrow.setPosition(arrow.x + direction.x * step, arrow.y + direction.y * step)
-        syncBody(arrow)
-        arrow.preUpdate(0, 16)
         syncBody(arrow)
         record()
     }
@@ -207,107 +203,83 @@ describe("Vania on her rig atlas (GRI-58)", () => {
         expect(calls).toEqual([])
     })
 
-    it("draws the bolt (and the Silver Bolt light) at the crossbow on the impact frame, with the body on the old line", () => {
+    it("flies the visible bolt (and the Silver Bolt light) from her origin, and flashes the crossbow drawn on the impact frame", () => {
         const { scene } = createCreatureScene()
         const vania = CharacterRegistry.create("vania", scene, "vania-muzzle") as Vania
         const target = CharacterRegistry.create("vania", scene, "vania-target")
         target.setPosition(300, 260)
         const silver = vi.spyOn(vania, "makeSilverBolt").mockImplementation(() => undefined)
+        const flashes: { at: { x: number; y: number }; silver: boolean; flash: unknown }[] = []
+        const flash = vania.flashCrossbow.bind(vania)
+        vi.spyOn(vania, "flashCrossbow").mockImplementation((angle, isSilver) => {
+            const created = flash(angle, isSilver)
+            flashes.push({ at: vania.muzzle(), silver: isSilver, flash: created })
+            return created
+        })
 
         for (const attack of attacks) {
             for (const direction of directions) {
                 const offset = VANIA_ATLAS_MUZZLE[attack][direction]
                 const arrow = shoot(scene, vania, target, attack, direction)
-                // Drawn at the crossbow...
-                expect({ x: arrow.x, y: arrow.y }, `${attack} ${direction}`).toEqual({ x: 100 + offset.x * vania.scaleX, y: 200 + offset.y * vania.scaleY })
-                // ...while the body sits where an arrow launched from her origin has it.
+                // The arrow is seen from the impact frame, on its own hit line from her origin...
+                expect({ x: arrow.x, y: arrow.y, visible: arrow.visible, alpha: arrow.alpha }, `${attack} ${direction}`).toEqual({ x: 100, y: 200, visible: true, alpha: 1 })
                 expect(arrowBody(arrow).start, `${attack} ${direction}`).toEqual(bodyAt(arrow, 100, 200))
+                // ...and the drawn crossbow flashes where it fires.
+                expect(flashes.at(-1)!.flash, `${attack} ${direction}`).toBeDefined()
+                expect(flashes.at(-1)!.at, `${attack} ${direction}`).toEqual({ x: 100 + offset.x * vania.scaleX, y: 200 + offset.y * vania.scaleY })
             }
         }
-        // Every third shot is the Silver Bolt, lit from the same crossbow point.
+        // Every third shot is the Silver Bolt: its light rides the arrow, its flash is the silver one.
         expect(silver).toHaveBeenCalled()
-        for (const [, from] of silver.mock.calls) expect(from).not.toEqual({ x: 100, y: 200 })
+        for (const call of silver.mock.calls) expect(call).toHaveLength(1)
+        expect(flashes.filter((shot) => shot.silver)).toHaveLength(silver.mock.calls.length)
     })
 
-    it.each([
-        ["atlas", "beyond"],
-        ["legacy", "beyond"],
-        ["atlas", "within"],
-        ["legacy", "within"],
-    ] as const)("with the %s visual and an enemy %s the convergence distance, the arrow is only seen where it can hit", (visual, where) => {
+    it("has no crossbow flash with the LPC sheet, whose arrow already leaves her origin", () => {
+        CreatureVisualRegistry.register("vania", migratedCreatureVisual("vania", new Set(["vania"])))
+        const { scene } = createCreatureScene()
+        const vania = CharacterRegistry.create("vania", scene, "vania-legacy-flash") as Vania
+        const target = CharacterRegistry.create("vania", scene, "vania-legacy-flash-target")
+        target.setPosition(300, 200)
+        const flash = vi.spyOn(vania, "flashCrossbow")
+        const arrow = shoot(scene, vania, target, "attacking1", "right")
+        expect({ x: arrow.x, y: arrow.y, visible: arrow.visible, alpha: arrow.alpha }).toEqual({ x: 100, y: 200, visible: true, alpha: 1 })
+        expect(flash).toHaveBeenCalledTimes(1)
+        expect(flash.mock.results[0].value).toBeUndefined()
+    })
+
+    it.each(["atlas", "legacy"] as const)("with the %s visual, an enemy hit within the first pixels of flight is hit by a bolt seen on every frame", (visual) => {
         if (visual === "legacy") CreatureVisualRegistry.register("vania", migratedCreatureVisual("vania", new Set(["vania"])))
         const { scene } = createCreatureScene()
-        const vania = CharacterRegistry.create("vania", scene, `vania-${visual}-${where}-crossing`) as Vania
-        const target = CharacterRegistry.create("vania", scene, `vania-${visual}-${where}-target`)
-        const blocker = CharacterRegistry.create("vania", scene, `vania-${visual}-${where}-blocker`)
-        const drawnY = 200 + VANIA_ATLAS_MUZZLE.attacking1.right.y
+        const vania = CharacterRegistry.create("vania", scene, `vania-${visual}-close`) as Vania
+        const target = CharacterRegistry.create("vania", scene, `vania-${visual}-close-target`)
+        const blocker = CharacterRegistry.create("vania", scene, `vania-${visual}-close-blocker`)
         const radii = new Map<Creature, number>([
             [target, 32],
-            [blocker, 16],
+            [blocker, 8],
         ])
         target.setPosition(300, 200)
-        // The blocker's lower edge reaches just past the crossbow's height and stops well short of the
-        // line the arrow's body flies on; "within" puts it where the drawing is still converging.
-        const blockerX = where === "within" ? 100 + VANIA_ATLAS_MUZZLE.attacking1.right.x + PROJECTILE_VISUAL_CONVERGENCE_DISTANCE / 2 : 200
-        blocker.setPosition(blockerX, drawnY - radii.get(blocker)! + 2)
-
+        // Right in front of her, across the line the arrow flies on: its edge is a few pixels away.
         const arrow = shoot(scene, vania, target, "attacking1", "right")
         const body = arrowBody(arrow)
-        const firstHit = [blocker, target]
+        blocker.setPosition(body.center.x + 30, body.center.y)
+
+        const order = [blocker, target]
             .map((enemy) => ({ enemy, along: reach(body.center, body.direction, enemy, radii.get(enemy)!) }))
             .filter((hit) => hit.along !== undefined)
-            .sort((left, right) => left.along! - right.along!)[0]?.enemy
-        expect(firstHit).toBe(target)
-        expect(body.start).toEqual(bodyAt(arrow, 100, 200))
+            .sort((left, right) => left.along! - right.along!)
+        expect(order[0]?.enemy, "the close enemy is the first the bolt meets").toBe(blocker)
+        const contact = order[0].along! - radii.get(blocker)!
 
-        // The flight, frame by frame: Arcade moves the arrow with its body, then the arrow updates.
-        const drawn = fly(arrow, body.direction, target.x - 100)
-        expect({ x: drawn[0].x, y: drawn[0].y }, "the light leaves the crossbow (atlas) or her origin (LPC)").toEqual(
-            visual === "atlas" ? { x: 100 + VANIA_ATLAS_MUZZLE.attacking1.right.x, y: drawnY } : { x: 100, y: 200 }
-        )
+        // Frame by frame up to the contact: the bolt is seen, where its body is.
+        const drawn = fly(arrow, body.direction, contact)
+        expect(drawn.length).toBeGreaterThan(1)
         for (const point of drawn) {
-            const traveled = Math.hypot(point.flown.x, point.flown.y)
-            if (traveled >= PROJECTILE_VISUAL_CONVERGENCE_DISTANCE) expect(point.shift, `converged after ${traveled}px`).toEqual({ x: 0, y: 0 })
-            // Seen only on its body, so never over an enemy the body does not reach.
-            if (point.alpha > 0) {
-                expect(point.shift, `seen off its body at ${point.x},${point.y}`).toEqual({ x: 0, y: 0 })
-                expect(Math.hypot(point.x - blocker.x, point.y - blocker.y), `seen at ${point.x},${point.y}`).toBeGreaterThan(radii.get(blocker)!)
-            }
+            expect(point.visible && point.alpha > 0, `seen at ${point.x},${point.y}`).toBe(true)
+            expect(point.body, `drawn on its body at ${point.x},${point.y}`).toEqual(bodyAt(arrow, point.x, point.y))
         }
-        if (visual === "atlas") expect(drawn.some((point) => point.alpha === 0)).toBe(true)
-        else expect(drawn.every((point) => point.alpha === 1)).toBe(true)
-        expect(arrow.visualShift).toEqual({ x: 0, y: 0 })
-        expect(arrow.alpha).toBe(1)
-    })
-
-    it("lodges the arrow (and its hit FX) where Arcade separated its body from the wall, in the physics step order", () => {
-        const { scene } = createCreatureScene()
-        const vania = CharacterRegistry.create("vania", scene, "vania-wall") as Vania
-        const target = CharacterRegistry.create("vania", scene, "vania-wall-target")
-        target.setPosition(300, 200)
-        const arrow = shoot(scene, vania, target, "attacking1", "right")
-        const { direction } = arrowBody(arrow)
-        // A wall right in front of her: the flight stops while the drawing is still converging.
-        fly(arrow, direction, PROJECTILE_VISUAL_CONVERGENCE_DISTANCE / 4)
-        expect(arrow.visualShift).not.toEqual({ x: 0, y: 0 })
-        // Inside World.step: the body moved this step and was separated from the wall; the sprite still
-        // shows the previous frame (it follows the body in World.postUpdate, skipped once disabled).
-        const separated = { x: arrow.body.position.x + direction.x * 4, y: arrow.body.position.y + direction.y * 4 }
-        arrow.body.position = { ...separated }
-        const fx = vi.spyOn(scene, "onHitFx").mockImplementation(() => undefined)
-
-        arrow.onHitWall()
-
-        const bodyCorner = bodyAt(arrow, arrow.x, arrow.y, arrow.body.offset)
-        expect(arrow.visualShift).toEqual({ x: 0, y: 0 })
-        expect(arrow.alpha).toBe(1)
-        expect(bodyCorner.x).toBeCloseTo(separated.x, 9)
-        expect(bodyCorner.y).toBeCloseTo(separated.y, 9)
-        expect(arrow.body.position).toEqual(separated)
-        const [, fxX, fxY] = fx.mock.calls[0]
-        expect(fxX).toBeCloseTo(arrow.x, 9)
-        expect(fxY).toBeCloseTo(arrow.y, 9)
-        expect(bodyAt(arrow, fxX, fxY, arrow.body.offset).x).toBeCloseTo(separated.x, 9)
+        const last = drawn.at(-1)!
+        expect(Math.hypot(last.center.x - blocker.x, last.center.y - blocker.y)).toBeLessThanOrEqual(radii.get(blocker)! + 5)
     })
 
     it("repeated Vanias reuse the shared animations and texture", () => {

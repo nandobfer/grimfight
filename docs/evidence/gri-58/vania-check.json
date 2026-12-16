@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-16T20:42:01.445Z",
+  "checkedAt": "2026-12-16T21:01:58.355Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -81,16 +81,16 @@
         "spritesheet"
       ],
       "samples": [
-        1014,
-        1159.8,
-        1799.5
+        1176.5,
+        1696.7,
+        825.4
       ],
       "notReady": 0,
       "page": {
         "width": 832,
         "height": 3456
       },
-      "medianMs": 1159.8,
+      "medianMs": 1176.5,
       "rgbaBytes": 11501568
     },
     {
@@ -102,16 +102,16 @@
         "json"
       ],
       "samples": [
-        1127.9,
-        1502.1,
-        74.6
+        769.3,
+        769.1,
+        1909.3
       ],
       "notReady": 0,
       "page": {
         "width": 752,
         "height": 277
       },
-      "medianMs": 1127.9,
+      "medianMs": 769.3,
       "rgbaBytes": 833216
     }
   ],
@@ -280,26 +280,29 @@
     ],
     "bolts": {
       "page": "752x277",
-      "shots": 34,
-      "silverBolts": 10,
-      "litSilverBolts": 9,
-      "onImpactFrame": 34,
-      "launchedFromCrossbow": 34,
-      "endedOnBody": "22/34",
+      "shots": 47,
+      "silverBolts": 15,
+      "litSilverBolts": 15,
+      "onImpactFrame": 47,
+      "seenOnImpactFrame": 47,
+      "crossbowFlashes": 47,
       "flightFrames": {
-        "seen": 147,
-        "seenOffBody": 0,
-        "hidden": 129
+        "seen": 427,
+        "hidden": 0
       },
-      "wallHits": "0/0 lodged where the body stopped",
+      "shortestFlights": [
+        33,
+        33,
+        33,
+        33,
+        33
+      ],
       "bodyFromOrigin": [
         "{\"x\":0,\"y\":-8}"
       ],
-      "launchOffsets": [
-        "attacking1-down: -4,-6",
+      "flashOffsets": [
         "attacking1-left: -21,-17",
         "attacking1-up: -9,-18",
-        "attacking2-down: -4,-6",
         "attacking2-left: -21,-16",
         "attacking2-up: -9,-16"
       ],
@@ -324,21 +327,22 @@
             "x": 373.8,
             "y": 518.36
           },
+          "flash": {
+            "x": 373.8,
+            "y": 518.36,
+            "silver": false
+          },
           "frames": {
-            "seen": 13,
-            "seenOffBody": 0,
-            "hidden": 4
+            "seen": 17,
+            "hidden": 0
           },
           "end": {
-            "shift": {
-              "x": 0,
-              "y": 0
-            },
             "traveled": 142
           },
           "arrow": {
-            "x": 373.8,
-            "y": 518.36,
+            "x": 383,
+            "y": 535.96,
+            "seen": true,
             "bodyFromOrigin": {
               "x": 0,
               "y": -8
@@ -363,21 +367,22 @@
             "x": 444.28,
             "y": 518.36
           },
+          "flash": {
+            "x": 444.28,
+            "y": 518.36,
+            "silver": false
+          },
           "frames": {
-            "seen": 12,
-            "seenOffBody": 0,
-            "hidden": 4
+            "seen": 16,
+            "hidden": 0
           },
           "end": {
-            "shift": {
-              "x": 0,
-              "y": 0
-            },
             "traveled": 133
           },
           "arrow": {
-            "x": 444.28,
-            "y": 518.36,
+            "x": 453.47999999999996,
+            "y": 535.96,
+            "seen": true,
             "bodyFromOrigin": {
               "x": 0,
               "y": -8
@@ -402,21 +407,22 @@
             "x": 374.3,
             "y": 519.46
           },
+          "flash": {
+            "x": 374.3,
+            "y": 519.46,
+            "silver": false
+          },
           "frames": {
-            "seen": 9,
-            "seenOffBody": 0,
-            "hidden": 4
+            "seen": 13,
+            "hidden": 0
           },
           "end": {
-            "shift": {
-              "x": 0,
-              "y": 0
-            },
             "traveled": 108
           },
           "arrow": {
-            "x": 374.3,
-            "y": 519.46,
+            "x": 383,
+            "y": 535.96,
+            "seen": true,
             "bodyFromOrigin": {
               "x": 0,
               "y": -8
@@ -441,21 +447,22 @@
             "x": 444.78,
             "y": 519.46
           },
+          "flash": {
+            "x": 444.78,
+            "y": 519.46,
+            "silver": false
+          },
           "frames": {
-            "seen": 8,
-            "seenOffBody": 0,
-            "hidden": 4
+            "seen": 12,
+            "hidden": 0
           },
           "end": {
-            "shift": {
-              "x": 0,
-              "y": 0
-            },
             "traveled": 100
           },
           "arrow": {
-            "x": 444.78,
-            "y": 519.46,
+            "x": 453.47999999999996,
+            "y": 535.96,
+            "seen": true,
             "bodyFromOrigin": {
               "x": 0,
               "y": -8
@@ -480,21 +487,22 @@
             "x": 373.8,
             "y": 518.36
           },
+          "flash": {
+            "x": 373.8,
+            "y": 518.36,
+            "silver": true
+          },
           "frames": {
-            "seen": 6,
-            "seenOffBody": 0,
-            "hidden": 4
+            "seen": 10,
+            "hidden": 0
           },
           "end": {
-            "shift": {
-              "x": 0,
-              "y": 0
-            },
             "traveled": 83
           },
           "arrow": {
-            "x": 373.8,
-            "y": 518.36,
+            "x": 383,
+            "y": 535.96,
+            "seen": true,
             "bodyFromOrigin": {
               "x": 0,
               "y": -8
@@ -502,8 +510,8 @@
             "texture": "arrow",
             "silver": true,
             "light": {
-              "x": 373.8,
-              "y": 518.36
+              "x": 383,
+              "y": 535.96
             }
           }
         },
@@ -522,21 +530,22 @@
             "x": 444.28,
             "y": 518.36
           },
+          "flash": {
+            "x": 444.28,
+            "y": 518.36,
+            "silver": true
+          },
           "frames": {
-            "seen": 4,
-            "seenOffBody": 0,
-            "hidden": 4
+            "seen": 8,
+            "hidden": 0
           },
           "end": {
-            "shift": {
-              "x": 0,
-              "y": 0
-            },
             "traveled": 67
           },
           "arrow": {
-            "x": 444.28,
-            "y": 518.36,
+            "x": 453.47999999999996,
+            "y": 535.96,
+            "seen": true,
             "bodyFromOrigin": {
               "x": 0,
               "y": -8
@@ -544,8 +553,8 @@
             "texture": "arrow",
             "silver": true,
             "light": {
-              "x": 444.28,
-              "y": 518.36
+              "x": 453.47999999999996,
+              "y": 535.96
             }
           }
         }
@@ -553,28 +562,27 @@
     },
     "legacyBolts": {
       "page": "832x3456",
-      "shots": 26,
-      "silverBolts": 8,
-      "litSilverBolts": 7,
-      "onImpactFrame": 26,
-      "launchedFromCrossbow": 26,
-      "endedOnBody": "26/26",
+      "shots": 41,
+      "silverBolts": 13,
+      "litSilverBolts": 13,
+      "onImpactFrame": 41,
+      "seenOnImpactFrame": 41,
+      "crossbowFlashes": 0,
       "flightFrames": {
-        "seen": 165,
-        "seenOffBody": 0,
+        "seen": 347,
         "hidden": 0
       },
-      "wallHits": "0/0 lodged where the body stopped",
+      "shortestFlights": [
+        0,
+        33,
+        33,
+        33,
+        33
+      ],
       "bodyFromOrigin": [
         "{\"x\":0,\"y\":-8}"
       ],
-      "launchOffsets": [
-        "attacking1-down: 0,0",
-        "attacking1-left: 0,0",
-        "attacking1-up: 0,0",
-        "attacking2-left: 0,0",
-        "attacking2-up: 0,0"
-      ],
+      "flashOffsets": [],
       "atlas": false,
       "animations": [
         "vania-attacking1",
@@ -596,21 +604,18 @@
             "x": 383,
             "y": 535.96
           },
+          "flash": null,
           "frames": {
             "seen": 17,
-            "seenOffBody": 0,
             "hidden": 0
           },
           "end": {
-            "shift": {
-              "x": 0,
-              "y": 0
-            },
             "traveled": 142
           },
           "arrow": {
             "x": 383,
             "y": 535.96,
+            "seen": true,
             "bodyFromOrigin": {
               "x": 0,
               "y": -8
@@ -635,21 +640,18 @@
             "x": 453.47999999999996,
             "y": 535.96
           },
+          "flash": null,
           "frames": {
             "seen": 16,
-            "seenOffBody": 0,
             "hidden": 0
           },
           "end": {
-            "shift": {
-              "x": 0,
-              "y": 0
-            },
             "traveled": 133
           },
           "arrow": {
             "x": 453.47999999999996,
             "y": 535.96,
+            "seen": true,
             "bodyFromOrigin": {
               "x": 0,
               "y": -8
@@ -674,21 +676,18 @@
             "x": 383,
             "y": 535.96
           },
+          "flash": null,
           "frames": {
-            "seen": 14,
-            "seenOffBody": 0,
+            "seen": 13,
             "hidden": 0
           },
           "end": {
-            "shift": {
-              "x": 0,
-              "y": 0
-            },
-            "traveled": 117
+            "traveled": 108
           },
           "arrow": {
             "x": 383,
             "y": 535.96,
+            "seen": true,
             "bodyFromOrigin": {
               "x": 0,
               "y": -8
@@ -713,21 +712,18 @@
             "x": 453.47999999999996,
             "y": 535.96
           },
+          "flash": null,
           "frames": {
             "seen": 12,
-            "seenOffBody": 0,
             "hidden": 0
           },
           "end": {
-            "shift": {
-              "x": 0,
-              "y": 0
-            },
             "traveled": 100
           },
           "arrow": {
             "x": 453.47999999999996,
             "y": 535.96,
+            "seen": true,
             "bodyFromOrigin": {
               "x": 0,
               "y": -8
@@ -752,21 +748,18 @@
             "x": 383,
             "y": 535.96
           },
+          "flash": null,
           "frames": {
             "seen": 9,
-            "seenOffBody": 0,
             "hidden": 0
           },
           "end": {
-            "shift": {
-              "x": 0,
-              "y": 0
-            },
             "traveled": 75
           },
           "arrow": {
             "x": 383,
             "y": 535.96,
+            "seen": true,
             "bodyFromOrigin": {
               "x": 0,
               "y": -8
@@ -794,21 +787,18 @@
             "x": 453.47999999999996,
             "y": 535.96
           },
+          "flash": null,
           "frames": {
             "seen": 8,
-            "seenOffBody": 0,
             "hidden": 0
           },
           "end": {
-            "shift": {
-              "x": 0,
-              "y": 0
-            },
             "traveled": 67
           },
           "arrow": {
             "x": 453.47999999999996,
             "y": 535.96,
+            "seen": true,
             "bodyFromOrigin": {
               "x": 0,
               "y": -8
@@ -840,8 +830,9 @@
       },
       "arrows": [
         {
-          "x": 373.8,
-          "y": 518.36,
+          "x": 383,
+          "y": 535.96,
+          "seen": true,
           "bodyFromOrigin": {
             "x": 0,
             "y": -8
@@ -849,74 +840,68 @@
           "texture": "arrow",
           "silver": true,
           "light": {
-            "x": 373.8,
-            "y": 518.36
+            "x": 383,
+            "y": 535.96
           }
         }
       ],
+      "flash": {
+        "x": 373.8,
+        "y": 518.36,
+        "silver": true
+      },
       "frames": {
         "seen": 0,
-        "seenOffBody": 0,
         "hidden": 0
       }
     },
     "combat": {
-      "steps": 1062,
-      "gameSeconds": 17.7,
-      "state": "idle",
+      "steps": 1500,
+      "gameSeconds": 25,
+      "state": "fighting",
       "played": {
-        "vania-attacking1-up": 393,
-        "dranho-casting-up": 604,
-        "iago-attacking2-up": 274,
-        "fandral-attacking1-up": 644,
-        "zombie-attacking2-down": 778,
-        "zombie-walking-down": 186,
+        "vania-attacking1-up": 511,
+        "dranho-casting-up": 481,
+        "iago-attacking1-up": 93,
+        "fandral-attacking1-up": 192,
+        "zombie-attacking1-down": 1284,
+        "zombie-walking-down": 280,
         "skeleton-walking-down": 61,
-        "skeleton-attacking2-down": 178,
-        "slime-walking-down": 126,
-        "vania-attacking2-up": 309,
-        "fandral-attacking2-up": 205,
-        "zombie-attacking1-down": 1031,
-        "skeleton-attacking1-down": 120,
-        "slime-attacking1-down": 906,
-        "slime-attacking2-down": 308,
-        "vania-idle-up": 4,
-        "iago-attacking1-up": 96,
-        "iago-idle-up": 2,
-        "iago-walking-left": 146,
-        "slime-idle-down": 420,
-        "iago-idle-left": 3,
-        "vania-attacking2-left": 263,
-        "vania-attacking1-left": 225,
-        "iago-walking-down": 13,
-        "iago-attacking1-down": 238,
-        "slime-walking-left": 228,
-        "slime-attacking1-left": 56,
-        "iago-attacking2-down": 179,
+        "skeleton-attacking1-down": 252,
+        "slime-walking-down": 124,
+        "vania-attacking2-up": 457,
+        "iago-attacking2-up": 83,
+        "zombie-attacking2-down": 649,
+        "slime-attacking2-down": 106,
+        "fandral-attacking2-up": 640,
+        "slime-attacking1-down": 186,
+        "vania-idle-up": 2,
+        "iago-idle-up": 1,
+        "iago-walking-left": 150,
+        "iago-attacking1-left": 532,
+        "slime-idle-down": 169,
+        "iago-idle-left": 2,
+        "vania-attacking2-left": 448,
+        "vania-attacking1-left": 450,
+        "iago-attacking2-left": 153,
+        "zombie-idle-down": 4,
+        "zombie-attacking1-right": 195,
+        "slime-attacking2-right": 240,
+        "slime-idle-up": 1,
         "slime-idle-left": 1,
-        "zombie-idle-down": 3,
-        "zombie-attacking1-up": 242,
-        "slime-idle-up": 2,
-        "slime-attacking2-up": 181,
-        "slime-walking-up": 80,
-        "slime-attacking1-up": 275,
-        "zombie-walking-left": 24,
-        "zombie-attacking2-up": 40,
-        "zombie-walking-up": 5,
-        "zombie-attacking1-left": 215,
-        "vania-idle-left": 1,
-        "iago-idle-down": 4,
-        "vania-attacking1-down": 45,
-        "slime-attacking2-right": 82,
-        "vania-attacking2-down": 29,
-        "iago-attacking1-left": 25,
-        "vania-idle-down": 1,
+        "slime-attacking1-up": 180,
+        "slime-attacking1-left": 120,
+        "slime-attacking2-left": 84,
+        "zombie-walking-left": 29,
+        "zombie-attacking2-right": 240,
+        "zombie-attacking1-left": 121,
+        "slime-attacking2-up": 26,
+        "slime-attacking1-right": 10,
+        "vania-idle-left": 2,
+        "zombie-attacking2-left": 200,
         "zombie-idle-left": 1,
-        "zombie-walking-right": 51,
-        "iago-attacking2-left": 77,
-        "zombie-attacking2-right": 76,
-        "iago-walking-up": 4,
-        "slime-attacking2-left": 90
+        "zombie-idle-right": 1,
+        "zombie-walking-right": 195
       },
       "bodies": {
         "vania": [
@@ -935,60 +920,54 @@
           "64x64@0,0"
         ],
         "skeleton": [
-          "64x64@0,0",
-          "64.71915223452004x64.71915223452004@0,0.08889513656347958",
-          "64.82687170571812x64.82687170571812@0,0.10204061173541845",
-          "64.91814950934035x64.91814950934035@0,0.11314549367532578",
-          "65.06343439068408x65.06343439068408@0,0.13075662551700162",
-          "65.13978675045078x65.13978675045078@0,0.13998040918583854"
+          "64x64@0,0"
         ],
         "slime": [
           "64x64@0,0",
           "32x32@0,0",
-          "24x24@0,0",
-          "12x12@0,0"
+          "24x24@0,0"
         ]
       },
       "depthChecks": {
         "vania": {
-          "samples": 41,
-          "gridRow": 41,
+          "samples": 62,
+          "gridRow": 62,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "dranho": {
-          "samples": 20,
-          "gridRow": 20,
+          "samples": 16,
+          "gridRow": 16,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "iago": {
-          "samples": 35,
-          "gridRow": 35,
+          "samples": 33,
+          "gridRow": 33,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "fandral": {
-          "samples": 28,
-          "gridRow": 28,
+          "samples": 27,
+          "gridRow": 27,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zombie": {
-          "samples": 87,
-          "gridRow": 87,
+          "samples": 105,
+          "gridRow": 105,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton": {
-          "samples": 11,
-          "gridRow": 11,
+          "samples": 9,
+          "gridRow": 9,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "slime": {
-          "samples": 93,
-          "gridRow": 93,
+          "samples": 41,
+          "gridRow": 41,
           "notUpdatedByGame": 0,
           "mismatches": []
         }

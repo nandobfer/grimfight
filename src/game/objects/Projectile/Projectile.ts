@@ -9,7 +9,6 @@ import type { EffectAnimationConfig } from "../../fx/visual/EffectVisualDefiniti
 import { EffectVisualRegistry } from "../../fx/visual/EffectVisualRegistry"
 import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../../systems/Graphics/SceneGraphics"
 import { PROJECTILE_WALL_LINGER_MS, ProjectileLifecycle, projectileFlightLimitMs, resolveWallPolicy } from "./ProjectileLifecycle"
-import { visualShiftAt, type VisualShift } from "./ProjectileVisualShift"
 
 export interface ProjectileVisualOptions {
     flipX?: boolean
@@ -38,9 +37,6 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     protected lightTween?: Phaser.Tweens.Tween
     private lightUpdateHandler?: () => void
     private fadeTween?: Phaser.Tweens.Tween
-    private visualLaunch?: VisualShift
-    private currentVisualShift: VisualShift = { x: 0, y: 0 }
-    private launchAlpha?: number
     protected colliders: Phaser.Physics.Arcade.Collider[] = []
 
     constructor(scene: Game, x: number, y: number, owner: Creature, texture: string, damageType: DamageType, visualOptions: ProjectileVisualOptions = {}) {
@@ -153,67 +149,6 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         return this
     }
 
-    /**
-     * Launches the projectile's light (and its drawing) from a point `(dx, dy)` world pixels away from
-     * its physics body, such as the crossbow a sprite holds. The point converges onto the body's line
-     * within `PROJECTILE_VISUAL_CONVERGENCE_DISTANCE` of flight (`visualShiftAt`). While the drawing is
-     * off the body the projectile is not drawn (alpha 0): a projectile is only ever seen where it can
-     * hit, so it never appears over an enemy it passes without hitting. Presentation only: the Arcade
-     * body keeps the position, trajectory and overlaps it had, because the body offset takes back the
-     * shift (Arcade places the body at `x + scaleX · (offset.x − displayOriginX)`, without rotation).
-     * Call it after launching.
-     */
-    displaceVisual(dx: number, dy: number): this {
-        if (this.lifecycle.disposed || !this.body || (dx === 0 && dy === 0)) return this
-        this.visualLaunch = { x: dx, y: dy }
-        this.launchAlpha ??= this.alpha
-        this.setVisualShift({ x: dx, y: dy })
-        return this
-    }
-
-    /** Offset currently drawn between the projectile and its body (zero once converged). */
-    get visualShift(): VisualShift {
-        return { ...this.currentVisualShift }
-    }
-
-    override preUpdate(time: number, delta: number) {
-        super.preUpdate(time, delta)
-        if (!this.visualLaunch) return
-        const body = { x: this.x - this.currentVisualShift.x, y: this.y - this.currentVisualShift.y }
-        this.setVisualShift(visualShiftAt(this.visualLaunch, Math.hypot(body.x - this.startX, body.y - this.startY)))
-    }
-
-    /** Puts the drawing back on the body (end of the convergence, or a wall stopping the flight). */
-    protected settleVisual() {
-        if (this.visualLaunch || this.currentVisualShift.x !== 0 || this.currentVisualShift.y !== 0) this.setVisualShift({ x: 0, y: 0 })
-    }
-
-    private setVisualShift(next: VisualShift) {
-        const dx = next.x - this.currentVisualShift.x
-        const dy = next.y - this.currentVisualShift.y
-        this.currentVisualShift = { ...next }
-        const onBody = next.x === 0 && next.y === 0
-        if (onBody) this.visualLaunch = undefined
-        if (this.launchAlpha !== undefined) {
-            this.setAlpha(onBody ? this.launchAlpha : 0)
-            if (onBody) this.launchAlpha = undefined
-        }
-        if (dx === 0 && dy === 0) return
-        this.setPosition(this.x + dx, this.y + dy)
-        if (this.body) this.body.setOffset(this.body.offset.x - dx / this.scaleX, this.body.offset.y - dy / this.scaleY)
-    }
-
-    /**
-     * Places the sprite where its body is now. A wall contact runs inside the physics step: the body
-     * was already moved and separated from the wall, the sprite only follows it at the end of the
-     * step, and a disabled body (the projectile lodging in the wall) is skipped there.
-     */
-    private followBody() {
-        const body = this.body
-        if (!Number.isFinite(body?.position?.x) || !Number.isFinite(body?.position?.y)) return
-        this.setPosition(body.position.x - this.scaleX * (body.offset.x - this.displayOriginX), body.position.y - this.scaleY * (body.offset.y - this.displayOriginY))
-    }
-
     /** Longest straight line inside the visible arena. */
     protected maxFlightDistance(): number {
         const camera = this.scene?.cameras?.main
@@ -229,9 +164,6 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
     onHitWall() {
         if (!this.lifecycle.claimWallHit()) return
-        // Stopped where its body is: the drawing (and the hit FX) lodge there too.
-        this.settleVisual()
-        this.followBody()
 
         this.scene?.onHitFx(this.damageType, this.x, this.y)
 
