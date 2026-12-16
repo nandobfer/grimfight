@@ -60,9 +60,9 @@ stepping moves the paused animations, and realigning puts every sprite back on f
 | | Chichi |
 | --- | --- |
 | Identity | Long blonde hair that turns rose toward the tips and covers her back, big blue eyes, a short white tunic with grey shading and a grey sash, bare arms and legs, cream shoes, plum contour (`#2d061b`). The palette is sampled from `chichi.png` |
-| Weight transfer | Light and nimble, which contrasts with the heavy zombie and the dry skeleton. Martial guard with the fists before the chest. In the strikes the pelvis moves back on the wind-up and forward on the strike, with a lunging leg and planted feet |
-| Anticipation | Palm strike (thrust row): the palm draws back to the hip, with the torso turned, for 2 ticks. Punch (slash row): the fist rises over the head for 2 ticks |
-| Impact | Palm: a jade ki burst at the palm (hold 2), then a follow-through with a fading burst. Punch: a jade ki streak with speed lines at the fist, then recovery to guard. Seen from the back (`up`), the strike lands beyond her head: the burst and the streak rise above the hair, so the contact reads in that direction too |
+| Weight transfer | Light and nimble, which contrasts with the heavy zombie and the dry skeleton. Martial guard with the fists before the chest. Kung fu strikes (plan v2): the punch drives from a low horse stance with both soles planted; the kick leans the body back over the standing leg, which alone stays planted (`plantSupportFoot`) so the kicking sole turns to the target |
+| Anticipation | Straight punch (thrust row): horse stance, the punching fist chambered at the waist and the other hand forward in guard, for 2 ticks; then the hip turns. Side kick (slash row): the near knee chambers up to the hip, for 2 ticks; then the leg starts to extend |
+| Impact | Punch: the arm fully extended toward the target with a jade ki streak at the fist (hold 2) while the guard hand returns to the waist, then the fist goes back to the waist and she recovers to guard. Kick (side view): the leg extended horizontally, sole to the target, with a jade ki burst on the sole, then the foot returns to the ground. Toward the camera or away from it, the kick is foreshortened and angled out so the leg clears the tunic and the hair, with the burst on the sole drawn over everything. Seen from the back (`up`), the punch lands beyond her head: the streak rises above the hair |
 | Casting loop | Meditation: palms joined before the chest around a jade ki orb, a ki ring turning and pulsing around her. The LPC sheet has no casting row; the loop keeps the standard cycle |
 | Readability at 1x | Hair, tunic and limbs read in every direction. The arms carry a thin skin-dark edge, so they stay visible over the tunic and the hair |
 | Feet | No limb goes below the feet line (checked by `PilotAtlases.test.ts` on every frame) |
@@ -71,10 +71,10 @@ stepping moves the paused animations, and realigning puts every sprite back on f
 
 - The legacy LPC idle (frame 286) shows a single pose with no guard. The atlas idle breathes in
   guard in the four directions.
-- In the front view the palm and the punch go toward the camera, so they read by their ki burst
-  more than by the arm.
-- In the back view the long hair covers most of the arms during the strikes, as on the LPC sheet;
-  the ki burst above the head carries the impact there.
+- In the front view the punch goes toward the camera, so it reads by its ki streak more than by
+  the arm; the kick reads by the leg angled out and the burst on the sole.
+- In the back view the long hair covers most of the arms during the punch, as on the LPC sheet;
+  the ki streak above the head carries the impact there.
 
 ## 2. Fights with migrated and legacy creatures
 
@@ -83,19 +83,19 @@ creatures are built through the game registries:
 
 - Chichi, Dranho, Iago, Arthas, Fandral and Zairon against Skeleton x3, Zombie, Armored Skeleton
   (LPC) and Skeleton Necromancer (LPC);
-- the fight runs with `Game.headlessStep` (8.5 s of game time until the round ended).
+- the fight runs with `Game.headlessStep` (7.6 s of game time until the round ended).
 
 | Check | Result |
 | --- | --- |
-| Texture / initial frame | Chichi: her own key `chichi` on `idle_down_0` (page 370x465) |
+| Texture / initial frame | Chichi: her own key `chichi` on `idle_down_0` (page 547x312) |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | Chichi: exactly 64x64 @0,0 when created and in every frame of the fight, the geometry of the legacy creatures |
-| Depth | Chichi is drawn at the depth of her grid row in 16/16 samples |
+| Depth | Chichi is drawn at the depth of her grid row in 15/15 samples |
 | Animations played | Chichi: idle, walking, attacking1 and attacking2 in the four directions. No missing-frame or texture warning |
 | Repeated units | 1 texture and 20 animation definitions for each migrated creature. Adding Chichi, Iago, Dranho, Skeleton x2 and Zombie adds nothing |
 | Chichi attacking1 / attacking2 (controlled, attack speed 1) | 1000 ms / 1000 ms (expected 1000 ms). `landAttack` fires once each: on frame 5/8 at 500 ms and on frame 5/6 at 667 ms, the same frames as the LPC sheet |
 | Ki Clone, front / middle / back | Through the normal combat flow: Chichi fills her mana, the game casts, and the round keeps running. The clone is another `chichi` on texture `chichi`, frame `idle_down_0`, 64x64, origin 0.5, 0.75, body 64x64 @0,0, on the minion group. It stays at **alpha 0.4** on every step of its life and plays only Chichi animations. Its leaves FX appears on the clone at the cast (0 px). Three casts add no texture and no animation definition (1 / 20 before and after) |
-| Ki Orb (middle) | Chichi's next attack lands 600 ms after the cast. On that impact step the game draws a random delay of 434.8 ms (captured on `Phaser.Math.FloatBetween` itself), and the timer receives exactly that value (`scheduleRoundCall`). The Ki Orb (`WindRazor`, owned by the clone) is launched 450 ms later, on the first simulation step at or after that delay, from where the clone stood at the impact (0 px). The check fails if the timer gets any value other than the draw, if the launch comes early, or if it comes more than one step (16.7 ms) late |
+| Ki Orb (middle) | Chichi's next attack lands 717 ms after the cast. On that impact step the game draws a random delay of 357.4 ms (captured on `Phaser.Math.FloatBetween` itself), and the timer receives exactly that value (`scheduleRoundCall`). The Ki Orb (`WindRazor`, owned by the clone) is launched 366.7 ms later, on the first simulation step at or after that delay, from where the clone stood at the impact (0 px). The check fails if the timer gets any value other than the draw, if the launch comes early, or if it comes more than one step (16.7 ms) late |
 | Renewing Mist (back) | The clone channels on the wounded ally (Iago; always an ally of Chichi's team in every update, summoned minions included) from the first combat step after the cast (17 ms). Over 240 updates, both the source glow (first circle) and the start (`moveTo`) of all 18 beam strokes of each update are drawn from the clone (its feet origin, 18 px up), with 0 px of offset |
 
 **Ki Clone opacity fix.** `Chichi.makeClone` used to call `setAlpha(0.4)` before `clone.reset()`,
@@ -144,12 +144,12 @@ Vitest repeats these checks on the Phaser stub:
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames played (atlas) | Unique frames | Load time, median of 7 (legacy -> atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Chichi | 832x3456 = 11,232 KiB | 370x465 = 672 KiB | 0.060 | 229,629 B | 244,304 B (PNG 196,638) | 136 | 108 | 1,084 ms -> 820 ms |
+| Chichi | 832x3456 = 11,232 KiB | 547x312 = 667 KiB | 0.059 | 229,629 B | 235,876 B (PNG 188,212) | 136 | 108 | 1,084 ms -> 820 ms |
 
 **Reading:**
 
-- **Memory:** texture memory drops by 94% (11.2 MiB to 0.66 MiB).
-- **Download:** 14.7 KB more than the LPC sheet, and under the 300 KB budget of the migration
+- **Memory:** texture memory drops by 94% (11.2 MiB to 0.65 MiB).
+- **Download:** 6.2 KB more than the LPC sheet, and under the 300 KB budget of the migration
   criteria.
 - **Frames:** the LPC sheet plays 100 frames (no casting row). The atlas plays 136 frames from 108
   unique rectangles.

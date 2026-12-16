@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shadow and Chichi's ki: the meditation ring on fxAura (32, 32), the gathered ki orb, the palm burst and the fist strike on fxHand. -->
+  <!-- Shadow and Chichi's ki: the meditation ring on fxAura (32, 32), the gathered ki orb and the fist strike on fxHand, the kick burst on the kicking foot (footL). -->
   <g id="ch-shadow"><ellipse cx="32" cy="56" rx="11" ry="3.2" fill="#000000" opacity="0.34" /></g>
 
   <g id="ch-ki-aura">
@@ -14,7 +14,8 @@
     <circle r="3.6" fill="url(#ch-ki)" />
     <circle r="1.2" fill="#f0fff6" />
   </g>
-  <g id="ch-ki-palm">
+  <!-- Kick burst: a short star of ki on the sole. -->
+  <g id="ch-ki-kick">
     <circle r="6" fill="url(#ch-ki)" />
     <path d="M0 -5.6 L0.8 -1.6 L4.6 -3.4 L1.8 0 L5.4 1.8 L1.2 1.6 L1.6 5.4 L0 2.2 L-1.6 5.4 L-1.2 1.6 L-5.4 1.8 L-1.8 0 L-4.6 -3.4 L-0.8 -1.6 Z" fill="#e6fff2" opacity="0.9" />
   </g>
@@ -37,10 +38,11 @@
   <g id="b-ki-orb"><use href="#ch-ki-orb" transform="translate(32 17)" /></g>
   <g id="s-ki-orb"><use href="#ch-ki-orb" transform="translate(20 35)" /></g>
 
-  <g id="f-ki-palm"><use href="#ch-ki-palm" transform="translate(32 45)" /></g>
-  <!-- Facing away, the strike lands beyond her head: the burst rises over the hair so the contact reads behind her. -->
-  <g id="b-ki-palm"><use href="#ch-ki-palm" transform="translate(32 8.5) scale(1.05)" /></g>
-  <g id="s-ki-palm"><use href="#ch-ki-palm" transform="translate(20 35)" /></g>
+  <!-- Rest coordinates of the foot joint: the burst sits beyond the sole and turns with the foot. -->
+  <g id="f-ki-kick"><use href="#ch-ki-kick" transform="translate(27.5 56.5) scale(0.85)" /></g>
+  <!-- Facing away: the same place on the sole, drawn over the hair (see the back draw order). -->
+  <g id="b-ki-kick"><use href="#ch-ki-kick" transform="translate(27.5 56.5) scale(0.85)" /></g>
+  <g id="s-ki-kick"><use href="#ch-ki-kick" transform="translate(29 58) scale(0.85)" /></g>
 
   <g id="f-ki-fist"><use href="#ch-ki-fist" transform="translate(32 45) rotate(90)" /></g>
   <g id="b-ki-fist"><use href="#ch-ki-fist" transform="translate(32 9.5) rotate(-90) scale(1.05)" /></g>

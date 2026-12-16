@@ -115,16 +115,16 @@
       },
       "after": {
         "visual": "spritesheets/characters/chichi-rig.png",
-        "page": "370x465x4",
-        "rgbaBytes": 688200,
-        "rgbaKiB": 672.1,
-        "fileBytes": 244304,
-        "pngBytes": 196638,
+        "page": "547x312x4",
+        "rgbaBytes": 682656,
+        "rgbaKiB": 666.7,
+        "fileBytes": 235876,
+        "pngBytes": 188212,
         "playedFrames": 136,
         "namedFrames": 116,
         "uniqueFrames": 108
       },
-      "rgbaRatio": 0.06,
+      "rgbaRatio": 0.059,
       "loadTime": {
         "legacyMedianMs": 1083.8,
         "atlasMedianMs": 819.6,

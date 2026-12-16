@@ -4,8 +4,9 @@
  * shading, bare arms and legs, cream shoes) on a slim build that fights barehanded.
  *
  * Movement contrast with the zombie (heavy lurch) and the skeleton (dry steps): a light, nimble step
- * and a martial guard with the fists up. Both strikes are unarmed, as on the LPC rows they replace:
- * a palm strike (thrust row) and a rising punch (slash row), each released with a burst of jade ki.
+ * and a martial guard with the fists up. Both strikes are unarmed kung fu, as on the LPC rows they
+ * replace: a straight punch from a horse stance (thrust row) and a side kick (slash row), each
+ * released with a burst of jade ki on the fist or the sole.
  * Timing follows the LPC sheet it replaces (`LPC_TIMING_REFERENCE`).
  */
 import { proportionedHumanoidRig } from "../rig/humanoid.ts"
@@ -22,7 +23,8 @@ function commonParts(view: RigView): PartDef[] {
         { id: `${p}-shadow`, bone: "shadow", view, layer: "shadow" },
         { id: `${p}-ki-aura`, bone: "fxAura", view, layer: "fx", effect: "aura" },
         { id: `${p}-ki-orb`, bone: "fxHand", view, layer: "fx", effect: "orb" },
-        { id: `${p}-ki-palm`, bone: "fxHand", view, layer: "fx", effect: "palm" },
+        // Rides the kicking foot: the burst stays on the sole whatever the leg does.
+        { id: `${p}-ki-kick`, bone: "footL", view, layer: "fx", effect: "kick" },
         { id: `${p}-ki-fist`, bone: "fxHand", view, layer: "fx", effect: "fist" },
         { id: `${p}-shoe-l`, bone: "footL", view, layer: "body" },
         { id: `${p}-shoe-r`, bone: "footR", view, layer: "body" },
@@ -57,7 +59,7 @@ const parts: PartDef[] = [
 const legs = (p: string) => [`${p}-shoe-l`, `${p}-shoe-r`, `${p}-shin-l`, `${p}-shin-r`, `${p}-thigh-l`, `${p}-thigh-r`]
 const armL = (p: string) => [`${p}-upperarm-l`, `${p}-forearm-l`, `${p}-hand-l`]
 const armR = (p: string) => [`${p}-upperarm-r`, `${p}-forearm-r`, `${p}-hand-r`]
-const strikes = (p: string) => [`${p}-ki-orb`, `${p}-ki-palm`, `${p}-ki-fist`]
+const strikes = (p: string) => [`${p}-ki-orb`, `${p}-ki-fist`]
 
 // --- Poses -------------------------------------------------------------------------------------
 
@@ -123,115 +125,209 @@ const poses: Record<string, Pose> = {
     idle_0: idle(0),
     idle_1: idle(1),
 
-    // First strike (LPC thrust row): the palm draws back to the hip, then the body drives it forward in a ki burst.
+    // First strike (LPC thrust row): a straight kung fu punch from a horse stance. The punching fist
+    // is chambered at the waist, the hip turns and the fist drives out vertical; the guard hand goes
+    // back to the waist as it lands.
     atk1_ready: guard,
-    atk1_coil: {
-        bones: { pelvis: { y: 0.4 } },
+    atk1_chamber: {
+        bones: { pelvis: { y: 1 } },
         views: {
-            ...frontBack({ torso: { y: -0.8 }, head: { rot: 3 }, upperArmL: { rot: 26 }, lowerArmL: { rot: -112 }, upperArmR: { rot: 8 }, lowerArmR: { rot: 62 } }),
-            side: { pelvis: { x: 1.2 }, torso: { rot: 7 }, head: { rot: 4 }, thighL: { rot: 6 }, thighR: { rot: -8 }, upperArmL: { rot: -38 }, lowerArmL: { rot: 104 }, upperArmR: { rot: 24 }, lowerArmR: { rot: 70 } },
-        },
-    },
-    atk1_step: {
-        bones: { pelvis: { y: 0.6 } },
-        views: {
-            ...frontBack({ torso: { y: 0.2 }, upperArmL: { rot: -12 }, lowerArmL: { rot: -64 }, upperArmR: { rot: 10 }, lowerArmR: { rot: 56 } }),
-            side: { pelvis: { x: -0.6 }, torso: { rot: -3 }, thighL: { rot: 12 }, thighR: { rot: -10 }, upperArmL: { rot: 30 }, lowerArmL: { rot: 56 }, upperArmR: { rot: 6 }, lowerArmR: { rot: 60 } },
-        },
-    },
-    atk1_palm: {
-        bones: { pelvis: { y: 0.7 } },
-        views: {
-            front: { torso: { y: 1 }, upperArmL: { rot: -34 }, lowerArmL: { rot: -36, sy: 0.85 }, upperArmR: { rot: 14 }, lowerArmR: { rot: 60 }, fxHand: { y: -4 } },
-            back: { torso: { y: -0.6 }, upperArmL: { rot: -34 }, lowerArmL: { rot: -36, sy: 0.85 }, upperArmR: { rot: 14 }, lowerArmR: { rot: 60 } },
+            ...frontBack({
+                torso: { y: -0.4 },
+                head: { rot: 2 },
+                thighL: { rot: 14 },
+                shinL: { rot: -14 },
+                thighR: { rot: -14 },
+                shinR: { rot: 14 },
+                upperArmL: { rot: 26 },
+                lowerArmL: { rot: -112 },
+                upperArmR: { rot: 36, sy: 0.75 },
+                lowerArmR: { rot: 34, sy: 0.8 },
+            }),
             side: {
-                pelvis: { x: -2 },
-                torso: { rot: -9 },
-                head: { rot: -3 },
-                thighL: { rot: 20 },
-                shinL: { rot: -6 },
-                thighR: { rot: -16 },
-                shinR: { rot: -8 },
-                upperArmL: { rot: 84 },
-                lowerArmL: { rot: 8 },
-                upperArmR: { rot: -12 },
-                lowerArmR: { rot: 64 },
+                pelvis: { x: 1 },
+                torso: { rot: 5 },
+                head: { rot: 3 },
+                thighL: { rot: 24 },
+                shinL: { rot: -14 },
+                thighR: { rot: -22 },
+                shinR: { rot: 12 },
+                upperArmL: { rot: -38 },
+                lowerArmL: { rot: 104 },
+                upperArmR: { rot: 74 },
+                lowerArmR: { rot: 12 },
             },
         },
-        effects: { palm: 1 },
     },
-    atk1_follow: {
-        bones: { pelvis: { y: 0.6 } },
+    atk1_turn: {
+        bones: { pelvis: { y: 1 } },
         views: {
-            front: { torso: { y: 0.6 }, upperArmL: { rot: -28 }, lowerArmL: { rot: -40 }, upperArmR: { rot: 12 }, lowerArmR: { rot: 60 }, fxHand: { y: -4 } },
-            back: { torso: { y: 0.6 }, upperArmL: { rot: -28 }, lowerArmL: { rot: -40 }, upperArmR: { rot: 12 }, lowerArmR: { rot: 60 } },
-            side: { pelvis: { x: -1.6 }, torso: { rot: -7 }, thighL: { rot: 18 }, thighR: { rot: -14 }, upperArmL: { rot: 76 }, lowerArmL: { rot: 14 }, upperArmR: { rot: -6 }, lowerArmR: { rot: 64 } },
-        },
-        effects: { palm: 0.4 },
-    },
-    atk1_recover: layerPoses(guard, {
-        views: {
-            ...frontBack({ torso: { y: 0.3 } }),
-            side: { pelvis: { x: -0.6 }, torso: { rot: -3 }, thighL: { rot: 8 }, thighR: { rot: -8 } },
-        },
-    }),
-
-    // Second strike (LPC slash row): the fist rises over the head, then drops into a driving punch.
-    atk2_ready: guard,
-    atk2_raise: {
-        bones: { pelvis: { y: 0.4 } },
-        views: {
-            ...frontBack({ torso: { y: -1 }, head: { rot: -3 }, upperArmL: { rot: -6 }, lowerArmL: { rot: -60 }, upperArmR: { rot: -148 }, lowerArmR: { rot: -34 } }),
-            side: { pelvis: { x: 1.2 }, torso: { rot: 8 }, head: { rot: 4 }, thighL: { rot: 6 }, thighR: { rot: -8 }, upperArmL: { rot: 168 }, lowerArmL: { rot: -28 }, upperArmR: { rot: 22 }, lowerArmR: { rot: 70 } },
-        },
-    },
-    atk2_drive: {
-        bones: { pelvis: { y: 0.6 } },
-        views: {
-            ...frontBack({ torso: { y: 0 }, upperArmL: { rot: -6 }, lowerArmL: { rot: -60 }, upperArmR: { rot: -80 }, lowerArmR: { rot: -20 } }),
-            side: { pelvis: { x: -0.6 }, torso: { rot: -4 }, thighL: { rot: 12 }, thighR: { rot: -10 }, upperArmL: { rot: 136 }, lowerArmL: { rot: -24 }, upperArmR: { rot: 18 }, lowerArmR: { rot: 70 } },
-        },
-    },
-    atk2_punch: {
-        bones: { pelvis: { y: 0.7 } },
-        views: {
-            front: { torso: { y: 1.2 }, upperArmL: { rot: -6 }, lowerArmL: { rot: -60 }, upperArmR: { rot: 30 }, lowerArmR: { rot: 30, sy: 0.85 }, fxHand: { y: -4 } },
-            back: { torso: { y: -0.6 }, upperArmL: { rot: -6 }, lowerArmL: { rot: -60 }, upperArmR: { rot: 30 }, lowerArmR: { rot: 30, sy: 0.85 } },
+            ...frontBack({
+                torso: { y: 0.2 },
+                thighL: { rot: 14 },
+                shinL: { rot: -14 },
+                thighR: { rot: -14 },
+                shinR: { rot: 14 },
+                upperArmL: { rot: -14 },
+                lowerArmL: { rot: -70 },
+                upperArmR: { rot: 22 },
+                lowerArmR: { rot: 70 },
+            }),
             side: {
-                pelvis: { x: -2.2 },
-                torso: { rot: -12 },
-                head: { rot: -4 },
-                thighL: { rot: 22 },
-                shinL: { rot: -6 },
-                thighR: { rot: -18 },
-                shinR: { rot: -10 },
-                upperArmL: { rot: 96 },
-                lowerArmL: { rot: -4 },
-                upperArmR: { rot: -14 },
-                lowerArmR: { rot: 66 },
+                pelvis: { x: -0.4 },
+                torso: { rot: -3 },
+                thighL: { rot: 24 },
+                shinL: { rot: -14 },
+                thighR: { rot: -22 },
+                shinR: { rot: 12 },
+                upperArmL: { rot: 40 },
+                lowerArmL: { rot: 46 },
+                upperArmR: { rot: 30 },
+                lowerArmR: { rot: 70 },
+            },
+        },
+    },
+    atk1_punch: {
+        bones: { pelvis: { y: 1 } },
+        views: {
+            front: {
+                torso: { y: 1 },
+                thighL: { rot: 14 },
+                shinL: { rot: -14 },
+                thighR: { rot: -14 },
+                shinR: { rot: 14 },
+                upperArmL: { rot: -40, sy: 0.75 },
+                lowerArmL: { rot: -26, sy: 0.7 },
+                upperArmR: { rot: -26 },
+                lowerArmR: { rot: 112 },
+                fxHand: { y: -3 },
+            },
+            back: {
+                torso: { y: -0.6 },
+                thighL: { rot: 14 },
+                shinL: { rot: -14 },
+                thighR: { rot: -14 },
+                shinR: { rot: 14 },
+                upperArmL: { rot: -40, sy: 0.75 },
+                lowerArmL: { rot: -26, sy: 0.7 },
+                upperArmR: { rot: -26 },
+                lowerArmR: { rot: 112 },
+            },
+            side: {
+                pelvis: { x: -1.6 },
+                torso: { rot: -8 },
+                head: { rot: -3 },
+                thighL: { rot: 24 },
+                shinL: { rot: -14 },
+                thighR: { rot: -22 },
+                shinR: { rot: 12 },
+                upperArmL: { rot: 92 },
+                lowerArmL: { rot: 0 },
+                upperArmR: { rot: -38 },
+                lowerArmR: { rot: 104 },
             },
         },
         effects: { fist: 1 },
     },
+    atk1_retract: {
+        bones: { pelvis: { y: 0.8 } },
+        views: {
+            ...frontBack({
+                torso: { y: 0.4 },
+                thighL: { rot: 10 },
+                shinL: { rot: -10 },
+                thighR: { rot: -10 },
+                shinR: { rot: 10 },
+                upperArmL: { rot: 8 },
+                lowerArmL: { rot: -100 },
+                upperArmR: { rot: -20 },
+                lowerArmR: { rot: 100 },
+            }),
+            side: {
+                pelvis: { x: -0.8 },
+                torso: { rot: -3 },
+                thighL: { rot: 20 },
+                shinL: { rot: -12 },
+                thighR: { rot: -18 },
+                shinR: { rot: 10 },
+                upperArmL: { rot: 10 },
+                lowerArmL: { rot: 90 },
+                upperArmR: { rot: -30 },
+                lowerArmR: { rot: 100 },
+            },
+        },
+        effects: { fist: 0.3 },
+    },
+    atk1_recover: layerPoses(guard, {
+        views: {
+            ...frontBack({ torso: { y: 0.3 } }),
+            side: { pelvis: { x: -0.4 }, torso: { rot: -2 }, thighL: { rot: 8 }, thighR: { rot: -8 } },
+        },
+    }),
+
+    // Second strike (LPC slash row): a side kick. The near leg chambers with the knee up to the hip,
+    // then drives out with the sole toward the target while the body leans back over the standing leg;
+    // facing the camera or away from it, the same kick reads as a front kick with a foreshortened leg.
+    atk2_ready: guard,
+    atk2_chamber: layerPoses(guard, {
+        bones: { pelvis: { y: 0.4 } },
+        views: {
+            ...frontBack({ torso: { y: -0.6 }, head: { rot: -2 }, thighL: { rot: 58, sy: 0.65 }, shinL: { rot: -96 }, footL: { rot: 34 }, thighR: { rot: -4 }, shinR: { rot: 4 }, upperArmL: { rot: -6 }, upperArmR: { rot: 6 } }),
+            side: { pelvis: { x: 1 }, torso: { rot: 8 }, head: { rot: 3 }, thighL: { rot: 82 }, shinL: { rot: -112 }, footL: { rot: 16 }, thighR: { rot: -6 }, shinR: { rot: 8 }, upperArmL: { rot: 10 }, upperArmR: { rot: 6 } },
+        },
+    }),
+    atk2_extend: layerPoses(guard, {
+        bones: { pelvis: { y: 0.4 } },
+        views: {
+            ...frontBack({ torso: { y: -0.4 }, thighL: { rot: 64, sy: 0.7 }, shinL: { rot: -46, sy: 0.85 }, footL: { rot: 10 }, thighR: { rot: -4 }, shinR: { rot: 4 }, upperArmL: { rot: -6 }, upperArmR: { rot: 6 } }),
+            side: { pelvis: { x: 1.4 }, torso: { rot: 12 }, head: { rot: 4 }, thighL: { rot: 80 }, shinL: { rot: -50 }, footL: { rot: 10 }, thighR: { rot: -8 }, shinR: { rot: 10 }, upperArmL: { rot: 12 }, upperArmR: { rot: 8 } },
+        },
+    }),
+    atk2_kick: layerPoses(guard, {
+        bones: { pelvis: { y: 0.4 } },
+        views: {
+            // Toward the camera (or away from it) the leg is foreshortened and angled out, so its
+            // silhouette clears the tunic and the hair; the sole (and its burst) faces the target.
+            front: { torso: { y: -0.2 }, thighL: { rot: 72, sy: 0.75 }, shinL: { rot: -8, sy: 0.85 }, footL: { sx: 1.15, sy: 1.15 }, thighR: { rot: -6 }, shinR: { rot: 6 }, upperArmL: { rot: -10 }, upperArmR: { rot: 10 } },
+            back: { torso: { y: -0.2 }, thighL: { rot: 72, sy: 0.75 }, shinL: { rot: -8, sy: 0.85 }, thighR: { rot: -6 }, shinR: { rot: 6 }, upperArmL: { rot: -10 }, upperArmR: { rot: 10 } },
+            side: { pelvis: { x: 2 }, torso: { rot: 16 }, head: { rot: 4 }, thighL: { rot: 86 }, shinL: { rot: 0 }, footL: { rot: 0 }, thighR: { rot: -10 }, shinR: { rot: 12 }, upperArmL: { rot: 14 }, upperArmR: { rot: 10 } },
+        },
+        effects: { kick: 1 },
+    }),
     atk2_recover: layerPoses(guard, {
         views: {
             ...frontBack({ torso: { y: 0.4 } }),
-            side: { pelvis: { x: -0.8 }, torso: { rot: -4 }, thighL: { rot: 8 }, thighR: { rot: -8 } },
+            side: { pelvis: { x: 0.6 }, torso: { rot: 2 }, thighL: { rot: 10 }, thighR: { rot: -8 } },
         },
-        effects: { fist: 0.3 },
     }),
 }
 
-// Strikes lunge with wide stances: the soles stay flat on the ground.
-for (const name of Object.keys(poses)) if (name.startsWith("atk")) poses[name] = plantFeet(poses[name])
+/** Side kick: the near (`L`) leg kicks, the far (`R`) one stands. Exported for the pose tests. */
+export const CHICHI_KICK = { kicking: "L", support: "R", poses: ["atk2_chamber", "atk2_extend", "atk2_kick"] } as const
+
+/**
+ * `plantFeet` for one leg only: the standing foot stays flat on the ground (turned back by its leg's
+ * total rotation, the same rule) while the kicking foot keeps its own angle, sole toward the target.
+ */
+export function plantSupportFoot(pose: Pose, side: "L" | "R"): Pose {
+    const rotation = (bone: string) => (pose.bones?.[bone]?.rot ?? 0) + (pose.views?.side?.[bone]?.rot ?? 0)
+    return layerPoses(pose, { views: { side: { [`foot${side}`]: { rot: -(rotation(`thigh${side}`) + rotation(`shin${side}`)) } } } })
+}
+
+// Strikes from a wide stance keep both soles flat on the ground; the kick plants only the standing foot.
+const kickPoses: readonly string[] = CHICHI_KICK.poses
+for (const name of Object.keys(poses)) {
+    if (!name.startsWith("atk")) continue
+    poses[name] = kickPoses.includes(name) ? plantSupportFoot(poses[name], CHICHI_KICK.support) : plantFeet(poses[name])
+}
 for (let index = 0; index < WALK_FRAMES; index++) poses[`walk_${index}`] = walk(index)
 for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = meditate(index)
 
 export const CHICHI_POSES: PoseLibrary = poses
 
 /**
- * Loop lengths and impact fractions of chichi.png (LPC): the palm lands halfway through the thrust
- * row, the punch at two thirds of the slash row. LPC sheets have no casting row, so the meditation
+ * Loop lengths and impact fractions of chichi.png (LPC): the punch lands halfway through the thrust
+ * row, the kick at two thirds of the slash row. LPC sheets have no casting row, so the meditation
  * keeps the standard loop.
  */
 export const CHICHI_CLIPS: readonly ClipDef[] = [
@@ -253,10 +349,10 @@ export const CHICHI_CLIPS: readonly ClipDef[] = [
         frameRate: 10,
         frames: [
             { pose: "atk1_ready" },
-            { pose: "atk1_coil", hold: 2 },
-            { pose: "atk1_step" },
-            { pose: "atk1_palm", hold: 2, impact: true },
-            { pose: "atk1_follow" },
+            { pose: "atk1_chamber", hold: 2 },
+            { pose: "atk1_turn" },
+            { pose: "atk1_punch", hold: 2, impact: true },
+            { pose: "atk1_retract" },
             { pose: "atk1_recover" },
         ],
     },
@@ -265,9 +361,9 @@ export const CHICHI_CLIPS: readonly ClipDef[] = [
         frameRate: 10,
         frames: [
             { pose: "atk2_ready" },
-            { pose: "atk2_raise", hold: 2 },
-            { pose: "atk2_drive" },
-            { pose: "atk2_punch", impact: true },
+            { pose: "atk2_chamber", hold: 2 },
+            { pose: "atk2_extend" },
+            { pose: "atk2_kick", impact: true },
             { pose: "atk2_recover" },
         ],
     },
@@ -283,9 +379,10 @@ export const CHICHI_SKIN: SkinDef = {
     sources: ["parts/defs.svg", "parts/fx.svg", "parts/front.svg", "parts/back.svg", "parts/side.svg"],
     parts,
     drawOrder: {
-        front: ["f-shadow", "f-ki-aura", "f-hair-back", ...legs("f"), "f-pelvis", "f-torso", "f-head", "f-hair", ...armL("f"), ...armR("f"), ...strikes("f")],
-        // Facing away: what happens in front of her is behind her on screen; the long hair covers the back.
-        back: ["b-shadow", ...strikes("b"), "b-ki-aura", ...legs("b"), "b-pelvis", "b-torso", ...armL("b"), ...armR("b"), "b-hair"],
+        front: ["f-shadow", "f-ki-aura", "f-hair-back", ...legs("f"), "f-pelvis", "f-torso", "f-head", "f-hair", ...armL("f"), ...armR("f"), ...strikes("f"), "f-ki-kick"],
+        // Facing away: what happens in front of her is behind her on screen; the long hair covers the
+        // back. The kick burst is drawn over everything, beside the kicking leg, so the contact reads.
+        back: ["b-shadow", ...strikes("b"), "b-ki-aura", ...legs("b"), "b-pelvis", "b-torso", ...armL("b"), ...armR("b"), "b-hair", "b-ki-kick"],
         // Far arm and far leg behind the body, the hair falling behind the shoulders.
         side: [
             "s-shadow",
@@ -304,6 +401,7 @@ export const CHICHI_SKIN: SkinDef = {
             "s-hair",
             ...armL("s"),
             ...strikes("s"),
+            "s-ki-kick",
         ],
     },
     outline: { color: "#2d061b", alphaThreshold: 150 },

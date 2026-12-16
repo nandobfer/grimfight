@@ -146,7 +146,9 @@ skeleton or the poses other creatures were exported with.
   later effects win. A creature adds its posture on top of a generic pose. The zombie hunch and
   Iago's sword grip are built this way.
 - **Planted feet:** `plantFeet(pose)` turns each foot back by its leg's rotation in the side view.
-  Lunges then keep the soles on the ground.
+  Lunges then keep the soles on the ground. A kick plants only the standing foot, so the kicking
+  sole keeps its own angle toward the target: Chichi's side kick uses `plantSupportFoot(pose, side)`
+  from her skin, with the same rule on one leg.
 
 ## Skeleton family (GRI-38)
 
