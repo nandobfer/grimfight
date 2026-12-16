@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest"
+import { HUMANOID_FEET } from "../../assets-src/creatures/rig/humanoid"
+import { VANIA_POSES, VANIA_RIG, VANIA_SKIN } from "../../assets-src/creatures/vania/vania.skin"
+import { clipImpactFraction, clipProblems, expandClip, RIG_DIRECTIONS } from "../../scripts/creature-rig/clips"
+import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
+import { legacyPage, LPC_TIMING_REFERENCE, lpcAttackRowTimingReference } from "../../scripts/creature-rig/reference"
+import { rootContact } from "../../scripts/creature-rig/skeleton"
+import { LPC_SPRITESHEET_ANIMATIONS, lpcAttackRowImpactFraction, lpcSpritesheetAnimation, VANIA_ATTACK_ROW } from "../../src/game/creature/visual/LpcSpritesheetLayout"
+
+// GRI-58: Vania's rig clips keep the timing of the class contract, not the default LPC attacks.
+
+const entry = CREATURE_RIGS.find((rig) => rig.name === "vania")!
+
+describe("Vania rig entry and clips", () => {
+    it("replaces the LPC sheet with an atlas of its own name and keeps the crossbow row's timing", () => {
+        expect(entry).toMatchObject({
+            kind: "character",
+            texturePath: "spritesheets/characters/vania-rig.png",
+            atlasPath: "spritesheets/characters/vania-rig.json",
+            portraitPath: "portraits/vania-rig.webp",
+            legacy: { path: "spritesheets/characters/vania.png", layout: "lpc", attackRow: VANIA_ATTACK_ROW },
+        })
+        expect(entry.timing).toEqual(lpcAttackRowTimingReference(VANIA_ATTACK_ROW))
+        expect(entry.timing.cycles).toEqual(LPC_TIMING_REFERENCE.cycles)
+    })
+
+    it("lands both attacks at the crossbow row's impact moment, with every check of the exporter passing", () => {
+        expect(clipProblems(VANIA_SKIN.clips, VANIA_POSES, entry.timing)).toEqual([])
+        for (const clip of VANIA_SKIN.clips.filter((candidate) => candidate.action.startsWith("attacking"))) {
+            expect(clipImpactFraction(expandClip(clip))).toBeCloseTo(lpcAttackRowImpactFraction(VANIA_ATTACK_ROW), 9)
+        }
+    })
+
+    it("rejects the clips against any other impact moment (the default LPC attacks or a moved row impact)", () => {
+        expect(clipProblems(VANIA_SKIN.clips, VANIA_POSES, LPC_TIMING_REFERENCE).join("\n")).toMatch(/attacking[12]: impact lands at/)
+        const moved = lpcAttackRowTimingReference({ ...VANIA_ATTACK_ROW, impactFrame: VANIA_ATTACK_ROW.impactFrame - 1 })
+        expect(clipProblems(VANIA_SKIN.clips, VANIA_POSES, moved).join("\n")).toMatch(/attacking1: impact lands at[\s\S]*attacking2: impact lands at/)
+    })
+
+    it("anticipates each shot for at least two ticks and follows through after it", () => {
+        for (const clip of VANIA_SKIN.clips.filter((candidate) => candidate.action.startsWith("attacking"))) {
+            const expanded = expandClip(clip)
+            const impactPose = expanded.sequence[expanded.impactFrame! - 1]
+            const before = expanded.sequence.slice(0, expanded.impactFrame! - 1)
+            expect(before.length, clip.action).toBeGreaterThanOrEqual(2)
+            expect(expanded.sequence.slice(expanded.impactFrame! - 1).some((pose) => pose !== impactPose), clip.action).toBe(true)
+        }
+    })
+
+    it("keeps the ground contact on the feet pivot in every pose and direction", () => {
+        for (const clip of VANIA_SKIN.clips) {
+            for (const frame of clip.frames) {
+                for (const direction of RIG_DIRECTIONS) expect(rootContact(VANIA_RIG, VANIA_POSES[frame.pose], direction), `${frame.pose} ${direction}`).toEqual(HUMANOID_FEET)
+            }
+        }
+    })
+
+    it("counts the frames of the legacy page once per row the class plays", () => {
+        const measured = { width: 832, height: 3456 }
+        const own = legacyPage("lpc", measured, VANIA_ATTACK_ROW).playedFrames
+        const loops = lpcSpritesheetAnimation("idle").usedFramesPerRow + lpcSpritesheetAnimation("walking").usedFramesPerRow
+        expect(own).toBe((loops + VANIA_ATTACK_ROW.usedFramesPerRow) * 4)
+        expect(legacyPage("lpc", measured).playedFrames).toBe(LPC_SPRITESHEET_ANIMATIONS.reduce((sum, animation) => sum + animation.usedFramesPerRow, 0) * 4)
+    })
+})

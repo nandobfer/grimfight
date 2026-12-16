@@ -10,11 +10,11 @@ swordsman) and the zombie (heavy monster, replacing an LPC sheet).
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie) |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/monsters/zombie-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago}-rig.webp` (GRI-87) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, vania) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/characters/vania-rig.{png,json}`, `public/assets/spritesheets/monsters/zombie-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,vania}-rig.webp` (GRI-87, GRI-58) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Vania: `docs/evidence/gri-58/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -152,6 +152,18 @@ The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` 
   frames per row. Their attacks land on the creature default impact frame, so the second attack
   lands later in the animation than on the SVG creatures. LPC sheets have no casting row, so the
   new casting loop keeps the standard SVG cycle.
+- **`lpcAttackRowTimingReference(row)`:** an LPC class that plays one row of its sheet for both
+  attacks instead of the default LPC attacks (`LpcAttackRow` in `LpcSpritesheetLayout.ts`, for
+  example `VANIA_ATTACK_ROW`, the crossbow on the thrust row). Both atlas attacks land at that row's
+  impact moment; the loops keep the LPC timing. The entry stores the row in `legacy.attackRow`, and
+  the atlas JSON in `meta.legacy.attackRow`: the preview compares against that row and the inventory
+  counts its frames once.
+
+Such a class drops its own `getAttackingAnimation()` (the single `attacking` key) and, in
+`extractAttackingAnimation()`, extracts `attacking1` and `attacking2` from the row with its impact
+frame (`setAttackAnimationImpactFrame`). The legacy visual plays the same frames as before, and the
+atlas, which never calls `extractAttackingAnimation()`, brings the two attacks and their impact
+frames. See `Vania.ts`.
 
 The game, the preview and the exporter read the same layout modules.
 
@@ -159,8 +171,16 @@ The game, the preview and the exporter read the same layout modules.
 
 | Kind | Atlas (written by the exporter) | Legacy visual (kept for the reversal) | Game factory |
 | --- | --- | --- | --- |
-| Character | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.character` |
+| Character (SVG) | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.character` |
+| Character (LPC) | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.rig(name, "character", "lpc")` |
 | Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.monster` |
+
+One rule gives these paths to the exporter and to the game: `rigAtlasPaths(name, kind, legacy)`
+(`CreatureVisualMigration.ts`). `migratedCreatureVisual` loads the atlas with
+`JsonAtlasCreatureVisualDefinition.rig`, from the kind and legacy layout of the migration entry.
+In the exporter, `characterPaths`, `lpcCharacterPaths` (with an optional attack row) and
+`monsterPaths` build the entries. The preview lists a `<name>-rig` atlas under the creature named in
+its `meta.creature`.
 
 The texture key is always the creature name, so the atlas and the legacy visual are
 interchangeable. Only one of them is registered per page load.
@@ -280,4 +300,6 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
-  affected.
+  affected. Vania is registered as
+  `rigAtlasMigration("vania") ? migratedCreatureVisual("vania") : undefined`, so removing her entry
+  is enough: the registry falls back to her LPC sheet and `characterPortraitPath` to her old portrait.

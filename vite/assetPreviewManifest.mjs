@@ -28,7 +28,8 @@ function toAssetUrl(filePath) {
 /**
  * Groups the creature files of one directory by name: the SVG spritesheet and, when both
  * `<name>.png` and `<name>.json` exist and the JSON is a creature atlas (has `animations`), the
- * rig atlas. Lone JSON or PNG files (legacy sheets such as archer.json) are not atlases.
+ * rig atlas. Lone JSON or PNG files (legacy sheets such as archer.json) are not atlases. A
+ * `<name>-rig` atlas replaces an LPC sheet and is listed by `groupRigAtlasFiles` instead.
  *
  * @param {string[]} fileNames
  * @param {(jsonFileName: string) => boolean} isCreatureAtlas
@@ -46,7 +47,7 @@ export function groupCreatureFiles(fileNames, isCreatureAtlas) {
         const extension = path.extname(fileName).toLowerCase()
         const name = path.basename(fileName, path.extname(fileName))
         if (extension === ".svg") group(name).svg = fileName
-        if (extension === ".json" && files.has(`${name}.png`) && isCreatureAtlas(fileName)) {
+        if (extension === ".json" && !name.endsWith("-rig") && files.has(`${name}.png`) && isCreatureAtlas(fileName)) {
             group(name).atlas = { texture: `${name}.png`, json: fileName }
         }
     }
@@ -71,18 +72,42 @@ function readsAsCreatureAtlas(file) {
  * Visual a rig atlas replaced, from its `meta.legacy` (path relative to public/assets), or undefined.
  *
  * @param {unknown} data
- * @returns {{ path: string, layout: "svg" | "lpc" } | undefined}
+ * An LPC visual may name the row both of its attacks play (`attackRow`); a malformed row rejects
+ * the whole entry, so the preview never compares against the wrong frames.
+ *
+ * @param {unknown} data
+ * @returns {{ path: string, layout: "svg" | "lpc", attackRow?: { startingFrame: number, usedFramesPerRow: number, impactFrame: number } } | undefined}
  */
 export function atlasLegacyVisual(data) {
     const legacy = data && typeof data === "object" ? data.meta?.legacy : undefined
     if (!legacy || typeof legacy.path !== "string" || (legacy.layout !== "svg" && legacy.layout !== "lpc")) return undefined
-    return { path: legacy.path, layout: legacy.layout }
+    if (legacy.attackRow === undefined) return { path: legacy.path, layout: legacy.layout }
+    const attackRow = lpcAttackRow(legacy.layout, legacy.attackRow)
+    return attackRow ? { path: legacy.path, layout: legacy.layout, attackRow } : undefined
+}
+
+const LPC_FRAMES_PER_ROW = 13
+
+function lpcAttackRow(layout, row) {
+    if (layout !== "lpc" || !row || typeof row !== "object") return undefined
+    const { startingFrame, usedFramesPerRow, impactFrame } = row
+    const valid =
+        Number.isInteger(startingFrame) &&
+        startingFrame >= 0 &&
+        startingFrame % LPC_FRAMES_PER_ROW === 0 &&
+        Number.isInteger(usedFramesPerRow) &&
+        usedFramesPerRow >= 1 &&
+        usedFramesPerRow <= LPC_FRAMES_PER_ROW &&
+        Number.isInteger(impactFrame) &&
+        impactFrame >= 1 &&
+        impactFrame <= usedFramesPerRow
+    return valid ? { startingFrame, usedFramesPerRow, impactFrame } : undefined
 }
 
 /**
- * Rig atlases of a directory that only holds legacy PNG sheets (monsters): `<file>.json` with a
+ * Rig atlases that replace a legacy PNG sheet (monsters and LPC characters): `<file>.json` with a
  * sibling `<file>.png` and a creature atlas `meta` naming the creature and the visual it replaced.
- * Legacy sheets alone are not listed (the monster sheets were never in the preview).
+ * Legacy sheets alone are not listed (the LPC sheets were never in the preview).
  *
  * @param {string[]} fileNames
  * @param {(jsonFileName: string) => unknown} readAtlas
@@ -113,7 +138,7 @@ function fileNamesIn(root) {
 
 function legacyEntry(legacy) {
     const file = path.resolve(process.cwd(), "public/assets", legacy.path)
-    return fs.existsSync(file) ? { path: toAssetUrl(file), layout: legacy.layout } : undefined
+    return fs.existsSync(file) ? { ...legacy, path: toAssetUrl(file) } : undefined
 }
 
 function comparisonLabel(name, legacy) {
@@ -140,11 +165,12 @@ function collectCharacterCreatures() {
     }).filter((item) => item.path)
 }
 
-function collectMonsterRigAtlases() {
-    const root = path.resolve(process.cwd(), assetRoots.monsters)
+function collectRigAtlases(kind) {
+    const root = path.resolve(process.cwd(), assetRoots[kind])
     if (!fs.existsSync(root)) return []
 
     return groupRigAtlasFiles(fileNamesIn(root), (jsonFileName) => readCreatureAtlas(path.join(root, jsonFileName)))
+        .filter((group) => path.basename(group.atlas.json, ".json").endsWith("-rig"))
         .map((group) => {
             const legacy = legacyEntry(group.legacy)
             if (!legacy) return undefined
@@ -160,7 +186,7 @@ function collectMonsterRigAtlases() {
 }
 
 function collectCreatures() {
-    return [...collectCharacterCreatures(), ...collectMonsterRigAtlases()].sort((left, right) => left.name.localeCompare(right.name, undefined, { sensitivity: "base" }))
+    return [...collectCharacterCreatures(), ...collectRigAtlases("creatures"), ...collectRigAtlases("monsters")].sort((left, right) => left.name.localeCompare(right.name, undefined, { sensitivity: "base" }))
 }
 
 function collectAssets(kind) {

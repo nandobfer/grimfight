@@ -2,6 +2,7 @@ import { Arrow } from "../../objects/Projectile/Arrow"
 import { Game } from "../../scenes/Game"
 import { acquireDynamicLight } from "../../systems/Graphics/SceneGraphics"
 import { Character } from "../character/Character"
+import { VANIA_ATTACK_ROW } from "../visual/LpcSpritesheetLayout"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
@@ -28,13 +29,17 @@ export class Vania extends Character {
         )}][error.main: (100% AD)][info.main: (70% AP)] true damage.`
     }
 
+    /**
+     * Legacy LPC sheet only (the rig atlas brings its own attacks and impact frames, GRI-58): both
+     * attacks play the crossbow row, so Vania picks `attacking1`/`attacking2` like the others with
+     * either visual and the bolt leaves on the same moment.
+     */
     override extractAttackingAnimation() {
-        this.attackAnimationImpactFrame = 6
-        this.extractAnimationsFromSpritesheet("attacking", 52, 8)
-    }
-
-    override getAttackingAnimation(): string {
-        return `attacking`
+        const row = VANIA_ATTACK_ROW
+        for (const key of ["attacking1", "attacking2"] as const) {
+            this.extractAnimationsFromSpritesheet(key, row.startingFrame, row.usedFramesPerRow)
+            this.setAttackAnimationImpactFrame(key, row.impactFrame)
+        }
     }
 
     // levelUp(): void {

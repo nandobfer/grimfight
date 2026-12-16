@@ -11,7 +11,7 @@ import { packingProblems } from "../../scripts/fire-atlas/pack"
 import { CREATURE_RIGS, type CreatureRigEntry } from "../../scripts/creature-rig/creatures"
 import { legacyPage } from "../../scripts/creature-rig/reference"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
-import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 
 // GRI-35/GRI-36: every rigged creature (Dranho, Iago, Zombie) against its committed PNG + JSON
 // and the timing of the legacy visual it replaced (SVG or LPC).
@@ -30,7 +30,7 @@ type CommittedAtlas = JsonAtlasData & {
         feet: { x: number; y: number }
         origin: { x: number; y: number }
         creature: string
-        legacy: { path: string; layout: "svg" | "lpc" }
+        legacy: CreatureRigEntry["legacy"]
     }
 }
 
@@ -54,7 +54,7 @@ function lowestOpaqueRow(png: Awaited<ReturnType<typeof decodePng>>, frame: Comm
 }
 
 const inventory = JSON.parse(readFileSync(join(root, "docs/evidence/gri-36/inventory.json"), "utf8")) as {
-    creatures: { creature: string; before: { rgbaBytes: number; layout: string; visual: string }; after: { rgbaBytes: number } }[]
+    creatures: { creature: string; before: { rgbaBytes: number; layout: string; visual: string; frames: number }; after: { rgbaBytes: number } }[]
 }
 
 it("exports the three pilots of the rig pipeline: a light caster, a melee fighter and a monster", () => {
@@ -184,13 +184,13 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
 
     it("uses less RGBA texture memory than the legacy page, as recorded in the inventory", async () => {
         const measured = entry.legacy.layout === "lpc" ? await sharp(publicFile(entry.legacy.path)).metadata() : undefined
-        const page = legacyPage(entry.legacy.layout, measured ? { width: measured.width!, height: measured.height! } : undefined)
+        const page = legacyPage(entry.legacy.layout, measured ? { width: measured.width!, height: measured.height! } : undefined, entry.legacy.attackRow)
         const legacyBytes = page.width * page.height * 4
         const atlasBytes = atlas.meta.size.w * atlas.meta.size.h * 4
         expect(atlasBytes).toBeLessThan(legacyBytes)
 
         const row = inventory.creatures.find((creature) => creature.creature === entry.name)!
-        expect(row.before).toMatchObject({ rgbaBytes: legacyBytes, layout: entry.legacy.layout, visual: entry.legacy.path })
+        expect(row.before).toMatchObject({ rgbaBytes: legacyBytes, layout: entry.legacy.layout, visual: entry.legacy.path, frames: page.playedFrames })
         expect(row.after.rgbaBytes).toBe(atlasBytes)
     })
 
@@ -203,11 +203,12 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             scene: { anims, cache: { json: { get: () => atlas } } },
             setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
         } as unknown as Creature
-        const visual =
-            entry.kind === "monster" ? JsonAtlasCreatureVisualDefinition.monster(entry.name, entry.initialFrame) : JsonAtlasCreatureVisualDefinition.character(entry.name, entry.initialFrame)
+        // The same factory the registries use, at the paths `rigAtlasPaths` gives this kind and legacy layout.
+        const visual = JsonAtlasCreatureVisualDefinition.rig(entry.name, entry.kind, entry.legacy.layout, entry.initialFrame)
 
         visual.preload({ load: { atlas: (_key: string, texture: string) => preloaded.push(texture), json: () => undefined } } as unknown as Phaser.Scene)
         expect(preloaded[0].split("?")[0]).toBe(entry.texturePath)
+        expect(rigAtlasPaths(entry.name, entry.kind, entry.legacy.layout)).toEqual({ texturePath: entry.texturePath, atlasPath: entry.atlasPath })
         visual.createAnimations(host)
 
         for (const action of actions) {

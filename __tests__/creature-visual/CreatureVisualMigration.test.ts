@@ -6,6 +6,7 @@ import {
     creatureVisualChoice,
     legacyPortraitPath,
     rigPortraitPath,
+    rigAtlasPaths,
     loadLegacyCreatureVisuals,
     saveLegacyCreatureVisuals,
 } from "../../src/game/creature/visual/CreatureVisualMigration"
@@ -76,6 +77,27 @@ describe("creature visual migration list", () => {
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "zombie")).toMatchObject({ kind: "monster", legacy: "lpc" })
     })
 
+    it.each([
+        ["dranho", "character", "svg", "characters/dranho"],
+        ["vania", "character", "lpc", "characters/vania-rig"],
+        ["zombie", "monster", "lpc", "monsters/zombie-rig"],
+    ] as const)("puts the %s atlas next to its legacy visual, never over it", (name, kind, legacy, base) => {
+        const paths = rigAtlasPaths(name, kind, legacy)
+        expect(paths).toEqual({ texturePath: `spritesheets/${base}.png`, atlasPath: `spritesheets/${base}.json` })
+        const legacyFile = `spritesheets/${kind === "monster" ? "monsters" : "characters"}/${name}.${legacy === "svg" ? "svg" : "png"}`
+        expect([paths.texturePath, paths.atlasPath]).not.toContain(legacyFile)
+        expect(existsSync(join(process.cwd(), "public/assets", legacyFile)), legacyFile).toBe(true)
+    })
+
+    it("lists Vania as a character migrated from an LPC sheet, and switches her back on her own", () => {
+        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "vania")).toEqual({ name: "vania", kind: "character", legacy: "lpc" })
+        const storage = memoryStorage()
+        saveLegacyCreatureVisuals(["vania"], storage)
+        const legacy = loadLegacyCreatureVisuals(storage)
+        expect(creatureVisualChoice("vania", legacy)).toBe("legacy")
+        expect(creatureVisualChoice("dranho", legacy)).toBe("atlas")
+    })
+
     it("plays the atlas by default and the legacy visual only for the creatures chosen", () => {
         const storage = memoryStorage()
         expect(creatureVisualChoice("iago", loadLegacyCreatureVisuals(storage))).toBe("atlas")
@@ -119,6 +141,8 @@ describe("character portrait choice", () => {
     it("shows the rig portrait while a migrated character plays its atlas", () => {
         expect(characterPortraitPath("dranho", none)).toBe("portraits/dranho-rig.webp")
         expect(characterPortraitPath("iago", none)).toBe("portraits/iago-rig.webp")
+        expect(characterPortraitPath("vania", none)).toBe("portraits/vania-rig.webp")
+        expect(characterPortraitPath("vania", new Set(["vania"]))).toBe("portraits/vania.webp")
     })
 
     it("shows the legacy portrait when the legacy visual was chosen in the debug menu", () => {

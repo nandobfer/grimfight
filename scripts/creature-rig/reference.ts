@@ -6,8 +6,11 @@ import {
     LPC_SPRITESHEET_ANIMATIONS,
     LPC_SPRITESHEET_FRAME_SIZE,
     LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
+    lpcAttackRowImpactFraction,
+    lpcSpritesheetAnimation,
     lpcSpritesheetCycleSeconds,
     lpcSpritesheetImpactFraction,
+    type LpcAttackRow,
 } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import {
     SVG_SPRITESHEET_ANIMATIONS,
@@ -54,6 +57,16 @@ export const TIMING_REFERENCES: Readonly<Record<LegacyLayout, ClipTimingReferenc
     lpc: LPC_TIMING_REFERENCE,
 }
 
+/**
+ * LPC creature whose two attacks both play one row of its sheet (`attackRow`) instead of the default
+ * LPC attacks: both atlas attacks land at that row's impact moment. The loops keep the LPC timing and
+ * the casting loop the standard SVG cycle, as in `LPC_TIMING_REFERENCE`.
+ */
+export function lpcAttackRowTimingReference(row: LpcAttackRow): ClipTimingReference {
+    const fraction = lpcAttackRowImpactFraction(row)
+    return { cycles: { ...LPC_TIMING_REFERENCE.cycles }, impactFractions: { attacking1: fraction, attacking2: fraction } }
+}
+
 export interface LegacyPage {
     width: number
     height: number
@@ -63,9 +76,10 @@ export interface LegacyPage {
 
 /**
  * Texture page the legacy visual loads. An SVG is rasterized at its 576x1280 size; an LPC PNG is
- * loaded whole (its real size, empty rows included), so the caller passes its measured size.
+ * loaded whole (its real size, empty rows included), so the caller passes its measured size. An LPC
+ * creature that attacks on a row of its own (`attackRow`) plays that row for both attacks.
  */
-export function legacyPage(layout: LegacyLayout, measured?: { width: number; height: number }): LegacyPage {
+export function legacyPage(layout: LegacyLayout, measured?: { width: number; height: number }, attackRow?: LpcAttackRow): LegacyPage {
     if (layout === "svg") {
         return {
             width: SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW * SVG_SPRITESHEET_FRAME_SIZE,
@@ -80,6 +94,12 @@ export function legacyPage(layout: LegacyLayout, measured?: { width: number; hei
     return {
         width: measured.width,
         height: measured.height,
-        playedFrames: LPC_SPRITESHEET_ANIMATIONS.reduce((sum, animation) => sum + animation.usedFramesPerRow, 0) * 4,
+        playedFrames: lpcPlayedFramesPerDirection(attackRow) * 4,
     }
+}
+
+function lpcPlayedFramesPerDirection(attackRow?: LpcAttackRow): number {
+    if (!attackRow) return LPC_SPRITESHEET_ANIMATIONS.reduce((sum, animation) => sum + animation.usedFramesPerRow, 0)
+    // Both attacks play the same row: its frames are counted once.
+    return lpcSpritesheetAnimation("idle").usedFramesPerRow + lpcSpritesheetAnimation("walking").usedFramesPerRow + attackRow.usedFramesPerRow
 }

@@ -51,3 +51,22 @@ export function lpcSpritesheetImpactFraction(key: "attacking1" | "attacking2"): 
     const animation = lpcSpritesheetAnimation(key)
     return (LPC_SPRITESHEET_IMPACT_FRAMES[key] - 1) / animation.usedFramesPerRow
 }
+
+/**
+ * One row of an LPC sheet a creature plays for both of its attacks instead of the default LPC
+ * attacks: start frame (up row), frame count and 1-based impact frame. The class (legacy visual),
+ * the preview and the atlas exporter read the same row.
+ */
+export interface LpcAttackRow {
+    startingFrame: number
+    usedFramesPerRow: number
+    impactFrame: number
+}
+
+/** Vania fires her crossbow on the thrust row and the bolt leaves on its sixth frame. */
+export const VANIA_ATTACK_ROW: LpcAttackRow = { startingFrame: 52, usedFramesPerRow: 8, impactFrame: 6 }
+
+/** Fraction of an attack row elapsed when its impact frame starts (attacks play at `frames × attack speed`). */
+export function lpcAttackRowImpactFraction(row: LpcAttackRow): number {
+    return (row.impactFrame - 1) / row.usedFramesPerRow
+}

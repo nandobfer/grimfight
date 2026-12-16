@@ -34,13 +34,30 @@ const COPIES = Number(process.env.GF_COPIES ?? 6)
 const MIN_COST_FRAMES = Number(process.env.GF_MIN_COST_FRAMES ?? 60)
 /** Arcade body of every creature at base scale: the full 64x64 frame, no offset. */
 const EXPECTED_BODY = "64x64@0,0"
+const LPC_FRAMES_PER_ROW = 13
+/**
+ * GF_CREATURE=<name> checks one migrated creature on top of the GRI-36 pilots (battle, Silver Bolt,
+ * reversal, history portrait). Its LPC page is what the legacy visual loads.
+ */
+const FEATURED_CREATURES = {
+    vania: { legacyPage: "832x3456", players: ["vania", "vania", "dranho", "iago", "fandral"] },
+}
+const FEATURED = process.env.GF_CREATURE
+if (FEATURED && !FEATURED_CREATURES[FEATURED]) throw new Error(`GF_CREATURE=${FEATURED} has no check settings`)
+const CHECK_FEATURED = Boolean(FEATURED)
 mkdirSync(OUT, { recursive: true })
 
-const PILOTS = [
+/** Every rig atlas the manifest lists: /preview/creature-pilotos shows all of them in any mode. */
+const RIG_ATLASES = [
     { name: "dranho", kind: "character", legacy: { path: "spritesheets/characters/dranho.svg", layout: "svg" }, atlas: { png: "spritesheets/characters/dranho.png", json: "spritesheets/characters/dranho.json" } },
     { name: "iago", kind: "character", legacy: { path: "spritesheets/characters/iago.svg", layout: "svg" }, atlas: { png: "spritesheets/characters/iago.png", json: "spritesheets/characters/iago.json" } },
     { name: "zombie", kind: "monster", legacy: { path: "spritesheets/monsters/zombie.png", layout: "lpc" }, atlas: { png: "spritesheets/monsters/zombie-rig.png", json: "spritesheets/monsters/zombie-rig.json" } },
+    { name: "vania", kind: "character", legacy: { path: "spritesheets/characters/vania.png", layout: "lpc" }, atlas: { png: "spritesheets/characters/vania-rig.png", json: "spritesheets/characters/vania-rig.json" } },
 ]
+const GRI36_PILOTS = ["dranho", "iago", "zombie"]
+/** Creatures this run checks in battle and reversal: the GRI-36 pilots, plus the featured creature in its mode. */
+const PILOTS = RIG_ATLASES.filter(({ name }) => GRI36_PILOTS.includes(name) || name === FEATURED)
+const measuredPilots = CHECK_FEATURED ? PILOTS.filter(({ name }) => name === FEATURED) : PILOTS
 const LEGACY_KEY = "legacy-creature-visuals"
 const RUN_KEYS = ["progress", "characters", "bench", "store", "runjournal"]
 
@@ -74,6 +91,8 @@ const previewContext = await browser.newContext({ viewport: { width: 2200, heigh
 
 async function openPage(target = context) {
     const page = await target.newPage()
+    page.setDefaultNavigationTimeout(120000)
+    if (CHECK_FEATURED) page.setDefaultTimeout(120000)
     page.on("pageerror", (error) => problems.push(`pageerror (${stage}): ${error}${process.env.GF_STACK ? `\n${error.stack}` : ""}`))
     page.on("console", (message) => {
         const severe = message.type() === "error" || message.type() === "warning"
@@ -124,6 +143,8 @@ async function previewChecks() {
                     texture: sprite.texture.key,
                     key: sprite.anims.currentAnim?.key,
                     frame: sprite.anims.currentFrame?.index,
+                    textureFrame: sprite.frame?.name,
+                    frames: sprite.anims.currentAnim?.frames.map((frame) => frame.textureFrame),
                     total: sprite.anims.getTotalFrames(),
                     paused: sprite.anims.isPaused,
                     allPresent: !!sprite.anims.currentAnim && sprite.anims.currentAnim.frames.every((frame) => sprite.texture.has(frame.textureFrame)),
@@ -135,13 +156,14 @@ async function previewChecks() {
             return scene.children.list.filter((object) => object.type === "Text" && / impacto$/.test(object.text)).length
         })
 
-    for (const view of [...PILOTS.map((pilot) => pilot.name), "pilotos"]) {
+    for (const view of [...measuredPilots.map((pilot) => pilot.name), "pilotos"]) {
         log("preview", view)
-        await page.goto(new globalThis.URL(`/preview/creature-${view}`, URL).href)
+        await page.goto(new globalThis.URL(`/preview/creature-${view}`, URL).href, { waitUntil: "domcontentloaded" })
         await activeScene()
         await sleep(1200)
         const shots = []
-        for (const zoom of ["1x (escala real)", "2x", "4x"]) {
+        const captureZooms = CHECK_FEATURED ? ["1x (escala real)"] : ["1x (escala real)", "2x", "4x"]
+        for (const zoom of captureZooms) {
             log("preview", view, zoom)
             await page.getByRole("button", { name: zoom, exact: true }).click()
             await activeScene()
@@ -161,9 +183,10 @@ async function previewChecks() {
         log("preview", view, "stepping")
         await page.getByRole("button", { name: "Pausar" }).click()
         const stepped = []
-        for (let step = 0; step < 6; step++) {
+        const stepCount = CHECK_FEATURED ? 2 : 6
+        for (let step = 0; step < stepCount; step++) {
             stepped.push((await sprites()).filter((sprite) => sprite.key?.endsWith("-attacking1-down")).map((sprite) => `${sprite.frame}/${sprite.total}`))
-            if (step === 3) {
+            if (step === 3 && !CHECK_FEATURED) {
                 await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-stepped.png`), timeout: 120000 })
                 shots.push(`preview-${view}-stepped.png`)
             }
@@ -178,19 +201,48 @@ async function previewChecks() {
         if (aligned.some((sprite) => sprite.frame !== 1 || !sprite.paused)) problems.push(`preview ${view}: not every sprite realigned (paused) on frame 1`)
         await page.getByRole("button", { name: "Ir ao impacto" }).click()
         await sleep(150)
-        const attackSprites = (await sprites()).filter((sprite) => /-attacking[12]-/.test(sprite.key ?? "")).length
+        const atImpact = await sprites()
+        const attackSprites = atImpact.filter((sprite) => /-attacking[12]-/.test(sprite.key ?? "")).length
         const onImpact = await impactLabels()
         if (onImpact !== attackSprites) problems.push(`preview ${view}: ${onImpact} of ${attackSprites} attack sprites on their impact frame`)
+        const attackRow = view === "pilotos" ? undefined : await legacyAttackRow(page, view)
+        if (attackRow) checkLegacyAttackRow(view, attackRow, atImpact)
         await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-impact.png`), timeout: 120000 })
         shots.push(`preview-${view}-impact.png`)
 
-        const expectedAtlas = view === "pilotos" ? 60 : 20
-        const expectedLegacy = view === "pilotos" ? 0 : view === "zombie" ? 16 : 20
+        const expectedAtlas = view === "pilotos" ? RIG_ATLASES.length * 20 : 20
+        const expectedLegacy = view === "pilotos" ? 0 : RIG_ATLASES.find(({ name }) => name === view)?.legacy.layout === "lpc" ? 16 : 20
         if (atlas.length !== expectedAtlas || legacy.length !== expectedLegacy) problems.push(`preview ${view}: expected ${expectedLegacy} legacy + ${expectedAtlas} atlas animations, got ${legacy.length} + ${atlas.length}`)
-        result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}` }
+        result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}`, ...(attackRow ? { legacyAttackRow: attackRow } : {}) }
     }
     await page.close()
     return result
+}
+
+/** `meta.legacy.attackRow` of a creature's committed rig atlas, read over HTTP like the preview manifest. */
+async function legacyAttackRow(page, name) {
+    const pilot = RIG_ATLASES.find((entry) => entry.name === name)
+    if (!pilot) return undefined
+    return page.evaluate(async (json) => (await (await fetch(`/assets/${json}`)).json()).meta?.legacy?.attackRow, pilot.atlas.json)
+}
+
+/**
+ * The legacy attack cells must play the declared row (both attacks, four directions) and stop on its
+ * impact frame. The default LPC rows also exist in the sheet and carry impact labels, so only the
+ * frame indices tell them apart.
+ */
+function checkLegacyAttackRow(view, row, atImpact) {
+    const directions = ["up", "left", "down", "right"]
+    for (const action of ["attacking1", "attacking2"]) {
+        directions.forEach((direction, column) => {
+            const sprite = atImpact.find((entry) => entry.texture.includes("preview-compare-legacy-") && entry.key?.endsWith(`-${action}-${direction}`))
+            const start = row.startingFrame + column * LPC_FRAMES_PER_ROW
+            const expected = Array.from({ length: row.usedFramesPerRow }, (_, index) => start + index)
+            if (!sprite) problems.push(`preview ${view}: legacy ${action} ${direction} not drawn`)
+            else if (JSON.stringify(sprite.frames) !== JSON.stringify(expected)) problems.push(`preview ${view}: legacy ${action} ${direction} plays frames ${sprite.frames?.join(",")}, expected ${start}..${start + row.usedFramesPerRow - 1}`)
+            else if (sprite.frame !== row.impactFrame || sprite.textureFrame !== start + row.impactFrame - 1) problems.push(`preview ${view}: legacy ${action} ${direction} at impact shows ${sprite.frame}/${sprite.total} (frame ${sprite.textureFrame}), expected ${row.impactFrame}/${row.usedFramesPerRow}`)
+        })
+    }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -262,7 +314,7 @@ async function loadChecks() {
             }
             return rows
         },
-        { pilots: PILOTS, runs: LOAD_RUNS }
+        { pilots: measuredPilots, runs: LOAD_RUNS }
     )
     await page.close()
     for (const row of result) {
@@ -344,7 +396,7 @@ async function battleChecks() {
     const page = await openPage()
     await startNewRun(page)
     await installRoster(page)
-    const players = ["dranho", "iago", "iago", "arthas", "fandral"]
+    const players = CHECK_FEATURED ? FEATURED_CREATURES[FEATURED].players : ["dranho", "iago", "iago", "arthas", "fandral"]
     const enemies = ["zombie", "zombie", "zombie", "skeleton", "skeleton", "slime"]
     await page.evaluate(({ players, enemies }) => window.__gri36Roster(players, enemies), { players, enemies })
     await sleep(500)
@@ -364,7 +416,7 @@ async function battleChecks() {
 
     // More copies of every pilot must not add textures or animation definitions.
     log("battle", "repeats")
-    await page.evaluate(({ players, enemies }) => window.__gri36Roster([...players, "iago", "dranho"], [...enemies, "zombie", "zombie"]), { players, enemies })
+    await page.evaluate(({ players, enemies }) => window.__gri36Roster([...players, players[0], "iago", "dranho"], [...enemies, "zombie", "zombie"]), { players, enemies })
     const resourcesAfterRepeats = await page.evaluate((names) => {
         const game = window.__gri36Game
         return Object.fromEntries(names.map((name) => [name, { textures: game.textures.getTextureKeys().filter((key) => key === name || key.startsWith(`${name}-`)).length, animations: game.anims.anims.keys().filter((key) => key.startsWith(`${name}-`)).length }]))
@@ -378,16 +430,18 @@ async function battleChecks() {
 
     // Controlled attacks: both variants of Iago and the zombie through the game's own attack path.
     log("battle", "attacks")
-    const attacks = await page.evaluate(() => {
+    const attacks = await page.evaluate((featured) => {
         const game = window.__gri36Game
         const scene = game.scene.getScene("Game")
         const iago = scene.playerTeam.getChildren().find((creature) => creature.name === "iago")
         const zombie = scene.enemyTeam.getChildren().find((creature) => creature.name === "zombie")
+        const featuredUnit = featured ? scene.playerTeam.getChildren().find((creature) => creature.name === featured) : undefined
         const results = []
         game.loop.sleep()
         let time = performance.now()
         try {
-            for (const [attacker, target] of [[iago, zombie], [zombie, iago]]) {
+            const pairs = featuredUnit ? [[featuredUnit, zombie]] : [[iago, zombie], [zombie, iago]]
+            for (const [attacker, target] of pairs) {
                 const original = { getAttackingAnimation: attacker.getAttackingAnimation, landAttack: attacker.landAttack, target: attacker.target }
                 for (const variant of ["attacking1", "attacking2"]) {
                     let elapsed = 0
@@ -426,16 +480,29 @@ async function battleChecks() {
             game.loop.wake()
         }
         return results
-    })
+    }, FEATURED ?? null)
     for (const attack of attacks) {
         if (!attack.started || attack.lands !== 1) problems.push(`attack ${attack.creature} ${attack.variant}: impact callback did not fire exactly once`)
         else if (attack.landed.frame !== attack.configuredImpact) problems.push(`attack ${attack.creature} ${attack.variant}: landed on frame ${attack.landed.frame}, configured ${attack.configuredImpact}`)
         if (Math.abs(attack.durationMs - attack.expectedMs) > 2 * (1000 / 60)) problems.push(`attack ${attack.creature} ${attack.variant}: lasted ${attack.durationMs} ms, expected ${attack.expectedMs}`)
     }
 
-    // The fight itself, stepped deterministically.
     log("battle", "fight")
+    if (CHECK_FEATURED) await page.evaluate(watchBolts, FEATURED)
     await startFight(page)
+
+    if (CHECK_FEATURED) {
+        await page.waitForFunction((featured) => {
+            const game = window.__gri36Game
+            const scene = game.scene.getScene("Game")
+            if (scene.state !== "fighting" || !scene.playerTeam.getChildren().some(({ name, attacking }) => name === featured && attacking)) return false
+            game.loop.sleep()
+            return true
+        }, FEATURED)
+        await page.locator("canvas").first().screenshot({ path: join(OUT, "battle-pilots.png"), timeout: 120000 })
+    }
+
+    // The fight itself, stepped deterministically.
     const combat = await page.evaluate(() => {
         const game = window.__gri36Game
         const scene = game.scene.getScene("Game")
@@ -490,8 +557,11 @@ async function battleChecks() {
             depthChecks,
         }
     })
-    await sleep(600)
-    await page.locator("canvas").first().screenshot({ path: join(OUT, "battle-pilots.png"), timeout: 120000 })
+    if (!CHECK_FEATURED) {
+        await sleep(600)
+        await page.locator("canvas").first().screenshot({ path: join(OUT, "battle-pilots.png"), timeout: 120000 })
+    }
+    const bolts = CHECK_FEATURED ? await readBolts(page, "atlas") : undefined
     for (const pilot of PILOTS) {
         if (!Object.keys(combat.played).some((key) => key.startsWith(`${pilot.name}-`))) problems.push(`battle: ${pilot.name} played no animation`)
         // The Arcade body keeps the geometry of the legacy creatures: the full 64x64 frame, no offset.
@@ -507,7 +577,120 @@ async function battleChecks() {
         if (PILOTS.some((pilot) => pilot.name === unit.name) && unit.frame !== "idle_down_0") problems.push(`battle: ${unit.name} created with frame ${unit.frame}`)
     }
     await page.close()
-    return { units, resources, resourcesAfterRepeats, attacks, combat }
+    const legacyBolts = CHECK_FEATURED ? await legacyBoltChecks() : undefined
+    return { units, resources, resourcesAfterRepeats, attacks, bolts, legacyBolts, combat }
+}
+
+/**
+ * Records every shot the featured crossbow creature (Vania) fires in the fight, without calling it:
+ * the game runs `landAttack` on the impact frame of the attack animation, which must create one arrow
+ * at her position; every third one is the Silver Bolt (lit arrow). Arrows are recorded as the
+ * projectile group receives them during that call.
+ */
+function watchBolts(featured) {
+    const game = window.__gri36Game
+    const scene = game.scene.getScene("Game")
+    const record = (window.__gri58Bolts = { shots: [] })
+    let current
+    const add = scene.projectiles.add
+    scene.projectiles.add = function (child, ...rest) {
+        current?.arrows.push(child)
+        return add.call(this, child, ...rest)
+    }
+    for (const shooter of scene.playerTeam.getChildren().filter(({ name }) => name === featured)) {
+        const land = shooter.landAttack
+        shooter.landAttack = function (...args) {
+            const key = this.anims.currentAnim?.key ?? ""
+            const action = key.split("-")[1]
+            const entry = {
+                shooter: this.id,
+                state: scene.state,
+                animation: key,
+                frame: this.anims.currentFrame?.index,
+                impactFrame: action ? this.getAttackAnimationImpactFrame(action) : undefined,
+                attackNumber: this.attacksCount + 1,
+                at: { x: this.x, y: this.y },
+                arrows: [],
+            }
+            current = entry
+            try {
+                return land.apply(this, args)
+            } finally {
+                current = undefined
+                entry.arrows = entry.arrows.map((arrow) => ({
+                    x: arrow.x,
+                    y: arrow.y,
+                    texture: arrow.texture.key,
+                    silver: arrow.pipeline?.name === "Light2D",
+                    light: Boolean(arrow.light),
+                }))
+                record.shots.push(entry)
+            }
+        }
+    }
+}
+
+async function readBolts(page, visual) {
+    const result = await page.evaluate((featured) => {
+        const texture = window.__gri36Game.textures.get(featured)?.source?.[0]
+        return { page: texture ? `${texture.width}x${texture.height}` : null, ...window.__gri58Bolts }
+    }, FEATURED)
+    const label = `Silver Bolt (${visual})`
+    const shots = result.shots ?? []
+    if (shots.length < 3) problems.push(`${label}: only ${shots.length} shots in the fight, no Silver Bolt to check`)
+    for (const shot of shots) {
+        if (shot.state !== "fighting") problems.push(`${label}: shot outside the fight ${JSON.stringify(shot)}`)
+        if (shot.frame !== shot.impactFrame) problems.push(`${label}: shot on frame ${shot.frame}, impact frame ${shot.impactFrame} (${shot.animation})`)
+        if (shot.arrows.length !== 1) problems.push(`${label}: ${shot.arrows.length} arrows for one shot`)
+        const [arrow] = shot.arrows
+        if (arrow && (arrow.x !== shot.at.x || arrow.y !== shot.at.y || arrow.texture !== "arrow")) problems.push(`${label}: arrow away from the shooter ${JSON.stringify(shot)}`)
+        if (arrow && arrow.silver !== (shot.attackNumber === 3)) problems.push(`${label}: attack ${shot.attackNumber} silver=${arrow.silver}`)
+    }
+    const silver = shots.filter((shot) => shot.arrows[0]?.silver)
+    if (shots.length >= 3 && silver.length === 0) problems.push(`${label}: no Silver Bolt in ${shots.length} shots`)
+    return {
+        page: result.page,
+        shots: shots.length,
+        silverBolts: silver.length,
+        litSilverBolts: silver.filter((shot) => shot.arrows[0].light).length,
+        onImpactFrame: shots.filter((shot) => shot.frame === shot.impactFrame).length,
+        animations: [...new Set(shots.map((shot) => shot.animation.replace(/-(up|down|left|right)$/, "")))].sort(),
+        sample: shots.slice(0, 6).map(({ arrows, ...shot }) => ({ ...shot, arrow: arrows[0] })),
+    }
+}
+
+/** The same shots on the legacy LPC sheet, chosen like the debug menu does (saved choice, then load). */
+async function legacyBoltChecks() {
+    log("battle", "legacy bolts")
+    const page = await openPage()
+    await page.goto(URL)
+    await page.evaluate(([key, featured]) => localStorage.setItem(key, JSON.stringify([featured])), [LEGACY_KEY, FEATURED])
+    await startNewRun(page)
+    await installRoster(page)
+    await page.evaluate((players) => window.__gri36Roster(players, ["zombie", "zombie", "zombie", "skeleton", "skeleton", "slime"]), FEATURED_CREATURES[FEATURED].players)
+    await sleep(500)
+    await page.evaluate(watchBolts, FEATURED)
+    await startFight(page)
+    await page.evaluate(() => {
+        const game = window.__gri36Game
+        const scene = game.scene.getScene("Game")
+        game.loop.sleep()
+        let time = performance.now()
+        try {
+            for (let steps = 0; steps < 60 * 25 && scene.state === "fighting"; steps++) {
+                time += 1000 / 60
+                game.headlessStep(time, 1000 / 60)
+            }
+        } finally {
+            game.loop.wake()
+        }
+    })
+    const result = await readBolts(page, "legacy")
+    const expected = FEATURED_CREATURES[FEATURED].legacyPage
+    if (result.page !== expected) problems.push(`Silver Bolt (legacy): ${FEATURED} texture ${result.page}, expected the LPC sheet ${expected}`)
+    await page.evaluate(([key]) => localStorage.removeItem(key), [LEGACY_KEY])
+    await page.close()
+    return result
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -526,7 +709,7 @@ async function switchVisuals(page, legacyNames) {
     await waitGame(page)
 }
 
-const readRun = () => {
+const readRun = (names) => {
     const game = window.__gri36Game
     const scene = game.scene.getScene("Game")
     const keys = ["progress", "characters", "bench", "store", "runjournal"]
@@ -541,7 +724,7 @@ const readRun = () => {
             team: scene.playerTeam.getChildren().map((creature) => `${creature.name}#${creature.id}@${creature.level}`).sort(),
             items: progress.availableItems,
         },
-        textures: Object.fromEntries(["dranho", "iago", "zombie"].map((name) => {
+        textures: Object.fromEntries(names.map((name) => {
             const source = game.textures.get(name)?.source?.[0]
             return [name, source ? `${source.width}x${source.height}` : null]
         })),
@@ -620,41 +803,60 @@ async function costAndReversalChecks() {
     log("cost and reversal")
     const page = await openPage()
     await startNewRun(page)
-    // A run with some state to carry over: Iago and Dranho on the team, then saved.
     await installRoster(page)
-    await page.evaluate(() => {
+    const names = PILOTS.map(({ name }) => name)
+    const snapshot = () => page.evaluate(readRun, names)
+    const prepare = () => page.evaluate((players) => {
         const scene = window.__gri36Game.scene.getScene("Game")
-        window.__gri36Roster(["iago", "dranho"], ["zombie"])
+        window.__gri36Roster(players, ["zombie"])
         scene.playerTeam.saveCurrentCharacters()
         scene.saveProgress()
-    })
-    const start = await page.evaluate(readRun)
+    }, CHECK_FEATURED ? [FEATURED, "iago", "dranho"] : ["iago", "dranho"])
+    const history = async (variant, portrait) => {
+        if (!CHECK_FEATURED) return
+        await page.evaluate(() => {
+            const scene = window.__gri36Game.scene.getScene("Game")
+            const comp = scene.playerTeam.getChildren().map(({ name, id, level }) => ({ name, id, level, items: [] }))
+            localStorage.setItem("gamerecords", JSON.stringify([{ finishedAt: Date.now(), floor: 12, comp, traits: [] }]))
+        })
+        await page.getByRole("button", { name: "Open menu" }).click()
+        await page.getByRole("button", { name: "Histórico" }).click()
+        await page.getByRole("tab", { name: /Runs/ }).click()
+        const dialog = page.getByRole("dialog")
+        const avatar = dialog.locator(`img[src*="/portraits/${portrait}"]`).first()
+        await avatar.waitFor()
+        const result = await avatar.evaluate(async (image) => {
+            await image.decode()
+            const wrapper = image.parentElement
+            return { src: image.getAttribute("src"), size: image.getBoundingClientRect().width, radius: getComputedStyle(wrapper).borderRadius }
+        })
+        if (result.radius !== "50%" || result.size !== 48) problems.push(`history ${variant}: ${JSON.stringify(result)}`)
+        await dialog.screenshot({ path: join(OUT, `history-${variant}.png`) })
+        await page.getByRole("button", { name: "Fechar histórico" }).click()
+        await page.getByRole("button", { name: "Fechar Menu", exact: true }).click()
+        return result
+    }
+    await prepare()
+    const start = await snapshot()
+    const atlasPortrait = await history("atlas", `${FEATURED}-rig.webp`)
 
     const cost = {}
-    for (const pilot of PILOTS) cost[pilot.name] = { atlas: await measureCost(page, pilot, "atlas") }
+    if (!CHECK_FEATURED) for (const pilot of PILOTS) cost[pilot.name] = { atlas: await measureCost(page, pilot, "atlas") }
 
     // Reversal: every pilot back to its legacy visual.
-    await page.evaluate(() => {
-        const scene = window.__gri36Game.scene.getScene("Game")
-        window.__gri36Roster(["iago", "dranho"], ["zombie"])
-        scene.playerTeam.saveCurrentCharacters()
-        scene.saveProgress()
-    })
-    const beforeSwitch = await page.evaluate(readRun)
-    await switchVisuals(page, PILOTS.map((pilot) => pilot.name))
-    const asLegacy = await page.evaluate(readRun)
+    if (!CHECK_FEATURED) await prepare()
+    const beforeSwitch = await snapshot()
+    await switchVisuals(page, measuredPilots.map((pilot) => pilot.name))
+    const asLegacy = await snapshot()
+    const legacyPortrait = await history("legacy", `${FEATURED}.webp`)
     await page.locator("canvas").first().screenshot({ path: join(OUT, "reversal-legacy.png"), timeout: 120000 })
-    for (const pilot of PILOTS) cost[pilot.name].legacy = await measureCost(page, pilot, "legacy")
+    if (!CHECK_FEATURED) for (const pilot of PILOTS) cost[pilot.name].legacy = await measureCost(page, pilot, "legacy")
 
-    await page.evaluate(() => {
-        const scene = window.__gri36Game.scene.getScene("Game")
-        window.__gri36Roster(["iago", "dranho"], ["zombie"])
-        scene.playerTeam.saveCurrentCharacters()
-        scene.saveProgress()
-    })
-    const beforeBack = await page.evaluate(readRun)
+    if (!CHECK_FEATURED) await prepare()
+    const beforeBack = await snapshot()
     await switchVisuals(page, [])
-    const backToAtlas = await page.evaluate(readRun)
+    const backToAtlas = await snapshot()
+    const restoredPortrait = await history("restored", `${FEATURED}-rig.webp`)
     await page.locator("canvas").first().screenshot({ path: join(OUT, "reversal-atlas.png"), timeout: 120000 })
 
     const sameRun = (left, right, label) => {
@@ -663,12 +865,13 @@ async function costAndReversalChecks() {
     }
     sameRun(beforeSwitch, asLegacy, "to legacy")
     sameRun(beforeBack, backToAtlas, "back to atlas")
-    if (asLegacy.textures.iago !== "576x1280" || asLegacy.textures.dranho !== "576x1280" || !/^832x/.test(asLegacy.textures.zombie ?? "")) problems.push(`reversal: legacy textures not loaded ${JSON.stringify(asLegacy.textures)}`)
+    const legacyTextures = CHECK_FEATURED ? { ...start.textures, [FEATURED]: FEATURED_CREATURES[FEATURED].legacyPage } : { dranho: "576x1280", iago: "576x1280", zombie: "832x3456" }
+    if (JSON.stringify(asLegacy.textures) !== JSON.stringify(legacyTextures)) problems.push(`reversal: legacy textures not loaded ${JSON.stringify(asLegacy.textures)}`)
     if (JSON.stringify(backToAtlas.textures) !== JSON.stringify(start.textures)) problems.push(`reversal: atlas textures not restored ${JSON.stringify(backToAtlas.textures)}`)
     if (backToAtlas.legacyChoice !== null) problems.push("reversal: the legacy choice was not cleared")
     await page.close()
     const summary = (run) => ({ hydrated: run.hydrated, textures: run.textures, legacyChoice: run.legacyChoice })
-    return { cost, reversal: { start: summary(start), beforeSwitch: summary(beforeSwitch), asLegacy: summary(asLegacy), beforeBack: summary(beforeBack), backToAtlas: summary(backToAtlas) } }
+    return { cost, reversal: { start: summary(start), beforeSwitch: summary(beforeSwitch), asLegacy: summary(asLegacy), beforeBack: summary(beforeBack), backToAtlas: summary(backToAtlas), atlasPortrait, legacyPortrait, restoredPortrait } }
 }
 
 try {
