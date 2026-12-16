@@ -1,259 +1,199 @@
 /**
- * Banguela skin, rig and clips (GRI-59): the first character migrated from a legacy LPC sheet. Keeps
- * the identity of banguela.png: a stocky blue-black dragon with teal scale markings, a big low head
- * with a wide fanged muzzle and amber eyes, black bat wings folded behind the shoulders and a tail.
+ * Banguela skin, rig and clips (GRI-59): a small dragon that is always flying and spits fireballs. Keeps
+ * the colors of banguela.png: blue-black scales with teal markings, black membrane wings and amber eyes.
  *
- * The humanoid rig gets broad shoulders, a low head pushed forward and wing and tail bones
- * (`wingedRig`). Medium weight: a planted, rolling gait with the wings and tail following the stride.
+ * Rig: `DRAGON_RIG`. The shadow stays on the feet pivot every creature shares, and the whole body hovers
+ * above it (`BANGUELA_HOVER`, checked on every frame by the exporter): idle is hovering, walking is flying
+ * forward, and both attacks and the channel happen in the air. Each wing beat lifts the body a little and
+ * shrinks its shadow.
  *
- * With its atlas Banguela plays the two standard attacks (a fireball hurled from the hand and a burst
- * of fire breath). Both land at the moment his legacy attack lands (`LPC_SPELLCASTER_TIMING_REFERENCE`:
- * the spellcast row of the LPC sheet), and the channel keeps the loop of its shooting row.
+ * Both attacks are a fireball spat from the mouth (a quick spit and a heavier one after a wing beat), and
+ * both land at the moment his legacy attack lands (`LPC_SPELLCASTER_TIMING_REFERENCE`: the spellcast row
+ * of the LPC sheet); the channel keeps the loop of its shooting row.
  */
-import { proportionedHumanoidRig, wingedRig } from "../rig/humanoid.ts"
-import { DEFAULT_WALK_STYLE, frontArms, layerPoses, loopPulse, plantFeet, restArms, sideArms, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
+import type { FlyingLocomotion } from "../../../scripts/creature-rig/airborne.ts"
 import type { BonePoseMap, ClipDef, PartDef, Pose, PoseLibrary, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
+import { DRAGON_RIG } from "../rig/dragon.ts"
+import { layerPoses, loopPulse } from "../rig/poses.ts"
 
-const BODY = proportionedHumanoidRig("humanoid-banguela", {
-    shoulder: 1.5,
-    hip: 0.5,
-    headDrop: 1,
-    headForward: -1.5,
-})
+export const BANGUELA_RIG = DRAGON_RIG
 
-export const BANGUELA_RIG = wingedRig(BODY, {
-    front: { wingL: { x: 26, y: 31 }, wingR: { x: 38, y: 31 }, tail: { x: 32, y: 44 } },
-    back: { wingL: { x: 26, y: 31 }, wingR: { x: 38, y: 31 }, tail: { x: 32, y: 44 } },
-    side: { wingL: { x: 35.5, y: 31 }, wingR: { x: 37, y: 30.5 }, tail: { x: 36, y: 45 } },
-})
+/** Always in the air: his lowest body pixel stays this many pixels above the feet line. */
+export const BANGUELA_HOVER: FlyingLocomotion = { kind: "flying", minClearance: 5 }
 
+const TAU = Math.PI * 2
 const VIEW_PREFIX: Record<RigView, string> = { front: "f", back: "b", side: "s" }
 
-function commonParts(view: RigView): PartDef[] {
+function viewParts(view: RigView): PartDef[] {
     const p = VIEW_PREFIX[view]
-    return [
+    const body = (id: string, bone: string): PartDef => ({ id: `${p}-${id}`, bone, view, layer: "body" })
+    const fx = (id: string, bone: string, effect: string): PartDef => ({ id: `${p}-${id}`, bone, view, layer: "fx", effect })
+    const parts: PartDef[] = [
         { id: `${p}-shadow`, bone: "shadow", view, layer: "shadow" },
-        { id: `${p}-embers`, bone: "fxAura", view, layer: "fx", effect: "aura" },
-        { id: `${p}-fireball`, bone: "handL", view, layer: "fx", effect: "orb" },
-        { id: `${p}-burst`, bone: "handL", view, layer: "fx", effect: "burst" },
-        { id: `${p}-breath`, bone: "head", view, layer: "fx", effect: "breath" },
-        { id: `${p}-wing-l`, bone: "wingL", view, layer: "body" },
-        { id: `${p}-wing-r`, bone: "wingR", view, layer: "body" },
-        { id: `${p}-foot-l`, bone: "footL", view, layer: "body" },
-        { id: `${p}-foot-r`, bone: "footR", view, layer: "body" },
-        { id: `${p}-shin-l`, bone: "shinL", view, layer: "body" },
-        { id: `${p}-shin-r`, bone: "shinR", view, layer: "body" },
-        { id: `${p}-thigh-l`, bone: "thighL", view, layer: "body" },
-        { id: `${p}-thigh-r`, bone: "thighR", view, layer: "body" },
-        { id: `${p}-pelvis`, bone: "pelvis", view, layer: "body" },
-        { id: `${p}-torso`, bone: "torso", view, layer: "body" },
-        { id: `${p}-head`, bone: "head", view, layer: "body" },
-        { id: `${p}-upperarm-l`, bone: "upperArmL", view, layer: "body" },
-        { id: `${p}-forearm-l`, bone: "lowerArmL", view, layer: "body" },
-        { id: `${p}-hand-l`, bone: "handL", view, layer: "body" },
-        { id: `${p}-upperarm-r`, bone: "upperArmR", view, layer: "body" },
-        { id: `${p}-forearm-r`, bone: "lowerArmR", view, layer: "body" },
-        { id: `${p}-hand-r`, bone: "handR", view, layer: "body" },
+        fx("embers", "fxAura", "aura"),
+        fx("glow", "fxMouth", "glow"),
+        fx("fireball", "fxMouth", "orb"),
+        fx("burst", "fxMouth", "burst"),
+        body("wing-l", "wingL"),
+        body("wingtip-l", "wingTipL"),
+        body("wing-r", "wingR"),
+        body("wingtip-r", "wingTipR"),
+        body("tail-1", "tail1"),
+        body("tail-2", "tail2"),
+        body("tail-3", "tail3"),
+        body("leg-l", "legL"),
+        body("foot-l", "footL"),
+        body("leg-r", "legR"),
+        body("foot-r", "footR"),
+        body("body", "body"),
+        body("neck", "neck"),
+        body("head", "head"),
     ]
+    // Seen from behind, the forelegs and the jaw are hidden by the body and the head.
+    if (view !== "back") parts.push(body("jaw", "jaw"), body("arm-l", "armL"), body("claw-l", "clawL"), body("arm-r", "armR"), body("claw-r", "clawR"))
+    return parts
 }
 
-/** The tail shows from behind and in profile; from the front it is hidden by the body. */
-const parts: PartDef[] = [
-    ...commonParts("front"),
-    ...commonParts("back"),
-    { id: "b-tail", bone: "tail", view: "back", layer: "body" },
-    ...commonParts("side"),
-    { id: "s-tail", bone: "tail", view: "side", layer: "body" },
-]
-
-const legs = (p: string) => [`${p}-foot-l`, `${p}-foot-r`, `${p}-shin-l`, `${p}-shin-r`, `${p}-thigh-l`, `${p}-thigh-r`]
-const armL = (p: string) => [`${p}-upperarm-l`, `${p}-forearm-l`, `${p}-hand-l`]
-const armR = (p: string) => [`${p}-upperarm-r`, `${p}-forearm-r`, `${p}-hand-r`]
+const parts: PartDef[] = [...viewParts("front"), ...viewParts("back"), ...viewParts("side")]
 
 // --- Poses -------------------------------------------------------------------------------------
+//
+// Screen space, y down, positive rotation clockwise. In `front`/`back` the `L` wing rises with a positive
+// angle (the `R` wing mirrors it); in `side` (facing left) a negative angle raises the wings and a negative
+// body rotation tips the nose down. The jaw opens with a positive offset in `front` and a negative angle in
+// `side`.
 
-function frontBack(map: BonePoseMap): { front: BonePoseMap; back: BonePoseMap } {
-    return { front: map, back: map }
+interface Beat {
+    /** Wing angle at the top and bottom of the beat (degrees around the shoulder). */
+    wing: number
+    /** Extra bend of the wing tips, a little behind the wing. */
+    tip: number
+    /** Pixels the body sinks on the upstroke and rises on the downstroke. */
+    bob: number
 }
 
-/** Wings opened by `spread` degrees: outward in front and back, lifted over the back in profile. */
-function wings(spread: number, far = spread): Pose {
+/** One moment (`phase` in [0, 1), 0 = wings up) of a wing beat: wings, body height, shadow, tail and legs. */
+function beat(phase: number, { wing, tip, bob }: Beat): Pose {
+    const up = Math.cos(TAU * phase)
+    const tipUp = Math.cos(TAU * phase - 0.9)
+    const sway = Math.sin(TAU * phase)
+    const frontBack: BonePoseMap = {
+        wingL: { rot: wing * up },
+        wingTipL: { rot: tip * tipUp },
+        wingR: { rot: -wing * up },
+        wingTipR: { rot: -tip * tipUp },
+        tail1: { rot: 3 * sway },
+        tail2: { rot: 5 * sway },
+    }
     return {
+        // Higher body, smaller shadow.
+        bones: { hover: { y: bob * up }, shadow: { sx: 1 + 0.06 * up, sy: 1 + 0.06 * up } },
         views: {
-            ...frontBack({ wingL: { rot: spread }, wingR: { rot: -spread } }),
-            side: { wingL: { rot: -spread }, wingR: { rot: -far } },
+            front: frontBack,
+            back: frontBack,
+            side: {
+                wingL: { rot: -wing * up },
+                wingTipL: { rot: -tip * tipUp },
+                wingR: { rot: -0.9 * wing * up },
+                wingTipR: { rot: -tip * tipUp },
+                tail1: { rot: 4 * sway },
+                tail2: { rot: 6 * sway },
+                tail3: { rot: 8 * sway },
+                legL: { rot: 4 * sway },
+                legR: { rot: 4 * sway },
+            },
         },
     }
 }
 
-/** Stance shared by every pose: a slight forward hunch of a heavy-headed beast. */
-const posture: Pose = {
+const HOVER: Beat = { wing: 24, tip: 12, bob: 1 }
+const FLIGHT: Beat = { wing: 32, tip: 16, bob: 1.2 }
+const POWER: Beat = { wing: 36, tip: 18, bob: 1.4 }
+
+function idle(phase: number): Pose {
+    return beat(phase, HOVER)
+}
+
+/** Flying forward: stronger beats, nose down in profile, legs and tail streaming behind. */
+const forward: Pose = {
     views: {
-        side: { torso: { rot: -3 }, head: { rot: -2 } },
+        front: { head: { y: 0.4 }, legL: { rot: 6 }, legR: { rot: -6 } },
+        back: { head: { y: -0.4 } },
+        side: { body: { rot: -9 }, head: { rot: 7 }, legL: { rot: -24 }, legR: { rot: -20 }, tail1: { rot: 4 } },
     },
 }
 
-function banguela(...layers: Pose[]): Pose {
-    return layerPoses(posture, { views: restArms }, ...layers)
+/** Walk frames: the LPC walk loop is flown instead. */
+const FLIGHT_FRAMES = 9
+
+function flight(index: number): Pose {
+    return layerPoses(beat(index / FLIGHT_FRAMES, FLIGHT), forward)
 }
 
-function idle(breath: number): Pose {
-    return banguela(wings(2 * breath), {
-        bones: { torso: { y: breath } },
-        views: { side: { tail: { rot: 3 * breath } }, back: { tail: { rot: 2 * breath } } },
-    })
+/** Head and fire of a spit; `fire` is how far the fireball has left the mouth (pixels). */
+function spit(options: { head: number; neck: number; lift: number; jaw: number; fire: number; size: number }): Pose {
+    const { head, neck, lift, jaw, fire, size } = options
+    return {
+        views: {
+            // Toward the camera the fireball only drops a little below the chin, so it reads as leaving the mouth.
+            front: { head: { y: lift }, jaw: { y: jaw / 12 }, fxMouth: { y: 0.5 * fire, sx: size, sy: size } },
+            back: { head: { y: lift }, fxMouth: { y: -fire, sx: size, sy: size } },
+            // The muzzle already reaches toward the frame edge in profile: the fire travels less there.
+            side: { neck: { x: neck }, head: { rot: head }, jaw: { rot: -jaw }, fxMouth: { x: -0.6 * fire, sx: size, sy: size } },
+        },
+    }
 }
 
-/** Planted, rolling gait: medium stride, firm bounce, short arm swing. */
-export const BANGUELA_WALK_STYLE: WalkStyle = {
-    ...DEFAULT_WALK_STYLE,
-    stride: 20,
-    knee: 18,
-    bob: 1.1,
-    lean: -2,
-    armSwing: 12,
-    frontArmSwing: 4,
-    pelvisSway: 3,
-    lift: 1.2,
-    glow: 0,
-}
-
-/**
- * One phase of the walk: the wings flex and the tail swings with the stride. The soles stay flat: his
- * long clawed feet would otherwise dip a toe below the ground line as the legs swing.
- */
-function walk(index: number): Pose {
-    const swing = Math.sin((Math.PI * 2 * index) / WALK_FRAMES)
-    return plantFeet(layerPoses(posture, walkPose(index, WALK_FRAMES, BANGUELA_WALK_STYLE), wings(3 * swing, -3 * swing), {
-        views: { side: { tail: { rot: 5 * swing } }, back: { tail: { rot: 4 * swing } } },
-    }))
-}
-
-/** Channel loop poses (fire gathered over the raised hands, wings wide, embers circling). */
+/** Channel loop poses: wings held wide, fire glowing in the mouth, embers circling him. */
 const CHANNEL_POSES = 5
 
 function channel(index: number): Pose {
     const pulse = loopPulse(index, CHANNEL_POSES)
-    return banguela(wings(16 + 4 * pulse, 12 + 4 * pulse), {
-        bones: {
-            torso: { y: -0.6 * pulse },
-            fxAura: { rot: (360 / CHANNEL_POSES) * index, sx: 0.9 + 0.1 * pulse, sy: 0.9 + 0.1 * pulse },
-            shadow: { sx: 1.1, sy: 1.1 },
-        },
-        views: {
-            front: { ...frontArms(110 + 8 * pulse, 30), head: { y: -0.6 } },
-            back: { ...frontArms(110 + 8 * pulse, 30), head: { y: -0.6 } },
-            side: { ...sideArms(100 + 8 * pulse, 92 + 8 * pulse, 20, 14), torso: { rot: 4 }, head: { rot: 6 } },
-        },
-        effects: { aura: 0.45 + 0.55 * pulse, orb: 0.35 + 0.35 * pulse },
-    })
+    return layerPoses(
+        beat(0.12 + 0.12 * pulse, { wing: 30, tip: 10, bob: 1 }),
+        spit({ head: 10, neck: 0.8, lift: -0.8, jaw: 10, fire: 0, size: 0.45 + 0.15 * pulse }),
+        {
+            bones: { fxAura: { rot: (360 / CHANNEL_POSES) * index, sx: 0.92 + 0.08 * pulse, sy: 0.92 + 0.08 * pulse } },
+            effects: { aura: 0.45 + 0.55 * pulse, glow: 0.6 + 0.4 * pulse, orb: 0.5 + 0.3 * pulse },
+        }
+    )
 }
 
 const poses: Record<string, Pose> = {
-    idle_0: idle(0),
-    idle_1: idle(1),
+    // Quick spit: he draws the head back, fire swells in the mouth, then he snaps forward and spits it.
+    atk1_draw: layerPoses(beat(0, HOVER), spit({ head: 10, neck: 1.4, lift: -0.8, jaw: 0, fire: 0, size: 0.4 }), { effects: { glow: 0.4 } }),
+    atk1_charge: layerPoses(beat(0.25, HOVER), spit({ head: 15, neck: 2, lift: -1.2, jaw: 10, fire: 0, size: 0.55 }), { effects: { glow: 0.8, orb: 0.5 } }),
+    atk1_aim: layerPoses(beat(0.5, HOVER), spit({ head: 8, neck: 1.6, lift: -1, jaw: 14, fire: 0, size: 0.75 }), { effects: { glow: 1, orb: 0.8 } }),
+    atk1_spit: layerPoses(beat(0.6, HOVER), spit({ head: -8, neck: -2, lift: 1, jaw: 22, fire: 4, size: 1.1 }), { effects: { glow: 1, orb: 1, burst: 0.6 } }),
+    atk1_recoil: layerPoses(beat(0.75, HOVER), spit({ head: -3, neck: -0.6, lift: 0.4, jaw: 8, fire: 6, size: 1.1 }), { effects: { glow: 0.3, orb: 0.6, burst: 0.3 } }),
 
-    // First strike (from the resting stance, `idle_0`): fire gathers in the near hand, he rears back
-    // and hurls the fireball forward.
-    atk1_gather: banguela(wings(5), {
-        views: {
-            ...frontBack({ upperArmL: { rot: 56 }, lowerArmL: { rot: 44 }, torso: { y: -0.5 } }),
-            side: { torso: { rot: 4 }, upperArmL: { rot: -34 }, lowerArmL: { rot: -36 } },
-        },
-        effects: { orb: 0.45 },
+    // Heavy spit: a wing beat lifts him, he swells his chest and rears up, then dives the head and spits
+    // a bigger fireball.
+    atk2_rise: layerPoses(beat(0.5, POWER), spit({ head: 6, neck: 1, lift: -0.6, jaw: 0, fire: 0, size: 0.4 }), {
+        bones: { hover: { y: -1 }, chest: { sx: 1.04, sy: 1.04 } },
+        effects: { glow: 0.3 },
     }),
-    atk1_rear: banguela(wings(10, 8), {
-        bones: { pelvis: { y: 0.3 } },
-        views: {
-            ...frontBack({ upperArmL: { rot: 116 }, lowerArmL: { rot: 40 }, torso: { y: -1 }, head: { rot: 4 } }),
-            side: { pelvis: { x: 1 }, torso: { rot: 9 }, head: { rot: 6 }, thighL: { rot: 4 }, thighR: { rot: -6 }, upperArmL: { rot: -58 }, lowerArmL: { rot: -28 } },
-        },
-        effects: { orb: 0.75 },
+    atk2_puff: layerPoses(beat(0, POWER), spit({ head: 18, neck: 2.2, lift: -1.6, jaw: 12, fire: 0, size: 0.7 }), {
+        bones: { chest: { sx: 1.08, sy: 1.08 } },
+        effects: { glow: 1, orb: 0.6 },
     }),
-    atk1_swing: banguela(wings(6), {
-        bones: { pelvis: { y: 0.4 } },
-        views: {
-            ...frontBack({ upperArmL: { rot: 150 }, lowerArmL: { rot: 16 }, torso: { y: -0.6 } }),
-            side: { torso: { rot: -4 }, thighL: { rot: 10 }, thighR: { rot: -8 }, upperArmL: { rot: 30 }, lowerArmL: { rot: -6 } },
-        },
-        effects: { orb: 0.9 },
+    atk2_dive: layerPoses(beat(0.25, POWER), spit({ head: -2, neck: 0.6, lift: -0.4, jaw: 16, fire: 0, size: 1.05 }), {
+        views: { side: { body: { rot: -6 } } },
+        effects: { glow: 1, orb: 0.9 },
     }),
-    atk1_snap: banguela(wings(2), {
-        bones: { pelvis: { y: 0.5 } },
-        views: {
-            front: { upperArmL: { rot: -12 }, lowerArmL: { rot: -36 }, torso: { y: 0.8 } },
-            back: { upperArmL: { rot: 156 }, lowerArmL: { rot: 10 }, torso: { y: -0.4 } },
-            side: { pelvis: { x: -1 }, torso: { rot: -9 }, thighL: { rot: 15 }, thighR: { rot: -12 }, upperArmL: { rot: 74 }, lowerArmL: { rot: 6 } },
-        },
-        effects: { orb: 1 },
+    atk2_blast: layerPoses(beat(0.5, POWER), spit({ head: -12, neck: -2.6, lift: 1.2, jaw: 26, fire: 4.6, size: 1.35 }), {
+        views: { side: { body: { rot: -8 } } },
+        effects: { glow: 1, orb: 1, burst: 0.75 },
     }),
-    atk1_release: banguela(wings(-2), {
-        bones: { pelvis: { y: 0.6 } },
-        views: {
-            front: { upperArmL: { rot: -26 }, lowerArmL: { rot: -46 }, torso: { y: 1.2 } },
-            back: { upperArmL: { rot: 166 }, lowerArmL: { rot: 6 }, torso: { y: -0.6 } },
-            side: { pelvis: { x: -1.6 }, torso: { rot: -12 }, head: { rot: -4 }, thighL: { rot: 18 }, shinL: { rot: -4 }, thighR: { rot: -14 }, upperArmL: { rot: 90 }, lowerArmL: { rot: 4 } },
-        },
-        effects: { orb: 1, burst: 1 },
-    }),
-    atk1_follow: banguela({
-        bones: { pelvis: { y: 0.4 } },
-        views: {
-            front: { upperArmL: { rot: -14 }, lowerArmL: { rot: -30 }, torso: { y: 0.6 } },
-            back: { upperArmL: { rot: 130 }, lowerArmL: { rot: 12 } },
-            side: { pelvis: { x: -1 }, torso: { rot: -8 }, thighL: { rot: 12 }, thighR: { rot: -10 }, upperArmL: { rot: 62 }, lowerArmL: { rot: 10 } },
-        },
-        effects: { burst: 0.4 },
-    }),
-
-    // Second strike (from the resting stance): he draws breath with the wings rising, then lunges and
-    // breathes fire.
-    atk2_inhale: banguela(wings(12, 10), {
-        views: {
-            ...frontBack({ torso: { y: -1 }, head: { y: -1 }, ...frontArms(18, 10) }),
-            side: { pelvis: { x: 0.8 }, torso: { rot: 7 }, head: { rot: 12 }, upperArmL: { rot: -10 }, upperArmR: { rot: -14 } },
-        },
-    }),
-    atk2_hold: banguela(wings(20, 16), {
-        views: {
-            front: { torso: { y: -1.4 }, head: { y: -1.4, sx: 1.04, sy: 1.04 }, ...frontArms(24, 14) },
-            back: { torso: { y: -1.4 }, head: { y: -1.2 }, ...frontArms(24, 14) },
-            side: { pelvis: { x: 1 }, torso: { rot: 9 }, head: { rot: 16 }, upperArmL: { rot: -14 }, upperArmR: { rot: -18 } },
-        },
-        effects: { breath: 0.3 },
-    }),
-    atk2_lunge: banguela(wings(12, 10), {
-        bones: { pelvis: { y: 0.4 } },
-        views: {
-            front: { torso: { y: 0.6 }, head: { y: 0.8 } },
-            back: { torso: { y: -0.4 }, head: { y: -0.6 } },
-            side: { pelvis: { x: -1 }, torso: { rot: -7 }, head: { rot: -6 }, thighL: { rot: 12 }, thighR: { rot: -10 }, upperArmL: { rot: 20 } },
-        },
-        effects: { breath: 0.55 },
-    }),
-    atk2_breath: banguela(wings(8, 6), {
-        bones: { pelvis: { y: 0.6 } },
-        views: {
-            front: { torso: { y: 1.4 }, head: { y: 2, sx: 1.06, sy: 1.06 } },
-            back: { torso: { y: -0.6 }, head: { y: -1.4, sx: 0.96, sy: 0.96 } },
-            side: { pelvis: { x: -2 }, torso: { rot: -14 }, head: { rot: -12 }, thighL: { rot: 19 }, shinL: { rot: -4 }, thighR: { rot: -15 }, upperArmL: { rot: 30 }, upperArmR: { rot: 22 } },
-        },
-        effects: { breath: 1 },
-    }),
-    atk2_follow: banguela(wings(4), {
-        bones: { pelvis: { y: 0.4 } },
-        views: {
-            front: { torso: { y: 0.8 }, head: { y: 1 } },
-            back: { torso: { y: -0.3 }, head: { y: -0.6 } },
-            side: { pelvis: { x: -1 }, torso: { rot: -8 }, head: { rot: -6 }, thighL: { rot: 12 }, thighR: { rot: -10 }, upperArmL: { rot: 16 } },
-        },
-        effects: { breath: 0.4 },
+    atk2_after: layerPoses(beat(0.7, POWER), spit({ head: -5, neck: -1, lift: 0.6, jaw: 10, fire: 6.6, size: 1.3 }), {
+        views: { side: { body: { rot: -4 } } },
+        effects: { glow: 0.3, orb: 0.6, burst: 0.35 },
     }),
 }
 
-// Attacks lunge with wide stances: the soles stay flat on the ground.
-for (const name of Object.keys(poses)) if (name.startsWith("atk")) poses[name] = plantFeet(poses[name])
-for (let index = 0; index < WALK_FRAMES; index++) poses[`walk_${index}`] = walk(index)
+const IDLE_POSES = 4
+for (let index = 0; index < IDLE_POSES; index++) poses[`idle_${index}`] = idle(index / IDLE_POSES)
+for (let index = 0; index < FLIGHT_FRAMES; index++) poses[`fly_${index}`] = flight(index)
 for (let index = 0; index < CHANNEL_POSES; index++) poses[`cast_${index}`] = channel(index)
 
 export const BANGUELA_POSES: PoseLibrary = poses
@@ -267,27 +207,23 @@ export const BANGUELA_CLIPS: readonly ClipDef[] = [
     {
         action: "idle",
         frameRate: 6,
-        frames: [
-            { pose: "idle_0", hold: 2 },
-            { pose: "idle_1", hold: 2 },
-        ],
+        frames: Array.from({ length: IDLE_POSES }, (_, index) => ({ pose: `idle_${index}` })),
     },
     {
         action: "walking",
         frameRate: 10,
-        frames: Array.from({ length: WALK_FRAMES }, (_, index) => ({ pose: `walk_${index}` })),
+        frames: Array.from({ length: FLIGHT_FRAMES }, (_, index) => ({ pose: `fly_${index}` })),
     },
     {
         action: "attacking1",
         frameRate: 18,
         frames: [
             { pose: "idle_0" },
-            { pose: "atk1_gather", hold: 3 },
-            { pose: "atk1_rear", hold: 4 },
-            { pose: "atk1_swing", hold: 4 },
-            { pose: "atk1_snap", hold: 3 },
-            { pose: "atk1_release", impact: true },
-            { pose: "atk1_follow", hold: 2 },
+            { pose: "atk1_draw", hold: 4 },
+            { pose: "atk1_charge", hold: 5 },
+            { pose: "atk1_aim", hold: 5 },
+            { pose: "atk1_spit", impact: true },
+            { pose: "atk1_recoil", hold: 2 },
         ],
     },
     {
@@ -295,11 +231,11 @@ export const BANGUELA_CLIPS: readonly ClipDef[] = [
         frameRate: 18,
         frames: [
             { pose: "idle_0" },
-            { pose: "atk2_inhale", hold: 4 },
-            { pose: "atk2_hold", hold: 4 },
-            { pose: "atk2_lunge", hold: 6 },
-            { pose: "atk2_breath", impact: true },
-            { pose: "atk2_follow", hold: 2 },
+            { pose: "atk2_rise", hold: 5 },
+            { pose: "atk2_puff", hold: 5 },
+            { pose: "atk2_dive", hold: 4 },
+            { pose: "atk2_blast", impact: true },
+            { pose: "atk2_after", hold: 2 },
         ],
     },
     {
@@ -310,35 +246,41 @@ export const BANGUELA_CLIPS: readonly ClipDef[] = [
     },
 ]
 
+const tail = (p: string) => [`${p}-tail-3`, `${p}-tail-2`, `${p}-tail-1`]
+const legs = (p: string) => [`${p}-leg-l`, `${p}-foot-l`, `${p}-leg-r`, `${p}-foot-r`]
+const arms = (p: string) => [`${p}-arm-l`, `${p}-claw-l`, `${p}-arm-r`, `${p}-claw-r`]
+const fire = (p: string) => [`${p}-glow`, `${p}-fireball`, `${p}-burst`]
+
 export const BANGUELA_SKIN: SkinDef = {
     name: "banguela",
     sources: ["parts/defs.svg", "parts/fx.svg", "parts/front.svg", "parts/back.svg", "parts/side.svg"],
     parts,
     drawOrder: {
-        // Wings behind the shoulders; fire and the circling embers in front of everything.
-        front: ["f-shadow", "f-wing-l", "f-wing-r", ...legs("f"), "f-pelvis", "f-torso", "f-head", ...armL("f"), ...armR("f"), "f-fireball", "f-burst", "f-breath", "f-embers"],
-        // Facing away: the fire is ahead of him, so behind him on screen; the wings cover his back.
-        back: ["b-shadow", "b-breath", "b-fireball", "b-burst", ...legs("b"), "b-pelvis", "b-torso", "b-tail", ...armL("b"), ...armR("b"), "b-wing-l", "b-wing-r", "b-head", "b-embers"],
-        // Far wing, arm and leg behind the body; the tail trails behind the near leg.
+        // Tail and wings behind the body; the fire leaves the mouth toward the camera.
+        front: ["f-shadow", ...tail("f"), "f-wingtip-l", "f-wing-l", "f-wingtip-r", "f-wing-r", ...legs("f"), "f-body", ...arms("f"), "f-neck", "f-head", "f-jaw", ...fire("f"), "f-embers"],
+        // Facing away: the fire is beyond the head; the tail and the wings cover the body.
+        back: ["b-shadow", ...fire("b"), ...legs("b"), "b-neck", "b-head", "b-body", ...tail("b"), "b-wingtip-l", "b-wing-l", "b-wingtip-r", "b-wing-r", "b-embers"],
+        // Far wing, foreleg and leg behind the body; the near wing over it.
         side: [
             "s-shadow",
+            "s-wingtip-r",
             "s-wing-r",
-            ...armR("s"),
+            "s-arm-r",
+            "s-claw-r",
+            "s-leg-r",
             "s-foot-r",
-            "s-shin-r",
-            "s-thigh-r",
-            "s-tail",
-            "s-wing-l",
+            ...tail("s"),
+            "s-leg-l",
             "s-foot-l",
-            "s-shin-l",
-            "s-thigh-l",
-            "s-pelvis",
-            "s-torso",
+            "s-body",
+            "s-neck",
             "s-head",
-            ...armL("s"),
-            "s-fireball",
-            "s-burst",
-            "s-breath",
+            "s-jaw",
+            "s-arm-l",
+            "s-claw-l",
+            "s-wing-l",
+            "s-wingtip-l",
+            ...fire("s"),
             "s-embers",
         ],
     },
@@ -352,12 +294,11 @@ export const BANGUELA_SKIN: SkinDef = {
         wing: "#151b1d",
         wingDark: "#080a0a",
         eye: "#ffbf17",
-        fang: "#8a8f96",
+        fang: "#e5e7eb",
         fire: "#f97316",
     },
     clips: BANGUELA_CLIPS,
-    // The default crop ends at the chest between the folded wings and the arms, both of which paint its
-    // bottom corners (the round avatar would cut them): this crop frames horns, head and chest with the
-    // wing tips and claws just inside the transparent corners.
-    portrait: { crop: { x: 15, y: 12, size: 34 } },
+    // Wings at the bottom of the beat, away from the head, and a crop that frames horns, face and chest
+    // with the wing tips outside the corners of the round avatar.
+    portrait: { pose: "idle_2", crop: { x: 16, y: 13, size: 32 } },
 }

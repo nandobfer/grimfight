@@ -10,6 +10,7 @@ import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_FRAME_SIZE, impactFraction 
 import { packingProblems } from "../../scripts/fire-atlas/pack"
 import { CREATURE_RIGS, type CreatureRigEntry } from "../../scripts/creature-rig/creatures"
 import { legacyPage } from "../../scripts/creature-rig/reference"
+import { airborneProblems, GROUND_TOLERANCE, groundProblems, lowestOpaqueRow } from "../../scripts/creature-rig/airborne"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
 
@@ -20,7 +21,6 @@ const root = process.cwd()
 const publicFile = (path: string) => join(root, "public/assets", path)
 const actions = SVG_SPRITESHEET_ANIMATIONS.map((animation) => animation.key)
 const directions = ["up", "left", "down", "right"]
-const OPAQUE = 128
 
 type CommittedAtlas = JsonAtlasData & {
     clips: NonNullable<JsonAtlasData["clips"]>
@@ -43,15 +43,20 @@ async function decodePng(entry: CreatureRigEntry) {
     return { data: new Uint8Array(data.buffer, data.byteOffset, data.byteLength), width: info.width, height: info.height, channels: info.channels }
 }
 
-function lowestOpaqueRow(png: Awaited<ReturnType<typeof decodePng>>, frame: CommittedAtlas["frames"][string]): number {
-    let lowest = -1
+/** A committed frame put back at its place in the full 64x64 source frame, as the game draws it. */
+function sourceFrame(png: Awaited<ReturnType<typeof decodePng>>, frame: CommittedAtlas["frames"][string]): Uint8Array {
+    const size = SVG_SPRITESHEET_FRAME_SIZE
+    const pixels = new Uint8Array(size * size * 4)
+    const trim = frame.spriteSourceSize!
     for (let y = 0; y < frame.frame.h; y++) {
         for (let x = 0; x < frame.frame.w; x++) {
-            if (png.data[((frame.frame.y + y) * png.width + frame.frame.x + x) * 4 + 3] >= OPAQUE) lowest = y
+            const from = ((frame.frame.y + y) * png.width + frame.frame.x + x) * 4
+            pixels.set(png.data.subarray(from, from + 4), ((trim.y + y) * size + trim.x + x) * 4)
         }
     }
-    return frame.spriteSourceSize!.y + lowest
+    return pixels
 }
+
 
 const inventory = JSON.parse(readFileSync(join(root, "docs/evidence/gri-36/inventory.json"), "utf8")) as {
     creatures: { creature: string; before: { rgbaBytes: number; layout: string; visual: string }; after: { rgbaBytes: number } }[]
@@ -143,22 +148,33 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         }
     })
 
-    it("stands on the ground in its idle and channel frames (no origin jumps)", async () => {
+    // Walking creatures stand on their feet line; a flying one (`entry.locomotion`) keeps its shadow on
+    // the feet pivot and its body above it. Same measures as the exporter (`airborne.ts`).
+    it.runIf(!entry.locomotion)("stands on the ground in its idle and channel frames (no origin jumps)", async () => {
         const png = await decodePng(entry)
         const groundRows = new Set<number>()
         for (const [name, frames] of Object.entries(atlas.animations)) {
             if (!name.startsWith("idle") && !name.startsWith("casting")) continue
-            for (const frameName of new Set(frames)) groundRows.add(lowestOpaqueRow(png, atlas.frames[frameName]))
+            for (const frameName of new Set(frames)) groundRows.add(lowestOpaqueRow(sourceFrame(png, atlas.frames[frameName]), SVG_SPRITESHEET_FRAME_SIZE)!)
         }
         expect(groundRows.size).toBe(1)
         const [groundRow] = groundRows
-        expect(Math.abs(groundRow - atlas.meta.feet.y)).toBeLessThanOrEqual(1)
+        expect(Math.abs(groundRow - atlas.meta.feet.y)).toBeLessThanOrEqual(GROUND_TOLERANCE)
     })
 
-    it("never drops the body below the ground line in any frame", async () => {
+    it.runIf(!entry.locomotion)("never drops the body below the ground line in any frame", async () => {
         const png = await decodePng(entry)
         for (const [name, frame] of Object.entries(atlas.frames)) {
-            expect(lowestOpaqueRow(png, frame), name).toBeLessThanOrEqual(atlas.meta.feet.y + 1)
+            expect(groundProblems(name, sourceFrame(png, frame), SVG_SPRITESHEET_FRAME_SIZE, atlas.meta.feet), name).toEqual([])
+        }
+    })
+
+    it.runIf(Boolean(entry.locomotion))("flies in every frame: body above the feet line, shadow on the feet pivot", async () => {
+        const png = await decodePng(entry)
+        for (const [name, frame] of Object.entries(atlas.frames)) {
+            // The right direction is the mirror of the left one: its feet pivot is on the mirrored column.
+            const feet = name.includes("_right_") ? { x: SVG_SPRITESHEET_FRAME_SIZE - atlas.meta.feet.x, y: atlas.meta.feet.y } : atlas.meta.feet
+            expect(airborneProblems(name, sourceFrame(png, frame), SVG_SPRITESHEET_FRAME_SIZE, feet, entry.locomotion!), name).toEqual([])
         }
     })
 

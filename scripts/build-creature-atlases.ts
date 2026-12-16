@@ -28,7 +28,8 @@ import { borderContact, flipHorizontal, parseHexColor } from "./creature-rig/out
 import { colors } from "../src/style/colors.ts"
 import { decodePortrait, decodeRgba, encodePortraitWebp, PORTRAIT_SIZE, renderRigPortrait, type RenderedPortrait } from "./creature-rig/portrait.ts"
 import { legacyPage } from "./creature-rig/reference.ts"
-import { rootContact, viewForDirection } from "./creature-rig/skeleton.ts"
+import { locomotionProblems } from "./creature-rig/airborne.ts"
+import { mirrorPoint, rootContact, viewForDirection } from "./creature-rig/skeleton.ts"
 import type { RigDirection } from "./creature-rig/types.ts"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
@@ -76,6 +77,7 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
 
     const defs = loadDefs(entry)
     const rendered: RenderedFrame[] = []
+    const groundIssues: string[] = []
     const atlasClips: AtlasClip[] = []
     const cache = new Map<string, RenderedRigFrame>()
     const boundsCache = createPartBoundsCache()
@@ -106,10 +108,15 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
                 const pixels = mirrored ? flipHorizontal(render.pixels, rig.frameSize, rig.frameSize) : render.pixels
 
                 if (borderContact(pixels, rig.frameSize, rig.frameSize)) throw new Error(`${entry.name}: ${name} touches the frame border (it would be cut)`)
+                const feet = mirrored ? mirrorPoint(entry.feet, rig.frameSize) : entry.feet
+                groundIssues.push(...locomotionProblems(name, pixels, rig.frameSize, feet, entry.locomotion))
                 rendered.push({ name, pixels })
             }
         }
     }
+
+    // Nothing is written when a frame breaks the ground rule of its locomotion (feet line or flight).
+    if (groundIssues.length) throw new Error(`${entry.name}: frames off the ground rule:\n- ${groundIssues.join("\n- ")}`)
 
     const frames: { name: string; trim: Rect; hash: string }[] = []
     const unique = new Map<string, { item: PackItem; pixels: Uint8Array }>()

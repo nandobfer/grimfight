@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-16T20:43:13.459Z",
+  "checkedAt": "2026-12-16T23:18:56.760Z",
   "browser": "chromium 159.0.8154.6",
   "atlas": {
     "hud": [
@@ -37,27 +37,27 @@
     ],
     "history": [
       {
-        "src": "assets/portraits/vania.webp",
+        "src": "assets/portraits/megumin.webp",
         "size": 40,
         "loaded": true
       },
       {
-        "src": "assets/portraits/jadis.webp",
+        "src": "assets/portraits/reno.webp",
         "size": 40,
         "loaded": true
       },
       {
-        "src": "assets/portraits/statikk.webp",
+        "src": "assets/portraits/chichi.webp",
         "size": 40,
         "loaded": true
       },
       {
-        "src": "assets/portraits/edno.webp",
+        "src": "assets/portraits/fandral.webp",
         "size": 40,
         "loaded": true
       },
       {
-        "src": "assets/portraits/maricuri.webp",
+        "src": "assets/portraits/robilton.webp",
         "size": 40,
         "loaded": true
       },
@@ -114,27 +114,27 @@
     ],
     "history": [
       {
-        "src": "assets/portraits/vania.webp",
+        "src": "assets/portraits/megumin.webp",
         "size": 40,
         "loaded": true
       },
       {
-        "src": "assets/portraits/jadis.webp",
+        "src": "assets/portraits/reno.webp",
         "size": 40,
         "loaded": true
       },
       {
-        "src": "assets/portraits/statikk.webp",
+        "src": "assets/portraits/chichi.webp",
         "size": 40,
         "loaded": true
       },
       {
-        "src": "assets/portraits/edno.webp",
+        "src": "assets/portraits/fandral.webp",
         "size": 40,
         "loaded": true
       },
       {
-        "src": "assets/portraits/maricuri.webp",
+        "src": "assets/portraits/robilton.webp",
         "size": 40,
         "loaded": true
       },
@@ -190,28 +190,21 @@
   "requested": {
     "portraits/banguela-rig.webp": 200,
     "portraits/banguela.webp": 200,
-    "portraits/chichi.webp": 200,
-    "portraits/clover.webp": 200,
-    "portraits/dracula.webp": 200,
-    "portraits/edno.webp": 200,
-    "portraits/fandral.webp": 200,
-    "portraits/freud.webp": 200,
-    "portraits/grok.webp": 200,
-    "portraits/iago-rig.webp": 200,
-    "portraits/jadis.webp": 200,
-    "portraits/laherce.webp": 200,
-    "portraits/lizwan.webp": 200,
-    "portraits/maricuri.webp": 200,
-    "portraits/megumin.webp": 200,
-    "portraits/melisandre.webp": 200,
-    "portraits/mordred.webp": 200,
-    "portraits/ragnaros.webp": 200,
+    "portraits/chichi.webp": 304,
+    "portraits/clover.webp": 304,
+    "portraits/fandral.webp": 304,
+    "portraits/grok.webp": 304,
+    "portraits/iago-rig.webp": 304,
+    "portraits/laherce.webp": 304,
+    "portraits/megumin.webp": 304,
+    "portraits/melisandre.webp": 304,
+    "portraits/mordred.webp": 304,
+    "portraits/ragnaros.webp": 304,
+    "portraits/reno.webp": 304,
+    "portraits/robilton.webp": 304,
     "portraits/rodolfo.webp": 200,
-    "portraits/rukia.webp": 200,
-    "portraits/sorita.webp": 200,
-    "portraits/statikk.webp": 200,
-    "portraits/vania.webp": 200,
-    "portraits/yue.webp": 200
+    "portraits/vania.webp": 304,
+    "portraits/yue.webp": 304
   },
   "problems": []
 }

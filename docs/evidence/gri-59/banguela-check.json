@@ -1,5 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
+  "checkedAt": "2026-12-16T22:57:09.646Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -7,11 +8,6 @@
     "browser": "chromium 159.0.8154.6",
     "viewport": "1600x1000",
     "renderer": "WebGL (SwiftShader, headless)"
-  },
-  "runs": {
-    "preview, load": "2026-12-16T20:43:40.332Z",
-    "battle": "2026-12-16T21:50:19.932Z",
-    "cost, reversal": "2026-12-16T21:10:46.747Z"
   },
   "preview": {
     "legacyRows": {
@@ -36,6 +32,10 @@
       },
       "stepped": [
         [
+          "1/6",
+          "3/18"
+        ],
+        [
           "2/6",
           "4/18"
         ],
@@ -54,10 +54,6 @@
         [
           "6/6",
           "8/18"
-        ],
-        [
-          "1/6",
-          "9/18"
         ]
       ],
       "attackSpritesOnImpact": "16/16"
@@ -77,45 +73,45 @@
       "stepped": [
         [
           "3/18",
+          "1/8",
+          "1/8",
+          "1/8",
+          "1/8"
+        ],
+        [
+          "4/18",
           "2/8",
           "2/8",
           "2/8",
           "2/8"
         ],
         [
-          "4/18",
+          "5/18",
           "3/8",
           "3/8",
           "3/8",
           "3/8"
         ],
         [
-          "5/18",
+          "6/18",
           "4/8",
           "4/8",
           "4/8",
           "4/8"
         ],
         [
-          "6/18",
+          "7/18",
           "5/8",
           "5/8",
           "5/8",
           "5/8"
         ],
         [
-          "7/18",
+          "8/18",
           "6/8",
           "6/8",
           "6/8",
           "6/8"
-        ],
-        [
-          "8/18",
-          "7/8",
-          "7/8",
-          "7/8",
-          "7/8"
         ]
       ],
       "attackSpritesOnImpact": "40/40"
@@ -130,20 +126,20 @@
         "spritesheet"
       ],
       "samples": [
-        387.4,
-        1708.6,
-        2270.8,
-        1140.6,
-        1521.2,
-        2374.9,
-        1741.5
+        2402.4,
+        2195.2,
+        2009.9,
+        3068.6,
+        1625.9,
+        1812.9,
+        1694.1
       ],
       "notReady": 0,
       "page": {
         "width": 832,
         "height": 3456
       },
-      "medianMs": 1708.6,
+      "medianMs": 2009.9,
       "rgbaBytes": 11501568
     },
     {
@@ -155,21 +151,21 @@
         "json"
       ],
       "samples": [
-        1780.9,
-        2420.1,
-        1111.5,
-        2294.2,
-        1402.4,
-        1275.9,
-        419.4
+        1395.4,
+        1300.6,
+        873.6,
+        1798.9,
+        1910.8,
+        2995.1,
+        1889.6
       ],
       "notReady": 0,
       "page": {
-        "width": 1212,
+        "width": 1402,
         "height": 202
       },
-      "medianMs": 1402.4,
-      "rgbaBytes": 979296
+      "medianMs": 1798.9,
+      "rgbaBytes": 1132816
     }
   ],
   "battle": {
@@ -294,7 +290,7 @@
       },
       "banguela": {
         "textures": 1,
-        "page": "1212x202",
+        "page": "1402x202",
         "animations": 20
       }
     },
@@ -321,7 +317,7 @@
       },
       "banguela": {
         "textures": 1,
-        "page": "1212x202",
+        "page": "1402x202",
         "animations": 20
       }
     },
@@ -384,14 +380,14 @@
           "expectedMs": 1000
         },
         {
-          "variant": "attacking1",
+          "variant": "attacking2",
           "started": true,
           "configuredImpact": 16,
           "landed": {
             "ms": 833,
             "frame": 16,
             "frames": 18,
-            "key": "banguela-attacking1-up",
+            "key": "banguela-attacking2-up",
             "fireballs": [
               {
                 "owner": "banguela",
@@ -499,19 +495,19 @@
       "prepared": [
         {
           "index": 0,
-          "x": 321.70723246431237,
-          "y": 484.54797175936204,
+          "x": 429.13087262697337,
+          "y": 567.7081116079991,
           "texture": "fx-torch",
           "isNewOrb": true,
-          "delayMs": 570.2
+          "delayMs": 893.9
         },
         {
           "index": 1,
-          "x": 338.31955505851414,
-          "y": 550.5427925936992,
+          "x": 433.8362992839173,
+          "y": 540.0429738078994,
           "texture": "fx-torch",
           "isNewOrb": true,
-          "delayMs": 325.4
+          "delayMs": 499.8
         }
       ],
       "newOrbs": 2,
@@ -520,20 +516,20 @@
         {
           "orb": 1,
           "owner": "banguela",
-          "x": 338.31955505851414,
-          "y": 550.5427925936992,
+          "x": 433.8362992839173,
+          "y": 540.0429738078994,
           "target": "zombie",
           "targetIsCurrent": true,
-          "gameMs": 333.3
+          "gameMs": 500
         },
         {
           "orb": 0,
           "owner": "banguela",
-          "x": 321.70723246431237,
-          "y": 484.54797175936204,
+          "x": 429.13087262697337,
+          "y": 567.7081116079991,
           "target": "zombie",
           "targetIsCurrent": true,
-          "gameMs": 583.3
+          "gameMs": 900
         }
       ],
       "leftover": 0,
@@ -561,63 +557,60 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 1108,
-      "gameSeconds": 18.5,
+      "steps": 1171,
+      "gameSeconds": 19.5,
       "state": "idle",
       "played": {
-        "banguela-attacking2-up": 870,
-        "banguela-attacking1-up": 875,
-        "dranho-casting-up": 386,
-        "iago-walking-up": 34,
-        "megumin-attacking-up": 616,
-        "arthas-walking-up": 5,
-        "skeleton-walking-right": 184,
-        "skeleton-walking-down": 7,
-        "zombie-walking-down": 24,
-        "armored_skeleton-walking-down": 164,
-        "skeleton_archer-attacking-down": 1019,
-        "zombie-walking-left": 137,
+        "banguela-attacking1-up": 1213,
+        "dranho-casting-up": 390,
+        "iago-walking-up": 38,
+        "megumin-attacking-up": 378,
+        "arthas-walking-up": 9,
+        "skeleton-walking-right": 178,
+        "skeleton-walking-down": 14,
+        "zombie-walking-down": 44,
+        "armored_skeleton-walking-down": 172,
+        "skeleton_archer-attacking-down": 1082,
+        "zombie-walking-left": 145,
         "arthas-attacking-up": 347,
-        "zombie-attacking2-down": 120,
-        "armored_skeleton-walking-left": 26,
-        "iago-attacking2-up": 51,
-        "armored_skeleton-attacking2-left": 193,
-        "skeleton-attacking2-right": 60,
-        "iago-attacking1-left": 350,
-        "skeleton-attacking1-right": 73,
-        "zombie-attacking1-down": 228,
-        "iago-walking-left": 22,
+        "zombie-attacking1-down": 375,
+        "armored_skeleton-walking-left": 33,
+        "iago-attacking1-up": 50,
+        "skeleton-attacking2-right": 140,
+        "armored_skeleton-attacking2-left": 250,
+        "iago-attacking2-left": 204,
+        "iago-walking-left": 24,
         "zombie-attacking2-left": 120,
-        "armored_skeleton-attacking1-left": 120,
+        "banguela-attacking2-up": 677,
+        "iago-attacking1-left": 285,
         "dranho-idle-up": 1,
         "megumin-idle-up": 1,
-        "dranho-casting-right": 705,
-        "megumin-walking-up": 41,
-        "iago-attacking2-left": 153,
-        "zombie-attacking1-left": 96,
+        "armored_skeleton-attacking1-left": 60,
+        "dranho-casting-right": 764,
+        "megumin-walking-right": 47,
+        "megumin-attacking-right": 717,
+        "zombie-attacking1-left": 92,
         "zombie-idle-down": 1,
         "armored_skeleton-idle-left": 1,
         "skeleton_archer-idle-down": 3,
         "zombie-idle-left": 1,
-        "zombie-walking-right": 184,
-        "armored_skeleton-walking-right": 10,
+        "zombie-walking-right": 183,
+        "armored_skeleton-walking-right": 8,
         "skeleton_archer-walking-down": 85,
-        "zombie-attacking2-right": 120,
-        "armored_skeleton-attacking2-down": 174,
-        "megumin-attacking-right": 420,
-        "armored_skeleton-attacking1-down": 180,
-        "zombie-attacking1-right": 198,
-        "banguela-attacking2-right": 60,
-        "megumin-walking-right": 27,
-        "banguela-attacking1-right": 200,
-        "banguela-idle-right": 2,
-        "megumin-idle-right": 3,
+        "zombie-attacking1-right": 305,
+        "armored_skeleton-attacking2-down": 240,
+        "armored_skeleton-attacking1-down": 167,
+        "banguela-attacking1-right": 171,
+        "zombie-idle-right": 2,
         "armored_skeleton-idle-down": 1,
-        "zombie-idle-right": 1,
+        "banguela-idle-right": 3,
         "dranho-idle-right": 2,
-        "banguela-idle-up": 2,
+        "megumin-idle-right": 2,
+        "banguela-attacking2-right": 120,
+        "banguela-idle-up": 1,
         "banguela-walking-up": 81,
-        "dranho-walking-up": 14
+        "dranho-walking-up": 14,
+        "megumin-walking-up": 26
       },
       "bodies": {
         "banguela": [
@@ -651,14 +644,14 @@
       },
       "depthChecks": {
         "banguela": {
-          "samples": 68,
-          "gridRow": 68,
+          "samples": 75,
+          "gridRow": 75,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "dranho": {
-          "samples": 36,
-          "gridRow": 36,
+          "samples": 39,
+          "gridRow": 39,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
@@ -669,8 +662,8 @@
           "mismatches": []
         },
         "megumin": {
-          "samples": 36,
-          "gridRow": 36,
+          "samples": 39,
+          "gridRow": 39,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
@@ -687,21 +680,21 @@
           "mismatches": []
         },
         "zombie": {
-          "samples": 40,
-          "gridRow": 40,
+          "samples": 42,
+          "gridRow": 42,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 28,
-          "gridRow": 28,
+          "samples": 31,
+          "gridRow": 31,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton_archer": {
           "samples": 0,
           "gridRow": 0,
-          "notUpdatedByGame": 36,
+          "notUpdatedByGame": 39,
           "mismatches": []
         }
       }
@@ -711,27 +704,27 @@
     "banguela": {
       "atlas": {
         "condition": "state === \"fighting\" and the whole roster (banguela, banguela, banguela, banguela, banguela, banguela vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
-        "totalFrames": 18,
-        "referenceFrames": 18,
+        "totalFrames": 11,
+        "referenceFrames": 11,
         "segments": 1,
         "discardedSegments": 0,
-        "measuredFrames": 18,
-        "stepMedianMs": 9.7,
-        "stepP95Ms": 716.5,
-        "frameIntervalMedianMs": 1028.9,
-        "frameIntervalP95Ms": 2183.3
+        "measuredFrames": 11,
+        "stepMedianMs": 14.9,
+        "stepP95Ms": 699,
+        "frameIntervalMedianMs": 2137.2,
+        "frameIntervalP95Ms": 2609.5
       },
       "legacy": {
         "condition": "state === \"fighting\" and the whole roster (banguela, banguela, banguela, banguela, banguela, banguela vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
-        "totalFrames": 19,
-        "referenceFrames": 19,
+        "totalFrames": 17,
+        "referenceFrames": 17,
         "segments": 1,
         "discardedSegments": 0,
-        "measuredFrames": 19,
-        "stepMedianMs": 3.8,
-        "stepP95Ms": 492,
-        "frameIntervalMedianMs": 1051.6,
-        "frameIntervalP95Ms": 1970.9
+        "measuredFrames": 17,
+        "stepMedianMs": 11.9,
+        "stepP95Ms": 695.9,
+        "frameIntervalMedianMs": 993.5,
+        "frameIntervalP95Ms": 2712.6
       }
     }
   },
@@ -753,7 +746,7 @@
         "iago": "842x273",
         "zombie": "830x241",
         "skeleton": "1229x152",
-        "banguela": "1212x202"
+        "banguela": "1402x202"
       },
       "legacyChoice": null
     },
@@ -774,7 +767,7 @@
         "iago": "842x273",
         "zombie": "830x241",
         "skeleton": "1229x152",
-        "banguela": "1212x202"
+        "banguela": "1402x202"
       },
       "legacyChoice": null
     },
@@ -837,15 +830,15 @@
         "iago": "842x273",
         "zombie": "830x241",
         "skeleton": "1229x152",
-        "banguela": "1212x202"
+        "banguela": "1402x202"
       },
       "legacyChoice": null
     }
   },
   "problems": [
-    "[cost/reversal run] cost banguela (atlas): the longest contiguous reference segment has 18 frames, at least 60 needed (1 segments, 18 frames)",
-    "[cost/reversal run] cost banguela (legacy): the longest contiguous reference segment has 19 frames, at least 60 needed (1 segments, 19 frames)"
+    "cost banguela (atlas): the longest contiguous reference segment has 11 frames, at least 60 needed (1 segments, 11 frames)",
+    "cost banguela (legacy): the longest contiguous reference segment has 17 frames, at least 60 needed (1 segments, 17 frames)"
   ],
   "ok": false,
-  "note": "Sections from three runs of banguela-check.mjs: preview and load from the first full run, battle from GF_ONLY=battle (Flaming Orbs: each launch tied to the timer and orb that made it, checked on the game clock against that orb delay), cost and reversal from GF_ONLY=battle,cost. The only open problems are the cost samples: the headless software renderer drew about one frame per second for both visuals, below the 60-frame threshold (GRI-36 criterion 7 stays open)."
+  "note": "Full run of banguela-check.mjs on the flying dragon (plan v2). The only problems are the cost samples: the headless software renderer drew too few frames for a valid comparison (GRI-36 criterion 7 stays open). portraits-check.mjs ran in a separate container run of the same commit (the first one was killed after the atlas captures)."
 }

@@ -115,16 +115,16 @@
       },
       "after": {
         "visual": "spritesheets/characters/banguela-rig.png",
-        "page": "1212x202x4",
-        "rgbaBytes": 979296,
-        "rgbaKiB": 956.3,
-        "fileBytes": 287926,
-        "pngBytes": 237300,
+        "page": "1402x202x4",
+        "rgbaBytes": 1132816,
+        "rgbaKiB": 1106.3,
+        "fileBytes": 252203,
+        "pngBytes": 200275,
         "playedFrames": 248,
-        "namedFrames": 116,
-        "uniqueFrames": 108
+        "namedFrames": 120,
+        "uniqueFrames": 112
       },
-      "rgbaRatio": 0.085
+      "rgbaRatio": 0.098
     }
   ]
 }

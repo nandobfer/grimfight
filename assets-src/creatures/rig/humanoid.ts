@@ -177,26 +177,3 @@ export function armedRig(rig: RigDef, hand: "handL" | "handR" = "handL"): RigDef
         joints: { front: withGrip("front"), back: withGrip("back"), side: withGrip("side") },
     }
 }
-
-/** Rest joints of the wing and tail bones in one view (frame pixels). */
-export interface WingedJoints {
-    /** Screen-left wing root (in `side`, the near wing). */
-    wingL: Point
-    wingR: Point
-    tail: Point
-}
-
-/**
- * The same rig with wings on the torso (`wingL`, `wingR`) and a tail on the pelvis (GRI-59). Their
- * joints are the roots, so wings drawn over the rest pose follow the torso and can still flap on their
- * own. A separate rig: creatures without wings keep their exact skeleton.
- */
-export function wingedRig(rig: RigDef, joints: Readonly<Record<RigView, WingedJoints>>): RigDef {
-    const withWings = (view: RigView) => ({ ...rig.joints[view], ...joints[view] })
-    return {
-        ...rig,
-        name: `${rig.name}-winged`,
-        bones: [...rig.bones, { name: "wingL", parent: "torso" }, { name: "wingR", parent: "torso" }, { name: "tail", parent: "pelvis" }],
-        joints: { front: withWings("front"), back: withWings("back"), side: withWings("side") },
-    }
-}

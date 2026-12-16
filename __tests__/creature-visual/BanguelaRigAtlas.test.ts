@@ -24,7 +24,10 @@ import { impactFraction } from "../../src/game/creature/visual/SvgSpritesheetLay
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
 import { clipCycleSeconds, clipImpactFraction, clipProblems, expandClip } from "../../scripts/creature-rig/clips"
 import { LPC_SPELLCASTER_TIMING_REFERENCE, LPC_TIMING_REFERENCE, legacyPage, timingReference } from "../../scripts/creature-rig/reference"
-import { BANGUELA_CLIPS, BANGUELA_POSES } from "../../assets-src/creatures/banguela/banguela.skin"
+import { BANGUELA_CLIPS, BANGUELA_HOVER, BANGUELA_POSES, BANGUELA_RIG } from "../../assets-src/creatures/banguela/banguela.skin"
+import { HUMANOID_FEET } from "../../assets-src/creatures/rig/humanoid"
+import { apply, solveSkeleton } from "../../scripts/creature-rig/skeleton"
+import type { RigView } from "../../scripts/creature-rig/types"
 import { legacyAnimationFrames, legacyImpactFrame } from "../../src/preview/previewCompare"
 import { compareSources } from "../../src/preview/previewSources"
 import { atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
@@ -148,6 +151,38 @@ describe("Banguela clips keep the timing of the legacy class", () => {
             expect(impactFraction(impacts.get(action)!, atlas.animations[`${action}_down`].length)).toBeCloseTo(LPC_SPELLCASTER_TIMING_REFERENCE.impactFractions[action], 9)
         }
         expect(atlas.meta.legacy).toEqual({ path: "spritesheets/characters/banguela.png", layout: "lpc", animationSet: "lpc-spellcaster" })
+    })
+})
+
+describe("Banguela is a small dragon, always flying", () => {
+    it("is exported as a flying creature, with the clearance of his skin, over the shared feet pivot", () => {
+        expect(entry.locomotion).toBe(BANGUELA_HOVER)
+        expect(BANGUELA_HOVER.kind).toBe("flying")
+        expect(BANGUELA_HOVER.minClearance).toBeGreaterThan(0)
+        expect(entry.rig).toBe(BANGUELA_RIG)
+        expect(entry.feet).toEqual(HUMANOID_FEET)
+        for (const view of ["front", "back", "side"] as const) expect(BANGUELA_RIG.joints[view][BANGUELA_RIG.rootBone]).toEqual(HUMANOID_FEET)
+    })
+
+    it("never plants his feet: no pose is built with plantFeet", () => {
+        const skin = readFileSync(join(root, "assets-src/creatures/banguela/banguela.skin.ts"), "utf8")
+        expect(skin).not.toContain("plantFeet")
+    })
+
+    it("keeps every bone of the body above the clearance line in every pose the clips play (through the real rig chain)", () => {
+        const ceiling = HUMANOID_FEET.y - BANGUELA_HOVER.minClearance
+        // Only the ground contact, the shadow and the channel embers live on the ground.
+        const ground = new Set([BANGUELA_RIG.rootBone, "shadow", "fxAura"])
+        const played = new Set(BANGUELA_CLIPS.flatMap((clip) => clip.frames.map((frame) => frame.pose)))
+        for (const pose of played) {
+            for (const view of ["front", "back", "side"] as RigView[]) {
+                const world = solveSkeleton(BANGUELA_RIG, BANGUELA_POSES[pose], view)
+                for (const [bone, matrix] of world) {
+                    if (ground.has(bone)) continue
+                    expect(apply(matrix, { x: 0, y: 0 }).y, `${pose} ${view} ${bone}`).toBeLessThan(ceiling)
+                }
+            }
+        }
     })
 })
 

@@ -5,9 +5,10 @@ import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
-import { BANGUELA_POSES, BANGUELA_RIG, BANGUELA_SKIN } from "../../assets-src/creatures/banguela/banguela.skin.ts"
+import { BANGUELA_HOVER, BANGUELA_POSES, BANGUELA_RIG, BANGUELA_SKIN } from "../../assets-src/creatures/banguela/banguela.skin.ts"
 import { legacyVisualPath, rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import type { LpcAnimationSet } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
+import type { FlyingLocomotion } from "./airborne.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
 import { TIMING_REFERENCES, timingReference } from "./reference.ts"
@@ -37,6 +38,8 @@ export interface CreatureRigEntry {
     legacy: AtlasLegacyVisual
     /** Timing the clips must keep (loop lengths and impact moments of the legacy visual). */
     timing: ClipTimingReference
+    /** Always in the air (GRI-59): the shadow stays on the feet pivot and the body above it. Absent: on its feet. */
+    locomotion?: FlyingLocomotion
     initialFrame: string
 }
 
@@ -137,6 +140,8 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         // First LPC character: the atlas sits beside banguela.png and keeps the rows its class plays.
         ...characterPaths("banguela", "lpc", "lpc-spellcaster"),
+        // A small dragon, always flying.
+        locomotion: BANGUELA_HOVER,
         initialFrame: INITIAL_FRAME,
     },
 ]

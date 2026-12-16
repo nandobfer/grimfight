@@ -1,23 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shadow and the effects of Banguela's poses: the fireball in the near hand and its burst (handL), the fire breath (head) and the embers of the channel (fxAura, 32, 32). -->
-  <g id="bg-shadow"><ellipse cx="32" cy="56" rx="15" ry="3.8" fill="#000000" opacity="0.36" /></g>
+  <!-- Shadow on the ground contact (the dragon flies above it) and the fire of his poses: the glow inside the mouth, the fireball he spits and its burst (fxMouth), the embers circling him while channeling (fxAura, 32, 34). -->
+  <g id="bg-shadow"><ellipse cx="32" cy="56" rx="11" ry="3" fill="#000000" opacity="0.32" /></g>
 
+  <g id="bg-glow"><circle r="3.2" fill="url(#bg-flash)" /></g>
   <g id="bg-fireball">
-    <circle r="3.4" fill="url(#bg-fire)" />
-    <circle r="1.4" fill="#fffbe6" opacity="0.9" />
+    <circle r="3.6" fill="url(#bg-fire)" />
+    <circle r="1.5" fill="#fffbe6" opacity="0.9" />
   </g>
   <g id="bg-burst">
     <circle r="6" fill="url(#bg-flash)" />
     <path d="M0 -5.6 L1 -1.6 L4.6 -3.4 L2 0 L5.4 1.8 L1.2 1.6 L0.8 5.4 L-1 1.8 L-4.8 3.2 L-2 0 L-5.2 -2.6 L-1.2 -1.4 Z" fill="#fde68a" opacity="0.85" />
   </g>
   <g id="bg-embers">
-    <circle cx="32" cy="32" r="16.5" fill="none" stroke="#f97316" stroke-width="0.8" opacity="0.4" />
-    <use href="#bg-ember" transform="translate(32 15.6)" />
-    <use href="#bg-ember" transform="translate(46.2 23.8) scale(0.85)" />
-    <use href="#bg-ember" transform="translate(46.2 40.2) scale(0.8)" />
-    <use href="#bg-ember" transform="translate(32 48.4) scale(0.9)" />
-    <use href="#bg-ember" transform="translate(17.8 40.2) scale(0.8)" />
-    <use href="#bg-ember" transform="translate(17.8 23.8) scale(0.85)" />
+    <circle cx="32" cy="34" r="14" fill="none" stroke="#f97316" stroke-width="0.8" opacity="0.4" />
+    <use href="#bg-ember" transform="translate(32 20)" />
+    <use href="#bg-ember" transform="translate(44.1 27) scale(0.85)" />
+    <use href="#bg-ember" transform="translate(44.1 41) scale(0.8)" />
+    <use href="#bg-ember" transform="translate(32 47.6) scale(0.9)" />
+    <use href="#bg-ember" transform="translate(19.9 41) scale(0.8)" />
+    <use href="#bg-ember" transform="translate(19.9 27) scale(0.85)" />
   </g>
 
   <g id="f-shadow"><use href="#bg-shadow" /></g>
@@ -28,22 +29,15 @@
   <g id="b-embers"><use href="#bg-embers" /></g>
   <g id="s-embers"><use href="#bg-embers" /></g>
 
-  <g id="f-fireball"><use href="#bg-fireball" transform="translate(18.6 45.4)" /></g>
-  <g id="b-fireball"><use href="#bg-fireball" transform="translate(18.6 45.4)" /></g>
-  <g id="s-fireball"><use href="#bg-fireball" transform="translate(28.6 45.4)" /></g>
+  <g id="f-glow"><use href="#bg-glow" transform="translate(32 32)" /></g>
+  <g id="b-glow"><use href="#bg-glow" transform="translate(32 18.4)" /></g>
+  <g id="s-glow"><use href="#bg-glow" transform="translate(18.2 29.8)" /></g>
 
-  <g id="f-burst"><use href="#bg-burst" transform="translate(18.6 45.4)" /></g>
-  <g id="b-burst"><use href="#bg-burst" transform="translate(18.6 45.4)" /></g>
-  <g id="s-burst"><use href="#bg-burst" transform="translate(28.6 45.4)" /></g>
+  <g id="f-fireball"><use href="#bg-fireball" transform="translate(32 33.4)" /></g>
+  <g id="b-fireball"><use href="#bg-fireball" transform="translate(32 17)" /></g>
+  <g id="s-fireball"><use href="#bg-fireball" transform="translate(15.6 29.4)" /></g>
 
-  <!-- Breath: toward the camera in front, a jet ahead of the snout in profile, a glow beyond the head from behind. -->
-  <g id="f-breath">
-    <path d="M27.6 29.6 Q22.4 33 23.2 38.4 Q26 36.6 27.4 39.6 Q29.6 37 32 40.6 Q34.4 37 36.6 39.6 Q38 36.6 40.8 38.4 Q41.6 33 36.4 29.6 Q32 31.6 27.6 29.6 Z" fill="url(#bg-fire)" />
-    <path d="M29 30.8 Q27.6 34.4 29.6 36.6 Q30.8 35.2 32 37.4 Q33.2 35.2 34.4 36.6 Q36.4 34.4 35 30.8 Q32 32.2 29 30.8 Z" fill="#fef3c7" opacity="0.9" />
-  </g>
-  <g id="s-breath">
-    <path d="M19.6 26.4 Q14 23.6 8.6 25.4 Q7 27.4 8.6 29.6 Q14 31.4 19.6 28.8 Z" fill="url(#bg-fire)" />
-    <path d="M19.4 27.2 Q15 26.2 11.6 27.6 Q15 29 19.4 28.2 Z" fill="#fffbe6" opacity="0.85" />
-  </g>
-  <g id="b-breath"><circle cx="32" cy="15.6" r="3.6" fill="url(#bg-fire)" /></g>
+  <g id="f-burst"><use href="#bg-burst" transform="translate(32 33.4)" /></g>
+  <g id="b-burst"><use href="#bg-burst" transform="translate(32 17)" /></g>
+  <g id="s-burst"><use href="#bg-burst" transform="translate(15.6 29.4)" /></g>
 </svg>

@@ -8,9 +8,10 @@ first creature migrated after the pilots, and the base of the skeleton family.
 
 | Item | Path |
 | --- | --- |
-| Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
+| Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`, `airborne`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
+| Flying dragon rig | `assets-src/creatures/rig/dragon.ts` (see "Flying creatures") |
 | Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton, banguela) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
 | Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/characters/banguela-rig.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton}-rig.{png,json}` |
@@ -135,8 +136,6 @@ skeleton or the poses other creatures were exported with.
 - **Weapons:** `armedRig(rig, hand)` adds a `weapon` bone whose joint is the grip (the hand
   joint). The weapon follows the arm and can still turn at the wrist. It is a separate rig, so
   creatures without a weapon keep their exact skeleton.
-- **Wings and tail:** `wingedRig(rig, joints)` adds `wingL` and `wingR` on the torso and `tail` on
-  the pelvis, with their roots per view (GRI-59, Banguela). Like `armedRig`, it is a separate rig.
 - **Movement styles:** `walkPose(index, count, style)` takes a `WalkStyle` (stride, knee, bob,
   lean, arm swing, hip sway, foot lift). `DEFAULT_WALK_STYLE` is Dranho's walk.
   `idlePose(breath, glow, arms)` takes the resting arms.
@@ -144,7 +143,30 @@ skeleton or the poses other creatures were exported with.
   later effects win. A creature adds its posture on top of a generic pose. The zombie hunch and
   Iago's sword grip are built this way.
 - **Planted feet:** `plantFeet(pose)` turns each foot back by its leg's rotation in the side view.
-  Lunges then keep the soles on the ground.
+  Lunges then keep the soles on the ground. Flying creatures are the exception (next section).
+
+## Flying creatures (GRI-59)
+
+A creature that is always in the air keeps the ground contact every creature shares, so the game
+places it, sorts its depth and sizes its body exactly like the others. Only its body leaves the
+ground:
+
+- **Rig:** `DRAGON_RIG` (`assets-src/creatures/rig/dragon.ts`), a small winged dragon. `root` and
+  `shadow` stay on `HUMANOID_FEET`; every body bone hangs from `hover`, whose rest joints are already
+  in the air. Wings have two segments (`wingL`/`wingTipL`, `wingR`/`wingTipR`), the tail three; the
+  fire leaves the mouth at `fxMouth` (child of `head`, the bone the portrait follows).
+- **Poses:** a wing beat lifts the body on the downstroke and lowers it on the upstroke, and the
+  shadow shrinks as the body rises. Idle is hovering, walking is flying forward; attacks and the
+  channel happen in the air. No `plantFeet`: the hind legs hang.
+- **Locomotion:** the exporter entry declares `locomotion: { kind: "flying", minClearance }` (the
+  clearance comes from the skin). Without it, a creature walks.
+- **Ground rule of every frame** (`scripts/creature-rig/airborne.ts`, used by the exporter and the
+  atlas tests): a walking creature has no body pixel (alpha at least `OPAQUE_ALPHA`) below its feet
+  line; a flying creature keeps its lowest body pixel `minClearance` above that line and its
+  translucent shadow centered on the feet pivot. A frame that breaks the rule stops the export with
+  the frame name and the missing pixels, and nothing is written.
+
+Banguela is the first flying creature: a dragonling that spits fireballs.
 
 ## Skeleton family (GRI-38)
 
