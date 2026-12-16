@@ -68,14 +68,15 @@ reported no problems.
   - coherence with `CREATURE_RIGS` and the files in `public/`;
   - `CharacterAvatar` source contract.
 - `__tests__/creature-rig/RigPortraitExporter.test.ts`: one self-contained test runs the real exporter
-  into a temporary directory (`CREATURE_ATLAS_PUBLIC_DIR`). It writes the portraits and their
-  sheets and leaves the committed inventory untouched; `--check` accepts the result and rejects a
+  into a temporary directory (`CREATURE_ATLAS_PUBLIC_DIR`), from an isolated root with a copy of the
+  inventory. It writes the portraits and their sheets and leaves the inventory untouched; `--check` accepts the result and rejects a
   missing portrait or one with different pixels.
 - `CreatureVisualMigration.test.ts` also covers another tab changing the stored choice between the
   registration of the sprites and the first avatar: both keep the page-load choice.
 - Mutations checked (red, then restored):
   - `checkPortrait` call or portrait write removed from the exporter: the exporter test fails;
-  - inventory written by a redirected export: the exporter test fails;
+  - inventory written by a redirected export: the exporter test fails, and only the fixture copy of
+    the inventory is written (the worktree file stays unchanged);
   - avatar default back to a fresh storage read: the two-tab test fails;
   - `-rig` suffix changed in `rigPortraitPath`: the path, coherence and committed-portrait tests fail;
   - contour removed from `renderRigPortrait`: the contour and committed-portrait tests fail.
