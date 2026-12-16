@@ -82,6 +82,8 @@ async function openPage(target = context) {
     const page = await target.newPage()
     // A cold dev server on a loaded machine can take longer than the default 30 s to serve the game.
     page.setDefaultNavigationTimeout(180000)
+    // Same reason for clicks on a page that renders at about one frame per second.
+    page.setDefaultTimeout(120000)
     page.on("pageerror", (error) => problems.push(`pageerror (${stage}): ${error}${process.env.GF_STACK ? `\n${error.stack}` : ""}`))
     page.on("console", (message) => {
         const severe = message.type() === "error" || message.type() === "warning"

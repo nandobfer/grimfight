@@ -187,9 +187,10 @@ dark muzzle, a bare muscular chest, black trousers and big clawed fists, with no
   lands with an ice burst (LPC thrust row), an overhead claw rake (LPC slash row) and a channel
   with the arms spread inside a ring of frost (the Freezing Nova; the gameplay ring stays in
   `Ymir.ts`).
-- **Portrait:** the default crop cuts through his wide shoulders and paints the bottom corners, so
-  the skin sets a wider crop and a portrait pose with the arms closer to the body
-  (`YMIR_SKIN.portrait`).
+- **Portrait:** the first idle pose, as every rig portrait. The default crop cuts through his wide
+  shoulders and paints the bottom corners, so the skin sets a wider crop (`YMIR_SKIN.portrait.crop`).
+- **Back view:** the strike effects sit above the mane and are drawn over it, ringed in deep blue,
+  so the impact frame reads when he faces away.
 
 ## Timing reference per legacy layout
 

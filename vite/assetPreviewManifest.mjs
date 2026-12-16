@@ -205,6 +205,15 @@ function collectAssets(kind) {
         .sort((left, right) => left.name.localeCompare(right.name, undefined, { sensitivity: "base" }))
 }
 
+/** The manifest the plugin serves as `virtual:asset-preview-manifest`, from the files in public/ (cwd = project root). */
+export function collectPreviewManifest() {
+    return {
+        creatures: collectCreatures(),
+        portraits: collectAssets("portraits"),
+        fx: collectAssets("fx"),
+    }
+}
+
 export function assetPreviewManifest() {
     return {
         name: "asset-preview-manifest",
@@ -215,13 +224,7 @@ export function assetPreviewManifest() {
         load(id) {
             if (id !== resolvedVirtualModuleId) return undefined
 
-            const manifest = {
-                creatures: collectCreatures(),
-                portraits: collectAssets("portraits"),
-                fx: collectAssets("fx"),
-            }
-
-            return `export default ${JSON.stringify(manifest, null, 2)}`
+            return `export default ${JSON.stringify(collectPreviewManifest(), null, 2)}`
         },
     }
 }

@@ -115,16 +115,16 @@
       },
       "after": {
         "visual": "spritesheets/characters/ymir-rig.png",
-        "page": "928x258x4",
-        "rgbaBytes": 957696,
-        "rgbaKiB": 935.3,
-        "fileBytes": 268111,
-        "pngBytes": 220471,
+        "page": "580x415x4",
+        "rgbaBytes": 962800,
+        "rgbaKiB": 940.2,
+        "fileBytes": 291208,
+        "pngBytes": 243565,
         "playedFrames": 136,
         "namedFrames": 116,
         "uniqueFrames": 112
       },
-      "rgbaRatio": 0.083
+      "rgbaRatio": 0.084
     }
   ]
 }

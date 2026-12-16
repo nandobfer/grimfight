@@ -145,9 +145,6 @@ const poses: Record<string, Pose> = {
     idle_0: idle(0),
     idle_1: idle(1),
 
-    // Portrait only: the idle stance with the heavy arms hanging closer to the body, so the round
-    // avatar (which cuts the corners) frames the mane, the shoulders and both fists.
-    portrait: ymir({ views: frontBack(frontArms(-3, 3)) }),
 
     // First strike (LPC thrust row): the fist cocks back, the weight shifts, then a straight hook
     // lands with an ice burst and the arm stays out on the follow-through.
@@ -283,8 +280,8 @@ export const YMIR_SKIN: SkinDef = {
     parts,
     drawOrder: {
         front: ["f-shadow", "f-frost", ...legs("f"), "f-pelvis", "f-torso", "f-head", ...armL("f"), ...armR("f"), "f-glow-l", "f-glow-r", "f-burst", "f-slash"],
-        // Facing away: the strikes land in front of him, so behind him on screen.
-        back: ["b-shadow", "b-burst", "b-slash", "b-frost", ...legs("b"), "b-pelvis", "b-torso", ...armL("b"), ...armR("b"), "b-glow-l", "b-glow-r", "b-head"],
+        // Facing away: the strikes land beyond the mane, so their effects are drawn over the head to stay visible.
+        back: ["b-shadow", "b-frost", ...legs("b"), "b-pelvis", "b-torso", ...armL("b"), ...armR("b"), "b-glow-l", "b-glow-r", "b-head", "b-burst", "b-slash"],
         side: [
             "s-shadow",
             "s-frost",
@@ -321,7 +318,8 @@ export const YMIR_SKIN: SkinDef = {
         frost: "#9be3ff",
     },
     clips: YMIR_CLIPS,
-    // The default crop (head to chest) cuts through the wide shoulders and paints the bottom corners:
-    // a wider square takes the whole mane, both shoulders and the fists, with the corners left empty.
-    portrait: { pose: "portrait", crop: { x: 13, y: 8, size: 38 } },
+    // First idle pose, as every rig portrait. The default crop (head to chest) cuts through the wide
+    // shoulders and paints the bottom corners: the tightest square that leaves them empty takes the
+    // whole mane, both shoulders, the chest and the fists.
+    portrait: { crop: { x: 12, y: 8, size: 40 } },
 }

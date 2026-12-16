@@ -58,7 +58,7 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
         atlasSeconds: atlasFrames.length / previewFrameRate(action, atlasFrames.length, getJsonAtlasClipFrameRate(atlas, `${action}_down`, 12)),
     }
 }
-import { atlasCreatureName, atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
+import { atlasCreatureName, atlasLegacyVisual, collectPreviewManifest, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
 import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS } from "../../src/preview/previewCompare"
 import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset } from "../../src/preview/previewSources"
 import type { PreviewAsset } from "../../src/preview/previewAssets"
@@ -254,6 +254,31 @@ describe("preview manifest creature grouping", () => {
         expect(groups.map((group: { name: string }) => group.name)).not.toContain("ymir-rig")
         expect(atlasLegacyVisual(read("ymir-rig.json"))).toEqual({ path: "spritesheets/characters/ymir.png", layout: "lpc" })
         expect(groups.find((group: { name: string }) => group.name === "dranho")).toEqual({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
+    })
+
+    it("the manifest the plugin serves compares Ymir as one entry (rig atlas + LPC sheet), also in the pilots view", () => {
+        const manifest = collectPreviewManifest()
+        const creatures: PreviewAsset[] = manifest.creatures.map((asset: Omit<PreviewAsset, "type">) => ({ ...asset, type: "creature" as const }))
+        const named = (name: string) => creatures.filter((asset) => asset.name === name)
+        const path = (url: string) => url.split("?")[0]
+
+        expect(named("ymir-rig")).toEqual([])
+        expect(named("ymir")).toHaveLength(1)
+        const [ymir] = named("ymir")
+        expect(path(ymir.atlas!.texture)).toBe("/assets/spritesheets/characters/ymir-rig.png")
+        expect(path(ymir.atlas!.json)).toBe("/assets/spritesheets/characters/ymir-rig.json")
+        expect(ymir.legacy?.layout).toBe("lpc")
+        expect(path(ymir.legacy!.path)).toBe("/assets/spritesheets/characters/ymir.png")
+        // `/preview/creature-ymir`: the legacy sheet and the atlas side by side.
+        expect(parsePreviewRoute("/preview/creature-ymir")).toMatchObject({ type: "creature", name: "ymir" })
+        expect(compareSources(ymir).map((source) => [source.kind, source.label])).toEqual([
+            ["legacy", "atual"],
+            ["atlas", "novo"],
+        ])
+        // `/preview/creature-pilotos`: Ymir's atlas next to the other rig atlases, once.
+        const pilots = pilotsPreviewAsset(creatures)!
+        expect(pilots.pilots!.filter((pilot) => pilot.name === "ymir")).toHaveLength(1)
+        expect(compareSources(pilots).filter((source) => source.label === "ymir")).toHaveLength(1)
     })
 
     it("pairs monster rig atlases with the legacy sheet named in their meta, and ignores the legacy sheets alone", () => {

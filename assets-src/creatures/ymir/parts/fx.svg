@@ -39,10 +39,20 @@
   <g id="s-glow-r"><circle cx="35.2" cy="45" r="3.4" fill="url(#ym-glow)" /></g>
 
   <g id="f-burst"><use href="#ym-ice-burst" transform="translate(32 44)" /></g>
-  <g id="b-burst"><use href="#ym-ice-burst" transform="translate(32 17)" /></g>
+  <!-- Back view: the strike lands beyond the mane, so the burst and the rake sit above the head and are drawn over it, ringed in deep blue to read against the pale fur. -->
+  <g id="ym-ice-burst-back">
+    <use href="#ym-ice-burst" />
+    <circle r="5.2" fill="none" stroke="#2563a8" stroke-width="0.9" opacity="0.9" />
+    <path d="M0 -6 L1 -1 L6 0 L1 1 L0 6 L-1 1 L-6 0 L-1 -1 Z" fill="none" stroke="#2563a8" stroke-width="0.5" />
+  </g>
+  <g id="ym-ice-claw-back">
+    <use href="#ym-ice-claw" />
+    <path d="M-9 -6 Q0 -1 9 -6 M-10 -1 Q0 4 10 -1 M-9 4 Q0 9 9 4" fill="none" stroke="#2563a8" stroke-width="0.8" />
+  </g>
+  <g id="b-burst"><use href="#ym-ice-burst-back" transform="translate(32 11)" /></g>
   <g id="s-burst"><use href="#ym-ice-burst" transform="translate(17 33)" /></g>
 
   <g id="f-slash"><use href="#ym-ice-claw" transform="translate(32 45)" /></g>
-  <g id="b-slash"><use href="#ym-ice-claw" transform="translate(32 17) scale(1 -1)" /></g>
+  <g id="b-slash"><use href="#ym-ice-claw-back" transform="translate(32 14) scale(0.85 -0.85)" /></g>
   <g id="s-slash"><use href="#ym-ice-claw" transform="translate(19 37) rotate(80) scale(0.9)" /></g>
 </svg>

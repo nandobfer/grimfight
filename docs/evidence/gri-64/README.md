@@ -49,7 +49,7 @@ puts every sprite back on frame 1.
 | Identity | Frost werewolf: icy blue-white fur with slate-blue shading, a spiky mane flaring around the face, pointed ears with dark insides, amber eyes, a dark nose and muzzle with fangs, a bare muscular chest (pecs and abs), black trousers with a ragged hem, big clawed fists and clawed bare feet. No weapon. Palette sampled from `ymir.png` (`#c8e8e8`, `#a9c9ca`, `#748da4`, `#586b90`, trousers `#2a3034`, eyes `#ffbf17`, contour `#16171b`) |
 | Weight transfer | Heavy brawler: broad shoulders, long arms hanging away from the body, a forward lean. The stomp has a wide stride and a strong bounce with flat soles (`plantFeet`). In the attacks the pelvis goes back on the wind-up and forward on the strike, with a stepping leg |
 | Anticipation | Hook (thrust row): the fist cocks back and the body leans back for 2 ticks, then a lunge tick. Rake (slash row): both claws rise over the mane for 2 ticks, then a lunge tick |
-| Impact | Hook: an ice burst at the fist (in front of the chest from the front), then a follow-through with the arm still out. Rake: three icy claw arcs, then recovery to guard |
+| Impact | Hook: an ice burst at the fist (in front of the chest from the front), then a follow-through with the arm still out. Rake: three icy claw arcs, then recovery to guard. Seen from behind (`up`), both effects sit above the mane and are drawn over it, ringed in deep blue (review round 1), so the impact frame reads as in the other directions |
 | Casting | The Freezing Nova channel: arms spread wide, chest up, a turning ring of frost and frost on the hands (pose effects only; the gameplay ring stays in `Ymir.ts`) |
 | Readability at 1x | Mane, ears, eyes and black trousers read in every direction; the idle is complete in the four directions |
 | Feet | No limb goes below the feet line (checked by `PilotAtlases.test.ts` on every frame) |
@@ -72,8 +72,8 @@ Skeleton x2, Zombie, Armored Skeleton (LPC) and Slime.
 | --- | --- |
 | Texture / initial frame | Ymir: his own key `ymir` on `idle_down_0` |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
-| Arcade body | Ymir: exactly 64x64 @0,0 when created and in every frame of the fight (22.8 s of game time) |
-| Depth | Ymir drawn at the depth of his grid row in 45/45 samples |
+| Arcade body | Ymir: exactly 64x64 @0,0 when created and in every frame of the fight (20.6 s of game time) |
+| Depth | Ymir drawn at the depth of his grid row in 41/41 samples |
 | Animations played | idle, walking, attacking1 and attacking2; no missing-frame or texture warning |
 | Repeated units | 1 texture and 20 animation definitions for every migrated creature. Adding Ymir x2, Iago, Dranho, Skeleton and Zombie adds nothing |
 | Ymir attacking1 / attacking2 (controlled, attack speed 1) | 1000 ms / 1000 ms (expected 1000 ms). `landAttack` fires once each: on frame 5/8 at 500 ms and on frame 5/6 at 667 ms, the same frames as the LPC sheet |
@@ -93,12 +93,12 @@ frame.
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames played (atlas) | Unique frames | Load time, median of 7 (legacy -> atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ymir | 832x3456 = 11,232 KiB | 928x258 = 935 KiB | 0.083 | 169,690 B | 268,111 B (PNG 220,471) | 136 | 112 | 1,762 ms -> 1,491 ms |
+| Ymir | 832x3456 = 11,232 KiB | 580x415 = 940 KiB | 0.084 | 169,690 B | 291,208 B (PNG 243,565) | 136 | 112 | 1,734 ms -> 1,281 ms |
 
 **Reading:**
 
-- **Memory:** texture memory drops by 91.7% (11.2 MiB to 0.9 MiB).
-- **Download:** it grows by 98 KB, and the atlas stays under the ~300 KB budget of the migration
+- **Memory:** texture memory drops by 91.6% (11.2 MiB to 0.9 MiB).
+- **Download:** it grows by 122 KB, and the atlas stays under the ~300 KB budget of the migration
   criteria.
 - **Frames:** the LPC sheet plays 100 frames (no casting row). The atlas plays 136 frames from 112
   unique rectangles.
@@ -111,18 +111,18 @@ frame.
 ### Cost in battle
 
 The fixed fight is run once with the atlas and once with the legacy sheet, switched through the
-debug menu: 6 Ymirs against 3 skeletons, 150 s per scenario, damage disabled, only consecutive
+debug menu: 6 Ymirs against 3 skeletons, 240 s per scenario, damage disabled, only consecutive
 frames in `fighting` with the whole roster alive count.
 
 | Scenario | Measured frames (one contiguous segment) | Step + render CPU median / p95 | Frame interval median / p95 |
 | --- | --- | --- | --- |
-| Ymir x6, atlas | 90 | 8.1 / 169.5 ms | 1511 / 3330 ms |
-| Ymir x6, legacy | 76 | 6.2 / 74.9 ms | 1909 / 3301 ms |
+| Ymir x6, atlas | 202 | 5.5 / 70.6 ms | 1023 / 2599 ms |
+| Ymir x6, legacy | 225 | 4.1 / 63.7 ms | 1005 / 2163 ms |
 
 Environment: headless Chromium 159 with WebGL on SwiftShader (software), AMD EPYC 9355P, 8 CPUs,
 viewport 1600x1000, on a machine saturated by other runs. The frame interval reflects that load
-and the software rasterization, not the creatures; this is why the scenario ran 150 s (the default
-20 s gave too few frames). Criterion 7 of GRI-36 stays **open**: measure the cost on a desktop
+and the software rasterization, not the creatures; this is why the scenario ran 240 s (the default
+20 s gave too few frames). The median CPU cost is of the same order for both formats. Criterion 7 of GRI-36 stays **open**: measure the cost on a desktop
 browser with a GPU.
 
 ## 4. Returning to the old visual without touching saves
@@ -132,9 +132,9 @@ switches Ymir alone to his legacy sheet and then back:
 
 | Step | Floor / gold / lives | Team | Textures (dranho, iago, zombie, skeleton, ymir) | Run keys |
 | --- | --- | --- | --- | --- |
-| Before the switch | 1 / 1 / 10 | dranho, iago, ymir | 1004x230, 842x273, 830x241, 1229x152, 928x258 | — |
+| Before the switch | 1 / 1 / 10 | dranho, iago, ymir | 1004x230, 842x273, 830x241, 1229x152, 580x415 | — |
 | Legacy Ymir (after reload) | 1 / 1 / 10 | same ids and levels | 1004x230, 842x273, 830x241, 1229x152, **832x3456** | identical |
-| Back to atlas (after reload) | 1 / 1 / 10 | same | 1004x230, 842x273, 830x241, 1229x152, 928x258 | identical; legacy key removed |
+| Back to atlas (after reload) | 1 / 1 / 10 | same | 1004x230, 842x273, 830x241, 1229x152, 580x415 | identical; legacy key removed |
 
 Only Ymir changes visual; the other migrated creatures keep their atlas. Captures:
 `reversal-legacy.webp` and `reversal-atlas.webp`.
@@ -155,9 +155,9 @@ pnpm atlas:creatures --sheet /tmp/opencode/ymir      # ymir-portrait-4x.png and 
 
 | Character | Pose (view) | Crop (frame pixels) | Source of the crop |
 | --- | --- | --- | --- |
-| Ymir | `portrait` (front) | 38 px at 13,8 | `YMIR_SKIN.portrait`: the default crop (head to chest) cuts through his wide shoulders and paints both bottom corners, which the exporter refuses. The portrait pose is the idle stance with the arms a little closer to the body, so the wider square takes the whole mane, both shoulders and the fists with empty corners |
+| Ymir | `idle_0` (front), the first idle pose as the task asks | 40 px at 12,8 | `YMIR_SKIN.portrait.crop`: the default crop (head to chest) cuts through his wide shoulders and paints both bottom corners, which the exporter refuses. 40 px at 12,8 is the tightest square that leaves them empty (36 and 38 px still paint them): the whole mane, both shoulders, the chest and the fists |
 
-`portraits/ymir-rig.webp`: 64x64 lossless WebP (4,104 B), transparent background, the atlas 1 px
+`portraits/ymir-rig.webp`: 64x64 lossless WebP (4,156 B), transparent background, the atlas 1 px
 contour (`#16171b`), transparent corners. Same parts, palette and face as the atlas, by construction.
 The legacy `portraits/ymir.webp` (34x34) stays for the reversal.
 
@@ -185,9 +185,11 @@ docker run --rm --ipc=host -v <checkout>:/work -v <dir with node_modules/playwri
 # GF_ONLY=preview|load|battle|cost|portraits runs a subset; GF_COST_SECONDS sets the cost window (-e on docker run)
 ```
 
-`ymir-check.json` merges two runs of the same script (`runs` in the JSON). The first full run
-covered preview, load and portraits. On the overloaded machine its Freezing Nova check timed out
-before the 420 ms tween ended (about 1.5 s per rendered frame), and the legacy cost segment got 58
-of the 60 frames it needs. The script then got a longer wait for the nova and a navigation timeout
-for the cold dev server, and the second run (`GF_ONLY=battle,cost`, `GF_COST_SECONDS=150`)
-replaced the battle, cost and reversal sections with no problems.
+`ymir-check.json` merges two runs of the same script (`runs` in the JSON), both on this branch
+after the review round 1 (back-view effects, portrait from `idle_0`). The machine was saturated by
+other runs (about one rendered frame per second). The first full run covered preview, load and
+battle; in it the legacy cost segment got 56 of the 60 frames it needs and a debug menu click timed
+out in the portraits section. The script then got longer page timeouts, and the second run
+(`GF_ONLY=cost,portraits`, `GF_COST_SECONDS=240`) replaced the cost, reversal and portraits sections
+with no problems. The script also waits for the whole Freezing Nova (its tween can take tens of
+seconds of real time at that frame rate).
