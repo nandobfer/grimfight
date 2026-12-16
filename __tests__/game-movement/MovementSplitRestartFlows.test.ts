@@ -306,15 +306,7 @@ describe("next round through Game.startRound", () => {
 })
 
 describe("physics progress installed by the scene", () => {
-    it("Game.create installs it", async () => {
-        const { readFileSync } = await import("node:fs")
-        const { resolve } = await import("node:path")
-        const source = readFileSync(resolve(__dirname, "../../src/game/scenes/Game.ts"), "utf8")
-        const start = source.indexOf("    create() {")
-        const create = source.slice(start, source.indexOf("\n    }\n", start))
-        expect(create).toContain("this.installPhysicsProgress()")
-    })
-
+    // installation by Game.create itself: MovementSceneCreate.test.ts
     it("world steps feed the held-in-place check: frames without a step and steps with progress keep the decision, a step without progress re-decides", () => {
         const { scene, world, enemy, player } = createWorld()
         const game = Object.setPrototypeOf(scene, Game.prototype) as InstanceType<typeof Game>

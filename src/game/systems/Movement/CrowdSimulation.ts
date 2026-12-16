@@ -77,8 +77,6 @@ export class SimAgent {
     target?: SimAgent
     readonly avoidance: AvoidanceController
     readonly neighbors: SimAgent[] = []
-    /** In attack range of its target on the current step. */
-    inRange = false
 
     constructor(id: string, team: CrowdTeam, x: number, y: number, speed: number, range: number, bodySize: number, decisionIntervalMs?: number) {
         this.avoidance = new AvoidanceController(decisionIntervalMs)
@@ -270,7 +268,6 @@ export class CrowdSimulation {
     }
 
     private think(agent: SimAgent, enemies: SimAgent[], strategy: MovementStrategy) {
-        agent.inRange = false
         if (!agent.target?.active) agent.target = pickTargetByDistance(agent.x, agent.y, enemies, undefined, true)
         const target = agent.target
         if (!target) {
@@ -280,7 +277,6 @@ export class CrowdSimulation {
         }
 
         if (isWithinRange(agent.x, agent.y, target.x, target.y, agent.range)) {
-            agent.inRange = true
             agent.vx = 0
             agent.vy = 0
             return
