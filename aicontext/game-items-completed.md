@@ -36,7 +36,7 @@ Escutam o recebimento de dano para engatilhar sobrevivência ou retaliação. Re
 *   **Bramblevest:** Reflete dano mágico de volta ao agressor sempre que o usuário recebe ataques diretos, além de prover armadura massiva.
 *   **Nightedge:** Ao cruzar um limite crítico de vida inferior, limpa foca de inimigos (agro) e concede um breve instante de invisibilidade ou intocabilidade.
 *   **Steadfastheart:** Bloqueia acertos críticos inimigos ou concede redução maciça de dano quando o agressor atende aos critérios do item.
-*   **Sterak:** Semelhante à mecânica de limiar crítico, porém ao invés de apenas um escudo, infla os pontos vitais e tamanho do personagem de forma drástica para sobrevivência em combate corpo a corpo.
+*   **Sterak:** Concede dano de ataque e vida máxima; quando a vida cai até um limiar pela primeira vez no combate, recebe um escudo proporcional à vida máxima.
 *   **Sunfire:** Aplica uma penalidade de debuff de queimadura (Dot) aos inimigos que estão atacando ou em volta do portador.
 *   **Titanresolve:** Cada vez que recebe dano ou ataca, acumula bônus defensivos e ofensivos até um limite, que ao ser alcançado expande a resistência.
 
@@ -58,6 +58,8 @@ Itens que injetam lógicas específicas quando o round sai de "idle" para "fight
 Embora todos os itens chamem cleanup no destroy, estes focam em acúmulos progressivos.
 
 Listeners e timers passam pelo escopo de recursos do item no portador (`Item.modifierScope`, chave `item:<id>` em `Creature.resourceScopes`, o mesmo modelo de `Trait.modifierScope`): como itens e traits são reaplicados a cada recálculo de atributos (troca de casa, reset do time, equipar), o escopo renovado descarta os registros anteriores em vez de empilhá-los. Desequipar (`removeFrom`) e destruir o portador liberam o escopo; não há gancho de `destroy` por item.
+
+Escudos de limiar de vida (Sterak, Bloodthirster) usam `armHealthThresholdTrigger` (`src/game/systems/Items/HealthThresholdTrigger.ts`) sobre o escopo do item: o primeiro `damage-taken` que deixa o portador no limiar ou abaixo dele dispara o efeito uma única vez e remove o próprio listener. Golpes seguintes no mesmo combate não disparam de novo. O recálculo de atributos do início do round reaplica o item e arma um gatilho novo, então o efeito volta a valer uma vez no combate seguinte; cada cópia do item tem o seu gatilho. Vale igual para personagens e monstros. Os valores de limiar e de escudo ficam em constantes nomeadas na classe de cada item.
 *   **Archangelstaff:** Ao longo da passagem de tempo contínua no combate, o poder de habilidade do portador escala infinitamente.
 *   **Dragonclaw:** Proporciona defesa mágica gigantesca e periodicamente regenera parcela do dano sofrido ou vida máxima.
 *   **Spiritvisage:** Aumenta passivamente toda cura recebida e adiciona regeneração de vida contínua a cada segundo.

@@ -1,7 +1,13 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
+import { armHealthThresholdTrigger } from "../HealthThresholdTrigger"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
+
+/** Health ratio that triggers the shield, once per combat. */
+export const BLOODTHIRSTER_THRESHOLD = 0.4
+/** Shield granted on trigger, as a ratio of max health. */
+export const BLOODTHIRSTER_SHIELD_RATIO = 0.25
 
 export class Bloodthirster extends Item {
     static override readonly metadata: ItemMetadata = {
@@ -26,15 +32,8 @@ export class Bloodthirster extends Item {
 
         const scope = this.modifierScope(creature)
 
-        const watchLife = (damage: number) => {
-            if (creature.health / creature.maxHealth <= 0.4) {
-                creature.gainShield(creature.maxHealth * 0.25, { healer: creature, source: this.name })
-
-                creature.off("damage-taken", watchLife)
-            }
-        }
-
-
-        scope.on(creature, "damage-taken", watchLife)
+        armHealthThresholdTrigger(scope, creature, BLOODTHIRSTER_THRESHOLD, () => {
+            creature.gainShield(creature.maxHealth * BLOODTHIRSTER_SHIELD_RATIO, { healer: creature, source: this.name })
+        })
     }
 }

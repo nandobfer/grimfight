@@ -20,6 +20,9 @@ const { PlayerTeam } = await import("../../src/game/creature/character/PlayerTea
 const { Crownguard } = await import("../../src/game/systems/Items/completed/Crownguard")
 const { LichBane } = await import("../../src/game/systems/Items/artifact/LichBane")
 const { Titanresolve } = await import("../../src/game/systems/Items/completed/Titanresolve")
+const { Sterak, STERAK_THRESHOLD, STERAK_SHIELD_RATIO } = await import("../../src/game/systems/Items/completed/Sterak")
+const { Bloodthirster, BLOODTHIRSTER_THRESHOLD } = await import("../../src/game/systems/Items/completed/Bloodthirster")
+const { Monster } = await import("../../src/game/creature/monsters/Monster")
 const { SorcererTrait } = await import("../../src/game/systems/Traits/SorcererTrait")
 const { ResourceScopes } = await import("../../src/game/tools/ResourceScopes")
 const { Lifetime } = await import("../../src/game/tools/Lifetime")
@@ -36,7 +39,12 @@ let uuidSequence = 0
 vi.spyOn(RNG, "uuid").mockImplementation(() => `uuid-${++uuidSequence}`)
 
 type CharacterInstance = InstanceType<typeof Character> & FakeEmitter
-type ItemInstance = InstanceType<typeof Crownguard> | InstanceType<typeof LichBane> | InstanceType<typeof Titanresolve>
+type ItemInstance =
+    | InstanceType<typeof Crownguard>
+    | InstanceType<typeof LichBane>
+    | InstanceType<typeof Titanresolve>
+    | InstanceType<typeof Sterak>
+    | InstanceType<typeof Bloodthirster>
 
 /** Composition with several active traits (Sorcerer, Cleric, Deatheater, Winter) and inactive ones. */
 const COMPOSITION = ["melo", "zairon", "jacrost", "arthas"]
@@ -111,8 +119,8 @@ function createGame(scene: FakeScene, team: ReturnType<typeof createTeam>) {
 }
 
 /** Real Character (stat refresh, traits, items, auras, destroy) without its UI, physics or animations. */
-function createCharacter(scene: FakeScene, team: ReturnType<typeof createTeam>, name: string) {
-    const character = Object.create(Character.prototype) as CharacterInstance
+function createCharacter(scene: FakeScene, team: ReturnType<typeof createTeam>, name: string, prototype: object = Character.prototype) {
+    const character = Object.create(prototype) as CharacterInstance
     const base = {
         baseMaxHealth: 100,
         baseAttackDamage: 10,
@@ -179,6 +187,11 @@ function createItem<T extends ItemInstance>(ItemClass: { prototype: T; metadata?
     const item = Object.create(ItemClass.prototype) as T
     Object.assign(item, { id, scene, name: ItemClass.metadata?.name ?? id, stacks: 0, sprite: chain(), border: chain(), dragSession: { cancel: () => false } })
     return item
+}
+
+/** Real Monster (Creature stat refresh, items, augments) on the same doubles as `createCharacter`. */
+function createMonster(scene: FakeScene, team: ReturnType<typeof createTeam>, name: string) {
+    return createCharacter(scene, team, name, Monster.prototype)
 }
 
 function equip(character: CharacterInstance, item: ItemInstance) {
@@ -360,6 +373,107 @@ describe("Lich Bane copies arm their own bonus", () => {
         unit.emit("cast")
         unit.onAttackLand("normal", victim as never)
         expect(lichHits(victim)).toBe(2)
+    })
+})
+
+describe("low health shields trigger once per combat", () => {
+    type Unit = ReturnType<typeof createCharacter>
+
+    /** Several hits while the holder stays below `threshold`, like a unit being focused. */
+    function focus(unit: Unit, threshold: number, hits = 5) {
+        for (let hit = 0; hit < hits; hit++) {
+            unit.health = unit.maxHealth * threshold * 0.5
+            unit.emit("damage-taken", 1)
+        }
+    }
+
+    function holder(kind: "character" | "monster", ...items: Array<(scene: FakeScene, id: string) => ItemInstance>) {
+        const scene = new FakeScene()
+        const team = createTeam(scene)
+        const unit = kind === "character" ? createCharacter(scene, team, "melo") : createMonster(scene, team, "goblin")
+        const equipped = items.map((create, index) => {
+            const item = create(scene, `item-${index}`)
+            equip(unit, item)
+            return item
+        })
+        unit.refreshStats()
+        return { scene, team, unit, equipped }
+    }
+
+    const sterak = (scene: FakeScene, id: string) => createItem(Sterak, scene, id)
+    const bloodthirster = (scene: FakeScene, id: string) => createItem(Bloodthirster, scene, id)
+
+    it.each(["character", "monster"] as const)("Sterak on a %s shields once per combat and again in the next combat", (kind) => {
+        const { unit } = holder(kind, sterak)
+        const listeners = unit.listenerCount("damage-taken")
+
+        // Above the threshold nothing happens.
+        unit.health = unit.maxHealth
+        unit.emit("damage-taken", 1)
+        expect(unit.shields).toEqual([])
+
+        focus(unit, STERAK_THRESHOLD)
+        expect(unit.shields).toHaveLength(1)
+        expect(unit.shields[0]).toBeCloseTo(unit.maxHealth * STERAK_SHIELD_RATIO)
+        // The trigger leaves no listener behind once it fired.
+        expect(unit.listenerCount("damage-taken")).toBe(listeners - 1)
+
+        for (let round = 0; round < 100; round++) {
+            unit.shields.length = 0
+            // Round reset: the stat refresh arms a fresh trigger.
+            unit.refreshStats()
+            expect(unit.listenerCount("damage-taken")).toBe(listeners)
+            focus(unit, STERAK_THRESHOLD)
+            expect(unit.shields).toHaveLength(1)
+        }
+    })
+
+    it("Bloodthirster shields once per combat", () => {
+        const { unit } = holder("character", bloodthirster)
+        focus(unit, BLOODTHIRSTER_THRESHOLD)
+        expect(unit.shields).toHaveLength(1)
+
+        unit.refreshStats()
+        focus(unit, BLOODTHIRSTER_THRESHOLD)
+        expect(unit.shields).toHaveLength(2)
+    })
+
+    it("two Sterak copies trigger once each, and unequipping one keeps the other armed", () => {
+        const both = holder("character", sterak, sterak)
+        focus(both.unit, STERAK_THRESHOLD)
+        expect(both.unit.shields).toHaveLength(2)
+
+        const single = holder("character", sterak, sterak)
+        single.unit.detachItem(single.equipped[0])
+        focus(single.unit, STERAK_THRESHOLD)
+        expect(single.unit.shields).toHaveLength(1)
+    })
+
+    it("a character through the scene round flow gets a single Sterak shield per combat", () => {
+        const scene = new FakeScene()
+        const team = createTeam(scene)
+        const unit = createCharacter(scene, team, "melo")
+        equip(unit, createItem(Sterak, scene, "sterak"))
+        const game = createGame(scene, team)
+        game.resetFloor()
+
+        for (let round = 0; round < 3; round++) {
+            unit.shields.length = 0
+            game.changeState("fighting")
+            focus(unit, STERAK_THRESHOLD)
+            expect(unit.shields).toHaveLength(1)
+            game.resetFloor()
+        }
+    })
+
+    it("unequipping before the trigger leaves no listener and no shield", () => {
+        const { unit, equipped } = holder("monster", sterak)
+        const before = unit.listenerCount("damage-taken")
+        unit.detachItem(equipped[0])
+
+        expect(unit.listenerCount("damage-taken")).toBe(before - 1)
+        focus(unit, STERAK_THRESHOLD)
+        expect(unit.shields).toEqual([])
     })
 })
 
