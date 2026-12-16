@@ -25,6 +25,16 @@ describe("modifier resources go through the shared scopes", () => {
         expect(offenders).toEqual([])
     })
 
+    it("no item, trait or aura removes a scoped listener with a raw off on its holder", () => {
+        // Scoped listeners are registered through an exclusive wrapper: `creature.off(event, handler)`
+        // never finds it, so a one-shot effect would keep firing. Dispose a child lifetime instead.
+        const offenders = [...sources("src/game/systems/Items"), ...sources("src/game/systems/Traits"), ...sources("src/game/systems/Aura")]
+            .filter(([, source]) => /\b(creature|character)(\.team)?\.off\(/.test(source))
+            .map(([path]) => path)
+
+        expect(offenders).toEqual([])
+    })
+
     // Releasing every modifier scope once on destroy is exercised with real creatures in
     // __tests__/game-creatures/CreaturePresentation.test.ts and ModifierResourceLifecycle.
 

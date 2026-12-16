@@ -6,6 +6,7 @@ import { Lifetime } from "../../tools/Lifetime"
 import { ItemRegistry } from "./ItemRegistry"
 import { ITEM_DRAG_BORDER_DEPTH, ITEM_DRAG_DEPTH, ITEM_EQUIPPED_BORDER_DEPTH, ITEM_EQUIPPED_DEPTH } from "./InventoryDepths"
 import type { ItemDeposit } from "./ItemDeposit"
+import { BattleChargeLedger, type TriggerCharge } from "./HealthThresholdTrigger"
 import { ItemDragSession } from "./ItemDragSession"
 import { ItemMergePreview } from "./ItemMergePreview"
 import type { ItemMetadata } from "./ItemMetadata"
@@ -46,6 +47,8 @@ export class Item {
     private readonly hoverListeners = new Lifetime()
     /** Drag listeners on the sprite, removable on their own (`removeDragHandlers`). */
     private readonly dragListeners = new Lifetime()
+    /** Once-per-battle charges of this copy, created on first use. */
+    private battleCharges?: BattleChargeLedger
     private readonly mergePreview = new ItemMergePreview((draggedKey, targetKey) => ItemRegistry.combinationResultFor(draggedKey, targetKey))
 
     private big_scale = 0.34
@@ -81,6 +84,16 @@ export class Item {
      */
     protected modifierScope(creature: Creature): Lifetime {
         return creature.resourceScopes.renew(this.scopeKey)
+    }
+
+    /**
+     * Once-per-battle charge of this copy on `creature`, keyed by the battle being fought
+     * (`RoundFlow.startedRounds`): a stat refresh in the middle of a battle re-arms listeners
+     * but never refills a charge already spent in that battle.
+     */
+    protected battleCharge(creature: Creature): TriggerCharge {
+        this.battleCharges ??= new BattleChargeLedger(() => this.scene?.roundFlow?.startedRounds)
+        return this.battleCharges.charge(creature)
     }
 
     /** Stat refresh: undoes the previous application and applies the item again. */
