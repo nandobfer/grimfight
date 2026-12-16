@@ -9,6 +9,7 @@ import { ARTHAS_POSES, ARTHAS_RIG, ARTHAS_SKIN } from "../../assets-src/creature
 import { LALATINA_POSES, LALATINA_RIG, LALATINA_SKIN } from "../../assets-src/creatures/lalatina/lalatina.skin.ts"
 import { MAXIMUS_POSES, MAXIMUS_RIG, MAXIMUS_SKIN } from "../../assets-src/creatures/maximus/maximus.skin.ts"
 import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
+import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin.ts"
 import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
@@ -210,6 +211,18 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("mordred", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "dracula",
+        kind: "character",
+        rig: DRACULA_RIG,
+        skin: DRACULA_SKIN,
+        poses: DRACULA_POSES,
+        skinDir: "assets-src/creatures/dracula",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("dracula", "lpc"),
         initialFrame: INITIAL_FRAME,
     },
 ]

@@ -279,19 +279,21 @@ describe("preview manifest creature grouping", () => {
         expect(dranho).toMatchObject({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
     })
 
-    it("serves the LPC sheet and the separately named Maximus atlas from the same preview entry", () => {
+    it("serves the LPC sheet and the separately named Maximus and Dracula atlases from the same preview entry", () => {
         const plugin = assetPreviewManifest()
         const module = plugin.load(plugin.resolveId("virtual:asset-preview-manifest"))!
         const { creatures } = JSON.parse(module.replace("export default ", "")) as { creatures: PreviewAsset[] }
         const byName = new Map(creatures.map((creature) => [creature.name, creature]))
         const asset = (file: string) => expect.stringContaining(`/assets/spritesheets/characters/${file}?v=`)
 
-        expect(byName.has("maximus-rig")).toBe(false)
-        expect(byName.get("maximus")).toMatchObject({
-            label: "maximus (LPC + atlas)",
-            atlas: { texture: asset("maximus-rig.png"), json: asset("maximus-rig.json") },
-            legacy: { path: asset("maximus.png"), layout: "lpc" },
-        })
+        for (const name of ["maximus", "dracula"]) {
+            expect(byName.has(`${name}-rig`), name).toBe(false)
+            expect(byName.get(name), name).toMatchObject({
+                label: `${name} (LPC + atlas)`,
+                atlas: { texture: asset(`${name}-rig.png`), json: asset(`${name}-rig.json`) },
+                legacy: { path: asset(`${name}.png`), layout: "lpc" },
+            })
+        }
         for (const name of ["dranho", "iago"]) {
             expect(byName.get(name)).toMatchObject({
                 atlas: { texture: asset(`${name}.png`), json: asset(`${name}.json`) },

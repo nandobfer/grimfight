@@ -81,6 +81,7 @@ describe("creature visual migration list", () => {
         ["zombie", "monsters/zombie-rig", "monsters/zombie.png"],
         ["skeleton", "monsters/skeleton-rig", "monsters/skeleton.png"],
         ["maximus", "characters/maximus-rig", "characters/maximus.png"],
+        ["dracula", "characters/dracula-rig", "characters/dracula.png"],
     ])("keeps %s's atlas paths separate from its legacy sheet", (name, base, legacy) => {
         const paths = rigAtlasPaths(rigAtlasMigration(name)!)
         expect(paths).toEqual({ texturePath: `spritesheets/${base}.png`, atlasPath: `spritesheets/${base}.json`, legacyPath: `spritesheets/${legacy}` })
@@ -96,6 +97,10 @@ describe("creature visual migration list", () => {
 
     it("lists Mordred as a character replacing an LPC sheet (GRI-47)", () => {
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "mordred")).toEqual({ name: "mordred", kind: "character", legacy: "lpc" })
+    })
+
+    it("lists Dracula as a character replacing an LPC sheet (GRI-62)", () => {
+        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "dracula")).toEqual({ name: "dracula", kind: "character", legacy: "lpc" })
     })
 
     it("never writes an atlas over the legacy visual the reversal plays, and the legacy file stays in public/", () => {
@@ -177,6 +182,11 @@ describe("character portrait choice", () => {
         expect(characterPortraitPath("iago", none)).toBe("portraits/iago-rig.webp")
         expect(characterPortraitPath("mordred", none)).toBe("portraits/mordred-rig.webp")
         expect(characterPortraitPath("maximus", none)).toBe("portraits/maximus-rig.webp")
+        expect(characterPortraitPath("dracula", none)).toBe("portraits/dracula-rig.webp")
+    })
+
+    it("Dracula's legacy visual also brings back his legacy portrait (GRI-62)", () => {
+        expect(characterPortraitPath("dracula", new Set(["dracula"]))).toBe("portraits/dracula.webp")
     })
 
     it("Mordred's legacy visual also brings back his legacy portrait", () => {
