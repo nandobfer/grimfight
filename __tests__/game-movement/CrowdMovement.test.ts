@@ -67,24 +67,55 @@ describe("crowd movement (headless)", () => {
         }
     }
 
-    it("corridor with a real wall band: over several dispositions as many units of each team pass the opening as before", () => {
+    it("corridor with a real wall band: per team, over several dispositions, as many units arrive and get through the opening as before, and no more are retained", () => {
+        type Counts = { player: number; enemy: number }
+        const zero = (): Counts => ({ player: 0, enemy: 0 })
+        const add = (into: Counts, from: Counts) => {
+            into.player += from.player
+            into.enemy += from.enemy
+        }
         for (const units of CROWD_SIZES) {
-            const totals = { legacy: { player: 0, enemy: 0 }, indexed: { player: 0, enemy: 0 } }
-            // a single disposition is chaotic (±1 unit either way); twelve settle the comparison
+            const totals = {
+                legacy: { reached: zero(), passed: zero(), held: zero() },
+                indexed: { reached: zero(), passed: zero(), held: zero() },
+            }
+            // a single disposition is chaotic (about one unit either way); twelve settle the comparison
             for (let seed = 1; seed <= 12; seed++) {
                 for (const strategy of ["legacy", "indexed"] as const) {
                     const result = runCrowdSimulation({ layout: "corridor", units, strategy, steps: STEPS, seed })
                     expect(result.wallCrossings).toBe(0)
-                    totals[strategy].player += result.reachedByTeam.player
-                    totals[strategy].enemy += result.reachedByTeam.enemy
+                    add(totals[strategy].reached, result.reachedByTeam)
+                    add(totals[strategy].passed, result.passedByTeam)
+                    add(totals[strategy].held, result.heldByTeam)
                 }
             }
-            expect(totals.indexed.player + totals.indexed.enemy).toBeGreaterThanOrEqual(totals.legacy.player + totals.legacy.enemy)
-            // both teams get through the opening
-            expect(totals.indexed.player).toBeGreaterThan(0)
-            expect(totals.indexed.enemy).toBeGreaterThan(0)
+            // compared team by team: a loss on one side is not hidden by a gain on the other
+            for (const team of ["player", "enemy"] as const) {
+                expect(totals.indexed.reached[team]).toBeGreaterThanOrEqual(totals.legacy.reached[team])
+                expect(totals.indexed.passed[team]).toBeGreaterThanOrEqual(totals.legacy.passed[team])
+                expect(totals.indexed.held[team]).toBeLessThanOrEqual(totals.legacy.held[team])
+                expect(totals.indexed.reached[team]).toBeGreaterThan(0)
+            }
         }
     }, 60_000)
+
+    it("corridor: the one-unit difference of a single disposition comes from the decision cadence alone", () => {
+        for (const units of CROWD_SIZES) {
+            const legacy = runCrowdSimulation({ layout: "corridor", units, strategy: "legacy", steps: STEPS })
+            // deciding every step (no cadence), the indexed avoidance takes the legacy path exactly
+            const everyStep = runCrowdSimulation({ layout: "corridor", units, strategy: "indexed", steps: STEPS, decisionIntervalMs: 0 })
+            expect(everyStep.reachedByTeam).toEqual(legacy.reachedByTeam)
+            expect(everyStep.passedByTeam).toEqual(legacy.passedByTeam)
+            expect(everyStep.heldByTeam).toEqual(legacy.heldByTeam)
+            expect(everyStep.reversals).toBe(legacy.reversals)
+
+            // with the cadence, one disposition may differ by about one unit per team
+            const indexed = runCrowdSimulation({ layout: "corridor", units, strategy: "indexed", steps: STEPS })
+            for (const team of ["player", "enemy"] as const) {
+                expect(Math.abs(indexed.reachedByTeam[team] - legacy.reachedByTeam[team])).toBeLessThanOrEqual(1)
+            }
+        }
+    }, 30_000)
 
     it("examines fewer pairs than the whole-field scan in dispersed groups, more so as the crowd grows", () => {
         const ratios = CROWD_SIZES.map((units) => {

@@ -204,19 +204,35 @@ describe("Avoidance cadence", () => {
     const blockers = [obstacle(30, 0), obstacle(40, -30)]
     const target = { x: 3000, y: 0 }
 
-    /** A unit that walks with the velocity it was given, like the physics step does. */
+    /**
+     * A unit that walks with the velocity it was given, like the physics step does. By default
+     * every frame runs one physics step covering the frame time; `physicsStep: false` renders a
+     * frame with no step (bodies do not move), `pinned` runs the step but the unit cannot move.
+     */
     function walker(id = "unit-a") {
         const controller = new AvoidanceController()
         const position = { x: 0, y: 0 }
         let lastNow: number | undefined
-        const step = (frame: number, now: number, relative: SteeringObstacle[] = blockers, aim: { x: number; y: number } = target, pinned = false) => {
-            if (lastNow !== undefined && !pinned) {
-                position.x += (controller.velocity.vx * (now - lastNow)) / 1000
-                position.y += (controller.velocity.vy * (now - lastNow)) / 1000
+        let physicsMs = 0
+        const step = (
+            frame: number,
+            now: number,
+            relative: SteeringObstacle[] = blockers,
+            aim: { x: number; y: number } = target,
+            pinned = false,
+            physicsStep = true
+        ) => {
+            if (lastNow !== undefined && physicsStep) {
+                const elapsed = now - lastNow
+                physicsMs += elapsed
+                if (!pinned) {
+                    position.x += (controller.velocity.vx * elapsed) / 1000
+                    position.y += (controller.velocity.vy * elapsed) / 1000
+                }
             }
-            lastNow = now
+            if (physicsStep) lastNow = now
             const neighbors = relative.map((o) => obstacle(position.x + o.x, position.y + o.y))
-            return { ...controller.steer({}, position.x, position.y, aim, SPEED, 0, neighbors, now, frame, id) }
+            return { ...controller.steer({}, position.x, position.y, aim, SPEED, 0, neighbors, now, frame, id, undefined, physicsMs) }
         }
         return { controller, step }
     }
@@ -275,6 +291,30 @@ describe("Avoidance cadence", () => {
         const first = controller.decisions
         for (let frame = 2; frame <= 5; frame++) step(frame, frame * 2, blockers, target, true)
         expect(controller.decisions).toBe(first + 4)
+    })
+
+    it("frames without a physics step are not read as held; only a step without progress is", () => {
+        // a 144 Hz display over fixed 60 Hz physics: most frames run no step
+        const frameMs = 1000 / 144
+        const sparse = walker()
+        const everyFrame = walker()
+        let frame = 0
+        // frames with and without a step, unit walking; the control runs a step every frame
+        const frames = Math.ceil((AVOIDANCE_DECISION_INTERVAL_MS * 3) / frameMs)
+        for (let index = 0; index <= frames; index++) {
+            frame += 1
+            sparse.step(frame, frame * frameMs, blockers, target, false, index % 3 === 0)
+            everyFrame.step(frame, frame * frameMs)
+        }
+        // only the scheduled decisions: as many as the control, far fewer than frames
+        expect(sparse.controller.decisions).toBe(everyFrame.controller.decisions)
+        expect(sparse.controller.decisions).toBeLessThan(frames / 4)
+
+        // a step runs but the unit did not move: held, decided right away
+        const before = sparse.controller.decisions
+        frame += 1
+        sparse.step(frame, frame * frameMs, blockers, target, true, true)
+        expect(sparse.controller.decisions).toBe(before + 1)
     })
 
     it("switches to the straight line as soon as it opens, and back to a detour as soon as it closes", () => {

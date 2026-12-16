@@ -2,7 +2,12 @@
  * Watches unit trajectories during a crowd measurement (Phaser-free), sampled every frame:
  *
  * - `reachedRange`: units of each team that were inside attack range of their target at
- *   least once;
+ *   least once with nothing of the walls between them (range across a wall block is not an
+ *   arrival);
+ * - `passedOpening`: with wall blocks, units of each team that got into the opening (the
+ *   rows of the wall band, where only the opening is walkable) or beyond it, to the other
+ *   side;
+ * - `held`: units of each team that neither arrived nor got into the opening (retained);
  * - `reversals`: heading changes above 90° between two consecutive moving samples of the
  *   same unit ("tremor");
  * - `wallCrossings`: samples where a unit's center is outside the arena walls or inside an
@@ -23,10 +28,17 @@ export interface CrowdObstacle {
     height: number
 }
 
+export interface TeamCounts {
+    player: number
+    enemy: number
+}
+
 export interface TrajectorySummary {
     samples: number
-    units: { player: number; enemy: number }
-    reachedRange: { player: number; enemy: number }
+    units: TeamCounts
+    reachedRange: TeamCounts
+    passedOpening: TeamCounts
+    held: TeamCounts
     reversals: number
     wallCrossings: number
 }
@@ -34,6 +46,10 @@ export interface TrajectorySummary {
 interface UnitTrack {
     team: TrackedTeam
     reached: boolean
+    /** Side of the wall band the unit started on (-1 above, 1 below, 0 unknown yet). */
+    startSide: number
+    /** Got into the opening or beyond it. */
+    passed: boolean
     moving: boolean
     heading: number
     x: number
@@ -47,9 +63,40 @@ export function isInsideObstacle(x: number, y: number, obstacle: CrowdObstacle):
     return x > obstacle.left && x < obstacle.left + obstacle.width && y > obstacle.top && y < obstacle.top + obstacle.height
 }
 
+/** Whether the segment between two points goes through the block (Liang–Barsky clipping). */
+export function segmentHitsObstacle(x1: number, y1: number, x2: number, y2: number, obstacle: CrowdObstacle): boolean {
+    const dx = x2 - x1
+    const dy = y2 - y1
+    let t0 = 0
+    let t1 = 1
+    const edges: Array<[number, number]> = [
+        [-dx, x1 - obstacle.left],
+        [dx, obstacle.left + obstacle.width - x1],
+        [-dy, y1 - obstacle.top],
+        [dy, obstacle.top + obstacle.height - y1],
+    ]
+    for (const [p, q] of edges) {
+        if (p === 0) {
+            if (q <= 0) return false
+            continue
+        }
+        const t = q / p
+        if (p < 0) {
+            if (t > t1) return false
+            if (t > t0) t0 = t
+        } else {
+            if (t < t0) return false
+            if (t < t1) t1 = t
+        }
+    }
+    return t0 < t1
+}
+
 export class TrajectoryTracker<T> {
     private readonly bounds: ArenaBounds
     private readonly obstacles: readonly CrowdObstacle[]
+    /** Vertical span of the wall band (all blocks), when there are blocks. */
+    private readonly band?: { top: number; bottom: number }
     private readonly tracks = new Map<T, UnitTrack>()
     private samples = 0
     private reversals = 0
@@ -58,20 +105,36 @@ export class TrajectoryTracker<T> {
     constructor(bounds: ArenaBounds, obstacles: readonly CrowdObstacle[] = []) {
         this.bounds = bounds
         this.obstacles = obstacles
+        if (obstacles.length > 0) {
+            this.band = {
+                top: Math.min(...obstacles.map((obstacle) => obstacle.top)),
+                bottom: Math.max(...obstacles.map((obstacle) => obstacle.top + obstacle.height)),
+            }
+        }
     }
 
-    sample(unit: T, team: TrackedTeam, x: number, y: number, vx: number, vy: number, inRange: boolean): void {
+    /**
+     * One frame of one unit. `inRange`: in attack range of its target this frame; the target
+     * position, when given, is used to discard range across a wall block.
+     */
+    sample(unit: T, team: TrackedTeam, x: number, y: number, vx: number, vy: number, inRange: boolean, targetX?: number, targetY?: number): void {
         this.samples += 1
         let track = this.tracks.get(unit)
         if (!track) {
-            track = { team, reached: false, moving: false, heading: 0, x, y }
+            track = { team, reached: false, startSide: 0, passed: false, moving: false, heading: 0, x, y }
             this.tracks.set(unit, track)
         } else if (this.crossedObstacle(track.x, track.y, x, y)) {
             this.wallCrossings += 1
         }
 
         if (!isInsideArena(x, y, this.bounds) || this.obstacles.some((obstacle) => isInsideObstacle(x, y, obstacle))) this.wallCrossings += 1
-        if (inRange) track.reached = true
+        if (inRange && !this.blocked(x, y, targetX, targetY)) track.reached = true
+
+        if (this.band) {
+            const side = this.sideOf(y)
+            if (track.startSide === 0) track.startSide = side
+            if (side === 0 || side === -track.startSide) track.passed = true
+        }
 
         const moving = vx * vx + vy * vy > MOVING_SPEED * MOVING_SPEED
         if (moving) {
@@ -106,11 +169,28 @@ export class TrajectoryTracker<T> {
     summary(): TrajectorySummary {
         const units = { player: 0, enemy: 0 }
         const reachedRange = { player: 0, enemy: 0 }
+        const passedOpening = { player: 0, enemy: 0 }
+        const held = { player: 0, enemy: 0 }
         for (const track of this.tracks.values()) {
             units[track.team] += 1
             if (track.reached) reachedRange[track.team] += 1
+            if (track.passed) passedOpening[track.team] += 1
+            if (!track.reached && !track.passed) held[track.team] += 1
         }
-        return { samples: this.samples, units, reachedRange, reversals: this.reversals, wallCrossings: this.wallCrossings }
+        return { samples: this.samples, units, reachedRange, passedOpening, held, reversals: this.reversals, wallCrossings: this.wallCrossings }
+    }
+
+    /** -1 above the wall band, 1 below it, 0 inside its rows (or no band). */
+    private sideOf(y: number): number {
+        if (!this.band) return 0
+        if (y < this.band.top) return -1
+        if (y > this.band.bottom) return 1
+        return 0
+    }
+
+    private blocked(x: number, y: number, targetX: number | undefined, targetY: number | undefined): boolean {
+        if (targetX === undefined || targetY === undefined) return false
+        return this.obstacles.some((obstacle) => segmentHitsObstacle(x, y, targetX, targetY, obstacle))
     }
 
     /** Moved from one side of an obstacle to the other while overlapping its span on the other axis. */

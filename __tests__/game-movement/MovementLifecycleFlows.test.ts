@@ -23,7 +23,7 @@ import { CreatureGroup } from "../../src/game/creature/CreatureGroup"
 import { AvoidanceController } from "../../src/game/creature/CreatureSteering"
 import { Summon } from "../../src/game/systems/Summon"
 import { CombatProximity, PROXIMITY_MOVE_MARGIN } from "../../src/game/systems/Movement/CombatProximity"
-import { ArenaBounds, clampInsideArena, isInsideArena } from "../../src/game/systems/Movement/ArenaBounds"
+import { ArenaBounds, clampBodyInsideArena, isInsideArena } from "../../src/game/systems/Movement/ArenaBounds"
 import { CombatClock } from "../../src/game/systems/CombatClock"
 
 void ItemRegistry // loaded first, as in the game (items before the classes that use them)
@@ -278,35 +278,71 @@ describe("proximity index through the real movement and lifecycle code", () => {
     })
 })
 
+/** Arcade's own body placement around a sprite: top-left = position + scale × (offset − origin × frame). */
+function arcadeBodyBox(creature: Creature) {
+    const body = creature.body as unknown as { sourceWidth: number; sourceHeight: number; offset: { x: number; y: number } }
+    const left = creature.x + creature.scaleX * (body.offset.x - creature.originX * creature.width)
+    const top = creature.y + creature.scaleY * (body.offset.y - creature.originY * creature.height)
+    return { left, top, right: left + body.sourceWidth * creature.scaleX, bottom: top + body.sourceHeight * creature.scaleY }
+}
+
 describe("Summon.summon next to a wall", () => {
-    it("spawns inside the walls, is indexed right away and walks to its target", () => {
+    const facings = [
+        { facing: "up", master: { x: 480, y: BOUNDS.top + 30 }, beyond: { x: 0, y: -90 } },
+        { facing: "down", master: { x: 480, y: BOUNDS.bottom - 30 }, beyond: { x: 0, y: 90 } },
+        { facing: "left", master: { x: BOUNDS.left + 30, y: 256 }, beyond: { x: -90, y: 0 } },
+        { facing: "right", master: { x: BOUNDS.right - 30, y: 256 }, beyond: { x: 90, y: 0 } },
+    ] as const
+
+    function summonBy(facing: (typeof facings)[number], scale: number) {
         const world = createWorld()
-        // master standing by the bottom wall, facing it
-        const master = makeCreature(world.scene, "necromancer", 480, BOUNDS.bottom - 30)
-        master.facing = "down"
-        const beyondWall = { x: 480, y: master.y + 90 }
+        const master = makeCreature(world.scene, "necromancer", facing.master.x, facing.master.y)
+        master.facing = facing.facing
+        const beyondWall = { x: master.x + facing.beyond.x, y: master.y + facing.beyond.y }
         ;(master as unknown as Loose).randomPointAround = () => beyondWall
         expect(isInsideArena(beyondWall.x, beyondWall.y, BOUNDS)).toBe(false)
         world.enemy.add(master)
 
-        const target = makeCreature(world.scene, "hero", 480, 120)
+        const target = makeCreature(world.scene, "hero", 480, 256)
         world.player.add(target)
         master.target = target
 
+        // a skeleton sprite: origin below the center, full-frame body without offset
         const summon = makeCreature(world.scene, "skeleton", -1000, -1000)
-        ;(summon as unknown as Loose).reset = () => {}
+        Object.assign(summon, { originX: 0.5, originY: 0.75, width: 64, height: 64, scaleX: 1, scaleY: 1 })
+        Object.assign(summon.body, { sourceWidth: 64, sourceHeight: 64, offset: { x: 0, y: 0 } })
+        // Creature.reset applies the summon's scale
+        ;(summon as unknown as Loose).reset = () => {
+            summon.scaleX = summon.baseScale
+            summon.scaleY = summon.baseScale
+            Object.assign(summon, { displayWidth: 64 * summon.baseScale, displayHeight: 64 * summon.baseScale })
+        }
         summonFactory.create = () => summon
-        world.near(480, 120)
+        world.near(480, 256) // warm the index before the summon exists
 
-        expect(Summon.summon("skeleton", master)).toBe(summon)
+        expect(Summon.summon("skeleton", master, { scale }) as unknown).toBe(summon)
+        return { world, summon }
+    }
 
-        const radius = Summon.spawnRadius(summon)
-        expect(summon.y + radius).toBeLessThanOrEqual(BOUNDS.bottom)
-        expect(isInsideArena(summon.x, summon.y, BOUNDS)).toBe(true)
-        expect(world.near(summon.x, summon.y, 1)).toContain("skeleton")
-        expect(world.enemy.minions.contains(summon)).toBe(true)
+    for (const facing of facings) {
+        for (const scale of [1, 2]) {
+            it(`facing ${facing.facing} at scale ${scale}: the whole body spawns inside the walls and is indexed right away`, () => {
+                const { world, summon } = summonBy(facing, scale)
+                expect(summon.scaleX).toBe(scale)
+                const box = arcadeBodyBox(summon)
+                expect(box.left).toBeGreaterThanOrEqual(BOUNDS.left - 1e-9)
+                expect(box.top).toBeGreaterThanOrEqual(BOUNDS.top - 1e-9)
+                expect(box.right).toBeLessThanOrEqual(BOUNDS.right + 1e-9)
+                expect(box.bottom).toBeLessThanOrEqual(BOUNDS.bottom + 1e-9)
+                expect(world.near(summon.x, summon.y, 1)).toContain("skeleton")
+                expect(world.enemy.minions.contains(summon)).toBe(true)
+            })
+        }
+    }
 
-        // walk with the real avoidance until in range, walls clamping the body
+    it("walks from the wall to its target with the real avoidance", () => {
+        const { world, summon } = summonBy(facings[0], 2)
+        const extents = Summon.bodyExtents(summon)
         const clock = world.scene.combatClock as CombatClock
         let reached = false
         for (let frame = 0; frame < 60 * 30 && !reached; frame++) {
@@ -317,7 +353,7 @@ describe("Summon.summon next to a wall", () => {
                 break
             }
             summon.avoidOtherCharacters()
-            const next = clampInsideArena(summon.x + summon.body.velocity.x / 60, summon.y + summon.body.velocity.y / 60, radius, BOUNDS)
+            const next = clampBodyInsideArena(summon.x + summon.body.velocity.x / 60, summon.y + summon.body.velocity.y / 60, extents, BOUNDS)
             summon.x = next.x
             summon.y = next.y
         }

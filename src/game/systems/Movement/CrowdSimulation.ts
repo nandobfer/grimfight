@@ -43,6 +43,8 @@ export interface CrowdSimulationOptions {
     rangedRange: number
     /** Disposition seed; defaults to the fixed seed of the layout and size. */
     seed?: number
+    /** Avoidance decision interval of the indexed strategy; defaults to the game's. Zero decides every step. */
+    decisionIntervalMs?: number
     /** Called before each step (step index, simulation), e.g. to remove or teleport agents. */
     beforeStep?: (step: number, simulation: CrowdSimulation) => void
 }
@@ -73,12 +75,13 @@ export class SimAgent {
     active = true
     canBeTargeted = true
     target?: SimAgent
-    readonly avoidance = new AvoidanceController()
+    readonly avoidance: AvoidanceController
     readonly neighbors: SimAgent[] = []
     /** In attack range of its target on the current step. */
     inRange = false
 
-    constructor(id: string, team: CrowdTeam, x: number, y: number, speed: number, range: number, bodySize: number) {
+    constructor(id: string, team: CrowdTeam, x: number, y: number, speed: number, range: number, bodySize: number, decisionIntervalMs?: number) {
+        this.avoidance = new AvoidanceController(decisionIntervalMs)
         this.id = id
         this.team = team
         this.x = x
@@ -110,9 +113,13 @@ export interface CrowdSimulationResult {
     decisions: number
     /** Heading changes above 90° between consecutive moving steps (sampled every step). */
     reversals: number
-    /** Agents that were in attack range of their target at least once. */
+    /** Agents that were in attack range of their target at least once, with no wall block between them. */
     reachedRange: number
     reachedByTeam: { player: number; enemy: number }
+    /** Agents that went from their side of the wall band to the other (corridor). */
+    passedByTeam: { player: number; enemy: number }
+    /** Agents that neither arrived nor passed the wall band (retained). */
+    heldByTeam: { player: number; enemy: number }
     unitsByTeam: { player: number; enemy: number }
     /** Samples where an agent was outside the walls, inside a wall block or tunneled through one. */
     wallCrossings: number
@@ -159,7 +166,7 @@ export class CrowdSimulation {
     addAgent(team: CrowdTeam, x: number, y: number): SimAgent {
         const index = this.nextId++
         const ranged = index % 3 === 2
-        const agent = new SimAgent(`agent-${index}`, team, x, y, this.options.speed, ranged ? this.options.rangedRange : this.options.meleeRange, this.options.bodySize)
+        const agent = new SimAgent(`agent-${index}`, team, x, y, this.options.speed, ranged ? this.options.rangedRange : this.options.meleeRange, this.options.bodySize, this.options.decisionIntervalMs)
         this.agents.push(agent)
         this.proximity.invalidate()
         return agent
@@ -237,6 +244,8 @@ export class CrowdSimulation {
             reversals: trajectory.reversals,
             reachedRange: trajectory.reachedRange.player + trajectory.reachedRange.enemy,
             reachedByTeam: trajectory.reachedRange,
+            passedByTeam: trajectory.passedOpening,
+            heldByTeam: trajectory.held,
             unitsByTeam: trajectory.units,
             wallCrossings: trajectory.wallCrossings,
             obstacles: this.obstacles.length,
@@ -293,7 +302,21 @@ export class CrowdSimulation {
         }
 
         const neighbors = this.proximity.queryAvoidanceNeighbors(agent.x, agent.y, agent.neighbors)
-        const result = agent.avoidance.steer(agent, agent.x, agent.y, target, agent.speed, heading, neighbors, this.now, this.frame, agent.id, this.proximity.steeringCounter)
+        const result = agent.avoidance.steer(
+            agent,
+            agent.x,
+            agent.y,
+            target,
+            agent.speed,
+            heading,
+            neighbors,
+            this.now,
+            this.frame,
+            agent.id,
+            this.proximity.steeringCounter,
+            // every simulated step moves the bodies (one physics step per step)
+            this.now
+        )
         neighbors.length = 0
         agent.vx = result.vx
         agent.vy = result.vy
@@ -321,7 +344,7 @@ export class CrowdSimulation {
     private sampleTrajectories() {
         for (const agent of this.agents) {
             if (!agent.active) continue
-            this.tracker.sample(agent, agent.team, agent.x, agent.y, agent.vx, agent.vy, agent.inRange)
+            this.tracker.sample(agent, agent.team, agent.x, agent.y, agent.vx, agent.vy, agent.inRange, agent.target?.x, agent.target?.y)
         }
     }
 }

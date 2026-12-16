@@ -1,7 +1,7 @@
 {
   "task": "GRI-30",
-  "appVersion": "1.15.0",
-  "generatedAt": "2026-12-15T23:48:01.825Z",
+  "appVersion": "1.15.1",
+  "generatedAt": "2026-12-16T00:00:37.573Z",
   "environment": {
     "runtime": "node v25.9.0",
     "platform": "linux 7.0.0-44-generic",
@@ -36,12 +36,12 @@
         "indexedSteadyState": 12
       },
       "movementMsP95": {
-        "legacy": 0.0399,
-        "indexed": 0.039
+        "legacy": 0.0436,
+        "indexed": 0.0241
       },
       "movementMsAverage": {
-        "legacy": 0.0078,
-        "indexed": 0.0216
+        "legacy": 0.0093,
+        "indexed": 0.032
       },
       "reachedRange": {
         "legacy": "10/10",
@@ -73,12 +73,12 @@
         "indexedSteadyState": 16
       },
       "movementMsP95": {
-        "legacy": 0.0331,
-        "indexed": 0.04
+        "legacy": 0.0282,
+        "indexed": 0.0279
       },
       "movementMsAverage": {
-        "legacy": 0.0068,
-        "indexed": 0.0073
+        "legacy": 0.0056,
+        "indexed": 0.005
       },
       "reachedRange": {
         "legacy": "25/25",
@@ -110,12 +110,12 @@
         "indexedSteadyState": 17
       },
       "movementMsP95": {
-        "legacy": 0.1378,
-        "indexed": 0.06
+        "legacy": 0.1268,
+        "indexed": 0.0714
       },
       "movementMsAverage": {
-        "legacy": 0.0256,
-        "indexed": 0.012
+        "legacy": 0.0209,
+        "indexed": 0.0135
       },
       "reachedRange": {
         "legacy": "50/50",
@@ -147,12 +147,12 @@
         "indexedSteadyState": 1
       },
       "movementMsP95": {
-        "legacy": 0.0048,
-        "indexed": 0.005
+        "legacy": 0.0025,
+        "indexed": 0.0033
       },
       "movementMsAverage": {
-        "legacy": 0.0015,
-        "indexed": 0.0012
+        "legacy": 0.0008,
+        "indexed": 0.0009
       },
       "reachedRange": {
         "legacy": "10/10",
@@ -184,12 +184,12 @@
         "indexedSteadyState": 0
       },
       "movementMsP95": {
-        "legacy": 0.0347,
-        "indexed": 0.0265
+        "legacy": 0.0349,
+        "indexed": 0.0199
       },
       "movementMsAverage": {
-        "legacy": 0.0068,
-        "indexed": 0.0075
+        "legacy": 0.0294,
+        "indexed": 0.0041
       },
       "reachedRange": {
         "legacy": "25/25",
@@ -221,12 +221,12 @@
         "indexedSteadyState": 4
       },
       "movementMsP95": {
-        "legacy": 0.2045,
-        "indexed": 0.0725
+        "legacy": 0.1003,
+        "indexed": 0.0507
       },
       "movementMsAverage": {
-        "legacy": 0.0358,
-        "indexed": 0.0171
+        "legacy": 0.0218,
+        "indexed": 0.0348
       },
       "reachedRange": {
         "legacy": "50/50",
@@ -258,12 +258,12 @@
         "indexedSteadyState": 1
       },
       "movementMsP95": {
-        "legacy": 0.0066,
-        "indexed": 0.0085
+        "legacy": 0.0053,
+        "indexed": 0.0081
       },
       "movementMsAverage": {
-        "legacy": 0.0029,
-        "indexed": 0.0044
+        "legacy": 0.0023,
+        "indexed": 0.0041
       },
       "reachedRange": {
         "legacy": "9/10",
@@ -295,12 +295,12 @@
         "indexedSteadyState": 3
       },
       "movementMsP95": {
-        "legacy": 0.0627,
-        "indexed": 0.0298
+        "legacy": 0.0604,
+        "indexed": 0.0317
       },
       "movementMsAverage": {
-        "legacy": 0.0371,
-        "indexed": 0.0147
+        "legacy": 0.0503,
+        "indexed": 0.0202
       },
       "reachedRange": {
         "legacy": "21/25",
@@ -332,12 +332,12 @@
         "indexedSteadyState": 10
       },
       "movementMsP95": {
-        "legacy": 0.4174,
-        "indexed": 0.107
+        "legacy": 0.175,
+        "indexed": 0.0759
       },
       "movementMsAverage": {
-        "legacy": 0.2216,
-        "indexed": 0.0945
+        "legacy": 0.1802,
+        "indexed": 0.0837
       },
       "reachedRange": {
         "legacy": "36/50",
@@ -369,12 +369,12 @@
         "indexedSteadyState": 23
       },
       "movementMsP95": {
-        "legacy": 0.007,
-        "indexed": 0.0147
+        "legacy": 0.0032,
+        "indexed": 0.0106
       },
       "movementMsAverage": {
-        "legacy": 0.0042,
-        "indexed": 0.0044
+        "legacy": 0.0014,
+        "indexed": 0.0027
       },
       "reachedRange": {
         "legacy": "10/10",
@@ -406,12 +406,12 @@
         "indexedSteadyState": 40
       },
       "movementMsP95": {
-        "legacy": 0.0294,
-        "indexed": 0.0295
+        "legacy": 0.0226,
+        "indexed": 0.0272
       },
       "movementMsAverage": {
-        "legacy": 0.0491,
-        "indexed": 0.0093
+        "legacy": 0.0068,
+        "indexed": 0.008
       },
       "reachedRange": {
         "legacy": "25/25",
@@ -443,12 +443,12 @@
         "indexedSteadyState": 48
       },
       "movementMsP95": {
-        "legacy": 0.1955,
-        "indexed": 0.0702
+        "legacy": 0.1254,
+        "indexed": 0.0674
       },
       "movementMsAverage": {
-        "legacy": 0.0931,
-        "indexed": 0.0222
+        "legacy": 0.0778,
+        "indexed": 0.0276
       },
       "reachedRange": {
         "legacy": "50/50",
@@ -480,9 +480,9 @@
         "allocations": 100995,
         "steadyAllocations": 74264,
         "movementMs": {
-          "average": 0.007818166666666333,
-          "p95": 0.03994000000000142,
-          "max": 0.8589900000000057
+          "average": 0.00930267749999923,
+          "p95": 0.04355599999996684,
+          "max": 2.5944109999999796
         },
         "decisions": 0,
         "reversals": 148,
@@ -490,6 +490,14 @@
         "reachedByTeam": {
           "player": 5,
           "enemy": 5
+        },
+        "passedByTeam": {
+          "player": 0,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 0
         },
         "unitsByTeam": {
           "player": 5,
@@ -512,9 +520,9 @@
         "allocations": 27,
         "steadyAllocations": 12,
         "movementMs": {
-          "average": 0.021632809166666978,
-          "p95": 0.03895800000003646,
-          "max": 19.631861000000015
+          "average": 0.031962140833334825,
+          "p95": 0.024147000000027674,
+          "max": 32.92177800000002
         },
         "decisions": 312,
         "reversals": 28,
@@ -522,6 +530,14 @@
         "reachedByTeam": {
           "player": 5,
           "enemy": 5
+        },
+        "passedByTeam": {
+          "player": 0,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 0
         },
         "unitsByTeam": {
           "player": 5,
@@ -546,9 +562,9 @@
         "allocations": 603583,
         "steadyAllocations": 378879,
         "movementMs": {
-          "average": 0.0067522616666677495,
-          "p95": 0.033078999999986536,
-          "max": 0.3240680000000111
+          "average": 0.005643020833333121,
+          "p95": 0.02816199999995206,
+          "max": 0.3113890000000765
         },
         "decisions": 0,
         "reversals": 16,
@@ -556,6 +572,14 @@
         "reachedByTeam": {
           "player": 13,
           "enemy": 12
+        },
+        "passedByTeam": {
+          "player": 0,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 0
         },
         "unitsByTeam": {
           "player": 13,
@@ -578,9 +602,9 @@
         "allocations": 54,
         "steadyAllocations": 16,
         "movementMs": {
-          "average": 0.00726075166666746,
-          "p95": 0.03998999999998887,
-          "max": 0.36369600000000446
+          "average": 0.005017862499998576,
+          "p95": 0.027871000000004642,
+          "max": 0.11625500000002376
         },
         "decisions": 772,
         "reversals": 9,
@@ -588,6 +612,14 @@
         "reachedByTeam": {
           "player": 13,
           "enemy": 12
+        },
+        "passedByTeam": {
+          "player": 0,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 0
         },
         "unitsByTeam": {
           "player": 13,
@@ -612,9 +644,9 @@
         "allocations": 2517873,
         "steadyAllocations": 1626584,
         "movementMs": {
-          "average": 0.025605941666666326,
-          "p95": 0.13784700000002204,
-          "max": 0.6970780000000332
+          "average": 0.020919075833331816,
+          "p95": 0.12677100000007613,
+          "max": 0.46709199999997963
         },
         "decisions": 0,
         "reversals": 370,
@@ -622,6 +654,14 @@
         "reachedByTeam": {
           "player": 25,
           "enemy": 25
+        },
+        "passedByTeam": {
+          "player": 0,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 0
         },
         "unitsByTeam": {
           "player": 25,
@@ -644,9 +684,9 @@
         "allocations": 83,
         "steadyAllocations": 17,
         "movementMs": {
-          "average": 0.012043936666665568,
-          "p95": 0.06003100000003769,
-          "max": 0.23737699999998085
+          "average": 0.013463958333333798,
+          "p95": 0.07139699999993354,
+          "max": 0.4737719999999399
         },
         "decisions": 1436,
         "reversals": 79,
@@ -654,6 +694,14 @@
         "reachedByTeam": {
           "player": 25,
           "enemy": 25
+        },
+        "passedByTeam": {
+          "player": 0,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 0
         },
         "unitsByTeam": {
           "player": 25,
@@ -678,9 +726,9 @@
         "allocations": 53987,
         "steadyAllocations": 21817,
         "movementMs": {
-          "average": 0.0014686758333334164,
-          "p95": 0.004838000000006559,
-          "max": 0.3149020000000178
+          "average": 0.0008367066666662974,
+          "p95": 0.0025029999999333086,
+          "max": 0.1448570000000018
         },
         "decisions": 0,
         "reversals": 116,
@@ -688,6 +736,14 @@
         "reachedByTeam": {
           "player": 5,
           "enemy": 5
+        },
+        "passedByTeam": {
+          "player": 0,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 0
         },
         "unitsByTeam": {
           "player": 5,
@@ -710,9 +766,9 @@
         "allocations": 7,
         "steadyAllocations": 1,
         "movementMs": {
-          "average": 0.0011602791666665269,
-          "p95": 0.0050269999999841275,
-          "max": 0.03056600000002163
+          "average": 0.0009496341666657789,
+          "p95": 0.0033049999999548163,
+          "max": 0.2768559999999525
         },
         "decisions": 79,
         "reversals": 16,
@@ -720,6 +776,14 @@
         "reachedByTeam": {
           "player": 5,
           "enemy": 5
+        },
+        "passedByTeam": {
+          "player": 0,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 0
         },
         "unitsByTeam": {
           "player": 5,
@@ -744,9 +808,9 @@
         "allocations": 785146,
         "steadyAllocations": 507327,
         "movementMs": {
-          "average": 0.006836352500000563,
-          "p95": 0.034652000000050975,
-          "max": 0.17343000000005304
+          "average": 0.02941244916666458,
+          "p95": 0.03494299999999839,
+          "max": 27.44870000000003
         },
         "decisions": 0,
         "reversals": 315,
@@ -754,6 +818,14 @@
         "reachedByTeam": {
           "player": 13,
           "enemy": 12
+        },
+        "passedByTeam": {
+          "player": 0,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 0
         },
         "unitsByTeam": {
           "player": 13,
@@ -776,9 +848,9 @@
         "allocations": 12,
         "steadyAllocations": 0,
         "movementMs": {
-          "average": 0.007546119999998192,
-          "p95": 0.026529999999979736,
-          "max": 2.821670999999924
+          "average": 0.004056487500001538,
+          "p95": 0.01987999999994372,
+          "max": 0.21818799999994098
         },
         "decisions": 743,
         "reversals": 116,
@@ -786,6 +858,14 @@
         "reachedByTeam": {
           "player": 13,
           "enemy": 12
+        },
+        "passedByTeam": {
+          "player": 0,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 0
         },
         "unitsByTeam": {
           "player": 13,
@@ -810,9 +890,9 @@
         "allocations": 3663292,
         "steadyAllocations": 2565221,
         "movementMs": {
-          "average": 0.035750690833331475,
-          "p95": 0.2044780000001083,
-          "max": 0.6061610000000428
+          "average": 0.021822741666667013,
+          "p95": 0.10032000000001062,
+          "max": 0.5036470000000008
         },
         "decisions": 0,
         "reversals": 793,
@@ -820,6 +900,14 @@
         "reachedByTeam": {
           "player": 25,
           "enemy": 25
+        },
+        "passedByTeam": {
+          "player": 0,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 0
         },
         "unitsByTeam": {
           "player": 25,
@@ -842,9 +930,9 @@
         "allocations": 21,
         "steadyAllocations": 4,
         "movementMs": {
-          "average": 0.017136116666667266,
-          "p95": 0.07246899999995549,
-          "max": 1.8905919999999696
+          "average": 0.03481414916666552,
+          "p95": 0.050716999999963264,
+          "max": 26.94189700000004
         },
         "decisions": 1892,
         "reversals": 365,
@@ -852,6 +940,14 @@
         "reachedByTeam": {
           "player": 25,
           "enemy": 25
+        },
+        "passedByTeam": {
+          "player": 0,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 0
         },
         "unitsByTeam": {
           "player": 25,
@@ -876,9 +972,9 @@
         "allocations": 225794,
         "steadyAllocations": 184284,
         "movementMs": {
-          "average": 0.0029498066666667454,
-          "p95": 0.0066100000000233194,
-          "max": 0.04252400000007128
+          "average": 0.0023064749999993713,
+          "p95": 0.005278999999973166,
+          "max": 0.027611000000092645
         },
         "decisions": 0,
         "reversals": 3,
@@ -886,6 +982,14 @@
         "reachedByTeam": {
           "player": 5,
           "enemy": 4
+        },
+        "passedByTeam": {
+          "player": 3,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 1
         },
         "unitsByTeam": {
           "player": 5,
@@ -908,9 +1012,9 @@
         "allocations": 9,
         "steadyAllocations": 1,
         "movementMs": {
-          "average": 0.004377192499999391,
-          "p95": 0.008512999999993554,
-          "max": 0.07317000000000462
+          "average": 0.004131282500002081,
+          "p95": 0.008142000000020744,
+          "max": 0.0532500000000482
         },
         "decisions": 1185,
         "reversals": 3,
@@ -918,6 +1022,14 @@
         "reachedByTeam": {
           "player": 5,
           "enemy": 4
+        },
+        "passedByTeam": {
+          "player": 3,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 1
         },
         "unitsByTeam": {
           "player": 5,
@@ -942,9 +1054,9 @@
         "allocations": 2580953,
         "steadyAllocations": 2229868,
         "movementMs": {
-          "average": 0.03711234166666458,
-          "p95": 0.0627439999999524,
-          "max": 11.8164230000001
+          "average": 0.050305760833332255,
+          "p95": 0.06035100000008242,
+          "max": 31.85253
         },
         "decisions": 0,
         "reversals": 205,
@@ -952,6 +1064,14 @@
         "reachedByTeam": {
           "player": 12,
           "enemy": 9
+        },
+        "passedByTeam": {
+          "player": 5,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 1,
+          "enemy": 3
         },
         "unitsByTeam": {
           "player": 13,
@@ -974,9 +1094,9 @@
         "allocations": 23,
         "steadyAllocations": 3,
         "movementMs": {
-          "average": 0.014737740833333249,
-          "p95": 0.029805000000010295,
-          "max": 0.3750549999999748
+          "average": 0.02022255166666658,
+          "p95": 0.03168700000003355,
+          "max": 0.2696560000000545
         },
         "decisions": 4947,
         "reversals": 82,
@@ -984,6 +1104,14 @@
         "reachedByTeam": {
           "player": 12,
           "enemy": 8
+        },
+        "passedByTeam": {
+          "player": 6,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 1,
+          "enemy": 4
         },
         "unitsByTeam": {
           "player": 13,
@@ -1008,9 +1136,9 @@
         "allocations": 14926340,
         "steadyAllocations": 13469718,
         "movementMs": {
-          "average": 0.22155828333333033,
-          "p95": 0.4173769999999877,
-          "max": 21.556974000000082
+          "average": 0.18015261083333087,
+          "p95": 0.1749520000000757,
+          "max": 49.971476000000166
         },
         "decisions": 0,
         "reversals": 629,
@@ -1018,6 +1146,14 @@
         "reachedByTeam": {
           "player": 19,
           "enemy": 17
+        },
+        "passedByTeam": {
+          "player": 9,
+          "enemy": 1
+        },
+        "heldByTeam": {
+          "player": 6,
+          "enemy": 8
         },
         "unitsByTeam": {
           "player": 25,
@@ -1040,9 +1176,9 @@
         "allocations": 33,
         "steadyAllocations": 10,
         "movementMs": {
-          "average": 0.0944651741666659,
-          "p95": 0.10698100000013255,
-          "max": 24.2648650000001
+          "average": 0.08367141499999547,
+          "p95": 0.07594400000016321,
+          "max": 49.90333200000009
         },
         "decisions": 13048,
         "reversals": 325,
@@ -1050,6 +1186,14 @@
         "reachedByTeam": {
           "player": 20,
           "enemy": 17
+        },
+        "passedByTeam": {
+          "player": 9,
+          "enemy": 2
+        },
+        "heldByTeam": {
+          "player": 5,
+          "enemy": 8
         },
         "unitsByTeam": {
           "player": 25,
@@ -1074,9 +1218,9 @@
         "allocations": 111032,
         "steadyAllocations": 85280,
         "movementMs": {
-          "average": 0.004152432500001737,
-          "p95": 0.007021000000122513,
-          "max": 1.343298999999888
+          "average": 0.0013751125000004548,
+          "p95": 0.0032150000001820445,
+          "max": 0.4999119999999948
         },
         "decisions": 0,
         "reversals": 9,
@@ -1084,6 +1228,14 @@
         "reachedByTeam": {
           "player": 5,
           "enemy": 5
+        },
+        "passedByTeam": {
+          "player": 0,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 0
         },
         "unitsByTeam": {
           "player": 5,
@@ -1106,9 +1258,9 @@
         "allocations": 44,
         "steadyAllocations": 23,
         "movementMs": {
-          "average": 0.00444178166666461,
-          "p95": 0.014722000000119806,
-          "max": 0.35664699999983895
+          "average": 0.002748765833332906,
+          "p95": 0.010586000000103013,
+          "max": 0.22267600000009224
         },
         "decisions": 470,
         "reversals": 2,
@@ -1116,6 +1268,14 @@
         "reachedByTeam": {
           "player": 5,
           "enemy": 5
+        },
+        "passedByTeam": {
+          "player": 0,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 0
         },
         "unitsByTeam": {
           "player": 5,
@@ -1140,9 +1300,9 @@
         "allocations": 925937,
         "steadyAllocations": 745923,
         "movementMs": {
-          "average": 0.049138499166670235,
-          "p95": 0.02938399999993635,
-          "max": 49.012615000000096
+          "average": 0.006842985000000681,
+          "p95": 0.022594000000026426,
+          "max": 0.24272500000006403
         },
         "decisions": 0,
         "reversals": 148,
@@ -1150,6 +1310,14 @@
         "reachedByTeam": {
           "player": 13,
           "enemy": 12
+        },
+        "passedByTeam": {
+          "player": 0,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 0
         },
         "unitsByTeam": {
           "player": 13,
@@ -1172,9 +1340,9 @@
         "allocations": 77,
         "steadyAllocations": 40,
         "movementMs": {
-          "average": 0.009268560833335377,
-          "p95": 0.02951400000006288,
-          "max": 0.31616399999984424
+          "average": 0.007989979166671332,
+          "p95": 0.027190999999902488,
+          "max": 0.1614119999999275
         },
         "decisions": 1501,
         "reversals": 64,
@@ -1182,6 +1350,14 @@
         "reachedByTeam": {
           "player": 13,
           "enemy": 12
+        },
+        "passedByTeam": {
+          "player": 0,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 0
         },
         "unitsByTeam": {
           "player": 13,
@@ -1206,9 +1382,9 @@
         "allocations": 5432089,
         "steadyAllocations": 4452199,
         "movementMs": {
-          "average": 0.09308663166666993,
-          "p95": 0.19547499999998763,
-          "max": 38.02208399999995
+          "average": 0.07781356916666804,
+          "p95": 0.12537799999995514,
+          "max": 46.213115000000016
         },
         "decisions": 0,
         "reversals": 1107,
@@ -1216,6 +1392,14 @@
         "reachedByTeam": {
           "player": 25,
           "enemy": 25
+        },
+        "passedByTeam": {
+          "player": 0,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 0
         },
         "unitsByTeam": {
           "player": 25,
@@ -1238,9 +1422,9 @@
         "allocations": 104,
         "steadyAllocations": 48,
         "movementMs": {
-          "average": 0.02221784499999406,
-          "p95": 0.07017599999994673,
-          "max": 0.5692759999999453
+          "average": 0.02757254083333199,
+          "p95": 0.0673509999999169,
+          "max": 2.411875999999893
         },
         "decisions": 3771,
         "reversals": 225,
@@ -1248,6 +1432,14 @@
         "reachedByTeam": {
           "player": 25,
           "enemy": 25
+        },
+        "passedByTeam": {
+          "player": 0,
+          "enemy": 0
+        },
+        "heldByTeam": {
+          "player": 0,
+          "enemy": 0
         },
         "unitsByTeam": {
           "player": 25,

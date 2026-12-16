@@ -157,7 +157,8 @@ export class GameCrowdPort implements CrowdGamePort {
         for (const { creature, spawn } of this.placements) {
             if (!creature.active || !creature.scene) continue
             const velocity = creature.body?.velocity
-            tracker.sample(creature, spawn.team, creature.x, creature.y, velocity?.x ?? 0, velocity?.y ?? 0, creature.isInAttackRange())
+            const target = creature.target
+            tracker.sample(creature, spawn.team, creature.x, creature.y, velocity?.x ?? 0, velocity?.y ?? 0, creature.isInAttackRange(), target?.x, target?.y)
         }
     }
 

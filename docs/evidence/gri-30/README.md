@@ -1,6 +1,6 @@
 # GRI-30 evidence: movement and avoidance cost in crowded fights
 
-Recorded on 2026-12-15 with the code of this branch (app 1.15.0; the browser reports still show 1.14.6 because they were exported before the version bump).
+Recorded on 2026-12-15 with the code of this branch (app 1.15.2; the browser reports still show 1.14.6 because they were exported before the version bump).
 
 | file | what |
 | --- | --- |
@@ -9,56 +9,63 @@ Recorded on 2026-12-15 with the code of this branch (app 1.15.0; the browser rep
 | `reports/` | The 24 crowd reports exported by the game (`export report`), one per run. |
 | `browser.mjs` | Playwright script. Copy it to the Playwright workspace and run `docs/evidence/gri-22/run-in-docker.sh` with `GF_SCRIPT=<name>.mjs GF_OUT=/pw/gri30 GF_NO_WEBGL=1 GF_LAYOUTS=dispersed,dense,corridor,edges`. |
 
-The `corridor` disposition has a real wall band across the arena with a single opening in the middle: static wall bodies in the game (every team and summon collides with them) and pushed-out blocks in the simulation. Trajectories are sampled every frame (`TrajectoryTracker`): units of each team that reached attack range, heading reversals above 90° ("tremor") and wall crossings (outside the walls, inside a wall block or switching sides of it away from the opening).
+The `corridor` disposition has a real wall band across the arena with a single opening in the middle: static wall bodies in the game (every team and summon collides with them) and pushed-out blocks in the simulation. Trajectories are sampled every frame (`TrajectoryTracker`), per team (player · enemy):
+
+- **arrived**: in attack range of the target at least once with no wall block between unit and target (range across the wall is not an arrival);
+- **opening**: got into the opening (the band rows, where only the opening is walkable) or beyond it;
+- **retained**: neither arrived nor got into the opening;
+- **reversals**: heading changes above 90° ("tremor"); **crossings**: outside the walls, inside a wall block or switching sides of one away from the opening.
 
 ## Headless (Node 25, AMD EPYC 9355P)
 
 Pairs = unit pairs examined per step. Allocations = objects created by the movement code over the run (legacy: vectors, arrays and closures; indexed: index buckets, created only the first time a cell is touched). P95 = time of the movement phase per step (all agents).
 
-| layout | units | pairs/step legacy → indexed | allocations | P95 ms | reversals | reached (player · enemy) | wall crossings legacy / indexed |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| dispersed | 10 | 30.2 → 8.2 (27%) | 100,995 → 27 | 0.040 → 0.039 | 148 → 28 | 5/5 · 5/5 → 5/5 · 5/5 | 0 / 0 |
-| dispersed | 25 | 208.2 → 40.3 (19%) | 603,583 → 54 | 0.033 → 0.040 | 16 → 9 | 13/13 · 12/12 → 13/13 · 12/12 | 0 / 0 |
-| dispersed | 50 | 926.6 → 150.5 (16%) | 2,517,873 → 83 | 0.138 → 0.060 | 370 → 79 | 25/25 · 25/25 → 25/25 · 25/25 | 0 / 0 |
-| dense | 10 | 14.5 → 5.8 (40%) | 53,987 → 7 | 0.005 → 0.005 | 116 → 16 | 5/5 · 5/5 → 5/5 · 5/5 | 0 / 0 |
-| dense | 25 | 228.1 → 99.0 (43%) | 785,146 → 12 | 0.035 → 0.027 | 315 → 116 | 13/13 · 12/12 → 13/13 · 12/12 | 0 / 0 |
-| dense | 50 | 1088.1 → 492.4 (45%) | 3,663,292 → 21 | 0.205 → 0.073 | 793 → 365 | 25/25 · 25/25 → 25/25 · 25/25 | 0 / 0 |
-| corridor | 10 | 58.8 → 42.7 (73%) | 225,794 → 9 | 0.007 → 0.009 | 3 → 3 | 5/5 · 4/5 → 5/5 · 4/5 | 0 / 0 |
-| corridor | 25 | 722.3 → 422.9 (58%) | 2,580,953 → 23 | 0.063 → 0.030 | 205 → 82 | 12/13 · 9/12 → 12/13 · 8/12 | 0 / 0 |
-| corridor | 50 | 4248.3 → 1973.0 (46%) | 14,926,340 → 33 | 0.417 → 0.107 | 629 → 325 | 19/25 · 17/25 → 20/25 · 17/25 | 0 / 0 |
-| edges | 10 | 40.5 → 8.3 (20%) | 111,032 → 44 | 0.007 → 0.015 | 9 → 2 | 5/5 · 5/5 → 5/5 · 5/5 | 0 / 0 |
-| edges | 25 | 384.3 → 74.8 (20%) | 925,937 → 77 | 0.029 → 0.030 | 148 → 64 | 13/13 · 12/12 → 13/13 · 12/12 | 0 / 0 |
-| edges | 50 | 2295.7 → 359.7 (16%) | 5,432,089 → 104 | 0.196 → 0.070 | 1107 → 225 | 25/25 · 25/25 → 25/25 · 25/25 | 0 / 0 |
+| layout | units | pairs/step legacy → indexed | allocations | P95 ms | reversals | units | arrived | opening | retained | crossings legacy / indexed |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dispersed | 10 | 30.2 → 8.2 (27%) | 100,995 → 27 | 0.044 → 0.024 | 148 → 28 | 5 · 5 | 5 · 5 → 5 · 5 | – | 0 · 0 → 0 · 0 | 0 / 0 |
+| dispersed | 25 | 208.2 → 40.3 (19%) | 603,583 → 54 | 0.028 → 0.028 | 16 → 9 | 13 · 12 | 13 · 12 → 13 · 12 | – | 0 · 0 → 0 · 0 | 0 / 0 |
+| dispersed | 50 | 926.6 → 150.5 (16%) | 2,517,873 → 83 | 0.127 → 0.071 | 370 → 79 | 25 · 25 | 25 · 25 → 25 · 25 | – | 0 · 0 → 0 · 0 | 0 / 0 |
+| dense | 10 | 14.5 → 5.8 (40%) | 53,987 → 7 | 0.003 → 0.003 | 116 → 16 | 5 · 5 | 5 · 5 → 5 · 5 | – | 0 · 0 → 0 · 0 | 0 / 0 |
+| dense | 25 | 228.1 → 99.0 (43%) | 785,146 → 12 | 0.035 → 0.020 | 315 → 116 | 13 · 12 | 13 · 12 → 13 · 12 | – | 0 · 0 → 0 · 0 | 0 / 0 |
+| dense | 50 | 1088.1 → 492.4 (45%) | 3,663,292 → 21 | 0.100 → 0.051 | 793 → 365 | 25 · 25 | 25 · 25 → 25 · 25 | – | 0 · 0 → 0 · 0 | 0 / 0 |
+| corridor | 10 | 58.8 → 42.7 (73%) | 225,794 → 9 | 0.005 → 0.008 | 3 → 3 | 5 · 5 | 5 · 4 → 5 · 4 | 3 · 0 → 3 · 0 | 0 · 1 → 0 · 1 | 0 / 0 |
+| corridor | 25 | 722.3 → 422.9 (58%) | 2,580,953 → 23 | 0.060 → 0.032 | 205 → 82 | 13 · 12 | 12 · 9 → 12 · 8 | 5 · 0 → 6 · 0 | 1 · 3 → 1 · 4 | 0 / 0 |
+| corridor | 50 | 4248.3 → 1973.0 (46%) | 14,926,340 → 33 | 0.175 → 0.076 | 629 → 325 | 25 · 25 | 19 · 17 → 20 · 17 | 9 · 1 → 9 · 2 | 6 · 8 → 5 · 8 | 0 / 0 |
+| edges | 10 | 40.5 → 8.3 (20%) | 111,032 → 44 | 0.003 → 0.011 | 9 → 2 | 5 · 5 | 5 · 5 → 5 · 5 | – | 0 · 0 → 0 · 0 | 0 / 0 |
+| edges | 25 | 384.3 → 74.8 (20%) | 925,937 → 77 | 0.023 → 0.027 | 148 → 64 | 13 · 12 | 13 · 12 → 13 · 12 | – | 0 · 0 → 0 · 0 | 0 / 0 |
+| edges | 50 | 2295.7 → 359.7 (16%) | 5,432,089 → 104 | 0.125 → 0.067 | 1107 → 225 | 25 · 25 | 25 · 25 → 25 · 25 | – | 0 · 0 → 0 · 0 | 0 / 0 |
 
 - No wall crossing, no unit outside the arena and no non-finite position in any run.
-- Open dispositions: every unit of both teams reaches range in both versions.
-- Corridor: there is no pathfinding, so units pushed against the wall band can stay there, in the legacy and in the indexed version alike. Without the decision cadence the indexed version reproduces the legacy result exactly; with it, a single disposition may differ by about one unit either way. Over 12 dispositions per size (test `CrowdMovement`), the indexed version gets at least as many units through the opening as the legacy one, with both teams passing.
-- With 10 units both versions take hundredths of a millisecond per step, so their P95 difference is timer noise.
+- Open dispositions: every unit of both teams arrives in both versions.
+- Corridor: the teams meet in and around the opening; there is no pathfinding, so units pushed against the wall band can stay there, in the legacy and in the indexed version alike.
+- **The one-unit corridor differences come from the decision cadence alone.** Deciding every step (`decisionIntervalMs: 0`), the indexed avoidance reproduces the legacy arrivals, openings, retained units and reversals exactly, at 10, 25 and 50 units. With the cadence, the default 25-unit disposition keeps one more enemy behind the band (arrived 9 → 8, retained 3 → 4), while at 50 units one more player arrives. Over 12 dispositions per size (`CrowdMovement.test.ts`), compared team by team: arrivals 25 units 135 · 98 → 136 · 99, 50 units 235 · 210 → 248 · 218; retained 25 units 21 · 46 → 20 · 45, 50 units 65 · 90 → 52 · 82. The test fails if either team arrives or gets through the opening less often, or if more of either team are retained.
+- With 10 units both versions take thousandths of a millisecond per step, so their P95 difference is timer noise.
 
 ## Browser (HeadlessChrome 159, Linux, 1280×900, DPR 1, Canvas renderer, speed 1×)
 
-Pairs and allocations are the totals counted in the 15 s combat window (`movement` in each report; the indexed allocations are the index buckets). Preparation = idle window with the crowd already on the field; combat = the fight window. FPS / P95 in ms. Reached = units in attack range at least once, per team.
+Pairs and allocations are the totals counted in the 15 s combat window (`movement` in each report; the indexed allocations are the index buckets). Preparation = idle window with the crowd already on the field; combat = the fight window. FPS / P95 in ms. No run ended early.
 
-| layout | units | pairs legacy → indexed | allocations | preparation fps / P95 | combat fps / P95 | logic+physics avg / P95 ms | reached (player · enemy) | reversals | crossings |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| dispersed | 10 | 21,846 → 10,255 | 60,321 → 18 | 52.8 / 16.8 → 57.5 / 16.8 | 56.4 / 16.8 → 57.9 / 16.8 | 0.4 / 0.9 → 0.4 / 0.9 | 5/5 · 5/5 → 5/5 · 5/5 | 30 → 7 | 0 / 0 |
-| dispersed | 25 | 155,035 → 59,823 | 408,713 → 26 | 57.8 / 16.8 → 57.7 / 16.8 | 57.9 / 16.8 → 56.3 / 16.8 | 0.6 / 1.1 → 0.7 / 1.1 | 13/13 · 12/12 → 13/13 · 12/12 | 35 → 26 | 0 / 0 |
-| dispersed | 50 | 908,142 → 377,742 | 2,343,866 → 30 | 55.8 / 16.8 → 53.0 / 33.4 | 57.4 / 16.8 → 57.4 / 16.8 | 0.9 / 1.4 → 0.8 / 1.4 | 25/25 · 25/25 → 25/25 · 25/25 | 675 → 256 | 0 / 0 |
-| dense | 10 | 20,148 → 9,872 | 63,002 → 6 | 57.5 / 16.8 → 57.8 / 16.8 | 55.1 / 33.3 → 56.8 / 16.8 | 0.5 / 0.9 → 0.3 / 0.7 | 5/5 · 5/5 → 5/5 · 5/5 | 37 → 20 | 0 / 0 |
-| dense | 25 | 266,926 → 100,751 | 779,618 → 15 | 57.8 / 16.8 → 58.0 / 16.8 | 54.1 / 33.3 → 49.3 / 49.9 | 0.8 / 1.1 → 0.8 / 1.3 | 13/13 · 12/12 → 13/13 · 12/12 | 296 → 105 | 0 / 0 |
-| dense | 50 | 1,158,414 → 502,337 | 3,257,737 → 19 | 56.0 / 16.8 → 39.8 / 50.0 | 47.8 / 50.0 → 45.1 / 50.0 | 1.5 / 2.0 → 1.6 / 2.3 | 25/25 · 25/25 → 25/25 · 25/25 | 1005 → 461 | 0 / 0 |
-| corridor | 10 | 63,756 → 57,776 | 204,294 → 8 | 45.6 / 50.0 → 56.3 / 16.8 | 42.4 / 50.0 → 48.0 / 50.0 | 0.8 / 1.2 → 0.7 / 1.0 | 5/5 · 3/5 → 5/5 · 3/5 | 418 → 403 | 0 / 0 |
-| corridor | 25 | 1,169,442 → 748,384 | 3,548,334 → 19 | 46.6 / 33.4 → 55.0 / 16.8 | 56.4 / 33.2 → 53.3 / 33.4 | 0.7 / 1.1 → 0.7 / 1.2 | 9/13 · 5/12 → 8/13 · 5/12 | 4206 → 2027 | 0 / 0 |
-| corridor | 50 | 3,986,874 → 2,282,212 | 11,857,266 → 21 | 56.5 / 16.8 → 57.5 / 16.8 | 51.1 / 33.4 → 55.7 / 33.3 | 1.2 / 2.0 → 1.1 / 1.5 | 18/25 · 13/25 → 17/25 · 14/25 | 6637 → 2576 | 0 / 0 |
-| edges | 10 | 19,679 → 5,969 | 52,019 → 21 | 49.3 / 50.0 → 31.5 / 99.9 | 37.7 / 66.7 → 35.7 / 66.7 | 0.6 / 1.2 → 0.5 / 1.0 | 5/5 · 5/5 → 5/5 · 5/5 | 13 → 7 | 0 / 0 |
-| edges | 25 | 163,078 → 52,435 | 372,356 → 32 | 34.5 / 50.1 → 36.5 / 66.6 | 46.0 / 50.0 → 39.2 / 50.1 | 0.7 / 1.2 → 1.0 / 1.4 | 13/13 · 12/12 → 13/13 · 12/12 | 64 → 57 | 0 / 0 |
-| edges | 50 | 905,592 → 250,368 | 1,952,650 → 32 | 39.6 / 50.1 → 37.2 / 50.0 | 43.0 / 50.1 → 33.4 / 66.7 | 1.5 / 2.4 → 2.1 / 2.2 | 25/25 · 25/25 → 25/25 · 25/25 | 451 → 199 | 0 / 0 |
+| layout | units | pairs legacy → indexed | allocations | preparation fps / P95 | combat fps / P95 | logic+physics avg / P95 ms | units | arrived | opening | retained | reversals | crossings |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dispersed | 10 | 12,706 → 8,009 | 35,013 → 18 | 30.0 / 99.9 → 36.9 / 50.0 | 34.2 / 66.7 → 35.1 / 66.7 | 1.0 / 2.4 → 0.8 / 1.7 | 5 · 5 | 5 · 5 → 5 · 5 | – | 0 · 0 → 0 · 0 | 18 → 14 | 0 / 0 |
+| dispersed | 25 | 88,334 → 44,371 | 233,228 → 26 | 31.8 / 83.4 → 39.2 / 66.6 | 43.5 / 50.0 → 39.9 / 50.1 | 0.9 / 1.7 → 1.1 / 1.6 | 13 · 12 | 13 · 12 → 13 · 12 | – | 0 · 0 → 0 · 0 | 20 → 13 | 0 / 0 |
+| dispersed | 50 | 605,463 → 252,627 | 1,579,028 → 30 | 37.8 / 66.6 → 38.4 / 50.1 | 35.4 / 83.3 → 37.1 / 66.5 | 2.5 / 3.7 → 2.1 / 2.7 | 25 · 25 | 25 · 25 → 25 · 25 | – | 0 · 0 → 0 · 0 | 401 → 222 | 0 / 0 |
+| dense | 10 | 19,412 → 8,478 | 60,658 → 8 | 54.7 / 33.3 → 35.2 / 66.8 | 40.4 / 66.6 → 38.2 / 66.6 | 0.5 / 1.1 → 0.6 / 0.9 | 5 · 5 | 5 · 5 → 5 · 5 | – | 0 · 0 → 0 · 0 | 37 → 21 | 0 / 0 |
+| dense | 25 | 180,895 → 87,649 | 530,263 → 15 | 33.7 / 66.6 → 31.5 / 100.0 | 31.7 / 99.9 → 45.1 / 50.0 | 1.6 / 2.5 → 0.8 / 1.3 | 13 · 12 | 13 · 12 → 13 · 12 | – | 0 · 0 → 0 · 0 | 318 → 144 | 0 / 0 |
+| dense | 50 | 812,784 → 400,105 | 2,287,828 → 19 | 33.3 / 66.7 → 34.7 / 66.7 | 29.6 / 99.9 → 31.7 / 99.9 | 2.5 / 4.1 → 2.7 / 3.5 | 25 · 25 | 25 · 25 → 25 · 25 | – | 0 · 0 → 0 · 0 | 836 → 384 | 0 / 0 |
+| corridor | 10 | 57,362 → 67,820 | 184,087 → 8 | 36.9 / 50.1 → 44.8 / 50.0 | 38.0 / 50.1 → 57.7 / 16.8 | 0.5 / 1.0 → 0.4 / 0.8 | 5 · 5 | 5 · 3 → 5 · 3 | 2 · 0 → 2 · 0 | 0 · 2 → 0 · 2 | 408 → 541 | 0 / 0 |
+| corridor | 25 | 1,133,626 → 699,283 | 3,429,002 → 19 | 56.0 / 16.8 → 56.0 / 16.8 | 57.9 / 16.8 → 56.3 / 33.3 | 0.6 / 1.0 → 0.9 / 1.2 | 13 · 12 | 10 · 5 → 9 · 5 | 3 · 0 → 5 · 0 | 3 · 7 → 4 · 7 | 4176 → 1693 | 0 / 0 |
+| corridor | 50 | 4,361,778 → 2,289,974 | 12,974,482 → 21 | 55.3 / 33.3 → 58.0 / 16.8 | 56.6 / 16.8 → 56.7 / 16.8 | 1.0 / 1.6 → 1.0 / 1.5 | 25 · 25 | 18 · 13 → 18 · 13 | 6 · 0 → 6 · 0 | 7 · 12 → 7 · 12 | 7446 → 2537 | 0 / 0 |
+| edges | 10 | 27,390 → 9,036 | 69,346 → 20 | 57.3 / 16.8 → 57.7 / 16.8 | 58.3 / 16.8 → 58.1 / 16.8 | 0.3 / 0.7 → 0.4 / 0.7 | 5 · 5 | 5 · 5 → 5 · 5 | – | 0 · 0 → 0 · 0 | 16 → 7 | 0 / 0 |
+| edges | 25 | 241,155 → 63,210 | 548,935 → 32 | 53.6 / 16.8 → 57.5 / 16.8 | 52.6 / 33.4 → 55.7 / 33.2 | 0.8 / 1.1 → 0.6 / 1.1 | 13 · 12 | 13 · 12 → 13 · 12 | – | 0 · 0 → 0 · 0 | 43 → 32 | 0 / 0 |
+| edges | 50 | 1,479,774 → 348,118 | 3,180,280 → 32 | 55.8 / 16.8 → 57.0 / 16.8 | 54.8 / 33.3 → 55.5 / 33.3 | 1.2 / 2.1 → 1.0 / 1.4 | 25 · 25 | 25 · 25 → 25 · 25 | – | 0 · 0 → 0 · 0 | 732 → 174 | 0 / 0 |
 
-- Every run completed with the whole crowd alive for the full window (no early end). No wall crossing in any of the 24 runs.
-- The real save was identical before and after the 24 sessions (`saveUntouched: true`). The only console error is the pre-existing React `keepMounted` warning.
+- No wall crossing in any of the 24 runs. The real save was identical before and after the 24 sessions (`saveUntouched: true`). The only console error is the pre-existing React `keepMounted` warning.
+- Corridor 25 shows the same kind of one-unit difference as the headless default disposition: one player more retained behind the band (arrived 10 → 9, retained 3 → 4), while two more players got into the opening (3 → 5). Corridor 50 is identical per team.
+- Corridor 10 is the one case where the indexed run examined more pairs and reversed more than the legacy one (67,820 vs 57,362 pairs; 541 vs 408 reversals). Units pinned against the wall band trigger the held-in-place re-decision. In that state the indexed version decides about as often as the legacy, which decided every frame. This browser run is one disposition on a loaded machine; the headless runs of the same disposition have identical reversals (3 → 3).
 
 ### What this run cannot show: 144 FPS
 
-The agent machine has no GPU and no display. Chromium runs headless on Canvas (WebGL through SwiftShader is unusable, see GRI-22). `browser.json` records the display rate this browser reports: about 30 Hz (`refreshRate`, median `requestAnimationFrame` interval), so it is not a 144 Hz display. Its FPS and frame P95 depend on software rendering and on the machine load (they swing between consecutive runs of the same code), so they do not verify the 144 FPS target in preparation or combat.
+The agent machine has no GPU and no display. Chromium runs headless on Canvas (WebGL through SwiftShader is unusable, see GRI-22). `browser.json` records the display rate this browser reports (`refreshRate`, median `requestAnimationFrame` interval). It was about 10 Hz this time, on a loaded machine (about 30 Hz in an earlier run), so it is not a 144 Hz display. FPS and frame P95 depend on software rendering and on the machine load (they swing between consecutive runs of the same code), so they do not verify the 144 FPS target in preparation or combat.
 
-The step time (logic + physics) and the movement counters come from the game itself and are comparable between runs. To verify the target, run the same matrix in a desktop browser with WebGL and a 144 Hz display through the panel: **crowd test**, then **export report**. Each report holds the preparation and combat snapshots (FPS, frame P95/P99, step time), speed, renderer, browser and DPR. The display rate has to be written down next to it.
+The step time (logic + physics) and the movement counters come from the game itself and are comparable between runs. To verify the target, run the same matrix in a desktop browser with WebGL and a 144 Hz display through the panel: **crowd test**, then **export report**. Each report holds the preparation and combat snapshots (FPS, frame P95/P99, step time), the trajectory, speed, renderer, browser and DPR. The display rate has to be written down next to it.

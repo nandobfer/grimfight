@@ -1,7 +1,7 @@
 import { Creature } from "../creature/Creature"
 import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 import { MagicCircleFx } from "../fx/MagicCircleFx"
-import { clampInsideArena } from "./Movement/ArenaBounds"
+import { BodyExtents, bodyExtentsOf, clampBodyInsideArena } from "./Movement/ArenaBounds"
 
 export interface SummonOpts {
     abilityPower: number
@@ -29,10 +29,10 @@ export class Summon {
         summon.applyAuras()
 
         // Summons collide with the arena walls: a point in front of a master standing by a
-        // wall may be beyond it, so the spawn is kept inside with room for the summon's body
-        // (sized after reset applied its scale).
+        // wall may be beyond it, so the spawn keeps the summon's whole body inside, measured
+        // from its origin (not its center) at the scale reset applied.
         const around = master.randomPointAround(true)
-        const { x, y } = clampInsideArena(around.x, around.y, Summon.spawnRadius(summon), master.scene.arenaBounds)
+        const { x, y } = clampBodyInsideArena(around.x, around.y, Summon.bodyExtents(summon), master.scene.arenaBounds)
         new MagicCircleFx(master.scene, x, y)
         summon.teleportTo(x, y)
         summon.updateDepth()
@@ -41,12 +41,12 @@ export class Summon {
         return summon
     }
 
-    /** Conservative radius: the physics body may only follow the new scale on the next step. */
-    static spawnRadius(summon: Creature): number {
-        let radius = 0
-        for (const candidate of [summon.avoidanceRadius, summon.displayWidth / 2, summon.displayHeight / 2]) {
-            if (Number.isFinite(candidate) && candidate > radius) radius = candidate
-        }
-        return radius
+    /**
+     * Where the summon's body will reach around its position at its current scale. Read from
+     * the sprite's scale, origin and the body's source size and offset, because the body
+     * itself only follows a new scale on the next physics step.
+     */
+    static bodyExtents(summon: Creature): BodyExtents {
+        return bodyExtentsOf(summon)
     }
 }

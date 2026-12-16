@@ -108,6 +108,7 @@ for (const layout of LAYOUTS) {
                 endedEarly: report.endedEarly,
                 alive: report.alive,
                 preparation: { samples: prep.samples, fps: value(prep.fps), frameAvgMs: value(prep.average), frameP95Ms: value(prep.p95), frameP99Ms: value(prep.p99) },
+                // per team: reachedRange (no wall block in between), passedOpening, held
                 trajectory: report.trajectory,
                 samples: frame.samples,
                 fps: value(frame.fps),

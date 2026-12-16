@@ -2,10 +2,10 @@
   "reportVersion": 1,
   "kind": "crowd",
   "status": "completed",
-  "startedAt": "2026-12-15T23:42:50.745Z",
-  "finishedAt": "2026-12-15T23:43:09.763Z",
+  "startedAt": "2026-12-16T00:07:03.135Z",
+  "finishedAt": "2026-12-16T00:07:22.138Z",
   "environment": {
-    "appVersion": "1.15.0",
+    "appVersion": "1.15.1",
     "renderer": "Canvas",
     "devicePixelRatio": 1,
     "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
@@ -30,67 +30,67 @@
     }
   },
   "preparation": {
-    "timestamp": 348203.39999985695,
+    "timestamp": 394245.7999999523,
     "gameState": "idle",
     "gameSpeed": 1,
     "frame": {
       "fps": {
         "status": "measured",
-        "value": 56.252812640631376
+        "value": 44.75223761188072
       },
       "loopFps": {
         "status": "measured",
-        "value": 55.264203944075824,
+        "value": 46.45233470235418,
         "note": "Phaser loop smoothed rate"
       },
       "average": {
         "status": "measured",
-        "value": 17.776888888889097
+        "value": 22.34525139664798
       },
       "p95": {
         "status": "measured",
-        "value": 16.800000000046566
+        "value": 50
       },
       "p99": {
         "status": "measured",
-        "value": 50
+        "value": 100
       },
       "max": {
         "status": "measured",
-        "value": 66.70000000001164
+        "value": 133.29999999998836
       },
-      "samples": 225
+      "samples": 179
     },
     "phases": {
       "logic": {
         "average": {
           "status": "measured",
-          "value": 0.25377776463826496
+          "value": 0.24972066532966145
         },
         "p95": {
           "status": "measured",
-          "value": 0.2999999523162842
+          "value": 0.3000001907348633
         }
       },
       "physics": {
         "average": {
           "status": "measured",
-          "value": 0.12044443872239854
+          "value": 0.09776536179654426
         },
         "p95": {
           "status": "measured",
-          "value": 0.19999980926513672
+          "value": 0.20000004768371582
         }
       },
       "renderCpu": {
         "average": {
           "status": "measured",
-          "value": 2.953777779473199,
+          "value": 4.759217869636067,
           "note": "CPU time to submit the frame; WebGL executes asynchronously"
         },
         "p95": {
           "status": "measured",
-          "value": 3.6000001430511475,
+          "value": 20.899999856948853,
           "note": "CPU time to submit the frame; WebGL executes asynchronously"
         }
       },
@@ -178,12 +178,12 @@
       },
       "heapUsedBytes": {
         "status": "measured",
-        "value": 122759615,
+        "value": 115994352,
         "note": "reported by the browser (Chromium only, quantized)"
       },
       "heapTotalBytes": {
         "status": "measured",
-        "value": 183914475,
+        "value": 176510440,
         "note": "reported by the browser (Chromium only, quantized)"
       },
       "heapLimitBytes": {
@@ -245,34 +245,34 @@
     }
   },
   "snapshot": {
-    "timestamp": 363219.59999990463,
+    "timestamp": 409261.40000009537,
     "gameState": "fighting",
     "gameSpeed": 1,
     "frame": {
       "fps": {
         "status": "measured",
-        "value": 48.001920076803074
+        "value": 57.694526712565995
       },
       "loopFps": {
         "status": "measured",
-        "value": 43.968596488072144,
+        "value": 57.965914138198784,
         "note": "Phaser loop smoothed rate"
       },
       "average": {
         "status": "measured",
-        "value": 20.8325
+        "value": 17.33266666666663
       },
       "p95": {
         "status": "measured",
-        "value": 50
+        "value": 16.800000000046566
       },
       "p99": {
         "status": "measured",
-        "value": 100
+        "value": 33.399999999965075
       },
       "max": {
         "status": "measured",
-        "value": 183.29999999998836
+        "value": 50
       },
       "samples": 600
     },
@@ -280,17 +280,17 @@
       "logic": {
         "average": {
           "status": "measured",
-          "value": 0.6998333323001862
+          "value": 0.4275000035762787
         },
         "p95": {
           "status": "measured",
-          "value": 1
+          "value": 0.7999999523162842
         }
       },
       "physics": {
         "average": {
           "status": "measured",
-          "value": 0.09050000627835592
+          "value": 0.06749999602635702
         },
         "p95": {
           "status": "measured",
@@ -300,12 +300,12 @@
       "renderCpu": {
         "average": {
           "status": "measured",
-          "value": 4.4293333327770235,
+          "value": 3.0548333382606505,
           "note": "CPU time to submit the frame; WebGL executes asynchronously"
         },
         "p95": {
           "status": "measured",
-          "value": 7.6000001430511475,
+          "value": 3.799999952316284,
           "note": "CPU time to submit the frame; WebGL executes asynchronously"
         }
       },
@@ -334,11 +334,11 @@
       },
       "displayObjects": {
         "status": "measured",
-        "value": 131
+        "value": 129
       },
       "updateListObjects": {
         "status": "measured",
-        "value": 36
+        "value": 35
       },
       "physicsBodies": {
         "status": "measured",
@@ -350,7 +350,7 @@
       },
       "timers": {
         "status": "measured",
-        "value": 8
+        "value": 7
       },
       "tweens": {
         "status": "measured",
@@ -378,7 +378,7 @@
       },
       "textures": {
         "status": "measured",
-        "value": 464
+        "value": 462
       },
       "inventoryItems": {
         "status": "measured",
@@ -388,17 +388,17 @@
     "memory": {
       "textureRgbaBytes": {
         "status": "estimated",
-        "value": 1023477148,
-        "note": "467 sources, width × height × 4; excludes mipmaps and driver memory"
+        "value": 1023477140,
+        "note": "465 sources, width × height × 4; excludes mipmaps and driver memory"
       },
       "heapUsedBytes": {
         "status": "measured",
-        "value": 99107162,
+        "value": 119520536,
         "note": "reported by the browser (Chromium only, quantized)"
       },
       "heapTotalBytes": {
         "status": "measured",
-        "value": 185581334,
+        "value": 177738484,
         "note": "reported by the browser (Chromium only, quantized)"
       },
       "heapLimitBytes": {
@@ -424,7 +424,7 @@
       "pairs": {
         "average": {
           "status": "measured",
-          "value": 76.44,
+          "value": 78,
           "note": "unit pairs examined per frame (index candidates + steering checks)"
         },
         "p95": {
@@ -460,7 +460,7 @@
     }
   },
   "trajectory": {
-    "samples": 7460,
+    "samples": 8660,
     "units": {
       "player": 5,
       "enemy": 5
@@ -469,14 +469,22 @@
       "player": 5,
       "enemy": 3
     },
-    "reversals": 403,
+    "passedOpening": {
+      "player": 2,
+      "enemy": 0
+    },
+    "held": {
+      "player": 0,
+      "enemy": 2
+    },
+    "reversals": 541,
     "wallCrossings": 0
   },
   "movement": {
     "strategy": "indexed",
-    "queries": 1672,
-    "pairs": 57776,
-    "rebuilds": 745,
+    "queries": 1892,
+    "pairs": 67820,
+    "rebuilds": 865,
     "allocations": 8
   }
 }

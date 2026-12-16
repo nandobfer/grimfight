@@ -43,6 +43,12 @@ describe("movement contracts", () => {
         expect(avoid).toContain('this.scene.movementStrategy === "legacy"')
     })
 
+    it("judges a held unit on completed physics steps only", () => {
+        expect(methodBody(creature, "avoidOtherCharacters() {")).toContain("this.scene.physicsProgress?.nowMs")
+        expect(methodBody(game, "private installPhysicsProgress() {")).toContain("world.on(Phaser.Physics.Arcade.Events.WORLD_STEP, step)")
+        expect(methodBody(game, "private installPhysicsProgress() {")).toContain("world.off(Phaser.Physics.Arcade.Events.WORLD_STEP, step)")
+    })
+
     it("measures the avoidance cadence on the combat clock, which follows the game speed", () => {
         expect(methodBody(creature, "avoidOtherCharacters() {")).toContain("combatNow(this.scene)")
         expect(methodBody(creature, "avoidOtherCharacters() {")).not.toContain("this.scene.time.now")
@@ -52,7 +58,7 @@ describe("movement contracts", () => {
 
     it("keeps summons spawned inside the arena walls they collide with", () => {
         const summon = read("src/game/systems/Summon.ts")
-        expect(summon).toContain("clampInsideArena(around.x, around.y, Summon.spawnRadius(summon), master.scene.arenaBounds)")
+        expect(summon).toContain("clampBodyInsideArena(around.x, around.y, Summon.bodyExtents(summon), master.scene.arenaBounds)")
         expect(methodBody(game, "createBackground() {")).toContain("this.arenaBounds = {")
     })
 

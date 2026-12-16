@@ -797,7 +797,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             combatNow(this.scene),
             this.scene.game.loop.frame,
             this.id,
-            proximity.steeringCounter
+            proximity.steeringCounter,
+            this.scene.physicsProgress?.nowMs
         )
         // keep no references to other units between frames
         neighbors.length = 0

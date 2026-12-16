@@ -322,10 +322,13 @@ export interface AvoidanceCadenceState {
     lastFrame: number
     /** Whether a decision is cached. */
     hasDecision: boolean
-    /** Position and game time of the last call, to notice a unit held in place (wall, crowd). */
+    /**
+     * Position and physics time of the last sample taken after physics moved bodies, to
+     * notice a unit held in place (wall, crowd).
+     */
     lastX: number
     lastY: number
-    lastNow: number
+    lastPhysicsMs: number
 }
 
 export function createAvoidanceCadence(): AvoidanceCadenceState {
@@ -337,7 +340,7 @@ export function createAvoidanceCadence(): AvoidanceCadenceState {
         hasDecision: false,
         lastX: 0,
         lastY: 0,
-        lastNow: 0,
+        lastPhysicsMs: Number.NaN,
     }
 }
 
@@ -345,17 +348,41 @@ export function createAvoidanceCadence(): AvoidanceCadenceState {
 export const AVOIDANCE_BLOCKED_PROGRESS = 0.5
 
 /**
- * The unit steered on the previous frame but covered much less ground than its speed
- * allows (pressed against a wall or held by the crowd): its cached side no longer works.
+ * The unit kept steering while physics moved bodies, but covered much less ground than its
+ * speed allows over that physics time (pressed against a wall or held by the crowd): its
+ * cached side no longer works.
+ *
+ * `physicsMs` is the cumulative time simulated by completed physics steps. A rendered
+ * frame without a physics step (fixed-step physics on a faster display) advances nothing
+ * and is never read as "held": progress is judged only across completed steps.
  */
-export function isHeldInPlace(state: AvoidanceCadenceState, x: number, y: number, now: number, frame: number, speed: number): boolean {
+export function isHeldInPlace(state: AvoidanceCadenceState, x: number, y: number, frame: number, speed: number, physicsMs: number | undefined): boolean {
+    if (physicsMs === undefined || !Number.isFinite(state.lastPhysicsMs)) return false
     if (frame - state.lastFrame !== 1) return false
-    const elapsed = now - state.lastNow
+    const elapsed = physicsMs - state.lastPhysicsMs
     if (!(elapsed > 0) || !(speed > 0)) return false
     const expected = (speed * elapsed) / 1000 * AVOIDANCE_BLOCKED_PROGRESS
     const dx = x - state.lastX
     const dy = y - state.lastY
     return dx * dx + dy * dy < expected * expected
+}
+
+/**
+ * Moves the progress baseline: on the first sample, after a pause in steering, or once
+ * physics advanced. Between physics steps the baseline stays, so the next step is
+ * measured from the last position physics produced.
+ */
+function updateProgressBaseline(state: AvoidanceCadenceState, x: number, y: number, frame: number, physicsMs: number | undefined): void {
+    if (physicsMs === undefined) {
+        state.lastPhysicsMs = Number.NaN
+        return
+    }
+    const resumed = frame - state.lastFrame !== 1
+    if (resumed || !Number.isFinite(state.lastPhysicsMs) || physicsMs > state.lastPhysicsMs) {
+        state.lastX = x
+        state.lastY = y
+        state.lastPhysicsMs = physicsMs
+    }
 }
 
 /**
@@ -403,6 +430,12 @@ export class AvoidanceController {
     private readonly input: SteeringInput = { x: 0, y: 0, targetX: 0, targetY: 0, speed: 0, velocityAngle: undefined }
     /** Full decisions taken so far (diagnostics). */
     decisions = 0
+    /** Game time between scheduled decisions; zero decides every frame (the legacy rhythm). */
+    readonly decisionIntervalMs: number
+
+    constructor(decisionIntervalMs = AVOIDANCE_DECISION_INTERVAL_MS) {
+        this.decisionIntervalMs = Math.max(0, decisionIntervalMs)
+    }
 
     /** Moved outside physics or (re)appeared: decide again on the next move. */
     markMoved(): void {
@@ -421,7 +454,9 @@ export class AvoidanceController {
         now: number,
         frame: number,
         id: string,
-        counter?: { pairs: number }
+        counter?: { pairs: number },
+        /** Cumulative time simulated by completed physics steps (enables the held-in-place trigger). */
+        physicsMs?: number
     ): SteeringResult {
         const input = this.input
         input.x = x
@@ -435,19 +470,18 @@ export class AvoidanceController {
         const straightClear = isStraightClear(x, y, angToTarget, neighbors, self, counter)
         const cadence = this.cadence
 
-        const held = isHeldInPlace(cadence, x, y, now, frame, speed)
+        const held = isHeldInPlace(cadence, x, y, frame, speed, physicsMs)
         if (shouldRecomputeAvoidance(cadence, now, frame, target, this.decision.side, straightClear, held)) {
             decideAvoidance(input, neighbors, self, this.decision, counter, straightClear)
             this.decisions += 1
             cadence.hasDecision = true
             cadence.forceDecision = false
             cadence.decidedFor = target
-            cadence.nextDecisionAt = nextAvoidanceDecisionAt(now, avoidancePhase(id))
+            cadence.nextDecisionAt =
+                this.decisionIntervalMs > 0 ? nextAvoidanceDecisionAt(now, avoidancePhase(id, this.decisionIntervalMs), this.decisionIntervalMs) : now
         }
+        updateProgressBaseline(cadence, x, y, frame, physicsMs)
         cadence.lastFrame = frame
-        cadence.lastX = x
-        cadence.lastY = y
-        cadence.lastNow = now
 
         return applyAvoidanceDecision(input, this.decision, this.velocity)
     }

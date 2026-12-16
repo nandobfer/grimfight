@@ -239,7 +239,8 @@ opening) and makes the units sturdy so the whole window is a fight. It measures 
 do not dominate, measures a fixed game-time **combat** window and restarts the scene from the
 untouched save. Space and the `fight` button do nothing while it runs. **export report**
 downloads the JSON: `config`, `environment`, `alive` (start/end), `endedEarly`, the
-`preparation` and combat `snapshot`, `trajectory` (units of each team that reached range,
+`preparation` and combat `snapshot`, `trajectory` (per team: units that arrived, in range with
+no wall block in between; units that got into the corridor opening; retained units; plus
 heading reversals and wall crossings, sampled every frame) and `movement` (queries, pairs,
 rebuilds and allocations counted in the combat window).
 

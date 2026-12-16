@@ -44,6 +44,7 @@ import { GameSoakPort } from "../systems/Performance/GameSoakPort"
 import { setRunStorageWritesSuspended, writeRunStorage } from "../tools/RunStorage"
 import { CombatProximity, MovementStrategy } from "../systems/Movement/CombatProximity"
 import { CombatClock } from "../systems/CombatClock"
+import { PhysicsProgress } from "../systems/Movement/PhysicsProgress"
 import type { ArenaBounds } from "../systems/Movement/ArenaBounds"
 import { requestManualRoundStart } from "../systems/ManualRoundStart"
 import type { LegacyAvoidanceCounters } from "../creature/LegacyAvoidance"
@@ -121,6 +122,8 @@ export class Game extends Scene {
     arenaBounds: ArenaBounds
     /** Simulated time every per-frame game rule reads (see CombatClock). */
     combatClock = new CombatClock()
+    /** Time simulated by completed physics steps (avoidance progress check). */
+    readonly physicsProgress = new PhysicsProgress()
     /** Avoidance algorithm; only the debug crowd scenario switches it to `legacy`. */
     movementStrategy: MovementStrategy = "indexed"
     /** Cost of the legacy avoidance while the crowd scenario compares it (cumulative). */
@@ -174,6 +177,7 @@ export class Game extends Scene {
         // Must run before any game listener is registered so physics keeps its place in the loop.
         this.installPhysicsTiming()
         this.installCombatClock()
+        this.installPhysicsProgress()
         this.resetRuntimeRunState()
         this.combatProximity = new CombatProximity<Creature>({
             currentFrame: () => this.game.loop.frame,
@@ -322,6 +326,23 @@ export class Game extends Scene {
             events.off(Phaser.Scenes.Events.DESTROY, uninstall)
         }
         events.on(Phaser.Scenes.Events.PRE_UPDATE, advance)
+        events.once(Phaser.Scenes.Events.SHUTDOWN, uninstall)
+        events.once(Phaser.Scenes.Events.DESTROY, uninstall)
+    }
+
+    /** Counts completed Arcade steps; removed with the scene like the combat clock. */
+    private installPhysicsProgress() {
+        this.physicsProgress.reset()
+
+        const world = this.physics.world
+        const events = this.sys.events
+        const step = (deltaSeconds: number) => this.physicsProgress.step(deltaSeconds)
+        const uninstall = () => {
+            world.off(Phaser.Physics.Arcade.Events.WORLD_STEP, step)
+            events.off(Phaser.Scenes.Events.SHUTDOWN, uninstall)
+            events.off(Phaser.Scenes.Events.DESTROY, uninstall)
+        }
+        world.on(Phaser.Physics.Arcade.Events.WORLD_STEP, step)
         events.once(Phaser.Scenes.Events.SHUTDOWN, uninstall)
         events.once(Phaser.Scenes.Events.DESTROY, uninstall)
     }

@@ -17,6 +17,37 @@ describe("TrajectoryTracker", () => {
         expect(tracker.summary()).toMatchObject({ units: { player: 2, enemy: 1 }, reachedRange: { player: 1, enemy: 1 }, samples: 4 })
     })
 
+    it("range across a wall block is not an arrival; range through the opening is", () => {
+        const tracker = new TrajectoryTracker<string>(bounds, band)
+        const above = band[0].top - 20
+        const below = band[0].top + band[0].height + 20
+        // archer right above the wall, target right below it: in range, wall in between
+        tracker.sample("archer", "enemy", 100, above, 0, 0, true, 100, below)
+        expect(tracker.summary().reachedRange.enemy).toBe(0)
+        // same distance straight through the opening
+        tracker.sample("archer", "enemy", 480, above, 0, 0, true, 480, below)
+        expect(tracker.summary().reachedRange.enemy).toBe(1)
+    })
+
+    it("tells units that got into the opening from units retained on their side, per team", () => {
+        const tracker = new TrajectoryTracker<string>(bounds, band)
+        const above = band[0].top - 20
+        const inside = band[0].top + band[0].height / 2
+        const below = band[0].top + band[0].height + 20
+        tracker.sample("through", "player", 480, below, 0, -60, false)
+        tracker.sample("through", "player", 480, inside, 0, -60, false)
+        tracker.sample("crossed", "player", 470, below, 0, -60, false)
+        tracker.sample("crossed", "player", 470, above, 0, -60, false)
+        tracker.sample("stuck", "enemy", 100, above, 0, 60, false)
+        tracker.sample("stuck", "enemy", 102, above, 0, 60, false)
+        tracker.sample("fighter", "enemy", 480, above, 0, 0, true, 480, above + 30)
+        expect(tracker.summary()).toMatchObject({
+            passedOpening: { player: 2, enemy: 0 },
+            held: { player: 0, enemy: 1 },
+            reachedRange: { player: 0, enemy: 1 },
+        })
+    })
+
     it("counts heading reversals only between consecutive moving samples", () => {
         const tracker = new TrajectoryTracker<string>(bounds)
         tracker.sample("a", "player", 100, 100, 60, 0, false)
