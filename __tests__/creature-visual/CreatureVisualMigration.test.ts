@@ -6,6 +6,8 @@ import {
     creatureVisualChoice,
     legacyPortraitPath,
     rigPortraitPath,
+    rigAtlasMigration,
+    rigAtlasPaths,
     loadLegacyCreatureVisuals,
     saveLegacyCreatureVisuals,
 } from "../../src/game/creature/visual/CreatureVisualMigration"
@@ -75,6 +77,7 @@ describe("creature visual migration list", () => {
         expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "skeleton"]))
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "zombie")).toMatchObject({ kind: "monster", legacy: "lpc" })
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "skeleton")).toMatchObject({ kind: "monster", legacy: "lpc" })
+        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "rukia")).toMatchObject({ kind: "character", legacy: "lpc" })
     })
 
     it("plays the atlas by default and the legacy visual only for the creatures chosen", () => {
@@ -114,12 +117,58 @@ describe("creature visual migration list", () => {
     })
 })
 
+describe("rig atlas paths (GRI-63)", () => {
+    it("puts the atlas of a character replacing an LPC sheet next to it, under its own name", () => {
+        expect(rigAtlasPaths({ name: "rukia", kind: "character", legacy: "lpc" })).toEqual({
+            texturePath: "spritesheets/characters/rukia-rig.png",
+            atlasPath: "spritesheets/characters/rukia-rig.json",
+            legacyPath: "spritesheets/characters/rukia.png",
+        })
+    })
+
+    it("keeps the paths of SVG characters and of monsters", () => {
+        expect(rigAtlasPaths({ name: "iago", kind: "character", legacy: "svg" })).toEqual({
+            texturePath: "spritesheets/characters/iago.png",
+            atlasPath: "spritesheets/characters/iago.json",
+            legacyPath: "spritesheets/characters/iago.svg",
+        })
+        expect(rigAtlasPaths({ name: "zombie", kind: "monster", legacy: "lpc" })).toEqual({
+            texturePath: "spritesheets/monsters/zombie-rig.png",
+            atlasPath: "spritesheets/monsters/zombie-rig.json",
+            legacyPath: "spritesheets/monsters/zombie.png",
+        })
+    })
+
+    it("never writes an atlas over the legacy sheet it replaced, which stays in public/", () => {
+        for (const migration of RIG_ATLAS_MIGRATIONS) {
+            const paths = rigAtlasPaths(migration)
+            expect([paths.texturePath, paths.atlasPath], migration.name).not.toContain(paths.legacyPath)
+            expect(existsSync(join(process.cwd(), "public/assets", paths.legacyPath)), paths.legacyPath).toBe(true)
+        }
+    })
+
+    it("the exporter writes every atlas where the game loads it, with the legacy visual it replaced", () => {
+        for (const entry of CREATURE_RIGS) {
+            const migration = rigAtlasMigration(entry.name)
+            expect(migration, entry.name).toBeDefined()
+            const paths = rigAtlasPaths(migration!)
+            expect({ texturePath: entry.texturePath, atlasPath: entry.atlasPath, legacyPath: entry.legacy.path }).toEqual(paths)
+            expect(entry.legacy.layout).toBe(migration!.legacy)
+        }
+    })
+})
+
 describe("character portrait choice", () => {
     const none = new Set<string>()
 
     it("shows the rig portrait while a migrated character plays its atlas", () => {
         expect(characterPortraitPath("dranho", none)).toBe("portraits/dranho-rig.webp")
         expect(characterPortraitPath("iago", none)).toBe("portraits/iago-rig.webp")
+        expect(characterPortraitPath("rukia", none)).toBe("portraits/rukia-rig.webp")
+    })
+
+    it("brings Rukia's old portrait back with her legacy LPC sheet", () => {
+        expect(characterPortraitPath("rukia", new Set(["rukia"]))).toBe("portraits/rukia.webp")
     })
 
     it("shows the legacy portrait when the legacy visual was chosen in the debug menu", () => {

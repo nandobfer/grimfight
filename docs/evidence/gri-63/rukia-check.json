@@ -1,0 +1,189 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "renderer": "headless WebGL / SwiftShader",
+  "problems": [],
+  "preview": {
+    "rukia": {
+      "legacy": 16,
+      "atlas": 20,
+      "legacyOnImpact": 8,
+      "atlasOnImpact": 8,
+      "atlasImpact": {
+        "attacking1_up": 5,
+        "attacking1_left": 5,
+        "attacking1_down": 5,
+        "attacking1_right": 5,
+        "attacking2_up": 5,
+        "attacking2_left": 5,
+        "attacking2_down": 5,
+        "attacking2_right": 5
+      }
+    },
+    "pilots": {
+      "sprites": 100,
+      "rukia": 20,
+      "textures": [
+        "preview-compare-atlas-dranho",
+        "preview-compare-atlas-iago",
+        "preview-compare-atlas-rukia",
+        "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-zombie"
+      ]
+    }
+  },
+  "load": {
+    "atlas": {
+      "samples": [
+        588,
+        586,
+        514,
+        823,
+        662,
+        713,
+        1007
+      ],
+      "medianMs": 662,
+      "pages": [
+        {
+          "width": 571,
+          "height": 361
+        }
+      ]
+    },
+    "legacy": {
+      "samples": [
+        296,
+        1694,
+        1696,
+        1763,
+        921,
+        1495,
+        713
+      ],
+      "medianMs": 1495,
+      "pages": [
+        {
+          "width": 832,
+          "height": 3456
+        }
+      ]
+    }
+  },
+  "battle": {
+    "resources": [
+      1,
+      20
+    ],
+    "frame": "idle_down_0",
+    "texture": {
+      "width": 571,
+      "height": 361
+    }
+  },
+  "attacks": {
+    "before": {
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "depth": 4,
+    "results": [
+      {
+        "variant": "attacking1",
+        "hits": [
+          5
+        ],
+        "expected": 5,
+        "durationMs": 667,
+        "expectedMs": 667
+      },
+      {
+        "variant": "attacking2",
+        "hits": [
+          5
+        ],
+        "expected": 5,
+        "durationMs": 667,
+        "expectedMs": 667
+      }
+    ]
+  },
+  "fight": {
+    "state": "fighting",
+    "elapsedMs": 13883,
+    "casts": 1,
+    "bodyRelative": [
+      "0.00,0.00,0.5,0.75"
+    ],
+    "bodySizes": [
+      "64x64"
+    ],
+    "summary": {
+      "attacking1": {
+        "completed": 2,
+        "interrupted": 0
+      },
+      "attacking2": {
+        "completed": 1,
+        "interrupted": 0
+      }
+    }
+  },
+  "frozenBlades": {
+    "dashes": 6,
+    "hits": 10,
+    "hitTypes": [
+      "cold",
+      "normal"
+    ],
+    "samples": 18,
+    "textures": [
+      "rukia"
+    ],
+    "sizes": [
+      "64x64"
+    ],
+    "origins": [
+      "0.5,0.75"
+    ],
+    "bodies": [
+      "0.00,0.00,64x64"
+    ],
+    "depthOnRow": 12,
+    "depthOnPreviousRow": 6,
+    "depthElsewhere": 0,
+    "depthElsewhereSamples": [],
+    "positions": 13,
+    "animationsBefore": 141,
+    "animationsAfter": 141
+  },
+  "portrait": {
+    "atlas": {
+      "src": "assets/portraits/rukia-rig.webp",
+      "width": 48
+    },
+    "legacy": {
+      "src": "assets/portraits/rukia.webp",
+      "width": 48
+    }
+  },
+  "reversal": {
+    "textures": {
+      "before": "571x361",
+      "legacy": "832x3456",
+      "back": "571x361"
+    },
+    "legacyChoice": {
+      "legacy": "[\"rukia\"]",
+      "back": null
+    },
+    "sameTeam": true,
+    "sameFloorGoldLives": [
+      1,
+      1,
+      10
+    ],
+    "sameBenchAndStore": true
+  }
+}

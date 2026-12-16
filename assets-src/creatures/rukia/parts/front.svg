@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down). Drawn over the rest pose of Rukia's rig (shoulders one pixel narrower than the base humanoid). Her right arm (screen-left, L) wears the gem bracer; her left hand (screen-right, R) holds the blade. -->
+  <g id="ru-boot">
+    <path d="M25.8 52.4 Q25.8 50.8 27.6 50.8 L28.6 50.8 Q30.4 50.8 30.4 52.4 L30.4 55.4 Q28 56.4 25.6 55.4 Z" fill="#101414" />
+    <path d="M26.6 52.2 L29.6 52.2" stroke="#484e57" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+  <g id="ru-f-shin"><path d="M26.6 48.4 L29.6 48.4 L29.8 52.4 L26.4 52.4 Z" fill="url(#ru-suit)" /></g>
+  <g id="ru-f-thigh"><path d="M26 42.6 L30.4 42.6 L30 49.4 L26.4 49.4 Z" fill="url(#ru-suit)" /></g>
+  <g id="ru-f-upperarm">
+    <path d="M25.4 29.6 Q22 29.4 21.4 31.6 L19.8 37.6 L23.2 38.2 L24.6 33.2 Z" fill="url(#ru-suit)" />
+    <path d="M24.8 30 Q22.6 30.2 22 32" fill="none" stroke="#727a84" stroke-width="0.5" />
+  </g>
+  <g id="ru-f-forearm">
+    <path d="M19.6 36.6 L23.4 37.2 L22.8 41 Q20.6 41.8 18.8 40.8 Z" fill="url(#ru-leather)" />
+    <path d="M19.4 38.2 L23.2 38.7" stroke="#99423c" stroke-width="0.6" />
+  </g>
+  <g id="ru-f-hand"><circle cx="20.5" cy="42.2" r="1.6" fill="url(#ru-skin)" /></g>
+
+  <g id="f-boot-l"><use href="#ru-boot" /></g>
+  <g id="f-boot-r"><use href="#ru-boot" transform="translate(8 0)" /></g>
+  <g id="f-shin-l"><use href="#ru-f-shin" /></g>
+  <g id="f-shin-r"><use href="#ru-f-shin" transform="translate(8 0)" /></g>
+  <g id="f-thigh-l"><use href="#ru-f-thigh" /></g>
+  <g id="f-thigh-r"><use href="#ru-f-thigh" transform="translate(8 0)" /></g>
+
+  <g id="f-pelvis">
+    <path d="M25 40.4 L39 40.4 L40 46.2 Q32 47.4 24 46.2 Z" fill="url(#ru-leather)" />
+    <path d="M28.4 41.8 L27.8 46.4 M32 41.8 L32 46.8 M35.6 41.8 L36.2 46.4" stroke="#101414" stroke-width="0.5" opacity="0.8" />
+    <rect x="24.8" y="39.4" width="14.4" height="2" rx="0.6" fill="#1d131e" />
+    <rect x="30.8" y="39.3" width="2.4" height="2.2" rx="0.4" fill="#99423c" />
+  </g>
+
+  <g id="f-torso">
+    <path d="M25.8 29.6 Q32 27 38.2 29.6 L39 40.8 L25 40.8 Z" fill="url(#ru-suit)" />
+    <path d="M27.6 31 Q32 29.6 36.4 31 L35.8 36.2 Q32 37.4 28.2 36.2 Z" fill="#2a3034" stroke="#484e57" stroke-width="0.5" />
+    <path d="M29 32.6 Q30.4 34.6 32 33.4 Q33.6 34.6 35 32.6" fill="none" stroke="#484e57" stroke-width="0.5" />
+    <path d="M28.6 28.4 Q32 30.2 35.4 28.4" fill="none" stroke="#101414" stroke-width="1" />
+    <ellipse cx="26.4" cy="30.4" rx="2.4" ry="1.7" fill="url(#ru-leather)" />
+    <ellipse cx="37.6" cy="30.4" rx="2.4" ry="1.7" fill="url(#ru-leather)" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#ru-f-upperarm" /></g>
+  <g id="f-forearm-l">
+    <use href="#ru-f-forearm" />
+    <circle cx="21" cy="39.6" r="1.1" fill="url(#ru-gem)" stroke="#156c99" stroke-width="0.3" />
+  </g>
+  <g id="f-hand-l"><use href="#ru-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#ru-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#ru-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#ru-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-blade"><use href="#ru-blade" transform="translate(43.5 41.8)" /></g>
+
+  <g id="f-hair-back">
+    <path d="M25 20 Q25 13 32 12.6 Q39 13 39 20 L39.4 27.6 Q37.6 28.2 36.2 27.4 L27.8 27.4 Q26.4 28.2 24.6 27.6 Z" fill="url(#ru-hair-shade)" />
+  </g>
+  <g id="f-head">
+    <ellipse cx="32" cy="21.8" rx="6" ry="6.3" fill="url(#ru-skin)" />
+    <path d="M28.6 21.9 L30.8 21.6 M35.4 21.9 L33.2 21.6" stroke="#484e57" stroke-width="0.7" stroke-linecap="round" />
+    <ellipse cx="29.8" cy="23.2" rx="1" ry="1.3" fill="#00cfdf" />
+    <ellipse cx="34.2" cy="23.2" rx="1" ry="1.3" fill="#00cfdf" />
+    <path d="M28.8 23.6 Q29.8 24.7 30.8 23.6 M33.2 23.6 Q34.2 24.7 35.2 23.6" fill="none" stroke="#156c99" stroke-width="0.5" />
+    <circle cx="30.1" cy="22.8" r="0.35" fill="#ffffff" />
+    <circle cx="34.5" cy="22.8" r="0.35" fill="#ffffff" />
+    <path d="M31.3 26.4 Q32 26.8 32.7 26.4" fill="none" stroke="#99423c" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+  <g id="f-hair">
+    <path d="M24.6 21.4 Q24 12.4 32 12 Q40 12.4 39.4 21.4 Q38.4 18 36 17.2 Q33.6 19.6 29.6 18.8 Q27.4 18.6 25.8 21.4 Z" fill="url(#ru-hair)" />
+    <path d="M24.6 19 Q24.2 24.8 25 28 L27.6 28 Q26.4 24 26.8 19.6 Z" fill="url(#ru-hair)" />
+    <path d="M39.4 19 Q39.8 24.8 39 28 L36.4 28 Q37.6 24 37.2 19.6 Z" fill="url(#ru-hair-shade)" />
+    <path d="M28 13.6 Q26.4 16 26.2 19.6 M33 12.8 Q35.6 14.6 36.4 17.6 M30.6 13.2 Q30 16 29.8 18.4" fill="none" stroke="#8b9498" stroke-width="0.45" />
+    <path d="M27.2 14.8 Q29.8 13 33 13.4" fill="none" stroke="#ffffff" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+</svg>

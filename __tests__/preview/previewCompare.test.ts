@@ -58,7 +58,7 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
         atlasSeconds: atlasFrames.length / previewFrameRate(action, atlasFrames.length, getJsonAtlasClipFrameRate(atlas, `${action}_down`, 12)),
     }
 }
-import { atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
+import { assetPreviewManifest, atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles, rigAtlasFileNames } from "../../vite/assetPreviewManifest.mjs"
 import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS } from "../../src/preview/previewCompare"
 import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset } from "../../src/preview/previewSources"
 import type { PreviewAsset } from "../../src/preview/previewAssets"
@@ -233,6 +233,36 @@ describe("preview manifest creature grouping", () => {
         const zombie = groupRigAtlasFiles(readdirSync(directory), read).find((group: { name: string }) => group.name === "zombie")
 
         expect(zombie).toEqual({ name: "zombie", atlas: { texture: "zombie-rig.png", json: "zombie-rig.json" }, legacy: { path: "spritesheets/monsters/zombie.png", layout: "lpc" } })
+    })
+
+    it("a character rig atlas next to its LPC sheet is not a creature of its own name (GRI-63)", () => {
+        const groups = groupCreatureFiles(["rukia.png", "rukia-rig.png", "rukia-rig.json", "dranho.svg", "dranho.png", "dranho.json"], () => true)
+        expect(groups).toEqual([{ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } }])
+        expect(rigAtlasFileNames(["rukia.png", "rukia-rig.png", "rukia-rig.json", "dranho.png", "dranho.json"])).toEqual(["rukia-rig.png", "rukia-rig.json"])
+    })
+
+    it("the served manifest compares Rukia's LPC sheet with her atlas under her own name, once, next to the other atlases (GRI-63)", () => {
+        const plugin = assetPreviewManifest()
+        const source = plugin.load(plugin.resolveId("virtual:asset-preview-manifest") as string) as string
+        const manifest = JSON.parse(source.replace(/^export default /, "")) as {
+            creatures: { name: string; label: string; path: string; atlas?: { texture: string; json: string }; legacy?: { path: string; layout: string } }[]
+        }
+        const strip = (url?: string) => url?.split("?")[0]
+
+        const rukia = manifest.creatures.filter((creature) => creature.name === "rukia")
+        expect(rukia).toHaveLength(1)
+        expect(rukia[0].label).toBe("rukia (LPC + atlas)")
+        expect(strip(rukia[0].atlas?.texture)).toBe("/assets/spritesheets/characters/rukia-rig.png")
+        expect(strip(rukia[0].atlas?.json)).toBe("/assets/spritesheets/characters/rukia-rig.json")
+        expect(rukia[0].legacy?.layout).toBe("lpc")
+        expect(strip(rukia[0].legacy?.path)).toBe("/assets/spritesheets/characters/rukia.png")
+        expect(manifest.creatures.some((creature) => creature.name.endsWith("-rig"))).toBe(false)
+        for (const name of ["dranho", "iago", "zombie", "skeleton"]) {
+            expect(manifest.creatures.filter((creature) => creature.name === name && creature.atlas), name).toHaveLength(1)
+        }
+        const pilots = pilotsPreviewAsset(manifest.creatures.map((creature) => ({ ...creature, type: "creature" }) as PreviewAsset))
+        expect(pilots?.name).toBe(PILOTS_PREVIEW_NAME)
+        expect(pilots?.pilots?.map((pilot) => pilot.name)).toContain("rukia")
     })
 })
 

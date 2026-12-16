@@ -100,6 +100,31 @@
         "uniqueFrames": 112
       },
       "rgbaRatio": 0.065
+    },
+    {
+      "creature": "rukia",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/rukia.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 235272,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/rukia-rig.png",
+        "page": "571x361x4",
+        "rgbaBytes": 824524,
+        "rgbaKiB": 805.2,
+        "fileBytes": 237213,
+        "pngBytes": 189570,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 108
+      },
+      "rgbaRatio": 0.072
     }
   ]
 }

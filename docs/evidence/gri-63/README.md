@@ -1,0 +1,164 @@
+# GRI-63: Rukia migrated to the rig atlas, with a new portrait
+
+Branch `feat/gri-63-migrar-rukia-para-o-atlas-do-rig-2d-com`. The process is in
+`docs/creature-rig.md` and the migration criteria in `docs/evidence/gri-36/README.md`.
+
+The raw data comes from two sources:
+
+- `rukia-check.json`, written by `rukia-check.mjs` (`run-in-docker.sh`), adapted from the GRI-36,
+  GRI-38 and GRI-87 scripts;
+- the `rukia` row of `docs/evidence/gri-36/inventory.json`, written by `pnpm atlas:creatures`.
+
+| Creature | Replaces | What it tests |
+| --- | --- | --- |
+| Rukia | `characters/rukia.png` (LPC layout, 832x3456) and `portraits/rukia.webp` | First **character** migrated from an LPC sheet. Agile melee fighter whose Frozen Blades moves her with a chain of tweens |
+
+## First LPC character: where the atlas goes
+
+Until now a character atlas was written to `characters/<name>.{png,json}`, next to its SVG sheet.
+For Rukia that path is her LPC sheet, which has to stay for the reversal. One rule now gives every
+path: `rigAtlasPaths({ name, kind, legacy })` in `src/game/creature/visual/CreatureVisualMigration.ts`.
+The exporter, the game (`JsonAtlasCreatureVisualDefinition.rigAtlas`, used by `migratedCreatureVisual`)
+and the tests all read it.
+
+| Kind and legacy | Atlas | Legacy (kept) |
+| --- | --- | --- |
+| Character, SVG legacy (Dranho, Iago) | `characters/<name>.{png,json}` (unchanged) | `characters/<name>.svg` |
+| Character, LPC legacy (Rukia) | `characters/<name>-rig.{png,json}` (new) | `characters/<name>.png` |
+| Monster (Zombie, Skeleton) | `monsters/<name>-rig.{png,json}` (unchanged) | `monsters/<name>.png` |
+
+`pnpm atlas:creatures --check` stayed green for the four creatures already migrated before Rukia was
+added. The preview manifest (`vite/assetPreviewManifest.mjs`) lists a `-rig` atlas of the character
+folder under the name in its `meta.creature`, with the legacy visual of `meta.legacy`. Without that
+change, the atlas would show up as a creature called `rukia-rig`.
+
+## 1. Comparison in the preview (5 actions x 4 directions, pause, frame by frame)
+
+- `/preview/creature-rukia` shows the legacy LPC sheet and the atlas side by side. The legacy casting
+  cell shows "sem animação", as on the zombie.
+- `/preview/creature-pilotos` now shows five atlases: Dranho, Iago, Rukia, Skeleton and Zombie.
+
+| View | Compared animations (legacy + atlas) | Attack sprites on their impact frame after "Ir ao impacto" |
+| --- | --- | --- |
+| rukia | 16 + 20 (no casting on LPC) | 8/8 legacy (frame 5) and 8/8 atlas (frame 5, from the atlas `clips`) |
+| pilotos | 0 + 100 (20 of them Rukia) | — |
+
+The script also checks that every compared animation has all of its frames, that the paused
+animations step and that realigning puts every sprite back on frame 1.
+
+**Captures:**
+
+- `preview-rukia-1x.webp`, `preview-rukia-2x.webp` and `preview-rukia-impact.webp` (2x, on the impact);
+- `preview-pilotos-1x.webp`, `preview-pilotos-2x.webp` and `preview-pilotos-impact.webp`.
+
+**Artistic reading at game size (1x and 2x):**
+
+| | Rukia |
+| --- | --- |
+| Identity | Silver bob down to the jaw with a swept fringe, pale skin and cyan eyes; black suit with dark leather shoulder pads, belt and skirt plates; a gem bracer (cyan) on her right forearm; a short blade with a brown grip in her left hand. The palette is sampled from `rukia.png` (`#ffffff`/`#d8dcdc`/`#b8bbbc`/`#8b9498` hair, `#f9d5ba`/`#e4a47c` skin, `#00cfdf` eyes and gem, `#2a3034`/`#101414` suit, `#271920` leather, `#99423c`/`#723e2a` grip) |
+| Hands | As on the LPC sheet, the blade is in her left hand: screen-right in the front view, screen-left in the back view, the near hand in profile. The bracer is on the other arm. The blade parts are bound to the hand bone of each view, so no `armedRig` was needed |
+| Weight transfer | Light and quick: short, springy steps with a small bounce and a forward lean. In the attacks the pelvis shifts back on the wind-up and forward on the strike, with a stepping lunge and planted feet (`plantFeet`) |
+| Anticipation | Thrust (attacking1, LPC thrust row): the blade is drawn back by the hip for 2 ticks, then coiled for 1 tick. Slash (attacking2, LPC slash row): the blade rises over the shoulder for 2 ticks, then cocks for 1 tick |
+| Impact | Thrust: a lunge with a pale streak and an ice sparkle at the point, held for 2 ticks, then a follow-through with the arm still extended. Slash: the blade sweeps across with the pale crescent of the LPC slash row, then follows through |
+| Casting (new loop) | Low guard while the cold gathers on the blade and frost crystals turn around her (Frozen Blades). The game does not play it yet (Rukia never played a casting animation); it completes the contract of the five actions, as on the zombie |
+| Readability at 1x | Hair, face, eyes and blade read in every direction |
+| Feet | No limb goes below the feet line (checked by `PilotAtlases.test.ts` on every frame) |
+
+**Known limits of the art:**
+
+- The legacy LPC idle (frame 286) shows the body without clothes in the up, left and right
+  directions; only down is dressed. The atlas uses the dressed Rukia of the walk and attack rows in
+  every direction (decision 1 of the plan).
+- The cold glow on the blade appears only in the casting loop (decision 2 of the plan); the attacks
+  keep the base palette.
+- In the front view the thrust goes toward the camera, so it reads by its streak more than by the arm.
+
+## 2. Fights with migrated and legacy creatures
+
+The script runs on the Vite dev server inside `mcr.microsoft.com/playwright:v1.65.1-noble`. The
+creatures are built through the game registries: Rukia x2, Iago (atlas) and Fandral (legacy) against
+Zombie and Skeleton (atlas) and Slime (legacy).
+
+| Check | Result |
+| --- | --- |
+| Texture / initial frame | Rukia: her own key `rukia` (571x361 atlas page) on `idle_down_0` |
+| Repeated units | 1 texture and 20 animation definitions; the second Rukia adds nothing |
+| attacking1 / attacking2 (controlled, attack speed 1.5) | 667 ms / 667 ms (expected 667 ms). `landAttack` fires once each, on frame 5, as the atlas declares |
+| Geometry during attacks | Sprite 64x64, origin 0.5, 0.75, Arcade body 64x64 at offset 0,0 and the same depth on every step |
+| Mixed fight (round flow, 13.9 s of game time on a fixed 60 FPS clock) | attacking1 x2 and attacking2 x1 completed, none interrupted, each landing once on its declared frame. One natural Frozen Blades cast. Body relative to the sprite unchanged on every step (`0,0`, origin 0.5, 0.75), body 64x64 |
+| Frozen Blades (real frames, in the running round) | 5 striking dashes and the dash back next to the original target (6 `move` events), 10 hits (physical + cold on each dash). Texture `rukia`, frame size 64x64, origin 0.5, 0.75 and body `0,0` 64x64 on every frame of the chain; 0 animations added |
+| Depth during the dashes | Always the grid row of her position: 19 frames on the current row and 6 on the row of the previous frame, never anything else. The tween moves her after her own update set the depth, so the depth catches up on the next frame, as with any visual |
+
+Captures: `battle-rukia.webp` (the fight) and `frozen-blades.webp` (taken after the second dash).
+
+Vitest covers the same contract on the Phaser stub (`__tests__/game-creatures/RukiaRigAtlas.test.ts`):
+
+- she loads `characters/rukia-rig.{png,json}`, never her LPC sheet;
+- every animation comes from the committed atlas frames, and more Rukias add no animation;
+- impact frames and feet row come from the JSON;
+- missing atlas data fails with an explicit error;
+- Frozen Blades dashes and strikes without changing texture, feet row or animations;
+- the legacy choice plays the LPC rows again (no casting row) under the same keys;
+- a saved Rukia comes back identical with either visual.
+
+## 3. Memory, frames, download and load time
+
+| Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames played (atlas) | Unique frames | Load time, median of 7 (legacy -> atlas) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Rukia | 832x3456 = 11,232 KiB | 571x361 = 805 KiB | 0.072 | 235,272 B | 237,213 B (PNG 189,570) | 136 | 108 | 1,495 ms -> 662 ms |
+
+**Reading:**
+
+- **Memory:** texture memory drops by 92.8% (11.2 MiB to 0.8 MiB).
+- **Download:** about the same (+1.9 KB), under the 300 KB budget of the migration criteria.
+- **Frames:** the LPC sheet plays 100 frames (no casting row). The atlas plays 136 frames from 108
+  unique rectangles.
+- **Load time:** measured as in GRI-36 and GRI-38 (the game's own definition in a probe scene,
+  cache-busting URLs). The samples vary a lot in this software-rendered environment, which was
+  shared with other runs (`rukia-check.json` → `load`). They only show that the atlas is not slower
+  to load.
+
+Criterion 7 of GRI-36 stays **open**: measure the cost in battle on a desktop browser with a GPU.
+
+## 4. Portrait
+
+The portrait is exported from the same rig (`scripts/creature-rig/portrait.ts`): first `idle` pose,
+`front` view, the computed crop (29 px at 18,11: head, shoulders and chest), 1 px contour, lossless
+WebP with a transparent background, at `public/assets/portraits/rukia-rig.webp`. The legacy
+`portraits/rukia.webp` stays for the reversal.
+
+- `rukia-portrait-sizes.png`: legacy portrait above and rig portrait below, at 64, 48, 35, 30 and
+  20 px and in the round 48 px avatar. The face, eyes and silver bob read down to 20 px, and the
+  corners stay clear for the round avatar.
+- `rukia-portrait-4x.png`: the rig portrait at 4x (nearest).
+- `history-atlas.webp` / `history-legacy.webp`: the record history avatar with the atlas
+  (`portraits/rukia-rig.webp`) and after switching to the legacy visual (`portraits/rukia.webp`).
+
+## 5. Returning to the old visual without touching saves
+
+The debug menu switch "visual anterior (pilotos do rig)" now lists `rukia (LPC)`. The script switches
+Rukia to her legacy sheet and back:
+
+| Step | Floor / gold / lives | Team, bench, store | `rukia` texture | Portrait |
+| --- | --- | --- | --- | --- |
+| Before the switch | 1 / 1 / 10 | — | 571x361 (atlas) | `rukia-rig.webp` |
+| Legacy Rukia (after reload) | same | identical | **832x3456** (LPC) | `rukia.webp` |
+| Back to atlas (after reload) | same | identical | 571x361 | — |
+
+Captures: `reversal-atlas.webp` and `reversal-legacy.webp`.
+
+**Reverting for good:** remove `{ name: "rukia", ... }` from `RIG_ATLAS_MIGRATIONS`, and nothing
+else. The registry registers Rukia with `rigAtlasVisualOrDefault("rukia")`, which falls back to the
+default LPC sheet when the entry is gone, and `characterPortraitPath` returns the legacy portrait.
+`RukiaMigrationRemoval.test.ts` covers this path. `characters/rukia.png` and `portraits/rukia.webp`
+never left `public/`.
+
+## How to reproduce
+
+```sh
+pnpm atlas:creatures --check
+pnpm atlas:creatures --sheet /tmp/opencode/rukia   # contact sheets and portrait sheets
+pnpm test
+docker run --rm --ipc=host -v <checkout>:/work -v <dir with node_modules/playwright 1.65.1>:/pw -v <out>:/out \
+  mcr.microsoft.com/playwright:v1.65.1-noble sh /work/docs/evidence/gri-63/run-in-docker.sh
+```
