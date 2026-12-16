@@ -17,7 +17,7 @@ const OUT = process.env.GF_OUT ?? "/pw/gri25"
 const LABEL = process.env.GF_LABEL ?? "run"
 const PRESETS = (process.env.GF_PRESETS ?? "low,normal,high").split(",").filter(Boolean)
 const CANVAS = Boolean(process.env.GF_NO_WEBGL)
-const WINDOW_MS = Number(process.env.GF_WINDOW_MS ?? (CANVAS ? 6000 : 20000))
+const WINDOW_MS = Number(process.env.GF_WINDOW_MS ?? (CANVAS ? 6000 : 40000))
 const CHANNEL_TIMEOUT_MS = Number(process.env.GF_CHANNEL_TIMEOUT_MS ?? 10 * 60 * 1000)
 const HYGIENE = process.env.GF_HYGIENE !== "0" && PRESETS.length > 0
 mkdirSync(OUT, { recursive: true })
@@ -128,16 +128,24 @@ const readScene = () =>
         }
     })
 
-/** Frames drawn by the game (postrender) and page rAF in the same window, plus Dranho's channel per frame. */
+/**
+ * Frames drawn by the game (postrender) and page rAF in the same window. Every drawn frame is
+ * classified: a "reference frame" has the boss alive, the four torches on stage and Dranho's beam
+ * active. Its render CPU goes to `reference`, and its interval only when the previous drawn frame
+ * was a reference frame too (consecutive pairs), so no interval spans a frame without the beam.
+ * `overall` keeps the whole window (general combat), so both can be compared without mixing them.
+ */
 const measureWindow = (ms) =>
     page.evaluate(async (ms) => {
         const game = window.__gfGame
         const scene = game.scene.getScene("Game")
         const dranho = scene.playerTeam.getChildren().find((creature) => creature.name === "dranho")
-        const intervals = []
-        const renderCpu = []
-        const beamCommands = []
+        const boss = scene.enemyTeam.getChildren().find((monster) => monster.boss)
+        const torches = scene.children.list.filter((child) => /^(fire\d+|fx-torch)$/.test(child.texture?.key ?? ""))
+        const all = { intervals: [], renderCpu: [] }
+        const reference = { intervals: [], renderCpu: [], commands: [] }
         let lastPost = 0
+        let lastWasReference = false
         let renderStart = 0
         let drawn = 0
         let channelFrames = 0
@@ -146,14 +154,21 @@ const measureWindow = (ms) =>
         const onPre = () => (renderStart = performance.now())
         const onPost = () => {
             const now = performance.now()
-            if (lastPost) intervals.push(now - lastPost)
+            const interval = lastPost ? now - lastPost : null
+            const cpu = now - renderStart
             lastPost = now
-            renderCpu.push(now - renderStart)
             drawn += 1
-            if (dranho?.channeling && dranho.channelGraphic?.active) {
-                channelFrames += 1
-                beamCommands.push((dranho.channelGraphic.commandBuffer?.length ?? 0) + (dranho.channelDecorGraphic?.commandBuffer?.length ?? 0))
-            }
+            if (interval !== null) all.intervals.push(interval)
+            all.renderCpu.push(cpu)
+            const channelling = Boolean(dranho?.channeling && dranho.channelGraphic?.active)
+            if (channelling) channelFrames += 1
+            const full = channelling && Boolean(boss?.active) && torches.length === 4 && torches.every((torch) => torch.active)
+            const previousWasReference = lastWasReference
+            lastWasReference = full
+            if (!full) return
+            if (interval !== null && previousWasReference) reference.intervals.push(interval)
+            reference.renderCpu.push(cpu)
+            reference.commands.push((dranho.channelGraphic.commandBuffer?.length ?? 0) + (dranho.channelDecorGraphic?.commandBuffer?.length ?? 0))
         }
         const raf = () => {
             rafFrames += 1
@@ -168,22 +183,28 @@ const measureWindow = (ms) =>
         game.events.off("prerender", onPre)
         game.events.off("postrender", onPost)
         const seconds = (performance.now() - start) / 1000
-        const sorted = [...intervals].sort((a, b) => a - b)
-        const pct = (p) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)] : null)
-        const avg = (values) => (values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null)
         const round = (value) => (value === null ? null : Math.round(value * 100) / 100)
+        const avg = (values) => (values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null)
+        const pct = (values, p) => {
+            if (!values.length) return null
+            const sorted = [...values].sort((a, b) => a - b)
+            return sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)]
+        }
+        const frameStats = (set) => ({
+            frames: set.renderCpu.length,
+            intervals: set.intervals.length,
+            fpsFromIntervals: set.intervals.length ? round(1000 / avg(set.intervals)) : null,
+            frameAvgMs: round(avg(set.intervals)),
+            frameP95Ms: round(pct(set.intervals, 95)),
+            frameP99Ms: round(pct(set.intervals, 99)),
+            renderCpuAvgMs: round(avg(set.renderCpu)),
+        })
         return {
             windowMs: Math.round(seconds * 1000),
-            canvasFps: round(drawn / seconds),
-            pageRafFps: round(rafFrames / seconds),
-            frameAvgMs: round(avg(intervals)),
-            frameP95Ms: round(pct(95)),
-            frameP99Ms: round(pct(99)),
-            renderCpuAvgMs: round(avg(renderCpu)),
-            drawnFrames: drawn,
+            overall: { ...frameStats(all), canvasFps: round(drawn / seconds), pageRafFps: round(rafFrames / seconds) },
+            reference: { ...frameStats(reference), channelCommandsPerFrame: round(avg(reference.commands)) },
             channelFrames,
             channelCoverage: drawn ? round(channelFrames / drawn) : 0,
-            channelCommandsPerFrame: round(avg(beamCommands)),
         }
     }, ms)
 

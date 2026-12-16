@@ -1,6 +1,6 @@
 {
   "label": "before-canvas",
-  "startedAt": "2026-12-15T23:41:12.958Z",
+  "startedAt": "2026-12-15T23:56:55.908Z",
   "url": "http://127.0.0.1:7155/",
   "renderer": "Canvas (--disable-webgl)",
   "scenario": {
@@ -36,21 +36,34 @@
         },
         "frames": {
           "windowMs": 6000,
-          "canvasFps": 54.33,
-          "pageRafFps": 54.33,
-          "frameAvgMs": 18.24,
-          "frameP95Ms": 21.2,
-          "frameP99Ms": 70.7,
-          "renderCpuAvgMs": 8.63,
-          "drawnFrames": 326,
+          "overall": {
+            "frames": 357,
+            "intervals": 356,
+            "fpsFromIntervals": 59.53,
+            "frameAvgMs": 16.8,
+            "frameP95Ms": 19.5,
+            "frameP99Ms": 30.2,
+            "renderCpuAvgMs": 7.52,
+            "canvasFps": 59.5,
+            "pageRafFps": 59.5
+          },
+          "reference": {
+            "frames": 0,
+            "intervals": 0,
+            "fpsFromIntervals": null,
+            "frameAvgMs": null,
+            "frameP95Ms": null,
+            "frameP99Ms": null,
+            "renderCpuAvgMs": null,
+            "channelCommandsPerFrame": null
+          },
           "channelFrames": 0,
-          "channelCoverage": 0,
-          "channelCommandsPerFrame": null
+          "channelCoverage": 0
         }
       },
       "channel": {
         "ok": true,
-        "waitedMs": 9
+        "waitedMs": 10
       },
       "combat": {
         "scene": {
@@ -70,17 +83,30 @@
           "displayObjects": 79
         },
         "frames": {
-          "windowMs": 6000,
-          "canvasFps": 59,
-          "pageRafFps": 59,
-          "frameAvgMs": 16.95,
-          "frameP95Ms": 19.5,
-          "frameP99Ms": 49.9,
-          "renderCpuAvgMs": 7.32,
-          "drawnFrames": 354,
-          "channelFrames": 325,
-          "channelCoverage": 0.92,
-          "channelCommandsPerFrame": 1291
+          "windowMs": 6009,
+          "overall": {
+            "frames": 359,
+            "intervals": 358,
+            "fpsFromIntervals": 59.67,
+            "frameAvgMs": 16.76,
+            "frameP95Ms": 19.6,
+            "frameP99Ms": 27.7,
+            "renderCpuAvgMs": 7.34,
+            "canvasFps": 59.74,
+            "pageRafFps": 59.74
+          },
+          "reference": {
+            "frames": 359,
+            "intervals": 358,
+            "fpsFromIntervals": 59.67,
+            "frameAvgMs": 16.76,
+            "frameP95Ms": 19.6,
+            "frameP99Ms": 27.7,
+            "renderCpuAvgMs": 7.34,
+            "channelCommandsPerFrame": 1291
+          },
+          "channelFrames": 359,
+          "channelCoverage": 1
         },
         "sceneAfter": {
           "state": "fighting",
@@ -88,13 +114,13 @@
           "renderer": "Canvas",
           "boss": true,
           "torches": 4,
-          "channelling": false,
+          "channelling": true,
           "lights": 10,
           "dynamicLights": null,
           "postFxObjects": 0,
-          "emitters": 4,
-          "particles": 40,
-          "tweens": 33,
+          "emitters": 3,
+          "particles": 30,
+          "tweens": 34,
           "updateListeners": 15,
           "displayObjects": 108
         }
@@ -111,5 +137,5 @@
   "consoleErrors": [
     "React does not recognize the `%s` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `%s` instead. If you accidentally passed it from a parent component, remove it from the DOM element. keepMounted keepmounted"
   ],
-  "finishedAt": "2026-12-15T23:41:35.763Z"
+  "finishedAt": "2026-12-15T23:57:18.243Z"
 }

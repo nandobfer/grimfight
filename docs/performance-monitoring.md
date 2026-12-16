@@ -286,10 +286,10 @@ alive particles (`emitters / particles`). The soak report records the preset in
 
 Recorded on 2026-12-15 by driving the real UI with Playwright (`docs/evidence/gri-25/evidence.mjs`,
 run with `run-in-docker.sh` inside `mcr.microsoft.com/playwright:v1.65.1-noble` against the Vite
-dev server). **Before** is `origin/main` at `21561b1` (no presets), checked out in a separate
+dev server). **Before** is `origin/main` at `937c138` (no presets), checked out in a separate
 worktree. **After** is this branch after merging that same commit. Both are measured in the same
 container image, browser and host, back to back, with the same instrument. Host load average was
-about 2–10 during these runs.
+about 1–10 during these runs. Results: `before-*.json` and `after-*.json` in `docs/evidence/gri-25/`.
 
 **Scenario.** Every run seeds the same save before loading:
 - boss floor 10, with the artifact prompt already claimed;
@@ -302,14 +302,21 @@ Each run records `boss: true` and `torches: 4`.
 measurement listens to the game loop:
 - frames the game actually draws (`postrender`), with page `requestAnimationFrame` counted in
   the same window;
-- frame interval avg/p95/p99 and render CPU (`prerender` → `postrender`);
-- on every drawn frame, whether Dranho is channelling (`channeling` and a live beam `Graphics`)
-  and how many `Graphics` commands his channel renders.
+- the interval between drawn frames and the render CPU of each frame (`prerender` → `postrender`);
+- for every drawn frame, whether it is a **reference frame**: boss alive, the four torches on
+  stage and Dranho's beam active (`channeling` with a live beam `Graphics`), plus the number of
+  `Graphics` commands his channel renders.
+
+Each window reports two separate sets (`frames.overall` and `frames.reference` in the JSONs):
+- **general combat** (`overall`): every drawn frame of the window;
+- **reference scene** (`reference`): only reference frames. An interval enters this set only when
+  both frames of the pair are reference frames (consecutive pairs), so no interval spans a frame
+  without the beam. The number of intervals is recorded as the sample size.
 
 Counts are read from the live scene: scene lights, budget lights, objects with a post pipeline
 (glow passes), emitters/alive particles, tweens, scene `update` listeners and display list. The
 idle window is taken before Space. The combat window only starts once the channel is confirmed
-active (`channel.ok`), and its coverage (channelling frames ÷ drawn frames) is recorded.
+active (`channel.ok`).
 
 **Environment and limits.**
 - Headless Chromium 159 on Linux, DPR 1, viewport 1280×900, one canvas of 768×768 shown at
@@ -320,26 +327,43 @@ active (`channel.ok`), and its coverage (channelling frames ÷ drawn frames) is 
   remains unverified and is an open item.** Run `evidence.mjs` (or the manual baseline of
   section 2) on that hardware with a 144 Hz display and record the same columns.
 
-**WebGL (SwiftShader): work per drawn frame.** Combat windows: before 21.6 s, Alto/Normal/Econômico
-20 s each. The combat coverage is below 1 when the target died or moved out of range during the
-window.
+**WebGL (SwiftShader).** Windows of 40 s (idle and combat).
+
+Reference scene (boss + four torches + beam active, consecutive pairs only):
 
 | | before | Alto | Normal | Econômico |
 | --- | --- | --- | --- | --- |
-| drawn fps (= page rAF), idle | 0.82 | 5.62 | 5.15 | 19.97 |
-| frame avg / p95, idle | 1206 / 1525 ms | 178 / 263 ms | 194 / 225 ms | 50 / 83 ms |
-| drawn fps, combat (channelling) | 0.79 | 2.99 | 2.45 | 16.88 |
-| frame avg / p95, combat | 1275 / 1511 ms | 334 / 541 ms | 410 / 939 ms | 59 / 87 ms |
-| channel coverage of the combat window | 1.00 | 0.59 | 0.61 | 0.46 |
+| intervals (samples) | 31 | 33 | 32 | 68 |
+| frame interval avg / p95 | 1268 / 1601 ms | 376 / 419 ms | 353 / 484 ms | 60 / 98 ms |
+| render CPU avg | 2.31 ms | 2.00 ms | 1.43 ms | 0.78 ms |
 | Dranho channel `Graphics` commands per frame | 1291 | 1291 | 583 | 81 |
+
+General combat (whole 40 s window, with and without the beam):
+
+| | before | Alto | Normal | Econômico |
+| --- | --- | --- | --- | --- |
+| drawn fps (= page rAF) | 0.79 | 2.83 | 2.34 | 17.93 |
+| frame interval avg / p95 / p99 | 1268 / 1601 / 1743 ms | 354 / 416 / 474 ms | 428 / 769 / 1098 ms | 56 / 97 / 116 ms |
+| beam active, share of drawn frames | 1.00 | 0.30 | 0.35 | 0.10 |
+
+The beam share drops after the change because the game now advances many more frames per second,
+so the fight (and the channel on the first target) progresses further inside the same 40 s window.
+That is why the reference scene is reported separately.
+
+Idle (before Space) and scene counts:
+
+| | before | Alto | Normal | Econômico |
+| --- | --- | --- | --- | --- |
+| drawn fps, idle | 0.62 | 4.64 | 4.94 | 19.58 |
+| frame interval avg / p95, idle | 1624 / 2807 ms | 216 / 288 ms | 202 / 287 ms | 51 / 81 ms |
 | post FX objects (glow passes), idle / combat | 8 / 8 | 1 / 2 | 1 / 2 | 0 / 0 |
 | scene lights (budget), idle / combat | 6 / 6 | 6 (2) / 6 (2) | 6 (2) / 6 (2) | 4 (0) / 4 (0) |
 | tweens, idle | 7 | 7 | 2 | 0 |
 | scene `update` listeners | 11 | 7 | 7 | 5 |
 
 The 8 permanent glow passes of the base build are each character's hover glow at strength 0, the
-tavern, the shopkeeper and the boss aura. They are what makes every frame cost seconds in software
-WebGL. After the change only the boss aura (Alto pulsing, Normal static) and transient
+tavern, the shopkeeper and the boss aura. They are what makes every frame cost over a second in
+software WebGL. After the change only the boss aura (Alto pulsing, Normal static) and transient
 hovers/flashes keep a post pipeline. Econômico has none, keeps only the four torch lights and
 draws about 6% of the channel commands of Alto.
 
@@ -348,21 +372,22 @@ uses the Canvas profile: 4 torch lights, no FX lights, no glow, no light tweens.
 
 | | before | Alto | Normal | Econômico |
 | --- | --- | --- | --- | --- |
-| drawn fps / avg / p95, idle | 54.3 / 18.2 / 21.2 ms | 46.8 / 21.2 / 59.9 ms | 52.8 / 19.0 / 51.0 ms | 52.0 / 19.2 / 47.2 ms |
-| drawn fps / avg / p95, combat | 59.0 / 17.0 / 19.5 ms | 60.0 / 16.7 / 19.8 ms | 54.7 / 18.3 / 46.4 ms | 46.4 / 21.6 / 55.5 ms |
-| render CPU avg, combat | 7.32 ms | 7.71 ms | 10.80 ms | 12.83 ms |
-| channel coverage / commands per frame | 0.92 / 1291 | 1.00 / 1291 | 1.00 / 583 | 0.99 / 81 |
+| reference scene: intervals / avg / p95 | 358 / 16.8 / 19.6 ms | 352 / 16.9 / 19.6 ms | 246 / 16.7 / 19.2 ms | 340 / 17.2 / 19.0 ms |
+| reference scene: render CPU avg | 7.34 ms | 7.31 ms | 6.46 ms | 7.03 ms |
+| general combat: drawn fps / avg / p95 | 59.7 / 16.8 / 19.6 ms | 59.3 / 16.9 / 19.6 ms | 59.8 / 16.7 / 19.1 ms | 58.3 / 17.2 / 19.0 ms |
+| beam active, share of drawn frames | 1.00 | 0.99 | 0.69 | 0.97 |
+| channel commands per frame | 1291 | 1291 | 583 | 81 |
+| idle: drawn fps / avg / p95 | 59.5 / 16.8 / 19.5 ms | 58.5 / 17.1 / 19.2 ms | 60.0 / 16.7 / 18.7 ms | 59.2 / 16.9 / 19.3 ms |
 | tweens / `update` listeners, idle | 7 / 11 | 0 / 5 | 0 / 5 | 0 / 5 |
 
-In Canvas every run sits at or below the 60 Hz headless pace. The differences between presets
-there (a few ms, in both directions, with a busy shared host) are within the run-to-run noise
-seen in earlier runs and are not attributed to the presets. The work counts (channel commands,
-tweens, listeners) are the reliable comparison.
+In Canvas every run sits at the 60 Hz headless pace, before and after, so frame timing cannot
+separate the presets there. The work counts (channel commands, tweens, listeners) are the reliable
+comparison.
 
-**Flash fallback (Econômico in WebGL and Canvas: `flash-webgl.json`, `flash-canvas.json` and
-screenshots).** `glowTemporarily(0xffffff, …)` on a unit draws the white ring with a dark outline,
-with no post pipeline attached. The pixels around the unit that became light during the flash
-were 296 in WebGL and 296 in Canvas. The screenshots show the ring around the unit.
+**Flash fallback (Econômico, `flashCheck` in `after-webgl.json` and `after-canvas.json`, and
+`after-*-flash.png`).** `glowTemporarily(0xffffff, …)` on a unit draws the white ring with a dark
+outline, with no post pipeline attached. The pixels around the unit that became light during the
+flash were 302 in WebGL and 296 in Canvas. The screenshots show the ring around the unit.
 
 **Switching presets and reloading (Canvas run, `hygiene` in `after-canvas.json`).** In one run,
 starting from Normal, the menu switched Econômico → Alto → Normal 5 times (15 switches). Lights,
@@ -372,8 +397,8 @@ were identical before and after (`sameAsFresh: true`). After choosing Econômico
 shown.
 
 **Repeated fights.** Three consecutive rounds in the same run kept a single shared particle
-emitter, which had 0 alive particles in idle after every round. The display list went 100 → 101 →
-101.
+emitter, which had 0 alive particles in idle after every round. The display list went 101 → 101 →
+104; the GRI-22 notes already record a few objects gained per round in the base build.
 
 **Gameplay unchanged.** Covered in Vitest. The same Dranho fight produces the same damage and the
 same tick frames in every preset (`DranhoCombatFlow.test.ts`). Every beam stroke ends on the
