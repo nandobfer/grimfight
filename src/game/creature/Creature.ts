@@ -12,6 +12,7 @@ import type { ItemDeposit } from "../systems/Items/ItemDeposit"
 import { Aura } from "../systems/Aura/Aura"
 import { calculateResourceRegen } from "./CreatureResources"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
+import { feetAnchor } from "./visual/FeetAnchor"
 import { LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW, lpcSpritesheetAnimation } from "./visual/LpcSpritesheetLayout"
 import { Lifetime } from "../tools/Lifetime"
 import { AvoidanceController, headingOf, obstacleRadius, SteeringResult } from "./CreatureSteering"
@@ -79,6 +80,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     id: string
     team: CreatureGroup
     attackAnimationImpactFrame = 5
+    /** Ground row of the current visual's frames (rig atlas `meta.feet.y`); unknown for legacy sheets. */
+    visualFeetRow?: number
     minDamageMultiplier = 0.8
     maxDamageMultiplier = 1.2
     statusEffects = new Set<StatusEffect>()
@@ -822,6 +825,30 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     getAttackAnimationImpactFrame(animation: string): number {
         return this.animator.impactFrame(animation)
+    }
+
+    setVisualFeetRow(row: number | undefined): void {
+        this.visualFeetRow = row
+    }
+
+    /**
+     * Keeps the feet line still while a visual scale change runs (`FeetAnchor`): the origin follows
+     * the scale and the body offset compensates it, so position, body and hitbox do not move. `rest`
+     * is the origin, body offset and scale captured when the change started. Visuals without a known
+     * feet row keep scaling around the origin, as before.
+     */
+    anchorScaleOnFeet(rest: { originY: number; bodyOffsetY: number; scale: number }): void {
+        if (this.visualFeetRow === undefined) return
+        const anchor = feetAnchor({
+            feetRow: this.visualFeetRow,
+            frameHeight: this.height,
+            restOriginY: rest.originY,
+            restBodyOffsetY: rest.bodyOffsetY,
+            fromScale: rest.scale,
+            scale: this.scaleY,
+        })
+        this.setOrigin(this.originX, anchor.originY)
+        this.body?.setOffset(this.body.offset.x, anchor.bodyOffsetY)
     }
 
     getAnimationTextureName() {

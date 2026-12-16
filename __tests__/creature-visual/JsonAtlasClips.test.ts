@@ -30,6 +30,7 @@ function host(anims: FakeAnimationManager, data: JsonAtlasData, name = "hero") {
         name,
         scene: { anims, cache: { json: { get: () => data } } },
         setAttackAnimationImpactFrame: (action: string, impact: number) => impacts.set(action, impact),
+        setVisualFeetRow: () => undefined,
     } as unknown as Creature
     return { creature, impacts }
 }
@@ -105,7 +106,7 @@ describe("rig atlas pilots registration", () => {
 
     it("registers Mordred through the migration list instead of the bare LPC sheet (GRI-47)", () => {
         const registry = readFileSync(join(process.cwd(), "src/game/creature/CharacterRegistry.ts"), "utf8")
-        expect(registry).toMatch(/CharacterRegistry\.register\("mordred", Rogue, migratedCreatureVisualIfListed\("mordred"\)\)/)
+        expect(registry).toMatch(/CharacterRegistry\.register\("mordred", Rogue, rigAtlasVisualOrDefault\("mordred"\)\)/)
         expect(registry).not.toMatch(/CharacterRegistry\.register\("mordred", Rogue\)/)
     })
 

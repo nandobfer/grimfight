@@ -5,6 +5,7 @@ import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
+import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasKind } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
@@ -111,6 +112,18 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...lpcCharacterPaths("mordred"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "skeleton",
+        kind: "monster",
+        rig: SKELETON_RIG,
+        skin: SKELETON_SKIN,
+        poses: SKELETON_POSES,
+        skinDir: "assets-src/creatures/skeleton",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...monsterPaths("skeleton"),
         initialFrame: INITIAL_FRAME,
     },
 ]

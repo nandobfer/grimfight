@@ -61,7 +61,7 @@ portrait do rig na segunda troca.
 ## Revisão (rodada 1)
 
 - Remover a entrada de Mordred de `RIG_ATLAS_MIGRATIONS` (reversão definitiva) carrega o catálogo
-  com a sheet LPC e o portrait antigo (`migratedCreatureVisualIfListed`).
+  com a sheet LPC e o portrait antigo (`rigAtlasVisualOrDefault`).
 - Pousar na primeira linha do tabuleiro (linha 0) atualiza a profundidade na hora.
 - O Shadow Step vira a animação em curso (caminhada ou golpe) para o alvo no mesmo quadro, antes
   do dano; um golpe em andamento mantém velocidade, impacto único e fim.

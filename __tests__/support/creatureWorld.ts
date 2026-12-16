@@ -9,7 +9,7 @@ import { permissive } from "./phaserRuntimeStub"
  * JSON cache double: serves the committed creature atlases (`<name>-atlas-data`) like the Preloader
  * would, from the path the game loads (`rigAtlasPaths` of the creature's migration).
  */
-function committedAtlasJson(key: unknown): unknown {
+export function committedAtlasJson(key: unknown): unknown {
     const match = /^(.+)-atlas-data$/.exec(String(key))
     const migration = match ? rigAtlasMigration(match[1]) : undefined
     if (!migration) return undefined
