@@ -116,7 +116,7 @@ export class CharacterRegistry {
 // debug menu choice. Without its RIG_ATLAS_MIGRATIONS entry, each falls back to the default LPC character sheet.
 CharacterRegistry.register("mordred", Rogue, rigAtlasVisualOrDefault("mordred"))
 CharacterRegistry.register("maximus", Knight, rigAtlasVisualOrDefault("maximus"))
-CharacterRegistry.register("laherce", Archer)
+CharacterRegistry.register("laherce", Archer, rigAtlasVisualOrDefault("laherce"))
 // Rig atlas (GRI-50): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu
 // choice; without its entry, the default LPC sheet.
 CharacterRegistry.register("megumin", Mage, rigAtlasVisualOrDefault("megumin"))
