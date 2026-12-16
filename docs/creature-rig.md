@@ -1,22 +1,23 @@
-# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38)
+# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-65)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
 skeleton is computed during combat. The three pilots are Dranho (light caster), Iago (melee
 swordsman) and the zombie (heavy monster, replacing an LPC sheet). The skeleton (GRI-38) is the
-first creature migrated after the pilots, and the base of the skeleton family.
+first creature migrated after the pilots, and the base of the skeleton family. Chichi (GRI-65) is
+the first character migrated from an LPC sheet.
 
 | Item | Path |
 | --- | --- |
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton, chichi) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago}-rig.webp` (GRI-87) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/characters/chichi-rig.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,chichi}-rig.webp` (GRI-87) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Chichi: `docs/evidence/gri-65/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -189,10 +190,18 @@ The game, the preview and the exporter read the same layout modules.
 
 ## Character and monster atlases
 
-| Kind | Atlas (written by the exporter) | Legacy visual (kept for the reversal) | Game factory |
-| --- | --- | --- | --- |
-| Character | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.character` |
-| Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.monster` |
+| Kind | Atlas (written by the exporter) | Legacy visual (kept for the reversal) |
+| --- | --- | --- |
+| Character replacing an SVG sheet | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` |
+| Character replacing an LPC sheet | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` (LPC) |
+| Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) |
+
+One pure function, `rigAtlasPaths` (`CreatureVisualMigration.ts`), resolves these paths from the
+`RIG_ATLAS_MIGRATIONS` entry (`name`, `kind`, `legacy`). The exporter writes there
+(`characterPaths`, `lpcCharacterPaths`, `monsterPaths` in `creatures.ts`) and the game loads from
+there (`JsonAtlasCreatureVisualDefinition.migrated`), so an atlas never overwrites the legacy file
+the reversal plays. The preview lists a `<name>-rig` atlas under its `meta.creature`
+(`/preview/creature-<name>`).
 
 The texture key is always the creature name, so the atlas and the legacy visual are
 interchangeable. Only one of them is registered per page load.
@@ -206,7 +215,7 @@ interchangeable. Only one of them is registered per page load.
    per view, the outline, the palette, the poses and the clips. Reuse the generic poses and clips
    with a style, or write your own with the same timing rules.
 3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`, with
-   `characterPaths` or `monsterPaths`.
+   `characterPaths` (SVG legacy), `lpcCharacterPaths` (LPC legacy) or `monsterPaths`.
 4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>` and inspect the sheets. Then run
    `pnpm atlas:creatures` and commit the PNG, the JSON and the inventory. Finish with
    `pnpm atlas:creatures --check`.
@@ -312,7 +321,7 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
-  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton) falls back to
+  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Chichi) falls back to
   the default sheet on its own, so removing the entry is the whole reversal.
 
 ## Scale changes on the feet line

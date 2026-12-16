@@ -77,6 +77,14 @@ describe("creature visual migration list", () => {
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "skeleton")).toMatchObject({ kind: "monster", legacy: "lpc" })
     })
 
+    it("lists Chichi as a character that replaced an LPC sheet, with her rig portrait and the legacy one kept", () => {
+        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "chichi")).toEqual({ name: "chichi", kind: "character", legacy: "lpc" })
+        expect(characterPortraitPath("chichi", new Set())).toBe("portraits/chichi-rig.webp")
+        const legacy = loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["chichi"]) }))
+        expect(characterPortraitPath("chichi", legacy)).toBe("portraits/chichi.webp")
+        expect(characterPortraitPath("iago", legacy)).toBe("portraits/iago-rig.webp")
+    })
+
     it("plays the atlas by default and the legacy visual only for the creatures chosen", () => {
         const storage = memoryStorage()
         expect(creatureVisualChoice("iago", loadLegacyCreatureVisuals(storage))).toBe("atlas")

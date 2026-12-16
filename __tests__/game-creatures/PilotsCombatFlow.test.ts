@@ -30,7 +30,7 @@ import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistr
 import type { Monster } from "../../src/game/creature/monsters/Monster"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
@@ -47,8 +47,7 @@ const pilots = RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)
 
 function atlasOf(name: string): JsonAtlasData {
     const migration = RIG_ATLAS_MIGRATIONS.find((entry) => entry.name === name)!
-    const file = migration.kind === "monster" ? `monsters/${name}-rig.json` : `characters/${name}.json`
-    return JSON.parse(readFileSync(join(process.cwd(), "public/assets/spritesheets", file), "utf8")) as JsonAtlasData
+    return JSON.parse(readFileSync(join(process.cwd(), "public/assets", rigAtlasPaths(migration).atlasPath), "utf8")) as JsonAtlasData
 }
 
 function build(name: string, scene: Game): Creature {

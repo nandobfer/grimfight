@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and Chichi's ki: the meditation ring on fxAura (32, 32), the gathered ki orb, the palm burst and the fist strike on fxHand. -->
+  <g id="ch-shadow"><ellipse cx="32" cy="56" rx="11" ry="3.2" fill="#000000" opacity="0.34" /></g>
+
+  <g id="ch-ki-aura">
+    <circle cx="32" cy="32" r="18" fill="url(#ch-ki-ring)" />
+    <path d="M17 36 Q19 24 28 18 M47 28 Q45 40 36 46" fill="none" stroke="#9bf5cb" stroke-width="0.9" opacity="0.7" stroke-linecap="round" />
+    <circle cx="16.6" cy="30" r="1" fill="#d6ffe9" opacity="0.85" />
+    <circle cx="47.4" cy="34" r="1" fill="#d6ffe9" opacity="0.85" />
+    <circle cx="30" cy="15.4" r="0.8" fill="#d6ffe9" opacity="0.8" />
+    <circle cx="34" cy="48.6" r="0.8" fill="#d6ffe9" opacity="0.8" />
+  </g>
+  <g id="ch-ki-orb">
+    <circle r="3.6" fill="url(#ch-ki)" />
+    <circle r="1.2" fill="#f0fff6" />
+  </g>
+  <g id="ch-ki-palm">
+    <circle r="6" fill="url(#ch-ki)" />
+    <path d="M0 -5.6 L0.8 -1.6 L4.6 -3.4 L1.8 0 L5.4 1.8 L1.2 1.6 L1.6 5.4 L0 2.2 L-1.6 5.4 L-1.2 1.6 L-5.4 1.8 L-1.8 0 L-4.6 -3.4 L-0.8 -1.6 Z" fill="#e6fff2" opacity="0.9" />
+  </g>
+  <!-- Fist strike, pointing right (rotated per view): a ki streak with speed lines behind the knuckles. -->
+  <g id="ch-ki-fist">
+    <ellipse cx="1" cy="0" rx="5.4" ry="3.6" fill="url(#ch-ki)" />
+    <path d="M-7 -2.4 L-1.6 -2.4 M-8 0 L-1 0 M-7 2.4 L-1.6 2.4" stroke="#bff7dc" stroke-width="0.8" stroke-linecap="round" opacity="0.85" />
+    <path d="M3.4 -3 L6 0 L3.4 3" fill="none" stroke="#f0fff6" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <g id="f-shadow"><use href="#ch-shadow" /></g>
+  <g id="b-shadow"><use href="#ch-shadow" /></g>
+  <g id="s-shadow"><use href="#ch-shadow" /></g>
+
+  <g id="f-ki-aura"><use href="#ch-ki-aura" /></g>
+  <g id="b-ki-aura"><use href="#ch-ki-aura" /></g>
+  <g id="s-ki-aura"><use href="#ch-ki-aura" /></g>
+
+  <g id="f-ki-orb"><use href="#ch-ki-orb" transform="translate(32 45)" /></g>
+  <g id="b-ki-orb"><use href="#ch-ki-orb" transform="translate(32 17)" /></g>
+  <g id="s-ki-orb"><use href="#ch-ki-orb" transform="translate(20 35)" /></g>
+
+  <g id="f-ki-palm"><use href="#ch-ki-palm" transform="translate(32 45)" /></g>
+  <g id="b-ki-palm"><use href="#ch-ki-palm" transform="translate(32 17)" /></g>
+  <g id="s-ki-palm"><use href="#ch-ki-palm" transform="translate(20 35)" /></g>
+
+  <g id="f-ki-fist"><use href="#ch-ki-fist" transform="translate(32 45) rotate(90)" /></g>
+  <g id="b-ki-fist"><use href="#ch-ki-fist" transform="translate(32 17) rotate(-90)" /></g>
+  <g id="s-ki-fist"><use href="#ch-ki-fist" transform="translate(20 35) rotate(180)" /></g>
+</svg>

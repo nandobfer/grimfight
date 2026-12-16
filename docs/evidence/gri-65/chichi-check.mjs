@@ -1,0 +1,802 @@
+// GRI-65 evidence: Chichi, the first character migrated from an LPC sheet to her rig atlas, in
+// /preview and in real fights, next to the migrated creatures (Dranho, Iago, Zombie, Skeleton) and to
+// creatures that keep their legacy visuals.
+//
+//   GF_URL=http://127.0.0.1:7156/ GF_OUT=<dir> node skeleton-check.mjs
+//
+// Adapted from docs/evidence/gri-38/skeleton-check.mjs (left untouched: it documents GRI-38). Runs
+// against the Vite dev server of this branch and imports the game registries from it (/src/...).
+//
+// 1. Preview: /preview/creature-chichi (legacy LPC | atlas) and /preview/creature-pilotos (every
+//    rig atlas side by side). Captures, frame stepping, realign and impact, missing-frame check.
+// 2. Load: Chichi's legacy sheet and atlas N times in a probe scene of the running game.
+// 3. Battle (atlas): Chichi with migrated and legacy creatures. Texture, initial frame, size,
+//    origin, body, depth, animations, repeats, a controlled attack of each variant, and the Ki
+//    Clone from the three placements (translucent, same texture and animations, FX from the clone).
+// 4. Battle cost: 6 Chichis with the atlas and with the legacy sheet (debug menu switch).
+// 5. Reversal: the debug menu switches Chichi to her legacy sheet and back; the saved run
+//    (localStorage run keys) and the hydrated run (floor, gold, lives, team) must not change, the
+//    portrait follows the sprite, and the other migrated creatures keep their atlas.
+import { chromium } from "playwright"
+import { mkdirSync, writeFileSync } from "node:fs"
+import { dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
+import os from "node:os"
+
+const URL = process.env.GF_URL ?? "http://127.0.0.1:7156/"
+const OUT = process.env.GF_OUT ?? dirname(fileURLToPath(import.meta.url))
+const LOAD_RUNS = Number(process.env.GF_LOAD_RUNS ?? 7)
+const COST_SECONDS = Number(process.env.GF_COST_SECONDS ?? 20)
+const COPIES = Number(process.env.GF_COPIES ?? 6)
+/** Minimum frames of one contiguous reference segment for a cost sample to count. */
+const MIN_COST_FRAMES = Number(process.env.GF_MIN_COST_FRAMES ?? 60)
+/** Arcade body of every creature at base scale: the full 64x64 frame, no offset. */
+const EXPECTED_BODY = "64x64@0,0"
+mkdirSync(OUT, { recursive: true })
+
+/** Every creature that plays a rig atlas after GRI-65 (the pilots view and the shared-resource checks use them all). */
+const MIGRATED = [
+    { name: "dranho", kind: "character", legacy: { path: "spritesheets/characters/dranho.svg", layout: "svg" } },
+    { name: "iago", kind: "character", legacy: { path: "spritesheets/characters/iago.svg", layout: "svg" } },
+    { name: "zombie", kind: "monster", legacy: { path: "spritesheets/monsters/zombie.png", layout: "lpc" } },
+    { name: "skeleton", kind: "monster", legacy: { path: "spritesheets/monsters/skeleton.png", layout: "lpc" } },
+    { name: "chichi", kind: "character", legacy: { path: "spritesheets/characters/chichi.png", layout: "lpc" } },
+]
+/** The creature this change migrates. */
+const CHICHI = MIGRATED.find((creature) => creature.name === "chichi")
+const PILOTS = [CHICHI]
+const LEGACY_KEY = "legacy-creature-visuals"
+const RUN_KEYS = ["progress", "characters", "bench", "store", "runjournal"]
+
+let stage = "start"
+const log = (...args) => {
+    stage = args.join(" ")
+    console.log(new Date().toISOString(), ...args)
+}
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const median = (values) => {
+    const sorted = [...values].sort((a, b) => a - b)
+    return sorted.length ? sorted[Math.floor(sorted.length / 2)] : null
+}
+const percentile = (values, p) => {
+    const sorted = [...values].sort((a, b) => a - b)
+    return sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))] : null
+}
+const round = (value, digits = 2) => (value == null ? null : Math.round(value * 10 ** digits) / 10 ** digits)
+
+const browser = await chromium.launch({ executablePath: process.env.GF_CHROME || undefined, args: ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] })
+const context = await browser.newContext({ viewport: { width: 1600, height: 1000 } })
+const problems = []
+const evidence = {
+    url: URL,
+    checkedAt: new Date().toISOString(),
+    environment: { platform: `${os.type()} ${os.release()}`, cpus: os.cpus().length, cpu: os.cpus()[0]?.model, browser: `chromium ${browser.version()}`, viewport: "1600x1000", renderer: "WebGL (SwiftShader, headless)" },
+}
+
+/** The pilots view at 2x is wider than the game viewport: the preview gets a wider window. */
+const previewContext = await browser.newContext({ viewport: { width: 2200, height: 1100 } })
+
+async function openPage(target = context) {
+    const page = await target.newPage()
+    page.on("pageerror", (error) => problems.push(`pageerror (${stage}): ${error}${process.env.GF_STACK ? `\n${error.stack}` : ""}`))
+    page.on("console", (message) => {
+        const severe = message.type() === "error" || message.type() === "warning"
+        if (severe && /Frame missing|already in use|Failed to process file|not found|__MISSING|texture|atlas|frame|Missing creature animation/i.test(message.text())) problems.push(`console ${message.type()}: ${message.text()}`)
+    })
+    page.on("response", (response) => {
+        if (response.status() >= 400) problems.push(`HTTP ${response.status()} ${response.url()}`)
+    })
+    await page.addInitScript(() => {
+        const games = []
+        Object.defineProperty(Object.prototype, "removeCanvas", {
+            configurable: true,
+            set(value) {
+                Object.defineProperty(this, "removeCanvas", { value, writable: true, configurable: true, enumerable: true })
+                if (this.textures && this.anims && this.scene) games.push(this)
+            },
+        })
+        Object.defineProperty(window, "__gri65Game", { get: () => games.filter((game) => game.canvas?.isConnected).at(-1) })
+    })
+    return page
+}
+
+async function startNewRun(page) {
+    await page.goto(URL)
+    await page.getByRole("button", { name: "Nova Masmorra" }).click()
+    await waitGame(page)
+}
+
+async function waitGame(page) {
+    await page.getByRole("button", { name: "Open debug menu" }).waitFor({ timeout: 180000 })
+    await page.waitForFunction(() => window.__gri65Game?.scene?.getScene("Game")?.sys?.isActive(), null, { timeout: 60000 })
+    await sleep(1500)
+}
+
+// ---------------------------------------------------------------------------------------------
+// 1. Preview
+// ---------------------------------------------------------------------------------------------
+async function previewChecks() {
+    const page = await openPage(previewContext)
+    const result = {}
+    const activeScene = () => page.waitForFunction(() => window.__gri65Game?.scene?.getScenes(true)?.[0]?.sys?.isActive(), null, { timeout: 120000 })
+    const sprites = () =>
+        page.evaluate(() => {
+            const scene = window.__gri65Game.scene.getScenes(true)[0]
+            return scene.children.list
+                .filter((object) => object.type === "Sprite")
+                .map((sprite) => ({
+                    texture: sprite.texture.key,
+                    key: sprite.anims.currentAnim?.key,
+                    frame: sprite.anims.currentFrame?.index,
+                    total: sprite.anims.getTotalFrames(),
+                    paused: sprite.anims.isPaused,
+                    allPresent: !!sprite.anims.currentAnim && sprite.anims.currentAnim.frames.every((frame) => sprite.texture.has(frame.textureFrame)),
+                }))
+        })
+    const impactLabels = () =>
+        page.evaluate(() => {
+            const scene = window.__gri65Game.scene.getScenes(true)[0]
+            return scene.children.list.filter((object) => object.type === "Text" && / impacto$/.test(object.text)).length
+        })
+
+    for (const view of [...PILOTS.map((pilot) => pilot.name), "pilotos"]) {
+        log("preview", view)
+        await page.goto(new globalThis.URL(`/preview/creature-${view}`, URL).href)
+        await activeScene()
+        await sleep(1200)
+        const shots = []
+        for (const zoom of ["1x (escala real)", "2x", "4x"]) {
+            log("preview", view, zoom)
+            await page.getByRole("button", { name: zoom, exact: true }).click()
+            await activeScene()
+            await sleep(1000)
+            const file = `preview-${view}-${zoom.split(" ")[0]}.png`
+            await page.locator("canvas").first().screenshot({ path: join(OUT, file), timeout: 120000 })
+            shots.push(file)
+        }
+        await page.getByRole("button", { name: "2x", exact: true }).click()
+        await activeScene()
+        await sleep(600)
+        const all = await sprites()
+        const legacy = all.filter((sprite) => sprite.texture.includes("preview-compare-legacy-"))
+        const atlas = all.filter((sprite) => sprite.texture.includes("preview-compare-atlas-"))
+        for (const sprite of all) if (!sprite.allPresent) problems.push(`preview ${view}: ${sprite.key} has missing frames`)
+
+        log("preview", view, "stepping")
+        await page.getByRole("button", { name: "Pausar" }).click()
+        const stepped = []
+        for (let step = 0; step < 6; step++) {
+            stepped.push((await sprites()).filter((sprite) => sprite.key?.endsWith("-attacking1-down")).map((sprite) => `${sprite.frame}/${sprite.total}`))
+            if (step === 3) {
+                await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-stepped.png`), timeout: 120000 })
+                shots.push(`preview-${view}-stepped.png`)
+            }
+            await page.getByRole("button", { name: "Próximo quadro" }).click()
+            await sleep(120)
+        }
+        if (new Set(stepped.map((frames) => frames.join())).size < 2) problems.push(`preview ${view}: stepping did not advance the paused animations`)
+
+        await page.getByRole("button", { name: "Alinhar no início" }).click()
+        await sleep(150)
+        const aligned = await sprites()
+        if (aligned.some((sprite) => sprite.frame !== 1 || !sprite.paused)) problems.push(`preview ${view}: not every sprite realigned (paused) on frame 1`)
+        await page.getByRole("button", { name: "Ir ao impacto" }).click()
+        await sleep(150)
+        const attackSprites = (await sprites()).filter((sprite) => /-attacking[12]-/.test(sprite.key ?? "")).length
+        const onImpact = await impactLabels()
+        if (onImpact !== attackSprites) problems.push(`preview ${view}: ${onImpact} of ${attackSprites} attack sprites on their impact frame`)
+        await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-impact.png`), timeout: 120000 })
+        shots.push(`preview-${view}-impact.png`)
+
+        const expectedAtlas = view === "pilotos" ? MIGRATED.length * 20 : 20
+        // LPC sheets have no casting row: 4 actions x 4 directions on the legacy side.
+        const expectedLegacy = view === "pilotos" ? 0 : 16
+        if (atlas.length !== expectedAtlas || legacy.length !== expectedLegacy) problems.push(`preview ${view}: expected ${expectedLegacy} legacy + ${expectedAtlas} atlas animations, got ${legacy.length} + ${atlas.length}`)
+        result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}` }
+    }
+    await page.close()
+    return result
+}
+
+// ---------------------------------------------------------------------------------------------
+// 2. Load time and texture page per visual
+// ---------------------------------------------------------------------------------------------
+/**
+ * Each sample runs the game's own visual definition (`migratedCreatureVisual`, atlas or legacy):
+ * its `preload` issues every loader call the game makes (the atlas also loads its JSON a second
+ * time as animation data). Keys get a probe prefix and URLs a cache-busting query, so every run
+ * downloads again and never touches the game's textures. A sample ends on the loader `complete`
+ * (every file of the definition loaded and processed) and only counts when the creature could
+ * animate: the texture is there and, for an atlas, its animation data is in the JSON cache.
+ */
+async function loadChecks() {
+    log("load")
+    const page = await openPage()
+    await startNewRun(page)
+    const result = await page.evaluate(
+        async ({ pilots, runs }) => {
+            const { migratedCreatureVisual } = await import("/src/game/creature/visual/migratedCreatureVisual.ts")
+            const game = window.__gri65Game
+            const loadOnce = (pilot, kind, run) =>
+                new Promise((resolve) => {
+                    const probe = `gri65-probe-${pilot.name}-${kind}-${run}`
+                    const scene = game.scene.add(probe, {}, true)
+                    // Same loader path as the Preloader: the definitions use paths relative to /assets.
+                    scene.load.setPath("assets")
+                    const bust = `gri65probe=${run}-${Date.now()}`
+                    const probeKey = (key) => `${probe}:${key}`
+                    const busted = (value) => (typeof value === "string" && value.includes("spritesheets/") ? `${value}${value.includes("?") ? "&" : "?"}${bust}` : value)
+                    const calls = []
+                    const load = new Proxy(scene.load, {
+                        get(target, property) {
+                            const value = Reflect.get(target, property)
+                            if (typeof value !== "function") return value
+                            return (key, ...rest) => {
+                                calls.push(String(property))
+                                return value.call(target, probeKey(key), ...rest.map(busted))
+                            }
+                        },
+                    })
+                    const visual = migratedCreatureVisual(pilot.name, kind === "legacy" ? new Set([pilot.name]) : new Set())
+                    scene.load.once("complete", () => {
+                        const elapsed = performance.now() - started
+                        const texture = game.textures.exists(probeKey(visual.textureKey)) ? game.textures.get(probeKey(visual.textureKey)) : null
+                        const source = texture?.source?.[0]
+                        const animationData = kind === "atlas" ? scene.cache.json.get(probeKey(`${visual.textureKey}-atlas-data`)) : null
+                        const ready = Boolean(source) && (kind !== "atlas" || Boolean(animationData?.animations && Object.keys(animationData.animations).length))
+                        game.scene.stop(probe)
+                        resolve({ ms: elapsed, page: source ? { width: source.width, height: source.height } : null, ready, calls })
+                    })
+                    visual.preload({ load })
+                    const started = performance.now()
+                    scene.load.start()
+                })
+            const rows = []
+            for (const pilot of pilots) {
+                for (const kind of ["legacy", "atlas"]) {
+                    const samples = []
+                    let last = null
+                    let notReady = 0
+                    for (let run = 0; run < runs; run++) {
+                        last = await loadOnce(pilot, kind, run)
+                        if (last.ready) samples.push(last.ms)
+                        else notReady += 1
+                    }
+                    rows.push({ creature: pilot.name, visual: kind, layout: kind === "legacy" ? pilot.legacy.layout : "atlas", loaderCalls: last.calls, samples, notReady, page: last.page })
+                }
+            }
+            return rows
+        },
+        { pilots: PILOTS, runs: LOAD_RUNS }
+    )
+    await page.close()
+    for (const row of result) {
+        if (row.notReady > 0 || row.samples.length !== LOAD_RUNS) problems.push(`load ${row.creature} ${row.visual}: ${row.notReady} of ${LOAD_RUNS} loads ended without the data to animate`)
+        if (row.visual === "atlas" && !(row.loaderCalls.includes("atlas") && row.loaderCalls.includes("json"))) problems.push(`load ${row.creature} atlas: the game definition did not load the atlas and its animation data (${row.loaderCalls})`)
+    }
+    return result.map((row) => ({
+        ...row,
+        samples: row.samples.map((value) => round(value, 1)),
+        medianMs: round(median(row.samples), 1),
+        rgbaBytes: row.page ? row.page.width * row.page.height * 4 : null,
+    }))
+}
+
+// ---------------------------------------------------------------------------------------------
+// 3. Battle with pilots and legacy creatures (atlas)
+// ---------------------------------------------------------------------------------------------
+/** Installs in the page a helper that builds a fixed roster from the game registries. */
+async function installRoster(page) {
+    await page.evaluate(async () => {
+        const { CharacterRegistry } = await import("/src/game/creature/CharacterRegistry.ts")
+        const { MonsterRegistry } = await import("/src/game/creature/monsters/MonsterRegistry.ts")
+        window.__gri65Roster = (players, enemies) => {
+            const scene = window.__gri65Game.scene.getScene("Game")
+            for (const creature of [...scene.playerTeam.getChildren()]) {
+                scene.playerTeam.remove(creature, true, true)
+            }
+            for (const creature of [...scene.enemyTeam.getChildren()]) scene.enemyTeam.remove(creature, true, true)
+            const width = scene.scale.width
+            const height = scene.scale.height
+            const copies = {}
+            players.forEach((name, index) => {
+                const character = CharacterRegistry.create(name, scene, `gri65-${name}-${index}`)
+                // At most two copies per level: three equal units would merge into a higher level.
+                copies[name] = (copies[name] ?? 0) + 1
+                character.levelUpTo(Math.ceil(copies[name] / 2))
+                scene.playerTeam.add(character)
+                character.refreshStats()
+                character.body.reset(width * (0.2 + 0.6 * ((index % 6) / 5)), height * (0.72 + 0.08 * Math.floor(index / 6)))
+            })
+            enemies.forEach((name, index) => {
+                const monster = MonsterRegistry.create(name, scene)
+                scene.enemyTeam.add(monster)
+                monster.refreshStats()
+                monster.body.reset(width * (0.2 + 0.6 * ((index % 6) / 5)), height * (0.25 - 0.08 * Math.floor(index / 6)))
+            })
+            return { players: scene.playerTeam.getChildren().length, enemies: scene.enemyTeam.getChildren().length }
+        }
+    })
+}
+
+const describeUnits = () => {
+    const game = window.__gri65Game
+    const scene = game.scene.getScene("Game")
+    return [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()].map((creature) => ({
+        name: creature.name,
+        texture: creature.texture.key,
+        frame: creature.frame.name,
+        size: `${creature.width}x${creature.height}`,
+        origin: `${creature.originX},${creature.originY}`,
+        body: creature.body ? `${creature.body.width}x${creature.body.height}@${creature.body.offset.x},${creature.body.offset.y}` : null,
+    }))
+}
+
+/** Starts the round like the player (Space on the canvas); falls back to the same scene request. */
+async function startFight(page) {
+    await page.mouse.click(5, 995)
+    await page.keyboard.press("Space")
+    const started = await page
+        .waitForFunction(() => window.__gri65Game.scene.getScene("Game").state === "fighting", null, { timeout: 5000 })
+        .then(() => true)
+        .catch(() => false)
+    if (!started) await page.evaluate(() => window.__gri65Game.scene.getScene("Game").requestStartRound())
+    await page.waitForFunction(() => window.__gri65Game.scene.getScene("Game").state === "fighting", null, { timeout: 60000 })
+}
+
+async function battleChecks() {
+    log("battle")
+    const page = await openPage()
+    await startNewRun(page)
+    await installRoster(page)
+    // Chichi and the other migrated creatures with legacy ones (Arthas, Fandral, Zairon, LPC skeleton variants).
+    const players = ["chichi", "dranho", "iago", "arthas", "fandral", "zairon"]
+    const enemies = ["skeleton", "skeleton", "skeleton", "zombie", "armored_skeleton", "skeleton_necromancer"]
+    await page.evaluate(({ players, enemies }) => window.__gri65Roster(players, enemies), { players, enemies })
+    await sleep(500)
+    log("battle", "units")
+    const units = await page.evaluate(describeUnits)
+
+    const resources = await page.evaluate((names) => {
+        const game = window.__gri65Game
+        return Object.fromEntries(
+            names.map((name) => {
+                const texture = game.textures.get(name)
+                const source = texture?.source?.[0]
+                return [name, { textures: game.textures.getTextureKeys().filter((key) => key === name || key.startsWith(`${name}-`)).length, page: source ? `${source.width}x${source.height}` : null, animations: game.anims.anims.keys().filter((key) => key.startsWith(`${name}-`)).length }]
+            })
+        )
+    }, MIGRATED.map((pilot) => pilot.name))
+
+    // More copies of every migrated creature must not add textures or animation definitions.
+    log("battle", "repeats")
+    await page.evaluate(({ players, enemies }) => window.__gri65Roster([...players, "chichi", "iago", "dranho"], [...enemies, "skeleton", "skeleton", "zombie"]), { players, enemies })
+    const resourcesAfterRepeats = await page.evaluate((names) => {
+        const game = window.__gri65Game
+        return Object.fromEntries(names.map((name) => [name, { textures: game.textures.getTextureKeys().filter((key) => key === name || key.startsWith(`${name}-`)).length, animations: game.anims.anims.keys().filter((key) => key.startsWith(`${name}-`)).length }]))
+    }, MIGRATED.map((pilot) => pilot.name))
+    for (const pilot of MIGRATED) {
+        if (resources[pilot.name].textures !== 1) problems.push(`battle: ${pilot.name} uses ${resources[pilot.name].textures} textures`)
+        if (resources[pilot.name].animations !== 20) problems.push(`battle: ${pilot.name} has ${resources[pilot.name].animations} animation definitions (expected 5 actions x 4 directions)`)
+        if (JSON.stringify(resourcesAfterRepeats[pilot.name]) !== JSON.stringify({ textures: resources[pilot.name].textures, animations: resources[pilot.name].animations })) problems.push(`battle: repeating ${pilot.name} added resources`)
+    }
+    await page.evaluate(({ players, enemies }) => window.__gri65Roster(players, enemies), { players, enemies })
+
+    // Controlled attacks: both variants of Chichi (and of the skeleton against her) through the game's own attack path.
+    log("battle", "attacks")
+    const attacks = await page.evaluate(() => {
+        const game = window.__gri65Game
+        const scene = game.scene.getScene("Game")
+        const chichi = scene.playerTeam.getChildren().find((creature) => creature.name === "chichi")
+        const skeleton = scene.enemyTeam.getChildren().find((creature) => creature.name === "skeleton")
+        const results = []
+        game.loop.sleep()
+        let time = performance.now()
+        try {
+            for (const [attacker, target] of [[chichi, skeleton], [skeleton, chichi]]) {
+                const original = { getAttackingAnimation: attacker.getAttackingAnimation, landAttack: attacker.landAttack, target: attacker.target }
+                for (const variant of ["attacking1", "attacking2"]) {
+                    let elapsed = 0
+                    let landed = null
+                    let lands = 0
+                    attacker.getAttackingAnimation = () => variant
+                    attacker.landAttack = function () {
+                        lands += 1
+                        landed ??= { ms: Math.round(elapsed), frame: this.anims.currentFrame?.index, frames: this.anims.getTotalFrames(), key: this.anims.currentAnim?.key }
+                    }
+                    attacker.target = target
+                    attacker.attacking = false
+                    attacker.startAttack()
+                    const started = attacker.attacking
+                    while (attacker.attacking && elapsed < 10000) {
+                        time += 1000 / 60
+                        elapsed += 1000 / 60
+                        game.headlessStep(time, 1000 / 60)
+                    }
+                    results.push({
+                        creature: attacker.name,
+                        variant,
+                        started,
+                        configuredImpact: attacker.getAttackAnimationImpactFrame(variant),
+                        landed,
+                        lands,
+                        durationMs: Math.round(elapsed),
+                        expectedMs: Math.round(1000 / attacker.getAttackingSpeed()),
+                    })
+                }
+                Object.assign(attacker, original)
+                attacker.attacking = false
+                attacker.idle?.()
+            }
+        } finally {
+            game.loop.wake()
+        }
+        return results
+    })
+    for (const attack of attacks) {
+        if (!attack.started || attack.lands !== 1) problems.push(`attack ${attack.creature} ${attack.variant}: impact callback did not fire exactly once`)
+        else if (attack.landed.frame !== attack.configuredImpact) problems.push(`attack ${attack.creature} ${attack.variant}: landed on frame ${attack.landed.frame}, configured ${attack.configuredImpact}`)
+        if (Math.abs(attack.durationMs - attack.expectedMs) > 2 * (1000 / 60)) problems.push(`attack ${attack.creature} ${attack.variant}: lasted ${attack.durationMs} ms, expected ${attack.expectedMs}`)
+    }
+
+    // Ki Clone from every placement: another Chichi, translucent, on the same texture and animations;
+    // its FX (leaves, Ki Orb, Renewing Mist) start from the clone.
+    log("battle", "ki clone")
+    const kiClone = await page.evaluate(async () => {
+        const game = window.__gri65Game
+        const scene = game.scene.getScene("Game")
+        const resources = () => ({
+            textures: game.textures.getTextureKeys().filter((key) => key === "chichi" || key.startsWith("chichi-")).length,
+            animations: game.anims.anims.keys().filter((key) => key.startsWith("chichi-")).length,
+        })
+        const player = (name) => scene.playerTeam.getChildren().find((creature) => creature.name === name)
+        const enemy = (name) => scene.enemyTeam.getChildren().find((creature) => creature.name === name)
+        const near = (object, creature) => Math.round(Math.hypot(object.x - creature.x, object.y - creature.y) * 10) / 10
+        const newObjects = (before) => scene.children.list.filter((object) => !before.has(object))
+        const before = resources()
+        const chichi = player("chichi")
+        const cases = []
+        game.loop.sleep()
+        let time = performance.now()
+        const step = () => {
+            time += 1000 / 60
+            game.headlessStep(time, 1000 / 60)
+        }
+        try {
+            for (const placement of ["front", "middle", "back"]) {
+                chichi.destroyClone()
+                chichi.getPlacement = () => placement
+                chichi.target = enemy("zombie") ?? enemy("skeleton")
+                chichi.attacking = false
+                const objects = new Set(scene.children.list)
+                chichi.castAbility()
+                const clone = chichi.clone
+                const leaves = newObjects(objects).filter((object) => object.constructor?.name === "LeavesFx")
+                const row = {
+                    placement,
+                    clone: {
+                        name: clone.name,
+                        texture: clone.texture.key,
+                        frame: clone.frame.name,
+                        alpha: clone.alpha,
+                        size: `${clone.width}x${clone.height}`,
+                        origin: `${clone.originX},${clone.originY}`,
+                        body: `${clone.body.width}x${clone.body.height}@${clone.body.offset.x},${clone.body.offset.y}`,
+                        inMinions: chichi.team.minions.contains(clone),
+                    },
+                    leavesFromClone: leaves.map((object) => near(object, clone)),
+                }
+                if (placement === "middle") {
+                    const objectsBeforeOrb = new Set(scene.children.list)
+                    chichi.landAttack()
+                    const razors = newObjects(objectsBeforeOrb).filter((object) => object.constructor?.name === "WindRazor")
+                    row.kiOrbFromClone = razors.map((object) => near(object, clone))
+                }
+                if (placement === "back") {
+                    const ally = player("iago")
+                    ally.health = ally.maxHealth * 0.5
+                    clone.target = ally
+                    clone.withTargetUpdate()
+                    row.renewingMist = clone.soothingMist ? { from: near({ x: clone.soothingMist.caster?.x ?? clone.x, y: clone.soothingMist.caster?.y ?? clone.y }, clone), target: clone.soothingMist.target?.name } : null
+                }
+                for (let index = 0; index < 30; index++) step()
+                row.clone.alphaAfterHalfSecond = clone.active ? clone.alpha : null
+                row.clone.texturesPlayed = clone.active ? clone.texture.key : null
+                row.clone.animation = clone.active ? clone.anims.currentAnim?.key : null
+                cases.push(row)
+            }
+            chichi.destroyClone()
+        } finally {
+            game.loop.wake()
+        }
+        return { before, after: resources(), cases }
+    })
+    if (JSON.stringify(kiClone.before) !== JSON.stringify(kiClone.after)) problems.push(`ki clone: changed resources ${JSON.stringify(kiClone.before)} -> ${JSON.stringify(kiClone.after)}`)
+    for (const row of kiClone.cases) {
+        const clone = row.clone
+        if (clone.name !== "chichi" || clone.texture !== "chichi" || clone.frame !== "idle_down_0") problems.push(`ki clone ${row.placement}: ${clone.name} on ${clone.texture}/${clone.frame}`)
+        if (!(clone.alpha > 0 && clone.alpha < 1)) problems.push(`ki clone ${row.placement}: not translucent (alpha ${clone.alpha})`)
+        if (clone.alphaAfterHalfSecond !== null && !(clone.alphaAfterHalfSecond > 0 && clone.alphaAfterHalfSecond < 1)) problems.push(`ki clone ${row.placement}: alpha ${clone.alphaAfterHalfSecond} after half a second`)
+        if (clone.size !== "64x64" || clone.origin !== "0.5,0.75" || clone.body !== EXPECTED_BODY) problems.push(`ki clone ${row.placement}: geometry ${clone.size} ${clone.origin} ${clone.body}`)
+        if (!clone.inMinions) problems.push(`ki clone ${row.placement}: not on the minion group`)
+        if (row.leavesFromClone.length !== 1 || row.leavesFromClone[0] > 1) problems.push(`ki clone ${row.placement}: leaves ${JSON.stringify(row.leavesFromClone)} px from the clone`)
+        if (row.placement === "middle" && (row.kiOrbFromClone?.length !== 1 || row.kiOrbFromClone[0] > 1)) problems.push(`ki clone middle: Ki Orb ${JSON.stringify(row.kiOrbFromClone)} px from the clone`)
+        if (row.placement === "back" && !row.renewingMist) problems.push("ki clone back: no Renewing Mist channel")
+    }
+
+    // The fight itself, stepped deterministically.
+    log("battle", "fight")
+    await startFight(page)
+    // Combat capture: a real frame while the round is still being fought, with atlas and legacy units on the field.
+    await sleep(2500)
+    const captureState = await page.evaluate(() => {
+        const scene = window.__gri65Game.scene.getScene("Game")
+        const alive = (name) => [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()].filter((creature) => creature.active && creature.name === name).length
+        // The Ki Clone on the field for the capture.
+        const chichi = scene.playerTeam.getChildren().find((creature) => creature.name === "chichi" && creature.active)
+        if (chichi && !chichi.clone) chichi.castAbility()
+        return { state: scene.state, chichi: alive("chichi"), kiClone: Boolean(chichi?.clone?.active), skeleton: alive("skeleton"), zombie: alive("zombie"), armored_skeleton: alive("armored_skeleton"), arthas: alive("arthas") }
+    })
+    await sleep(300)
+    await page.locator("canvas").first().screenshot({ path: join(OUT, "battle-chichi.png"), timeout: 120000 })
+    const stillFighting = await page.evaluate(() => window.__gri65Game.scene.getScene("Game").state === "fighting")
+    if (captureState.state !== "fighting" || !stillFighting) problems.push(`battle capture: taken in state ${captureState.state}, not while fighting`)
+    if (!captureState.chichi || !captureState.kiClone || !(captureState.armored_skeleton || captureState.arthas)) problems.push(`battle capture: atlas and legacy units not both on the field ${JSON.stringify(captureState)}`)
+    const combat = await page.evaluate(() => {
+        const game = window.__gri65Game
+        const scene = game.scene.getScene("Game")
+        const played = {}
+        const bodies = {}
+        const depthChecks = {}
+        game.loop.sleep()
+        let time = performance.now()
+        let steps = 0
+        try {
+            while (steps < 60 * 25 && scene.state === "fighting") {
+                time += 1000 / 60
+                steps += 1
+                // Grid row of each creature when the step starts: `updateDepth` runs during the step,
+                // so a creature crossing a row boundary in that step may still carry the row it left.
+                const rowsBefore = new Map()
+                if (steps % 30 === 0) {
+                    for (const creature of [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()]) rowsBefore.set(creature, scene.grid.worldToCell(creature.x, creature.y)?.row)
+                }
+                game.headlessStep(time, 1000 / 60)
+                for (const creature of [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()]) {
+                    if (!creature.active) continue
+                    const key = creature.anims.currentAnim?.key
+                    if (key) played[key] = (played[key] ?? 0) + 1
+                    if (!creature.__gri65Boss) (bodies[creature.name] ??= new Set()).add(`${creature.body.width}x${creature.body.height}@${creature.body.offset.x},${creature.body.offset.y}`)
+                    if (steps % 30 === 0) {
+                        // Every creature, pilot or legacy, is drawn at the depth of its grid row.
+                        // `Creature.updateDepth` keeps the last depth on row 0 or off the grid: those
+                        // points are counted apart, not checked.
+                        const check = (depthChecks[creature.name] ??= { samples: 0, gridRow: 0, notUpdatedByGame: 0, mismatches: [] })
+                        const row = scene.grid.worldToCell(creature.x, creature.y)?.row
+                        const rowBefore = rowsBefore.get(creature)
+                        if (!row) check.notUpdatedByGame += 1
+                        else {
+                            check.samples += 1
+                            // The row at the end of the step, or the one it started on while crossing.
+                            if (creature.depth === row || (rowBefore && rowBefore !== row && creature.depth === rowBefore)) check.gridRow += 1
+                            else check.mismatches.push({ step: steps, row, rowBefore, depth: creature.depth, y: Math.round(creature.y) })
+                        }
+                    }
+                }
+            }
+        } finally {
+            game.loop.wake()
+        }
+        return {
+            steps,
+            gameSeconds: Math.round((steps / 60) * 10) / 10,
+            state: scene.state,
+            played,
+            bodies: Object.fromEntries(Object.entries(bodies).map(([name, set]) => [name, [...set]])),
+            depthChecks,
+        }
+    })
+    for (const pilot of MIGRATED) {
+        if (!Object.keys(combat.played).some((key) => key.startsWith(`${pilot.name}-`))) problems.push(`battle: ${pilot.name} played no animation`)
+        // The Arcade body keeps the geometry of the legacy creatures: the full 64x64 frame, no offset.
+        if (JSON.stringify(combat.bodies[pilot.name] ?? []) !== JSON.stringify([EXPECTED_BODY])) problems.push(`battle: ${pilot.name} body ${JSON.stringify(combat.bodies[pilot.name])}, expected only ${EXPECTED_BODY}`)
+        // Every sampled point: drawn at the depth of its grid row, like the legacy creatures.
+        const depth = combat.depthChecks[pilot.name]
+        if (!depth || depth.samples === 0) problems.push(`battle: ${pilot.name} has no depth sample`)
+        else if (depth.gridRow !== depth.samples) problems.push(`battle: ${pilot.name} drawn off its grid row depth in ${depth.samples - depth.gridRow} of ${depth.samples} samples`)
+    }
+    for (const unit of units) {
+        if (unit.size !== "64x64" || unit.origin !== "0.5,0.75") problems.push(`battle: ${unit.name} sprite ${unit.size} origin ${unit.origin}`)
+        if (MIGRATED.some((pilot) => pilot.name === unit.name) && unit.body !== EXPECTED_BODY) problems.push(`battle: ${unit.name} created with body ${unit.body}, expected ${EXPECTED_BODY}`)
+        if (MIGRATED.some((pilot) => pilot.name === unit.name) && unit.frame !== "idle_down_0") problems.push(`battle: ${unit.name} created with frame ${unit.frame}`)
+    }
+    await page.close()
+    return { units, resources, resourcesAfterRepeats, attacks, kiClone, capture: { ...captureState, stillFightingAfterCapture: stillFighting }, combat }
+}
+
+// ---------------------------------------------------------------------------------------------
+// 4. Battle cost (atlas vs legacy, per pilot) and 5. reversal through the debug menu
+// ---------------------------------------------------------------------------------------------
+/** Switches the pilots in the debug menu (it saves the run and reloads), then continues the run. */
+async function switchVisuals(page, legacyNames) {
+    await page.getByRole("button", { name: "Open debug menu" }).click()
+    for (const pilot of PILOTS) {
+        const label = `${pilot.name} (${pilot.legacy.layout.toUpperCase()})`
+        const toggle = page.getByLabel(label, { exact: true })
+        if ((await toggle.isChecked()) !== legacyNames.includes(pilot.name)) await toggle.click()
+    }
+    await Promise.all([page.waitForEvent("load", { timeout: 120000 }), page.getByRole("button", { name: "aplicar e recarregar" }).click()])
+    await page.getByRole("button", { name: "Continuar" }).click({ timeout: 180000 })
+    await waitGame(page)
+}
+
+const readRun = async () => {
+    // The portrait the avatars show, from the same module instance (and page-load choice) as the game.
+    const { characterPortraitPath } = await import("/src/game/creature/visual/CreatureVisualMigration.ts")
+    const game = window.__gri65Game
+    const scene = game.scene.getScene("Game")
+    const keys = ["progress", "characters", "bench", "store", "runjournal"]
+    const stored = Object.fromEntries(keys.map((key) => [key, localStorage.getItem(key)]))
+    const progress = JSON.parse(stored.progress ?? "{}")
+    return {
+        stored,
+        hydrated: {
+            floor: scene.floor,
+            gold: scene.playerGold,
+            lives: scene.playerLives,
+            team: scene.playerTeam.getChildren().map((creature) => `${creature.name}#${creature.id}@${creature.level}`).sort(),
+            items: progress.availableItems,
+        },
+        portrait: characterPortraitPath("chichi"),
+        textures: Object.fromEntries(["dranho", "iago", "zombie", "skeleton", "chichi"].map((name) => {
+            const source = game.textures.get(name)?.source?.[0]
+            return [name, source ? `${source.width}x${source.height}` : null]
+        })),
+        legacyChoice: localStorage.getItem("legacy-creature-visuals"),
+    }
+}
+
+/** Frame cost of a fixed fight: only consecutive frames in `fighting` with the whole roster alive. */
+async function measureCost(page, pilot, label) {
+    await installRoster(page)
+    const players = pilot.kind === "character" ? Array.from({ length: COPIES }, () => pilot.name) : ["arthas", "arthas", "fandral"]
+    const enemies = pilot.kind === "monster" ? Array.from({ length: COPIES }, () => pilot.name) : ["skeleton", "skeleton", "skeleton"]
+    await page.evaluate(({ players, enemies }) => window.__gri65Roster(players, enemies), { players, enemies })
+    await sleep(300)
+    await startFight(page)
+    const sample = await page.evaluate(async (seconds) => {
+        const game = window.__gri65Game
+        const scene = game.scene.getScene("Game")
+        const roster = [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()]
+        // Nobody dies while measuring: the roster stays the reference composition.
+        for (const creature of roster) creature.takeDamage = () => 0
+        const isReference = () => scene.state === "fighting" && roster.every((creature) => creature.active)
+        const frames = []
+        let stepStart = 0
+        const onPreStep = () => (stepStart = performance.now())
+        const onPostRender = () => frames.push({ at: performance.now(), cost: performance.now() - stepStart, reference: isReference() })
+        game.events.on("prestep", onPreStep)
+        game.events.on("postrender", onPostRender)
+        await new Promise((resolve) => setTimeout(resolve, seconds * 1000))
+        game.events.off("prestep", onPreStep)
+        game.events.off("postrender", onPostRender)
+        // Consecutive reference frames form a segment; a frame outside the reference ends it.
+        const segments = []
+        let current = null
+        for (const frame of frames) {
+            if (frame.reference) {
+                current ??= []
+                current.push(frame)
+            } else if (current) {
+                segments.push(current)
+                current = null
+            }
+        }
+        if (current) segments.push(current)
+        // The metrics come from one contiguous segment (the longest), never from frames of different segments.
+        const longest = segments.reduce((best, segment) => (segment.length > best.length ? segment : best), [])
+        scene.resetFloor?.()
+        return {
+            totalFrames: frames.length,
+            referenceFrames: segments.reduce((total, segment) => total + segment.length, 0),
+            segments: segments.length,
+            measuredFrames: longest.length,
+            costs: longest.map((frame) => frame.cost),
+            intervals: longest.slice(1).map((frame, index) => frame.at - longest[index].at),
+        }
+    }, COST_SECONDS)
+    await page.waitForFunction(() => window.__gri65Game.scene.getScene("Game").state === "idle", null, { timeout: 60000 }).catch(() => undefined)
+    if (sample.measuredFrames < MIN_COST_FRAMES) {
+        problems.push(`cost ${pilot.name} (${label}): the longest contiguous reference segment has ${sample.measuredFrames} frames, at least ${MIN_COST_FRAMES} needed (${sample.segments} segments, ${sample.totalFrames} frames)`)
+    }
+    return {
+        condition: `state === "fighting" and the whole roster (${players.join(", ")} vs ${enemies.join(", ")}) alive; metrics over the longest contiguous segment`,
+        totalFrames: sample.totalFrames,
+        referenceFrames: sample.referenceFrames,
+        segments: sample.segments,
+        discardedSegments: Math.max(0, sample.segments - 1),
+        measuredFrames: sample.measuredFrames,
+        stepMedianMs: round(median(sample.costs)),
+        stepP95Ms: round(percentile(sample.costs, 0.95)),
+        frameIntervalMedianMs: round(median(sample.intervals)),
+        frameIntervalP95Ms: round(percentile(sample.intervals, 0.95)),
+    }
+}
+
+async function costAndReversalChecks() {
+    log("cost and reversal")
+    const page = await openPage()
+    await startNewRun(page)
+    // A run with some state to carry over: Iago and Dranho on the team, then saved.
+    await installRoster(page)
+    await page.evaluate(() => {
+        const scene = window.__gri65Game.scene.getScene("Game")
+        window.__gri65Roster(["iago", "dranho", "chichi"], ["skeleton", "zombie"])
+        scene.playerTeam.saveCurrentCharacters()
+        scene.saveProgress()
+    })
+    const start = await page.evaluate(readRun)
+
+    const cost = {}
+    for (const pilot of PILOTS) cost[pilot.name] = { atlas: await measureCost(page, pilot, "atlas") }
+
+    // Reversal: every pilot back to its legacy visual.
+    await page.evaluate(() => {
+        const scene = window.__gri65Game.scene.getScene("Game")
+        window.__gri65Roster(["iago", "dranho", "chichi"], ["skeleton", "zombie"])
+        scene.playerTeam.saveCurrentCharacters()
+        scene.saveProgress()
+    })
+    const beforeSwitch = await page.evaluate(readRun)
+    await switchVisuals(page, PILOTS.map((pilot) => pilot.name))
+    const asLegacy = await page.evaluate(readRun)
+    await page.locator("canvas").first().screenshot({ path: join(OUT, "reversal-legacy.png"), timeout: 120000 })
+    for (const pilot of PILOTS) cost[pilot.name].legacy = await measureCost(page, pilot, "legacy")
+
+    await page.evaluate(() => {
+        const scene = window.__gri65Game.scene.getScene("Game")
+        window.__gri65Roster(["iago", "dranho", "chichi"], ["skeleton", "zombie"])
+        scene.playerTeam.saveCurrentCharacters()
+        scene.saveProgress()
+    })
+    const beforeBack = await page.evaluate(readRun)
+    await switchVisuals(page, [])
+    const backToAtlas = await page.evaluate(readRun)
+    await page.locator("canvas").first().screenshot({ path: join(OUT, "reversal-atlas.png"), timeout: 120000 })
+
+    const sameRun = (left, right, label) => {
+        for (const key of RUN_KEYS) if (left.stored[key] !== right.stored[key]) problems.push(`reversal ${label}: run key "${key}" changed`)
+        if (JSON.stringify(left.hydrated) !== JSON.stringify(right.hydrated)) problems.push(`reversal ${label}: hydrated run differs ${JSON.stringify(left.hydrated)} vs ${JSON.stringify(right.hydrated)}`)
+    }
+    sameRun(beforeSwitch, asLegacy, "to legacy")
+    sameRun(beforeBack, backToAtlas, "back to atlas")
+    // Only Chichi goes back to her LPC sheet (and portrait); the other migrated creatures keep their atlas.
+    if (!/^832x/.test(asLegacy.textures.chichi ?? "")) problems.push(`reversal: legacy Chichi sheet not loaded ${JSON.stringify(asLegacy.textures)}`)
+    for (const name of ["dranho", "iago", "zombie", "skeleton"]) if (asLegacy.textures[name] !== start.textures[name]) problems.push(`reversal: ${name} changed visual with Chichi (${asLegacy.textures[name]} vs ${start.textures[name]})`)
+    if (start.portrait !== "portraits/chichi-rig.webp" || asLegacy.portrait !== "portraits/chichi.webp" || backToAtlas.portrait !== "portraits/chichi-rig.webp") problems.push(`reversal: portrait ${start.portrait} -> ${asLegacy.portrait} -> ${backToAtlas.portrait}`)
+    if (JSON.stringify(backToAtlas.textures) !== JSON.stringify(start.textures)) problems.push(`reversal: atlas textures not restored ${JSON.stringify(backToAtlas.textures)}`)
+    if (backToAtlas.legacyChoice !== null) problems.push("reversal: the legacy choice was not cleared")
+    await page.close()
+    const summary = (run) => ({ hydrated: run.hydrated, textures: run.textures, portrait: run.portrait, legacyChoice: run.legacyChoice })
+    return { cost, reversal: { start: summary(start), beforeSwitch: summary(beforeSwitch), asLegacy: summary(asLegacy), beforeBack: summary(beforeBack), backToAtlas: summary(backToAtlas) } }
+}
+
+try {
+    // GF_ONLY=preview,load,battle,cost runs a subset (debugging); the evidence run runs everything.
+    const only = process.env.GF_ONLY ? process.env.GF_ONLY.split(",") : undefined
+    const runs = (section) => !only || only.includes(section)
+    if (runs("preview")) evidence.preview = await previewChecks()
+    if (runs("load")) evidence.load = await loadChecks()
+    if (runs("battle")) evidence.battle = await battleChecks()
+    if (runs("cost")) Object.assign(evidence, await costAndReversalChecks())
+} catch (error) {
+    problems.push(`script: ${error?.stack ?? error}`)
+}
+
+evidence.problems = problems
+evidence.ok = problems.length === 0
+writeFileSync(join(OUT, "chichi-check.json"), `${JSON.stringify(evidence, null, 2)}\n`)
+log("ok", evidence.ok, "problems", problems.length)
+if (problems.length) console.log(problems.join("\n"))
+await browser.close()
+process.exit(evidence.ok ? 0 : 1)

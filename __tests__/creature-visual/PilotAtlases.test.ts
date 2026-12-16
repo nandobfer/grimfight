@@ -11,7 +11,7 @@ import { packingProblems } from "../../scripts/fire-atlas/pack"
 import { CREATURE_RIGS, type CreatureRigEntry } from "../../scripts/creature-rig/creatures"
 import { legacyPage } from "../../scripts/creature-rig/reference"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
-import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 
 // GRI-35/GRI-36: every rigged creature (Dranho, Iago, Zombie) against its committed PNG + JSON
 // and the timing of the legacy visual it replaced (SVG or LPC).
@@ -68,6 +68,38 @@ it("plays every exported atlas in the game through the migration list, with the 
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === entry.name), entry.name).toEqual({ name: entry.name, kind: entry.kind, legacy: entry.legacy.layout })
     }
     expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name).sort()).toEqual(CREATURE_RIGS.map((entry) => entry.name).sort())
+})
+
+function migrationOf(entry: CreatureRigEntry): RigAtlasMigration {
+    return RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === entry.name)!
+}
+
+it("writes every atlas where the game loads it, never over the legacy visual kept for the reversal", () => {
+    for (const entry of CREATURE_RIGS) {
+        const paths = rigAtlasPaths(migrationOf(entry))
+        expect({ texture: entry.texturePath, atlas: entry.atlasPath, legacy: entry.legacy.path }, entry.name).toEqual({
+            texture: paths.texturePath,
+            atlas: paths.atlasPath,
+            legacy: paths.legacyPath,
+        })
+        expect([entry.texturePath, entry.atlasPath], entry.name).not.toContain(entry.legacy.path)
+    }
+})
+
+it("keeps a character that replaced an LPC sheet apart from it: `<name>-rig` next to the legacy `<name>.png`", () => {
+    const lpcCharacters = CREATURE_RIGS.filter((entry) => entry.kind === "character" && entry.legacy.layout === "lpc")
+    expect(lpcCharacters.map((entry) => entry.name)).toContain("chichi")
+    for (const entry of lpcCharacters) {
+        expect(entry.legacy.path).toBe(`spritesheets/characters/${entry.name}.png`)
+        expect(entry.texturePath).toBe(`spritesheets/characters/${entry.name}-rig.png`)
+        expect(entry.atlasPath).toBe(`spritesheets/characters/${entry.name}-rig.json`)
+    }
+    // Characters that replaced an SVG sheet keep their atlas next to it.
+    expect(rigAtlasPaths({ name: "dranho", kind: "character", legacy: "svg" })).toEqual({
+        texturePath: "spritesheets/characters/dranho.png",
+        atlasPath: "spritesheets/characters/dranho.json",
+        legacyPath: "spritesheets/characters/dranho.svg",
+    })
 })
 
 describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s rig atlas (committed PNG + JSON)", (_name, entry) => {
@@ -205,11 +237,17 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
             setVisualFeetRow: (row: number | undefined) => (feetRow = row),
         } as unknown as Creature
-        const visual =
-            entry.kind === "monster" ? JsonAtlasCreatureVisualDefinition.monster(entry.name, entry.initialFrame) : JsonAtlasCreatureVisualDefinition.character(entry.name, entry.initialFrame)
+        const visual = JsonAtlasCreatureVisualDefinition.migrated(migrationOf(entry), entry.initialFrame)
 
-        visual.preload({ load: { atlas: (_key: string, texture: string) => preloaded.push(texture), json: () => undefined } } as unknown as Phaser.Scene)
+        const loadedJson: string[] = []
+        visual.preload({
+            load: {
+                atlas: (_key: string, texture: string, json: string) => (preloaded.push(texture), loadedJson.push(json)),
+                json: (_key: string, json: string) => loadedJson.push(json),
+            },
+        } as unknown as Phaser.Scene)
         expect(preloaded[0].split("?")[0]).toBe(entry.texturePath)
+        expect(new Set(loadedJson.map((path) => path.split("?")[0]))).toEqual(new Set([entry.atlasPath]))
         visual.createAnimations(host)
 
         for (const action of actions) {

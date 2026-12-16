@@ -1,0 +1,166 @@
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+// GRI-65: Chichi, the first character migrated from an LPC sheet, plays her rig atlas in combat.
+// Her Ki Clone is another Chichi: translucent, on the same texture and the same animations, in every
+// placement. The reversal plays the LPC rows again. Real creatures on the Phaser runtime stub.
+const phaser = await vi.hoisted(async () => {
+    const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
+    const runtime = createPhaserRuntimeStub()
+    ;(globalThis as Record<string, unknown>).Phaser = runtime
+    return { runtime }
+})
+
+vi.mock("phaser", () => {
+    const runtime = phaser.runtime
+    return new Proxy(
+        { __esModule: true },
+        {
+            get: (target, key) => (key === "default" ? runtime : key in target ? Reflect.get(target, key) : runtime[key]),
+            has: () => true,
+        }
+    )
+})
+
+import { Game } from "../../src/game/scenes/Game"
+import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
+import { Chichi } from "../../src/game/creature/classes/Chichi"
+import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
+import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
+import { rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
+import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
+import { LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
+import { migratedCreatureVisual, RIG_ATLAS_INITIAL_FRAME } from "../../src/game/creature/visual/migratedCreatureVisual"
+import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
+import { createCombatArena } from "../support/combatArena"
+import { createCreatureScene } from "../support/creatureWorld"
+import type { FakeAnimationManager } from "../support/fakeAnimationManager"
+
+void Game
+
+const directions = ["up", "left", "down", "right"] as const
+const actions = ["idle", "walking", "attacking1", "attacking2", "casting"] as const
+const placements = ["front", "middle", "back"] as const
+
+function animsOf(scene: Game) {
+    return scene.anims as unknown as FakeAnimationManager
+}
+
+function definitions(manager: FakeAnimationManager) {
+    return [...manager.animations.values()].map((animation) => JSON.stringify(animation))
+}
+
+/** Chichi's own definitions (the cast also creates its FX animation once, which is not hers). */
+function chichiDefinitions(manager: FakeAnimationManager) {
+    return [...manager.animations.entries()].filter(([key]) => String(key).startsWith("chichi-")).map(([key, animation]) => `${String(key)} ${JSON.stringify(animation)}`)
+}
+
+/** Every Chichi animation exists and is built from the Chichi atlas texture only. */
+function expectChichiAtlasAnimations(anims: FakeAnimationManager) {
+    for (const action of actions) {
+        for (const direction of directions) {
+            const animation = anims.get(creatureAnimationKey("chichi", action, direction))
+            expect(animation, `${action} ${direction}`).toBeDefined()
+            expect(new Set(animation.frames.map((frame) => frame.textureKey))).toEqual(new Set(["chichi"]))
+        }
+    }
+}
+
+/** Chichi on the player team next to an enemy, ready to cast from the given placement. */
+function chichiInCombat(placement: (typeof placements)[number]) {
+    const arena = createCombatArena()
+    arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 300, 0)
+    arena.addEnemy(MonsterRegistry.create("skeleton", arena.scene), 600, 0)
+    const chichi = arena.addPlayer(CharacterRegistry.create("chichi", arena.scene, "chichi-caster") as Chichi, 0, 0)
+    chichi.target = arena.enemyTeam.getChildren()[0] as Chichi
+    vi.spyOn(chichi, "getPlacement").mockReturnValue(placement)
+    return { arena, chichi }
+}
+
+afterEach(() => vi.restoreAllMocks())
+
+describe("Chichi plays her rig atlas (GRI-65)", () => {
+    it("is registered with the character LPC atlas, `<name>-rig`, under her own texture key", () => {
+        const visual = CreatureVisualRegistry.get("chichi")
+        expect(visual).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+        expect(visual?.textureKey).toBe("chichi")
+        expect(visual?.initialFrame).toBe(RIG_ATLAS_INITIAL_FRAME)
+
+        const preloaded: string[] = []
+        visual!.preload({ load: { atlas: (_key: string, texture: string, json: string) => preloaded.push(texture, json), json: () => undefined } } as unknown as Phaser.Scene)
+        const paths = rigAtlasPaths(rigAtlasMigration("chichi")!)
+        expect(preloaded.map((path) => path.split("?")[0])).toEqual([paths.texturePath, paths.atlasPath])
+        // The legacy LPC sheet keeps its own file for the reversal.
+        expect(preloaded.map((path) => path.split("?")[0])).not.toContain(paths.legacyPath)
+    })
+
+    it.each(placements)("the Ki Clone cast from the %s is a translucent Chichi on the same texture, with no new animation", (placement) => {
+        const { arena, chichi } = chichiInCombat(placement)
+        const anims = animsOf(arena.scene)
+        expectChichiAtlasAnimations(anims)
+        const shared = chichiDefinitions(anims)
+        // The stub sprite answers `setAlpha` dynamically; record what each Chichi is set to.
+        const alphas = new Map<unknown, number>()
+        Object.defineProperty(Chichi.prototype, "setAlpha", {
+            configurable: true,
+            value(this: Chichi, value: number) {
+                alphas.set(this, value)
+                return this
+            },
+        })
+        try {
+            chichi.castAbility()
+        } finally {
+            delete (Chichi.prototype as unknown as Record<string, unknown>).setAlpha
+        }
+
+        const clone = chichi.clone!
+        expect(clone).toBeInstanceOf(Chichi)
+        expect(clone.name).toBe("chichi")
+        expect(alphas.get(clone)).toBeLessThan(1)
+        expect(alphas.get(clone)).toBeGreaterThan(0)
+        expect(alphas.has(chichi)).toBe(false)
+        expect(arena.playerTeam.minions.contains(clone)).toBe(true)
+        expect(chichiDefinitions(anims)).toEqual(shared)
+        expect(CreatureVisualRegistry.get("chichi")).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+    })
+
+    it("repeated casts and repeated Chichis share one set of definitions", () => {
+        const { arena, chichi } = chichiInCombat("front")
+        const anims = animsOf(arena.scene)
+        chichi.castAbility()
+        const created = anims.createCalls
+        const shared = definitions(anims)
+
+        const second = arena.addPlayer(CharacterRegistry.create("chichi", arena.scene, "chichi-second") as Chichi, 100, 0)
+        second.target = chichi.target
+        vi.spyOn(second, "getPlacement").mockReturnValue("middle")
+        second.castAbility()
+        expect(second.clone?.name).toBe("chichi")
+
+        expect(anims.createCalls).toBe(created)
+        expect(definitions(anims)).toEqual(shared)
+    })
+})
+
+describe("returning Chichi to her LPC sheet (GRI-65)", () => {
+    const registered = CreatureVisualRegistry.get("chichi")!
+    afterEach(() => CreatureVisualRegistry.register("chichi", registered))
+
+    it("the legacy choice plays the LPC rows again under the same keys, with no casting row", () => {
+        const legacy = migratedCreatureVisual("chichi", new Set(["chichi"]))
+        expect(legacy).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
+        expect(legacy).not.toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
+        expect(legacy.textureKey).toBe("chichi")
+
+        CreatureVisualRegistry.register("chichi", legacy)
+        const { scene, anims } = createCreatureScene()
+        CharacterRegistry.create("chichi", scene, "chichi-legacy")
+
+        for (const animation of LPC_SPRITESHEET_ANIMATIONS) {
+            for (const direction of directions) expect(anims.exists(creatureAnimationKey("chichi", animation.key, direction))).toBe(true)
+        }
+        expect(anims.exists(creatureAnimationKey("chichi", "casting", "down"))).toBe(false)
+        expect(anims.get(creatureAnimationKey("chichi", "walking", "down")).frames).toHaveLength(LPC_SPRITESHEET_ANIMATIONS.find((entry) => entry.key === "walking")!.usedFramesPerRow)
+    })
+})

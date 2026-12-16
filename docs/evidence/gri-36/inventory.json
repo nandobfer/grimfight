@@ -100,6 +100,31 @@
         "uniqueFrames": 112
       },
       "rgbaRatio": 0.065
+    },
+    {
+      "creature": "chichi",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/chichi.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 229629,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/chichi-rig.png",
+        "page": "818x205x4",
+        "rgbaBytes": 670760,
+        "rgbaKiB": 655,
+        "fileBytes": 227785,
+        "pngBytes": 180133,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 108
+      },
+      "rgbaRatio": 0.058
     }
   ]
 }

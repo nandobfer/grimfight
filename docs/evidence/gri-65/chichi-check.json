@@ -1,0 +1,779 @@
+{
+  "url": "http://127.0.0.1:7156/",
+  "checkedAt": "2026-12-16T19:44:34.371Z",
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "preview": {
+    "chichi": {
+      "shots": [
+        "preview-chichi-1x.png",
+        "preview-chichi-2x.png",
+        "preview-chichi-4x.png",
+        "preview-chichi-stepped.png",
+        "preview-chichi-impact.png"
+      ],
+      "animations": {
+        "legacy": 16,
+        "atlas": 20
+      },
+      "stepped": [
+        [
+          "2/8",
+          "2/8"
+        ],
+        [
+          "3/8",
+          "3/8"
+        ],
+        [
+          "4/8",
+          "4/8"
+        ],
+        [
+          "5/8",
+          "5/8"
+        ],
+        [
+          "6/8",
+          "6/8"
+        ],
+        [
+          "7/8",
+          "7/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "16/16"
+    },
+    "pilotos": {
+      "shots": [
+        "preview-pilotos-1x.png",
+        "preview-pilotos-2x.png",
+        "preview-pilotos-4x.png",
+        "preview-pilotos-stepped.png",
+        "preview-pilotos-impact.png"
+      ],
+      "animations": {
+        "legacy": 0,
+        "atlas": 100
+      },
+      "stepped": [
+        [
+          "2/8",
+          "2/8",
+          "2/8",
+          "2/8",
+          "2/8"
+        ],
+        [
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8"
+        ],
+        [
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8"
+        ],
+        [
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8"
+        ],
+        [
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8"
+        ],
+        [
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "40/40"
+    }
+  },
+  "load": [
+    {
+      "creature": "chichi",
+      "visual": "legacy",
+      "layout": "lpc",
+      "loaderCalls": [
+        "spritesheet"
+      ],
+      "samples": [
+        669,
+        709.2,
+        1006.7,
+        780.3,
+        310.4,
+        824,
+        1163.9
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 832,
+        "height": 3456
+      },
+      "medianMs": 780.3,
+      "rgbaBytes": 11501568
+    },
+    {
+      "creature": "chichi",
+      "visual": "atlas",
+      "layout": "atlas",
+      "loaderCalls": [
+        "atlas",
+        "json"
+      ],
+      "samples": [
+        528.5,
+        775.2,
+        917.5,
+        812.2,
+        171.9,
+        912.3,
+        1210.5
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 818,
+        "height": 205
+      },
+      "medianMs": 812.2,
+      "rgbaBytes": 670760
+    }
+  ],
+  "battle": {
+    "units": [
+      {
+        "name": "chichi",
+        "texture": "chichi",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "arthas",
+        "texture": "arthas",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "fandral",
+        "texture": "fandral",
+        "frame": 18,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zairon",
+        "texture": "zairon",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton_necromancer",
+        "texture": "skeleton_necromancer",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      }
+    ],
+    "resources": {
+      "dranho": {
+        "textures": 1,
+        "page": "1004x230",
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "page": "842x273",
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "page": "830x241",
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "page": "1229x152",
+        "animations": 20
+      },
+      "chichi": {
+        "textures": 1,
+        "page": "818x205",
+        "animations": 20
+      }
+    },
+    "resourcesAfterRepeats": {
+      "dranho": {
+        "textures": 1,
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "animations": 20
+      },
+      "chichi": {
+        "textures": 1,
+        "animations": 20
+      }
+    },
+    "attacks": [
+      {
+        "creature": "chichi",
+        "variant": "attacking1",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 500,
+          "frame": 5,
+          "frames": 8,
+          "key": "chichi-attacking1-up"
+        },
+        "lands": 1,
+        "durationMs": 1000,
+        "expectedMs": 1000
+      },
+      {
+        "creature": "chichi",
+        "variant": "attacking2",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 667,
+          "frame": 5,
+          "frames": 6,
+          "key": "chichi-attacking2-up"
+        },
+        "lands": 1,
+        "durationMs": 1000,
+        "expectedMs": 1000
+      },
+      {
+        "creature": "skeleton",
+        "variant": "attacking1",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 500,
+          "frame": 5,
+          "frames": 8,
+          "key": "skeleton-attacking1-down"
+        },
+        "lands": 1,
+        "durationMs": 1000,
+        "expectedMs": 1000
+      },
+      {
+        "creature": "skeleton",
+        "variant": "attacking2",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 667,
+          "frame": 5,
+          "frames": 6,
+          "key": "skeleton-attacking2-down"
+        },
+        "lands": 1,
+        "durationMs": 1000,
+        "expectedMs": 1000
+      }
+    ],
+    "kiClone": {
+      "before": {
+        "textures": 1,
+        "animations": 20
+      },
+      "after": {
+        "textures": 1,
+        "animations": 20
+      },
+      "cases": [
+        {
+          "placement": "front",
+          "clone": {
+            "name": "chichi",
+            "texture": "chichi",
+            "frame": "idle_down_0",
+            "alpha": 0.4,
+            "size": "64x64",
+            "origin": "0.5,0.75",
+            "body": "64x64@0,0",
+            "inMinions": true,
+            "alphaAfterHalfSecond": 0.4,
+            "texturesPlayed": "chichi",
+            "animation": "chichi-idle-down"
+          },
+          "leavesFromClone": [
+            0
+          ]
+        },
+        {
+          "placement": "middle",
+          "clone": {
+            "name": "chichi",
+            "texture": "chichi",
+            "frame": "idle_down_0",
+            "alpha": 0.4,
+            "size": "64x64",
+            "origin": "0.5,0.75",
+            "body": "64x64@0,0",
+            "inMinions": true,
+            "alphaAfterHalfSecond": 0.4,
+            "texturesPlayed": "chichi",
+            "animation": "chichi-idle-down"
+          },
+          "leavesFromClone": [
+            0
+          ],
+          "kiOrbFromClone": [
+            0
+          ]
+        },
+        {
+          "placement": "back",
+          "clone": {
+            "name": "chichi",
+            "texture": "chichi",
+            "frame": "idle_down_0",
+            "alpha": 0.4,
+            "size": "64x64",
+            "origin": "0.5,0.75",
+            "body": "64x64@0,0",
+            "inMinions": true,
+            "alphaAfterHalfSecond": 0.4,
+            "texturesPlayed": "chichi",
+            "animation": "chichi-idle-down"
+          },
+          "leavesFromClone": [
+            0
+          ],
+          "renewingMist": {
+            "from": 0,
+            "target": "iago"
+          }
+        }
+      ]
+    },
+    "capture": {
+      "state": "fighting",
+      "chichi": 1,
+      "kiClone": true,
+      "skeleton": 3,
+      "zombie": 1,
+      "armored_skeleton": 1,
+      "arthas": 1,
+      "stillFightingAfterCapture": true
+    },
+    "combat": {
+      "steps": 919,
+      "gameSeconds": 15.3,
+      "state": "idle",
+      "played": {
+        "chichi-walking-up": 142,
+        "dranho-casting-up": 907,
+        "iago-walking-up": 85,
+        "arthas-walking-up": 68,
+        "fandral-walking-up": 178,
+        "zairon-attacking-up": 379,
+        "skeleton-walking-right": 184,
+        "skeleton-walking-down": 175,
+        "zombie-walking-down": 75,
+        "armored_skeleton-walking-left": 180,
+        "skeleton_necromancer-walking-down": 64,
+        "fandral-attacking1-up": 53,
+        "arthas-attacking-up": 81,
+        "chichi-attacking2-up": 60,
+        "iago-attacking2-up": 161,
+        "skeleton_necromancer-attacking-down": 813,
+        "skeleton-attacking2-down": 179,
+        "zombie-walking-left": 26,
+        "fandral-attacking1-right": 134,
+        "zombie-attacking2-left": 120,
+        "chichi-attacking1-right": 145,
+        "arthas-attacking-left": 654,
+        "fandral-walking-right": 129,
+        "fandral-attacking2-right": 53,
+        "iago-attacking1-right": 212,
+        "skeleton-attacking1-down": 63,
+        "armored_skeleton-attacking1-left": 180,
+        "skeleton-attacking1-right": 60,
+        "chichi-idle-right": 2,
+        "zairon-idle-up": 3,
+        "chichi-attacking1-up": 30,
+        "zairon-attacking-right": 473,
+        "arthas-walking-left": 113,
+        "zombie-attacking1-left": 188,
+        "chichi-idle-up": 2,
+        "iago-idle-right": 2,
+        "chichi-attacking2-left": 118,
+        "iago-attacking1-down": 148,
+        "armored_skeleton-attacking2-left": 310,
+        "skeleton-attacking2-right": 21,
+        "chichi-idle-left": 2,
+        "iago-idle-down": 2,
+        "fandral-idle-right": 2,
+        "chichi-walking-right": 22,
+        "iago-walking-right": 48,
+        "chichi-attacking2-right": 120,
+        "dranho-idle-up": 4,
+        "fandral-idle-up": 291,
+        "zairon-idle-right": 3,
+        "iago-walking-down": 80,
+        "chichi-walking-down": 5,
+        "chichi-attacking2-down": 180,
+        "iago-attacking2-down": 102,
+        "chichi-attacking1-down": 90,
+        "armored_skeleton-idle-left": 1,
+        "skeleton_necromancer-idle-down": 1,
+        "armored_skeleton-attacking2-down": 29,
+        "chichi-idle-down": 1,
+        "arthas-idle-left": 3,
+        "fandral-idle-left": 2,
+        "iago-walking-left": 23,
+        "fandral-walking-left": 77,
+        "iago-attacking2-left": 54,
+        "iago-idle-left": 1,
+        "dranho-walking-up": 8,
+        "iago-idle-up": 1
+      },
+      "bodies": {
+        "chichi": [
+          "64x64@0,0"
+        ],
+        "dranho": [
+          "64x64@0,0"
+        ],
+        "iago": [
+          "64x64@0,0"
+        ],
+        "arthas": [
+          "64x64@0,0",
+          "64x64@64,64"
+        ],
+        "fandral": [
+          "64x64@0,0"
+        ],
+        "zairon": [
+          "64x64@0,0"
+        ],
+        "skeleton": [
+          "64x64@0,0"
+        ],
+        "zombie": [
+          "64x64@0,0"
+        ],
+        "armored_skeleton": [
+          "64x64@0,0"
+        ],
+        "skeleton_necromancer": [
+          "64x64@0,0"
+        ]
+      },
+      "depthChecks": {
+        "chichi": {
+          "samples": 30,
+          "gridRow": 30,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "dranho": {
+          "samples": 30,
+          "gridRow": 30,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "iago": {
+          "samples": 30,
+          "gridRow": 30,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "arthas": {
+          "samples": 30,
+          "gridRow": 30,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "fandral": {
+          "samples": 29,
+          "gridRow": 29,
+          "notUpdatedByGame": 1,
+          "mismatches": []
+        },
+        "zairon": {
+          "samples": 28,
+          "gridRow": 28,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton": {
+          "samples": 21,
+          "gridRow": 21,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "zombie": {
+          "samples": 13,
+          "gridRow": 13,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "armored_skeleton": {
+          "samples": 23,
+          "gridRow": 23,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton_necromancer": {
+          "samples": 0,
+          "gridRow": 0,
+          "notUpdatedByGame": 29,
+          "mismatches": []
+        }
+      }
+    }
+  },
+  "cost": {
+    "chichi": {
+      "atlas": {
+        "condition": "state === \"fighting\" and the whole roster (chichi, chichi, chichi, chichi, chichi, chichi vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 128,
+        "referenceFrames": 128,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 128,
+        "stepMedianMs": 2.9,
+        "stepP95Ms": 56.6,
+        "frameIntervalMedianMs": 682.2,
+        "frameIntervalP95Ms": 1204.6
+      },
+      "legacy": {
+        "condition": "state === \"fighting\" and the whole roster (chichi, chichi, chichi, chichi, chichi, chichi vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 104,
+        "referenceFrames": 104,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 104,
+        "stepMedianMs": 3.4,
+        "stepP95Ms": 75.5,
+        "frameIntervalMedianMs": 799.5,
+        "frameIntervalP95Ms": 1401.8
+      }
+    }
+  },
+  "reversal": {
+    "start": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "chichi#gri65-chichi-2@1",
+          "dranho#gri65-dranho-1@1",
+          "iago#gri65-iago-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "chichi": "818x205"
+      },
+      "portrait": "portraits/chichi-rig.webp",
+      "legacyChoice": null
+    },
+    "beforeSwitch": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "chichi#gri65-chichi-2@1",
+          "dranho#gri65-dranho-1@1",
+          "iago#gri65-iago-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "chichi": "818x205"
+      },
+      "portrait": "portraits/chichi-rig.webp",
+      "legacyChoice": null
+    },
+    "asLegacy": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "chichi#gri65-chichi-2@1",
+          "dranho#gri65-dranho-1@1",
+          "iago#gri65-iago-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "chichi": "832x3456"
+      },
+      "portrait": "portraits/chichi.webp",
+      "legacyChoice": "[\"chichi\"]"
+    },
+    "beforeBack": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "chichi#gri65-chichi-2@1",
+          "dranho#gri65-dranho-1@1",
+          "iago#gri65-iago-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "chichi": "832x3456"
+      },
+      "portrait": "portraits/chichi.webp",
+      "legacyChoice": "[\"chichi\"]"
+    },
+    "backToAtlas": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "chichi#gri65-chichi-2@1",
+          "dranho#gri65-dranho-1@1",
+          "iago#gri65-iago-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "chichi": "818x205"
+      },
+      "portrait": "portraits/chichi-rig.webp",
+      "legacyChoice": null
+    }
+  },
+  "problems": [],
+  "ok": true,
+  "costRun": {
+    "checkedAt": "2026-12-16T19:54:00.171Z",
+    "command": "GF_ONLY=cost GF_COST_SECONDS=90",
+    "reason": "the first full run sampled 20 s while the host load average was about 30 (other jobs), so the fight rendered about 1 frame per second and neither scenario reached the 60-frame minimum; the cost and reversal sections were run again alone with a 90 s window",
+    "firstRunCostProblems": [
+      "cost chichi (atlas): the longest contiguous reference segment has 21 frames, at least 60 needed (1 segments, 21 frames)",
+      "cost chichi (legacy): the longest contiguous reference segment has 32 frames, at least 60 needed (1 segments, 32 frames)"
+    ]
+  }
+}

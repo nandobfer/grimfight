@@ -58,7 +58,7 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
         atlasSeconds: atlasFrames.length / previewFrameRate(action, atlasFrames.length, getJsonAtlasClipFrameRate(atlas, `${action}_down`, 12)),
     }
 }
-import { atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
+import { atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles, separateRenamedRigAtlases } from "../../vite/assetPreviewManifest.mjs"
 import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS } from "../../src/preview/previewCompare"
 import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset } from "../../src/preview/previewSources"
 import type { PreviewAsset } from "../../src/preview/previewAssets"
@@ -225,6 +225,39 @@ describe("preview manifest creature grouping", () => {
 
         expect(groups).toEqual([{ name: "zombie", atlas: { texture: "zombie-rig.png", json: "zombie-rig.json" }, legacy: { path: "spritesheets/monsters/zombie.png", layout: "lpc" } }])
         expect(atlasLegacyVisual({ meta: { legacy: { path: "x.svg", layout: "gif" } } })).toBeUndefined()
+    })
+
+    it("lists a character rig atlas saved as `<name>-rig` under its creature, next to its LPC sheet, and leaves the other files alone", () => {
+        const atlases: Record<string, unknown> = {
+            "chichi-rig.json": { frames: {}, animations: {}, meta: { creature: "chichi", legacy: { path: "spritesheets/characters/chichi.png", layout: "lpc" } } },
+            "dranho.json": { frames: {}, animations: {}, meta: { creature: "dranho", legacy: { path: "spritesheets/characters/dranho.svg", layout: "svg" } } },
+        }
+        const files = ["chichi.png", "chichi-rig.png", "chichi-rig.json", "dranho.svg", "dranho.png", "dranho.json", "nala.svg", "maximus.png"]
+        const { rigAtlases, rest } = separateRenamedRigAtlases(files, (file: string) => atlases[file])
+
+        expect(rigAtlases).toEqual([{ name: "chichi", atlas: { texture: "chichi-rig.png", json: "chichi-rig.json" }, legacy: { path: "spritesheets/characters/chichi.png", layout: "lpc" } }])
+        expect(rest).toEqual(["chichi.png", "dranho.svg", "dranho.png", "dranho.json", "nala.svg", "maximus.png"])
+        // The legacy LPC sheet alone never becomes an entry, and no `chichi-rig` entry appears.
+        expect(groupCreatureFiles(rest, (file: string) => Boolean(atlases[file])).map((group: { name: string }) => group.name)).toEqual(["dranho", "nala"])
+    })
+
+    it("finds the committed Chichi rig atlas and her LPC sheet in the characters directory", () => {
+        const directory = join(process.cwd(), "public/assets/spritesheets/characters")
+        const read = (file: string) => {
+            try {
+                return JSON.parse(readFileSync(join(directory, file), "utf8"))
+            } catch {
+                return undefined
+            }
+        }
+        const { rigAtlases, rest } = separateRenamedRigAtlases(readdirSync(directory), read)
+
+        expect(rigAtlases.find((group: { name: string }) => group.name === "chichi")).toEqual({
+            name: "chichi",
+            atlas: { texture: "chichi-rig.png", json: "chichi-rig.json" },
+            legacy: { path: "spritesheets/characters/chichi.png", layout: "lpc" },
+        })
+        expect(rest).not.toContain("chichi-rig.json")
     })
 
     it("finds the committed zombie rig atlas and its LPC sheet", () => {
