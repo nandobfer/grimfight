@@ -1,13 +1,15 @@
 /** Creatures exported by `pnpm atlas:creatures`: rig, skin, timing reference and output paths. */
+import { DEMONIC_POSES, DEMONIC_RIG, DEMONIC_SKIN } from "../../assets-src/creatures/demonic/demonic.skin.ts"
 import { DRANHO_SKIN } from "../../assets-src/creatures/dranho/dranho.skin.ts"
 import { HUMANOID_FEET, HUMANOID_RIG } from "../../assets-src/creatures/rig/humanoid.ts"
 import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
+import { LPC_SHOOT_ATTACK_ROWS, type LpcAttackRows } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
-import { TIMING_REFERENCES } from "./reference.ts"
+import { lpcTimingReference, TIMING_REFERENCES } from "./reference.ts"
 import type { Point, PoseLibrary, RigDef, SkinDef } from "./types.ts"
 
 /** Which game factory loads the atlas: `JsonAtlasCreatureVisualDefinition.character` or `.monster`. */
@@ -56,13 +58,16 @@ function characterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "a
 /**
  * Output and legacy paths of a monster atlas. Legacy monsters are LPC PNGs named `<name>.png`, so
  * the atlas is written as `<name>-rig.{png,json}` and the old sheet stays available for reversal.
+ * `attacks` names the LPC rows the class plays as its attacks when they are not the default ones:
+ * the clips then keep the impact of those rows and the preview shows them on the legacy side.
  */
-function monsterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "legacy" | "timing"> {
+function monsterPaths(name: string, options: { attacks?: LpcAttackRows } = {}): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "legacy" | "timing"> {
+    const { attacks } = options
     return {
         texturePath: `spritesheets/monsters/${name}-rig.png`,
         atlasPath: `spritesheets/monsters/${name}-rig.json`,
-        legacy: { path: `spritesheets/monsters/${name}.png`, layout: "lpc" },
-        timing: TIMING_REFERENCES.lpc,
+        legacy: { path: `spritesheets/monsters/${name}.png`, layout: "lpc", ...(attacks ? { attacks } : {}) },
+        timing: attacks ? lpcTimingReference(attacks) : TIMING_REFERENCES.lpc,
     }
 }
 
@@ -101,6 +106,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...monsterPaths("zombie"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "demonic",
+        kind: "monster",
+        rig: DEMONIC_RIG,
+        skin: DEMONIC_SKIN,
+        poses: DEMONIC_POSES,
+        skinDir: "assets-src/creatures/demonic",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // The class throws both attacks from the LPC shooting row: the atlas keeps that impact.
+        ...monsterPaths("demonic", { attacks: LPC_SHOOT_ATTACK_ROWS }),
         initialFrame: INITIAL_FRAME,
     },
 ]

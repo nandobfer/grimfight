@@ -177,3 +177,21 @@ export function armedRig(rig: RigDef, hand: "handL" | "handR" = "handL"): RigDef
         joints: { front: withGrip("front"), back: withGrip("back"), side: withGrip("side") },
     }
 }
+
+/** Shoulder-blade joints of a pair of wings, per view (`L` is screen-left, the near wing in `side`). */
+export type WingJoints = Readonly<Record<RigView, Readonly<{ wingL: Point; wingR: Point }>>>
+
+/**
+ * The same rig with a pair of wings on the back: `wingL` and `wingR` hang from the torso at the
+ * shoulder blades, so a wing drawn over the rest pose follows the body and can still open and fold
+ * on its own. A separate rig: creatures without wings keep their exact skeleton.
+ */
+export function wingedRig(rig: RigDef, wings: WingJoints): RigDef {
+    const withWings = (view: RigView) => ({ ...rig.joints[view], wingL: wings[view].wingL, wingR: wings[view].wingR })
+    return {
+        ...rig,
+        name: `${rig.name}-winged`,
+        bones: [...rig.bones, { name: "wingL", parent: "torso" }, { name: "wingR", parent: "torso" }],
+        joints: { front: withWings("front"), back: withWings("back"), side: withWings("side") },
+    }
+}

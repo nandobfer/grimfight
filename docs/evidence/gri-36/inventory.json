@@ -75,6 +75,31 @@
         "uniqueFrames": 112
       },
       "rgbaRatio": 0.07
+    },
+    {
+      "creature": "demonic",
+      "kind": "monster",
+      "before": {
+        "visual": "spritesheets/monsters/demonic.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 271355,
+        "frames": 96
+      },
+      "after": {
+        "visual": "spritesheets/monsters/demonic-rig.png",
+        "page": "400x540x4",
+        "rgbaBytes": 864000,
+        "rgbaKiB": 843.8,
+        "fileBytes": 302990,
+        "pngBytes": 253816,
+        "playedFrames": 184,
+        "namedFrames": 116,
+        "uniqueFrames": 100
+      },
+      "rgbaRatio": 0.075
     }
   ]
 }

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Side view (facing left; mirrored for the right direction). L = near limb, R = far limb. The bat wings open behind the back. -->
+  <g id="dm-s-wing">
+    <path d="M35.8 31.4 L40 26.6 Q45.6 21.6 50.4 19.4 Q49.8 24.4 50.6 28.6 Q48.6 31.8 49.4 35.8 Q46.6 38 46.8 42 Q43.6 42.6 42.4 45.4 Q39.8 43 37.2 42.4 Z" />
+    <path d="M35.8 31.4 L40 26.6 Q45.6 21.6 50.4 19.4" fill="none" stroke="#1d4d18" stroke-width="1.2" stroke-linecap="round" />
+    <path d="M40 26.6 L50.2 28.6 M40 26.6 L49.2 35.6 M39.6 27.2 L46.6 41.6 M38.8 28 L42.8 44.8" fill="none" stroke="#02280e" stroke-width="0.6" />
+  </g>
+  <g id="dm-s-foot">
+    <path d="M24 54.2 Q24 52.6 26 52.2 L31.2 51.8 L31.6 55.6 L24.6 55.6 Q23.8 55.2 24 54.2 Z" />
+    <path d="M24.4 54.2 L23.2 55.2 L24.8 55.6 Z M26 54.6 L25.2 55.6 L26.6 55.6 Z" fill="#101414" />
+  </g>
+  <g id="dm-s-shin"><path d="M26.8 48.4 L32.2 48.4 L31.6 52.8 L27.2 52.8 Z" /></g>
+  <g id="dm-s-thigh"><path d="M27.2 42.6 L33 42.6 L32.6 49.6 L27.2 49.6 Z" /></g>
+  <g id="dm-s-upperarm"><path d="M33.2 30.4 Q29 30 28.2 33 L27.8 37.8 L31.6 38.2 L32.6 34.4 Z" /></g>
+  <g id="dm-s-forearm"><path d="M27.8 36.8 L31.4 37.2 L31 42.6 L27.6 42.4 Z" /></g>
+  <g id="dm-s-hand">
+    <path d="M26.8 41.6 L31.2 41.6 L31.2 44 L30.4 45.8 L29.6 44.2 L28.8 45.8 L28 44.2 L27.2 45.6 L26.8 44 Z" />
+  </g>
+
+  <g id="s-wing-r"><use href="#dm-s-wing" transform="translate(37 31) rotate(-14) translate(-35.8 -31.4)" fill="url(#dm-wing-far)" /></g>
+  <g id="s-wing-l"><use href="#dm-s-wing" fill="url(#dm-wing)" /></g>
+
+  <g id="s-foot-l"><use href="#dm-s-foot" fill="url(#dm-limb-far)" /></g>
+  <g id="s-foot-r"><use href="#dm-s-foot" transform="translate(5 0)" fill="#1d4d18" /></g>
+  <g id="s-shin-l"><use href="#dm-s-shin" fill="url(#dm-limb)" /></g>
+  <g id="s-shin-r"><use href="#dm-s-shin" transform="translate(4.5 0)" fill="url(#dm-limb-far)" /></g>
+  <g id="s-thigh-l"><use href="#dm-s-thigh" fill="url(#dm-limb)" /></g>
+  <g id="s-thigh-r"><use href="#dm-s-thigh" transform="translate(4 0)" fill="url(#dm-limb-far)" /></g>
+
+  <g id="s-pelvis">
+    <path d="M27.4 40.6 L37.8 40.6 L38.2 45.4 L27 45.4 Z" fill="url(#dm-hips)" />
+    <path d="M27.4 41.4 Q32.6 42.4 37.8 41.4" fill="none" stroke="#02280e" stroke-width="0.6" />
+  </g>
+
+  <g id="s-torso">
+    <path d="M27 31.4 Q31.6 28.6 37.4 30.6 Q39.2 35.2 38 41.4 L35.4 42.4 L29.6 42.4 Q27.4 41 27.2 37.4 Q25.8 34.6 27 31.4 Z" fill="url(#dm-skin)" />
+    <path d="M27.2 34.6 Q29.4 36.2 31.2 34.6 M28.4 38.4 L31.4 38.4" fill="none" stroke="#255e1d" stroke-width="0.6" />
+  </g>
+
+  <g id="s-upperarm-r"><use href="#dm-s-upperarm" transform="translate(4 0)" fill="url(#dm-limb-far)" /></g>
+  <g id="s-forearm-r"><use href="#dm-s-forearm" transform="translate(5.5 0)" fill="url(#dm-limb-far)" /></g>
+  <g id="s-hand-r"><use href="#dm-s-hand" transform="translate(6 0)" fill="#1d4d18" /></g>
+
+  <g id="s-head">
+    <path d="M34.2 21.4 L37.4 19.6 L35 23.8 Z" fill="#2f6a26" />
+    <path d="M25.6 22.4 Q25.6 15.4 31.8 15.2 Q37.6 15.6 37.6 22.2 Q37.6 27 34.8 29.6 L28.6 29.8 Q26 29 25.4 26.8 L24.4 25.8 L25.4 24.6 Z" fill="url(#dm-skin)" />
+    <path d="M32 18.2 Q34.6 16 35.2 12.4 Q35.6 10.6 37.6 9.6 Q36.6 13 35.8 15.2 Q35 17.8 33.6 19.4 Z" fill="url(#dm-horn)" />
+    <path d="M25.8 20.8 L29.2 21.6" fill="none" stroke="#02280e" stroke-width="1" stroke-linecap="round" />
+    <ellipse cx="27.6" cy="22.8" rx="1.1" ry="1" fill="#f2f7f8" />
+    <circle cx="27.3" cy="22.9" r="0.65" fill="#57cee4" />
+    <path d="M25 26.8 Q26.8 27.6 28.6 27" fill="none" stroke="#02280e" stroke-width="0.7" stroke-linecap="round" />
+    <path d="M25.8 27.1 L26.1 28.1 L26.5 27.2 Z" fill="#f2f7f8" />
+  </g>
+
+  <g id="s-upperarm-l"><use href="#dm-s-upperarm" fill="url(#dm-limb)" /></g>
+  <g id="s-forearm-l"><use href="#dm-s-forearm" fill="url(#dm-limb)" /></g>
+  <g id="s-hand-l"><use href="#dm-s-hand" fill="url(#dm-limb-far)" /></g>
+</svg>

@@ -1,0 +1,254 @@
+{
+  "browser": "159.0.8154.6",
+  "comparison": {
+    "compared": 36,
+    "missing": 4,
+    "attacksAligned": 16,
+    "pilots": 80
+  },
+  "load": [
+    {
+      "kind": "legacy",
+      "samples": [
+        1298.9,
+        1417.1,
+        604.4,
+        976.2,
+        1238.7,
+        1159.1,
+        828.5
+      ],
+      "medianMs": 1159.1
+    },
+    {
+      "kind": "atlas",
+      "samples": [
+        1683.7,
+        1621.6,
+        245.3,
+        1320.5,
+        1390.1,
+        504,
+        530.7
+      ],
+      "medianMs": 1320.5
+    }
+  ],
+  "reversal": {
+    "atlas": [
+      400,
+      540
+    ],
+    "legacy": [
+      832,
+      3456
+    ],
+    "saveUnchanged": true
+  },
+  "legacyBattle": {
+    "shared": true,
+    "regular": {
+      "frame": 312,
+      "origin": [
+        0.5,
+        0.75
+      ],
+      "source": [
+        64,
+        64
+      ],
+      "body": [
+        64,
+        64
+      ],
+      "scale": 1,
+      "texture": "demonic",
+      "depth": 0
+    },
+    "last": {
+      "frame": 312,
+      "origin": [
+        0.5,
+        0.75
+      ],
+      "source": [
+        64,
+        64
+      ],
+      "body": [
+        64,
+        64
+      ],
+      "scale": 1,
+      "texture": "demonic",
+      "depth": 0
+    },
+    "legacy": true,
+    "attacks": [
+      {
+        "action": "demonic-attacking1-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      },
+      {
+        "action": "demonic-attacking1-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      },
+      {
+        "action": "demonic-attacking2-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      },
+      {
+        "action": "demonic-attacking1-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      },
+      {
+        "action": "demonic-attacking1-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      },
+      {
+        "action": "demonic-attacking1-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      },
+      {
+        "action": "demonic-attacking2-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      },
+      {
+        "action": "demonic-attacking2-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      },
+      {
+        "action": "demonic-attacking1-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      },
+      {
+        "action": "demonic-attacking2-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      },
+      {
+        "action": "demonic-attacking1-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      },
+      {
+        "action": "demonic-attacking2-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      }
+    ],
+    "depthSamples": 2
+  },
+  "atlasBattle": {
+    "shared": true,
+    "regular": {
+      "frame": "idle_down_0",
+      "origin": [
+        0.5,
+        0.75
+      ],
+      "source": [
+        64,
+        64
+      ],
+      "body": [
+        64,
+        64
+      ],
+      "scale": 1,
+      "texture": "demonic",
+      "depth": 0
+    },
+    "last": {
+      "frame": "idle_down_0",
+      "origin": [
+        0.5,
+        0.75
+      ],
+      "source": [
+        64,
+        64
+      ],
+      "body": [
+        64,
+        64
+      ],
+      "scale": 1.6804820237218405,
+      "texture": "demonic",
+      "depth": 0
+    },
+    "legacy": false,
+    "attacks": [
+      {
+        "action": "demonic-attacking2-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      },
+      {
+        "action": "demonic-attacking2-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      },
+      {
+        "action": "demonic-attacking1-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      },
+      {
+        "action": "demonic-attacking1-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      },
+      {
+        "action": "demonic-attacking2-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      },
+      {
+        "action": "demonic-attacking1-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      },
+      {
+        "action": "demonic-attacking1-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      },
+      {
+        "action": "demonic-attacking1-down",
+        "frame": 9,
+        "shots": 1,
+        "origin": true
+      }
+    ],
+    "depthSamples": 1
+  }
+}

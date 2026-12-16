@@ -33,7 +33,8 @@ import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureV
 import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
+import { LPC_SPRITESHEET_ANIMATIONS, LPC_SPRITESHEET_SHOOT_ANIMATION } from "../../src/game/creature/visual/LpcSpritesheetLayout"
+import { Fireball } from "../../src/game/objects/Projectile/Fireball"
 import { migratedCreatureVisual, RIG_ATLAS_INITIAL_FRAME } from "../../src/game/creature/visual/migratedCreatureVisual"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCreatureScene } from "../support/creatureWorld"
@@ -87,7 +88,8 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
 
     it("pilots and legacy creatures fight in one game: every animation exists, keys never collide, repeats add nothing", () => {
         const { scene, anims } = createCreatureScene()
-        const roster = ["dranho", "iago", "zombie", "arthas", "fandral", "skeleton", "slime"]
+        // Every migrated creature next to legacy SVG, LPC and procedural ones.
+        const roster = [...pilots, "arthas", "fandral", "skeleton", "slime"]
 
         for (const name of roster) build(name, scene)
         const afterFirst = anims.createCalls
@@ -95,6 +97,7 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
         for (const name of roster) build(name, scene)
         for (let copy = 0; copy < 3; copy++) {
             build("zombie", scene)
+            build("demonic", scene)
             build("iago", scene)
         }
 
@@ -136,16 +139,16 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
         }
     })
 
-    it("a boss zombie grows without creating its own animations or texture", () => {
+    it.each(["zombie", "demonic"])("a boss %s grows without creating its own animations or texture", (name) => {
         const { scene, anims } = createCreatureScene()
-        const regular = MonsterRegistry.create("zombie", scene) as Monster
+        const regular = MonsterRegistry.create(name, scene) as Monster
         const created = anims.createCalls
-        const boss = MonsterRegistry.create("zombie", scene) as Monster
+        const boss = MonsterRegistry.create(name, scene) as Monster
         boss.makeBoss(regular.challengeRating * 4)
 
         expect(boss.baseScale).toBeGreaterThan(regular.baseScale)
         expect(anims.createCalls).toBe(created)
-        expect(CreatureVisualRegistry.get("zombie")?.textureKey).toBe("zombie")
+        expect(CreatureVisualRegistry.get(name)?.textureKey).toBe(name)
     })
 })
 
@@ -153,6 +156,62 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
     const registered = new Map(pilots.map((name) => [name, CreatureVisualRegistry.get(name)!]))
     afterEach(() => {
         for (const [name, visual] of registered) CreatureVisualRegistry.register(name, visual)
+    })
+
+    it.each(["atlas", "legacy"])("Demonic's %s attacks launch one Fireball on the shooting impact", (visual) => {
+        const name = "demonic"
+        CreatureVisualRegistry.register(name, migratedCreatureVisual(name, visual === "legacy" ? new Set([name]) : new Set()))
+        const { scene, anims } = createCreatureScene({ state: "fighting", playerTeam: { contains: () => false, minions: {} } })
+        const creature = MonsterRegistry.create(name, scene)
+        const target = MonsterRegistry.create("zombie", scene)
+        const scheduled: (() => void)[] = []
+        Object.assign(scene.playerTeam, { getChildren: () => [target] })
+        vi.spyOn(scene, "scheduleRoundCall").mockImplementation((_delay, launch) => {
+            scheduled.push(launch)
+            return { remove: () => undefined } as unknown as Phaser.Time.TimerEvent
+        })
+        creature.target = target
+        creature.setPosition(120, 180)
+        vi.spyOn(creature, "updateFacingDirection").mockImplementation(() => undefined)
+        const warning = vi.spyOn(console, "warn")
+        const launches: Fireball[] = []
+        const fire = vi.spyOn(Fireball.prototype, "fire").mockImplementation(function (this: Fireball) {
+            launches.push(this)
+            return this
+        })
+        const plays = observePlays(creature)
+        const row = LPC_SPRITESHEET_SHOOT_ANIMATION
+        try {
+            for (const variant of [1, 2]) {
+                vi.spyOn(Phaser.Math.RND, "weightedPick").mockReturnValue(variant)
+                const action = `attacking${variant}`
+                const key = creatureAnimationKey(name, action, creature.facing)
+                const frames = anims.get(key).frames
+                expect(frames).toHaveLength(row.usedFramesPerRow)
+                expect(creature.getAttackAnimationImpactFrame(action)).toBe(row.impactFrame)
+                creature.startAttack()
+                expect(plays.at(-1)?.key).toBe(key)
+                for (let index = 1; index <= frames.length; index++) {
+                    creature.emit("animationupdate", { key }, { index })
+                    expect(fire).toHaveBeenCalledTimes(variant - Number(index < row.impactFrame))
+                }
+                expect(launches.at(-1)).toMatchObject({ x: creature.x, y: creature.y, owner: creature })
+                creature.emit("animationcomplete")
+            }
+            expect(warning.mock.calls.flat().join(" ")).not.toContain("Missing creature animation")
+            expect(anims.exists(creatureAnimationKey(name, "attacking", "down"))).toBe(false)
+            expect(anims.exists(creatureAnimationKey(name, "casting", "down"))).toBe(visual === "atlas")
+
+            fire.mockClear()
+            creature.castAbility()
+            expect(fire).not.toHaveBeenCalled()
+            expect(scheduled).toHaveLength(5)
+            for (const launch of scheduled) launch()
+            expect(fire).toHaveBeenCalledTimes(scheduled.length)
+            expect(launches.slice(-scheduled.length).every((shot) => shot.x === creature.x && shot.y === creature.y)).toBe(true)
+        } finally {
+            for (const projectile of launches) projectile.destroy()
+        }
     })
 
     it("picks the legacy SVG or LPC visual only for the creatures chosen", () => {
