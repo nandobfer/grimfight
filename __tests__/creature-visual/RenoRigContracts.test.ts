@@ -99,12 +99,12 @@ describe("preview of Reno", () => {
         expect(legacy.attacks).toEqual(RENO_LEGACY_ATTACK_ROWS)
         for (const action of ["attacking1", "attacking2"]) {
             for (let column = 0; column < 4; column++) {
-                const frames = legacyAnimationFrames(legacy.layout, action, column, legacy.attacks)!
+                const frames = legacyAnimationFrames(legacy.layout, action, column, undefined, legacy.attacks)!
                 expect(frames.start, `${action} ${column}`).toBe(RENO_LEGACY_ATTACK.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW)
                 expect(frames.frameCount).toBe(RENO_LEGACY_ATTACK.usedFramesPerRow)
                 expect(frames.impactFrame).toBe(RENO_LEGACY_ATTACK.impactFrame)
             }
         }
-        expect(legacyAnimationFrames(legacy.layout, "casting", 0, legacy.attacks)).toBeUndefined()
+        expect(legacyAnimationFrames(legacy.layout, "casting", 0, undefined, legacy.attacks)).toBeUndefined()
     })
 })

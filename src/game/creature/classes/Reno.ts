@@ -102,7 +102,7 @@ Passive: Your attack speed is locked at [warning.main:${
             this.makeBigShot(iceshard)
         }
 
-        iceshard.fire(this.target)
+        iceshard.fire(this.target, origin.x, origin.y)
     }
 
     // criar um tipo de lamina giratoria? glaive? pegar sprite?

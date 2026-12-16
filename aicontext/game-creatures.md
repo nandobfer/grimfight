@@ -161,6 +161,8 @@ A habilidade cria fumaça de teleporte antes e depois do deslocamento, agenda cl
 ### Necromancer
 Necromancer é um personagem jogável registrado como `zairon`. Ele usa ataque básico sombrio à distância e sua habilidade invoca um esqueleto aliado via `Summon`.
 
+Zairon usa um atlas e um portrait gerados do mesmo rig; a reversão no menu de debug recupera o sprite LPC e o retrato anterior. Os dois visuais usam as variantes padrão de ataque: no atlas, o impacto vem dos metadados do clipe; no LPC, das animações padrão da criatura.
+
 O summon recebe atributos derivados do estado atual do necromancer e é integrado ao time como minion. Se houver trait `Deatheater` ativa, a trait é aplicada ao esqueleto recém-invocado. A função de mapeamento de escala deve retornar valores finitos para entradas válidas.
 
 ### Reno
