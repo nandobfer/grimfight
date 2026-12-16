@@ -95,5 +95,7 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
         for (const [action, impactFrame] of getJsonAtlasImpactFrames(data)) {
             creature.setAttackAnimationImpactFrame(action, impactFrame)
         }
+        // Lets visual scale changes (the skeleton's Slam) keep the feet on the ground line.
+        creature.setVisualFeetRow(data.meta?.feet?.y)
     }
 }

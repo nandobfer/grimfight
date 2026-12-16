@@ -88,9 +88,9 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
 
     it("pilots and legacy creatures fight in one game: every animation exists, keys never collide, repeats add nothing", () => {
         const { scene, anims } = createCreatureScene()
-        // Every migrated creature next to legacy SVG, LPC and procedural ones. The demonic and the zombie
-        // are repeated below, so they are in the first pass whether or not they are still migrated.
-        const roster = [...new Set([...pilots, "zombie", "demonic", "iago"]), "arthas", "fandral", "skeleton", "slime"]
+        // Migrated creatures next to legacy ones, including an LPC skeleton variant (same family as the atlas skeleton).
+        // The creatures repeated below are in the first pass whether or not they are still migrated.
+        const roster = [...new Set([...pilots, "zombie", "demonic", "iago", "skeleton"]), "arthas", "fandral", "armored_skeleton", "slime"]
 
         for (const name of roster) build(name, scene)
         const afterFirst = anims.createCalls
@@ -100,6 +100,7 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
             build("zombie", scene)
             build("demonic", scene)
             build("iago", scene)
+            build("skeleton", scene)
         }
 
         expect(anims.createCalls).toBe(afterFirst)
@@ -114,7 +115,8 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
                 }
             }
         }
-        expect(anims.exists(creatureAnimationKey("skeleton", "walking", "down"))).toBe(true)
+        const variantWalk = anims.get(creatureAnimationKey("armored_skeleton", "walking", "down"))
+        expect(new Set(variantWalk.frames.map((frame) => frame.textureKey))).toEqual(new Set(["armored_skeleton"]))
         expect(anims.exists(creatureAnimationKey("slime", "casting", "down"))).toBe(true)
     })
 
@@ -140,17 +142,20 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
         }
     })
 
-    it.each(["zombie", "demonic"])("a boss %s grows without creating its own animations or texture", (name) => {
-        const { scene, anims } = createCreatureScene()
-        const regular = MonsterRegistry.create(name, scene) as Monster
-        const created = anims.createCalls
-        const boss = MonsterRegistry.create(name, scene) as Monster
-        boss.makeBoss(regular.challengeRating * 4)
+    it.each(RIG_ATLAS_MIGRATIONS.filter((migration) => migration.kind === "monster").map((migration) => migration.name))(
+        "a boss %s grows without creating its own animations or texture",
+        (name) => {
+            const { scene, anims } = createCreatureScene()
+            const regular = MonsterRegistry.create(name, scene) as Monster
+            const created = anims.createCalls
+            const boss = MonsterRegistry.create(name, scene) as Monster
+            boss.makeBoss(regular.challengeRating * 4)
 
-        expect(boss.baseScale).toBeGreaterThan(regular.baseScale)
-        expect(anims.createCalls).toBe(created)
-        expect(CreatureVisualRegistry.get(name)?.textureKey).toBe(name)
-    })
+            expect(boss.baseScale).toBeGreaterThan(regular.baseScale)
+            expect(anims.createCalls).toBe(created)
+            expect(CreatureVisualRegistry.get(name)?.textureKey).toBe(name)
+        }
+    )
 })
 
 describe("returning a pilot to its legacy visual (GRI-36)", () => {

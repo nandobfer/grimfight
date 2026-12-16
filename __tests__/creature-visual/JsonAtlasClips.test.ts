@@ -30,6 +30,7 @@ function host(anims: FakeAnimationManager, data: JsonAtlasData | undefined, name
         name,
         scene: { anims, cache: { json: { get: () => data } } },
         setAttackAnimationImpactFrame: (action: string, impact: number) => impacts.set(action, impact),
+        setVisualFeetRow: () => undefined,
     } as unknown as Creature
     return { creature, impacts }
 }
@@ -114,6 +115,6 @@ describe("rig atlas pilots registration", () => {
     it("registers Zombie and Demonic through the migration list", () => {
         const registry = readFileSync(join(process.cwd(), "src/game/creature/monsters/MonsterRegistry.ts"), "utf8")
         expect(registry).toMatch(/MonsterRegistry\.register\("zombie", Zombie, true, migratedCreatureVisual\("zombie"\)\)/)
-        expect(registry).toMatch(/MonsterRegistry\.register\("demonic", Demonic, true, rigAtlasMigration\("demonic"\) \? migratedCreatureVisual\("demonic"\) : undefined\)/)
+        expect(registry).toMatch(/MonsterRegistry\.register\("demonic", Demonic, true, rigAtlasVisualOrDefault\("demonic"\)\)/)
     })
 })
