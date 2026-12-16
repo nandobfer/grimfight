@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-16T18:35:43.259Z",
+  "checkedAt": "2026-12-16T19:12:49.053Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -27,7 +27,7 @@
         "dranho": "1004x230",
         "iago": "842x273",
         "zombie": "830x241",
-        "laherce": "461x521"
+        "laherce": "1373x176"
       },
       "legacyChoice": null
     },
@@ -47,7 +47,7 @@
         "dranho": "1004x230",
         "iago": "842x273",
         "zombie": "830x241",
-        "laherce": "461x521"
+        "laherce": "1373x176"
       },
       "legacyChoice": null
     },
@@ -107,7 +107,7 @@
         "dranho": "1004x230",
         "iago": "842x273",
         "zombie": "830x241",
-        "laherce": "461x521"
+        "laherce": "1373x176"
       },
       "legacyChoice": null
     },

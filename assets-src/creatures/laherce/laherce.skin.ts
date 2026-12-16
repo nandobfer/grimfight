@@ -120,17 +120,22 @@ export const LAHERCE_WALK_STYLE: WalkStyle = {
     glow: 0,
 }
 
-/** The bow hand bends a little more while walking; the bow mostly stays upright as the arm swings. */
+/**
+ * The bow hand bends a little more while walking; the bow mostly stays upright as the arm swings.
+ * Her light step only rises from the rest height (the shared bob also sinks below it) and the side
+ * soles stay flat, so no boot crosses the ground line.
+ */
 function walk(index: number): Pose {
     const swing = Math.sin((Math.PI * 2 * index) / WALK_FRAMES)
     const sideUpper = -LAHERCE_WALK_STYLE.armSwing * swing + 4
-    return laherce(walkPose(index, WALK_FRAMES, LAHERCE_WALK_STYLE), {
+    return plantFeet(laherce(walkPose(index, WALK_FRAMES, LAHERCE_WALK_STYLE), {
+        bones: { pelvis: { y: -0.5 * LAHERCE_WALK_STYLE.bob } },
         views: {
             side: { lowerArmL: { rot: 10 }, weapon: { rot: -0.7 * (sideUpper + 20) } },
             front: { weapon: { rot: -0.5 * (4 + LAHERCE_WALK_STYLE.frontArmSwing * swing - 6) } },
             back: { weapon: { rot: -0.5 * (4 - LAHERCE_WALK_STYLE.frontArmSwing * swing - 6) } },
         },
-    })
+    }))
 }
 
 /** Focus: the bow drawn and held steady while the green ring gathers around her. */
@@ -148,6 +153,15 @@ function focus(index: number): Pose {
         },
         effects: { ...fullDrawn, focus: 0.45 + 0.55 * pulse },
     })
+}
+
+/**
+ * Hips lowered by `depth`. Facing the camera the legs fold under her (the shins rise by the same
+ * amount), so the boots stay on the ground line; the side view bends the knees in each pose.
+ */
+function crouch(depth: number): Pose {
+    const folded: BonePoseMap = { shinL: { y: -depth }, shinR: { y: -depth } }
+    return { bones: { pelvis: { y: depth } }, views: { front: folded, back: folded } }
 }
 
 const poses: Record<string, Pose> = {
@@ -213,16 +227,14 @@ const poses: Record<string, Pose> = {
 
     // Second attack: a quick shot. She drops into a crouch, snaps the canted bow up and hops back on the release.
     atk2_ready: laherce(guard),
-    atk2_crouch: laherce({
-        bones: { pelvis: { y: 0.5 } },
+    atk2_crouch: laherce(crouch(0.5), {
         views: {
             front: { ...arms(-14, -30, -10, 10, -10), torso: { y: 0.6 } },
             back: { ...arms(-20, -40, 10, 20, -10), torso: { y: 0.6 } },
             side: { ...arms(40, 30, -30, -40, -20, -8), torso: { rot: -8 }, thighL: { rot: 18 }, shinL: { rot: -14 }, thighR: { rot: -14 }, shinR: { rot: -10 } },
         },
     }),
-    atk2_snap: laherce({
-        bones: { pelvis: { y: 0.5 } },
+    atk2_snap: laherce(crouch(0.5), {
         views: {
             front: { ...arms(-36, -56, 30, 70, -20), torso: { y: 0.4 } },
             back: { ...arms(-56, -76, 50, 80, -20), torso: { y: 0.4 } },
@@ -230,8 +242,7 @@ const poses: Record<string, Pose> = {
         },
         effects: halfDrawn,
     }),
-    atk2_aim: laherce({
-        bones: { pelvis: { y: 0.5 } },
+    atk2_aim: laherce(crouch(0.5), {
         views: {
             front: { ...arms(-40, -58, 34, 78, -22), torso: { y: 0.4 } },
             back: { ...arms(-60, -80, 56, 86, -22), torso: { y: 0.4 } },
@@ -239,8 +250,7 @@ const poses: Record<string, Pose> = {
         },
         effects: fullDrawn,
     }),
-    atk2_loose: laherce({
-        bones: { pelvis: { y: 0.4 } },
+    atk2_loose: laherce(crouch(0.4), {
         views: {
             front: { ...arms(-42, -58, -14, 30, -22), torso: { y: -0.4 } },
             back: { ...arms(-62, -80, -14, 30, -22), torso: { y: -0.4 } },
@@ -248,8 +258,7 @@ const poses: Record<string, Pose> = {
         },
         effects: { release: 1 },
     }),
-    atk2_hop: laherce({
-        bones: { pelvis: { y: 0.3 } },
+    atk2_hop: laherce(crouch(0.3), {
         views: {
             front: arms(-26, -44, -12, 16, -10),
             back: arms(-44, -64, -12, 16, -10),

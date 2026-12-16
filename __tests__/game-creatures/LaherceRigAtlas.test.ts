@@ -72,11 +72,30 @@ it.each(["atlas", "legacy"] as const)("Laherce plays both bow attacks and casts 
         archer.emit("animationcomplete", { key })
     }
 
+    // Volley through the normal mana flow: the shot that lands fills the bar and the game casts it.
+    const cast = vi.spyOn(archer, "castAbility")
+    const shots = () => arena.overlaps.filter((overlap) => overlap.projectile.owner === archer && overlap.group === arena.enemyTeam && !overlap.destroyed)
+    for (const pending of shots()) pending.projectile.destroy()
+    expect(archer.manaPerAttack).toBeGreaterThan(0)
+    archer.mana = archer.maxMana - archer.manaPerAttack
+    vi.spyOn(archer, "getAttackingAnimation").mockReturnValue("attacking1")
+    archer.startAttack()
+    arena.playAnimation(archer)
+    const [shot, ...others] = shots()
+    expect(others).toHaveLength(0)
+    expect(cast).not.toHaveBeenCalled()
+
     const before = arena.overlaps.length
-    archer.castAbility()
-    const arrows = arena.overlaps.slice(before).filter((overlap) => overlap.projectile.owner === archer && overlap.group === arena.enemyTeam)
-    expect(arrows).toHaveLength(LAHERCE_VOLLEY_ARROWS)
-    arrows.forEach(({ projectile }) => expect(projectile).toMatchObject({ x: archer.x, y: archer.y }))
+    shot.callback(shot.projectile, target)
+    expect(cast).toHaveBeenCalledTimes(1)
+    expect(archer.mana).toBe(0)
+    const volley = arena.overlaps.slice(before).filter((overlap) => overlap.projectile.owner === archer && overlap.group === arena.enemyTeam)
+    expect(volley).toHaveLength(LAHERCE_VOLLEY_ARROWS)
+    volley.forEach(({ projectile }) => expect(projectile).toMatchObject({ x: archer.x, y: archer.y }))
+
+    // Nothing else fills the bar again: no second Volley on later frames.
+    arena.frame()
+    expect(cast).toHaveBeenCalledTimes(1)
 })
 
 it.each([undefined, { frames: {} }])("fails explicitly when Laherce's atlas animation data is missing or malformed", (data) => {

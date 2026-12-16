@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-16T18:31:13.247Z",
+  "checkedAt": "2026-12-16T19:08:33.157Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -21,15 +21,20 @@
       },
       "stepped": [
         [
-          "3/13",
-          "3/13"
+          "2/13",
+          "2/13"
         ],
         [
-          "4/13",
-          "4/13"
+          "3/13",
+          "3/13"
         ]
       ],
-      "attackSpritesOnImpact": "16/16"
+      "attackSpritesOnImpact": "16/16",
+      "legacyAttackRow": {
+        "startingFrame": 208,
+        "usedFramesPerRow": 13,
+        "impactFrame": 9
+      }
     },
     "pilotos": {
       "shots": [

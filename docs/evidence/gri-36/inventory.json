@@ -90,11 +90,11 @@
       },
       "after": {
         "visual": "spritesheets/characters/laherce-rig.png",
-        "page": "461x521x4",
-        "rgbaBytes": 960724,
-        "rgbaKiB": 938.2,
-        "fileBytes": 303459,
-        "pngBytes": 248868,
+        "page": "1373x176x4",
+        "rgbaBytes": 966592,
+        "rgbaKiB": 943.9,
+        "fileBytes": 282912,
+        "pngBytes": 228346,
         "playedFrames": 184,
         "namedFrames": 132,
         "uniqueFrames": 124

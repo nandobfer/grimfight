@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-16T18:30:53.168Z",
+  "checkedAt": "2026-12-16T19:12:49.053Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -18,16 +18,16 @@
         "spritesheet"
       ],
       "samples": [
-        1357.1,
-        1016.2,
-        1299.9
+        276.3,
+        826.7,
+        796.2
       ],
       "notReady": 0,
       "page": {
         "width": 832,
         "height": 3968
       },
-      "medianMs": 1299.9,
+      "medianMs": 796.2,
       "rgbaBytes": 13205504
     },
     {
@@ -39,17 +39,17 @@
         "json"
       ],
       "samples": [
-        1411.5,
-        1890.5,
-        1965.7
+        885,
+        1526.8,
+        480.9
       ],
       "notReady": 0,
       "page": {
-        "width": 461,
-        "height": 521
+        "width": 1373,
+        "height": 176
       },
-      "medianMs": 1890.5,
-      "rgbaBytes": 960724
+      "medianMs": 885,
+      "rgbaBytes": 966592
     }
   ]
 }

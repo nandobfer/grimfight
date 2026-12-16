@@ -34,15 +34,19 @@ const COPIES = Number(process.env.GF_COPIES ?? 6)
 const MIN_COST_FRAMES = Number(process.env.GF_MIN_COST_FRAMES ?? 60)
 /** Arcade body of every creature at base scale: the full 64x64 frame, no offset. */
 const EXPECTED_BODY = "64x64@0,0"
+const LPC_FRAMES_PER_ROW = 13
 const CHECK_LAHERCE = process.env.GF_CREATURE === "laherce"
 mkdirSync(OUT, { recursive: true })
 
-const PILOTS = [
+/** Every rig atlas the manifest lists: /preview/creature-pilotos shows all of them in any mode. */
+const RIG_ATLASES = [
     { name: "dranho", kind: "character", legacy: { path: "spritesheets/characters/dranho.svg", layout: "svg" }, atlas: { png: "spritesheets/characters/dranho.png", json: "spritesheets/characters/dranho.json" } },
     { name: "iago", kind: "character", legacy: { path: "spritesheets/characters/iago.svg", layout: "svg" }, atlas: { png: "spritesheets/characters/iago.png", json: "spritesheets/characters/iago.json" } },
     { name: "zombie", kind: "monster", legacy: { path: "spritesheets/monsters/zombie.png", layout: "lpc" }, atlas: { png: "spritesheets/monsters/zombie-rig.png", json: "spritesheets/monsters/zombie-rig.json" } },
+    { name: "laherce", kind: "character", legacy: { path: "spritesheets/characters/laherce.png", layout: "lpc" }, atlas: { png: "spritesheets/characters/laherce-rig.png", json: "spritesheets/characters/laherce-rig.json" } },
 ]
-if (CHECK_LAHERCE) PILOTS.push({ name: "laherce", kind: "character", legacy: { path: "spritesheets/characters/laherce.png", layout: "lpc" }, atlas: { png: "spritesheets/characters/laherce-rig.png", json: "spritesheets/characters/laherce-rig.json" } })
+/** Creatures this run checks in battle and reversal: the GRI-36 pilots, plus Laherce in her mode. */
+const PILOTS = RIG_ATLASES.filter(({ name }) => CHECK_LAHERCE || name !== "laherce")
 const measuredPilots = CHECK_LAHERCE ? PILOTS.filter(({ name }) => name === "laherce") : PILOTS
 const LEGACY_KEY = "legacy-creature-visuals"
 const RUN_KEYS = ["progress", "characters", "bench", "store", "runjournal"]
@@ -129,6 +133,8 @@ async function previewChecks() {
                     texture: sprite.texture.key,
                     key: sprite.anims.currentAnim?.key,
                     frame: sprite.anims.currentFrame?.index,
+                    textureFrame: sprite.frame?.name,
+                    frames: sprite.anims.currentAnim?.frames.map((frame) => frame.textureFrame),
                     total: sprite.anims.getTotalFrames(),
                     paused: sprite.anims.isPaused,
                     allPresent: !!sprite.anims.currentAnim && sprite.anims.currentAnim.frames.every((frame) => sprite.texture.has(frame.textureFrame)),
@@ -185,19 +191,48 @@ async function previewChecks() {
         if (aligned.some((sprite) => sprite.frame !== 1 || !sprite.paused)) problems.push(`preview ${view}: not every sprite realigned (paused) on frame 1`)
         await page.getByRole("button", { name: "Ir ao impacto" }).click()
         await sleep(150)
-        const attackSprites = (await sprites()).filter((sprite) => /-attacking[12]-/.test(sprite.key ?? "")).length
+        const atImpact = await sprites()
+        const attackSprites = atImpact.filter((sprite) => /-attacking[12]-/.test(sprite.key ?? "")).length
         const onImpact = await impactLabels()
         if (onImpact !== attackSprites) problems.push(`preview ${view}: ${onImpact} of ${attackSprites} attack sprites on their impact frame`)
+        const attackRow = view === "pilotos" ? undefined : await legacyAttackRow(page, view)
+        if (attackRow) checkLegacyAttackRow(view, attackRow, atImpact)
         await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-impact.png`), timeout: 120000 })
         shots.push(`preview-${view}-impact.png`)
 
-        const expectedAtlas = view === "pilotos" ? PILOTS.length * 20 : 20
-        const expectedLegacy = view === "pilotos" ? 0 : PILOTS.find(({ name }) => name === view)?.legacy.layout === "lpc" ? 16 : 20
+        const expectedAtlas = view === "pilotos" ? RIG_ATLASES.length * 20 : 20
+        const expectedLegacy = view === "pilotos" ? 0 : RIG_ATLASES.find(({ name }) => name === view)?.legacy.layout === "lpc" ? 16 : 20
         if (atlas.length !== expectedAtlas || legacy.length !== expectedLegacy) problems.push(`preview ${view}: expected ${expectedLegacy} legacy + ${expectedAtlas} atlas animations, got ${legacy.length} + ${atlas.length}`)
-        result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}` }
+        result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}`, ...(attackRow ? { legacyAttackRow: attackRow } : {}) }
     }
     await page.close()
     return result
+}
+
+/** `meta.legacy.attackRow` of a creature's committed rig atlas, read over HTTP like the preview manifest. */
+async function legacyAttackRow(page, name) {
+    const pilot = RIG_ATLASES.find((entry) => entry.name === name)
+    if (!pilot) return undefined
+    return page.evaluate(async (json) => (await (await fetch(`/assets/${json}`)).json()).meta?.legacy?.attackRow, pilot.atlas.json)
+}
+
+/**
+ * The legacy attack cells must play the declared row (both attacks, four directions) and stop on its
+ * impact frame. The default LPC rows also exist in the sheet and carry impact labels, so only the
+ * frame indices tell them apart.
+ */
+function checkLegacyAttackRow(view, row, atImpact) {
+    const directions = ["up", "left", "down", "right"]
+    for (const action of ["attacking1", "attacking2"]) {
+        directions.forEach((direction, column) => {
+            const sprite = atImpact.find((entry) => entry.texture.includes("preview-compare-legacy-") && entry.key?.endsWith(`-${action}-${direction}`))
+            const start = row.startingFrame + column * LPC_FRAMES_PER_ROW
+            const expected = Array.from({ length: row.usedFramesPerRow }, (_, index) => start + index)
+            if (!sprite) problems.push(`preview ${view}: legacy ${action} ${direction} not drawn`)
+            else if (JSON.stringify(sprite.frames) !== JSON.stringify(expected)) problems.push(`preview ${view}: legacy ${action} ${direction} plays frames ${sprite.frames?.join(",")}, expected ${start}..${start + row.usedFramesPerRow - 1}`)
+            else if (sprite.frame !== row.impactFrame || sprite.textureFrame !== start + row.impactFrame - 1) problems.push(`preview ${view}: legacy ${action} ${direction} at impact shows ${sprite.frame}/${sprite.total} (frame ${sprite.textureFrame}), expected ${row.impactFrame}/${row.usedFramesPerRow}`)
+        })
+    }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -442,30 +477,9 @@ async function battleChecks() {
         if (Math.abs(attack.durationMs - attack.expectedMs) > 2 * (1000 / 60)) problems.push(`attack ${attack.creature} ${attack.variant}: lasted ${attack.durationMs} ms, expected ${attack.expectedMs}`)
     }
 
-    // Launches are only valid in fighting, as in the real round.
     log("battle", "fight")
+    if (CHECK_LAHERCE) await page.evaluate(watchVolleys)
     await startFight(page)
-    const volley = CHECK_LAHERCE ? await page.evaluate(async () => {
-        const { LAHERCE_VOLLEY_ARROWS } = await import("/src/game/creature/classes/LaherceVolley.ts")
-        const scene = window.__gri36Game.scene.getScene("Game")
-        const archer = scene.playerTeam.getChildren().find(({ name }) => name === "laherce")
-        const origin = { x: archer.x, y: archer.y }
-        const before = new Set(scene.projectiles.getChildren())
-        archer.target = scene.enemyTeam.getChildren().find(({ name }) => name === "zombie")
-        archer.castAbility()
-        const spawned = scene.projectiles.getChildren().filter((arrow) => !before.has(arrow) && arrow.owner === archer)
-        const result = {
-            state: scene.state,
-            origin,
-            expected: LAHERCE_VOLLEY_ARROWS,
-            spawned: spawned.length,
-            atOrigin: spawned.every(({ x, y, texture }) => x === origin.x && y === origin.y && texture.key === "arrow"),
-            finishedCasting: !archer.casting,
-        }
-        for (const arrow of spawned) arrow.destroy()
-        return result
-    }) : undefined
-    if (volley && (volley.state !== "fighting" || volley.spawned !== volley.expected || !volley.atOrigin || !volley.finishedCasting)) problems.push(`Volley: ${JSON.stringify(volley)}`)
 
     if (CHECK_LAHERCE) {
         await page.waitForFunction(() => {
@@ -537,6 +551,7 @@ async function battleChecks() {
         await sleep(600)
         await page.locator("canvas").first().screenshot({ path: join(OUT, "battle-pilots.png"), timeout: 120000 })
     }
+    const volley = CHECK_LAHERCE ? await readVolleys(page, "atlas") : undefined
     for (const pilot of PILOTS) {
         if (!Object.keys(combat.played).some((key) => key.startsWith(`${pilot.name}-`))) problems.push(`battle: ${pilot.name} played no animation`)
         // The Arcade body keeps the geometry of the legacy creatures: the full 64x64 frame, no offset.
@@ -552,7 +567,95 @@ async function battleChecks() {
         if (PILOTS.some((pilot) => pilot.name === unit.name) && unit.frame !== "idle_down_0") problems.push(`battle: ${unit.name} created with frame ${unit.frame}`)
     }
     await page.close()
-    return { units, resources, resourcesAfterRepeats, attacks, volley, combat }
+    const legacyVolley = CHECK_LAHERCE ? await legacyVolleyChecks() : undefined
+    return { units, resources, resourcesAfterRepeats, attacks, volley, legacyVolley, combat }
+}
+
+/**
+ * Records every Volley the game itself starts during the fight (no direct call): the moment the
+ * mana bar fills runs `startCastingAbility`, which must create the whole Volley right then, at the
+ * archer's position, once per full bar. Arrows are recorded as the projectile group receives them.
+ */
+function watchVolleys() {
+    const game = window.__gri36Game
+    const scene = game.scene.getScene("Game")
+    const record = (window.__gri49Volleys = { casts: [], castAbilityCalls: 0 })
+    let current
+    const add = scene.projectiles.add
+    scene.projectiles.add = function (child, ...rest) {
+        current?.arrows.push({ x: child.x, y: child.y, texture: child.texture.key })
+        return add.call(this, child, ...rest)
+    }
+    for (const archer of scene.playerTeam.getChildren().filter(({ name }) => name === "laherce")) {
+        const cast = archer.castAbility
+        archer.castAbility = function (...args) {
+            record.castAbilityCalls += 1
+            return cast.apply(this, args)
+        }
+        const start = archer.startCastingAbility
+        archer.startCastingAbility = function (...args) {
+            const entry = { archer: this.id, time: Math.round(scene.time.now), state: scene.state, mana: this.mana, maxMana: this.maxMana, at: { x: this.x, y: this.y }, arrows: [] }
+            current = entry
+            try {
+                return start.apply(this, args)
+            } finally {
+                current = undefined
+                entry.manaAfter = this.mana
+                record.casts.push(entry)
+            }
+        }
+    }
+}
+
+async function readVolleys(page, visual) {
+    const result = await page.evaluate(async () => {
+        const { LAHERCE_VOLLEY_ARROWS } = await import("/src/game/creature/classes/LaherceVolley.ts")
+        const scene = window.__gri36Game.scene.getScene("Game")
+        const texture = window.__gri36Game.textures.get("laherce")?.source?.[0]
+        return { expected: LAHERCE_VOLLEY_ARROWS, page: texture ? `${texture.width}x${texture.height}` : null, state: scene.state, ...window.__gri49Volleys }
+    })
+    const label = `Volley (${visual})`
+    if (result.casts.length === 0) problems.push(`${label}: the fight ended without a Volley`)
+    if (result.castAbilityCalls !== result.casts.length) problems.push(`${label}: ${result.castAbilityCalls} casts for ${result.casts.length} full mana bars`)
+    for (const cast of result.casts) {
+        if (cast.state !== "fighting" || cast.mana !== cast.maxMana || cast.manaAfter !== 0) problems.push(`${label}: cast outside a full bar in fighting ${JSON.stringify(cast)}`)
+        if (cast.arrows.length !== result.expected) problems.push(`${label}: ${cast.arrows.length} arrows created when the bar filled, expected ${result.expected}`)
+        if (!cast.arrows.every(({ x, y, texture }) => x === cast.at.x && y === cast.at.y && texture === "arrow")) problems.push(`${label}: arrows away from the archer ${JSON.stringify(cast)}`)
+    }
+    return { ...result, casts: result.casts.map(({ arrows, ...cast }) => ({ ...cast, arrows: arrows.length })) }
+}
+
+/** The same Volley observation on the legacy LPC sheet, chosen like the debug menu does (saved choice, then load). */
+async function legacyVolleyChecks() {
+    log("battle", "legacy volley")
+    const page = await openPage()
+    await page.goto(URL)
+    await page.evaluate(([key]) => localStorage.setItem(key, JSON.stringify(["laherce"])), [LEGACY_KEY])
+    await startNewRun(page)
+    await installRoster(page)
+    await page.evaluate(() => window.__gri36Roster(["laherce", "laherce", "dranho", "iago", "fandral"], ["zombie", "zombie", "zombie", "skeleton", "skeleton", "slime"]))
+    await sleep(500)
+    await page.evaluate(watchVolleys)
+    await startFight(page)
+    await page.evaluate(() => {
+        const game = window.__gri36Game
+        const scene = game.scene.getScene("Game")
+        game.loop.sleep()
+        let time = performance.now()
+        try {
+            for (let steps = 0; steps < 60 * 25 && scene.state === "fighting"; steps++) {
+                time += 1000 / 60
+                game.headlessStep(time, 1000 / 60)
+            }
+        } finally {
+            game.loop.wake()
+        }
+    })
+    const result = await readVolleys(page, "legacy")
+    if (result.page !== "832x3968") problems.push(`Volley (legacy): laherce texture ${result.page}, expected the LPC sheet`)
+    await page.evaluate(([key]) => localStorage.removeItem(key), [LEGACY_KEY])
+    await page.close()
+    return result
 }
 
 // ---------------------------------------------------------------------------------------------

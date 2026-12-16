@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-16T18:41:35.873Z",
+  "checkedAt": "2026-12-16T19:08:33.157Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -118,7 +118,7 @@
       },
       "laherce": {
         "textures": 1,
-        "page": "461x521",
+        "page": "1373x176",
         "animations": 20
       }
     },
@@ -173,65 +173,192 @@
       }
     ],
     "volley": {
-      "state": "fighting",
-      "origin": {
-        "x": 383,
-        "y": 535.96
-      },
       "expected": 10,
-      "spawned": 10,
-      "atOrigin": true,
-      "finishedCasting": true
+      "page": "1373x176",
+      "state": "idle",
+      "casts": [
+        {
+          "archer": "gri36-laherce-0",
+          "time": 48075,
+          "state": "fighting",
+          "mana": 100,
+          "maxMana": 100,
+          "at": {
+            "x": 383,
+            "y": 535.96
+          },
+          "manaAfter": 0,
+          "arrows": 10
+        },
+        {
+          "archer": "gri36-laherce-1",
+          "time": 48075,
+          "state": "fighting",
+          "mana": 100,
+          "maxMana": 100,
+          "at": {
+            "x": 453.47999999999996,
+            "y": 535.96
+          },
+          "manaAfter": 0,
+          "arrows": 10
+        },
+        {
+          "archer": "gri36-laherce-1",
+          "time": 53058,
+          "state": "fighting",
+          "mana": 100,
+          "maxMana": 100,
+          "at": {
+            "x": 453.47999999999996,
+            "y": 535.96
+          },
+          "manaAfter": 0,
+          "arrows": 10
+        },
+        {
+          "archer": "gri36-laherce-1",
+          "time": 59008,
+          "state": "fighting",
+          "mana": 100,
+          "maxMana": 100,
+          "at": {
+            "x": 453.47999999999996,
+            "y": 535.96
+          },
+          "manaAfter": 0,
+          "arrows": 10
+        }
+      ],
+      "castAbilityCalls": 4
+    },
+    "legacyVolley": {
+      "expected": 10,
+      "page": "832x3968",
+      "state": "idle",
+      "casts": [
+        {
+          "archer": "gri36-laherce-0",
+          "time": 49217,
+          "state": "fighting",
+          "mana": 100,
+          "maxMana": 100,
+          "at": {
+            "x": 383,
+            "y": 535.96
+          },
+          "manaAfter": 0,
+          "arrows": 10
+        },
+        {
+          "archer": "gri36-laherce-1",
+          "time": 49217,
+          "state": "fighting",
+          "mana": 100,
+          "maxMana": 100,
+          "at": {
+            "x": 453.47999999999996,
+            "y": 535.96
+          },
+          "manaAfter": 0,
+          "arrows": 10
+        },
+        {
+          "archer": "gri36-laherce-1",
+          "time": 54201,
+          "state": "fighting",
+          "mana": 100,
+          "maxMana": 100,
+          "at": {
+            "x": 453.47999999999996,
+            "y": 535.96
+          },
+          "manaAfter": 0,
+          "arrows": 10
+        },
+        {
+          "archer": "gri36-laherce-1",
+          "time": 59334,
+          "state": "fighting",
+          "mana": 100,
+          "maxMana": 100,
+          "at": {
+            "x": 453.47999999999996,
+            "y": 535.96
+          },
+          "manaAfter": 0,
+          "arrows": 10
+        },
+        {
+          "archer": "gri36-laherce-1",
+          "time": 63701,
+          "state": "fighting",
+          "mana": 100,
+          "maxMana": 100,
+          "at": {
+            "x": 453.47999999999996,
+            "y": 535.96
+          },
+          "manaAfter": 0,
+          "arrows": 10
+        }
+      ],
+      "castAbilityCalls": 5
     },
     "combat": {
-      "steps": 991,
-      "gameSeconds": 16.5,
+      "steps": 1263,
+      "gameSeconds": 21.1,
       "state": "idle",
       "played": {
-        "laherce-attacking2-up": 495,
-        "dranho-casting-up": 734,
-        "iago-walking-up": 55,
-        "fandral-walking-up": 40,
-        "zombie-walking-down": 406,
-        "skeleton-walking-down": 229,
-        "slime-walking-down": 275,
-        "fandral-attacking2-up": 459,
-        "zombie-attacking1-down": 793,
-        "iago-attacking1-up": 150,
-        "skeleton-attacking1-down": 282,
-        "laherce-attacking1-up": 401,
-        "iago-attacking2-up": 77,
-        "fandral-attacking1-up": 465,
-        "zombie-attacking2-down": 1000,
-        "slime-attacking2-down": 515,
-        "skeleton-attacking2-down": 46,
-        "laherce-idle-up": 2,
-        "iago-idle-up": 1,
-        "iago-walking-left": 84,
-        "slime-attacking1-down": 474,
-        "iago-attacking1-left": 57,
-        "slime-idle-down": 454,
-        "iago-idle-left": 1,
-        "laherce-attacking1-left": 290,
-        "iago-attacking2-down": 306,
-        "laherce-attacking2-left": 300,
-        "slime-walking-left": 152,
-        "iago-attacking1-down": 175,
-        "slime-idle-left": 27,
+        "laherce-attacking2-up": 551,
+        "dranho-casting-up": 738,
+        "iago-walking-up": 57,
+        "fandral-walking-up": 42,
+        "zombie-walking-down": 419,
+        "skeleton-walking-down": 233,
+        "slime-walking-down": 330,
+        "fandral-attacking1-up": 357,
+        "zombie-attacking1-down": 968,
+        "iago-attacking2-up": 204,
+        "skeleton-attacking1-down": 222,
+        "laherce-attacking1-up": 344,
+        "fandral-attacking2-up": 565,
+        "skeleton-attacking2-down": 108,
+        "slime-attacking1-down": 290,
+        "slime-attacking2-down": 448,
+        "iago-attacking1-up": 100,
+        "laherce-idle-up": 3,
+        "laherce-attacking1-left": 462,
+        "zombie-attacking2-down": 840,
+        "iago-idle-up": 2,
+        "slime-idle-down": 377,
+        "laherce-idle-left": 7,
+        "iago-idle-left": 4,
+        "iago-walking-left": 174,
+        "iago-attacking2-left": 94,
+        "laherce-attacking2-left": 418,
+        "iago-attacking1-left": 485,
+        "slime-walking-right": 53,
         "zombie-idle-down": 3,
-        "zombie-attacking1-up": 367,
-        "slime-idle-up": 3,
-        "slime-attacking2-up": 234,
-        "slime-walking-right": 224,
-        "slime-attacking1-right": 338,
-        "slime-attacking2-right": 316,
-        "zombie-walking-left": 22,
-        "zombie-attacking2-up": 240,
-        "zombie-walking-up": 7,
-        "slime-attacking1-up": 120,
         "slime-idle-right": 2,
-        "zombie-idle-up": 2,
-        "zombie-walking-right": 133
+        "zombie-attacking1-right": 380,
+        "slime-attacking1-up": 482,
+        "slime-attacking2-up": 211,
+        "slime-idle-up": 3,
+        "slime-walking-left": 125,
+        "slime-attacking2-left": 130,
+        "iago-attacking2-down": 51,
+        "iago-attacking1-down": 63,
+        "slime-walking-up": 52,
+        "zombie-walking-left": 22,
+        "iago-idle-down": 3,
+        "zombie-walking-up": 7,
+        "zombie-attacking1-up": 165,
+        "slime-attacking2-right": 89,
+        "iago-attacking1-right": 25,
+        "iago-idle-right": 1,
+        "zombie-walking-right": 66,
+        "slime-attacking1-left": 9
       },
       "bodies": {
         "laherce": [
@@ -256,14 +383,14 @@
           "64x64@0,0",
           "32x32@0,0",
           "24x24@0,0",
-          "16x16@0,0",
-          "12x12@0,0"
+          "12x12@0,0",
+          "16x16@0,0"
         ]
       },
       "depthChecks": {
         "laherce": {
-          "samples": 49,
-          "gridRow": 49,
+          "samples": 59,
+          "gridRow": 59,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
@@ -274,8 +401,8 @@
           "mismatches": []
         },
         "iago": {
-          "samples": 30,
-          "gridRow": 30,
+          "samples": 42,
+          "gridRow": 42,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
@@ -286,8 +413,8 @@
           "mismatches": []
         },
         "zombie": {
-          "samples": 99,
-          "gridRow": 99,
+          "samples": 95,
+          "gridRow": 95,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
@@ -298,17 +425,10 @@
           "mismatches": []
         },
         "slime": {
-          "samples": 107,
-          "gridRow": 106,
+          "samples": 86,
+          "gridRow": 86,
           "notUpdatedByGame": 0,
-          "mismatches": [
-            {
-              "step": 840,
-              "row": 3,
-              "depth": 0,
-              "y": 500
-            }
-          ]
+          "mismatches": []
         }
       }
     }
