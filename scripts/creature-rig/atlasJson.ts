@@ -154,8 +154,8 @@ export function buildCreatureAtlasJson(input: AtlasJsonInput): CreatureAtlasJson
             legacy: {
                 path: input.legacy.path,
                 layout: input.legacy.layout,
-                ...(input.legacy.attacks ? { attacks: legacyAttackRowsJson(input.legacy.attacks) } : {}),
                 ...(input.legacy.attack ? { attack: { ...input.legacy.attack } } : {}),
+                ...(input.legacy.attacks ? { attacks: legacyAttackRowsJson(input.legacy.attacks) } : {}),
             },
         },
     }

@@ -46,7 +46,21 @@ export const ARTHAS_ATTACK_SHEET: LegacyAttackSheet = {
     bodyOffset: { x: 64, y: 64 },
 }
 
-const LEGACY_ATTACK_SHEETS: readonly LegacyAttackSheet[] = [ARTHAS_ATTACK_SHEET]
+export const LALATINA_ATTACK_SHEET: LegacyAttackSheet = {
+    creature: "lalatina",
+    textureKey: "lalatina_attacking",
+    path: "spritesheets/characters/lalatina_attacking.png",
+    frameSize: 192,
+    action: "attacking",
+    startingFrame: 1,
+    usedFramesPerRow: 5,
+    totalFramesPerRow: 6,
+    impactFrame: 4,
+    origin: { x: 0.5, y: 0.6 },
+    bodyOffset: { x: 64, y: 64 },
+}
+
+export const LEGACY_ATTACK_SHEETS: readonly LegacyAttackSheet[] = [ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET]
 
 export function legacyAttackSheet(creature: string): LegacyAttackSheet | undefined {
     return LEGACY_ATTACK_SHEETS.find((sheet) => sheet.creature === creature)

@@ -10,11 +10,11 @@ import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_FRAME_SIZE, impactFraction 
 import { packingProblems } from "../../scripts/fire-atlas/pack"
 import { CREATURE_RIGS, type CreatureRigEntry } from "../../scripts/creature-rig/creatures"
 import { legacyPage, lpcTimingReference, LPC_TIMING_REFERENCE, TIMING_REFERENCES } from "../../scripts/creature-rig/reference"
+import { legacyAttackPlayedFrames } from "../../src/game/creature/visual/LegacyAttackSheets"
 import { clipProblems } from "../../scripts/creature-rig/clips"
 import { LPC_SHOOT_ATTACK_ROWS, LPC_SPRITESHEET_SHOOT_ANIMATION, lpcSpritesheetAnimation } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
-import { legacyAttackPlayedFrames } from "../../src/game/creature/visual/LegacyAttackSheets"
 
 // GRI-35/GRI-36/GRI-47: every rigged creature (Dranho, Iago, Zombie, Mordred) against its committed PNG + JSON
 // and the timing of the legacy visual it replaced (SVG or LPC).
@@ -61,6 +61,11 @@ const inventory = JSON.parse(readFileSync(join(root, "docs/evidence/gri-36/inven
     creatures: { creature: string; before: { rgbaBytes: number; layout: string; visual: string }; after: { rgbaBytes: number } }[]
 }
 
+/** The migration an exported atlas is played through (built from the export entry, listed or not). */
+function migrationOf(entry: CreatureRigEntry) {
+    return { name: entry.name, kind: entry.kind, legacy: entry.legacy.layout }
+}
+
 it("exports the pilots of the rig pipeline (a light caster, a melee fighter and a monster) and the migrated characters", () => {
     expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "mordred", "megumin"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.kind))).toEqual(new Set(["character", "monster"]))
@@ -76,7 +81,8 @@ it("exports Maximus (GRI-48), the first character replacing an LPC sheet, next t
 })
 
 it("plays only exported atlases through the migration list, with the same kind and legacy layout", () => {
-    // A creature can stay exported while its entry is removed (reverted for good to the legacy visual).
+    // An exported atlas may be out of the list: removing its entry reverts that creature for good
+    // (its atlas stays exported and committed until the files are dropped).
     for (const migration of RIG_ATLAS_MIGRATIONS) {
         const entry = CREATURE_RIGS.find(({ name }) => name === migration.name)
         expect(entry, migration.name).toBeDefined()
@@ -227,7 +233,7 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             setVisualFeetRow: (row: number | undefined) => (feetRow = row),
         } as unknown as Creature
         // The factory the game registers migrated creatures with (`migratedCreatureVisual`).
-        const visual = JsonAtlasCreatureVisualDefinition.fromMigration(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === entry.name)!, entry.initialFrame)
+        const visual = JsonAtlasCreatureVisualDefinition.fromMigration(migrationOf(entry), entry.initialFrame)
 
         visual.preload({ load: {
             atlas: (_key: string, texture: string, data: string) => {
@@ -263,8 +269,7 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
     })
 
     it("reports missing metadata or an animation frame missing from the atlas", () => {
-        const migration = RIG_ATLAS_MIGRATIONS.find(({ name }) => name === entry.name)!
-        const visual = JsonAtlasCreatureVisualDefinition.fromMigration(migration, entry.initialFrame)
+        const visual = JsonAtlasCreatureVisualDefinition.fromMigration(migrationOf(entry), entry.initialFrame)
         const creatureWith = (data: unknown) => ({
             name: entry.name,
             scene: { anims: new FakeAnimationManager(), cache: { json: { get: () => data } } },

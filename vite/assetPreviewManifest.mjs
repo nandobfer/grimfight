@@ -27,7 +27,7 @@ function toAssetUrl(filePath) {
 
 /**
  * Groups the creature files of one directory by name: the SVG spritesheet and, when both
- * `<name>.png` and `<name>.json` exist and the JSON is a creature atlas (has `animations`), the
+ * a matching PNG and creature atlas JSON exist, the
  * rig atlas. Lone JSON or PNG files (legacy sheets such as archer.json) are not atlases.
  *
  * An atlas is grouped under the creature it names (`meta.creature`), so a
@@ -36,7 +36,7 @@ function toAssetUrl(filePath) {
  *
  * @param {string[]} fileNames
  * @param {(jsonFileName: string) => unknown} readAtlas
- * @returns {{ name: string, svg?: string, atlas?: { texture: string, json: string }, legacy?: { path: string, layout: "svg" | "lpc" } }[]}
+ * @returns {{ name: string, svg?: string, atlas?: { texture: string, json: string }, legacy?: { path: string, layout: "svg" | "lpc", attack?: object } }[]}
  */
 export function groupCreatureFiles(fileNames, readAtlas) {
     const files = new Set(fileNames)
@@ -77,13 +77,13 @@ function readCreatureAtlas(file) {
  * `attacks` (LPC rows the class plays as its attacks) is kept only when both rows are well formed.
  *
  * @param {unknown} data
- * @returns {{ path: string, layout: "svg" | "lpc", attacks?: LegacyAttackRows, attack?: object } | undefined}
+ * @returns {{ path: string, layout: "svg" | "lpc", attacks?: LegacyAttackRows } | undefined}
  */
 export function atlasLegacyVisual(data) {
     const legacy = data && typeof data === "object" ? data.meta?.legacy : undefined
     if (!legacy || typeof legacy.path !== "string" || (legacy.layout !== "svg" && legacy.layout !== "lpc")) return undefined
     const attacks = legacy.layout === "lpc" ? legacyAttackRows(legacy.attacks) : undefined
-    return { path: legacy.path, layout: legacy.layout, ...(attacks ? { attacks } : {}), ...(legacy.attack ? { attack: legacy.attack } : {}) }
+    return { path: legacy.path, layout: legacy.layout, ...(legacy.attack ? { attack: legacy.attack } : {}), ...(attacks ? { attacks } : {}) }
 }
 
 /**
@@ -168,11 +168,11 @@ function fileNamesIn(root) {
 function legacyEntry(legacy) {
     const file = path.resolve(process.cwd(), "public/assets", legacy.path)
     if (!fs.existsSync(file)) return undefined
-    const attacks = legacy.attacks ? { attacks: legacy.attacks } : {}
+    const entry = { path: toAssetUrl(file), layout: legacy.layout, ...(legacy.attacks ? { attacks: legacy.attacks } : {}) }
     const attack = legacy.attack
-    if (!attack) return { path: toAssetUrl(file), layout: legacy.layout, ...attacks }
+    if (!attack) return entry
     const attackFile = path.resolve(process.cwd(), "public/assets", attack.path)
-    return { path: toAssetUrl(file), layout: legacy.layout, ...attacks, attack: { ...attack, path: toAssetUrl(attackFile) } }
+    return { ...entry, attack: { ...attack, path: toAssetUrl(attackFile) } }
 }
 
 function comparisonLabel(name, legacy) {
@@ -184,7 +184,6 @@ function collectCharacterCreatures() {
     if (!fs.existsSync(root)) return []
 
     return groupCreatureFiles(fileNamesIn(root), (jsonFileName) => readCreatureAtlas(path.join(root, jsonFileName))).map((group) => {
-        // Pixels the attacks may paint past the 64x64 frame (`clips[].drawArea`): the comparison reserves them.
         const data = group.atlas ? readCreatureAtlas(path.join(root, group.atlas.json)) : undefined
         const drawMargin = Math.max(0, ...Object.values(data?.clips ?? {}).map((clip) => -Math.min(clip.drawArea?.x ?? 0, clip.drawArea?.y ?? 0)))
         const atlas = group.atlas

@@ -31,10 +31,10 @@ export type PreviewLegacyLayout = "svg" | "lpc"
 export interface PreviewLegacyVisual {
     path: string
     layout: PreviewLegacyLayout
-    /** LPC rows the class plays as its attacks, when they are not the default thrust and slash rows. */
-    attacks?: LpcAttackRows
-    /** Larger attack sheet the class plays instead of the layout's attack rows (`LegacyAttackSheets`). */
+    /** Larger attack sheet of its own the legacy class plays (Arthas, Lalatina: `LegacyAttackSheets`). */
     attack?: LegacyAttackPreview
+    /** LPC rows the class plays as its attacks when they are not the default ones (Demonic: the shooting row). */
+    attacks?: LpcAttackRows
 }
 
 /** Frame range of one legacy animation in one direction (rows go up > left > down > right). */
@@ -51,15 +51,16 @@ export interface LegacyAnimationFrames {
 
 /**
  * Frames a legacy visual plays for an action and direction column, or `undefined` when the legacy
- * layout has no such animation (LPC sheets have no casting row). `attacks` are the LPC rows the
- * class plays as its attacks when they are not the default ones (e.g. the shooting row).
+ * layout has no such animation (LPC sheets have no casting row). `attack` is a larger attack sheet
+ * of the class's own; `attacks` are the LPC rows the class plays as its attacks when they are not
+ * the default ones (e.g. the shooting row).
  */
 export function legacyAnimationFrames(
     layout: PreviewLegacyLayout,
     action: string,
     column: number,
-    attacks?: LpcAttackRows,
-    attack?: LegacyAttackPreview
+    attack?: LegacyAttackPreview,
+    attacks?: LpcAttackRows
 ): LegacyAnimationFrames | undefined {
     if (attack && (action === "attacking1" || action === "attacking2")) {
         const frames = legacyAttackFrames(attack, column)

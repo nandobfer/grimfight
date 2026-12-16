@@ -60,14 +60,15 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
     }
 }
 import { assetPreviewManifest, atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
-import { ARTHAS_ATTACK_SHEET } from "../../src/game/creature/visual/LegacyAttackSheets"
+import { LEGACY_ATTACK_SHEETS } from "../../src/game/creature/visual/LegacyAttackSheets"
 import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS, PREVIEW_MAX_CANVAS_SIZE, PREVIEW_ZOOM_LEVELS, previewViewportSize } from "../../src/preview/previewCompare"
+
+import { LPC_SPELLCASTER_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout"
 
 function assetPreviewManifestCreatures() {
     const plugin = assetPreviewManifest()
     return JSON.parse(plugin.load(plugin.resolveId("virtual:asset-preview-manifest")!)!.replace(/^export default /, "")).creatures
 }
-import { LPC_SPELLCASTER_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout"
 import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset } from "../../src/preview/previewSources"
 import type { PreviewAsset } from "../../src/preview/previewAssets"
 import { parsePreviewRoute } from "../../src/preview/previewRoute"
@@ -89,7 +90,7 @@ it("compares both Demonic attacks to the real legacy shooting row in all directi
     for (const action of ["attacking1", "attacking2"]) {
         for (let column = 0; column < 4; column++) {
             const start = row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-            expect(legacyAnimationFrames("lpc", action, column, demonic.legacy.attacks)).toMatchObject({
+            expect(legacyAnimationFrames("lpc", action, column, undefined, demonic.legacy.attacks)).toMatchObject({
                 start,
                 end: start + row.usedFramesPerRow - 1,
                 frameCount: row.usedFramesPerRow,
@@ -97,7 +98,7 @@ it("compares both Demonic attacks to the real legacy shooting row in all directi
             })
         }
     }
-    expect(legacyAnimationFrames("lpc", "casting", 0, demonic.legacy.attacks)).toBeUndefined()
+    expect(legacyAnimationFrames("lpc", "casting", 0, undefined, demonic.legacy.attacks)).toBeUndefined()
     const invalid = { ...demonic.legacy, attacks: { ...LPC_SHOOT_ATTACK_ROWS, attacking2: { ...row, impactFrame: row.usedFramesPerRow + 1 } } }
     expect(atlasLegacyVisual({ meta: { legacy: invalid } })).not.toHaveProperty("attacks")
 })
@@ -231,22 +232,22 @@ describe("preview comparison helpers", () => {
 })
 
 describe("preview manifest creature grouping", () => {
-    it("serves Arthas by creature name with both legacy sheets and the atlas drawing margin", () => {
+    it.each(LEGACY_ATTACK_SHEETS.map((sheet) => [sheet.creature, sheet] as const))("serves %s by creature name with both legacy sheets and the atlas drawing margin", (creature, sheet) => {
         const plugin = assetPreviewManifest()
         const id = plugin.resolveId("virtual:asset-preview-manifest")!
         const manifest = JSON.parse(plugin.load(id)!.replace(/^export default /, ""))
-        const arthas = manifest.creatures.find(({ name }: { name: string }) => name === "arthas")
-        expect(arthas.atlas.texture).toMatch(/\/arthas-rig\.png\?v=/)
-        expect(arthas.atlas.drawMargin).toBe(64)
-        expect(arthas.legacy.path).toMatch(/\/arthas\.png\?v=/)
-        expect(arthas.legacy.attack.path).toMatch(/\/arthas_attacking\.png\?v=/)
-        expect(manifest.creatures.filter(({ name }: { name: string }) => /^(arthas(?:-rig)?|dranho|iago)$/.test(name)).map(({ name }: { name: string }) => name)).toEqual(["arthas", "dranho", "iago"])
-        expect(pilotsPreviewAsset(manifest.creatures)?.pilots?.map(({ name }) => name)).toContain("arthas")
+        const asset = manifest.creatures.find(({ name }: { name: string }) => name === creature)
+        expect(asset.atlas.texture).toMatch(new RegExp(`/${creature}-rig\\.png\\?v=`))
+        expect(asset.atlas.drawMargin).toBe(64)
+        expect(asset.legacy.path).toMatch(new RegExp(`/${creature}\\.png\\?v=`))
+        expect(asset.legacy.attack.path).toMatch(new RegExp(`/${sheet.path.split("/").pop()!.replace(".", "\\.")}\\?v=`))
+        // Listed once, under the creature name (never as `<name>-rig`).
+        expect(manifest.creatures.filter(({ name }: { name: string }) => name === creature || name === `${creature}-rig`).map(({ name }: { name: string }) => name)).toEqual([creature])
+        expect(pilotsPreviewAsset(manifest.creatures)?.pilots?.map(({ name }) => name)).toContain(creature)
 
         for (const action of ["attacking1", "attacking2"]) {
             for (let column = 0; column < 4; column++) {
-                const sheet = ARTHAS_ATTACK_SHEET
-                expect(legacyAnimationFrames("lpc", action, column, undefined, arthas.legacy.attack)).toMatchObject({
+                expect(legacyAnimationFrames("lpc", action, column, asset.legacy.attack)).toMatchObject({
                     start: sheet.startingFrame + column * sheet.totalFramesPerRow,
                     frameCount: sheet.usedFramesPerRow,
                     impactFrame: sheet.impactFrame,
@@ -254,8 +255,8 @@ describe("preview manifest creature grouping", () => {
                 })
             }
         }
-        expect(legacyAnimationFrames("lpc", "casting", 0, undefined, arthas.legacy.attack)).toBeUndefined()
-        const layout = compareLayout(2, 4, 5, 2, arthas.atlas.drawMargin)
+        expect(legacyAnimationFrames("lpc", "casting", 0, asset.legacy.attack)).toBeUndefined()
+        const layout = compareLayout(2, 4, 5, 2, asset.atlas.drawMargin)
         expect(compareCell(layout, 0, 0).atlas.x - compareCell(layout, 0, 0).current.x).toBeGreaterThan(192 * 2)
     })
 
@@ -303,7 +304,7 @@ describe("preview manifest creature grouping", () => {
         for (const action of ["attacking1", "attacking2"] as const) {
             const row = LPC_SPELLCASTER_ATTACK_ROWS[action]
             for (let column = 0; column < 4; column++) {
-                expect(legacyAnimationFrames(legacy.layout, action, column, legacy.attacks)).toMatchObject({
+                expect(legacyAnimationFrames(legacy.layout, action, column, undefined, legacy.attacks)).toMatchObject({
                     start: row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
                     frameCount: row.usedFramesPerRow,
                     frameRate: lpcSpritesheetFrameRate(row.usedFramesPerRow),

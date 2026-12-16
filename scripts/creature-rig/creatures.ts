@@ -7,16 +7,17 @@ import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { MEGUMIN_POSES, MEGUMIN_RIG, MEGUMIN_SKIN } from "../../assets-src/creatures/megumin/megumin.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
+import { ARTHAS_POSES, ARTHAS_RIG, ARTHAS_SKIN } from "../../assets-src/creatures/arthas/arthas.skin.ts"
+import { LALATINA_POSES, LALATINA_RIG, LALATINA_SKIN } from "../../assets-src/creatures/lalatina/lalatina.skin.ts"
 import { MAXIMUS_POSES, MAXIMUS_RIG, MAXIMUS_SKIN } from "../../assets-src/creatures/maximus/maximus.skin.ts"
 import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
 import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin.ts"
-import { ARTHAS_POSES, ARTHAS_RIG, ARTHAS_SKIN } from "../../assets-src/creatures/arthas/arthas.skin.ts"
 import { ZAIRON_POSES, ZAIRON_RIG, ZAIRON_SKIN } from "../../assets-src/creatures/zairon/zairon.skin.ts"
 import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
-import { ARTHAS_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
+import { ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
-import { LPC_SPELLCASTER_TIMING_REFERENCE, legacyAttackTimingReference, lpcTimingReference, TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
+import { legacyAttackTimingReference, LPC_SPELLCASTER_TIMING_REFERENCE, lpcTimingReference, TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
 import { LPC_SHOOT_ATTACK_ROWS, type LpcAttackRows } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import { LPC_SPELLCASTER_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
 import type { Point, PoseLibrary, RigAction, RigDef, SkinDef } from "./types.ts"
@@ -91,8 +92,9 @@ function atlasLegacyAttack(sheet: LegacyAttackSheet): NonNullable<AtlasLegacyVis
 }
 
 /**
- * Paths of an LPC character atlas whose class attacks from a larger sheet of its own: both rig
- * attacks keep that sheet's impact moment, and the sheet is the legacy visual's second texture.
+ * Paths of an LPC character atlas whose class attacks from a larger sheet of its own (GRI-57
+ * pattern): the same paths as `characterPaths(name, "lpc")`, with that sheet in `meta.legacy.attack`
+ * and its impact moment kept by both attacks.
  */
 function lpcCharacterPaths(name: string, attack: LegacyAttackSheet): EntryPaths {
     const paths = characterPaths(name, "lpc")
@@ -192,6 +194,34 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         initialFrame: INITIAL_FRAME,
     },
     {
+        name: "arthas",
+        kind: "character",
+        rig: ARTHAS_RIG,
+        skin: ARTHAS_SKIN,
+        poses: ARTHAS_POSES,
+        skinDir: "assets-src/creatures/arthas",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...lpcCharacterPaths("arthas", ARTHAS_ATTACK_SHEET),
+        initialFrame: INITIAL_FRAME,
+        // The frost swing reaches well past the creature, as the legacy 192x192 attack sheet did.
+        drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW },
+    },
+    {
+        name: "lalatina",
+        kind: "character",
+        rig: LALATINA_RIG,
+        skin: LALATINA_SKIN,
+        poses: LALATINA_POSES,
+        skinDir: "assets-src/creatures/lalatina",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...lpcCharacterPaths("lalatina", LALATINA_ATTACK_SHEET),
+        initialFrame: INITIAL_FRAME,
+        // Her golden sword trails reach well past the creature, as the legacy 192x192 attack sheet did.
+        drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW },
+    },
+    {
         name: "maximus",
         kind: "character",
         rig: MAXIMUS_RIG,
@@ -251,19 +281,5 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         ...characterPaths("zairon", "lpc"),
         initialFrame: INITIAL_FRAME,
-    },
-    {
-        name: "arthas",
-        kind: "character",
-        rig: ARTHAS_RIG,
-        skin: ARTHAS_SKIN,
-        poses: ARTHAS_POSES,
-        skinDir: "assets-src/creatures/arthas",
-        feet: HUMANOID_FEET,
-        origin: CREATURE_ORIGIN,
-        ...lpcCharacterPaths("arthas", ARTHAS_ATTACK_SHEET),
-        initialFrame: INITIAL_FRAME,
-        // The frost swing reaches well past the creature, as the legacy 192x192 attack sheet did.
-        drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW },
     },
 ]

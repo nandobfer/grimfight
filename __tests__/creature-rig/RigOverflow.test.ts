@@ -42,8 +42,8 @@ describe("attack atlas drawing margin", () => {
         expect(frame.cutParts).toEqual(["blade"])
     })
 
-    it("mirrors the attack artwork and its offset through the center of the logical frame", async () => {
-        const stem = "public/assets/spritesheets/characters/arthas-rig"
+    it.each(["arthas", "lalatina"])("%s mirrors the attack artwork and its offset through the center of the logical frame", async (name) => {
+        const stem = `public/assets/spritesheets/characters/${name}-rig`
         const { frames, animations } = JSON.parse(readFileSync(`${stem}.json`, "utf8"))
         const { data, info } = await sharp(`${stem}.png`).raw().toBuffer({ resolveWithObject: true })
         for (const action of ["attacking1", "attacking2"]) {

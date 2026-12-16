@@ -7,7 +7,7 @@ import { RNG } from "../../tools/RNG"
 import { Character } from "../character/Character"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
-import { ARTHAS_ATTACK_SHEET } from "../visual/LegacyAttackSheets"
+import { ARTHAS_ATTACK_SHEET, type LegacyAttackSheet } from "../visual/LegacyAttackSheets"
 
 export class Arthas extends Character {
     static override readonly profile: CreatureProfileOverrides = {
@@ -54,37 +54,9 @@ export class Arthas extends Character {
     }
 
 
-    /**
-     * Set while the legacy visual plays: its single attack comes from the large `arthas_attacking`
-     * sheet. With the rig atlas (GRI-57) Arthas selects `attacking1` or `attacking2` like the
-     * other creatures, and the atlas sets their impact frames. Declared without an initializer: it
-     * is set inside the base constructor (`createAnimations`), before field initializers would run.
-     */
-    private declare usesLegacyAttackSheet?: boolean
-
-    override getAttackingAnimation(): string {
-        return this.usesLegacyAttackSheet === true ? ARTHAS_ATTACK_SHEET.action : super.getAttackingAnimation()
-    }
-
-    /** Legacy visual only: `JsonAtlasCreatureVisualDefinition` never calls it. */
-    override extractAttackingAnimation() {
-        const sheet = ARTHAS_ATTACK_SHEET
-        this.usesLegacyAttackSheet = true
-        this.attackAnimationImpactFrame = sheet.impactFrame
-        const attacking = this.extractAnimationsFromSpritesheet(sheet.action, sheet.startingFrame, sheet.usedFramesPerRow, sheet.totalFramesPerRow, sheet.textureKey)
-
-        const onUpdate = (animation: Phaser.Animations.Animation) => {
-            if (attacking.find((anim) => anim.key === animation.key)) {
-                this.setOrigin(sheet.origin.x, sheet.origin.y)
-                this.body.setOffset(sheet.bodyOffset.x, sheet.bodyOffset.y)
-            } else {
-                this.setOrigin(0.5, 0.75)
-                this.body.setOffset(0, 0)
-            }
-        }
-
-        this.on("animationstart", onUpdate)
-        this.once("destroy", () => this.off("animationstart", onUpdate))
+    /** Legacy visual: the large `arthas_attacking` sheet (the rig atlas plays `attacking1`/`attacking2`). */
+    protected override get legacyAttackSheet(): LegacyAttackSheet {
+        return ARTHAS_ATTACK_SHEET
     }
 
     override castAbility(): void {

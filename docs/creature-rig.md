@@ -1,4 +1,4 @@
-# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-62)
+# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-57, GRI-62, GRI-66)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
@@ -6,21 +6,23 @@ skeleton is computed during combat. The three pilots are Dranho (light caster), 
 swordsman) and the zombie (heavy monster, replacing an LPC sheet). The skeleton (GRI-38) is the
 first creature migrated after the pilots, and the base of the skeleton family. Maximus (GRI-48) is
 the first playable character to replace an LPC sheet; his guard keeps the shield and sword in idle.
-Dracula (GRI-62) is the first winged rig. Megumin (GRI-50) is the first spellcaster
-with her own animation contract (one spellcast attack and a shoot-row casting loop).
-Arthas (GRI-57) is the first rig with an attack that paints beyond its logical frame.
+Arthas (GRI-57) is the first rig with an attack that paints beyond its logical frame; Lalatina
+(GRI-66) follows the same pattern. Dracula (GRI-62) is the first winged rig. Megumin (GRI-50) is
+the first spellcaster with her own animation contract (one spellcast attack and a shoot-row
+casting loop).
 
 | Item | Path |
 | --- | --- |
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton, demonic, maximus, mordred, dracula, megumin, zairon, arthas) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,arthas-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,maximus,mordred,dracula,megumin,zairon,arthas}-rig.webp` (GRI-87) |
+| Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,arthas,lalatina,maximus,mordred,dracula,megumin,zairon}-rig.webp` (GRI-87) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -125,12 +127,12 @@ attack impact frames on the creature (`setAttackAnimationImpactFrame`). Atlases 
 keep working (atlas-wide `meta.framerate`).
 
 The JSON also names its creature and the visual it replaced, for the preview and the reversal:
-`meta.creature` and `meta.legacy` (`{ path, layout, attacks? }`, path relative to `public/assets`, layout
-`svg` or `lpc`). The optional `attacks` field declares the LPC rows the class plays, with
-`startingFrame`, `usedFramesPerRow` and the 1-based `impactFrame` for each attack. The preview uses
-those rows for the legacy side of the comparison.
-A class that attacks from a larger separate sheet (Arthas) adds `attack` (relative path, frame
-size and rows, origin, impact frame), the sheet it actually plays.
+`meta.creature` and `meta.legacy` (`{ path, layout, attack?, attacks? }`, path relative to
+`public/assets`, layout `svg` or `lpc`). `meta.legacy.attack` optionally describes the separate
+sheet actually used by the legacy attack (relative path, frame size and rows, origin, impact
+frame). The optional `attacks` field declares the LPC rows the class plays, with `startingFrame`,
+`usedFramesPerRow` and the 1-based `impactFrame` for each attack. The preview uses either one for
+the legacy side of the comparison.
 
 ## Variations: proportions, weapons and movement (GRI-36)
 
@@ -229,18 +231,47 @@ the same through the whole clip. Don't scale the attack down or add origin/body-
 the atlas path. Verify the attack in combat under the renderer and graphics settings used by the
 game, including creature glow, and verify that nothing visible drops below the feet line.
 
-For a migration from a separate legacy attack sheet, describe the sheet in `LegacyAttackSheets.ts`.
-The LPC character visual preloads it; the rig visual does not. Use its impact fraction for both
-atlas attack variants, and declare the sheet under `meta.legacy.attack` for the comparison and in
-the inventory input. The preview shows the single legacy attack beside each rig variant at its
-real scale and with its original anchor. Both legacy textures must stay available for reversal.
+#### Standard for legacy attack sheets larger than the frame (owner decision, 16/12/2026)
+
+The GRI-57 solution is **the** pattern for every creature whose legacy class plays its attack
+from a separate sheet with frames larger than 64x64 (it overrides `extractAttackingAnimation` with
+its own texture, origin and body offset). Arthas (GRI-57) and Lalatina (GRI-66) follow it; the next
+ones (for example Statikk and Freud, with 128x128 sheets) must follow it too. Do not shrink the
+swing into 64x64, do not export a single `attacking` action and do not invent another variant.
+
+1. **Sheet:** describe it in `src/game/creature/visual/LegacyAttackSheets.ts` (texture key, path,
+   frame size, action, frames, impact frame, origin and body offset) and add it to
+   `LEGACY_ATTACK_SHEETS`. The game, the preview and the exporter read this one description.
+2. **Class:** override only `protected get legacyAttackSheet()` to return that sheet. `Character`
+   does the rest: with the legacy visual it extracts the sheet, uses its impact frame and swaps
+   origin and body offset while it plays (the listener leaves with the sprite); with the atlas it
+   alternates `attacking1` and `attacking2` per unit and the atlas sets their impact frames. The
+   variant is chosen without the gameplay generator (`Phaser.Math.RND`): the legacy sheet needs no
+   draw, so switching visuals never shifts loot or any other roll of the run. Remove the old
+   `getAttackingAnimation`/`extractAttackingAnimation` overrides.
+3. **Loading:** remove the sheet from `Preloader`. `SpritesheetCreatureVisualDefinition.character`
+   preloads it for the legacy visual only, so the atlas page never downloads it.
+4. **Exporter entry:** `lpcCharacterPaths(name, SHEET)` (atlas in
+   `characters/<name>-rig.{png,json}`, legacy LPC sheet kept, timing from
+   `legacyAttackTimingReference`, so both rig attacks land at the sheet's impact fraction; the
+   loops keep the LPC timing and the new casting loop the SVG cycle) and
+   `drawMargins: { attacking1: 64, attacking2: 64 }` when the swing reaches past the frame.
+5. **Art:** the five standard actions; the two attacks are variants of the legacy swing, with at
+   least two ticks of anticipation, the impact and a follow-through, and nothing below the feet
+   line.
+6. **Comparison and inventory:** the atlas JSON declares the sheet under `meta.legacy.attack`, so the
+   preview shows the single legacy attack, at its real scale and with its original anchor, beside
+   each rig variant, and the inventory adds the sheet to the legacy texture memory and download.
+7. **Reversal:** both legacy textures stay in `public/`. Removing the entry from
+   `RIG_ATLAS_MIGRATIONS` brings back the LPC visual with its sheet (`migratedCreatureVisual`), with
+   no other edit.
 
 ## Character and monster atlases
 
 | Kind and legacy layout | Atlas (written by the exporter) | Legacy visual (kept for the reversal) |
 | --- | --- | --- |
 | Character, SVG | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` |
-| Character, LPC | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` (+ separate attack sheet when the class has one) |
+| Character, LPC | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` (+ separate attack sheet when used) |
 | Monster, LPC | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` |
 
 The exporter and `JsonAtlasCreatureVisualDefinition.fromMigration` resolve the paths through
@@ -257,10 +288,11 @@ interchangeable. Only one of them is registered per page load.
    per view, the outline, the palette, the poses and the clips. Reuse the generic poses and clips
    with a style, or write your own with the same timing rules.
 3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`, with
-   `characterPaths(name, layout)` (`"svg"` or `"lpc"`), `lpcCharacterPaths(name, attackSheet)` (an LPC
-   character whose class attacks from a larger sheet, such as Arthas) or `monsterPaths(name)` (LPC).
-   Pass the shared attack rows to `monsterPaths(name, { attacks })` when the monster plays nonstandard
-   LPC rows (see Demonic).
+   `characterPaths(name, layout)` (`"svg"` or `"lpc"`) or `monsterPaths(name)` (LPC). Pass the
+   shared attack rows to `monsterPaths(name, { attacks })` when the monster plays nonstandard LPC
+   rows (see Demonic). If the legacy class attacks from its own sheet larger than 64x64, follow
+   "Standard for legacy attack sheets larger than the frame" (`LegacyAttackSheets`,
+   `lpcCharacterPaths(name, sheet)`, `drawMargins` and the `legacyAttackSheet` getter on the class).
 4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>` and inspect the sheets. Then run
    `pnpm atlas:creatures` and commit the PNG, the JSON and the inventory. Finish with
    `pnpm atlas:creatures --check`.
@@ -368,10 +400,11 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
-  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin and
-  Arthas) falls back to the default LPC sheet on its own, so removing the entry is the whole reversal.
-  For an LPC character with a separate legacy attack sheet, such as Arthas, the default LPC character
-  definition preloads that sheet.
+  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin) falls
+  back to the default sheet on its own, so removing the entry is the whole reversal. An LPC character with
+  a separate legacy attack sheet (Arthas, Lalatina) does the same: `migratedCreatureVisual` falls
+  back to the LPC character definition, with its attack sheet, when the migration entry is removed,
+  so the character register call can stay as is.
 
 ## Scale changes on the feet line
 

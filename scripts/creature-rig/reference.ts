@@ -3,7 +3,6 @@
  * (standard SVG creatures and LPC spritesheets), read from the same layout modules the game uses.
  */
 import {
-    LPC_SPRITESHEET_ANIMATIONS,
     LPC_SPRITESHEET_FRAME_SIZE,
     LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
     lpcAttackRowImpactFraction,
@@ -87,9 +86,8 @@ const isAttack = (key: string) => key === "attacking1" || key === "attacking2"
  * Texture page the legacy visual loads. An SVG is rasterized at its 576x1280 size; an LPC PNG is
  * loaded whole (its real size, empty rows included), so the caller passes its measured size, and the
  * attack rows its class plays when they are not the default ones (a row played by both attacks counts once).
- * With a legacy attack sheet of its own (`attackSheet`) the class plays that sheet instead of the
- * page's attack rows, so the page's played frames leave its attacks out (the sheet is a texture of
- * its own, measured apart).
+ * With a legacy attack sheet the class plays that sheet instead of the page's attack rows, so the
+ * page's played frames leave its attacks out (the sheet is a texture of its own, measured apart).
  */
 export function legacyPage(layout: LegacyLayout, measured?: { width: number; height: number }, attacks?: LpcAttackRows, attackSheet?: LegacyAttackSheet): LegacyPage {
     const played = (animations: readonly { key: string; usedFramesPerRow: number }[]) =>
@@ -106,13 +104,15 @@ export function legacyPage(layout: LegacyLayout, measured?: { width: number; hei
         throw new Error(`LPC sheet must be ${LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW} frames wide, got ${measured.width}px`)
     }
     const loops = lpcSpritesheetAnimation("idle").usedFramesPerRow + lpcSpritesheetAnimation("walking").usedFramesPerRow
-    const attackRows = attacks
-        ? [...new Map(Object.values(attacks).map((row) => [row.startingFrame, row.usedFramesPerRow])).values()]
-        : [lpcSpritesheetAnimation("attacking1").usedFramesPerRow, lpcSpritesheetAnimation("attacking2").usedFramesPerRow]
+    const attackRows = attackSheet
+        ? []
+        : attacks
+          ? [...new Map(Object.values(attacks).map((row) => [row.startingFrame, row.usedFramesPerRow])).values()]
+          : [lpcSpritesheetAnimation("attacking1").usedFramesPerRow, lpcSpritesheetAnimation("attacking2").usedFramesPerRow]
     return {
         width: measured.width,
         height: measured.height,
-        playedFrames: attackSheet ? played(LPC_SPRITESHEET_ANIMATIONS) : (loops + attackRows.reduce((sum, frames) => sum + frames, 0)) * 4,
+        playedFrames: (loops + attackRows.reduce((sum, frames) => sum + frames, 0)) * 4,
     }
 }
 
