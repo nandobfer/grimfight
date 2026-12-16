@@ -24,11 +24,13 @@
   <g id="s-shadow"><use href="#mo-shadow" /></g>
 
   <g id="f-slash"><use href="#mo-slash-arc" transform="translate(32 45)" /></g>
-  <g id="b-slash"><use href="#mo-slash-arc" transform="translate(32 17) scale(1 -1)" /></g>
+  <!-- Back view: the effects are drawn behind the body, so the arc sits above the hood and reaches past its
+       sides, and the stab streak runs up beside the dagger shoulder, clear of the silhouette. -->
+  <g id="b-slash"><use href="#mo-slash-arc" transform="translate(32 9) scale(1.2 -1.1)" /></g>
   <g id="s-slash"><use href="#mo-slash-arc" transform="translate(20 35) rotate(90) scale(0.9)" /></g>
 
   <g id="f-thrust"><use href="#mo-thrust-burst" transform="translate(32 45) rotate(90) scale(0.8)" /></g>
-  <g id="b-thrust"><use href="#mo-thrust-burst" transform="translate(32 17) rotate(-90) scale(0.8)" /></g>
+  <g id="b-thrust"><use href="#mo-thrust-burst" transform="translate(17 15) rotate(-95) scale(1.1 1.6)" /></g>
   <g id="s-thrust"><use href="#mo-thrust-burst" transform="translate(20 35) rotate(180)" /></g>
 
   <g id="f-shade"><use href="#mo-shade-ring" /></g>

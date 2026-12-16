@@ -763,6 +763,11 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.facing = facingFromAngle(Phaser.Math.Angle.Between(this.x, this.y, this.target.x, this.target.y))
     }
 
+    /** Turns the animation playing now toward `facing`, on the same frame (see `CreatureAnimator`). */
+    faceCurrentDirection() {
+        this.animator.faceCurrentDirection()
+    }
+
     getOppositeDirection(): Direction {
         return oppositeDirection(this.facing)
     }
@@ -1066,7 +1071,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     updateDepth() {
         const currentRow = this.scene.grid.worldToCell(this.x, this.y)?.row
-        if (currentRow && this.active) {
+        // Row 0 is a real row: only a position off the grid keeps the last depth.
+        if (currentRow !== undefined && this.active) {
             this.setDepth(currentRow)
         }
     }

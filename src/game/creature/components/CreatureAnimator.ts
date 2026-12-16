@@ -20,8 +20,20 @@ export function extractLpcLoopAnimations(owner: Creature): void {
  * impact frame configured per attack animation. Overridable choices (texture name, attack
  * variant, attack speed) are always read from the creature.
  */
+/** The one-shot play in progress: what `faceCurrentDirection` needs to carry it to another direction. */
+interface OneShotPlay {
+    key: string
+    executeOnFrame: number
+    callback: Function
+    onCleanup?: Function
+    frameRate: number
+    /** Removes the play's listeners without running its cleanup. */
+    detach: () => void
+}
+
 export class CreatureAnimator {
     private readonly impactFrames = new Map<string, number>()
+    private oneShot?: OneShotPlay
 
     constructor(private readonly owner: Creature) {}
 
@@ -98,6 +110,11 @@ export class CreatureAnimator {
             return
         }
 
+        this.startOneShot(key, executeOnFrame, callback, onCleanup, { key, frameRate: anim.frames.length * owner.getAttackingSpeed(), repeat: 0 }, !override)
+    }
+
+    private startOneShot(key: string, executeOnFrame: number, callback: Function, onCleanup: Function | undefined, config: Phaser.Types.Animations.PlayAnimationConfig & { frameRate: number }, ignoreIfPlaying: boolean) {
+        const owner = this.owner
         const onUpdate = (animation: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) => {
             if (animation.key !== key) return
 
@@ -106,19 +123,53 @@ export class CreatureAnimator {
             }
         }
 
-        const cleanup = () => {
+        const detach = () => {
             owner.off("animationupdate", onUpdate)
             owner.off("animationcomplete", cleanup)
             owner.off("animationstop", cleanup)
+            if (this.oneShot === play) this.oneShot = undefined
+        }
+        const cleanup = () => {
+            detach()
             onCleanup?.()
         }
+        const play: OneShotPlay = { key, executeOnFrame, callback, onCleanup, frameRate: config.frameRate, detach }
 
         owner.on("animationupdate", onUpdate)
 
-        owner.play({ key: key, frameRate: anim.frames.length * owner.getAttackingSpeed(), repeat: 0 }, !override)
+        owner.play(config, ignoreIfPlaying)
 
         owner.once("animationcomplete", cleanup)
         owner.once("animationstop", cleanup)
+        this.oneShot = play
+    }
+
+    /**
+     * Turns the animation playing now toward the creature's current facing, on the same frame (for
+     * an instant change of facing such as a teleport). A one-shot play keeps its speed, its pending
+     * impact (fired at most once) and its cleanup; nothing is cut short or played again.
+     */
+    faceCurrentDirection() {
+        const owner = this.owner
+        const current = owner.anims?.currentAnim
+        const frame = owner.anims?.currentFrame
+        if (!current || !frame || !owner.anims.isPlaying) return
+
+        const prefix = `${owner.getAnimationTextureName()}-`
+        const separator = current.key.lastIndexOf("-")
+        if (!current.key.startsWith(prefix) || separator <= prefix.length) return
+        const key = this.keyFor(current.key.slice(prefix.length, separator))
+        const turned = this.get(key)
+        if (key === current.key || !turned) return
+
+        const startFrame = Math.min(frame.index, turned.frames.length) - 1
+        const play = this.oneShot
+        if (play?.key === current.key) {
+            play.detach()
+            this.startOneShot(key, play.executeOnFrame, play.callback, play.onCleanup, { key, frameRate: play.frameRate, repeat: 0, startFrame }, false)
+            return
+        }
+        owner.play({ key, startFrame })
     }
 
     setImpactFrame(animation: string, frame: number) {

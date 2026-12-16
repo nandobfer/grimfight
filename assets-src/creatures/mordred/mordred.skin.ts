@@ -13,6 +13,7 @@
  */
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, DEFAULT_WALK_STYLE, idlePose, layerPoses, loopPulse, plantFeet, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
+import { apply, solveSkeleton } from "../../../scripts/creature-rig/skeleton.ts"
 import type { BonePoseMap, ClipDef, PartDef, Pose, PoseLibrary, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
 
 /** Base humanoid build (slim, like Dranho's); the dagger is held in the near (`L`) hand. */
@@ -277,8 +278,23 @@ const poses: Record<string, Pose> = {
     },
 }
 
+/**
+ * A lowered pelvis takes the legs down with it: in each view the legs rise by however far the lower
+ * foot dropped below its rest height, so a crouch bends the body without pushing the soles below the
+ * ground line. A wide stance that already lifts the feet (side lunges) is left as it is.
+ */
+function keepSolesOnGround(pose: Pose): Pose {
+    const views: Partial<Record<RigView, BonePoseMap>> = {}
+    for (const view of ["front", "back", "side"] as const) {
+        const world = solveSkeleton(MORDRED_RIG, pose, view)
+        const drop = Math.max(...(["footL", "footR"] as const).map((foot) => apply(world.get(foot)!, { x: 0, y: 0 }).y - MORDRED_RIG.joints[view][foot].y))
+        if (drop > 0) views[view] = { thighL: { y: -drop }, thighR: { y: -drop } }
+    }
+    return layerPoses(pose, { views })
+}
+
 // Strikes shift the weight with wide stances: the soles stay flat on the ground.
-for (const name of Object.keys(poses)) if (name.startsWith("atk")) poses[name] = plantFeet(poses[name])
+for (const name of Object.keys(poses)) if (name.startsWith("atk")) poses[name] = plantFeet(keepSolesOnGround(poses[name]))
 for (let index = 0; index < WALK_FRAMES; index++) poses[`walk_${index}`] = walk(index)
 for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = gather(index)
 

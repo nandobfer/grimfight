@@ -41,9 +41,57 @@ import { permissive } from "../support/phaserRuntimeStub"
 void Game
 
 const CELL = 64
-const rowOf = (y: number) => Math.floor(y / CELL) + 1
+/** Board rows start at 0, as in the game's grid; above the board there is no row. */
+const rowOf = (y: number) => Math.floor(y / CELL)
 const migration = RIG_ATLAS_MIGRATIONS.find((entry) => entry.name === "mordred")!
 const atlas = JSON.parse(readFileSync(join(process.cwd(), "public/assets", rigAtlasPaths(migration).atlasPath), "utf8")) as JsonAtlasData
+
+/**
+ * The sprite's animation state, as Phaser keeps it: `play` replaces the animation (stopping the one
+ * before, like Phaser does) and frames advance through `animationupdate`.
+ */
+function observeAnimation(creature: Creature) {
+    const sprite = {
+        key: "",
+        frame: 0,
+        playing: false,
+        plays: [] as Phaser.Types.Animations.PlayAnimationConfig[],
+        advanceTo(index: number) {
+            for (let next = sprite.frame + 1; next <= index; next++) {
+                sprite.frame = next
+                creature.emit("animationupdate", { key: sprite.key }, { index: next })
+            }
+        },
+    }
+    Object.assign(creature, {
+        anims: {
+            get: () => null,
+            get currentAnim() {
+                return sprite.key ? { key: sprite.key } : null
+            },
+            get currentFrame() {
+                return sprite.frame ? { index: sprite.frame } : null
+            },
+            get isPlaying() {
+                return sprite.playing
+            },
+        },
+        play: (config: string | Phaser.Types.Animations.PlayAnimationConfig, ignoreIfPlaying = false) => {
+            const play = typeof config === "string" ? { key: config } : config
+            if (ignoreIfPlaying && sprite.playing && sprite.key === play.key) return creature
+            if (sprite.playing) {
+                sprite.playing = false
+                creature.emit("animationstop")
+            }
+            sprite.plays.push(play)
+            sprite.key = play.key!
+            sprite.frame = (play.startFrame ?? 0) + 1
+            sprite.playing = true
+            return creature
+        },
+    })
+    return sprite
+}
 
 class Dummy extends Monster {
     constructor(scene: Game) {
@@ -57,7 +105,7 @@ function arena() {
     const bursts: { x: number; y: number }[] = []
     const { scene, anims } = createCreatureScene({
         state: "fighting",
-        grid: permissive({ worldToCell: (_x: number, y: number) => ({ row: rowOf(y), col: 1 }), getBandForRow: () => null, updateCharacterCount() {} }),
+        grid: permissive({ worldToCell: (_x: number, y: number) => (y < 0 ? null : { row: rowOf(y), col: 1 }), getBandForRow: () => null, updateCharacterCount() {} }),
         add: permissive({
             particles: (x: number, y: number) => {
                 bursts.push({ x, y })
@@ -141,6 +189,76 @@ describe("Mordred on his rig atlas (GRI-47)", () => {
         expect(mordred.facing).toBe(facingFromAngle(Math.atan2(far.y - mordred.y, far.x - mordred.x)))
         expect(mordred.depth).toBe(rowOf(mordred.y))
         expect(mordred.casting).toBe(false)
+    })
+
+    it("Shadow Step onto the first board row draws him on row 0 at once, not on the row he left", () => {
+        const { mordred, addEnemy } = arena()
+        mordred.teleportTo(2 * CELL, 4 * CELL + CELL / 2)
+        addEnemy(3 * CELL, 4 * CELL + CELL / 2)
+        // Facing down: Mordred lands above it, still on the first row.
+        const far = addEnemy(2 * CELL, CELL - 4)
+        far.facing = "down"
+        expect(mordred.depth).toBe(rowOf(mordred.y))
+
+        mordred.castAbility()
+
+        expect(mordred.target).toBe(far)
+        expect(rowOf(mordred.y)).toBe(0)
+        expect(mordred.depth).toBe(0)
+    })
+
+    it("Shadow Step turns the walk he was playing toward the target before the damage lands, on the same frame", () => {
+        const { mordred, addEnemy } = arena()
+        const sprite = observeAnimation(mordred)
+        addEnemy(3 * CELL, 2 * CELL)
+        const far = addEnemy(2 * CELL, 6 * CELL)
+        far.facing = "up"
+        mordred.facing = "right"
+        mordred.play(creatureAnimationKey("mordred", "walking", "right"), true)
+        sprite.frame = 3
+        const shownAtDamage: string[] = []
+        const takeDamage = far.takeDamage.bind(far)
+        far.takeDamage = (...args: Parameters<typeof far.takeDamage>) => {
+            shownAtDamage.push(`${sprite.key}#${sprite.frame}`)
+            return takeDamage(...args)
+        }
+
+        mordred.castAbility()
+
+        expect(mordred.facing).not.toBe("right")
+        expect(shownAtDamage).toEqual([`${creatureAnimationKey("mordred", "walking", mordred.facing)}#3`])
+    })
+
+    it("Shadow Step during a strike turns the strike toward the target, keeping its frame, its single impact and its end", () => {
+        const { mordred, addEnemy } = arena()
+        const sprite = observeAnimation(mordred)
+        addEnemy(3 * CELL, 2 * CELL)
+        const far = addEnemy(2 * CELL, 6 * CELL)
+        far.facing = "up"
+        mordred.facing = "right"
+        const before = creatureAnimationKey("mordred", "attacking1", "right")
+        const frames = atlas.animations!["attacking1_right"]!.length
+        const impact = mordred.getAttackAnimationImpactFrame("attacking1")
+        expect(impact).toBeGreaterThan(2)
+        const hits: number[] = []
+        let ended = 0
+        mordred.onAnimationFrame(before, impact, () => hits.push(sprite.frame), () => (ended += 1))
+        sprite.advanceTo(2)
+
+        mordred.castAbility()
+
+        const turned = creatureAnimationKey("mordred", "attacking1", mordred.facing)
+        expect(turned).not.toBe(before)
+        expect(sprite.key).toBe(turned)
+        expect(sprite.frame).toBe(2)
+        expect(ended).toBe(0)
+        expect(sprite.plays.at(-1)).toMatchObject({ key: turned, repeat: 0, frameRate: sprite.plays[0].frameRate })
+
+        sprite.advanceTo(frames)
+        mordred.emit("animationupdate", { key: before }, { index: impact })
+        mordred.emit("animationcomplete")
+        expect(hits).toEqual([impact])
+        expect(ended).toBe(1)
     })
 
     it("repeated Mordreds share one texture and one set of animations", () => {

@@ -90,16 +90,16 @@
       },
       "after": {
         "visual": "spritesheets/characters/mordred-rig.png",
-        "page": "735x259x4",
-        "rgbaBytes": 761460,
-        "rgbaKiB": 743.6,
-        "fileBytes": 238998,
-        "pngBytes": 191350,
+        "page": "418x469x4",
+        "rgbaBytes": 784168,
+        "rgbaKiB": 765.8,
+        "fileBytes": 253573,
+        "pngBytes": 205910,
         "playedFrames": 136,
         "namedFrames": 116,
         "uniqueFrames": 108
       },
-      "rgbaRatio": 0.066
+      "rgbaRatio": 0.068
     }
   ]
 }

@@ -47,7 +47,7 @@ import { Edno } from "./classes/Edno"
 import type { CreatureVisualDefinition } from "./visual/CreatureVisualDefinition"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./visual/SpritesheetCreatureVisualDefinition"
-import { migratedCreatureVisual } from "./visual/migratedCreatureVisual"
+import { migratedCreatureVisual, migratedCreatureVisualIfListed } from "./visual/migratedCreatureVisual"
 
 // Create a character registry
 export class CharacterRegistry {
@@ -113,7 +113,8 @@ export class CharacterRegistry {
 }
 
 // Rig atlas (GRI-47), replacing the LPC sheet: atlas or legacy visual per `RIG_ATLAS_MIGRATIONS` and the debug menu choice.
-CharacterRegistry.register("mordred", Rogue, migratedCreatureVisual("mordred"))
+// Without its RIG_ATLAS_MIGRATIONS entry, Mordred falls back to the default LPC character sheet.
+CharacterRegistry.register("mordred", Rogue, migratedCreatureVisualIfListed("mordred"))
 CharacterRegistry.register("maximus", Knight)
 CharacterRegistry.register("laherce", Archer)
 CharacterRegistry.register("megumin", Mage)
