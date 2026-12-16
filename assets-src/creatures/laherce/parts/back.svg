@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limb art; the green ponytail falls down the back. -->
+  <g id="b-boot-l"><use href="#la-boot" /></g>
+  <g id="b-boot-r"><use href="#la-boot" transform="translate(8 0)" /></g>
+  <g id="b-shin-l"><use href="#la-f-shin" /></g>
+  <g id="b-shin-r"><use href="#la-f-shin" transform="translate(8 0)" /></g>
+  <g id="b-thigh-l"><use href="#la-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#la-f-thigh" transform="translate(8 0)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M24.4 41.2 L39.6 41.2 L40 45.2 L24 45.2 Z" fill="url(#la-pants)" />
+    <rect x="24" y="39.2" width="16" height="2.6" rx="0.8" fill="#5a3a1e" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M25 29.6 Q32 27.8 39 29.6 L39.8 40.4 L24.2 40.4 Z" fill="url(#la-vest-back)" />
+    <use href="#la-camo" transform="translate(26.6 33.4)" />
+    <use href="#la-camo" transform="translate(37 35.4) scale(-0.8 0.8)" />
+  </g>
+  <g id="b-quiver"><use href="#la-quiver" transform="translate(36 35) rotate(28)" /></g>
+
+  <g id="b-upperarm-l"><use href="#la-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#la-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#la-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#la-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#la-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#la-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-bow"><use href="#la-f-bow-shape" transform="translate(20.5 41.5)" /></g>
+  <!-- Arrow aimed away: the red fletching shows over the grip. -->
+  <g id="b-arrow">
+    <path d="M20.5 41.5 L18.4 39.6 L18.8 39.2 L20.5 40.6 L22.2 39.2 L22.6 39.6 Z" fill="#cc4a3e" />
+    <path d="M20.5 41.5 L18.4 43.4 L18.8 43.8 L20.5 42.4 L22.2 43.8 L22.6 43.4 Z" fill="#cc4a3e" />
+    <circle cx="20.5" cy="41.5" r="0.6" fill="#6b4220" />
+  </g>
+
+  <g id="b-hair">
+    <ellipse cx="32" cy="20.8" rx="6.6" ry="7.2" fill="url(#la-hair)" />
+    <path d="M28.6 15 Q27 6.6 32.6 4.8 Q38.4 5.6 36.6 14.4 Q35 11.8 32.6 12.6 Q30.4 11.8 28.6 15 Z" fill="url(#la-hair)" />
+    <path d="M29.8 13.4 Q32 12.4 34.2 13.4 Q36.4 24 34.4 34.2 Q32 36.4 29.6 34.2 Q27.6 24 29.8 13.4 Z" fill="url(#la-hair-dark)" stroke="#06401a" stroke-width="0.4" />
+    <path d="M31 16 Q31.6 24 31 32" fill="none" stroke="#5ad04a" stroke-width="0.5" opacity="0.7" />
+    <path d="M25.8 21 L22.4 18.2 L26.2 23.6 Z" fill="url(#la-skin)" />
+    <path d="M38.2 21 L41.6 18.2 L37.8 23.6 Z" fill="url(#la-skin)" />
+  </g>
+</svg>

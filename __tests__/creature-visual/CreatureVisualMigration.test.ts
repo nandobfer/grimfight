@@ -80,6 +80,7 @@ describe("creature visual migration list", () => {
         ["jadis", "characters/jadis-rig", "characters/jadis.png"],
         ["zombie", "monsters/zombie-rig", "monsters/zombie.png"],
         ["skeleton", "monsters/skeleton-rig", "monsters/skeleton.png"],
+        ["laherce", "characters/laherce-rig", "characters/laherce.png"],
         ["maximus", "characters/maximus-rig", "characters/maximus.png"],
         ["dracula", "characters/dracula-rig", "characters/dracula.png"],
         ["zairon", "characters/zairon-rig", "characters/zairon.png"],
@@ -188,6 +189,11 @@ describe("creature visual migration list", () => {
 
 describe("character portrait choice", () => {
     const none = new Set<string>()
+
+    it("uses the Laherce portrait of the selected visual", () => {
+        expect(characterPortraitPath("laherce", none)).toBe("portraits/laherce-rig.webp")
+        expect(characterPortraitPath("laherce", new Set(["laherce"]))).toBe("portraits/laherce.webp")
+    })
 
     it("shows the rig portrait while a migrated character plays its atlas", () => {
         expect(characterPortraitPath("dranho", none)).toBe("portraits/dranho-rig.webp")

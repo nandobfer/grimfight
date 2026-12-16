@@ -293,6 +293,31 @@
       "rgbaRatio": 0.097
     },
     {
+      "creature": "laherce",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/laherce.png",
+        "layout": "lpc",
+        "page": "832x3968x4",
+        "rgbaBytes": 13205504,
+        "rgbaKiB": 12896,
+        "fileBytes": 351158,
+        "frames": 96
+      },
+      "after": {
+        "visual": "spritesheets/characters/laherce-rig.png",
+        "page": "1373x176x4",
+        "rgbaBytes": 966592,
+        "rgbaKiB": 943.9,
+        "fileBytes": 283078,
+        "pngBytes": 228346,
+        "playedFrames": 184,
+        "namedFrames": 132,
+        "uniqueFrames": 124
+      },
+      "rgbaRatio": 0.073
+    },
+    {
       "creature": "megumin",
       "kind": "character",
       "before": {

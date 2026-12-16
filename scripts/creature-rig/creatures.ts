@@ -13,6 +13,7 @@ import { LALATINA_POSES, LALATINA_RIG, LALATINA_SKIN } from "../../assets-src/cr
 import { MAXIMUS_POSES, MAXIMUS_RIG, MAXIMUS_SKIN } from "../../assets-src/creatures/maximus/maximus.skin.ts"
 import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
 import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin.ts"
+import { LAHERCE_POSES, LAHERCE_RIG, LAHERCE_SKIN } from "../../assets-src/creatures/laherce/laherce.skin.ts"
 import { ZAIRON_POSES, ZAIRON_RIG, ZAIRON_SKIN } from "../../assets-src/creatures/zairon/zairon.skin.ts"
 import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
@@ -77,10 +78,12 @@ function migrationPaths(name: string, kind: CreatureRigKind, layout: LegacyLayou
 /**
  * Paths of a character atlas: `characters/<name>.{png,json}` next to a legacy `<name>.svg`, or
  * `characters/<name>-rig.{png,json}` next to a legacy LPC `<name>.png` (never overwritten).
+ * `attacks` names the LPC rows the class plays as its attacks when they are not the default ones
+ * (Laherce shoots on the bow row).
  */
-function characterPaths(name: string, layout: LegacyLayout = "svg"): EntryPaths {
+function characterPaths(name: string, layout: LegacyLayout = "svg", options: { attacks?: LpcAttackRows } = {}): EntryPaths {
     return {
-        ...migrationPaths(name, "character", layout),
+        ...migrationPaths(name, "character", layout, options.attacks),
         // Same path the game resolves; the legacy `portraits/<name>.webp` stays for the reversal.
         portraitPath: rigPortraitPath(name),
     }
@@ -269,6 +272,18 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("dracula", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },    {
+        name: "laherce",
+        kind: "character",
+        rig: LAHERCE_RIG,
+        skin: LAHERCE_SKIN,
+        poses: LAHERCE_POSES,
+        skinDir: "assets-src/creatures/laherce",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Archer shoots both attacks from the LPC bow row: the atlas keeps that impact.
+        ...characterPaths("laherce", "lpc", { attacks: LPC_SHOOT_ATTACK_ROWS }),
         initialFrame: INITIAL_FRAME,
     },
     {
