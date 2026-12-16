@@ -24,6 +24,7 @@ import { Fireball } from "../../src/game/objects/Projectile/Fireball"
 import { createCombatArena } from "../support/combatArena"
 import { committedAtlasJson } from "../support/creatureWorld"
 import type { FakeAnimationManager } from "../support/fakeAnimationManager"
+import type * as Migration from "../../src/game/creature/visual/CreatureVisualMigration"
 
 const registered = CreatureVisualRegistry.get("megumin")!
 
@@ -34,10 +35,9 @@ afterEach(() => {
 
 describe("Megumin's rig and legacy combat visuals", () => {
     it.each([
-        { legacy: false, variant: 1, action: "attacking1" },
-        { legacy: false, variant: 2, action: "attacking2" },
-        { legacy: true, variant: 1, action: "attacking" },
-    ])("releases one Fireball at the impact of $action", ({ legacy, variant, action }) => {
+        { legacy: false, actions: ["attacking1", "attacking2", "attacking1"] },
+        { legacy: true, actions: ["attacking", "attacking"] },
+    ])("plays $actions, one Fireball at each impact, without drawing gameplay random numbers", ({ legacy, actions }) => {
         CreatureVisualRegistry.register("megumin", migratedCreatureVisual("megumin", new Set(legacy ? ["megumin"] : [])))
         const arena = createCombatArena()
         const { scene } = arena
@@ -51,21 +51,26 @@ describe("Megumin's rig and legacy combat visuals", () => {
 
         const target = arena.addEnemy(MonsterRegistry.create("skeleton", scene), 64, 0)
         mage.target = target
-        vi.spyOn(Phaser.Math.RND, "weightedPick").mockReturnValue(variant)
-        const impact = legacy
-            ? LPC_SPELLCASTER_ATTACK.impactFrame
-            : getJsonAtlasImpactFrames(committedAtlasJson("megumin-atlas-data") as JsonAtlasData).get(action)!
-        mage.startAttack()
-        const key = arena.lastPlay(mage)!
-        expect(key).toBe(`megumin-${action}-${mage.facing}`)
-        const frames = anims.get(key).frames
+        // Phaser.Math.RND also rolls the victory loot: the visual choice must not advance it.
+        const random = [vi.spyOn(Phaser.Math.RND, "pick"), vi.spyOn(Phaser.Math.RND, "weightedPick")]
+        const impacts = legacy ? undefined : getJsonAtlasImpactFrames(committedAtlasJson("megumin-atlas-data") as JsonAtlasData)
         const fireballs = () => new Set(arena.overlaps.map(({ projectile }) => projectile).filter((projectile) => projectile instanceof Fireball))
 
-        for (let index = 1; index <= frames.length; index++) {
-            mage.emit("animationupdate", { key }, { index })
-            expect(fireballs().size).toBe(index < impact ? 0 : 1)
-        }
-        mage.emit("animationcomplete", { key })
+        actions.forEach((action, attack) => {
+            const impact = impacts ? impacts.get(action)! : LPC_SPELLCASTER_ATTACK.impactFrame
+            expect(impact).toBeGreaterThan(1)
+            mage.attacking = false
+            mage.startAttack()
+            const key = arena.lastPlay(mage)!
+            expect(key).toBe(`megumin-${action}-${mage.facing}`)
+            const frames = anims.get(key).frames
+            for (let index = 1; index <= frames.length; index++) {
+                mage.emit("animationupdate", { key }, { index })
+                expect(fireballs().size).toBe(attack + (index < impact ? 0 : 1))
+            }
+            mage.emit("animationcomplete", { key })
+        })
+        for (const spy of random) expect(spy).not.toHaveBeenCalled()
         expect(warn.mock.calls.flat().join(" ")).not.toContain("Missing creature animation")
 
         const damage = vi.spyOn(target, "takeDamage")
@@ -73,6 +78,30 @@ describe("Megumin's rig and legacy combat visuals", () => {
         expect(damage).toHaveBeenCalledWith(expect.any(Number), mage, "fire", expect.any(Boolean), true, mage.abilityName)
         const explosion = arena.overlaps.find(({ projectile }) => projectile instanceof Explosion)?.projectile
         expect(explosion).toMatchObject({ x: target.x, y: target.y, target })
+    })
+
+    it("falls back to the default LPC sheet once removed from RIG_ATLAS_MIGRATIONS, and every character still registers", async () => {
+        const names = CharacterRegistry.getAllRegistered()
+        vi.resetModules()
+        vi.doMock("../../src/game/creature/visual/CreatureVisualMigration", async (original) => {
+            const module = (await original()) as typeof Migration
+            const migrations = module.RIG_ATLAS_MIGRATIONS.filter(({ name }) => name !== "megumin")
+            return { ...module, RIG_ATLAS_MIGRATIONS: migrations, rigAtlasMigration: (name: string) => migrations.find((entry) => entry.name === name) }
+        })
+        try {
+            const { CharacterRegistry: delisted } = await import("../../src/game/creature/CharacterRegistry")
+            const { CreatureVisualRegistry: visuals } = await import("../../src/game/creature/visual/CreatureVisualRegistry")
+            const sheets = await import("../../src/game/creature/visual/SpritesheetCreatureVisualDefinition")
+            const atlases = await import("../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition")
+            expect(delisted.getAllRegistered()).toEqual(names)
+            const megumin = visuals.get("megumin")
+            expect(megumin).toBeInstanceOf(sheets.SpritesheetCreatureVisualDefinition)
+            expect(megumin).not.toBeInstanceOf(sheets.SvgSpritesheetCreatureVisualDefinition)
+            expect(visuals.get("dranho")).toBeInstanceOf(atlases.JsonAtlasCreatureVisualDefinition)
+        } finally {
+            vi.doUnmock("../../src/game/creature/visual/CreatureVisualMigration")
+            vi.resetModules()
+        }
     })
 
     it.each([undefined, { animations: { attacking1_down: ["missing-frame"] }, frames: {} }])(

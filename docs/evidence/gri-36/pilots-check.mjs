@@ -5,8 +5,8 @@
 // Runs against the Vite dev server of this branch. It imports the game registries from the dev
 // server (/src/...) to build fixed rosters, so it only runs on a checkout that has GRI-36.
 //
-// 1. Preview: /preview/creature-<pilot> (legacy | atlas) and /preview/creature-pilotos (the three
-//    atlases side by side). Captures 1x, 2x and 4x, steps paused animations frame by frame, realigns
+// 1. Preview: /preview/creature-<pilot> (legacy | atlas) and /preview/creature-pilotos (every rig
+//    atlas of the manifest side by side, each with five actions in four directions). Captures 1x, 2x and 4x, steps paused animations frame by frame, realigns
 //    on frame 1 and on the impact, and checks that every compared animation has all its frames.
 // 2. Load: loads each pilot's legacy visual and atlas N times in a probe scene of the running game
 //    (cache-busting URLs) and records the time from load start to texture ready, plus the RGBA page.
@@ -184,9 +184,30 @@ async function previewChecks() {
         await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-impact.png`), timeout: 120000 })
         shots.push(`preview-${view}-impact.png`)
 
-        const expectedAtlas = view === "pilotos" ? 60 : 20
-        const expectedLegacy = view === "pilotos" ? 0 : view === "zombie" ? 16 : 20
-        if (atlas.length !== expectedAtlas || legacy.length !== expectedLegacy) problems.push(`preview ${view}: expected ${expectedLegacy} legacy + ${expectedAtlas} atlas animations, got ${legacy.length} + ${atlas.length}`)
+        if (view === "pilotos") {
+            // The collective route lists every rig atlas of the manifest (more than these pilots as
+            // creatures migrate): each one must show the five actions in the four directions.
+            const byCreature = new Map()
+            for (const sprite of atlas) {
+                const match = /^preview-compare-atlas-(.+)-(idle|walking|attacking1|attacking2|casting)-(up|left|down|right)$/.exec(sprite.key ?? "")
+                if (!match || sprite.texture !== `preview-compare-atlas-${match[1]}`) {
+                    problems.push(`preview pilotos: unexpected atlas animation ${sprite.key} on ${sprite.texture}`)
+                    continue
+                }
+                const cells = byCreature.get(match[1]) ?? new Set()
+                cells.add(`${match[2]}-${match[3]}`)
+                byCreature.set(match[1], cells)
+            }
+            for (const pilot of PILOTS) if (!byCreature.has(pilot.name)) problems.push(`preview pilotos: ${pilot.name} is missing`)
+            for (const [creature, cells] of byCreature) {
+                if (cells.size !== 20) problems.push(`preview pilotos: ${creature} shows ${cells.size} of 20 action/direction cells`)
+            }
+            if (atlas.length !== byCreature.size * 20 || legacy.length !== 0) problems.push(`preview pilotos: expected 0 legacy + ${byCreature.size * 20} atlas animations, got ${legacy.length} + ${atlas.length}`)
+            result.pilotosCreatures = [...byCreature.keys()].sort()
+        } else {
+            const expectedLegacy = view === "zombie" ? 16 : 20
+            if (atlas.length !== 20 || legacy.length !== expectedLegacy) problems.push(`preview ${view}: expected ${expectedLegacy} legacy + 20 atlas animations, got ${legacy.length} + ${atlas.length}`)
+        }
         result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}` }
     }
     await page.close()

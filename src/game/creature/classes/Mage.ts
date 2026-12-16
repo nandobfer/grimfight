@@ -17,6 +17,9 @@ export class Mage extends Character {
         abilityName: "Explosion",
     }
 
+    /** Atlas attack played next: the two clips alternate, so no gameplay random number is drawn. */
+    private nextAttackVariant: 1 | 2 = 1
+
     constructor(scene: Game, id: string) {
         super(scene, "megumin", id)
     }
@@ -30,11 +33,14 @@ export class Mage extends Character {
     /**
      * The legacy LPC sheet has one spellcast attack (`attacking`); the rig atlas has the two standard
      * attacks. Only one of the two visuals is registered per page load, so the animation that exists
-     * decides which contract plays.
+     * decides which contract plays. The atlas attacks alternate per instance instead of drawing from
+     * the shared `Phaser.Math.RND` (which also rolls loot), so the visual choice never shifts it.
      */
     override getAttackingAnimation(): string {
         if (this.scene.anims.exists(creatureAnimationKey(this.getAnimationTextureName(), "attacking", this.facing))) return "attacking"
-        return super.getAttackingAnimation()
+        const variant = this.nextAttackVariant
+        this.nextAttackVariant = variant === 1 ? 2 : 1
+        return `attacking${variant}`
     }
 
     /** Legacy LPC visual only: the atlas brings its own attacks and impact frames. */

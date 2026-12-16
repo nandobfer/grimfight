@@ -5,32 +5,6 @@
     "legacyImpact": 6,
     "atlasImpact": 11
   },
-  "loading": {
-    "legacy": {
-      "samples": [
-        151.8,
-        110.4,
-        92.9,
-        78.3,
-        90.5,
-        110.7,
-        35.1
-      ],
-      "median": 92.9
-    },
-    "atlas": {
-      "samples": [
-        27.7,
-        25.8,
-        101.5,
-        105.4,
-        21.2,
-        86.9,
-        88
-      ],
-      "median": 86.9
-    }
-  },
   "history": {
     "displayedSize": 48,
     "legacy": "assets/portraits/megumin.webp",
