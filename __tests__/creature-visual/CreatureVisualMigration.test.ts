@@ -5,6 +5,8 @@ import {
     characterPortraitPath,
     creatureVisualChoice,
     legacyPortraitPath,
+    legacyVisualPath,
+    rigAtlasPaths,
     rigPortraitPath,
     loadLegacyCreatureVisuals,
     saveLegacyCreatureVisuals,
@@ -20,6 +22,7 @@ import { RoundFlow, type RoundFlowHost, type RoundState } from "../../src/game/s
 import { BattleTimer, defaultBattleTimerOptions } from "../../src/game/systems/BattleTimer"
 import { GAME_RECORDS_KEY, RUN_STORAGE_KEYS } from "../../src/game/tools/RunStorage"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
+import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
@@ -109,8 +112,48 @@ describe("creature visual migration list", () => {
         expect(storage.values.has(LEGACY_CREATURE_VISUALS_STORAGE_KEY)).toBe(false)
     })
 
+    it("lists Dracula as the first character migrated from an LPC sheet (GRI-62)", () => {
+        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "dracula")).toEqual({ name: "dracula", kind: "character", legacy: "lpc" })
+    })
+
     it("uses its own key, never one of the run keys", () => {
         expect([...RUN_STORAGE_KEYS, GAME_RECORDS_KEY]).not.toContain(LEGACY_CREATURE_VISUALS_STORAGE_KEY)
+    })
+})
+
+describe("rig atlas paths (GRI-62)", () => {
+    it("never writes an atlas over the legacy sheet it replaced, for SVG characters, LPC characters and LPC monsters", () => {
+        const cases = [
+            ["dranho", "character", "svg"],
+            ["dracula", "character", "lpc"],
+            ["zombie", "monster", "lpc"],
+        ] as const
+        const written = new Set<string>()
+        for (const [name, kind, legacy] of cases) {
+            const paths = rigAtlasPaths(name, kind, legacy)
+            const legacyPath = legacyVisualPath(name, kind, legacy)
+            expect(paths.texturePath, name).not.toBe(legacyPath)
+            expect(paths.atlasPath, name).not.toBe(legacyPath)
+            expect(paths.texturePath.replace(/\.png$/, ".json"), name).toBe(paths.atlasPath)
+            written.add(paths.texturePath)
+        }
+        expect(written.size).toBe(cases.length)
+        // An LPC character keeps its legacy PNG next to the `-rig` atlas, like the monsters.
+        expect(rigAtlasPaths("dracula", "character", "lpc").texturePath).toBe("spritesheets/characters/dracula-rig.png")
+        expect(legacyVisualPath("dracula", "character", "lpc")).toBe("spritesheets/characters/dracula.png")
+    })
+
+    it("the exporter writes every atlas where the game factory loads it, and names the legacy sheet the reversal plays", () => {
+        for (const entry of CREATURE_RIGS) {
+            const migration = RIG_ATLAS_MIGRATIONS.find((candidate) => candidate.name === entry.name)!
+            expect(rigAtlasPaths(entry.name, migration.kind, migration.legacy), entry.name).toEqual({ texturePath: entry.texturePath, atlasPath: entry.atlasPath })
+            expect(entry.legacy.path, entry.name).toBe(legacyVisualPath(entry.name, migration.kind, migration.legacy))
+
+            const visual = migratedCreatureVisual(entry.name, new Set())
+            const loaded: string[] = []
+            visual.preload({ load: { atlas: (_key: string, texture: string, atlas: string) => loaded.push(texture, atlas), json: () => undefined } } as unknown as Phaser.Scene)
+            expect(loaded.map((path) => path.split("?")[0]), entry.name).toEqual([entry.texturePath, entry.atlasPath])
+        }
     })
 })
 
@@ -120,12 +163,14 @@ describe("character portrait choice", () => {
     it("shows the rig portrait while a migrated character plays its atlas", () => {
         expect(characterPortraitPath("dranho", none)).toBe("portraits/dranho-rig.webp")
         expect(characterPortraitPath("iago", none)).toBe("portraits/iago-rig.webp")
+        expect(characterPortraitPath("dracula", none)).toBe("portraits/dracula-rig.webp")
     })
 
     it("shows the legacy portrait when the legacy visual was chosen in the debug menu", () => {
         const legacy = loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["dranho"]) }))
         expect(characterPortraitPath("dranho", legacy)).toBe("portraits/dranho.webp")
         expect(characterPortraitPath("iago", legacy)).toBe("portraits/iago-rig.webp")
+        expect(characterPortraitPath("dracula", new Set(["dracula"]))).toBe("portraits/dracula.webp")
     })
 
     it("keeps the usual portrait for characters without a rig, for monsters and for an empty name", () => {

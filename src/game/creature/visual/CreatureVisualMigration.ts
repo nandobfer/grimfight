@@ -28,6 +28,7 @@ export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "iago", kind: "character", legacy: "svg" },
     { name: "zombie", kind: "monster", legacy: "lpc" },
     { name: "skeleton", kind: "monster", legacy: "lpc" },
+    { name: "dracula", kind: "character", legacy: "lpc" },
 ]
 
 /** Own key, outside the run keys: a new run never clears it and saves never read it. */
@@ -80,6 +81,30 @@ export function saveLegacyCreatureVisuals(names: Iterable<string>, storage: Pick
 export function creatureVisualChoice(name: string, legacy: ReadonlySet<string> = loadLegacyCreatureVisuals()): CreatureVisualChoice {
     if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
     return legacy.has(name) ? "legacy" : "atlas"
+}
+
+/** Files of a rig atlas, relative to public/assets. */
+export interface RigAtlasPaths {
+    texturePath: string
+    atlasPath: string
+}
+
+/**
+ * Where the rig atlas of a creature lives, relative to public/assets. The exporter writes it there
+ * and the game loads it from there, so both read this one function. Character SVG sheets are
+ * `characters/<name>.svg`, so their atlas is `characters/<name>.{png,json}`. Legacy LPC sheets are
+ * `<name>.png` (characters and monsters), so their atlas is `<name>-rig.{png,json}` and the old
+ * sheet stays in place for the reversal.
+ */
+export function rigAtlasPaths(name: string, kind: RigAtlasKind, legacy: LegacyVisualLayout): RigAtlasPaths {
+    const directory = `spritesheets/${kind === "character" ? "characters" : "monsters"}`
+    const base = kind === "character" && legacy === "svg" ? name : `${name}-rig`
+    return { texturePath: `${directory}/${base}.png`, atlasPath: `${directory}/${base}.json` }
+}
+
+/** Legacy sheet a rig atlas replaced (kept for the reversal), relative to public/assets. */
+export function legacyVisualPath(name: string, kind: RigAtlasKind, legacy: LegacyVisualLayout): string {
+    return `spritesheets/${kind === "character" ? "characters" : "monsters"}/${name}.${legacy === "svg" ? "svg" : "png"}`
 }
 
 /** Portrait exported from the rig (`pnpm atlas:creatures`), relative to public/assets. */

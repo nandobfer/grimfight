@@ -100,6 +100,31 @@
         "uniqueFrames": 112
       },
       "rgbaRatio": 0.065
+    },
+    {
+      "creature": "dracula",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/dracula.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 396948,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/dracula-rig.png",
+        "page": "1760x158x4",
+        "rgbaBytes": 1112320,
+        "rgbaKiB": 1086.3,
+        "fileBytes": 294830,
+        "pngBytes": 247232,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.097
     }
   ]
 }
