@@ -7,8 +7,31 @@
 
 Cada unidade pode ser uma criatura de encontro, uma invocação vinculada a um master ou uma cópia temporária de clone. O flag `isClone` marca clones de combate, como as cópias de divisão de slime, e `master` marca invocações e minions. Regras que contam apenas criaturas de encontro devem ignorar unidades com master ou com `isClone` ativo.
 
+### Components
+A hierarquia continua `Creature` → `Character`/`Monster` → classes concretas, e os métodos públicos e protegidos de `Creature` continuam sendo a porta de entrada usada por subclasses, itens, traits, auras, projéteis e FX. Cada um desses métodos é uma fachada fina para um componente em `src/game/creature/components/`:
+
+| Componente | Responsabilidade |
+|---|---|
+| `CreatureAttributes` | Stats de round a partir do perfil base, passe único de refresh com proteção de reentrada, ganho de atributo por valor ou percentual, multiplicador de nível, camadas de auras (da criatura, do time e do time do master) e de augments, liberação das auras. |
+| `CreatureEquipment` | Itens equipados: planejamento e execução de transferências e fusões, prévia de fusão, regra de Thief's Gloves, intenções do jogador limitadas à preparação, posse com um único ouvinte de movimento por item, reaplicação e liberação. |
+| `CreatureStatus` | Caminho único que expira todos os status effects e limpa o registro de conditions, e avanço dos status a cada quadro de combate. |
+| `CreatureTargeting` | Time inimigo (pelo lado da criatura ou do master), inimigo válido mais próximo ou mais distante, provocação, abandono do alvo pelos inimigos, teste de alcance e consultas por área e por células vizinhas. |
+| `CreatureCombat` | Início do ataque básico e impacto único, crítico e rolagem de dano, bônus armados por fonte para o próximo acerto, dano recebido, cura, escudo e perda de escudo. |
+| `CreatureDamage` | Regras puras de mitigação, bloqueio, absorção do escudo, sobra para a vida e limites de cura e escudo. |
+| `CreatureAnimator` | Animações compartilhadas por visual, idle e caminhada, toque único com quadro de impacto e limpeza, quadro de impacto por animação de ataque. |
+| `CreatureFacing` | Regras puras de direção por ângulo, direção oposta e pose de morte. |
+| `CreatureHud` | Barras de vida (com escudo) e de recurso: cores por recurso, redesenho, fade na morte, posição e destruição idempotente. |
+| `CreatureGlow` | Brilho de aura ligado à vida da criatura, flash temporário com anel de fallback e reaplicação ao trocar o preset gráfico. |
+
+Regras do contrato:
+
+- Os componentes chamam pela criatura todo passo que uma subclasse pode sobrescrever (`landAttack`, `onHit`, `die`, `heal`, `takeDamage`, `calculateDamage`, `tryCrit`, `getAttackingAnimation`, `getAnimationTextureName`, `getAttackingSpeed`, `calculateAttackRange`, `getEnemyTeam`, `getClosestEnemy`, `newTarget`, `equipItem`, `unequipItem`, `attachItem`, `detachItem`, `refreshStats`). Assim os overrides de personagens e monstros continuam decidindo o comportamento.
+- O estado que outras classes leem ou escrevem continua na criatura: stats, locks, `target`, `facing`, `shield`, `items`, `statusEffects`, `conditions`, `auras`, `pendingAttackBonuses`, `isRefreshing` e `attackAnimationImpactFrame`. Os componentes guardam só o próprio estado interno (quadros de impacto, brilhos, barras).
+- Cada componente é criado no primeiro uso, inclusive por ganchos chamados durante a construção (como a extração de animações), e não aloca nada por quadro.
+- Movimento (desvio, teleporte, dash, salto) e recursos (mana, rage, energy) ficam na própria `Creature`, sobre os serviços compartilhados `CreatureSteering`, `LegacyAvoidance`, `CombatProximity`, `TargetDistance` e `CreatureResources`.
+
 ### Construction
-O construtor consulta `CreatureVisualRegistry` para decidir textura e frame inicial, copia o perfil estático resolvido da classe (`resolveCreatureProfile(new.target)`) para os atributos base da instância e só então registra sprite e physics na cena, cria animações, inicializa barras de vida e mana, configura corpo físico e aplica pipeline visual. Toda instância é um combatente completo; não existe mais modo data-only.
+O construtor consulta `CreatureVisualRegistry` para decidir textura e frame inicial, copia o perfil estático resolvido da classe (`resolveCreatureProfile(new.target)`) para os atributos base da instância e só então registra sprite e physics na cena, cria animações (pelo `CreatureAnimator`), cria o `CreatureHud`, configura corpo físico e aplica o pipeline de luz. Toda instância é um combatente completo; não existe mais modo data-only.
 
 ### Static Profile
 Os atributos base (`base*`) e o `abilityName` de cada classe ficam em `static profile` (`src/game/creature/CreatureProfile.ts`). Cada classe declara só os valores que muda, e o perfil resolvido junta a cadeia de herança de `Creature` até a classe concreta (por exemplo `Creature` → `Monster` → `Skeleton` → `SkeletonPyromancer`). Subclasses não declaram esses atributos como campos de instância: um inicializador de campo rodaria depois do construtor de `Creature` e sobrescreveria o perfil.
@@ -16,18 +39,20 @@ Os atributos base (`base*`) e o `abilityName` de cada classe ficam em `static pr
 As fórmulas puras do mesmo módulo são a fonte única usada pela instância viva e pelas definições leves: cálculo dos stats de round a partir da base, passo de nível de personagem (aplicado nível a nível) e escala de monstro para CR (atributos e tamanho). Consultas de dados (loja, fusão no banco, CR, planejamento de encontro) usam `CharacterDefinition` e `MonsterDefinition` e não constroem combatentes.
 
 ### Stats And Refresh
-`calculateStats` deriva os stats atuais a partir dos valores base (via `computeCreatureStats`) e reseta shield. `calculateSpeeds` mantém velocidade e attack speed separados para permitir overrides por subclasses.
+`calculateStats` deriva os stats atuais a partir dos valores base (via `CreatureAttributes`, que usa `computeCreatureStats`) e reseta shield. `calculateSpeeds` mantém velocidade e attack speed separados para permitir overrides por subclasses.
 
 `reset` começa expirando os status effects pelo caminho único `expireStatusEffects` e só depois recalcula stats, para que restaurações de atributos nunca sobrescrevam os valores recém-calculados. Em seguida restaura vida e mana, limpa locks, alvo, rotação, alpha e estado de movimento, devolve a possibilidade de ser alvo e reposiciona itens equipados e a UI interna.
 
-`expireStatusEffects` percorre uma cópia dos status ativos e expira cada um (restauração de atributos, FX e ouvintes de vida liberados) antes de esvaziar a coleção e o registro de conditions. É usado por `reset`, por `die` e pelo encerramento de batalha da cena.
+`expireStatusEffects` (via `CreatureStatus`) percorre uma cópia dos status ativos e expira cada um (restauração de atributos, FX e ouvintes de vida liberados) antes de esvaziar a coleção e o registro de conditions. É usado por `reset`, por `die` e pelo encerramento de batalha da cena.
 
-`refreshStats` protege contra reentrada com `isRefreshing`, executa reset e reaplica itens, augments e auras dentro de um bloco com cleanup garantido do estado de refresh.
+`refreshStats` roda um passe único pelo `CreatureAttributes`: um pedido de refresh durante outro passe é ignorado (`isRefreshing`) e o flag é limpo mesmo se uma camada falhar. O passe executa reset e reaplica itens, augments e auras; `Character` usa o mesmo passe e acrescenta as traits.
 
 ### Modifiers
 Itens são reaplicados por `item.reapply`, que remove a aplicação anterior (cleanup e escopo) antes de aplicar de novo.
 
-`resourceScopes` (`src/game/tools/ResourceScopes.ts`) guarda os recursos de modificadores da criatura, um escopo `Lifetime` por fonte (`item:<id>`, `trait:<nome>`, `aura:<id>`). Renovar uma chave descarta o que o registro anterior possuía; liberar é idempotente e só remove os handlers exatos registrados, nunca listeners de terceiros. `destroy` chama `releaseModifiers` (itens, auras e, em `Character`, traits ativas) e depois libera todos os escopos, uma única vez; um segundo `destroy` é ignorado. Listeners de input da criatura ficam em `inputListeners`, liberados por `clearMouseEvents` sem afetar outros listeners dos mesmos eventos. Augments vêm do time do próprio combatente ou do time do master quando a criatura é minion. Auras podem vir da própria criatura, do time e do time do master.
+`resourceScopes` (`src/game/tools/ResourceScopes.ts`) guarda os recursos de modificadores da criatura, um escopo `Lifetime` por fonte (`item:<id>`, `trait:<nome>`, `aura:<id>`). Renovar uma chave descarta o que o registro anterior possuía; liberar é idempotente e só remove os handlers exatos registrados, nunca listeners de terceiros. Listeners de input da criatura ficam em `inputListeners`, liberados por `clearMouseEvents` sem afetar outros listeners dos mesmos eventos. Augments vêm do time do próprio combatente ou do time do master quando a criatura é minion. Auras podem vir da própria criatura, do time e do time do master.
+
+Bônus de um único acerto (por exemplo de artefatos) ficam em `pendingAttackBonuses`, uma entrada por fonte. Cada fonte arma e desarma só a própria entrada, e o próximo ataque que acerta consome todas de uma vez, num único ponto de leitura.
 
 Esse contrato evita acúmulo indevido de bônus entre rounds, refreshes e mudanças de composição.
 
@@ -46,19 +71,19 @@ Os locks também são respeitados por movimento, ataque, regeneração de mana e
 `taunt` força uma criatura ativa a mirar a própria criatura que provocou o efeito, desde que essa origem esteja ativa e alvejável. O método também interrompe o movimento atual do alvo e recalcula a direção visual para reutilização por habilidades de controle.
 
 ### Facing And Animation
-`updateFacingDirection` calcula a direção visual a partir do alvo. `getOppositeDirection` fornece a direção inversa para posicionamentos ao redor de alvos.
+`updateFacingDirection` calcula a direção visual a partir do ângulo até o alvo (`CreatureFacing`), e olha para baixo sem alvo. `getOppositeDirection` fornece a direção inversa para posicionamentos ao redor de alvos.
 
 `createAnimations` usa uma definição visual registrada quando existir; caso contrário, extrai animações do spritesheet padrão. As animações de criatura são definições compartilhadas por visual: `extractAnimationsFromSpritesheet` (e as definições Atlas, procedural e `RagnarokMonster`) registram cada ação e direção uma única vez no gerenciador global da cena (`scene.anims`) por `CreatureAnimationLibrary`, com chave `<identificador>-<ação>-<direção>`. Cópias do mesmo visual reutilizam a definição; variantes (formas da Helyna, texturas de ataque especiais) usam identificadores próprios, e uma chave repetida com outra configuração lança erro.
 
-`onAnimationFrame` resolve a animação no sprite ou no gerenciador global e a toca com configuração própria da instância (frameRate pela velocidade de ataque, sem repetição); progresso, velocidade e eventos ficam no `AnimationState` de cada sprite. Nenhum código altera o objeto de animação compartilhado. Se a animação não existir, o callback e a limpeza rodam na hora para a unidade não ficar presa atacando.
+`onAnimationFrame` (toque único do `CreatureAnimator`) resolve a animação no sprite ou no gerenciador global e a toca com configuração própria da instância (frameRate pela velocidade de ataque, sem repetição); progresso, velocidade e eventos ficam no `AnimationState` de cada sprite. O callback roda no quadro de impacto, e ao completar ou parar a animação os ouvintes do toque são removidos e a limpeza roda uma única vez. Nenhum código altera o objeto de animação compartilhado. Se a animação não existir, o callback e a limpeza rodam na hora para a unidade não ficar presa atacando.
 
 ### Combat
-`startAttack` valida estado de ataque, casting, alvo, locks e frozen antes de iniciar a animação de ataque. O impacto chama `landAttack`, que por padrão delega para `onAttackLand`.
+`startAttack` valida estado de ataque, casting, alvo, locks e frozen antes de iniciar a animação de ataque na direção do alvo, com a variante escolhida por `getAttackingAnimation`. O impacto chama `landAttack` uma única vez por ciclo de animação; por padrão ele delega para `onAttackLand`, e unidades à distância disparam projéteis que acertam cada inimigo uma única vez.
 
-`calculateDamage` aplica crítico e variação de dano conforme a configuração atual da criatura. `onAttackLand` resolve dano contra o alvo e chama `onHit`. `onHit` concede mana ao alvo e ao atacante e emite o evento de pós-ataque.
+`calculateDamage` aplica crítico e variação de dano conforme a configuração atual da criatura. `onAttackLand` consome os bônus armados, resolve dano contra o alvo e chama `onHit`. `onHit` concede mana ao alvo e ao atacante e emite o evento de pós-ataque.
 
 ### Damage Healing And Shield
-`takeDamage` resolve armor, true damage, block, shield, dano em vida, damage text, hit FX, lifesteal, morte e eventos de dano. Quando shield é consumido completamente, emite `shield-broken`.
+`takeDamage` resolve armor, true damage, block, shield (`CreatureDamage`), dano em vida, damage text, hit FX, lifesteal, morte e eventos de dano. Quando shield é consumido completamente, emite `shield-broken`.
 
 Entre batalhas (estado `idle`), `takeDamage`, `heal` e `gainShield` ignoram a chamada (`isOutOfBattle`): nenhum callback que sobrou da batalha anterior altera vida ou escudo.
 
@@ -75,16 +100,16 @@ Mana é o recurso padrão de toda criatura. Criaturas específicas podem trocar 
 Rage é abastecida por dano recebido enquanto a criatura está nesse modo. Energy regenera passivamente durante combate enquanto a criatura não está conjurando. Ganhos de mana são ignorados fora do modo de mana para evitar loops entre recursos e casts automáticos indevidos.
 
 ### Death And Wipe
-`die` ajusta pose final, expira os status effects pelo caminho único, para movimento/animação, desativa a criatura, reduz depth, executa FX de morte, esconde UI e emite eventos de morte para time e listeners locais.
+`die` ajusta a pose final (deitada para a esquerda ou para a direita), expira os status effects pelo caminho único, para movimento e animação, desativa a criatura, reduz depth, executa FX de morte, esmaece as barras e emite eventos de morte para time e listeners locais. `Character` também esmaece o badge de nível e publica o próprio estado para a interface.
 
-`wipeCheck` encerra a rodada quando o time relevante foi eliminado, considerando o caso de minions vinculados a master. `revive` restaura estado ativo mínimo e ressincroniza UI e depth.
+`wipeCheck` encerra a rodada quando o time relevante foi eliminado, considerando o caso de minions vinculados a master: a morte de uma invocação com o master vivo, ou do master com uma invocação viva, não encerra a rodada. `revive` restaura estado ativo mínimo e ressincroniza UI e depth.
 
 ### Items
-`getMergeResult` identifica receitas válidas entre item recebido e componentes já equipados. `tryMerge` cria o item completo, remove componentes do inventário local da cena, destrói sprites antigos, reposiciona o item resultante e reseta tooltip.
+`getMergeResult` mostra a fusão que soltar o item aqui faria, usando o mesmo plano da transferência real, então o tooltip só anuncia fusões que vão acontecer.
 
-`equipItem` aplica regras de slots e Thief's Gloves, transfere item de usuário anterior quando necessário, adiciona o item ao set da criatura, atualiza `user`, refresca stats quando apropriado e registra sync de posição no evento de movimento.
+`equipItem` planeja a transferência antes de consumir qualquer coisa (`planItemTransfer`): recusa por Thief's Gloves ou por slots cheios deixa o item exatamente onde estava; uma fusão remove cada componente uma vez, sem passar pela bolsa, e cria um único item resultante aqui. A execução (`applyItemTransfer`) passa pelos `attachItem`/`detachItem`/`refreshStats` da criatura. `requestEquip` e `requestUnequip` são as intenções do jogador e só valem na preparação; `Monster` as recusa sempre.
 
-`unequipItem` remove o item, executa `removeFrom` (cleanup e escopo), refresca stats quando apropriado, remove listener de movimento e ressincroniza itens restantes.
+`unequipItem` remove o item, executa `removeFrom` (cleanup e escopo), remove o ouvinte de movimento, ressincroniza os itens restantes e refresca stats quando apropriado. Repetir equipar, desequipar e refresh não acumula bônus, escopos nem ouvintes.
 
 ### Auras And Status Effects
 `addAura` aplica imediatamente a aura na criatura. `removeAura` chama `aura.removeFrom` (cleanup e escopo) antes de remover a aura do set local.
@@ -92,11 +117,13 @@ Rage é abastecida por dano recebido enquanto a criatura está nesse modo. Energ
 `selfUpdate` atualiza depth, mana e todos os status effects ativos. Se a vida chega a zero enquanto a criatura está ativa, a morte é resolvida antes do restante do update.
 
 ### UI And FX
-`resetUi`, `updateCharUi` e `destroyUi` controlam barras internas de vida e mana. Hit FX, heal FX, glow temporário, aura glow e death FX ficam no lado Phaser da criatura e devem ter cleanup quando criam listeners, tweens ou objetos persistentes.
+`resetUi`, `updateCharUi` e `destroyUi` controlam as barras internas pelo `CreatureHud`: dano, cura e escudo redesenham a barra de vida com os valores atuais, e mana, rage ou energy redesenham a barra de recurso com a cor do modo. `destroyUi` é idempotente, então a limpeza do grupo, a UI do personagem e o `destroy` podem chamá-lo sem destruir duas vezes.
 
-`addGlow` (usado pela aura escura dos chefes) guarda o FX de glow e seu tween pulsante infinito em um `Lifetime` (`src/game/tools/Lifetime.ts`) ligado ao `destroy` da criatura. `removeAuraGlow` libera esse `Lifetime`, e chamar `addGlow` de novo libera o anterior antes de criar outro, então criar e destruir chefes repetidamente não acumula tweens.
+Hit FX, heal FX, glow temporário, aura glow e death FX ficam no lado Phaser da criatura e devem ter cleanup quando criam listeners, tweens ou objetos persistentes. `addGlow` (usado pela aura escura dos chefes) guarda o FX de glow e seu tween pulsante infinito em um `Lifetime` (`src/game/tools/Lifetime.ts`) ligado ao `destroy` da criatura. `removeAuraGlow` libera esse `Lifetime`, e chamar `addGlow` de novo libera o anterior antes de criar outro, então criar e destruir chefes repetidamente não acumula tweens.
 
 `Lifetime` é o utilitário puro (sem Phaser) para efeitos temporários: agrupa tweens, timers, sprites, colliders e listeners, libera tudo uma única vez em ordem inversa e pode se ligar a eventos do dono (`destroy`, `died`) ou de um emissor (`gamestate`), removendo os próprios listeners ao liberar.
+
+`destroy` descarta os auxiliares uma única vez, em ordem fixa: modificadores (itens, auras e, em `Character`, traits), escopos de modificadores e barras. Status effects e brilhos (aura, flash e anel) terminam no próprio evento `destroy` que escutam, e o Phaser remove os ouvintes do sprite, inclusive os de toques de animação ainda pendentes. Um segundo `destroy` não repete nada.
 
 ### Update Loop
 `update` ignora lógica de combate durante `idle`. Durante combate, mantém UI posicionada, busca novo alvo quando necessário, executa lógica com alvo e roda `selfUpdate`.
@@ -105,7 +132,15 @@ O `time` e o `delta` recebidos por `update` são tempo de combate: `CreatureGrou
 
 O contrato central é manter regra de combate em `src/game`, preservar o ciclo `idle` e `fighting`, e evitar trabalho desnecessário ou vazamentos no loop de update.
 
+### Validation
+Os testes de comportamento usam criaturas reais sobre o stub do Phaser (`__tests__/support/combatArena.ts`): `CreatureCombatFlow` (corpo a corpo, à distância e invocação: alvo, alcance, impacto único, dano, escudo, cura, morte e reset), `CreatureEquipmentCycles` (ciclos de itens sem acúmulo, bônus armados, fusão, recusas e fase de preparação), `CreaturePresentation` (barras, animações, ataque interrompido, brilho e descarte no `destroy`), `CreatureBarsBelowBag` (camadas das barras abaixo do painel aberto da mochila), `CreatureMixedRound` (rodada completa com composição mista) e `CreatureDamage` (regras puras).
+
+Pendência aberta: conferência no jogo da composição mista antes e depois da extração (corpo a corpo com item, arqueiro, necromante com invocação e personagem evoluído contra esqueletos e um chefe), observando habilidades e invocações, evolução e badge de nível, barras de vida, escudo e recurso, eventos da interface (ficha do personagem, bolsa, Recount) e fim de rodada com recompensa. Fica pendente até a validação na prévia.
+
 ## Fixes
 
 - Fim de status no reset e na morte: `reset` e `die` esvaziavam a coleção de status sem expirá-los, deixando ouvintes de vida, FX de conditions e bônus aplicados vivos; na rodada seguinte a morte da criatura disparava a expiração antiga e restaurava valores velhos. Agora ambos expiram tudo antes de limpar.
 - Liberação de efeitos temporários: o tween de brilho criado por `addGlow` não era guardado nem parado; `clearFX` removia o FX mas o tween infinito permanecia no `TweenManager`, acumulando um tween a cada chefe criado e destruído.
+- Barras no `destroy`: um monstro destruído fora da limpeza do grupo mantinha as barras de vida e recurso na cena, e um personagem destruído pelo grupo e depois por `destroy` destruía as barras duas vezes. Agora `destroy` libera as barras uma única vez para toda criatura.
+- Fade das barras no `destroy`: uma criatura que morria e era destruída enquanto as barras esmaeciam (invocação limpa pelo grupo, personagem vendido) deixava o tween de fade chamando os elementos já destruídos até o fim. Agora destruir uma barra ou o badge de nível para o fade em andamento, e um novo fade substitui o anterior.
+- Ouvintes de toques de animação: cada ataque deixava o ouvinte de parada registrado depois de completar, acumulando ouvintes e repetindo a limpeza numa parada posterior. Agora completar ou parar remove os dois ouvintes do toque e a limpeza roda uma vez.
