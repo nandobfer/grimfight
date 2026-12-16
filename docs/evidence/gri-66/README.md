@@ -19,7 +19,7 @@ Os dados brutos vêm de duas fontes:
 - **Tempo:** os dois ataques caem na fração de impacto da folha legada (impacto no quadro 4 de 5, ou seja, 3/5 do ataque). No clipe de 10 ticks, isso é o quadro 7. Antes do impacto há 6 ticks de antecipação (guarda, ergue a espada, recua com o escudo à frente); depois vêm o acompanhamento e a recuperação.
 - **Classe:** `Lalatina` só sobrescreve o getter `legacyAttackSheet`. A lógica que estava duplicada em `Arthas`/`Lalatina` subiu para `Character`:
   - com o visual anterior, toca `attacking` da folha e troca origem e offset do corpo durante o ataque; o ouvinte sai junto com o sprite;
-  - com o atlas, sorteia `attacking1`/`attacking2`, e o impacto vem do atlas.
+  - com o atlas, alterna `attacking1`/`attacking2` por unidade, sem usar o gerador de jogo (`Phaser.Math.RND`): o legado não sorteia nada, então a troca de visual não muda loot nem outro sorteio da run. O impacto vem do atlas.
 - **Carga:** a folha saiu do `Preloader`. Só o visual LPC legado a carrega (`SpritesheetCreatureVisualDefinition.character`).
 
 ## 1. Prévia (cinco ações x quatro direções, pausa, quadro a quadro)
@@ -73,7 +73,7 @@ Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS. Lala
 
 | | Página(s) | Memória RGBA | Download | Quadros tocados |
 | --- | --- | ---: | ---: | ---: |
-| Legado: LPC + folha de ataque | 832×3456 + 1152×768 | 14.688 KiB | 234.208 B (198.207 + 36.001) | 64 + 20 |
+| Legado: LPC + folha de ataque | 832×3456 + 1152×768 | 14.688 KiB | 234.208 B (198.207 + 36.001) | 64 (44 do LPC + 20 da folha de ataque) |
 | Rig: PNG + JSON | 848×314 | 1.040,1 KiB | 282.178 B | 152 (92 únicos) |
 
 - **Memória:** o atlas usa cerca de 93% menos memória de textura.

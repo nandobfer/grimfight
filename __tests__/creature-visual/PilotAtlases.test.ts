@@ -57,17 +57,25 @@ const inventory = JSON.parse(readFileSync(join(root, "docs/evidence/gri-36/inven
     creatures: { creature: string; before: { rgbaBytes: number; layout: string; visual: string }; after: { rgbaBytes: number } }[]
 }
 
+/** The migration an exported atlas is played through (built from the export entry, listed or not). */
+function migrationOf(entry: CreatureRigEntry) {
+    return { name: entry.name, kind: entry.kind, legacy: entry.legacy.layout }
+}
+
 it("exports the three pilots of the rig pipeline: a light caster, a melee fighter and a monster", () => {
     expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.kind))).toEqual(new Set(["character", "monster"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.legacy.layout))).toEqual(new Set(["svg", "lpc"]))
 })
 
-it("plays every exported atlas in the game through the migration list, with the same kind and legacy layout", () => {
-    for (const entry of CREATURE_RIGS) {
-        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === entry.name), entry.name).toEqual({ name: entry.name, kind: entry.kind, legacy: entry.legacy.layout })
+it("plays only exported atlases through the migration list, with the same kind and legacy layout", () => {
+    // An exported atlas may be out of the list: removing its entry reverts that creature for good
+    // (its atlas stays exported and committed until the files are dropped).
+    for (const migration of RIG_ATLAS_MIGRATIONS) {
+        const entry = CREATURE_RIGS.find(({ name }) => name === migration.name)
+        expect(entry, migration.name).toBeDefined()
+        expect(migration).toEqual({ name: entry!.name, kind: entry!.kind, legacy: entry!.legacy.layout })
     }
-    expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name).sort()).toEqual(CREATURE_RIGS.map((entry) => entry.name).sort())
 })
 
 describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s rig atlas (committed PNG + JSON)", (_name, entry) => {
@@ -211,8 +219,7 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
             setVisualFeetRow: (row: number | undefined) => (feetRow = row),
         } as unknown as Creature
-        const migration = RIG_ATLAS_MIGRATIONS.find(({ name }) => name === entry.name)!
-        const visual = JsonAtlasCreatureVisualDefinition.migrated(migration, entry.initialFrame)
+        const visual = JsonAtlasCreatureVisualDefinition.migrated(migrationOf(entry), entry.initialFrame)
 
         visual.preload({ load: { atlas: (_key: string, texture: string) => preloaded.push(texture), json: (_key: string, url: string) => preloaded.push(url) } } as unknown as Phaser.Scene)
         expect(preloaded[0].split("?")[0]).toBe(entry.texturePath)
@@ -232,8 +239,7 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
     })
 
     it("reports missing metadata or an animation frame missing from the atlas", () => {
-        const migration = RIG_ATLAS_MIGRATIONS.find(({ name }) => name === entry.name)!
-        const visual = JsonAtlasCreatureVisualDefinition.migrated(migration, entry.initialFrame)
+        const visual = JsonAtlasCreatureVisualDefinition.migrated(migrationOf(entry), entry.initialFrame)
         const creatureWith = (data: unknown) => ({
             name: entry.name,
             scene: { anims: new FakeAnimationManager(), cache: { json: { get: () => data } } },

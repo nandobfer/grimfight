@@ -46,6 +46,8 @@ void Game
 const directions = ["up", "left", "down", "right"] as const
 const actions = ["idle", "walking", "attacking1", "attacking2", "casting"] as const
 const pilots = RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)
+/** Legacy attack sheets of the characters currently migrated (removing an entry reverts one for good). */
+const migratedAttackSheets = LEGACY_ATTACK_SHEETS.filter((sheet) => pilots.includes(sheet.creature))
 
 function atlasOf(name: string): JsonAtlasData {
     const migration = RIG_ATLAS_MIGRATIONS.find((entry) => entry.name === name)!
@@ -163,14 +165,19 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
         for (const [name, visual] of registered) CreatureVisualRegistry.register(name, visual)
     })
 
-    it.each(LEGACY_ATTACK_SHEETS.map((sheet) => [sheet.creature, sheet] as const))("%s loads its attack sheet only in legacy mode and plays the correct attack action", (name, sheet) => {
+    it.each(migratedAttackSheets.map((sheet) => [sheet.creature, sheet] as const))("%s loads its attack sheet only in legacy mode and plays the correct attack action", (name, sheet) => {
         const load = { atlas: vi.fn(), json: vi.fn(), spritesheet: vi.fn() }
         const loaderScene = { load } as unknown as Phaser.Scene
         migratedCreatureVisual(name, new Set()).preload(loaderScene)
         expect(load.spritesheet).not.toHaveBeenCalled()
         const rigged = createCreatureScene()
         const rig = build(name, rigged.scene)
-        expect(["attacking1", "attacking2"]).toContain(rig.getAttackingAnimation())
+        // Both rig variants play, chosen without the gameplay generator (loot and every other roll
+        // stay the same whichever visual is active).
+        const weightedPick = vi.spyOn(Phaser.Math.RND, "weightedPick")
+        const variants = Array.from({ length: 4 }, () => rig.getAttackingAnimation())
+        expect(new Set(variants)).toEqual(new Set(["attacking1", "attacking2"]))
+        expect(weightedPick).not.toHaveBeenCalled()
         expect(rigged.anims.exists(creatureAnimationKey(name, sheet.action, "down"))).toBe(false)
         // The atlas path keeps the creature origin and body: no listener swaps them during attacks.
         expect(rig.listenerCount("animationstart")).toBe(0)
@@ -182,6 +189,7 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
         const { scene, anims } = createCreatureScene()
         const old = build(name, scene)
         expect(old.getAttackingAnimation()).toBe(sheet.action)
+        expect(weightedPick).not.toHaveBeenCalled()
         expect(old.getAttackAnimationImpactFrame(sheet.action)).toBe(sheet.impactFrame)
         const attackKey = creatureAnimationKey(name, sheet.action, "down")
         expect(anims.get(attackKey).frames).toHaveLength(sheet.usedFramesPerRow)
@@ -209,8 +217,8 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
         expect(old.listenerCount("animationstart")).toBe(0)
     })
 
-    it("every character with a legacy attack sheet is migrated as an LPC character and declares that sheet", () => {
-        for (const sheet of LEGACY_ATTACK_SHEETS) {
+    it("every migrated character with a legacy attack sheet is an LPC character whose atlas declares that sheet", () => {
+        for (const sheet of migratedAttackSheets) {
             expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === sheet.creature)).toEqual({ name: sheet.creature, kind: "character", legacy: "lpc" })
             expect((atlasOf(sheet.creature).meta as { legacy: { attack: LegacyAttackPreview } }).legacy.attack).toMatchObject({
                 path: sheet.path,

@@ -222,8 +222,10 @@ swing into 64x64, do not export a single `attacking` action and do not invent an
 2. **Class:** override only `protected get legacyAttackSheet()` to return that sheet. `Character`
    does the rest: with the legacy visual it extracts the sheet, uses its impact frame and swaps
    origin and body offset while it plays (the listener leaves with the sprite); with the atlas it
-   picks `attacking1` or `attacking2` like every other creature and the atlas sets their impact
-   frames. Remove the old `getAttackingAnimation`/`extractAttackingAnimation` overrides.
+   alternates `attacking1` and `attacking2` per unit and the atlas sets their impact frames. The
+   variant is chosen without the gameplay generator (`Phaser.Math.RND`): the legacy sheet needs no
+   draw, so switching visuals never shifts loot or any other roll of the run. Remove the old
+   `getAttackingAnimation`/`extractAttackingAnimation` overrides.
 3. **Loading:** remove the sheet from `Preloader`. `SpritesheetCreatureVisualDefinition.character`
    preloads it for the legacy visual only, so the atlas page never downloads it.
 4. **Exporter entry:** `lpcCharacterPaths(name, SHEET)` (atlas in

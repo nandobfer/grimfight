@@ -465,15 +465,25 @@ export class Character extends Creature {
 
     /**
      * Set while the legacy visual plays the legacy attack sheet. With the rig atlas the character
-     * selects `attacking1` or `attacking2` like the other creatures, and the atlas sets their impact
-     * frames. Declared without an initializer: it is set inside the base constructor
-     * (`createAnimations`), before field initializers would run.
+     * plays `attacking1` and `attacking2`, and the atlas sets their impact frames. Declared without
+     * an initializer: it is set inside the base constructor (`createAnimations`), before field
+     * initializers would run.
      */
     private declare usesLegacyAttackSheet?: boolean
+    /** Rig attack variant played last (atlas of a character with a legacy attack sheet). */
+    private declare lastRigAttackVariant?: "attacking1" | "attacking2"
 
+    /**
+     * A character with a legacy attack sheet picks its attack without the gameplay generator
+     * (`Phaser.Math.RND`): the legacy sheet needs no draw, so the atlas alternates its two variants
+     * per unit instead of drawing one. Switching visuals then never shifts loot or any other roll.
+     */
     override getAttackingAnimation(): string {
         const sheet = this.legacyAttackSheet
-        return sheet && this.usesLegacyAttackSheet === true ? sheet.action : super.getAttackingAnimation()
+        if (!sheet) return super.getAttackingAnimation()
+        if (this.usesLegacyAttackSheet === true) return sheet.action
+        this.lastRigAttackVariant = this.lastRigAttackVariant === "attacking1" ? "attacking2" : "attacking1"
+        return this.lastRigAttackVariant
     }
 
     /**
