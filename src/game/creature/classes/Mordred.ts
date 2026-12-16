@@ -34,6 +34,9 @@ export class Rogue extends Character {
             const directionFactor = (target.avoidanceRange - 15) * (direction === "down" || direction === "right" ? 1 : -1)
             this.createTeleportSmoke()
             this.teleportTo(target.x + directionFactor, target.y + directionFactor)
+            // Faces the target from behind right away: the pose shown when the damage lands already looks at it.
+            this.updateFacingDirection()
+            this.faceCurrentDirection()
             const damage = this.calculateDamage(this.attackDamage * 4)
             target.takeDamage(damage.value, this, "normal", damage.crit, true, this.abilityName)
             this.createTeleportSmoke()

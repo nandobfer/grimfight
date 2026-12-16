@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down). Drawn over the rest pose of Maximus's rig: shoulders 1.5 px and hips 0.5 px wider than the base humanoid, head 0.5 px lower. L (screen-left) carries the shield, R (screen-right) the sword. -->
+  <g id="mx-sabaton">
+    <path d="M24.6 52.6 Q24.6 51.4 26 51.4 L29.2 51.4 Q30.6 51.4 30.6 52.6 L30.8 55.4 Q27.7 56.5 24.4 55.4 Z" fill="url(#mx-iron)" />
+    <path d="M25.4 53 L29.8 53" stroke="#a9acb8" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+  <g id="mx-f-thigh">
+    <path d="M24.8 42.8 L30.4 42.8 L30.1 49.4 L25 49.4 Z" fill="url(#mx-steel-limb)" />
+    <path d="M25.6 43.6 L25.8 48.6" stroke="#e4e6ee" stroke-width="0.5" opacity="0.7" />
+  </g>
+  <g id="mx-f-shin">
+    <path d="M25 48.6 L30.2 48.6 L29.8 52.8 L25.4 52.8 Z" fill="url(#mx-steel-limb)" />
+    <ellipse cx="27.6" cy="49" rx="2.2" ry="1.4" fill="url(#mx-steel)" stroke="#4c4e5a" stroke-width="0.4" />
+  </g>
+  <g id="mx-f-upperarm">
+    <path d="M19.4 32.6 L23.6 33 L22.4 38 L18 37.4 Z" fill="url(#mx-steel-limb)" />
+    <path d="M26 28.4 Q19.2 27.4 18 32 Q18 34.6 20.4 34.4 Q22.4 32.2 25.6 32.6 Z" fill="url(#mx-steel)" stroke="#4c4e5a" stroke-width="0.4" />
+    <path d="M19.2 31.6 Q20.4 29.4 24 29.2" fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.7" />
+  </g>
+  <g id="mx-f-forearm">
+    <path d="M16.8 36.4 L21.8 37 L20.8 41.2 L16.4 40.6 Z" fill="url(#mx-steel-limb)" />
+    <path d="M16.6 37.4 L21.6 38" stroke="#4c4e5a" stroke-width="0.5" />
+  </g>
+  <g id="mx-f-hand"><circle cx="18" cy="42.2" r="2" fill="url(#mx-iron)" /></g>
+
+  <g id="f-foot-l"><use href="#mx-sabaton" /></g>
+  <g id="f-foot-r"><use href="#mx-sabaton" transform="translate(9 0)" /></g>
+  <g id="f-shin-l"><use href="#mx-f-shin" /></g>
+  <g id="f-shin-r"><use href="#mx-f-shin" transform="translate(9 0)" /></g>
+  <g id="f-thigh-l"><use href="#mx-f-thigh" /></g>
+  <g id="f-thigh-r"><use href="#mx-f-thigh" transform="translate(9 0)" /></g>
+
+  <g id="f-pelvis">
+    <path d="M24.4 41.6 L39.6 41.6 L40.6 46.2 L35 46.8 L32 45.4 L29 46.8 L23.4 46.2 Z" fill="url(#mx-steel)" />
+    <path d="M32 41.8 L32 45.2" stroke="#4c4e5a" stroke-width="0.5" />
+    <rect x="24" y="39.4" width="16" height="2.4" rx="0.8" fill="url(#mx-leather)" />
+    <rect x="30.6" y="39.3" width="2.8" height="2.6" rx="0.4" fill="url(#mx-iron)" />
+  </g>
+
+  <g id="f-torso">
+    <path d="M23.8 29.2 Q32 26.6 40.2 29.2 L40.8 35.6 Q40 40.4 32 40.8 Q24 40.4 23.2 35.6 Z" fill="url(#mx-steel)" />
+    <path d="M32 28.2 L32 40.2" stroke="#5b5e6b" stroke-width="0.6" />
+    <path d="M25.6 30.4 Q28 29 30.6 29.4" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.8" />
+    <path d="M24.6 36.6 Q32 38.8 39.4 36.6" fill="none" stroke="#4c4e5a" stroke-width="0.6" />
+    <path d="M26.6 27.6 Q32 25.6 37.4 27.6 L37 29.6 Q32 28 27 29.6 Z" fill="url(#mx-iron)" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#mx-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#mx-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#mx-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#mx-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#mx-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#mx-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-sword"><use href="#mx-sword" transform="translate(46 41.5)" /></g>
+  <g id="f-shield"><use href="#mx-kite" transform="translate(19.6 41.2)" /></g>
+
+  <g id="f-head">
+    <ellipse cx="32" cy="21.2" rx="7.6" ry="7.8" fill="url(#mx-helm)" />
+    <path d="M24.6 19.4 Q32 17.6 39.4 19.4 L39.4 24 Q32 22.6 24.6 24 Z" fill="url(#mx-steel-back)" />
+    <path d="M26 21.4 Q32 20.4 38 21.4" fill="none" stroke="#121118" stroke-width="1.4" stroke-linecap="round" />
+    <path d="M32 13.6 L32 19" stroke="#5b5e6b" stroke-width="0.7" />
+    <path d="M27.4 15.6 Q29 14.2 31 14" fill="none" stroke="#ffffff" stroke-width="0.8" opacity="0.85" stroke-linecap="round" />
+    <path d="M29 25.4 L29 26.6 M32 25.6 L32 26.8 M35 25.4 L35 26.6" stroke="#3a3c47" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+</svg>

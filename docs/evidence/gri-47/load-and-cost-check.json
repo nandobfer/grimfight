@@ -1,0 +1,650 @@
+{
+  "url": "http://127.0.0.1:7158/",
+  "checkedAt": "2026-12-16T17:58:04.465Z",
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "preview": {
+    "mordred": {
+      "shots": [
+        "preview-mordred-1x.png",
+        "preview-mordred-2x.png",
+        "preview-mordred-4x.png",
+        "preview-mordred-stepped.png",
+        "preview-mordred-impact.png"
+      ],
+      "animations": {
+        "legacy": 16,
+        "atlas": 20
+      },
+      "stepped": [
+        [
+          "2/8",
+          "2/8"
+        ],
+        [
+          "3/8",
+          "3/8"
+        ],
+        [
+          "4/8",
+          "4/8"
+        ],
+        [
+          "5/8",
+          "5/8"
+        ],
+        [
+          "6/8",
+          "6/8"
+        ],
+        [
+          "7/8",
+          "7/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "16/16"
+    },
+    "pilotos": {
+      "shots": [
+        "preview-pilotos-1x.png",
+        "preview-pilotos-2x.png",
+        "preview-pilotos-4x.png",
+        "preview-pilotos-stepped.png",
+        "preview-pilotos-impact.png"
+      ],
+      "animations": {
+        "legacy": 0,
+        "atlas": 80
+      },
+      "stepped": [
+        [
+          "2/8",
+          "2/8",
+          "2/8",
+          "2/8"
+        ],
+        [
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8"
+        ],
+        [
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8"
+        ],
+        [
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8"
+        ],
+        [
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8"
+        ],
+        [
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "32/32"
+    }
+  },
+  "load": [
+    {
+      "creature": "mordred",
+      "visual": "legacy",
+      "layout": "lpc",
+      "loaderCalls": [
+        "spritesheet"
+      ],
+      "samples": [
+        478.5,
+        196.9,
+        792.6,
+        1095.4,
+        612.5,
+        806.8,
+        581.9
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 832,
+        "height": 3456
+      },
+      "medianMs": 612.5,
+      "rgbaBytes": 11501568
+    },
+    {
+      "creature": "mordred",
+      "visual": "atlas",
+      "layout": "atlas",
+      "loaderCalls": [
+        "atlas",
+        "json"
+      ],
+      "samples": [
+        436.5,
+        798.1,
+        678.9,
+        627.1,
+        400.2,
+        500.4,
+        529.1
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 735,
+        "height": 259
+      },
+      "medianMs": 529.1,
+      "rgbaBytes": 761460
+    }
+  ],
+  "battle": {
+    "units": [
+      {
+        "name": "mordred",
+        "texture": "mordred",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "mordred",
+        "texture": "mordred",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "arthas",
+        "texture": "arthas",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "fandral",
+        "texture": "fandral",
+        "frame": 18,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "slime",
+        "texture": "slime-idle-down-0",
+        "frame": "__BASE",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      }
+    ],
+    "resources": {
+      "dranho": {
+        "textures": 1,
+        "page": "1004x230",
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "page": "842x273",
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "page": "830x241",
+        "animations": 20
+      },
+      "mordred": {
+        "textures": 1,
+        "page": "735x259",
+        "animations": 20
+      }
+    },
+    "resourcesAfterRepeats": {
+      "dranho": {
+        "textures": 1,
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "animations": 20
+      },
+      "mordred": {
+        "textures": 1,
+        "animations": 20
+      }
+    },
+    "attacks": [
+      {
+        "creature": "mordred",
+        "variant": "attacking1",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 333,
+          "frame": 5,
+          "frames": 8,
+          "key": "mordred-attacking1-up"
+        },
+        "lands": 1,
+        "durationMs": 667,
+        "expectedMs": 667
+      },
+      {
+        "creature": "mordred",
+        "variant": "attacking2",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 450,
+          "frame": 5,
+          "frames": 6,
+          "key": "mordred-attacking2-up"
+        },
+        "lands": 1,
+        "durationMs": 667,
+        "expectedMs": 667
+      },
+      {
+        "creature": "zombie",
+        "variant": "attacking1",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 1017,
+          "frame": 5,
+          "frames": 8,
+          "key": "zombie-attacking1-down"
+        },
+        "lands": 1,
+        "durationMs": 2017,
+        "expectedMs": 2000
+      },
+      {
+        "creature": "zombie",
+        "variant": "attacking2",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 1333,
+          "frame": 5,
+          "frames": 6,
+          "key": "zombie-attacking2-down"
+        },
+        "lands": 1,
+        "durationMs": 2000,
+        "expectedMs": 2000
+      }
+    ],
+    "shadowStep": {
+      "farthest": "skeleton",
+      "targetIsFarthest": true,
+      "hit": true,
+      "before": {
+        "x": 377,
+        "y": 530,
+        "facing": "up",
+        "expectedFacing": "up",
+        "depth": 4,
+        "row": 4,
+        "animation": "mordred-walking-up"
+      },
+      "after": {
+        "x": 571,
+        "y": 388,
+        "facing": "up",
+        "expectedFacing": "up",
+        "depth": 4,
+        "row": null,
+        "animation": "mordred-walking-up"
+      },
+      "later": {
+        "x": 564,
+        "y": 386,
+        "facing": "left",
+        "expectedFacing": "left",
+        "depth": 4,
+        "row": null,
+        "animation": "mordred-attacking1-left"
+      }
+    },
+    "combat": {
+      "steps": 524,
+      "gameSeconds": 8.7,
+      "state": "idle",
+      "played": {
+        "mordred-attacking1-left": 20,
+        "mordred-walking-up": 76,
+        "dranho-casting-up": 524,
+        "iago-walking-up": 45,
+        "arthas-walking-up": 63,
+        "fandral-attacking2-up": 255,
+        "zombie-walking-right": 173,
+        "zombie-attacking1-down": 456,
+        "skeleton-walking-left": 166,
+        "slime-attacking1-down": 319,
+        "mordred-walking-down": 112,
+        "mordred-attacking1-up": 120,
+        "arthas-attacking-up": 292,
+        "skeleton-attacking2-left": 250,
+        "zombie-attacking1-right": 284,
+        "iago-attacking1-left": 287,
+        "fandral-attacking1-up": 159,
+        "mordred-attacking1-down": 240,
+        "mordred-walking-right": 61,
+        "iago-walking-left": 133,
+        "arthas-walking-right": 23,
+        "zombie-attacking2-down": 120,
+        "skeleton-attacking1-left": 1,
+        "iago-idle-left": 5,
+        "arthas-attacking-right": 145,
+        "zombie-attacking2-right": 240,
+        "mordred-attacking1-right": 80,
+        "mordred-attacking2-down": 155,
+        "slime-idle-down": 127,
+        "mordred-attacking2-right": 91,
+        "iago-attacking2-left": 54,
+        "slime-attacking2-down": 83,
+        "slime-attacking2-left": 96,
+        "mordred-idle-down": 2,
+        "mordred-idle-right": 2,
+        "arthas-idle-right": 1,
+        "mordred-idle-up": 3,
+        "slime-walking-down": 69,
+        "zombie-idle-right": 1,
+        "zombie-idle-down": 1,
+        "mordred-attacking2-up": 39,
+        "mordred-walking-left": 23,
+        "mordred-attacking2-left": 24
+      },
+      "bodies": {
+        "mordred": [
+          "64x64@0,0"
+        ],
+        "dranho": [
+          "64x64@0,0"
+        ],
+        "iago": [
+          "64x64@0,0"
+        ],
+        "arthas": [
+          "64x64@0,0",
+          "64x64@64,64"
+        ],
+        "fandral": [
+          "64x64@0,0"
+        ],
+        "zombie": [
+          "64x64@0,0"
+        ],
+        "skeleton": [
+          "64x64@0,0"
+        ],
+        "slime": [
+          "64x64@0,0",
+          "32x32@0,0",
+          "16x16@0,0"
+        ]
+      },
+      "depthChecks": {
+        "mordred": {
+          "samples": 34,
+          "gridRow": 34,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "dranho": {
+          "samples": 17,
+          "gridRow": 17,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "iago": {
+          "samples": 17,
+          "gridRow": 17,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "arthas": {
+          "samples": 17,
+          "gridRow": 17,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "fandral": {
+          "samples": 13,
+          "gridRow": 13,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "zombie": {
+          "samples": 41,
+          "gridRow": 41,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton": {
+          "samples": 13,
+          "gridRow": 13,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "slime": {
+          "samples": 19,
+          "gridRow": 19,
+          "notUpdatedByGame": 3,
+          "mismatches": []
+        }
+      }
+    }
+  },
+  "cost": {
+    "mordred": {
+      "atlas": {
+        "condition": "state === \"fighting\" and the whole roster (mordred, mordred, mordred, mordred, mordred, mordred vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 23,
+        "referenceFrames": 23,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 23,
+        "stepMedianMs": 5.3,
+        "stepP95Ms": 210.5,
+        "frameIntervalMedianMs": 879.4,
+        "frameIntervalP95Ms": 1708.3
+      },
+      "legacy": {
+        "condition": "state === \"fighting\" and the whole roster (mordred, mordred, mordred, mordred, mordred, mordred vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 14,
+        "referenceFrames": 14,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 14,
+        "stepMedianMs": 11.7,
+        "stepP95Ms": 502.1,
+        "frameIntervalMedianMs": 1360.7,
+        "frameIntervalP95Ms": 2413.3
+      }
+    }
+  },
+  "reversal": {
+    "start": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "iago#gri47-iago-1@1",
+          "mordred#gri47-mordred-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "mordred": "735x259"
+      },
+      "legacyChoice": null
+    },
+    "beforeSwitch": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "iago#gri47-iago-1@1",
+          "mordred#gri47-mordred-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "mordred": "735x259"
+      },
+      "legacyChoice": null
+    },
+    "asLegacy": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "iago#gri47-iago-1@1",
+          "mordred#gri47-mordred-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "mordred": "832x3456"
+      },
+      "legacyChoice": "[\"mordred\"]"
+    },
+    "beforeBack": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "iago#gri47-iago-1@1",
+          "mordred#gri47-mordred-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "mordred": "832x3456"
+      },
+      "legacyChoice": "[\"mordred\"]"
+    },
+    "backToAtlas": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "iago#gri47-iago-1@1",
+          "mordred#gri47-mordred-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "mordred": "735x259"
+      },
+      "legacyChoice": null
+    }
+  },
+  "problems": [
+    "cost mordred (atlas): the longest contiguous reference segment has 23 frames, at least 60 needed (1 segments, 23 frames)",
+    "cost mordred (legacy): the longest contiguous reference segment has 14 frames, at least 60 needed (1 segments, 14 frames)"
+  ],
+  "ok": false
+}

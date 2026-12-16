@@ -30,7 +30,7 @@ import { Dracula } from "../../src/game/creature/classes/Dracula"
 import type { CreatureCombat } from "../../src/game/creature/components/CreatureCombat"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { rigAtlasPaths, legacyVisualPath } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
@@ -44,7 +44,7 @@ void Game
 
 const directions = ["up", "left", "down", "right"] as const
 const actions = ["idle", "walking", "attacking1", "attacking2", "casting"] as const
-const atlasPaths = rigAtlasPaths("dracula", "character", "lpc")
+const atlasPaths = rigAtlasPaths(rigAtlasMigration("dracula")!)
 const atlas = JSON.parse(readFileSync(join(process.cwd(), "public/assets", atlasPaths.atlasPath), "utf8")) as JsonAtlasData
 
 function loadedPaths(visual: { preload(scene: Phaser.Scene): void }): string[] {
@@ -69,7 +69,8 @@ describe("Dracula plays his rig atlas (GRI-62)", () => {
         expect(visual?.textureKey).toBe("dracula")
         expect(visual?.initialFrame).toBe(RIG_ATLAS_INITIAL_FRAME)
         expect(loadedPaths(visual!)).toEqual([atlasPaths.texturePath, atlasPaths.atlasPath, atlasPaths.atlasPath])
-        expect(atlasPaths.texturePath).not.toBe(legacyVisualPath("dracula", "character", "lpc"))
+        expect(atlasPaths.texturePath).not.toBe(atlasPaths.legacyPath)
+        expect(atlasPaths.legacyPath).toBe("spritesheets/characters/dracula.png")
         expect(atlas.frames[RIG_ATLAS_INITIAL_FRAME].sourceSize).toEqual({ w: 64, h: 64 })
     })
 
@@ -136,7 +137,7 @@ describe("Dracula back on his legacy LPC sheet (GRI-62)", () => {
         expect(legacy).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
         expect(legacy).not.toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
         expect(legacy.textureKey).toBe("dracula")
-        expect(loadedPaths(legacy)).toContain(legacyVisualPath("dracula", "character", "lpc"))
+        expect(loadedPaths(legacy)).toContain(atlasPaths.legacyPath)
 
         CreatureVisualRegistry.register("dracula", legacy)
         const { scene, anims } = createCreatureScene()

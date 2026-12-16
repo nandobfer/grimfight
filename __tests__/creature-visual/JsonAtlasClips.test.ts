@@ -104,24 +104,16 @@ describe("rig atlas pilots registration", () => {
         expect(registry).not.toMatch(/SvgSpritesheetCreatureVisualDefinition\.character\("(dranho|iago)"\)/)
     })
 
-    it("registers Dracula through the migration list, falling back to its default LPC sheet without the entry (GRI-62)", () => {
+    it("registers Mordred through the migration list instead of the bare LPC sheet (GRI-47)", () => {
         const registry = readFileSync(join(process.cwd(), "src/game/creature/CharacterRegistry.ts"), "utf8")
-        expect(registry).toMatch(/CharacterRegistry\.register\("dracula", Dracula, rigAtlasVisualOrDefault\("dracula"\)\)/)
+        expect(registry).toMatch(/CharacterRegistry\.register\("mordred", Rogue, rigAtlasVisualOrDefault\("mordred"\)\)/)
+        expect(registry).not.toMatch(/CharacterRegistry\.register\("mordred", Rogue\)/)
     })
 
-    it("loads an LPC character atlas from `characters/<name>-rig.*`, next to the legacy sheet (GRI-62)", () => {
-        const calls: unknown[][] = []
-        const scene = {
-            load: {
-                atlas: (...args: unknown[]) => calls.push(["atlas", ...args]),
-                json: (...args: unknown[]) => calls.push(["json", ...args]),
-            },
-        } as unknown as Phaser.Scene
-        JsonAtlasCreatureVisualDefinition.character("hero", "idle_down_0", "lpc").preload(scene)
-
-        expect(calls[0][2]).toMatch(/^spritesheets\/characters\/hero-rig\.png\?v=/)
-        expect(calls[0][3]).toMatch(/^spritesheets\/characters\/hero-rig\.json\?v=/)
-        expect(calls[1][2]).toBe(calls[0][3])
+    it("registers Dracula through the migration list, falling back to his default LPC sheet without the entry (GRI-62)", () => {
+        const registry = readFileSync(join(process.cwd(), "src/game/creature/CharacterRegistry.ts"), "utf8")
+        expect(registry).toMatch(/CharacterRegistry\.register\("dracula", Dracula, rigAtlasVisualOrDefault\("dracula"\)\)/)
+        expect(registry).not.toMatch(/CharacterRegistry\.register\("dracula", Dracula\)/)
     })
 
     it("registers the zombie through the migration list", () => {

@@ -4,18 +4,19 @@ Creatures can be animated offline with a reusable 2D rig and exported to a PNG +
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
 skeleton is computed during combat. The three pilots are Dranho (light caster), Iago (melee
 swordsman) and the zombie (heavy monster, replacing an LPC sheet). The skeleton (GRI-38) is the
-first creature migrated after the pilots, and the base of the skeleton family. Dracula (GRI-62) is
-the first character that replaces an LPC sheet, and the first winged rig.
+first creature migrated after the pilots, and the base of the skeleton family. Maximus (GRI-48) is
+the first playable character to replace an LPC sheet; his guard keeps the shield and sword in idle.
+Dracula (GRI-62) is the first winged rig.
 
 | Item | Path |
 | --- | --- |
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton, dracula) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton, maximus, mordred, dracula) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/characters/dracula-rig.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,dracula}-rig.webp` (GRI-87, GRI-62) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,maximus-rig,mordred-rig,dracula-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,maximus,mordred,dracula}-rig.webp` (GRI-87) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
 | Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Dracula: `docs/evidence/gri-62/`) |
 
@@ -196,20 +197,15 @@ The game, the preview and the exporter read the same layout modules.
 
 ## Character and monster atlases
 
-| Kind | Atlas (written by the exporter) | Legacy visual (kept for the reversal) | Game factory |
-| --- | --- | --- | --- |
-| Character, SVG legacy | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.character(name, frame)` |
-| Character, LPC legacy (GRI-62) | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.character(name, frame, "lpc")` |
-| Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.monster` |
+| Kind and legacy layout | Atlas (written by the exporter) | Legacy visual (kept for the reversal) |
+| --- | --- | --- |
+| Character, SVG | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` |
+| Character, LPC | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` |
+| Monster, LPC | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` |
 
-One pure function decides these paths: `rigAtlasPaths(name, kind, legacy)` and
-`legacyVisualPath(name, kind, legacy)` in `CreatureVisualMigration.ts`. The exporter
-(`characterPaths`, `monsterPaths`), the game factories and `migratedCreatureVisual` all read it, so
-an atlas is always loaded from where it was written and never overwrites the sheet it replaced. The
-preview manifest names a `<name>-rig` atlas of the character directory after its `meta.creature`
-(`groupCharacterCreatureFiles`), as it does for the monsters.
-
-The texture key is always the creature name, so the atlas and the legacy visual are
+The exporter and `JsonAtlasCreatureVisualDefinition.fromMigration` resolve the paths through
+`rigAtlasPaths`. The preview uses `meta.creature` to group the atlas under the creature's name,
+and `meta.legacy` to find the original sheet. The texture key is always the creature name, so the atlas and the legacy visual are
 interchangeable. Only one of them is registered per page load.
 
 ## Adding the next creature (gradual migration)
@@ -221,16 +217,15 @@ interchangeable. Only one of them is registered per page load.
    per view, the outline, the palette, the poses and the clips. Reuse the generic poses and clips
    with a style, or write your own with the same timing rules.
 3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`, with
-   `characterPaths(name)` (SVG legacy), `characterPaths(name, "lpc")` (LPC legacy) or
-   `monsterPaths`.
+   `characterPaths(name, layout)` (`"svg"` or `"lpc"`) or `monsterPaths(name)` (LPC).
 4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>` and inspect the sheets. Then run
    `pnpm atlas:creatures` and commit the PNG, the JSON and the inventory. Finish with
    `pnpm atlas:creatures --check`.
 5. Add `{ name, kind, legacy }` to `RIG_ATLAS_MIGRATIONS` in
    `src/game/creature/visual/CreatureVisualMigration.ts`. Register the creature with
-   `rigAtlasVisualOrDefault("<name>")` in `CharacterRegistry` or `MonsterRegistry` when its legacy
-   visual is the registry default (an LPC sheet: removing the entry is then the whole reversal), or
-   with `migratedCreatureVisual("<name>")` otherwise.
+   `migratedCreatureVisual("<name>")` in `CharacterRegistry` or `MonsterRegistry`, or with
+   `rigAtlasVisualOrDefault("<name>")` when the legacy visual is the registry default (an LPC sheet),
+   so that removing the entry reverts it for good.
 6. Compare it in `/preview/creature-<name>` (legacy | atlas) and in `/preview/creature-pilotos`
    (every atlas side by side). Then run `pnpm test`.
 7. Characters only: export the portrait from the same rig and review it at the UI sizes (see

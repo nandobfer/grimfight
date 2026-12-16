@@ -58,7 +58,7 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
         atlasSeconds: atlasFrames.length / previewFrameRate(action, atlasFrames.length, getJsonAtlasClipFrameRate(atlas, `${action}_down`, 12)),
     }
 }
-import { atlasLegacyVisual, groupCharacterCreatureFiles, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
+import { assetPreviewManifest, atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
 import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS } from "../../src/preview/previewCompare"
 import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset } from "../../src/preview/previewSources"
 import type { PreviewAsset } from "../../src/preview/previewAssets"
@@ -196,7 +196,7 @@ describe("preview manifest creature grouping", () => {
     it("pairs an SVG with a rig atlas only when both PNG and JSON exist and the JSON is an atlas", () => {
         const groups = groupCreatureFiles(
             ["archer.json", "archer_original.png", "dranho.svg", "dranho.png", "dranho.json", "rogue.json", "nala.svg", "maximus.png", "lonely.png", "lonely.json"],
-            (jsonFile: string) => jsonFile !== "lonely.json"
+            (jsonFile: string) => jsonFile === "dranho.json" ? { frames: {}, animations: {} } : undefined
         )
 
         expect(groups).toEqual([
@@ -207,13 +207,36 @@ describe("preview manifest creature grouping", () => {
 
     it("finds the committed Dranho atlas next to its SVG", () => {
         const directory = join(process.cwd(), "public/assets/spritesheets/characters")
-        const isAtlas = (file: string) => {
+        const readAtlas = (file: string) => {
             const data = JSON.parse(readFileSync(join(directory, file), "utf8"))
-            return Boolean(data.frames && data.animations)
+            return data.frames && data.animations ? data : undefined
         }
-        const dranho = groupCreatureFiles(readdirSync(directory), isAtlas).find((group: { name: string }) => group.name === "dranho")
+        const dranho = groupCreatureFiles(readdirSync(directory), readAtlas).find((group: { name: string }) => group.name === "dranho")
 
-        expect(dranho).toEqual({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
+        expect(dranho).toMatchObject({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
+    })
+
+    it("serves the LPC sheet and the separately named Maximus and Dracula atlases from the same preview entry", () => {
+        const plugin = assetPreviewManifest()
+        const module = plugin.load(plugin.resolveId("virtual:asset-preview-manifest"))!
+        const { creatures } = JSON.parse(module.replace("export default ", "")) as { creatures: PreviewAsset[] }
+        const byName = new Map(creatures.map((creature) => [creature.name, creature]))
+        const asset = (file: string) => expect.stringContaining(`/assets/spritesheets/characters/${file}?v=`)
+
+        for (const name of ["maximus", "dracula"]) {
+            expect(byName.has(`${name}-rig`), name).toBe(false)
+            expect(byName.get(name), name).toMatchObject({
+                label: `${name} (LPC + atlas)`,
+                atlas: { texture: asset(`${name}-rig.png`), json: asset(`${name}-rig.json`) },
+                legacy: { path: asset(`${name}.png`), layout: "lpc" },
+            })
+        }
+        for (const name of ["dranho", "iago"]) {
+            expect(byName.get(name)).toMatchObject({
+                atlas: { texture: asset(`${name}.png`), json: asset(`${name}.json`) },
+                legacy: { path: asset(`${name}.svg`), layout: "svg" },
+            })
+        }
     })
 
     it("pairs monster rig atlases with the legacy sheet named in their meta, and ignores the legacy sheets alone", () => {
@@ -233,47 +256,6 @@ describe("preview manifest creature grouping", () => {
         const zombie = groupRigAtlasFiles(readdirSync(directory), read).find((group: { name: string }) => group.name === "zombie")
 
         expect(zombie).toEqual({ name: "zombie", atlas: { texture: "zombie-rig.png", json: "zombie-rig.json" }, legacy: { path: "spritesheets/monsters/zombie.png", layout: "lpc" } })
-    })
-
-    it("names an LPC character's `-rig` atlas after its meta creature, next to the SVG characters (GRI-62)", () => {
-        const atlases: Record<string, unknown> = {
-            "dranho.json": { frames: {}, animations: {}, meta: { creature: "dranho", legacy: { path: "spritesheets/characters/dranho.svg", layout: "svg" } } },
-            "dracula-rig.json": { frames: {}, animations: {}, meta: { creature: "dracula", legacy: { path: "spritesheets/characters/dracula.png", layout: "lpc" } } },
-            "orphan-rig.json": { frames: {}, animations: {} },
-            "archer.json": { frames: {} },
-        }
-        const groups = groupCharacterCreatureFiles(
-            ["archer.json", "dranho.svg", "dranho.png", "dranho.json", "dracula.png", "dracula-rig.png", "dracula-rig.json", "orphan-rig.png", "orphan-rig.json", "nala.svg"],
-            (file: string) => atlases[file]
-        )
-
-        expect(groups).toEqual([
-            { name: "dracula", atlas: { texture: "dracula-rig.png", json: "dracula-rig.json" }, legacy: { path: "spritesheets/characters/dracula.png", layout: "lpc" } },
-            { name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } },
-            { name: "nala", svg: "nala.svg" },
-            // A `-rig` atlas without meta keeps the old file grouping: it never takes another creature's name.
-            { name: "orphan-rig", atlas: { texture: "orphan-rig.png", json: "orphan-rig.json" } },
-        ])
-    })
-
-    it("finds the committed Dracula rig atlas and its LPC sheet among the characters, and Dranho unchanged", () => {
-        const directory = join(process.cwd(), "public/assets/spritesheets/characters")
-        const read = (file: string) => {
-            try {
-                return JSON.parse(readFileSync(join(directory, file), "utf8"))
-            } catch {
-                return undefined
-            }
-        }
-        const groups = groupCharacterCreatureFiles(readdirSync(directory), read)
-
-        expect(groups.find((group: { name: string }) => group.name === "dracula")).toEqual({
-            name: "dracula",
-            atlas: { texture: "dracula-rig.png", json: "dracula-rig.json" },
-            legacy: { path: "spritesheets/characters/dracula.png", layout: "lpc" },
-        })
-        expect(groups.find((group: { name: string }) => group.name === "dranho")).toEqual({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
-        expect(groups.map((group: { name: string }) => group.name)).not.toContain("dracula-rig")
     })
 })
 
