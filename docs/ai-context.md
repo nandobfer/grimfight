@@ -311,6 +311,8 @@ Arquivo:
 - resposta a dano, cura e morte;
 - animacoes e facing.
 
+Os metodos publicos de `Creature` sao fachadas para componentes em `src/game/creature/components/` (`CreatureAttributes`, `CreatureEquipment`, `CreatureStatus`, `CreatureTargeting`, `CreatureCombat`, `CreatureAnimator`, `CreatureHud`, `CreatureGlow`, mais as regras puras `CreatureDamage` e `CreatureFacing`). Os componentes chamam pela criatura todo passo sobrescrevivel, entao subclasses continuam sobrescrevendo os metodos de `Creature`. Movimento e recursos ficam na propria `Creature`. Detalhes em `aicontext/game-creature-core.md`.
+
 ### Atributos base vs atributos efetivos
 
 `Creature` separa:
@@ -1248,6 +1250,7 @@ O icone da bolsa fica fixo no canto superior direito do mapa. O grid cresce com 
 
 - Cena principal: [src/game/scenes/Game.ts](/home/burgos/code/grimfight/src/game/scenes/Game.ts:1)
 - Base de combate: [src/game/creature/Creature.ts](/home/burgos/code/grimfight/src/game/creature/Creature.ts:1)
+- Componentes da criatura: `src/game/creature/components/`
 - Personagem do player: [src/game/creature/character/Character.ts](/home/burgos/code/grimfight/src/game/creature/character/Character.ts:1)
 - Time do player: [src/game/creature/character/PlayerTeam.ts](/home/burgos/code/grimfight/src/game/creature/character/PlayerTeam.ts:1)
 - Bench: [src/game/creature/character/Bench.ts](/home/burgos/code/grimfight/src/game/creature/character/Bench.ts:1)

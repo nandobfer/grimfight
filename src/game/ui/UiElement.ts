@@ -18,6 +18,8 @@ export class UiElement {
     /** Last position applied to the children; NaN forces the next update. */
     private appliedX = Number.NaN
     private appliedY = Number.NaN
+    /** Running fade-out, stopped when the element is destroyed or faded again. */
+    private fadeTween?: Phaser.Tweens.Tween
 
     constructor(target: Creature, opts: Opts = {}, elements: UiElementChildren[]) {
         this.scene = target.scene
@@ -73,13 +75,15 @@ export class UiElement {
     }
 
     destroy() {
+        this.stopFade()
         this.elements.forEach((item) => item.destroy())
         // @ts-expect-error help GC
         this.target = undefined
     }
 
     fadeOut() {
-        this.scene.tweens.add({
+        this.stopFade()
+        this.fadeTween = this.scene.tweens.add({
             targets: { a: 1 },
             a: 0,
             duration: 300,
@@ -87,9 +91,18 @@ export class UiElement {
                 this.setAlpha(target.a)
             },
             onComplete: () => {
+                this.fadeTween = undefined
                 this.setVisible(false)
             },
         })
+    }
+
+    private stopFade() {
+        const tween = this.fadeTween
+        if (!tween) return
+        this.fadeTween = undefined
+        tween.stop()
+        this.scene?.tweens?.remove(tween)
     }
 
     reset() {

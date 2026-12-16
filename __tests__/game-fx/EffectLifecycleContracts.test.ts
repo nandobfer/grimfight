@@ -71,22 +71,8 @@ describe("Temporary effect lifecycle contracts", () => {
         })
     })
 
-    describe("Creature aura glow", () => {
-        const source = read("src/game/creature/Creature.ts")
-
-        it("binds the glow tween to the creature lifetime", () => {
-            expect(methodBody(source, "addGlow(color: number, maxIntensity: number)")).toContain("this.applyAuraGlow()")
-            const apply = methodBody(source, "private applyAuraGlow()")
-            expect(apply).toContain("this.removeAuraGlowFx()")
-            expect(apply).toContain("lifetime.addTween(")
-            expect(apply).toContain('lifetime.bindTo(this, ["destroy"])')
-        })
-
-        it("disposes the glow lifetime when the aura glow is removed", () => {
-            expect(methodBody(source, "removeAuraGlow() {")).toContain("this.removeAuraGlowFx()")
-            expect(methodBody(source, "private removeAuraGlowFx() {")).toContain("this.auraGlowLifetime.dispose()")
-        })
-    })
+    // Creature aura glow: replacing, removing and destroying are exercised with real creatures in
+    // __tests__/game-creatures/CreaturePresentation.test.ts and EffectLifecycleFlows (boss glow).
 
     describe("Banguela flaming orbs", () => {
         const source = read("src/game/creature/classes/Banguela.ts")

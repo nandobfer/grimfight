@@ -1,0 +1,210 @@
+import Phaser from "phaser"
+import { DamageType, showDamageText } from "../../ui/DamageNumbers"
+import { RNG } from "../../tools/RNG"
+import { calculateRageFromDamageTaken } from "../CreatureResources"
+import type { Creature } from "../Creature"
+import { grantedShield, healedHealth, resolveIncomingDamage } from "./CreatureDamage"
+
+export interface HealingPlot {
+    healer: Creature
+    source: string
+}
+
+/**
+ * Combat of a creature: starting a basic attack, its single impact, critical and damage
+ * rolls, one-shot bonuses armed for the next hit, damage taken (armor, block, shield,
+ * lifesteal, death and events), healing and shields.
+ *
+ * Every overridable step goes through the creature (`landAttack`, `onHit`, `die`, `heal`,
+ * `takeDamage`, `calculateDamage`, `getAttackingAnimation`...), so subclass overrides keep
+ * deciding what happens.
+ */
+export class CreatureCombat {
+    constructor(private readonly owner: Creature) {}
+
+    /** Between battles no leftover callback may damage, heal or shield a creature. */
+    isOutOfBattle() {
+        return this.owner.scene?.state === "idle"
+    }
+
+    /** Starts the attack animation; its impact frame lands the attack exactly once. */
+    startAttack() {
+        const owner = this.owner
+        if (owner.attacking || owner.casting || !owner.target?.active || owner.attackLocked || owner.frozen) {
+            return
+        }
+
+        owner.updateFacingDirection()
+        owner.attacking = true
+        const attackingAnimation = owner.getAttackingAnimation()
+        const animationKey = `${owner.getAnimationTextureName()}-${attackingAnimation}-${owner.facing}`
+
+        owner.onAnimationFrame(
+            animationKey,
+            owner.getAttackAnimationImpactFrame(attackingAnimation),
+            () => owner.landAttack(),
+            () => (owner.attacking = false)
+        )
+    }
+
+    tryCrit(bonus = 0) {
+        return RNG.chance() <= this.owner.critChance + bonus
+    }
+
+    rollDamage(rawValue: number, forceCrit = false) {
+        const owner = this.owner
+        const crit = forceCrit || owner.tryCrit()
+        let multiplier = 0
+
+        if (crit) {
+            multiplier += owner.critDamageMultiplier
+        }
+
+        const value = rawValue * Phaser.Math.FloatBetween(owner.minDamageMultiplier, owner.maxDamageMultiplier)
+        return { value: value * Math.max(1, multiplier), crit }
+    }
+
+    /** Resolves a landed attack on `target` (default: the current target). */
+    landAttack(damagetype: DamageType, target?: Creature, attackDamage?: number) {
+        const owner = this.owner
+        const victim = target ?? owner.target
+        const bonusDamage = this.consumeAttackBonuses(victim)
+        if (!victim?.active) return bonusDamage
+
+        const { value: damage, crit: isCrit } = owner.calculateDamage(attackDamage || owner.attackDamage)
+
+        victim.takeDamage(damage, owner, damagetype, isCrit)
+        owner.onHit(victim)
+        return damage + bonusDamage
+    }
+
+    /**
+     * Fires every bonus armed in the creature's `pendingAttackBonuses` once, in a single
+     * read (the landing attack consumes them, even on a missing victim).
+     */
+    private consumeAttackBonuses(victim: Creature | undefined) {
+        const pending = this.owner.pendingAttackBonuses
+        if (!pending || pending.size === 0) return 0
+
+        const bonuses = Array.from(pending.values())
+        pending.clear()
+
+        let total = 0
+        for (const bonus of bonuses) {
+            if (victim?.active) total += bonus(victim)
+        }
+        return total
+    }
+
+    /** Mana from a hit for both sides, then the post-attack event. */
+    onHit(target: Creature | undefined) {
+        const owner = this.owner
+        target?.gainMana(target.manaOnHit)
+        owner.gainMana(owner.manaPerAttack)
+        owner.emit("afterAttack", target)
+    }
+
+    takeDamage(damage: number, attacker: Creature, incomingType: DamageType, crit = false, emit = true, source = "Attack") {
+        if (this.isOutOfBattle()) return 0
+
+        const owner = this.owner
+        const scene = owner.scene
+        const resolved = resolveIncomingDamage({ damage, type: incomingType, armor: owner.armor, shield: owner.shield })
+        const { finalDamage, type } = resolved
+
+        try {
+            showDamageText(scene, owner.x, owner.y, Math.round(finalDamage), { crit, type })
+            if (finalDamage > 0 && (attacker.team === scene.playerTeam || attacker.team === scene.playerTeam.minions)) {
+                const sourceName = attacker.team === scene.playerTeam.minions ? `${attacker.name.replace("_", " ")}: ${source}` : source
+                scene.playerTeam.damageChart.plotDamage(attacker.master || attacker, finalDamage, type, sourceName)
+            }
+        } catch (error) {}
+
+        if (resolved.absorbed > 0) {
+            owner.shield = resolved.shieldLeft
+            if (resolved.shieldBroken) owner.emit("shield-broken")
+        }
+
+        owner.health -= resolved.healthDamage
+        owner.hud?.showHealth()
+        owner.hud?.showShield()
+
+        scene.onHitFx(type, owner.x, owner.y, owner)
+
+        if (attacker?.lifesteal > 0 && finalDamage > 0) {
+            attacker.heal(finalDamage * (attacker.lifesteal / 100), { healer: attacker, source: "Lifesteal" })
+        }
+
+        if (owner.health <= 0) {
+            owner.die()
+            attacker.emit("kill", owner)
+            return finalDamage
+        }
+
+        if (emit) {
+            attacker.emit("dealt-damage", owner, finalDamage, type, source)
+            owner.emit("damage-taken", finalDamage, attacker)
+
+            if (crit) {
+                attacker.emit("dealt-damage-crit", owner, finalDamage)
+            }
+        }
+
+        if (finalDamage > 0 && owner.resourceType === "rage") {
+            owner.gainRage(calculateRageFromDamageTaken(finalDamage, owner.maxHealth, owner.maxRage))
+        }
+
+        return finalDamage
+    }
+
+    heal(value: number, plot?: HealingPlot) {
+        const owner = this.owner
+        if (!owner.active || this.isOutOfBattle()) return
+
+        const beforeHealingHealth = owner.health
+        owner.health = healedHealth(owner.health, owner.maxHealth, value)
+        owner.hud?.showHealth()
+        const healedValue = owner.health - beforeHealingHealth
+
+        if (plot) {
+            this.plotHealing(plot, healedValue, "healed")
+            owner.emit("healed", healedValue, plot.healer)
+        }
+    }
+
+    gainShield(value: number, plot?: HealingPlot) {
+        if (this.isOutOfBattle()) return
+
+        const owner = this.owner
+        owner.shield = grantedShield(owner.shield, value, owner.maxHealth)
+        owner.hud?.showShield()
+
+        if (plot) this.plotHealing(plot, value, "shielded")
+
+        owner.emit("gain-shield", value, plot?.healer)
+    }
+
+    /**
+     * Removes shield directly (not through damage). Emits `shield-broken` when the shield is
+     * fully depleted, matching the normal shield consumption flow.
+     */
+    loseShield(value: number) {
+        const owner = this.owner
+        if (!owner.active || value <= 0 || owner.shield <= 0) return
+
+        owner.shield = Math.max(0, owner.shield - value)
+        owner.hud?.showShield()
+
+        if (owner.shield === 0) {
+            owner.emit("shield-broken")
+        }
+    }
+
+    /** Healing and shields granted by the player's side are counted in the damage chart. */
+    private plotHealing(plot: HealingPlot, value: number, kind: "healed" | "shielded") {
+        const scene = this.owner.scene
+        if (plot.healer.team === scene.playerTeam || plot.healer.team === scene.playerTeam.minions) {
+            scene.playerTeam.damageChart.plotHealing(plot.healer, value, kind, plot.source)
+        }
+    }
+}

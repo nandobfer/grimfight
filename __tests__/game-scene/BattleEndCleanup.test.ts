@@ -11,7 +11,8 @@ await import("../../src/game/systems/Items/ItemRegistry")
 await import("../../src/game/creature/monsters/MonsterRegistry")
 const { EventBus } = await import("../../src/game/tools/EventBus")
 const { Game } = await import("../../src/game/scenes/Game")
-const { Creature } = await import("../../src/game/creature/Creature")
+const { CreatureStatus } = await import("../../src/game/creature/components/CreatureStatus")
+const { CreatureCombat } = await import("../../src/game/creature/components/CreatureCombat")
 const { Condition } = await import("../../src/game/objects/StatusEffect/Condition")
 const { ConditionLedger } = await import("../../src/game/objects/StatusEffect/ConditionLedger")
 const { Dot } = await import("../../src/game/objects/StatusEffect/Dot")
@@ -25,7 +26,7 @@ const EFFECT_MS = TICK_MS * 20
 
 type Ending = "victory" | "defeat" | "game over" | "restart"
 
-/** Combat unit that owns status effects exactly like a Creature, using Creature's own expiry path. */
+/** Combat unit that owns status effects exactly like a Creature, using the creature's own expiry path (`CreatureStatus`). */
 class Unit extends FakeSprite {
     frozen = false
     shield = 0
@@ -34,7 +35,11 @@ class Unit extends FakeSprite {
     damage: number[] = []
     healing: number[] = []
     shields: number[] = []
-    expireStatusEffects = Creature.prototype.expireStatusEffects
+    private readonly status = new CreatureStatus(this as never)
+
+    expireStatusEffects() {
+        this.status.expireAll()
+    }
 
     constructor(scene: FakeScene) {
         super(scene)
@@ -343,15 +348,16 @@ describe("Scene restart", () => {
 
 describe("Creature between battles", () => {
     function idleCreature() {
-        return { scene: { state: "idle" }, active: true, health: 10, shield: 0, isOutOfBattle: Creature.prototype.isOutOfBattle }
+        return { scene: { state: "idle" }, active: true, health: 10, maxHealth: 10, shield: 0 }
     }
 
     it("ignores damage, healing and shields from leftover callbacks", () => {
         const creature = idleCreature()
+        const combat = new CreatureCombat(creature as never)
 
-        expect(Creature.prototype.takeDamage.call(creature as never, 5, creature as never, "normal")).toBe(0)
-        Creature.prototype.heal.call(creature as never, 5)
-        Creature.prototype.gainShield.call(creature as never, 5)
+        expect(combat.takeDamage(5, creature as never, "normal")).toBe(0)
+        combat.heal(5)
+        combat.gainShield(5)
 
         expect(creature.health).toBe(10)
         expect(creature.shield).toBe(0)

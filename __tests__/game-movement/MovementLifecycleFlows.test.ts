@@ -144,8 +144,7 @@ function makeCreature(scene: Loose, id: string, x: number, y: number): Creature 
         conditionsValues: new Map(),
         conditions: { clear() {} },
         anims: { stop() {} },
-        healthBar: { fadeOut() {}, destroy() {} },
-        manaBar: { fadeOut() {}, destroy() {} },
+        // no bars: the creature skips drawing when it has no HUD
         on: emitter.on.bind(emitter),
         once: emitter.once.bind(emitter),
         off: emitter.off.bind(emitter),

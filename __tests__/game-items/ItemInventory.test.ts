@@ -9,6 +9,7 @@ import {
     reorderWithinCategory,
     type InventoryLayoutEntry,
 } from "../../src/game/systems/Items/ItemInventoryLayout"
+import { BAG_DEPTH, ITEM_SLOT_DEPTH, PANEL_DEPTH } from "../../src/game/systems/Items/InventoryDepths"
 
 const root = process.cwd()
 const itemsDir = join(root, "src/game/systems/Items")
@@ -189,19 +190,11 @@ describe("InventoryBag contracts", () => {
         expect(source).toContain("if (!this.dragged) this.toggle()")
     })
 
-    it("keeps the panel above the creature bars so they never cover the backpack", () => {
-        const depths = readSource(join(itemsDir, "InventoryDepths.ts"))
-        const creature = readSource(join(root, "src/game/creature/Creature.ts"))
-        const barDepth = Number(readSource(join(root, "src/game/ui/ProgressBar.ts")).match(/target\.depth \+ (\d+)/)?.[1])
-        const bagDepth = Number(depths.match(/export const BAG_DEPTH = (\d+)/)?.[1])
-        const panelDepth = Number(depths.match(/export const PANEL_DEPTH = (\d+)/)?.[1])
-        const slotDepth = Number(depths.match(/export const ITEM_SLOT_DEPTH = (\d+)/)?.[1])
-
-        expect(Number.isFinite(barDepth)).toBe(true)
-        expect(creature).toContain("this.healthBar")
-        expect(panelDepth).toBeGreaterThan(barDepth)
-        expect(bagDepth).toBeLessThan(panelDepth)
-        expect(slotDepth).toBeGreaterThan(panelDepth)
+    // Creature bars below the open panel: measured on the depths the real HUD and panel
+    // objects receive, in __tests__/game-creatures/CreatureBarsBelowBag.test.ts.
+    it("stacks the bag icon under the panel and the slot items above it", () => {
+        expect(BAG_DEPTH).toBeLessThan(PANEL_DEPTH)
+        expect(ITEM_SLOT_DEPTH).toBeGreaterThan(PANEL_DEPTH)
     })
 
     it("derives the anchor size from the constant instead of the sprite", () => {
