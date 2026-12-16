@@ -289,8 +289,9 @@ interchangeable. Only one of them is registered per page load.
    with a style, or write your own with the same timing rules.
 3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`, with
    `characterPaths(name, layout)` (`"svg"` or `"lpc"`) or `monsterPaths(name)` (LPC). Pass the
-   shared attack rows to `monsterPaths(name, { attacks })` when the monster plays nonstandard LPC
-   rows (see Demonic). If the legacy class attacks from its own sheet larger than 64x64, follow
+   shared attack rows to `monsterPaths(name, { attacks })` or `characterPaths(name, "lpc", { attacks })`
+   when the creature plays nonstandard LPC rows (see Demonic and Laherce, both on the shooting row).
+   If the legacy class attacks from its own sheet larger than 64x64, follow
    "Standard for legacy attack sheets larger than the frame" (`LegacyAttackSheets`,
    `lpcCharacterPaths(name, sheet)`, `drawMargins` and the `legacyAttackSheet` getter on the class).
 4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>` and inspect the sheets. Then run

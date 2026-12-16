@@ -2,6 +2,7 @@ import { Arrow } from "../../objects/Projectile/Arrow"
 import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
+import { LPC_SPRITESHEET_SHOOT_ANIMATION } from "../visual/LpcSpritesheetLayout"
 import { LAHERCE_VOLLEY_ARROWS, LAHERCE_VOLLEY_DAMAGE_RATIO, laherceVolleyAngles } from "./LaherceVolley"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
@@ -24,13 +25,16 @@ export class Archer extends Character {
         return `Fires ${LAHERCE_VOLLEY_ARROWS} arrows in a cone, each dealing [error.main:${Math.round(sheet.attackDamage * LAHERCE_VOLLEY_DAMAGE_RATIO)} (${ratio}% AD)] damage.`
     }
 
+    /**
+     * Legacy LPC sheet only (the rig atlas brings its own attacks): both attacks play the shoot row,
+     * so the creature picks `attacking1`/`attacking2` like the others with either visual.
+     */
     override extractAttackingAnimation() {
-        this.attackAnimationImpactFrame = 9
-        this.extractAnimationsFromSpritesheet("attacking", 208, 13)
-    }
-
-    override getAttackingAnimation(): string {
-        return `attacking`
+        const shoot = LPC_SPRITESHEET_SHOOT_ANIMATION
+        for (const key of ["attacking1", "attacking2"] as const) {
+            this.extractAnimationsFromSpritesheet(key, shoot.startingFrame, shoot.usedFramesPerRow)
+            this.setAttackAnimationImpactFrame(key, shoot.impactFrame)
+        }
     }
 
     // levelUp(): void {
