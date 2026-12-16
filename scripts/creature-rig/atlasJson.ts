@@ -1,4 +1,5 @@
 /** TexturePacker "JSON Hash" atlas plus the rig clip metadata the game reads. Pure. */
+import type { LpcAttackRows } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import { atlasAnimationName, atlasFrameName, type ExpandedClip } from "./clips.ts"
 import type { Point, RigDirection } from "./types.ts"
 
@@ -52,6 +53,8 @@ export interface AtlasLegacyVisual {
     /** Path relative to public/assets. */
     path: string
     layout: "svg" | "lpc"
+    /** LPC rows the class plays as its attacks, when they are not the default thrust and slash rows. */
+    attacks?: LpcAttackRows
 }
 
 export interface PlacedFrame {
@@ -84,6 +87,11 @@ export interface AtlasJsonInput {
     initialFrame: string
     frames: readonly PlacedFrame[]
     clips: readonly AtlasClip[]
+}
+
+function legacyAttackRowsJson(attacks: LpcAttackRows): LpcAttackRows {
+    const row = ({ startingFrame, usedFramesPerRow, impactFrame }: LpcAttackRows["attacking1"]) => ({ startingFrame, usedFramesPerRow, impactFrame })
+    return { attacking1: row(attacks.attacking1), attacking2: row(attacks.attacking2) }
 }
 
 export function buildCreatureAtlasJson(input: AtlasJsonInput): CreatureAtlasJson {
@@ -132,7 +140,11 @@ export function buildCreatureAtlasJson(input: AtlasJsonInput): CreatureAtlasJson
             source: input.source,
             uniqueFrames: input.uniqueFrames,
             creature: input.creature,
-            legacy: { path: input.legacy.path, layout: input.legacy.layout },
+            legacy: {
+                path: input.legacy.path,
+                layout: input.legacy.layout,
+                ...(input.legacy.attacks ? { attacks: legacyAttackRowsJson(input.legacy.attacks) } : {}),
+            },
         },
     }
 }

@@ -13,9 +13,9 @@ Dracula (GRI-62) is the first winged rig.
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton, maximus, mordred, dracula) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton, demonic, maximus, mordred, dracula) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,maximus-rig,mordred-rig,dracula-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton}-rig.{png,json}` |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,maximus-rig,mordred-rig,dracula-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
 | Generated portraits (committed) | `public/assets/portraits/{dranho,iago,maximus,mordred,dracula}-rig.webp` (GRI-87) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
 | Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Dracula: `docs/evidence/gri-62/`) |
@@ -122,8 +122,10 @@ attack impact frames on the creature (`setAttackAnimationImpactFrame`). Atlases 
 keep working (atlas-wide `meta.framerate`).
 
 The JSON also names its creature and the visual it replaced, for the preview and the reversal:
-`meta.creature` and `meta.legacy` (`{ path, layout }`, path relative to `public/assets`, layout
-`svg` or `lpc`).
+`meta.creature` and `meta.legacy` (`{ path, layout, attacks? }`, path relative to `public/assets`, layout
+`svg` or `lpc`). The optional `attacks` field declares the LPC rows the class plays, with
+`startingFrame`, `usedFramesPerRow` and the 1-based `impactFrame` for each attack. The preview uses
+those rows for the legacy side of the comparison.
 
 ## Variations: proportions, weapons and movement (GRI-36)
 
@@ -138,6 +140,9 @@ skeleton or the poses other creatures were exported with.
 - **Weapons:** `armedRig(rig, hand)` adds a `weapon` bone whose joint is the grip (the hand
   joint). The weapon follows the arm and can still turn at the wrist. It is a separate rig, so
   creatures without a weapon keep their exact skeleton.
+- **Wings:** `wingedRig(rig, joints)` adds `wingL` and `wingR` as children of the torso, at the
+  shoulder-blade joints declared for each view. Demonic opens and folds them independently of the
+  torso; unwinged variants keep their existing bones.
 - **Movement styles:** `walkPose(index, count, style)` takes a `WalkStyle` (stride, knee, bob,
   lean, arm swing, hip sway, foot lift). `DEFAULT_WALK_STYLE` is Dranho's walk.
   `idlePose(breath, glow, arms)` takes the resting arms.
@@ -192,6 +197,10 @@ The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` 
   frames per row. Their attacks land on the creature default impact frame, so the second attack
   lands later in the animation than on the SVG creatures. LPC sheets have no casting row, so the
   new casting loop keeps the standard SVG cycle.
+- **`lpcTimingReference(attacks)`:** keeps the LPC loop lengths and takes the attack timing from
+  the rows the class actually plays. Demonic uses the LPC shooting row for both legacy attacks.
+  Its atlas plays two distinct throws at that row's impact moment; the added casting clip is for
+  the preview, and the monster's ability still runs on its own timing.
 
 The game, the preview and the exporter read the same layout modules.
 
@@ -217,7 +226,9 @@ interchangeable. Only one of them is registered per page load.
    per view, the outline, the palette, the poses and the clips. Reuse the generic poses and clips
    with a style, or write your own with the same timing rules.
 3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`, with
-   `characterPaths(name, layout)` (`"svg"` or `"lpc"`) or `monsterPaths(name)` (LPC).
+   `characterPaths(name, layout)` (`"svg"` or `"lpc"`) or `monsterPaths(name)` (LPC). Pass the
+   shared attack rows to `monsterPaths(name, { attacks })` when the monster plays nonstandard LPC
+   rows (see Demonic).
 4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>` and inspect the sheets. Then run
    `pnpm atlas:creatures` and commit the PNG, the JSON and the inventory. Finish with
    `pnpm atlas:creatures --check`.
