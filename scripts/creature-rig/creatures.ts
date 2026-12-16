@@ -6,6 +6,8 @@ import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
 import { MAXIMUS_POSES, MAXIMUS_RIG, MAXIMUS_SKIN } from "../../assets-src/creatures/maximus/maximus.skin.ts"
+import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
+import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin.ts"
 import { ARTHAS_POSES, ARTHAS_RIG, ARTHAS_SKIN } from "../../assets-src/creatures/arthas/arthas.skin.ts"
 import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
@@ -167,6 +169,30 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("maximus", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "mordred",
+        kind: "character",
+        rig: MORDRED_RIG,
+        skin: MORDRED_SKIN,
+        poses: MORDRED_POSES,
+        skinDir: "assets-src/creatures/mordred",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("mordred", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "dracula",
+        kind: "character",
+        rig: DRACULA_RIG,
+        skin: DRACULA_SKIN,
+        poses: DRACULA_POSES,
+        skinDir: "assets-src/creatures/dracula",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("dracula", "lpc"),
         initialFrame: INITIAL_FRAME,
     },
     {

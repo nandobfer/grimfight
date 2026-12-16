@@ -28,7 +28,9 @@ export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "iago", kind: "character", legacy: "svg" },
     { name: "zombie", kind: "monster", legacy: "lpc" },
     { name: "skeleton", kind: "monster", legacy: "lpc" },
+    { name: "mordred", kind: "character", legacy: "lpc" },
     { name: "maximus", kind: "character", legacy: "lpc" },
+    { name: "dracula", kind: "character", legacy: "lpc" },
     { name: "arthas", kind: "character", legacy: "lpc" },
 ]
 

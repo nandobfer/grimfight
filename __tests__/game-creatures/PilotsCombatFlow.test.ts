@@ -32,7 +32,7 @@ import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistr
 import type { Monster } from "../../src/game/creature/monsters/Monster"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { ARTHAS_ATTACK_SHEET, type LegacyAttackPreview } from "../../src/game/creature/visual/LegacyAttackSheets"
 import { legacyAnimationFrames } from "../../src/preview/previewCompare"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
@@ -100,6 +100,7 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
         for (let copy = 0; copy < 3; copy++) {
             build("zombie", scene)
             build("iago", scene)
+            build("mordred", scene)
             build("skeleton", scene)
             build("maximus", scene)
         }
@@ -296,6 +297,56 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
         expect(anims.get(creatureAnimationKey("zombie", "walking", "down")).frames).toHaveLength(LPC_SPRITESHEET_ANIMATIONS.find((entry) => entry.key === "walking")!.usedFramesPerRow)
     })
 
+    it("a legacy Mordred plays his LPC character sheet again (no casting row) under the same keys", () => {
+        const visual = migratedCreatureVisual("mordred", new Set(["mordred"]))
+        expect(visual).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
+        expect(visual).not.toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
+        const spritesheet = vi.fn()
+        visual.preload({ load: { spritesheet } } as unknown as Phaser.Scene)
+        expect(spritesheet).toHaveBeenCalledWith("mordred", expect.stringMatching(/^spritesheets\/characters\/mordred\.png(?:\?|$)/), expect.any(Object))
+        CreatureVisualRegistry.register("mordred", visual)
+        const { scene, anims } = createCreatureScene()
+        CharacterRegistry.create("mordred", scene, "mordred-legacy")
+
+        for (const animation of LPC_SPRITESHEET_ANIMATIONS) {
+            for (const direction of directions) expect(anims.exists(creatureAnimationKey("mordred", animation.key, direction))).toBe(true)
+        }
+        expect(anims.exists(creatureAnimationKey("mordred", "casting", "down"))).toBe(false)
+    })
+
+    it("reverting Mordred for good (removing his migration entry) loads the catalogue with his LPC sheet and legacy portrait", async () => {
+        vi.resetModules()
+        try {
+            const fresh = await import("../../src/game/creature/visual/CreatureVisualMigration")
+            const migrations = fresh.RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
+            migrations.splice(
+                migrations.findIndex((entry) => entry.name === "mordred"),
+                1
+            )
+
+            const { CharacterRegistry: Registry } = await import("../../src/game/creature/CharacterRegistry")
+            const { CreatureVisualRegistry: Visuals } = await import("../../src/game/creature/visual/CreatureVisualRegistry")
+            const sheets = await import("../../src/game/creature/visual/SpritesheetCreatureVisualDefinition")
+            const atlases = await import("../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition")
+
+            const visual = Visuals.get("mordred")
+            expect(visual).toBeInstanceOf(sheets.SpritesheetCreatureVisualDefinition)
+            expect(visual).not.toBeInstanceOf(sheets.SvgSpritesheetCreatureVisualDefinition)
+            const spritesheet = vi.fn()
+            visual!.preload({ load: { spritesheet } } as unknown as Phaser.Scene)
+            expect(spritesheet).toHaveBeenCalledWith("mordred", expect.stringMatching(/^spritesheets\/characters\/mordred\.png(?:\?|$)/), expect.any(Object))
+            expect(fresh.characterPortraitPath("mordred", new Set())).toBe("portraits/mordred.webp")
+
+            // The rest of the catalogue is untouched: same names, and the other migrations keep their atlas.
+            expect(Registry.getAllRegistered()).toEqual(CharacterRegistry.getAllRegistered())
+            for (const name of fresh.RIG_ATLAS_MIGRATIONS.filter((entry) => entry.kind === "character").map((entry) => entry.name)) {
+                expect(Visuals.get(name), name).toBeInstanceOf(atlases.JsonAtlasCreatureVisualDefinition)
+            }
+        } finally {
+            vi.resetModules()
+        }
+    })
+
     it("a legacy Maximus loads the original LPC sheet and has no casting animation", () => {
         const visual = migratedCreatureVisual("maximus", new Set(["maximus"]))
         CreatureVisualRegistry.register("maximus", visual)
@@ -311,7 +362,7 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
         }
     })
 
-    it.each(["iago", "maximus"])("a saved %s comes back identical with either visual: saves never store the visual", (name) => {
+    it.each(["iago", "maximus", "mordred"])("a saved %s comes back identical with either visual: saves never store the visual", (name) => {
         const { scene } = createCreatureScene()
         const withAtlas = CharacterRegistry.create(name, scene, `${name}-save`) as Character
         withAtlas.levelUpTo(2)
