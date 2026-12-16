@@ -94,7 +94,7 @@ Skeleton x2, Zombie, Armored Skeleton (LPC) and Skeleton Necromancer (LPC).
 | Animations played | idle, walking, attacking1 and attacking2. No missing-frame or texture warning |
 | Repeated units | 1 texture and 20 animation definitions for each migrated creature. Adding Frank, Iago, Dranho, Skeleton and Zombie adds nothing |
 | Frank attacking1 / attacking2 (controlled, his attack speed) | 800 ms / 800 ms (expected 800 ms). landAttack fires once each, on frame 6/8 at 500 ms, the frame the legacy class used |
-| Life Drain | Measured in the fight (state `fighting`): Frank is placed one cell from a skeleton (in attack range) with half his health and attacks it three times through the game's attack path. Attacks 1 and 2: one normal hit each (skeleton 150 -> 135 -> 121). Attack 3: the normal hit (121 -> 110), then the drain on the impact frame 6: the skeleton loses health (110 -> 92), its `poison` hit FX plays on the skeleton's position and the damage number `19` appears on it, and Frank is healed (250 -> 269). No texture or animation added. Capture `life-drain.webp`, taken right after the drain |
+| Life Drain | Measured in the fight (state `fighting`): Frank is placed one cell from a skeleton (in attack range) with half his health and attacks it three times through the game's attack path. Only hits whose attacker is this Frank are recorded; the other fighters keep hitting the skeleton normally. Each attack lands exactly one basic hit of his, on the impact frame 6 (skeleton 150 -> 140 -> 114 -> 100). On the third one the drain follows on the same frame: the skeleton loses health (100 -> 81), the real `onHitFx` call creates an active, visible `PoisonHit` on the skeleton's position, the damage number `19` appears on it, and Frank is healed (250 -> 269). No texture or animation added. `life-drain.webp` is rendered from that exact state (Frank on frame 6, the `PoisonHit` alive) before the simulation resumes |
 
 Vitest repeats these checks on the Phaser stub:
 
@@ -114,7 +114,7 @@ Capture: `battle-frank.webp`, taken 2.5 s into the round while the scene is stil
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames played (atlas) | Unique frames | Load time, median of 7 (legacy -> atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Frank | 832x3456 = 11,232 KiB | 1073x208 = 872 KiB | 0.078 | 237,613 B | 256,829 B (PNG 207,441) | 144 | 112 | 1608 ms -> 1490 ms |
+| Frank | 832x3456 = 11,232 KiB | 1073x208 = 872 KiB | 0.078 | 237,613 B | 256,829 B (PNG 207,441) | 144 | 112 | 359 ms -> 464 ms |
 
 The inventory (`docs/evidence/gri-36/inventory.json`, row `frank`) holds these numbers.
 
@@ -126,9 +126,10 @@ The inventory (`docs/evidence/gri-36/inventory.json`, row `frank`) holds these n
 - **Frames:** the legacy class plays 76 frames (idle, walking and the thrust row once, no casting).
   The atlas plays 144 frames from 112 unique rectangles.
 - **Load time:** measured as in GRI-36/GRI-38 (the game's own definition in a probe scene,
-  cache-busting URLs, a sample counts only once the creature can animate). This run was on a busy
-  machine (several branches checked at the same time), so the absolute values are high; the atlas
-  loaded faster than the 832x3456 PNG.
+  cache-busting URLs, a sample counts only once the creature can animate). The atlas makes two
+  requests (PNG and JSON) and took about 100 ms more than the single LPC PNG in this
+  software-rendered environment, as on the skeleton (GRI-38). The samples are in
+  `frank-check.json` → `load`.
 
 ### Cost in battle
 
@@ -136,14 +137,14 @@ The fixed fight is run once with the atlas and once with the legacy sheet, switc
 debug menu: 6 Franks against 3 Skeletons, damage disabled, and only consecutive frames in `fighting`
 with the whole roster alive count.
 
-The machine was busy (load average above 30, frame interval above 1 s), so the 20 s window of
-GRI-38 gave fewer frames than the 60 the script asks for. The run uses a 120 s window
-(`GF_COST_SECONDS=120`, `frank-check.json` → `cost`, no problems):
+The machine running the checks is shared, and on a busy run the 20 s window of GRI-38 gave fewer
+frames than the 60 the script asks for, so the run uses a 120 s window (`GF_COST_SECONDS=120`,
+`frank-check.json` → `cost`, no problems):
 
 | Scenario | Measured frames (one contiguous segment) | Step + render CPU median / p95 | Frame interval median / p95 |
 | --- | --- | --- | --- |
-| Frank x6, atlas | 73 | 10.5 / 393.3 ms | 1526 / 2908 ms |
-| Frank x6, legacy | 86 | 4.6 / 194.4 ms | 1297 / 2576 ms |
+| Frank x6, atlas | 338 | 1.4 / 8.2 ms | 314 / 584 ms |
+| Frank x6, legacy | 475 | 1.3 / 5.1 ms | 222 / 390 ms |
 
 Environment: headless Chromium 159 with WebGL on SwiftShader (software), AMD EPYC 9355P, 8 CPUs,
 viewport 1600x1000, on a machine shared with other checks. As in GRI-36 and GRI-38, the frame
