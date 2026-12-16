@@ -94,7 +94,9 @@ export class MonsterRegistry {
     }
 }
 
-MonsterRegistry.register("skeleton", Skeleton)
+// Rig atlas (GRI-38): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice. Summoned
+// skeletons (Zairon, Skeleton Necromancer) use the same visual; the variants keep their own sheets.
+MonsterRegistry.register("skeleton", Skeleton, true, migratedCreatureVisual("skeleton"))
 MonsterRegistry.register("slime", Slime, true, new ProceduralCreatureVisualDefinition({ textureKey: "slime", drawFrame: drawSlimeFrame }))
 // Rig atlas pilot (GRI-36): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice.
 MonsterRegistry.register("zombie", Zombie, true, migratedCreatureVisual("zombie"))

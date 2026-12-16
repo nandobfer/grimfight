@@ -8,7 +8,7 @@ import { permissive } from "./phaserRuntimeStub"
  * JSON cache double: serves the committed creature atlases (`<name>-atlas-data`) like the Preloader
  * would, from `characters/<name>.json` or, for monsters, `monsters/<name>-rig.json`.
  */
-function committedAtlasJson(key: unknown): unknown {
+export function committedAtlasJson(key: unknown): unknown {
     const match = /^(.+)-atlas-data$/.exec(String(key))
     if (!match) return undefined
     const candidates = [

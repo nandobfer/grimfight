@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limbs; the spine and shoulder blades show over the back of the rib cage. -->
+  <g id="b-foot-l"><use href="#sk-f-foot" /></g>
+  <g id="b-foot-r"><use href="#sk-f-foot" transform="translate(8 0)" /></g>
+  <g id="b-shin-l"><use href="#sk-f-shin" /></g>
+  <g id="b-shin-r"><use href="#sk-f-shin" transform="translate(8 0)" /></g>
+  <g id="b-thigh-l"><use href="#sk-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#sk-f-thigh" transform="translate(8 0)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M24.8 41 Q28.4 40 31 41.4 L33 41.4 Q35.6 40 39.2 41 Q39.8 43.8 37.2 45.2 Q34.2 45.6 32 44.8 Q29.8 45.6 26.8 45.2 Q24.2 43.8 24.8 41 Z" fill="url(#sk-bone)" />
+    <path d="M31 41.6 L32 45 L33 41.6 Z" fill="#b19998" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M24 31.6 Q32 30.4 40 31.6 L39.6 37.8 Q36.2 41 32 41 Q27.8 41 24.4 37.8 Z" fill="url(#sk-hollow)" />
+    <path d="M31 32.8 Q25.4 32.2 24.4 35 M31 35.2 Q25.6 34.8 25 37.2 M31 37.5 Q26.4 37.3 26.6 39.3" fill="none" stroke="#c4b59f" stroke-width="1.45" stroke-linecap="round" />
+    <path d="M33 32.8 Q38.6 32.2 39.6 35 M33 35.2 Q38.4 34.8 39 37.2 M33 37.5 Q37.6 37.3 37.4 39.3" fill="none" stroke="#b19998" stroke-width="1.45" stroke-linecap="round" />
+    <path d="M24.6 31.4 L29.6 31.6 L28 36.2 Z" fill="url(#sk-bone)" />
+    <path d="M39.4 31.4 L34.4 31.6 L36 36.2 Z" fill="url(#sk-bone-far)" />
+    <rect x="30.8" y="30.2" width="2.4" height="12" rx="1" fill="url(#sk-bone)" />
+    <path d="M30.8 32.4 H33.2 M30.8 34.6 H33.2 M30.8 36.8 H33.2 M30.8 39 H33.2 M30.8 41.2 H33.2" stroke="#726b7e" stroke-width="0.5" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#sk-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#sk-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#sk-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#sk-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#sk-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#sk-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="b-head">
+    <path d="M24 21.2 Q24 13.4 32 13.2 Q40 13.4 40 21.2 Q40 26 37.2 28.4 Q34.6 29.8 32 29.8 Q29.4 29.8 26.8 28.4 Q24 26 24 21.2 Z" fill="url(#sk-skull)" />
+    <path d="M25.8 26.2 Q32 29.6 38.2 26.2 Q37.2 28.6 32 29.8 Q26.8 28.6 25.8 26.2 Z" fill="#b19998" />
+    <ellipse cx="29.4" cy="16.6" rx="2.8" ry="1.5" fill="#ffffff" opacity="0.7" />
+    <path d="M32 13.6 Q33 18 31.8 22.4" fill="none" stroke="#726b7e" stroke-width="0.5" />
+  </g>
+</svg>

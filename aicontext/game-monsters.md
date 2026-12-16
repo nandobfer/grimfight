@@ -35,6 +35,8 @@ O registry também conecta cada monstro ao `CreatureVisualRegistry`. Por padrão
 
 A lista ponderada de esqueletos serve como fonte para summons que invocam variantes esqueléticas. A habilidade preserva o fluxo padrão de casting e usa o cálculo de dano da criatura.
 
+O visual do skeleton usa o atlas do rig de criaturas (GRI-38). O atlas `monsters/skeleton-rig.{png,json}` substitui a folha LPC `skeleton.png`, que continua no projeto para a comparação e para voltar ao visual antigo. O esqueleto é leve e chacoalhante: postura ereta, passo curto e seco, uma estocada com o braço e um golpe de garra por cima. Os ataques mantêm o momento de impacto da folha LPC. A ação `casting` existe no atlas (poeira de osso), embora a habilidade não toque essa animação. O Slam continua sendo um tween de escala sobre o mesmo sprite. Os esqueletos invocados (por Zairon, com tint, e pelo Skeleton Necromancer) e os chefes usam o mesmo atlas, sem textura nem animação nova. As variantes da família mantêm suas folhas LPC até serem migradas.
+
 ### Slime
 `Slime` é um monstro frontal com visual procedural gerado por `Phaser.Graphics`. O visual base é uma massa azul gelatinosa, e suas animações procedurais cobrem idle, caminhada, ataques gelatinosos e casting em forma de poça.
 

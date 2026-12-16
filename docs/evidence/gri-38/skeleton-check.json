@@ -1,0 +1,722 @@
+{
+  "url": "http://127.0.0.1:7156/",
+  "checkedAt": "2026-12-16T15:13:32.636Z",
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "preview": {
+    "skeleton": {
+      "shots": [
+        "preview-skeleton-1x.png",
+        "preview-skeleton-2x.png",
+        "preview-skeleton-4x.png",
+        "preview-skeleton-stepped.png",
+        "preview-skeleton-impact.png"
+      ],
+      "animations": {
+        "legacy": 16,
+        "atlas": 20
+      },
+      "stepped": [
+        [
+          "4/8",
+          "4/8"
+        ],
+        [
+          "5/8",
+          "5/8"
+        ],
+        [
+          "6/8",
+          "6/8"
+        ],
+        [
+          "7/8",
+          "7/8"
+        ],
+        [
+          "8/8",
+          "8/8"
+        ],
+        [
+          "1/8",
+          "1/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "16/16"
+    },
+    "pilotos": {
+      "shots": [
+        "preview-pilotos-1x.png",
+        "preview-pilotos-2x.png",
+        "preview-pilotos-4x.png",
+        "preview-pilotos-stepped.png",
+        "preview-pilotos-impact.png"
+      ],
+      "animations": {
+        "legacy": 0,
+        "atlas": 80
+      },
+      "stepped": [
+        [
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8"
+        ],
+        [
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8"
+        ],
+        [
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8"
+        ],
+        [
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8"
+        ],
+        [
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8"
+        ],
+        [
+          "8/8",
+          "8/8",
+          "8/8",
+          "8/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "32/32"
+    }
+  },
+  "load": [
+    {
+      "creature": "skeleton",
+      "visual": "legacy",
+      "layout": "lpc",
+      "loaderCalls": [
+        "spritesheet"
+      ],
+      "samples": [
+        303,
+        222.5,
+        193.5,
+        98.5,
+        290.7,
+        206.6,
+        108
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 832,
+        "height": 3456
+      },
+      "medianMs": 206.6,
+      "rgbaBytes": 11501568
+    },
+    {
+      "creature": "skeleton",
+      "visual": "atlas",
+      "layout": "atlas",
+      "loaderCalls": [
+        "atlas",
+        "json"
+      ],
+      "samples": [
+        304.9,
+        371.6,
+        302.5,
+        92.7,
+        39.1,
+        381.1,
+        101.1
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 1229,
+        "height": 152
+      },
+      "medianMs": 302.5,
+      "rgbaBytes": 747232
+    }
+  ],
+  "battle": {
+    "units": [
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "arthas",
+        "texture": "arthas",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "fandral",
+        "texture": "fandral",
+        "frame": 18,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zairon",
+        "texture": "zairon",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton_necromancer",
+        "texture": "skeleton_necromancer",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      }
+    ],
+    "resources": {
+      "dranho": {
+        "textures": 1,
+        "page": "1004x230",
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "page": "842x273",
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "page": "830x241",
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "page": "1229x152",
+        "animations": 20
+      }
+    },
+    "resourcesAfterRepeats": {
+      "dranho": {
+        "textures": 1,
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "animations": 20
+      }
+    },
+    "attacks": [
+      {
+        "creature": "skeleton",
+        "variant": "attacking1",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 500,
+          "frame": 5,
+          "frames": 8,
+          "key": "skeleton-attacking1-down"
+        },
+        "lands": 1,
+        "durationMs": 1000,
+        "expectedMs": 1000
+      },
+      {
+        "creature": "skeleton",
+        "variant": "attacking2",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 667,
+          "frame": 5,
+          "frames": 6,
+          "key": "skeleton-attacking2-down"
+        },
+        "lands": 1,
+        "durationMs": 1000,
+        "expectedMs": 1000
+      },
+      {
+        "creature": "iago",
+        "variant": "attacking1",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 417,
+          "frame": 5,
+          "frames": 8,
+          "key": "iago-attacking1-up"
+        },
+        "lands": 1,
+        "durationMs": 833,
+        "expectedMs": 833
+      },
+      {
+        "creature": "iago",
+        "variant": "attacking2",
+        "started": true,
+        "configuredImpact": 4,
+        "landed": {
+          "ms": 433,
+          "frame": 4,
+          "frames": 6,
+          "key": "iago-attacking2-up"
+        },
+        "lands": 1,
+        "durationMs": 850,
+        "expectedMs": 833
+      }
+    ],
+    "skeletonCases": {
+      "before": {
+        "textures": 1,
+        "animations": 20
+      },
+      "after": {
+        "textures": 1,
+        "animations": 20
+      },
+      "slam": {
+        "active": true,
+        "slamTweens": 1,
+        "slamAnimationsAdded": 0,
+        "finalScale": 1,
+        "trace": [
+          1,
+          1.102,
+          1.24,
+          1.198,
+          1.021,
+          1,
+          1
+        ],
+        "baseScale": 1,
+        "peakScale": 1.25,
+        "textures": [
+          "skeleton"
+        ],
+        "feetShiftAtPeakPx": {
+          "atlas": 2,
+          "legacyLpc": 3.25
+        },
+        "atlasFeetRow": 56,
+        "legacyFeetRow": 61
+      },
+      "summons": [
+        {
+          "by": "zairon",
+          "name": "skeleton",
+          "texture": "skeleton",
+          "frame": "idle_down_0",
+          "tinted": true,
+          "tint": 6702506,
+          "scale": 0.7,
+          "body": "64x64@0,0"
+        },
+        {
+          "by": "zairon",
+          "name": "skeleton",
+          "texture": "skeleton",
+          "frame": "idle_down_0",
+          "tinted": true,
+          "tint": 6702506,
+          "scale": 0.7,
+          "body": "64x64@0,0"
+        },
+        {
+          "by": "zairon",
+          "name": "skeleton",
+          "texture": "skeleton",
+          "frame": "idle_down_0",
+          "tinted": true,
+          "tint": 6702506,
+          "scale": 0.7,
+          "body": "64x64@0,0"
+        },
+        {
+          "by": "skeleton_necromancer",
+          "name": "skeleton",
+          "texture": "skeleton",
+          "frame": "idle_down_0",
+          "tinted": false,
+          "tint": 16777215,
+          "scale": 0.4,
+          "body": "64x64@0,0"
+        },
+        {
+          "by": "skeleton_necromancer",
+          "name": "skeleton",
+          "texture": "skeleton",
+          "frame": "idle_down_0",
+          "tinted": false,
+          "tint": 16777215,
+          "scale": 0.4,
+          "body": "64x64@0,0"
+        }
+      ],
+      "boss": {
+        "regularScale": 1,
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "tinted": false,
+        "tint": 16777215,
+        "scale": 1.68,
+        "body": "64x64@0,0"
+      }
+    },
+    "combat": {
+      "steps": 1483,
+      "gameSeconds": 24.7,
+      "state": "idle",
+      "played": {
+        "dranho-casting-up": 363,
+        "iago-walking-up": 57,
+        "arthas-walking-up": 75,
+        "fandral-walking-up": 42,
+        "zairon-attacking-up": 282,
+        "skeleton-walking-down": 658,
+        "zombie-walking-down": 57,
+        "armored_skeleton-walking-down": 59,
+        "skeleton_necromancer-walking-down": 175,
+        "fandral-attacking2-up": 159,
+        "armored_skeleton-attacking1-down": 510,
+        "iago-attacking2-up": 459,
+        "arthas-attacking-up": 349,
+        "skeleton-attacking1-down": 291,
+        "zombie-attacking1-down": 605,
+        "iago-attacking1-up": 395,
+        "skeleton_necromancer-attacking-down": 608,
+        "skeleton-attacking2-down": 234,
+        "zombie-attacking2-down": 250,
+        "fandral-attacking1-up": 530,
+        "arthas-idle-up": 3,
+        "arthas-attacking-down": 694,
+        "dranho-idle-up": 1,
+        "arthas-idle-down": 2,
+        "arthas-walking-left": 11,
+        "arthas-idle-left": 1,
+        "zairon-idle-up": 1,
+        "arthas-walking-right": 61,
+        "zairon-attacking-right": 1129,
+        "arthas-walking-down": 22,
+        "skeleton_necromancer-idle-down": 1,
+        "skeleton-idle-down": 1,
+        "skeleton-attacking1-left": 90,
+        "skeleton-idle-left": 1,
+        "skeleton-attacking1-up": 60,
+        "armored_skeleton-attacking2-down": 180,
+        "skeleton-attacking2-up": 109,
+        "zairon-idle-right": 4,
+        "zairon-walking-up": 28,
+        "zairon-walking-right": 39,
+        "armored_skeleton-idle-down": 1,
+        "armored_skeleton-walking-left": 132,
+        "armored_skeleton-attacking1-left": 247,
+        "arthas-attacking-right": 202,
+        "armored_skeleton-idle-left": 1,
+        "zombie-idle-down": 1,
+        "zombie-attacking2-left": 102,
+        "armored_skeleton-walking-up": 11,
+        "arthas-idle-right": 2,
+        "armored_skeleton-attacking2-up": 160,
+        "armored_skeleton-attacking1-up": 120,
+        "armored_skeleton-idle-up": 1,
+        "armored_skeleton-attacking2-left": 60
+      },
+      "bodies": {
+        "dranho": [
+          "64x64@0,0"
+        ],
+        "iago": [
+          "64x64@0,0"
+        ],
+        "arthas": [
+          "64x64@0,0",
+          "64x64@64,64"
+        ],
+        "fandral": [
+          "64x64@0,0"
+        ],
+        "zairon": [
+          "64x64@0,0"
+        ],
+        "skeleton": [
+          "64x64@0,0"
+        ],
+        "zombie": [
+          "64x64@0,0"
+        ],
+        "armored_skeleton": [
+          "64x64@0,0"
+        ],
+        "skeleton_necromancer": [
+          "64x64@0,0"
+        ]
+      },
+      "depthChecks": {
+        "dranho": {
+          "samples": 12,
+          "gridRow": 12,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "iago": {
+          "samples": 30,
+          "gridRow": 30,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "arthas": {
+          "samples": 47,
+          "gridRow": 47,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "fandral": {
+          "samples": 24,
+          "gridRow": 24,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "zairon": {
+          "samples": 49,
+          "gridRow": 49,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton": {
+          "samples": 46,
+          "gridRow": 46,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "zombie": {
+          "samples": 33,
+          "gridRow": 33,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "armored_skeleton": {
+          "samples": 49,
+          "gridRow": 49,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton_necromancer": {
+          "samples": 22,
+          "gridRow": 22,
+          "notUpdatedByGame": 4,
+          "mismatches": []
+        }
+      }
+    }
+  },
+  "cost": {
+    "skeleton": {
+      "atlas": {
+        "condition": "state === \"fighting\" and the whole roster (arthas, arthas, fandral vs skeleton, skeleton, skeleton, skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 93,
+        "referenceFrames": 93,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 93,
+        "stepMedianMs": 1.3,
+        "stepP95Ms": 5.2,
+        "frameIntervalMedianMs": 204.4,
+        "frameIntervalP95Ms": 299
+      },
+      "legacy": {
+        "condition": "state === \"fighting\" and the whole roster (arthas, arthas, fandral vs skeleton, skeleton, skeleton, skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 75,
+        "referenceFrames": 75,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 75,
+        "stepMedianMs": 1.2,
+        "stepP95Ms": 9.3,
+        "frameIntervalMedianMs": 266.2,
+        "frameIntervalP95Ms": 349.4
+      }
+    }
+  },
+  "reversal": {
+    "start": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri38-dranho-1@1",
+          "iago#gri38-iago-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152"
+      },
+      "legacyChoice": null
+    },
+    "beforeSwitch": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri38-dranho-1@1",
+          "iago#gri38-iago-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152"
+      },
+      "legacyChoice": null
+    },
+    "asLegacy": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri38-dranho-1@1",
+          "iago#gri38-iago-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "832x3456"
+      },
+      "legacyChoice": "[\"skeleton\"]"
+    },
+    "beforeBack": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri38-dranho-1@1",
+          "iago#gri38-iago-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "832x3456"
+      },
+      "legacyChoice": "[\"skeleton\"]"
+    },
+    "backToAtlas": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri38-dranho-1@1",
+          "iago#gri38-iago-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152"
+      },
+      "legacyChoice": null
+    }
+  },
+  "problems": [],
+  "ok": true
+}

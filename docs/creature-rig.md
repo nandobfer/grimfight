@@ -1,19 +1,21 @@
-# 2D creature rig and atlas export (GRI-35, GRI-36)
+# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
 skeleton is computed during combat. The three pilots are Dranho (light caster), Iago (melee
-swordsman) and the zombie (heavy monster, replacing an LPC sheet).
+swordsman) and the zombie (heavy monster, replacing an LPC sheet). The skeleton (GRI-38) is the
+first creature migrated after the pilots, and the base of the skeleton family.
 
 | Item | Path |
 | --- | --- |
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie) |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/monsters/zombie-rig.{png,json}` |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton) |
+| Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton}-rig.{png,json}` |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (Dranho alone: `docs/evidence/gri-35/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; Skeleton: `docs/evidence/gri-38/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -138,6 +140,36 @@ skeleton or the poses other creatures were exported with.
   Iago's sword grip are built this way.
 - **Planted feet:** `plantFeet(pose)` turns each foot back by its leg's rotation in the side view.
   Lunges then keep the soles on the ground.
+
+## Skeleton family (GRI-38)
+
+Skeleton, Armored Skeleton, Skeleton Archer, Assassin, Necromancer, Drainer, Pyromancer and
+Cryomancer share the same LPC body with different gear. `assets-src/creatures/skeleton/skeletonFamily.ts`
+holds what they share:
+
+- `SKELETON_RIG`, the humanoid rig with skeleton proportions and no weapon bone;
+- the bone parts in `assets-src/creatures/skeleton/parts/` (`defs`, `fx`, `front`, `back`,
+  `side`): skull, rib cage over a dark hollow, spine, pelvis and limbs, plus the shadow and the
+  bone dust of the channel loop;
+- `SKELETON_PALETTE` and `SKELETON_OUTLINE`, sampled from `skeleton.png`;
+- `skeletonPosture` and `skeleton(...)`, a stooped posture that every pose layers on;
+- `skeletonIdle`, `skeletonWalk` (`SKELETON_WALK_STYLE`, short dry steps and a rattling skull) and
+  `skeletonCast`, collected by `skeletonLoopPoses()`;
+- `skeletonLoopClips()`: idle, walking and casting on the LPC timing.
+
+A variant skin lives in `assets-src/creatures/<variant>/`. It composes the base this way:
+
+- **Sources:** `skeletonFamilySources("sibling")` (`../skeleton/parts/*.svg`) plus its own gear
+  file. The gear part ids must not collide with the family ids (`f-`, `b-` and `s-` plus the bone
+  names, and the `sk-` definitions).
+- **Parts:** `skeletonBoneParts(view)` plus its gear and strike parts.
+- **Draw order:** `skeletonDrawOrder(view, { behind, torso, head, front })` puts the gear behind
+  the body, over the torso, over the skull or in front of everything.
+- **Poses:** its attack poses are layered over `skeleton(...)`, with `plantFeet` on lunges.
+- **Rig:** `armedRig(SKELETON_RIG, hand)` when it holds a weapon (bow, dagger, staff).
+
+The Skeleton (`skeleton.skin.ts`) is the unarmed member: a jab (LPC thrust row) and an overhead
+claw swipe (LPC slash row), both landing on frame 5.
 
 ## Timing reference per legacy layout
 
