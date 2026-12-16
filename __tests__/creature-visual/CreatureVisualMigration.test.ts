@@ -6,7 +6,15 @@ import {
     loadLegacyCreatureVisuals,
     saveLegacyCreatureVisuals,
 } from "../../src/game/creature/visual/CreatureVisualMigration"
-import { canSwitchCreatureVisuals, legacyCreatureVisualsChanged, switchCreatureVisuals, type CreatureVisualSwitchHost } from "../../src/game/creature/visual/CreatureVisualSwitch"
+import {
+    canSwitchCreatureVisuals,
+    creatureVisualSwitchMessage,
+    legacyCreatureVisualsChanged,
+    switchCreatureVisuals,
+    type CreatureVisualSwitchHost,
+} from "../../src/game/creature/visual/CreatureVisualSwitch"
+import { RoundFlow, type RoundFlowHost, type RoundState } from "../../src/game/systems/Run/RoundFlow"
+import { BattleTimer, defaultBattleTimerOptions } from "../../src/game/systems/BattleTimer"
 import { GAME_RECORDS_KEY, RUN_STORAGE_KEYS } from "../../src/game/tools/RunStorage"
 
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -19,12 +27,38 @@ function memoryStorage(initial: Record<string, string> = {}) {
     }
 }
 
+/** Scene side of the round cycle: the end of a battle resolves when `runDeferred` runs. */
+function roundHost() {
+    const deferred: Array<() => void> = []
+    const scene = {
+        state: "idle" as RoundState,
+        timer: new BattleTimer(defaultBattleTimerOptions),
+        victories: [] as boolean[],
+        setState: (state: RoundState) => void (scene.state = state),
+        battleTimer: () => scene.timer,
+        applySpeed: () => undefined,
+        updateTimerHud: () => undefined,
+        prepareBattle: () => undefined,
+        defer: (callback: () => void) => void deferred.push(callback),
+        flushRoundTotals: () => undefined,
+        isEnemyWiped: () => true,
+        isPlayerWiped: () => false,
+        roundResolved: () => undefined,
+        onVictory: (fast: boolean) => void scene.victories.push(fast),
+        onDefeat: () => undefined,
+    }
+    return { host: scene as typeof scene & RoundFlowHost, runDeferred: () => deferred.splice(0).forEach((callback) => callback()) }
+}
+
 function host(overrides: Partial<CreatureVisualSwitchHost> = {}) {
     const calls: string[] = []
     const value: CreatureVisualSwitchHost = {
-        state: "idle",
+        canPrepare: () => true,
         isDebugSessionActive: () => false,
-        saveRun: () => calls.push("saveRun"),
+        saveRun: () => {
+            calls.push("saveRun")
+            return true
+        },
         ...overrides,
     }
     return { value, calls }
@@ -75,35 +109,81 @@ describe("creature visual migration list", () => {
 
 describe("switching visuals from the debug menu", () => {
     it("only between rounds and without a debug session", () => {
-        expect(canSwitchCreatureVisuals({ state: "idle", isDebugSessionActive: () => false })).toBe(true)
-        expect(canSwitchCreatureVisuals({ state: "fighting", isDebugSessionActive: () => false })).toBe(false)
-        expect(canSwitchCreatureVisuals({ state: "idle", isDebugSessionActive: () => true })).toBe(false)
+        expect(canSwitchCreatureVisuals({ canPrepare: () => true, isDebugSessionActive: () => false })).toBe(true)
+        expect(canSwitchCreatureVisuals({ canPrepare: () => false, isDebugSessionActive: () => false })).toBe(false)
+        expect(canSwitchCreatureVisuals({ canPrepare: () => true, isDebugSessionActive: () => true })).toBe(false)
+    })
+
+    it("refuses in the idle frame of a battle whose outcome is still pending, and allows it once resolved", () => {
+        const { host: scene, runDeferred } = roundHost()
+        const flow = new RoundFlow(scene)
+        flow.start()
+        flow.requestEnd()
+        expect(scene.state).toBe("idle")
+
+        const storage = memoryStorage()
+        const { value, calls } = host({ canPrepare: () => flow.canPrepare() })
+        const reload = vi.fn()
+        expect(switchCreatureVisuals(value, ["zombie"], { storage, reload })).toBe("refused")
+        expect(calls).toEqual([])
+        expect(reload).not.toHaveBeenCalled()
+        expect(storage.values.has(LEGACY_CREATURE_VISUALS_STORAGE_KEY)).toBe(false)
+
+        runDeferred()
+        expect(scene.victories).toEqual([true])
+        expect(switchCreatureVisuals(value, ["zombie"], { storage, reload })).toBe("reloading")
+        expect(reload).toHaveBeenCalledOnce()
     })
 
     it("saves the run, stores the choice and reloads, in that order, without touching run keys", () => {
         const storage = memoryStorage({ progress: "{\"floor\":7}" })
         const order: string[] = []
-        const { value } = host({ saveRun: () => order.push(`saveRun:${storage.values.has(LEGACY_CREATURE_VISUALS_STORAGE_KEY)}`) })
+        const { value } = host({
+            saveRun: () => {
+                order.push(`saveRun:${storage.values.has(LEGACY_CREATURE_VISUALS_STORAGE_KEY)}`)
+                return true
+            },
+        })
         const reload = vi.fn(() => order.push(`reload:${storage.values.get(LEGACY_CREATURE_VISUALS_STORAGE_KEY)}`))
 
-        expect(switchCreatureVisuals(value, ["zombie"], { storage, reload })).toBe(true)
+        expect(switchCreatureVisuals(value, ["zombie"], { storage, reload })).toBe("reloading")
         expect(order).toEqual(["saveRun:false", 'reload:["zombie"]'])
         expect(storage.values.get("progress")).toBe("{\"floor\":7}")
     })
 
+    it("keeps the session when the run was not saved: no choice stored, no reload, a message for the player", () => {
+        const storage = memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["iago"]) })
+        const { value } = host({ saveRun: () => false })
+        const reload = vi.fn()
+
+        const result = switchCreatureVisuals(value, [], { storage, reload })
+
+        expect(result).toBe("run-not-saved")
+        expect(reload).not.toHaveBeenCalled()
+        expect(storage.values.get(LEGACY_CREATURE_VISUALS_STORAGE_KEY)).toBe(JSON.stringify(["iago"]))
+        expect(creatureVisualSwitchMessage(result)).toBeTruthy()
+    })
+
+    it("does not reload when the choice itself can't be stored", () => {
+        const storage = { ...memoryStorage(), setItem: () => { throw new DOMException("full", "QuotaExceededError") } }
+        const reload = vi.fn()
+        expect(switchCreatureVisuals(host().value, ["zombie"], { storage, reload })).toBe("choice-not-saved")
+        expect(reload).not.toHaveBeenCalled()
+    })
+
     it("refuses during a round, during a debug session or when nothing changed: nothing saved, no reload", () => {
         const storage = memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["iago"]) })
-        for (const overrides of [{ state: "fighting" }, { isDebugSessionActive: () => true }]) {
+        for (const overrides of [{ canPrepare: () => false }, { isDebugSessionActive: () => true }]) {
             const { value, calls } = host(overrides)
             const reload = vi.fn()
-            expect(switchCreatureVisuals(value, ["zombie"], { storage, reload })).toBe(false)
+            expect(switchCreatureVisuals(value, ["zombie"], { storage, reload })).toBe("refused")
             expect(calls).toEqual([])
             expect(reload).not.toHaveBeenCalled()
         }
         const { value, calls } = host()
         const reload = vi.fn()
         expect(legacyCreatureVisualsChanged(["iago"], storage)).toBe(false)
-        expect(switchCreatureVisuals(value, ["iago"], { storage, reload })).toBe(false)
+        expect(switchCreatureVisuals(value, ["iago"], { storage, reload })).toBe("unchanged")
         expect(calls).toEqual([])
         expect(reload).not.toHaveBeenCalled()
         expect(storage.values.get(LEGACY_CREATURE_VISUALS_STORAGE_KEY)).toBe(JSON.stringify(["iago"]))

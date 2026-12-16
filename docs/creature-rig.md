@@ -187,9 +187,12 @@ migration criteria and the measurements of the pilots are in `docs/evidence/gri-
 ## Reverting a creature
 
 - **Locally (comparison, debug):** in the debug menu, "visual anterior (pilotos do rig)" has one
-  switch per migrated creature. The switches only work between rounds and with no soak or crowd
-  session running. Applying saves the team and the progress, writes the choice under
-  `legacy-creature-visuals` and reloads the page. Then "Continuar" resumes the same run. This
+  switch per migrated creature. The switches only work while the player can prepare
+  (`Game.canPrepare`), which excludes the idle frame before the last battle's outcome is applied.
+  They are also off while a soak or crowd session is running. Applying saves the team and the
+  progress in one confirmed transition. Only when the run reached the storage does it write the
+  choice under `legacy-creature-visuals` and reload the page; otherwise nothing is switched and
+  the panel shows why. After the reload, "Continuar" resumes the same run. This
   key is outside the run keys. Saves never store the visual (only names, ids, levels, items and
   positions), so neither switching visuals nor reverting changes or migrates a save.
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy

@@ -20,17 +20,26 @@ describe("debug menu: legacy visual of the rig atlas pilots", () => {
         expect(panel).not.toMatch(/\"(dranho|iago|zombie)\"/)
     })
 
-    it("follows the round state and disables the switches outside idle or during a debug session", () => {
+    it("enables the switches only while the player can prepare (not in the idle frame before the outcome)", () => {
         expect(panel).toContain("useGameState(game.state)")
-        expect(panel).toContain("canSwitchCreatureVisuals(")
+        expect(panel).toContain("canSwitchCreatureVisuals({ canPrepare: () => game.canPrepare()")
+        expect(panel).not.toMatch(/state === "idle"/)
+        // re-checked after the round resolution, with the listener removed on unmount
+        expect(panel).toContain("game.events.on(ROUND_RESOLVED_EVENT, onResolved)")
+        expect(panel).toContain("game.events.off(ROUND_RESOLVED_EVENT, onResolved)")
         expect(panel).toMatch(/disabled=\{!switchable\}/)
         expect(panel).toMatch(/disabled=\{!switchable \|\| !changed\}/)
     })
 
-    it("applies through the pure switch: saves the team and the progress, then reloads the page", () => {
+    it("applies through the pure switch: one confirmed save of the run, then the reload; failures are shown", () => {
         expect(panel).toContain("switchCreatureVisuals(")
-        expect(panel).toMatch(/saveRun: \(\) => \{\s*game\.playerTeam\.saveCurrentCharacters\(\)\s*game\.saveProgress\(\)\s*\}/)
+        expect(panel).toContain("canPrepare: () => game.canPrepare(),")
+        expect(panel).toContain("saveRun: () => game.saveRunBeforeReload()")
         expect(panel).toContain("reload: () => window.location.reload()")
+        expect(panel).toContain("setMessage(creatureVisualSwitchMessage(result))")
         expect(panel).not.toContain("localStorage")
+
+        const game = read("src/game/scenes/Game.ts")
+        expect(game).toMatch(/saveRunBeforeReload\(\): boolean \{\s*if \(!this\.canPrepare\(\)\) return false\s*return this\.runPersistence\.persist\(\(\) => \{\s*this\.playerTeam\.saveCurrentCharacters\(\)\s*this\.saveProgress\(\)/)
     })
 })

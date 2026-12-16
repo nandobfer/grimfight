@@ -1,8 +1,9 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { Box, Button, FormControlLabel, Switch, Typography } from "@mui/material"
 import { Game } from "../../game/scenes/Game"
 import { RIG_ATLAS_MIGRATIONS, loadLegacyCreatureVisuals } from "../../game/creature/visual/CreatureVisualMigration"
-import { canSwitchCreatureVisuals, legacyCreatureVisualsChanged, switchCreatureVisuals } from "../../game/creature/visual/CreatureVisualSwitch"
+import { canSwitchCreatureVisuals, creatureVisualSwitchMessage, legacyCreatureVisualsChanged, switchCreatureVisuals } from "../../game/creature/visual/CreatureVisualSwitch"
+import { ROUND_RESOLVED_EVENT } from "../../game/systems/Performance/SoakRunner"
 import { useGameState } from "../hooks/useGameState"
 
 interface DebugCreatureVisualsProps {
@@ -17,12 +18,27 @@ interface DebugCreatureVisualsProps {
  */
 export const DebugCreatureVisuals: React.FC<DebugCreatureVisualsProps> = (props) => {
     const { game } = props
-    const state = useGameState(game.state)
+    // Re-renders on round state changes; `canPrepare` also covers the idle frame before the outcome is applied.
+    useGameState(game.state)
     const [legacy, setLegacy] = useState<Set<string>>(() => loadLegacyCreatureVisuals())
-    const switchable = canSwitchCreatureVisuals({ state, isDebugSessionActive: () => props.debugSessionRunning || game.isDebugSessionActive() })
+    const [message, setMessage] = useState<string>()
+    const [, setResolvedRounds] = useState(0)
+
+    // The state turns idle before the outcome is applied: re-check once the round resolution finishes.
+    useEffect(() => {
+        let active = true
+        const onResolved = () => queueMicrotask(() => active && setResolvedRounds((count) => count + 1))
+        game.events.on(ROUND_RESOLVED_EVENT, onResolved)
+        return () => {
+            active = false
+            game.events.off(ROUND_RESOLVED_EVENT, onResolved)
+        }
+    }, [game])
+    const switchable = canSwitchCreatureVisuals({ canPrepare: () => game.canPrepare(), isDebugSessionActive: () => props.debugSessionRunning || game.isDebugSessionActive() })
     const changed = legacyCreatureVisualsChanged(legacy)
 
     const toggle = (name: string, useLegacy: boolean) => {
+        setMessage(undefined)
         setLegacy((current) => {
             const next = new Set(current)
             if (useLegacy) next.add(name)
@@ -32,18 +48,16 @@ export const DebugCreatureVisuals: React.FC<DebugCreatureVisualsProps> = (props)
     }
 
     const apply = () => {
-        switchCreatureVisuals(
+        const result = switchCreatureVisuals(
             {
-                state: game.state,
+                canPrepare: () => game.canPrepare(),
                 isDebugSessionActive: () => game.isDebugSessionActive(),
-                saveRun: () => {
-                    game.playerTeam.saveCurrentCharacters()
-                    game.saveProgress()
-                },
+                saveRun: () => game.saveRunBeforeReload(),
             },
             legacy,
             { reload: () => window.location.reload() }
         )
+        setMessage(creatureVisualSwitchMessage(result))
     }
 
     return (
@@ -62,6 +76,11 @@ export const DebugCreatureVisuals: React.FC<DebugCreatureVisualsProps> = (props)
             <Button size="small" onClick={apply} disabled={!switchable || !changed}>
                 aplicar e recarregar
             </Button>
+            {message && (
+                <Typography variant="caption" color="error" role="alert">
+                    {message}
+                </Typography>
+            )}
         </Box>
     )
 }

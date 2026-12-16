@@ -30,6 +30,10 @@ const OUT = process.env.GF_OUT ?? dirname(fileURLToPath(import.meta.url))
 const LOAD_RUNS = Number(process.env.GF_LOAD_RUNS ?? 7)
 const COST_SECONDS = Number(process.env.GF_COST_SECONDS ?? 20)
 const COPIES = Number(process.env.GF_COPIES ?? 6)
+/** Minimum frames of one contiguous reference segment for a cost sample to count. */
+const MIN_COST_FRAMES = Number(process.env.GF_MIN_COST_FRAMES ?? 60)
+/** Arcade body of every creature at base scale: the full 64x64 frame, no offset. */
+const EXPECTED_BODY = "64x64@0,0"
 mkdirSync(OUT, { recursive: true })
 
 const PILOTS = [
@@ -192,29 +196,53 @@ async function previewChecks() {
 // ---------------------------------------------------------------------------------------------
 // 2. Load time and texture page per visual
 // ---------------------------------------------------------------------------------------------
+/**
+ * Each sample runs the game's own visual definition (`migratedCreatureVisual`, atlas or legacy):
+ * its `preload` issues every loader call the game makes (the atlas also loads its JSON a second
+ * time as animation data). Keys get a probe prefix and URLs a cache-busting query, so every run
+ * downloads again and never touches the game's textures. A sample ends on the loader `complete`
+ * (every file of the definition loaded and processed) and only counts when the creature could
+ * animate: the texture is there and, for an atlas, its animation data is in the JSON cache.
+ */
 async function loadChecks() {
     log("load")
     const page = await openPage()
     await startNewRun(page)
     const result = await page.evaluate(
         async ({ pilots, runs }) => {
+            const { migratedCreatureVisual } = await import("/src/game/creature/visual/migratedCreatureVisual.ts")
             const game = window.__gri36Game
             const loadOnce = (pilot, kind, run) =>
                 new Promise((resolve) => {
-                    const key = `gri36-probe-${pilot.name}-${kind}-${run}`
-                    const scene = game.scene.add(key, {}, true)
+                    const probe = `gri36-probe-${pilot.name}-${kind}-${run}`
+                    const scene = game.scene.add(probe, {}, true)
+                    // Same loader path as the Preloader: the definitions use paths relative to /assets.
+                    scene.load.setPath("assets")
                     const bust = `gri36probe=${run}-${Date.now()}`
-                    const url = (path) => `/assets/${path}?${bust}`
+                    const probeKey = (key) => `${probe}:${key}`
+                    const busted = (value) => (typeof value === "string" && value.includes("spritesheets/") ? `${value}${value.includes("?") ? "&" : "?"}${bust}` : value)
+                    const calls = []
+                    const load = new Proxy(scene.load, {
+                        get(target, property) {
+                            const value = Reflect.get(target, property)
+                            if (typeof value !== "function") return value
+                            return (key, ...rest) => {
+                                calls.push(String(property))
+                                return value.call(target, probeKey(key), ...rest.map(busted))
+                            }
+                        },
+                    })
+                    const visual = migratedCreatureVisual(pilot.name, kind === "legacy" ? new Set([pilot.name]) : new Set())
                     scene.load.once("complete", () => {
                         const elapsed = performance.now() - started
-                        const source = game.textures.get(key).source[0]
-                        const page = source ? { width: source.width, height: source.height } : null
-                        // The probe texture stays loaded (unique key): removing it mid-frame races the renderer.
-                        game.scene.stop(key)
-                        resolve({ ms: elapsed, page })
+                        const texture = game.textures.exists(probeKey(visual.textureKey)) ? game.textures.get(probeKey(visual.textureKey)) : null
+                        const source = texture?.source?.[0]
+                        const animationData = kind === "atlas" ? scene.cache.json.get(probeKey(`${visual.textureKey}-atlas-data`)) : null
+                        const ready = Boolean(source) && (kind !== "atlas" || Boolean(animationData?.animations && Object.keys(animationData.animations).length))
+                        game.scene.stop(probe)
+                        resolve({ ms: elapsed, page: source ? { width: source.width, height: source.height } : null, ready, calls })
                     })
-                    if (kind === "legacy") scene.load.spritesheet(key, url(pilot.legacy.path), { frameWidth: 64, frameHeight: 64 })
-                    else scene.load.atlas(key, url(pilot.atlas.png), url(pilot.atlas.json))
+                    visual.preload({ load })
                     const started = performance.now()
                     scene.load.start()
                 })
@@ -222,13 +250,14 @@ async function loadChecks() {
             for (const pilot of pilots) {
                 for (const kind of ["legacy", "atlas"]) {
                     const samples = []
-                    let page = null
+                    let last = null
+                    let notReady = 0
                     for (let run = 0; run < runs; run++) {
-                        const sample = await loadOnce(pilot, kind, run)
-                        samples.push(sample.ms)
-                        page = sample.page
+                        last = await loadOnce(pilot, kind, run)
+                        if (last.ready) samples.push(last.ms)
+                        else notReady += 1
                     }
-                    rows.push({ creature: pilot.name, visual: kind, layout: kind === "legacy" ? pilot.legacy.layout : "atlas", samples, page })
+                    rows.push({ creature: pilot.name, visual: kind, layout: kind === "legacy" ? pilot.legacy.layout : "atlas", loaderCalls: last.calls, samples, notReady, page: last.page })
                 }
             }
             return rows
@@ -236,6 +265,10 @@ async function loadChecks() {
         { pilots: PILOTS, runs: LOAD_RUNS }
     )
     await page.close()
+    for (const row of result) {
+        if (row.notReady > 0 || row.samples.length !== LOAD_RUNS) problems.push(`load ${row.creature} ${row.visual}: ${row.notReady} of ${LOAD_RUNS} loads ended without the data to animate`)
+        if (row.visual === "atlas" && !(row.loaderCalls.includes("atlas") && row.loaderCalls.includes("json"))) problems.push(`load ${row.creature} atlas: the game definition did not load the atlas and its animation data (${row.loaderCalls})`)
+    }
     return result.map((row) => ({
         ...row,
         samples: row.samples.map((value) => round(value, 1)),
@@ -416,6 +449,12 @@ async function battleChecks() {
             while (steps < 60 * 25 && scene.state === "fighting") {
                 time += 1000 / 60
                 steps += 1
+                // Grid row of each creature when the step starts: `updateDepth` runs during the step,
+                // so a creature crossing a row boundary in that step may still carry the row it left.
+                const rowsBefore = new Map()
+                if (steps % 30 === 0) {
+                    for (const creature of [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()]) rowsBefore.set(creature, scene.grid.worldToCell(creature.x, creature.y)?.row)
+                }
                 game.headlessStep(time, 1000 / 60)
                 for (const creature of [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()]) {
                     if (!creature.active) continue
@@ -424,9 +463,18 @@ async function battleChecks() {
                     ;(bodies[creature.name] ??= new Set()).add(`${creature.body.width}x${creature.body.height}@${creature.body.offset.x},${creature.body.offset.y}`)
                     if (steps % 30 === 0) {
                         // Every creature, pilot or legacy, is drawn at the depth of its grid row.
-                        const check = (depthChecks[creature.name] ??= { samples: 0, gridRow: 0 })
-                        check.samples += 1
-                        if (creature.depth === scene.grid.worldToCell(creature.x, creature.y)?.row) check.gridRow += 1
+                        // `Creature.updateDepth` keeps the last depth on row 0 or off the grid: those
+                        // points are counted apart, not checked.
+                        const check = (depthChecks[creature.name] ??= { samples: 0, gridRow: 0, notUpdatedByGame: 0, mismatches: [] })
+                        const row = scene.grid.worldToCell(creature.x, creature.y)?.row
+                        const rowBefore = rowsBefore.get(creature)
+                        if (!row) check.notUpdatedByGame += 1
+                        else {
+                            check.samples += 1
+                            // The row at the end of the step, or the one it started on while crossing.
+                            if (creature.depth === row || (rowBefore && rowBefore !== row && creature.depth === rowBefore)) check.gridRow += 1
+                            else check.mismatches.push({ step: steps, row, rowBefore, depth: creature.depth, y: Math.round(creature.y) })
+                        }
                     }
                 }
             }
@@ -446,10 +494,16 @@ async function battleChecks() {
     await page.locator("canvas").first().screenshot({ path: join(OUT, "battle-pilots.png"), timeout: 120000 })
     for (const pilot of PILOTS) {
         if (!Object.keys(combat.played).some((key) => key.startsWith(`${pilot.name}-`))) problems.push(`battle: ${pilot.name} played no animation`)
-        if ((combat.bodies[pilot.name] ?? []).length !== 1) problems.push(`battle: ${pilot.name} body changed ${JSON.stringify(combat.bodies[pilot.name])}`)
+        // The Arcade body keeps the geometry of the legacy creatures: the full 64x64 frame, no offset.
+        if (JSON.stringify(combat.bodies[pilot.name] ?? []) !== JSON.stringify([EXPECTED_BODY])) problems.push(`battle: ${pilot.name} body ${JSON.stringify(combat.bodies[pilot.name])}, expected only ${EXPECTED_BODY}`)
+        // Every sampled point: drawn at the depth of its grid row, like the legacy creatures.
+        const depth = combat.depthChecks[pilot.name]
+        if (!depth || depth.samples === 0) problems.push(`battle: ${pilot.name} has no depth sample`)
+        else if (depth.gridRow !== depth.samples) problems.push(`battle: ${pilot.name} drawn off its grid row depth in ${depth.samples - depth.gridRow} of ${depth.samples} samples`)
     }
     for (const unit of units) {
         if (unit.size !== "64x64" || unit.origin !== "0.5,0.75") problems.push(`battle: ${unit.name} sprite ${unit.size} origin ${unit.origin}`)
+        if (PILOTS.some((pilot) => pilot.name === unit.name) && unit.body !== EXPECTED_BODY) problems.push(`battle: ${unit.name} created with body ${unit.body}, expected ${EXPECTED_BODY}`)
         if (PILOTS.some((pilot) => pilot.name === unit.name) && unit.frame !== "idle_down_0") problems.push(`battle: ${unit.name} created with frame ${unit.frame}`)
     }
     await page.close()
@@ -496,7 +550,7 @@ const readRun = () => {
 }
 
 /** Frame cost of a fixed fight: only consecutive frames in `fighting` with the whole roster alive. */
-async function measureCost(page, pilot) {
+async function measureCost(page, pilot, label) {
     await installRoster(page)
     const players = pilot.kind === "character" ? Array.from({ length: COPIES }, () => pilot.name) : ["arthas", "arthas", "fandral"]
     const enemies = pilot.kind === "monster" ? Array.from({ length: COPIES }, () => pilot.name) : ["skeleton", "skeleton", "skeleton"]
@@ -519,35 +573,42 @@ async function measureCost(page, pilot) {
         await new Promise((resolve) => setTimeout(resolve, seconds * 1000))
         game.events.off("prestep", onPreStep)
         game.events.off("postrender", onPostRender)
-        const valid = []
-        const intervals = []
-        let segments = 0
-        let broken = 0
-        let inSegment = false
-        let previous = null
+        // Consecutive reference frames form a segment; a frame outside the reference ends it.
+        const segments = []
+        let current = null
         for (const frame of frames) {
             if (frame.reference) {
-                if (!inSegment) segments += 1
-                // Interval between two consecutive reference frames only (a break starts a new segment).
-                if (inSegment && previous) intervals.push(frame.at - previous.at)
-                inSegment = true
-                valid.push(frame.cost)
-                previous = frame
-            } else {
-                if (inSegment) broken += 1
-                inSegment = false
+                current ??= []
+                current.push(frame)
+            } else if (current) {
+                segments.push(current)
+                current = null
             }
         }
+        if (current) segments.push(current)
+        // The metrics come from one contiguous segment (the longest), never from frames of different segments.
+        const longest = segments.reduce((best, segment) => (segment.length > best.length ? segment : best), [])
         scene.resetFloor?.()
-        return { totalFrames: frames.length, validFrames: valid.length, segments, brokenSegments: broken, costs: valid, intervals }
+        return {
+            totalFrames: frames.length,
+            referenceFrames: segments.reduce((total, segment) => total + segment.length, 0),
+            segments: segments.length,
+            measuredFrames: longest.length,
+            costs: longest.map((frame) => frame.cost),
+            intervals: longest.slice(1).map((frame, index) => frame.at - longest[index].at),
+        }
     }, COST_SECONDS)
     await page.waitForFunction(() => window.__gri36Game.scene.getScene("Game").state === "idle", null, { timeout: 60000 }).catch(() => undefined)
+    if (sample.measuredFrames < MIN_COST_FRAMES) {
+        problems.push(`cost ${pilot.name} (${label}): the longest contiguous reference segment has ${sample.measuredFrames} frames, at least ${MIN_COST_FRAMES} needed (${sample.segments} segments, ${sample.totalFrames} frames)`)
+    }
     return {
-        condition: `state === "fighting" and the whole roster (${players.join(", ")} vs ${enemies.join(", ")}) alive; consecutive frames only`,
+        condition: `state === "fighting" and the whole roster (${players.join(", ")} vs ${enemies.join(", ")}) alive; metrics over the longest contiguous segment`,
         totalFrames: sample.totalFrames,
-        validFrames: sample.validFrames,
+        referenceFrames: sample.referenceFrames,
         segments: sample.segments,
-        brokenSegments: sample.brokenSegments,
+        discardedSegments: Math.max(0, sample.segments - 1),
+        measuredFrames: sample.measuredFrames,
         stepMedianMs: round(median(sample.costs)),
         stepP95Ms: round(percentile(sample.costs, 0.95)),
         frameIntervalMedianMs: round(median(sample.intervals)),
@@ -570,7 +631,7 @@ async function costAndReversalChecks() {
     const start = await page.evaluate(readRun)
 
     const cost = {}
-    for (const pilot of PILOTS) cost[pilot.name] = { atlas: await measureCost(page, pilot) }
+    for (const pilot of PILOTS) cost[pilot.name] = { atlas: await measureCost(page, pilot, "atlas") }
 
     // Reversal: every pilot back to its legacy visual.
     await page.evaluate(() => {
@@ -583,7 +644,7 @@ async function costAndReversalChecks() {
     await switchVisuals(page, PILOTS.map((pilot) => pilot.name))
     const asLegacy = await page.evaluate(readRun)
     await page.locator("canvas").first().screenshot({ path: join(OUT, "reversal-legacy.png"), timeout: 120000 })
-    for (const pilot of PILOTS) cost[pilot.name].legacy = await measureCost(page, pilot)
+    for (const pilot of PILOTS) cost[pilot.name].legacy = await measureCost(page, pilot, "legacy")
 
     await page.evaluate(() => {
         const scene = window.__gri36Game.scene.getScene("Game")

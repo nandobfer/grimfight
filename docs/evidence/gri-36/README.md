@@ -77,8 +77,8 @@ creatures are built through the game registries:
 | --- | --- |
 | Texture / initial frame | pilots: their own key (`dranho`, `iago`, `zombie`) on `idle_down_0`; legacy creatures keep their sheets |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit (pilots and legacy) |
-| Arcade body | pilots stay at 64x64 @0,0 for the whole fight (Arthas and Slime change by their own rules: summon and splits) |
-| Depth | every unit, pilot or legacy, is drawn at the depth of its grid row (`Creature.updateDepth`): dranho 17/17, iago 81/81, zombie 112/112 samples, the same as Arthas, Fandral, Skeleton and Slime |
+| Arcade body | pilots: exactly 64x64 @0,0, the geometry of the legacy creatures, when created and in every frame of the fight; any other geometry fails the check (Arthas and Slime change by their own rules: summon and splits) |
+| Depth | sampled every 30 steps; every unit is drawn at the depth of its grid row (`Creature.updateDepth`), or of the row it left when crossing a boundary in that step. Pilots: dranho 18/18, iago 78/78, zombie 112/112 samples; the same rule holds for Arthas, Fandral, Skeleton and Slime. A pilot sample off its row fails the check. Row 0 is counted apart, because the game keeps the previous depth there |
 | Animations played | idle, walking, attacking1 and attacking2 for Iago and the zombie; casting (channel) for Dranho; legacy creatures play theirs; no missing-frame or texture warning |
 | Repeated units | 1 texture and 20 animation definitions per pilot. Adding more copies (Dranho x2, Iago x3, Zombie x5) adds no texture and no definition |
 | Iago attacking1 / attacking2 (controlled, attack speed 1.2) | 833 ms / 850 ms (expected 833 ms); landAttack once, on frame 5/8 at 417 ms and on frame 4/6 at 433 ms |
@@ -103,9 +103,9 @@ unchanged.
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames played (atlas) | Unique frames | Load time, median of 7 (legacy -> atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Dranho | 576x1280 = 2880 KiB | 1004x230 = 902 KiB | 0.313 | 39,989 B | 251,919 B | 136 | 112 | 240 ms -> 214 ms |
-| Iago | 576x1280 = 2880 KiB | 842x273 = 898 KiB | 0.312 | 46,206 B | 274,847 B | 136 | 108 | 250 ms -> 208 ms |
-| Zombie | 832x3456 = 11,232 KiB | 830x241 = 781 KiB | 0.070 | 157,543 B | 249,038 B | 136 | 112 | 216 ms -> 209 ms |
+| Dranho | 576x1280 = 2880 KiB | 1004x230 = 902 KiB | 0.313 | 39,989 B | 251,919 B | 136 | 112 | 207 ms -> 198 ms |
+| Iago | 576x1280 = 2880 KiB | 842x273 = 898 KiB | 0.312 | 46,206 B | 274,847 B | 136 | 108 | 229 ms -> 209 ms |
+| Zombie | 832x3456 = 11,232 KiB | 830x241 = 781 KiB | 0.070 | 157,543 B | 249,038 B | 136 | 112 | 207 ms -> 210 ms |
 
 Total for the three pilots: 16,992 KiB of RGBA texture before, 2,581 KiB after (-85%). Downloads
 grow from 243 KB to 776 KB.
@@ -119,9 +119,16 @@ grow from 243 KB to 776 KB.
   - the legacy SVGs play 128 frames;
   - the zombie's LPC plays 100 (no casting);
   - every atlas plays 136 (holds expanded) from 108 to 112 unique rectangles.
-- **Load time:** from the loader start to texture ready, in a probe scene of the running game,
-  with a cache-busting URL on every run. It covers the request, the decode and the upload. The
-  samples are in `pilots-check.json` → `load`.
+- **Load time:** each sample runs the `preload` of the game's own visual definition
+  (`migratedCreatureVisual`, atlas or legacy) in a probe scene of the running game, with the
+  Preloader's loader path, probe-prefixed keys and a cache-busting URL on every run.
+  - For the atlas, `preload` loads the atlas and, a second time, its JSON as animation data
+    (`loaderCalls`).
+  - The sample ends on the loader `complete`. It only counts if the creature could animate: the
+    texture exists and, for an atlas, the animation data is in the JSON cache. A load without
+    that data fails the check.
+  - The time covers the requests, the decode and the upload.
+  - The samples are in `pilots-check.json` → `load`.
 
 ### Cost in battle
 
@@ -133,16 +140,18 @@ the debug menu):
 - 20 s per scenario, with damage disabled so the roster stays the same.
 
 Only consecutive frames in `fighting` with the whole roster alive count (one function, one
-condition, written in the JSON).
+condition, written in the JSON). The metrics come from the longest contiguous segment, never
+from frames of different segments. A scenario whose longest segment has fewer than 60 frames
+fails the check instead of reporting empty numbers.
 
-| Scenario | Valid frames (segments, broken) | Step + render CPU median / p95 | Frame interval median / p95 |
+| Scenario | Measured frames (one contiguous segment; reference frames, segments) | Step + render CPU median / p95 | Frame interval median / p95 |
 | --- | --- | --- | --- |
-| Dranho x6, atlas | 105 (1, 0) | 3.5 / 6.7 ms | 195 / 262 ms |
-| Dranho x6, legacy | 110 (1, 0) | 3.1 / 5.1 ms | 183 / 223 ms |
-| Iago x6, atlas | 96 (1, 0) | 1.1 / 2.5 ms | 194 / 321 ms |
-| Iago x6, legacy | 122 (1, 0) | 1.1 / 1.7 ms | 172 / 200 ms |
-| Zombie x6, atlas | 115 (1, 0) | 1.0 / 2.0 ms | 184 / 200 ms |
-| Zombie x6, legacy | 111 (1, 0) | 1.0 / 1.7 ms | 185 / 228 ms |
+| Dranho x6, atlas | 109 (109, 1) | 3.5 / 5.9 ms | 189 / 219 ms |
+| Dranho x6, legacy | 109 (109, 1) | 3.4 / 5.0 ms | 188 / 214 ms |
+| Iago x6, atlas | 122 (122, 1) | 1.1 / 1.5 ms | 170 / 200 ms |
+| Iago x6, legacy | 119 (119, 1) | 1.1 / 1.7 ms | 179 / 199 ms |
+| Zombie x6, atlas | 118 (118, 1) | 1.0 / 2.0 ms | 177 / 203 ms |
+| Zombie x6, legacy | 114 (114, 1) | 1.1 / 2.3 ms | 179 / 222 ms |
 
 **Environment:**
 
@@ -165,8 +174,14 @@ condition, written in the JSON).
 **What the debug-menu switch does:**
 
 - The switch is "visual anterior (pilotos do rig)", with one switch per pilot.
-- It works only between rounds and without a soak or crowd session.
-- It saves the team and the progress, writes `legacy-creature-visuals` and reloads the page.
+- It works only while the player can prepare (`Game.canPrepare`): not during a round, not in the
+  idle frame before the outcome of the last battle is applied, and not during a soak or crowd
+  session. The panel re-checks this after each round resolution, and the switch checks it again
+  right before saving.
+- It saves the team and the progress in one confirmed transition (`Game.saveRunBeforeReload` →
+  `RunPersistence.persist`). It only writes `legacy-creature-visuals` and reloads the page when
+  the whole run reached the storage. Otherwise the session stays, nothing is switched and the
+  panel shows why.
 - "Continuar" then resumes the same run.
 
 **What the script checks:**

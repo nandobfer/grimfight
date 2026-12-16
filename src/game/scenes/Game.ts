@@ -960,6 +960,18 @@ export class Game extends Scene {
         return this.roundFlow.canPrepare()
     }
 
+    /**
+     * Saves the team and the progress in one transition before the page reloads (debug visual
+     * switch). Returns whether the whole run reached the storage; only then may the page reload.
+     */
+    saveRunBeforeReload(): boolean {
+        if (!this.canPrepare()) return false
+        return this.runPersistence.persist(() => {
+            this.playerTeam.saveCurrentCharacters()
+            this.saveProgress()
+        })
+    }
+
     spawnItem(key: string, silent = false) {
         const item = ItemRegistry.create(key, this)
         this.addItemToBag(item)

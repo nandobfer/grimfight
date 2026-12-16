@@ -57,6 +57,17 @@ export function legacyAnimationFrames(layout: PreviewLegacyLayout, action: strin
     }
 }
 
+/** Longest text line that fits one 64 px column at 1x in the 11 px monospace font of the preview. */
+export const PREVIEW_COLUMN_CHARACTERS = 9
+
+/**
+ * Notice of an action a visual does not have: one word per line inside the empty frame box and a
+ * short label in the counter row, so neither crosses into the next column at real scale.
+ */
+export function missingAnimationNotice(label: string): { box: string; counter: string } {
+    return { box: "sem\nanimação", counter: `${label}: —` }
+}
+
 export function legacyLayoutLabel(layout: PreviewLegacyLayout): string {
     return layout === "svg" ? "SVG" : "LPC"
 }

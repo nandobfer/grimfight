@@ -12,6 +12,7 @@ import {
     frameCounterLabel,
     isImpactFrame,
     legacyAnimationFrames,
+    missingAnimationNotice,
     overlayGeometry,
     previewFrameRate,
     PREVIEW_CREATURE_ORIGIN,
@@ -101,7 +102,7 @@ class CreatureCompareScene extends Phaser.Scene {
                     if (source.kind === "legacy") {
                         const frames = legacyAnimationFrames(source.layout, animation.key, column)
                         if (!frames) {
-                            this.missing(box, cell.counterY, `${source.label}: sem animação`)
+                            this.missing(box, cell.counterY, source.label)
                             continue
                         }
                         const key = `${source.key}-${animation.key}-${direction}`
@@ -121,7 +122,7 @@ class CreatureCompareScene extends Phaser.Scene {
                     const atlasName = `${animation.key}_${direction}` as CreatureJsonAtlasAnimationName
                     const atlasFrames = data?.animations?.[atlasName]
                     if (!data || !atlasFrames?.length) {
-                        this.missing(box, cell.counterY, `${source.label}: sem animação`)
+                        this.missing(box, cell.counterY, source.label)
                         continue
                     }
                     const key = `${source.key}-${animation.key}-${direction}`
@@ -144,12 +145,21 @@ class CreatureCompareScene extends Phaser.Scene {
         if (!this.controller.playing) this.apply({ type: "pause" })
     }
 
-    /** Empty frame box for an action the visual does not have (LPC sheets have no casting row). */
+    /**
+     * Empty frame box for an action the visual does not have (LPC sheets have no casting row). The
+     * notice is written inside the box, one word per line so it fits the 64 px column at 1x, and the
+     * counter row only gets the short source label, like the counters next to it.
+     */
     private missing(box: { x: number; y: number }, counterY: number, label: string): void {
         const size = 64 * this.zoom
+        const notice = missingAnimationNotice(label)
         this.add.rectangle(box.x + size / 2, box.y + size / 2, size, size).setStrokeStyle(1, 0x475569, 0.6).setDepth(2)
         this.add
-            .text(box.x + size / 2, counterY, label, { color: "#64748b", fontFamily: "monospace", fontSize: "11px" })
+            .text(box.x + size / 2, box.y + size / 2, notice.box, { color: "#64748b", fontFamily: "monospace", fontSize: "11px", align: "center" })
+            .setOrigin(0.5)
+            .setDepth(3)
+        this.add
+            .text(box.x + size / 2, counterY, notice.counter, { color: "#64748b", fontFamily: "monospace", fontSize: "11px" })
             .setOrigin(0.5)
             .setDepth(3)
     }

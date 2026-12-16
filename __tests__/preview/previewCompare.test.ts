@@ -59,7 +59,7 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
     }
 }
 import { atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
-import { legacyAnimationFrames } from "../../src/preview/previewCompare"
+import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS } from "../../src/preview/previewCompare"
 import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset } from "../../src/preview/previewSources"
 import type { PreviewAsset } from "../../src/preview/previewAssets"
 import { parsePreviewRoute } from "../../src/preview/previewRoute"
@@ -248,6 +248,14 @@ describe("legacy layouts and the pilots view (GRI-36)", () => {
         }
         expect(legacyImpactFrame("attacking2", "lpc")).toBe(LPC_SPRITESHEET_IMPACT_FRAMES.attacking2)
         expect(legacyAnimationFrames("lpc", "attacking2", 2)!.impactFrame).toBe(LPC_SPRITESHEET_IMPACT_FRAMES.attacking2)
+    })
+
+    it("writes the missing-animation notice in lines that fit one 64 px column at real scale", () => {
+        for (const label of ["atual", "novo", "dranho", "zombie"]) {
+            const notice = missingAnimationNotice(label)
+            for (const line of [...notice.box.split("\n"), notice.counter]) expect(line.length, line).toBeLessThanOrEqual(PREVIEW_COLUMN_CHARACTERS)
+            expect(notice.box).toContain("sem")
+        }
     })
 
     it("reports no casting animation for an LPC sheet (the cell shows it as missing) but keeps the SVG one", () => {

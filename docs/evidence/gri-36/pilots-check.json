@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-16T03:23:16.257Z",
+  "checkedAt": "2026-12-16T03:49:16.686Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -183,120 +183,147 @@
       "creature": "dranho",
       "visual": "legacy",
       "layout": "svg",
-      "samples": [
-        241.6,
-        209.2,
-        247.9,
-        205.1,
-        204.9,
-        240.4,
-        264.5
+      "loaderCalls": [
+        "spritesheet"
       ],
+      "samples": [
+        177.8,
+        238.1,
+        204.5,
+        214,
+        210.5,
+        190.8,
+        206.8
+      ],
+      "notReady": 0,
       "page": {
         "width": 576,
         "height": 1280
       },
-      "medianMs": 240.4,
+      "medianMs": 206.8,
       "rgbaBytes": 2949120
     },
     {
       "creature": "dranho",
       "visual": "atlas",
       "layout": "atlas",
-      "samples": [
-        214.1,
-        262.2,
-        145,
-        213.7,
-        237.3,
-        203.1,
-        213
+      "loaderCalls": [
+        "atlas",
+        "json"
       ],
+      "samples": [
+        159.7,
+        144.2,
+        245.6,
+        199.3,
+        152,
+        200,
+        198.4
+      ],
+      "notReady": 0,
       "page": {
         "width": 1004,
         "height": 230
       },
-      "medianMs": 213.7,
+      "medianMs": 198.4,
       "rgbaBytes": 923680
     },
     {
       "creature": "iago",
       "visual": "legacy",
       "layout": "svg",
-      "samples": [
-        268.7,
-        249.5,
-        210,
-        235.6,
-        212.5,
-        251.9,
-        264.6
+      "loaderCalls": [
+        "spritesheet"
       ],
+      "samples": [
+        241,
+        221.9,
+        228.5,
+        238.5,
+        247.8,
+        193.2,
+        214.1
+      ],
+      "notReady": 0,
       "page": {
         "width": 576,
         "height": 1280
       },
-      "medianMs": 249.5,
+      "medianMs": 228.5,
       "rgbaBytes": 2949120
     },
     {
       "creature": "iago",
       "visual": "atlas",
       "layout": "atlas",
-      "samples": [
-        191.1,
-        203.6,
-        204.7,
-        217.2,
-        208.2,
-        211.7,
-        255.8
+      "loaderCalls": [
+        "atlas",
+        "json"
       ],
+      "samples": [
+        174.6,
+        222.6,
+        208.5,
+        181.2,
+        208.6,
+        212.8,
+        191.2
+      ],
+      "notReady": 0,
       "page": {
         "width": 842,
         "height": 273
       },
-      "medianMs": 208.2,
+      "medianMs": 208.5,
       "rgbaBytes": 919464
     },
     {
       "creature": "zombie",
       "visual": "legacy",
       "layout": "lpc",
-      "samples": [
-        225.4,
-        215.7,
-        204.5,
-        244.4,
-        222.7,
-        207,
-        211.7
+      "loaderCalls": [
+        "spritesheet"
       ],
+      "samples": [
+        206.6,
+        198.5,
+        202.6,
+        207.2,
+        204.7,
+        249.5,
+        212.3
+      ],
+      "notReady": 0,
       "page": {
         "width": 832,
         "height": 3456
       },
-      "medianMs": 215.7,
+      "medianMs": 206.6,
       "rgbaBytes": 11501568
     },
     {
       "creature": "zombie",
       "visual": "atlas",
       "layout": "atlas",
-      "samples": [
-        193,
-        206.3,
-        209.1,
-        249.8,
-        142.9,
-        219.3,
-        233.8
+      "loaderCalls": [
+        "atlas",
+        "json"
       ],
+      "samples": [
+        268,
+        106.8,
+        209.6,
+        191.5,
+        198.9,
+        217.3,
+        282.7
+      ],
+      "notReady": 0,
       "page": {
         "width": 830,
         "height": 241
       },
-      "medianMs": 209.1,
+      "medianMs": 209.6,
       "rgbaBytes": 800120
     }
   ],
@@ -489,43 +516,56 @@
       "gameSeconds": 25,
       "state": "fighting",
       "played": {
-        "dranho-casting-up": 535,
-        "iago-walking-up": 112,
-        "arthas-walking-up": 119,
-        "fandral-walking-up": 41,
-        "zombie-walking-down": 308,
-        "skeleton-walking-down": 112,
-        "slime-walking-down": 221,
-        "fandral-attacking2-up": 159,
-        "zombie-attacking1-down": 1113,
-        "iago-attacking1-up": 508,
-        "arthas-attacking-up": 503,
-        "zombie-attacking2-down": 1160,
-        "skeleton-attacking2-down": 300,
-        "iago-attacking2-up": 605,
-        "skeleton-attacking1-down": 120,
-        "fandral-attacking1-up": 885,
-        "slime-attacking2-down": 269,
+        "dranho-casting-up": 544,
+        "iago-walking-up": 116,
+        "arthas-walking-up": 103,
+        "fandral-walking-up": 43,
+        "zombie-walking-down": 324,
+        "skeleton-walking-down": 116,
+        "slime-walking-down": 317,
+        "fandral-attacking1-up": 53,
+        "zombie-attacking1-down": 747,
+        "iago-attacking1-up": 650,
+        "arthas-attacking-up": 211,
+        "zombie-attacking2-down": 1520,
+        "skeleton-attacking1-down": 240,
+        "fandral-attacking2-up": 1089,
+        "iago-attacking2-up": 362,
+        "skeleton-attacking2-down": 180,
+        "slime-attacking2-down": 274,
         "iago-idle-up": 1,
-        "arthas-idle-up": 2,
-        "iago-attacking2-left": 513,
-        "arthas-walking-left": 227,
-        "slime-idle-down": 128,
-        "iago-idle-left": 3,
-        "arthas-idle-left": 2,
-        "iago-walking-left": 126,
-        "iago-attacking1-left": 590,
-        "slime-attacking1-down": 126,
-        "slime-attacking1-left": 239,
-        "slime-attacking2-left": 66,
-        "arthas-attacking-left": 647,
-        "slime-idle-left": 1,
+        "arthas-idle-up": 1,
+        "iago-attacking1-left": 584,
+        "arthas-walking-left": 172,
+        "slime-attacking1-down": 139,
+        "arthas-attacking-left": 908,
+        "slime-idle-down": 261,
+        "iago-idle-left": 4,
+        "arthas-idle-left": 3,
+        "iago-walking-left": 177,
+        "iago-attacking2-left": 153,
         "zombie-idle-down": 3,
-        "slime-walking-left": 4,
-        "zombie-attacking1-up": 223,
-        "zombie-attacking1-right": 271,
-        "zombie-walking-right": 58,
-        "zombie-attacking2-right": 240
+        "zombie-attacking1-up": 134,
+        "slime-attacking1-right": 159,
+        "slime-idle-left": 2,
+        "slime-walking-left": 5,
+        "slime-attacking2-left": 159,
+        "slime-idle-right": 1,
+        "slime-attacking1-left": 60,
+        "slime-walking-up": 68,
+        "arthas-attacking-down": 98,
+        "slime-attacking2-up": 96,
+        "iago-walking-down": 34,
+        "iago-attacking2-down": 143,
+        "slime-attacking1-up": 14,
+        "iago-idle-down": 2,
+        "arthas-idle-down": 2,
+        "arthas-attacking-right": 1,
+        "arthas-idle-right": 1,
+        "zombie-attacking1-right": 253,
+        "zombie-attacking2-right": 352,
+        "zombie-walking-right": 61,
+        "iago-attacking1-down": 133
       },
       "bodies": {
         "dranho": [
@@ -550,37 +590,53 @@
         "slime": [
           "64x64@0,0",
           "32x32@0,0",
-          "24x24@0,0"
+          "24x24@0,0",
+          "16x16@0,0",
+          "12x12@0,0"
         ]
       },
       "depthChecks": {
         "dranho": {
-          "samples": 17,
-          "gridRow": 17
+          "samples": 18,
+          "gridRow": 18,
+          "notUpdatedByGame": 0,
+          "mismatches": []
         },
         "iago": {
-          "samples": 81,
-          "gridRow": 81
+          "samples": 78,
+          "gridRow": 78,
+          "notUpdatedByGame": 0,
+          "mismatches": []
         },
         "arthas": {
           "samples": 50,
-          "gridRow": 50
+          "gridRow": 50,
+          "notUpdatedByGame": 0,
+          "mismatches": []
         },
         "fandral": {
-          "samples": 36,
-          "gridRow": 36
+          "samples": 39,
+          "gridRow": 39,
+          "notUpdatedByGame": 0,
+          "mismatches": []
         },
         "zombie": {
           "samples": 112,
-          "gridRow": 112
+          "gridRow": 112,
+          "notUpdatedByGame": 0,
+          "mismatches": []
         },
         "skeleton": {
           "samples": 16,
-          "gridRow": 16
+          "gridRow": 16,
+          "notUpdatedByGame": 0,
+          "mismatches": []
         },
         "slime": {
-          "samples": 36,
-          "gridRow": 36
+          "samples": 50,
+          "gridRow": 50,
+          "notUpdatedByGame": 2,
+          "mismatches": []
         }
       }
     }
@@ -588,74 +644,80 @@
   "cost": {
     "dranho": {
       "atlas": {
-        "condition": "state === \"fighting\" and the whole roster (dranho, dranho, dranho, dranho, dranho, dranho vs skeleton, skeleton, skeleton) alive; consecutive frames only",
-        "totalFrames": 105,
-        "validFrames": 105,
+        "condition": "state === \"fighting\" and the whole roster (dranho, dranho, dranho, dranho, dranho, dranho vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 109,
+        "referenceFrames": 109,
         "segments": 1,
-        "brokenSegments": 0,
+        "discardedSegments": 0,
+        "measuredFrames": 109,
         "stepMedianMs": 3.5,
-        "stepP95Ms": 6.7,
-        "frameIntervalMedianMs": 195.3,
-        "frameIntervalP95Ms": 262.4
+        "stepP95Ms": 5.9,
+        "frameIntervalMedianMs": 188.7,
+        "frameIntervalP95Ms": 218.7
       },
       "legacy": {
-        "condition": "state === \"fighting\" and the whole roster (dranho, dranho, dranho, dranho, dranho, dranho vs skeleton, skeleton, skeleton) alive; consecutive frames only",
-        "totalFrames": 110,
-        "validFrames": 110,
+        "condition": "state === \"fighting\" and the whole roster (dranho, dranho, dranho, dranho, dranho, dranho vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 109,
+        "referenceFrames": 109,
         "segments": 1,
-        "brokenSegments": 0,
-        "stepMedianMs": 3.1,
-        "stepP95Ms": 5.1,
-        "frameIntervalMedianMs": 183.1,
-        "frameIntervalP95Ms": 223.1
+        "discardedSegments": 0,
+        "measuredFrames": 109,
+        "stepMedianMs": 3.4,
+        "stepP95Ms": 5,
+        "frameIntervalMedianMs": 187.9,
+        "frameIntervalP95Ms": 213.8
       }
     },
     "iago": {
       "atlas": {
-        "condition": "state === \"fighting\" and the whole roster (iago, iago, iago, iago, iago, iago vs skeleton, skeleton, skeleton) alive; consecutive frames only",
-        "totalFrames": 96,
-        "validFrames": 96,
+        "condition": "state === \"fighting\" and the whole roster (iago, iago, iago, iago, iago, iago vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 122,
+        "referenceFrames": 122,
         "segments": 1,
-        "brokenSegments": 0,
+        "discardedSegments": 0,
+        "measuredFrames": 122,
         "stepMedianMs": 1.1,
-        "stepP95Ms": 2.5,
-        "frameIntervalMedianMs": 194.1,
-        "frameIntervalP95Ms": 321.3
+        "stepP95Ms": 1.5,
+        "frameIntervalMedianMs": 170.2,
+        "frameIntervalP95Ms": 200.1
       },
       "legacy": {
-        "condition": "state === \"fighting\" and the whole roster (iago, iago, iago, iago, iago, iago vs skeleton, skeleton, skeleton) alive; consecutive frames only",
-        "totalFrames": 122,
-        "validFrames": 122,
+        "condition": "state === \"fighting\" and the whole roster (iago, iago, iago, iago, iago, iago vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 119,
+        "referenceFrames": 119,
         "segments": 1,
-        "brokenSegments": 0,
+        "discardedSegments": 0,
+        "measuredFrames": 119,
         "stepMedianMs": 1.1,
         "stepP95Ms": 1.7,
-        "frameIntervalMedianMs": 171.8,
-        "frameIntervalP95Ms": 200.2
+        "frameIntervalMedianMs": 178.7,
+        "frameIntervalP95Ms": 198.9
       }
     },
     "zombie": {
       "atlas": {
-        "condition": "state === \"fighting\" and the whole roster (arthas, arthas, fandral vs zombie, zombie, zombie, zombie, zombie, zombie) alive; consecutive frames only",
-        "totalFrames": 115,
-        "validFrames": 115,
+        "condition": "state === \"fighting\" and the whole roster (arthas, arthas, fandral vs zombie, zombie, zombie, zombie, zombie, zombie) alive; metrics over the longest contiguous segment",
+        "totalFrames": 118,
+        "referenceFrames": 118,
         "segments": 1,
-        "brokenSegments": 0,
+        "discardedSegments": 0,
+        "measuredFrames": 118,
         "stepMedianMs": 1,
         "stepP95Ms": 2,
-        "frameIntervalMedianMs": 184,
-        "frameIntervalP95Ms": 200.4
+        "frameIntervalMedianMs": 176.7,
+        "frameIntervalP95Ms": 202.5
       },
       "legacy": {
-        "condition": "state === \"fighting\" and the whole roster (arthas, arthas, fandral vs zombie, zombie, zombie, zombie, zombie, zombie) alive; consecutive frames only",
-        "totalFrames": 111,
-        "validFrames": 111,
+        "condition": "state === \"fighting\" and the whole roster (arthas, arthas, fandral vs zombie, zombie, zombie, zombie, zombie, zombie) alive; metrics over the longest contiguous segment",
+        "totalFrames": 114,
+        "referenceFrames": 114,
         "segments": 1,
-        "brokenSegments": 0,
-        "stepMedianMs": 1,
-        "stepP95Ms": 1.7,
-        "frameIntervalMedianMs": 184.8,
-        "frameIntervalP95Ms": 228
+        "discardedSegments": 0,
+        "measuredFrames": 114,
+        "stepMedianMs": 1.1,
+        "stepP95Ms": 2.3,
+        "frameIntervalMedianMs": 178.9,
+        "frameIntervalP95Ms": 222.4
       }
     }
   },
@@ -752,6 +814,5 @@
     }
   },
   "problems": [],
-  "ok": true,
-  "previewCheckedAt": "2026-12-16T03:28:35.526Z"
+  "ok": true
 }

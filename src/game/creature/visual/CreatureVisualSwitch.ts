@@ -7,12 +7,15 @@ import { loadLegacyCreatureVisuals, saveLegacyCreatureVisuals } from "./Creature
 import type { StorageLike } from "../../tools/RunStorage"
 
 export interface CreatureVisualSwitchHost {
-    /** Round state of the scene: the switch only happens between rounds. */
-    readonly state: string
+    /**
+     * Preparation is allowed: between rounds and with the last battle already resolved (the state
+     * turns `idle` before the outcome is applied; see `RoundFlow.canPrepare`).
+     */
+    canPrepare(): boolean
     /** The soak script or the crowd scenario owns the run. */
     isDebugSessionActive(): boolean
-    /** Persists the current run (progress and team) before the page reloads. */
-    saveRun(): void
+    /** Persists the whole run (team and progress) before the page reloads; false when it did not reach the storage. */
+    saveRun(): boolean
 }
 
 export interface CreatureVisualSwitchOptions {
@@ -20,9 +23,17 @@ export interface CreatureVisualSwitchOptions {
     storage?: Pick<StorageLike, "getItem" | "setItem" | "removeItem">
 }
 
-/** Between rounds and with no debug session running: a reload then loses nothing of the run. */
-export function canSwitchCreatureVisuals(host: Pick<CreatureVisualSwitchHost, "state" | "isDebugSessionActive">): boolean {
-    return host.state === "idle" && !host.isDebugSessionActive()
+/**
+ * - `reloading`: the run and the choice were saved, the page reloads;
+ * - `refused`: during a round, while its outcome is pending or during a debug session;
+ * - `unchanged`: the choice is already stored;
+ * - `run-not-saved` / `choice-not-saved`: a write failed, nothing reloads and the session goes on.
+ */
+export type CreatureVisualSwitchResult = "reloading" | "refused" | "unchanged" | "run-not-saved" | "choice-not-saved"
+
+/** Preparation allowed and no debug session running: a reload then loses nothing of the run. */
+export function canSwitchCreatureVisuals(host: Pick<CreatureVisualSwitchHost, "canPrepare" | "isDebugSessionActive">): boolean {
+    return host.canPrepare() && !host.isDebugSessionActive()
 }
 
 /** Whether the set of creatures shown with their legacy visual differs from the stored one. */
@@ -33,16 +44,30 @@ export function legacyCreatureVisualsChanged(next: Iterable<string>, storage?: P
 }
 
 /**
- * Saves the run, stores the legacy choice and reloads. Refused (returns false, nothing written) during
- * a round, during a debug session, when nothing changed or when the choice cannot be stored.
+ * Saves the run, stores the legacy choice and reloads, in that order. The checks run right before
+ * the switch, and the page only reloads once both writes are confirmed.
  */
-export function switchCreatureVisuals(host: CreatureVisualSwitchHost, legacy: Iterable<string>, options: CreatureVisualSwitchOptions): boolean {
+export function switchCreatureVisuals(host: CreatureVisualSwitchHost, legacy: Iterable<string>, options: CreatureVisualSwitchOptions): CreatureVisualSwitchResult {
     const names = [...legacy]
-    if (!canSwitchCreatureVisuals(host)) return false
-    if (!legacyCreatureVisualsChanged(names, options.storage)) return false
+    if (!canSwitchCreatureVisuals(host)) return "refused"
+    if (!legacyCreatureVisualsChanged(names, options.storage)) return "unchanged"
 
-    host.saveRun()
-    if (!saveLegacyCreatureVisuals(names, options.storage)) return false
+    if (!host.saveRun()) return "run-not-saved"
+    if (!saveLegacyCreatureVisuals(names, options.storage)) return "choice-not-saved"
     options.reload()
-    return true
+    return "reloading"
+}
+
+/** Message shown when a switch did not happen (none when it reloads). */
+export function creatureVisualSwitchMessage(result: CreatureVisualSwitchResult): string | undefined {
+    switch (result) {
+        case "refused":
+            return "Troca bloqueada: espere a rodada terminar de ser resolvida."
+        case "run-not-saved":
+            return "A partida não foi salva (armazenamento cheio ou indisponível). Nada foi trocado."
+        case "choice-not-saved":
+            return "A escolha do visual não foi salva. Nada foi trocado."
+        default:
+            return undefined
+    }
 }
