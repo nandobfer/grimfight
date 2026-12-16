@@ -183,16 +183,31 @@ describe("the Ki Clone FX start from the clone (GRI-65)", () => {
         const clone = chichi.clone!
         clone.target = chichi.target
         const atImpact = { x: clone.x, y: clone.y }
-        // The launch delay drawn when Chichi's attack lands.
+        // The launch delay is drawn when Chichi's attack lands: control the draw (a point inside the
+        // range the game asks for, whatever that range is) and record it apart from the timer.
+        // Calls in order: every draw made while the attack lands, and the delay the timer receives.
+        const calls: { draw?: number; delay?: number }[] = []
+        vi.spyOn(Phaser.Math, "FloatBetween").mockImplementation((min: number, max: number) => {
+            const value = min + (max - min) * 0.37
+            calls.push({ draw: value })
+            return value
+        })
         const delays: number[] = []
         const schedule = arena.scene.scheduleRoundCall.bind(arena.scene)
         vi.spyOn(arena.scene, "scheduleRoundCall").mockImplementation((delayMs: number, callback: () => void) => {
             delays.push(delayMs)
+            calls.push({ delay: delayMs })
             return schedule(delayMs, callback)
         })
         chichi.landAttack()
         expect(fired).toEqual([])
         expect(delays).toHaveLength(1)
+        // The timer receives exactly the value drawn right before it is scheduled.
+        const scheduledAt = calls.findIndex((call) => call.delay !== undefined)
+        expect(scheduledAt).toBeGreaterThan(0)
+        const drawnDelay = calls[scheduledAt - 1].draw
+        expect(drawnDelay).toBeDefined()
+        expect(delays[0]).toBe(drawnDelay)
 
         const STEP = 16
         for (let index = 0; index < 120 && fired.length === 0; index++) {
@@ -204,8 +219,8 @@ describe("the Ki Clone FX start from the clone (GRI-65)", () => {
         expect(fired[0].owner).toBe(clone)
         expect(fired[0].at).toEqual(atImpact)
         // Launched on the first step at or after the delay drawn at the impact.
-        expect(fired[0].time).toBeGreaterThanOrEqual(delays[0])
-        expect(fired[0].time).toBeLessThan(delays[0] + STEP)
+        expect(fired[0].time).toBeGreaterThanOrEqual(drawnDelay!)
+        expect(fired[0].time).toBeLessThan(drawnDelay! + STEP)
         expect(clone.active).toBe(true)
     })
 

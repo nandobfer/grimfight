@@ -509,14 +509,22 @@ async function battleChecks() {
             delete this.fillCircle
             delete this.moveTo
             const caster = this.caster
-            if (glow && caster) record({ kind: "mist-draw", glow, strokes, casterIsClone: Boolean(caster.master), casterAt: { x: caster.x, y: caster.y }, target: this.target?.name })
+            if (glow && caster) record({ kind: "mist-draw", glow, strokes, casterIsClone: Boolean(caster.master), casterAt: { x: caster.x, y: caster.y }, target: this.target?.name, targetIsAlly: Boolean(this.target && (scene.playerTeam.contains(this.target) || scene.playerTeam.minions.contains(this.target))) })
             return result
         }
         // Round calls scheduled while Chichi's attack lands (the Ki Orb launch): the delay chosen then.
         let landing = false
+        // Random delays drawn while the attack lands, captured from the draw itself (not from the timer).
+        const landingDraws = []
+        const floatBetween = Phaser.Math.FloatBetween
+        Phaser.Math.FloatBetween = (...args) => {
+            const value = floatBetween(...args)
+            if (landing) landingDraws.push(value)
+            return value
+        }
         const scheduleRoundCall = scene.scheduleRoundCall
         scene.scheduleRoundCall = function (delayMs, callback) {
-            if (landing) record({ kind: "orb-schedule", delayMs })
+            if (landing) record({ kind: "orb-schedule", delayMs, drawn: [...landingDraws] })
             return scheduleRoundCall.call(this, delayMs, callback)
         }
 
@@ -562,6 +570,7 @@ async function battleChecks() {
                             impactCloneAt = this.clone ? { x: this.clone.x, y: this.clone.y } : null
                         }
                         landing = true
+                        landingDraws.length = 0
                         try {
                             return landAttack.apply(this, landArgs)
                         } finally {
@@ -615,6 +624,9 @@ async function battleChecks() {
                               // The delay drawn when the launch was scheduled, on the impact step, and the one observed.
                               scheduledDelayMs: scheduled ? Math.round(scheduled.delayMs * 10) / 10 : null,
                               scheduledOnImpactStep: scheduled ? scheduled.step === impactStep : false,
+                              // The draw made right before the timer was scheduled (earlier draws of the landing are the hit's own).
+                              drawnDelayMs: scheduled?.drawn.length ? Math.round(scheduled.drawn.at(-1) * 10) / 10 : null,
+                              timerGotTheDraw: scheduled?.drawn.length ? scheduled.drawn.at(-1) === scheduled.delayMs : false,
                               observedDelayMs: scheduled ? Math.round((fire.step - scheduled.step) * STEP_MS * 10) / 10 : null,
                               ownerIsClone: fire.ownerIsClone,
                               fromCloneAtImpactPx: impactCloneAt ? distance(fire.at, impactCloneAt) : null,
@@ -627,6 +639,8 @@ async function battleChecks() {
                         ? {
                               msAfterCast: Math.round((draws[0].step - castStep) * STEP_MS),
                               target: draws[0].target,
+                              // Lowest-health ally of Chichi's team, summoned minions included (Zairon's skeletons).
+                              targetsAlwaysAllies: draws.every((draw) => draw.targetIsAlly),
                               draws: draws.length,
                               // Drawn from the clone (18 px above its feet origin) on every update.
                               maxGlowOffsetPx: Math.max(...draws.map((draw) => distance(draw.glow, { x: draw.casterAt.x, y: draw.casterAt.y - 18 }))),
@@ -643,6 +657,7 @@ async function battleChecks() {
             WindRazor.prototype.fire = originals.fire
             RenewingMistChannel.prototype.updateBeamPosition = originals.mistUpdate
             delete scene.scheduleRoundCall
+            Phaser.Math.FloatBetween = floatBetween
             for (const creature of roster) delete creature.takeDamage
             for (const [creature, locked] of enemyManaLocks) creature.manaLocked = locked
         }
@@ -667,6 +682,7 @@ async function battleChecks() {
             else {
                 if (!orb.ownerIsClone || orb.fromCloneAtImpactPx > 1) problems.push(`ki clone middle: Ki Orb launched ${orb.fromCloneAtImpactPx} px from where the clone stood at the impact (owner is clone: ${orb.ownerIsClone})`)
                 // One simulation step of tolerance: the timer fires on the first step at or after its delay.
+                if (!orb.timerGotTheDraw) problems.push(`ki clone middle: the Ki Orb timer did not receive the delay drawn at the impact (${JSON.stringify(orb)})`)
                 if (!orb.scheduledOnImpactStep || orb.scheduledDelayMs === null) problems.push(`ki clone middle: the Ki Orb launch was not scheduled on the impact (${JSON.stringify(orb)})`)
                 else if (!(orb.observedDelayMs >= orb.scheduledDelayMs - 0.01 && orb.observedDelayMs < orb.scheduledDelayMs + STEP_MS_NODE + 0.01)) problems.push(`ki clone middle: Ki Orb launched ${orb.observedDelayMs} ms after the scheduling, scheduled for ${orb.scheduledDelayMs} ms`)
             }
@@ -675,6 +691,7 @@ async function battleChecks() {
             const mist = row.renewingMist
             if (!mist) problems.push("ki clone back: no Renewing Mist drawn from the clone")
             else {
+                if (!mist.targetsAlwaysAllies) problems.push("ki clone back: Renewing Mist channelled on an enemy")
                 if (mist.maxGlowOffsetPx > 0.5) problems.push(`ki clone back: Renewing Mist glow drawn ${mist.maxGlowOffsetPx} px away from the clone`)
                 if (!(mist.strokesPerDraw > 0) || mist.maxStrokeStartOffsetPx > 0.5) problems.push(`ki clone back: Renewing Mist strokes start ${mist.maxStrokeStartOffsetPx} px away from the clone (${mist.strokesPerDraw} strokes per draw)`)
                 if (mist.msAfterCast > 100) problems.push(`ki clone back: Renewing Mist first drawn ${mist.msAfterCast} ms after the cast`)
