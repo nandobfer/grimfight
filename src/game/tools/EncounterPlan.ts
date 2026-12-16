@@ -2,6 +2,9 @@
 import { scaleMonsterStats, scaledMonsterBaseScale, type CreatureProfile } from "../creature/CreatureProfile"
 import { computeCR, type StatsLike } from "./ChallengeRating"
 import type { RNG } from "./RNG"
+import { isBossFloor } from "./BossFloor"
+
+export { ENCOUNTER_BOSS_FLOOR_INTERVAL, isBossFloor } from "./BossFloor"
 
 /** What the planner needs from a monster kind: name, base stats and base challenge rating. */
 export interface EncounterMonsterDefinition {
@@ -13,15 +16,11 @@ export interface EncounterMonsterDefinition {
 export const ENCOUNTER_MAX_MONSTERS = 7
 export const ENCOUNTER_MIN_GROUP = 2
 export const ENCOUNTER_CR_TOLERANCE = 0.35
-export const ENCOUNTER_BOSS_FLOOR_INTERVAL = 10
 
 export function encounterTargetCR(floor: number): number {
     return Math.max(1, floor)
 }
 
-export function isBossFloor(floor: number): boolean {
-    return floor % ENCOUNTER_BOSS_FLOOR_INTERVAL === 0
-}
 
 /** One monster of the plan: which kind, and the scaling steps that take it to its share. */
 export interface PlannedMonster {

@@ -274,6 +274,8 @@ describe("next round through Game.startRound", () => {
         expect(near(700, 400)).toEqual([oldSummon]) // warm the index with the previous fight
         const rebuilds = proximity.stats.rebuilds
 
+        // the last fight ended: the next round starts from preparation
+        game.state = "idle"
         game.startRound()
 
         expect(enemy.minions.getChildren()).toHaveLength(0)
@@ -293,6 +295,8 @@ describe("next round through Game.startRound", () => {
         oldSummon.teleportTo(700, 400)
         expect(near(700, 400)).toEqual([oldSummon])
 
+        // the last fight ended: the next round starts from preparation
+        game.state = "idle"
         game.startRound()
 
         expect(near(700, 400)).toEqual([])
@@ -317,6 +321,8 @@ describe("next round through Game.startRound", () => {
         expect(clone.active).toBe(true)
         expect(near(landing.x, landing.y)).toEqual([clone]) // warm the index with the last fight
 
+        // the last fight ended: the next round starts from preparation
+        game.state = "idle"
         game.startRound()
 
         expect(enemy.getChildren()).toEqual([slime])

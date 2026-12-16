@@ -2,12 +2,22 @@
  * Local-storage keys that make up the current run, and the single writer for them.
  * Debug tooling that plays throwaway rounds suspends writes instead of backing up and
  * restoring keys, so it never overwrites a save written meanwhile by another tab.
- * Run records ("gamerecords") are history, not run state, and are never touched.
+ * Run records ("gamerecords") are history, not run state: a new run never clears them, and they
+ * are only appended (through the same suspendable writer) when a run ends.
  */
 
-export const RUN_STORAGE_KEYS = ["progress", "characters", "bench", "store"] as const
+/** Pending multi-key commit of the run (see RunPersistence): part of the run, cleared with it. */
+export const RUN_JOURNAL_KEY = "runjournal"
+
+export const RUN_STORAGE_KEYS = ["progress", "characters", "bench", "store", RUN_JOURNAL_KEY] as const
 
 export type RunStorageKey = (typeof RUN_STORAGE_KEYS)[number]
+
+/** History of finished runs. */
+export const GAME_RECORDS_KEY = "gamerecords"
+
+/** Every key the run writer may write: the run keys and the run history. */
+export type RunWriteKey = RunStorageKey | typeof GAME_RECORDS_KEY
 
 export type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">
 
@@ -28,8 +38,15 @@ export function areRunStorageWritesSuspended(): boolean {
 }
 
 /** Write one run key unless run writes are suspended. Returns whether it was written. */
-export function writeRunStorage(key: RunStorageKey, value: string, storage: StorageLike = localStorage): boolean {
+export function writeRunStorage(key: RunWriteKey, value: string, storage: StorageLike = localStorage): boolean {
     if (runWritesSuspended) return false
     storage.setItem(key, value)
+    return true
+}
+
+/** Remove one run key unless run writes are suspended. Returns whether it was removed. */
+export function removeRunStorage(key: RunStorageKey, storage: StorageLike = localStorage): boolean {
+    if (runWritesSuspended) return false
+    storage.removeItem(key)
     return true
 }

@@ -277,6 +277,6 @@ describe("soak with another tab of the same origin", () => {
 
         expect(reset).toContain("setRunStorageWritesSuspended(false)")
         expect(create.indexOf("this.resetRuntimeRunState()")).toBeGreaterThan(-1)
-        expect(create.indexOf("this.resetRuntimeRunState()")).toBeLessThan(create.indexOf("this.loadProgress()"))
+        expect(create.indexOf("this.resetRuntimeRunState()")).toBeLessThan(create.indexOf("this.loadRun()"))
     })
 })

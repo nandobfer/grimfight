@@ -10,16 +10,16 @@
 export interface ManualRoundStartHost {
     state: string
     isDebugSessionActive(): boolean
-    startRound(): void
+    /** Returns whether the round started (`false`: the scene refused, e.g. a battle end is pending). */
+    startRound(): boolean | void
 }
 
 export function canStartRoundManually(host: Pick<ManualRoundStartHost, "state" | "isDebugSessionActive">): boolean {
     return host.state === "idle" && !host.isDebugSessionActive()
 }
 
-/** Starts the round when allowed; returns whether it started. */
+/** Starts the round when allowed; returns whether it actually started. */
 export function requestManualRoundStart(host: ManualRoundStartHost): boolean {
     if (!canStartRoundManually(host)) return false
-    host.startRound()
-    return true
+    return host.startRound() !== false
 }

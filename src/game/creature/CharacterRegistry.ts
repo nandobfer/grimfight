@@ -60,6 +60,11 @@ export class CharacterRegistry {
         CreatureVisualRegistry.register(name, visual ?? SpritesheetCreatureVisualDefinition.character(name))
     }
 
+    /** Whether a character name is registered (saved names of removed characters are not). */
+    static has(name: string): boolean {
+        return this.registry.has(name)
+    }
+
     /** Lightweight data for a registered character: no combatant is built. */
     static definition(name: string): CharacterDefinition {
         const definition = this.definitions.get(name)

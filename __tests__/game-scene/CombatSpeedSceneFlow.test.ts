@@ -204,7 +204,9 @@ describe("combat speed through the real scene, creatures and dash", () => {
                 onTick: () => pulses++,
             }).start()
 
-            ;(scene as unknown as { startBattleTimer(): void }).startBattleTimer()
+            // the battle timer starts the way RoundFlow.start starts it (teams stay as built)
+            scene.battleTimer.start()
+            ;(scene as unknown as { applyGameSpeed(): void }).applyGameSpeed()
             const start = scene.combatClock.nowMs
             const expectedPulses = () => 1 + Math.floor((scene.combatClock.nowMs - start) / DOT_TICK_MS)
             const expectInSync = () => {

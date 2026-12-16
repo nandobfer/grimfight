@@ -6,6 +6,7 @@ import { Refresh } from "@mui/icons-material"
 import { EventBus } from "../../game/tools/EventBus"
 import { usePlayerProgress } from "../hooks/usePlayerProgress"
 import { GoldCoin } from "../components/GoldCoin"
+import { useGameState } from "../hooks/useGameState"
 
 interface CharacterStoreDrawerProps {
     game: Game
@@ -18,6 +19,7 @@ export const CharacterStoreDrawer: React.FC<CharacterStoreDrawerProps> = ({ game
     const isMobile = useMediaQuery("(orientation: portrait)")
 
     const [open, setOpen] = useState(true)
+    const rerollDisabled = useGameState(game.state) === "fighting" || playerGold < 2
 
     const closeStore = () => {
         EventBus.emit("store-open-change", false)
@@ -120,11 +122,11 @@ export const CharacterStoreDrawer: React.FC<CharacterStoreDrawerProps> = ({ game
                             sx={{
                                 flexDirection: "column",
                                 alignItems: "center",
-                                filter: playerGold < 2 ? "grayscale(100%)" : undefined,
+                                filter: rerollDisabled ? "grayscale(100%)" : undefined,
                                 flex: 1,
                             }}
                         >
-                            <IconButton color="primary" onClick={shuffle} disabled={playerGold < 2} sx={{}}>
+                            <IconButton color="primary" onClick={shuffle} disabled={rerollDisabled} sx={{}}>
                                 <Refresh />
                             </IconButton>
                             <GoldCoin quantity={2} fontSize={10} size={6} />

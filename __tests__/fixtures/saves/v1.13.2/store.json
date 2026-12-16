@@ -1,0 +1,44 @@
+[
+    {
+        "character": {
+            "level": 1,
+            "boardX": 0,
+            "boardY": 0,
+            "id": "offer-clover",
+            "name": "clover",
+            "abilityDescription": "Saved description of the 1.13.2 build.",
+            "baseCritDamageMultiplier": 1.5,
+            "items": []
+        },
+        "cost": 1,
+        "sold": false
+    },
+    {
+        "character": {
+            "level": 1,
+            "boardX": 0,
+            "boardY": 0,
+            "id": "offer-nala",
+            "name": "nala",
+            "abilityDescription": "Saved description of the 1.13.2 build.",
+            "baseCritDamageMultiplier": 1.5,
+            "items": []
+        },
+        "cost": 1,
+        "sold": true
+    },
+    {
+        "character": {
+            "level": 2,
+            "boardX": 0,
+            "boardY": 0,
+            "id": "offer-lizwan",
+            "name": "lizwan",
+            "abilityDescription": "Saved description of the 1.13.2 build.",
+            "baseCritDamageMultiplier": 1.5,
+            "items": []
+        },
+        "cost": 3,
+        "sold": false
+    }
+]

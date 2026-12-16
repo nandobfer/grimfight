@@ -31,6 +31,7 @@ Antes de opinar ou editar balanceamento, leia os documentos de contexto relacion
 - `aicontext/game-traits.md` e `aicontext/game-auras.md` para sinergias, stages, aplicacao e cleanup.
 - `aicontext/game-status-effects.md`, `aicontext/game-projectiles.md` e `aicontext/game-summon.md` quando a mudanca envolver status, projeteis ou invocacoes.
 - `aicontext/game-scene.md` quando a mudanca afetar ciclo de round, floor, augments de inimigos ou criacao de encounters.
+- `aicontext/game-run-flow.md` quando a mudanca afetar recompensas de vitoria ou derrota, loot, andares de augment ou de escolha de item, vidas ou a persistencia da run.
 
 Quando alterar codigo, consulte tambem as classes e registries reais em `src/game`, porque os documentos de `aicontext/` registram contratos estaveis e podem omitir detalhes mutaveis de balanceamento.
 
