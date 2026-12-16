@@ -75,11 +75,12 @@ describe("performance monitor wiring", () => {
         expect(install).toContain("dispatcher.bindLifecycle(this.sys.events")
     })
 
-    it("keeps the soak session out of rewards, milestones and the run history", () => {
+    it("keeps the soak session (and the crowd scenario) out of rewards, milestones and the run history", () => {
         const game = read("src/game/scenes/Game.ts")
+        expect(game).toContain("return Boolean(this.soakSession || this.crowdSession)")
         for (const method of ["handleLootReward() {", "handleEnemiesAugments() {", "handleAugmentsFloor() {", "handleArtifactsFloor() {", "saveRecord() {"]) {
             const body = game.slice(game.indexOf(`    ${method}`), game.indexOf(`    ${method}`) + 200)
-            expect(body).toContain("if (this.soakSession) return")
+            expect(body).toContain("if (this.isDebugSessionActive()) return")
         }
     })
 
@@ -107,7 +108,9 @@ describe("performance monitor wiring", () => {
         for (const control of ["resetGame", "resetRound", "<DebugFloor", "<DebugGold", "<DebugCharacter", "<DebugItems"]) {
             expect(controls).toContain(control)
         }
-        expect(read("src/game/scenes/Game.ts")).toContain('this.state === "idle" && !this.soakSession')
+        expect(read("src/game/scenes/Game.ts")).toContain("return requestManualRoundStart(this)")
+        expect(read("src/game/systems/ManualRoundStart.ts")).toContain('host.state === "idle" && !host.isDebugSessionActive()')
+        expect(menu).toContain('soakStatus === "running" || crowdStatus === "running"')
     })
 
     it("shares the run storage keys with the main menu", () => {

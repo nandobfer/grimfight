@@ -1,0 +1,490 @@
+{
+  "reportVersion": 1,
+  "kind": "crowd",
+  "status": "completed",
+  "startedAt": "2026-12-16T00:01:06.654Z",
+  "finishedAt": "2026-12-16T00:01:26.136Z",
+  "environment": {
+    "appVersion": "1.15.1",
+    "renderer": "Canvas",
+    "devicePixelRatio": 1,
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  "config": {
+    "units": 10,
+    "layout": "dispersed",
+    "strategy": "legacy",
+    "settleMs": 4000,
+    "durationMs": 15000,
+    "lockAbilities": true
+  },
+  "endedEarly": false,
+  "alive": {
+    "start": {
+      "player": 5,
+      "enemy": 5
+    },
+    "end": {
+      "player": 5,
+      "enemy": 5
+    }
+  },
+  "preparation": {
+    "timestamp": 38109.90000009537,
+    "gameState": "idle",
+    "gameSpeed": 1,
+    "frame": {
+      "fps": {
+        "status": "measured",
+        "value": 30.001363698349955
+      },
+      "loopFps": {
+        "status": "measured",
+        "value": 27.12504855642328,
+        "note": "Phaser loop smoothed rate"
+      },
+      "average": {
+        "status": "measured",
+        "value": 33.33181818181815
+      },
+      "p95": {
+        "status": "measured",
+        "value": 99.90000000000146
+      },
+      "p99": {
+        "status": "measured",
+        "value": 133.40000000000146
+      },
+      "max": {
+        "status": "measured",
+        "value": 500
+      },
+      "samples": 132
+    },
+    "phases": {
+      "logic": {
+        "average": {
+          "status": "measured",
+          "value": 0.5772727204091621
+        },
+        "p95": {
+          "status": "measured",
+          "value": 0.5
+        }
+      },
+      "physics": {
+        "average": {
+          "status": "measured",
+          "value": 0.07499999711007783
+        },
+        "p95": {
+          "status": "measured",
+          "value": 0.20000004768371582
+        }
+      },
+      "renderCpu": {
+        "average": {
+          "status": "measured",
+          "value": 6.136363649007046,
+          "note": "CPU time to submit the frame; WebGL executes asynchronously"
+        },
+        "p95": {
+          "status": "measured",
+          "value": 8.600000143051147,
+          "note": "CPU time to submit the frame; WebGL executes asynchronously"
+        }
+      },
+      "gpu": {
+        "status": "unavailable",
+        "reason": "GPU timing is not exposed to the page; use the DevTools Performance GPU track"
+      }
+    },
+    "counts": {
+      "creatures": {
+        "status": "measured",
+        "value": 10,
+        "note": "Creature objects on the display list (alive or dead, any team)"
+      },
+      "playerCreatures": {
+        "status": "measured",
+        "value": 5
+      },
+      "enemyCreatures": {
+        "status": "measured",
+        "value": 5
+      },
+      "projectiles": {
+        "status": "measured",
+        "value": 0
+      },
+      "displayObjects": {
+        "status": "measured",
+        "value": 170
+      },
+      "updateListObjects": {
+        "status": "measured",
+        "value": 27
+      },
+      "physicsBodies": {
+        "status": "measured",
+        "value": 14
+      },
+      "colliders": {
+        "status": "measured",
+        "value": 4
+      },
+      "timers": {
+        "status": "measured",
+        "value": 1
+      },
+      "tweens": {
+        "status": "measured",
+        "value": 5
+      },
+      "preUpdateListeners": {
+        "status": "measured",
+        "value": 4
+      },
+      "updateListeners": {
+        "status": "measured",
+        "value": 10
+      },
+      "postUpdateListeners": {
+        "status": "measured",
+        "value": 1
+      },
+      "eventBusListeners": {
+        "status": "measured",
+        "value": 53
+      },
+      "lights": {
+        "status": "measured",
+        "value": 5
+      },
+      "textures": {
+        "status": "measured",
+        "value": 432
+      },
+      "inventoryItems": {
+        "status": "measured",
+        "value": 0
+      }
+    },
+    "memory": {
+      "textureRgbaBytes": {
+        "status": "estimated",
+        "value": 1023477020,
+        "note": "435 sources, width × height × 4; excludes mipmaps and driver memory"
+      },
+      "heapUsedBytes": {
+        "status": "measured",
+        "value": 95537947,
+        "note": "reported by the browser (Chromium only, quantized)"
+      },
+      "heapTotalBytes": {
+        "status": "measured",
+        "value": 162796927,
+        "note": "reported by the browser (Chromium only, quantized)"
+      },
+      "heapLimitBytes": {
+        "status": "measured",
+        "value": 4395630592,
+        "note": "reported by the browser (Chromium only, quantized)"
+      }
+    },
+    "movement": {
+      "strategy": "legacy",
+      "queries": {
+        "average": {
+          "status": "measured",
+          "value": 0,
+          "note": "neighbor queries per frame"
+        },
+        "p95": {
+          "status": "measured",
+          "value": 0,
+          "note": "neighbor queries per frame"
+        }
+      },
+      "pairs": {
+        "average": {
+          "status": "measured",
+          "value": 0,
+          "note": "unit pairs examined per frame (index candidates + steering checks)"
+        },
+        "p95": {
+          "status": "measured",
+          "value": 0,
+          "note": "unit pairs examined per frame (index candidates + steering checks)"
+        }
+      },
+      "rebuilds": {
+        "average": {
+          "status": "measured",
+          "value": 0,
+          "note": "proximity index rebuilds per frame"
+        },
+        "p95": {
+          "status": "measured",
+          "value": 0,
+          "note": "proximity index rebuilds per frame"
+        }
+      },
+      "allocations": {
+        "average": {
+          "status": "measured",
+          "value": 0,
+          "note": "objects created by the movement code per frame: legacy vectors, arrays and closures; indexed proximity buckets (created the first time a cell is touched)"
+        },
+        "p95": {
+          "status": "measured",
+          "value": 0,
+          "note": "objects created by the movement code per frame: legacy vectors, arrays and closures; indexed proximity buckets (created the first time a cell is touched)"
+        }
+      }
+    }
+  },
+  "snapshot": {
+    "timestamp": 53259,
+    "gameState": "fighting",
+    "gameSpeed": 1,
+    "frame": {
+      "fps": {
+        "status": "measured",
+        "value": 34.20114003800127
+      },
+      "loopFps": {
+        "status": "measured",
+        "value": 35.28308327412847,
+        "note": "Phaser loop smoothed rate"
+      },
+      "average": {
+        "status": "measured",
+        "value": 29.23879142300195
+      },
+      "p95": {
+        "status": "measured",
+        "value": 66.69999999999709
+      },
+      "p99": {
+        "status": "measured",
+        "value": 133.3000000000029
+      },
+      "max": {
+        "status": "measured",
+        "value": 166.6999999999971
+      },
+      "samples": 513
+    },
+    "phases": {
+      "logic": {
+        "average": {
+          "status": "measured",
+          "value": 0.9500000006519258
+        },
+        "p95": {
+          "status": "measured",
+          "value": 2.3999998569488525
+        }
+      },
+      "physics": {
+        "average": {
+          "status": "measured",
+          "value": 0.1317738770973845
+        },
+        "p95": {
+          "status": "measured",
+          "value": 0.5999999046325684
+        }
+      },
+      "renderCpu": {
+        "average": {
+          "status": "measured",
+          "value": 5.818128658781739,
+          "note": "CPU time to submit the frame; WebGL executes asynchronously"
+        },
+        "p95": {
+          "status": "measured",
+          "value": 10.099999904632568,
+          "note": "CPU time to submit the frame; WebGL executes asynchronously"
+        }
+      },
+      "gpu": {
+        "status": "unavailable",
+        "reason": "GPU timing is not exposed to the page; use the DevTools Performance GPU track"
+      }
+    },
+    "counts": {
+      "creatures": {
+        "status": "measured",
+        "value": 10,
+        "note": "Creature objects on the display list (alive or dead, any team)"
+      },
+      "playerCreatures": {
+        "status": "measured",
+        "value": 5
+      },
+      "enemyCreatures": {
+        "status": "measured",
+        "value": 5
+      },
+      "projectiles": {
+        "status": "measured",
+        "value": 0
+      },
+      "displayObjects": {
+        "status": "measured",
+        "value": 198
+      },
+      "updateListObjects": {
+        "status": "measured",
+        "value": 34
+      },
+      "physicsBodies": {
+        "status": "measured",
+        "value": 14
+      },
+      "colliders": {
+        "status": "measured",
+        "value": 4
+      },
+      "timers": {
+        "status": "measured",
+        "value": 8
+      },
+      "tweens": {
+        "status": "measured",
+        "value": 21
+      },
+      "preUpdateListeners": {
+        "status": "measured",
+        "value": 4
+      },
+      "updateListeners": {
+        "status": "measured",
+        "value": 10
+      },
+      "postUpdateListeners": {
+        "status": "measured",
+        "value": 2
+      },
+      "eventBusListeners": {
+        "status": "measured",
+        "value": 53
+      },
+      "lights": {
+        "status": "measured",
+        "value": 5
+      },
+      "textures": {
+        "status": "measured",
+        "value": 474
+      },
+      "inventoryItems": {
+        "status": "measured",
+        "value": 0
+      }
+    },
+    "memory": {
+      "textureRgbaBytes": {
+        "status": "estimated",
+        "value": 1023477188,
+        "note": "477 sources, width × height × 4; excludes mipmaps and driver memory"
+      },
+      "heapUsedBytes": {
+        "status": "measured",
+        "value": 125661816,
+        "note": "reported by the browser (Chromium only, quantized)"
+      },
+      "heapTotalBytes": {
+        "status": "measured",
+        "value": 165418184,
+        "note": "reported by the browser (Chromium only, quantized)"
+      },
+      "heapLimitBytes": {
+        "status": "measured",
+        "value": 4395630592,
+        "note": "reported by the browser (Chromium only, quantized)"
+      }
+    },
+    "movement": {
+      "strategy": "legacy",
+      "queries": {
+        "average": {
+          "status": "measured",
+          "value": 0,
+          "note": "neighbor queries per frame"
+        },
+        "p95": {
+          "status": "measured",
+          "value": 0,
+          "note": "neighbor queries per frame"
+        }
+      },
+      "pairs": {
+        "average": {
+          "status": "measured",
+          "value": 24.76803118908382,
+          "note": "unit pairs examined per frame (index candidates + steering checks)"
+        },
+        "p95": {
+          "status": "measured",
+          "value": 203,
+          "note": "unit pairs examined per frame (index candidates + steering checks)"
+        }
+      },
+      "rebuilds": {
+        "average": {
+          "status": "measured",
+          "value": 0,
+          "note": "proximity index rebuilds per frame"
+        },
+        "p95": {
+          "status": "measured",
+          "value": 0,
+          "note": "proximity index rebuilds per frame"
+        }
+      },
+      "allocations": {
+        "average": {
+          "status": "measured",
+          "value": 68.25146198830409,
+          "note": "objects created by the movement code per frame: legacy vectors, arrays and closures; indexed proximity buckets (created the first time a cell is touched)"
+        },
+        "p95": {
+          "status": "measured",
+          "value": 588,
+          "note": "objects created by the movement code per frame: legacy vectors, arrays and closures; indexed proximity buckets (created the first time a cell is touched)"
+        }
+      }
+    }
+  },
+  "trajectory": {
+    "samples": 5130,
+    "units": {
+      "player": 5,
+      "enemy": 5
+    },
+    "reachedRange": {
+      "player": 5,
+      "enemy": 5
+    },
+    "passedOpening": {
+      "player": 0,
+      "enemy": 0
+    },
+    "held": {
+      "player": 0,
+      "enemy": 0
+    },
+    "reversals": 18,
+    "wallCrossings": 0
+  },
+  "movement": {
+    "strategy": "legacy",
+    "queries": 0,
+    "pairs": 12706,
+    "rebuilds": 0,
+    "allocations": 35013
+  }
+}

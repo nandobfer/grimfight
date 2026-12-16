@@ -17,6 +17,10 @@ import { Aura } from "../systems/Aura/Aura"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { calculateRageFromDamageTaken, calculateResourceRegen } from "./CreatureResources"
 import { Lifetime } from "../tools/Lifetime"
+import { isWithinRange, pickTargetByDistance } from "./TargetDistance"
+import { AvoidanceController, headingOf, obstacleRadius, SteeringResult } from "./CreatureSteering"
+import { legacyAvoidance } from "./LegacyAvoidance"
+import { combatNow } from "../systems/CombatClock"
 import { OnDemandGlow } from "../fx/OnDemandGlow"
 import { FlashRing } from "../fx/FlashRing"
 import type { GraphicsProfile } from "../systems/Graphics/GraphicsQuality"
@@ -158,6 +162,10 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     declare scene: Game
     declare body: Phaser.Physics.Arcade.Body
 
+    // Avoidance scratch and cadence, reused every frame (see CreatureSteering / CombatProximity).
+    private readonly avoidanceNeighbors: Creature[] = []
+    private readonly avoidance = new AvoidanceController()
+
     effectPool: Phaser.GameObjects.Particles.ParticleEmitter[] = []
     activeEffects: Set<Phaser.GameObjects.Particles.ParticleEmitter> = new Set()
     particles?: Phaser.GameObjects.Particles.ParticleEmitter
@@ -228,6 +236,22 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.canBeTargeted = true
 
         this.target = undefined
+        this.markMovedOutsidePhysics()
+    }
+
+    /** Collision radius used by the other units' avoidance. */
+    get avoidanceRadius(): number {
+        return obstacleRadius(this.body)
+    }
+
+    /**
+     * The unit changed position or presence outside the physics step (teleport, dash,
+     * pounce, death, revive, reset): neighbors are re-indexed and its own avoidance
+     * decision is taken again on its next move.
+     */
+    markMovedOutsidePhysics() {
+        this.avoidance.markMoved()
+        this.scene?.combatProximity?.invalidate()
     }
 
     /**
@@ -372,12 +396,14 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     teleportTo(x: number, y: number) {
         this.setPosition(x, y)
         this.body.reset(x, y) // hard-sync body to sprite
+        this.markMovedOutsidePhysics()
         this.emit("move", this, x, y)
         // this.setVelocity(0, 0) // clear any residual velocity
         // this.body.setAcceleration(0) // clear acceleration if used
     }
 
     dashTo(x: number, y: number, onComplete?: Function, speed = 200) {
+        this.markMovedOutsidePhysics()
         this.scene.tweens.add({
             targets: this,
             duration: speed,
@@ -387,6 +413,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             y: y,
             ease: "Expo.easeOut",
             onComplete: () => {
+                this.markMovedOutsidePhysics()
                 this.emit("move", this, x, y)
                 try {
                     onComplete?.()
@@ -423,6 +450,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.once("died", stopPounce)
         this.once("destroy", stopPounce)
 
+        this.markMovedOutsidePhysics()
         tween = this.scene.tweens.add({
             targets: this,
             x: position.x,
@@ -432,6 +460,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             onComplete: () => {
                 cleanup()
                 this.body?.reset(position.x, position.y)
+                this.markMovedOutsidePhysics()
                 this.emit("move", this, position.x, position.y)
                 onComplete?.()
             },
@@ -688,34 +717,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     private findEnemyByDistance(closest = true): Creature | undefined {
         const enemyTeam = this.getEnemyTeam()
-        const enemies = enemyTeam.getChildren(true, true)
-        let chosenEnemy: Creature | undefined = undefined
-        let closestEnemyDistance = 0
-        for (const enemy of enemies) {
-            if (!enemy.active || !enemy.canBeTargeted) {
-                continue
-            }
-            const distance = Phaser.Math.Distance.Between(this.x, this.y, enemy.x, enemy.y)
-            if (!chosenEnemy) {
-                chosenEnemy = enemy
-                closestEnemyDistance = distance
-                continue
-            }
-
-            if (closest) {
-                if (distance < closestEnemyDistance) {
-                    chosenEnemy = enemy
-                    closestEnemyDistance = distance
-                }
-            } else {
-                if (distance > closestEnemyDistance) {
-                    chosenEnemy = enemy
-                    closestEnemyDistance = distance
-                }
-            }
-        }
-
-        return chosenEnemy
+        // Same order as getChildren(true, true) (team, then minions) without building arrays.
+        return pickTargetByDistance(this.x, this.y, enemyTeam.getChildren(), enemyTeam.minions?.getChildren(), closest)
     }
 
     getClosestEnemy() {
@@ -821,117 +824,69 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     isInAttackRange(): boolean {
         if (!this.target) return false
 
-        const distance = Phaser.Math.Distance.Between(this.x, this.y, this.target.x, this.target.y)
-
-        return distance <= this.calculateAttackRange()
+        return isWithinRange(this.x, this.y, this.target.x, this.target.y, this.calculateAttackRange())
     }
 
-    // - Prefers straight line if clear
-    // - Chooses the side (left/right) with more clearance (shorter, safer detour)
-    // - Small separation so units don’t stick together
+    /**
+     * Local avoidance on top of `moveToTarget`:
+     * - prefers the straight line while it is clear;
+     * - otherwise steers to the side (left/right) with more clearance, plus a small separation.
+     *
+     * Only nearby units are examined (CombatProximity). The full side decision is taken again
+     * at a fixed game-time cadence or right away when the straight line opens or closes, the
+     * target changes, the unit resumes moving or moved outside physics; between decisions the
+     * velocity still follows the target's current direction every frame.
+     */
     avoidOtherCharacters() {
         if (!this.target || this.moveLocked || this.frozen) return
 
-        // ---------------- tuneables ----------------
-        const FRONT_PROBE = 56 // how far ahead to check for direct path (px)
-        const SIDE_PROBE = 72 // how far we check for detour feelers (px)
-        const SIDE_ANGLE = Phaser.Math.DegToRad(45) // feeler spread
-        const CLEAR_PAD = 8 // extra safety radius (px)
-        const SEP_RANGE = 30 // start separating when closer than this (px)
-        const SEP_WEIGHT = 0.6 // how strongly we apply separation (0..1)
-        // -------------------------------------------
+        const velocity = this.body?.velocity
+        const heading = velocity ? headingOf(velocity.x, velocity.y) : undefined
 
-        const pos = new Phaser.Math.Vector2(this.x, this.y)
-        const angToTarget = Phaser.Math.Angle.Between(this.x, this.y, this.target.x, this.target.y)
-        const fwd = new Phaser.Math.Vector2(Math.cos(angToTarget), Math.sin(angToTarget))
-
-        // collect potential obstacles (alive, not self, roughly in front)
-        const all = [...this.scene.playerTeam.getChildren(true), ...this.scene.enemyTeam.getChildren(true)].filter(
-            (c: Creature) => c !== this && c.active
-        ) as Creature[]
-
-        // helper: radius for a creature
-        const radiusOf = (c: Creature) => (c.body ? Math.max(c.body.width, c.body.height) / 2 : 16)
-
-        // distance from segment p->q to point s (circle center)
-        const segDist = (p: Phaser.Math.Vector2, q: Phaser.Math.Vector2, s: Phaser.Math.Vector2) => {
-            const pq = q.clone().subtract(p)
-            const ps = s.clone().subtract(p)
-            const len2 = Math.max(1e-6, pq.lengthSq())
-            const t = Phaser.Math.Clamp(ps.dot(pq) / len2, 0, 1)
-            const proj = p.clone().add(pq.scale(t))
-            return proj.distance(s)
-        }
-
-        // returns "clearance score" along a ray; >0 means clear by that many px (min over obstacles)
-        const clearanceScore = (angle: number, probeDist: number) => {
-            const dir = new Phaser.Math.Vector2(Math.cos(angle), Math.sin(angle))
-            const to = pos.clone().add(dir.scale(probeDist))
-            let minClear = Number.POSITIVE_INFINITY
-            let any = false
-
-            for (const o of all) {
-                // only consider obstacles roughly in front (avoid weird back detours)
-                const toO = new Phaser.Math.Vector2(o.x - this.x, o.y - this.y)
-                if (toO.dot(dir) < -8) continue
-
-                const d = segDist(pos, to, new Phaser.Math.Vector2(o.x, o.y))
-                const needed = radiusOf(o) + CLEAR_PAD
-                const clear = d - needed
-                if (clear < minClear) minClear = clear
-                any = true
-            }
-
-            return any ? minClear : probeDist // if no obstacles, pretend fully clear
-        }
-
-        // 1) try straight path first
-        const straightClear = clearanceScore(angToTarget, FRONT_PROBE)
-        if (straightClear > 0) {
-            const vel = fwd.scale(this.speed)
-            this.setVelocity(vel.x, vel.y)
-            this.updateFacingDirection()
-            this.play(`${this.getAnimationTextureName()}-walking-${this.facing}`, true)
+        // Debug crowd scenario only: before/after comparison with the original algorithm.
+        if (this.scene.movementStrategy === "legacy") {
+            this.applyAvoidanceVelocity(this.legacyAvoidance(heading))
             return
         }
 
-        // 2) evaluate left/right detours; choose the side with more clearance
-        const leftAng = angToTarget - SIDE_ANGLE
-        const rightAng = angToTarget + SIDE_ANGLE
-        const leftScore = clearanceScore(leftAng, SIDE_PROBE)
-        const rightScore = clearanceScore(rightAng, SIDE_PROBE)
+        const proximity = this.scene.combatProximity
+        const neighbors = proximity.queryAvoidanceNeighbors(this.x, this.y, this.avoidanceNeighbors)
+        const steer = this.avoidance.steer(
+            this,
+            this.x,
+            this.y,
+            this.target,
+            this.speed,
+            heading,
+            neighbors,
+            combatNow(this.scene),
+            this.scene.game.loop.frame,
+            this.id,
+            proximity.steeringCounter,
+            this.scene.physicsProgress?.nowMs
+        )
+        // keep no references to other units between frames
+        neighbors.length = 0
 
-        let steerAng: number
-        if (leftScore === rightScore) {
-            // tie-breaker: smaller turn from current heading (reduces “long” detours)
-            const curVelAng = this.body?.velocity?.angle() ?? angToTarget
-            const dl = Math.abs(Phaser.Math.Angle.Wrap(leftAng - curVelAng))
-            const dr = Math.abs(Phaser.Math.Angle.Wrap(rightAng - curVelAng))
-            steerAng = dl <= dr ? leftAng : rightAng
-        } else {
-            steerAng = leftScore > rightScore ? leftAng : rightAng
-        }
+        this.applyAvoidanceVelocity(steer)
+    }
 
-        // 3) build desired velocity toward chosen steer angle
-        const steer = new Phaser.Math.Vector2(Math.cos(steerAng), Math.sin(steerAng)).scale(this.speed)
-
-        // 4) add a bit of separation to avoid clumping (local repulsion)
-        const sep = new Phaser.Math.Vector2()
-        for (const o of all) {
-            const to = new Phaser.Math.Vector2(this.x - o.x, this.y - o.y)
-            const d = to.length()
-            if (d > 1 && d < SEP_RANGE) {
-                sep.add(to.scale((SEP_RANGE - d) / SEP_RANGE / d))
-            }
-        }
-        if (sep.lengthSq() > 0) {
-            sep.normalize().scale(this.speed * SEP_WEIGHT)
-            steer.add(sep)
-        }
-
-        this.setVelocity(steer.x, steer.y)
+    private applyAvoidanceVelocity(steer: SteeringResult) {
+        this.setVelocity(steer.vx, steer.vy)
         this.updateFacingDirection()
         this.play(`${this.getAnimationTextureName()}-walking-${this.facing}`, true)
+    }
+
+    /** The pre-GRI-30 algorithm: whole field, new arrays and vectors on every call. */
+    private legacyAvoidance(heading: number | undefined): SteeringResult {
+        const target = this.target as Creature
+        const field = [...this.scene.playerTeam.getChildren(true), ...this.scene.enemyTeam.getChildren(true)]
+        return legacyAvoidance(
+            this,
+            { x: this.x, y: this.y, targetX: target.x, targetY: target.y, speed: this.speed, velocityAngle: heading },
+            field,
+            this.scene.legacyMovementCounters
+        )
     }
 
     startCastingAbility() {
@@ -1200,6 +1155,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     revive() {
         this.health = 1
         this.active = true
+        this.markMovedOutsidePhysics()
         this.heal(1)
         this.updateDepth()
         this.setRotation(0)
@@ -1222,6 +1178,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.idle()
         this.anims.stop()
         this.active = false
+        this.markMovedOutsidePhysics()
         this.setDepth(this.depth - 1)
         this.onDieFx()
         this.healthBar.fadeOut()

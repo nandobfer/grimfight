@@ -23,6 +23,7 @@ const { Titanresolve } = await import("../../src/game/systems/Items/completed/Ti
 const { SorcererTrait } = await import("../../src/game/systems/Traits/SorcererTrait")
 const { ResourceScopes } = await import("../../src/game/tools/ResourceScopes")
 const { Lifetime } = await import("../../src/game/tools/Lifetime")
+const { AvoidanceController } = await import("../../src/game/creature/CreatureSteering")
 const { BattleTimer } = await import("../../src/game/systems/BattleTimer")
 const { CombatClock } = await import("../../src/game/systems/CombatClock")
 const { RNG } = await import("../../src/game/tools/RNG")
@@ -149,6 +150,7 @@ function createCharacter(scene: FakeScene, team: ReturnType<typeof createTeam>, 
         resourceScopes: new ResourceScopes(),
         pendingAttackBonuses: new Map(),
         inputListeners: new Lifetime(),
+        avoidance: new AvoidanceController(),
         levelBadge: { reset: () => {} },
         dragSession: { cancel: () => {} },
         shields: [] as number[],

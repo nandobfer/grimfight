@@ -12,7 +12,8 @@ export const GameStateButtons: React.FC<GameStateButtonsProps> = (props) => {
     const [storeOpen, setStoreOpen] = useState(true)
 
     const onPlayClick = () => {
-        props.game.startRound()
+        // same gate as Space: debug sessions (soak, crowd scenario) start their own rounds
+        props.game.requestStartRound()
     }
 
     useEffect(() => {

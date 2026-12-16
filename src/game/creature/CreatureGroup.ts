@@ -55,9 +55,17 @@ export class CreatureGroup extends Phaser.GameObjects.Group {
     override add(child: Creature, addToScene?: boolean): this {
         super.add(child, addToScene)
         child.team = this
+        // summons, split clones and spawned units are found by the neighbor queries right away
+        this.scene.combatProximity?.invalidate()
         // placement-based systems (e.g. Lalatina's aura) sync as soon as the unit joins a team
         child.onPlacementChange()
 
+        return this
+    }
+
+    override remove(child: Creature, removeFromScene?: boolean, destroyChild?: boolean): this {
+        super.remove(child, removeFromScene, destroyChild)
+        this.scene?.combatProximity?.invalidate()
         return this
     }
 
@@ -91,6 +99,7 @@ export class CreatureGroup extends Phaser.GameObjects.Group {
             }
         }
         super.clear(removeFromScene, destroyChild)
+        this.scene?.combatProximity?.invalidate()
 
         return this
     }

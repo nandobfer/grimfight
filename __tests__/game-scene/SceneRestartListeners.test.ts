@@ -64,7 +64,8 @@ const eventBusCounts = () => counts(EventBus as unknown as FakeEmitter)
  */
 function createSceneSystems() {
     const scene = new FakeScene()
-    const world = { update() {}, postUpdate() {}, fps: 60, setFPS() {} }
+    // the Arcade world is an emitter too: the scene listens to its fixed steps
+    const world = Object.assign(new FakeEmitter(), { update() {}, postUpdate() {}, fps: 60, setFPS() {} })
     scene.events.on("update", world.update, world)
     scene.events.on("postupdate", world.postUpdate, world)
     return {
@@ -172,12 +173,15 @@ describe("scene shutdown and recreation", () => {
         const firstScene = counts(systems.scene.events)
         const firstKeyboard = counts(systems.keyboard)
         const firstGameEvents = counts(systems.gameEvents)
+        const firstWorld = counts(systems.world)
+        expect(firstWorld).not.toEqual({})
 
         for (let restart = 0; restart < 10; restart++) {
             shutdown(systems)
             expect(eventBusCounts()).toEqual(before)
             expect(counts(systems.keyboard)).toEqual({})
             expect(counts(systems.gameEvents)).toEqual({})
+            expect(counts(systems.world)).toEqual({})
 
             game.create()
             addEquippedUnit(game, systems)
@@ -187,6 +191,7 @@ describe("scene shutdown and recreation", () => {
         expect(counts(systems.scene.events)).toEqual(firstScene)
         expect(counts(systems.keyboard)).toEqual(firstKeyboard)
         expect(counts(systems.gameEvents)).toEqual(firstGameEvents)
+        expect(counts(systems.world)).toEqual(firstWorld)
 
         // Bindings answer once, and the units of previous runs no longer react to the scene's rounds.
         game.progressEmits = 0
@@ -223,6 +228,7 @@ describe("scene shutdown and recreation", () => {
         // plugin down with the scene): no Game, timing or modifier subscription survives.
         expect(counts(oldSystems.scene.events)).toEqual({ update: 1 })
         expect(oldSystems.scene.events.listeners("update")).toEqual([oldSystems.world.update])
+        expect(counts(oldSystems.world)).toEqual({})
 
         oldSystems.scene.events.emit("gamestate", "fighting")
         newSystems.scene.events.emit("gamestate", "fighting")

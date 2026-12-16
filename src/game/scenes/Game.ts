@@ -19,6 +19,7 @@ import { DamageType } from "../ui/DamageNumbers"
 import { ColdHit } from "../fx/ColdHit"
 import { FireHit } from "../fx/FireHit"
 import { Creature } from "../creature/Creature"
+import type { CreatureGroup } from "../creature/CreatureGroup"
 import { PoisonHit } from "../fx/PoisonHit"
 import { AugmentsRegistry } from "../systems/Augment/AugmentsRegistry"
 import { Augment } from "../systems/Augment/Augment"
@@ -50,6 +51,13 @@ import { createGamePerformanceHost } from "../systems/Performance/GamePerformanc
 import { ROUND_RESOLVED_EVENT, SoakRunner, SoakOutcome } from "../systems/Performance/SoakRunner"
 import { GameSoakPort } from "../systems/Performance/GameSoakPort"
 import { setRunStorageWritesSuspended, writeRunStorage } from "../tools/RunStorage"
+import { CombatProximity, MovementStrategy } from "../systems/Movement/CombatProximity"
+import { PhysicsProgress, WORLD_STEP_EVENT } from "../systems/Movement/PhysicsProgress"
+import type { ArenaBounds } from "../systems/Movement/ArenaBounds"
+import { requestManualRoundStart } from "../systems/ManualRoundStart"
+import type { LegacyAvoidanceCounters } from "../creature/LegacyAvoidance"
+import { CrowdScenario } from "../systems/Performance/CrowdScenario"
+import { GameCrowdPort } from "../systems/Performance/GameCrowdPort"
 import { Lifetime } from "../tools/Lifetime"
 
 export type GameState = "fighting" | "idle"
@@ -57,6 +65,11 @@ export type GameState = "fighting" | "idle"
 /** Active while the debug soak script runs: keeps rounds comparable and the history clean. */
 export interface SoakSession {
     baseFloor: number
+}
+
+/** Active while the debug crowd scenario runs: same isolation as the soak session. */
+export interface CrowdSession {
+    units: number
 }
 
 export interface GameProgressDto {
@@ -124,6 +137,19 @@ export class Game extends Scene {
     performanceMonitor: PerformanceMonitor
     soakRunner: SoakRunner
     soakSession?: SoakSession
+    /** Debug crowd scenario (10/25/50 units) used to measure movement cost. */
+    crowdScenario: CrowdScenario
+    crowdSession?: CrowdSession
+    /** Neighbor queries of the combatants (rebuilt at most once per frame). */
+    combatProximity: CombatProximity<Creature>
+    /** Inner limits of the arena walls (where a body can stand), set when the walls are built. */
+    arenaBounds: ArenaBounds
+    /** Time simulated by completed physics steps (avoidance progress check). */
+    physicsProgress: PhysicsProgress
+    /** Avoidance algorithm; only the debug crowd scenario switches it to `legacy`. */
+    movementStrategy: MovementStrategy = "indexed"
+    /** Cost of the legacy avoidance while the crowd scenario compares it (cumulative). */
+    readonly legacyMovementCounters: LegacyAvoidanceCounters = { pairs: 0, allocations: 0 }
 
     playerGold = starting_player_gold
     playerLives = starting_player_lives
@@ -175,9 +201,14 @@ export class Game extends Scene {
         // Must run before any game listener is registered so physics keeps its place in the loop.
         this.installPhysicsTiming()
         this.installCombatClock()
+        this.installPhysicsProgress()
         this.installPhysicsRate()
         this.installTweenClockResync()
         this.resetRuntimeRunState()
+        this.combatProximity = new CombatProximity<Creature>({
+            currentFrame: () => this.game.loop.frame,
+            forEachCombatant: (visit) => this.forEachCombatant(visit),
+        })
         this.camera = this.cameras.main
         this.createGraphicsQuality()
 
@@ -197,6 +228,8 @@ export class Game extends Scene {
         this.performanceMonitor = new PerformanceMonitor(createGamePerformanceHost(this, this.physicsTiming, () => this.physicsRate))
         this.soakRunner = new SoakRunner(new GameSoakPort(this))
         this.soakSession = undefined
+        this.crowdScenario = new CrowdScenario(new GameCrowdPort(this))
+        this.crowdSession = undefined
 
         this.configurePhysics()
         this.createLight()
@@ -221,10 +254,7 @@ export class Game extends Scene {
             console.log(`Physics debug: ${nextDebugState}`)
         }
         this.onKeySpace = () => {
-            // The soak script starts its own rounds.
-            if (this.state === "idle" && !this.soakSession) {
-                this.startRound()
-            }
+            this.requestStartRound()
         }
         this.onKeyEsc = () => {
             this.onPause()
@@ -298,8 +328,11 @@ export class Game extends Scene {
         this.battleTimer?.reset()
         this.battleTimerHud?.destroy()
         this.soakRunner?.dispose()
+        this.crowdScenario?.dispose()
         this.performanceMonitor?.dispose()
         this.soakSession = undefined
+        this.crowdSession = undefined
+        this.combatProximity?.clear()
         this.dragFromBoard.clear()
         this.uiGhost = undefined
     }
@@ -319,9 +352,27 @@ export class Game extends Scene {
         this.pendingItemChoiceFloor = undefined
         this.endingRound = false
         this.fastVictory = false
+        this.movementStrategy = "indexed"
         this.characterCountRefresh = new CharacterCountRefresh()
         // A soak that ended with a restart kept run writes suspended until the save was reloaded.
         setRunStorageWritesSuspended(false)
+    }
+
+    /** Counts completed Arcade steps; removed with the scene like the combat clock. */
+    private installPhysicsProgress() {
+        this.physicsProgress = new PhysicsProgress()
+
+        const world = this.physics.world
+        const events = this.sys.events
+        const step = (deltaSeconds: number) => this.physicsProgress.step(deltaSeconds)
+        const uninstall = () => {
+            world.off(WORLD_STEP_EVENT, step)
+            events.off(Phaser.Scenes.Events.SHUTDOWN, uninstall)
+            events.off(Phaser.Scenes.Events.DESTROY, uninstall)
+        }
+        world.on(WORLD_STEP_EVENT, step)
+        events.once(Phaser.Scenes.Events.SHUTDOWN, uninstall)
+        events.once(Phaser.Scenes.Events.DESTROY, uninstall)
     }
 
     private installPhysicsTiming() {
@@ -463,41 +514,80 @@ export class Game extends Scene {
         this.walls = this.physics.add.staticGroup()
 
         // Top wall
-        this.walls
+        const topWall = this.walls
             .create(centerX, centerY + 68 - arenaHeight / 2)
             .setDisplaySize(arenaWidth, thickness)
             .setVisible(false)
             .refreshBody()
 
         // Bottom wall
-        this.walls
+        const bottomWall = this.walls
             .create(centerX, centerY - 90 + arenaHeight / 2)
             .setDisplaySize(arenaWidth, thickness)
             .setVisible(false)
             .refreshBody()
 
         // Left wall
-        this.walls
+        const leftWall = this.walls
             .create(centerX + 72 - arenaWidth / 2, centerY)
             .setDisplaySize(thickness, arenaHeight)
             .setVisible(false)
             .refreshBody()
 
         // Right wall
-        this.walls
+        const rightWall = this.walls
             .create(centerX - 72 + arenaWidth / 2, centerY)
             .setDisplaySize(thickness, arenaHeight)
             .setVisible(false)
             .refreshBody()
+
+        const inner = (wall: Phaser.Types.Physics.Arcade.SpriteWithStaticBody) => wall.body
+        this.arenaBounds = {
+            left: inner(leftWall).right,
+            top: inner(topWall).bottom,
+            right: inner(rightWall).left,
+            bottom: inner(bottomWall).top,
+        }
     }
 
+    /**
+     * Units do not physically push each other (avoidance steers them apart), so there are no
+     * team-vs-team overlaps: without callbacks they only cost CPU. Every combatant group,
+     * summons included, collides with the arena walls.
+     */
     configurePhysics() {
-        this.physics.add.overlap(this.playerTeam, this.playerTeam)
-        this.physics.add.overlap(this.playerTeam, this.enemyTeam)
-        this.physics.add.overlap(this.enemyTeam, this.enemyTeam)
-
         this.physics.add.collider(this.walls, this.playerTeam, undefined, this.shouldCollideWithArenaWall, this)
         this.physics.add.collider(this.walls, this.enemyTeam, undefined, this.shouldCollideWithArenaWall, this)
+        this.physics.add.collider(this.walls, this.playerTeam.minions, undefined, this.shouldCollideWithArenaWall, this)
+        this.physics.add.collider(this.walls, this.enemyTeam.minions, undefined, this.shouldCollideWithArenaWall, this)
+    }
+
+    /** Every unit of both teams, minions included, without building arrays (alive or not). */
+    forEachCombatant(visit: (creature: Creature) => void) {
+        this.visitCombatants(this.playerTeam, visit)
+        this.visitCombatants(this.playerTeam?.minions, visit)
+        this.visitCombatants(this.enemyTeam, visit)
+        this.visitCombatants(this.enemyTeam?.minions, visit)
+    }
+
+    private visitCombatants(group: CreatureGroup | undefined, visit: (creature: Creature) => void) {
+        // a destroyed group has no children list
+        if (!group?.children) return
+        const creatures = group.getChildren()
+        for (let index = 0; index < creatures.length; index++) visit(creatures[index])
+    }
+
+    /**
+     * Player's round start (Space, `fight` button): refused outside idle and while the soak
+     * script or the crowd scenario owns the run, which start their own rounds.
+     */
+    requestStartRound() {
+        return requestManualRoundStart(this)
+    }
+
+    /** The soak script or the crowd scenario owns the run: no manual rounds, rewards or records. */
+    isDebugSessionActive() {
+        return Boolean(this.soakSession || this.crowdSession)
     }
 
     private shouldCollideWithArenaWall(_wall: unknown, object: unknown): boolean {
@@ -671,6 +761,8 @@ export class Game extends Scene {
         if (state === "fighting") this.cancelPendingDrags()
 
         this.state = state
+        // a new phase never sees neighbors indexed during the previous one
+        this.combatProximity?.clear()
         this.events.emit("gamestate", this.state)
         EventBus.emit("gamestate", this.state)
 
@@ -780,7 +872,7 @@ export class Game extends Scene {
     }
 
     handleLootReward() {
-        if (this.soakSession) return
+        if (this.isDebugSessionActive()) return
 
         if (this.floor === 1) {
             this.spawnItems(3, true)
@@ -814,6 +906,7 @@ export class Game extends Scene {
     }
 
     clearFloor() {
+        this.combatProximity?.clear()
         // statuses expire while their creatures still exist; FX spawned by the teardown are swept after it
         this.endRoundTimersAndStatuses()
         this.enemyTeam.clear(true, true)
@@ -888,7 +981,7 @@ export class Game extends Scene {
     }
 
     handleEnemiesAugments() {
-        if (this.soakSession) return
+        if (this.isDebugSessionActive()) return
         if (this.floor === 1 || (this.floor - 1) % 5 !== 0) {
             return
         }
@@ -902,7 +995,7 @@ export class Game extends Scene {
     }
 
     handleAugmentsFloor() {
-        if (this.soakSession) return
+        if (this.isDebugSessionActive()) return
         if (this.floor % 5 !== 0 || this.floor % 10 === 0) {
             return
         }
@@ -916,7 +1009,7 @@ export class Game extends Scene {
     }
 
     handleArtifactsFloor() {
-        if (this.soakSession) return
+        if (this.isDebugSessionActive()) return
         if (this.floor % 10 !== 0) {
             return
         }
@@ -1023,7 +1116,7 @@ export class Game extends Scene {
 
     saveRecord() {
         // The soak script plays throwaway rounds that must never reach the run history.
-        if (this.soakSession) return
+        if (this.isDebugSessionActive()) return
 
         const progress = this.getProgress()
         this.currentRecord = this.getCurrentRecord(progress)
