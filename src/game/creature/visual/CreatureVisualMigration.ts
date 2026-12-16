@@ -70,6 +70,27 @@ export function creatureVisualChoice(name: string, legacy: ReadonlySet<string> =
     return legacy.has(name) ? "legacy" : "atlas"
 }
 
+/** Portrait exported from the rig (`pnpm atlas:creatures`), relative to public/assets. */
+export function rigPortraitPath(name: string): string {
+    return `portraits/${name}-rig.webp`
+}
+
+/** Portrait drawn for the legacy visual (and for every character without a rig), relative to public/assets. */
+export function legacyPortraitPath(name: string): string {
+    return `portraits/${name}.webp`
+}
+
+/**
+ * Portrait `CharacterAvatar` shows (relative to public/assets): the rig portrait while a migrated
+ * character plays its atlas; the legacy portrait when the legacy visual was chosen, for characters
+ * that were never migrated and for monsters (they have no rig portrait). Never throws.
+ */
+export function characterPortraitPath(name: string, legacy: ReadonlySet<string> = loadLegacyCreatureVisuals()): string {
+    const migration = rigAtlasMigration(name)
+    if (migration?.kind === "character" && creatureVisualChoice(name, legacy) === "atlas") return rigPortraitPath(name)
+    return legacyPortraitPath(name)
+}
+
 function safeLocalStorage(): StorageLike | undefined {
     try {
         return typeof localStorage === "undefined" ? undefined : localStorage

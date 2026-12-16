@@ -79,6 +79,26 @@ export interface PartDef {
     effect?: string
 }
 
+/** Square crop in frame pixels (top-left corner and side). */
+export interface PortraitCrop {
+    x: number
+    y: number
+    size: number
+}
+
+/**
+ * Optional portrait settings of a character skin (GRI-87). Without them the portrait is the first
+ * idle pose in the front view, cropped from the top of the silhouette to near the pelvis.
+ */
+export interface SkinPortraitDef {
+    /** Pose name (in the creature's pose library) used instead of the first idle pose. */
+    pose?: string
+    /** Crop used instead of the computed one. */
+    crop?: PortraitCrop
+    /** Parts that exist only in the portrait: front view, `head` bone, drawn over everything. */
+    parts?: readonly PartDef[]
+}
+
 export interface SkinDef {
     name: string
     /** Part source files (SVG with top-level `<g id>`/gradient definitions), relative to the skin directory. */
@@ -89,6 +109,7 @@ export interface SkinDef {
     outline: { color: string; alphaThreshold: number }
     palette: Readonly<Record<string, string>>
     clips: readonly ClipDef[]
+    portrait?: SkinPortraitDef
 }
 
 export interface PoseLibrary {

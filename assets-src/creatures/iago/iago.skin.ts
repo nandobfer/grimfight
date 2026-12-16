@@ -368,4 +368,7 @@ export const IAGO_SKIN: SkinDef = {
         wind: "#a8d8f5",
     },
     clips: IAGO_CLIPS,
+    // GRI-87: the wide haori sleeves reach the bottom corners of the default crop, so the portrait
+    // frames a little more of the figure (1 px more headroom for the ponytail). Fine-tuning is GRI-88.
+    portrait: { crop: { x: 15, y: 8, size: 35 } },
 }

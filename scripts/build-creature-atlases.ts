@@ -4,7 +4,9 @@
  *   pnpm atlas:creatures                      regenerate every creature atlas and the inventory
  *   pnpm atlas:creatures --only dranho        one creature
  *   pnpm atlas:creatures --check              regenerate in memory and compare with the committed files
- *   pnpm atlas:creatures --sheet <dir>        also write contact sheets (1x and 4x) for inspection
+ *   pnpm atlas:creatures --sheet <dir>        also write contact sheets (1x and 4x) and portrait sheets for inspection
+ *
+ * Characters also get their portrait from the same rig (GRI-87, `portraits/<name>-rig.webp`).
  *
  * For every clip, direction and distinct pose: solves the skeleton, composes the frame SVG from
  * the skin parts, rasterizes it with supersampling, adds the 1 px contour, trims, merges identical
@@ -22,7 +24,9 @@ import { buildCreatureAtlasJson, type AtlasClip, type CreatureAtlasJson, type Pl
 import { atlasFrameName, clipProblems, expandClip, RIG_DIRECTIONS } from "./creature-rig/clips.ts"
 import { declaredIds, extractSvgContent } from "./creature-rig/compose.ts"
 import { CREATURE_RIGS, RIG_SUPERSAMPLE, type CreatureRigEntry } from "./creature-rig/creatures.ts"
-import { borderContact, flipHorizontal } from "./creature-rig/outline.ts"
+import { borderContact, flipHorizontal, parseHexColor } from "./creature-rig/outline.ts"
+import { colors } from "../src/style/colors.ts"
+import { decodePortrait, decodeRgba, encodePortraitWebp, PORTRAIT_SIZE, renderRigPortrait, type RenderedPortrait } from "./creature-rig/portrait.ts"
 import { legacyPage } from "./creature-rig/reference.ts"
 import { rootContact, viewForDirection } from "./creature-rig/skeleton.ts"
 import type { RigDirection } from "./creature-rig/types.ts"
@@ -45,6 +49,7 @@ interface BuiltCreatureAtlas {
     width: number
     height: number
     rendered: RenderedFrame[]
+    portrait?: RenderedPortrait & { webp: Buffer }
 }
 
 function loadDefs(entry: CreatureRigEntry): string {
@@ -55,7 +60,7 @@ function loadDefs(entry: CreatureRigEntry): string {
     })
     const defs = contents.join("\n")
     const ids = declaredIds(defs)
-    const missing = entry.skin.parts.filter((part) => !ids.has(part.id)).map((part) => part.id)
+    const missing = [...entry.skin.parts, ...(entry.skin.portrait?.parts ?? [])].filter((part) => !ids.has(part.id)).map((part) => part.id)
     if (missing.length) throw new Error(`${entry.name}: parts without art: ${missing.join(", ")}`)
     return defs
 }
@@ -147,7 +152,14 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
         clips: atlasClips,
     })
 
-    return { entry, json, rgba, width: page.width, height: page.height, rendered }
+    let portrait: BuiltCreatureAtlas["portrait"]
+    if (entry.portraitPath) {
+        if (entry.kind !== "character") throw new Error(`${entry.name}: only characters have a portrait (monsters never use CharacterAvatar)`)
+        const rendered = await renderRigPortrait(rig, skin, defs, entry.poses, RIG_SUPERSAMPLE)
+        portrait = { ...rendered, webp: await encodePortraitWebp(rendered.pixels) }
+    }
+
+    return { entry, json, rgba, width: page.width, height: page.height, rendered, portrait }
 }
 
 function rgbaBytes(width: number, height: number): number {
@@ -211,10 +223,7 @@ async function encodePng(atlas: { rgba: Uint8Array; width: number; height: numbe
         .toBuffer()
 }
 
-async function decodePng(file: string) {
-    const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
-    return { data: new Uint8Array(data.buffer, data.byteOffset, data.byteLength), width: info.width, height: info.height }
-}
+const decodePng = (file: string) => decodeRgba(file)
 
 async function check(atlases: BuiltCreatureAtlas[]): Promise<string[]> {
     const problems: string[] = []
@@ -230,8 +239,92 @@ async function check(atlases: BuiltCreatureAtlas[]): Promise<string[]> {
         if (committed.width !== atlas.width || committed.height !== atlas.height || Buffer.compare(Buffer.from(committed.data), Buffer.from(atlas.rgba)) !== 0) {
             problems.push(`${atlas.entry.name}: PNG pixels differ`)
         }
+        problems.push(...(await checkPortrait(atlas)))
     }
     return problems
+}
+
+/** The committed rig portrait has the same pixels the generator renders (pixels, not WebP bytes). */
+async function checkPortrait(atlas: BuiltCreatureAtlas): Promise<string[]> {
+    const { entry, portrait } = atlas
+    if (!entry.portraitPath || !portrait) return []
+    const file = join(PUBLIC_ASSETS, entry.portraitPath)
+    if (!existsSync(file)) return [`${entry.name}: portrait ${entry.portraitPath} is missing`]
+    const committed = await decodePortrait(file)
+    const same = committed.width === PORTRAIT_SIZE && committed.height === PORTRAIT_SIZE && Buffer.compare(Buffer.from(committed.data), Buffer.from(portrait.pixels)) === 0
+    return same ? [] : [`${entry.name}: portrait pixels differ`]
+}
+
+/** RGBA image over a checkerboard (opaque), to inspect transparent art. */
+function overChecker(pixels: Uint8Array, width: number, height: number, cell = 8): Uint8Array {
+    const out = new Uint8Array(width * height * 4)
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const shade = (Math.floor(x / cell) + Math.floor(y / cell)) % 2 ? 46 : 34
+            const at = (y * width + x) * 4
+            const alpha = pixels[at + 3] / 255
+            out[at] = Math.round(pixels[at] * alpha + shade * (1 - alpha))
+            out[at + 1] = Math.round(pixels[at + 1] * alpha + shade * (1 - alpha))
+            out[at + 2] = Math.round(pixels[at + 2] * alpha + (shade + 10) * (1 - alpha))
+            out[at + 3] = 255
+        }
+    }
+    return out
+}
+
+/** Background `CharacterAvatar` paints behind the portrait (MUI `primary.main` of the game theme). */
+const AVATAR_BACKGROUND = parseHexColor(colors.primary)
+/** Sizes `CharacterAvatar` is shown at (shop, bench, tavern, Recount, record history). */
+const AVATAR_SIZES = [64, 48, 35, 30, 20] as const
+const ROUND_AVATAR_SIZE = 48
+const SIZES_GAP = 8
+
+/** A portrait as the avatar shows it: reduced with lanczos over the avatar background, optionally round. */
+async function avatarTile(portrait: Buffer, size: number, round: boolean): Promise<Buffer> {
+    const reduced = await sharp(portrait).resize(size, size, { kernel: "lanczos3" }).png().toBuffer()
+    const background = { ...AVATAR_BACKGROUND, alpha: 1 }
+    let tile = sharp({ create: { width: size, height: size, channels: 4, background } }).composite([{ input: reduced }])
+    if (round) {
+        const circle = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="#fff"/></svg>`)
+        tile = sharp(await tile.png().toBuffer()).composite([{ input: circle, blend: "dest-in" }])
+    }
+    return tile.png().toBuffer()
+}
+
+/**
+ * Portrait sheets: `<name>-portrait-4x.png` (the rig portrait, nearest, over a checkerboard) and
+ * `<name>-portrait-sizes.png` (legacy portrait on the first row, rig portrait on the second, at every
+ * avatar size and in the round avatar of the record history).
+ */
+async function writePortraitSheets(atlas: BuiltCreatureAtlas, directory: string) {
+    const { entry, portrait } = atlas
+    if (!portrait) return
+    const raw = { raw: { width: PORTRAIT_SIZE, height: PORTRAIT_SIZE, channels: 4 as const } }
+    await sharp(Buffer.from(overChecker(portrait.pixels, PORTRAIT_SIZE, PORTRAIT_SIZE)), raw)
+        .resize(PORTRAIT_SIZE * 4, PORTRAIT_SIZE * 4, { kernel: "nearest" })
+        .png()
+        .toFile(join(directory, `${entry.name}-portrait-4x.png`))
+
+    const legacyFile = join(PUBLIC_ASSETS, `portraits/${entry.name}.webp`)
+    const rows = [existsSync(legacyFile) ? readFileSync(legacyFile) : undefined, portrait.webp]
+    const tiles = [...AVATAR_SIZES.map((size) => ({ size, round: false })), { size: ROUND_AVATAR_SIZE, round: true }]
+    const width = tiles.reduce((sum, tile) => sum + tile.size + SIZES_GAP, SIZES_GAP)
+    const rowHeight = PORTRAIT_SIZE + SIZES_GAP
+    const composites: sharp.OverlayOptions[] = []
+    for (const [row, source] of rows.entries()) {
+        if (!source) continue
+        let left = SIZES_GAP
+        for (const tile of tiles) {
+            const top = SIZES_GAP + row * rowHeight + Math.round((PORTRAIT_SIZE - tile.size) / 2)
+            composites.push({ input: await avatarTile(source, tile.size, tile.round), left, top })
+            left += tile.size + SIZES_GAP
+        }
+    }
+    await sharp({ create: { width, height: SIZES_GAP + rows.length * rowHeight, channels: 4, background: { r: 30, g: 30, b: 36, alpha: 1 } } })
+        .composite(composites)
+        .png()
+        .toFile(join(directory, `${entry.name}-portrait-sizes.png`))
+    console.log(`wrote portrait sheets for ${entry.name} in ${directory}`)
 }
 
 /** Contact sheets: one row per animation and direction, one column per distinct pose. */
@@ -273,6 +366,7 @@ async function writeSheets(atlases: BuiltCreatureAtlas[], directory: string) {
         await sharp(Buffer.from(sheet), raw).png().toFile(join(directory, `${atlas.entry.name}-sheet-1x.png`))
         await sharp(Buffer.from(sheet), raw).resize(width * 4, height * 4, { kernel: "nearest" }).png().toFile(join(directory, `${atlas.entry.name}-sheet-4x.png`))
         console.log(`wrote contact sheets for ${atlas.entry.name} in ${directory}`)
+        await writePortraitSheets(atlas, directory)
     }
 }
 
@@ -300,12 +394,16 @@ async function main() {
         )
     }
 
+    for (const { entry, portrait } of atlases) {
+        if (portrait) console.log(`${entry.name.padEnd(10)} portrait ${entry.portraitPath}: ${portrait.pose} (front), crop ${portrait.crop.size}px at ${portrait.crop.x},${portrait.crop.y}`)
+    }
+
     if (sheetDirectory) await writeSheets(atlases, resolve(sheetDirectory))
 
     if (checkOnly) {
         const problems = await check(atlases)
-        if (problems.length) throw new Error(`Committed creature atlases are out of date (run pnpm atlas:creatures):\n- ${problems.join("\n- ")}`)
-        console.log("committed creature atlases match the generator")
+        if (problems.length) throw new Error(`Committed creature atlases or portraits are out of date (run pnpm atlas:creatures):\n- ${problems.join("\n- ")}`)
+        console.log("committed creature atlases and portraits match the generator")
         return
     }
 
@@ -314,6 +412,11 @@ async function main() {
         const pngFile = join(PUBLIC_ASSETS, atlas.entry.texturePath)
         mkdirSync(dirname(pngFile), { recursive: true })
         writeFileSync(pngFile, pngs.get(atlas.entry.name)!)
+        if (atlas.entry.portraitPath && atlas.portrait) {
+            const portraitFile = join(PUBLIC_ASSETS, atlas.entry.portraitPath)
+            mkdirSync(dirname(portraitFile), { recursive: true })
+            writeFileSync(portraitFile, atlas.portrait.webp)
+        }
     }
     for (const atlas of atlases) {
         writeFileSync(join(PUBLIC_ASSETS, atlas.entry.atlasPath), `${JSON.stringify(atlas.json, null, 2)}\n`)

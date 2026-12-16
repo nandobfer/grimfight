@@ -7,23 +7,24 @@ swordsman) and the zombie (heavy monster, replacing an LPC sheet).
 
 | Item | Path |
 | --- | --- |
-| Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`) |
+| Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
 | Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie) |
 | Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/monsters/zombie-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago}-rig.webp` (GRI-87) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (Dranho alone: `docs/evidence/gri-35/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
 ## Commands
 
 ```sh
-pnpm atlas:creatures                          # regenerate every rigged creature and the inventory
-pnpm atlas:creatures --only dranho            # one creature (inventory untouched)
-pnpm atlas:creatures --check                  # regenerate in memory and compare with the committed PNG/JSON
-pnpm atlas:creatures --sheet /tmp/opencode/x  # also write contact sheets (1x and 4x nearest) to inspect the art
+pnpm atlas:creatures                          # regenerate every rigged creature, the character portraits and the inventory
+pnpm atlas:creatures --only dranho            # one creature and its portrait (inventory untouched)
+pnpm atlas:creatures --check                  # regenerate in memory and compare with the committed PNG/JSON/WebP
+pnpm atlas:creatures --sheet /tmp/opencode/x  # also write contact sheets (1x and 4x nearest) and portrait sheets to inspect the art
 ```
 
 `sharp` (devDependency) rasterizes the SVG. Node 24+ runs the TypeScript directly, so the rig
@@ -214,32 +215,47 @@ Conclusion: export from the rig. Codex only adds a finish that does not show at 
 loses determinism. It may still help offline as a visual reference while drawing a skin, but its
 images never go into the repository.
 
-### How the export works (implemented once, then reused)
+### How the export works (implemented once, then reused; GRI-87)
+
+The export lives in `scripts/creature-rig/portrait.ts` and runs for every `CREATURE_RIGS` entry with
+a `portraitPath` (`characterPaths` sets it to `portraits/<name>-rig.webp`, the same path the game
+resolves with `rigPortraitPath`). The exporter logs the pose and crop of each portrait.
 
 - **Pose and view:** the first pose of the `idle` clip, in the `front` view (`down`). A skin may set
   its own portrait pose with the same parts and palette, for example a weapon raised next to the face
-  (the highlight the portrait guide allows).
+  (the highlight the portrait guide allows): `skin.portrait.pose`, a pose name of the creature's
+  pose library.
 - **Crop:** a square in frame pixels, centered on the `head` joint. It starts 1 px above the top of
   the silhouette and goes down to about 95% of the distance to the `pelvis` joint (head, shoulders
-  and chest). A skin may override the square when its build needs it (hunch, large helmet or hood,
-  wide weapon).
+  and chest). The square is rounded to whole frame pixels. A skin may override it when its build
+  needs it (hunch, large helmet or hood, wide weapon): `skin.portrait.crop = { x, y, size }`. Iago
+  sets one because his wide haori sleeves reach the bottom corners of the default crop.
 - **Render:**
   - compose the frame SVG with that square as `viewBox` (`composeFrameSvg`);
   - rasterize it at 4x and reduce it to 64x64 (lanczos);
   - paint the 1 px contour from the `body` layer (`outlineMask`, `applyOutline`);
-  - keep the background transparent and write lossless WebP.
+  - shadow parts are left out; effects (`fx`) stay;
+  - keep the background transparent (RGB zeroed where alpha is 0) and write lossless WebP;
+  - refuse an empty portrait and one whose corners are painted (the round avatar cuts them).
+    Then set a portrait crop or pose in the skin.
 - **Extra detail:** the portrait may add parts that exist only in the portrait, such as eye
   highlights or face shading. They are drawn over the `head` bone with the skin palette and never
-  contradict the sprite (`docs/svg-portraits.md`, "Consistencia com a Criatura").
+  contradict the sprite (`docs/svg-portraits.md`, "Consistencia com a Criatura"). They are
+  listed in `skin.portrait.parts` (front view, `head` bone, `body` or `fx` layer), with their art
+  in the skin sources, and drawn after the view's draw order.
 - **Output and reversal:**
   - the rig portrait is written as `portraits/<name>-rig.webp`;
   - the legacy `portraits/<name>.webp` stays for the reversal, as the legacy sheet does;
-  - `CharacterAvatar` takes the path from the migration choice (`RIG_ATLAS_MIGRATIONS` and the debug
-    menu switch), so the legacy visual also shows the legacy portrait.
+  - `CharacterAvatar` takes the path from `characterPortraitPath` (`CreatureVisualMigration.ts`),
+    which follows the migration choice (`RIG_ATLAS_MIGRATIONS` and the debug menu switch), so the
+    legacy visual also shows the legacy portrait. The avatar reads the choice once per page load
+    (the switch reloads the page).
 - **Commands:**
   - `pnpm atlas:creatures` also writes the portraits of the rigged characters;
-  - `--check` also compares them;
-  - `--sheet` adds them to the contact sheets.
+  - `--check` also compares them, pixel by pixel after decoding (not the WebP bytes);
+  - `--sheet` adds `<name>-portrait-4x.png` (nearest, over a checkerboard) and
+    `<name>-portrait-sizes.png` (legacy portrait above, rig portrait below, at 64, 48, 35, 30 and
+    20 px and in the round 48 px avatar, over the avatar background).
 
   Monsters have no portrait: only characters use `CharacterAvatar`.
 - **Review:** look at the portrait at 64x64 and at the UI sizes: 48, 35, 30 and 20 px, plus the
