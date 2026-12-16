@@ -29,6 +29,9 @@ export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "zombie", kind: "monster", legacy: "lpc" },
     { name: "demonic", kind: "monster", legacy: "lpc" },
     { name: "skeleton", kind: "monster", legacy: "lpc" },
+    { name: "mordred", kind: "character", legacy: "lpc" },
+    { name: "maximus", kind: "character", legacy: "lpc" },
+    { name: "dracula", kind: "character", legacy: "lpc" },
 ]
 
 /** Own key, outside the run keys: a new run never clears it and saves never read it. */
@@ -38,6 +41,29 @@ export type CreatureVisualChoice = "atlas" | "legacy"
 
 export function rigAtlasMigration(name: string): RigAtlasMigration | undefined {
     return RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === name)
+}
+
+/** Files of a rig atlas and of the legacy visual it replaced, relative to public/assets. */
+export interface RigAtlasPaths {
+    texturePath: string
+    atlasPath: string
+    legacyPath: string
+}
+
+/**
+ * Where a rig atlas lives, for the exporter (writes it) and the game (loads it): the single source of
+ * these paths. The atlas never takes the legacy file's name, so the legacy visual stays in public/
+ * for the reversal:
+ * - character replacing an SVG: `characters/<name>.{png,json}` next to `<name>.svg`;
+ * - character replacing an LPC sheet (`characters/<name>.png`): `characters/<name>-rig.{png,json}`;
+ * - monster (legacy LPC `monsters/<name>.png`): `monsters/<name>-rig.{png,json}`.
+ */
+export function rigAtlasPaths(migration: RigAtlasMigration): RigAtlasPaths {
+    const { name, kind, legacy } = migration
+    const directory = kind === "monster" ? "spritesheets/monsters" : "spritesheets/characters"
+    const legacyPath = `${directory}/${name}.${legacy === "svg" ? "svg" : "png"}`
+    const base = kind === "character" && legacy === "svg" ? `${directory}/${name}` : `${directory}/${name}-rig`
+    return { texturePath: `${base}.png`, atlasPath: `${base}.json`, legacyPath }
 }
 
 /** Migrated creatures the player chose to see with their legacy visual. Unknown names and invalid data are dropped. */

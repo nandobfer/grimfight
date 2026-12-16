@@ -6,11 +6,14 @@ import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
-import { rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
-import { LPC_SHOOT_ATTACK_ROWS, type LpcAttackRows } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
+import { MAXIMUS_POSES, MAXIMUS_RIG, MAXIMUS_SKIN } from "../../assets-src/creatures/maximus/maximus.skin.ts"
+import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
+import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin.ts"
+import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
-import { lpcTimingReference, TIMING_REFERENCES } from "./reference.ts"
+import { lpcTimingReference, TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
+import { LPC_SHOOT_ATTACK_ROWS, type LpcAttackRows } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import type { Point, PoseLibrary, RigDef, SkinDef } from "./types.ts"
 
 /** Which game factory loads the atlas: `JsonAtlasCreatureVisualDefinition.character` or `.monster`. */
@@ -44,15 +47,28 @@ export const RIG_SUPERSAMPLE = 4
 const CREATURE_ORIGIN: Point = { x: 0.5, y: 0.75 }
 const INITIAL_FRAME = "idle_down_0"
 
-/** Output and legacy paths of a character atlas (`characters/<name>.{png,json}` next to `<name>.svg`). */
-function characterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing"> {
+type EntryPaths = Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing">
+
+/** Atlas and legacy paths from `rigAtlasPaths`, the same function the game loads them with. */
+function migrationPaths(name: string, kind: CreatureRigKind, layout: LegacyLayout, attacks?: LpcAttackRows): Omit<EntryPaths, "portraitPath"> {
+    const paths = rigAtlasPaths({ name, kind, legacy: layout })
     return {
-        texturePath: `spritesheets/characters/${name}.png`,
-        atlasPath: `spritesheets/characters/${name}.json`,
+        texturePath: paths.texturePath,
+        atlasPath: paths.atlasPath,
+        legacy: { path: paths.legacyPath, layout, ...(attacks ? { attacks } : {}) },
+        timing: attacks ? lpcTimingReference(attacks) : TIMING_REFERENCES[layout],
+    }
+}
+
+/**
+ * Paths of a character atlas: `characters/<name>.{png,json}` next to a legacy `<name>.svg`, or
+ * `characters/<name>-rig.{png,json}` next to a legacy LPC `<name>.png` (never overwritten).
+ */
+function characterPaths(name: string, layout: LegacyLayout = "svg"): EntryPaths {
+    return {
+        ...migrationPaths(name, "character", layout),
         // Same path the game resolves; the legacy `portraits/<name>.webp` stays for the reversal.
         portraitPath: rigPortraitPath(name),
-        legacy: { path: `spritesheets/characters/${name}.svg`, layout: "svg" },
-        timing: TIMING_REFERENCES.svg,
     }
 }
 
@@ -62,14 +78,8 @@ function characterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "a
  * `attacks` names the LPC rows the class plays as its attacks when they are not the default ones:
  * the clips then keep the impact of those rows and the preview shows them on the legacy side.
  */
-function monsterPaths(name: string, options: { attacks?: LpcAttackRows } = {}): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "legacy" | "timing"> {
-    const { attacks } = options
-    return {
-        texturePath: `spritesheets/monsters/${name}-rig.png`,
-        atlasPath: `spritesheets/monsters/${name}-rig.json`,
-        legacy: { path: `spritesheets/monsters/${name}.png`, layout: "lpc", ...(attacks ? { attacks } : {}) },
-        timing: attacks ? lpcTimingReference(attacks) : TIMING_REFERENCES.lpc,
-    }
+function monsterPaths(name: string, options: { attacks?: LpcAttackRows } = {}): Omit<EntryPaths, "portraitPath"> {
+    return migrationPaths(name, "monster", "lpc", options.attacks)
 }
 
 export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
@@ -132,6 +142,42 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...monsterPaths("skeleton"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "maximus",
+        kind: "character",
+        rig: MAXIMUS_RIG,
+        skin: MAXIMUS_SKIN,
+        poses: MAXIMUS_POSES,
+        skinDir: "assets-src/creatures/maximus",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("maximus", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "mordred",
+        kind: "character",
+        rig: MORDRED_RIG,
+        skin: MORDRED_SKIN,
+        poses: MORDRED_POSES,
+        skinDir: "assets-src/creatures/mordred",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("mordred", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "dracula",
+        kind: "character",
+        rig: DRACULA_RIG,
+        skin: DRACULA_SKIN,
+        poses: DRACULA_POSES,
+        skinDir: "assets-src/creatures/dracula",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("dracula", "lpc"),
         initialFrame: INITIAL_FRAME,
     },
 ]
