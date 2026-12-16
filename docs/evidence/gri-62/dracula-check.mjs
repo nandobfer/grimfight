@@ -79,6 +79,8 @@ const previewContext = await browser.newContext({ viewport: { width: 2400, heigh
 
 async function openPage(target = context) {
     const page = await target.newPage()
+    // The first visit makes Vite transform the whole game: give it time on a loaded machine.
+    page.setDefaultNavigationTimeout(180000)
     page.on("pageerror", (error) => problems.push(`pageerror (${stage}): ${error}${process.env.GF_STACK ? `\n${error.stack}` : ""}`))
     page.on("console", (message) => {
         const severe = message.type() === "error" || message.type() === "warning"
@@ -449,11 +451,17 @@ async function battleChecks() {
         if (Math.abs(attack.durationMs - attack.expectedMs) > 2 * (1000 / 60)) problems.push(`attack ${attack.creature} ${attack.variant}: lasted ${attack.durationMs} ms, expected ${attack.expectedMs}`)
     }
 
-    // Blood Hunt (Caça Sangrenta): retarget the weakest enemy, then the next attack lands a reinforced dark strike.
+    // Blood Hunt (Caça Sangrenta), in a real round (`fighting`, where damage applies): retarget the
+    // weakest enemy, then the next attack lands a reinforced dark strike on the impact frame: the
+    // target loses health, the damage number appears on it and the hit hook gets its position.
     log("battle", "blood hunt")
+    await page.evaluate(() => window.__gri62Roster(["dracula"], ["zombie", "armored_skeleton"]))
+    await startFight(page)
     const bloodHunt = await page.evaluate(() => {
         const game = window.__gri62Game
         const scene = game.scene.getScene("Game")
+        game.loop.sleep()
+        const state = scene.state
         const dracula = scene.playerTeam.getChildren().find((creature) => creature.name === "dracula")
         const enemies = scene.enemyTeam.getChildren()
         const sturdy = enemies.find((creature) => creature.name === "zombie")
@@ -467,22 +475,46 @@ async function battleChecks() {
             animations: game.anims.anims.keys().filter((key) => key.startsWith("dracula-")).length,
         })
         const before = resources()
+        /** Damage numbers on screen (`showDamageText`: a container whose front text is the value). */
+        const damageNumbers = () =>
+            scene.children.list
+                .filter((object) => object.type === "Container" && object.visible && object.front && typeof object.front.text === "string")
+                .map((object) => ({ object, text: object.front.text, x: object.x, y: object.y, color: object.front.style?.color ?? null, tint: object.front.tintTopLeft ?? null }))
         const hits = []
         const fx = []
         const takeDamage = wounded.takeDamage.bind(wounded)
         wounded.takeDamage = (damage, attacker, type, ...rest) => {
-            if (attacker === dracula) hits.push({ type, damage: Math.round(damage), frame: dracula.anims.currentFrame?.index, key: dracula.anims.currentAnim?.key })
-            return takeDamage(damage, attacker, type, ...rest)
+            if (attacker !== dracula) return takeDamage(damage, attacker, type, ...rest)
+            const shown = new Set(damageNumbers().map((entry) => entry.object))
+            const healthBefore = wounded.health
+            const frame = dracula.anims.currentFrame?.index
+            const key = dracula.anims.currentAnim?.key
+            const dealt = takeDamage(damage, attacker, type, ...rest)
+            const number = damageNumbers().find((entry) => !shown.has(entry.object))
+            hits.push({
+                type,
+                state: scene.state,
+                frame,
+                key,
+                dealt: Math.round(dealt),
+                healthBefore: Math.round(healthBefore),
+                healthAfter: Math.round(wounded.health),
+                target: { x: Math.round(wounded.x), y: Math.round(wounded.y) },
+                damageNumber: number ? { text: number.text, x: Math.round(number.x), y: Math.round(number.y), color: number.color, tint: number.tint } : null,
+            })
+            return dealt
         }
         const onHitFx = scene.onHitFx.bind(scene)
         scene.onHitFx = (type, x, y, target) => {
-            if (target === wounded) fx.push({ type, at: { x: Math.round(target?.x ?? x), y: Math.round(target?.y ?? y) }, target: { x: Math.round(wounded.x), y: Math.round(wounded.y) }, frame: dracula.anims.currentFrame?.index })
+            // The arguments the hook received, as they are.
+            if (target === wounded) fx.push({ type, x: Math.round(x), y: Math.round(y), targetArg: target === wounded, frame: dracula.anims.currentFrame?.index })
             return onHitFx(type, x, y, target)
         }
         const expectedDamage = dracula.attackDamage + dracula.abilityPower
         dracula.castAbility()
         const retargeted = dracula.target === wounded
-        game.loop.sleep()
+        // Full health from here: both strikes land on a living target.
+        wounded.health = wounded.maxHealth
         let time = performance.now()
         try {
             for (const strike of [0, 1]) {
@@ -494,14 +526,15 @@ async function battleChecks() {
                     elapsed += 1000 / 60
                     game.headlessStep(time, 1000 / 60)
                 }
-                if (strike === 0) wounded.health = Math.max(1, wounded.maxHealth * 0.2)
             }
         } finally {
-            game.loop.wake()
             wounded.takeDamage = takeDamage
             scene.onHitFx = onHitFx
+            scene.resetFloor?.()
+            game.loop.wake()
         }
         return {
+            state,
             retargeted,
             impactFrame: dracula.getAttackAnimationImpactFrame("attacking1"),
             expectedRawDamage: Math.round(expectedDamage),
@@ -513,14 +546,30 @@ async function battleChecks() {
             texture: dracula.texture.key,
         }
     })
+    await page.waitForFunction(() => window.__gri62Game.scene.getScene("Game").state === "idle", null, { timeout: 60000 }).catch(() => undefined)
+    if (bloodHunt.state !== "fighting") problems.push(`blood hunt: ran in state ${bloodHunt.state}, not fighting`)
     if (!bloodHunt.retargeted) problems.push("blood hunt: Dracula did not retarget the weakest enemy")
     if (bloodHunt.hits.length !== 2) problems.push(`blood hunt: ${bloodHunt.hits.length} hits, expected the reinforced strike and a normal one`)
     else {
         if (bloodHunt.hits[0].type !== "dark") problems.push(`blood hunt: the reinforced strike dealt ${bloodHunt.hits[0].type}, expected dark`)
         if (bloodHunt.hits[1].type !== "normal") problems.push(`blood hunt: the next strike dealt ${bloodHunt.hits[1].type}, expected normal`)
-        for (const hit of bloodHunt.hits) if (hit.frame !== bloodHunt.impactFrame || !/^dracula-attacking1-/.test(hit.key ?? "")) problems.push(`blood hunt: strike landed on ${hit.key} frame ${hit.frame}, impact ${bloodHunt.impactFrame}`)
+        for (const hit of bloodHunt.hits) {
+            if (hit.state !== "fighting") problems.push(`blood hunt: strike in state ${hit.state}`)
+            if (hit.frame !== bloodHunt.impactFrame || !/^dracula-attacking1-/.test(hit.key ?? "")) problems.push(`blood hunt: strike landed on ${hit.key} frame ${hit.frame}, impact ${bloodHunt.impactFrame}`)
+            if (!(hit.dealt > 0) || !(hit.healthAfter < hit.healthBefore)) problems.push(`blood hunt: the ${hit.type} strike applied no damage ${JSON.stringify(hit)}`)
+            const number = hit.damageNumber
+            // `showDamageText` jitters x by up to 2 px and draws the number 18 px above the target.
+            if (!number || number.text !== String(hit.dealt) || Math.abs(number.x - hit.target.x) > 2 || Math.abs(number.y - (hit.target.y - 18)) > 1) problems.push(`blood hunt: no damage number on the target for the ${hit.type} strike ${JSON.stringify(hit)}`)
+        }
+        const darkNumber = bloodHunt.hits[0].damageNumber
+        if (darkNumber && darkNumber.color !== "#6600aa" && darkNumber.tint !== 0x6600aa) problems.push(`blood hunt: the dark damage number is not drawn in the dark color ${JSON.stringify(darkNumber)}`)
     }
-    for (const entry of bloodHunt.fx) if (entry.at.x !== entry.target.x || entry.at.y !== entry.target.y || entry.frame !== bloodHunt.impactFrame) problems.push(`blood hunt: hit effect ${JSON.stringify(entry)}`)
+    // The hit hook runs once per strike, with the coordinates it received equal to the target's position.
+    if (bloodHunt.fx.length !== bloodHunt.hits.length) problems.push(`blood hunt: ${bloodHunt.fx.length} hit hook calls for ${bloodHunt.hits.length} strikes`)
+    bloodHunt.fx.forEach((entry, index) => {
+        const hit = bloodHunt.hits[index]
+        if (!hit || entry.type !== hit.type || entry.x !== hit.target.x || entry.y !== hit.target.y || entry.frame !== bloodHunt.impactFrame) problems.push(`blood hunt: hit hook ${JSON.stringify(entry)} vs strike ${JSON.stringify(hit)}`)
+    })
     if (JSON.stringify(bloodHunt.before) !== JSON.stringify(bloodHunt.after) || bloodHunt.texture !== "dracula") problems.push(`blood hunt: resources changed ${JSON.stringify(bloodHunt)}`)
 
     // The fight itself, stepped deterministically.

@@ -61,7 +61,7 @@ The script also checks three more things:
 | Identity | Kept from `dracula.png`: silver spiky hair, pale skin, blue eyes and fangs, pointed ears, a long black coat open on a red vest, and a high pointed collar. From the back: a red cape over the coat with a jagged hem. Black bat wings with grey finger bones, rooted on the shoulder blades. The palette is sampled from the sheet, with the `#080a0a` contour |
 | Weight transfer | Light and upright, in contrast with the zombie and the skeleton. Long strides with a forward lean and little bounce. The wings breathe in the idle and beat twice per walk cycle. In the attacks the pelvis moves back on the wind-up and forward on the strike, with a stepping leg and planted feet |
 | Anticipation | Claw thrust (`attacking1`, the attack the class plays): the claw pulls back and the wings open, for 2 ticks. Claw rake (`attacking2`): the claw rises behind the head and the wings open, for 2 ticks |
-| Impact | Thrust: a red and white stab burst at the claw, held for 2 ticks, then a follow-through with the burst fading. Rake: three red claw rakes, the wings swept down, then recovery to guard |
+| Impact | Thrust: a red and white stab burst at the claw, held for 2 ticks, then a follow-through with the burst fading. Rake: three red claw rakes, the wings swept down, then recovery to guard. In the back view (`up`) both effects sit at the raised claw beside the head and are drawn last, so neither the hair nor the wings hide them (review round 1) |
 | Channel | New loop (LPC has no casting row): hands raised with the palms up, wings half open, and a turning blood aura with drops |
 | Readability at 1x | Hair, red vest, wings and claws read in all four directions |
 | Feet | No limb goes below the feet line (`PilotAtlases.test.ts` checks every frame) |
@@ -89,12 +89,12 @@ creatures are built through the game registries:
 | Texture / initial frame | Dracula: his own key `dracula` on `idle_down_0` |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | Dracula: exactly 64x64 @0,0 when created and in every frame of the fight, the geometry of the legacy creatures |
-| Depth | Every unit is drawn at the depth of its grid row: Dracula 29/29 samples (Dranho 22/22, Iago 29/29, Skeleton 14/14, Zombie 29/29, Armored Skeleton 24/24, Slime 47/47) |
+| Depth | Every unit is drawn at the depth of its grid row: Dracula 29/29 samples (Dranho 22/22, Iago 29/29, Skeleton 15/15, Zombie 19/19, Armored Skeleton 26/26, Slime 65/65) |
 | Animations played | Dracula: idle, walking and attacking1 in all four directions. No missing-frame or texture warning |
 | Repeated units | 1 texture and 20 animation definitions for each migrated creature. Adding Dracula x2, Iago, Dranho, Skeleton and Zombie adds nothing |
 | Dracula attacking1 / attacking2 (controlled, attack speed 1) | 1000 ms / 1000 ms (expected 1000 ms). `landAttack` fires once each: on frame 5/8 at 500 ms and on frame 5/6 at 667 ms, the same frames as the LPC sheet |
-| Blood Hunt (Caça Sangrenta) | Dracula targets the zombie. The ability switches him to the wounded Armored Skeleton (the lowest health). His next attack lands once, on `attacking1` impact frame 5, as **dark** damage on that target; it is reinforced by his ability power. The attack after it is **normal** again. No texture or animation is added (1 / 20 before and after) |
-| Hit effects of Blood Hunt | The game draws no effect of its own for `dark` damage (`Game.onHitFx` has no case for it). The damage number appears on the target, on the impact frame, as before the migration |
+| Blood Hunt (Caça Sangrenta) | Run in a real round (`fighting`, where damage applies), Dracula against the Zombie and the Armored Skeleton. Dracula targets the zombie. The ability switches him to the wounded Armored Skeleton (the lowest health). His next attack lands once, on `attacking1` impact frame 5, as **dark** damage on that target, reinforced by his ability power: its health drops (500 → 455). The attack after it is **normal** again (455 → 444). No texture or animation is added (1 / 20 before and after) |
+| Hit effects of Blood Hunt | On each strike, at the impact frame: the damage number appears on the target (2 px horizontal jitter, 18 px above it, as `showDamageText` draws it), in the dark color (`0x6600aa`) for the reinforced strike. `Game.onHitFx` is called once per strike with the target position as its x/y arguments. The game draws no extra effect for `dark` damage (`onHitFx` has no case for it), as before the migration |
 
 Capture: `battle-dracula.webp`. It is taken 2.5 s into the round, while the scene is still in
 `fighting` (checked before and after the capture). On screen are the atlas Dracula, Skeletons, Zombie,
@@ -119,22 +119,25 @@ Vitest repeats these checks on the Phaser stub:
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames played (atlas) | Unique frames |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Dracula | 832x3456 = 11,232 KiB | 1760x158 = 1,086 KiB | 0.097 | 396,948 B | 294,830 B (PNG 247,232) | 136 | 112 |
+| Dracula | 832x3456 = 11,232 KiB | 1760x158 = 1,086 KiB | 0.097 | 396,948 B | 296,224 B (PNG 248,626) | 136 | 112 |
 
 **Reading:**
 
 - **Memory:** texture memory drops by 90.3% (11.0 MiB to 1.1 MiB).
-- **Download:** it drops by 102 KB. The atlas stays within the ~300 KB budget of the migration
+- **Download:** it drops by 101 KB. The atlas stays within the ~300 KB budget of the migration
   criteria, with no justification needed. The wings make the frames wider than the skeleton's, hence
-  the larger page.
+  the larger page. The back-view effects were kept close to the claw so the atlas stays in budget.
 - **Frames:** the LPC sheet plays 100 frames (no casting row). The atlas plays 136 frames from 112
   unique rectangles.
 - **Load time:** measured the same way as in GRI-36/GRI-38, with the game's own definition in a probe
   scene, cache-busting URLs and a sample that counts only once the creature can animate. The legacy
   visual loads `characters/dracula.png`; the atlas loads `characters/dracula-rig.png` and its JSON.
-  Median of 7: 788 ms (legacy) and 856 ms (atlas). The machine was heavily loaded during this run:
-  the samples range from 404 to 1046 ms and from 292 to 1099 ms, and they overlap. They show no
-  difference between the two formats. The samples are in `dracula-check.json` → `load`.
+  Median of 7: 1,514 ms (legacy) and 2,690 ms (atlas). The machine was heavily loaded during this
+  run (other Playwright containers were running): the samples range from 898 to 2,684 ms and from
+  1,493 to 2,992 ms. In the first round of measurements, on the same machine, the medians were
+  788 ms (legacy) and 856 ms (atlas), with overlapping samples. These numbers measure the load on the
+  machine more than the formats; the atlas makes two requests (PNG and JSON) instead of one. The
+  samples are in `dracula-check.json` → `load`.
 
 ### Cost in battle
 
@@ -142,16 +145,19 @@ The fixed fight is run once with the atlas and once with the legacy sheet, switc
 debug menu:
 
 - 6 Draculas against Skeleton x3;
-- 80 s per scenario (`GF_COST_SECONDS=80`), with damage disabled;
+- 200 s per scenario (`GF_COST_SECONDS=200`), with damage disabled;
 - only consecutive frames in `fighting` with the whole roster alive count.
 
-The 20 s default gave only 19 frames on this loaded machine, below the 60-frame minimum, so the window
-was lengthened.
+The machine was heavily loaded (other Playwright containers running), so the frame rate was very
+low. With the 20 s default the first run got 19 frames, and with 80 s the review run got 31 (atlas)
+and 53 (legacy), all below the 60-frame minimum. The section was then run alone with 200 s
+(`GF_ONLY=cost`); `dracula-check.json` keeps that run in `cost` and `costRun` and the 80 s attempt in
+`costFirstAttempt`. That separate run repeated the reversal too, with the same result as below.
 
 | Scenario | Measured frames (one contiguous segment) | Step + render CPU median / p95 | Frame interval median / p95 |
 | --- | --- | --- | --- |
-| Dracula x6, atlas | 113 | 2.9 / 59.1 ms | 703 / 1133 ms |
-| Dracula x6, legacy | 65 | 5.8 / 60.6 ms | 990 / 2587 ms |
+| Dracula x6, atlas | 124 | 6.7 / 75.0 ms | 1496 / 2718 ms |
+| Dracula x6, legacy | 113 | 7.9 / 91.9 ms | 1688 / 2698 ms |
 
 **Environment:**
 
@@ -223,7 +229,7 @@ loaded.
 pnpm atlas:creatures --check
 pnpm atlas:creatures --only dracula --sheet /tmp/opencode/dracula   # contact and portrait sheets
 pnpm test
-docker run --rm --ipc=host -e GF_COST_SECONDS=80 -v <checkout>:/work -v <dir with node_modules/playwright 1.65.1>:/pw -v <out>:/out \
+docker run --rm --ipc=host -e GF_COST_SECONDS=200 -v <checkout>:/work -v <dir with node_modules/playwright 1.65.1>:/pw -v <out>:/out \
   mcr.microsoft.com/playwright:v1.65.1-noble sh /work/docs/evidence/gri-62/run-in-docker.sh
 # GF_ONLY=preview|load|battle|cost|portraits runs one section (debugging)
 ```

@@ -30,10 +30,11 @@
   <g id="s-aura"><use href="#dr-blood-aura" /></g>
 
   <g id="f-stab"><use href="#dr-stab-burst" transform="translate(32 43) rotate(90)" /></g>
-  <g id="b-stab"><use href="#dr-stab-burst" transform="translate(32 18) rotate(-90)" /></g>
+  <!-- Back view: at the raised claw beside the head (screen-left), outside the hair, so the contact reads from behind. -->
+  <g id="b-stab"><use href="#dr-stab-burst" transform="translate(19 15) rotate(-110) scale(0.9)" /></g>
   <g id="s-stab"><use href="#dr-stab-burst" transform="translate(18 35) rotate(180)" /></g>
 
   <g id="f-rake"><use href="#dr-claw-rake" transform="translate(32 42) rotate(-20) scale(0.9)" /></g>
-  <g id="b-rake"><use href="#dr-claw-rake" transform="translate(32 18) scale(0.9 -0.9)" /></g>
+  <g id="b-rake"><use href="#dr-claw-rake" transform="translate(17 18) rotate(-30) scale(0.9 -0.9)" /></g>
   <g id="s-rake"><use href="#dr-claw-rake" transform="translate(19 37) rotate(70) scale(0.85)" /></g>
 </svg>

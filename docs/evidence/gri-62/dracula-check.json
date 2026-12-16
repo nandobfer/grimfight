@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7158/",
-  "checkedAt": "2026-12-16T19:52:43.933Z",
+  "checkedAt": "2026-12-16T20:20:36.855Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -121,20 +121,20 @@
         "spritesheets/characters/dracula.png"
       ],
       "samples": [
-        404.2,
-        713.8,
-        586.3,
-        789.1,
-        984.1,
-        787.7,
-        1045.8
+        1380.3,
+        1513.7,
+        1883.5,
+        897.5,
+        1390.3,
+        2528.9,
+        2683.5
       ],
       "notReady": 0,
       "page": {
         "width": 832,
         "height": 3456
       },
-      "medianMs": 787.7,
+      "medianMs": 1513.7,
       "rgbaBytes": 11501568
     },
     {
@@ -150,20 +150,20 @@
         "spritesheets/characters/dracula-rig.json"
       ],
       "samples": [
-        1056.9,
-        649.2,
-        292.4,
-        855.7,
-        1098.8,
-        795.3,
-        938.6
+        2422.3,
+        2991.5,
+        2689.5,
+        2898.8,
+        1505.1,
+        1493,
+        2829.1
       ],
       "notReady": 0,
       "page": {
         "width": 1760,
         "height": 158
       },
-      "medianMs": 855.7,
+      "medianMs": 2689.5,
       "rgbaBytes": 1112320
     }
   ],
@@ -367,6 +367,7 @@
       }
     ],
     "bloodHunt": {
+      "state": "fighting",
       "retargeted": true,
       "impactFrame": 5,
       "expectedRawDamage": 75,
@@ -374,18 +375,61 @@
       "hits": [
         {
           "type": "dark",
-          "damage": 140,
+          "state": "fighting",
           "frame": 5,
-          "key": "dracula-attacking1-up"
+          "key": "dracula-attacking1-up",
+          "dealt": 45,
+          "healthBefore": 500,
+          "healthAfter": 455,
+          "target": {
+            "x": 383,
+            "y": 340
+          },
+          "damageNumber": {
+            "text": "45",
+            "x": 381,
+            "y": 322,
+            "color": "#ffffff",
+            "tint": 6684842
+          }
         },
         {
           "type": "normal",
-          "damage": 29,
+          "state": "fighting",
           "frame": 5,
-          "key": "dracula-attacking1-up"
+          "key": "dracula-attacking1-up",
+          "dealt": 11,
+          "healthBefore": 455,
+          "healthAfter": 444,
+          "target": {
+            "x": 383,
+            "y": 340
+          },
+          "damageNumber": {
+            "text": "11",
+            "x": 382,
+            "y": 322,
+            "color": "#ffffff",
+            "tint": 15920867
+          }
         }
       ],
-      "fx": [],
+      "fx": [
+        {
+          "type": "dark",
+          "x": 383,
+          "y": 340,
+          "targetArg": true,
+          "frame": 5
+        },
+        {
+          "type": "normal",
+          "x": 383,
+          "y": 340,
+          "targetArg": true,
+          "frame": 5
+        }
+      ],
       "before": {
         "textures": 1,
         "animations": 20
@@ -406,61 +450,62 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 877,
-      "gameSeconds": 14.6,
+      "steps": 888,
+      "gameSeconds": 14.8,
       "state": "idle",
       "played": {
-        "dracula-walking-up": 28,
-        "dranho-casting-up": 664,
-        "iago-walking-up": 36,
-        "arthas-walking-up": 36,
-        "fandral-walking-up": 109,
-        "skeleton-walking-down": 57,
-        "zombie-walking-down": 26,
-        "armored_skeleton-walking-down": 155,
-        "slime-walking-down": 77,
-        "fandral-attacking2-up": 328,
-        "skeleton-attacking1-down": 101,
-        "dracula-attacking1-up": 390,
-        "zombie-attacking1-down": 242,
-        "iago-attacking1-up": 75,
-        "arthas-attacking-up": 179,
-        "skeleton-attacking2-down": 300,
-        "slime-attacking1-down": 656,
-        "fandral-attacking1-up": 403,
-        "iago-idle-up": 1,
-        "iago-walking-right": 31,
-        "iago-attacking1-right": 479,
-        "zombie-attacking2-down": 246,
-        "armored_skeleton-attacking2-down": 240,
-        "slime-attacking2-down": 362,
-        "slime-idle-down": 252,
-        "arthas-idle-up": 2,
-        "arthas-walking-left": 67,
-        "arthas-attacking-left": 591,
-        "slime-walking-left": 32,
-        "slime-attacking2-left": 84,
-        "dracula-walking-left": 53,
-        "dracula-attacking1-left": 30,
-        "slime-attacking1-left": 269,
-        "iago-attacking2-right": 255,
-        "dracula-idle-left": 1,
+        "dracula-walking-up": 30,
+        "dranho-casting-up": 678,
+        "iago-walking-up": 51,
+        "arthas-walking-up": 40,
+        "fandral-walking-up": 25,
+        "skeleton-walking-down": 65,
+        "zombie-walking-down": 30,
+        "armored_skeleton-walking-down": 159,
+        "slime-walking-down": 165,
+        "fandral-attacking1-up": 186,
+        "skeleton-attacking1-down": 349,
+        "dracula-attacking1-up": 565,
+        "zombie-attacking1-down": 565,
+        "iago-attacking1-up": 225,
+        "arthas-attacking-up": 130,
+        "slime-attacking1-down": 737,
+        "skeleton-attacking2-down": 60,
+        "armored_skeleton-attacking2-down": 220,
+        "slime-idle-down": 315,
+        "arthas-idle-up": 1,
+        "arthas-walking-left": 22,
+        "arthas-attacking-left": 644,
         "fandral-idle-up": 1,
-        "dracula-walking-right": 86,
-        "fandral-walking-right": 36,
-        "dracula-attacking1-right": 180,
-        "zombie-attacking2-left": 120,
-        "armored_skeleton-attacking1-down": 270,
-        "zombie-attacking1-left": 121,
-        "slime-attacking2-right": 60,
-        "slime-attacking1-right": 178,
-        "dracula-walking-down": 18,
-        "zombie-attacking1-right": 121,
-        "dracula-attacking1-down": 90,
+        "fandral-walking-right": 80,
+        "fandral-attacking1-right": 141,
+        "slime-attacking2-down": 510,
+        "dracula-idle-up": 2,
+        "iago-idle-up": 2,
+        "fandral-idle-right": 3,
+        "iago-walking-right": 164,
+        "armored_skeleton-attacking1-down": 300,
+        "iago-attacking2-right": 236,
+        "fandral-attacking2-right": 210,
+        "iago-attacking1-right": 207,
+        "slime-attacking1-left": 268,
+        "slime-walking-left": 17,
+        "slime-attacking2-right": 240,
+        "iago-idle-right": 3,
+        "dracula-walking-right": 71,
+        "fandral-walking-down": 132,
+        "dracula-attacking1-right": 217,
         "armored_skeleton-idle-down": 1,
-        "armored_skeleton-attacking2-right": 57,
-        "dracula-idle-down": 1,
-        "arthas-idle-left": 2
+        "armored_skeleton-attacking2-up": 60,
+        "fandral-attacking2-down": 80,
+        "armored_skeleton-attacking1-up": 68,
+        "fandral-attacking1-down": 28,
+        "slime-attacking1-right": 51,
+        "slime-attacking2-left": 60,
+        "dracula-idle-right": 3,
+        "arthas-idle-left": 2,
+        "fandral-idle-down": 2,
+        "arthas-attacking-right": 49
       },
       "bodies": {
         "dracula": [
@@ -480,16 +525,7 @@
           "64x64@0,0"
         ],
         "skeleton": [
-          "64x64@0,0",
-          "64.00394751707415x64.00394751707415@0,0.0004934092008141988",
-          "64.0227287979151x64.0227287979151@0,0.002840091116617316",
-          "64.04559367682401x64.04559367682401@0,0.005695152369618484",
-          "64.80475798746903x64.80475798746903@0,0.09934554343983848",
-          "64.94167018852038x64.94167018852038@0,0.11600196740081259",
-          "65.01390036152064x65.01390036152064@0,0.12476105643656865",
-          "65.11406378396845x65.11406378396845@0,0.1368753500214197",
-          "65.21857651131933x65.21857651131933@0,0.1494760022685071",
-          "65.32737253109462x65.32737253109462@0,0.16255024252969008"
+          "64x64@0,0"
         ],
         "zombie": [
           "64x64@0,0"
@@ -501,7 +537,8 @@
           "64x64@0,0",
           "32x32@0,0",
           "24x24@0,0",
-          "12x12@0,0"
+          "12x12@0,0",
+          "16x16@0,0"
         ]
       },
       "depthChecks": {
@@ -536,27 +573,27 @@
           "mismatches": []
         },
         "skeleton": {
-          "samples": 14,
-          "gridRow": 14,
+          "samples": 15,
+          "gridRow": 15,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zombie": {
-          "samples": 29,
-          "gridRow": 29,
+          "samples": 19,
+          "gridRow": 19,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 24,
-          "gridRow": 24,
+          "samples": 26,
+          "gridRow": 26,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "slime": {
-          "samples": 47,
-          "gridRow": 47,
-          "notUpdatedByGame": 18,
+          "samples": 65,
+          "gridRow": 65,
+          "notUpdatedByGame": 13,
           "mismatches": []
         }
       }
@@ -566,27 +603,27 @@
     "dracula": {
       "atlas": {
         "condition": "state === \"fighting\" and the whole roster (dracula, dracula, dracula, dracula, dracula, dracula vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 124,
+        "referenceFrames": 124,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 124,
+        "stepMedianMs": 6.7,
+        "stepP95Ms": 75,
+        "frameIntervalMedianMs": 1495.9,
+        "frameIntervalP95Ms": 2717.6
+      },
+      "legacy": {
+        "condition": "state === \"fighting\" and the whole roster (dracula, dracula, dracula, dracula, dracula, dracula vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
         "totalFrames": 113,
         "referenceFrames": 113,
         "segments": 1,
         "discardedSegments": 0,
         "measuredFrames": 113,
-        "stepMedianMs": 2.9,
-        "stepP95Ms": 59.1,
-        "frameIntervalMedianMs": 702.7,
-        "frameIntervalP95Ms": 1132.7
-      },
-      "legacy": {
-        "condition": "state === \"fighting\" and the whole roster (dracula, dracula, dracula, dracula, dracula, dracula vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
-        "totalFrames": 65,
-        "referenceFrames": 65,
-        "segments": 1,
-        "discardedSegments": 0,
-        "measuredFrames": 65,
-        "stepMedianMs": 5.8,
-        "stepP95Ms": 60.6,
-        "frameIntervalMedianMs": 990.4,
-        "frameIntervalP95Ms": 2587
+        "stepMedianMs": 7.9,
+        "stepP95Ms": 91.9,
+        "frameIntervalMedianMs": 1687.7,
+        "frameIntervalP95Ms": 2698.4
       }
     }
   },
@@ -738,27 +775,27 @@
       ],
       "history": [
         {
-          "src": "assets/portraits/frank.webp",
+          "src": "assets/portraits/dranho-rig.webp",
           "size": 40,
           "loaded": true
         },
         {
-          "src": "assets/portraits/jacrost.webp",
+          "src": "assets/portraits/maricuri.webp",
           "size": 40,
           "loaded": true
         },
         {
-          "src": "assets/portraits/saulo.webp",
+          "src": "assets/portraits/jadis.webp",
           "size": 40,
           "loaded": true
         },
         {
-          "src": "assets/portraits/jacrost.webp",
+          "src": "assets/portraits/statikk.webp",
           "size": 40,
           "loaded": true
         },
         {
-          "src": "assets/portraits/megumin.webp",
+          "src": "assets/portraits/clover.webp",
           "size": 40,
           "loaded": true
         },
@@ -784,63 +821,63 @@
       "hud": [
         {
           "src": "assets/portraits/lizwan.webp",
-          "size": 30,
+          "size": 23,
           "loaded": true
         },
         {
           "src": "assets/portraits/mordred.webp",
-          "size": 30,
+          "size": 23,
           "loaded": true
         },
         {
           "src": "assets/portraits/dracula.webp",
-          "size": 30,
+          "size": 23,
           "loaded": true
         },
         {
           "src": "assets/portraits/rukia.webp",
-          "size": 30,
+          "size": 23,
           "loaded": true
         },
         {
           "src": "assets/portraits/freud.webp",
-          "size": 30,
+          "size": 23,
           "loaded": true
         },
         {
           "src": "assets/portraits/fandral.webp",
-          "size": 30,
+          "size": 23,
           "loaded": true
         },
         {
           "src": "assets/portraits/sorita.webp",
-          "size": 30,
+          "size": 23,
           "loaded": true
         }
       ],
       "history": [
         {
-          "src": "assets/portraits/frank.webp",
+          "src": "assets/portraits/dranho-rig.webp",
           "size": 40,
           "loaded": true
         },
         {
-          "src": "assets/portraits/jacrost.webp",
+          "src": "assets/portraits/maricuri.webp",
           "size": 40,
           "loaded": true
         },
         {
-          "src": "assets/portraits/saulo.webp",
+          "src": "assets/portraits/jadis.webp",
           "size": 40,
           "loaded": true
         },
         {
-          "src": "assets/portraits/jacrost.webp",
+          "src": "assets/portraits/statikk.webp",
           "size": 40,
           "loaded": true
         },
         {
-          "src": "assets/portraits/megumin.webp",
+          "src": "assets/portraits/clover.webp",
           "size": 40,
           "loaded": true
         },
@@ -903,23 +940,170 @@
       "portraits/clover.webp": 200,
       "portraits/dracula-rig.webp": 200,
       "portraits/dracula.webp": 200,
+      "portraits/dranho-rig.webp": 200,
       "portraits/fandral.webp": 200,
-      "portraits/frank.webp": 200,
       "portraits/freud.webp": 200,
       "portraits/grok.webp": 200,
       "portraits/iago-rig.webp": 200,
-      "portraits/jacrost.webp": 200,
+      "portraits/jadis.webp": 200,
       "portraits/laherce.webp": 200,
       "portraits/lizwan.webp": 200,
-      "portraits/megumin.webp": 200,
+      "portraits/maricuri.webp": 200,
       "portraits/mordred.webp": 200,
       "portraits/rodolfo.webp": 200,
       "portraits/rukia.webp": 200,
-      "portraits/saulo.webp": 200,
       "portraits/sorita.webp": 200,
+      "portraits/statikk.webp": 200,
       "portraits/vania.webp": 200
     }
   },
   "problems": [],
-  "ok": true
+  "ok": true,
+  "costFirstAttempt": {
+    "seconds": 80,
+    "problems": [
+      "cost dracula (atlas): the longest contiguous reference segment has 31 frames, at least 60 needed (1 segments, 31 frames)",
+      "cost dracula (legacy): the longest contiguous reference segment has 53 frames, at least 60 needed (1 segments, 53 frames)"
+    ],
+    "cost": {
+      "dracula": {
+        "atlas": {
+          "condition": "state === \"fighting\" and the whole roster (dracula, dracula, dracula, dracula, dracula, dracula vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+          "totalFrames": 31,
+          "referenceFrames": 31,
+          "segments": 1,
+          "discardedSegments": 0,
+          "measuredFrames": 31,
+          "stepMedianMs": 19,
+          "stepP95Ms": 494.1,
+          "frameIntervalMedianMs": 2586.9,
+          "frameIntervalP95Ms": 4188
+        },
+        "legacy": {
+          "condition": "state === \"fighting\" and the whole roster (dracula, dracula, dracula, dracula, dracula, dracula vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+          "totalFrames": 53,
+          "referenceFrames": 53,
+          "segments": 1,
+          "discardedSegments": 0,
+          "measuredFrames": 53,
+          "stepMedianMs": 9.5,
+          "stepP95Ms": 88.5,
+          "frameIntervalMedianMs": 1434.6,
+          "frameIntervalP95Ms": 2590.1
+        }
+      }
+    }
+  },
+  "costRun": {
+    "seconds": 200,
+    "checkedAt": "2026-12-16T20:44:32.643Z",
+    "problems": [],
+    "reversal": {
+      "start": {
+        "hydrated": {
+          "floor": 1,
+          "gold": 1,
+          "lives": 10,
+          "team": [
+            "dracula#gri62-dracula-0@1",
+            "dranho#gri62-dranho-2@1",
+            "iago#gri62-iago-1@1"
+          ],
+          "items": []
+        },
+        "textures": {
+          "dranho": "1004x230",
+          "iago": "842x273",
+          "zombie": "830x241",
+          "skeleton": "1229x152",
+          "dracula": "1760x158"
+        },
+        "legacyChoice": null
+      },
+      "beforeSwitch": {
+        "hydrated": {
+          "floor": 1,
+          "gold": 1,
+          "lives": 10,
+          "team": [
+            "dracula#gri62-dracula-0@1",
+            "dranho#gri62-dranho-2@1",
+            "iago#gri62-iago-1@1"
+          ],
+          "items": []
+        },
+        "textures": {
+          "dranho": "1004x230",
+          "iago": "842x273",
+          "zombie": "830x241",
+          "skeleton": "1229x152",
+          "dracula": "1760x158"
+        },
+        "legacyChoice": null
+      },
+      "asLegacy": {
+        "hydrated": {
+          "floor": 1,
+          "gold": 1,
+          "lives": 10,
+          "team": [
+            "dracula#gri62-dracula-0@1",
+            "dranho#gri62-dranho-2@1",
+            "iago#gri62-iago-1@1"
+          ],
+          "items": []
+        },
+        "textures": {
+          "dranho": "1004x230",
+          "iago": "842x273",
+          "zombie": "830x241",
+          "skeleton": "1229x152",
+          "dracula": "832x3456"
+        },
+        "legacyChoice": "[\"dracula\"]"
+      },
+      "beforeBack": {
+        "hydrated": {
+          "floor": 1,
+          "gold": 1,
+          "lives": 10,
+          "team": [
+            "dracula#gri62-dracula-0@1",
+            "dranho#gri62-dranho-2@1",
+            "iago#gri62-iago-1@1"
+          ],
+          "items": []
+        },
+        "textures": {
+          "dranho": "1004x230",
+          "iago": "842x273",
+          "zombie": "830x241",
+          "skeleton": "1229x152",
+          "dracula": "832x3456"
+        },
+        "legacyChoice": "[\"dracula\"]"
+      },
+      "backToAtlas": {
+        "hydrated": {
+          "floor": 1,
+          "gold": 1,
+          "lives": 10,
+          "team": [
+            "dracula#gri62-dracula-0@1",
+            "dranho#gri62-dranho-2@1",
+            "iago#gri62-iago-1@1"
+          ],
+          "items": []
+        },
+        "textures": {
+          "dranho": "1004x230",
+          "iago": "842x273",
+          "zombie": "830x241",
+          "skeleton": "1229x152",
+          "dracula": "1760x158"
+        },
+        "legacyChoice": null
+      }
+    }
+  }
 }

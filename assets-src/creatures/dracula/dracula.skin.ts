@@ -299,9 +299,9 @@ export const DRACULA_SKIN: SkinDef = {
     parts,
     drawOrder: {
         front: ["f-shadow", "f-aura", "f-wing-l", "f-wing-r", ...legs("f"), "f-pelvis", "f-torso", ...armL("f"), ...armR("f"), "f-head", "f-stab", "f-rake"],
-        // Facing away: the strikes happen in front of him, so behind him on screen. The wings rise
-        // from under the cape.
-        back: ["b-shadow", "b-stab", "b-rake", "b-aura", ...legs("b"), "b-wing-l", "b-wing-r", "b-pelvis", "b-torso", ...armL("b"), ...armR("b"), "b-head"],
+        // Facing away: the strikes land at the raised claw beside his head, drawn last so the hair and
+        // the wings never hide the contact. The wings rise from under the cape.
+        back: ["b-shadow", "b-aura", ...legs("b"), "b-wing-l", "b-wing-r", "b-pelvis", "b-torso", ...armL("b"), ...armR("b"), "b-head", "b-stab", "b-rake"],
         side: [
             "s-shadow",
             "s-aura",
