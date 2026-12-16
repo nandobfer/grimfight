@@ -16,9 +16,7 @@ export function migratedCreatureVisual(name: string, legacy: ReadonlySet<string>
     if (!migration) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
 
     if (creatureVisualChoice(name, legacy) === "atlas") {
-        return migration.kind === "monster"
-            ? JsonAtlasCreatureVisualDefinition.monster(name, RIG_ATLAS_INITIAL_FRAME)
-            : JsonAtlasCreatureVisualDefinition.character(name, RIG_ATLAS_INITIAL_FRAME, migration.legacy)
+        return JsonAtlasCreatureVisualDefinition.fromMigration(migration, RIG_ATLAS_INITIAL_FRAME)
     }
 
     if (migration.legacy === "lpc") {
@@ -28,10 +26,12 @@ export function migratedCreatureVisual(name: string, legacy: ReadonlySet<string>
 }
 
 /**
- * Visual of a creature only while it is listed in `RIG_ATLAS_MIGRATIONS`. Without an entry (the
- * migration was reverted for good) it returns `undefined`, so the registry falls back to the
- * default spritesheet instead of failing when the module loads.
+ * Registry form of `migratedCreatureVisual`: the migrated visual while the creature is listed in
+ * `RIG_ATLAS_MIGRATIONS`, otherwise `undefined`, so the registry installs its default legacy sheet.
+ * Removing the entry then reverts the creature for good with no other edit, and the registry keeps
+ * loading (and registering the rest of the catalog).
  */
-export function listedMigratedCreatureVisual(name: string, legacy?: ReadonlySet<string>): CreatureVisualDefinition | undefined {
-    return rigAtlasMigration(name) ? migratedCreatureVisual(name, legacy) : undefined
+export function rigAtlasVisualOrDefault(name: string, legacy?: ReadonlySet<string>): CreatureVisualDefinition | undefined {
+    if (!rigAtlasMigration(name)) return undefined
+    return migratedCreatureVisual(name, legacy)
 }

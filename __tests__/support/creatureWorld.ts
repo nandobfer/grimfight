@@ -1,28 +1,23 @@
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { Game } from "../../src/game/scenes/Game"
-import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
+import { rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { FakeAnimationManager } from "./fakeAnimationManager"
 import { permissive } from "./phaserRuntimeStub"
 
 /**
- * JSON cache double: use the registered visual's preload URLs so a broken runtime path also fails
- * here. The browser evidence exercises Phaser's actual PNG and JSON decoding.
+ * JSON cache double: serves the committed creature atlases (`<name>-atlas-data`) like the Preloader
+ * would. A migrated creature's atlas is read from the path the game loads it from (`rigAtlasPaths`:
+ * `characters/<name>.json`, `characters/<name>-rig.json` or `monsters/<name>-rig.json`); any other
+ * atlas from `characters/<name>.json`.
  */
-function committedAtlasJson(key: unknown): unknown {
+export function committedAtlasJson(key: unknown): unknown {
     const match = /^(.+)-atlas-data$/.exec(String(key))
     if (!match) return undefined
-    const readAsset = (url: string) => readFileSync(join(process.cwd(), "public/assets", url.split("?")[0]))
-    let data: unknown
-    CreatureVisualRegistry.get(match[1])?.preload(permissive({
-        load: permissive({
-            atlas: (_key: string, texture: string) => { readAsset(texture) },
-            json: (jsonKey: string, url: string) => {
-                if (jsonKey === key) data = JSON.parse(readAsset(url).toString("utf8"))
-            },
-        }),
-    }) as unknown as Phaser.Scene)
-    return data
+    const migration = rigAtlasMigration(match[1])
+    const atlasPath = migration ? rigAtlasPaths(migration).atlasPath : `spritesheets/characters/${match[1]}.json`
+    const file = join(process.cwd(), "public/assets", atlasPath)
+    return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined
 }
 
 /**

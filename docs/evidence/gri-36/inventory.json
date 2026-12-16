@@ -77,6 +77,131 @@
       "rgbaRatio": 0.07
     },
     {
+      "creature": "demonic",
+      "kind": "monster",
+      "before": {
+        "visual": "spritesheets/monsters/demonic.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 271355,
+        "frames": 96
+      },
+      "after": {
+        "visual": "spritesheets/monsters/demonic-rig.png",
+        "page": "565x384x4",
+        "rgbaBytes": 867840,
+        "rgbaKiB": 847.5,
+        "fileBytes": 294650,
+        "pngBytes": 245482,
+        "playedFrames": 184,
+        "namedFrames": 116,
+        "uniqueFrames": 100
+      },
+      "rgbaRatio": 0.075
+    },
+    {
+      "creature": "skeleton",
+      "kind": "monster",
+      "before": {
+        "visual": "spritesheets/monsters/skeleton.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 141741,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/monsters/skeleton-rig.png",
+        "page": "1229x152x4",
+        "rgbaBytes": 747232,
+        "rgbaKiB": 729.7,
+        "fileBytes": 235501,
+        "pngBytes": 187849,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.065
+    },
+    {
+      "creature": "maximus",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/maximus.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 265965,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/maximus-rig.png",
+        "page": "716x253x4",
+        "rgbaBytes": 724592,
+        "rgbaKiB": 707.6,
+        "fileBytes": 246071,
+        "pngBytes": 198431,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      },
+      "rgbaRatio": 0.063
+    },
+    {
+      "creature": "mordred",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/mordred.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 288107,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/mordred-rig.png",
+        "page": "418x469x4",
+        "rgbaBytes": 784168,
+        "rgbaKiB": 765.8,
+        "fileBytes": 253573,
+        "pngBytes": 205910,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 108
+      },
+      "rgbaRatio": 0.068
+    },
+    {
+      "creature": "dracula",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/dracula.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 396948,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/dracula-rig.png",
+        "page": "1760x158x4",
+        "rgbaBytes": 1112320,
+        "rgbaKiB": 1086.3,
+        "fileBytes": 296224,
+        "pngBytes": 248626,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.097
+    },
+    {
       "creature": "lizwan",
       "kind": "character",
       "before": {
