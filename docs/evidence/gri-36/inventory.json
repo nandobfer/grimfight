@@ -318,6 +318,31 @@
       "rgbaRatio": 0.073
     },
     {
+      "creature": "vania",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/vania.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 235459,
+        "frames": 76
+      },
+      "after": {
+        "visual": "spritesheets/characters/vania-rig.png",
+        "page": "752x277x4",
+        "rgbaBytes": 833216,
+        "rgbaKiB": 813.7,
+        "fileBytes": 238540,
+        "pngBytes": 186302,
+        "playedFrames": 144,
+        "namedFrames": 128,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.072
+    },
+    {
       "creature": "megumin",
       "kind": "character",
       "before": {

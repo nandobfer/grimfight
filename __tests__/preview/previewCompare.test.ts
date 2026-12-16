@@ -79,6 +79,8 @@ import {
     LPC_SPRITESHEET_SHOOT_ANIMATION,
     LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
     lpcSpritesheetFrameRate,
+    VANIA_ATTACK_ROW,
+    VANIA_ATTACK_ROWS,
 } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 
 it("compares both Demonic attacks to the real legacy shooting row in all directions", () => {
@@ -505,5 +507,58 @@ describe("legacy layouts and the pilots view (GRI-36)", () => {
         expect(view.pilots!.map((pilot) => pilot.name)).toEqual(["dranho", "iago", "zombie"])
         expect(pilotsPreviewAsset([creature("dranho", true), creature("nala", false)])).toBeUndefined()
         expect(parsePreviewRoute(`/preview/creature-${PILOTS_PREVIEW_NAME}`)).toEqual({ type: "creature", name: PILOTS_PREVIEW_NAME })
+    })
+})
+
+describe("an LPC class attacking on a row of its own (GRI-58, Vania)", () => {
+    it("shows the row the class plays for both attacks, with its impact, and keeps the default rows for the rest", () => {
+        for (const action of ["attacking1", "attacking2"] as const) {
+            for (let column = 0; column < 4; column++) {
+                const frames = legacyAnimationFrames("lpc", action, column, undefined, VANIA_ATTACK_ROWS)!
+                expect(frames.start).toBe(VANIA_ATTACK_ROW.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW)
+                expect(frames.frameCount).toBe(VANIA_ATTACK_ROW.usedFramesPerRow)
+                expect(frames.frameRate).toBe(lpcSpritesheetFrameRate(VANIA_ATTACK_ROW.usedFramesPerRow))
+                expect(frames.impactFrame).toBe(VANIA_ATTACK_ROW.impactFrame)
+            }
+            expect(legacyImpactFrame(action, "lpc", VANIA_ATTACK_ROWS)).toBe(VANIA_ATTACK_ROW.impactFrame)
+        }
+        expect(legacyAnimationFrames("lpc", "walking", 0, undefined, VANIA_ATTACK_ROWS)).toEqual(legacyAnimationFrames("lpc", "walking", 0))
+        expect(legacyAnimationFrames("lpc", "casting", 0, undefined, VANIA_ATTACK_ROWS)).toBeUndefined()
+        // An SVG visual never reads an LPC row.
+        expect(legacyImpactFrame("attacking1", "svg", VANIA_ATTACK_ROWS)).toBe(SVG_SPRITESHEET_IMPACT_FRAMES.attacking1)
+    })
+
+    it("steps both attacks in phase with the legacy row, from the start to the impact on the same click", () => {
+        const vania = JSON.parse(readFileSync(join(process.cwd(), "public/assets/spritesheets/characters/vania-rig.json"), "utf8")) as JsonAtlasData & { animations: Record<string, string[]> }
+        const atlasImpacts = getJsonAtlasImpactFrames(vania)
+        for (const action of ["attacking1", "attacking2"] as const) {
+            for (const [column, direction] of ["up", "left", "down", "right"].entries()) {
+                const legacyFrames = legacyAnimationFrames("lpc", action, column, undefined, VANIA_ATTACK_ROWS)!
+                const legacy = new FakeAnims(Array.from({ length: legacyFrames.frameCount }, (_, index) => `lpc-${legacyFrames.start + index}`))
+                const rig = new FakeAnims(vania.animations[`${action}_${direction}`])
+                for (const anims of [legacy, rig]) selectAnimationFrame(anims, alignedFrameNumber("start", undefined))
+                for (let step = 1; step < legacyFrames.impactFrame!; step++) {
+                    for (const anims of [legacy, rig]) stepAnimationFrame(anims, 1)
+                    // Same position on every click, not only once both reach the impact.
+                    expect(rig.currentFrame.index, `${action} ${direction} step ${step}`).toBe(legacy.currentFrame.index)
+                }
+                expect(legacy.currentFrame.index).toBe(legacyFrames.impactFrame)
+                expect(rig.currentFrame.index, `${action} ${direction}`).toBe(atlasImpacts.get(action))
+            }
+        }
+    })
+
+    it("lists an LPC character's `-rig` atlas under the creature it names, with the thrust row declared for the legacy side", () => {
+        const directory = join(process.cwd(), "public/assets/spritesheets/characters")
+        const read = (file: string) => JSON.parse(readFileSync(join(directory, file), "utf8"))
+        const vania = groupRigAtlasFiles(readdirSync(directory), read).find((group: { name: string }) => group.name === "vania")
+        expect(vania).toEqual({
+            name: "vania",
+            atlas: { texture: "vania-rig.png", json: "vania-rig.json" },
+            legacy: { path: "spritesheets/characters/vania.png", layout: "lpc", attacks: VANIA_ATTACK_ROWS },
+        })
+        // The same entry reaches the comparison scene: its legacy column plays the thrust row.
+        const [legacy] = compareSources({ type: "creature", name: "vania", label: "vania", path: "/vania.png", legacy: { ...vania.legacy, path: "/vania.png" }, atlas: { texture: "/vania-rig.png", json: "/vania-rig.json" } } as PreviewAsset)
+        expect(legacy).toMatchObject({ kind: "legacy", layout: "lpc", attacks: VANIA_ATTACK_ROWS })
     })
 })

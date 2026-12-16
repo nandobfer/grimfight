@@ -109,6 +109,7 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
             build("mordred", scene)
             build("skeleton", scene)
             build("maximus", scene)
+            build("vania", scene)
         }
 
         expect(anims.createCalls).toBe(afterFirst)

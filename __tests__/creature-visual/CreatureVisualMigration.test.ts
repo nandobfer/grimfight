@@ -86,6 +86,7 @@ describe("creature visual migration list", () => {
         ["lizwan", "characters/lizwan-rig", "characters/lizwan.png"],
         ["zairon", "characters/zairon-rig", "characters/zairon.png"],
         ["megumin", "characters/megumin-rig", "characters/megumin.png"],
+        ["vania", "characters/vania-rig", "characters/vania.png"],
     ])("keeps %s's atlas paths separate from its legacy sheet", (name, base, legacy) => {
         const paths = rigAtlasPaths(rigAtlasMigration(name)!)
         expect(paths).toEqual({ texturePath: `spritesheets/${base}.png`, atlasPath: `spritesheets/${base}.json`, legacyPath: `spritesheets/${legacy}` })
@@ -111,6 +112,17 @@ describe("creature visual migration list", () => {
 
     it("lists Mordred as a character replacing an LPC sheet (GRI-47)", () => {
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "mordred")).toEqual({ name: "mordred", kind: "character", legacy: "lpc" })
+    })
+
+    it("lists Vania as a character migrated from an LPC sheet, and switches her back on her own (GRI-58)", () => {
+        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "vania")).toEqual({ name: "vania", kind: "character", legacy: "lpc" })
+        const storage = memoryStorage()
+        saveLegacyCreatureVisuals(["vania"], storage)
+        const legacy = loadLegacyCreatureVisuals(storage)
+        expect(creatureVisualChoice("vania", legacy)).toBe("legacy")
+        expect(creatureVisualChoice("dranho", legacy)).toBe("atlas")
+        expect(characterPortraitPath("vania", legacy)).toBe("portraits/vania.webp")
+        expect(characterPortraitPath("vania", new Set())).toBe("portraits/vania-rig.webp")
     })
 
     it("lists Dracula as a character replacing an LPC sheet (GRI-62)", () => {
