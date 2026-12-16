@@ -5,6 +5,7 @@ import {
     characterPortraitPath,
     creatureVisualChoice,
     legacyPortraitPath,
+    rigAtlasPaths,
     rigPortraitPath,
     loadLegacyCreatureVisuals,
     saveLegacyCreatureVisuals,
@@ -109,6 +110,24 @@ describe("creature visual migration list", () => {
         expect(storage.values.has(LEGACY_CREATURE_VISUALS_STORAGE_KEY)).toBe(false)
     })
 
+    it("writes and loads each atlas next to its legacy file without replacing it (GRI-60)", () => {
+        // An SVG character keeps `<name>.{png,json}` next to its SVG; an LPC sheet is already `<name>.png`.
+        expect(rigAtlasPaths("dranho", "character", "svg")).toEqual({ texturePath: "spritesheets/characters/dranho.png", atlasPath: "spritesheets/characters/dranho.json" })
+        expect(rigAtlasPaths("frank", "character", "lpc")).toEqual({ texturePath: "spritesheets/characters/frank-rig.png", atlasPath: "spritesheets/characters/frank-rig.json" })
+        expect(rigAtlasPaths("zombie", "monster", "lpc")).toEqual({ texturePath: "spritesheets/monsters/zombie-rig.png", atlasPath: "spritesheets/monsters/zombie-rig.json" })
+
+        for (const migration of RIG_ATLAS_MIGRATIONS) {
+            const { texturePath } = rigAtlasPaths(migration.name, migration.kind, migration.legacy)
+            const legacyPath = `spritesheets/${migration.kind === "monster" ? "monsters" : "characters"}/${migration.name}.${migration.legacy === "svg" ? "svg" : "png"}`
+            expect(texturePath, migration.name).not.toBe(legacyPath)
+            expect(existsSync(join(process.cwd(), "public/assets", legacyPath)), legacyPath).toBe(true)
+        }
+    })
+
+    it("lists Frank as a character replacing an LPC sheet", () => {
+        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "frank")).toEqual({ name: "frank", kind: "character", legacy: "lpc" })
+    })
+
     it("uses its own key, never one of the run keys", () => {
         expect([...RUN_STORAGE_KEYS, GAME_RECORDS_KEY]).not.toContain(LEGACY_CREATURE_VISUALS_STORAGE_KEY)
     })
@@ -120,6 +139,12 @@ describe("character portrait choice", () => {
     it("shows the rig portrait while a migrated character plays its atlas", () => {
         expect(characterPortraitPath("dranho", none)).toBe("portraits/dranho-rig.webp")
         expect(characterPortraitPath("iago", none)).toBe("portraits/iago-rig.webp")
+        expect(characterPortraitPath("frank", none)).toBe("portraits/frank-rig.webp")
+    })
+
+    it("brings Frank's old portrait back with his legacy LPC sheet", () => {
+        expect(characterPortraitPath("frank", new Set(["frank"]))).toBe("portraits/frank.webp")
+        expect(existsSync(join(process.cwd(), "public/assets", legacyPortraitPath("frank")))).toBe(true)
     })
 
     it("shows the legacy portrait when the legacy visual was chosen in the debug menu", () => {

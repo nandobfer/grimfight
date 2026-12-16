@@ -1,6 +1,7 @@
 /** TexturePacker "JSON Hash" atlas plus the rig clip metadata the game reads. Pure. */
 import { atlasAnimationName, atlasFrameName, type ExpandedClip } from "./clips.ts"
 import type { Point, RigDirection } from "./types.ts"
+import type { LpcAttackRow } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 
 export interface Rect {
     x: number
@@ -52,6 +53,11 @@ export interface AtlasLegacyVisual {
     /** Path relative to public/assets. */
     path: string
     layout: "svg" | "lpc"
+    /**
+     * LPC only: the row both legacy attacks play when the creature does not use the default LPC
+     * attacks (Frank lands later on the thrust row). The preview and the inventory read it.
+     */
+    attackRow?: LpcAttackRow
 }
 
 export interface PlacedFrame {
@@ -132,7 +138,19 @@ export function buildCreatureAtlasJson(input: AtlasJsonInput): CreatureAtlasJson
             source: input.source,
             uniqueFrames: input.uniqueFrames,
             creature: input.creature,
-            legacy: { path: input.legacy.path, layout: input.legacy.layout },
+            legacy: {
+                path: input.legacy.path,
+                layout: input.legacy.layout,
+                ...(input.legacy.attackRow
+                    ? {
+                          attackRow: {
+                              startingFrame: input.legacy.attackRow.startingFrame,
+                              usedFramesPerRow: input.legacy.attackRow.usedFramesPerRow,
+                              impactFrame: input.legacy.attackRow.impactFrame,
+                          },
+                      }
+                    : {}),
+            },
         },
     }
 }

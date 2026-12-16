@@ -9,6 +9,7 @@ import {
     LPC_SPRITESHEET_IMPACT_FRAMES,
     LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
     lpcSpritesheetFrameRate,
+    type LpcAttackRow,
 } from "../game/creature/visual/LpcSpritesheetLayout"
 import {
     SVG_SPRITESHEET_ANIMATIONS,
@@ -40,12 +41,14 @@ export interface LegacyAnimationFrames {
 
 /**
  * Frames a legacy visual plays for an action and direction column, or `undefined` when the legacy
- * layout has no such animation (LPC sheets have no casting row).
+ * layout has no such animation (LPC sheets have no casting row). An LPC class that plays its own
+ * attack row (`attackRow`, from the atlas `meta.legacy`) shows that row in both attack cells.
  */
-export function legacyAnimationFrames(layout: PreviewLegacyLayout, action: string, column: number): LegacyAnimationFrames | undefined {
+export function legacyAnimationFrames(layout: PreviewLegacyLayout, action: string, column: number, attackRow?: LpcAttackRow): LegacyAnimationFrames | undefined {
     const animations = layout === "svg" ? SVG_SPRITESHEET_ANIMATIONS : LPC_SPRITESHEET_ANIMATIONS
     const perRow = layout === "svg" ? SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW : LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-    const animation = animations.find((entry) => entry.key === action)
+    const ownRow = layout === "lpc" && attackRow && isAttackAction(action) ? attackRow : undefined
+    const animation = ownRow ?? animations.find((entry) => entry.key === action)
     if (!animation) return undefined
     const start = animation.startingFrame + column * perRow
     return {
@@ -53,7 +56,7 @@ export function legacyAnimationFrames(layout: PreviewLegacyLayout, action: strin
         end: start + animation.usedFramesPerRow - 1,
         frameCount: animation.usedFramesPerRow,
         frameRate: layout === "svg" ? svgSpritesheetFrameRate(animation.usedFramesPerRow) : lpcSpritesheetFrameRate(animation.usedFramesPerRow),
-        impactFrame: legacyImpactFrame(action, layout),
+        impactFrame: legacyImpactFrame(action, layout, attackRow),
     }
 }
 
@@ -178,9 +181,14 @@ export function stepFrameIndex(index: number, count: number, delta: number): num
 }
 
 /** Impact frame (1-based) of the legacy visual for an action, if it lands an attack. */
-export function legacyImpactFrame(action: string, layout: PreviewLegacyLayout = "svg"): number | undefined {
-    if (action !== "attacking1" && action !== "attacking2") return undefined
-    return layout === "svg" ? SVG_SPRITESHEET_IMPACT_FRAMES[action] : LPC_SPRITESHEET_IMPACT_FRAMES[action]
+export function legacyImpactFrame(action: string, layout: PreviewLegacyLayout = "svg", attackRow?: LpcAttackRow): number | undefined {
+    if (!isAttackAction(action)) return undefined
+    if (layout === "svg") return SVG_SPRITESHEET_IMPACT_FRAMES[action]
+    return attackRow?.impactFrame ?? LPC_SPRITESHEET_IMPACT_FRAMES[action]
+}
+
+function isAttackAction(action: string): action is "attacking1" | "attacking2" {
+    return action === "attacking1" || action === "attacking2"
 }
 
 /**

@@ -120,7 +120,9 @@ keep working (atlas-wide `meta.framerate`).
 
 The JSON also names its creature and the visual it replaced, for the preview and the reversal:
 `meta.creature` and `meta.legacy` (`{ path, layout }`, path relative to `public/assets`, layout
-`svg` or `lpc`).
+`svg` or `lpc`). When the legacy class plays its own LPC row in both attacks instead of the default
+LPC attacks (Frank), `meta.legacy.attackRow` (`{ startingFrame, usedFramesPerRow, impactFrame }`)
+names it: the preview shows that row in both legacy attack cells and the inventory counts it once.
 
 ## Variations: proportions, weapons and movement (GRI-36)
 
@@ -185,14 +187,42 @@ The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` 
   lands later in the animation than on the SVG creatures. LPC sheets have no casting row, so the
   new casting loop keeps the standard SVG cycle.
 
-The game, the preview and the exporter read the same layout modules.
+- **`lpcAttackRowTimingReference(row)`:** an LPC class that plays one row of its sheet in both
+  attacks (`LpcAttackRow`, for example `FRANK_ATTACK_ROW` in
+  `src/game/creature/classes/FrankAttack.ts`). Loops keep the LPC timing and casting the SVG cycle;
+  both atlas attacks land at that row's impact moment. The entry gets it from `lpcCharacterPaths`.
+
+The game, the preview and the exporter read the same layout modules (and the same attack row).
+
+### A class with its own attack animation (GRI-60)
+
+The exporter only writes the five standard actions. A legacy class that played an attack of its
+own (an `attacking` animation from one row, picked by an override of `getAttackingAnimation`) is
+migrated by moving that row into the standard contract first:
+
+- the class drops the `getAttackingAnimation` override and picks `attacking1`/`attacking2` like the
+  others;
+- its `extractAttackingAnimation` (called only by the legacy sheet) builds both actions from the
+  row and sets each impact frame with `setAttackAnimationImpactFrame`, so the legacy visual still
+  plays the same single strike;
+- the atlas brings two strikes of its own (they may differ) that land at the row's impact moment.
+
+The row lives in a dependency-free module shared by the class, the exporter, the inventory and the
+preview.
 
 ## Character and monster atlases
 
 | Kind | Atlas (written by the exporter) | Legacy visual (kept for the reversal) | Game factory |
 | --- | --- | --- | --- |
-| Character | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.character` |
+| Character (SVG legacy) | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.character` |
+| Character (LPC legacy) | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.rig` |
 | Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.monster` |
+
+One function decides the paths: `rigAtlasPaths(name, kind, legacy)` in
+`CreatureVisualMigration.ts`. The exporter (`characterPaths`, `lpcCharacterPaths`, `monsterPaths`),
+the game (`JsonAtlasCreatureVisualDefinition.rig`, called by `migratedCreatureVisual`) and the tests
+read it, so an atlas never overwrites the legacy file. The preview lists an LPC character's
+`<name>-rig` atlas under the creature named in its `meta.creature`.
 
 The texture key is always the creature name, so the atlas and the legacy visual are
 interchangeable. Only one of them is registered per page load.
@@ -206,13 +236,15 @@ interchangeable. Only one of them is registered per page load.
    per view, the outline, the palette, the poses and the clips. Reuse the generic poses and clips
    with a style, or write your own with the same timing rules.
 3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`, with
-   `characterPaths` or `monsterPaths`.
+   `characterPaths`, `lpcCharacterPaths` (a character replacing an LPC sheet, with the attack row
+   its class plays) or `monsterPaths`.
 4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>` and inspect the sheets. Then run
    `pnpm atlas:creatures` and commit the PNG, the JSON and the inventory. Finish with
    `pnpm atlas:creatures --check`.
 5. Add `{ name, kind, legacy }` to `RIG_ATLAS_MIGRATIONS` in
    `src/game/creature/visual/CreatureVisualMigration.ts`. Register the creature with
-   `migratedCreatureVisual("<name>")` in `CharacterRegistry` or `MonsterRegistry`.
+   `rigAtlasVisualOrDefault("<name>")` (or `migratedCreatureVisual`) in `CharacterRegistry` or
+   `MonsterRegistry`.
 6. Compare it in `/preview/creature-<name>` (legacy | atlas) and in `/preview/creature-pilotos`
    (every atlas side by side). Then run `pnpm test`.
 7. Characters only: export the portrait from the same rig and review it at the UI sizes (see

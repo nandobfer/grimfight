@@ -1,0 +1,273 @@
+{
+  "url": "http://127.0.0.1:7156/",
+  "checkedAt": "2026-12-16T20:36:07.046Z",
+  "browser": "chromium 159.0.8154.6",
+  "atlas": {
+    "hud": [
+      {
+        "src": "assets/portraits/maximus.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/grok.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/frank-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/ymir.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/lalatina.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/rokmora.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/ragnaros.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/silvia.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/saulo.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/edno.webp",
+        "size": 30,
+        "loaded": true
+      }
+    ],
+    "history": [
+      {
+        "src": "assets/portraits/dranho-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/chichi.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/arthas.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/edno.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/maximus.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/frank-rig.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/iago-rig.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/rodolfo.webp",
+        "size": 48,
+        "loaded": true
+      }
+    ]
+  },
+  "legacy": {
+    "choice": "[\"frank\"]",
+    "hud": [
+      {
+        "src": "assets/portraits/maximus.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/grok.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/frank.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/ymir.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/lalatina.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/rokmora.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/ragnaros.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/silvia.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/saulo.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/edno.webp",
+        "size": 30,
+        "loaded": true
+      }
+    ],
+    "history": [
+      {
+        "src": "assets/portraits/dranho-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/chichi.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/arthas.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/edno.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/maximus.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/frank.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/iago-rig.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/rodolfo.webp",
+        "size": 48,
+        "loaded": true
+      }
+    ]
+  },
+  "restored": [
+    {
+      "src": "assets/portraits/maximus.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/grok.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/frank-rig.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/ymir.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/lalatina.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/rokmora.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/ragnaros.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/silvia.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/saulo.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/edno.webp",
+      "size": 30,
+      "loaded": true
+    }
+  ],
+  "requested": {
+    "portraits/arthas.webp": 304,
+    "portraits/chichi.webp": 304,
+    "portraits/clover.webp": 304,
+    "portraits/dranho-rig.webp": 304,
+    "portraits/edno.webp": 304,
+    "portraits/frank-rig.webp": 200,
+    "portraits/frank.webp": 200,
+    "portraits/grok.webp": 304,
+    "portraits/iago-rig.webp": 304,
+    "portraits/laherce.webp": 304,
+    "portraits/lalatina.webp": 304,
+    "portraits/maximus.webp": 304,
+    "portraits/mordred.webp": 304,
+    "portraits/ragnaros.webp": 304,
+    "portraits/rodolfo.webp": 200,
+    "portraits/rokmora.webp": 304,
+    "portraits/saulo.webp": 304,
+    "portraits/silvia.webp": 304,
+    "portraits/vania.webp": 304,
+    "portraits/ymir.webp": 304
+  },
+  "problems": []
+}

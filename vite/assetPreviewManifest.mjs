@@ -71,12 +71,37 @@ function readsAsCreatureAtlas(file) {
  * Visual a rig atlas replaced, from its `meta.legacy` (path relative to public/assets), or undefined.
  *
  * @param {unknown} data
- * @returns {{ path: string, layout: "svg" | "lpc" } | undefined}
+ * An LPC visual whose class plays its own attack row (`attackRow`) keeps it, so the preview shows
+ * the row the legacy class really plays.
+ *
+ * @param {unknown} data
+ * @returns {{ path: string, layout: "svg" | "lpc", attackRow?: { startingFrame: number, usedFramesPerRow: number, impactFrame: number } } | undefined}
  */
 export function atlasLegacyVisual(data) {
     const legacy = data && typeof data === "object" ? data.meta?.legacy : undefined
     if (!legacy || typeof legacy.path !== "string" || (legacy.layout !== "svg" && legacy.layout !== "lpc")) return undefined
-    return { path: legacy.path, layout: legacy.layout }
+    const attackRow = legacy.layout === "lpc" ? lpcAttackRow(legacy.attackRow) : undefined
+    return { path: legacy.path, layout: legacy.layout, ...(attackRow ? { attackRow } : {}) }
+}
+
+function lpcAttackRow(row) {
+    if (!row || typeof row !== "object") return undefined
+    const { startingFrame, usedFramesPerRow, impactFrame } = row
+    const valid =
+        Number.isInteger(startingFrame) && startingFrame >= 0 && Number.isInteger(usedFramesPerRow) && usedFramesPerRow > 0 && Number.isInteger(impactFrame) && impactFrame >= 1 && impactFrame <= usedFramesPerRow
+    return valid ? { startingFrame, usedFramesPerRow, impactFrame } : undefined
+}
+
+/**
+ * Creature a characters-directory group belongs to: an LPC character's atlas is `<name>-rig.json`
+ * (its legacy `<name>.png` keeps the name), so the atlas `meta.creature` names it.
+ *
+ * @param {{ name: string }} group
+ * @param {unknown} data
+ */
+export function characterGroupName(group, data) {
+    const creature = data && typeof data === "object" ? data.meta?.creature : undefined
+    return typeof creature === "string" && creature ? creature : group.name
 }
 
 /**
@@ -113,7 +138,7 @@ function fileNamesIn(root) {
 
 function legacyEntry(legacy) {
     const file = path.resolve(process.cwd(), "public/assets", legacy.path)
-    return fs.existsSync(file) ? { path: toAssetUrl(file), layout: legacy.layout } : undefined
+    return fs.existsSync(file) ? { path: toAssetUrl(file), layout: legacy.layout, ...(legacy.attackRow ? { attackRow: legacy.attackRow } : {}) } : undefined
 }
 
 function comparisonLabel(name, legacy) {
@@ -128,12 +153,14 @@ function collectCharacterCreatures() {
         const atlas = group.atlas
             ? { texture: toAssetUrl(path.join(root, group.atlas.texture)), json: toAssetUrl(path.join(root, group.atlas.json)) }
             : undefined
-        const declared = group.atlas ? atlasLegacyVisual(readCreatureAtlas(path.join(root, group.atlas.json))) : undefined
+        const data = group.atlas ? readCreatureAtlas(path.join(root, group.atlas.json)) : undefined
+        const declared = data ? atlasLegacyVisual(data) : undefined
         const legacy = declared ? legacyEntry(declared) : group.svg && atlas ? { path: toAssetUrl(path.join(root, group.svg)), layout: "svg" } : undefined
+        const name = characterGroupName(group, data)
         return {
-            name: group.name,
-            label: atlas && legacy ? comparisonLabel(group.name, legacy) : group.name,
-            path: group.svg ? toAssetUrl(path.join(root, group.svg)) : atlas?.texture ?? "",
+            name,
+            label: atlas && legacy ? comparisonLabel(name, legacy) : name,
+            path: group.svg ? toAssetUrl(path.join(root, group.svg)) : (legacy?.path ?? atlas?.texture ?? ""),
             ...(atlas ? { atlas } : {}),
             ...(legacy ? { legacy } : {}),
         }

@@ -1,0 +1,205 @@
+# GRI-60: Frank migrated to the rig atlas, with a new portrait
+
+Branch `feat/gri-60-migrar-frank-para-o-atlas-do-rig-2d-com`. The process is in
+`docs/creature-rig.md` and the migration criteria in `docs/evidence/gri-36/README.md`.
+
+The raw data comes from three sources:
+
+- `frank-check.json`, written by `frank-check.mjs` (`run-in-docker.sh`). The script is adapted
+  from the GRI-38 one, which stays untouched;
+- `portraits-check.json`, written by `portraits-check.mjs` (adapted from GRI-87);
+- the Frank row of `docs/evidence/gri-36/inventory.json`, written by `pnpm atlas:creatures`.
+
+| Creature | Replaces | What it tests |
+| --- | --- | --- |
+| Frank | `characters/frank.png` (LPC layout, 832x3456) and `portraits/frank.webp` | First playable character to replace an LPC sheet (the atlas must not overwrite `frank.png`), and first class with an attack animation of its own (`attacking`, thrust row, impact on frame 6). Melee, mana locked, Life Drain on every third attack |
+
+## What changed outside the art
+
+- **Atlas paths.** A character atlas used to be `characters/<name>.{png,json}`, which would
+  overwrite the LPC `frank.png`. One pure function, `rigAtlasPaths(name, kind, legacy)`
+  (`CreatureVisualMigration.ts`), now gives `characters/frank-rig.{png,json}` to the exporter
+  (`lpcCharacterPaths`), to the game (`JsonAtlasCreatureVisualDefinition.rig`, through
+  `migratedCreatureVisual`) and to the tests. Dranho, Iago and the monsters keep their paths.
+- **Attack contract.** The exporter only writes the five standard actions. Frank's class played an
+  `attacking` animation of its own, so the row moved into the standard contract:
+  - `FRANK_ATTACK_ROW` (`src/game/creature/classes/FrankAttack.ts`, no dependencies) is the LPC
+    thrust row with the class's impact frame;
+  - the class drops its `getAttackingAnimation` override and picks `attacking1`/`attacking2` like
+    the others. On the legacy sheet, `extractAttackingAnimation` builds both from that row and sets
+    each impact frame, so the legacy Frank still plays the same single strike;
+  - the atlas has two strikes (a reaching grab with the near hand and a hook with the other fist).
+    Both land at the row's impact moment: `lpcAttackRowTimingReference(FRANK_ATTACK_ROW)` makes the
+    exporter refuse any other timing;
+  - the atlas JSON names the row in `meta.legacy.attackRow`. The preview plays it in both legacy
+    attack cells, and the inventory counts it once.
+- **Registration.** `CharacterRegistry.register("frank", Frank, rigAtlasVisualOrDefault("frank"))`.
+  Without the `RIG_ATLAS_MIGRATIONS` entry it falls back to the default LPC sheet.
+
+This shape follows the local GRI-49 branch (Laherce), which solved the same problem and is not
+merged yet: same names (`LpcAttackRow`, `rigAtlasPaths`, `lpcCharacterPaths`, `attackRow`).
+
+## 1. Comparison in the preview (5 actions x 4 directions, pause, frame by frame)
+
+- `/preview/creature-frank` shows the legacy LPC sheet and the atlas side by side. The legacy
+  attack cells play the thrust row the class plays (checked: every legacy attack cell starts on
+  frame 52 + 13 x direction). The legacy casting cell shows "sem animação", as on the zombie.
+- `/preview/creature-pilotos` now shows the five atlases: Dranho, Iago, Zombie, Skeleton and Frank.
+
+| View | Compared animations (legacy + atlas) | Attack sprites on their impact frame after "Ir ao impacto" |
+| --- | --- | --- |
+| frank | 16 + 20 (no casting on LPC) | 16/16 (legacy and atlas both on 6/8) |
+| pilotos | 0 + 100 | 40/40 |
+
+The script also checks that every compared animation has all of its frames, that stepping moves
+the paused animations and that realigning puts every sprite back on frame 1.
+
+**Captures:** `preview-frank-1x.webp` (real scale), `preview-frank-2x.webp`,
+`preview-frank-impact.webp` (2x, on the impact), `preview-frank-stepped.webp`,
+`preview-pilotos-1x.webp` and `preview-pilotos-impact.webp`. The pilots view stops at 2x: five
+atlases at 4x are too heavy for the software renderer of the check.
+
+**Artistic reading at game size (1x and 2x):**
+
+| | Frank |
+| --- | --- |
+| Identity | Pale yellow-green skin, a tall flat-topped head with a thin black crown of hair and a stitched forehead, iron bolts sticking out on both sides of the neck, ice-blue eyes under a heavy brow, a bare muscled torso and a dark green-blue contour (`#101925`). The palette is sampled from `frank.png` |
+| Weight transfer | Heavy and upright, which contrasts with the hunched zombie: a stomping walk with locked knees, a strong hip sway and stiff arms. In the strikes the pelvis moves back on the wind-up and forward on the hit, with a stepping leg (`plantFeet`) |
+| Anticipation | Grab: the near arm draws back for 4 ticks (2 + 2) before it lunges. Hook: the other fist coils behind the shoulder with the guard up, also for 4 ticks |
+| Impact | A cyan-white jolt at the hand (the drained life), then a follow-through with the arm still extended and a recovery |
+| Readability at 1x | Head, bolts and arms read in every direction. In the front view the strikes go toward the camera, so the arm crosses the chest and the jolt marks the hit |
+| Feet | No limb goes below the feet line (checked on every frame by `PilotAtlases.test.ts`) |
+
+**Known limits of the art:**
+
+- The legacy LPC head is bigger in proportion; the atlas head is a little smaller so the arms and
+  bolts fit the 64x64 frame with the contour.
+- The legacy LPC idle (frame 286) has only two frames and stands lower in the frame, as on the
+  zombie and the skeleton (`LEGACY_LPC_FEET_ROW` 61 against the rig pivot 56).
+- The casting loop is new (the LPC sheet has no casting row), like on the zombie: fists raised and
+  sparks between the bolts. Frank's mana is locked, so the game never plays it today.
+
+## 2. Fights with migrated and legacy creatures
+
+The script runs on the Vite dev server inside `mcr.microsoft.com/playwright:v1.65.1-noble`, and the
+creatures are built through the game registries: Frank x2, Dranho, Iago, Arthas and Fandral against
+Skeleton x2, Zombie, Armored Skeleton (LPC) and Skeleton Necromancer (LPC).
+
+| Check | Result |
+| --- | --- |
+| Texture / initial frame | Frank: his own key `frank` on `idle_down_0`, page 721x309 |
+| Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
+| Arcade body | Frank: exactly 64x64 @0,0 when created and in every frame of the fight |
+| Depth | Frank is drawn at the depth of his grid row in 73/73 samples |
+| Animations played | idle, walking, attacking1 and attacking2. No missing-frame or texture warning |
+| Repeated units | 1 texture and 20 animation definitions for each migrated creature. Adding Frank, Iago, Dranho, Skeleton and Zombie adds nothing |
+| Frank attacking1 / attacking2 (controlled, his attack speed) | 800 ms / 800 ms (expected 800 ms). landAttack fires once each, on frame 6/8 at 500 ms, the frame the legacy class used |
+| Life Drain | Three real attacks on a skeleton through the game's attack path. Attacks 1 and 2: one normal hit each. Attack 3: the normal hit, then the drain damage and the heal on Frank (source `Life Drain`), all on the impact frame 6. No texture or animation added |
+
+Vitest repeats these checks on the Phaser stub:
+
+- `__tests__/game-creatures/FrankRigAtlas.test.ts`: the row reuses the LPC thrust row and lands
+  later than the LPC default; the class picks `attacking1`/`attacking2`; the atlas impacts land
+  once; the Life Drain fires on every third landed attack; the legacy sheet plays the thrust row in
+  both attacks with the class's impact frame; a saved Frank comes back identical with either visual;
+- `__tests__/game-creatures/FrankMigrationRemoval.test.ts`: with the entry removed, the character
+  registry still loads and Frank is on his LPC sheet, thrust row and old portrait, while the other
+  migrated characters keep their atlas;
+- `PilotsCombatFlow.test.ts` and `CreatureAnimationSharing.test.ts` (Frank joins through
+  `RIG_ATLAS_MIGRATIONS`): impact once on the declared frame, shared definitions, repeats add nothing.
+
+Capture: `battle-frank.webp`, taken 2.5 s into the round while the scene is still in `fighting`.
+
+## 3. Memory, frames, download and load time
+
+| Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames played (atlas) | Unique frames | Load time, median of 7 (legacy -> atlas) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Frank | 832x3456 = 11,232 KiB | 721x309 = 870 KiB | 0.077 | 237,613 B | 262,980 B (PNG 213,581) | 144 | 112 | 1571 ms -> 1076 ms |
+
+The inventory (`docs/evidence/gri-36/inventory.json`, row `frank`) holds these numbers.
+
+**Reading:**
+
+- **Memory:** texture memory drops by about 92% (11.2 MiB to 0.85 MiB).
+- **Download:** it grows by about 25 KB, and the atlas stays under the 300 KB budget of the
+  migration criteria.
+- **Frames:** the legacy class plays 76 frames (idle, walking and the thrust row once, no casting).
+  The atlas plays 144 frames from 112 unique rectangles.
+- **Load time:** measured as in GRI-36/GRI-38 (the game's own definition in a probe scene,
+  cache-busting URLs, a sample counts only once the creature can animate). This run was on a busy
+  machine (several branches checked at the same time), so the absolute values are high; the atlas
+  loaded faster than the 832x3456 PNG.
+
+### Cost in battle
+
+The fixed fight is run once with the atlas and once with the legacy sheet, switched through the
+debug menu: 6 Franks against 3 Skeletons, damage disabled, and only consecutive frames in `fighting`
+with the whole roster alive count.
+
+The full run (`frank-check.json` → `cost`) used the 20 s window of GRI-38. The machine was busy
+(load average above 30), so the frame interval was close to 2 s and each scenario only got 11
+frames, under the 60 the script asks for: it reports that as a problem instead of drawing a
+conclusion. The cost section was run again alone with a 120 s window (`GF_ONLY=cost
+GF_COST_SECONDS=120`, `cost-check.json`, no problems; its reversal passed again too):
+
+| Scenario | Measured frames (one contiguous segment) | Step + render CPU median / p95 | Frame interval median / p95 |
+| --- | --- | --- | --- |
+| Frank x6, atlas | 113 | 4.9 / 69 ms | 972 / 2007 ms |
+| Frank x6, legacy | 75 | 6.2 / 194.8 ms | 1613 / 2618 ms |
+
+Environment: headless Chromium 159 with WebGL on SwiftShader (software), AMD EPYC 9355P, 8 CPUs,
+viewport 1600x1000, on a machine shared with other checks. As in GRI-36 and GRI-38, the frame
+interval reflects software rasterization and the load of the machine, not the creatures. Criterion
+7 of GRI-36 stays **open**: measure the cost on a desktop browser with a GPU.
+
+## 4. Returning to the old visual without touching saves
+
+The debug menu switch "visual anterior (pilotos do rig)" now lists `frank (LPC)`. The script
+switches Frank alone to his legacy sheet and then back:
+
+| Step | Floor / gold / lives | Team | Textures (dranho, iago, zombie, skeleton, frank) | Run keys |
+| --- | --- | --- | --- | --- |
+| Before the switch | 1 / 1 / 10 | dranho, frank, iago | 1004x230, 842x273, 830x241, 1229x152, 721x309 | — |
+| Legacy Frank (after reload) | 1 / 1 / 10 | same ids and levels | 1004x230, 842x273, 830x241, 1229x152, **832x3456** | identical |
+| Back to atlas (after reload) | 1 / 1 / 10 | same | 1004x230, 842x273, 830x241, 1229x152, 721x309 | identical; legacy key removed |
+
+Only Frank changes visual; the other migrated creatures keep their atlas. Captures:
+`reversal-legacy.webp` and `reversal-atlas.webp`.
+
+**Reverting for good:** remove `{ name: "frank", ... }` from `RIG_ATLAS_MIGRATIONS`, and nothing
+else. `rigAtlasVisualOrDefault("frank")` then registers the default LPC sheet; the class still
+plays the thrust row with its impact frame, and the avatar shows `portraits/frank.webp`.
+`FrankMigrationRemoval.test.ts` covers this path. `characters/frank.png` and `portraits/frank.webp`
+never left `public/`.
+
+## 5. Portrait
+
+`portraits/frank-rig.webp` (64x64, transparent background, 1 px contour, lossless WebP) is exported
+by `pnpm atlas:creatures` from the same rig. The skin sets its own portrait pose (the resting pose
+with the arms closer to the body) and crop (`{ x: 13, y: 8, size: 38 }`): the broad shoulders and
+fists painted the bottom corners of the default crop, which the round avatar cuts.
+
+- `frank-portrait-4x.png`: the rig portrait at 4x over a checkerboard.
+- `frank-portrait-sizes.png`: the legacy portrait (top; the legacy file is 34x34) and the rig
+  portrait (bottom) at 64, 48, 35, 30 and 20 px and in the round 48 px avatar of the record history.
+  Head, bolts and eyes stay readable down to 20 px.
+
+`portraits-check.mjs` spawns Frank and Iago and fills the record history with Frank, Iago and
+Rodolfo, then switches Frank to the legacy visual and back (result: no problems):
+
+| Visual | Trait tooltip (30 px) / HUD | Record history (round 48 px) |
+| --- | --- | --- |
+| Atlas | `frank-rig.webp` (`atlas-traits.webp`, `atlas-hud.webp`) | `frank-rig.webp`, `iago-rig.webp`, `rodolfo.webp` (`atlas-history.webp`) |
+| Legacy (debug menu) | `frank.webp` (`legacy-traits.webp`, `legacy-hud.webp`) | `frank.webp`, `iago-rig.webp`, `rodolfo.webp` (`legacy-history.webp`) |
+| Back to atlas | `frank-rig.webp` (`restored-traits.webp`) | — |
+
+## How to reproduce
+
+```sh
+pnpm atlas:creatures --check
+pnpm test
+docker run --rm --ipc=host -v <checkout>:/work -v <dir with node_modules/playwright 1.65.1>:/pw -v <out>:/out \
+  mcr.microsoft.com/playwright:v1.65.1-noble sh /work/docs/evidence/gri-60/run-in-docker.sh
+# GF_ONLY=preview|load|battle|cost runs one section of frank-check.mjs (debugging);
+# GF_SKIP_FRANK=1 or GF_SKIP_PORTRAITS=1 skips one script
+```

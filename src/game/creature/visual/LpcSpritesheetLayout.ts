@@ -51,3 +51,25 @@ export function lpcSpritesheetImpactFraction(key: "attacking1" | "attacking2"): 
     const animation = lpcSpritesheetAnimation(key)
     return (LPC_SPRITESHEET_IMPACT_FRAMES[key] - 1) / animation.usedFramesPerRow
 }
+
+/**
+ * One attack row a creature plays in place of the default LPC attacks: its first frame (up row),
+ * frame count and 1-based impact frame. Both `attacking1` and `attacking2` play it on the legacy sheet.
+ */
+export interface LpcAttackRow {
+    startingFrame: number
+    usedFramesPerRow: number
+    impactFrame: number
+}
+
+/** Thrust row of the LPC sheets (the row `attacking1` plays), with the default impact frame. */
+export const LPC_SPRITESHEET_THRUST_ROW: LpcAttackRow = {
+    startingFrame: lpcSpritesheetAnimation("attacking1").startingFrame,
+    usedFramesPerRow: lpcSpritesheetAnimation("attacking1").usedFramesPerRow,
+    impactFrame: LPC_SPRITESHEET_DEFAULT_IMPACT_FRAME,
+}
+
+/** Fraction of an attack row elapsed when its impact frame starts (attacks play at `frames × attack speed`). */
+export function lpcAttackRowImpactFraction(row: LpcAttackRow): number {
+    return (row.impactFrame - 1) / row.usedFramesPerRow
+}

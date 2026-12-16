@@ -11,7 +11,8 @@ import { packingProblems } from "../../scripts/fire-atlas/pack"
 import { CREATURE_RIGS, type CreatureRigEntry } from "../../scripts/creature-rig/creatures"
 import { legacyPage } from "../../scripts/creature-rig/reference"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
-import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { lpcAttackRowImpactFraction } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 
 // GRI-35/GRI-36: every rigged creature (Dranho, Iago, Zombie) against its committed PNG + JSON
 // and the timing of the legacy visual it replaced (SVG or LPC).
@@ -30,7 +31,7 @@ type CommittedAtlas = JsonAtlasData & {
         feet: { x: number; y: number }
         origin: { x: number; y: number }
         creature: string
-        legacy: { path: string; layout: "svg" | "lpc" }
+        legacy: { path: string; layout: "svg" | "lpc"; attackRow?: { startingFrame: number; usedFramesPerRow: number; impactFrame: number } }
     }
 }
 
@@ -125,6 +126,22 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         expect(atlas.meta.legacy).toEqual(entry.legacy)
         expect(existsSync(publicFile(entry.legacy.path))).toBe(true)
         expect(entry.texturePath).not.toBe(entry.legacy.path)
+        // The exporter writes where the game loads it (one rule for every kind and legacy layout).
+        expect({ texturePath: entry.texturePath, atlasPath: entry.atlasPath }).toEqual(rigAtlasPaths(entry.name, entry.kind, entry.legacy.layout))
+    })
+
+    it("lands both attacks at the legacy class's own attack row, when its class plays one", () => {
+        const row = entry.legacy.attackRow
+        if (!row) return
+        expect(entry.legacy.layout).toBe("lpc")
+        expect(atlas.meta.legacy.attackRow).toEqual(row)
+        const impacts = getJsonAtlasImpactFrames(atlas)
+        for (const direction of directions) {
+            for (const action of ["attacking1", "attacking2"] as const) {
+                const frames = atlas.animations[`${action}_${direction}`]
+                expect(impactFraction(impacts.get(action)!, frames.length)).toBeCloseTo(lpcAttackRowImpactFraction(row), 9)
+            }
+        }
     })
 
     it("stands on the standard feet pivot with the game's creature origin", () => {
@@ -184,7 +201,7 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
 
     it("uses less RGBA texture memory than the legacy page, as recorded in the inventory", async () => {
         const measured = entry.legacy.layout === "lpc" ? await sharp(publicFile(entry.legacy.path)).metadata() : undefined
-        const page = legacyPage(entry.legacy.layout, measured ? { width: measured.width!, height: measured.height! } : undefined)
+        const page = legacyPage(entry.legacy.layout, measured ? { width: measured.width!, height: measured.height! } : undefined, entry.legacy.attackRow)
         const legacyBytes = page.width * page.height * 4
         const atlasBytes = atlas.meta.size.w * atlas.meta.size.h * 4
         expect(atlasBytes).toBeLessThan(legacyBytes)
@@ -206,7 +223,7 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             setVisualFeetRow: (row: number | undefined) => (feetRow = row),
         } as unknown as Creature
         const visual =
-            entry.kind === "monster" ? JsonAtlasCreatureVisualDefinition.monster(entry.name, entry.initialFrame) : JsonAtlasCreatureVisualDefinition.character(entry.name, entry.initialFrame)
+            JsonAtlasCreatureVisualDefinition.rig(entry.name, entry.kind, entry.legacy.layout, entry.initialFrame)
 
         visual.preload({ load: { atlas: (_key: string, texture: string) => preloaded.push(texture), json: () => undefined } } as unknown as Phaser.Scene)
         expect(preloaded[0].split("?")[0]).toBe(entry.texturePath)

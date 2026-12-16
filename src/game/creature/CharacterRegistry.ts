@@ -47,7 +47,7 @@ import { Edno } from "./classes/Edno"
 import type { CreatureVisualDefinition } from "./visual/CreatureVisualDefinition"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./visual/SpritesheetCreatureVisualDefinition"
-import { migratedCreatureVisual } from "./visual/migratedCreatureVisual"
+import { migratedCreatureVisual, rigAtlasVisualOrDefault } from "./visual/migratedCreatureVisual"
 
 // Create a character registry
 export class CharacterRegistry {
@@ -125,7 +125,9 @@ CharacterRegistry.register("helyna", Helyna)
 CharacterRegistry.register("arthas", Arthas)
 CharacterRegistry.register("vania", Vania)
 CharacterRegistry.register("banguela", Banguela)
-CharacterRegistry.register("frank", Frank)
+// Rig atlas (GRI-60): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice; without
+// its entry it falls back to the default LPC sheet.
+CharacterRegistry.register("frank", Frank, rigAtlasVisualOrDefault("frank"))
 CharacterRegistry.register("reno", Reno)
 CharacterRegistry.register("dracula", Dracula)
 CharacterRegistry.register("rukia", Rukia)

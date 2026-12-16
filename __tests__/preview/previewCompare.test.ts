@@ -58,7 +58,8 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
         atlasSeconds: atlasFrames.length / previewFrameRate(action, atlasFrames.length, getJsonAtlasClipFrameRate(atlas, `${action}_down`, 12)),
     }
 }
-import { atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
+import { atlasLegacyVisual, characterGroupName, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
+import { FRANK_ATTACK_ROW } from "../../src/game/creature/classes/FrankAttack"
 import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS } from "../../src/preview/previewCompare"
 import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset } from "../../src/preview/previewSources"
 import type { PreviewAsset } from "../../src/preview/previewAssets"
@@ -227,6 +228,22 @@ describe("preview manifest creature grouping", () => {
         expect(atlasLegacyVisual({ meta: { legacy: { path: "x.svg", layout: "gif" } } })).toBeUndefined()
     })
 
+    it("lists an LPC character's atlas (`<name>-rig`) under the creature its meta names, with the attack row its class plays (GRI-60)", () => {
+        const directory = join(process.cwd(), "public/assets/spritesheets/characters")
+        const isAtlas = (file: string) => {
+            const data = JSON.parse(readFileSync(join(directory, file), "utf8"))
+            return Boolean(data.frames && data.animations)
+        }
+        const group = groupCreatureFiles(readdirSync(directory), isAtlas).find((entry: { name: string }) => entry.name === "frank-rig")!
+        expect(group.atlas).toEqual({ texture: "frank-rig.png", json: "frank-rig.json" })
+        const data = JSON.parse(readFileSync(join(directory, group.atlas.json), "utf8"))
+
+        expect(characterGroupName(group, data)).toBe("frank")
+        expect(atlasLegacyVisual(data)).toEqual({ path: "spritesheets/characters/frank.png", layout: "lpc", attackRow: FRANK_ATTACK_ROW })
+        // A malformed row is dropped (the default LPC rows are shown), never passed on.
+        expect(atlasLegacyVisual({ meta: { legacy: { path: "x.png", layout: "lpc", attackRow: { startingFrame: 52, usedFramesPerRow: 8, impactFrame: 9 } } } })).toEqual({ path: "x.png", layout: "lpc" })
+    })
+
     it("finds the committed zombie rig atlas and its LPC sheet", () => {
         const directory = join(process.cwd(), "public/assets/spritesheets/monsters")
         const read = (file: string) => JSON.parse(readFileSync(join(directory, file), "utf8"))
@@ -248,6 +265,23 @@ describe("legacy layouts and the pilots view (GRI-36)", () => {
         }
         expect(legacyImpactFrame("attacking2", "lpc")).toBe(LPC_SPRITESHEET_IMPACT_FRAMES.attacking2)
         expect(legacyAnimationFrames("lpc", "attacking2", 2)!.impactFrame).toBe(LPC_SPRITESHEET_IMPACT_FRAMES.attacking2)
+    })
+
+    it("shows the row an LPC class really plays in both attack cells, with its impact frame (GRI-60)", () => {
+        const row = FRANK_ATTACK_ROW
+        for (const action of ["attacking1", "attacking2"] as const) {
+            for (let column = 0; column < 4; column++) {
+                const frames = legacyAnimationFrames("lpc", action, column, row)!
+                expect(frames.start).toBe(row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW)
+                expect(frames.frameCount).toBe(row.usedFramesPerRow)
+                expect(frames.impactFrame).toBe(row.impactFrame)
+            }
+        }
+        // Loops keep the LPC rows, and casting is still missing.
+        expect(legacyAnimationFrames("lpc", "walking", 1, row)).toEqual(legacyAnimationFrames("lpc", "walking", 1))
+        expect(legacyAnimationFrames("lpc", "casting", 0, row)).toBeUndefined()
+        // Without a row, the default LPC attacks.
+        expect(legacyAnimationFrames("lpc", "attacking2", 0)!.start).toBe(LPC_SPRITESHEET_ANIMATIONS.find((entry) => entry.key === "attacking2")!.startingFrame)
     })
 
     it("writes the missing-animation notice in lines that fit one 64 px column at real scale", () => {

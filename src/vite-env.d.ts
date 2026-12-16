@@ -10,7 +10,12 @@ declare module "virtual:asset-preview-manifest" {
         /** Rig atlas of a creature (PNG + JSON), compared side by side with its legacy visual in /preview. */
         atlas?: { texture: string; json: string }
         /** Visual the rig atlas replaced (SVG or LPC spritesheet), from the atlas `meta.legacy`. */
-        legacy?: { path: string; layout: "svg" | "lpc" }
+        legacy?: {
+            path: string
+            layout: "svg" | "lpc"
+            /** LPC only: the row both legacy attacks play when the class does not use the default LPC attacks. */
+            attackRow?: { startingFrame: number; usedFramesPerRow: number; impactFrame: number }
+        }
     }
 
     export interface PreviewAssetManifest {

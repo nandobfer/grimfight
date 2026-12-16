@@ -5,10 +5,13 @@ import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
-import { rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
+import { FRANK_POSES, FRANK_RIG, FRANK_SKIN } from "../../assets-src/creatures/frank/frank.skin.ts"
+import { FRANK_ATTACK_ROW } from "../../src/game/creature/classes/FrankAttack.ts"
+import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
+import type { LpcAttackRow } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
-import { TIMING_REFERENCES } from "./reference.ts"
+import { lpcAttackRowTimingReference, TIMING_REFERENCES } from "./reference.ts"
 import type { Point, PoseLibrary, RigDef, SkinDef } from "./types.ts"
 
 /** Which game factory loads the atlas: `JsonAtlasCreatureVisualDefinition.character` or `.monster`. */
@@ -45,8 +48,7 @@ const INITIAL_FRAME = "idle_down_0"
 /** Output and legacy paths of a character atlas (`characters/<name>.{png,json}` next to `<name>.svg`). */
 function characterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing"> {
     return {
-        texturePath: `spritesheets/characters/${name}.png`,
-        atlasPath: `spritesheets/characters/${name}.json`,
+        ...rigAtlasPaths(name, "character", "svg"),
         // Same path the game resolves; the legacy `portraits/<name>.webp` stays for the reversal.
         portraitPath: rigPortraitPath(name),
         legacy: { path: `spritesheets/characters/${name}.svg`, layout: "svg" },
@@ -60,10 +62,23 @@ function characterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "a
  */
 function monsterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "legacy" | "timing"> {
     return {
-        texturePath: `spritesheets/monsters/${name}-rig.png`,
-        atlasPath: `spritesheets/monsters/${name}-rig.json`,
+        ...rigAtlasPaths(name, "monster", "lpc"),
         legacy: { path: `spritesheets/monsters/${name}.png`, layout: "lpc" },
         timing: TIMING_REFERENCES.lpc,
+    }
+}
+
+/**
+ * Output and legacy paths of a character that replaces an LPC sheet (`characters/<name>.png`): the
+ * atlas is `characters/<name>-rig.{png,json}`, so the old sheet stays for the reversal. Both legacy
+ * attacks play one row of the sheet (`attackRow`), and both atlas attacks keep its impact moment.
+ */
+function lpcCharacterPaths(name: string, attackRow: LpcAttackRow): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing"> {
+    return {
+        ...rigAtlasPaths(name, "character", "lpc"),
+        portraitPath: rigPortraitPath(name),
+        legacy: { path: `spritesheets/characters/${name}.png`, layout: "lpc", attackRow },
+        timing: lpcAttackRowTimingReference(attackRow),
     }
 }
 
@@ -114,6 +129,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...monsterPaths("skeleton"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "frank",
+        kind: "character",
+        rig: FRANK_RIG,
+        skin: FRANK_SKIN,
+        poses: FRANK_POSES,
+        skinDir: "assets-src/creatures/frank",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // The legacy class plays the LPC thrust row for both attacks: both atlas strikes keep its impact moment.
+        ...lpcCharacterPaths("frank", FRANK_ATTACK_ROW),
         initialFrame: INITIAL_FRAME,
     },
 ]
