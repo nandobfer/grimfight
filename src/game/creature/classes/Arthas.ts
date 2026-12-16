@@ -7,6 +7,7 @@ import { RNG } from "../../tools/RNG"
 import { Character } from "../character/Character"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
+import { ARTHAS_ATTACK_SHEET, type LegacyAttackSheet } from "../visual/LegacyAttackSheets"
 
 export class Arthas extends Character {
     static override readonly profile: CreatureProfileOverrides = {
@@ -53,26 +54,9 @@ export class Arthas extends Character {
     }
 
 
-    override getAttackingAnimation(): string {
-        return `attacking`
-    }
-
-    override extractAttackingAnimation() {
-        this.attackAnimationImpactFrame = 4
-        const attacking = this.extractAnimationsFromSpritesheet("attacking", 1, 5, 6, "arthas_attacking")
-
-        const onUpdate = (animation: Phaser.Animations.Animation) => {
-            if (attacking.find((anim) => anim.key === animation.key)) {
-                this.setOrigin(0.5, 0.6)
-                this.body.setOffset(64, 64) 
-            } else {
-                this.setOrigin(0.5, 0.75)
-                this.body.setOffset(0, 0) 
-            }
-        }
-
-        this.on("animationstart", onUpdate)
-        this.once("destroy", () => this.off("animationstart", onUpdate))
+    /** Legacy visual: the large `arthas_attacking` sheet (the rig atlas plays `attacking1`/`attacking2`). */
+    protected override get legacyAttackSheet(): LegacyAttackSheet {
+        return ARTHAS_ATTACK_SHEET
     }
 
     override castAbility(): void {

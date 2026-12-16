@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Zairon's parts (zairon.png): tan skin, black mane and beard, blue eyes, purple
+       one-shoulder tunic and trousers, dark boots, a ritual dagger and violet necrotic magic.
+       Light comes from the upper left. -->
+  <radialGradient id="za-skin" cx="35%" cy="30%" r="80%">
+    <stop offset="0" stop-color="#eab78a" />
+    <stop offset="0.55" stop-color="#c98a5a" />
+    <stop offset="1" stop-color="#94592f" />
+  </radialGradient>
+  <linearGradient id="za-skin-far" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#b47546" />
+    <stop offset="1" stop-color="#7d4826" />
+  </linearGradient>
+  <linearGradient id="za-hair" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#5a5f6a" />
+    <stop offset="0.45" stop-color="#30333b" />
+    <stop offset="1" stop-color="#141519" />
+  </linearGradient>
+  <linearGradient id="za-tunic" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#b06ae0" />
+    <stop offset="0.45" stop-color="#7f30b8" />
+    <stop offset="1" stop-color="#4a1a70" />
+  </linearGradient>
+  <linearGradient id="za-tunic-back" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#9346c8" />
+    <stop offset="0.5" stop-color="#62248f" />
+    <stop offset="1" stop-color="#3a1258" />
+  </linearGradient>
+  <linearGradient id="za-pants" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#9a48d2" />
+    <stop offset="0.5" stop-color="#6a26a4" />
+    <stop offset="1" stop-color="#40146a" />
+  </linearGradient>
+  <linearGradient id="za-pants-far" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#5e2192" />
+    <stop offset="1" stop-color="#34104f" />
+  </linearGradient>
+  <linearGradient id="za-blade" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#f4f6fa" />
+    <stop offset="0.5" stop-color="#a7afbe" />
+    <stop offset="1" stop-color="#5b6272" />
+  </linearGradient>
+  <radialGradient id="za-necro" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.3" stop-color="#ead7ff" />
+    <stop offset="0.65" stop-color="#a855f7" stop-opacity="0.75" />
+    <stop offset="1" stop-color="#4c1d95" stop-opacity="0" />
+  </radialGradient>
+  <radialGradient id="za-halo" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#1e0b33" stop-opacity="0.75" />
+    <stop offset="0.55" stop-color="#7e22ce" stop-opacity="0.45" />
+    <stop offset="1" stop-color="#3b0764" stop-opacity="0" />
+  </radialGradient>
+  <linearGradient id="za-slash" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#4c1d95" stop-opacity="0" />
+    <stop offset="0.45" stop-color="#a855f7" stop-opacity="0.85" />
+    <stop offset="0.8" stop-color="#ead7ff" />
+    <stop offset="1" stop-color="#ffffff" />
+  </linearGradient>
+
+  <!-- Ritual dagger held point down in the near (L) fist of the front rest pose (hand at 18.5, 41.5). -->
+  <g id="za-dagger">
+    <rect x="17.9" y="41.4" width="1.4" height="3.2" rx="0.4" fill="#2a1a12" />
+    <path d="M16.4 44.5 L20.8 44.5 L20.8 45.5 L16.4 45.5 Z" fill="#7d5a2a" />
+    <path d="M17.5 45.5 L19.7 45.5 L19.5 49.6 L18.6 51.4 L17.7 49.6 Z" fill="url(#za-blade)" />
+    <path d="M18.6 46 L18.6 50.4" stroke="#7c3aed" stroke-width="0.4" opacity="0.8" />
+  </g>
+  <g id="za-skull">
+    <path d="M0 -2.4 Q2.2 -2.4 2.2 -0.4 Q2.2 0.9 1.2 1.3 L1.2 2.2 L-1.2 2.2 L-1.2 1.3 Q-2.2 0.9 -2.2 -0.4 Q-2.2 -2.4 0 -2.4 Z" fill="#f3e8ff" />
+    <circle cx="-0.8" cy="-0.3" r="0.55" fill="#3b0764" />
+    <circle cx="0.8" cy="-0.3" r="0.55" fill="#3b0764" />
+  </g>
+  <g id="za-wisp">
+    <circle r="1.6" fill="url(#za-necro)" />
+    <circle r="0.5" fill="#f5edff" />
+  </g>
+  <!-- Hair ornament: the small red clip on the mane of zairon.png. -->
+  <g id="za-ornament">
+    <path d="M0 0 L2.6 -1.8 L2.2 1.2 Z" fill="#b8342a" />
+    <circle cx="0.6" cy="0.6" r="0.8" fill="#d9583f" />
+  </g>
+</svg>

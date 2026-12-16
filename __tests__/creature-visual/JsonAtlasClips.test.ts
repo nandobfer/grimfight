@@ -24,7 +24,7 @@ const atlas: JsonAtlasData = {
     meta: { framerate: 9 },
 }
 
-function host(anims: FakeAnimationManager, data: JsonAtlasData, name = "hero") {
+function host(anims: FakeAnimationManager, data: JsonAtlasData | undefined, name = "hero") {
     const impacts = new Map<string, number>()
     const creature = {
         name,
@@ -36,6 +36,14 @@ function host(anims: FakeAnimationManager, data: JsonAtlasData, name = "hero") {
 }
 
 describe("JSON atlas clips", () => {
+    it("rejects missing atlas data and missing frames on the runtime animation path", () => {
+        const visual = JsonAtlasCreatureVisualDefinition.monster("demonic", "idle_down_0")
+        const anims = new FakeAnimationManager()
+        expect(() => visual.createAnimations(host(anims, undefined, "demonic").creature)).toThrow(/Atlas animation metadata not found/)
+        const invalid = { ...atlas, animations: { idle_down: ["unknown-frame"] } }
+        expect(() => visual.createAnimations(host(anims, invalid, "demonic").creature)).toThrow(/unknown-frame/)
+        expect(anims.createCalls).toBe(0)
+    })
     it("plays each animation at its clip rate, then the atlas rate, then the fallback", () => {
         expect(getJsonAtlasClipFrameRate(atlas, "idle_down", 12)).toBe(6)
         expect(getJsonAtlasClipFrameRate(atlas, "walking_left", 12)).toBe(atlas.meta!.framerate)
@@ -104,8 +112,21 @@ describe("rig atlas pilots registration", () => {
         expect(registry).not.toMatch(/SvgSpritesheetCreatureVisualDefinition\.character\("(dranho|iago)"\)/)
     })
 
-    it("registers the zombie through the migration list", () => {
+    it("registers Mordred through the migration list instead of the bare LPC sheet (GRI-47)", () => {
+        const registry = readFileSync(join(process.cwd(), "src/game/creature/CharacterRegistry.ts"), "utf8")
+        expect(registry).toMatch(/CharacterRegistry\.register\("mordred", Rogue, rigAtlasVisualOrDefault\("mordred"\)\)/)
+        expect(registry).not.toMatch(/CharacterRegistry\.register\("mordred", Rogue\)/)
+    })
+
+    it("registers Dracula through the migration list, falling back to his default LPC sheet without the entry (GRI-62)", () => {
+        const registry = readFileSync(join(process.cwd(), "src/game/creature/CharacterRegistry.ts"), "utf8")
+        expect(registry).toMatch(/CharacterRegistry\.register\("dracula", Dracula, rigAtlasVisualOrDefault\("dracula"\)\)/)
+        expect(registry).not.toMatch(/CharacterRegistry\.register\("dracula", Dracula\)/)
+    })
+
+    it("registers Zombie and Demonic through the migration list", () => {
         const registry = readFileSync(join(process.cwd(), "src/game/creature/monsters/MonsterRegistry.ts"), "utf8")
         expect(registry).toMatch(/MonsterRegistry\.register\("zombie", Zombie, true, migratedCreatureVisual\("zombie"\)\)/)
+        expect(registry).toMatch(/MonsterRegistry\.register\("demonic", Demonic, true, rigAtlasVisualOrDefault\("demonic"\)\)/)
     })
 })

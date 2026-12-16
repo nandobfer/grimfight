@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limb art; the mane falls down the back, tied once. -->
+  <g id="b-foot-l"><use href="#za-f-boot" /></g>
+  <g id="b-foot-r"><use href="#za-f-boot" transform="translate(8 0)" /></g>
+  <g id="b-shin-l"><use href="#za-f-shin" /></g>
+  <g id="b-shin-r"><use href="#za-f-shin" transform="translate(8 0)" /></g>
+  <g id="b-thigh-l"><use href="#za-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#za-f-thigh" transform="translate(8 0)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M23.2 39.6 L40.8 39.6 L41.6 45.2 Q32 46.4 22.4 45.2 Z" fill="url(#za-tunic-back)" />
+    <path d="M22.6 45 Q32 46.2 41.4 45" fill="none" stroke="#2a0b40" stroke-width="0.9" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M24 29.8 Q32 27.6 40 29.8 L41.2 41.4 L22.8 41.4 Z" fill="url(#za-skin)" />
+    <path d="M25.6 28.6 L40.8 34.2 L41.2 41.4 L22.8 41.4 L23.6 30.6 Q23.8 29.2 25.6 28.6 Z" fill="url(#za-tunic-back)" />
+    <path d="M25.6 28.6 L40.8 34.2" stroke="#2a0b40" stroke-width="0.9" stroke-linecap="round" />
+    <rect x="22.8" y="38.8" width="18.4" height="2.6" rx="1" fill="#24122f" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#za-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#za-f-forearm" /></g>
+  <g id="b-dagger"><use href="#za-dagger" /></g>
+  <g id="b-hand-l"><use href="#za-f-hand" /></g>
+  <g id="b-glow-l"><use href="#za-f-glow" /></g>
+  <g id="b-upperarm-r"><use href="#za-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#za-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#za-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-glow-r"><use href="#za-f-glow" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="b-head">
+    <path d="M23 21.6 Q21.6 12 32 11.2 Q42.4 12 41 21.6 Q42.6 29.4 40.2 35.8 Q36 38.8 32 38.6 Q28 38.8 23.8 35.8 Q21.4 29.4 23 21.6 Z" fill="url(#za-hair)" />
+    <path d="M27.6 13 Q26.6 20 27.8 30 M32 12 Q31.4 22 32 33 M36.4 13 Q37.4 20 36.2 30" fill="none" stroke="#6a707c" stroke-width="0.6" opacity="0.8" />
+    <path d="M27.2 31.6 Q32 32.8 36.8 31.6" fill="none" stroke="#141519" stroke-width="1.2" stroke-linecap="round" />
+    <use href="#za-ornament" transform="translate(24.4 14.2) scale(-1 1)" />
+  </g>
+</svg>

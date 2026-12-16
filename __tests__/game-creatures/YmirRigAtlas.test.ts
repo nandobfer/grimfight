@@ -63,10 +63,10 @@ describe("Ymir plays his rig atlas (GRI-64)", () => {
 
         const loaded: string[] = []
         visual!.preload({ load: { atlas: (_key: string, texture: string, json: string) => loaded.push(texture, json), json: () => undefined } } as unknown as Phaser.Scene)
-        const paths = rigAtlasPaths("ymir", "character", "lpc")
-        expect(loaded.map((path) => path.split("?")[0])).toEqual([paths.texture, paths.json])
+        const paths = rigAtlasPaths({ name: "ymir", kind: "character", legacy: "lpc" })
+        expect(loaded.map((path) => path.split("?")[0])).toEqual([paths.texturePath, paths.atlasPath])
         // Never the LPC sheet, which stays for the reversal.
-        expect(loaded.map((path) => path.split("?")[0])).not.toContain(paths.legacy)
+        expect(loaded.map((path) => path.split("?")[0])).not.toContain(paths.legacyPath)
     })
 
     it("repeated units share every animation definition, all built from the ymir texture", () => {

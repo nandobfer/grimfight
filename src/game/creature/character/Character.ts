@@ -11,6 +11,7 @@ import { OnDemandGlow } from "../../fx/OnDemandGlow"
 import type { GraphicsProfile } from "../../systems/Graphics/GraphicsQuality"
 import { graphicsProfileOf } from "../../systems/Graphics/SceneGraphics"
 import { Creature } from "../Creature"
+import type { LegacyAttackSheet } from "../visual/LegacyAttackSheets"
 import { applyCharacterLevelUp, type CreatureProfileOverrides } from "../CreatureProfile"
 import { characterSheetFrom, DEFAULT_DESTINY_ROLLS, type CharacterSheet } from "./CharacterSheet"
 import { DragEndPayload, isCancelEventType, isCancelledDragEvent } from "./DragEnd"
@@ -451,6 +452,68 @@ export class Character extends Creature {
 
     override calculateAttackRange() {
         return super.calculateAttackRange() * Math.max(1, this.scale * 0.75)
+    }
+
+    /**
+     * Separate attack sheet, larger than the 64x64 frame, that the legacy visual of this character
+     * plays instead of the LPC attack rows (`LegacyAttackSheets`, GRI-57/GRI-66). Classes migrated
+     * to a rig atlas with such a sheet (Arthas, Lalatina) return it; every other character has none.
+     */
+    protected get legacyAttackSheet(): LegacyAttackSheet | undefined {
+        return undefined
+    }
+
+    /**
+     * Set while the legacy visual plays the legacy attack sheet. With the rig atlas the character
+     * plays `attacking1` and `attacking2`, and the atlas sets their impact frames. Declared without
+     * an initializer: it is set inside the base constructor (`createAnimations`), before field
+     * initializers would run.
+     */
+    private declare usesLegacyAttackSheet?: boolean
+    /** Rig attack variant played last (atlas of a character with a legacy attack sheet). */
+    private declare lastRigAttackVariant?: "attacking1" | "attacking2"
+
+    /**
+     * A character with a legacy attack sheet picks its attack without the gameplay generator
+     * (`Phaser.Math.RND`): the legacy sheet needs no draw, so the atlas alternates its two variants
+     * per unit instead of drawing one. Switching visuals then never shifts loot or any other roll.
+     */
+    override getAttackingAnimation(): string {
+        const sheet = this.legacyAttackSheet
+        if (!sheet) return super.getAttackingAnimation()
+        if (this.usesLegacyAttackSheet === true) return sheet.action
+        this.lastRigAttackVariant = this.lastRigAttackVariant === "attacking1" ? "attacking2" : "attacking1"
+        return this.lastRigAttackVariant
+    }
+
+    /**
+     * Legacy visual only (`JsonAtlasCreatureVisualDefinition` never calls it): a character with a
+     * legacy attack sheet plays it with the sheet's impact frame, origin and body offset, and goes
+     * back to the creature origin and body for every other animation.
+     */
+    override extractAttackingAnimation() {
+        const sheet = this.legacyAttackSheet
+        if (!sheet) {
+            super.extractAttackingAnimation()
+            return
+        }
+
+        this.usesLegacyAttackSheet = true
+        this.attackAnimationImpactFrame = sheet.impactFrame
+        const attacking = this.extractAnimationsFromSpritesheet(sheet.action, sheet.startingFrame, sheet.usedFramesPerRow, sheet.totalFramesPerRow, sheet.textureKey)
+
+        const onAnimationStart = (animation: Phaser.Animations.Animation) => {
+            if (attacking.some((anim) => anim.key === animation.key)) {
+                this.setOrigin(sheet.origin.x, sheet.origin.y)
+                this.body.setOffset(sheet.bodyOffset.x, sheet.bodyOffset.y)
+            } else {
+                this.setOrigin(0.5, 0.75)
+                this.body.setOffset(0, 0)
+            }
+        }
+
+        this.on("animationstart", onAnimationStart)
+        this.once("destroy", () => this.off("animationstart", onAnimationStart))
     }
 
     override equipItem(item: Item, fromThiefsGloves = false): Item | undefined {

@@ -8,6 +8,7 @@ import {
     stepAnimationFrame,
     type SteppableAnimation,
     compareCell,
+    compareCounterLabel,
     compareLayout,
     frameCounterLabel,
     isImpactFrame,
@@ -58,19 +59,57 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
         atlasSeconds: atlasFrames.length / previewFrameRate(action, atlasFrames.length, getJsonAtlasClipFrameRate(atlas, `${action}_down`, 12)),
     }
 }
-import { atlasCreatureName, atlasLegacyVisual, collectPreviewManifest, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
-import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS } from "../../src/preview/previewCompare"
+import { assetPreviewManifest, atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
+import { LEGACY_ATTACK_SHEETS } from "../../src/game/creature/visual/LegacyAttackSheets"
+import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS, PREVIEW_MAX_CANVAS_SIZE, PREVIEW_ZOOM_LEVELS, previewViewportSize } from "../../src/preview/previewCompare"
+
+import { LPC_SPELLCASTER_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout"
+
+function assetPreviewManifestCreatures() {
+    const plugin = assetPreviewManifest()
+    return JSON.parse(plugin.load(plugin.resolveId("virtual:asset-preview-manifest")!)!.replace(/^export default /, "")).creatures
+}
 import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset } from "../../src/preview/previewSources"
 import type { PreviewAsset } from "../../src/preview/previewAssets"
 import { parsePreviewRoute } from "../../src/preview/previewRoute"
 import {
+    LPC_SHOOT_ATTACK_ROWS,
     LPC_SPRITESHEET_ANIMATIONS,
     LPC_SPRITESHEET_IMPACT_FRAMES,
+    LPC_SPRITESHEET_SHOOT_ANIMATION,
     LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
     lpcSpritesheetFrameRate,
 } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 
+it("compares both Demonic attacks to the real legacy shooting row in all directions", () => {
+    const directory = join(process.cwd(), "public/assets/spritesheets/monsters")
+    const groups = groupRigAtlasFiles(readdirSync(directory), (file: string) => JSON.parse(readFileSync(join(directory, file), "utf8")))
+    const demonic = groups.find((group: { name: string }) => group.name === "demonic")!
+    expect(demonic.legacy.attacks).toEqual(LPC_SHOOT_ATTACK_ROWS)
+    const row = LPC_SPRITESHEET_SHOOT_ANIMATION
+    for (const action of ["attacking1", "attacking2"]) {
+        for (let column = 0; column < 4; column++) {
+            const start = row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
+            expect(legacyAnimationFrames("lpc", action, column, undefined, demonic.legacy.attacks)).toMatchObject({
+                start,
+                end: start + row.usedFramesPerRow - 1,
+                frameCount: row.usedFramesPerRow,
+                impactFrame: row.impactFrame,
+            })
+        }
+    }
+    expect(legacyAnimationFrames("lpc", "casting", 0, undefined, demonic.legacy.attacks)).toBeUndefined()
+    const invalid = { ...demonic.legacy, attacks: { ...LPC_SHOOT_ATTACK_ROWS, attacking2: { ...row, impactFrame: row.usedFramesPerRow + 1 } } }
+    expect(atlasLegacyVisual({ meta: { legacy: invalid } })).not.toHaveProperty("attacks")
+})
+
 describe("preview comparison helpers", () => {
+    it("separates the Demonic name and the impact counter at real scale", () => {
+        const impact = frameCounterLabel(9, 13, 9)
+        expect(compareCounterLabel("demonic", impact, 1)).toBe("demonic\n9/13 impacto")
+        expect(compareCounterLabel("demonic", impact, 2)).toBe("demonic 9/13 impacto")
+    })
+
     it("steps frames forward and backward, wrapping around the animation", () => {
         expect(stepFrameIndex(0, 4, 1)).toBe(1)
         expect(stepFrameIndex(3, 4, 1)).toBe(0)
@@ -193,10 +232,92 @@ describe("preview comparison helpers", () => {
 })
 
 describe("preview manifest creature grouping", () => {
+    it.each(LEGACY_ATTACK_SHEETS.map((sheet) => [sheet.creature, sheet] as const))("serves %s by creature name with both legacy sheets and the atlas drawing margin", (creature, sheet) => {
+        const plugin = assetPreviewManifest()
+        const id = plugin.resolveId("virtual:asset-preview-manifest")!
+        const manifest = JSON.parse(plugin.load(id)!.replace(/^export default /, ""))
+        const asset = manifest.creatures.find(({ name }: { name: string }) => name === creature)
+        expect(asset.atlas.texture).toMatch(new RegExp(`/${creature}-rig\\.png\\?v=`))
+        expect(asset.atlas.drawMargin).toBe(64)
+        expect(asset.legacy.path).toMatch(new RegExp(`/${creature}\\.png\\?v=`))
+        expect(asset.legacy.attack.path).toMatch(new RegExp(`/${sheet.path.split("/").pop()!.replace(".", "\\.")}\\?v=`))
+        // Listed once, under the creature name (never as `<name>-rig`).
+        expect(manifest.creatures.filter(({ name }: { name: string }) => name === creature || name === `${creature}-rig`).map(({ name }: { name: string }) => name)).toEqual([creature])
+        expect(pilotsPreviewAsset(manifest.creatures)?.pilots?.map(({ name }) => name)).toContain(creature)
+
+        for (const action of ["attacking1", "attacking2"]) {
+            for (let column = 0; column < 4; column++) {
+                expect(legacyAnimationFrames("lpc", action, column, asset.legacy.attack)).toMatchObject({
+                    start: sheet.startingFrame + column * sheet.totalFramesPerRow,
+                    frameCount: sheet.usedFramesPerRow,
+                    impactFrame: sheet.impactFrame,
+                    attack: { frameSize: sheet.frameSize, origin: sheet.origin },
+                })
+            }
+        }
+        expect(legacyAnimationFrames("lpc", "casting", 0, asset.legacy.attack)).toBeUndefined()
+        const layout = compareLayout(2, 4, 5, 2, asset.atlas.drawMargin)
+        expect(compareCell(layout, 0, 0).atlas.x - compareCell(layout, 0, 0).current.x).toBeGreaterThan(192 * 2)
+    })
+
+    it("draws only the visible part of a grid wider than a WebGL viewport, in every zoom", () => {
+        const pilots = pilotsPreviewAsset(assetPreviewManifestCreatures())!
+        for (const zoom of PREVIEW_ZOOM_LEVELS) {
+            const layout = compareLayout(zoom, 4, 5, compareSources(pilots).length, 64)
+            for (const visible of [{ width: 1400, height: 900 }, { width: 9000, height: 9000 }]) {
+                const canvas = previewViewportSize(layout, visible)
+                expect(canvas.width).toBeLessThanOrEqual(Math.min(PREVIEW_MAX_CANVAS_SIZE, layout.width, visible.width))
+                expect(canvas.height).toBeLessThanOrEqual(Math.min(PREVIEW_MAX_CANVAS_SIZE, layout.height, visible.height))
+                expect(canvas.width).toBeGreaterThan(0)
+            }
+        }
+        expect(previewViewportSize({ width: 300, height: 200 }, { width: 1000, height: 1000 })).toEqual({ width: 300, height: 200 })
+        const source = readFileSync(join(process.cwd(), "src/preview/PreviewPhaserCanvas.tsx"), "utf8")
+        expect(source).toContain("previewViewportSize(layout")
+        expect(source).not.toMatch(/width: layout\.width,\s*height: layout\.height/)
+        // The scroll area is capped at the canvas limit, so the canvas covers it whole and the camera,
+        // which follows the scroll, reaches the far edge: grid - visible + canvas === grid.
+        expect(source).toContain("maxWidth: PREVIEW_MAX_CANVAS_SIZE")
+        // The canvas moves with the scroll so it stays over the visible area (the browser evidence
+        // measures the canvas rectangle on the page).
+        expect(source).toContain("viewport.style.transform = `translate(${scroll.x}px, ${scroll.y}px)`")
+        expect(source).toContain("maxHeight: `min(${PREVIEW_MAX_CANVAS_SIZE}px, 100vh)`")
+        const grid = compareLayout(4, 4, 5, 4, 64)
+        const visible = { width: PREVIEW_MAX_CANVAS_SIZE - 15, height: 2000 }
+        const canvas = previewViewportSize(grid, visible)
+        expect(grid.width - visible.width + canvas.width).toBe(grid.width)
+        expect(grid.height - visible.height + canvas.height).toBe(grid.height)
+    })
+
+    it("groups the committed Megumin atlas by creature and compares her spellcast attack", () => {
+        const directory = join(process.cwd(), "public/assets/spritesheets/characters")
+        const data = JSON.parse(readFileSync(join(directory, "megumin-rig.json"), "utf8"))
+        expect(groupCreatureFiles(["megumin.png", "megumin-rig.png", "megumin-rig.json"], (file: string) => (file === "megumin-rig.json" ? data : undefined))).toEqual([
+            {
+                name: "megumin",
+                atlas: { texture: "megumin-rig.png", json: "megumin-rig.json" },
+                legacy: { path: "spritesheets/characters/megumin.png", layout: "lpc", attacks: LPC_SPELLCASTER_ATTACK_ROWS },
+            },
+        ])
+        const legacy = atlasLegacyVisual(data)!
+        expect(legacy).toEqual({ path: "spritesheets/characters/megumin.png", layout: "lpc", attacks: LPC_SPELLCASTER_ATTACK_ROWS })
+        for (const action of ["attacking1", "attacking2"] as const) {
+            const row = LPC_SPELLCASTER_ATTACK_ROWS[action]
+            for (let column = 0; column < 4; column++) {
+                expect(legacyAnimationFrames(legacy.layout, action, column, undefined, legacy.attacks)).toMatchObject({
+                    start: row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
+                    frameCount: row.usedFramesPerRow,
+                    frameRate: lpcSpritesheetFrameRate(row.usedFramesPerRow),
+                    impactFrame: row.impactFrame,
+                })
+            }
+        }
+    })
+
     it("pairs an SVG with a rig atlas only when both PNG and JSON exist and the JSON is an atlas", () => {
         const groups = groupCreatureFiles(
             ["archer.json", "archer_original.png", "dranho.svg", "dranho.png", "dranho.json", "rogue.json", "nala.svg", "maximus.png", "lonely.png", "lonely.json"],
-            (jsonFile: string) => jsonFile !== "lonely.json"
+            (jsonFile: string) => jsonFile === "dranho.json" ? { frames: {}, animations: {} } : undefined
         )
 
         expect(groups).toEqual([
@@ -207,58 +328,40 @@ describe("preview manifest creature grouping", () => {
 
     it("finds the committed Dranho atlas next to its SVG", () => {
         const directory = join(process.cwd(), "public/assets/spritesheets/characters")
-        const isAtlas = (file: string) => {
+        const readAtlas = (file: string) => {
             const data = JSON.parse(readFileSync(join(directory, file), "utf8"))
-            return Boolean(data.frames && data.animations)
+            return data.frames && data.animations ? data : undefined
         }
-        const dranho = groupCreatureFiles(readdirSync(directory), isAtlas).find((group: { name: string }) => group.name === "dranho")
+        const dranho = groupCreatureFiles(readdirSync(directory), readAtlas).find((group: { name: string }) => group.name === "dranho")
 
-        expect(dranho).toEqual({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
+        expect(dranho).toMatchObject({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
     })
 
-    it("groups a character atlas that replaced an LPC sheet under the creature its meta names (GRI-64)", () => {
-        const creatures: Record<string, string> = { "ymir-rig.json": "ymir", "dranho.json": "dranho" }
-        const groups = groupCreatureFiles(
-            ["ymir.png", "ymir-rig.png", "ymir-rig.json", "dranho.svg", "dranho.png", "dranho.json", "maximus.png"],
-            () => true,
-            (jsonFile: string) => creatures[jsonFile]
-        )
+    it("serves the LPC sheet and the separately named Maximus, Dracula and Ymir atlases from the same preview entry", () => {
+        const plugin = assetPreviewManifest()
+        const module = plugin.load(plugin.resolveId("virtual:asset-preview-manifest"))!
+        const { creatures } = JSON.parse(module.replace("export default ", "")) as { creatures: PreviewAsset[] }
+        const byName = new Map(creatures.map((creature) => [creature.name, creature]))
+        const asset = (file: string) => expect.stringContaining(`/assets/spritesheets/characters/${file}?v=`)
 
-        // One "ymir" entry (no "ymir-rig"), the lone LPC sheets stay out, the SVG pilots are unchanged.
-        expect(groups).toEqual([
-            { name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } },
-            { name: "ymir", atlas: { texture: "ymir-rig.png", json: "ymir-rig.json" } },
-        ])
-        expect(atlasCreatureName({ meta: { creature: "ymir" } })).toBe("ymir")
-        expect(atlasCreatureName({ meta: {} })).toBeUndefined()
-        expect(atlasCreatureName(undefined)).toBeUndefined()
-    })
-
-    it("finds the committed Ymir atlas in the character folder, with its LPC sheet as the legacy visual", () => {
-        const directory = join(process.cwd(), "public/assets/spritesheets/characters")
-        const read = (file: string) => {
-            try {
-                return JSON.parse(readFileSync(join(directory, file), "utf8"))
-            } catch {
-                return undefined
-            }
+        for (const name of ["maximus", "dracula", "ymir"]) {
+            expect(byName.has(`${name}-rig`), name).toBe(false)
+            expect(byName.get(name), name).toMatchObject({
+                label: `${name} (LPC + atlas)`,
+                atlas: { texture: asset(`${name}-rig.png`), json: asset(`${name}-rig.json`) },
+                legacy: { path: asset(`${name}.png`), layout: "lpc" },
+            })
         }
-        const groups = groupCreatureFiles(
-            readdirSync(directory),
-            (file: string) => Boolean(read(file)?.frames && read(file)?.animations),
-            (file: string) => atlasCreatureName(read(file))
-        )
-        const ymir = groups.find((group: { name: string }) => group.name === "ymir")
-
-        expect(ymir).toEqual({ name: "ymir", atlas: { texture: "ymir-rig.png", json: "ymir-rig.json" } })
-        expect(groups.map((group: { name: string }) => group.name)).not.toContain("ymir-rig")
-        expect(atlasLegacyVisual(read("ymir-rig.json"))).toEqual({ path: "spritesheets/characters/ymir.png", layout: "lpc" })
-        expect(groups.find((group: { name: string }) => group.name === "dranho")).toEqual({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
+        for (const name of ["dranho", "iago"]) {
+            expect(byName.get(name)).toMatchObject({
+                atlas: { texture: asset(`${name}.png`), json: asset(`${name}.json`) },
+                legacy: { path: asset(`${name}.svg`), layout: "svg" },
+            })
+        }
     })
 
     it("the manifest the plugin serves compares Ymir as one entry (rig atlas + LPC sheet), also in the pilots view", () => {
-        const manifest = collectPreviewManifest()
-        const creatures: PreviewAsset[] = manifest.creatures.map((asset: Omit<PreviewAsset, "type">) => ({ ...asset, type: "creature" as const }))
+        const creatures: PreviewAsset[] = assetPreviewManifestCreatures().map((asset: Omit<PreviewAsset, "type">) => ({ ...asset, type: "creature" as const }))
         const named = (name: string) => creatures.filter((asset) => asset.name === name)
         const path = (url: string) => url.split("?")[0]
 
