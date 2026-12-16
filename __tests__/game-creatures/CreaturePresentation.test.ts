@@ -209,6 +209,34 @@ describe("animations follow the creature state", () => {
         expect(["animationupdate", "animationcomplete", "animationstop"].map((event) => skeleton.listenerCount(event))).toEqual(baseline)
     })
 
+    it("an attack interrupted before its impact frame deals no damage, frees the unit and leaves no listener", () => {
+        const arena = createCombatArena()
+        const { archer, skeleton } = fighters(arena)
+        archer.attackLocked = true
+        skeleton.teleportTo(10, 0)
+        const events = ["animationupdate", "animationcomplete", "animationstop"]
+        const baseline = events.map((event) => skeleton.listenerCount(event))
+
+        arena.frame()
+        arena.frame()
+        expect(skeleton.attacking).toBe(true)
+        const key = arena.lastPlay(skeleton) as string
+        expect(key).toMatch(/-attacking[12]-/)
+        const impactFrame = skeleton.getAttackAnimationImpactFrame(key.split("-")[1])
+        expect(impactFrame).toBeGreaterThan(1)
+        const takeDamage = vi.spyOn(archer, "takeDamage")
+
+        // Phaser stops the play when another animation (idle after a target switch) replaces it
+        skeleton.emit("animationupdate", { key }, { index: 1 })
+        skeleton.emit("animationstop", { key })
+
+        expect(skeleton.attacking).toBe(false)
+        expect(takeDamage).not.toHaveBeenCalled()
+        expect(events.map((event) => skeleton.listenerCount(event))).toEqual(baseline)
+        for (let index = 1; index <= 20; index++) skeleton.emit("animationupdate", { key }, { index })
+        expect(takeDamage).not.toHaveBeenCalled()
+    })
+
     it("a missing animation still runs the impact and the cleanup right away", () => {
         const arena = createCombatArena()
         const { skeleton } = fighters(arena)
@@ -286,6 +314,34 @@ describe("destroying a creature disposes its helpers", () => {
         summon.destroy()
 
         expectDisposed(spies, bars, summon, removeFrom)
+    })
+
+    it("dying then being destroyed while the bars fade stops every fade (summon and character)", () => {
+        const arena = createCombatArena()
+        const enemy = arena.addEnemy(new Skeleton(arena.scene), 2000, 2000)
+        enemy.attackLocked = true
+        const master = arena.addPlayer(new Archer(arena.scene, "fading-master"), 0, 0)
+        const summon = arena.record(Summon.summon("skeleton", master))
+        const fadesSince = (start: number) =>
+            arena.tweens.slice(start).filter((tween) => typeof (tween.config.targets as { a?: unknown })?.a === "number")
+
+        let start = arena.tweens.length
+        summon.takeDamage(summon.maxHealth * 10, enemy, "true")
+        const summonFades = fadesSince(start)
+        expect(summonFades).toHaveLength(2)
+        expect(summonFades.every((tween) => !tween.stopped)).toBe(true)
+
+        arena.playerTeam.minions.clear(true, true)
+        expect(summonFades.every((tween) => tween.stopped)).toBe(true)
+
+        start = arena.tweens.length
+        master.takeDamage(master.maxHealth * 10, enemy, "true")
+        // health bar, resource bar and level badge
+        const masterFades = fadesSince(start)
+        expect(masterFades).toHaveLength(3)
+
+        master.destroy()
+        expect(masterFades.every((tween) => tween.stopped)).toBe(true)
     })
 
     it("character removed through its group: the bars are released once", () => {
