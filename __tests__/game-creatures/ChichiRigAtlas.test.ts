@@ -33,6 +33,9 @@ import { LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSp
 import { migratedCreatureVisual, RIG_ATLAS_INITIAL_FRAME } from "../../src/game/creature/visual/migratedCreatureVisual"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCombatArena } from "../support/combatArena"
+import { WindRazor } from "../../src/game/objects/Projectile/WindRazor"
+import { RenewingMistChannel } from "../../src/game/fx/RenewingMistChannel"
+import type { Creature } from "../../src/game/creature/Creature"
 import { createCreatureScene } from "../support/creatureWorld"
 import type { FakeAnimationManager } from "../support/fakeAnimationManager"
 
@@ -140,6 +143,60 @@ describe("Chichi plays her rig atlas (GRI-65)", () => {
 
         expect(anims.createCalls).toBe(created)
         expect(definitions(anims)).toEqual(shared)
+    })
+})
+
+describe("the Ki Clone FX start from the clone (GRI-65)", () => {
+    it("middle: the Ki Orb is created where the clone stands at Chichi's impact and launched from there afterwards", () => {
+        const { arena, chichi } = chichiInCombat("middle")
+        const fired: { owner: Creature; at: { x: number; y: number }; time: number }[] = []
+        let now = 0
+        const fire = WindRazor.prototype.fire
+        vi.spyOn(WindRazor.prototype, "fire").mockImplementation(function (this: WindRazor, ...args: Parameters<WindRazor["fire"]>) {
+            fired.push({ owner: this.owner, at: { x: this.x, y: this.y }, time: now })
+            return fire.apply(this, args)
+        })
+
+        chichi.castAbility()
+        const clone = chichi.clone!
+        clone.target = chichi.target
+        const atImpact = { x: clone.x, y: clone.y }
+        chichi.landAttack()
+        expect(fired).toEqual([])
+
+        for (let index = 0; index < 120 && fired.length === 0; index++) {
+            now += 16
+            arena.frame(16)
+        }
+
+        expect(fired).toHaveLength(1)
+        expect(fired[0].owner).toBe(clone)
+        expect(fired[0].at).toEqual(atImpact)
+        // Launched after the impact, within the clone's lifetime.
+        expect(fired[0].time).toBeGreaterThan(0)
+        expect(clone.active).toBe(true)
+    })
+
+    it("back: the clone channels Renewing Mist from itself on the wounded ally as soon as it updates", () => {
+        const { arena, chichi } = chichiInCombat("back")
+        const ally = arena.addPlayer(CharacterRegistry.create("iago", arena.scene, "iago-ally"), -100, 0)
+        const casters: unknown[] = []
+        const update = RenewingMistChannel.prototype.updateBeamPosition
+        vi.spyOn(RenewingMistChannel.prototype, "updateBeamPosition").mockImplementation(function (this: RenewingMistChannel) {
+            casters.push((this as unknown as { caster: Creature }).caster)
+            return update.apply(this)
+        })
+
+        chichi.castAbility()
+        const clone = chichi.clone!
+        ally.health = ally.maxHealth / 2
+        clone.target = ally
+        arena.frame(16)
+
+        expect(clone.soothingMist).toBeInstanceOf(RenewingMistChannel)
+        expect(clone.soothingMist!.target).toBe(ally)
+        expect(casters.length).toBeGreaterThan(0)
+        expect(new Set(casters)).toEqual(new Set([clone]))
     })
 })
 

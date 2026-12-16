@@ -8,10 +8,11 @@ import { getJsonAtlasImpactFrames, parseJsonAtlasAnimationName, type JsonAtlasDa
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_FRAME_SIZE, impactFraction } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { packingProblems } from "../../scripts/fire-atlas/pack"
-import { CREATURE_RIGS, type CreatureRigEntry } from "../../scripts/creature-rig/creatures"
+import { CREATURE_RIGS, exportedRigMigration, type CreatureRigEntry } from "../../scripts/creature-rig/creatures"
+import { rigCatalogProblems } from "../support/rigCatalog"
 import { legacyPage } from "../../scripts/creature-rig/reference"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
-import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 
 // GRI-35/GRI-36: every rigged creature (Dranho, Iago, Zombie) against its committed PNG + JSON
 // and the timing of the legacy visual it replaced (SVG or LPC).
@@ -63,27 +64,25 @@ it("exports the three pilots of the rig pipeline: a light caster, a melee fighte
     expect(new Set(CREATURE_RIGS.map((entry) => entry.legacy.layout))).toEqual(new Set(["svg", "lpc"]))
 })
 
-it("plays every exported atlas in the game through the migration list, with the same kind and legacy layout", () => {
-    for (const entry of CREATURE_RIGS) {
-        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === entry.name), entry.name).toEqual({ name: entry.name, kind: entry.kind, legacy: entry.legacy.layout })
-    }
-    expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name).sort()).toEqual(CREATURE_RIGS.map((entry) => entry.name).sort())
+it("plays every migrated creature from an exported atlas of the same kind and legacy layout, written where the game loads it", () => {
+    expect(RIG_ATLAS_MIGRATIONS.length).toBeGreaterThan(0)
+    expect(rigCatalogProblems(CREATURE_RIGS, RIG_ATLAS_MIGRATIONS)).toEqual([])
 })
 
-function migrationOf(entry: CreatureRigEntry): RigAtlasMigration {
-    return RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === entry.name)!
-}
-
-it("writes every atlas where the game loads it, never over the legacy visual kept for the reversal", () => {
+it("keeps an atlas valid after its creature is reverted for good (entry removed from the migration list)", () => {
     for (const entry of CREATURE_RIGS) {
-        const paths = rigAtlasPaths(migrationOf(entry))
-        expect({ texture: entry.texturePath, atlas: entry.atlasPath, legacy: entry.legacy.path }, entry.name).toEqual({
-            texture: paths.texturePath,
-            atlas: paths.atlasPath,
-            legacy: paths.legacyPath,
-        })
-        expect([entry.texturePath, entry.atlasPath], entry.name).not.toContain(entry.legacy.path)
+        const reverted = RIG_ATLAS_MIGRATIONS.filter((migration) => migration.name !== entry.name)
+        expect(rigCatalogProblems(CREATURE_RIGS, reverted), entry.name).toEqual([])
     }
+    // A migration without its exported atlas, or with another layout, is still caught.
+    expect(rigCatalogProblems(CREATURE_RIGS, [...RIG_ATLAS_MIGRATIONS, { name: "ghost", kind: "monster", legacy: "lpc" }])).toHaveLength(1)
+    expect(rigCatalogProblems(CREATURE_RIGS, [{ name: "chichi", kind: "character", legacy: "svg" }])).toHaveLength(1)
+})
+
+it("catches an atlas written over the legacy visual it replaced", () => {
+    const chichi = CREATURE_RIGS.find((entry) => entry.name === "chichi")!
+    const overwriting = { ...chichi, texturePath: chichi.legacy.path }
+    expect(rigCatalogProblems([overwriting], []).length).toBeGreaterThan(0)
 })
 
 it("keeps a character that replaced an LPC sheet apart from it: `<name>-rig` next to the legacy `<name>.png`", () => {
@@ -237,7 +236,7 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
             setVisualFeetRow: (row: number | undefined) => (feetRow = row),
         } as unknown as Creature
-        const visual = JsonAtlasCreatureVisualDefinition.migrated(migrationOf(entry), entry.initialFrame)
+        const visual = JsonAtlasCreatureVisualDefinition.migrated(exportedRigMigration(entry), entry.initialFrame)
 
         const loadedJson: string[] = []
         visual.preload({

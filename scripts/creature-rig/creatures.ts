@@ -6,7 +6,7 @@ import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
 import { CHICHI_POSES, CHICHI_RIG, CHICHI_SKIN } from "../../assets-src/creatures/chichi/chichi.skin.ts"
-import { rigAtlasPaths, rigPortraitPath, type RigAtlasKind } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
+import { rigAtlasPaths, rigPortraitPath, type RigAtlasKind, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
 import { TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
@@ -59,6 +59,15 @@ function migrationPaths(name: string, kind: RigAtlasKind, legacy: LegacyLayout):
         legacy: { path: paths.legacyPath, layout: legacy },
         timing: TIMING_REFERENCES[legacy],
     }
+}
+
+/**
+ * The migration an exported atlas was written for (name, kind and replaced layout), read from the
+ * entry itself. An atlas stays exported (and in the preview) when its creature is removed from
+ * `RIG_ATLAS_MIGRATIONS` to revert it in the game, so its paths never depend on that list.
+ */
+export function exportedRigMigration(entry: Pick<CreatureRigEntry, "name" | "kind" | "legacy">): RigAtlasMigration {
+    return { name: entry.name, kind: entry.kind, legacy: entry.legacy.layout }
 }
 
 /** Character replacing an SVG sheet: `characters/<name>.{png,json}` next to `<name>.svg`. */

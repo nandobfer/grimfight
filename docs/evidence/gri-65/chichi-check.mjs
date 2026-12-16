@@ -439,91 +439,6 @@ async function battleChecks() {
         if (Math.abs(attack.durationMs - attack.expectedMs) > 2 * (1000 / 60)) problems.push(`attack ${attack.creature} ${attack.variant}: lasted ${attack.durationMs} ms, expected ${attack.expectedMs}`)
     }
 
-    // Ki Clone from every placement: another Chichi, translucent, on the same texture and animations;
-    // its FX (leaves, Ki Orb, Renewing Mist) start from the clone.
-    log("battle", "ki clone")
-    const kiClone = await page.evaluate(async () => {
-        const game = window.__gri65Game
-        const scene = game.scene.getScene("Game")
-        const resources = () => ({
-            textures: game.textures.getTextureKeys().filter((key) => key === "chichi" || key.startsWith("chichi-")).length,
-            animations: game.anims.anims.keys().filter((key) => key.startsWith("chichi-")).length,
-        })
-        const player = (name) => scene.playerTeam.getChildren().find((creature) => creature.name === name)
-        const enemy = (name) => scene.enemyTeam.getChildren().find((creature) => creature.name === name)
-        const near = (object, creature) => Math.round(Math.hypot(object.x - creature.x, object.y - creature.y) * 10) / 10
-        const newObjects = (before) => scene.children.list.filter((object) => !before.has(object))
-        const before = resources()
-        const chichi = player("chichi")
-        const cases = []
-        game.loop.sleep()
-        let time = performance.now()
-        const step = () => {
-            time += 1000 / 60
-            game.headlessStep(time, 1000 / 60)
-        }
-        try {
-            for (const placement of ["front", "middle", "back"]) {
-                chichi.destroyClone()
-                chichi.getPlacement = () => placement
-                chichi.target = enemy("zombie") ?? enemy("skeleton")
-                chichi.attacking = false
-                const objects = new Set(scene.children.list)
-                chichi.castAbility()
-                const clone = chichi.clone
-                const leaves = newObjects(objects).filter((object) => object.constructor?.name === "LeavesFx")
-                const row = {
-                    placement,
-                    clone: {
-                        name: clone.name,
-                        texture: clone.texture.key,
-                        frame: clone.frame.name,
-                        alpha: clone.alpha,
-                        size: `${clone.width}x${clone.height}`,
-                        origin: `${clone.originX},${clone.originY}`,
-                        body: `${clone.body.width}x${clone.body.height}@${clone.body.offset.x},${clone.body.offset.y}`,
-                        inMinions: chichi.team.minions.contains(clone),
-                    },
-                    leavesFromClone: leaves.map((object) => near(object, clone)),
-                }
-                if (placement === "middle") {
-                    const objectsBeforeOrb = new Set(scene.children.list)
-                    chichi.landAttack()
-                    const razors = newObjects(objectsBeforeOrb).filter((object) => object.constructor?.name === "WindRazor")
-                    row.kiOrbFromClone = razors.map((object) => near(object, clone))
-                }
-                if (placement === "back") {
-                    const ally = player("iago")
-                    ally.health = ally.maxHealth * 0.5
-                    clone.target = ally
-                    clone.withTargetUpdate()
-                    row.renewingMist = clone.soothingMist ? { from: near({ x: clone.soothingMist.caster?.x ?? clone.x, y: clone.soothingMist.caster?.y ?? clone.y }, clone), target: clone.soothingMist.target?.name } : null
-                }
-                for (let index = 0; index < 30; index++) step()
-                row.clone.alphaAfterHalfSecond = clone.active ? clone.alpha : null
-                row.clone.texturesPlayed = clone.active ? clone.texture.key : null
-                row.clone.animation = clone.active ? clone.anims.currentAnim?.key : null
-                cases.push(row)
-            }
-            chichi.destroyClone()
-        } finally {
-            game.loop.wake()
-        }
-        return { before, after: resources(), cases }
-    })
-    if (JSON.stringify(kiClone.before) !== JSON.stringify(kiClone.after)) problems.push(`ki clone: changed resources ${JSON.stringify(kiClone.before)} -> ${JSON.stringify(kiClone.after)}`)
-    for (const row of kiClone.cases) {
-        const clone = row.clone
-        if (clone.name !== "chichi" || clone.texture !== "chichi" || clone.frame !== "idle_down_0") problems.push(`ki clone ${row.placement}: ${clone.name} on ${clone.texture}/${clone.frame}`)
-        if (!(clone.alpha > 0 && clone.alpha < 1)) problems.push(`ki clone ${row.placement}: not translucent (alpha ${clone.alpha})`)
-        if (clone.alphaAfterHalfSecond !== null && !(clone.alphaAfterHalfSecond > 0 && clone.alphaAfterHalfSecond < 1)) problems.push(`ki clone ${row.placement}: alpha ${clone.alphaAfterHalfSecond} after half a second`)
-        if (clone.size !== "64x64" || clone.origin !== "0.5,0.75" || clone.body !== EXPECTED_BODY) problems.push(`ki clone ${row.placement}: geometry ${clone.size} ${clone.origin} ${clone.body}`)
-        if (!clone.inMinions) problems.push(`ki clone ${row.placement}: not on the minion group`)
-        if (row.leavesFromClone.length !== 1 || row.leavesFromClone[0] > 1) problems.push(`ki clone ${row.placement}: leaves ${JSON.stringify(row.leavesFromClone)} px from the clone`)
-        if (row.placement === "middle" && (row.kiOrbFromClone?.length !== 1 || row.kiOrbFromClone[0] > 1)) problems.push(`ki clone middle: Ki Orb ${JSON.stringify(row.kiOrbFromClone)} px from the clone`)
-        if (row.placement === "back" && !row.renewingMist) problems.push("ki clone back: no Renewing Mist channel")
-    }
-
     // The fight itself, stepped deterministically.
     log("battle", "fight")
     await startFight(page)
@@ -542,6 +457,198 @@ async function battleChecks() {
     const stillFighting = await page.evaluate(() => window.__gri65Game.scene.getScene("Game").state === "fighting")
     if (captureState.state !== "fighting" || !stillFighting) problems.push(`battle capture: taken in state ${captureState.state}, not while fighting`)
     if (!captureState.chichi || !captureState.kiClone || !(captureState.armored_skeleton || captureState.arthas)) problems.push(`battle capture: atlas and legacy units not both on the field ${JSON.stringify(captureState)}`)
+    // Ki Clone through the normal combat flow, from every placement: Chichi fills her mana and the
+    // game casts; the clone is another Chichi, translucent, on the same texture and animations. The
+    // FX are recorded where and when they first appear: the leaves on the cast, the Ki Orb when it is
+    // launched after Chichi's next impact (middle) and the first drawn Renewing Mist (back).
+    log("battle", "ki clone")
+    const kiClone = await page.evaluate(async () => {
+        const { WindRazor } = await import("/src/game/objects/Projectile/WindRazor.ts")
+        const { RenewingMistChannel } = await import("/src/game/fx/RenewingMistChannel.ts")
+        const { LeavesFx } = await import("/src/game/fx/LeavesFx.ts")
+        const game = window.__gri65Game
+        const scene = game.scene.getScene("Game")
+        const resources = () => ({
+            textures: game.textures.getTextureKeys().filter((key) => key === "chichi" || key.startsWith("chichi-")).length,
+            animations: game.anims.anims.keys().filter((key) => key.startsWith("chichi-")).length,
+        })
+        const player = (name) => scene.playerTeam.getChildren().find((creature) => creature.name === name && creature.active)
+        const distance = (a, b) => Math.round(Math.hypot(a.x - b.x, a.y - b.y) * 10) / 10
+        const STEP_MS = 1000 / 60
+        let steps = 0
+        const events = []
+        const record = (event) => events.push({ step: steps, ...event })
+
+        // Instrumentation on the game's own classes (same module instances as the running game).
+        const originals = {
+            fire: WindRazor.prototype.fire,
+            mistUpdate: RenewingMistChannel.prototype.updateBeamPosition,
+        }
+        WindRazor.prototype.fire = function (...args) {
+            const owner = this.owner
+            record({ kind: "orb-fire", at: { x: this.x, y: this.y }, ownerName: owner?.name, ownerIsClone: Boolean(owner?.master), ownerAt: owner ? { x: owner.x, y: owner.y } : null })
+            return originals.fire.apply(this, args)
+        }
+        RenewingMistChannel.prototype.updateBeamPosition = function (...args) {
+            let first = null
+            const fillCircle = this.fillCircle
+            this.fillCircle = (x, y, radius) => {
+                first ??= { x, y }
+                return fillCircle.call(this, x, y, radius)
+            }
+            const result = originals.mistUpdate.apply(this, args)
+            delete this.fillCircle
+            const caster = this.caster
+            if (first && caster) record({ kind: "mist-draw", start: first, casterIsClone: Boolean(caster.master), casterAt: { x: caster.x, y: caster.y }, target: this.target?.name })
+            return result
+        }
+
+        const before = resources()
+        const chichi = player("chichi")
+        const roster = [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()]
+        // Nobody dies during these checks, so the same units stay on the field. The enemies do not
+        // cast either: headless steps do not advance tweens, so a Slam would never finish its scale
+        // tween here and would leave the skeletons grown for the fight measured afterwards.
+        for (const creature of roster) creature.takeDamage = () => 0
+        const enemyManaLocks = scene.enemyTeam.getChildren().map((creature) => [creature, creature.manaLocked])
+        for (const [creature] of enemyManaLocks) creature.manaLocked = true
+        const cases = []
+        game.loop.sleep()
+        let time = performance.now()
+        const step = () => {
+            time += STEP_MS
+            steps += 1
+            game.headlessStep(time, STEP_MS)
+        }
+        try {
+            for (const placement of ["front", "middle", "back"]) {
+                // The previous clone leaves on its own timer, as in a real fight.
+                for (let guard = 0; guard < 600 && (chichi.clone || chichi.casting); guard++) step()
+                chichi.getPlacement = () => placement
+                if (placement === "back") {
+                    const ally = player("iago") ?? player("dranho")
+                    ally.health = Math.round(ally.maxHealth * 0.5)
+                }
+                const firstEvent = events.length
+                const objects = new Set(scene.children.list)
+                let impactStep = null
+                let impactCloneAt = null
+                const castAbility = chichi.castAbility
+                chichi.castAbility = function (...args) {
+                    const result = castAbility.apply(this, args)
+                    record({ kind: "cast" })
+                    // The next attack Chichi lands goes through the placement behaviour the cast installed.
+                    const landAttack = this.landAttack
+                    this.landAttack = function (...landArgs) {
+                        if (impactStep === null) {
+                            impactStep = steps
+                            impactCloneAt = this.clone ? { x: this.clone.x, y: this.clone.y } : null
+                        }
+                        return landAttack.apply(this, landArgs)
+                    }
+                    return result
+                }
+                chichi.gainMana(chichi.maxMana)
+                delete chichi.castAbility
+                const clone = chichi.clone
+                const castStep = steps
+                if (!clone) {
+                    cases.push({ placement, cast: false })
+                    continue
+                }
+                const leaves = scene.children.list.filter((object) => !objects.has(object) && object instanceof LeavesFx)
+                const row = {
+                    placement,
+                    cast: true,
+                    clone: {
+                        name: clone.name,
+                        texture: clone.texture.key,
+                        frame: clone.frame.name,
+                        alpha: clone.alpha,
+                        size: `${clone.width}x${clone.height}`,
+                        origin: `${clone.originX},${clone.originY}`,
+                        body: `${clone.body.width}x${clone.body.height}@${clone.body.offset.x},${clone.body.offset.y}`,
+                        inMinions: chichi.team.minions.contains(clone),
+                    },
+                    leavesOnCast: leaves.map((object) => distance(object, clone)),
+                }
+                const alphas = new Set()
+                const animations = new Set()
+                for (let index = 0; index < 120 && clone.active; index++) {
+                    step()
+                    if (!clone.active) break
+                    alphas.add(clone.alpha)
+                    animations.add(clone.anims.currentAnim?.key)
+                }
+                row.clone.alphasWhileAlive = [...alphas]
+                row.clone.animationsPlayed = [...animations].filter(Boolean)
+                const own = events.slice(firstEvent)
+                row.impact = impactStep === null ? null : { msAfterCast: Math.round((impactStep - castStep) * STEP_MS), cloneAt: impactCloneAt }
+                if (placement === "middle") {
+                    const fire = own.find((event) => event.kind === "orb-fire")
+                    row.kiOrb = fire
+                        ? {
+                              msAfterImpact: impactStep === null ? null : Math.round((fire.step - impactStep) * STEP_MS),
+                              ownerIsClone: fire.ownerIsClone,
+                              fromCloneAtImpactPx: impactCloneAt ? distance(fire.at, impactCloneAt) : null,
+                          }
+                        : null
+                }
+                if (placement === "back") {
+                    const draws = own.filter((event) => event.kind === "mist-draw" && event.casterIsClone)
+                    row.renewingMist = draws.length
+                        ? {
+                              msAfterCast: Math.round((draws[0].step - castStep) * STEP_MS),
+                              target: draws[0].target,
+                              draws: draws.length,
+                              // Drawn from the clone (18 px above its feet origin) on every update.
+                              maxStartOffsetPx: Math.max(...draws.map((draw) => distance(draw.start, { x: draw.casterAt.x, y: draw.casterAt.y - 18 }))),
+                          }
+                        : null
+                }
+                cases.push(row)
+            }
+            for (let guard = 0; guard < 600 && chichi.clone; guard++) step()
+        } finally {
+            game.loop.wake()
+            WindRazor.prototype.fire = originals.fire
+            RenewingMistChannel.prototype.updateBeamPosition = originals.mistUpdate
+            for (const creature of roster) delete creature.takeDamage
+            for (const [creature, locked] of enemyManaLocks) creature.manaLocked = locked
+        }
+        return { before, after: resources(), cases }
+    })
+    if (JSON.stringify(kiClone.before) !== JSON.stringify(kiClone.after)) problems.push(`ki clone: changed resources ${JSON.stringify(kiClone.before)} -> ${JSON.stringify(kiClone.after)}`)
+    for (const row of kiClone.cases) {
+        if (!row.cast) {
+            problems.push(`ki clone ${row.placement}: the game did not cast when the mana filled`)
+            continue
+        }
+        const clone = row.clone
+        if (clone.name !== "chichi" || clone.texture !== "chichi" || clone.frame !== "idle_down_0") problems.push(`ki clone ${row.placement}: ${clone.name} on ${clone.texture}/${clone.frame}`)
+        if (!(clone.alpha > 0 && clone.alpha < 1) || clone.alphasWhileAlive.some((alpha) => !(alpha > 0 && alpha < 1))) problems.push(`ki clone ${row.placement}: not translucent (${clone.alpha}, then ${clone.alphasWhileAlive})`)
+        if (clone.size !== "64x64" || clone.origin !== "0.5,0.75" || clone.body !== EXPECTED_BODY) problems.push(`ki clone ${row.placement}: geometry ${clone.size} ${clone.origin} ${clone.body}`)
+        if (!clone.inMinions) problems.push(`ki clone ${row.placement}: not on the minion group`)
+        if (clone.animationsPlayed.some((key) => !key.startsWith("chichi-"))) problems.push(`ki clone ${row.placement}: played ${clone.animationsPlayed}`)
+        if (row.leavesOnCast.length !== 1 || row.leavesOnCast[0] > 1) problems.push(`ki clone ${row.placement}: leaves ${JSON.stringify(row.leavesOnCast)} px from the clone`)
+        if (row.placement === "middle") {
+            const orb = row.kiOrb
+            if (!row.impact || !orb) problems.push(`ki clone middle: impact ${JSON.stringify(row.impact)}, Ki Orb ${JSON.stringify(orb)}`)
+            else {
+                if (!orb.ownerIsClone || orb.fromCloneAtImpactPx > 1) problems.push(`ki clone middle: Ki Orb launched ${orb.fromCloneAtImpactPx} px from where the clone stood at the impact (owner is clone: ${orb.ownerIsClone})`)
+                if (!(orb.msAfterImpact > 0 && orb.msAfterImpact <= 1000)) problems.push(`ki clone middle: Ki Orb launched ${orb.msAfterImpact} ms after the impact`)
+            }
+        }
+        if (row.placement === "back") {
+            const mist = row.renewingMist
+            if (!mist) problems.push("ki clone back: no Renewing Mist drawn from the clone")
+            else {
+                if (mist.maxStartOffsetPx > 0.5) problems.push(`ki clone back: Renewing Mist drawn ${mist.maxStartOffsetPx} px away from the clone`)
+                if (mist.msAfterCast > 100) problems.push(`ki clone back: Renewing Mist first drawn ${mist.msAfterCast} ms after the cast`)
+            }
+        }
+    }
+
     const combat = await page.evaluate(() => {
         const game = window.__gri65Game
         const scene = game.scene.getScene("Game")
@@ -566,7 +673,8 @@ async function battleChecks() {
                     if (!creature.active) continue
                     const key = creature.anims.currentAnim?.key
                     if (key) played[key] = (played[key] ?? 0) + 1
-                    if (!creature.__gri65Boss) (bodies[creature.name] ??= new Set()).add(`${creature.body.width}x${creature.body.height}@${creature.body.offset.x},${creature.body.offset.y}`)
+                    // Base scale only: a creature growing during a scale tween (the skeleton's Slam) grows its body with it.
+                    if (!creature.__gri65Boss && creature.scaleY === creature.baseScale) (bodies[creature.name] ??= new Set()).add(`${creature.body.width}x${creature.body.height}@${creature.body.offset.x},${creature.body.offset.y}`)
                     if (steps % 30 === 0) {
                         // Every creature, pilot or legacy, is drawn at the depth of its grid row.
                         // `Creature.updateDepth` keeps the last depth on row 0 or off the grid: those

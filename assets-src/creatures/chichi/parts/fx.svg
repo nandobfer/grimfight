@@ -38,10 +38,11 @@
   <g id="s-ki-orb"><use href="#ch-ki-orb" transform="translate(20 35)" /></g>
 
   <g id="f-ki-palm"><use href="#ch-ki-palm" transform="translate(32 45)" /></g>
-  <g id="b-ki-palm"><use href="#ch-ki-palm" transform="translate(32 17)" /></g>
+  <!-- Facing away, the strike lands beyond her head: the burst rises over the hair so the contact reads behind her. -->
+  <g id="b-ki-palm"><use href="#ch-ki-palm" transform="translate(32 8.5) scale(1.05)" /></g>
   <g id="s-ki-palm"><use href="#ch-ki-palm" transform="translate(20 35)" /></g>
 
   <g id="f-ki-fist"><use href="#ch-ki-fist" transform="translate(32 45) rotate(90)" /></g>
-  <g id="b-ki-fist"><use href="#ch-ki-fist" transform="translate(32 17) rotate(-90)" /></g>
+  <g id="b-ki-fist"><use href="#ch-ki-fist" transform="translate(32 9.5) rotate(-90) scale(1.05)" /></g>
   <g id="s-ki-fist"><use href="#ch-ki-fist" transform="translate(20 35) rotate(180)" /></g>
 </svg>

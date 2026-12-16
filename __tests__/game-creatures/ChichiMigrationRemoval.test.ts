@@ -47,6 +47,8 @@ import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visua
 import { LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCreatureScene } from "../support/creatureWorld"
+import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
+import { rigCatalogProblems } from "../support/rigCatalog"
 
 void Game
 
@@ -63,6 +65,11 @@ describe("removing Chichi from the migration list (GRI-65)", () => {
         CharacterRegistry.create("chichi", scene, "chichi-reverted")
         for (const animation of LPC_SPRITESHEET_ANIMATIONS) expect(anims.exists(creatureAnimationKey("chichi", animation.key, "down"))).toBe(true)
         expect(anims.exists(creatureAnimationKey("chichi", "casting", "down"))).toBe(false)
+    })
+
+    it("her atlas stays exported for the preview, and the exported catalog stays consistent with the trimmed list", () => {
+        expect(CREATURE_RIGS.map((entry) => entry.name)).toContain("chichi")
+        expect(rigCatalogProblems(CREATURE_RIGS, RIG_ATLAS_MIGRATIONS)).toEqual([])
     })
 
     it("every character stays registered, and the other migrated characters keep their atlas", () => {

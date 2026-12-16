@@ -98,7 +98,10 @@ These rules are set for reading the creature at the real 64x64 scale of the game
    - it fails if a visible pixel touches the frame border (a cut drawing).
 3. It trims transparent borders, merges identical frames and packs one page. The trim and pack
    helpers are shared with the fire atlases in `scripts/fire-atlas/`.
-4. It writes the PNG, then the JSON (TexturePacker JSON Hash), then the inventory.
+4. It writes the PNG, then the JSON (TexturePacker JSON Hash), then the inventory. The browser
+   load times measured by each migration's evidence are kept in
+   `docs/evidence/gri-36/load-times.json`; the exporter copies them into the inventory rows
+   (`loadTime`), so a regeneration never drops them.
 
 ## Atlas JSON contract
 

@@ -1,5 +1,5 @@
 {
-  "method": "width x height x 4 per loaded texture page (RGBA, empty space included); an SVG spritesheet is rasterized by Phaser at its full 576x1280 size and an LPC PNG is loaded whole. fileBytes = bytes downloaded (SVG or PNG, or atlas PNG + JSON).",
+  "method": "width x height x 4 per loaded texture page (RGBA, empty space included); an SVG spritesheet is rasterized by Phaser at its full 576x1280 size and an LPC PNG is loaded whole. fileBytes = bytes downloaded (SVG or PNG, or atlas PNG + JSON). loadTime (when measured) = median browser load of the legacy visual and of the atlas through the game's own definition, copied from load-times.json.",
   "creatures": [
     {
       "creature": "dranho",
@@ -115,16 +115,23 @@
       },
       "after": {
         "visual": "spritesheets/characters/chichi-rig.png",
-        "page": "818x205x4",
-        "rgbaBytes": 670760,
-        "rgbaKiB": 655,
-        "fileBytes": 227785,
-        "pngBytes": 180133,
+        "page": "370x465x4",
+        "rgbaBytes": 688200,
+        "rgbaKiB": 672.1,
+        "fileBytes": 244304,
+        "pngBytes": 196638,
         "playedFrames": 136,
         "namedFrames": 116,
         "uniqueFrames": 108
       },
-      "rgbaRatio": 0.058
+      "rgbaRatio": 0.06,
+      "loadTime": {
+        "legacyMedianMs": 1083.8,
+        "atlasMedianMs": 819.6,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-65/chichi-check.json#load",
+        "measuredAt": "2026-12-16T20:11:51.857Z"
+      }
     }
   ]
 }
