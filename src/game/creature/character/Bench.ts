@@ -2,6 +2,7 @@ import { Game } from "../../scenes/Game"
 import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
 import { readRunKey, repairRunWrite, requestRunWrite, runBatch } from "../../systems/Run/RunPersistence"
+import { isPreparing } from "../../systems/Run/Preparation"
 import { CharacterRegistry } from "../CharacterRegistry"
 import { sanitizeBenchDtos, toBenchDto } from "./BenchDto"
 import { Character, CharacterDto } from "./Character"
@@ -109,7 +110,7 @@ export class Bench {
      * Any failure destroys the partial unit and keeps the bench entry untouched.
      */
     summon(id: string, force = false): boolean {
-        if (this.scene.state !== "idle") return false
+        if (!isPreparing(this.scene)) return false
 
         const dto = this.getCharacter(id)
         if (!dto) return false
@@ -133,7 +134,7 @@ export class Bench {
 
     /** Sells a stored unit; like the whole store, refused during combat. Returns whether it sold. */
     sell(id: string): boolean {
-        if (this.scene.state !== "idle") return false
+        if (!isPreparing(this.scene)) return false
 
         const dto = this.getCharacter(id)
         if (!dto) return false

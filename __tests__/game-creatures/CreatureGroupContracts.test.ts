@@ -232,7 +232,7 @@ describe("Character contracts", () => {
         expect(source).toContain("handleMouseEvents(): void")
         expect(source).toContain("this.scene.input.setDraggable(this)")
         // Idle-only drags are enforced by DragSession (isIdle host + start/canMove/end).
-        expect(source).toContain('isIdle: () => this.scene?.state === "idle"')
+        expect(source).toContain("isIdle: () => isPreparing(this.scene)")
         expect(source).toContain("if (!this.dragSession.start()) return")
         expect(source).toContain("this.scene.grid.showDropOverlay()")
         expect(source).toContain("this.scene.shopkeeper.onCharacterDragGlow(true)")
@@ -336,7 +336,7 @@ describe("CharacterStore contracts", () => {
         expect(source).toContain("load(catalog?: RunCatalog)")
         expect(source).toContain("this.rollOffers(true)")
         expect(source).toContain("shuffle(free = true)")
-        expect(source).toContain("if (!free && this.scene.state !== \"idle\") return false")
+        expect(source).toContain("if (!free && !isPreparing(this.scene)) return false")
         expect(source).toContain("this.items = []")
         expect(source).toContain("this.team.getHighestLevelChar()")
         expect(source).toContain("this.team.bench.getHighestLevelChar()")
@@ -356,8 +356,8 @@ describe("CharacterStore contracts", () => {
 
         expect(source).toContain("buy(item: StoreItem)")
         // the whole store is closed during combat
-        expect(source).toContain("if (item.sold || this.scene.state !== \"idle\") return false")
-        expect(source).toContain("if (this.scene.state !== \"idle\" || !this.team.contains(character) || character.merging) return false")
+        expect(source).toContain("if (item.sold || !isPreparing(this.scene)) return false")
+        expect(source).toContain("if (!isPreparing(this.scene) || !this.team.contains(character) || character.merging) return false")
         expect(source).toContain("this.scene.changePlayerGold(this.scene.playerGold - item.cost)")
         expect(source).toContain("item.sold = true")
         expect(source).toContain("this.team.bench.add(item.character)")

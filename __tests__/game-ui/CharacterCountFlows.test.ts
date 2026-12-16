@@ -276,25 +276,30 @@ describe("board counter refreshed by the real game flows", () => {
         const { team, game, text, frame, runNextTween, pendingTweens } = setup()
         for (const [index, id] of ["a", "b", "c"].entries()) team.add(makeUnit(game, { id, name: "dracula", cell: index }) as never)
 
-        // Donors fly into the keeper and leave the board.
+        // Donors fly into the keeper; they are only consumed with the level up, at the end.
         const donorTweens = pendingTweens()
         for (let index = 0; index < donorTweens; index++) runNextTween()
-        expect(team.getChildren()).toHaveLength(1)
-        const [keeper] = team.getChildren()
-        const levelBefore = keeper.level
+        expect(team.getChildren()).toHaveLength(3)
         const limitBefore = game.max_characters_in_board
-
-        // A frame between the donors leaving and the keeper's pop animation ending.
         frame()
-        expect(text.value).toBe(`1 / ${limitBefore}`)
-        frame()
+        expect(text.value).toBe(`3 / ${limitBefore}`)
 
-        // The pop animation ends: the real Character.levelUp runs; the composition does not change.
+        // The pop animation ends: donors leave and the keeper levels up in the same step.
         expect(pendingTweens()).toBe(1)
         runNextTween()
-        expect(keeper.level).toBeGreaterThan(levelBefore)
-        expect(game.max_characters_in_board).toBeGreaterThan(limitBefore)
+        expect(team.getChildren()).toHaveLength(1)
+        const [keeper] = team.getChildren()
+        const limitAfterMerge = game.max_characters_in_board
+        expect(limitAfterMerge).toBeGreaterThan(limitBefore)
+        frame()
+        expect(text.value).toBe(`1 / ${limitAfterMerge}`)
+        frame()
 
+        // A level up alone (the real Character.levelUp, no composition change) refreshes the counter too.
+        const levelBefore = keeper.level
+        keeper.levelUp()
+        expect(keeper.level).toBeGreaterThan(levelBefore)
+        expect(game.max_characters_in_board).toBeGreaterThan(limitAfterMerge)
         frame()
         expect(text.value).toBe(`1 / ${game.max_characters_in_board}`)
     })

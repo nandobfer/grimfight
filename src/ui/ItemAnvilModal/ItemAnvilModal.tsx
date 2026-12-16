@@ -5,6 +5,7 @@ import { Item } from "../../game/systems/Items/Item"
 import { Game } from "../../game/scenes/Game"
 import { ItemTooltipContent } from "../components/ItemTooltipContent"
 import { ItemRegistry } from "../../game/systems/Items/ItemRegistry"
+import { useGameState } from "../hooks/useGameState"
 
 interface ItemAnvilModalProps {
     game: Game
@@ -16,15 +17,23 @@ export const ItemAnvilModal: React.FC<ItemAnvilModalProps> = (props) => {
     const [open, setOpen] = useState(false)
     const [items, setItems] = useState<Item[]>([])
     const [anvilAvailable, setAnvilAvailable] = useState(false)
+    // the choice is part of the preparation: unavailable during combat (the scene refuses it too)
+    const fighting = useGameState(props.game.state) === "fighting"
 
     const handleClose = () => {
         setOpen(false)
     }
 
+    const dropOffer = () => {
+        setOpen(false)
+        setAnvilAvailable(false)
+        setItems([])
+    }
+
     const onChoose = (chosenItem: Item) => {
         handleClose()
         // The scene validates the pending choice and grants the item once.
-        if (props.game.claimItemChoice(chosenItem.key)) setAnvilAvailable(false)
+        if (props.game.claimItemChoice(chosenItem.key) || !props.game.hasItemChoice()) dropOffer()
     }
 
     useEffect(() => {
@@ -35,9 +44,12 @@ export const ItemAnvilModal: React.FC<ItemAnvilModalProps> = (props) => {
         }
 
         EventBus.on("choose-item-anvil", handler)
+        // next floor, new or reloaded run: the scene dropped the choice
+        EventBus.on("choice-offers-expired", dropOffer)
         EventBus.emit("ui-anvil")
         return () => {
             EventBus.off("choose-item-anvil", handler)
+            EventBus.off("choice-offers-expired", dropOffer)
         }
     }, [])
 
@@ -64,13 +76,14 @@ export const ItemAnvilModal: React.FC<ItemAnvilModalProps> = (props) => {
                         },
                     }}
                     onClick={() => setOpen(true)}
+                    disabled={fighting}
                     color="success"
                 >
                     Choose an item!
                 </Button>
             )}
 
-            <Dialog open={open} onClose={handleClose} slotProps={{ paper: { elevation: 0, style: { backgroundColor: "transparent" } } }}>
+            <Dialog open={open && !fighting} onClose={handleClose} slotProps={{ paper: { elevation: 0, style: { backgroundColor: "transparent" } } }}>
                 <Box
                     sx={{
                         gap: 1,

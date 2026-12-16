@@ -34,14 +34,30 @@ A fixture sintética fica em `__tests__/fixtures/saves/v1.13.2/` e segue os form
 | `game-scene/SceneRestartListeners.test.ts` | Depois de dez reinícios, ouvintes do `EventBus`, da cena, do teclado e do jogo voltam ao nível da primeira criação; o escritor da run é o mesmo e nunca fica em hidratação ou lote. |
 | `game-scene/RunSceneFlows.test.ts` › *preparation stays locked during combat* | Em `fighting`, compra, reroll pago, venda (board e bench), guardar, invocar, reorganizar itens e escolher augment são recusados sem mudar estado nem gravar; de volta a `idle`, a mesma oferta de augment é aceita uma vez. |
 
+## Revisão, rodada 1 (achados F1 a F7)
+
+| Achado | Correção | Teste |
+| --- | --- | --- |
+| F1 · falha de escrita deixa a compra parcial | Commit de várias chaves via journal único (`runjournal`): sem journal nenhuma chave muda; com cópia interrompida as leituras veem o commit completo e `loadRun` o conclui. | `RunPersistence.test.ts` (journal falha, cópia falha e recupera, commit seguinte, produtor que lança); `RunSceneFlows.test.ts` › *a failed write never leaves a half-saved run* (quota no progresso e no journal durante a compra) |
+| F2 · nova luta descarta resultado pendente | `RoundFlow.canPrepare`/`start` recusam enquanto o fim espera a resolução; toda guarda de preparação usa `isPreparing`; `requestManualRoundStart` devolve se a luta começou. | `RoundFlow.test.ts` › *refuses a new battle…*; `RunSceneFlows.test.ts` › *refuses a new fight and the preparation between the lethal blow and the resolution* |
+| F3 · fusão grava entre etapas | Consumo dos doadores, devolução de itens e evolução num único lote no fim; luta recusada durante a animação. | `RunSceneFlows.test.ts` › *a reload between the fusion's animation steps…* (doador equipado, recarga a cada passo) e *does not start a fight while a fusion is still animating* |
+| F4 · augment conhecido com dados inválidos | `sanitizeAugment` confere cada campo lido; `AugmentsRegistry.create` mescla números e tokens sobre os da instância. | `RunSaveSchema.test.ts` › *keeps a known augment but leaves out the fields…*; `RunSceneFlows.test.ts` › *saved augments with unusable data* (montagem do andar) |
+| F5 · recorde gravado sem concluir o fim | O recorde entra no commit do fim da partida e é idempotente por `runId`. | `RunPersistence.test.ts` › *records a run once…*; `RunSceneFlows.test.ts` › *a run end that fails records nothing…* |
+| F6 · bigorna em combate | `claimItemChoice` exige preparação; botão e diálogo indisponíveis em combate. | `RunSceneFlows.test.ts` › *refuses the special item choice during combat…* |
+| F7 · interface com oferta descartada | A progressão avisa (`choice-offers-expired`) quando descarta as ofertas; os modais fecham e somem com a oferta, também quando a cena a recusa por não existir mais. | `RunSceneFlows.test.ts` › *offers the player skipped* |
+
 ## Prova por mutação
 
 Cada guarda foi removida, o caso rodou isolado, ficou vermelho e a guarda foi restaurada:
 
 - token da resolução em `RoundFlow.resolve` → `RoundFlow.test.ts` vermelho;
 - descarte dos pedidos quando o lote falha (`RunPersistence.batch` gravando em vez de descartar) → `RunPersistence.test.ts` e `RunSceneFlows.test.ts` vermelhos;
-- janela de hidratação do board em `Game.loadPlayerCharacters` → todos os casos de `RunSceneFlows.test.ts` vermelhos.
+- janela de hidratação do board em `Game.loadPlayerCharacters` → todos os casos de `RunSceneFlows.test.ts` vermelhos;
+- resolução pendente em `RoundFlow.canPrepare` → `RoundFlow.test.ts` e `RunSceneFlows.test.ts` vermelhos;
+- guarda de preparação em `Game.claimItemChoice` → `RunSceneFlows.test.ts` vermelho;
+- journal do commit (gravando as chaves direto) → `RunPersistence.test.ts` e `RunSceneFlows.test.ts` vermelhos;
+- fusão consumindo cada doador no próprio tween → `RunSceneFlows.test.ts` vermelho.
 
 ## Conferência manual pendente
 
-No navegador: carregar um save real anterior, comprar, trocar, fundir e vencer/perder rodadas recarregando a página entre os passos; conferir que a loja, o reroll, a venda pelo bench e o botão de augment ficam desabilitados durante o combate.
+No navegador: carregar um save real anterior, comprar, trocar, fundir e vencer/perder rodadas recarregando a página entre os passos; conferir que a loja, o reroll, a venda pelo bench, o botão de augment e o da bigorna ficam desabilitados durante o combate, e que uma oferta ignorada some depois de vencer o andar.

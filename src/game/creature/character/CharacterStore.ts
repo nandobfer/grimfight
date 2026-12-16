@@ -3,6 +3,7 @@ import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
 import { readRunKey, repairRunWrite, requestRunWrite, runBatch } from "../../systems/Run/RunPersistence"
 import { RunCatalog, sanitizeStoreItems } from "../../systems/Run/RunSaveSchema"
+import { isPreparing } from "../../systems/Run/Preparation"
 import { CharacterRegistry } from "../CharacterRegistry"
 import { Character, CharacterDto } from "./Character"
 import { PlayerTeam } from "./PlayerTeam"
@@ -32,7 +33,7 @@ export class CharacterStore {
      * player's and, like the whole store, is refused during combat. Returns whether it shuffled.
      */
     shuffle(free = true): boolean {
-        if (!free && this.scene.state !== "idle") return false
+        if (!free && !isPreparing(this.scene)) return false
 
         runBatch(this.scene, () => this.rollOffers(free))
         return true
@@ -96,7 +97,7 @@ export class CharacterStore {
 
     /** Buys an offer (only during preparation); the purchase is saved once. Returns whether it bought. */
     buy(item: StoreItem): boolean {
-        if (item.sold || this.scene.state !== "idle") return false
+        if (item.sold || !isPreparing(this.scene)) return false
 
         // A reload before the store was persisted could show an offer already bought: mark it
         // sold without charging instead of creating a second unit with the same id.
@@ -135,7 +136,7 @@ export class CharacterStore {
     /** Sells a board unit (only during preparation); the sale is saved once. Returns whether it sold. */
     sell(character: Character): boolean {
         // Only units really on the board can be sold here (bench units use `Bench.sell`).
-        if (this.scene.state !== "idle" || !this.team.contains(character) || character.merging) return false
+        if (!isPreparing(this.scene) || !this.team.contains(character) || character.merging) return false
 
         runBatch(this.scene, () => {
             const refund = this.getCost(character.level)

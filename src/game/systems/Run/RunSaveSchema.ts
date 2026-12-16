@@ -26,8 +26,11 @@ export interface Sanitized<T> {
     dropped: string[]
 }
 
-/** Saved shape of an augment: its registry name plus the fields restored onto a fresh instance. */
-export type SavedAugment = Augment
+/**
+ * Saved shape of an augment: its registry name plus the fields restored onto a fresh instance.
+ * A field that is missing keeps the value the instance starts with.
+ */
+export type SavedAugment = { name: string } & Partial<Pick<Augment, "description" | "chosenFloor" | "values" | "descriptionValues" | "color">>
 
 export interface SavedProgress {
     playerLives: number
@@ -39,6 +42,8 @@ export interface SavedProgress {
     availableItems: string[]
     claimedItemChoiceFloors: number[]
     record?: GameRecord
+    /** Identity of the run; missing on saves written before it existed. */
+    runId?: string
 }
 
 export const FIRST_FLOOR = 1
@@ -76,14 +81,80 @@ function sanitizeAugments(raw: unknown, field: string, catalog: RunCatalog, drop
     }
 
     const value: SavedAugment[] = []
+    let changed = false
     for (const entry of raw) {
         if (isRecord(entry) && typeof entry.name === "string" && catalog.hasAugment(entry.name)) {
-            value.push(entry as unknown as SavedAugment)
+            const augment = sanitizeAugment(entry, entry.name, `${field}:${entry.name}`, dropped)
+            changed ||= augment.changed
+            value.push(augment.value)
         } else {
             dropped.push(`${field}:${isRecord(entry) ? String(entry.name) : String(entry)}`)
+            changed = true
         }
     }
-    return { value, changed: value.length !== raw.length }
+    return { value, changed }
+}
+
+function isTokenValue(value: unknown): boolean {
+    if (!isRecord(value)) return false
+    if (typeof value.value !== "string" && !isFiniteNumber(value.value)) return false
+    if (value.color !== undefined && typeof value.color !== "string") return false
+    return value.weight === undefined || typeof value.weight === "string" || isFiniteNumber(value.weight)
+}
+
+/**
+ * One saved augment of a registered kind. Every field an augment reads is checked: an invalid
+ * field (or an invalid entry of its numbers or description tokens) is left out, so the fresh
+ * instance keeps its own value for it, and the valid fields are kept as saved.
+ */
+function sanitizeAugment(entry: Record<string, unknown>, name: string, label: string, dropped: string[]): { value: SavedAugment; changed: boolean } {
+    const value: SavedAugment = { name }
+    let changed = false
+    const drop = (field: string) => {
+        dropped.push(`${label}:${field}`)
+        changed = true
+    }
+
+    if (entry.chosenFloor !== undefined) {
+        if (typeof entry.chosenFloor === "number" && Number.isInteger(entry.chosenFloor) && entry.chosenFloor >= 0) value.chosenFloor = entry.chosenFloor
+        else drop("chosenFloor")
+    }
+    if (entry.description !== undefined) {
+        if (typeof entry.description === "string") value.description = entry.description
+        else drop("description")
+    }
+    if (entry.color !== undefined) {
+        if (typeof entry.color === "string") value.color = entry.color as SavedAugment["color"]
+        else drop("color")
+    }
+
+    if (entry.values !== undefined) {
+        if (isRecord(entry.values)) {
+            const numbers: Record<string, number> = {}
+            for (const [key, number] of Object.entries(entry.values)) {
+                if (isFiniteNumber(number)) numbers[key] = number
+                else drop(`values.${key}`)
+            }
+            value.values = numbers as SavedAugment["values"]
+        } else {
+            drop("values")
+        }
+    }
+
+    if (entry.descriptionValues !== undefined) {
+        if (isRecord(entry.descriptionValues)) {
+            const tokens: Record<string, unknown> = {}
+            for (const [key, token] of Object.entries(entry.descriptionValues)) {
+                if (isTokenValue(token)) tokens[key] = token
+                else drop(`descriptionValues.${key}`)
+            }
+            value.descriptionValues = tokens as SavedAugment["descriptionValues"]
+        } else {
+            drop("descriptionValues")
+        }
+    }
+
+    return { value, changed }
 }
 
 function sanitizeItemKeys(raw: unknown, field: string, catalog: RunCatalog, dropped: string[]): { value: string[]; changed: boolean } {
@@ -127,6 +198,7 @@ export function sanitizeProgress(raw: unknown, catalog: RunCatalog): Sanitized<S
     }
 
     if (typeof raw.version === "string") value.version = raw.version
+    if (typeof raw.runId === "string" && raw.runId.length > 0) value.runId = raw.runId
     if (isRecord(raw.record)) value.record = raw.record as unknown as GameRecord
 
     const items = sanitizeItemKeys(raw.availableItems, "availableItems", catalog, dropped)

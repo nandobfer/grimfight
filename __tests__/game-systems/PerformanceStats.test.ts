@@ -12,6 +12,8 @@ import {
 import { analyzeMetricTrend, analyzeResourceTrends, defaultResourceTrendOptions, NOISY_TREND_METRICS } from "../../src/game/systems/Performance/ResourceTrend"
 import {
     areRunStorageWritesSuspended,
+    removeRunStorage,
+    RUN_JOURNAL_KEY,
     RUN_STORAGE_KEYS,
     setRunStorageWritesSuspended,
     writeRunStorage,
@@ -220,8 +222,13 @@ describe("RunStorage", () => {
         }
         // Every run key goes through the single run writer, which writes through the suspendable writer.
         const persistence = readFileSync(join(process.cwd(), "src/game/systems/Run/RunPersistence.ts"), "utf8")
-        expect(persistence).toContain("writeRunStorage(key, produce(), this.storage())")
-        expect(persistence).not.toContain("setItem(key")
+        expect(persistence).toContain("writeRunStorage(key, value, storage)")
+        expect(persistence).toContain("writeRunStorage(RUN_JOURNAL_KEY, JSON.stringify(journal), storage)")
+        expect(persistence).toContain("writeRunStorage(key, journal[key], storage)")
+        expect(persistence).not.toContain("setItem(")
+        // the only removal is the journal of a commit already copied to its keys
+        expect(persistence.match(/removeRunStorage\(/g)).toHaveLength(1)
+        expect(persistence).toContain("removeRunStorage(RUN_JOURNAL_KEY, storage)")
         expect(sources.join("\n")).toMatch(/runPersistence\.request\("progress"/)
         expect(sources.join("\n")).toMatch(/runPersistence\.request\("characters"/)
         expect(sources.join("\n")).toMatch(/requestRunWrite\(this\.scene, "store"/)
@@ -233,7 +240,26 @@ describe("RunStorage", () => {
             readFileSync(join(process.cwd(), path), "utf8")
         )
         for (const source of sources) {
-            expect(source).not.toMatch(/restoreRunStorage|backupRunStorage|restoreStorage|removeItem\(|localStorage\.setItem/)
+            expect(source).not.toMatch(/restoreRunStorage|backupRunStorage|restoreStorage|localStorage\.setItem/)
         }
+        // RunStorage removes a key only through the suspendable remover (the commit journal)
+        const [runStorage, soakRunner, soakPort] = sources
+        expect(runStorage.match(/removeItem\(/g)).toHaveLength(1)
+        expect(runStorage).toContain("if (runWritesSuspended) return false\n    storage.removeItem(key)")
+        expect(soakRunner).not.toContain("removeItem(")
+        expect(soakPort).not.toContain("removeItem(")
+    })
+
+    it("never removes a run key while writes are suspended", () => {
+        const storage = makeStorage({ [RUN_JOURNAL_KEY]: "pending commit of another tab" })
+
+        setRunStorageWritesSuspended(true)
+        try {
+            expect(removeRunStorage(RUN_JOURNAL_KEY, storage)).toBe(false)
+        } finally {
+            setRunStorageWritesSuspended(false)
+        }
+
+        expect(storage.getItem(RUN_JOURNAL_KEY)).toBe("pending commit of another tab")
     })
 })

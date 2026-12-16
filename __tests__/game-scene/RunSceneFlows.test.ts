@@ -108,6 +108,7 @@ const { AugmentsRegistry } = await import("../../src/game/systems/Augment/Augmen
 const { calculateFloorVictoryReward, calculateFloorVictoryExtraLives, calculateDefeatConsolationGold } = await import("../../src/game/creature/character/floorReward")
 const { isBossFloor } = await import("../../src/game/tools/BossFloor")
 const { STARTING_PLAYER_GOLD, STARTING_PLAYER_LIVES } = await import("../../src/game/systems/Run/RunProgression")
+const { RUN_JOURNAL_KEY } = await import("../../src/game/tools/RunStorage")
 
 type GameInstance = InstanceType<typeof Game>
 
@@ -201,15 +202,26 @@ function makeUnit(scene: GameInstance, options: { id: string; name?: string; lev
 /** In-memory local storage that records every write. */
 const localData = new Map<string, string>()
 const writes: Array<[string, string]> = []
+/** Keys whose `setItem` fails like a full storage (quota exceeded). */
+const failingKeys = new Set<string>()
 
 function writesOf(key: string, from = 0) {
     return writes.slice(from).filter(([written]) => written === key).length
 }
 
+/** Writes per run key; the commit journal is bookkeeping and is checked separately. */
 function writesPerKey(from = 0) {
     const counts: Record<string, number> = {}
-    for (const [key] of writes.slice(from)) counts[key] = (counts[key] ?? 0) + 1
+    for (const [key] of writes.slice(from)) {
+        if (key === RUN_JOURNAL_KEY) continue
+        counts[key] = (counts[key] ?? 0) + 1
+    }
     return counts
+}
+
+/** What a reload reads, key by key (without the journal). */
+function storedRun() {
+    return Object.fromEntries([...localData].filter(([key]) => key !== RUN_JOURNAL_KEY))
 }
 
 function loadFixtureSave() {
@@ -279,13 +291,16 @@ function createScene() {
     const flushTweens = () => {
         while (tweenQueue.length > 0) tweenQueue.shift()!.onComplete?.()
     }
+    /** Completes only the oldest queued tween (tweens it queues wait for the next call). */
+    const runNextTween = () => tweenQueue.shift()?.onComplete?.()
+    const pendingTweens = () => tweenQueue.length
     /** One scene frame: due timers, then Game.update with the raw frame time. */
     const frame = (ms = FRAME_MS) => {
         ;(game.time as InstanceType<typeof FakeClock>).advance(ms * game.time.timeScale)
         game.update(0, ms)
     }
 
-    return { game, team, enemyTeam, flushTweens, frame }
+    return { game, team, enemyTeam, flushTweens, runNextTween, pendingTweens, frame }
 }
 
 /** What the player sees of the run (board, bench, store, backpack, augments and progress). */
@@ -314,10 +329,12 @@ function reload() {
 beforeEach(() => {
     localData.clear()
     writes.length = 0
+    failingKeys.clear()
     items.created = 0
     vi.stubGlobal("localStorage", {
         getItem: (key: string) => localData.get(key) ?? null,
         setItem: (key: string, value: string) => {
+            if (failingKeys.has(key)) throw new DOMException("The quota has been exceeded.", "QuotaExceededError")
             writes.push([key, value])
             localData.set(key, value)
         },
@@ -487,6 +504,45 @@ describe("reloading after each preparation action keeps the run", () => {
         expect(copies()).toHaveLength(1)
         expect(copies()[0].level).toBe(offer.character.level + 1)
         expect(runState(reload().game)).toEqual(after)
+    })
+
+    it("a reload between the fusion's animation steps sees the whole fusion or none of it", () => {
+        const { game, team, runNextTween, pendingTweens } = loaded()
+        const offer = game.playerTeam.store.items.find((item) => !item.sold && item.character.name === "clover")!
+        const level = offer.character.level
+        // the donor brings an item, which must exist exactly once at every step
+        team.add(makeUnit(game, { id: "clover-2", name: "clover", level, items: ["rod"] }) as never)
+        const rods = () => {
+            const board = JSON.parse(localData.get("characters")!) as CharacterDto[]
+            const bag = JSON.parse(localData.get("progress")!).availableItems as string[]
+            return [...board.flatMap((dto) => dto.items), ...bag].filter((key) => key === "rod").length
+        }
+        const savedClovers = () => {
+            const board = JSON.parse(localData.get("characters")!) as CharacterDto[]
+            return board.filter((dto) => dto.name === "clover").map((dto) => dto.level)
+        }
+        const rodsBefore = rods()
+
+        game.playerTeam.store.buy(offer)
+        expect(savedClovers()).toEqual([level, level, level])
+
+        const steps: number[][] = []
+        while (pendingTweens() > 0) {
+            runNextTween()
+            steps.push(savedClovers())
+            expect(rods()).toBe(rodsBefore)
+            if (pendingTweens() > 0) {
+                // a reload in the middle of the animation: the three copies, nothing lost
+                const { game: reloaded } = reload()
+                expect(reloaded.playerTeam.getChildren().filter((unit) => unit.name === "clover").map((unit) => unit.level)).toEqual([level, level, level])
+                expect([...reloaded.playerTeam.getChildren().flatMap((unit) => unit.getDto().items), ...reloaded.inventory.serialize()].filter((key) => key === "rod")).toHaveLength(rodsBefore)
+            }
+        }
+
+        // every intermediate save is the state before the fusion; the last one is the fusion done
+        expect(steps.slice(0, -1).every((step) => step.length === 3 && step.every((saved) => saved === level))).toBe(true)
+        expect(steps.at(-1)).toEqual([level + 1])
+        expect(rods()).toBe(rodsBefore)
     })
 
     it("after the end of a round", () => {
@@ -766,5 +822,200 @@ describe("preparation stays locked during combat", () => {
         expect(game.chooseAugment(augment)).toBe(true)
         expect(game.chooseAugment(augment)).toBe(false)
         expect(Array.from(team.augments)).toContain(augment)
+    })
+
+    it("refuses the special item choice during combat and accepts it back in preparation", () => {
+        loadFixtureSave()
+        const { game } = createScene()
+        game.loadRun()
+        game.runProgression.offerItemChoice(["deathblade"])
+        game.startRound()
+        const backpack = game.inventory.serialize()
+        const from = writes.length
+
+        expect(game.claimItemChoice("deathblade")).toBe(false)
+
+        expect(game.inventory.serialize()).toEqual(backpack)
+        expect(game.claimedItemChoiceFloors.size).toBe(0)
+        expect(writes.length).toBe(from)
+        expect(game.hasItemChoice()).toBe(true)
+
+        game.state = "idle"
+        expect(game.claimItemChoice("deathblade")).toBe(true)
+        expect(game.inventory.serialize()).toEqual([...backpack, "deathblade"])
+    })
+
+    it("refuses a new fight and the preparation between the lethal blow and the resolution", () => {
+        loadFixtureSave()
+        const { game, enemyTeam, frame } = createScene()
+        game.loadRun()
+        game.startRound()
+        const floor = game.floor
+        const offer = game.playerTeam.store.items.find((item) => !item.sold)!
+
+        enemyTeam.wiped = true
+        game.finishRound()
+        // the state is already idle, but the outcome waits for the next frame
+        expect(game.state).toBe("idle")
+        expect(game.requestStartRound()).toBe(false)
+        expect(game.canPrepare()).toBe(false)
+        expect(game.playerTeam.store.buy(offer)).toBe(false)
+        expect(game.state).toBe("idle")
+
+        frame()
+
+        expect(game.floor).toBe(floor + 1)
+        expect(game.canPrepare()).toBe(true)
+        expect(game.requestStartRound()).toBe(true)
+        expect(game.state).toBe("fighting")
+    })
+
+    it("does not start a fight while a fusion is still animating", () => {
+        loadFixtureSave()
+        const { game, team, flushTweens } = createScene()
+        game.loadRun()
+        const offer = game.playerTeam.store.items.find((item) => !item.sold && item.character.name === "clover")!
+        team.add(makeUnit(game, { id: "clover-2", name: "clover", level: offer.character.level }) as never)
+        game.playerTeam.store.buy(offer)
+
+        expect(game.requestStartRound()).toBe(false)
+        flushTweens()
+        expect(game.requestStartRound()).toBe(true)
+    })
+})
+
+describe("a failed write never leaves a half-saved run", () => {
+    it("a purchase whose progress write fails reloads as the whole purchase", () => {
+        loadFixtureSave()
+        const { game } = createScene()
+        game.loadRun()
+        const offer = game.playerTeam.store.items.find((item) => !item.sold)!
+        failingKeys.add("progress")
+
+        expect(game.playerTeam.store.buy(offer)).toBe(true)
+        const after = runState(game)
+
+        // the keys alone hold the new board and store with the old gold; the pending commit completes them
+        expect(localData.has(RUN_JOURNAL_KEY)).toBe(true)
+        expect(runState(reload().game)).toEqual(after)
+        // once storage has room again, loading finishes the commit
+        failingKeys.clear()
+        const { game: recovered } = reload()
+        expect(runState(recovered)).toEqual(after)
+        expect(localData.has(RUN_JOURNAL_KEY)).toBe(false)
+        expect(JSON.parse(localData.get("progress")!).playerGold).toBe(after.progress.gold)
+    })
+
+    it("a purchase that can't be saved at all reloads as before the purchase", () => {
+        loadFixtureSave()
+        const { game } = createScene()
+        game.loadRun()
+        // copied: the live bench and store change in place
+        const before = JSON.parse(JSON.stringify(runState(game)))
+        const stored = storedRun()
+        const offer = game.playerTeam.store.items.find((item) => !item.sold)!
+        failingKeys.add(RUN_JOURNAL_KEY)
+
+        game.playerTeam.store.buy(offer)
+
+        expect(storedRun()).toEqual(stored)
+        failingKeys.clear()
+        expect(runState(reload().game)).toEqual(before)
+    })
+
+    it("a run end that fails records nothing, and the retried end records the run once", () => {
+        loadFixtureSave()
+        const progress = JSON.parse(fixture("progress"))
+        progress.playerLives = 1
+        localData.set("progress", JSON.stringify(progress))
+        const { game, frame } = createScene()
+        game.loadRun()
+        game.startRound()
+        encounter.generateEncounter.mockImplementationOnce(() => {
+            throw new Error("first floor failed")
+        })
+
+        for (const unit of game.playerTeam.getChildren()) unit.active = false
+        game.finishRound()
+        expect(() => frame()).toThrow("first floor failed")
+
+        expect(localData.has("gamerecords")).toBe(false)
+        const { game: retry, frame: retryFrame } = reload()
+        expect(retry.playerLives).toBe(1)
+
+        retry.startRound()
+        for (const unit of retry.playerTeam.getChildren()) unit.active = false
+        retry.finishRound()
+        retryFrame()
+        retryFrame()
+
+        expect(JSON.parse(localData.get("gamerecords")!)).toHaveLength(1)
+        expect(retry.playerLives).toBe(STARTING_PLAYER_LIVES)
+    })
+})
+
+describe("saved augments with unusable data", () => {
+    it("a known augment with invalid numbers keeps its own values and the floor is built", () => {
+        loadFixtureSave()
+        const progress = JSON.parse(fixture("progress"))
+        progress.enemyAugments[0].values = null
+        progress.enemyAugments[0].descriptionValues = { boost: { value: {} } }
+        localData.set("progress", JSON.stringify(progress))
+        const { game, enemyTeam, frame } = createScene()
+
+        game.loadRun()
+        const [attacker] = Array.from(game.enemyTeam.augments) as Array<InstanceType<typeof AugmentsRegistry> & { values: { boost: number }; applyModifier(creature: object): void }>
+        const monster = { attackDamage: 10, baseAttackDamage: 10 }
+        attacker.applyModifier(monster)
+
+        expect(Number.isFinite(monster.attackDamage)).toBe(true)
+        expect(monster.attackDamage).toBeGreaterThanOrEqual(10)
+        expect(attacker.chosenFloor).toBe(progress.enemyAugments[0].chosenFloor)
+        // the board, bench and backpack were loaded as saved, and the next floor is built
+        expect(runState(game).board).toHaveLength(3)
+        game.startRound()
+        enemyTeam.wiped = true
+        game.finishRound()
+        frame()
+        expect(game.floor).toBe(progress.floor + 1)
+    })
+})
+
+describe("offers the player skipped", () => {
+    it("expire when the floor is won: overlays are told and the old choices are refused", () => {
+        loadFixtureSave()
+        const { game, enemyTeam, frame } = createScene()
+        game.loadRun()
+        const augment = AugmentsRegistry.create("colossus")
+        game.runProgression.offerAugments([augment])
+        game.runProgression.offerItemChoice(["deathblade"])
+        const expired = vi.fn()
+        EventBus.on("choice-offers-expired", expired)
+
+        game.startRound()
+        enemyTeam.wiped = true
+        game.finishRound()
+        frame()
+
+        expect(expired).toHaveBeenCalled()
+        expect(game.hasAugmentOffer()).toBe(false)
+        expect(game.hasItemChoice()).toBe(false)
+        expect(game.chooseAugment(augment)).toBe(false)
+        expect(game.claimItemChoice("deathblade")).toBe(false)
+    })
+
+    it("the overlays drop an expired or refused offer instead of keeping it open", () => {
+        const augmentModal = readFileSync(join(process.cwd(), "src/ui/AugmentModal/AugmentModal.tsx"), "utf8")
+        const anvilModal = readFileSync(join(process.cwd(), "src/ui/ItemAnvilModal/ItemAnvilModal.tsx"), "utf8")
+
+        for (const modal of [augmentModal, anvilModal]) {
+            expect(modal).toContain('EventBus.on("choice-offers-expired", dropOffer)')
+            expect(modal).toContain('EventBus.off("choice-offers-expired", dropOffer)')
+            // unavailable during combat
+            expect(modal).toContain("disabled={fighting}")
+            expect(modal).toContain("open={open && !fighting}")
+        }
+        expect(augmentModal).toContain("if (!props.team.scene.hasAugmentOffer()) dropOffer()")
+        expect(anvilModal).toContain("if (props.game.claimItemChoice(chosenItem.key) || !props.game.hasItemChoice()) dropOffer()")
     })
 })

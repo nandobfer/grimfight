@@ -22,7 +22,7 @@ Toda regra de célula vive no helper puro `BoardPlacement` (sem Phaser): geometr
 
 `enterFromBench(character, ponto, ocupante?)` confirma uma unidade vinda do bench como uma operação só. O ocupante é apenas desligado do grupo, com os itens ainda equipados, até a nova unidade entrar; se a entrada falhar, o vínculo original do ocupante é restaurado diretamente no grupo (sem repetir o fluxo de adição, merge e persistência que falhou), a nova unidade é descartada, o board restaurado é salvo e o bench não muda. Só no sucesso o DTO da nova unidade sai do bench e o ocupante passa pelo mesmo corpo de `benchCharacter`. Guardar e trocar rodam num lote de persistência: board, bench, loja e progresso são gravados uma vez cada, com o estado final. `maxBoardWith` calcula o limite do board da composição resultante (somando e/ou retirando uma unidade), usado para recusar trocas que reduziriam o limite abaixo da quantidade em campo.
 
-Merges só acontecem fora de `fighting`. O fluxo escolhe um keeper, consome donors com animação, move itens dos donors para o board, sobe o nível do keeper, recalcula traits, refresca stats, salva e emite estado. A devolução dos itens de cada donor e a conclusão do merge são, cada uma, um lote próprio no `onComplete` do tween, sem vazar para outra transição. Enquanto a animação corre, keeper e donors ficam marcados com `merging`: não entram em outra busca de merge, não podem ser arrastados, guardados nem vendidos.
+Merges só acontecem fora de `fighting`. O fluxo escolhe um keeper, consome donors com animação, move itens dos donors para o board, sobe o nível do keeper, recalcula traits, refresca stats, salva e emite estado. Os tweens são só visuais: a devolução dos itens dos donors, a destruição deles e a evolução do keeper acontecem juntas, num único lote no fim da animação. Até lá os donors ficam no time (esmaecidos e em `merging`) e o save guarda as três cópias; a cena não inicia luta enquanto uma fusão anima. Enquanto a animação corre, keeper e donors ficam marcados com `merging`: não entram em outra busca de merge, não podem ser arrastados, guardados nem vendidos.
 
 O time salva personagens por DTO, remove personagens inválidos do board, controla benching, calcula se o board está cheio, emite augments e recalcula traits a partir de personagens únicos via `TraitsRegistry`.
 
@@ -30,7 +30,9 @@ O limite de personagens no board e derivado do maior nivel entre os personagens 
 
 Recompensas de vitória e consolação delegam ganho de gold à cena e renovam a loja, sem fixar fórmulas no contexto. A recompensa de vitória considera se a batalha terminou dentro do tempo limite, concedendo um bônus de gold calculado em helper puro (`floorReward`); as vidas extras de andar de chefe e o gold de consolação também saem desse helper. A progressão (`RunProgression`) chama essas recompensas uma vez por transição.
 
-`addAugment` é recusado fora de `idle`, porque aplicar um augment reseta o time; a escolha do jogador passa por `Game.chooseAugment`, que valida a oferta do andar.
+As guardas de preparação do time, do bench e da loja usam `isPreparing` (ver `game-run-flow.md`): além de `fighting`, recusam a ação enquanto o fim da última luta espera a resolução.
+
+`addAugment` é recusado fora da preparação, porque aplicar um augment reseta o time; a escolha do jogador passa por `Game.chooseAugment`, que valida a oferta do andar.
 
 ### EnemyTeam
 `EnemyTeam` é o grupo de monstros do encounter atual. Ele especializa `CreatureGroup` para retornar filhos como monstros.

@@ -85,6 +85,8 @@ export interface RunProgressionHost {
     /** Last life lost: record and restart the run. */
     endRun(): void
     saveProgress(): void
+    /** The offered augments and item choice stopped being valid (next floor, new or reloaded run). */
+    offersExpired?(): void
 }
 
 /** Progress fields restored from a save. */
@@ -93,6 +95,14 @@ export interface RunProgressState {
     playerGold: number
     playerLives: number
     claimedItemChoiceFloors: Iterable<number>
+    /** Missing on saves written before runs had an identity: the current one is kept. */
+    runId?: string
+}
+
+/** A new identity for a run (records are kept once per run). */
+export function createRunId(): string {
+    const random = globalThis.crypto?.randomUUID?.()
+    return random ?? `run-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
 }
 
 export type RoundLossResult = "continue" | "game-over"
@@ -107,11 +117,17 @@ export class RunProgression {
     gold = STARTING_PLAYER_GOLD
     lives = STARTING_PLAYER_LIVES
     claimedItemChoiceFloors = new Set<number>()
+    runId: string
 
     private augmentOffer?: PendingOffer<unknown>
     private itemChoice?: PendingOffer<string>
 
-    constructor(private readonly host?: RunProgressionHost) {}
+    constructor(
+        private readonly host?: RunProgressionHost,
+        private readonly createId: () => string = createRunId
+    ) {
+        this.runId = createId()
+    }
 
     /** Floor whose special item choice is waiting for the player, if any. */
     get pendingItemChoiceFloor(): number | undefined {
@@ -133,6 +149,7 @@ export class RunProgression {
         this.gold = STARTING_PLAYER_GOLD
         this.lives = STARTING_PLAYER_LIVES
         this.claimedItemChoiceFloors = new Set()
+        this.runId = this.createId()
         this.clearPendingChoices()
     }
 
@@ -141,6 +158,7 @@ export class RunProgression {
         this.gold = state.playerGold
         this.lives = state.playerLives
         this.claimedItemChoiceFloors = new Set(state.claimedItemChoiceFloors)
+        if (state.runId) this.runId = state.runId
         this.clearPendingChoices()
     }
 
@@ -225,6 +243,7 @@ export class RunProgression {
     private clearPendingChoices(): void {
         this.augmentOffer = undefined
         this.itemChoice = undefined
+        this.host?.offersExpired?.()
     }
 
     private requireHost(): RunProgressionHost {

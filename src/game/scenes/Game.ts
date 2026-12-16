@@ -62,7 +62,7 @@ import { Lifetime } from "../tools/Lifetime"
 import { RunPersistence } from "../systems/Run/RunPersistence"
 import { RunProgression, RunProgressionHost, STARTING_PLAYER_GOLD, STARTING_PLAYER_LIVES } from "../systems/Run/RunProgression"
 import { RoundFlow, RoundFlowHost } from "../systems/Run/RoundFlow"
-import { RunCatalog, sanitizeCharacterDtos, sanitizeProgress } from "../systems/Run/RunSaveSchema"
+import { RunCatalog, SavedAugment, sanitizeCharacterDtos, sanitizeProgress } from "../systems/Run/RunSaveSchema"
 
 export type GameState = "fighting" | "idle"
 
@@ -86,6 +86,8 @@ export interface GameProgressDto {
     availableItems: string[]
     claimedItemChoiceFloors?: number[]
     record?: GameRecord
+    /** Identity of the run, so its record is kept once. */
+    runId?: string
 }
 
 export const starting_player_lives = STARTING_PLAYER_LIVES
@@ -282,6 +284,8 @@ export class Game extends Scene {
             resetFloor: () => this.resetFloor(),
             endRun: () => this.gameOver(),
             saveProgress: () => this.saveProgress(),
+            // overlays still showing an earlier offer drop it
+            offersExpired: () => EventBus.emit("choice-offers-expired"),
         }
     }
 
@@ -823,7 +827,7 @@ export class Game extends Scene {
             if (!character) return
             this.dragFromBoard.delete(id)
 
-            const benched = this.state === "idle" && this.playerTeam.contains(character) && character.onBenchDrop()
+            const benched = this.canPrepare() && this.playerTeam.contains(character) && character.onBenchDrop()
             if (!benched) {
                 // Refused: behave like a cancel so the unit never stays hidden or bodiless.
                 if (character.scene) {
@@ -931,7 +935,7 @@ export class Game extends Scene {
 
     /** Whether the player can move, combine or unequip items right now. */
     canRearrangeItems() {
-        return canPlayerRearrangeItems(this.state)
+        return canPlayerRearrangeItems(this.state) && this.canPrepare()
     }
 
     /** Cancels every item drag in progress, restoring each item to its owner. */
@@ -942,9 +946,18 @@ export class Game extends Scene {
         }
     }
 
-    /** Starts the battle from preparation (see RoundFlow). Returns whether it started. */
+    /**
+     * Starts the battle from preparation (see RoundFlow). Refused while the last battle waits for
+     * its resolution and while a fusion is still running. Returns whether it started.
+     */
     startRound() {
+        if (this.playerTeam?.getChildren().some((character) => character.merging)) return false
         return this.roundFlow.start()
+    }
+
+    /** Whether the player can prepare right now (see RoundFlow.canPrepare). */
+    canPrepare(): boolean {
+        return this.roundFlow.canPrepare()
     }
 
     spawnItem(key: string, silent = false) {
@@ -1096,7 +1109,7 @@ export class Game extends Scene {
      * only during preparation (an augment resets the team). Returns whether it was applied.
      */
     chooseAugment(augment: Augment): boolean {
-        if (!this.roundFlow.canPrepare()) return false
+        if (!this.canPrepare()) return false
 
         return this.runPersistence.batch(() => {
             if (!this.runProgression.takeAugmentOffer(augment)) return false
@@ -1117,10 +1130,23 @@ export class Game extends Scene {
 
     /**
      * The player's pick of the special item choice: the item goes to the backpack and the floor is
-     * marked as claimed in one save. Refused without a pending choice, for an item that was not
-     * offered and after the floor was claimed. Returns whether the item was granted.
+     * marked as claimed in one save. Refused during combat (and while a battle end is pending),
+     * without a pending choice, for an item that was not offered and after the floor was claimed.
+     * Returns whether the item was granted.
      */
+    /** Whether the augments offered for the current floor can still be chosen. */
+    hasAugmentOffer(): boolean {
+        return this.runProgression.hasAugmentOffer
+    }
+
+    /** Whether the special item choice of the current floor is still waiting for the player. */
+    hasItemChoice(): boolean {
+        return this.runProgression.pendingItemChoiceFloor === this.floor
+    }
+
     claimItemChoice(key: string): boolean {
+        if (!this.canPrepare()) return false
+
         return this.runPersistence.batch(() => {
             if (!this.runProgression.claimItemChoice(key)) return false
             this.addItemToBag(ItemRegistry.create(key, this))
@@ -1204,7 +1230,9 @@ export class Game extends Scene {
         this.currentRecord = this.getCurrentRecord(progress)
         this.currentRecord.finishedAt = Date.now()
         this.currentRecord.traits = GameRecordTraits.fromComposition(this.currentRecord.comp.map((character) => character.name))
+        this.currentRecord.runId = this.runProgression.runId
 
+        // committed with the end of the run (gameOver batch): a failed end records nothing
         this.runPersistence.appendRecord(this.currentRecord)
     }
 
@@ -1248,6 +1276,8 @@ export class Game extends Scene {
      * order (bench, store, progress, board) is the order the random offers always used.
      */
     loadRun() {
+        // a commit interrupted by a failed write is completed before anything is read
+        this.runPersistence.recover()
         this.runPersistence.batch(() => {
             this.runPersistence.hydrate(() => {
                 this.playerTeam.bench.load((name) => registryCatalog.hasCharacter(name))
@@ -1331,6 +1361,7 @@ export class Game extends Scene {
             enemyAugments: Array.from(this.enemyTeam.augments.values()),
             availableItems: this.inventory.serialize(),
             claimedItemChoiceFloors: Array.from(this.claimedItemChoiceFloors.values()),
+            runId: this.runProgression.runId,
         }
         progress.record = this.getCurrentRecord(progress)
         return progress
@@ -1360,7 +1391,7 @@ export class Game extends Scene {
         let repaired = changed
 
         this.runProgression.restore(progress)
-        this.currentRecord = progress.record || this.getCurrentRecord(progress)
+        this.currentRecord = progress.record || this.getCurrentRecord(progress as unknown as GameProgressDto)
 
         for (const key of progress.availableItems) {
             try {
@@ -1371,7 +1402,7 @@ export class Game extends Scene {
             }
         }
 
-        const restoreAugments = (team: PlayerTeam | EnemyTeam, augments: Augment[]) => {
+        const restoreAugments = (team: PlayerTeam | EnemyTeam, augments: SavedAugment[]) => {
             for (const data of augments) {
                 try {
                     team.augments.add(AugmentsRegistry.create(data.name, data))

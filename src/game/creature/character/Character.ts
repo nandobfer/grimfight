@@ -16,6 +16,7 @@ import { characterSheetFrom, DEFAULT_DESTINY_ROLLS, type CharacterSheet } from "
 import { DragEndPayload, isCancelEventType, isCancelledDragEvent } from "./DragEnd"
 import { DragSession } from "./DragSession"
 import { PlayerTeam } from "./PlayerTeam"
+import { isPreparing } from "../../systems/Run/Preparation"
 
 export interface CharacterDto {
     level: number
@@ -38,7 +39,7 @@ export class Character extends Creature {
     private destroyCleanupRegistered = false
     /** Board drag state: only drags started in `idle` exist; cancelled/ended drags commit nothing. */
     private readonly dragSession = new DragSession({
-        isIdle: () => this.scene?.state === "idle",
+        isIdle: () => isPreparing(this.scene),
         clearFeedback: () => this.finishDragVisuals(),
         restorePresence: () => {
             this.setVisible(true)

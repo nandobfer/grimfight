@@ -54,14 +54,18 @@ export class RoundFlow {
         return this.endingRound
     }
 
-    /** Preparation (buy, sell, bench, drag, items, augments) is only allowed outside combat. */
+    /**
+     * Preparation (buy, sell, bench, drag, items, augments, a new battle) is only allowed outside
+     * combat, and not while the end of the last battle waits for its resolution: the state is
+     * already `idle` then, but the outcome has not been applied yet.
+     */
     canPrepare(): boolean {
-        return this.host.state === "idle"
+        return this.host.state === "idle" && !this.endingRound
     }
 
     /** Starts a battle from preparation. Returns whether it started. */
     start(): boolean {
-        if (this.host.state !== "idle") return false
+        if (!this.canPrepare()) return false
 
         this.roundId += 1
         this.endingRound = false

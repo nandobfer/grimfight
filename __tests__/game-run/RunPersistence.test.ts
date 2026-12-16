@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest"
-import { GAME_RECORDS_KEY, RunPersistence } from "../../src/game/systems/Run/RunPersistence"
+import { GAME_RECORDS_KEY, RUN_JOURNAL_KEY, RunPersistence } from "../../src/game/systems/Run/RunPersistence"
+
+const quota = (): never => {
+    throw new DOMException("The quota has been exceeded.", "QuotaExceededError")
+}
 import { setRunStorageWritesSuspended } from "../../src/game/tools/RunStorage"
 import type { GameRecord } from "../../src/game/systems/GameRecord"
 
@@ -55,7 +59,90 @@ describe("RunPersistence", () => {
             persistence.request("characters", () => "c")
         })
 
-        expect(writes.map(([key]) => key)).toEqual(["characters", "progress"])
+        // the commit is journaled first, then copied key by key, then the journal is dropped
+        expect(writes.map(([key]) => key)).toEqual([RUN_JOURNAL_KEY, "characters", "progress"])
+    })
+
+    it("a commit is atomic: a failed key write leaves the complete new state readable, then recovers it", () => {
+        const { data, writes, storage } = recordingStorage({ characters: "old board", progress: "old progress" })
+        let full = true
+        const failing = { ...storage, setItem: (key: string, value: string) => (full && key === "progress" ? quota() : storage.setItem(key, value)) }
+        const persistence = new RunPersistence(() => failing)
+
+        persistence.batch(() => {
+            persistence.request("characters", () => JSON.stringify("new board"))
+            persistence.request("progress", () => JSON.stringify("new progress"))
+        })
+
+        // the board was copied, the progress was not: the keys alone would mix both states
+        expect(data.get("characters")).toBe(JSON.stringify("new board"))
+        expect(data.get("progress")).toBe("old progress")
+        // a reload (a new writer on the same storage) still reads only the new state
+        const reloaded = new RunPersistence(() => failing)
+        expect(reloaded.read("progress").value).toBe("new progress")
+        expect(reloaded.read("characters").value).toBe("new board")
+
+        full = false
+        reloaded.recover()
+        expect(data.get("progress")).toBe(JSON.stringify("new progress"))
+        expect(data.has(RUN_JOURNAL_KEY)).toBe(false)
+        expect(writes.at(-1)).toEqual(["progress", JSON.stringify("new progress")])
+    })
+
+    it("a commit that can't be journaled changes no key", () => {
+        const { data, storage } = recordingStorage({ characters: "old board", progress: "old progress" })
+        const failing = { ...storage, setItem: (key: string, value: string) => (key === RUN_JOURNAL_KEY ? quota() : storage.setItem(key, value)) }
+        const persistence = new RunPersistence(() => failing)
+
+        persistence.batch(() => {
+            persistence.request("characters", () => "new board")
+            persistence.request("progress", () => "new progress")
+        })
+
+        expect(Object.fromEntries(data)).toEqual({ characters: "old board", progress: "old progress" })
+    })
+
+    it("a later commit keeps the keys a pending commit did not copy yet", () => {
+        const { data, storage } = recordingStorage({ progress: "old progress" })
+        let full = true
+        const failing = { ...storage, setItem: (key: string, value: string) => (full && key === "progress" ? quota() : storage.setItem(key, value)) }
+        const persistence = new RunPersistence(() => failing)
+        persistence.batch(() => {
+            persistence.request("characters", () => "board 1")
+            persistence.request("progress", () => "progress 1")
+        })
+
+        full = false
+        persistence.request("store", () => "store 2")
+
+        expect(Object.fromEntries(data)).toEqual({ characters: "board 1", progress: "progress 1", store: "store 2" })
+    })
+
+    it("writes nothing when building one of the values fails", () => {
+        const { writes, persistence } = recordingStorage()
+
+        persistence.batch(() => {
+            persistence.request("characters", () => "board")
+            persistence.request("progress", () => {
+                throw new Error("broken state")
+            })
+        })
+
+        expect(writes).toEqual([])
+    })
+
+    it("records a run once, whatever the number of times its end is saved", () => {
+        const { persistence } = recordingStorage()
+        const record = (floor: number) => ({ floor, finishedAt: floor, comp: [], augments: [], runId: "run-a" }) as GameRecord
+
+        persistence.appendRecord(record(4))
+        persistence.appendRecord(record(4))
+        persistence.appendRecord({ ...record(9), runId: "run-b" })
+
+        expect(persistence.readRecords().map((saved) => [saved.runId, saved.floor])).toEqual([
+            ["run-a", 4],
+            ["run-b", 9],
+        ])
     })
 
     it("only the outermost batch writes", () => {

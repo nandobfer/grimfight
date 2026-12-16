@@ -68,6 +68,31 @@ describe("progress sanitizer", () => {
         expect({ floor: result.value.floor, gold: result.value.playerGold, lives: result.value.playerLives }).toEqual({ floor: 7, gold: 12, lives: 4 })
     })
 
+    it("keeps a known augment but leaves out the fields it can't use, so the instance keeps its own", () => {
+        const result = sanitizeProgress(
+            {
+                floor: 7,
+                playerGold: 1,
+                playerLives: 2,
+                enemyAugments: [
+                    { name: "attacker", chosenFloor: 6, values: null, descriptionValues: "x", description: 3 },
+                    { name: "colossus", chosenFloor: -1, values: { boost: "big", extra: 2 }, descriptionValues: { boost: { value: 5, color: "x" }, bad: { value: {} } } },
+                ],
+            },
+            catalog
+        )
+
+        expect(result.changed).toBe(true)
+        const [attacker, colossus] = result.value.enemyAugments
+        expect(attacker).toEqual({ name: "attacker", chosenFloor: 6 })
+        expect(colossus).toEqual({ name: "colossus", values: { extra: 2 }, descriptionValues: { boost: { value: 5, color: "x" } } })
+    })
+
+    it("keeps the run identity of the save", () => {
+        expect(sanitizeProgress({ floor: 2, playerGold: 1, playerLives: 2, runId: "run-a" }, catalog).value.runId).toBe("run-a")
+        expect(sanitizeProgress({ floor: 2, playerGold: 1, playerLives: 2, runId: 4 }, catalog).value.runId).toBeUndefined()
+    })
+
     it("replaces invalid numbers with the new-run values, field by field", () => {
         const defaults = defaultProgress()
         const result = sanitizeProgress({ floor: Number.NaN, playerGold: "lots", playerLives: 0, availableItems: ["rod"] }, catalog)

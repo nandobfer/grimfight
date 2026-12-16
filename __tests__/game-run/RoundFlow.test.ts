@@ -192,6 +192,26 @@ describe("RoundFlow", () => {
         expect(host.state).toBe("fighting")
     })
 
+    it("refuses a new battle and the preparation while the last battle waits for its resolution", () => {
+        const { host, runDeferred } = createHost()
+        const flow = new RoundFlow(host)
+        flow.start()
+        host.enemyWiped = true
+        flow.requestEnd()
+
+        // the state is already idle, but the outcome was not applied yet
+        expect(host.state).toBe("idle")
+        expect(flow.canPrepare()).toBe(false)
+        expect(flow.start()).toBe(false)
+        expect(host.state).toBe("idle")
+
+        runDeferred()
+
+        expect(host.victories).toHaveLength(1)
+        expect(flow.canPrepare()).toBe(true)
+        expect(flow.start()).toBe(true)
+    })
+
     it("keeps preparation locked for the whole battle", () => {
         const { host, runDeferred } = createHost()
         const flow = new RoundFlow(host)

@@ -23,11 +23,20 @@ export const AugmentModal: React.FC<AugmentModalProps> = (props) => {
         setOpen(false)
     }
 
+    const dropOffer = () => {
+        setOpen(false)
+        setAugmentAvailable(false)
+        setAugments([])
+    }
+
     const onChoose = (augment: Augment) => {
         // The scene validates the offer and applies the augment once.
-        if (!props.team.scene.chooseAugment(augment)) return
-        handleClose()
-        setAugmentAvailable(false)
+        if (props.team.scene.chooseAugment(augment)) {
+            dropOffer()
+            return
+        }
+        // refused because the offer is no longer valid (not because of combat): drop it
+        if (!props.team.scene.hasAugmentOffer()) dropOffer()
     }
 
     useEffect(() => {
@@ -38,9 +47,12 @@ export const AugmentModal: React.FC<AugmentModalProps> = (props) => {
         }
 
         EventBus.on("choose-augment", handler)
+        // next floor, new or reloaded run: the scene dropped the offer
+        EventBus.on("choice-offers-expired", dropOffer)
         EventBus.emit("ui-augment")
         return () => {
             EventBus.off("choose-augment", handler)
+            EventBus.off("choice-offers-expired", dropOffer)
         }
     }, [])
 
