@@ -117,7 +117,9 @@ export class CharacterRegistry {
 CharacterRegistry.register("mordred", Rogue, rigAtlasVisualOrDefault("mordred"))
 CharacterRegistry.register("maximus", Knight, rigAtlasVisualOrDefault("maximus"))
 CharacterRegistry.register("laherce", Archer)
-CharacterRegistry.register("megumin", Mage)
+// Rig atlas (GRI-50): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu
+// choice; without its entry, the default LPC sheet.
+CharacterRegistry.register("megumin", Mage, rigAtlasVisualOrDefault("megumin"))
 CharacterRegistry.register("jadis", Sorcerer)
 CharacterRegistry.register("lizwan", Lizwan)
 CharacterRegistry.register("zairon", Necromancer)
@@ -129,7 +131,9 @@ CharacterRegistry.register("vania", Vania)
 CharacterRegistry.register("banguela", Banguela)
 CharacterRegistry.register("frank", Frank)
 CharacterRegistry.register("reno", Reno)
-CharacterRegistry.register("dracula", Dracula)
+// Rig atlas (GRI-62): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice; without
+// the entry, `rigAtlasVisualOrDefault` returns undefined and the default LPC sheet is registered.
+CharacterRegistry.register("dracula", Dracula, rigAtlasVisualOrDefault("dracula"))
 CharacterRegistry.register("rukia", Rukia)
 CharacterRegistry.register("ymir", Ymir)
 // Rig atlas (GRI-65); removing its `RIG_ATLAS_MIGRATIONS` entry falls back to the default LPC sheet.

@@ -1,17 +1,22 @@
 /** Creatures exported by `pnpm atlas:creatures`: rig, skin, timing reference and output paths. */
+import { DEMONIC_POSES, DEMONIC_RIG, DEMONIC_SKIN } from "../../assets-src/creatures/demonic/demonic.skin.ts"
 import { DRANHO_SKIN } from "../../assets-src/creatures/dranho/dranho.skin.ts"
 import { HUMANOID_FEET, HUMANOID_RIG } from "../../assets-src/creatures/rig/humanoid.ts"
 import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
+import { MEGUMIN_POSES, MEGUMIN_RIG, MEGUMIN_SKIN } from "../../assets-src/creatures/megumin/megumin.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
 import { MAXIMUS_POSES, MAXIMUS_RIG, MAXIMUS_SKIN } from "../../assets-src/creatures/maximus/maximus.skin.ts"
 import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
+import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin.ts"
 import { CHICHI_POSES, CHICHI_RIG, CHICHI_SKIN } from "../../assets-src/creatures/chichi/chichi.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
-import { TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
+import { LPC_SPELLCASTER_TIMING_REFERENCE, lpcTimingReference, TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
+import { LPC_SHOOT_ATTACK_ROWS, type LpcAttackRows } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
+import { LPC_SPELLCASTER_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
 import type { Point, PoseLibrary, RigDef, SkinDef } from "./types.ts"
 
 /** Which game factory loads the atlas: `JsonAtlasCreatureVisualDefinition.character` or `.monster`. */
@@ -48,13 +53,13 @@ const INITIAL_FRAME = "idle_down_0"
 type EntryPaths = Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing">
 
 /** Atlas and legacy paths from `rigAtlasPaths`, the same function the game loads them with. */
-function migrationPaths(name: string, kind: CreatureRigKind, layout: LegacyLayout): Omit<EntryPaths, "portraitPath"> {
+function migrationPaths(name: string, kind: CreatureRigKind, layout: LegacyLayout, attacks?: LpcAttackRows): Omit<EntryPaths, "portraitPath"> {
     const paths = rigAtlasPaths({ name, kind, legacy: layout })
     return {
         texturePath: paths.texturePath,
         atlasPath: paths.atlasPath,
-        legacy: { path: paths.legacyPath, layout },
-        timing: TIMING_REFERENCES[layout],
+        legacy: { path: paths.legacyPath, layout, ...(attacks ? { attacks } : {}) },
+        timing: attacks ? lpcTimingReference(attacks) : TIMING_REFERENCES[layout],
     }
 }
 
@@ -71,8 +76,22 @@ function characterPaths(name: string, layout: LegacyLayout = "svg"): EntryPaths 
 }
 
 /**
+ * Megumin plays one spellcast attack instead of the two LPC attacks (`attacks` names that row for
+ * both) and her casting loop keeps the shoot-row cycle: her timing reference carries both (GRI-50).
+ */
+function spellcasterCharacterPaths(name: string): EntryPaths {
+    return {
+        ...migrationPaths(name, "character", "lpc", LPC_SPELLCASTER_ATTACK_ROWS),
+        portraitPath: rigPortraitPath(name),
+        timing: LPC_SPELLCASTER_TIMING_REFERENCE,
+    }
+}
+
+/**
  * Output and legacy paths of a monster atlas. Legacy monsters are LPC PNGs named `<name>.png`, so
  * the atlas is written as `<name>-rig.{png,json}` and the old sheet stays available for reversal.
+ * `attacks` names the LPC rows the class plays as its attacks when they are not the default ones:
+ * the clips then keep the impact of those rows and the preview shows them on the legacy side.
  */
 /**
  * The migration an exported atlas was written for (name, kind and replaced layout), read from the
@@ -83,8 +102,8 @@ export function exportedRigMigration(entry: Pick<CreatureRigEntry, "name" | "kin
     return { name: entry.name, kind: entry.kind, legacy: entry.legacy.layout }
 }
 
-function monsterPaths(name: string): Omit<EntryPaths, "portraitPath"> {
-    return migrationPaths(name, "monster", "lpc")
+function monsterPaths(name: string, options: { attacks?: LpcAttackRows } = {}): Omit<EntryPaths, "portraitPath"> {
+    return migrationPaths(name, "monster", "lpc", options.attacks)
 }
 
 export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
@@ -125,6 +144,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         initialFrame: INITIAL_FRAME,
     },
     {
+        name: "demonic",
+        kind: "monster",
+        rig: DEMONIC_RIG,
+        skin: DEMONIC_SKIN,
+        poses: DEMONIC_POSES,
+        skinDir: "assets-src/creatures/demonic",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // The class throws both attacks from the LPC shooting row: the atlas keeps that impact.
+        ...monsterPaths("demonic", { attacks: LPC_SHOOT_ATTACK_ROWS }),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
         name: "skeleton",
         kind: "monster",
         rig: SKELETON_RIG,
@@ -158,6 +190,31 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("mordred", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "dracula",
+        kind: "character",
+        rig: DRACULA_RIG,
+        skin: DRACULA_SKIN,
+        poses: DRACULA_POSES,
+        skinDir: "assets-src/creatures/dracula",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("dracula", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "megumin",
+        kind: "character",
+        rig: MEGUMIN_RIG,
+        skin: MEGUMIN_SKIN,
+        poses: MEGUMIN_POSES,
+        skinDir: "assets-src/creatures/megumin",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // The class plays one spellcast attack and the shoot row as casting (GRI-50).
+        ...spellcasterCharacterPaths("megumin"),
         initialFrame: INITIAL_FRAME,
     },
     {

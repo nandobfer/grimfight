@@ -1,4 +1,4 @@
-# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-65)
+# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-62, GRI-65)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
@@ -6,6 +6,8 @@ skeleton is computed during combat. The three pilots are Dranho (light caster), 
 swordsman) and the zombie (heavy monster, replacing an LPC sheet). The skeleton (GRI-38) is the
 first creature migrated after the pilots, and the base of the skeleton family. Maximus (GRI-48) is
 the first playable character to replace an LPC sheet; his guard keeps the shield and sword in idle.
+Dracula (GRI-62) is the first winged rig. Megumin (GRI-50) is the first spellcaster
+with her own animation contract (one spellcast attack and a shoot-row casting loop).
 Chichi (GRI-65) follows the same LPC path and fights barehanded, with a kung fu punch and kick.
 
 | Item | Path |
@@ -13,12 +15,12 @@ Chichi (GRI-65) follows the same LPC path and fights barehanded, with a kung fu 
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton, maximus, mordred, chichi) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton, demonic, maximus, mordred, dracula, megumin, chichi) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,maximus-rig,mordred-rig,chichi-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,maximus,mordred,chichi}-rig.webp` (GRI-87) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,maximus-rig,mordred-rig,dracula-rig,megumin-rig,chichi-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,maximus,mordred,dracula,megumin,chichi}-rig.webp` (GRI-87) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Chichi: `docs/evidence/gri-65/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Chichi: `docs/evidence/gri-65/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -53,7 +55,8 @@ These rules are set for reading the creature at the real 64x64 scale of the game
   purple robe and hood, gold runes and trim, arcane glow on the hands. The GRI-36 pilots also keep
   theirs. Iago has the navy haori, cream inner robe, red sash, dark hakama, high ponytail and
   katana of `iago.svg`. The zombie has the pale dead skin, red wounds and torn rags of
-  `zombie.png`.
+  `zombie.png`. Dracula keeps the silver spiky hair, pale skin, blue eyes, black coat over a red
+  vest, red cape and black bat wings of `dracula.png`.
 - **Effects:** they belong to the creature only when they are part of the pose (hand glow,
   channel halo, gathered bolt). Gameplay FX stay in the game (`src/game/fx`, `Projectile`).
 
@@ -124,8 +127,10 @@ attack impact frames on the creature (`setAttackAnimationImpactFrame`). Atlases 
 keep working (atlas-wide `meta.framerate`).
 
 The JSON also names its creature and the visual it replaced, for the preview and the reversal:
-`meta.creature` and `meta.legacy` (`{ path, layout }`, path relative to `public/assets`, layout
-`svg` or `lpc`).
+`meta.creature` and `meta.legacy` (`{ path, layout, attacks? }`, path relative to `public/assets`, layout
+`svg` or `lpc`). The optional `attacks` field declares the LPC rows the class plays, with
+`startingFrame`, `usedFramesPerRow` and the 1-based `impactFrame` for each attack. The preview uses
+those rows for the legacy side of the comparison.
 
 ## Variations: proportions, weapons and movement (GRI-36)
 
@@ -140,6 +145,9 @@ skeleton or the poses other creatures were exported with.
 - **Weapons:** `armedRig(rig, hand)` adds a `weapon` bone whose joint is the grip (the hand
   joint). The weapon follows the arm and can still turn at the wrist. It is a separate rig, so
   creatures without a weapon keep their exact skeleton.
+- **Wings:** `wingedRig(rig, joints)` adds `wingL` and `wingR` as children of the torso, at the
+  shoulder-blade joints declared for each view. Demonic opens and folds them independently of the
+  torso; unwinged variants keep their existing bones.
 - **Movement styles:** `walkPose(index, count, style)` takes a `WalkStyle` (stride, knee, bob,
   lean, arm swing, hip sway, foot lift). `DEFAULT_WALK_STYLE` is Dranho's walk.
   `idlePose(breath, glow, arms)` takes the resting arms.
@@ -150,6 +158,11 @@ skeleton or the poses other creatures were exported with.
   Lunges then keep the soles on the ground. A kick plants only the standing foot, so the kicking
   sole keeps its own angle toward the target: Chichi's side kick uses `plantSupportFoot(pose, side)`
   from her skin, with the same rule on one leg.
+- **Wings (GRI-62):** `wingedRig(rig, roots?)` adds `wingL` and `wingR`, children of the `torso`,
+  rooted on the shoulder blades (`HUMANOID_WING_ROOTS`: either side of the spine in the front and
+  back views, behind the shoulders in the side view, where `L` is the near wing). The wings follow
+  the body and flap on their own (rotation and scale around the root). Like `armedRig`, it is a
+  separate rig: creatures without wings keep their exact skeleton. Dracula uses it.
 
 ## Skeleton family (GRI-38)
 
@@ -191,6 +204,14 @@ The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` 
   frames per row. Their attacks land on the creature default impact frame, so the second attack
   lands later in the animation than on the SVG creatures. LPC sheets have no casting row, so the
   new casting loop keeps the standard SVG cycle.
+- **`lpcTimingReference(attacks)`:** keeps the LPC loop lengths and takes the attack timing from
+  the rows the class actually plays. Demonic uses the LPC shooting row for both legacy attacks.
+  Its atlas plays two distinct throws at that row's impact moment; the added casting clip is for
+  the preview, and the monster's ability still runs on its own timing.
+- **`LPC_SPELLCASTER_TIMING_REFERENCE`:** `lpcTimingReference` over the spellcast row Megumin plays
+  for both attacks (`LpcSpellcasterLayout.ts`), with a casting loop that keeps the shoot-row cycle
+  of her sheet. `Mage` alternates the two atlas attacks and plays the original single attack when
+  the LPC visual is active.
 
 The game, the preview and the exporter read the same layout modules.
 
@@ -216,13 +237,17 @@ interchangeable. Only one of them is registered per page load.
    per view, the outline, the palette, the poses and the clips. Reuse the generic poses and clips
    with a style, or write your own with the same timing rules.
 3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`, with
-   `characterPaths(name, layout)` (`"svg"` or `"lpc"`) or `monsterPaths(name)` (LPC).
+   `characterPaths(name, layout)` (`"svg"` or `"lpc"`) or `monsterPaths(name)` (LPC). Pass the
+   shared attack rows to `monsterPaths(name, { attacks })` when the monster plays nonstandard LPC
+   rows (see Demonic).
 4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>` and inspect the sheets. Then run
    `pnpm atlas:creatures` and commit the PNG, the JSON and the inventory. Finish with
    `pnpm atlas:creatures --check`.
 5. Add `{ name, kind, legacy }` to `RIG_ATLAS_MIGRATIONS` in
    `src/game/creature/visual/CreatureVisualMigration.ts`. Register the creature with
-   `migratedCreatureVisual("<name>")` in `CharacterRegistry` or `MonsterRegistry` (or `rigAtlasVisualOrDefault("<name>")`, so that removing the entry reverts it for good).
+   `migratedCreatureVisual("<name>")` in `CharacterRegistry` or `MonsterRegistry`, or with
+   `rigAtlasVisualOrDefault("<name>")` when the legacy visual is the registry default (an LPC sheet),
+   so that removing the entry reverts it for good.
 6. Compare it in `/preview/creature-<name>` (legacy | atlas) and in `/preview/creature-pilotos`
    (every atlas side by side). Then run `pnpm test`.
 7. Characters only: export the portrait from the same rig and review it at the UI sizes (see
@@ -262,7 +287,7 @@ images never go into the repository.
 ### How the export works (implemented once, then reused; GRI-87)
 
 The export lives in `scripts/creature-rig/portrait.ts` and runs for every `CREATURE_RIGS` entry with
-a `portraitPath` (`characterPaths` sets it to `portraits/<name>-rig.webp`, the same path the game
+a `portraitPath` (the character path helpers set it to `portraits/<name>-rig.webp`, the same path the game
 resolves with `rigPortraitPath`). The exporter logs the pose and crop of each portrait.
 
 - **Pose and view:** the first pose of the `idle` clip, in the `front` view (`down`). A skin may set
@@ -322,8 +347,8 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
-  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Chichi) falls back to
-  the default sheet on its own, so removing the entry is the whole reversal.
+  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin and Chichi) falls
+  back to the default LPC sheet on its own, so removing the entry is the whole reversal.
 
 ## Scale changes on the feet line
 

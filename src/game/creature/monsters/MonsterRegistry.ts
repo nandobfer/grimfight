@@ -99,9 +99,9 @@ export class MonsterRegistry {
 // same visual; the variants keep their own sheets.
 MonsterRegistry.register("skeleton", Skeleton, true, rigAtlasVisualOrDefault("skeleton"))
 MonsterRegistry.register("slime", Slime, true, new ProceduralCreatureVisualDefinition({ textureKey: "slime", drawFrame: drawSlimeFrame }))
-// Rig atlas pilot (GRI-36): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice.
+// Rig atlases (GRI-36, GRI-46): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice.
 MonsterRegistry.register("zombie", Zombie, true, migratedCreatureVisual("zombie"))
-MonsterRegistry.register("demonic", Demonic)
+MonsterRegistry.register("demonic", Demonic, true, rigAtlasVisualOrDefault("demonic"))
 // MonsterRegistry.register("ice_demonic", IceDemonic)
 MonsterRegistry.register("armored_skeleton", ArmoredSkeleton)
 MonsterRegistry.register("skeleton_archer", SkeletonArcher)
