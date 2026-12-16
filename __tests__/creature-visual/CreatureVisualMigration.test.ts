@@ -72,9 +72,10 @@ function host(overrides: Partial<CreatureVisualSwitchHost> = {}) {
 }
 
 describe("creature visual migration list", () => {
-    it("lists characters and monsters migrated from SVG and LPC sheets", () => {
-        expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "megumin"]))
+    it("lists the pilots, the migrated skeleton and Megumin: characters and monsters, from SVG and LPC sheets", () => {
+        expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "skeleton", "megumin"]))
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "zombie")).toMatchObject({ kind: "monster", legacy: "lpc" })
+        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "skeleton")).toMatchObject({ kind: "monster", legacy: "lpc" })
     })
 
     it.each([
@@ -107,13 +108,13 @@ describe("creature visual migration list", () => {
         const legacy = loadLegacyCreatureVisuals(storage)
         expect(creatureVisualChoice("iago", legacy)).toBe("legacy")
         expect(creatureVisualChoice("dranho", legacy)).toBe("atlas")
-        expect(() => creatureVisualChoice("skeleton", legacy)).toThrow(/not a creature migrated/)
+        expect(() => creatureVisualChoice("armored_skeleton", legacy)).toThrow(/not a creature migrated/)
     })
 
     it("drops unknown names and invalid data instead of failing", () => {
         expect(loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: "not json" }))).toEqual(new Set())
         expect(loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify({ zombie: true }) }))).toEqual(new Set())
-        expect(loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["zombie", "skeleton", 3]) }))).toEqual(new Set(["zombie"]))
+        expect(loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["zombie", "armored_skeleton", 3]) }))).toEqual(new Set(["zombie"]))
         expect(loadLegacyCreatureVisuals(undefined)).toEqual(new Set())
         const throwing = { getItem: () => { throw new Error("blocked") } }
         expect(loadLegacyCreatureVisuals(throwing)).toEqual(new Set())

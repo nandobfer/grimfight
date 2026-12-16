@@ -47,7 +47,7 @@ import { Edno } from "./classes/Edno"
 import type { CreatureVisualDefinition } from "./visual/CreatureVisualDefinition"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./visual/SpritesheetCreatureVisualDefinition"
-import { listedCreatureVisual, migratedCreatureVisual } from "./visual/migratedCreatureVisual"
+import { migratedCreatureVisual, rigAtlasVisualOrDefault } from "./visual/migratedCreatureVisual"
 
 // Create a character registry
 export class CharacterRegistry {
@@ -117,7 +117,7 @@ CharacterRegistry.register("maximus", Knight)
 CharacterRegistry.register("laherce", Archer)
 // Rig atlas (GRI-50): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu
 // choice; without its entry, the default LPC sheet.
-CharacterRegistry.register("megumin", Mage, listedCreatureVisual("megumin"))
+CharacterRegistry.register("megumin", Mage, rigAtlasVisualOrDefault("megumin"))
 CharacterRegistry.register("jadis", Sorcerer)
 CharacterRegistry.register("lizwan", Lizwan)
 CharacterRegistry.register("zairon", Necromancer)

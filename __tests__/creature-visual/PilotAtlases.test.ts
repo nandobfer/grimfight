@@ -198,10 +198,12 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         const anims = new FakeAnimationManager()
         const impacts = new Map<string, number>()
         const preloaded: string[] = []
+        let feetRow: number | undefined
         const host = {
             name: entry.name,
             scene: { anims, cache: { json: { get: () => atlas } } },
             setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
+            setVisualFeetRow: (row: number | undefined) => (feetRow = row),
         } as unknown as Creature
         const migration = RIG_ATLAS_MIGRATIONS.find(({ name }) => name === entry.name)!
         const visual = JsonAtlasCreatureVisualDefinition.rig(migration, entry.initialFrame)
@@ -218,5 +220,7 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             }
         }
         expect(Object.fromEntries(impacts)).toEqual(Object.fromEntries(getJsonAtlasImpactFrames(atlas)))
+        // The creature learns where its feet are, so visual scale changes can keep them on the ground.
+        expect(feetRow).toBe(entry.feet.y)
     })
 })

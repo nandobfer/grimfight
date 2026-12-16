@@ -26,9 +26,12 @@ export function migratedCreatureVisual(name: string, legacy: ReadonlySet<string>
 }
 
 /**
- * `migratedCreatureVisual` while the creature is listed in `RIG_ATLAS_MIGRATIONS`; `undefined`
- * once its entry is removed, so the registry falls back to its default legacy visual.
+ * Registry form of `migratedCreatureVisual`: the migrated visual while the creature is listed in
+ * `RIG_ATLAS_MIGRATIONS`, otherwise `undefined`, so the registry installs its default legacy sheet.
+ * Removing the entry then reverts the creature for good with no other edit, and the registry keeps
+ * loading (and registering the rest of the catalog).
  */
-export function listedCreatureVisual(name: string, legacy?: ReadonlySet<string>): CreatureVisualDefinition | undefined {
-    return rigAtlasMigration(name) ? migratedCreatureVisual(name, legacy) : undefined
+export function rigAtlasVisualOrDefault(name: string, legacy?: ReadonlySet<string>): CreatureVisualDefinition | undefined {
+    if (!rigAtlasMigration(name)) return undefined
+    return migratedCreatureVisual(name, legacy)
 }

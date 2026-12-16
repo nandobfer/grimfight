@@ -77,6 +77,31 @@
       "rgbaRatio": 0.07
     },
     {
+      "creature": "skeleton",
+      "kind": "monster",
+      "before": {
+        "visual": "spritesheets/monsters/skeleton.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 141741,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/monsters/skeleton-rig.png",
+        "page": "1229x152x4",
+        "rgbaBytes": 747232,
+        "rgbaKiB": 729.7,
+        "fileBytes": 235501,
+        "pngBytes": 187849,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.065
+    },
+    {
       "creature": "megumin",
       "kind": "character",
       "before": {

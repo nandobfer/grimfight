@@ -5,6 +5,7 @@ import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { MEGUMIN_POSES, MEGUMIN_RIG, MEGUMIN_SKIN } from "../../assets-src/creatures/megumin/megumin.skin.ts"
+import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
 import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { LPC_SPELLCASTER_LEGACY_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
@@ -125,6 +126,18 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...monsterPaths("zombie"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "skeleton",
+        kind: "monster",
+        rig: SKELETON_RIG,
+        skin: SKELETON_SKIN,
+        poses: SKELETON_POSES,
+        skinDir: "assets-src/creatures/skeleton",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...monsterPaths("skeleton"),
         initialFrame: INITIAL_FRAME,
     },
     {
