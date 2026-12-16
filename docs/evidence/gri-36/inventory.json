@@ -90,11 +90,11 @@
       },
       "after": {
         "visual": "spritesheets/monsters/demonic-rig.png",
-        "page": "400x540x4",
-        "rgbaBytes": 864000,
-        "rgbaKiB": 843.8,
-        "fileBytes": 302990,
-        "pngBytes": 253816,
+        "page": "565x384x4",
+        "rgbaBytes": 867840,
+        "rgbaKiB": 847.5,
+        "fileBytes": 294650,
+        "pngBytes": 245482,
         "playedFrames": 184,
         "namedFrames": 116,
         "uniqueFrames": 100

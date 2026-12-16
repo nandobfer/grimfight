@@ -74,7 +74,6 @@ describe("creature visual migration list", () => {
     it("lists the three pilots: two characters and a monster, from SVG and LPC sheets", () => {
         expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie"]))
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "zombie")).toMatchObject({ kind: "monster", legacy: "lpc" })
-        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "demonic")).toMatchObject({ kind: "monster", legacy: "lpc" })
     })
 
     it("plays the atlas by default and the legacy visual only for the creatures chosen", () => {

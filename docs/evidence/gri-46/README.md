@@ -19,21 +19,23 @@ Os dois ataques mantêm 13 quadros de reprodução, com o disparo no quadro 9. N
 
 | Medida | LPC | Atlas |
 | --- | ---: | ---: |
-| Página de textura | 832 × 3456 | 400 × 540 |
-| Textura RGBA | 11.232 KiB | 843,8 KiB |
-| Tamanho dos arquivos | 271.355 B (PNG) | 302.990 B (PNG + JSON) |
+| Página de textura | 832 × 3456 | 565 × 384 |
+| Textura RGBA | 11.232 KiB | 847,5 KiB |
+| Tamanho dos arquivos | 271.355 B (PNG) | 294.650 B (PNG + JSON) |
 | Quadros | 96 quadros usados na folha | 184 ticks, 116 quadros nomeados, 100 recortes únicos |
-| Carga mediana (7 amostras por visual) | 1.159,1 ms | 1.320,5 ms |
+| Carga mediana (7 amostras por visual) | 505,4 ms | 693,1 ms |
 
-O total fica cerca de 1% acima de 300 KB decimais (296 KiB). O atlas reaproveita o repouso nos dois ataques, os recortes idênticos são compartilhados e a conjuração usa poses sustentadas para manter o ciclo com menos recortes. O download ligeiramente maior preserva as duas variações e a legibilidade do fogo, com redução de aproximadamente 92,5% da memória da textura.
+O total fica dentro do orçamento de cerca de 300 KB. O atlas reaproveita o repouso nos dois ataques, os recortes idênticos são compartilhados e a conjuração usa poses sustentadas para manter o ciclo com menos recortes. A memória da textura cai cerca de 92,5%.
 
-O tempo de carga foi medido no carregador do Phaser, com URLs que evitam reaproveitar o cache, da solicitação ao evento `complete`, incluindo a leitura dos metadados do atlas. Nesse ambiente a mediana do atlas foi 161,4 ms maior; as amostras oscilaram entre 604,4 e 1.417,1 ms no LPC e entre 245,3 e 1.683,7 ms no atlas. Isso registra o custo observado em desenvolvimento, sem extrapolar para produção.
+Nenhum quadro do corpo (pés, garras e contorno) desce até a linha dos pés, em nenhuma pose ou direção; a sombra é translúcida e fica fora dessa medida. Os ataques não afundam a pelve e a caminhada compensa o balanço do passo.
 
-O roteiro validou 36 animações na comparação (mais quatro células vazias de conjuração no LPC), 16 ataques alinhados no impacto e 80 animações na tela dos pilotos. No combate registrou oito ataques com atlas e doze no LPC, todos com uma bola de fogo na origem do Demonic no quadro 9. As verificações de quadro, origem, hitbox, profundidade e reutilização passaram, assim como a comparação das chaves persistidas antes e depois da troca.
+O tempo de carga foi medido no carregador do Phaser, com URLs que evitam reaproveitar o cache, da solicitação ao evento `complete`, incluindo a leitura dos metadados do atlas. Nesse ambiente a mediana do atlas foi 187,7 ms maior; as amostras oscilaram entre 427,7 e 1.912,4 ms no LPC e entre 202,7 e 1.465,2 ms no atlas. Isso registra o custo observado em desenvolvimento, sem extrapolar para produção.
+
+O roteiro validou 36 animações na comparação (mais quatro células vazias de conjuração no LPC), 16 ataques alinhados no impacto e 80 animações na tela dos pilotos. No combate registrou oito ataques com atlas e onze no LPC, todos com uma bola de fogo na origem do Demonic no quadro 9. As verificações de quadro, origem, hitbox, profundidade e reutilização passaram, assim como a comparação das chaves persistidas antes e depois da troca.
 
 ## Regressões automatizadas
 
-O Vitest executa os dois ataques da classe com cada visual, confere um único lançamento na origem do Demonic no quadro de impacto e verifica a sequência da habilidade. O exportador recusou um impacto deslocado um quadro antes e `--check` apontou divergência quando `meta.legacy.attacks` foi renomeado temporariamente. As duas mutações foram desfeitas e a verificação dos artefatos passou de novo.
+O Vitest executa os dois ataques da classe com cada visual, confere um único lançamento na origem do Demonic no quadro de impacto e verifica a sequência da habilidade. Também exige que nenhum quadro do corpo do Demonic chegue à linha dos pés e, com a entrada removida de `RIG_ATLAS_MIGRATIONS`, que o registro volte ao LPC enquanto o Zombie continua no atlas. O exportador recusou um impacto deslocado um quadro antes e `--check` apontou divergência quando `meta.legacy.attacks` foi renomeado temporariamente. As duas mutações foram desfeitas e a verificação dos artefatos passou de novo.
 
 ## Reprodução
 

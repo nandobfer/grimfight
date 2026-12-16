@@ -125,9 +125,18 @@ export const DEMONIC_WALK_STYLE: WalkStyle = {
     glow: 0,
 }
 
+/** Extra lift of the stride (pixels) for the pelvis sway and the leg swing. */
+const WALK_GROUND_CLEARANCE = 0.6
+
 function walk(index: number): Pose {
     const swing = Math.sin((Math.PI * 2 * index) / WALK_FRAMES)
-    return demonic(walkPose(index, WALK_FRAMES, DEMONIC_WALK_STYLE), wings(3 * Math.abs(swing), -2 * swing))
+    // The generic bob sinks the pelvis on contact and the swinging legs tip the claws: lift the stride
+    // over the deepest sink plus the sway and keep the soles flat, so the claws stay above the ground line.
+    return plantFeet(
+        demonic(walkPose(index, WALK_FRAMES, DEMONIC_WALK_STYLE), wings(3 * Math.abs(swing), -2 * swing), {
+            bones: { pelvis: { y: -DEMONIC_WALK_STYLE.bob / 2 - WALK_GROUND_CLEARANCE } },
+        })
+    )
 }
 
 /**
@@ -194,7 +203,6 @@ const poses: Record<string, Pose> = {
         effects: { ember: 0.55 },
     }),
     atk1_windup: demonic(wings(10), {
-        bones: { pelvis: { y: 0.3 } },
         views: {
             front: { upperArmL: { rot: 150 }, lowerArmL: { rot: 50 }, upperArmR: { rot: -14 }, lowerArmR: { rot: 10 }, torso: { y: -1 }, head: { rot: 4 } },
             back: { upperArmL: { rot: 90 }, lowerArmL: { rot: 40 }, upperArmR: { rot: -12 }, lowerArmR: { rot: 8 }, torso: { y: -1 } },
@@ -203,7 +211,6 @@ const poses: Record<string, Pose> = {
         effects: { ember: 1 },
     }),
     atk1_lunge: demonic(wings(4), {
-        bones: { pelvis: { y: 0.4 } },
         views: {
             front: { upperArmL: { rot: 120 }, lowerArmL: { rot: -10 }, upperArmR: { rot: -8 }, lowerArmR: { rot: 6 }, torso: { y: 0.4 } },
             back: { upperArmL: { rot: 140 }, lowerArmL: { rot: 10 }, upperArmR: { rot: -8 }, lowerArmR: { rot: 6 } },
@@ -212,7 +219,6 @@ const poses: Record<string, Pose> = {
         effects: { ember: 1 },
     }),
     atk1_throw: demonic(wings(-4), {
-        bones: { pelvis: { y: 0.6 } },
         views: {
             front: { upperArmL: { rot: 30 }, lowerArmL: { rot: -60 }, upperArmR: { rot: -6 }, lowerArmR: { rot: 6 }, torso: { y: 1.2 }, ...FRONT_FLARE },
             back: { upperArmL: { rot: 168 }, lowerArmL: { rot: 6 }, upperArmR: { rot: -6 }, lowerArmR: { rot: 6 }, torso: { y: -0.6 } },
@@ -230,7 +236,6 @@ const poses: Record<string, Pose> = {
         effects: { flare: 1 },
     }),
     atk1_follow: demonic(wings(-2), {
-        bones: { pelvis: { y: 0.5 } },
         views: {
             front: { upperArmL: { rot: 10 }, lowerArmL: { rot: -40 }, upperArmR: { rot: -6 }, lowerArmR: { rot: 6 }, torso: { y: 0.8 }, ...FRONT_FLARE_FADE },
             back: { upperArmL: { rot: 140 }, lowerArmL: { rot: 10 }, upperArmR: { rot: -6 }, lowerArmR: { rot: 6 } },
@@ -258,7 +263,7 @@ const poses: Record<string, Pose> = {
             back: { ...frontArms(150, 50), torso: { y: -1 } },
             side: { ...sideArms(160, 150, 30, 30), pelvis: { x: 1 }, torso: { rot: 8 }, head: { rot: 6 }, thighL: { rot: 6 }, thighR: { rot: -6 } },
         }),
-        { bones: { pelvis: { y: 0.3 } }, effects: { orb: 1 } }
+        { effects: { orb: 1 } }
     ),
     atk2_drop: demonic(
         wings(6),
@@ -269,10 +274,9 @@ const poses: Record<string, Pose> = {
                 side: { ...sideArms(125, 118, 10, 10), fxHand: { x: 3, y: -12 }, torso: { rot: -4 }, thighL: { rot: 8 }, thighR: { rot: -8 } },
             },
         },
-        { bones: { pelvis: { y: 0.4 } }, effects: { orb: 1 } }
+        { effects: { orb: 1 } }
     ),
     atk2_hurl: demonic(wings(-4), {
-        bones: { pelvis: { y: 0.6 } },
         views: {
             front: { ...frontArms(-14, -36), torso: { y: 1.2 }, ...FRONT_FLARE },
             back: { ...frontArms(165, 8), torso: { y: -0.6 } },
@@ -281,7 +285,6 @@ const poses: Record<string, Pose> = {
         effects: { flare: 1 },
     }),
     atk2_follow: demonic(wings(-2), {
-        bones: { pelvis: { y: 0.5 } },
         views: {
             front: { ...frontArms(-4, -26), torso: { y: 0.8 }, ...FRONT_FLARE_FADE },
             back: frontArms(140, 10),

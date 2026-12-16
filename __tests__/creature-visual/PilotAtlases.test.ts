@@ -65,11 +65,13 @@ it("exports the three pilots of the rig pipeline: a light caster, a melee fighte
     expect(new Set(CREATURE_RIGS.map((entry) => entry.legacy.layout))).toEqual(new Set(["svg", "lpc"]))
 })
 
-it("plays every exported atlas in the game through the migration list, with the same kind and legacy layout", () => {
-    for (const entry of CREATURE_RIGS) {
-        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === entry.name), entry.name).toEqual({ name: entry.name, kind: entry.kind, legacy: entry.legacy.layout })
+it("plays only exported atlases through the migration list, with the same kind and legacy layout", () => {
+    // A creature can stay exported while its entry is removed (reverted for good to the legacy visual).
+    for (const migration of RIG_ATLAS_MIGRATIONS) {
+        const entry = CREATURE_RIGS.find(({ name }) => name === migration.name)
+        expect(entry, migration.name).toBeDefined()
+        expect(migration).toEqual({ name: entry!.name, kind: entry!.kind, legacy: entry!.legacy.layout })
     }
-    expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name).sort()).toEqual(CREATURE_RIGS.map((entry) => entry.name).sort())
 })
 
 describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s rig atlas (committed PNG + JSON)", (_name, entry) => {
@@ -221,6 +223,13 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         }
         expect(Object.fromEntries(impacts)).toEqual(Object.fromEntries(getJsonAtlasImpactFrames(atlas)))
     })
+})
+
+it("keeps every Demonic body frame above the ground line (the shadow is translucent and not counted)", async () => {
+    const demonic = CREATURE_RIGS.find(({ name }) => name === "demonic")!
+    const atlas = readAtlas(demonic)
+    const png = await decodePng(demonic)
+    for (const [name, frame] of Object.entries(atlas.frames)) expect(lowestOpaqueRow(png, frame), name).toBeLessThan(atlas.meta.feet.y)
 })
 
 it("validates both Demonic throws against the shooting row and counts its legacy frames once", () => {
