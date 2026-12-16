@@ -55,7 +55,8 @@ describe("monster class contracts", () => {
     it.each(monsterContracts)("$className is registered in MonsterRegistry", (contract) => {
         const registrySource = readSource(monsterRegistryPath)
 
-        expect(registrySource).toContain(`MonsterRegistry.register("${contract.registryName}", ${contract.className})`)
+        // A visual (rig atlas pilots, procedural slime) may follow the class.
+        expect(registrySource).toMatch(new RegExp(`MonsterRegistry\\.register\\("${contract.registryName}", ${contract.className}[,)]`))
     })
 
     it.each(monsterContracts)("$className is documented in game-monsters aicontext", (contract) => {

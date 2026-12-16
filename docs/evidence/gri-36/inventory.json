@@ -1,0 +1,80 @@
+{
+  "method": "width x height x 4 per loaded texture page (RGBA, empty space included); an SVG spritesheet is rasterized by Phaser at its full 576x1280 size and an LPC PNG is loaded whole. fileBytes = bytes downloaded (SVG or PNG, or atlas PNG + JSON).",
+  "creatures": [
+    {
+      "creature": "dranho",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/dranho.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 39989,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/dranho.png",
+        "page": "1004x230x4",
+        "rgbaBytes": 923680,
+        "rgbaKiB": 902,
+        "fileBytes": 251919,
+        "pngBytes": 204390,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.313
+    },
+    {
+      "creature": "iago",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/iago.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 46206,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/iago.png",
+        "page": "842x273x4",
+        "rgbaBytes": 919464,
+        "rgbaKiB": 897.9,
+        "fileBytes": 274847,
+        "pngBytes": 227294,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 108
+      },
+      "rgbaRatio": 0.312
+    },
+    {
+      "creature": "zombie",
+      "kind": "monster",
+      "before": {
+        "visual": "spritesheets/monsters/zombie.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 157543,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/monsters/zombie-rig.png",
+        "page": "830x241x4",
+        "rgbaBytes": 800120,
+        "rgbaKiB": 781.4,
+        "fileBytes": 249038,
+        "pngBytes": 201386,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.07
+    }
+  ]
+}

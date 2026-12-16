@@ -1,9 +1,21 @@
 /**
- * Side-by-side comparison of a creature's current SVG spritesheet and its rig atlas in /preview
- * (GRI-35). Pure: layout, frame stepping, impact marks, overlay geometry and the small playback
- * controller shared by the React controls and the preview Phaser scene.
+ * Side-by-side comparison of a creature's legacy visual (SVG or LPC spritesheet) and its rig atlas
+ * in /preview (GRI-35, GRI-36), and of several rig atlases next to each other (the pilots view).
+ * Pure: layout, legacy frame ranges, frame stepping, impact marks, overlay geometry and the small
+ * playback controller shared by the React controls and the preview Phaser scenes.
  */
-import { SVG_SPRITESHEET_IMPACT_FRAMES } from "../game/creature/visual/SvgSpritesheetLayout"
+import {
+    LPC_SPRITESHEET_ANIMATIONS,
+    LPC_SPRITESHEET_IMPACT_FRAMES,
+    LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
+    lpcSpritesheetFrameRate,
+} from "../game/creature/visual/LpcSpritesheetLayout"
+import {
+    SVG_SPRITESHEET_ANIMATIONS,
+    SVG_SPRITESHEET_IMPACT_FRAMES,
+    SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
+    svgSpritesheetFrameRate,
+} from "../game/creature/visual/SvgSpritesheetLayout"
 
 export const PREVIEW_ZOOM_LEVELS = [1, 2, 4] as const
 export type PreviewZoom = (typeof PREVIEW_ZOOM_LEVELS)[number]
@@ -11,6 +23,54 @@ export type PreviewZoom = (typeof PREVIEW_ZOOM_LEVELS)[number]
 export const PREVIEW_FRAME_SIZE = 64
 /** Sprite origin used by `Creature`, so the preview places both visuals like the game does. */
 export const PREVIEW_CREATURE_ORIGIN = { x: 0.5, y: 0.75 } as const
+
+/** Layout of the visual a rig atlas replaced. */
+export type PreviewLegacyLayout = "svg" | "lpc"
+
+/** Frame range of one legacy animation in one direction (rows go up > left > down > right). */
+export interface LegacyAnimationFrames {
+    /** First and last spritesheet frame index (inclusive). */
+    start: number
+    end: number
+    frameCount: number
+    /** Loop rate the game gives that row. */
+    frameRate: number
+    impactFrame?: number
+}
+
+/**
+ * Frames a legacy visual plays for an action and direction column, or `undefined` when the legacy
+ * layout has no such animation (LPC sheets have no casting row).
+ */
+export function legacyAnimationFrames(layout: PreviewLegacyLayout, action: string, column: number): LegacyAnimationFrames | undefined {
+    const animations = layout === "svg" ? SVG_SPRITESHEET_ANIMATIONS : LPC_SPRITESHEET_ANIMATIONS
+    const perRow = layout === "svg" ? SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW : LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
+    const animation = animations.find((entry) => entry.key === action)
+    if (!animation) return undefined
+    const start = animation.startingFrame + column * perRow
+    return {
+        start,
+        end: start + animation.usedFramesPerRow - 1,
+        frameCount: animation.usedFramesPerRow,
+        frameRate: layout === "svg" ? svgSpritesheetFrameRate(animation.usedFramesPerRow) : lpcSpritesheetFrameRate(animation.usedFramesPerRow),
+        impactFrame: legacyImpactFrame(action, layout),
+    }
+}
+
+/** Longest text line that fits one 64 px column at 1x in the 11 px monospace font of the preview. */
+export const PREVIEW_COLUMN_CHARACTERS = 9
+
+/**
+ * Notice of an action a visual does not have: one word per line inside the empty frame box and a
+ * short label in the counter row, so neither crosses into the next column at real scale.
+ */
+export function missingAnimationNotice(label: string): { box: string; counter: string } {
+    return { box: "sem\nanimação", counter: `${label}: —` }
+}
+
+export function legacyLayoutLabel(layout: PreviewLegacyLayout): string {
+    return layout === "svg" ? "SVG" : "LPC"
+}
 
 const LABEL_ROW = 22
 const COUNTER_ROW = 18
@@ -22,19 +82,22 @@ const ROW_LABEL_WIDTH = 0
 export interface CompareLayout {
     zoom: number
     spriteSize: number
+    /** Sprites shown in each cell (2 for legacy vs atlas, one per pilot in the pilots view). */
+    sprites: number
     cellWidth: number
     cellHeight: number
     width: number
     height: number
 }
 
-export function compareLayout(zoom: number, columns: number, rows: number): CompareLayout {
+export function compareLayout(zoom: number, columns: number, rows: number, sprites = 2): CompareLayout {
     const spriteSize = PREVIEW_FRAME_SIZE * zoom
-    const cellWidth = spriteSize * 2 + SPRITE_GAP + CELL_PADDING * 2
+    const cellWidth = spriteSize * sprites + SPRITE_GAP * (sprites - 1) + CELL_PADDING * 2
     const cellHeight = LABEL_ROW + spriteSize + COUNTER_ROW + CELL_PADDING * 2
     return {
         zoom,
         spriteSize,
+        sprites,
         cellWidth,
         cellHeight,
         width: ROW_LABEL_WIDTH + columns * cellWidth,
@@ -49,7 +112,9 @@ export interface CompareCell {
     width: number
     height: number
     labelY: number
-    /** Top-left corner of the 64x64 (scaled) frame box of each visual. */
+    /** Top-left corner of the 64x64 (scaled) frame box of each sprite, left to right. */
+    boxes: { x: number; y: number }[]
+    /** First and second boxes: the legacy visual and the atlas in the comparison view. */
     current: { x: number; y: number }
     atlas: { x: number; y: number }
     counterY: number
@@ -60,14 +125,16 @@ export function compareCell(layout: CompareLayout, row: number, column: number):
     const y = HEADER_HEIGHT + row * layout.cellHeight
     const frameTop = y + CELL_PADDING + LABEL_ROW
     const left = x + CELL_PADDING
+    const boxes = Array.from({ length: layout.sprites }, (_, index) => ({ x: left + index * (layout.spriteSize + SPRITE_GAP), y: frameTop }))
     return {
         x,
         y,
         width: layout.cellWidth,
         height: layout.cellHeight,
         labelY: y + CELL_PADDING + LABEL_ROW / 2 - 2,
-        current: { x: left, y: frameTop },
-        atlas: { x: left + layout.spriteSize + SPRITE_GAP, y: frameTop },
+        boxes,
+        current: boxes[0],
+        atlas: boxes[Math.min(1, boxes.length - 1)],
         counterY: frameTop + layout.spriteSize + COUNTER_ROW / 2 + 2,
     }
 }
@@ -110,9 +177,10 @@ export function stepFrameIndex(index: number, count: number, delta: number): num
     return (((index + delta) % count) + count) % count
 }
 
-/** Impact frame (1-based) of the current SVG visual for an action, if it lands an attack. */
-export function legacyImpactFrame(action: string): number | undefined {
-    return action === "attacking1" || action === "attacking2" ? SVG_SPRITESHEET_IMPACT_FRAMES[action] : undefined
+/** Impact frame (1-based) of the legacy visual for an action, if it lands an attack. */
+export function legacyImpactFrame(action: string, layout: PreviewLegacyLayout = "svg"): number | undefined {
+    if (action !== "attacking1" && action !== "attacking2") return undefined
+    return layout === "svg" ? SVG_SPRITESHEET_IMPACT_FRAMES[action] : LPC_SPRITESHEET_IMPACT_FRAMES[action]
 }
 
 /**

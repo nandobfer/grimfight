@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Iago's parts (palette of iago.svg: navy haori, cream inner robe, red sash, dark hakama, katana). Light from the upper left. -->
+  <linearGradient id="ia-haori" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#6a86c2" />
+    <stop offset="0.5" stop-color="#3a5185" />
+    <stop offset="1" stop-color="#1b2a4d" />
+  </linearGradient>
+  <linearGradient id="ia-haori-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#54699e" />
+    <stop offset="1" stop-color="#141d38" />
+  </linearGradient>
+  <linearGradient id="ia-sleeve" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#5a74b0" />
+    <stop offset="1" stop-color="#223361" />
+  </linearGradient>
+  <linearGradient id="ia-cloth" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f2ecdd" />
+    <stop offset="1" stop-color="#c9bfa6" />
+  </linearGradient>
+  <linearGradient id="ia-sash" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#c24a58" />
+    <stop offset="1" stop-color="#6e1f2b" />
+  </linearGradient>
+  <linearGradient id="ia-hakama" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#3a4768" />
+    <stop offset="1" stop-color="#10152a" />
+  </linearGradient>
+  <linearGradient id="ia-hair" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#4a5068" />
+    <stop offset="0.55" stop-color="#2b3040" />
+    <stop offset="1" stop-color="#12151f" />
+  </linearGradient>
+  <radialGradient id="ia-skin" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#f6d2ab" />
+    <stop offset="1" stop-color="#c89268" />
+  </radialGradient>
+  <linearGradient id="ia-steel" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#f2f6ff" />
+    <stop offset="0.6" stop-color="#c3cde6" />
+    <stop offset="1" stop-color="#7d8db5" />
+  </linearGradient>
+  <radialGradient id="ia-gold" cx="35%" cy="30%" r="70%">
+    <stop offset="0" stop-color="#fff0b0" />
+    <stop offset="0.6" stop-color="#e8c45a" />
+    <stop offset="1" stop-color="#8a6a1e" />
+  </radialGradient>
+  <radialGradient id="ia-wind" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#f2fbff" stop-opacity="0" />
+    <stop offset="0.6" stop-color="#a8d8f5" stop-opacity="0.35" />
+    <stop offset="0.85" stop-color="#e6f6ff" stop-opacity="0.75" />
+    <stop offset="1" stop-color="#6aa8d8" stop-opacity="0" />
+  </radialGradient>
+  <linearGradient id="ia-slash" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#a8d8f5" stop-opacity="0" />
+    <stop offset="0.45" stop-color="#e6f6ff" stop-opacity="0.9" />
+    <stop offset="1" stop-color="#ffffff" />
+  </linearGradient>
+  <linearGradient id="ia-leaf" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#d8e79a" />
+    <stop offset="1" stop-color="#7fa03c" />
+  </linearGradient>
+
+  <!-- Katana held at the grip (the hand joint), blade hanging below the hand. Authored at the origin; each view places it on its hand. -->
+  <g id="ia-katana">
+    <rect x="-0.9" y="-3.6" width="1.8" height="3.8" rx="0.5" fill="#0c0e14" />
+    <path d="M-0.9 -2.8 L0.9 -2 M-0.9 -1.4 L0.9 -0.6" stroke="#e8c45a" stroke-width="0.45" />
+    <ellipse cx="0" cy="1.6" rx="2" ry="0.85" fill="url(#ia-gold)" stroke="#6b4216" stroke-width="0.35" />
+    <path d="M-0.8 2.4 L0.8 2.4 Q0.9 9 0.2 15.6 L-0.6 16.2 Q-1.1 9 -0.8 2.4 Z" fill="url(#ia-steel)" stroke="#5b6a94" stroke-width="0.4" />
+    <path d="M0.15 3 Q0.25 9 -0.15 15" fill="none" stroke="#ffffff" stroke-width="0.35" opacity="0.8" />
+  </g>
+  <g id="ia-spark">
+    <path d="M0 -3 L0.8 -0.8 L3 0 L0.8 0.8 L0 3 L-0.8 0.8 L-3 0 L-0.8 -0.8 Z" fill="#ffffff" />
+  </g>
+  <g id="ia-leaf-shape">
+    <path d="M-1.8 0 Q0 -1.6 1.8 0 Q0 1.6 -1.8 0 Z" fill="url(#ia-leaf)" />
+  </g>
+</svg>

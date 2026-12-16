@@ -1,17 +1,18 @@
 import { useLayoutEffect, useRef } from "react"
 import * as Phaser from "phaser"
 import type { PreviewAsset } from "./previewAssets"
+import { compareSources, compareTitle, type CompareSource } from "./previewSources"
 import { gameFpsConfig } from "../game/systems/Performance/FramePacing"
 import { creaturePreviewAnimations, creaturePreviewDirections, creaturePreviewTotalFramesPerRow, fxPreviewFrameCount } from "./previewAnimations"
 import { getJsonAtlasClipFrameRate, type CreatureJsonAtlasAnimationName, type JsonAtlasData } from "../game/creature/visual/JsonAtlasAnimation"
-import { svgSpritesheetFrameRate } from "../game/creature/visual/SvgSpritesheetLayout"
 import {
     alignedFrameNumber,
     compareCell,
     compareLayout,
     frameCounterLabel,
     isImpactFrame,
-    legacyImpactFrame,
+    legacyAnimationFrames,
+    missingAnimationNotice,
     overlayGeometry,
     previewFrameRate,
     PREVIEW_CREATURE_ORIGIN,
@@ -25,7 +26,7 @@ import {
 
 interface PreviewPhaserCanvasProps {
     asset: PreviewAsset
-    /** Present for creatures with a rig atlas: side-by-side comparison at this zoom. */
+    /** Present for creatures with a rig atlas (or the pilots view): side-by-side comparison at this zoom. */
     compare?: { zoom: PreviewZoom; controller: PreviewPlaybackController }
 }
 
@@ -35,19 +36,24 @@ interface ComparedSprite {
     counter: Phaser.GameObjects.Text
     overlay: Phaser.GameObjects.Graphics
     impactFrame?: number
+    label: string
+    /** Atlas sprites show their trim rectangle. */
     atlas: boolean
+    /** Ground line of the pair (the atlas `meta.feet`). */
+    feet?: { x: number; y: number }
 }
 
 type FrameData = { spriteSourceSize?: { x: number; y: number; w: number; h: number } }
 
+
 /**
- * Current SVG spritesheet (left) and rig atlas (right) of a creature, for every action and
- * direction, placed with the creature origin. Playback, frame stepping and overlays follow the
- * React controls through the controller; zoom changes rebuild the preview game.
+ * Legacy visual (left) and rig atlas (right) of a creature, or every rig atlas side by side (pilots
+ * view), for every action and direction, placed with the creature origin. Playback, frame stepping
+ * and overlays follow the React controls through the controller; zoom changes rebuild the game.
  */
 class CreatureCompareScene extends Phaser.Scene {
     private readonly compared: ComparedSprite[] = []
-    private feet?: { x: number; y: number }
+    private readonly sources: CompareSource[]
 
     constructor(
         private readonly asset: PreviewAsset,
@@ -55,37 +61,29 @@ class CreatureCompareScene extends Phaser.Scene {
         private readonly controller: PreviewPlaybackController
     ) {
         super(`CreatureCompareScene-${asset.name}-${zoom}`)
-    }
-
-    private get hasSvg(): boolean {
-        return this.asset.path.split("?")[0].endsWith(".svg")
-    }
-
-    private get currentKey(): string {
-        return `preview-compare-svg-${this.asset.name}`
-    }
-
-    private get atlasKey(): string {
-        return `preview-compare-atlas-${this.asset.name}`
+        this.sources = compareSources(asset)
     }
 
     preload(): void {
-        if (this.hasSvg) this.load.spritesheet(this.currentKey, this.asset.path, { frameWidth: 64, frameHeight: 64 })
-        if (this.asset.atlas) {
-            this.load.atlas(this.atlasKey, this.asset.atlas.texture, this.asset.atlas.json)
-            this.load.json(`${this.atlasKey}-data`, this.asset.atlas.json)
+        for (const source of this.sources) {
+            if (source.kind === "legacy") {
+                this.load.spritesheet(source.key, source.path, { frameWidth: 64, frameHeight: 64 })
+            } else {
+                this.load.atlas(source.key, source.texture, source.json)
+                this.load.json(`${source.key}-data`, source.json)
+            }
         }
     }
 
     create(): void {
         this.cameras.main.setBackgroundColor("#10131c")
-        const data = this.cache.json.get(`${this.atlasKey}-data`) as JsonAtlasData | undefined
-        this.feet = data?.meta?.feet
-        const layout = compareLayout(this.zoom, creaturePreviewDirections.length, creaturePreviewAnimations.length)
+        const atlasData = new Map<string, JsonAtlasData | undefined>(
+            this.sources.filter((source) => source.kind === "atlas").map((source) => [source.key, this.cache.json.get(`${source.key}-data`) as JsonAtlasData | undefined])
+        )
+        const pairFeet = [...atlasData.values()].find((data) => data?.meta?.feet)?.meta?.feet
+        const layout = compareLayout(this.zoom, creaturePreviewDirections.length, creaturePreviewAnimations.length, Math.max(1, this.sources.length))
 
-        this.add
-            .text(16, 14, `${this.asset.name}: atual (SVG) | novo (atlas)  ·  ${this.zoom}x`, { color: "#f8fafc", fontFamily: "monospace", fontSize: "16px" })
-            .setDepth(3)
+        this.add.text(16, 14, compareTitle(this.asset, this.zoom), { color: "#f8fafc", fontFamily: "monospace", fontSize: "16px" }).setDepth(3)
         this.add
             .text(16, 34, "cruz = origem · amarelo = pés · cinza = quadro 64x64 · ciano = recorte", { color: "#94a3b8", fontFamily: "monospace", fontSize: "12px" })
             .setDepth(3)
@@ -99,33 +97,44 @@ class CreatureCompareScene extends Phaser.Scene {
                     .setOrigin(0.5)
                     .setDepth(3)
 
-                if (this.hasSvg) {
-                    const key = `${this.currentKey}-${animation.key}-${direction}`
-                    const start = animation.startingFrame + column * creaturePreviewTotalFramesPerRow
-                    if (!this.anims.exists(key)) {
-                        this.anims.create({
-                            key,
-                            frames: this.anims.generateFrameNumbers(this.currentKey, { start, end: start + animation.usedFramesPerRow - 1 }),
-                            frameRate: previewFrameRate(animation.key, animation.usedFramesPerRow, svgSpritesheetFrameRate(animation.usedFramesPerRow)),
-                            repeat: -1,
-                        })
+                for (const [index, source] of this.sources.entries()) {
+                    const box = cell.boxes[index]
+                    if (source.kind === "legacy") {
+                        const frames = legacyAnimationFrames(source.layout, animation.key, column)
+                        if (!frames) {
+                            this.missing(box, cell.counterY, source.label)
+                            continue
+                        }
+                        const key = `${source.key}-${animation.key}-${direction}`
+                        if (!this.anims.exists(key)) {
+                            this.anims.create({
+                                key,
+                                frames: this.anims.generateFrameNumbers(source.key, { start: frames.start, end: frames.end }),
+                                frameRate: previewFrameRate(animation.key, frames.frameCount, frames.frameRate),
+                                repeat: -1,
+                            })
+                        }
+                        this.track(box, cell.counterY, source.key, key, { impactFrame: frames.impactFrame, label: source.label, atlas: false, feet: pairFeet })
+                        continue
                     }
-                    this.track(cell.current, cell.counterY, this.currentKey, key, legacyImpactFrame(animation.key), false)
-                }
 
-                const atlasName = `${animation.key}_${direction}` as CreatureJsonAtlasAnimationName
-                const frames = data?.animations?.[atlasName]
-                if (data && frames?.length) {
-                    const key = `${this.atlasKey}-${animation.key}-${direction}`
+                    const data = atlasData.get(source.key)
+                    const atlasName = `${animation.key}_${direction}` as CreatureJsonAtlasAnimationName
+                    const atlasFrames = data?.animations?.[atlasName]
+                    if (!data || !atlasFrames?.length) {
+                        this.missing(box, cell.counterY, source.label)
+                        continue
+                    }
+                    const key = `${source.key}-${animation.key}-${direction}`
                     if (!this.anims.exists(key)) {
                         this.anims.create({
                             key,
-                            frames: frames.map((frame) => ({ key: this.atlasKey, frame })),
-                            frameRate: previewFrameRate(animation.key, frames.length, getJsonAtlasClipFrameRate(data, atlasName, 12)),
+                            frames: atlasFrames.map((frame) => ({ key: source.key, frame })),
+                            frameRate: previewFrameRate(animation.key, atlasFrames.length, getJsonAtlasClipFrameRate(data, atlasName, 12)),
                             repeat: -1,
                         })
                     }
-                    this.track(cell.atlas, cell.counterY, this.atlasKey, key, data.clips?.[atlasName]?.impactFrame, true)
+                    this.track(box, cell.counterY, source.key, key, { impactFrame: data.clips?.[atlasName]?.impactFrame, label: source.label, atlas: true, feet: data.meta?.feet })
                 }
             }
         }
@@ -136,7 +145,32 @@ class CreatureCompareScene extends Phaser.Scene {
         if (!this.controller.playing) this.apply({ type: "pause" })
     }
 
-    private track(box: { x: number; y: number }, counterY: number, texture: string, animationKey: string, impactFrame: number | undefined, atlas: boolean): void {
+    /**
+     * Empty frame box for an action the visual does not have (LPC sheets have no casting row). The
+     * notice is written inside the box, one word per line so it fits the 64 px column at 1x, and the
+     * counter row only gets the short source label, like the counters next to it.
+     */
+    private missing(box: { x: number; y: number }, counterY: number, label: string): void {
+        const size = 64 * this.zoom
+        const notice = missingAnimationNotice(label)
+        this.add.rectangle(box.x + size / 2, box.y + size / 2, size, size).setStrokeStyle(1, 0x475569, 0.6).setDepth(2)
+        this.add
+            .text(box.x + size / 2, box.y + size / 2, notice.box, { color: "#64748b", fontFamily: "monospace", fontSize: "11px", align: "center" })
+            .setOrigin(0.5)
+            .setDepth(3)
+        this.add
+            .text(box.x + size / 2, counterY, notice.counter, { color: "#64748b", fontFamily: "monospace", fontSize: "11px" })
+            .setOrigin(0.5)
+            .setDepth(3)
+    }
+
+    private track(
+        box: { x: number; y: number },
+        counterY: number,
+        texture: string,
+        animationKey: string,
+        options: { impactFrame?: number; label: string; atlas: boolean; feet?: { x: number; y: number } }
+    ): void {
         const anchor = spriteAnchor(box, this.zoom)
         const sprite = this.add.sprite(anchor.x, anchor.y, texture).setOrigin(PREVIEW_CREATURE_ORIGIN.x, PREVIEW_CREATURE_ORIGIN.y).setScale(this.zoom).setDepth(1)
         const counter = this.add
@@ -144,7 +178,7 @@ class CreatureCompareScene extends Phaser.Scene {
             .setOrigin(0.5)
             .setDepth(3)
         const overlay = this.add.graphics().setDepth(2).setVisible(this.controller.overlays)
-        const entry: ComparedSprite = { sprite, box, counter, overlay, impactFrame, atlas }
+        const entry: ComparedSprite = { sprite, box, counter, overlay, ...options }
         this.compared.push(entry)
 
         sprite.on(Phaser.Animations.Events.ANIMATION_UPDATE, () => this.refresh(entry))
@@ -158,11 +192,11 @@ class CreatureCompareScene extends Phaser.Scene {
         const frameNumber = current.index
         const total = entry.sprite.anims.getTotalFrames()
         const impact = isImpactFrame(frameNumber, entry.impactFrame)
-        entry.counter.setText(`${entry.atlas ? "novo" : "atual"} ${frameCounterLabel(frameNumber, total, entry.impactFrame)}`)
+        entry.counter.setText(`${entry.label} ${frameCounterLabel(frameNumber, total, entry.impactFrame)}`)
         entry.counter.setColor(impact ? "#f87171" : "#94a3b8")
 
         const trim = entry.atlas ? (entry.sprite.frame as unknown as { data?: FrameData }).data?.spriteSourceSize : undefined
-        const geometry = overlayGeometry(entry.box, this.zoom, this.feet, trim)
+        const geometry = overlayGeometry(entry.box, this.zoom, entry.feet, trim)
         const graphics = entry.overlay.clear()
         graphics.lineStyle(1, impact ? 0xf87171 : 0x475569, 0.9).strokeRect(geometry.frame.x, geometry.frame.y, geometry.frame.width, geometry.frame.height)
         if (geometry.trim) graphics.lineStyle(1, 0x22d3ee, 0.8).strokeRect(geometry.trim.x, geometry.trim.y, geometry.trim.width, geometry.trim.height)
@@ -320,7 +354,7 @@ export function PreviewPhaserCanvas({ asset, compare }: PreviewPhaserCanvasProps
 
         if (zoom && controller) {
             // Real scale: one canvas pixel per CSS pixel and no smoothing, so 1x is the in-game size.
-            const layout = compareLayout(zoom, creaturePreviewDirections.length, creaturePreviewAnimations.length)
+            const layout = compareLayout(zoom, creaturePreviewDirections.length, creaturePreviewAnimations.length, Math.max(1, compareSources(asset).length))
             const compareGame = new Phaser.Game({
                 type: Phaser.AUTO,
                 parent: container,

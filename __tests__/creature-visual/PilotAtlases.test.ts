@@ -1,0 +1,222 @@
+import { describe, expect, it } from "vitest"
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+import sharp from "sharp"
+import type { Creature } from "../../src/game/creature/Creature"
+import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
+import { getJsonAtlasImpactFrames, parseJsonAtlasAnimationName, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
+import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
+import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_FRAME_SIZE, impactFraction } from "../../src/game/creature/visual/SvgSpritesheetLayout"
+import { packingProblems } from "../../scripts/fire-atlas/pack"
+import { CREATURE_RIGS, type CreatureRigEntry } from "../../scripts/creature-rig/creatures"
+import { legacyPage } from "../../scripts/creature-rig/reference"
+import { FakeAnimationManager } from "../support/fakeAnimationManager"
+import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+
+// GRI-35/GRI-36: every rigged creature (Dranho, Iago, Zombie) against its committed PNG + JSON
+// and the timing of the legacy visual it replaced (SVG or LPC).
+
+const root = process.cwd()
+const publicFile = (path: string) => join(root, "public/assets", path)
+const actions = SVG_SPRITESHEET_ANIMATIONS.map((animation) => animation.key)
+const directions = ["up", "left", "down", "right"]
+const OPAQUE = 128
+
+type CommittedAtlas = JsonAtlasData & {
+    clips: NonNullable<JsonAtlasData["clips"]>
+    animations: Record<string, string[]>
+    meta: {
+        size: { w: number; h: number }
+        feet: { x: number; y: number }
+        origin: { x: number; y: number }
+        creature: string
+        legacy: { path: string; layout: "svg" | "lpc" }
+    }
+}
+
+function readAtlas(entry: CreatureRigEntry): CommittedAtlas {
+    return JSON.parse(readFileSync(publicFile(entry.atlasPath), "utf8")) as CommittedAtlas
+}
+
+async function decodePng(entry: CreatureRigEntry) {
+    const { data, info } = await sharp(publicFile(entry.texturePath)).raw().toBuffer({ resolveWithObject: true })
+    return { data: new Uint8Array(data.buffer, data.byteOffset, data.byteLength), width: info.width, height: info.height, channels: info.channels }
+}
+
+function lowestOpaqueRow(png: Awaited<ReturnType<typeof decodePng>>, frame: CommittedAtlas["frames"][string]): number {
+    let lowest = -1
+    for (let y = 0; y < frame.frame.h; y++) {
+        for (let x = 0; x < frame.frame.w; x++) {
+            if (png.data[((frame.frame.y + y) * png.width + frame.frame.x + x) * 4 + 3] >= OPAQUE) lowest = y
+        }
+    }
+    return frame.spriteSourceSize!.y + lowest
+}
+
+const inventory = JSON.parse(readFileSync(join(root, "docs/evidence/gri-36/inventory.json"), "utf8")) as {
+    creatures: { creature: string; before: { rgbaBytes: number; layout: string; visual: string }; after: { rgbaBytes: number } }[]
+}
+
+it("exports the three pilots of the rig pipeline: a light caster, a melee fighter and a monster", () => {
+    expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie"]))
+    expect(new Set(CREATURE_RIGS.map((entry) => entry.kind))).toEqual(new Set(["character", "monster"]))
+    expect(new Set(CREATURE_RIGS.map((entry) => entry.legacy.layout))).toEqual(new Set(["svg", "lpc"]))
+})
+
+it("plays every exported atlas in the game through the migration list, with the same kind and legacy layout", () => {
+    for (const entry of CREATURE_RIGS) {
+        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === entry.name), entry.name).toEqual({ name: entry.name, kind: entry.kind, legacy: entry.legacy.layout })
+    }
+    expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name).sort()).toEqual(CREATURE_RIGS.map((entry) => entry.name).sort())
+})
+
+describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s rig atlas (committed PNG + JSON)", (_name, entry) => {
+    const atlas = readAtlas(entry)
+
+    it("has the five standard actions in the four directions, all frames present", () => {
+        const expected = actions.flatMap((action) => directions.map((direction) => `${action}_${direction}`)).sort()
+        expect(Object.keys(atlas.animations).sort()).toEqual(expected)
+        for (const [name, frames] of Object.entries(atlas.animations)) {
+            expect(() => parseJsonAtlasAnimationName(name)).not.toThrow()
+            expect(frames.length).toBeGreaterThan(0)
+            for (const frame of frames) expect(atlas.frames[frame], `${name} -> ${frame}`).toBeDefined()
+        }
+    })
+
+    it("lists its initial frame first: the frame the creature (and its body) is created with", () => {
+        expect(Object.keys(atlas.frames)[0]).toBe(entry.initialFrame)
+    })
+
+    it("keeps every frame at the full 64x64 source size, trimmed inside it and away from its border", () => {
+        for (const [name, frame] of Object.entries(atlas.frames)) {
+            expect(frame.sourceSize, name).toEqual({ w: SVG_SPRITESHEET_FRAME_SIZE, h: SVG_SPRITESHEET_FRAME_SIZE })
+            const trim = frame.spriteSourceSize!
+            expect(trim.x, name).toBeGreaterThan(0)
+            expect(trim.y, name).toBeGreaterThan(0)
+            expect(trim.x + trim.w, name).toBeLessThan(SVG_SPRITESHEET_FRAME_SIZE)
+            expect(trim.y + trim.h, name).toBeLessThan(SVG_SPRITESHEET_FRAME_SIZE)
+        }
+    })
+
+    it("packs frames inside the page without overlaps, on a transparent RGBA page", async () => {
+        const rects = new Map<string, { id: string; x: number; y: number; width: number; height: number }>()
+        for (const frame of Object.values(atlas.frames)) {
+            const { x, y, w, h } = frame.frame
+            rects.set(`${x},${y},${w},${h}`, { id: `${x},${y}`, x, y, width: w, height: h })
+        }
+        expect(packingProblems({ width: atlas.meta.size.w, height: atlas.meta.size.h, placements: [...rects.values()] }, 1)).toEqual([])
+
+        const png = await decodePng(entry)
+        expect(png.channels).toBe(4)
+        expect({ w: png.width, h: png.height }).toEqual(atlas.meta.size)
+        const covered = new Uint8Array(png.width * png.height)
+        for (const frame of Object.values(atlas.frames)) {
+            for (let y = frame.frame.y; y < frame.frame.y + frame.frame.h; y++) {
+                for (let x = frame.frame.x; x < frame.frame.x + frame.frame.w; x++) covered[y * png.width + x] = 1
+            }
+        }
+        let strayPixels = 0
+        for (let index = 0; index < covered.length; index++) if (!covered[index] && png.data[index * 4 + 3] !== 0) strayPixels++
+        expect(strayPixels).toBe(0)
+    })
+
+    it("names its creature and the legacy visual it replaced, which stays in public/ for the reversal", () => {
+        expect(atlas.meta.creature).toBe(entry.name)
+        expect(atlas.meta.legacy).toEqual(entry.legacy)
+        expect(existsSync(publicFile(entry.legacy.path))).toBe(true)
+        expect(entry.texturePath).not.toBe(entry.legacy.path)
+    })
+
+    it("stands on the standard feet pivot with the game's creature origin", () => {
+        expect(atlas.meta.feet).toEqual(entry.feet)
+        expect(atlas.meta.origin).toEqual(entry.origin)
+        const creature = readFileSync(join(root, "src/game/creature/Creature.ts"), "utf8")
+        expect(creature).toContain(`this.setOrigin(${entry.origin.x}, ${entry.origin.y})`)
+
+        if (entry.legacy.layout === "svg") {
+            const svg = readFileSync(publicFile(entry.legacy.path), "utf8")
+            const shadow = new RegExp(`<ellipse id="${entry.name}-shadow" cx="([\\d.]+)" cy="([\\d.]+)"`).exec(svg)!
+            expect(atlas.meta.feet).toEqual({ x: Number(shadow[1]), y: Number(shadow[2]) })
+        }
+    })
+
+    it("stands on the ground in its idle and channel frames (no origin jumps)", async () => {
+        const png = await decodePng(entry)
+        const groundRows = new Set<number>()
+        for (const [name, frames] of Object.entries(atlas.animations)) {
+            if (!name.startsWith("idle") && !name.startsWith("casting")) continue
+            for (const frameName of new Set(frames)) groundRows.add(lowestOpaqueRow(png, atlas.frames[frameName]))
+        }
+        expect(groundRows.size).toBe(1)
+        const [groundRow] = groundRows
+        expect(Math.abs(groundRow - atlas.meta.feet.y)).toBeLessThanOrEqual(1)
+    })
+
+    it("never drops the body below the ground line in any frame", async () => {
+        const png = await decodePng(entry)
+        for (const [name, frame] of Object.entries(atlas.frames)) {
+            expect(lowestOpaqueRow(png, frame), name).toBeLessThanOrEqual(atlas.meta.feet.y + 1)
+        }
+    })
+
+    it("lands attacks at the same moment and loops at the same length as the legacy visual", () => {
+        const impacts = getJsonAtlasImpactFrames(atlas)
+        expect([...impacts.keys()].sort()).toEqual(["attacking1", "attacking2"])
+        for (const direction of directions) {
+            for (const action of ["attacking1", "attacking2"] as const) {
+                const frames = atlas.animations[`${action}_${direction}`]
+                expect(impactFraction(impacts.get(action)!, frames.length)).toBeCloseTo(entry.timing.impactFractions[action], 9)
+            }
+            for (const action of ["idle", "walking", "casting"] as const) {
+                const name = `${action}_${direction}` as const
+                const frameRate = atlas.clips[name]!.frameRate!
+                expect(Math.abs(atlas.animations[name].length / frameRate - entry.timing.cycles[action])).toBeLessThanOrEqual(1 / frameRate + 1e-9)
+            }
+        }
+    })
+
+    it("marks the right direction as the mirror of the left one", () => {
+        for (const action of actions) {
+            expect(atlas.clips[`${action}_right`]?.mirroredFrom).toBe("left")
+            expect(atlas.clips[`${action}_left`]?.mirroredFrom).toBeUndefined()
+        }
+    })
+
+    it("uses less RGBA texture memory than the legacy page, as recorded in the inventory", async () => {
+        const measured = entry.legacy.layout === "lpc" ? await sharp(publicFile(entry.legacy.path)).metadata() : undefined
+        const page = legacyPage(entry.legacy.layout, measured ? { width: measured.width!, height: measured.height! } : undefined)
+        const legacyBytes = page.width * page.height * 4
+        const atlasBytes = atlas.meta.size.w * atlas.meta.size.h * 4
+        expect(atlasBytes).toBeLessThan(legacyBytes)
+
+        const row = inventory.creatures.find((creature) => creature.creature === entry.name)!
+        expect(row.before).toMatchObject({ rgbaBytes: legacyBytes, layout: entry.legacy.layout, visual: entry.legacy.path })
+        expect(row.after.rgbaBytes).toBe(atlasBytes)
+    })
+
+    it("loads through its JsonAtlasCreatureVisualDefinition factory without manual changes", () => {
+        const anims = new FakeAnimationManager()
+        const impacts = new Map<string, number>()
+        const preloaded: string[] = []
+        const host = {
+            name: entry.name,
+            scene: { anims, cache: { json: { get: () => atlas } } },
+            setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
+        } as unknown as Creature
+        const visual =
+            entry.kind === "monster" ? JsonAtlasCreatureVisualDefinition.monster(entry.name, entry.initialFrame) : JsonAtlasCreatureVisualDefinition.character(entry.name, entry.initialFrame)
+
+        visual.preload({ load: { atlas: (_key: string, texture: string) => preloaded.push(texture), json: () => undefined } } as unknown as Phaser.Scene)
+        expect(preloaded[0].split("?")[0]).toBe(entry.texturePath)
+        visual.createAnimations(host)
+
+        for (const action of actions) {
+            for (const direction of directions) {
+                const animation = anims.get(creatureAnimationKey(entry.name, action, direction))
+                expect(animation.frames.map((frame) => frame.textureFrame)).toEqual(atlas.animations[`${action}_${direction}`])
+                expect(animation.frameRate).toBe(atlas.clips[`${action}_${direction}` as keyof typeof atlas.clips]!.frameRate)
+            }
+        }
+        expect(Object.fromEntries(impacts)).toEqual(Object.fromEntries(getJsonAtlasImpactFrames(atlas)))
+    })
+})

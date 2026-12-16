@@ -58,7 +58,17 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
         atlasSeconds: atlasFrames.length / previewFrameRate(action, atlasFrames.length, getJsonAtlasClipFrameRate(atlas, `${action}_down`, 12)),
     }
 }
-import { groupCreatureFiles } from "../../vite/assetPreviewManifest.mjs"
+import { atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
+import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS } from "../../src/preview/previewCompare"
+import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset } from "../../src/preview/previewSources"
+import type { PreviewAsset } from "../../src/preview/previewAssets"
+import { parsePreviewRoute } from "../../src/preview/previewRoute"
+import {
+    LPC_SPRITESHEET_ANIMATIONS,
+    LPC_SPRITESHEET_IMPACT_FRAMES,
+    LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
+    lpcSpritesheetFrameRate,
+} from "../../src/game/creature/visual/LpcSpritesheetLayout"
 
 describe("preview comparison helpers", () => {
     it("steps frames forward and backward, wrapping around the animation", () => {
@@ -204,5 +214,102 @@ describe("preview manifest creature grouping", () => {
         const dranho = groupCreatureFiles(readdirSync(directory), isAtlas).find((group: { name: string }) => group.name === "dranho")
 
         expect(dranho).toEqual({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
+    })
+
+    it("pairs monster rig atlases with the legacy sheet named in their meta, and ignores the legacy sheets alone", () => {
+        const atlases: Record<string, unknown> = {
+            "zombie-rig.json": { frames: {}, animations: {}, meta: { creature: "zombie", legacy: { path: "spritesheets/monsters/zombie.png", layout: "lpc" } } },
+            "broken-rig.json": { frames: {}, animations: {}, meta: { creature: "broken" } },
+        }
+        const groups = groupRigAtlasFiles(["zombie.png", "zombie-rig.png", "zombie-rig.json", "skeleton.png", "broken-rig.png", "broken-rig.json"], (file: string) => atlases[file])
+
+        expect(groups).toEqual([{ name: "zombie", atlas: { texture: "zombie-rig.png", json: "zombie-rig.json" }, legacy: { path: "spritesheets/monsters/zombie.png", layout: "lpc" } }])
+        expect(atlasLegacyVisual({ meta: { legacy: { path: "x.svg", layout: "gif" } } })).toBeUndefined()
+    })
+
+    it("finds the committed zombie rig atlas and its LPC sheet", () => {
+        const directory = join(process.cwd(), "public/assets/spritesheets/monsters")
+        const read = (file: string) => JSON.parse(readFileSync(join(directory, file), "utf8"))
+        const zombie = groupRigAtlasFiles(readdirSync(directory), read).find((group: { name: string }) => group.name === "zombie")
+
+        expect(zombie).toEqual({ name: "zombie", atlas: { texture: "zombie-rig.png", json: "zombie-rig.json" }, legacy: { path: "spritesheets/monsters/zombie.png", layout: "lpc" } })
+    })
+})
+
+describe("legacy layouts and the pilots view (GRI-36)", () => {
+    it("reads the LPC rows of each direction, with the LPC rate and impact frames", () => {
+        for (const animation of LPC_SPRITESHEET_ANIMATIONS) {
+            for (let column = 0; column < 4; column++) {
+                const frames = legacyAnimationFrames("lpc", animation.key, column)!
+                expect(frames.start).toBe(animation.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW)
+                expect(frames.end - frames.start + 1).toBe(animation.usedFramesPerRow)
+                expect(frames.frameRate).toBe(lpcSpritesheetFrameRate(animation.usedFramesPerRow))
+            }
+        }
+        expect(legacyImpactFrame("attacking2", "lpc")).toBe(LPC_SPRITESHEET_IMPACT_FRAMES.attacking2)
+        expect(legacyAnimationFrames("lpc", "attacking2", 2)!.impactFrame).toBe(LPC_SPRITESHEET_IMPACT_FRAMES.attacking2)
+    })
+
+    it("writes the missing-animation notice in lines that fit one 64 px column at real scale", () => {
+        for (const label of ["atual", "novo", "dranho", "zombie"]) {
+            const notice = missingAnimationNotice(label)
+            for (const line of [...notice.box.split("\n"), notice.counter]) expect(line.length, line).toBeLessThanOrEqual(PREVIEW_COLUMN_CHARACTERS)
+            expect(notice.box).toContain("sem")
+        }
+    })
+
+    it("reports no casting animation for an LPC sheet (the cell shows it as missing) but keeps the SVG one", () => {
+        expect(legacyAnimationFrames("lpc", "casting", 0)).toBeUndefined()
+        expect(legacyAnimationFrames("svg", "casting", 0)).toBeDefined()
+        expect(legacyAnimationFrames("svg", "attacking1", 0)!.impactFrame).toBe(SVG_SPRITESHEET_IMPACT_FRAMES.attacking1)
+    })
+
+    it("compares legacy and atlas in a comparison, and every pilot atlas side by side in the pilots view", () => {
+        const zombie: PreviewAsset = {
+            type: "creature",
+            name: "zombie",
+            label: "zombie (LPC + atlas)",
+            path: "/zombie.png",
+            legacy: { path: "/zombie.png", layout: "lpc" },
+            atlas: { texture: "/zombie-rig.png", json: "/zombie-rig.json" },
+        }
+        const iago: PreviewAsset = { ...zombie, name: "iago", legacy: { path: "/iago.svg", layout: "svg" }, atlas: { texture: "/iago.png", json: "/iago.json" } }
+        const pilots: PreviewAsset = { type: "creature", name: "pilotos", label: "pilotos", path: "", pilots: [iago, zombie] }
+
+        expect(compareSources(zombie).map((source) => [source.kind, source.label])).toEqual([
+            ["legacy", "atual"],
+            ["atlas", "novo"],
+        ])
+        expect(compareTitle(zombie, 1)).toContain("LPC")
+        expect(compareSources(pilots).map((source) => [source.kind, source.label])).toEqual([
+            ["atlas", "iago"],
+            ["atlas", "zombie"],
+        ])
+        expect(new Set(compareSources(pilots).map((source) => source.key)).size).toBe(2)
+    })
+
+    it("lays out one frame box per sprite in each cell, without overlap", () => {
+        const layout = compareLayout(1, 4, 5, 3)
+        const cell = compareCell(layout, 1, 2)
+        expect(cell.boxes).toHaveLength(3)
+        for (let index = 1; index < cell.boxes.length; index++) expect(cell.boxes[index].x).toBeGreaterThanOrEqual(cell.boxes[index - 1].x + layout.spriteSize)
+        expect(cell.boxes[2].x + layout.spriteSize).toBeLessThanOrEqual(cell.x + cell.width)
+        expect(compareLayout(1, 4, 5).cellWidth).toBe(compareLayout(1, 4, 5, 2).cellWidth)
+    })
+
+    it("builds the pilots view from the creatures with a rig atlas, routed at /preview/creature-pilotos", () => {
+        const creature = (name: string, atlas: boolean): PreviewAsset => ({
+            type: "creature",
+            name,
+            label: name,
+            path: `/${name}.svg`,
+            ...(atlas ? { atlas: { texture: `/${name}.png`, json: `/${name}.json` } } : {}),
+        })
+        const view = pilotsPreviewAsset([creature("dranho", true), creature("nala", false), creature("iago", true), creature("zombie", true)])!
+
+        expect(view.name).toBe(PILOTS_PREVIEW_NAME)
+        expect(view.pilots!.map((pilot) => pilot.name)).toEqual(["dranho", "iago", "zombie"])
+        expect(pilotsPreviewAsset([creature("dranho", true), creature("nala", false)])).toBeUndefined()
+        expect(parsePreviewRoute(`/preview/creature-${PILOTS_PREVIEW_NAME}`)).toEqual({ type: "creature", name: PILOTS_PREVIEW_NAME })
     })
 })

@@ -84,6 +84,8 @@ Cada shard configura `onHit`, aplica dano cold pelo cálculo padrão e destrói 
 
 A habilidade mantém o fluxo de casting local e não cria objetos auxiliares persistentes.
 
+O visual do zombie é o primeiro monstro do rig de criaturas. O atlas `monsters/zombie-rig.{png,json}` substitui a folha LPC `zombie.png`, que continua no projeto para a comparação e para voltar ao visual antigo. O corpo é curvado, com braços longos estendidos à frente, um passo arrastado e ataques pesados. Os ataques mantêm o momento de impacto da folha LPC. A ação `casting` existe no atlas (dreno venenoso), embora a habilidade não toque essa animação (ver `creature-visual-assets.md`).
+
 ### Demonic
 `Demonic` é um caster de backline. Seu ataque básico usa `Fireball`, e sua habilidade agenda disparos de fireballs contra alvos do time do jogador.
 

@@ -100,3 +100,80 @@ export const HUMANOID_RIG: RigDef = {
     joints: HUMANOID_JOINTS,
     rootBone: "root",
 }
+
+/**
+ * Body proportions of a humanoid variant (frame pixels added to the rest joints). Every value
+ * defaults to 0, which reproduces `HUMANOID_JOINTS`. Ground contact, pelvis and torso never move,
+ * so the feet pivot stays on `HUMANOID_FEET` in every view.
+ */
+export interface HumanoidProportions {
+    /** Extra shoulder half-width: arms move outward in the front and back views. */
+    shoulder?: number
+    /** Shoulder height: positive lowers the shoulders (a hunched build). */
+    shoulderDrop?: number
+    /** Extra hip half-width: legs move outward in the front and back views. */
+    hip?: number
+    /** Head height: positive lowers the head. */
+    headDrop?: number
+    /** Side view: negative pushes the head forward (the side view faces left). */
+    headForward?: number
+    /** Extra arm length: elbows drop by half of it, hands by all of it. */
+    arm?: number
+}
+
+const ARM_BONES = { L: ["upperArmL", "lowerArmL", "handL"], R: ["upperArmR", "lowerArmR", "handR"] } as const
+const LEG_BONES = { L: ["thighL", "shinL", "footL"], R: ["thighR", "shinR", "footR"] } as const
+
+function shift(joints: Record<string, Point>, bone: string, dx: number, dy: number): void {
+    const joint = joints[bone]
+    joints[bone] = { x: joint.x + dx, y: joint.y + dy }
+}
+
+function proportionedView(base: Readonly<Record<string, Point>>, view: RigView, proportions: HumanoidProportions): Record<string, Point> {
+    const joints: Record<string, Point> = { ...base }
+    const spread = view === "side" ? 0 : 1
+    const shoulder = (proportions.shoulder ?? 0) * spread
+    const hip = (proportions.hip ?? 0) * spread
+    const drop = proportions.shoulderDrop ?? 0
+    const arm = proportions.arm ?? 0
+
+    for (const [side, sign] of [["L", -1], ["R", 1]] as const) {
+        const [upper, lower, hand] = ARM_BONES[side]
+        shift(joints, upper, sign * shoulder, drop)
+        shift(joints, lower, sign * shoulder, drop + arm / 2)
+        shift(joints, hand, sign * shoulder, drop + arm)
+        for (const bone of LEG_BONES[side]) shift(joints, bone, sign * hip, 0)
+    }
+    shift(joints, "head", view === "side" ? (proportions.headForward ?? 0) : 0, proportions.headDrop ?? 0)
+    return joints
+}
+
+/** A humanoid rig with other proportions; the bones (and so every generic pose) stay the same. */
+export function proportionedHumanoidRig(name: string, proportions: HumanoidProportions): RigDef {
+    return {
+        name,
+        frameSize: HUMANOID_FRAME_SIZE,
+        bones: HUMANOID_BONES,
+        joints: {
+            front: proportionedView(HUMANOID_JOINTS.front, "front", proportions),
+            back: proportionedView(HUMANOID_JOINTS.back, "back", proportions),
+            side: proportionedView(HUMANOID_JOINTS.side, "side", proportions),
+        },
+        rootBone: "root",
+    }
+}
+
+/**
+ * The same rig with a `weapon` bone held in a hand. Its joint is the grip (the hand joint), so a
+ * weapon drawn over the rest pose follows the arm and can still be turned on its own (wrist).
+ * A separate rig: creatures without a weapon keep their exact skeleton.
+ */
+export function armedRig(rig: RigDef, hand: "handL" | "handR" = "handL"): RigDef {
+    const withGrip = (view: RigView) => ({ ...rig.joints[view], weapon: rig.joints[view][hand] })
+    return {
+        ...rig,
+        name: `${rig.name}-armed`,
+        bones: [...rig.bones, { name: "weapon", parent: hand }],
+        joints: { front: withGrip("front"), back: withGrip("back"), side: withGrip("side") },
+    }
+}

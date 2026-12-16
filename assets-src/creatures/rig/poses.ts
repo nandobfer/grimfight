@@ -10,12 +10,12 @@
  * Effects (0..1, drive parts bound to them): `glow` (hands), `aura` (channel halo),
  * `orb` (gathered bolt of the first strike), `burst` (rune flash of the second strike).
  */
-import type { BonePoseMap, ClipDef, Pose, PoseLibrary } from "../../../scripts/creature-rig/types.ts"
+import type { BonePoseMap, ClipDef, Pose, PoseLibrary, RigView } from "../../../scripts/creature-rig/types.ts"
 
 const TAU = Math.PI * 2
 
 /** Arms raised symmetrically in the front and back views (`L` angle; `R` mirrors it). */
-function frontArms(upper: number, lower: number): BonePoseMap {
+export function frontArms(upper: number, lower: number): BonePoseMap {
     return {
         upperArmL: { rot: upper },
         lowerArmL: { rot: lower },
@@ -24,7 +24,7 @@ function frontArms(upper: number, lower: number): BonePoseMap {
     }
 }
 
-function sideArms(near: number, far: number, nearLower = 0, farLower = 0): BonePoseMap {
+export function sideArms(near: number, far: number, nearLower = 0, farLower = 0): BonePoseMap {
     return {
         upperArmL: { rot: near },
         lowerArmL: { rot: nearLower },
@@ -33,62 +33,155 @@ function sideArms(near: number, far: number, nearLower = 0, farLower = 0): BoneP
     }
 }
 
-const restArms: Pose["views"] = {
+export const restArms: Pose["views"] = {
     front: frontArms(4, -6),
     back: frontArms(4, -6),
     side: sideArms(6, -4, 8, 6),
 }
 
-function idle(breath: number, glow: number): Pose {
+const VIEWS: readonly RigView[] = ["front", "back", "side"]
+
+function layerBoneMaps(maps: readonly (BonePoseMap | undefined)[]): BonePoseMap | undefined {
+    const present = maps.filter((map): map is BonePoseMap => Boolean(map))
+    if (present.length === 0) return undefined
+    const result: Record<string, { rot: number; x: number; y: number; sx: number; sy: number }> = {}
+    for (const map of present) {
+        for (const [bone, change] of Object.entries(map)) {
+            const current = result[bone] ?? { rot: 0, x: 0, y: 0, sx: 1, sy: 1 }
+            result[bone] = {
+                rot: current.rot + (change.rot ?? 0),
+                x: current.x + (change.x ?? 0),
+                y: current.y + (change.y ?? 0),
+                sx: current.sx * (change.sx ?? 1),
+                sy: current.sy * (change.sy ?? 1),
+            }
+        }
+    }
+    return result
+}
+
+/**
+ * Poses stacked into one: per bone, rotations and offsets add and scales multiply (the same rule the
+ * skeleton uses for `views` over `bones`); later effects override earlier ones. Lets a creature
+ * reuse a generic pose and add its own posture or limb changes on top.
+ */
+export function layerPoses(...poses: readonly Pose[]): Pose {
+    const views: Partial<Record<RigView, BonePoseMap>> = {}
+    for (const view of VIEWS) {
+        const layered = layerBoneMaps(poses.map((pose) => pose.views?.[view]))
+        if (layered) views[view] = layered
+    }
+    const effects = Object.assign({}, ...poses.map((pose) => pose.effects ?? {})) as Record<string, number>
+    return {
+        bones: layerBoneMaps(poses.map((pose) => pose.bones)) ?? {},
+        views,
+        effects,
+    }
+}
+
+/**
+ * Keeps the soles flat in the side view: each foot turns back by its leg's total rotation (thigh +
+ * shin), so a lunge or a wide stance does not tip a heel or toe below the ground line.
+ */
+export function plantFeet(pose: Pose): Pose {
+    const rotation = (bone: string) => (pose.bones?.[bone]?.rot ?? 0) + (pose.views?.side?.[bone]?.rot ?? 0)
+    return layerPoses(pose, {
+        views: {
+            side: {
+                footL: { rot: -(rotation("thighL") + rotation("shinL")) },
+                footR: { rot: -(rotation("thighR") + rotation("shinR")) },
+            },
+        },
+    })
+}
+
+/** Resting pose with a breath offset on the torso; `arms` replaces the resting arms. */
+export function idlePose(breath: number, glow: number, arms: Pose["views"] = restArms): Pose {
     return {
         bones: { torso: { y: breath } },
-        views: restArms,
+        views: arms,
         effects: { glow },
     }
 }
 
+/**
+ * How a creature walks. The default is Dranho's light glide; heavier or more athletic creatures
+ * change stride, bounce, lean and arm swing instead of writing a new cycle.
+ */
+export interface WalkStyle {
+    /** Thigh swing (degrees) in the side view. */
+    stride: number
+    /** Knee bend (degrees) of the lifted leg in the side view. */
+    knee: number
+    /** Vertical bounce of the pelvis (multiplies the contact/passing offset). */
+    bob: number
+    /** Torso rotation in the side view (negative leans forward). */
+    lean: number
+    /** Arm swing (degrees) in the side view. */
+    armSwing: number
+    /** Arm swing (degrees) in the front and back views. */
+    frontArmSwing: number
+    /** Hip sway (degrees) in the front and back views. */
+    pelvisSway: number
+    /** Foot lift (pixels) in the front and back views. */
+    lift: number
+    glow: number
+}
+
+export const DEFAULT_WALK_STYLE: WalkStyle = {
+    stride: 26,
+    knee: 26,
+    bob: 1,
+    lean: -3,
+    armSwing: 18,
+    frontArmSwing: 6,
+    pelvisSway: 2,
+    lift: 1.5,
+    glow: 0.2,
+}
+
 /** One of `count` evenly spaced phases of the walk cycle (contact, passing and lift on each side). */
-export function walkPose(index: number, count: number): Pose {
+export function walkPose(index: number, count: number, style: WalkStyle = DEFAULT_WALK_STYLE): Pose {
     const phase = (TAU * index) / count
     const swing = Math.sin(phase)
     const liftL = Math.max(0, Math.cos(phase))
     const liftR = Math.max(0, -Math.cos(phase))
-    const bob = Math.abs(swing) - 0.5
+    const bob = style.bob * (Math.abs(swing) - 0.5)
 
     return {
         bones: { pelvis: { y: bob } },
         views: {
             side: {
-                torso: { rot: -3 },
-                thighL: { rot: 26 * swing },
-                shinL: { rot: -26 * liftL },
-                thighR: { rot: -26 * swing },
-                shinR: { rot: -26 * liftR },
-                upperArmL: { rot: -18 * swing + 4 },
+                torso: { rot: style.lean },
+                thighL: { rot: style.stride * swing },
+                shinL: { rot: -style.knee * liftL },
+                thighR: { rot: -style.stride * swing },
+                shinR: { rot: -style.knee * liftR },
+                upperArmL: { rot: -style.armSwing * swing + 4 },
                 lowerArmL: { rot: 10 },
-                upperArmR: { rot: 18 * swing - 2 },
+                upperArmR: { rot: style.armSwing * swing - 2 },
                 lowerArmR: { rot: 8 },
             },
             front: {
-                pelvis: { rot: 2 * swing },
-                shinL: { y: -1.5 * liftL },
-                shinR: { y: -1.5 * liftR },
-                upperArmL: { rot: 4 + 6 * swing },
+                pelvis: { rot: style.pelvisSway * swing },
+                shinL: { y: -style.lift * liftL },
+                shinR: { y: -style.lift * liftR },
+                upperArmL: { rot: 4 + style.frontArmSwing * swing },
                 lowerArmL: { rot: -6, sy: 1 - 0.12 * Math.max(0, swing) },
-                upperArmR: { rot: -4 + 6 * swing },
+                upperArmR: { rot: -4 + style.frontArmSwing * swing },
                 lowerArmR: { rot: 6, sy: 1 - 0.12 * Math.max(0, -swing) },
             },
             back: {
-                pelvis: { rot: -2 * swing },
-                shinL: { y: -1.5 * liftL },
-                shinR: { y: -1.5 * liftR },
-                upperArmL: { rot: 4 - 6 * swing },
+                pelvis: { rot: -style.pelvisSway * swing },
+                shinL: { y: -style.lift * liftL },
+                shinR: { y: -style.lift * liftR },
+                upperArmL: { rot: 4 - style.frontArmSwing * swing },
                 lowerArmL: { rot: -6 },
-                upperArmR: { rot: -4 - 6 * swing },
+                upperArmR: { rot: -4 - style.frontArmSwing * swing },
                 lowerArmR: { rot: 6 },
             },
         },
-        effects: { glow: 0.2 },
+        effects: { glow: style.glow },
     }
 }
 
@@ -113,12 +206,18 @@ export function castPose(index: number, count: number): Pose {
     }
 }
 
-const WALK_FRAMES = 9
-const CAST_FRAMES = 7
+/** Poses of the generic walk and channel loops: their frame rates keep the standard loop lengths. */
+export const WALK_FRAMES = 9
+export const CAST_FRAMES = 7
+
+/** Pulse in [0, 1] of phase `index` of a `count`-pose loop (0 at the start, 1 halfway). */
+export function loopPulse(index: number, count: number): number {
+    return 0.5 - 0.5 * Math.cos((TAU * index) / count)
+}
 
 const poses: Record<string, Pose> = {
-    idle_0: idle(0, 0.25),
-    idle_1: idle(1, 0.4),
+    idle_0: idlePose(0, 0.25),
+    idle_1: idlePose(1, 0.4),
 
     // First strike: both hands gather a bolt and thrust it forward.
     atk1_ready: { views: restArms, effects: { glow: 0.45 } },

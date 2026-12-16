@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of the zombie (identity of the LPC sheet: pale dead skin, red wounds, torn rags). Light from the upper left. -->
+  <radialGradient id="zo-skin" cx="35%" cy="30%" r="80%">
+    <stop offset="0" stop-color="#d9dcc0" />
+    <stop offset="0.55" stop-color="#b3b893" />
+    <stop offset="1" stop-color="#7e8565" />
+  </radialGradient>
+  <linearGradient id="zo-limb" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#c9cdab" />
+    <stop offset="1" stop-color="#8a9070" />
+  </linearGradient>
+  <linearGradient id="zo-limb-far" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#a3a888" />
+    <stop offset="1" stop-color="#6d7357" />
+  </linearGradient>
+  <linearGradient id="zo-rag" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#8f7a62" />
+    <stop offset="0.55" stop-color="#6b5946" />
+    <stop offset="1" stop-color="#43372b" />
+  </linearGradient>
+  <linearGradient id="zo-pants" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#5f5a6e" />
+    <stop offset="1" stop-color="#2f2c3a" />
+  </linearGradient>
+  <radialGradient id="zo-eye" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#fbffc4" />
+    <stop offset="0.5" stop-color="#d4e85a" />
+    <stop offset="1" stop-color="#6b8a1e" />
+  </radialGradient>
+  <radialGradient id="zo-miasma" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#d9f99d" stop-opacity="0" />
+    <stop offset="0.55" stop-color="#84cc16" stop-opacity="0.3" />
+    <stop offset="0.85" stop-color="#bef264" stop-opacity="0.65" />
+    <stop offset="1" stop-color="#3f6212" stop-opacity="0" />
+  </radialGradient>
+  <radialGradient id="zo-burst" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#fef2f2" stop-opacity="0.95" />
+    <stop offset="0.5" stop-color="#f87171" stop-opacity="0.6" />
+    <stop offset="1" stop-color="#7f1d1d" stop-opacity="0" />
+  </radialGradient>
+
+  <g id="zo-wound">
+    <ellipse cx="0" cy="0" rx="1.4" ry="0.9" fill="#7a2a2a" />
+    <ellipse cx="-0.2" cy="-0.2" rx="0.6" ry="0.35" fill="#b04a3e" />
+  </g>
+  <g id="zo-blob">
+    <circle r="2.2" fill="#a3e635" opacity="0.75" />
+    <circle cx="-0.6" cy="-0.6" r="0.8" fill="#ecfccb" opacity="0.8" />
+  </g>
+</svg>

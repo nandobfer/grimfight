@@ -2773,6 +2773,11 @@
     },
     "supersample": 4,
     "source": "assets-src/creatures/dranho",
-    "uniqueFrames": 112
+    "uniqueFrames": 112,
+    "creature": "dranho",
+    "legacy": {
+      "path": "spritesheets/characters/dranho.svg",
+      "layout": "svg"
+    }
   }
 }

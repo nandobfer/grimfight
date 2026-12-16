@@ -1,6 +1,7 @@
 import type { Creature } from "../Creature"
 import { CreatureVisualDefinition } from "./CreatureVisualDefinition"
 import { versionRuntimeAsset } from "./runtimeAssetUrl"
+import { extractLpcLoopAnimations } from "../components/CreatureAnimator"
 import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES, SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from "./SvgSpritesheetLayout"
 
 export interface SpritesheetCreatureVisualConfig {
@@ -54,8 +55,7 @@ export class SpritesheetCreatureVisualDefinition extends CreatureVisualDefinitio
     }
 
     override createAnimations(creature: Creature): void {
-        creature.extractAnimationsFromSpritesheet("walking", 104, 9)
-        creature.extractAnimationsFromSpritesheet("idle", 286, 2)
+        extractLpcLoopAnimations(creature)
         creature.extractAttackingAnimation()
     }
 }

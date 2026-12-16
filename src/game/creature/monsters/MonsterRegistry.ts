@@ -18,6 +18,7 @@ import type { CreatureVisualDefinition } from "../visual/CreatureVisualDefinitio
 import { CreatureVisualRegistry } from "../visual/CreatureVisualRegistry"
 import { ProceduralCreatureVisualDefinition } from "../visual/ProceduralCreatureVisualDefinition"
 import { SpritesheetCreatureVisualDefinition } from "../visual/SpritesheetCreatureVisualDefinition"
+import { migratedCreatureVisual } from "../visual/migratedCreatureVisual"
 // import { Ifrit } from "./Ifrit"
 
 const CR_1_MONSTER: Record<string, StatsLike> = {
@@ -95,7 +96,8 @@ export class MonsterRegistry {
 
 MonsterRegistry.register("skeleton", Skeleton)
 MonsterRegistry.register("slime", Slime, true, new ProceduralCreatureVisualDefinition({ textureKey: "slime", drawFrame: drawSlimeFrame }))
-MonsterRegistry.register("zombie", Zombie)
+// Rig atlas pilot (GRI-36): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice.
+MonsterRegistry.register("zombie", Zombie, true, migratedCreatureVisual("zombie"))
 MonsterRegistry.register("demonic", Demonic)
 // MonsterRegistry.register("ice_demonic", IceDemonic)
 MonsterRegistry.register("armored_skeleton", ArmoredSkeleton)

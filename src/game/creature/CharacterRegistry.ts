@@ -47,7 +47,7 @@ import { Edno } from "./classes/Edno"
 import type { CreatureVisualDefinition } from "./visual/CreatureVisualDefinition"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./visual/SpritesheetCreatureVisualDefinition"
-import { JsonAtlasCreatureVisualDefinition } from "./visual/JsonAtlasCreatureVisualDefinition"
+import { migratedCreatureVisual } from "./visual/migratedCreatureVisual"
 
 // Create a character registry
 export class CharacterRegistry {
@@ -140,8 +140,8 @@ CharacterRegistry.register("ragnaros", Ragnaros, SvgSpritesheetCreatureVisualDef
 CharacterRegistry.register("yue", Yue, SvgSpritesheetCreatureVisualDefinition.character("yue"))
 CharacterRegistry.register("jacrost", Jacrost, SvgSpritesheetCreatureVisualDefinition.character("jacrost"))
 CharacterRegistry.register("melisandre", Melisandre, SvgSpritesheetCreatureVisualDefinition.character("melisandre"))
-// GRI-35 (D2, 15/12/2026): Dranho plays the rig atlas from `pnpm atlas:creatures`; dranho.svg stays only for /preview.
-CharacterRegistry.register("dranho", Dranho, JsonAtlasCreatureVisualDefinition.character("dranho", "idle_down_0"))
+// Rig atlas pilots (GRI-35/GRI-36): atlas or legacy visual per `RIG_ATLAS_MIGRATIONS` and the debug menu choice.
+CharacterRegistry.register("dranho", Dranho, migratedCreatureVisual("dranho"))
 CharacterRegistry.register("robilton", Robilton, SvgSpritesheetCreatureVisualDefinition.character("robilton"))
 CharacterRegistry.register("silvia", Silvia, SvgSpritesheetCreatureVisualDefinition.character("silvia"))
 CharacterRegistry.register("clover", Clover, SvgSpritesheetCreatureVisualDefinition.character("clover"))
@@ -152,5 +152,5 @@ CharacterRegistry.register("antonio", Antonio, SvgSpritesheetCreatureVisualDefin
 CharacterRegistry.register("maricuri", Maricuri, SvgSpritesheetCreatureVisualDefinition.character("maricuri"))
 CharacterRegistry.register("rodolfo", Rodolfo, SvgSpritesheetCreatureVisualDefinition.character("rodolfo"))
 CharacterRegistry.register("sorita", Sorita, SvgSpritesheetCreatureVisualDefinition.character("sorita"))
-CharacterRegistry.register("iago", Iago, SvgSpritesheetCreatureVisualDefinition.character("iago"))
+CharacterRegistry.register("iago", Iago, migratedCreatureVisual("iago"))
 CharacterRegistry.register("edno", Edno, SvgSpritesheetCreatureVisualDefinition.character("edno"))

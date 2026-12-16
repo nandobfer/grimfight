@@ -54,6 +54,19 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
         })
     }
 
+    /**
+     * Monster rig atlas. Legacy monster sheets are `monsters/<name>.png`, so the atlas is
+     * `monsters/<name>-rig.{png,json}` and the old sheet stays loadable for the reversal.
+     */
+    static monster(name: string, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
+        return new JsonAtlasCreatureVisualDefinition({
+            textureKey: name,
+            texturePath: `spritesheets/monsters/${name}-rig.png`,
+            atlasPath: `spritesheets/monsters/${name}-rig.json`,
+            initialFrame,
+        })
+    }
+
     override preload(scene: Phaser.Scene): void {
         scene.load.atlas(this.textureKey, this.texturePath, this.atlasPath)
         scene.load.json(this.jsonKey, this.atlasPath)

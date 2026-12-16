@@ -41,7 +41,17 @@ export interface CreatureAtlasJson {
         supersample: number
         source: string
         uniqueFrames: number
+        /** Creature (texture key) the atlas belongs to. */
+        creature: string
+        /** Visual the atlas replaces: kept for the side-by-side preview and the reversal to the old visual. */
+        legacy: AtlasLegacyVisual
     }
+}
+
+export interface AtlasLegacyVisual {
+    /** Path relative to public/assets. */
+    path: string
+    layout: "svg" | "lpc"
 }
 
 export interface PlacedFrame {
@@ -68,6 +78,8 @@ export interface AtlasJsonInput {
     supersample: number
     source: string
     uniqueFrames: number
+    creature: string
+    legacy: AtlasLegacyVisual
     /** Frame listed first: Phaser's default frame for the texture. */
     initialFrame: string
     frames: readonly PlacedFrame[]
@@ -119,6 +131,8 @@ export function buildCreatureAtlasJson(input: AtlasJsonInput): CreatureAtlasJson
             supersample: input.supersample,
             source: input.source,
             uniqueFrames: input.uniqueFrames,
+            creature: input.creature,
+            legacy: { path: input.legacy.path, layout: input.legacy.layout },
         },
     }
 }

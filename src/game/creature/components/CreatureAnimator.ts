@@ -2,8 +2,17 @@ import { CreatureVisualRegistry } from "../visual/CreatureVisualRegistry"
 import { creatureAnimationKey, ensureCreatureAnimation } from "../visual/CreatureAnimationLibrary"
 import type { Creature } from "../Creature"
 import type { Direction } from "./CreatureFacing"
+import { lpcSpritesheetAnimation } from "../visual/LpcSpritesheetLayout"
 
 const DIRECTIONS: Direction[] = ["up", "left", "down", "right"]
+
+/** Walking and idle rows of the legacy LPC layout (attacks come from `Creature.extractAttackingAnimation`). */
+export function extractLpcLoopAnimations(owner: Creature): void {
+    for (const key of ["walking", "idle"] as const) {
+        const animation = lpcSpritesheetAnimation(key)
+        owner.extractAnimationsFromSpritesheet(key, animation.startingFrame, animation.usedFramesPerRow)
+    }
+}
 
 /**
  * Sprite animations of a creature: shared definitions (one per visual, action and direction),
@@ -25,8 +34,7 @@ export class CreatureAnimator {
             return
         }
 
-        owner.extractAnimationsFromSpritesheet("walking", 104, 9)
-        owner.extractAnimationsFromSpritesheet("idle", 286, 2)
+        extractLpcLoopAnimations(owner)
         owner.extractAttackingAnimation()
     }
 

@@ -95,10 +95,16 @@ describe("JSON atlas clips", () => {
     })
 })
 
-describe("Dranho visual registration", () => {
-    it("registers Dranho with the rig atlas and its full-size initial frame (GRI-35, D2)", () => {
+describe("rig atlas pilots registration", () => {
+    it("registers Dranho and Iago through the migration list (atlas by default, legacy on request; GRI-35 D2, GRI-36)", () => {
         const registry = readFileSync(join(process.cwd(), "src/game/creature/CharacterRegistry.ts"), "utf8")
-        expect(registry).toMatch(/CharacterRegistry\.register\("dranho", Dranho, JsonAtlasCreatureVisualDefinition\.character\("dranho", "idle_down_0"\)\)/)
-        expect(registry).not.toMatch(/SvgSpritesheetCreatureVisualDefinition\.character\("dranho"\)/)
+        expect(registry).toMatch(/CharacterRegistry\.register\("dranho", Dranho, migratedCreatureVisual\("dranho"\)\)/)
+        expect(registry).toMatch(/CharacterRegistry\.register\("iago", Iago, migratedCreatureVisual\("iago"\)\)/)
+        expect(registry).not.toMatch(/SvgSpritesheetCreatureVisualDefinition\.character\("(dranho|iago)"\)/)
+    })
+
+    it("registers the zombie through the migration list", () => {
+        const registry = readFileSync(join(process.cwd(), "src/game/creature/monsters/MonsterRegistry.ts"), "utf8")
+        expect(registry).toMatch(/MonsterRegistry\.register\("zombie", Zombie, true, migratedCreatureVisual\("zombie"\)\)/)
     })
 })

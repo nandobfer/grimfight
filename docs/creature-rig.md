@@ -1,17 +1,19 @@
-# 2D creature rig and atlas export (GRI-35)
+# 2D creature rig and atlas export (GRI-35, GRI-36)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
-skeleton is computed during combat. Dranho is the first creature made this way.
+skeleton is computed during combat. The three pilots are Dranho (light caster), Iago (melee
+swordsman) and the zombie (heavy monster, replacing an LPC sheet).
 
 | Item | Path |
 | --- | --- |
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Dranho skin and art | `assets-src/creatures/dranho/dranho.skin.ts`, `assets-src/creatures/dranho/parts/*.svg` |
-| Generated atlas (committed) | `public/assets/spritesheets/characters/dranho.{png,json}` |
-| Size inventory and battle evidence | `docs/evidence/gri-35/` |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/monsters/zombie-rig.{png,json}` |
+| Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
+| Size inventory and evidence | `docs/evidence/gri-36/` (Dranho alone: `docs/evidence/gri-35/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -41,7 +43,10 @@ These rules are set for reading the creature at the real 64x64 scale of the game
   silhouette (`body` parts). Effects (`fx`) and the shadow get no contour, so halos stay soft.
 - **Palette:** few hues, each with light, mid and dark values. Light comes from the upper left,
   with gradients from light to dark. Dranho keeps his identity (owner decision D3, 15/12/2026):
-  purple robe and hood, gold runes and trim, arcane glow on the hands.
+  purple robe and hood, gold runes and trim, arcane glow on the hands. The GRI-36 pilots also keep
+  theirs. Iago has the navy haori, cream inner robe, red sash, dark hakama, high ponytail and
+  katana of `iago.svg`. The zombie has the pale dead skin, red wounds and torn rags of
+  `zombie.png`.
 - **Effects:** they belong to the creature only when they are part of the pose (hand glow,
   channel halo, gathered bolt). Gameplay FX stay in the game (`src/game/fx`, `Projectile`).
 
@@ -64,8 +69,8 @@ These rules are set for reading the creature at the real 64x64 scale of the game
 
 ## What the exporter does
 
-1. It validates the clips against the visual they replace. The reference is
-   `SvgSpritesheetLayout.ts`, read through `scripts/creature-rig/reference.ts`:
+1. It validates the clips against the visual they replace. The reference is the entry's
+   `timing`: the SVG or LPC layout (see "Timing reference per legacy layout"):
    - one clip per action;
    - exactly one impact in each attack, landing at the same fraction of the animation;
    - loop length (idle, walking, casting) within one tick of the current one;
@@ -108,14 +113,89 @@ These rules are set for reading the creature at the real 64x64 scale of the game
 attack impact frames on the creature (`setAttackAnimationImpactFrame`). Atlases without `clips`
 keep working (atlas-wide `meta.framerate`).
 
-## Adding the next creature
+The JSON also names its creature and the visual it replaced, for the preview and the reversal:
+`meta.creature` and `meta.legacy` (`{ path, layout }`, path relative to `public/assets`, layout
+`svg` or `lpc`).
+
+## Variations: proportions, weapons and movement (GRI-36)
+
+The humanoid rig is reused for creatures of other builds and weights without touching the
+skeleton or the poses other creatures were exported with.
+
+- **Proportions:** `proportionedHumanoidRig(name, proportions)` derives the joints. The options
+  are `shoulder`, `shoulderDrop`, `hip`, `headDrop`, `headForward` and `arm`, in frame pixels.
+  Ground contact, pelvis and torso never move, so the feet pivot stays on `HUMANOID_FEET`. Iago
+  has slightly wider shoulders. The zombie has dropped shoulders, long arms and a head pushed
+  forward.
+- **Weapons:** `armedRig(rig, hand)` adds a `weapon` bone whose joint is the grip (the hand
+  joint). The weapon follows the arm and can still turn at the wrist. It is a separate rig, so
+  creatures without a weapon keep their exact skeleton.
+- **Movement styles:** `walkPose(index, count, style)` takes a `WalkStyle` (stride, knee, bob,
+  lean, arm swing, hip sway, foot lift). `DEFAULT_WALK_STYLE` is Dranho's walk.
+  `idlePose(breath, glow, arms)` takes the resting arms.
+- **Composition:** `layerPoses(...)` stacks poses: rotations and offsets add, scales multiply and
+  later effects win. A creature adds its posture on top of a generic pose. The zombie hunch and
+  Iago's sword grip are built this way.
+- **Planted feet:** `plantFeet(pose)` turns each foot back by its leg's rotation in the side view.
+  Lunges then keep the soles on the ground.
+
+## Timing reference per legacy layout
+
+The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` comes from
+`scripts/creature-rig/reference.ts`:
+
+- **`SVG_TIMING_REFERENCE`:** read from `SvgSpritesheetLayout.ts`, the standard SVG creatures.
+- **`LPC_TIMING_REFERENCE`:** read from `LpcSpritesheetLayout.ts`, the legacy LPC sheets with 13
+  frames per row. Their attacks land on the creature default impact frame, so the second attack
+  lands later in the animation than on the SVG creatures. LPC sheets have no casting row, so the
+  new casting loop keeps the standard SVG cycle.
+
+The game, the preview and the exporter read the same layout modules.
+
+## Character and monster atlases
+
+| Kind | Atlas (written by the exporter) | Legacy visual (kept for the reversal) | Game factory |
+| --- | --- | --- | --- |
+| Character | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.character` |
+| Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.monster` |
+
+The texture key is always the creature name, so the atlas and the legacy visual are
+interchangeable. Only one of them is registered per page load.
+
+## Adding the next creature (gradual migration)
 
 1. Create `assets-src/creatures/<name>/parts/*.svg`. Draw one `<g id>` per part and view over the
-   humanoid rest pose (see the Dranho files for the joints), plus the gradients.
-2. Create `<name>.skin.ts`: parts, draw order per view, outline, palette and clips. Reuse
-   `HUMANOID_CLIPS` or write clips with the same timing rules.
-3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`.
-4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>`, inspect the sheets, then run
-   `pnpm atlas:creatures` and commit the PNG, the JSON and the inventory.
-5. Register it with `JsonAtlasCreatureVisualDefinition.character("<name>", "idle_down_0")`.
-6. Compare it in `/preview/creature-<name>`, then run `pnpm test`.
+   rest pose of its rig (see the Dranho, Iago and zombie files for the joints), plus the
+   gradients.
+2. Create `<name>.skin.ts`. It holds the rig (a variation, if needed), the parts, the draw order
+   per view, the outline, the palette, the poses and the clips. Reuse the generic poses and clips
+   with a style, or write your own with the same timing rules.
+3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`, with
+   `characterPaths` or `monsterPaths`.
+4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>` and inspect the sheets. Then run
+   `pnpm atlas:creatures` and commit the PNG, the JSON and the inventory. Finish with
+   `pnpm atlas:creatures --check`.
+5. Add `{ name, kind, legacy }` to `RIG_ATLAS_MIGRATIONS` in
+   `src/game/creature/visual/CreatureVisualMigration.ts`. Register the creature with
+   `migratedCreatureVisual("<name>")` in `CharacterRegistry` or `MonsterRegistry`.
+6. Compare it in `/preview/creature-<name>` (legacy | atlas) and in `/preview/creature-pilotos`
+   (every atlas side by side). Then run `pnpm test`.
+
+Migrate one creature per change, so each one can be reviewed and reverted on its own. The
+migration criteria and the measurements of the pilots are in `docs/evidence/gri-36/README.md`.
+
+## Reverting a creature
+
+- **Locally (comparison, debug):** in the debug menu, "visual anterior (pilotos do rig)" has one
+  switch per migrated creature. The switches only work while the player can prepare
+  (`Game.canPrepare`), which excludes the idle frame before the last battle's outcome is applied.
+  They are also off while a soak or crowd session is running. Applying saves the team and the
+  progress in one confirmed transition. Only when the run reached the storage does it write the
+  choice under `legacy-creature-visuals` and reload the page; otherwise nothing is switched and
+  the panel shows why. After the reload, "Continuar" resumes the same run. This
+  key is outside the run keys. Saves never store the visual (only names, ids, levels, items and
+  positions), so neither switching visuals nor reverting changes or migrates a save.
+- **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
+  visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
+  sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
+  affected.
