@@ -30,7 +30,7 @@ import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistr
 import type { Monster } from "../../src/game/creature/monsters/Monster"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { LPC_SHOOT_CAST, LPC_SPELLCAST_ATTACK, LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
@@ -198,7 +198,8 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
     })
 })
 
-describe("Banguela with its rig atlas or its legacy LPC sheet (GRI-59)", () => {
+// While Banguela is migrated; without his entry he is covered by BanguelaMigrationRemoval.test.ts.
+describe.runIf(Boolean(rigAtlasMigration("banguela")))("Banguela with its rig atlas or its legacy LPC sheet (GRI-59)", () => {
     const registered = CreatureVisualRegistry.get("banguela")!
     afterEach(() => CreatureVisualRegistry.register("banguela", registered))
 

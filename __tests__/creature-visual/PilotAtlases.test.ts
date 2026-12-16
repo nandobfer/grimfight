@@ -63,11 +63,14 @@ it("exports the three pilots of the rig pipeline: a light caster, a melee fighte
     expect(new Set(CREATURE_RIGS.map((entry) => entry.legacy.layout))).toEqual(new Set(["svg", "lpc"]))
 })
 
-it("plays every exported atlas in the game through the migration list, with the same kind and legacy layout", () => {
-    for (const entry of CREATURE_RIGS) {
-        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === entry.name), entry.name).toEqual({ name: entry.name, kind: entry.kind, legacy: entry.legacy.layout })
+// A creature removed from the migration list (the reversal for good) keeps its exporter entry and
+// its committed atlas: only the game stops playing it. Every migrated creature must be exported.
+it("plays only exported atlases in the game, each with the kind and legacy layout of its exporter entry", () => {
+    for (const migration of RIG_ATLAS_MIGRATIONS) {
+        const entry = CREATURE_RIGS.find((candidate) => candidate.name === migration.name)
+        expect(entry, migration.name).toBeDefined()
+        expect(migration).toEqual({ name: entry!.name, kind: entry!.kind, legacy: entry!.legacy.layout })
     }
-    expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name).sort()).toEqual(CREATURE_RIGS.map((entry) => entry.name).sort())
 })
 
 describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s rig atlas (committed PNG + JSON)", (_name, entry) => {
@@ -205,8 +208,8 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
             setVisualFeetRow: (row: number | undefined) => (feetRow = row),
         } as unknown as Creature
-        // The factory the game uses (`migratedCreatureVisual`), at the paths of the migration entry.
-        const visual = JsonAtlasCreatureVisualDefinition.rig(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === entry.name)!, entry.initialFrame)
+        // The factory the game uses (`migratedCreatureVisual`), for the kind and layout of the exporter entry.
+        const visual = JsonAtlasCreatureVisualDefinition.rig({ name: entry.name, kind: entry.kind, legacy: entry.legacy.layout }, entry.initialFrame)
 
         visual.preload({ load: { atlas: (_key: string, texture: string) => preloaded.push(texture), json: () => undefined } } as unknown as Phaser.Scene)
         expect(preloaded[0].split("?")[0]).toBe(entry.texturePath)

@@ -73,11 +73,14 @@ of this branch (`banguela-check.json`):
 - **Attacks through the game's own path:** across 60 draws the class chooses `attacking1` and
   `attacking2`. Six attacks: each lands exactly once on frame 16 of 18, lasts 1000 ms at attack
   speed 1 (as before), and the `Fireball` leaves Banguela's position toward the target.
-- **Flaming Orbs:** the cast prepares the orbs around Banguela (`fx-torch`) and fires nothing at
-  once. After the launch delays, every orb fires one fireball from its own position, no orb is left
-  and Banguela's resources stay at 1 texture / 20 animations.
-- **Fight:** 21.5 s of game stepped deterministically; Banguela plays idle, walking and both attacks;
-  body always `64x64@0,0`; drawn at the depth of its grid row in 70 of 70 samples.
+- **Flaming Orbs:** the cast prepares the orbs around Banguela (`fx-torch`), each with its own launch
+  timer, and fires nothing at once. The game is then stepped frame by frame and every launch is
+  stamped with the game time since the cast: each orb fires one fireball from its own position on
+  the frame that crosses its programmed delay, never earlier and at most one frame later (orbs
+  programmed for 396.9 and 1029.4 ms fired at 400.0 and 1033.3 ms), aimed at Banguela's current
+  target. No orb is left and Banguela's resources stay at 1 texture / 20 animations.
+- **Fight:** 19.2 s of game stepped deterministically; Banguela plays idle, walking and both attacks;
+  body always `64x64@0,0`; drawn at the depth of its grid row in 76 of 76 samples.
   `battle-banguela.webp` is a frame taken while fighting, with atlas and legacy units on the field.
 
 ## 4. Memory, frames, download and load time
@@ -145,11 +148,14 @@ the default crop ends at the chest, where the folded wings and the claws paint b
   same keys; a saved Banguela is identical with either visual.
 - `__tests__/support/creatureWorld.ts` serves the atlas JSON from `rigAtlasPaths`, like the
   Preloader.
+- `__tests__/game-creatures/BanguelaMigrationRemoval.test.ts`: the registry and the avatar without
+  the migration entry (LPC sheet and own rows back, legacy portrait, the rest of the catalog intact).
 - Mutations checked (red, then restored green):
   - LPC character atlas back to `<name>.{png,json}`: 6 failures;
   - spellcaster reference impact replaced by the default LPC one: 5 failures;
   - `getAttackingAnimation` ignoring the legacy `attacking`: 1 failure.
-- `pnpm test`: 176 files, 2,475 tests passed (1 skipped). `pnpm atlas:creatures --check` green.
+- `pnpm test`: 176 files, 2,478 tests passed (1 skipped); with the `banguela` entry deleted, 2,472
+  passed (5 skipped: the atlas combat cases). `pnpm atlas:creatures --check` green.
 
 ## How to reproduce
 
@@ -161,7 +167,16 @@ docker run --rm --ipc=host -v <checkout>:/work -v <dir with node_modules/playwri
 # GF_ONLY=preview|load|battle|cost runs one section; GF_SKIP_PORTRAITS=1 skips portraits-check.mjs
 ```
 
-`banguela-check.json` merges two runs of the same commit: preview and load from a full run, battle,
-cost and reversal from `GF_ONLY=battle,cost` after the Flaming Orbs check was changed to step the
-game clock (the wall-clock wait of the first run let the software renderer fall behind the launch
-delays).
+`banguela-check.json` merges three runs: preview and load from a full run, battle from
+`GF_ONLY=battle` (with the game-clock check of each orb's launch), cost and reversal from
+`GF_ONLY=battle,cost`. The game code did not change between them; only the checks of the script did.
+
+## Reverting for good
+
+Removing the `banguela` entry from `RIG_ATLAS_MIGRATIONS` is the whole reversal, with the suite
+green: `__tests__/game-creatures/BanguelaMigrationRemoval.test.ts` loads the registry and the avatar
+with a list that lacks the entry (Banguela back on `banguela.png` with his spellcast `attacking` and
+shooting `casting`, legacy portrait, the other migrated creatures still on their atlas). The atlas
+checks read the exporter catalog (`CREATURE_RIGS`), not the migration list, so they keep validating
+the committed atlas; the atlas-only combat cases run while the entry exists. Checked by deleting the
+entry and running `pnpm test`: every test passed (the Banguela atlas combat cases were skipped).

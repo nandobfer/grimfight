@@ -10,7 +10,8 @@
   },
   "runs": {
     "preview, load": "2026-12-16T20:43:40.332Z",
-    "battle, cost, reversal": "2026-12-16T21:10:46.747Z"
+    "battle": "2026-12-16T21:36:05.942Z",
+    "cost, reversal": "2026-12-16T21:10:46.747Z"
   },
   "preview": {
     "legacyRows": {
@@ -331,6 +332,58 @@
       ],
       "results": [
         {
+          "variant": "attacking2",
+          "started": true,
+          "configuredImpact": 16,
+          "landed": {
+            "ms": 833,
+            "frame": 16,
+            "frames": 18,
+            "key": "banguela-attacking2-up",
+            "fireballs": [
+              {
+                "owner": "banguela",
+                "x": 383,
+                "y": 536,
+                "target": "zombie"
+              }
+            ]
+          },
+          "lands": 1,
+          "from": {
+            "x": 383,
+            "y": 536
+          },
+          "durationMs": 1000,
+          "expectedMs": 1000
+        },
+        {
+          "variant": "attacking2",
+          "started": true,
+          "configuredImpact": 16,
+          "landed": {
+            "ms": 833,
+            "frame": 16,
+            "frames": 18,
+            "key": "banguela-attacking2-up",
+            "fireballs": [
+              {
+                "owner": "banguela",
+                "x": 383,
+                "y": 536,
+                "target": "zombie"
+              }
+            ]
+          },
+          "lands": 1,
+          "from": {
+            "x": 383,
+            "y": 536
+          },
+          "durationMs": 1000,
+          "expectedMs": 1000
+        },
+        {
           "variant": "attacking1",
           "started": true,
           "configuredImpact": 16,
@@ -433,58 +486,6 @@
           },
           "durationMs": 1000,
           "expectedMs": 1000
-        },
-        {
-          "variant": "attacking1",
-          "started": true,
-          "configuredImpact": 16,
-          "landed": {
-            "ms": 833,
-            "frame": 16,
-            "frames": 18,
-            "key": "banguela-attacking1-up",
-            "fireballs": [
-              {
-                "owner": "banguela",
-                "x": 383,
-                "y": 536,
-                "target": "zombie"
-              }
-            ]
-          },
-          "lands": 1,
-          "from": {
-            "x": 383,
-            "y": 536
-          },
-          "durationMs": 1000,
-          "expectedMs": 1000
-        },
-        {
-          "variant": "attacking1",
-          "started": true,
-          "configuredImpact": 16,
-          "landed": {
-            "ms": 833,
-            "frame": 16,
-            "frames": 18,
-            "key": "banguela-attacking1-up",
-            "fireballs": [
-              {
-                "owner": "banguela",
-                "x": 383,
-                "y": 536,
-                "target": "zombie"
-              }
-            ]
-          },
-          "lands": 1,
-          "from": {
-            "x": 383,
-            "y": 536
-          },
-          "durationMs": 1000,
-          "expectedMs": 1000
         }
       ]
     },
@@ -493,33 +494,43 @@
         "x": 383,
         "y": 536
       },
+      "target": "zombie",
+      "frameMs": 16.7,
+      "delays": [
+        1029.4,
+        396.9
+      ],
       "prepared": [
         {
-          "x": 333,
-          "y": 483,
-          "texture": "fx-torch"
+          "x": 444,
+          "y": 580,
+          "texture": "fx-torch",
+          "delayMs": 1029.4
         },
         {
-          "x": 367,
-          "y": 451,
-          "texture": "fx-torch"
+          "x": 461,
+          "y": 557,
+          "texture": "fx-torch",
+          "delayMs": 396.9
         }
       ],
       "firedAtCast": 0,
       "fired": [
         {
           "owner": "banguela",
-          "x": 333,
-          "y": 483,
+          "x": 461,
+          "y": 557,
           "target": "zombie",
-          "at": 63
+          "targetIsCurrent": true,
+          "gameMs": 400
         },
         {
           "owner": "banguela",
-          "x": 367,
-          "y": 451,
+          "x": 444,
+          "y": 580,
           "target": "zombie",
-          "at": 67
+          "targetIsCurrent": true,
+          "gameMs": 1033.3
         }
       ],
       "leftover": 0,
@@ -547,61 +558,62 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 1292,
-      "gameSeconds": 21.5,
+      "steps": 1152,
+      "gameSeconds": 19.2,
       "state": "idle",
       "played": {
-        "banguela-attacking2-up": 581,
-        "banguela-attacking1-up": 708,
-        "dranho-casting-up": 324,
-        "iago-walking-up": 39,
-        "megumin-attacking-up": 314,
-        "arthas-walking-up": 10,
-        "skeleton-walking-right": 182,
-        "skeleton-walking-down": 14,
-        "zombie-walking-down": 93,
-        "armored_skeleton-walking-down": 163,
-        "skeleton_archer-attacking-down": 1202,
-        "zombie-walking-left": 145,
-        "arthas-attacking-up": 321,
-        "zombie-attacking1-down": 363,
-        "armored_skeleton-walking-left": 148,
-        "iago-attacking1-up": 50,
-        "armored_skeleton-attacking1-left": 380,
-        "skeleton-attacking1-right": 118,
-        "iago-attacking1-left": 300,
-        "armored_skeleton-attacking2-left": 360,
-        "iago-walking-left": 23,
-        "zombie-attacking1-left": 187,
-        "skeleton-attacking2-right": 20,
+        "banguela-attacking1-up": 1065,
+        "dranho-casting-up": 397,
+        "iago-walking-up": 43,
+        "megumin-attacking-up": 412,
+        "arthas-walking-up": 14,
+        "skeleton-walking-right": 192,
+        "skeleton-walking-down": 18,
+        "zombie-walking-down": 14,
+        "armored_skeleton-walking-down": 164,
+        "skeleton_archer-attacking-down": 1074,
+        "zombie-walking-left": 146,
+        "arthas-attacking-up": 347,
+        "zombie-attacking2-down": 227,
+        "armored_skeleton-walking-left": 28,
+        "iago-attacking2-up": 71,
+        "banguela-attacking2-up": 877,
+        "armored_skeleton-attacking2-left": 120,
+        "skeleton-attacking1-right": 116,
+        "iago-attacking2-left": 148,
+        "armored_skeleton-attacking1-left": 192,
+        "zombie-attacking1-down": 121,
+        "iago-walking-left": 21,
+        "zombie-attacking2-left": 120,
+        "skeleton-attacking2-right": 16,
+        "iago-attacking1-left": 345,
         "dranho-idle-up": 1,
         "megumin-idle-up": 1,
-        "dranho-casting-right": 951,
-        "megumin-walking-right": 54,
-        "megumin-attacking-right": 897,
-        "zombie-attacking2-down": 116,
+        "dranho-casting-right": 736,
+        "megumin-walking-up": 18,
+        "zombie-attacking1-left": 96,
         "zombie-idle-down": 1,
-        "armored_skeleton-idle-left": 2,
+        "armored_skeleton-idle-left": 1,
         "skeleton_archer-idle-down": 3,
         "zombie-idle-left": 1,
-        "zombie-walking-right": 115,
-        "armored_skeleton-walking-right": 7,
-        "skeleton_archer-walking-down": 86,
-        "zombie-attacking1-right": 110,
-        "armored_skeleton-attacking2-down": 60,
-        "iago-attacking2-left": 31,
-        "armored_skeleton-idle-down": 1,
-        "zombie-idle-right": 2,
-        "zombie-attacking2-right": 210,
-        "banguela-attacking2-right": 353,
+        "zombie-walking-right": 183,
+        "armored_skeleton-walking-right": 11,
+        "skeleton_archer-walking-down": 74,
+        "zombie-attacking2-right": 261,
+        "armored_skeleton-attacking1-down": 120,
+        "megumin-attacking-right": 422,
+        "armored_skeleton-attacking2-down": 273,
+        "banguela-attacking2-right": 204,
+        "megumin-walking-right": 31,
         "dranho-idle-right": 3,
-        "megumin-idle-right": 3,
+        "iago-idle-left": 2,
+        "banguela-idle-right": 2,
+        "megumin-idle-right": 1,
+        "armored_skeleton-idle-down": 1,
+        "banguela-attacking1-right": 61,
         "banguela-idle-up": 1,
-        "banguela-attacking1-right": 494,
-        "banguela-idle-right": 1,
-        "banguela-walking-up": 3,
-        "dranho-walking-up": 13,
-        "megumin-walking-up": 23
+        "banguela-walking-up": 94,
+        "dranho-walking-up": 15
       },
       "bodies": {
         "banguela": [
@@ -635,32 +647,32 @@
       },
       "depthChecks": {
         "banguela": {
-          "samples": 70,
-          "gridRow": 70,
+          "samples": 76,
+          "gridRow": 76,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "dranho": {
-          "samples": 43,
-          "gridRow": 43,
+          "samples": 38,
+          "gridRow": 38,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "iago": {
-          "samples": 14,
-          "gridRow": 14,
+          "samples": 21,
+          "gridRow": 21,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "megumin": {
-          "samples": 43,
-          "gridRow": 43,
+          "samples": 29,
+          "gridRow": 29,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "arthas": {
-          "samples": 11,
-          "gridRow": 11,
+          "samples": 12,
+          "gridRow": 12,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
@@ -671,21 +683,21 @@
           "mismatches": []
         },
         "zombie": {
-          "samples": 44,
-          "gridRow": 44,
+          "samples": 38,
+          "gridRow": 38,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 37,
-          "gridRow": 37,
+          "samples": 30,
+          "gridRow": 30,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton_archer": {
           "samples": 0,
           "gridRow": 0,
-          "notUpdatedByGame": 43,
+          "notUpdatedByGame": 38,
           "mismatches": []
         }
       }
@@ -827,9 +839,9 @@
     }
   },
   "problems": [
-    "[battle/cost/reversal run] cost banguela (atlas): the longest contiguous reference segment has 18 frames, at least 60 needed (1 segments, 18 frames)",
-    "[battle/cost/reversal run] cost banguela (legacy): the longest contiguous reference segment has 19 frames, at least 60 needed (1 segments, 19 frames)"
+    "[cost/reversal run] cost banguela (atlas): the longest contiguous reference segment has 18 frames, at least 60 needed (1 segments, 18 frames)",
+    "[cost/reversal run] cost banguela (legacy): the longest contiguous reference segment has 19 frames, at least 60 needed (1 segments, 19 frames)"
   ],
   "ok": false,
-  "note": "Sections from two runs of banguela-check.mjs on the same commit: preview and load from the first full run (its battle and cost sections came from an earlier script revision and were redone), battle, cost and reversal from GF_ONLY=battle,cost. The only open problems are the cost samples: the headless software renderer drew about one frame per second for both visuals, below the 60-frame threshold (GRI-36 criterion 7 stays open)."
+  "note": "Sections from three runs of banguela-check.mjs: preview and load from the first full run, battle from GF_ONLY=battle (Flaming Orbs checked on the game clock against the delay each orb programs), cost and reversal from GF_ONLY=battle,cost. The only open problems are the cost samples: the headless software renderer drew about one frame per second for both visuals, below the 60-frame threshold (GRI-36 criterion 7 stays open)."
 }

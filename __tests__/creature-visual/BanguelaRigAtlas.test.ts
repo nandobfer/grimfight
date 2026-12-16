@@ -6,6 +6,7 @@ import {
     characterPortraitPath,
     legacyPortraitPath,
     legacyVisualPath,
+    rigAtlasMigration,
     rigAtlasPaths,
     rigPortraitPath,
 } from "../../src/game/creature/visual/CreatureVisualMigration"
@@ -32,8 +33,10 @@ import { atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../..
 
 const root = process.cwd()
 const publicFile = (path: string) => join(root, "public/assets", path)
-const banguela = RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "banguela")!
+// The atlas, its clips and its files are checked through the exporter catalog, whether or not the
+// game plays them: removing Banguela from `RIG_ATLAS_MIGRATIONS` (the reversal for good) keeps them valid.
 const entry = CREATURE_RIGS.find((rig) => rig.name === "banguela")!
+const banguela = { name: entry.name, kind: entry.kind, legacy: entry.legacy.layout } as const
 const atlas = JSON.parse(readFileSync(publicFile(rigAtlasPaths(banguela).atlasPath), "utf8")) as JsonAtlasData & {
     animations: Record<string, string[]>
     meta: { legacy: { path: string; layout: string; animationSet?: string } }
@@ -64,8 +67,10 @@ describe("where a rig atlas lives", () => {
         }
     })
 
-    it("the portrait follows the same choice: rig portrait with the atlas, the old one with the legacy visual", () => {
-        expect(characterPortraitPath("banguela", new Set())).toBe(rigPortraitPath("banguela"))
+    it("the portrait follows the same choice: rig portrait with the atlas, the old one with the legacy visual or without the migration", () => {
+        // Removal of the entry is covered with a trimmed list in BanguelaMigrationRemoval.test.ts.
+        const migrated = Boolean(rigAtlasMigration("banguela"))
+        expect(characterPortraitPath("banguela", new Set())).toBe(migrated ? rigPortraitPath("banguela") : legacyPortraitPath("banguela"))
         expect(characterPortraitPath("banguela", new Set(["banguela"]))).toBe(legacyPortraitPath("banguela"))
         expect(existsSync(publicFile(rigPortraitPath("banguela")))).toBe(true)
         expect(existsSync(publicFile(legacyPortraitPath("banguela")))).toBe(true)
