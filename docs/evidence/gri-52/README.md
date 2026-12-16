@@ -20,9 +20,9 @@ Os dois Lizwans compartilharam uma textura e 20 definições de animação, com 
 | Memória RGBA estimada | 11.232 KiB | 772,7 KiB |
 | Download dos arquivos de sprite | 278.138 B | 246.391 B (PNG + JSON) |
 | Frames reproduzidos | 100 | 136, de 108 recortes únicos |
-| Tempo de carga observado (mediana) | 715,6 ms | 883,6 ms |
+| Tempo de carga observado (mediana) | 1.793,9 ms | 1.650,3 ms |
 
-O atlas fica abaixo da meta de 300 KB e usa 93,1% menos memória RGBA estimada. O inventário do exportador está em [`../gri-36/inventory.json`](../gri-36/inventory.json). Os tempos de carga em `check.json` vêm de sete amostras por variante com URLs sem cache, no loader do jogo, em Chromium headless com SwiftShader. A medição de GPU desktop da GRI-36 fica fora desta entrega.
+O atlas fica abaixo da meta de 300 KB e usa 93,1% menos memória RGBA estimada. O inventário do exportador está em [`../gri-36/inventory.json`](../gri-36/inventory.json). Os tempos de carga da tabela são as medianas gravadas em `check.json` na última execução da checagem. Eles variam bastante entre execuções e vêm de sete amostras por variante com URLs sem cache, no loader do jogo, em Chromium headless com SwiftShader. A medição de GPU desktop da GRI-36 fica fora desta entrega.
 
 ## Testes
 
