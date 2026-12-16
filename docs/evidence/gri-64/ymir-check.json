@@ -1,0 +1,1069 @@
+{
+  "url": "http://127.0.0.1:7164/",
+  "checkedAt": "2026-12-16T20:18:19.529Z",
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "preview": {
+    "ymir": {
+      "shots": [
+        "preview-ymir-1x.png",
+        "preview-ymir-2x.png",
+        "preview-ymir-stepped.png",
+        "preview-ymir-impact.png"
+      ],
+      "animations": {
+        "legacy": 16,
+        "atlas": 20
+      },
+      "missingCastingLabels": 4,
+      "stepped": [
+        [
+          "7/8",
+          "7/8"
+        ],
+        [
+          "8/8",
+          "8/8"
+        ],
+        [
+          "1/8",
+          "1/8"
+        ],
+        [
+          "2/8",
+          "2/8"
+        ],
+        [
+          "3/8",
+          "3/8"
+        ],
+        [
+          "4/8",
+          "4/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "16/16"
+    },
+    "pilotos": {
+      "shots": [
+        "preview-pilotos-1x.png",
+        "preview-pilotos-2x.png",
+        "preview-pilotos-stepped.png",
+        "preview-pilotos-impact.png"
+      ],
+      "animations": {
+        "legacy": 0,
+        "atlas": 100
+      },
+      "missingCastingLabels": 0,
+      "stepped": [
+        [
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8"
+        ],
+        [
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8"
+        ],
+        [
+          "8/8",
+          "8/8",
+          "8/8",
+          "8/8",
+          "8/8"
+        ],
+        [
+          "1/8",
+          "1/8",
+          "1/8",
+          "1/8",
+          "1/8"
+        ],
+        [
+          "2/8",
+          "2/8",
+          "2/8",
+          "2/8",
+          "2/8"
+        ],
+        [
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "40/40"
+    }
+  },
+  "load": [
+    {
+      "creature": "ymir",
+      "visual": "legacy",
+      "layout": "lpc",
+      "loaderCalls": [
+        "spritesheet"
+      ],
+      "urls": [
+        "spritesheets/characters/ymir.png"
+      ],
+      "samples": [
+        1256.7,
+        2332.8,
+        1762,
+        1730.6,
+        1878.3,
+        1688.5,
+        2928.2
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 832,
+        "height": 3456
+      },
+      "medianMs": 1762,
+      "rgbaBytes": 11501568
+    },
+    {
+      "creature": "ymir",
+      "visual": "atlas",
+      "layout": "atlas",
+      "loaderCalls": [
+        "atlas",
+        "json"
+      ],
+      "urls": [
+        "spritesheets/characters/ymir-rig.png",
+        "spritesheets/characters/ymir-rig.json"
+      ],
+      "samples": [
+        2774.1,
+        1782.7,
+        685.9,
+        1712.1,
+        1422.9,
+        1491.2,
+        1036.4
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 928,
+        "height": 258
+      },
+      "medianMs": 1491.2,
+      "rgbaBytes": 957696
+    }
+  ],
+  "battle": {
+    "units": [
+      {
+        "name": "ymir",
+        "texture": "ymir",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "arthas",
+        "texture": "arthas",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "fandral",
+        "texture": "fandral",
+        "frame": 18,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "slime",
+        "texture": "slime-idle-down-0",
+        "frame": "__BASE",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      }
+    ],
+    "resources": {
+      "dranho": {
+        "textures": 1,
+        "page": "1004x230",
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "page": "842x273",
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "page": "830x241",
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "page": "1229x152",
+        "animations": 20
+      },
+      "ymir": {
+        "textures": 1,
+        "page": "928x258",
+        "animations": 20
+      }
+    },
+    "resourcesAfterRepeats": {
+      "dranho": {
+        "textures": 1,
+        "page": "1004x230",
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "page": "842x273",
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "page": "830x241",
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "page": "1229x152",
+        "animations": 20
+      },
+      "ymir": {
+        "textures": 1,
+        "page": "928x258",
+        "animations": 20
+      }
+    },
+    "attacks": [
+      {
+        "creature": "ymir",
+        "variant": "attacking1",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 500,
+          "frame": 5,
+          "frames": 8,
+          "key": "ymir-attacking1-up"
+        },
+        "lands": 1,
+        "durationMs": 1000,
+        "expectedMs": 1000
+      },
+      {
+        "creature": "ymir",
+        "variant": "attacking2",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 667,
+          "frame": 5,
+          "frames": 6,
+          "key": "ymir-attacking2-up"
+        },
+        "lands": 1,
+        "durationMs": 1000,
+        "expectedMs": 1000
+      },
+      {
+        "creature": "skeleton",
+        "variant": "attacking1",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 500,
+          "frame": 5,
+          "frames": 8,
+          "key": "skeleton-attacking1-down"
+        },
+        "lands": 1,
+        "durationMs": 1000,
+        "expectedMs": 1000
+      },
+      {
+        "creature": "skeleton",
+        "variant": "attacking2",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 667,
+          "frame": 5,
+          "frames": 6,
+          "key": "skeleton-attacking2-down"
+        },
+        "lands": 1,
+        "durationMs": 1000,
+        "expectedMs": 1000
+      }
+    ],
+    "freezingNova": {
+      "atCast": {
+        "casting": true,
+        "moveLocked": true
+      },
+      "atEnd": {
+        "casting": false,
+        "moveLocked": false
+      },
+      "distances": {
+        "skeleton#481f22f5-3b0c-4af9-b3b2-61d74f207fca": 167,
+        "skeleton#cbf46f21-58a8-4a7f-9f4e-ecedc41bf396": 114,
+        "zombie#27f05fa7-5994-448c-a7a9-de120e1bab57": 90,
+        "armored_skeleton#dd8b0a1e-3920-4cbb-9ce4-e694e5d94cbe": 114,
+        "slime#b0d3ff5d-330d-4bc2-804f-059417383993": 325
+      },
+      "frozen": [
+        {
+          "name": "zombie",
+          "ms": 7420,
+          "distance": 89
+        },
+        {
+          "name": "skeleton",
+          "ms": 10105,
+          "distance": 112
+        },
+        {
+          "name": "armored_skeleton",
+          "ms": 10105,
+          "distance": 112
+        },
+        {
+          "name": "skeleton",
+          "ms": 13011,
+          "distance": 165
+        }
+      ],
+      "nearFrozen": true,
+      "farFrozen": false,
+      "circles": {
+        "count": 13,
+        "first": {
+          "ms": 2834,
+          "x": 383,
+          "y": 429,
+          "radius": 57,
+          "caster": {
+            "x": 383,
+            "y": 429
+          },
+          "casting": true,
+          "depthAboveCaster": true
+        },
+        "last": {
+          "ms": 42642,
+          "x": 383,
+          "y": 429,
+          "radius": 260,
+          "caster": {
+            "x": 383,
+            "y": 429
+          },
+          "casting": true,
+          "depthAboveCaster": true
+        },
+        "offCenter": 0,
+        "belowCaster": 0
+      },
+      "shieldFx": [
+        {
+          "ms": 42643,
+          "x": 383,
+          "y": 429,
+          "caster": {
+            "x": 383,
+            "y": 429
+          },
+          "casting": false
+        }
+      ],
+      "state": "fighting",
+      "shieldGranted": [
+        {
+          "ms": 42643,
+          "value": 150
+        }
+      ],
+      "before": {
+        "textures": 1,
+        "animations": 20
+      },
+      "after": {
+        "textures": 1,
+        "animations": 20
+      },
+      "texture": "ymir"
+    },
+    "capture": {
+      "state": "fighting",
+      "ymir": 1,
+      "skeleton": 2,
+      "zombie": 1,
+      "armored_skeleton": 1,
+      "arthas": 1,
+      "stillFightingAfterCapture": true
+    },
+    "combat": {
+      "steps": 1365,
+      "gameSeconds": 22.8,
+      "state": "idle",
+      "played": {
+        "ymir-walking-up": 41,
+        "dranho-casting-up": 615,
+        "iago-walking-up": 47,
+        "arthas-walking-up": 41,
+        "fandral-walking-up": 49,
+        "skeleton-walking-down": 67,
+        "zombie-walking-down": 41,
+        "armored_skeleton-walking-down": 160,
+        "slime-walking-down": 234,
+        "fandral-attacking1-up": 401,
+        "skeleton-attacking1-down": 420,
+        "ymir-attacking2-up": 240,
+        "iago-attacking1-up": 225,
+        "arthas-attacking-up": 130,
+        "skeleton-attacking2-down": 307,
+        "zombie-attacking2-down": 635,
+        "slime-attacking2-down": 450,
+        "iago-attacking2-up": 128,
+        "ymir-attacking1-up": 829,
+        "armored_skeleton-attacking2-down": 222,
+        "slime-attacking1-down": 727,
+        "slime-idle-down": 278,
+        "arthas-idle-up": 1,
+        "arthas-walking-left": 22,
+        "arthas-attacking-left": 830,
+        "armored_skeleton-attacking1-down": 234,
+        "slime-walking-left": 337,
+        "zombie-attacking1-down": 408,
+        "slime-attacking1-left": 60,
+        "slime-attacking2-left": 286,
+        "iago-idle-up": 1,
+        "iago-walking-left": 25,
+        "iago-attacking2-left": 26,
+        "iago-idle-left": 1,
+        "fandral-idle-up": 1,
+        "iago-walking-right": 27,
+        "fandral-walking-right": 144,
+        "iago-attacking1-right": 375,
+        "fandral-attacking2-right": 212,
+        "fandral-attacking1-right": 554,
+        "iago-attacking2-right": 255,
+        "armored_skeleton-idle-down": 1,
+        "armored_skeleton-attacking1-right": 300,
+        "armored_skeleton-attacking2-right": 108,
+        "armored_skeleton-idle-right": 1,
+        "armored_skeleton-walking-left": 44,
+        "armored_skeleton-attacking1-left": 148,
+        "ymir-idle-up": 1,
+        "iago-idle-right": 1,
+        "fandral-idle-right": 2,
+        "ymir-attacking2-right": 180,
+        "iago-walking-down": 76,
+        "armored_skeleton-attacking2-left": 120,
+        "iago-attacking1-down": 100,
+        "iago-attacking2-down": 77,
+        "ymir-attacking1-right": 73,
+        "ymir-idle-right": 1,
+        "iago-idle-down": 1,
+        "fandral-attacking2-up": 2
+      },
+      "bodies": {
+        "ymir": [
+          "64x64@0,0"
+        ],
+        "dranho": [
+          "64x64@0,0"
+        ],
+        "iago": [
+          "64x64@0,0"
+        ],
+        "arthas": [
+          "64x64@0,0",
+          "64x64@64,64"
+        ],
+        "fandral": [
+          "64x64@0,0"
+        ],
+        "skeleton": [
+          "64x64@0,0",
+          "64.00394751707415x64.00394751707415@0,0.0004934092008141988",
+          "64.0127875991282x64.0127875991282@0,0.0015981305745711438",
+          "64.02667257572776x64.02667257572776@0,0.0033326830403339613",
+          "64.74012460367106x64.74012460367106@0,0.09145791525141078",
+          "64.87194780649305x64.87194780649305@0,0.10752848785659808",
+          "64.94167018852038x64.94167018852038@0,0.11600196740081259",
+          "65.03852996264379x65.03852996264379@0,0.127743350071448",
+          "65.35523280643349x65.35523280643349@0,0.16589126816484168",
+          "65.52786404500043x65.52786404500043@0,0.18652999816397653",
+          "65.67875990099448x65.67875990099448@0,0.20448131524103985",
+          "65.90045991190841x65.90045991190841@0,0.2307067251972228",
+          "66.16825098062871x66.16825098062871@0,0.26215001285295614",
+          "66.20277495850362x66.20277495850362@0,0.2661852117086454",
+          "68.10199899419734x68.10199899419734@0,0.48186532610261423",
+          "69.14870497029399x69.14870497029399@0,0.5956675512585079",
+          "69.43245112154233x69.43245112154233@0,0.6259264691125779",
+          "69.5757178429378x69.5757178429378@0,0.6411107801172307",
+          "69.76807115168616x69.76807115168616@0,0.6613995263415546"
+        ],
+        "zombie": [
+          "64x64@0,0"
+        ],
+        "armored_skeleton": [
+          "64x64@0,0"
+        ],
+        "slime": [
+          "64x64@0,0",
+          "32x32@0,0",
+          "24x24@0,0",
+          "12x12@0,0"
+        ]
+      },
+      "depthChecks": {
+        "ymir": {
+          "samples": 45,
+          "gridRow": 45,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "dranho": {
+          "samples": 20,
+          "gridRow": 20,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "iago": {
+          "samples": 45,
+          "gridRow": 45,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "arthas": {
+          "samples": 34,
+          "gridRow": 34,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "fandral": {
+          "samples": 45,
+          "gridRow": 45,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton": {
+          "samples": 26,
+          "gridRow": 26,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "zombie": {
+          "samples": 36,
+          "gridRow": 36,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "armored_skeleton": {
+          "samples": 44,
+          "gridRow": 44,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "slime": {
+          "samples": 54,
+          "gridRow": 54,
+          "notUpdatedByGame": 26,
+          "mismatches": []
+        }
+      }
+    }
+  },
+  "cost": {
+    "ymir": {
+      "atlas": {
+        "condition": "state === \"fighting\" and the whole roster (ymir, ymir, ymir, ymir, ymir, ymir vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 90,
+        "referenceFrames": 90,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 90,
+        "stepMedianMs": 8.1,
+        "stepP95Ms": 169.5,
+        "frameIntervalMedianMs": 1511.3,
+        "frameIntervalP95Ms": 3329.6
+      },
+      "legacy": {
+        "condition": "state === \"fighting\" and the whole roster (ymir, ymir, ymir, ymir, ymir, ymir vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 76,
+        "referenceFrames": 76,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 76,
+        "stepMedianMs": 6.2,
+        "stepP95Ms": 74.9,
+        "frameIntervalMedianMs": 1908.5,
+        "frameIntervalP95Ms": 3301.1
+      }
+    }
+  },
+  "reversal": {
+    "start": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri64-dranho-2@1",
+          "iago#gri64-iago-1@1",
+          "ymir#gri64-ymir-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "ymir": "928x258"
+      },
+      "legacyChoice": null
+    },
+    "beforeSwitch": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri64-dranho-2@1",
+          "iago#gri64-iago-1@1",
+          "ymir#gri64-ymir-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "ymir": "928x258"
+      },
+      "legacyChoice": null
+    },
+    "asLegacy": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri64-dranho-2@1",
+          "iago#gri64-iago-1@1",
+          "ymir#gri64-ymir-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "ymir": "832x3456"
+      },
+      "legacyChoice": "[\"ymir\"]"
+    },
+    "beforeBack": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri64-dranho-2@1",
+          "iago#gri64-iago-1@1",
+          "ymir#gri64-ymir-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "ymir": "832x3456"
+      },
+      "legacyChoice": "[\"ymir\"]"
+    },
+    "backToAtlas": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri64-dranho-2@1",
+          "iago#gri64-iago-1@1",
+          "ymir#gri64-ymir-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "ymir": "928x258"
+      },
+      "legacyChoice": null
+    }
+  },
+  "portraits": {
+    "atlas": {
+      "hud": [
+        {
+          "src": "assets/portraits/maximus.webp",
+          "size": 30,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/grok.webp",
+          "size": 30,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/frank.webp",
+          "size": 30,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/ymir-rig.webp",
+          "size": 30,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/lalatina.webp",
+          "size": 30,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/rokmora.webp",
+          "size": 30,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/ragnaros.webp",
+          "size": 30,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/silvia.webp",
+          "size": 30,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/saulo.webp",
+          "size": 30,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/edno.webp",
+          "size": 30,
+          "loaded": true
+        }
+      ],
+      "history": [
+        {
+          "src": "assets/portraits/vania.webp",
+          "size": 40,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/rodolfo.webp",
+          "size": 40,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/statikk.webp",
+          "size": 40,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/arthas.webp",
+          "size": 40,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/silvia.webp",
+          "size": 40,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/ymir-rig.webp",
+          "size": 48,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/iago-rig.webp",
+          "size": 48,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/rodolfo.webp",
+          "size": 48,
+          "loaded": true
+        }
+      ]
+    },
+    "legacy": {
+      "choice": "[\"ymir\"]",
+      "hud": [
+        {
+          "src": "assets/portraits/maximus.webp",
+          "size": 30,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/grok.webp",
+          "size": 30,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/frank.webp",
+          "size": 30,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/ymir.webp",
+          "size": 30,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/lalatina.webp",
+          "size": 30,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/rokmora.webp",
+          "size": 30,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/ragnaros.webp",
+          "size": 30,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/silvia.webp",
+          "size": 30,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/saulo.webp",
+          "size": 30,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/edno.webp",
+          "size": 30,
+          "loaded": true
+        }
+      ],
+      "history": [
+        {
+          "src": "assets/portraits/vania.webp",
+          "size": 40,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/rodolfo.webp",
+          "size": 40,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/statikk.webp",
+          "size": 40,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/arthas.webp",
+          "size": 40,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/silvia.webp",
+          "size": 40,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/ymir.webp",
+          "size": 48,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/iago-rig.webp",
+          "size": 48,
+          "loaded": true
+        },
+        {
+          "src": "assets/portraits/rodolfo.webp",
+          "size": 48,
+          "loaded": true
+        }
+      ]
+    },
+    "restored": [
+      {
+        "src": "assets/portraits/maximus.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/grok.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/frank.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/ymir-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/lalatina.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/rokmora.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/ragnaros.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/silvia.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/saulo.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/edno.webp",
+        "size": 30,
+        "loaded": true
+      }
+    ],
+    "requested": {
+      "portraits/arthas.webp": 200,
+      "portraits/edno.webp": 200,
+      "portraits/frank.webp": 200,
+      "portraits/grok.webp": 200,
+      "portraits/iago-rig.webp": 200,
+      "portraits/lalatina.webp": 200,
+      "portraits/maximus.webp": 200,
+      "portraits/ragnaros.webp": 200,
+      "portraits/rodolfo.webp": 200,
+      "portraits/rokmora.webp": 200,
+      "portraits/saulo.webp": 200,
+      "portraits/silvia.webp": 200,
+      "portraits/statikk.webp": 200,
+      "portraits/vania.webp": 200,
+      "portraits/ymir-rig.webp": 200,
+      "portraits/ymir.webp": 200
+    }
+  },
+  "problems": [],
+  "ok": true,
+  "runs": {
+    "full": {
+      "checkedAt": "2026-12-16T20:18:19.529Z",
+      "sections": "preview, load, portraits (battle, cost and reversal replaced by the second run)",
+      "problemsReplaced": [
+        "freezing nova: Ymir still locked after the nova {\"casting\":true,\"moveLocked\":true}",
+        "freezing nova: shield FX []",
+        "freezing nova: shield granted [], expected one positive grant",
+        "cost ymir (legacy): the longest contiguous reference segment has 58 frames, at least 60 needed (1 segments, 58 frames)"
+      ]
+    },
+    "second": {
+      "checkedAt": "2026-12-16T20:44:01.450Z",
+      "sections": "battle, cost, reversal (GF_ONLY=battle,cost, GF_COST_SECONDS=150)",
+      "problems": []
+    }
+  }
+}

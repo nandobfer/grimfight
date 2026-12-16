@@ -5,6 +5,7 @@ import {
     characterPortraitPath,
     creatureVisualChoice,
     legacyPortraitPath,
+    rigAtlasPaths,
     rigPortraitPath,
     loadLegacyCreatureVisuals,
     saveLegacyCreatureVisuals,
@@ -75,6 +76,33 @@ describe("creature visual migration list", () => {
         expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "skeleton"]))
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "zombie")).toMatchObject({ kind: "monster", legacy: "lpc" })
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "skeleton")).toMatchObject({ kind: "monster", legacy: "lpc" })
+        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "ymir")).toEqual({ name: "ymir", kind: "character", legacy: "lpc" })
+    })
+
+    it("puts each atlas next to its legacy visual, never on the legacy file itself", () => {
+        expect(rigAtlasPaths("dranho", "character", "svg")).toEqual({
+            texture: "spritesheets/characters/dranho.png",
+            json: "spritesheets/characters/dranho.json",
+            legacy: "spritesheets/characters/dranho.svg",
+        })
+        // A character that replaced an LPC sheet: `<name>.png` is that sheet, kept for the reversal.
+        expect(rigAtlasPaths("ymir", "character", "lpc")).toEqual({
+            texture: "spritesheets/characters/ymir-rig.png",
+            json: "spritesheets/characters/ymir-rig.json",
+            legacy: "spritesheets/characters/ymir.png",
+        })
+        expect(rigAtlasPaths("zombie", "monster", "lpc")).toEqual({
+            texture: "spritesheets/monsters/zombie-rig.png",
+            json: "spritesheets/monsters/zombie-rig.json",
+            legacy: "spritesheets/monsters/zombie.png",
+        })
+        for (const migration of RIG_ATLAS_MIGRATIONS) {
+            const paths = rigAtlasPaths(migration.name, migration.kind, migration.legacy)
+            expect(paths.texture, migration.name).not.toBe(paths.legacy)
+            expect(existsSync(join(process.cwd(), "public/assets", paths.legacy)), paths.legacy).toBe(true)
+            expect(existsSync(join(process.cwd(), "public/assets", paths.texture)), paths.texture).toBe(true)
+            expect(existsSync(join(process.cwd(), "public/assets", paths.json)), paths.json).toBe(true)
+        }
     })
 
     it("plays the atlas by default and the legacy visual only for the creatures chosen", () => {
@@ -120,6 +148,13 @@ describe("character portrait choice", () => {
     it("shows the rig portrait while a migrated character plays its atlas", () => {
         expect(characterPortraitPath("dranho", none)).toBe("portraits/dranho-rig.webp")
         expect(characterPortraitPath("iago", none)).toBe("portraits/iago-rig.webp")
+        expect(characterPortraitPath("ymir", none)).toBe("portraits/ymir-rig.webp")
+    })
+
+    it("Ymir's legacy visual brings back his legacy portrait too (GRI-64)", () => {
+        const legacy = loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["ymir"]) }))
+        expect(characterPortraitPath("ymir", legacy)).toBe("portraits/ymir.webp")
+        expect(characterPortraitPath("dranho", legacy)).toBe("portraits/dranho-rig.webp")
     })
 
     it("shows the legacy portrait when the legacy visual was chosen in the debug menu", () => {

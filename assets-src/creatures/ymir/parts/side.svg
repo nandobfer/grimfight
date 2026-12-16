@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Side view (facing left; mirrored for the right direction). L = near limb, R = far limb. Long snout, ear laid back, mane spiking behind the head and down the back. -->
+  <g id="ym-s-foot">
+    <path d="M24.6 53.8 Q25 52.2 27.4 52.2 L31.8 52.2 L32.2 55.8 L24.2 55.8 Q23.6 55 24.6 53.8 Z" fill="url(#ym-limb)" />
+    <path d="M23.2 55.8 L24.6 54.6 L24.6 55.8 Z M23.6 54.4 L25 53.6 L25 54.6 Z" fill="#f8f3eb" />
+    <path d="M26.4 53.6 L26.6 55.4 M28.2 53.4 L28.4 55.4" stroke="#748da4" stroke-width="0.4" />
+  </g>
+  <g id="ym-s-shin">
+    <path d="M26.8 48.6 L32.8 48.6 L32.6 51 L31.2 51.8 L29.8 50.8 L28.4 51.8 L26.8 51 Z" fill="url(#ym-pants)" />
+    <path d="M27.4 51 L32 51 L31.8 52.8 L27.6 52.8 Z" fill="url(#ym-limb)" />
+  </g>
+  <g id="ym-s-thigh">
+    <path d="M26.6 43 L33.4 43 L33 49.6 L26.8 49.6 Z" fill="url(#ym-pants)" />
+  </g>
+
+  <g id="s-foot-l"><use href="#ym-s-foot" /></g>
+  <g id="s-foot-r">
+    <path d="M29.6 53.8 Q30 52.2 32.4 52.2 L36.8 52.2 L37.2 55.8 L29.2 55.8 Q28.6 55 29.6 53.8 Z" fill="url(#ym-limb-far)" />
+    <path d="M28.2 55.8 L29.6 54.6 L29.6 55.8 Z" fill="#c9c4bb" />
+  </g>
+  <g id="s-shin-l"><use href="#ym-s-shin" /></g>
+  <g id="s-shin-r"><use href="#ym-s-shin" transform="translate(4.5 0)" /></g>
+  <g id="s-thigh-l"><use href="#ym-s-thigh" /></g>
+  <g id="s-thigh-r"><use href="#ym-s-thigh" transform="translate(4 0)" /></g>
+
+  <g id="s-pelvis">
+    <path d="M26 40.6 L38.4 40.6 L38.8 45.4 L25.4 45.4 Z" fill="url(#ym-pants)" />
+    <path d="M26 41.4 Q32 42.4 38.4 41.4" fill="none" stroke="#4a5057" stroke-width="0.8" />
+  </g>
+
+  <g id="s-torso">
+    <path d="M27 30.4 Q33 28.2 37.6 30.6 Q39.4 34.4 38.4 41.8 L26.6 41.8 Q24 37.6 24.8 33.6 Q25.4 31.2 27 30.4 Z" fill="url(#ym-fur)" />
+    <path d="M25.4 35.2 Q28 37 30.4 35.4" fill="none" stroke="#586b90" stroke-width="0.7" />
+    <path d="M26.4 38.4 L28.4 38.6 M26.8 40.4 L28.6 40.6" stroke="#6f88a0" stroke-width="0.6" />
+    <path d="M36.2 29.8 L39.2 30.8 L37.8 32 L39.8 33.4 L38.2 34.2 L39.4 35.6 L37.6 35.8 Z" fill="url(#ym-mane)" />
+  </g>
+
+  <g id="s-upperarm-r">
+    <path d="M37.6 30 Q32.6 29 31.4 32.4 L31 36.8 Q32 39.6 34.8 39.4 L36.6 38 L38 33.6 Z" fill="url(#ym-limb-far)" />
+  </g>
+  <g id="s-forearm-r">
+    <path d="M32.8 37.6 L38 38 L37.6 43.8 L32.6 43.6 Z" fill="url(#ym-limb-far)" />
+  </g>
+  <g id="s-hand-r">
+    <path d="M32 43 Q35 42 38 43 L38.4 46.2 Q35.2 47.6 32 46.4 Z" fill="#586b90" />
+    <path d="M32.2 45.4 L30.8 46.8 L32.6 46.6 Z" fill="#c9c4bb" />
+  </g>
+
+  <g id="s-head">
+    <path d="M31 14.4 L33.4 17.2 L37.2 15.6 L36.6 19.4 L40.4 20.4 L37.4 23 L40 26.4 L36 26.4 L35.2 30.4 L30 30.6 L28 28 Z" fill="url(#ym-mane)" />
+    <path d="M36.4 21.4 L38.6 22.4 M35.8 24.8 L38.2 25.8" stroke="#748da4" stroke-width="0.6" />
+    <path d="M27.4 18 Q32 16.6 34.4 20 Q35.6 24 34 27.6 Q31.6 30.4 28.6 30 L27 27.4 Z" fill="url(#ym-fur)" />
+    <path d="M31.2 18 L33.6 11.6 L35.4 18.6 Z" fill="url(#ym-fur)" />
+    <path d="M32.5 17.2 L33.7 13.8 L34.4 17.6 Z" fill="#586b90" />
+    <path d="M28.6 22.2 L22 23.8 Q20.6 24.6 21.2 26.2 L23 27.6 L28.8 28.6 Z" fill="url(#ym-fur)" />
+    <path d="M21.6 26.2 L28 27.2 L28.4 28.8 L23 27.8 Z" fill="#e4f6f4" />
+    <ellipse cx="21.6" cy="24.7" rx="1" ry="0.8" fill="#16171b" />
+    <path d="M22.4 26.6 L27 27" stroke="#2a3034" stroke-width="0.6" />
+    <path d="M24 26.8 L24.3 27.9 L24.8 26.9 Z" fill="#f8f3eb" />
+    <path d="M26 21.4 L29.6 21.8" stroke="#46425d" stroke-width="0.9" stroke-linecap="round" />
+    <path d="M26.4 22.4 L29 22.7 L28.4 23.7 L26.8 23.5 Z" fill="url(#ym-eye)" />
+    <path d="M29.4 26.4 L27.6 29.6 L30.6 28.2 L30.4 30.4 L32.4 28.4 Z" fill="#e4f6f4" />
+  </g>
+
+  <g id="s-upperarm-l">
+    <path d="M33.6 30 Q28.6 29 27.4 32.4 L27 36.8 Q28 39.6 30.8 39.4 L32.6 38 L34 33.6 Z" fill="url(#ym-limb)" />
+    <path d="M28.2 34.6 Q29.6 36.6 31.8 35.8" fill="none" stroke="#748da4" stroke-width="0.6" />
+  </g>
+  <g id="s-forearm-l">
+    <path d="M26.8 37.6 L32 38 L31.6 43.8 L26.6 43.6 Z" fill="url(#ym-limb)" />
+    <path d="M26.7 38.6 L25.2 39.6 L26.6 40.4 L25.2 41.6 L26.6 42.2 Z" fill="#a9c9ca" />
+  </g>
+  <g id="s-hand-l">
+    <path d="M26 43 Q29 42 32 43 L32.4 46.2 Q29.2 47.6 26 46.4 Z" fill="url(#ym-limb-far)" />
+    <path d="M26.2 45.2 L24.6 46.6 L26.6 46.6 Z M26.8 46.4 L25.8 48 L27.6 47.2 Z" fill="#f8f3eb" />
+  </g>
+</svg>

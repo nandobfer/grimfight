@@ -100,6 +100,31 @@
         "uniqueFrames": 112
       },
       "rgbaRatio": 0.065
+    },
+    {
+      "creature": "ymir",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/ymir.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 169690,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/ymir-rig.png",
+        "page": "928x258x4",
+        "rgbaBytes": 957696,
+        "rgbaKiB": 935.3,
+        "fileBytes": 268111,
+        "pngBytes": 220471,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.083
     }
   ]
 }

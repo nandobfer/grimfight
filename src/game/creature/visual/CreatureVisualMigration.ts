@@ -28,6 +28,7 @@ export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "iago", kind: "character", legacy: "svg" },
     { name: "zombie", kind: "monster", legacy: "lpc" },
     { name: "skeleton", kind: "monster", legacy: "lpc" },
+    { name: "ymir", kind: "character", legacy: "lpc" },
 ]
 
 /** Own key, outside the run keys: a new run never clears it and saves never read it. */
@@ -80,6 +81,32 @@ export function saveLegacyCreatureVisuals(names: Iterable<string>, storage: Pick
 export function creatureVisualChoice(name: string, legacy: ReadonlySet<string> = loadLegacyCreatureVisuals()): CreatureVisualChoice {
     if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
     return legacy.has(name) ? "legacy" : "atlas"
+}
+
+export interface RigAtlasPaths {
+    /** Atlas PNG written by `pnpm atlas:creatures`, relative to public/assets. */
+    texture: string
+    /** Atlas JSON next to it. */
+    json: string
+    /** Legacy visual the atlas replaced; it stays in public/ for the reversal. */
+    legacy: string
+}
+
+/**
+ * Where a rig atlas and the visual it replaced live (relative to public/assets). The exporter and the
+ * game factories both read it, so they never disagree. An atlas never takes the legacy file's path:
+ * - character with an SVG legacy: `characters/<name>.{png,json}` next to `<name>.svg`;
+ * - character with an LPC legacy: `characters/<name>-rig.{png,json}`, since `<name>.png` is the LPC sheet;
+ * - monster (always LPC): `monsters/<name>-rig.{png,json}` next to `<name>.png`.
+ */
+export function rigAtlasPaths(name: string, kind: RigAtlasKind, legacy: LegacyVisualLayout): RigAtlasPaths {
+    const directory = kind === "monster" ? "spritesheets/monsters" : "spritesheets/characters"
+    const base = legacy === "lpc" ? `${directory}/${name}-rig` : `${directory}/${name}`
+    return {
+        texture: `${base}.png`,
+        json: `${base}.json`,
+        legacy: `${directory}/${name}.${legacy === "lpc" ? "png" : "svg"}`,
+    }
 }
 
 /** Portrait exported from the rig (`pnpm atlas:creatures`), relative to public/assets. */

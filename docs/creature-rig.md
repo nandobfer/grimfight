@@ -1,22 +1,23 @@
-# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38)
+# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-64)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
 skeleton is computed during combat. The three pilots are Dranho (light caster), Iago (melee
 swordsman) and the zombie (heavy monster, replacing an LPC sheet). The skeleton (GRI-38) is the
-first creature migrated after the pilots, and the base of the skeleton family.
+first creature migrated after the pilots, and the base of the skeleton family. Ymir (GRI-64) is
+the first character that replaces an LPC sheet.
 
 | Item | Path |
 | --- | --- |
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton, ymir) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago}-rig.webp` (GRI-87) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/characters/ymir-rig.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,ymir}-rig.webp` (GRI-87, GRI-64) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Ymir: `docs/evidence/gri-64/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -174,6 +175,22 @@ A variant skin lives in `assets-src/creatures/<variant>/`. It composes the base 
 The Skeleton (`skeleton.skin.ts`) is the unarmed member: a jab (LPC thrust row) and an overhead
 claw swipe (LPC slash row), both landing on frame 5.
 
+## Ymir (GRI-64)
+
+`assets-src/creatures/ymir/` keeps the identity of `characters/ymir.png`: a frost werewolf with icy
+blue-white fur and slate shading, a spiky mane flaring around the face, pointed ears, amber eyes, a
+dark muzzle, a bare muscular chest, black trousers and big clawed fists, with no weapon.
+
+- **Rig:** `proportionedHumanoidRig` with wide shoulders, long heavy arms and the head slightly
+  forward. No `weapon` bone.
+- **Movement:** a heavy stomp (`YMIR_WALK_STYLE`, flat soles through `plantFeet`), a cocked hook that
+  lands with an ice burst (LPC thrust row), an overhead claw rake (LPC slash row) and a channel
+  with the arms spread inside a ring of frost (the Freezing Nova; the gameplay ring stays in
+  `Ymir.ts`).
+- **Portrait:** the default crop cuts through his wide shoulders and paints the bottom corners, so
+  the skin sets a wider crop and a portrait pose with the arms closer to the body
+  (`YMIR_SKIN.portrait`).
+
 ## Timing reference per legacy layout
 
 The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` comes from
@@ -191,8 +208,16 @@ The game, the preview and the exporter read the same layout modules.
 
 | Kind | Atlas (written by the exporter) | Legacy visual (kept for the reversal) | Game factory |
 | --- | --- | --- | --- |
-| Character | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.character` |
+| Character (replacing an SVG sheet) | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.character(name, frame, "svg")` |
+| Character (replacing an LPC sheet) | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.character(name, frame, "lpc")` |
 | Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.monster` |
+
+One pure function, `rigAtlasPaths(name, kind, legacy)` (`CreatureVisualMigration.ts`), gives these
+paths to the exporter (`characterPaths(name, layout)` and `monsterPaths` in
+`scripts/creature-rig/creatures.ts`) and to the game factories, so an atlas never overwrites the
+legacy file it replaced. `migratedCreatureVisual` passes the entry's `legacy` layout to the factory.
+The preview manifest groups an atlas under the creature its JSON names (`meta.creature`), so
+`ymir-rig.json` is compared as `/preview/creature-ymir`.
 
 The texture key is always the creature name, so the atlas and the legacy visual are
 interchangeable. Only one of them is registered per page load.
@@ -206,13 +231,16 @@ interchangeable. Only one of them is registered per page load.
    per view, the outline, the palette, the poses and the clips. Reuse the generic poses and clips
    with a style, or write your own with the same timing rules.
 3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`, with
-   `characterPaths` or `monsterPaths`.
+   `characterPaths(name)` (SVG sheet), `characterPaths(name, "lpc")` (LPC character sheet, as Ymir)
+   or `monsterPaths(name)`. The layout also picks the timing reference.
 4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>` and inspect the sheets. Then run
    `pnpm atlas:creatures` and commit the PNG, the JSON and the inventory. Finish with
    `pnpm atlas:creatures --check`.
 5. Add `{ name, kind, legacy }` to `RIG_ATLAS_MIGRATIONS` in
-   `src/game/creature/visual/CreatureVisualMigration.ts`. Register the creature with
-   `migratedCreatureVisual("<name>")` in `CharacterRegistry` or `MonsterRegistry`.
+   `src/game/creature/visual/CreatureVisualMigration.ts`. Register the creature in
+   `CharacterRegistry` or `MonsterRegistry` with `rigAtlasVisualOrDefault("<name>")` when its legacy
+   visual is the registry's default LPC sheet (the skeleton, Ymir), so removing the entry alone
+   reverts it; otherwise with `migratedCreatureVisual("<name>")`.
 6. Compare it in `/preview/creature-<name>` (legacy | atlas) and in `/preview/creature-pilotos`
    (every atlas side by side). Then run `pnpm test`.
 7. Characters only: export the portrait from the same rig and review it at the UI sizes (see
@@ -312,8 +340,8 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
-  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton) falls back to
-  the default sheet on its own, so removing the entry is the whole reversal.
+  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Ymir) falls
+  back to the default sheet on its own, so removing the entry is the whole reversal.
 
 ## Scale changes on the feet line
 

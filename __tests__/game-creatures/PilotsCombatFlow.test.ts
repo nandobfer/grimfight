@@ -30,7 +30,7 @@ import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistr
 import type { Monster } from "../../src/game/creature/monsters/Monster"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
@@ -47,8 +47,8 @@ const pilots = RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)
 
 function atlasOf(name: string): JsonAtlasData {
     const migration = RIG_ATLAS_MIGRATIONS.find((entry) => entry.name === name)!
-    const file = migration.kind === "monster" ? `monsters/${name}-rig.json` : `characters/${name}.json`
-    return JSON.parse(readFileSync(join(process.cwd(), "public/assets/spritesheets", file), "utf8")) as JsonAtlasData
+    const file = rigAtlasPaths(name, migration.kind, migration.legacy).json
+    return JSON.parse(readFileSync(join(process.cwd(), "public/assets", file), "utf8")) as JsonAtlasData
 }
 
 function build(name: string, scene: Game): Creature {
@@ -98,6 +98,7 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
             build("zombie", scene)
             build("iago", scene)
             build("skeleton", scene)
+            build("ymir", scene)
         }
 
         expect(anims.createCalls).toBe(afterFirst)
@@ -162,7 +163,13 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
     })
 
     it("picks the legacy SVG or LPC visual only for the creatures chosen", () => {
-        const legacy = new Set(["iago", "zombie"])
+        const legacy = new Set(["iago", "zombie", "ymir"])
+        // Ymir, a character, goes back to its LPC character sheet (not the SVG one).
+        const ymir = migratedCreatureVisual("ymir", legacy)
+        expect(ymir).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
+        expect(ymir).not.toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
+        expect(ymir.textureKey).toBe("ymir")
+        expect(migratedCreatureVisual("ymir", new Set())).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         expect(migratedCreatureVisual("dranho", legacy)).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         expect(migratedCreatureVisual("iago", legacy)).toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
         const zombie = migratedCreatureVisual("zombie", legacy)

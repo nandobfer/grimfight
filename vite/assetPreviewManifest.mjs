@@ -27,14 +27,19 @@ function toAssetUrl(filePath) {
 
 /**
  * Groups the creature files of one directory by name: the SVG spritesheet and, when both
- * `<name>.png` and `<name>.json` exist and the JSON is a creature atlas (has `animations`), the
+ * `<file>.png` and `<file>.json` exist and the JSON is a creature atlas (has `animations`), the
  * rig atlas. Lone JSON or PNG files (legacy sheets such as archer.json) are not atlases.
+ *
+ * An atlas is grouped under the creature its JSON names (`meta.creature`, read by `creatureOf`)
+ * when the file name differs: a character that replaced an LPC sheet keeps `<name>.png` for the
+ * reversal, so its atlas is `<name>-rig.{png,json}` and still compares as `<name>`.
  *
  * @param {string[]} fileNames
  * @param {(jsonFileName: string) => boolean} isCreatureAtlas
+ * @param {(jsonFileName: string) => string | undefined} [creatureOf]
  * @returns {{ name: string, svg?: string, atlas?: { texture: string, json: string } }[]}
  */
-export function groupCreatureFiles(fileNames, isCreatureAtlas) {
+export function groupCreatureFiles(fileNames, isCreatureAtlas, creatureOf = () => undefined) {
     const files = new Set(fileNames)
     const groups = new Map()
     const group = (name) => {
@@ -47,7 +52,7 @@ export function groupCreatureFiles(fileNames, isCreatureAtlas) {
         const name = path.basename(fileName, path.extname(fileName))
         if (extension === ".svg") group(name).svg = fileName
         if (extension === ".json" && files.has(`${name}.png`) && isCreatureAtlas(fileName)) {
-            group(name).atlas = { texture: `${name}.png`, json: fileName }
+            group(creatureOf(fileName) ?? name).atlas = { texture: `${name}.png`, json: fileName }
         }
     }
 
@@ -61,6 +66,17 @@ function readCreatureAtlas(file) {
     } catch {
         return undefined
     }
+}
+
+/**
+ * Creature a rig atlas JSON names (`meta.creature`), or undefined.
+ *
+ * @param {unknown} data
+ * @returns {string | undefined}
+ */
+export function atlasCreatureName(data) {
+    const creature = data && typeof data === "object" ? data.meta?.creature : undefined
+    return typeof creature === "string" && creature ? creature : undefined
 }
 
 function readsAsCreatureAtlas(file) {
@@ -124,7 +140,11 @@ function collectCharacterCreatures() {
     const root = path.resolve(process.cwd(), assetRoots.creatures)
     if (!fs.existsSync(root)) return []
 
-    return groupCreatureFiles(fileNamesIn(root), (jsonFileName) => readsAsCreatureAtlas(path.join(root, jsonFileName))).map((group) => {
+    return groupCreatureFiles(
+        fileNamesIn(root),
+        (jsonFileName) => readsAsCreatureAtlas(path.join(root, jsonFileName)),
+        (jsonFileName) => atlasCreatureName(readCreatureAtlas(path.join(root, jsonFileName)))
+    ).map((group) => {
         const atlas = group.atlas
             ? { texture: toAssetUrl(path.join(root, group.atlas.texture)), json: toAssetUrl(path.join(root, group.atlas.json)) }
             : undefined

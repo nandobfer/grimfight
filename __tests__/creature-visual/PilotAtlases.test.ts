@@ -11,10 +11,10 @@ import { packingProblems } from "../../scripts/fire-atlas/pack"
 import { CREATURE_RIGS, type CreatureRigEntry } from "../../scripts/creature-rig/creatures"
 import { legacyPage } from "../../scripts/creature-rig/reference"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
-import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 
-// GRI-35/GRI-36: every rigged creature (Dranho, Iago, Zombie) against its committed PNG + JSON
-// and the timing of the legacy visual it replaced (SVG or LPC).
+// GRI-35/GRI-36 (and every later migration: Skeleton, Ymir...): each rigged creature against its
+// committed PNG + JSON and the timing of the legacy visual it replaced (SVG or LPC).
 
 const root = process.cwd()
 const publicFile = (path: string) => join(root, "public/assets", path)
@@ -125,6 +125,8 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         expect(atlas.meta.legacy).toEqual(entry.legacy)
         expect(existsSync(publicFile(entry.legacy.path))).toBe(true)
         expect(entry.texturePath).not.toBe(entry.legacy.path)
+        // The exporter writes where the game reads (one rule for both), never over the legacy file.
+        expect(rigAtlasPaths(entry.name, entry.kind, entry.legacy.layout)).toEqual({ texture: entry.texturePath, json: entry.atlasPath, legacy: entry.legacy.path })
     })
 
     it("stands on the standard feet pivot with the game's creature origin", () => {
@@ -206,7 +208,9 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             setVisualFeetRow: (row: number | undefined) => (feetRow = row),
         } as unknown as Creature
         const visual =
-            entry.kind === "monster" ? JsonAtlasCreatureVisualDefinition.monster(entry.name, entry.initialFrame) : JsonAtlasCreatureVisualDefinition.character(entry.name, entry.initialFrame)
+            entry.kind === "monster"
+                ? JsonAtlasCreatureVisualDefinition.monster(entry.name, entry.initialFrame)
+                : JsonAtlasCreatureVisualDefinition.character(entry.name, entry.initialFrame, entry.legacy.layout)
 
         visual.preload({ load: { atlas: (_key: string, texture: string) => preloaded.push(texture), json: () => undefined } } as unknown as Phaser.Scene)
         expect(preloaded[0].split("?")[0]).toBe(entry.texturePath)

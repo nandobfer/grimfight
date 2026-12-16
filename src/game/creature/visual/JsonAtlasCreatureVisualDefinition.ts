@@ -1,6 +1,7 @@
 import type { Creature } from "../Creature"
 import { creatureAnimationKey, ensureCreatureAnimation } from "./CreatureAnimationLibrary"
 import { CreatureVisualDefinition } from "./CreatureVisualDefinition"
+import { rigAtlasPaths, type LegacyVisualLayout, type RigAtlasKind } from "./CreatureVisualMigration"
 import {
     assertJsonAtlasAnimationFrames,
     getJsonAtlasClipFrameRate,
@@ -42,16 +43,13 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
     }
 
     /**
-     * `initialFrame` must name a full-size source frame (the exporter writes `idle_down_0`):
-     * the Arcade body is sized from the frame the sprite is created with.
+     * Character rig atlas, at the path `rigAtlasPaths` gives for its legacy layout: next to the SVG
+     * sheet, or `characters/<name>-rig.{png,json}` when it replaced an LPC sheet (which stays loadable
+     * for the reversal). `initialFrame` must name a full-size source frame (the exporter writes
+     * `idle_down_0`): the Arcade body is sized from the frame the sprite is created with.
      */
-    static character(name: string, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
-        return new JsonAtlasCreatureVisualDefinition({
-            textureKey: name,
-            texturePath: `spritesheets/characters/${name}.png`,
-            atlasPath: `spritesheets/characters/${name}.json`,
-            initialFrame,
-        })
+    static character(name: string, initialFrame?: string, legacy: LegacyVisualLayout = "svg"): JsonAtlasCreatureVisualDefinition {
+        return JsonAtlasCreatureVisualDefinition.rigAtlas(name, "character", legacy, initialFrame)
     }
 
     /**
@@ -59,12 +57,12 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
      * `monsters/<name>-rig.{png,json}` and the old sheet stays loadable for the reversal.
      */
     static monster(name: string, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
-        return new JsonAtlasCreatureVisualDefinition({
-            textureKey: name,
-            texturePath: `spritesheets/monsters/${name}-rig.png`,
-            atlasPath: `spritesheets/monsters/${name}-rig.json`,
-            initialFrame,
-        })
+        return JsonAtlasCreatureVisualDefinition.rigAtlas(name, "monster", "lpc", initialFrame)
+    }
+
+    private static rigAtlas(name: string, kind: RigAtlasKind, legacy: LegacyVisualLayout, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
+        const paths = rigAtlasPaths(name, kind, legacy)
+        return new JsonAtlasCreatureVisualDefinition({ textureKey: name, texturePath: paths.texture, atlasPath: paths.json, initialFrame })
     }
 
     override preload(scene: Phaser.Scene): void {

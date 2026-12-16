@@ -1,0 +1,151 @@
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+// GRI-64: Ymir, the first character migrated from an LPC sheet, plays his rig atlas
+// (`characters/ymir-rig.*`) in combat: repeated units share one definition per animation, the
+// Freezing Nova adds no animation and still freezes from his position, and the debug menu reversal
+// brings back the LPC rows. Real creatures on the Phaser runtime stub.
+const phaser = await vi.hoisted(async () => {
+    const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
+    const runtime = createPhaserRuntimeStub()
+    ;(globalThis as Record<string, unknown>).Phaser = runtime
+    return { runtime }
+})
+
+vi.mock("phaser", () => {
+    const runtime = phaser.runtime
+    return new Proxy(
+        { __esModule: true },
+        {
+            get: (target, key) => (key === "default" ? runtime : key in target ? Reflect.get(target, key) : runtime[key]),
+            has: () => true,
+        }
+    )
+})
+
+import { Game } from "../../src/game/scenes/Game"
+import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
+import { Ymir } from "../../src/game/creature/classes/Ymir"
+import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
+import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
+import { characterPortraitPath, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
+import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
+import { LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
+import { migratedCreatureVisual, RIG_ATLAS_INITIAL_FRAME } from "../../src/game/creature/visual/migratedCreatureVisual"
+import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
+import { createCombatArena } from "../support/combatArena"
+import { createCreatureScene } from "../support/creatureWorld"
+import type { FakeAnimationManager } from "../support/fakeAnimationManager"
+
+void Game
+
+const directions = ["up", "left", "down", "right"] as const
+const actions = ["idle", "walking", "attacking1", "attacking2", "casting"] as const
+
+function expectYmirAtlasAnimations(anims: FakeAnimationManager) {
+    for (const action of actions) {
+        for (const direction of directions) {
+            const animation = anims.get(creatureAnimationKey("ymir", action, direction))
+            expect(animation, `${action} ${direction}`).toBeDefined()
+            expect(new Set(animation.frames.map((frame) => frame.textureKey))).toEqual(new Set(["ymir"]))
+        }
+    }
+}
+
+afterEach(() => vi.restoreAllMocks())
+
+describe("Ymir plays his rig atlas (GRI-64)", () => {
+    it("is registered with the character atlas next to his LPC sheet, under his own texture key", () => {
+        const visual = CreatureVisualRegistry.get("ymir")
+        expect(visual).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+        expect(visual?.textureKey).toBe("ymir")
+        expect(visual?.initialFrame).toBe(RIG_ATLAS_INITIAL_FRAME)
+
+        const loaded: string[] = []
+        visual!.preload({ load: { atlas: (_key: string, texture: string, json: string) => loaded.push(texture, json), json: () => undefined } } as unknown as Phaser.Scene)
+        const paths = rigAtlasPaths("ymir", "character", "lpc")
+        expect(loaded.map((path) => path.split("?")[0])).toEqual([paths.texture, paths.json])
+        // Never the LPC sheet, which stays for the reversal.
+        expect(loaded.map((path) => path.split("?")[0])).not.toContain(paths.legacy)
+    })
+
+    it("repeated units share every animation definition, all built from the ymir texture", () => {
+        const { scene, anims } = createCreatureScene()
+        CharacterRegistry.create("ymir", scene, "ymir-1")
+        const created = anims.createCalls
+        expectYmirAtlasAnimations(anims)
+
+        for (let copy = 0; copy < 4; copy++) CharacterRegistry.create("ymir", scene, `ymir-copy-${copy}`)
+        expect(anims.createCalls).toBe(created)
+    })
+
+    it("the Freezing Nova expands from his position, freezes the enemies it reaches and adds no animation", () => {
+        const arena = createCombatArena()
+        const counters: Record<string, unknown>[] = []
+        Object.assign(arena.scene.tweens, {
+            addCounter: (config: Record<string, unknown>) => {
+                counters.push(config)
+                return { stop: () => undefined }
+            },
+        })
+        const ymir = arena.addPlayer(new Ymir(arena.scene, "ymir-nova"), 100, 100)
+        const near = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 130, 100)
+        const far = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 2000, 2000)
+        const anims = arena.scene.anims as unknown as FakeAnimationManager
+        const ymirAnimations = () => [...anims.animations.keys()].filter((key) => key.startsWith("ymir")).sort()
+        const before = ymirAnimations()
+        expect(before.length).toBeGreaterThan(0)
+
+        ymir.castAbility()
+        expect(ymir.casting).toBe(true)
+        expect(ymir.moveLocked).toBe(true)
+        expect(counters).toHaveLength(1)
+
+        const nova = counters[0] as { to: number; onUpdate: (tween: { getValue: () => number }) => void; onComplete: () => void }
+        nova.onUpdate({ getValue: () => Phaser.Math.Distance.Between(ymir.x, ymir.y, near.x, near.y) })
+        expect(near.frozen).toBe(true)
+        expect(far.frozen).toBeFalsy()
+
+        nova.onComplete()
+        expect(ymir.casting).toBe(false)
+        expect(ymir.moveLocked).toBe(false)
+        // The nova and its FX never touch Ymir's own animations.
+        expect(ymirAnimations()).toEqual(before)
+
+        // A second cast reuses every definition (the FX ones included): nothing new is created.
+        const created = anims.createCalls
+        ymir.castAbility()
+        const again = counters[1] as typeof nova
+        again.onUpdate({ getValue: () => again.to })
+        again.onComplete()
+        expect(anims.createCalls).toBe(created)
+        expect(ymirAnimations()).toEqual(before)
+    })
+
+    it("shows the rig portrait while he plays the atlas, and the legacy one with the legacy visual", () => {
+        expect(characterPortraitPath("ymir", new Set())).toBe("portraits/ymir-rig.webp")
+        expect(characterPortraitPath("ymir", new Set(["ymir"]))).toBe("portraits/ymir.webp")
+    })
+})
+
+describe("returning Ymir to his LPC sheet (GRI-64)", () => {
+    const registered = CreatureVisualRegistry.get("ymir")!
+    afterEach(() => CreatureVisualRegistry.register("ymir", registered))
+
+    it("plays the LPC character rows again (no casting row) under the same keys", () => {
+        const legacy = migratedCreatureVisual("ymir", new Set(["ymir"]))
+        expect(legacy).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
+        expect(legacy).not.toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
+        expect(legacy.textureKey).toBe("ymir")
+
+        CreatureVisualRegistry.register("ymir", legacy)
+        const { scene, anims } = createCreatureScene()
+        CharacterRegistry.create("ymir", scene, "ymir-legacy")
+
+        for (const animation of LPC_SPRITESHEET_ANIMATIONS) {
+            for (const direction of directions) expect(anims.exists(creatureAnimationKey("ymir", animation.key, direction))).toBe(true)
+        }
+        expect(anims.exists(creatureAnimationKey("ymir", "casting", "down"))).toBe(false)
+        expect(anims.get(creatureAnimationKey("ymir", "walking", "down")).frames).toHaveLength(LPC_SPRITESHEET_ANIMATIONS.find((entry) => entry.key === "walking")!.usedFramesPerRow)
+    })
+})

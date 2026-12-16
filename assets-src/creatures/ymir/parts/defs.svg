@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Ymir (identity of the LPC sheet: icy blue-white fur, slate shading, spiky mane, amber eyes, black trousers). Light from the upper left. -->
+  <radialGradient id="ym-fur" cx="35%" cy="28%" r="80%">
+    <stop offset="0" stop-color="#d4eeee" />
+    <stop offset="0.3" stop-color="#a9c9ca" />
+    <stop offset="0.7" stop-color="#8aa3b8" />
+    <stop offset="1" stop-color="#586b90" />
+  </radialGradient>
+  <linearGradient id="ym-mane" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#e4f6f4" />
+    <stop offset="0.4" stop-color="#a9c9ca" />
+    <stop offset="1" stop-color="#5f7596" />
+  </linearGradient>
+  <linearGradient id="ym-limb" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#c8e8e8" />
+    <stop offset="0.45" stop-color="#a9c9ca" />
+    <stop offset="1" stop-color="#586b90" />
+  </linearGradient>
+  <linearGradient id="ym-limb-far" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#a9c9ca" />
+    <stop offset="0.6" stop-color="#748da4" />
+    <stop offset="1" stop-color="#586b90" />
+  </linearGradient>
+  <linearGradient id="ym-pants" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#4a5057" />
+    <stop offset="0.5" stop-color="#2a3034" />
+    <stop offset="1" stop-color="#1c2222" />
+  </linearGradient>
+  <radialGradient id="ym-eye" cx="45%" cy="40%" r="60%">
+    <stop offset="0" stop-color="#fff3b0" />
+    <stop offset="0.5" stop-color="#ffbf17" />
+    <stop offset="1" stop-color="#b36b00" />
+  </radialGradient>
+  <radialGradient id="ym-frost" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#e0faff" stop-opacity="0" />
+    <stop offset="0.6" stop-color="#9be3ff" stop-opacity="0.25" />
+    <stop offset="0.86" stop-color="#e0faff" stop-opacity="0.7" />
+    <stop offset="1" stop-color="#3b82c4" stop-opacity="0" />
+  </radialGradient>
+  <radialGradient id="ym-glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.95" />
+    <stop offset="0.45" stop-color="#9be3ff" stop-opacity="0.7" />
+    <stop offset="1" stop-color="#3b82c4" stop-opacity="0" />
+  </radialGradient>
+  <radialGradient id="ym-burst" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.95" />
+    <stop offset="0.5" stop-color="#9be3ff" stop-opacity="0.65" />
+    <stop offset="1" stop-color="#3b82c4" stop-opacity="0" />
+  </radialGradient>
+
+  <!-- Spiky mane flaring around the face, with the pointed ears (front and back views). -->
+  <g id="ym-mane-flare">
+    <path d="M32 13.6 L34.4 16.6 L37.6 14.4 L38 17.8 L42.6 17.4 L40.6 20.8 L44.4 22.6 L40.8 24.6 L43.2 27.8 L38.8 28.2 L37.4 31 L32 30.2 L26.6 31 L25.2 28.2 L20.8 27.8 L23.2 24.6 L19.6 22.6 L23.4 20.8 L21.4 17.4 L26 17.8 L26.4 14.4 L29.6 16.6 Z" fill="url(#ym-mane)" />
+    <path d="M22.4 22.8 L25.6 23.4 M21.8 27.2 L25.4 26.4 M41.6 22.8 L38.4 23.4 M42.2 27.2 L38.6 26.4" stroke="#748da4" stroke-width="0.6" />
+    <path d="M25.4 19.4 L24.6 11.8 L29.6 16.8 Z M38.6 19.4 L39.4 11.8 L34.4 16.8 Z" fill="url(#ym-fur)" />
+    <path d="M25.9 17.6 L25.5 13.8 L28.1 16.5 Z M38.1 17.6 L38.5 13.8 L35.9 16.5 Z" fill="#586b90" />
+  </g>
+</svg>

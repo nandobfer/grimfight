@@ -58,7 +58,7 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
         atlasSeconds: atlasFrames.length / previewFrameRate(action, atlasFrames.length, getJsonAtlasClipFrameRate(atlas, `${action}_down`, 12)),
     }
 }
-import { atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
+import { atlasCreatureName, atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
 import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS } from "../../src/preview/previewCompare"
 import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset } from "../../src/preview/previewSources"
 import type { PreviewAsset } from "../../src/preview/previewAssets"
@@ -214,6 +214,46 @@ describe("preview manifest creature grouping", () => {
         const dranho = groupCreatureFiles(readdirSync(directory), isAtlas).find((group: { name: string }) => group.name === "dranho")
 
         expect(dranho).toEqual({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
+    })
+
+    it("groups a character atlas that replaced an LPC sheet under the creature its meta names (GRI-64)", () => {
+        const creatures: Record<string, string> = { "ymir-rig.json": "ymir", "dranho.json": "dranho" }
+        const groups = groupCreatureFiles(
+            ["ymir.png", "ymir-rig.png", "ymir-rig.json", "dranho.svg", "dranho.png", "dranho.json", "maximus.png"],
+            () => true,
+            (jsonFile: string) => creatures[jsonFile]
+        )
+
+        // One "ymir" entry (no "ymir-rig"), the lone LPC sheets stay out, the SVG pilots are unchanged.
+        expect(groups).toEqual([
+            { name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } },
+            { name: "ymir", atlas: { texture: "ymir-rig.png", json: "ymir-rig.json" } },
+        ])
+        expect(atlasCreatureName({ meta: { creature: "ymir" } })).toBe("ymir")
+        expect(atlasCreatureName({ meta: {} })).toBeUndefined()
+        expect(atlasCreatureName(undefined)).toBeUndefined()
+    })
+
+    it("finds the committed Ymir atlas in the character folder, with its LPC sheet as the legacy visual", () => {
+        const directory = join(process.cwd(), "public/assets/spritesheets/characters")
+        const read = (file: string) => {
+            try {
+                return JSON.parse(readFileSync(join(directory, file), "utf8"))
+            } catch {
+                return undefined
+            }
+        }
+        const groups = groupCreatureFiles(
+            readdirSync(directory),
+            (file: string) => Boolean(read(file)?.frames && read(file)?.animations),
+            (file: string) => atlasCreatureName(read(file))
+        )
+        const ymir = groups.find((group: { name: string }) => group.name === "ymir")
+
+        expect(ymir).toEqual({ name: "ymir", atlas: { texture: "ymir-rig.png", json: "ymir-rig.json" } })
+        expect(groups.map((group: { name: string }) => group.name)).not.toContain("ymir-rig")
+        expect(atlasLegacyVisual(read("ymir-rig.json"))).toEqual({ path: "spritesheets/characters/ymir.png", layout: "lpc" })
+        expect(groups.find((group: { name: string }) => group.name === "dranho")).toEqual({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
     })
 
     it("pairs monster rig atlases with the legacy sheet named in their meta, and ignores the legacy sheets alone", () => {

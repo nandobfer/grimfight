@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limbs; the mane covers the back of the head and runs down the spine as a fur ridge. -->
+  <g id="b-foot-l"><use href="#ym-foot" /></g>
+  <g id="b-foot-r"><use href="#ym-foot" transform="translate(10 0)" /></g>
+  <g id="b-shin-l"><use href="#ym-f-shin" /></g>
+  <g id="b-shin-r"><use href="#ym-f-shin" transform="translate(10 0)" /></g>
+  <g id="b-thigh-l"><use href="#ym-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#ym-f-thigh" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M24.2 40.6 L39.8 40.6 L40.6 45.4 L23.4 45.4 Z" fill="url(#ym-pants)" />
+    <path d="M24.2 41.4 Q32 42.4 39.8 41.4" fill="none" stroke="#4a5057" stroke-width="0.8" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M22.4 30.4 Q32 28.4 41.6 30.4 Q44 33 42 36.6 L39.6 41.8 Q32 43 24.4 41.8 L22 36.6 Q20 33 22.4 30.4 Z" fill="url(#ym-fur)" />
+    <path d="M25 32.6 Q27.6 36 30.4 33.6 M39 32.6 Q36.4 36 33.6 33.6" fill="none" stroke="#586b90" stroke-width="0.8" />
+    <path d="M30.2 29.6 L32 31.4 L33.8 29.6 L33.2 33 L34.4 34 L32.8 35.4 L33.4 37.6 L32 39.4 L30.6 37.6 L31.2 35.4 L29.6 34 L30.8 33 Z" fill="url(#ym-mane)" />
+    <path d="M27.6 38.8 Q32 40.2 36.4 38.8" fill="none" stroke="#6f88a0" stroke-width="0.6" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#ym-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#ym-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#ym-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#ym-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#ym-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#ym-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="b-head">
+    <use href="#ym-mane-flare" />
+    <path d="M26.4 21 Q27 16.6 32 16.4 Q37 16.6 37.6 21 L37.2 27 Q35 30.6 32 30.8 Q29 30.6 26.8 27 Z" fill="url(#ym-mane)" />
+    <path d="M29 18.6 L30.4 21.6 M32 18 L32 21.8 M35 18.6 L33.6 21.6 M29.6 24 L30.8 26.8 M34.4 24 L33.2 26.8" stroke="#748da4" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+</svg>
