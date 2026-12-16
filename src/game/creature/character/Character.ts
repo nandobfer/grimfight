@@ -32,6 +32,7 @@ export interface CharacterDto {
 export class Character extends Creature {
     declare team: PlayerTeam
     private levelBadge!: LevelBadge
+    private levelBadgeDestroyed = false
 
     /** Hover glow, attached only while visible (no permanent post FX pass per character). */
     private hoverGlow?: OnDemandGlow
@@ -81,9 +82,7 @@ export class Character extends Creature {
     }
 
     override refreshStats() {
-        if (this.isRefreshing) return
-        this.isRefreshing = true
-        try {
+        this.attributes.refresh(() => {
             // 1) restore *base* stats (no traits/augments here)
             super.reset()
 
@@ -92,9 +91,7 @@ export class Character extends Creature {
             this.reapplyTraits()
             this.applyAugments()
             this.applyAuras()
-        } finally {
-            this.isRefreshing = false
-        }
+        })
     }
 
     override reset() {
@@ -377,8 +374,11 @@ export class Character extends Creature {
         this.emitSelf()
     }
 
+    /** Bars and level badge; idempotent like the base bars. */
     override destroyUi(): void {
         super.destroyUi()
+        if (this.levelBadgeDestroyed) return
+        this.levelBadgeDestroyed = true
         this.levelBadge.destroy()
     }
 

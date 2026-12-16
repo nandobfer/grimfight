@@ -25,15 +25,8 @@ describe("modifier resources go through the shared scopes", () => {
         expect(offenders).toEqual([])
     })
 
-    it("the creature releases every modifier scope once when it is destroyed", () => {
-        const source = read("src/game/creature/Creature.ts")
-
-        expect(source).toContain("readonly resourceScopes = new ResourceScopes()")
-        expect(source).toMatch(/override destroy\(fromScene\?: boolean\): void \{\n\s*\/\/[^\n]*\n\s*if \(this\.scene\) \{\n\s*this\.releaseModifiers\(\)\n\s*this\.resourceScopes\?\.releaseAll\(\)/)
-        expect(source).toContain("this.items.forEach((item) => item.reapply(this))")
-        expect(source).toContain("item.removeFrom(this)")
-        expect(source).toContain("aura.removeFrom(this)")
-    })
+    // Releasing every modifier scope once on destroy is exercised with real creatures in
+    // __tests__/game-creatures/CreaturePresentation.test.ts and ModifierResourceLifecycle.
 
     it("rebuilding the active traits first removes the previous instances from their units", () => {
         const source = read("src/game/creature/character/PlayerTeam.ts")
@@ -45,7 +38,12 @@ describe("modifier resources go through the shared scopes", () => {
 })
 
 describe("input listeners never remove third-party listeners", () => {
-    it.each(["src/game/systems/Items/Item.ts", "src/game/creature/Creature.ts", "src/game/creature/character/Character.ts"])("%s never calls off(event) without its handler", (path) => {
+    it.each([
+        "src/game/systems/Items/Item.ts",
+        "src/game/creature/Creature.ts",
+        "src/game/creature/character/Character.ts",
+        ...sources("src/game/creature/components").map(([path]) => path),
+    ])("%s never calls off(event) without its handler", (path) => {
         expect(read(path)).not.toMatch(/\.off\("[^"]+"\)/)
     })
 })

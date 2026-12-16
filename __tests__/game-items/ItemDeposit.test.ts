@@ -56,17 +56,15 @@ describe("backpack deposit wiring", () => {
         expect(character).toContain("return { from: { x: this.x, y: this.y } }")
     })
 
-    it("keeps save hydration and merged components silent", () => {
+    it("keeps save hydration silent", () => {
         const game = readSource(join(root, "src/game/scenes/Game.ts"))
-        const creature = readSource(join(root, "src/game/creature/Creature.ts"))
         const hydration = game.slice(game.indexOf("for (const key of progress.availableItems)"), game.indexOf("const restoreAugments"))
 
         // Hydration restores state, it never replays animations.
         expect(hydration).toContain("this.availableItems.add(ItemRegistry.create(key, this))")
         expect(hydration).not.toContain("addItemToBag")
-        // A component consumed by a merge is detached, never routed through the bag.
-        expect(creature).toContain("applyItemTransfer<Item>(item, source, this, plan")
-        expect(creature).not.toContain("this.unequipItem(result.component")
+        // A component consumed by a merge never reaches the bag: exercised with real units in
+        // __tests__/game-creatures/CreatureEquipmentCycles.test.ts (no deposit event).
     })
 
     it("stores items immediately when the gesture ended on the backpack", () => {

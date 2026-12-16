@@ -1,8 +1,7 @@
-// src/game/characters/Character.ts
+// src/game/creature/Creature.ts
 import Phaser from "phaser"
 import { Game } from "../scenes/Game"
-import { ProgressBar } from "../ui/ProgressBar"
-import { DamageType, showDamageText } from "../ui/DamageNumbers"
+import { DamageType } from "../ui/DamageNumbers"
 import { CreatureGroup } from "./CreatureGroup"
 import { Heal } from "../fx/Heal"
 import { burstBlood } from "../fx/Blood"
@@ -10,33 +9,28 @@ import { StatusEffect } from "../objects/StatusEffect/StatusEffect"
 import { ConditionLedger } from "../objects/StatusEffect/ConditionLedger"
 import { Item } from "../systems/Items/Item"
 import type { ItemDeposit } from "../systems/Items/ItemDeposit"
-import { ItemRegistry } from "../systems/Items/ItemRegistry"
-import { applyItemTransfer, planItemTransfer, type ItemTransferRules } from "../systems/Items/ItemTransfer"
-import { RNG } from "../tools/RNG"
 import { Aura } from "../systems/Aura/Aura"
+import { calculateResourceRegen } from "./CreatureResources"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
-import { calculateRageFromDamageTaken, calculateResourceRegen } from "./CreatureResources"
 import { Lifetime } from "../tools/Lifetime"
-import { isWithinRange, pickTargetByDistance } from "./TargetDistance"
 import { AvoidanceController, headingOf, obstacleRadius, SteeringResult } from "./CreatureSteering"
 import { legacyAvoidance } from "./LegacyAvoidance"
 import { combatNow } from "../systems/CombatClock"
-import { OnDemandGlow } from "../fx/OnDemandGlow"
-import { FlashRing } from "../fx/FlashRing"
 import type { GraphicsProfile } from "../systems/Graphics/GraphicsQuality"
-import { graphicsProfileOf } from "../systems/Graphics/SceneGraphics"
 import { ResourceScopes } from "../tools/ResourceScopes"
-import { creatureAnimationKey, ensureCreatureAnimation } from "./visual/CreatureAnimationLibrary"
-import { computeCreatureSpeeds, computeCreatureStats, resolveCreatureProfile, type CreatureProfileOverrides } from "./CreatureProfile"
+import { resolveCreatureProfile, type CreatureProfileOverrides } from "./CreatureProfile"
+import { CreatureAttributes } from "./components/CreatureAttributes"
+import { CreatureEquipment } from "./components/CreatureEquipment"
+import { CreatureStatus } from "./components/CreatureStatus"
+import { CreatureTargeting } from "./components/CreatureTargeting"
+import { CreatureCombat, type HealingPlot } from "./components/CreatureCombat"
+import { CreatureAnimator } from "./components/CreatureAnimator"
+import { CreatureHud } from "./components/CreatureHud"
+import { CreatureGlow } from "./components/CreatureGlow"
+import { deathPose, facingFromAngle, oppositeDirection, type Direction } from "./components/CreatureFacing"
 
-export type Direction = "left" | "up" | "down" | "right"
+export type { Direction } from "./components/CreatureFacing"
 export type CreatureResourceType = "mana" | "rage" | "energy"
-
-const resourceBarColors: Record<CreatureResourceType, number> = {
-    mana: 0x3498db,
-    rage: 0xe74c3c,
-    energy: 0xf1c40f,
-}
 
 export type AttributeStatus =
     | "health"
@@ -55,6 +49,25 @@ export type AttributeStatus =
     | "manaPerAttack"
     | "manaOnHit"
 
+/**
+ * Base of every combatant. Its public methods are the stable entry points used by the
+ * subclasses, items, traits, auras and FX; the work is done by the components below, which
+ * call back into the creature for every overridable step. The state other classes read or
+ * write (stats, locks, target, facing, shield, items, status effects, auras, armed bonuses)
+ * stays on the creature; each component is created on first use.
+ *
+ * - `attributes`: round stats, the refresh pass, aura and augment layers;
+ * - `equipment`: equipped items and transfers;
+ * - `status`: status effects and condition ledger;
+ * - `targeting`: enemy team, target choice, range and area queries;
+ * - `combat`: attack start and impact, damage taken, healing and shields;
+ * - `animator`: shared animations and one-shot plays;
+ * - `hud`: health and resource bars;
+ * - `glow`: aura glow and flash.
+ *
+ * Movement (avoidance, teleport, dash, pounce) and resources (mana, rage, energy) stay here,
+ * on the shared steering and resource services.
+ */
 export class Creature extends Phaser.Physics.Arcade.Sprite {
     facing: Direction = "down"
     target?: Creature
@@ -65,7 +78,6 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     id: string
     team: CreatureGroup
     attackAnimationImpactFrame = 5
-    private readonly attackAnimationImpactFrames = new Map<string, number>()
     minDamageMultiplier = 0.8
     maxDamageMultiplier = 1.2
     statusEffects = new Set<StatusEffect>()
@@ -150,6 +162,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     attackLocked = false
     moveLocked = false
     frozen = false
+    /** True while a refresh pass runs (items and traits skip nested refreshes). */
     isRefreshing = false
 
     boardX = 0
@@ -170,10 +183,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     activeEffects: Set<Phaser.GameObjects.Particles.ParticleEmitter> = new Set()
     particles?: Phaser.GameObjects.Particles.ParticleEmitter
 
-    private healthBar: ProgressBar
-    private manaBar: ProgressBar
-    auraGlow?: Phaser.FX.Glow
-    // tempGlow?: Phaser.FX.Glow
+    /** Health and resource bars, created with the sprite and released once by `destroy`. */
+    hud?: CreatureHud
 
     /** Listeners, timers and effects registered by items, traits and auras, one scope per source. */
     readonly resourceScopes = new ResourceScopes()
@@ -186,6 +197,51 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     protected inputListeners = new Lifetime()
     buffs: Set<string> = new Set()
     auras = new Set<Aura>()
+    private disposed = false
+
+    // Components, created on first use (also by hooks that run while constructing).
+    private attributesComponent?: CreatureAttributes
+    private equipmentComponent?: CreatureEquipment
+    private statusComponent?: CreatureStatus
+    private targetingComponent?: CreatureTargeting
+    private combatComponent?: CreatureCombat
+    private animatorComponent?: CreatureAnimator
+    private glowComponent?: CreatureGlow
+
+    /** Round stats, refresh pass, aura and augment layers. */
+    get attributes(): CreatureAttributes {
+        return (this.attributesComponent ??= new CreatureAttributes(this))
+    }
+
+    /** Equipped items and item transfers. */
+    get equipment(): CreatureEquipment {
+        return (this.equipmentComponent ??= new CreatureEquipment(this))
+    }
+
+    /** Ending and advancing status effects. */
+    get status(): CreatureStatus {
+        return (this.statusComponent ??= new CreatureStatus(this))
+    }
+
+    /** Enemy team, target choice, attack range and area queries. */
+    get targeting(): CreatureTargeting {
+        return (this.targetingComponent ??= new CreatureTargeting(this))
+    }
+
+    /** Attack start and impact, damage taken, healing and shields. */
+    get combat(): CreatureCombat {
+        return (this.combatComponent ??= new CreatureCombat(this))
+    }
+
+    /** Shared animations, looping and one-shot plays, impact frames. */
+    get animator(): CreatureAnimator {
+        return (this.animatorComponent ??= new CreatureAnimator(this))
+    }
+
+    /** Aura glow and flash. */
+    get glow(): CreatureGlow {
+        return (this.glowComponent ??= new CreatureGlow(this))
+    }
 
     constructor(scene: Game, name: string, id: string) {
         const visual = CreatureVisualRegistry.get(name)
@@ -203,11 +259,16 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
         this.createAnimations()
         this.anims.play(`${this.name}-idle-down`)
-        this.healthBar = new ProgressBar(this, { color: 0x2ecc71, offsetY: -50, interpolateColor: true })
-        this.manaBar = new ProgressBar(this, { color: 0x3498db, offsetY: -45 })
+        this.hud = new CreatureHud(this)
 
         this.setPipeline("Light2D")
     }
+
+    get auraGlow(): Phaser.FX.Glow | undefined {
+        return this.glowComponent?.auraGlow
+    }
+
+    // ---- stats and refresh ----
 
     reset() {
         // Effects end before the stats are rebuilt, so their restorations never overwrite fresh values.
@@ -218,7 +279,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.health = this.maxHealth
         this.moveLocked = false
         this.attackLocked = false
-				this.manaLocked = false
+        this.manaLocked = false
         this.frozen = false
         this.mana = 0
         this.rage = 0
@@ -232,7 +293,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.stopMoving()
         this.idle()
         this.updateDepth()
-        this.items.forEach((item) => item.syncPosition(this))
+        this.equipment.syncPositions()
         this.canBeTargeted = true
 
         this.target = undefined
@@ -254,59 +315,44 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.scene?.combatProximity?.invalidate()
     }
 
-    /**
-     * Single path that ends every status effect on this creature: each one expires (restoring
-     * attributes, releasing listeners and FX) before the collections are emptied.
-     */
+    /** Single path that ends every status effect on this creature (see `CreatureStatus`). */
     expireStatusEffects() {
-        for (const effect of [...this.statusEffects]) {
-            effect.expire()
-        }
-
-        this.statusEffects.clear()
-        this.conditions.clear()
+        this.status.expireAll()
     }
 
     refreshStats() {
-        if (this.isRefreshing) return
-        this.isRefreshing = true
-        try {
+        this.attributes.refresh(() => {
             this.reset()
 
             this.applyItems()
             this.applyAugments()
             this.applyAuras()
-        } finally {
-            this.isRefreshing = false
-        }
+        })
     }
 
     applyItems() {
-        this.items.forEach((item) => item.reapply(this))
+        this.equipment.reapplyAll()
     }
 
     applyAuras() {
-        this.auras?.forEach((aura) => aura.tryApply(this))
-        this.team?.auras?.forEach((aura) => aura.tryApply(this))
-        this.master?.team.auras?.forEach((aura) => aura.tryApply(this))
+        this.attributes.applyAuras()
     }
 
     applyAugments() {
-        const team = this.master?.team || this.team
-        team?.augments?.forEach((augment) => augment.applyModifier(this))
+        this.attributes.applyAugments()
     }
 
     calculateSpeeds() {
-        Object.assign(this, computeCreatureSpeeds(this))
+        this.attributes.calculateSpeeds()
     }
 
     calculateStats() {
-        Object.assign(this, computeCreatureStats(this))
+        this.attributes.calculateStats()
         this.calculateSpeeds()
     }
 
     getLevelMultiplier(min: number, base: number) {
-        return Math.max(min, Math.pow(base, this.level - 1))
+        return this.attributes.levelMultiplier(min, base)
     }
 
     startChanneling() {
@@ -321,20 +367,31 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.moveLocked = false
     }
 
+    addStatPercent(stat: AttributeStatus, percent: number) {
+        this.attributes.addPercent(stat, percent)
+    }
+
+    addStatValue(stat: AttributeStatus, value: number) {
+        this.attributes.addValue(stat, value)
+    }
+
+    addAura(aura: Aura) {
+        this.attributes.addAura(aura)
+    }
+
+    removeAura(aura: Aura) {
+        this.attributes.removeAura(aura)
+    }
+
+    // ---- resources (mana, rage, energy) ----
+
     resetUi() {
-        this.healthBar.reset()
-        this.healthBar.redrawBg()
-        this.healthBar.setValue(this.maxHealth, this.maxHealth)
-        this.healthBar.setShield(this.shield, this.health, this.maxHealth)
-        this.manaBar.reset()
-        this.manaBar.setColor(resourceBarColors[this.resourceType])
-        this.manaBar.redrawBg()
-        this.updateResourceUi()
+        this.hud?.reset({ type: this.resourceType, value: this.getCurrentResourceValue(), max: this.getCurrentResourceMax() })
     }
 
     setResourceType(resourceType: CreatureResourceType) {
         this.resourceType = resourceType
-        this.manaBar?.setColor(resourceBarColors[resourceType])
+        this.hud?.setResourceType(resourceType)
         this.updateResourceUi()
     }
 
@@ -351,7 +408,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     protected updateResourceUi() {
-        this.manaBar?.setValue(this.getCurrentResourceValue(), this.getCurrentResourceMax())
+        this.hud?.showResource(this.getCurrentResourceValue(), this.getCurrentResourceMax())
     }
 
     spendResource(value: number): boolean {
@@ -387,19 +444,58 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.updateResourceUi()
     }
 
-    protected updateHealthUi() {
-        this.healthBar.redrawBg()
-        this.healthBar.setValue(this.health, this.maxHealth)
-        this.healthBar.setShield(this.shield, this.health, this.maxHealth)
+    gainMana(manaGained: number) {
+        if (this.resourceType !== "mana") return
+        if (this.manaLocked) return
+
+        this.mana = Phaser.Math.Clamp(this.mana + manaGained, 0, this.maxMana)
+        this.hud?.showResource(this.mana, this.maxMana)
+
+        if (this.mana === this.maxMana && !this.casting && !this.frozen) {
+            this.startCastingAbility()
+        }
     }
+
+    regenMana(delta: number) {
+        if (this.casting) return
+        if (this.resourceType !== "mana") return
+
+        this.gainMana(calculateResourceRegen(this.manaPerSecond, delta))
+    }
+
+    regenEnergy(delta: number) {
+        if (this.resourceType !== "energy") return
+        if (this.casting) return
+
+        this.gainEnergy(calculateResourceRegen(this.energyPerSecond, delta))
+    }
+
+    startCastingAbility() {
+        this.mana = 0
+        this.hud?.showResource(this.mana, this.maxMana)
+
+        const didCast = this.castAbility()
+        if (didCast === false) return
+
+        this.emit("cast")
+    }
+
+    castAbility(rawMultiplier = 1): boolean | void {
+        void rawMultiplier
+        // each character and monster will have it's own
+    }
+
+    protected updateHealthUi() {
+        this.hud?.redrawHealth()
+    }
+
+    // ---- movement ----
 
     teleportTo(x: number, y: number) {
         this.setPosition(x, y)
         this.body.reset(x, y) // hard-sync body to sprite
         this.markMovedOutsidePhysics()
         this.emit("move", this, x, y)
-        // this.setVelocity(0, 0) // clear any residual velocity
-        // this.body.setAcceleration(0) // clear acceleration if used
     }
 
     dashTo(x: number, y: number, onComplete?: Function, speed = 200) {
@@ -487,55 +583,6 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     // to be overriden by characters with placement-based systems
     onPlacementChange() {}
 
-    createAnimations() {
-        const visual = CreatureVisualRegistry.get(this.name)
-        if (visual) {
-            visual.createAnimations(this)
-            return
-        }
-
-        this.extractAnimationsFromSpritesheet("walking", 104, 9)
-        this.extractAnimationsFromSpritesheet("idle", 286, 2)
-        this.extractAttackingAnimation()
-    }
-    // always 4 animations, top > left > down > right
-    // 7) 0 - 52: spellcasting
-    // 8) 53 - 103: thrusting
-    // 9) 286 - 158: walking
-    extractAnimationsFromSpritesheet(
-        key: string,
-        startingFrame: number,
-        usedFramesPerRow: number,
-        totalFramesPerRow = 13,
-        texture = this.name,
-        identifier = this.name
-    ) {
-        const directions: Direction[] = ["up", "left", "down", "right"]
-        let currentFrameCount = startingFrame
-        const offsetFrames = totalFramesPerRow - usedFramesPerRow
-        const animations: Phaser.Animations.Animation[] = []
-        const manager = this.scene.anims
-
-        // Shared by every copy of this visual: registered once per action and direction.
-        for (const direction of directions) {
-            const animation = ensureCreatureAnimation(manager, {
-                key: creatureAnimationKey(identifier, key, direction),
-                frames: manager.generateFrameNumbers(texture, { start: currentFrameCount, end: currentFrameCount + usedFramesPerRow - 1 }),
-                frameRate: usedFramesPerRow + 1,
-                repeat: -1,
-            })
-            currentFrameCount += usedFramesPerRow + offsetFrames
-            animations.push(animation)
-        }
-
-        return animations
-    }
-
-    extractAttackingAnimation() {
-        this.extractAnimationsFromSpritesheet("attacking1", 52, 8)
-        this.extractAnimationsFromSpritesheet("attacking2", 156, 6)
-    }
-
     randomPointAround(frontOnly = false, backOnly = false) {
         // pick a radius in [min, max]
         const min = 40
@@ -560,198 +607,13 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         return { x: this.x + Math.cos(ang) * r, y: this.y + Math.sin(ang) * r }
     }
 
-    private auraGlowLifetime?: Lifetime
-    /** Requested aura (color/intensity); kept so a preset switch can re-apply it in place. */
-    private auraGlowSpec?: { color: number; maxIntensity: number }
-
-    /**
-     * Aura glow (boss marker). Its look follows the graphics profile: pulsing, static (no tween)
-     * or off. The FX and tween live exactly as long as the creature (or until replaced/removed).
-     */
-    addGlow(color: number, maxIntensity: number) {
-        this.auraGlowSpec = { color, maxIntensity }
-        this.applyAuraGlow()
-    }
-
-    private applyAuraGlow() {
-        this.removeAuraGlowFx()
-        const spec = this.auraGlowSpec
-        if (!spec || !this.postFX) return
-
-        const mode = graphicsProfileOf(this.scene).glow.bossAura
-        if (mode === "off") return
-
-        const glow = this.postFX.addGlow(spec.color, 1, 0)
-        glow.outerStrength = 6
-        glow.innerStrength = 2
-        this.auraGlow = glow
-
-        const lifetime = new Lifetime()
-        lifetime.add(() => {
-            this.postFX?.remove(glow)
-            glow.destroy()
-            if (this.auraGlow === glow) this.auraGlow = undefined
-        })
-        if (mode === "pulse") {
-            lifetime.addTween(
-                this.scene.tweens.add({
-                    targets: glow,
-                    outerStrength: { from: 1, to: spec.maxIntensity },
-                    innerStrength: { from: 1, to: spec.maxIntensity },
-                    duration: 1500,
-                    yoyo: true,
-                    repeat: -1,
-                    ease: "Sine.easeInOut",
-                })
-            )
-        } else {
-            const steady = (1 + spec.maxIntensity) / 2
-            glow.outerStrength = steady
-            glow.innerStrength = steady
-        }
-        lifetime.bindTo(this, ["destroy"])
-        this.auraGlowLifetime = lifetime
-    }
-
-    /** Flash glow, attached only during the flash. */
-    private flashGlow?: OnDemandGlow
-    private savedPipeline?: string
-    /** Fallback flash drawn with Graphics (visible in WebGL and Canvas). */
-    private flashRing?: FlashRing
-
-    /**
-     * Short highlight (augment pick, untargetable phase...). Uses a glow flash when the graphics
-     * profile allows post FX, otherwise a ring drawn around the unit so the signal stays readable
-     * in every preset and in Canvas.
-     */
-    glowTemporarily(color: number, intensity: number, duration: number) {
-        if (graphicsProfileOf(this.scene).glow.flashGlow && this.postFX) {
-            if (!this.flashGlow) this.flashGlow = new OnDemandGlow(this, { color })
-            this.flashGlow.setColor(color)
-
-            // avoid doing Lights + Glow at once
-            if (!this.savedPipeline) this.savedPipeline = this.getPipelineName() ?? undefined
-            this.resetPipeline() // drop Light2D for the flash to halve passes
-
-            const started = this.flashGlow.flash(intensity, duration, () => {
-                if (!this.active) return
-                this.restoreFlashPipeline()
-            })
-            if (started) return
-            this.restoreFlashPipeline()
-        }
-
-        if (!this.scene) return
-        if (!this.flashRing) this.flashRing = new FlashRing(this)
-        this.flashRing.play(color, duration)
-    }
-
-    private restoreFlashPipeline() {
-        const pipeline = this.savedPipeline
-        this.savedPipeline = undefined
-        if (pipeline) this.setPipeline(pipeline)
-    }
-
-    removeAuraGlow() {
-        this.auraGlowSpec = undefined
-        this.removeAuraGlowFx()
-    }
-
-    private removeAuraGlowFx() {
-        if (this.auraGlowLifetime) {
-            this.auraGlowLifetime.dispose()
-            this.auraGlowLifetime = undefined
-        } else {
-            this.auraGlow?.destroy()
-        }
-        this.auraGlow = undefined
-    }
-
-    /**
-     * Re-applies the visual-only parts of the creature after a graphics preset switch. Never
-     * touches stats or combat state. Subclasses with their own visuals extend it.
-     */
-    applyGraphicsProfile(profile: GraphicsProfile): void {
-        if (this.auraGlowSpec) this.applyAuraGlow()
-        if (!profile.glow.flashGlow && this.flashGlow?.attached) {
-            this.flashGlow.detach()
-            if (this.active) this.restoreFlashPipeline()
-        }
-    }
-
-    onHealFx() {
-        new Heal(this)
-    }
-
-    resetMouseEvents() {
-        this.clearMouseEvents()
-        this.handleMouseEvents()
-    }
-
-    /**
-     * Removes only the input listeners this creature installed itself (`inputListeners`),
-     * never listeners other systems registered on the same events.
-     */
-    clearMouseEvents() {
-        this.inputListeners.dispose()
-        this.inputListeners = new Lifetime()
-    }
-
-    handleMouseEvents() {
-        this.setInteractive({ useHandCursor: true })
-        // this.scene.input.enableDebug(this)
-    }
-
-    getOppositeDirection(): Direction {
-        switch (this.facing) {
-            case "down":
-                return "up"
-            case "up":
-                return "down"
-            case "left":
-                return "right"
-            case "right":
-                return "left"
-        }
-    }
-
-    private findEnemyByDistance(closest = true): Creature | undefined {
-        const enemyTeam = this.getEnemyTeam()
-        // Same order as getChildren(true, true) (team, then minions) without building arrays.
-        return pickTargetByDistance(this.x, this.y, enemyTeam.getChildren(), enemyTeam.minions?.getChildren(), closest)
-    }
-
-    getClosestEnemy() {
-        return this.findEnemyByDistance(true)
-    }
-
-    getFartestEnemy() {
-        return this.findEnemyByDistance(false)
-    }
-
-    newTarget() {
-        this.stopMoving()
-        this.idle()
-
-        this.target = this.getClosestEnemy()
-        this.updateFacingDirection()
-    }
-
-    taunt(target: Creature): void {
-        if (!this.active || !this.canBeTargeted || !target.active) return
-
-        target.stopMoving()
-        target.target = this
-        target.updateFacingDirection()
-    }
-
-    idle() {
-        this.play(`${this.getAnimationTextureName()}-idle-${this.facing}`, true)
-    }
-
     stopMoving() {
         this.moving = false
         this.setVelocity(0, 0)
+    }
+
+    startMoving() {
+        this.moving = true
     }
 
     moveToTarget() {
@@ -768,63 +630,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         // Set velocity based on direction
         this.scene.physics.velocityFromAngle(Phaser.Math.RadToDeg(angle), this.speed, this.body?.velocity)
         this.updateFacingDirection()
-        this.play(`${this.getAnimationTextureName()}-walking-${this.facing}`, true)
-    }
-
-    getEnemyTeam() {
-        return this.scene.playerTeam.contains(this.master || this) ? this.scene.enemyTeam : this.scene.playerTeam
-    }
-
-    removeFromEnemyTarget(untargetable?: number) {
-        for (const enemy of this.getEnemyTeam().getChildren(true)) {
-            if (enemy.target === this) {
-                enemy.target = undefined
-            }
-        }
-
-        if (untargetable) {
-            this.canBeTargeted = false
-            this.scene.scheduleRoundCall(untargetable, () => {
-                if (this) this.canBeTargeted = true
-            })
-        }
-    }
-
-    updateFacingDirection() {
-        if (!this.target) {
-            this.facing = "down"
-            return
-        }
-
-        const angle = Phaser.Math.Angle.Between(this.x, this.y, this.target.x, this.target.y)
-
-        // Convert angle to degrees (0-360) for easier direction calculation
-        const degrees = Phaser.Math.RadToDeg(angle)
-
-        // Determine facing direction based on angle sectors
-        if (degrees >= -45 && degrees < 45) {
-            this.facing = "right"
-        } else if (degrees >= 45 && degrees < 135) {
-            this.facing = "down"
-        } else if (degrees >= 135 || degrees < -135) {
-            this.facing = "left"
-        } else {
-            this.facing = "up"
-        }
-    }
-
-    startMoving() {
-        this.moving = true
-    }
-
-    calculateAttackRange() {
-        return this.attackRange * 64
-    }
-
-    isInAttackRange(): boolean {
-        if (!this.target) return false
-
-        return isWithinRange(this.x, this.y, this.target.x, this.target.y, this.calculateAttackRange())
+        this.animator.walk()
     }
 
     /**
@@ -874,7 +680,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     private applyAvoidanceVelocity(steer: SteeringResult) {
         this.setVelocity(steer.vx, steer.vy)
         this.updateFacingDirection()
-        this.play(`${this.getAnimationTextureName()}-walking-${this.facing}`, true)
+        this.animator.walk()
     }
 
     /** The pre-GRI-30 algorithm: whole field, new arrays and vectors on every call. */
@@ -889,59 +695,110 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         )
     }
 
-    startCastingAbility() {
-        this.mana = 0
-        this.manaBar.setValue(this.mana, this.maxMana)
+    // ---- targeting ----
 
-        const didCast = this.castAbility()
-        if (didCast === false) return
-
-        this.emit("cast")
+    getEnemyTeam() {
+        return this.targeting.enemyTeam()
     }
 
-    castAbility(rawMultiplier = 1): boolean | void {
-        void rawMultiplier
-        // each character and monster will have it's own
+    getClosestEnemy() {
+        return this.targeting.findEnemyByDistance(true)
     }
 
-    // current attack speed used in combat, can be overriden for "locked" attack speed characters
-    getAttackingSpeed() {
-        return this.attackSpeed
+    getFartestEnemy() {
+        return this.targeting.findEnemyByDistance(false)
+    }
+
+    newTarget() {
+        this.stopMoving()
+        this.idle()
+
+        this.target = this.getClosestEnemy()
+        this.updateFacingDirection()
+    }
+
+    taunt(target: Creature): void {
+        this.targeting.taunt(target)
+    }
+
+    removeFromEnemyTarget(untargetable?: number) {
+        this.targeting.dropFromEnemyTargets(untargetable)
+    }
+
+    calculateAttackRange() {
+        return this.attackRange * 64
+    }
+
+    isInAttackRange(): boolean {
+        return this.targeting.isTargetWithin(this.calculateAttackRange())
+    }
+
+    getAdjacentAllies() {
+        return this.targeting.creaturesInNeighborCells(this.team)
+    }
+
+    getAdjacentEnemies(includeCurrentCell = false) {
+        return this.targeting.creaturesInNeighborCells(this.getEnemyTeam(), includeCurrentCell)
+    }
+
+    getEnemiesInRange(range: number) {
+        return this.targeting.enemiesInRange(range)
+    }
+
+    getAlliesInRange(range: number) {
+        return this.targeting.alliesInRange(range)
+    }
+
+    // ---- facing and animation ----
+
+    updateFacingDirection() {
+        if (!this.target) {
+            this.facing = "down"
+            return
+        }
+
+        this.facing = facingFromAngle(Phaser.Math.Angle.Between(this.x, this.y, this.target.x, this.target.y))
+    }
+
+    getOppositeDirection(): Direction {
+        return oppositeDirection(this.facing)
+    }
+
+    createAnimations() {
+        this.animator.createAnimations()
+    }
+
+    // always 4 animations, top > left > down > right
+    // 7) 0 - 52: spellcasting
+    // 8) 53 - 103: thrusting
+    // 9) 286 - 158: walking
+    extractAnimationsFromSpritesheet(
+        key: string,
+        startingFrame: number,
+        usedFramesPerRow: number,
+        totalFramesPerRow = 13,
+        texture = this.name,
+        identifier = this.name
+    ) {
+        return this.animator.extractFromSpritesheet(key, startingFrame, usedFramesPerRow, totalFramesPerRow, texture, identifier)
+    }
+
+    extractAttackingAnimation() {
+        this.extractAnimationsFromSpritesheet("attacking1", 52, 8)
+        this.extractAnimationsFromSpritesheet("attacking2", 156, 6)
+    }
+
+    idle() {
+        this.animator.idle()
     }
 
     /** Local animation of this sprite, or the shared one registered for its visual. */
     getAnimation(key: string): Phaser.Animations.Animation | undefined {
-        return this.anims.get(key) ?? (this.scene.anims.exists(key) ? this.scene.anims.get(key) : undefined)
+        return this.animator.get(key)
     }
 
     onAnimationFrame(key: string, executeOnFrame: number, callback: Function, onCleanup?: Function, override?: boolean) {
-        const anim = this.getAnimation(key)
-        if (!anim) {
-            // A missing animation must not leave the unit stuck mid-attack.
-            console.warn(`Missing creature animation: ${key}`)
-            callback()
-            onCleanup?.()
-            return
-        }
-
-        const onUpdate = (animation: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) => {
-            if (animation.key !== key) return
-
-            if (frame.index === executeOnFrame) {
-                callback()
-            }
-        }
-
-        this.on("animationupdate", onUpdate)
-
-        this.play({ key: key, frameRate: anim.frames.length * this.getAttackingSpeed(), repeat: 0 }, !override)
-
-        const cleanup = () => {
-            this.off("animationupdate", onUpdate)
-            onCleanup?.()
-        }
-        this.once("animationcomplete", cleanup)
-        this.once("animationstop", cleanup)
+        this.animator.playOnce(key, executeOnFrame, callback, onCleanup, override)
     }
 
     getAttackingAnimation() {
@@ -950,33 +807,26 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     setAttackAnimationImpactFrame(animation: string, frame: number): void {
-        this.attackAnimationImpactFrames.set(animation, frame)
+        this.animator.setImpactFrame(animation, frame)
     }
 
     getAttackAnimationImpactFrame(animation: string): number {
-        return this.attackAnimationImpactFrames.get(animation) ?? this.attackAnimationImpactFrame
+        return this.animator.impactFrame(animation)
     }
 
     getAnimationTextureName() {
         return this.name
     }
 
+    // current attack speed used in combat, can be overriden for "locked" attack speed characters
+    getAttackingSpeed() {
+        return this.attackSpeed
+    }
+
+    // ---- combat ----
+
     startAttack() {
-        if (this.attacking || this.casting || !this.target?.active || this.attackLocked || this.frozen) {
-            return
-        }
-
-        this.updateFacingDirection()
-        this.attacking = true
-        const attackingAnimation = this.getAttackingAnimation()
-        const animationKey = `${this.getAnimationTextureName()}-${attackingAnimation}-${this.facing}`
-
-        this.onAnimationFrame(
-            animationKey,
-            this.getAttackAnimationImpactFrame(attackingAnimation),
-            () => this.landAttack(),
-            () => (this.attacking = false)
-        )
+        this.combat.startAttack()
     }
 
     landAttack() {
@@ -984,66 +834,23 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     tryCrit(bonus = 0) {
-        return RNG.chance() <= this.critChance + bonus
+        return this.combat.tryCrit(bonus)
     }
 
     calculateDamage(rawValue: number, forceCrit = false) {
-        const crit = forceCrit || this.tryCrit()
-        let multiplier = 0
-
-        if (crit) {
-            multiplier += this.critDamageMultiplier
-        }
-
-        const value = rawValue * Phaser.Math.FloatBetween(this.minDamageMultiplier, this.maxDamageMultiplier)
-        return { value: value * Math.max(1, multiplier), crit }
+        return this.combat.rollDamage(rawValue, forceCrit)
     }
 
     onAttackLand(damagetype: DamageType, target?: Creature, attackDamage?: number) {
-        const victim = target ?? this.target
-        const bonusDamage = this.consumeAttackBonuses(victim)
-        if (!victim?.active) return bonusDamage
-
-        const { value: damage, crit: isCrit } = this.calculateDamage(attackDamage || this.attackDamage)
-
-        victim.takeDamage(damage, this, damagetype, isCrit)
-        this.onHit(victim)
-        return damage + bonusDamage
-    }
-
-    /** Fires every armed bonus once (the landing attack consumes them, even on a missing victim). */
-    private consumeAttackBonuses(victim: Creature | undefined) {
-        if (this.pendingAttackBonuses.size === 0) return 0
-
-        const bonuses = Array.from(this.pendingAttackBonuses.values())
-        this.pendingAttackBonuses.clear()
-
-        let total = 0
-        for (const bonus of bonuses) {
-            if (victim?.active) total += bonus(victim)
-        }
-        return total
+        return this.combat.landAttack(damagetype, target, attackDamage)
     }
 
     onHit(target = this.target) {
-        target?.gainMana(target.manaOnHit)
-        this.gainMana(this.manaPerAttack)
-        this.emit("afterAttack", target)
+        this.combat.onHit(target)
     }
 
-    gainShield(value: number, plot?: { healer: Creature; source: string }) {
-        if (this.isOutOfBattle()) return
-
-        this.shield = Phaser.Math.Clamp(this.shield + value, 0, this.maxHealth)
-        this.healthBar.setShield(this.shield, this.health, this.maxHealth)
-
-        if (plot) {
-            if (plot.healer.team === this.scene.playerTeam || plot.healer.team === this.scene.playerTeam.minions) {
-                this.scene.playerTeam.damageChart.plotHealing(plot.healer, value, "shielded", plot.source)
-            }
-        }
-
-        this.emit("gain-shield", value, plot?.healer)
+    gainShield(value: number, plot?: HealingPlot) {
+        this.combat.gainShield(value, plot)
     }
 
     /**
@@ -1051,106 +858,34 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
      * the shield is fully depleted, matching the normal shield consumption flow.
      */
     loseShield(value: number) {
-        if (!this.active || value <= 0 || this.shield <= 0) return
-
-        this.shield = Math.max(0, this.shield - value)
-        this.healthBar?.setShield(this.shield, this.health, this.maxHealth)
-
-        if (this.shield === 0) {
-            this.emit("shield-broken")
-        }
+        this.combat.loseShield(value)
     }
 
-    heal(value: number, plot?: { healer: Creature; source: string }) {
-        if (!this.active || this.isOutOfBattle()) return
-
-        const beforeHealingHealth = this.health
-        this.health = Math.min(this.maxHealth, this.health + value)
-        this.healthBar.setValue(this.health, this.maxHealth)
-        const healedValue = this.health - beforeHealingHealth
-
-        if (plot) {
-            if (plot.healer.team === this.scene.playerTeam || plot.healer.team === this.scene.playerTeam.minions) {
-                this.scene.playerTeam.damageChart.plotHealing(plot.healer, healedValue, "healed", plot.source)
-            }
-
-            this.emit("healed", healedValue, plot.healer)
-        }
+    heal(value: number, plot?: HealingPlot) {
+        this.combat.heal(value, plot)
     }
 
     /** Between battles no leftover callback may damage, heal or shield a creature. */
     isOutOfBattle() {
-        return this.scene?.state === "idle"
+        return this.combat.isOutOfBattle()
     }
 
     takeDamage(damage: number, attacker: Creature, type: DamageType, crit = false, emit = true, source = "Attack") {
-        if (this.isOutOfBattle()) return 0
-
-        const incomingDamage = damage
-        const resistanceMultiplier = 1 - this.armor / 100
-        let finalDamage = type === "true" ? damage : Math.max(0, incomingDamage * resistanceMultiplier)
-
-        if (finalDamage <= 0) {
-            type = "block"
-        }
-
-        try {
-            showDamageText(this.scene, this.x, this.y, Math.round(finalDamage), { crit, type })
-            if (finalDamage > 0 && (attacker.team === this.scene.playerTeam || attacker.team === this.scene.playerTeam.minions)) {
-                const sourceName = attacker.team === this.scene.playerTeam.minions ? `${attacker.name.replace("_", " ")}: ${source}` : source
-                this.scene.playerTeam.damageChart.plotDamage(attacker.master || attacker, finalDamage, type, sourceName)
-            }
-        } catch (error) {}
-
-        let hpDamage = Math.max(0, finalDamage)
-        let absorbed = 0
-
-        if (this.shield > 0 && hpDamage > 0) {
-            absorbed = Math.min(this.shield, hpDamage)
-            this.shield -= absorbed // consume shield
-            hpDamage -= absorbed // remainder hits HP
-
-            if (this.shield === 0) {
-                this.emit("shield-broken")
-            }
-        }
-
-        // HP update
-        this.health -= hpDamage
-        this.healthBar.setValue(this.health, this.maxHealth)
-        this.healthBar.setShield(this.shield, this.health, this.maxHealth)
-
-        this.scene.onHitFx(type, this.x, this.y, this)
-
-        if (attacker?.lifesteal > 0 && finalDamage > 0) {
-            attacker.heal(finalDamage * (attacker.lifesteal / 100), { healer: attacker, source: "Lifesteal" })
-        }
-
-        if (this.health <= 0) {
-            this.die()
-            attacker.emit("kill", this)
-            return finalDamage
-        }
-
-        if (emit) {
-            attacker.emit("dealt-damage", this, finalDamage, type, source)
-            this.emit("damage-taken", finalDamage, attacker)
-
-            if (crit) {
-                attacker.emit("dealt-damage-crit", this, finalDamage)
-            }
-        }
-
-        if (finalDamage > 0 && this.resourceType === "rage") {
-            this.gainRage(calculateRageFromDamageTaken(finalDamage, this.maxHealth, this.maxRage))
-        }
-
-        return finalDamage
+        return this.combat.takeDamage(damage, attacker, type, crit, emit, source)
     }
 
     onNormalHit() {
         burstBlood(this.scene, this.x, this.y)
     }
+
+    getMissingHealthFraction() {
+        if (this.maxHealth <= 0) return 1
+        // 1 at full HP → 2 at 0 HP
+        const missingHealthPercent = this.health / this.maxHealth
+        return missingHealthPercent
+    }
+
+    // ---- death ----
 
     revive() {
         this.health = 1
@@ -1163,26 +898,19 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     die() {
-        if (this.facing === "left" || this.facing === "up") {
-            this.facing = "left"
-            this.setRotation(1.571)
-        }
-
-        if (this.facing === "right" || this.facing === "down") {
-            this.facing = "right"
-            this.setRotation(-1.571)
-        }
+        const pose = deathPose(this.facing)
+        this.facing = pose.facing
+        this.setRotation(pose.rotation)
 
         this.expireStatusEffects()
         this.stopMoving()
         this.idle()
-        this.anims.stop()
+        this.animator.stop()
         this.active = false
         this.markMovedOutsidePhysics()
         this.setDepth(this.depth - 1)
         this.onDieFx()
-        this.healthBar.fadeOut()
-        this.manaBar.fadeOut()
+        this.hud?.fadeOut()
 
         this.team.emit("died", this)
         this.emit("died")
@@ -1223,70 +951,18 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         })
     }
 
-    gainMana(manaGained: number) {
-        if (this.resourceType !== "mana") return
-        if (this.manaLocked) return
-
-        this.mana = Phaser.Math.Clamp(this.mana + manaGained, 0, this.maxMana)
-        this.manaBar?.setValue(this.mana, this.maxMana)
-
-        if (this.mana === this.maxMana && !this.casting && !this.frozen) {
-            this.startCastingAbility()
-        }
-    }
-
-    regenMana(delta: number) {
-        if (this.casting) return
-        if (this.resourceType !== "mana") return
-
-        this.gainMana(calculateResourceRegen(this.manaPerSecond, delta))
-    }
-
-    regenEnergy(delta: number) {
-        if (this.resourceType !== "energy") return
-        if (this.casting) return
-
-        this.gainEnergy(calculateResourceRegen(this.energyPerSecond, delta))
-    }
-
-    getMissingHealthFraction() {
-        if (this.maxHealth <= 0) return 1
-        // 1 at full HP → 2 at 0 HP
-        const missingHealthPercent = this.health / this.maxHealth
-        return missingHealthPercent
-    }
+    // ---- items ----
 
     /**
      * Combination preview for dropping `item` here. It uses the same transfer plan as
      * the drop, so the tooltip only announces combinations that will happen.
      */
     getMergeResult(item: Item) {
-        const plan = planItemTransfer<Item>(item, item.user, this, this.itemTransferRules())
-        if (plan.kind !== "merge") return
-
-        const mergeResult = Item.getMergeResult([item, plan.component])
-        if (mergeResult) return { component: plan.component, result: mergeResult }
-    }
-
-    /** Item rules shared by the combination preview and the actual transfer. */
-    private itemTransferRules(fromThiefsGloves = false): ItemTransferRules<Item> {
-        return {
-            isComponent: (candidate) => ItemRegistry.isComponent(candidate),
-            isThiefsGloves: (candidate) => Item.isThiefsGloves(candidate),
-            isThiefsGlovesKey: (key) => Item.isThiefsGlovesKey(key),
-            combine: (first, second) => ItemRegistry.getCombinationResult([first, second]),
-            ignoreThiefsGlovesRestriction: fromThiefsGloves,
-        }
+        return this.equipment.mergePreview(item)
     }
 
     hasThiefsGloves() {
-        for (const item of this.items) {
-            if (Item.isThiefsGloves(item)) {
-                return true
-            }
-        }
-
-        return false
+        return this.equipment.hasThiefsGloves()
     }
 
     /**
@@ -1296,44 +972,22 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
      * component once and creates a single result here.
      */
     equipItem(item: Item, fromThiefsGloves = false): Item | undefined {
-        const source = item.user
-        const plan = planItemTransfer<Item>(item, source, this, this.itemTransferRules(fromThiefsGloves))
-
-        const owned = applyItemTransfer<Item>(item, source, this, plan, {
-            bag: this.scene.availableItems,
-            createItem: (key) => ItemRegistry.create(key, this.scene),
-            destroyItem: (consumed) => consumed.sprite.destroy(true),
-            refresh: !fromThiefsGloves,
-        })
-
-        if (plan.kind === "merge") Item.resetTooltip()
-
-        return owned
+        return this.equipment.equip(item, fromThiefsGloves)
     }
 
     /** Player intent: equip or combine an item. Ignored outside the preparation phase. */
     requestEquip(item: Item): Item | undefined {
-        if (!this.scene.canRearrangeItems()) return undefined
-
-        return this.equipItem(item)
+        return this.equipment.requestEquip(item)
     }
 
     /** Player intent: send an equipped item back to the backpack. Ignored during combat. */
     requestUnequip(item: Item, deposit?: ItemDeposit): boolean {
-        if (!this.scene.canRearrangeItems() || !this.items.has(item)) return false
-
-        this.unequipItem(item, false, deposit)
-        return true
+        return this.equipment.requestUnequip(item, deposit)
     }
 
     /** Takes ownership of the item, keeping a single movement listener for it. */
     attachItem(item: Item) {
-        this.items.add(item)
-        item.user = this
-
-        this.off("move", item.syncPosition, item)
-        this.on("move", item.syncPosition, item)
-        item.snapToCreature(this)
+        this.equipment.attach(item)
     }
 
     /**
@@ -1341,12 +995,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
      * move it to another owner or to consume it in a combination.
      */
     detachItem(item: Item) {
-        this.items.delete(item)
-        item.user = undefined
-        item.removeFrom(this)
-
-        this.off("move", item.syncPosition, item)
-        this.items.forEach((item) => item.syncPosition(this))
+        this.equipment.detach(item)
     }
 
     /**
@@ -1355,113 +1004,59 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
      * item flies in from the right spot, the others ignore it.
      */
     unequipItem(item: Item, silent = false, _deposit?: ItemDeposit) {
-        this.detachItem(item)
-
-        if (!silent && !this.isRefreshing) this.refreshStats()
+        this.equipment.unequip(item, silent)
     }
 
-    addStatPercent(stat: AttributeStatus, percent: number) {
-        const baseValue = this[stat]
-        this[stat] += (baseValue * percent) / 100
+    // ---- UI and FX ----
+
+    /**
+     * Aura glow (boss marker). Its look follows the graphics profile: pulsing, static (no tween)
+     * or off. The FX and tween live exactly as long as the creature (or until replaced/removed).
+     */
+    addGlow(color: number, maxIntensity: number) {
+        this.glow.addAura(color, maxIntensity)
     }
 
-    addStatValue(stat: AttributeStatus, value: number) {
-        this[stat] += value
+    /**
+     * Short highlight (augment pick, untargetable phase...). Uses a glow flash when the graphics
+     * profile allows post FX, otherwise a ring drawn around the unit.
+     */
+    glowTemporarily(color: number, intensity: number, duration: number) {
+        this.glow.flash(color, intensity, duration)
     }
 
-    private getCreaturesInNeighborCells(group: CreatureGroup, includeCurrentCell = false) {
-        const grid = this.scene.grid
-        const cell = grid.worldToCell(this.x, this.y)
-        if (!cell) return []
-
-        const creatures: Creature[] = []
-        for (const creature of group.getChildren(true, true)) {
-            if (creature === this) continue
-
-            const creatureCell = grid.worldToCell(creature.x, creature.y)
-            if (!creatureCell) continue
-
-            const colDistance = Math.abs(creatureCell.col - cell.col)
-            const rowDistance = Math.abs(creatureCell.row - cell.row)
-            if (colDistance > 1 || rowDistance > 1) continue
-            if (!includeCurrentCell && colDistance === 0 && rowDistance === 0) continue
-
-            creatures.push(creature)
-        }
-
-        return creatures
+    removeAuraGlow() {
+        this.glow.removeAura()
     }
 
-    getAdjacentAllies() {
-        return this.getCreaturesInNeighborCells(this.team)
+    /**
+     * Re-applies the visual-only parts of the creature after a graphics preset switch. Never
+     * touches stats or combat state. Subclasses with their own visuals extend it.
+     */
+    applyGraphicsProfile(profile: GraphicsProfile): void {
+        this.glow.applyGraphicsProfile(profile)
     }
 
-    getAdjacentEnemies(includeCurrentCell = false) {
-        return this.getCreaturesInNeighborCells(this.getEnemyTeam(), includeCurrentCell)
+    onHealFx() {
+        new Heal(this)
     }
 
-    getEnemiesInRange(range: number) {
-        const enemyTeam = this.getEnemyTeam()
-        const enemies = enemyTeam.getChildren(true, true)
-        const inRange: Creature[] = []
-
-        for (const enemy of enemies) {
-            if (!enemy.active) continue
-
-            const distance = Phaser.Math.Distance.Between(this.x, this.y, enemy.x, enemy.y)
-            if (distance <= range) {
-                inRange.push(enemy)
-            }
-        }
-
-        return inRange
+    resetMouseEvents() {
+        this.clearMouseEvents()
+        this.handleMouseEvents()
     }
 
-    getAlliesInRange(range: number) {
-        const allies = this.team.getChildren(true, true)
-        const inRange: Creature[] = []
-
-        for (const ally of allies) {
-            if (!ally.active || ally === this) continue
-
-            const distance = Phaser.Math.Distance.Between(this.x, this.y, ally.x, ally.y)
-            if (distance <= range) {
-                inRange.push(ally)
-            }
-        }
-
-        return inRange
+    /**
+     * Removes only the input listeners this creature installed itself (`inputListeners`),
+     * never listeners other systems registered on the same events.
+     */
+    clearMouseEvents() {
+        this.inputListeners.dispose()
+        this.inputListeners = new Lifetime()
     }
 
-    addAura(aura: Aura) {
-        this.auras.add(aura)
-        aura.tryApply(this)
-    }
-
-    removeAura(aura: Aura) {
-        aura.removeFrom(this)
-        this.auras.delete(aura)
-    }
-
-    /** Undoes every modifier still applied (items, auras) when the creature goes away. */
-    protected releaseModifiers() {
-        this.items?.forEach((item) => item.removeFrom(this))
-        this.auras?.forEach((aura) => aura.removeFrom(this))
-    }
-
-    /** Releases every modifier resource exactly once, before Phaser drops the object. */
-    override destroy(fromScene?: boolean): void {
-        // Phaser ignores a second destroy (the scene is gone by then): so do we.
-        if (this.scene) {
-            this.releaseModifiers()
-            this.resourceScopes?.releaseAll()
-        }
-        super.destroy(fromScene)
-    }
-
-    destroyUi() {
-        this.healthBar.destroy()
-        this.manaBar.destroy()
+    handleMouseEvents() {
+        this.setInteractive({ useHandCursor: true })
     }
 
     updateDepth() {
@@ -1470,6 +1065,41 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             this.setDepth(currentRow)
         }
     }
+
+    updateCharUi() {
+        this.hud?.updatePosition()
+    }
+
+    /** Destroys the bars; idempotent, so group teardown and `destroy` may both call it. */
+    destroyUi() {
+        this.hud?.destroy()
+    }
+
+    // ---- lifecycle ----
+
+    /** Undoes every modifier still applied (items, auras) when the creature goes away. */
+    protected releaseModifiers() {
+        this.equipment.releaseAll()
+        this.attributes.releaseAuras()
+    }
+
+    /**
+     * Releases every helper exactly once, before Phaser drops the object: modifiers (items,
+     * auras and, in `Character`, traits), modifier scopes and bars. Status effects and glows
+     * (aura and flash) end on the `destroy` event they listen to; Phaser then drops the
+     * sprite's own listeners (pending one-shot animation plays included).
+     */
+    override destroy(fromScene?: boolean): void {
+        if (!this.disposed && this.scene) {
+            this.disposed = true
+            this.releaseModifiers()
+            this.resourceScopes?.releaseAll()
+            this.hud?.destroy()
+        }
+        super.destroy(fromScene)
+    }
+
+    // ---- update loop ----
 
     selfUpdate(delta: number) {
         if (this.health <= 0 && this.active) {
@@ -1480,10 +1110,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.updateDepth()
         this.regenMana(delta)
         this.regenEnergy(delta)
-
-        for (const effect of this.statusEffects) {
-            effect.update(delta)
-        }
+        this.status.tick(delta)
     }
 
     withTargetUpdate() {
@@ -1504,11 +1131,6 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         }
     }
 
-    updateCharUi() {
-        this.healthBar.updatePosition()
-        this.manaBar.updatePosition()
-    }
-
     override update(time: number, delta: number): void {
         void time
         this.updateCharUi()
@@ -1526,3 +1148,4 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.selfUpdate(delta)
     }
 }
+
