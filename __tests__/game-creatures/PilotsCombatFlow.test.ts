@@ -301,6 +301,9 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
         expect(zombie).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
         expect(zombie).not.toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
         expect(zombie.textureKey).toBe("zombie")
+        const megumin = migratedCreatureVisual("megumin", new Set(["megumin"]))
+        expect(megumin).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
+        expect(megumin).not.toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
     })
 
     it("a legacy zombie plays the LPC rows again (no casting row) under the same keys", () => {

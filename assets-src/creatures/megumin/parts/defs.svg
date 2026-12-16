@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Megumin's parts (GRI-50), from megumin.png: brown witch hat with gold charms,
+       long red hair, blue eyes, brown tunic and short dress, bare legs, brown boots and a wooden staff
+       with a cyan gem. Light comes from the upper left. -->
+  <linearGradient id="mg-hat" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#9a7a48" />
+    <stop offset="0.5" stop-color="#6e5130" />
+    <stop offset="1" stop-color="#43301a" />
+  </linearGradient>
+  <linearGradient id="mg-hat-back" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#7d6239" />
+    <stop offset="0.55" stop-color="#5a4126" />
+    <stop offset="1" stop-color="#352514" />
+  </linearGradient>
+  <linearGradient id="mg-brim" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#836337" />
+    <stop offset="1" stop-color="#4a3420" />
+  </linearGradient>
+  <linearGradient id="mg-hair" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#ff7354" />
+    <stop offset="0.5" stop-color="#d9342b" />
+    <stop offset="1" stop-color="#8f1d1d" />
+  </linearGradient>
+  <linearGradient id="mg-hair-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#e8483a" />
+    <stop offset="0.55" stop-color="#b82727" />
+    <stop offset="1" stop-color="#761616" />
+  </linearGradient>
+  <linearGradient id="mg-tunic" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#a07750" />
+    <stop offset="0.5" stop-color="#77522f" />
+    <stop offset="1" stop-color="#4a3019" />
+  </linearGradient>
+  <linearGradient id="mg-tunic-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#86613d" />
+    <stop offset="0.55" stop-color="#5f4126" />
+    <stop offset="1" stop-color="#3b2613" />
+  </linearGradient>
+  <linearGradient id="mg-sleeve" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#93693f" />
+    <stop offset="1" stop-color="#553820" />
+  </linearGradient>
+  <linearGradient id="mg-skirt" x1="0" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#a8513b" />
+    <stop offset="0.55" stop-color="#853627" />
+    <stop offset="1" stop-color="#58241d" />
+  </linearGradient>
+  <linearGradient id="mg-leather" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#7a5230" />
+    <stop offset="1" stop-color="#3e2614" />
+  </linearGradient>
+  <linearGradient id="mg-wood" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#c08a52" />
+    <stop offset="0.5" stop-color="#8a5a2e" />
+    <stop offset="1" stop-color="#5a3519" />
+  </linearGradient>
+  <radialGradient id="mg-skin" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#fbe0cc" />
+    <stop offset="1" stop-color="#dca78c" />
+  </radialGradient>
+  <radialGradient id="mg-gem" cx="35%" cy="30%" r="70%">
+    <stop offset="0" stop-color="#ecfeff" />
+    <stop offset="0.45" stop-color="#5ee0f0" />
+    <stop offset="1" stop-color="#0e8aa3" />
+  </radialGradient>
+  <radialGradient id="mg-gold" cx="35%" cy="30%" r="75%">
+    <stop offset="0" stop-color="#fff3c4" />
+    <stop offset="0.55" stop-color="#f2c14e" />
+    <stop offset="1" stop-color="#a86a12" />
+  </radialGradient>
+  <radialGradient id="mg-fire" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.3" stop-color="#fff1b8" />
+    <stop offset="0.6" stop-color="#ff9a3c" stop-opacity="0.85" />
+    <stop offset="1" stop-color="#e0301e" stop-opacity="0" />
+  </radialGradient>
+  <radialGradient id="mg-halo" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#fff1d6" stop-opacity="0.8" />
+    <stop offset="0.45" stop-color="#ff7a45" stop-opacity="0.4" />
+    <stop offset="1" stop-color="#b3141c" stop-opacity="0" />
+  </radialGradient>
+
+  <g id="mg-star">
+    <path d="M0 -2.4 L0.7 -0.7 L2.4 0 L0.7 0.7 L0 2.4 L-0.7 0.7 L-2.4 0 L-0.7 -0.7 Z" fill="url(#mg-gold)" />
+  </g>
+  <g id="mg-ember">
+    <path d="M0 -3 L0.9 -0.9 L3 0 L0.9 0.9 L0 3 L-0.9 0.9 L-3 0 L-0.9 -0.9 Z" fill="#fff1b8" />
+  </g>
+</svg>

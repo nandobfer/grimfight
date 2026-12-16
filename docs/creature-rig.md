@@ -6,19 +6,20 @@ skeleton is computed during combat. The three pilots are Dranho (light caster), 
 swordsman) and the zombie (heavy monster, replacing an LPC sheet). The skeleton (GRI-38) is the
 first creature migrated after the pilots, and the base of the skeleton family. Maximus (GRI-48) is
 the first playable character to replace an LPC sheet; his guard keeps the shield and sword in idle.
-Dracula (GRI-62) is the first winged rig. Zairon (GRI-53) is the necromancer.
+Dracula (GRI-62) is the first winged rig. Megumin (GRI-50) is the first spellcaster
+with her own animation contract (one spellcast attack and a shoot-row casting loop).
 
 | Item | Path |
 | --- | --- |
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton, demonic, maximus, mordred, dracula, zairon) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton, demonic, maximus, mordred, dracula, megumin, zairon) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,maximus-rig,mordred-rig,dracula-rig,zairon-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,maximus,mordred,dracula,zairon}-rig.webp` (GRI-87) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,maximus,mordred,dracula,megumin,zairon}-rig.webp` (GRI-87) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Dracula: `docs/evidence/gri-62/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -201,6 +202,10 @@ The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` 
   the rows the class actually plays. Demonic uses the LPC shooting row for both legacy attacks.
   Its atlas plays two distinct throws at that row's impact moment; the added casting clip is for
   the preview, and the monster's ability still runs on its own timing.
+- **`LPC_SPELLCASTER_TIMING_REFERENCE`:** `lpcTimingReference` over the spellcast row Megumin plays
+  for both attacks (`LpcSpellcasterLayout.ts`), with a casting loop that keeps the shoot-row cycle
+  of her sheet. `Mage` alternates the two atlas attacks and plays the original single attack when
+  the LPC visual is active.
 
 The game, the preview and the exporter read the same layout modules.
 
@@ -276,7 +281,7 @@ images never go into the repository.
 ### How the export works (implemented once, then reused; GRI-87)
 
 The export lives in `scripts/creature-rig/portrait.ts` and runs for every `CREATURE_RIGS` entry with
-a `portraitPath` (`characterPaths` sets it to `portraits/<name>-rig.webp`, the same path the game
+a `portraitPath` (the character path helpers set it to `portraits/<name>-rig.webp`, the same path the game
 resolves with `rigPortraitPath`). The exporter logs the pose and crop of each portrait.
 
 - **Pose and view:** the first pose of the `idle` clip, in the `front` view (`down`). A skin may set
@@ -336,7 +341,7 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
-  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula) falls
+  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula and Megumin) falls
   back to the default LPC sheet on its own, so removing the entry is the whole reversal.
 
 ## Scale changes on the feet line
