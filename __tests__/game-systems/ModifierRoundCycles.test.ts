@@ -21,7 +21,7 @@ const { Crownguard } = await import("../../src/game/systems/Items/completed/Crow
 const { LichBane } = await import("../../src/game/systems/Items/artifact/LichBane")
 const { Titanresolve } = await import("../../src/game/systems/Items/completed/Titanresolve")
 const { Sterak, STERAK_THRESHOLD, STERAK_SHIELD_RATIO } = await import("../../src/game/systems/Items/completed/Sterak")
-const { Bloodthirster, BLOODTHIRSTER_THRESHOLD } = await import("../../src/game/systems/Items/completed/Bloodthirster")
+const { Bloodthirster, BLOODTHIRSTER_THRESHOLD, BLOODTHIRSTER_SHIELD_RATIO } = await import("../../src/game/systems/Items/completed/Bloodthirster")
 const { Monster } = await import("../../src/game/creature/monsters/Monster")
 const { SorcererTrait } = await import("../../src/game/systems/Traits/SorcererTrait")
 const { ResourceScopes } = await import("../../src/game/tools/ResourceScopes")
@@ -428,10 +428,19 @@ describe("low health shields trigger once per combat", () => {
         }
     })
 
-    it("Bloodthirster shields once per combat", () => {
+    it("Bloodthirster shields once per combat, only at its threshold and sized by its ratio", () => {
         const { unit } = holder("character", bloodthirster)
+
+        // A hit that leaves the holder just above the threshold grants nothing.
+        unit.health = unit.maxHealth * (BLOODTHIRSTER_THRESHOLD + (1 - BLOODTHIRSTER_THRESHOLD) / 2)
+        unit.emit("damage-taken", 1)
+        unit.health = unit.maxHealth * BLOODTHIRSTER_THRESHOLD * 1.01
+        unit.emit("damage-taken", 1)
+        expect(unit.shields).toEqual([])
+
         focus(unit, BLOODTHIRSTER_THRESHOLD)
         expect(unit.shields).toHaveLength(1)
+        expect(unit.shields[0]).toBeCloseTo(unit.maxHealth * BLOODTHIRSTER_SHIELD_RATIO)
 
         unit.refreshStats()
         focus(unit, BLOODTHIRSTER_THRESHOLD)

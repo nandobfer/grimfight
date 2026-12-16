@@ -34,6 +34,6 @@ export class Bloodthirster extends Item {
 
         armHealthThresholdTrigger(scope, creature, BLOODTHIRSTER_THRESHOLD, () => {
             creature.gainShield(creature.maxHealth * BLOODTHIRSTER_SHIELD_RATIO, { healer: creature, source: this.name })
-        })
+        }, this.battleCharge(creature))
     }
 }

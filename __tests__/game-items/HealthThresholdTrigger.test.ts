@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import { armHealthThresholdTrigger, isAtOrBelowHealthRatio } from "../../src/game/systems/Items/HealthThresholdTrigger"
+import { armHealthThresholdTrigger, BattleChargeLedger, isAtOrBelowHealthRatio } from "../../src/game/systems/Items/HealthThresholdTrigger"
 import { Lifetime } from "../../src/game/tools/Lifetime"
 import { ResourceScopes } from "../../src/game/tools/ResourceScopes"
 import { FakeEmitter } from "../support/fakePhaser"
@@ -107,6 +107,53 @@ describe("armHealthThresholdTrigger", () => {
         hit(holder, 0)
 
         expect(onTrigger).toHaveBeenCalledTimes(1)
+    })
+
+    it("with a battle charge, re-arming in the same battle never fires again; the next battle does", () => {
+        const holder = createHolder()
+        const scopes = new ResourceScopes()
+        let battle = 1
+        const ledger = new BattleChargeLedger(() => battle)
+        const onTrigger = vi.fn()
+        const arm = () => armHealthThresholdTrigger(scopes.renew("item:sterak"), holder, THRESHOLD, onTrigger, ledger.charge(holder))
+
+        arm()
+        hit(holder, 0)
+        expect(onTrigger).toHaveBeenCalledTimes(1)
+
+        // Mid-battle stat refresh: the listener is armed again, the charge stays spent.
+        arm()
+        hit(holder, 0)
+        hit(holder, 0)
+        expect(onTrigger).toHaveBeenCalledTimes(1)
+        expect(holder.listenerCount("damage-taken")).toBe(0)
+
+        battle = 2
+        arm()
+        hit(holder, 0)
+        hit(holder, 0)
+        expect(onTrigger).toHaveBeenCalledTimes(2)
+    })
+
+    it("battle charges are per holder, and without a battle identity every arming is fresh", () => {
+        const first = createHolder()
+        const second = createHolder()
+        const ledger = new BattleChargeLedger(() => 1)
+        const onTrigger = vi.fn()
+        armHealthThresholdTrigger(new Lifetime(), first, THRESHOLD, onTrigger, ledger.charge(first))
+        armHealthThresholdTrigger(new Lifetime(), second, THRESHOLD, onTrigger, ledger.charge(second))
+        hit(first, 0)
+        hit(second, 0)
+        expect(onTrigger).toHaveBeenCalledTimes(2)
+
+        const noBattle = new BattleChargeLedger(() => undefined)
+        const holder = createHolder()
+        const fresh = vi.fn()
+        for (let arming = 0; arming < 2; arming++) {
+            armHealthThresholdTrigger(new Lifetime(), holder, THRESHOLD, fresh, noBattle.charge(holder))
+            hit(holder, 0)
+        }
+        expect(fresh).toHaveBeenCalledTimes(2)
     })
 
     it("a holder without max health never fires", () => {
