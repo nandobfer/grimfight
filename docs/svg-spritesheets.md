@@ -4,6 +4,11 @@ Este documento define o formato obrigatorio para spritesheets SVG geradas por IA
 
 Leia este arquivo antes de criar ou alterar qualquer spritesheet SVG. O objetivo e produzir arquivos que o Phaser consiga carregar como spritesheet rasterizada e fatiar de forma previsivel com `frameWidth: 64` e `frameHeight: 64`.
 
+> **Rig 2D e atlas PNG + JSON (GRI-35).** Existe tambem um caminho por rig: partes SVG modulares em `assets-src/creatures/`, esqueleto e poses reutilizaveis, exportados por `pnpm atlas:creatures` para um atlas PNG + JSON carregado por `JsonAtlasCreatureVisualDefinition`. O Dranho ja usa esse caminho. Para criar ou converter uma criatura por rig, leia `docs/creature-rig.md`.
+>
+> - O formato SVG deste documento continua valendo para as criaturas que ainda o usam.
+> - Ao converter uma criatura para o rig, a spritesheet SVG dela e a referencia de tempo do atlas: a duracao dos loops (`idle`, `walking`, `casting`) e o quadro de impacto de `attacking1`/`attacking2` precisam ser mantidos (ver `src/game/creature/visual/SvgSpritesheetLayout.ts`). O SVG antigo fica em `public/` para a comparacao lado a lado em `/preview`.
+
 ## Objetivo
 
 Use SVG como uma linguagem textual para criar assets visuais editaveis por IA, sem depender de artistas, ferramentas externas ou geradores binarios de imagem.
