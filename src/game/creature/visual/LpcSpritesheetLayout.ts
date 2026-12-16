@@ -51,3 +51,55 @@ export function lpcSpritesheetImpactFraction(key: "attacking1" | "attacking2"): 
     const animation = lpcSpritesheetAnimation(key)
     return (LPC_SPRITESHEET_IMPACT_FRAMES[key] - 1) / animation.usedFramesPerRow
 }
+
+/**
+ * Rows of the LPC classes that do not play the two standard attacks: one attack from the spellcast
+ * row and a channel loop from the shooting row (Banguela; Sorcerer, Melo and Mage use the same rows).
+ * The class extracts them itself (`extractAttackingAnimation`) when it plays its LPC sheet.
+ */
+export const LPC_SPELLCAST_ATTACK = { key: "attacking", startingFrame: 1, usedFramesPerRow: 6, impactFrame: 6 } as const
+export const LPC_SHOOT_CAST = { key: "casting", startingFrame: 208, usedFramesPerRow: 13 } as const
+
+/**
+ * Which rows of an LPC sheet a creature really plays. `lpc-spellcaster`: every attack it makes is the
+ * spellcast row (`LPC_SPELLCAST_ATTACK`) and its channel is the shooting row (`LPC_SHOOT_CAST`). A
+ * rig atlas replacing such a sheet keeps that timing, and the preview shows those rows as "current".
+ */
+export type LpcAnimationSet = "lpc-spellcaster"
+
+export interface LpcPlayedRow {
+    startingFrame: number
+    usedFramesPerRow: number
+    /** Impact frame (1-based) of an attack row. */
+    impactFrame?: number
+}
+
+/** Row an LPC creature plays for a standard action, or `undefined` when its sheet has none (casting on the default layout). */
+export function lpcPlayedRow(action: string, set?: LpcAnimationSet): LpcPlayedRow | undefined {
+    if (set === "lpc-spellcaster") {
+        if (action === "attacking1" || action === "attacking2") return { ...LPC_SPELLCAST_ATTACK }
+        if (action === "casting") return { ...LPC_SHOOT_CAST }
+    }
+    const animation = LPC_SPRITESHEET_ANIMATIONS.find((entry) => entry.key === action)
+    if (!animation) return undefined
+    const impactFrame = action === "attacking1" || action === "attacking2" ? LPC_SPRITESHEET_IMPACT_FRAMES[action] : undefined
+    return { startingFrame: animation.startingFrame, usedFramesPerRow: animation.usedFramesPerRow, ...(impactFrame ? { impactFrame } : {}) }
+}
+
+/** Seconds one loop of a played LPC row lasts at its default rate. */
+export function lpcPlayedCycleSeconds(row: LpcPlayedRow): number {
+    return row.usedFramesPerRow / lpcSpritesheetFrameRate(row.usedFramesPerRow)
+}
+
+/** Fraction of a played LPC attack row elapsed when its impact frame starts. */
+export function lpcPlayedImpactFraction(row: LpcPlayedRow): number {
+    if (row.impactFrame === undefined) throw new Error("Not an attack row: it has no impact frame")
+    return (row.impactFrame - 1) / row.usedFramesPerRow
+}
+
+/** Frames an LPC creature plays in the four directions (texture memory comparison of a migration). */
+export function lpcPlayedFrames(set?: LpcAnimationSet): number {
+    const actions = set === "lpc-spellcaster" ? ["idle", "walking", "attacking", "casting"] : LPC_SPRITESHEET_ANIMATIONS.map((animation) => animation.key)
+    const rows = actions.map((action) => (action === "attacking" ? LPC_SPELLCAST_ATTACK : lpcPlayedRow(action, set)!))
+    return rows.reduce((sum, row) => sum + row.usedFramesPerRow, 0) * 4
+}

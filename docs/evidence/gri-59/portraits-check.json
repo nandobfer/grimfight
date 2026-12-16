@@ -1,0 +1,217 @@
+{
+  "url": "http://127.0.0.1:7156/",
+  "checkedAt": "2026-12-16T20:43:13.459Z",
+  "browser": "chromium 159.0.8154.6",
+  "atlas": {
+    "hud": [
+      {
+        "src": "assets/portraits/banguela-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/megumin.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/yue.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/fandral.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/melisandre.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/ragnaros.webp",
+        "size": 30,
+        "loaded": true
+      }
+    ],
+    "history": [
+      {
+        "src": "assets/portraits/vania.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/jadis.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/statikk.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/edno.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/maricuri.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/banguela-rig.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/iago-rig.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/rodolfo.webp",
+        "size": 48,
+        "loaded": true
+      }
+    ]
+  },
+  "legacy": {
+    "choice": "[\"banguela\"]",
+    "hud": [
+      {
+        "src": "assets/portraits/banguela.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/megumin.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/yue.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/fandral.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/melisandre.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/ragnaros.webp",
+        "size": 30,
+        "loaded": true
+      }
+    ],
+    "history": [
+      {
+        "src": "assets/portraits/vania.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/jadis.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/statikk.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/edno.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/maricuri.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/banguela.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/iago-rig.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/rodolfo.webp",
+        "size": 48,
+        "loaded": true
+      }
+    ]
+  },
+  "restored": [
+    {
+      "src": "assets/portraits/banguela-rig.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/megumin.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/yue.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/fandral.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/melisandre.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/ragnaros.webp",
+      "size": 30,
+      "loaded": true
+    }
+  ],
+  "requested": {
+    "portraits/banguela-rig.webp": 200,
+    "portraits/banguela.webp": 200,
+    "portraits/chichi.webp": 200,
+    "portraits/clover.webp": 200,
+    "portraits/dracula.webp": 200,
+    "portraits/edno.webp": 200,
+    "portraits/fandral.webp": 200,
+    "portraits/freud.webp": 200,
+    "portraits/grok.webp": 200,
+    "portraits/iago-rig.webp": 200,
+    "portraits/jadis.webp": 200,
+    "portraits/laherce.webp": 200,
+    "portraits/lizwan.webp": 200,
+    "portraits/maricuri.webp": 200,
+    "portraits/megumin.webp": 200,
+    "portraits/melisandre.webp": 200,
+    "portraits/mordred.webp": 200,
+    "portraits/ragnaros.webp": 200,
+    "portraits/rodolfo.webp": 200,
+    "portraits/rukia.webp": 200,
+    "portraits/sorita.webp": 200,
+    "portraits/statikk.webp": 200,
+    "portraits/vania.webp": 200,
+    "portraits/yue.webp": 200
+  },
+  "problems": []
+}

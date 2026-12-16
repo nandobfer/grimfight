@@ -1,4 +1,4 @@
-# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38)
+# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-59)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
@@ -11,12 +11,12 @@ first creature migrated after the pilots, and the base of the skeleton family.
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, skeleton, banguela) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago}-rig.webp` (GRI-87) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/characters/banguela-rig.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,banguela}-rig.webp` (GRI-87, GRI-59) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Banguela: `docs/evidence/gri-59/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -135,6 +135,8 @@ skeleton or the poses other creatures were exported with.
 - **Weapons:** `armedRig(rig, hand)` adds a `weapon` bone whose joint is the grip (the hand
   joint). The weapon follows the arm and can still turn at the wrist. It is a separate rig, so
   creatures without a weapon keep their exact skeleton.
+- **Wings and tail:** `wingedRig(rig, joints)` adds `wingL` and `wingR` on the torso and `tail` on
+  the pelvis, with their roots per view (GRI-59, Banguela). Like `armedRig`, it is a separate rig.
 - **Movement styles:** `walkPose(index, count, style)` takes a `WalkStyle` (stride, knee, bob,
   lean, arm swing, hip sway, foot lift). `DEFAULT_WALK_STYLE` is Dranho's walk.
   `idlePose(breath, glow, arms)` takes the resting arms.
@@ -184,15 +186,38 @@ The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` 
   frames per row. Their attacks land on the creature default impact frame, so the second attack
   lands later in the animation than on the SVG creatures. LPC sheets have no casting row, so the
   new casting loop keeps the standard SVG cycle.
+- **`LPC_SPELLCASTER_TIMING_REFERENCE`:** LPC classes that play their own rows instead of the
+  standard ones (`animationSet: "lpc-spellcaster"`, Banguela). Their only attack is the spellcast
+  row (`LPC_SPELLCAST_ATTACK`) and their channel the shooting row (`LPC_SHOOT_CAST`), both in
+  `LpcSpritesheetLayout.ts` and extracted from there by the class. The atlas keeps the five
+  standard actions: both attacks land when the spellcast attack lands, and casting keeps the loop
+  of the shooting row. `timingReference(layout, animationSet)` picks the reference.
 
-The game, the preview and the exporter read the same layout modules.
+The game, the preview and the exporter read the same layout modules. The atlas JSON names the
+rows the class played in `meta.legacy.animationSet`, so `/preview` shows those rows in the
+"atual" column and the inventory counts the frames the class really played.
+
+### A class contract on top of the atlas (Banguela)
+
+`Banguela.extractAttackingAnimation()` only runs with the legacy LPC sheet: it creates `attacking`
+and `casting` from its own rows and sets their impact frame. With the atlas it never runs, and
+`getAttackingAnimation()` falls back to the standard `attacking1`/`attacking2` draw. The choice
+comes from the shared animations that exist for its visual (`attacking` exists only with the
+legacy sheet), not from a field: the visual creates its animations inside the `Creature`
+constructor, before subclass fields are initialized.
 
 ## Character and monster atlases
 
 | Kind | Atlas (written by the exporter) | Legacy visual (kept for the reversal) | Game factory |
 | --- | --- | --- | --- |
-| Character | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.character` |
-| Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.monster` |
+| Character (SVG legacy) | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.rig` |
+| Character (LPC legacy) | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` | `JsonAtlasCreatureVisualDefinition.rig` |
+| Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.rig` |
+
+`rigAtlasPaths(migration)` and `legacyVisualPath(migration)` (`CreatureVisualMigration.ts`) are the
+only source of these paths: the game factory, `characterPaths`/`monsterPaths` and the tests use
+them, so an LPC sheet is never overwritten by its atlas. `/preview` lists a `<name>-rig` atlas
+under the creature named in its `meta.creature`.
 
 The texture key is always the creature name, so the atlas and the legacy visual are
 interchangeable. Only one of them is registered per page load.
@@ -206,13 +231,15 @@ interchangeable. Only one of them is registered per page load.
    per view, the outline, the palette, the poses and the clips. Reuse the generic poses and clips
    with a style, or write your own with the same timing rules.
 3. Add the creature to `CREATURE_RIGS` in `scripts/creature-rig/creatures.ts`, with
-   `characterPaths` or `monsterPaths`.
+   `characterPaths(name, layout, animationSet?)` or `monsterPaths`. A class that extracts its own
+   LPC rows needs an `animationSet` (see "Timing reference per legacy layout").
 4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>` and inspect the sheets. Then run
    `pnpm atlas:creatures` and commit the PNG, the JSON and the inventory. Finish with
    `pnpm atlas:creatures --check`.
 5. Add `{ name, kind, legacy }` to `RIG_ATLAS_MIGRATIONS` in
    `src/game/creature/visual/CreatureVisualMigration.ts`. Register the creature with
-   `migratedCreatureVisual("<name>")` in `CharacterRegistry` or `MonsterRegistry`.
+   `migratedCreatureVisual("<name>")` or `rigAtlasVisualOrDefault("<name>")` (removing the entry
+   then reverts it with no other edit) in `CharacterRegistry` or `MonsterRegistry`.
 6. Compare it in `/preview/creature-<name>` (legacy | atlas) and in `/preview/creature-pilotos`
    (every atlas side by side). Then run `pnpm test`.
 7. Characters only: export the portrait from the same rig and review it at the UI sizes (see
@@ -312,7 +339,7 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
-  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton) falls back to
+  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Banguela) falls back to
   the default sheet on its own, so removing the entry is the whole reversal.
 
 ## Scale changes on the feet line

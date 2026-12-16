@@ -5,10 +5,12 @@ import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
-import { rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
+import { BANGUELA_POSES, BANGUELA_RIG, BANGUELA_SKIN } from "../../assets-src/creatures/banguela/banguela.skin.ts"
+import { legacyVisualPath, rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
+import type { LpcAnimationSet } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
-import { TIMING_REFERENCES } from "./reference.ts"
+import { TIMING_REFERENCES, timingReference } from "./reference.ts"
 import type { Point, PoseLibrary, RigDef, SkinDef } from "./types.ts"
 
 /** Which game factory loads the atlas: `JsonAtlasCreatureVisualDefinition.character` or `.monster`. */
@@ -42,15 +44,23 @@ export const RIG_SUPERSAMPLE = 4
 const CREATURE_ORIGIN: Point = { x: 0.5, y: 0.75 }
 const INITIAL_FRAME = "idle_down_0"
 
-/** Output and legacy paths of a character atlas (`characters/<name>.{png,json}` next to `<name>.svg`). */
-function characterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing"> {
+/**
+ * Output and legacy paths of a character atlas, at the paths the game loads (`rigAtlasPaths`): next
+ * to its `<name>.svg`, or as `<name>-rig.{png,json}` beside a legacy LPC `<name>.png`. An LPC class
+ * that plays its own rows (`animationSet`) keeps their timing.
+ */
+function characterPaths(
+    name: string,
+    layout: "svg" | "lpc" = "svg",
+    animationSet?: LpcAnimationSet
+): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing"> {
+    const migration = { name, kind: "character", legacy: layout } as const
     return {
-        texturePath: `spritesheets/characters/${name}.png`,
-        atlasPath: `spritesheets/characters/${name}.json`,
+        ...rigAtlasPaths(migration),
         // Same path the game resolves; the legacy `portraits/<name>.webp` stays for the reversal.
         portraitPath: rigPortraitPath(name),
-        legacy: { path: `spritesheets/characters/${name}.svg`, layout: "svg" },
-        timing: TIMING_REFERENCES.svg,
+        legacy: { path: legacyVisualPath(migration), layout, ...(animationSet ? { animationSet } : {}) },
+        timing: timingReference(layout, animationSet),
     }
 }
 
@@ -59,10 +69,10 @@ function characterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "a
  * the atlas is written as `<name>-rig.{png,json}` and the old sheet stays available for reversal.
  */
 function monsterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "legacy" | "timing"> {
+    const migration = { name, kind: "monster", legacy: "lpc" } as const
     return {
-        texturePath: `spritesheets/monsters/${name}-rig.png`,
-        atlasPath: `spritesheets/monsters/${name}-rig.json`,
-        legacy: { path: `spritesheets/monsters/${name}.png`, layout: "lpc" },
+        ...rigAtlasPaths(migration),
+        legacy: { path: legacyVisualPath(migration), layout: "lpc" },
         timing: TIMING_REFERENCES.lpc,
     }
 }
@@ -114,6 +124,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...monsterPaths("skeleton"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "banguela",
+        kind: "character",
+        rig: BANGUELA_RIG,
+        skin: BANGUELA_SKIN,
+        poses: BANGUELA_POSES,
+        skinDir: "assets-src/creatures/banguela",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // First LPC character: the atlas sits beside banguela.png and keeps the rows its class plays.
+        ...characterPaths("banguela", "lpc", "lpc-spellcaster"),
         initialFrame: INITIAL_FRAME,
     },
 ]

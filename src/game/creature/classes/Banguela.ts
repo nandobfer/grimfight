@@ -5,6 +5,8 @@ import { EventBus } from "../../tools/EventBus"
 import { Lifetime } from "../../tools/Lifetime"
 import { resolveBanguelaOrbTarget } from "./BanguelaOrbs"
 import { Character } from "../character/Character"
+import { LPC_SHOOT_CAST, LPC_SPELLCAST_ATTACK } from "../visual/LpcSpritesheetLayout"
+import { creatureAnimationKey } from "../visual/CreatureAnimationLibrary"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
@@ -29,14 +31,22 @@ export class Banguela extends Character {
         )} (100% AD)] damage.`
     }
 
+    /**
+     * The legacy LPC sheet attacks from its spellcast row (created by `extractAttackingAnimation`);
+     * the rig atlas plays the two standard attacks. Read from the shared animations of the visual, not
+     * from a field: the visual creates them inside the `Creature` constructor, before subclass fields exist.
+     */
     override getAttackingAnimation(): string {
-        return `attacking`
+        const spellcast = LPC_SPELLCAST_ATTACK.key
+        if (this.scene.anims.exists(creatureAnimationKey(this.getAnimationTextureName(), spellcast, this.facing))) return spellcast
+        return super.getAttackingAnimation()
     }
 
+    /** Only the legacy LPC sheet calls this; the rig atlas carries its own impact frames. */
     override extractAttackingAnimation() {
-        this.attackAnimationImpactFrame = 6
-        this.extractAnimationsFromSpritesheet("attacking", 1, 6)
-        this.extractAnimationsFromSpritesheet("casting", 208, 13)
+        this.attackAnimationImpactFrame = LPC_SPELLCAST_ATTACK.impactFrame
+        this.extractAnimationsFromSpritesheet(LPC_SPELLCAST_ATTACK.key, LPC_SPELLCAST_ATTACK.startingFrame, LPC_SPELLCAST_ATTACK.usedFramesPerRow)
+        this.extractAnimationsFromSpritesheet(LPC_SHOOT_CAST.key, LPC_SHOOT_CAST.startingFrame, LPC_SHOOT_CAST.usedFramesPerRow)
     }
 
     override landAttack() {

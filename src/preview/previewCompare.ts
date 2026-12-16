@@ -5,10 +5,10 @@
  * playback controller shared by the React controls and the preview Phaser scenes.
  */
 import {
-    LPC_SPRITESHEET_ANIMATIONS,
-    LPC_SPRITESHEET_IMPACT_FRAMES,
     LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
+    lpcPlayedRow,
     lpcSpritesheetFrameRate,
+    type LpcAnimationSet,
 } from "../game/creature/visual/LpcSpritesheetLayout"
 import {
     SVG_SPRITESHEET_ANIMATIONS,
@@ -40,19 +40,31 @@ export interface LegacyAnimationFrames {
 
 /**
  * Frames a legacy visual plays for an action and direction column, or `undefined` when the legacy
- * layout has no such animation (LPC sheets have no casting row).
+ * layout has no such animation (LPC sheets have no casting row). An LPC class with its own rows
+ * (`animationSet`) shows the rows it really plays: for `lpc-spellcaster`, every attack is its
+ * spellcast row and the channel its shooting row.
  */
-export function legacyAnimationFrames(layout: PreviewLegacyLayout, action: string, column: number): LegacyAnimationFrames | undefined {
-    const animations = layout === "svg" ? SVG_SPRITESHEET_ANIMATIONS : LPC_SPRITESHEET_ANIMATIONS
-    const perRow = layout === "svg" ? SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW : LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-    const animation = animations.find((entry) => entry.key === action)
+export function legacyAnimationFrames(layout: PreviewLegacyLayout, action: string, column: number, animationSet?: LpcAnimationSet): LegacyAnimationFrames | undefined {
+    if (layout === "lpc") {
+        const row = lpcPlayedRow(action, animationSet)
+        if (!row) return undefined
+        const start = row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
+        return {
+            start,
+            end: start + row.usedFramesPerRow - 1,
+            frameCount: row.usedFramesPerRow,
+            frameRate: lpcSpritesheetFrameRate(row.usedFramesPerRow),
+            impactFrame: row.impactFrame,
+        }
+    }
+    const animation = SVG_SPRITESHEET_ANIMATIONS.find((entry) => entry.key === action)
     if (!animation) return undefined
-    const start = animation.startingFrame + column * perRow
+    const start = animation.startingFrame + column * SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW
     return {
         start,
         end: start + animation.usedFramesPerRow - 1,
         frameCount: animation.usedFramesPerRow,
-        frameRate: layout === "svg" ? svgSpritesheetFrameRate(animation.usedFramesPerRow) : lpcSpritesheetFrameRate(animation.usedFramesPerRow),
+        frameRate: svgSpritesheetFrameRate(animation.usedFramesPerRow),
         impactFrame: legacyImpactFrame(action, layout),
     }
 }
@@ -178,9 +190,9 @@ export function stepFrameIndex(index: number, count: number, delta: number): num
 }
 
 /** Impact frame (1-based) of the legacy visual for an action, if it lands an attack. */
-export function legacyImpactFrame(action: string, layout: PreviewLegacyLayout = "svg"): number | undefined {
+export function legacyImpactFrame(action: string, layout: PreviewLegacyLayout = "svg", animationSet?: LpcAnimationSet): number | undefined {
     if (action !== "attacking1" && action !== "attacking2") return undefined
-    return layout === "svg" ? SVG_SPRITESHEET_IMPACT_FRAMES[action] : LPC_SPRITESHEET_IMPACT_FRAMES[action]
+    return layout === "svg" ? SVG_SPRITESHEET_IMPACT_FRAMES[action] : lpcPlayedRow(action, animationSet)?.impactFrame
 }
 
 /**

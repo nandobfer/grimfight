@@ -30,10 +30,10 @@ import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistr
 import type { Monster } from "../../src/game/creature/monsters/Monster"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
+import { LPC_SHOOT_CAST, LPC_SPELLCAST_ATTACK, LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { migratedCreatureVisual, RIG_ATLAS_INITIAL_FRAME } from "../../src/game/creature/visual/migratedCreatureVisual"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCreatureScene } from "../support/creatureWorld"
@@ -47,8 +47,7 @@ const pilots = RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)
 
 function atlasOf(name: string): JsonAtlasData {
     const migration = RIG_ATLAS_MIGRATIONS.find((entry) => entry.name === name)!
-    const file = migration.kind === "monster" ? `monsters/${name}-rig.json` : `characters/${name}.json`
-    return JSON.parse(readFileSync(join(process.cwd(), "public/assets/spritesheets", file), "utf8")) as JsonAtlasData
+    return JSON.parse(readFileSync(join(process.cwd(), "public/assets", rigAtlasPaths(migration).atlasPath), "utf8")) as JsonAtlasData
 }
 
 function build(name: string, scene: Game): Creature {
@@ -193,6 +192,89 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
         CreatureVisualRegistry.register("iago", migratedCreatureVisual("iago", new Set(["iago"])))
         const { scene: reloaded } = createCreatureScene()
         const withLegacy = CharacterRegistry.create("iago", reloaded, dto.id) as Character
+        withLegacy.loadFromDto(dto)
+
+        expect(withLegacy.getDto()).toEqual(dto)
+    })
+})
+
+describe("Banguela with its rig atlas or its legacy LPC sheet (GRI-59)", () => {
+    const registered = CreatureVisualRegistry.get("banguela")!
+    afterEach(() => CreatureVisualRegistry.register("banguela", registered))
+
+    function attackOnce(creature: Creature, action: string, scene: Game) {
+        const plays = observePlays(creature)
+        const key = creatureAnimationKey("banguela", action, creature.facing)
+        const frameCount = scene.anims.get(key).frames.length
+        const hits: number[] = []
+        creature.onAnimationFrame(key, creature.getAttackAnimationImpactFrame(action), () => hits.push(1))
+        for (let index = 1; index <= frameCount; index++) creature.emit("animationupdate", { key }, { index })
+        creature.emit("animationcomplete")
+        return { hits, plays, frameCount }
+    }
+
+    it("with the atlas he plays the two standard attacks, each landing once on its atlas impact frame", () => {
+        const { scene, anims } = createCreatureScene()
+        const creature = build("banguela", scene)
+        const impacts = getJsonAtlasImpactFrames(atlasOf("banguela"))
+
+        expect(anims.exists(creatureAnimationKey("banguela", LPC_SPELLCAST_ATTACK.key, "down"))).toBe(false)
+        const chosen = new Set(Array.from({ length: 40 }, () => creature.getAttackingAnimation()))
+        expect([...chosen].every((action) => action === "attacking1" || action === "attacking2")).toBe(true)
+
+        for (const action of ["attacking1", "attacking2"] as const) {
+            expect(creature.getAttackAnimationImpactFrame(action)).toBe(impacts.get(action))
+            const { hits, plays, frameCount } = attackOnce(creature, action, scene)
+            expect(hits).toEqual([1])
+            expect(plays[0].frameRate).toBe(frameCount * creature.getAttackingSpeed())
+        }
+    })
+
+    it("the landed attack hurls a fireball from Banguela at the target, with either visual", async () => {
+        const { Fireball } = await import("../../src/game/objects/Projectile/Fireball")
+        for (const legacy of [new Set<string>(), new Set(["banguela"])]) {
+            CreatureVisualRegistry.register("banguela", migratedCreatureVisual("banguela", legacy))
+            const { scene } = createCreatureScene()
+            const creature = build("banguela", scene)
+            const target = build("zombie", scene)
+            Object.assign(creature, { x: 120, y: 80, target })
+            const fired: { owner: unknown; from: { x: number; y: number }; target: unknown }[] = []
+            const fire = vi.spyOn(Fireball.prototype, "fire").mockImplementation(function (this: InstanceType<typeof Fireball>, to: Creature) {
+                fired.push({ owner: this.owner, from: { x: this.x, y: this.y }, target: to })
+            })
+
+            creature.landAttack()
+
+            expect(fired).toEqual([{ owner: creature, from: { x: 120, y: 80 }, target }])
+            fire.mockRestore()
+        }
+    })
+
+    it("with the legacy sheet he plays his spellcast attack and shooting channel again, under the same keys", () => {
+        CreatureVisualRegistry.register("banguela", migratedCreatureVisual("banguela", new Set(["banguela"])))
+        expect(CreatureVisualRegistry.get("banguela")).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
+        const { scene, anims } = createCreatureScene()
+        const creature = build("banguela", scene)
+
+        for (const direction of directions) {
+            expect(anims.get(creatureAnimationKey("banguela", LPC_SPELLCAST_ATTACK.key, direction)).frames).toHaveLength(LPC_SPELLCAST_ATTACK.usedFramesPerRow)
+            expect(anims.get(creatureAnimationKey("banguela", LPC_SHOOT_CAST.key, direction)).frames).toHaveLength(LPC_SHOOT_CAST.usedFramesPerRow)
+            expect(anims.exists(creatureAnimationKey("banguela", "attacking1", direction))).toBe(false)
+        }
+        expect(creature.getAttackingAnimation()).toBe(LPC_SPELLCAST_ATTACK.key)
+        expect(creature.getAttackAnimationImpactFrame(LPC_SPELLCAST_ATTACK.key)).toBe(LPC_SPELLCAST_ATTACK.impactFrame)
+        expect(attackOnce(creature, LPC_SPELLCAST_ATTACK.key, scene).hits).toEqual([1])
+    })
+
+    it("a saved Banguela comes back identical with either visual", () => {
+        const { scene } = createCreatureScene()
+        const withAtlas = CharacterRegistry.create("banguela", scene, "banguela-save") as Character
+        withAtlas.levelUpTo(2)
+        const dto = withAtlas.getDto()
+
+        CreatureVisualRegistry.register("banguela", migratedCreatureVisual("banguela", new Set(["banguela"])))
+        const { scene: reloaded } = createCreatureScene()
+        const withLegacy = CharacterRegistry.create("banguela", reloaded, dto.id) as Character
         withLegacy.loadFromDto(dto)
 
         expect(withLegacy.getDto()).toEqual(dto)

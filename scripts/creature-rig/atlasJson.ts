@@ -1,6 +1,7 @@
 /** TexturePacker "JSON Hash" atlas plus the rig clip metadata the game reads. Pure. */
 import { atlasAnimationName, atlasFrameName, type ExpandedClip } from "./clips.ts"
 import type { Point, RigDirection } from "./types.ts"
+import type { LpcAnimationSet } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 
 export interface Rect {
     x: number
@@ -52,6 +53,8 @@ export interface AtlasLegacyVisual {
     /** Path relative to public/assets. */
     path: string
     layout: "svg" | "lpc"
+    /** Rows the creature really plays from an LPC sheet, when its class does not play the standard ones. */
+    animationSet?: LpcAnimationSet
 }
 
 export interface PlacedFrame {
@@ -132,7 +135,11 @@ export function buildCreatureAtlasJson(input: AtlasJsonInput): CreatureAtlasJson
             source: input.source,
             uniqueFrames: input.uniqueFrames,
             creature: input.creature,
-            legacy: { path: input.legacy.path, layout: input.legacy.layout },
+            legacy: {
+                path: input.legacy.path,
+                layout: input.legacy.layout,
+                ...(input.legacy.animationSet ? { animationSet: input.legacy.animationSet } : {}),
+            },
         },
     }
 }

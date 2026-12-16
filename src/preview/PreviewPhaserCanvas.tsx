@@ -100,7 +100,7 @@ class CreatureCompareScene extends Phaser.Scene {
                 for (const [index, source] of this.sources.entries()) {
                     const box = cell.boxes[index]
                     if (source.kind === "legacy") {
-                        const frames = legacyAnimationFrames(source.layout, animation.key, column)
+                        const frames = legacyAnimationFrames(source.layout, animation.key, column, source.animationSet)
                         if (!frames) {
                             this.missing(box, cell.counterY, source.label)
                             continue

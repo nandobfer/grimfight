@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down) over the rest pose of the Banguela rig: broad shoulders, a big low head with a wide fanged muzzle, wings folded behind the shoulders. -->
+  <g id="bg-wing-shape">
+    <path d="M27.4 30.2 L22 22.6 L19.4 21.4 L16 25.2 L12.8 31.4 L12.4 38.6 L13.6 46.2 L15.6 43 L17.6 47 L19.6 42.6 L22 44.2 L24.6 38.2 Z" />
+  </g>
+  <g id="bg-f-wing">
+    <use href="#bg-wing-shape" fill="url(#bg-wing)" />
+    <path d="M26.8 30 L20 22 L13 31.2" fill="none" stroke="#2d3a3e" stroke-width="1.1" stroke-linejoin="round" />
+    <path d="M19.8 22.4 L13.8 45.6 M19.8 22.4 L17.6 46.4 M19.8 22.4 L21.8 43.6" fill="none" stroke="#273034" stroke-width="0.55" />
+  </g>
+  <g id="bg-foot">
+    <path d="M24.2 53.2 Q24.4 51.8 25.8 51.8 L29.4 51.8 Q30.8 52 30.8 53.4 L30.8 55.6 Q27.6 56.2 24.2 55.6 Z" fill="url(#bg-limb)" />
+    <path d="M25 54.6 L25.2 55.3 M27.4 54.8 L27.5 55.5 M29.8 54.6 L29.6 55.3" stroke="#8a8f96" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+  <g id="bg-f-shin">
+    <path d="M25 48.4 L30.2 48.4 L29.8 53.4 L25.4 53.4 Z" fill="url(#bg-limb)" />
+  </g>
+  <g id="bg-f-thigh">
+    <path d="M24.4 42.8 L30.8 42.8 L30.4 49.6 L24.8 49.6 Z" fill="url(#bg-scale)" />
+    <use href="#bg-mark" transform="translate(26.4 45.8)" />
+  </g>
+  <g id="bg-f-upperarm">
+    <path d="M24.2 30.6 Q19.4 29.8 18.6 33.4 L18 37.8 L22.4 38.4 L23.8 34.6 Z" fill="url(#bg-scale)" />
+    <use href="#bg-mark" transform="translate(20.4 34) rotate(20)" />
+  </g>
+  <g id="bg-f-forearm">
+    <path d="M17.2 36.6 L21.8 37.4 L21 42 L16.6 41.4 Z" fill="url(#bg-limb)" />
+  </g>
+  <g id="bg-f-hand">
+    <path d="M15.8 41 Q18.6 40.2 21.2 41.2 L21.2 43.6 L20.4 45.2 L19.6 43.8 L18.8 45.4 L18 43.8 L17.2 45 L16.2 43.4 Z" fill="url(#bg-limb-far)" />
+    <path d="M17.2 45 L17.1 45.7 M18.8 45.4 L18.8 46.1 M20.4 45.2 L20.5 45.9" stroke="#8a8f96" stroke-width="0.5" stroke-linecap="round" />
+  </g>
+  <g id="bg-f-ear">
+    <path d="M25 20.4 L19.8 15.6 L22.2 16 L23 14.4 L27 18.2 Z" fill="#14212c" />
+    <path d="M24.4 19.2 L21.4 16.6" stroke="#265c78" stroke-width="0.5" />
+  </g>
+
+  <g id="f-wing-l"><use href="#bg-f-wing" /></g>
+  <g id="f-wing-r"><use href="#bg-f-wing" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="f-foot-l"><use href="#bg-foot" /></g>
+  <g id="f-foot-r"><use href="#bg-foot" transform="translate(9 0)" /></g>
+  <g id="f-shin-l"><use href="#bg-f-shin" /></g>
+  <g id="f-shin-r"><use href="#bg-f-shin" transform="translate(9 0)" /></g>
+  <g id="f-thigh-l"><use href="#bg-f-thigh" /></g>
+  <g id="f-thigh-r"><use href="#bg-f-thigh" transform="translate(9 0)" /></g>
+
+  <g id="f-pelvis">
+    <path d="M24.8 41 L39.2 41 L39.6 45 Q32 46.6 24.4 45 Z" fill="url(#bg-limb-far)" />
+  </g>
+
+  <g id="f-torso">
+    <path d="M22.6 31.4 Q32 28.8 41.4 31.4 L41 38 Q39.6 42.6 32 43.2 Q24.4 42.6 23 38 Z" fill="url(#bg-scale)" />
+    <path d="M26.6 32.8 Q32 31.6 37.4 32.8 L36.6 40.2 Q32 41.6 27.4 40.2 Z" fill="url(#bg-belly)" />
+    <path d="M27.8 35.4 L36.2 35.4 M28.2 37.8 L35.8 37.8" stroke="#14212c" stroke-width="0.5" />
+    <use href="#bg-mark" transform="translate(24.4 35.6)" />
+    <use href="#bg-mark" transform="translate(39.6 35.6) scale(-1 1)" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#bg-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#bg-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#bg-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#bg-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#bg-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#bg-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="f-head">
+    <use href="#bg-f-ear" />
+    <use href="#bg-f-ear" transform="translate(64 0) scale(-1 1)" />
+    <path d="M28.4 17.8 L29.2 14.8 L30.8 17.4 Z M33.2 17.4 L34.8 14.8 L35.6 17.8 Z" fill="#14212c" />
+    <path d="M23.4 24 Q23 17.6 32 17 Q41 17.6 40.6 24 Q41 28.6 38 30.6 Q32 32.6 26 30.6 Q23 28.6 23.4 24 Z" fill="url(#bg-scale)" />
+    <path d="M26.8 25.6 Q32 24 37.2 25.6 Q37.6 29.6 32 30.8 Q26.4 29.6 26.8 25.6 Z" fill="url(#bg-belly)" />
+    <ellipse cx="30.6" cy="26.6" rx="0.6" ry="0.45" fill="#040510" />
+    <ellipse cx="33.4" cy="26.6" rx="0.6" ry="0.45" fill="#040510" />
+    <path d="M26 27.4 Q32 31.4 38 27.4" fill="none" stroke="#8a8f96" stroke-width="0.9" />
+    <path d="M27.2 28 L27.8 29.6 L28.4 28.4 Z M36.8 28 L36.2 29.6 L35.6 28.4 Z" fill="#e5e7eb" />
+    <path d="M25.6 21.4 L30.2 23 M38.4 21.4 L33.8 23" stroke="#0d1621" stroke-width="0.9" stroke-linecap="round" />
+    <path d="M26.2 22.4 L29.6 23.4 L29 24.6 L26.6 23.8 Z" fill="url(#bg-eye)" />
+    <path d="M37.8 22.4 L34.4 23.4 L35 24.6 L37.4 23.8 Z" fill="url(#bg-eye)" />
+    <path d="M32 17.8 L32 21" stroke="#154259" stroke-width="0.8" />
+    <use href="#bg-mark" transform="translate(28.4 19.4) rotate(-30)" />
+    <use href="#bg-mark" transform="translate(35.6 19.4) scale(-1 1) rotate(-30)" />
+  </g>
+</svg>

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Side view (facing left; mirrored for the right direction). L = near limb, R = far limb. Long fanged snout ahead, folded wing over the back, tail trailing to the ground. -->
+  <g id="bg-s-wing-shape">
+    <path d="M35 30.2 L39.6 20.6 L42.4 19 L45.8 23.6 L50.2 32.6 L50.8 41 L48.6 38.8 L47.2 45.6 L45 41.4 L42.6 48.2 L40.2 41.8 L37.8 43.6 L36.4 37 Z" />
+  </g>
+  <g id="bg-s-thigh"><path d="M27.2 42.8 L33 42.8 L32.6 49.6 L27.4 49.6 Z" /></g>
+  <g id="bg-s-shin"><path d="M27 48.4 L32 48.4 L31.6 53.4 L27.4 53.4 Z" /></g>
+  <g id="bg-s-foot"><path d="M23.4 53.8 Q23.6 52.2 25.4 52.2 L31.4 51.6 L31.8 55.8 L24 55.8 Q23.2 55.2 23.4 53.8 Z" /></g>
+  <g id="bg-s-upperarm"><path d="M32.6 30.6 Q28.4 30 27.8 33.4 L27.4 37.8 L31.6 38.2 L32.4 34.4 Z" /></g>
+  <g id="bg-s-forearm"><path d="M27.4 36.6 L31.4 37 L31 42 L27.2 41.8 Z" /></g>
+  <g id="bg-s-hand"><path d="M26.4 41 L31.2 41 L31.2 43.6 L30.4 45.2 L29.6 43.8 L28.8 45.2 L28 43.8 L27.2 45 L26.4 43.4 Z" /></g>
+
+  <g id="s-wing-r">
+    <use href="#bg-s-wing-shape" fill="url(#bg-wing-far)" transform="translate(1.5 -0.5)" />
+  </g>
+  <g id="s-upperarm-r"><use href="#bg-s-upperarm" fill="url(#bg-limb-far)" transform="translate(4 0)" /></g>
+  <g id="s-forearm-r"><use href="#bg-s-forearm" fill="url(#bg-limb-far)" transform="translate(5.5 0)" /></g>
+  <g id="s-hand-r"><use href="#bg-s-hand" fill="#0a0e1b" transform="translate(6 0)" /></g>
+  <g id="s-foot-r"><use href="#bg-s-foot" fill="url(#bg-limb-far)" transform="translate(5 0)" /></g>
+  <g id="s-shin-r"><use href="#bg-s-shin" fill="url(#bg-limb-far)" transform="translate(4.5 0)" /></g>
+  <g id="s-thigh-r"><use href="#bg-s-thigh" fill="url(#bg-limb-far)" transform="translate(4 0)" /></g>
+
+  <g id="s-tail">
+    <path d="M35.2 42.8 Q41 45.6 45 50.2 Q48.4 52.8 52.4 52 L53 53.4 Q47.6 54.8 43.8 52 Q39.2 49.4 34.8 46.6 Z" fill="url(#bg-limb)" />
+    <path d="M50.4 51.8 L53.6 49.6 L54.4 51.4 Z" fill="#0a0e1b" />
+    <use href="#bg-mark" transform="translate(41 48) rotate(-50)" />
+  </g>
+
+  <g id="s-wing-l">
+    <use href="#bg-s-wing-shape" fill="url(#bg-wing)" />
+    <path d="M35.4 30 L42.2 19.4 L50 32.4" fill="none" stroke="#2d3a3e" stroke-width="1.1" stroke-linejoin="round" />
+    <path d="M42.2 19.6 L48.6 38.6 M42.2 19.6 L45 41.2 M42.2 19.6 L40.2 41.6" fill="none" stroke="#273034" stroke-width="0.55" />
+  </g>
+
+  <g id="s-foot-l">
+    <use href="#bg-s-foot" fill="url(#bg-limb)" />
+    <path d="M24 54.6 L23.6 55.2 M25.6 54.8 L25.3 55.4" stroke="#8a8f96" stroke-width="0.5" stroke-linecap="round" />
+  </g>
+  <g id="s-shin-l"><use href="#bg-s-shin" fill="url(#bg-limb)" /></g>
+  <g id="s-thigh-l">
+    <use href="#bg-s-thigh" fill="url(#bg-scale)" />
+    <use href="#bg-mark" transform="translate(31 45.4)" />
+  </g>
+
+  <g id="s-pelvis">
+    <path d="M27 41 L37.4 41 L37.6 45 Q32 46.4 26.8 45 Z" fill="url(#bg-limb-far)" />
+  </g>
+
+  <g id="s-torso">
+    <path d="M27 31 Q32 29 37.2 31 Q38.8 36 37.6 42 Q32 43.6 27.2 42 Q25.8 36 27 31 Z" fill="url(#bg-scale)" />
+    <path d="M26.6 33 Q28.6 32.4 29.6 33.4 L29 41 Q27.4 41.2 26.8 40 Z" fill="url(#bg-belly)" />
+    <use href="#bg-mark" transform="translate(34.6 34.6)" />
+    <use href="#bg-mark" transform="translate(35.4 38.6) rotate(10)" />
+  </g>
+
+  <g id="s-head">
+    <path d="M30.6 18.4 L33.4 12.8 L34.6 13.4 L34 18.6 Z M34.2 19.2 L38.8 15.2 L39.2 16.6 L37 20.6 Z" fill="#14212c" />
+    <path d="M25 21 Q26 16.6 32 16.6 Q37.4 17 37.6 22.6 Q37.4 27.6 33.6 30.4 L27 30.6 Q25.6 29.2 24 29 L19.6 28.6 Q18.2 27.8 18.6 26 Q19 24.2 21 23.8 L24.4 23 Z" fill="url(#bg-scale)" />
+    <path d="M19.2 27.2 L27.2 28.2 Q26.6 30 24.4 29.4 L19.8 28.8 Z" fill="url(#bg-belly)" />
+    <ellipse cx="20" cy="25.2" rx="0.55" ry="0.4" fill="#040510" />
+    <ellipse cx="20.6" cy="26.4" rx="0.6" ry="0.35" fill="#d98a5a" />
+    <path d="M19.4 27.4 L27 28.2" stroke="#8a8f96" stroke-width="0.8" />
+    <path d="M21.2 27.6 L21.6 29.2 L22.2 27.7 Z M23.8 27.8 L24.2 29.4 L24.8 27.9 Z" fill="#e5e7eb" />
+    <path d="M26.8 21 L30.8 22.4" stroke="#0d1621" stroke-width="0.9" stroke-linecap="round" />
+    <path d="M27.4 21.8 L30.4 22.6 L30 23.8 L27.6 23.2 Z" fill="url(#bg-eye)" />
+    <use href="#bg-mark" transform="translate(33.6 21) rotate(-30)" />
+    <use href="#bg-mark" transform="translate(35 25.4) rotate(-10)" />
+  </g>
+
+  <g id="s-upperarm-l">
+    <use href="#bg-s-upperarm" fill="url(#bg-scale)" />
+    <use href="#bg-mark" transform="translate(30 34) rotate(15)" />
+  </g>
+  <g id="s-forearm-l"><use href="#bg-s-forearm" fill="url(#bg-limb)" /></g>
+  <g id="s-hand-l">
+    <use href="#bg-s-hand" fill="url(#bg-limb-far)" />
+    <path d="M27.2 45 L27 45.7 M28.8 45.2 L28.7 45.9 M30.4 45.2 L30.4 45.9" stroke="#8a8f96" stroke-width="0.5" stroke-linecap="round" />
+  </g>
+</svg>
