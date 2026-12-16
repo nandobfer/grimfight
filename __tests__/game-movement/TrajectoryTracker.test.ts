@@ -29,6 +29,22 @@ describe("TrajectoryTracker", () => {
         expect(tracker.summary().reachedRange.enemy).toBe(1)
     })
 
+    it("a step where the target leaves range while the line of sight opens is not an arrival", () => {
+        const tracker = new TrajectoryTracker<string>(bounds, band)
+        const range = 100
+        const archer = { x: band[0].left + band[0].width - 30, y: band[0].top - 20 }
+        // before the step: in range, wall in between
+        const before = { x: archer.x, y: band[0].top + band[0].height + 20 }
+        // after the step: line through the opening, but out of range
+        const after = { x: archer.x + 200, y: band[0].top + band[0].height + 20 }
+        const inRange = (target: { x: number; y: number }) => Math.hypot(target.x - archer.x, target.y - archer.y) <= range
+        expect(inRange(before)).toBe(true)
+        expect(inRange(after)).toBe(false)
+        tracker.sample("archer", "enemy", archer.x, archer.y, 0, 0, inRange(before), before.x, before.y)
+        tracker.sample("archer", "enemy", archer.x, archer.y, 0, 0, inRange(after), after.x, after.y)
+        expect(tracker.summary().reachedRange.enemy).toBe(0)
+    })
+
     it("tells units that got into the opening from units retained on their side, per team", () => {
         const tracker = new TrajectoryTracker<string>(bounds, band)
         const above = band[0].top - 20

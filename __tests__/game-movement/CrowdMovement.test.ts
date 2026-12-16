@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { CROWD_LAYOUTS, CROWD_SIZES, crowdLayout, crowdTeamSizes } from "../../src/game/systems/Movement/CrowdLayouts"
 import { CrowdSimulation, CrowdSimulationResult, DEFAULT_CROWD_ARENA, runCrowdSimulation, SimAgent } from "../../src/game/systems/Movement/CrowdSimulation"
 import { PROXIMITY_CELL_SIZE } from "../../src/game/systems/Movement/CombatProximity"
+import * as TargetDistance from "../../src/game/creature/TargetDistance"
 
 /** Long enough for units spread over the whole arena to meet. */
 const STEPS = 1200
@@ -98,6 +99,29 @@ describe("crowd movement (headless)", () => {
             }
         }
     }, 60_000)
+
+    it("judges arrival with range and line of sight taken from the same positions", () => {
+        const { isWithinRange } = TargetDistance
+        for (const strategy of ["legacy", "indexed"] as const) {
+            const simulation = new CrowdSimulation({ layout: "corridor", units: 25, strategy, steps: 300 })
+            const original = simulation.tracker.sample.bind(simulation.tracker)
+            let samples = 0
+            let rangeChanges = 0
+            const lastInRange = new Map<SimAgent, boolean>()
+            simulation.tracker.sample = (unit, team, x, y, vx, vy, inRange, targetX, targetY) => {
+                samples += 1
+                // the range passed is the one of the positions passed with it
+                const expected = targetX !== undefined && targetY !== undefined && isWithinRange(x, y, targetX, targetY, unit.range)
+                expect(inRange).toBe(expected)
+                if (lastInRange.has(unit) && lastInRange.get(unit) !== inRange) rangeChanges += 1
+                lastInRange.set(unit, inRange)
+                original(unit, team, x, y, vx, vy, inRange, targetX, targetY)
+            }
+            simulation.run()
+            expect(samples).toBeGreaterThan(0)
+            expect(rangeChanges).toBeGreaterThan(0) // units walked into range during the run
+        }
+    })
 
     it("corridor: the one-unit difference of a single disposition comes from the decision cadence alone", () => {
         for (const units of CROWD_SIZES) {

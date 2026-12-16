@@ -341,10 +341,16 @@ export class CrowdSimulation {
         }
     }
 
+    /**
+     * After integration: range and line of sight are both judged on the positions physics just
+     * produced (not on the range `think` saw before the step).
+     */
     private sampleTrajectories() {
         for (const agent of this.agents) {
             if (!agent.active) continue
-            this.tracker.sample(agent, agent.team, agent.x, agent.y, agent.vx, agent.vy, agent.inRange, agent.target?.x, agent.target?.y)
+            const target = agent.target?.active ? agent.target : undefined
+            const inRange = target !== undefined && isWithinRange(agent.x, agent.y, target.x, target.y, agent.range)
+            this.tracker.sample(agent, agent.team, agent.x, agent.y, agent.vx, agent.vy, inRange, target?.x, target?.y)
         }
     }
 }

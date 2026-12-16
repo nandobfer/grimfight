@@ -32,6 +32,9 @@ const { CreatureGroup } = await import("../../src/game/creature/CreatureGroup")
 const { Slime } = await import("../../src/game/creature/monsters/Slime")
 const { CombatProximity } = await import("../../src/game/systems/Movement/CombatProximity")
 const { CombatClock } = await import("../../src/game/systems/CombatClock")
+const { EnemyTeam } = await import("../../src/game/creature/monsters/EnemyTeam")
+const { Game } = await import("../../src/game/scenes/Game")
+const { PhysicsProgress } = await import("../../src/game/systems/Movement/PhysicsProgress")
 type Creature = InstanceType<typeof Creature>
 type CreatureGroup = InstanceType<typeof CreatureGroup>
 
@@ -170,20 +173,22 @@ function createWorld() {
         legacyMovementCounters: { pairs: 0, allocations: 0 },
         combatClock: new CombatClock(),
         game: withChains({ loop: { get frame() { return world.frame } } }),
-        grid: withChains({ worldToCell: () => undefined }),
+        // board cells along the top of the arena, away from the points the tests query
+        grid: withChains({ worldToCell: () => undefined, cols: 15, cellToCenter: (col: number, row: number) => ({ x: 32 + col * 64, y: 32 + Math.max(0, row) * 16 }) }),
         inventory: [],
     }
     const scene = withChains(own)
     currentScene = scene
 
-    const makeGroup = (withMinions: boolean): CreatureGroup => {
-        const group = Object.create(CreatureGroup.prototype) as CreatureGroup
+    const makeGroup = (withMinions: boolean, prototype: object = CreatureGroup.prototype): CreatureGroup => {
+        const group = Object.create(prototype) as CreatureGroup
         Object.assign(group, { scene, children: { entries: [] }, augments: new Set(), auras: new Set() })
         if (withMinions) (group as unknown as Loose).minions = makeGroup(false)
         return group
     }
     const player = makeGroup(true)
-    const enemy = makeGroup(true)
+    // the real enemy team: its reset removes the split clones of the previous fight
+    const enemy = makeGroup(true, EnemyTeam.prototype)
     ;(player as unknown as Loose).damageChart = { reset: () => undefined }
     ;(player as unknown as Loose).cancelDrags = () => undefined
     ;(player as unknown as Loose).discardCharacter = () => undefined
@@ -233,7 +238,6 @@ describe("Slime split through Slime.castAbility", () => {
 
 describe("next round through Game.startRound", () => {
     it("drops the previous fight's summons and every stale neighbor in the same frame", async () => {
-        const { Game } = await import("../../src/game/scenes/Game")
         const { scene, enemy, player, near, proximity } = createWorld()
         const game = Object.setPrototypeOf(scene, Game.prototype) as InstanceType<typeof Game>
         // round bookkeeping outside the movement flow
@@ -260,7 +264,6 @@ describe("next round through Game.startRound", () => {
     })
 
     it("with only summons left on the field, the round start alone re-indexes (no unit reset to rely on)", async () => {
-        const { Game } = await import("../../src/game/scenes/Game")
         const { scene, enemy, near } = createWorld()
         const game = Object.setPrototypeOf(scene, Game.prototype) as InstanceType<typeof Game>
         Object.assign(game as unknown as Loose, { startBattleTimer: () => undefined, cancelItemDrags: () => undefined })
@@ -273,5 +276,95 @@ describe("next round through Game.startRound", () => {
         game.startRound()
 
         expect(near(700, 400)).toEqual([])
+    })
+
+    it("a clone left by a real split in the last fight is removed from the team and from the neighbor queries", () => {
+        const { scene, enemy, near } = createWorld()
+        const game = Object.setPrototypeOf(scene, Game.prototype) as InstanceType<typeof Game>
+        Object.assign(game as unknown as Loose, { startBattleTimer: () => undefined, cancelItemDrags: () => undefined })
+
+        const slime = new Slime(currentScene as never)
+        enemy.add(slime)
+        slime.reset()
+        slime.teleportTo(300, 300)
+        slime.baseScale = 4
+        slime.health = slime.maxHealth
+        const landing = { x: 700, y: 420 }
+        ;(slime as unknown as Loose).randomPointAround = () => landing
+        slime.castAbility()
+
+        const clone = enemy.getChildren().find((creature) => creature !== slime)!
+        expect(clone.active).toBe(true)
+        expect(near(landing.x, landing.y)).toEqual([clone]) // warm the index with the last fight
+
+        game.startRound()
+
+        expect(enemy.getChildren()).toEqual([slime])
+        expect(near(landing.x, landing.y)).toEqual([])
+        expect(near(slime.x, slime.y, 1)).toEqual([slime])
+    })
+})
+
+describe("physics progress installed by the scene", () => {
+    it("Game.create installs it", async () => {
+        const { readFileSync } = await import("node:fs")
+        const { resolve } = await import("node:path")
+        const source = readFileSync(resolve(__dirname, "../../src/game/scenes/Game.ts"), "utf8")
+        const start = source.indexOf("    create() {")
+        const create = source.slice(start, source.indexOf("\n    }\n", start))
+        expect(create).toContain("this.installPhysicsProgress()")
+    })
+
+    it("world steps feed the held-in-place check: frames without a step and steps with progress keep the decision, a step without progress re-decides", () => {
+        const { scene, world, enemy, player } = createWorld()
+        const game = Object.setPrototypeOf(scene, Game.prototype) as InstanceType<typeof Game>
+        const physicsWorld = new EventEmitter()
+        const sceneEvents = new EventEmitter()
+        Object.assign(game as unknown as Loose, {
+            physicsProgress: new PhysicsProgress(),
+            physics: withChains({ world: physicsWorld }),
+            sys: withChains({ events: sceneEvents }),
+        })
+        ;(game as unknown as { installPhysicsProgress(): void }).installPhysicsProgress()
+        const WORLD_STEP = Phaser.Physics.Arcade.Events.WORLD_STEP as unknown as string
+        expect(physicsWorld.listenerCount(WORLD_STEP)).toBe(1)
+
+        const walker = new Slime(currentScene as never)
+        enemy.add(walker)
+        walker.reset()
+        walker.teleportTo(100, 300)
+        const goal = new Slime(currentScene as never)
+        player.add(goal)
+        goal.reset()
+        goal.teleportTo(900, 300)
+        walker.target = goal
+        // ids come from Phaser's RNG, inert in this double
+        Object.assign(walker as unknown as Loose, { speed: 60, id: "walker" })
+
+        // the combat clock stays still: no scheduled decision, only the triggers
+        const stepSeconds = 1 / 60
+        const frame = (physicsStep: boolean, moves: boolean) => {
+            world.frame += 1
+            if (physicsStep) {
+                if (moves) {
+                    walker.x += walker.body.velocity.x * stepSeconds
+                    walker.y += walker.body.velocity.y * stepSeconds
+                }
+                physicsWorld.emit(WORLD_STEP, stepSeconds)
+            }
+            walker.avoidOtherCharacters()
+        }
+
+        frame(true, true) // first decision
+        const settled = walker.avoidance.decisions
+        for (let index = 0; index < 12; index++) frame(index % 3 === 0, true)
+        expect(walker.avoidance.decisions).toBe(settled)
+
+        frame(true, false) // a step ran, the unit did not move
+        expect(walker.avoidance.decisions).toBe(settled + 1)
+
+        // the scene removes the listener when it goes away
+        sceneEvents.emit(Phaser.Scenes.Events.SHUTDOWN as unknown as string)
+        expect(physicsWorld.listenerCount(WORLD_STEP)).toBe(0)
     })
 })
