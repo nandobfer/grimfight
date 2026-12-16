@@ -362,6 +362,31 @@ describe("preview manifest creature grouping", () => {
         expect(dranho).toMatchObject({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
     })
 
+    it("publishes Jadis under her creature name and compares the spellcast attack rows her class plays", () => {
+        const plugin = assetPreviewManifest()
+        const manifest = JSON.parse(plugin.load(plugin.resolveId("virtual:asset-preview-manifest")).replace(/^export default /, ""))
+        const creatures: PreviewAsset[] = manifest.creatures.map((asset: Omit<PreviewAsset, "type">) => ({ ...asset, type: "creature" }))
+        expect(creatures.some((asset) => asset.name === "jadis-rig")).toBe(false)
+        const jadis = creatures.find((asset) => asset.name === "jadis")!
+        expect(jadis.path).toMatch(/\/jadis\.png\?v=/)
+        expect(jadis.atlas?.texture).toMatch(/\/jadis-rig\.png\?v=/)
+        const [legacy] = compareSources(jadis)
+        if (legacy.kind !== "legacy") throw new Error("Jadis is missing her LPC comparison")
+        expect(legacy.layout).toBe("lpc")
+        expect(legacy.attacks).toEqual(LPC_SPELLCASTER_ATTACK_ROWS)
+        for (const key of ["attacking1", "attacking2"] as const) {
+            const row = LPC_SPELLCASTER_ATTACK_ROWS[key]
+            for (let column = 0; column < 4; column++) {
+                expect(legacyAnimationFrames(legacy.layout, key, column, legacy.attack, legacy.attacks)).toMatchObject({
+                    start: row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
+                    frameCount: row.usedFramesPerRow,
+                    impactFrame: row.impactFrame,
+                })
+            }
+        }
+        expect(pilotsPreviewAsset(creatures)?.pilots?.map((asset) => asset.name)).toContain("jadis")
+    })
+
     it("serves the LPC sheet and the separately named Maximus and Dracula atlases from the same preview entry", () => {
         const plugin = assetPreviewManifest()
         const module = plugin.load(plugin.resolveId("virtual:asset-preview-manifest"))!
@@ -369,7 +394,7 @@ describe("preview manifest creature grouping", () => {
         const byName = new Map(creatures.map((creature) => [creature.name, creature]))
         const asset = (file: string) => expect.stringContaining(`/assets/spritesheets/characters/${file}?v=`)
 
-        for (const name of ["maximus", "dracula", "lizwan"]) {
+        for (const name of ["jadis", "maximus", "dracula", "lizwan"]) {
             expect(byName.has(`${name}-rig`), name).toBe(false)
             expect(byName.get(name), name).toMatchObject({
                 label: `${name} (LPC + atlas)`,

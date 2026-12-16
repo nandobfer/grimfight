@@ -120,7 +120,8 @@ CharacterRegistry.register("laherce", Archer, rigAtlasVisualOrDefault("laherce")
 // Rig atlas (GRI-50): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu
 // choice; without its entry, the default LPC sheet.
 CharacterRegistry.register("megumin", Mage, rigAtlasVisualOrDefault("megumin"))
-CharacterRegistry.register("jadis", Sorcerer)
+// Without her RIG_ATLAS_MIGRATIONS entry she falls back to the default LPC sheet.
+CharacterRegistry.register("jadis", Sorcerer, rigAtlasVisualOrDefault("jadis"))
 CharacterRegistry.register("lizwan", Lizwan, rigAtlasVisualOrDefault("lizwan"))
 CharacterRegistry.register("zairon", Necromancer, rigAtlasVisualOrDefault("zairon"))
 CharacterRegistry.register("grok", Barbarian)
