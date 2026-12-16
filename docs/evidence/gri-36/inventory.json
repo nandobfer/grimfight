@@ -52,6 +52,31 @@
       "rgbaRatio": 0.312
     },
     {
+      "creature": "jadis",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/jadis.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 339770,
+        "frames": 120
+      },
+      "after": {
+        "visual": "spritesheets/characters/jadis-rig.png",
+        "page": "1450x177x4",
+        "rgbaBytes": 1026600,
+        "rgbaKiB": 1002.5,
+        "fileBytes": 270432,
+        "pngBytes": 216485,
+        "playedFrames": 248,
+        "namedFrames": 124,
+        "uniqueFrames": 120
+      },
+      "rgbaRatio": 0.089
+    },
+    {
       "creature": "zombie",
       "kind": "monster",
       "before": {

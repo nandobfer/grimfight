@@ -1,5 +1,6 @@
 /** TexturePacker "JSON Hash" atlas plus the rig clip metadata the game reads. Pure. */
 import { atlasAnimationName, atlasFrameName, type ExpandedClip } from "./clips.ts"
+import type { LpcAnimationRow } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import type { Point, RigDirection } from "./types.ts"
 
 export interface Rect {
@@ -52,6 +53,11 @@ export interface AtlasLegacyVisual {
     /** Path relative to public/assets. */
     path: string
     layout: "svg" | "lpc"
+    /**
+     * Rows the creature's class plays on its LPC sheet when they differ from the default layout
+     * (Jadis: spellcast and shoot rows). The preview compares the atlas with these rows.
+     */
+    animations?: readonly LpcAnimationRow[]
 }
 
 export interface PlacedFrame {
@@ -132,7 +138,11 @@ export function buildCreatureAtlasJson(input: AtlasJsonInput): CreatureAtlasJson
             source: input.source,
             uniqueFrames: input.uniqueFrames,
             creature: input.creature,
-            legacy: { path: input.legacy.path, layout: input.legacy.layout },
+            legacy: {
+                path: input.legacy.path,
+                layout: input.legacy.layout,
+                ...(input.legacy.animations ? { animations: input.legacy.animations.map((row) => ({ ...row })) } : {}),
+            },
         },
     }
 }

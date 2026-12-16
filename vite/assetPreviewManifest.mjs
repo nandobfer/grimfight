@@ -1,6 +1,9 @@
 import fs from "node:fs"
 import crypto from "node:crypto"
 import path from "node:path"
+import { LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from "../src/game/creature/visual/LpcSpritesheetLayout.ts"
+
+/** @typedef {{ path: string, layout: "svg" | "lpc", animations?: import("../src/game/creature/visual/LpcSpritesheetLayout.ts").LpcAnimationRow[] }} LegacyVisual */
 
 const virtualModuleId = "virtual:asset-preview-manifest"
 const resolvedVirtualModuleId = `\0${virtualModuleId}`
@@ -31,10 +34,10 @@ function toAssetUrl(filePath) {
  * rig atlas. Lone JSON or PNG files (legacy sheets such as archer.json) are not atlases.
  *
  * @param {string[]} fileNames
- * @param {(jsonFileName: string) => boolean} isCreatureAtlas
- * @returns {{ name: string, svg?: string, atlas?: { texture: string, json: string } }[]}
+ * @param {(jsonFileName: string) => unknown} readAtlas
+ * @returns {{ name: string, svg?: string, atlas?: { texture: string, json: string }, legacy?: LegacyVisual }[]}
  */
-export function groupCreatureFiles(fileNames, isCreatureAtlas) {
+export function groupCreatureFiles(fileNames, readAtlas) {
     const files = new Set(fileNames)
     const groups = new Map()
     const group = (name) => {
@@ -46,8 +49,14 @@ export function groupCreatureFiles(fileNames, isCreatureAtlas) {
         const extension = path.extname(fileName).toLowerCase()
         const name = path.basename(fileName, path.extname(fileName))
         if (extension === ".svg") group(name).svg = fileName
-        if (extension === ".json" && files.has(`${name}.png`) && isCreatureAtlas(fileName)) {
-            group(name).atlas = { texture: `${name}.png`, json: fileName }
+        if (extension === ".json" && files.has(`${name}.png`)) {
+            const data = readAtlas(fileName)
+            if (!data) continue
+            const creature = data.meta?.creature
+            const entry = group(typeof creature === "string" && creature ? creature : name)
+            entry.atlas = { texture: `${name}.png`, json: fileName }
+            const legacy = atlasLegacyVisual(data)
+            if (legacy) entry.legacy = legacy
         }
     }
 
@@ -63,20 +72,30 @@ function readCreatureAtlas(file) {
     }
 }
 
-function readsAsCreatureAtlas(file) {
-    return Boolean(readCreatureAtlas(file))
+const lpcActions = new Set(["idle", "walking", "attacking1", "attacking2", "casting"])
+
+function validLpcRows(rows) {
+    return Array.isArray(rows) && rows.length === lpcActions.size && new Set(rows.map((row) => row?.key)).size === lpcActions.size && rows.every((row) => {
+        if (!row || !lpcActions.has(row.key) || !Number.isInteger(row.startingFrame) || row.startingFrame < 0 ||
+            !Number.isInteger(row.usedFramesPerRow) || row.usedFramesPerRow < 1) return false
+        if (row.startingFrame % LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW + row.usedFramesPerRow > LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW) return false
+        return row.key === "attacking1" || row.key === "attacking2"
+            ? Number.isInteger(row.impactFrame) && row.impactFrame >= 1 && row.impactFrame <= row.usedFramesPerRow
+            : row.impactFrame === undefined
+    })
 }
 
 /**
  * Visual a rig atlas replaced, from its `meta.legacy` (path relative to public/assets), or undefined.
  *
  * @param {unknown} data
- * @returns {{ path: string, layout: "svg" | "lpc" } | undefined}
+ * @returns {LegacyVisual | undefined}
  */
 export function atlasLegacyVisual(data) {
     const legacy = data && typeof data === "object" ? data.meta?.legacy : undefined
     if (!legacy || typeof legacy.path !== "string" || (legacy.layout !== "svg" && legacy.layout !== "lpc")) return undefined
-    return { path: legacy.path, layout: legacy.layout }
+    const animations = legacy.layout === "lpc" && validLpcRows(legacy.animations) ? legacy.animations : undefined
+    return { path: legacy.path, layout: legacy.layout, ...(animations ? { animations } : {}) }
 }
 
 /**
@@ -86,7 +105,7 @@ export function atlasLegacyVisual(data) {
  *
  * @param {string[]} fileNames
  * @param {(jsonFileName: string) => unknown} readAtlas
- * @returns {{ name: string, atlas: { texture: string, json: string }, legacy: { path: string, layout: "svg" | "lpc" } }[]}
+ * @returns {{ name: string, atlas: { texture: string, json: string }, legacy: LegacyVisual }[]}
  */
 export function groupRigAtlasFiles(fileNames, readAtlas) {
     const files = new Set(fileNames)
@@ -113,7 +132,7 @@ function fileNamesIn(root) {
 
 function legacyEntry(legacy) {
     const file = path.resolve(process.cwd(), "public/assets", legacy.path)
-    return fs.existsSync(file) ? { path: toAssetUrl(file), layout: legacy.layout } : undefined
+    return fs.existsSync(file) ? { ...legacy, path: toAssetUrl(file) } : undefined
 }
 
 function comparisonLabel(name, legacy) {
@@ -124,16 +143,16 @@ function collectCharacterCreatures() {
     const root = path.resolve(process.cwd(), assetRoots.creatures)
     if (!fs.existsSync(root)) return []
 
-    return groupCreatureFiles(fileNamesIn(root), (jsonFileName) => readsAsCreatureAtlas(path.join(root, jsonFileName))).map((group) => {
+    return groupCreatureFiles(fileNamesIn(root), (jsonFileName) => readCreatureAtlas(path.join(root, jsonFileName))).map((group) => {
         const atlas = group.atlas
             ? { texture: toAssetUrl(path.join(root, group.atlas.texture)), json: toAssetUrl(path.join(root, group.atlas.json)) }
             : undefined
-        const declared = group.atlas ? atlasLegacyVisual(readCreatureAtlas(path.join(root, group.atlas.json))) : undefined
+        const declared = group.legacy
         const legacy = declared ? legacyEntry(declared) : group.svg && atlas ? { path: toAssetUrl(path.join(root, group.svg)), layout: "svg" } : undefined
         return {
             name: group.name,
             label: atlas && legacy ? comparisonLabel(group.name, legacy) : group.name,
-            path: group.svg ? toAssetUrl(path.join(root, group.svg)) : atlas?.texture ?? "",
+            path: group.svg ? toAssetUrl(path.join(root, group.svg)) : legacy?.path ?? atlas?.texture ?? "",
             ...(atlas ? { atlas } : {}),
             ...(legacy ? { legacy } : {}),
         }

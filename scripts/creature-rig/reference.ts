@@ -3,11 +3,15 @@
  * (standard SVG creatures and LPC spritesheets), read from the same layout modules the game uses.
  */
 import {
-    LPC_SPRITESHEET_ANIMATIONS,
+    LPC_DEFAULT_ROWS,
     LPC_SPRITESHEET_FRAME_SIZE,
     LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
-    lpcSpritesheetCycleSeconds,
-    lpcSpritesheetImpactFraction,
+    lpcAnimationRow,
+    lpcRowCycleSeconds,
+    lpcRowImpactFraction,
+    lpcRowsPlayedFrames,
+    type LpcAnimationRow,
+    type LpcRowAction,
 } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import {
     SVG_SPRITESHEET_ANIMATIONS,
@@ -33,21 +37,34 @@ export const SVG_TIMING_REFERENCE: ClipTimingReference = {
     },
 }
 
-/**
- * LPC sheets have no casting row (those creatures never play one), so the new casting loop keeps
- * the standard SVG cycle; every other action keeps the LPC timing.
- */
-export const LPC_TIMING_REFERENCE: ClipTimingReference = {
-    cycles: {
-        idle: lpcSpritesheetCycleSeconds("idle"),
-        walking: lpcSpritesheetCycleSeconds("walking"),
-        casting: svgSpritesheetCycleSeconds("casting"),
-    },
-    impactFractions: {
-        attacking1: lpcSpritesheetImpactFraction("attacking1"),
-        attacking2: lpcSpritesheetImpactFraction("attacking2"),
-    },
+function requiredRow(rows: readonly LpcAnimationRow[], key: LpcRowAction): LpcAnimationRow {
+    const row = lpcAnimationRow(rows, key)
+    if (!row) throw new Error(`LPC rows have no "${key}" row`)
+    return row
 }
+
+/**
+ * Timing of an LPC creature from the rows it plays (the default rows, or a class's own rows such as
+ * the spellcasters'). Without a casting row (the default LPC creatures never play one) the new casting
+ * loop keeps the standard SVG cycle.
+ */
+export function lpcTimingReference(rows: readonly LpcAnimationRow[]): ClipTimingReference {
+    const casting = lpcAnimationRow(rows, "casting")
+    return {
+        cycles: {
+            idle: lpcRowCycleSeconds(requiredRow(rows, "idle")),
+            walking: lpcRowCycleSeconds(requiredRow(rows, "walking")),
+            casting: casting ? lpcRowCycleSeconds(casting) : svgSpritesheetCycleSeconds("casting"),
+        },
+        impactFractions: {
+            attacking1: lpcRowImpactFraction(requiredRow(rows, "attacking1")),
+            attacking2: lpcRowImpactFraction(requiredRow(rows, "attacking2")),
+        },
+    }
+}
+
+/** The default LPC rows: every action keeps the LPC timing, casting keeps the standard SVG cycle. */
+export const LPC_TIMING_REFERENCE: ClipTimingReference = lpcTimingReference(LPC_DEFAULT_ROWS)
 
 export const TIMING_REFERENCES: Readonly<Record<LegacyLayout, ClipTimingReference>> = {
     svg: SVG_TIMING_REFERENCE,
@@ -63,9 +80,10 @@ export interface LegacyPage {
 
 /**
  * Texture page the legacy visual loads. An SVG is rasterized at its 576x1280 size; an LPC PNG is
- * loaded whole (its real size, empty rows included), so the caller passes its measured size.
+ * loaded whole (its real size, empty rows included), so the caller passes its measured size, and
+ * the rows its class plays (the default LPC rows unless given).
  */
-export function legacyPage(layout: LegacyLayout, measured?: { width: number; height: number }): LegacyPage {
+export function legacyPage(layout: LegacyLayout, measured?: { width: number; height: number }, rows: readonly LpcAnimationRow[] = LPC_DEFAULT_ROWS): LegacyPage {
     if (layout === "svg") {
         return {
             width: SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW * SVG_SPRITESHEET_FRAME_SIZE,
@@ -80,6 +98,6 @@ export function legacyPage(layout: LegacyLayout, measured?: { width: number; hei
     return {
         width: measured.width,
         height: measured.height,
-        playedFrames: LPC_SPRITESHEET_ANIMATIONS.reduce((sum, animation) => sum + animation.usedFramesPerRow, 0) * 4,
+        playedFrames: lpcRowsPlayedFrames(rows),
     }
 }

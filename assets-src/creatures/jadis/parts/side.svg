@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Side view (facing left; the exporter mirrors it for the right direction). L = near limb (wand hand), R = far limb. -->
+  <g id="s-boot-l">
+    <path d="M24.2 53.4 Q24.4 51.8 26.4 51.8 L27.8 51.8 L27.8 49.8 L31.4 49.8 L31.4 55.8 L24.8 55.8 Q23.8 55.2 24.2 53.4 Z" fill="#3a2414" />
+    <path d="M28.4 51.2 L30.8 51.2" stroke="#6e4c33" stroke-width="0.9" stroke-linecap="round" />
+  </g>
+  <g id="s-boot-r">
+    <path d="M29.2 53.4 Q29.4 51.8 31.4 51.8 L32.8 51.8 L32.8 49.8 L36.4 49.8 L36.4 55.8 L29.8 55.8 Q28.8 55.2 29.2 53.4 Z" fill="#26170c" />
+  </g>
+
+  <g id="s-skirt">
+    <path d="M25.2 40 L38.6 40 Q41.4 45.6 43 51 Q34 53 22.8 51.6 Q23.4 45.6 25.2 40 Z" fill="url(#jd-dress)" />
+    <path d="M36.6 41 Q39.4 46 41.4 51.4 L38.6 52.4 Q37.4 46.4 35.4 41 Z" fill="#2a170b" opacity="0.35" />
+    <path d="M30.6 41.4 Q30 46.6 29.6 52.4" stroke="#2a170b" stroke-width="0.7" opacity="0.55" />
+    <path d="M23 51.6 Q34 53 42.8 51.1" fill="none" stroke="#2a170b" stroke-width="1.2" />
+  </g>
+
+  <g id="s-torso">
+    <path d="M26.4 29.4 Q31.6 26.8 37.6 29.6 L38.8 41.6 L25.2 41.6 Z" fill="url(#jd-dress)" />
+    <path d="M26.8 29.2 L28.6 31.6 L29.4 28.4 Z" fill="url(#jd-skin)" />
+    <rect x="25" y="38.6" width="14" height="2.7" rx="1" fill="#2a170b" />
+    <rect x="25.2" y="38.4" width="2.4" height="3.1" rx="0.6" fill="url(#jd-gold)" />
+  </g>
+
+  <g id="s-upperarm-r">
+    <path d="M36.4 29.6 Q33.6 29.2 33 31.6 L33 37.8 L37 38.2 L37.2 33 Z" fill="#4a2c18" />
+  </g>
+  <g id="s-forearm-r">
+    <path d="M32.9 36.6 L37.2 37.2 L37.2 41.4 Q34.8 42.6 32.6 41.4 Z" fill="#3a2213" />
+    <path d="M32.8 41.3 Q34.8 42.4 37.1 41.4" fill="none" stroke="#1d7f7b" stroke-width="0.8" />
+  </g>
+  <g id="s-hand-r"><circle cx="34.9" cy="43" r="1.75" fill="#dfae95" /></g>
+  <g id="s-glow-r"><circle cx="34.9" cy="43" r="4" fill="url(#jd-frost)" /></g>
+
+  <g id="s-upperarm-l">
+    <path d="M32.6 29.6 Q29 29.2 28.4 31.6 L27.6 37.8 L31.6 38.2 L32.4 33 Z" fill="url(#jd-sleeve)" />
+  </g>
+  <g id="s-forearm-l">
+    <path d="M27.4 36.6 L31.8 37.2 L31.4 41.4 Q28.9 42.6 26.6 41.4 Z" fill="#5e3a22" />
+    <path d="M26.8 41.3 Q28.9 42.4 31.3 41.4" fill="none" stroke="#2aa39d" stroke-width="0.8" />
+  </g>
+  <g id="s-wand">
+    <path d="M28.6 42.9 L22.4 46.8" stroke="#4a2c18" stroke-width="1.15" stroke-linecap="round" />
+    <circle cx="21.8" cy="47.2" r="1.35" fill="url(#jd-gem)" />
+  </g>
+  <g id="s-sparkle"><circle cx="21.8" cy="47.2" r="3.2" fill="url(#jd-frost)" /></g>
+  <g id="s-hand-l"><circle cx="28.9" cy="43.1" r="1.8" fill="url(#jd-skin)" /></g>
+  <g id="s-glow-l"><circle cx="28.9" cy="43.1" r="4.4" fill="url(#jd-frost)" /></g>
+
+  <g id="s-hair-back">
+    <path d="M29 16.2 Q38.6 15.2 39.8 22.4 Q41 30.4 40.4 39 Q37.6 40.2 35.2 38.8 Q35.6 30.4 33.4 24.4 Z" fill="url(#jd-hair-dark)" />
+  </g>
+
+  <g id="s-head">
+    <path d="M27 16.6 Q25.4 19 25.6 21.4 L24.2 23.4 L25.8 24 Q26 26.8 29 28 Q33.6 28.6 35.6 24.6 Q37 20 34.6 16.6 Q31 14.2 27 16.6 Z" fill="url(#jd-skin)" />
+    <ellipse cx="27.6" cy="22.6" rx="1" ry="1.4" fill="#0f5755" />
+    <circle cx="27.85" cy="22.15" r="0.36" fill="#ffffff" />
+    <ellipse cx="28.2" cy="25" rx="0.8" ry="0.45" fill="#f2a493" opacity="0.6" />
+    <path d="M25.9 26.2 L27.3 26.3" stroke="#a5604c" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+
+  <g id="s-hair">
+    <path d="M25.4 20.6 Q25.6 15.8 31 15.3 Q36 15.4 37 19.8 Q34.2 18.4 31.8 18.8 Q30 18.2 29 20.2 Q27.6 19.2 25.4 20.6 Z" fill="url(#jd-hair)" />
+    <path d="M32.6 18.4 Q36.2 22 35.8 30.4 L33.4 29.8 Q33.8 23.4 31.6 19.4 Z" fill="url(#jd-hair)" />
+  </g>
+
+  <g id="s-hat">
+    <ellipse cx="31.5" cy="17.4" rx="13.2" ry="2.7" fill="url(#jd-brim)" />
+    <path d="M18.5 17.6 Q31.5 21 44.5 17.6 Q31.5 19.8 18.5 17.6 Z" fill="#2e1a0d" opacity="0.6" />
+    <path d="M25.2 17.2 Q26.4 10.2 30.6 7.2 Q33.6 5 37.4 5 Q40.8 5.4 42.6 7.8 Q39.6 7.2 37.8 8.8 Q36.6 11.6 38.4 17.2 Q31.8 18.4 25.2 17.2 Z" fill="url(#jd-hat)" />
+    <path d="M37.8 8.8 Q36.6 11.6 38.4 17.2 L36.4 17.4 Q35 11.8 37.8 8.8 Z" fill="#2e1a0d" opacity="0.4" />
+    <path d="M25.3 15.4 Q31.8 16.9 38.3 15.4 L38.5 17.4 Q31.8 18.7 25.1 17.4 Z" fill="#2a170b" />
+    <use href="#jd-star" transform="translate(27.6 16.4) scale(0.66)" />
+  </g>
+</svg>

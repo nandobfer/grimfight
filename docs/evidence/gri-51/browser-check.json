@@ -1,0 +1,236 @@
+{
+  "browser": "159.0.8154.6",
+  "preview": {
+    "jadis-1x": {
+      "animations": 40,
+      "impacts": 16
+    },
+    "jadis-2x": {
+      "animations": 40,
+      "impacts": 16
+    },
+    "pilotos-1x": {
+      "animations": 80,
+      "impacts": 32
+    },
+    "pilotos-2x": {
+      "animations": 80,
+      "impacts": 32
+    }
+  },
+  "load": {
+    "legacy": {
+      "samples": [
+        1995.4,
+        2092.3,
+        1932.5,
+        1835.2,
+        1000.8
+      ],
+      "medianMs": 1932.5
+    },
+    "atlas": {
+      "samples": [
+        7161.5,
+        3300.6,
+        1545.9,
+        2499.7,
+        2777.3
+      ],
+      "medianMs": 2777.3
+    }
+  },
+  "battle": {
+    "before": [
+      1,
+      20
+    ],
+    "after": [
+      1,
+      20
+    ],
+    "units": [
+      {
+        "name": "jadis",
+        "texture": "jadis",
+        "frame": "idle_down_0",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "frame": "idle_down_0",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "frame": "idle_down_0",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "melo",
+        "texture": "melo",
+        "frame": 312,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "arthas",
+        "texture": "arthas",
+        "frame": 312,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": 312,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      }
+    ],
+    "target": "zombie",
+    "impacts": [
+      {
+        "key": "jadis-attacking1-up",
+        "frame": 16,
+        "depth": 4,
+        "row": 4,
+        "shardFromCaster": true
+      },
+      {
+        "key": "jadis-attacking2-up",
+        "frame": 16,
+        "depth": 4,
+        "row": 4,
+        "shardFromCaster": true
+      }
+    ],
+    "effects": {
+      "state": "fighting",
+      "stormOnTarget": true
+    }
+  },
+  "reversal": {
+    "atlas": {
+      "src": "assets/portraits/jadis-rig.webp",
+      "size": 48,
+      "round": true
+    },
+    "legacy": {
+      "src": "assets/portraits/jadis.webp",
+      "size": 48,
+      "round": true
+    },
+    "pages": {
+      "atlas": [
+        1450,
+        177
+      ],
+      "legacy": [
+        832,
+        3456
+      ],
+      "restored": [
+        1450,
+        177
+      ]
+    },
+    "runKeysUnchanged": true
+  }
+}

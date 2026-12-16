@@ -4,6 +4,7 @@ import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
+import { LPC_SPELLCASTER_ROWS } from "../visual/LpcSpritesheetLayout"
 
 export class Sorcerer extends Character {
     static override readonly profile: CreatureProfileOverrides = {
@@ -26,14 +27,16 @@ export class Sorcerer extends Character {
         )} (375% AP)] damage over 2 seconds and are [primary.main:frozen].`
     }
 
-    override getAttackingAnimation(): string {
-        return `attacking`
-    }
-
+    /**
+     * Legacy LPC sheet only (the rig atlas brings its own rows and impact frames): both attacks play
+     * the spellcast row and the channel plays the shoot row.
+     */
     override extractAttackingAnimation() {
-        this.attackAnimationImpactFrame = 6
-        this.extractAnimationsFromSpritesheet("attacking", 1, 6)
-        this.extractAnimationsFromSpritesheet("casting", 208, 13)
+        for (const row of LPC_SPELLCASTER_ROWS) {
+            if (row.key === "idle" || row.key === "walking") continue
+            this.extractAnimationsFromSpritesheet(row.key, row.startingFrame, row.usedFramesPerRow)
+            if (row.impactFrame !== undefined) this.setAttackAnimationImpactFrame(row.key, row.impactFrame)
+        }
     }
 
     override landAttack() {
@@ -51,7 +54,7 @@ export class Sorcerer extends Character {
         this.casting = true
 
         this.startChanneling()
-        const blizzard = new Blizzard(this, this.target, this.abilityPower * 0.5 * multiplier, 2, 3500, 1500)
+        new Blizzard(this, this.target, this.abilityPower * 0.5 * multiplier, 2, 3500, 1500)
 
         this.casting = false
     }

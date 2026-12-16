@@ -58,7 +58,8 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
         atlasSeconds: atlasFrames.length / previewFrameRate(action, atlasFrames.length, getJsonAtlasClipFrameRate(atlas, `${action}_down`, 12)),
     }
 }
-import { atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
+import { assetPreviewManifest, atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
+import { LPC_SPELLCASTER_ROWS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS } from "../../src/preview/previewCompare"
 import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset } from "../../src/preview/previewSources"
 import type { PreviewAsset } from "../../src/preview/previewAssets"
@@ -196,7 +197,7 @@ describe("preview manifest creature grouping", () => {
     it("pairs an SVG with a rig atlas only when both PNG and JSON exist and the JSON is an atlas", () => {
         const groups = groupCreatureFiles(
             ["archer.json", "archer_original.png", "dranho.svg", "dranho.png", "dranho.json", "rogue.json", "nala.svg", "maximus.png", "lonely.png", "lonely.json"],
-            (jsonFile: string) => jsonFile !== "lonely.json"
+            (jsonFile: string) => jsonFile !== "lonely.json" ? { frames: {}, animations: {} } : undefined
         )
 
         expect(groups).toEqual([
@@ -209,11 +210,35 @@ describe("preview manifest creature grouping", () => {
         const directory = join(process.cwd(), "public/assets/spritesheets/characters")
         const isAtlas = (file: string) => {
             const data = JSON.parse(readFileSync(join(directory, file), "utf8"))
-            return Boolean(data.frames && data.animations)
+            return data.frames && data.animations ? data : undefined
         }
         const dranho = groupCreatureFiles(readdirSync(directory), isAtlas).find((group: { name: string }) => group.name === "dranho")
 
-        expect(dranho).toEqual({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
+        expect(dranho).toMatchObject({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
+    })
+
+    it("publishes Jadis under her creature name and carries the spellcaster rows to the comparison", () => {
+        const plugin = assetPreviewManifest()
+        const manifest = JSON.parse(plugin.load(plugin.resolveId("virtual:asset-preview-manifest")).replace(/^export default /, ""))
+        const creatures: PreviewAsset[] = manifest.creatures.map((asset: Omit<PreviewAsset, "type">) => ({ ...asset, type: "creature" }))
+        expect(creatures.some((asset) => asset.name === "jadis-rig")).toBe(false)
+        const jadis = creatures.find((asset) => asset.name === "jadis")!
+        expect(jadis.path).toMatch(/\/jadis\.png\?v=/)
+        expect(jadis.atlas?.texture).toMatch(/\/jadis-rig\.png\?v=/)
+        const [legacy] = compareSources(jadis)
+        if (legacy.kind !== "legacy") throw new Error("Jadis is missing her LPC comparison")
+        expect(legacy.layout).toBe("lpc")
+        expect(legacy.animations).toEqual(LPC_SPELLCASTER_ROWS)
+        for (const row of LPC_SPELLCASTER_ROWS) {
+            for (let column = 0; column < 4; column++) {
+                expect(legacyAnimationFrames(legacy.layout, row.key, column, legacy.animations)).toMatchObject({
+                    start: row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
+                    frameCount: row.usedFramesPerRow,
+                    impactFrame: row.impactFrame,
+                })
+            }
+        }
+        expect(pilotsPreviewAsset(creatures)?.pilots?.map((asset) => asset.name)).toContain("jadis")
     })
 
     it("pairs monster rig atlases with the legacy sheet named in their meta, and ignores the legacy sheets alone", () => {

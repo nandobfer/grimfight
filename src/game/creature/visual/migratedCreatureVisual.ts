@@ -1,5 +1,5 @@
 import type { CreatureVisualDefinition } from "./CreatureVisualDefinition"
-import { creatureVisualChoice, pageLegacyCreatureVisuals, rigAtlasMigration } from "./CreatureVisualMigration"
+import { creatureVisualChoice, pageLegacyCreatureVisuals, rigAtlasFiles, rigAtlasMigration } from "./CreatureVisualMigration"
 import { JsonAtlasCreatureVisualDefinition } from "./JsonAtlasCreatureVisualDefinition"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./SpritesheetCreatureVisualDefinition"
 
@@ -16,9 +16,7 @@ export function migratedCreatureVisual(name: string, legacy: ReadonlySet<string>
     if (!migration) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
 
     if (creatureVisualChoice(name, legacy) === "atlas") {
-        return migration.kind === "monster"
-            ? JsonAtlasCreatureVisualDefinition.monster(name, RIG_ATLAS_INITIAL_FRAME)
-            : JsonAtlasCreatureVisualDefinition.character(name, RIG_ATLAS_INITIAL_FRAME)
+        return JsonAtlasCreatureVisualDefinition.rig(name, rigAtlasFiles(migration), RIG_ATLAS_INITIAL_FRAME)
     }
 
     if (migration.legacy === "lpc") {

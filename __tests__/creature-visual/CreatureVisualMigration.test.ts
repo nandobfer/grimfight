@@ -6,6 +6,7 @@ import {
     creatureVisualChoice,
     legacyPortraitPath,
     rigPortraitPath,
+    rigAtlasFiles,
     loadLegacyCreatureVisuals,
     saveLegacyCreatureVisuals,
 } from "../../src/game/creature/visual/CreatureVisualMigration"
@@ -71,9 +72,15 @@ function host(overrides: Partial<CreatureVisualSwitchHost> = {}) {
 }
 
 describe("creature visual migration list", () => {
-    it("lists the three pilots: two characters and a monster, from SVG and LPC sheets", () => {
-        expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie"]))
+    it("lists atlas characters from SVG and LPC sheets and the LPC monster", () => {
+        expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)).toEqual(expect.arrayContaining(["dranho", "iago", "jadis", "zombie"]))
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "zombie")).toMatchObject({ kind: "monster", legacy: "lpc" })
+    })
+
+    it.each([["dranho", "characters/dranho"], ["jadis", "characters/jadis-rig"], ["zombie", "monsters/zombie-rig"]])("shares the %s atlas paths with the exporter", (name, base) => {
+        const files = rigAtlasFiles(RIG_ATLAS_MIGRATIONS.find((entry) => entry.name === name)!)
+        expect(files).toEqual({ texturePath: `spritesheets/${base}.png`, atlasPath: `spritesheets/${base}.json` })
+        expect(CREATURE_RIGS.find((entry) => entry.name === name)).toMatchObject(files)
     })
 
     it("plays the atlas by default and the legacy visual only for the creatures chosen", () => {
@@ -119,6 +126,8 @@ describe("character portrait choice", () => {
     it("shows the rig portrait while a migrated character plays its atlas", () => {
         expect(characterPortraitPath("dranho", none)).toBe("portraits/dranho-rig.webp")
         expect(characterPortraitPath("iago", none)).toBe("portraits/iago-rig.webp")
+        expect(characterPortraitPath("jadis", none)).toBe("portraits/jadis-rig.webp")
+        expect(characterPortraitPath("jadis", new Set(["jadis"]))).toBe("portraits/jadis.webp")
     })
 
     it("shows the legacy portrait when the legacy visual was chosen in the debug menu", () => {

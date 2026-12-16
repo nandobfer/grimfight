@@ -3,11 +3,13 @@ import { DRANHO_SKIN } from "../../assets-src/creatures/dranho/dranho.skin.ts"
 import { HUMANOID_FEET, HUMANOID_RIG } from "../../assets-src/creatures/rig/humanoid.ts"
 import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
+import { JADIS_POSES, JADIS_RIG, JADIS_SKIN } from "../../assets-src/creatures/jadis/jadis.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
-import { rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
+import { rigAtlasFiles, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
+import { LPC_DEFAULT_ROWS, LPC_SPELLCASTER_ROWS, lpcAnimationRow, type LpcAnimationRow } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
-import { TIMING_REFERENCES } from "./reference.ts"
+import { lpcTimingReference, TIMING_REFERENCES } from "./reference.ts"
 import type { Point, PoseLibrary, RigDef, SkinDef } from "./types.ts"
 
 /** Which game factory loads the atlas: `JsonAtlasCreatureVisualDefinition.character` or `.monster`. */
@@ -44,8 +46,7 @@ const INITIAL_FRAME = "idle_down_0"
 /** Output and legacy paths of a character atlas (`characters/<name>.{png,json}` next to `<name>.svg`). */
 function characterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing"> {
     return {
-        texturePath: `spritesheets/characters/${name}.png`,
-        atlasPath: `spritesheets/characters/${name}.json`,
+        ...rigAtlasFiles({ name, kind: "character", legacy: "svg" }),
         // Same path the game resolves; the legacy `portraits/<name>.webp` stays for the reversal.
         portraitPath: rigPortraitPath(name),
         legacy: { path: `spritesheets/characters/${name}.svg`, layout: "svg" },
@@ -59,10 +60,28 @@ function characterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "a
  */
 function monsterPaths(name: string): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "legacy" | "timing"> {
     return {
-        texturePath: `spritesheets/monsters/${name}-rig.png`,
-        atlasPath: `spritesheets/monsters/${name}-rig.json`,
+        ...rigAtlasFiles({ name, kind: "monster", legacy: "lpc" }),
         legacy: { path: `spritesheets/monsters/${name}.png`, layout: "lpc" },
         timing: TIMING_REFERENCES.lpc,
+    }
+}
+
+/**
+ * Output and legacy paths of a character that replaced an LPC sheet (`characters/<name>.png`): the
+ * atlas is `characters/<name>-rig.{png,json}`, so the old sheet stays for the reversal. `rows` are
+ * the rows the character's class plays on that sheet; they set the timing the clips must keep and
+ * are written in `meta.legacy` for the preview.
+ */
+function lpcCharacterPaths(name: string, rows: readonly LpcAnimationRow[]): Pick<CreatureRigEntry, "texturePath" | "atlasPath" | "portraitPath" | "legacy" | "timing"> {
+    const custom = rows.length !== LPC_DEFAULT_ROWS.length || LPC_DEFAULT_ROWS.some((row) => {
+        const candidate = lpcAnimationRow(rows, row.key)
+        return !candidate || candidate.startingFrame !== row.startingFrame || candidate.usedFramesPerRow !== row.usedFramesPerRow || candidate.impactFrame !== row.impactFrame
+    })
+    return {
+        ...rigAtlasFiles({ name, kind: "character", legacy: "lpc" }),
+        portraitPath: rigPortraitPath(name),
+        legacy: { path: `spritesheets/characters/${name}.png`, layout: "lpc", ...(custom ? { animations: rows } : {}) },
+        timing: lpcTimingReference(rows),
     }
 }
 
@@ -89,6 +108,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("iago"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "jadis",
+        kind: "character",
+        rig: JADIS_RIG,
+        skin: JADIS_SKIN,
+        poses: JADIS_POSES,
+        skinDir: "assets-src/creatures/jadis",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Her class plays the spellcast row for both attacks and the shoot row as its channel.
+        ...lpcCharacterPaths("jadis", LPC_SPELLCASTER_ROWS),
         initialFrame: INITIAL_FRAME,
     },
     {

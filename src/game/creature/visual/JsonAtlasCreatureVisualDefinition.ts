@@ -1,4 +1,5 @@
 import type { Creature } from "../Creature"
+import type { RigAtlasFiles } from "./CreatureVisualMigration"
 import { creatureAnimationKey, ensureCreatureAnimation } from "./CreatureAnimationLibrary"
 import { CreatureVisualDefinition } from "./CreatureVisualDefinition"
 import {
@@ -65,6 +66,14 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
             atlasPath: `spritesheets/monsters/${name}-rig.json`,
             initialFrame,
         })
+    }
+
+    /**
+     * Rig atlas of a migrated creature at the files `rigAtlasFiles` resolves (the exporter writes the
+     * same ones): `characters/<name>` for an SVG legacy, `<name>-rig` for monsters and LPC characters.
+     */
+    static rig(name: string, { texturePath, atlasPath }: RigAtlasFiles, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
+        return new JsonAtlasCreatureVisualDefinition({ textureKey: name, texturePath, atlasPath, initialFrame })
     }
 
     override preload(scene: Phaser.Scene): void {

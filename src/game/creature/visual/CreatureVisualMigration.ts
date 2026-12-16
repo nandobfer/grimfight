@@ -26,6 +26,7 @@ export interface RigAtlasMigration {
 export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "dranho", kind: "character", legacy: "svg" },
     { name: "iago", kind: "character", legacy: "svg" },
+    { name: "jadis", kind: "character", legacy: "lpc" },
     { name: "zombie", kind: "monster", legacy: "lpc" },
 ]
 
@@ -36,6 +37,27 @@ export type CreatureVisualChoice = "atlas" | "legacy"
 
 export function rigAtlasMigration(name: string): RigAtlasMigration | undefined {
     return RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === name)
+}
+
+export interface RigAtlasFiles {
+    /** Atlas page and JSON, relative to public/assets. */
+    texturePath: string
+    atlasPath: string
+}
+
+/**
+ * Files of a rig atlas, shared by the game and the exporter. A character that replaced an SVG sheet
+ * writes `characters/<name>.{png,json}` next to its `<name>.svg`. Monsters, and characters that
+ * replaced an LPC sheet (`<name>.png`), write `<name>-rig.{png,json}`, so the legacy sheet stays for
+ * the reversal.
+ */
+export function rigAtlasFiles(migration: Pick<RigAtlasMigration, "name" | "kind" | "legacy">): RigAtlasFiles {
+    const directory = migration.kind === "monster" ? "monsters" : "characters"
+    const base = migration.kind === "monster" || migration.legacy === "lpc" ? `${migration.name}-rig` : migration.name
+    return {
+        texturePath: `spritesheets/${directory}/${base}.png`,
+        atlasPath: `spritesheets/${directory}/${base}.json`,
+    }
 }
 
 /** Migrated creatures the player chose to see with their legacy visual. Unknown names and invalid data are dropped. */
@@ -76,7 +98,7 @@ export function saveLegacyCreatureVisuals(names: Iterable<string>, storage: Pick
 }
 
 /** Visual a migrated creature plays: its atlas unless the legacy one was chosen. */
-export function creatureVisualChoice(name: string, legacy: ReadonlySet<string> = loadLegacyCreatureVisuals()): CreatureVisualChoice {
+export function creatureVisualChoice(name: string, legacy: ReadonlySet<string> = pageLegacyCreatureVisuals()): CreatureVisualChoice {
     if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
     return legacy.has(name) ? "legacy" : "atlas"
 }
