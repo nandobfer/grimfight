@@ -58,7 +58,7 @@ const inventory = JSON.parse(readFileSync(join(root, "docs/evidence/gri-36/inven
 }
 
 it("exports the three pilots of the rig pipeline: a light caster, a melee fighter and a monster", () => {
-    expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie"]))
+    expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "megumin"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.kind))).toEqual(new Set(["character", "monster"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.legacy.layout))).toEqual(new Set(["svg", "lpc"]))
 })
@@ -184,13 +184,13 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
 
     it("uses less RGBA texture memory than the legacy page, as recorded in the inventory", async () => {
         const measured = entry.legacy.layout === "lpc" ? await sharp(publicFile(entry.legacy.path)).metadata() : undefined
-        const page = legacyPage(entry.legacy.layout, measured ? { width: measured.width!, height: measured.height! } : undefined)
+        const page = legacyPage(entry.legacy.layout, measured ? { width: measured.width!, height: measured.height! } : undefined, entry.legacy.animations)
         const legacyBytes = page.width * page.height * 4
         const atlasBytes = atlas.meta.size.w * atlas.meta.size.h * 4
         expect(atlasBytes).toBeLessThan(legacyBytes)
 
         const row = inventory.creatures.find((creature) => creature.creature === entry.name)!
-        expect(row.before).toMatchObject({ rgbaBytes: legacyBytes, layout: entry.legacy.layout, visual: entry.legacy.path })
+        expect(row.before).toMatchObject({ rgbaBytes: legacyBytes, layout: entry.legacy.layout, visual: entry.legacy.path, frames: page.playedFrames })
         expect(row.after.rgbaBytes).toBe(atlasBytes)
     })
 
@@ -203,8 +203,8 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             scene: { anims, cache: { json: { get: () => atlas } } },
             setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
         } as unknown as Creature
-        const visual =
-            entry.kind === "monster" ? JsonAtlasCreatureVisualDefinition.monster(entry.name, entry.initialFrame) : JsonAtlasCreatureVisualDefinition.character(entry.name, entry.initialFrame)
+        const migration = RIG_ATLAS_MIGRATIONS.find(({ name }) => name === entry.name)!
+        const visual = JsonAtlasCreatureVisualDefinition.rig(migration, entry.initialFrame)
 
         visual.preload({ load: { atlas: (_key: string, texture: string) => preloaded.push(texture), json: () => undefined } } as unknown as Phaser.Scene)
         expect(preloaded[0].split("?")[0]).toBe(entry.texturePath)

@@ -4,6 +4,8 @@ import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
+import { creatureAnimationKey } from "../visual/CreatureAnimationLibrary"
+import { LPC_SPELLCASTER_ANIMATIONS } from "../visual/LpcSpellcasterLayout"
 
 export class Mage extends Character {
     static override readonly profile: CreatureProfileOverrides = {
@@ -25,14 +27,22 @@ export class Mage extends Character {
         )} (100% AP)] to adjacent enemies.`
     }
 
+    /**
+     * The legacy LPC sheet has one spellcast attack (`attacking`); the rig atlas has the two standard
+     * attacks. Only one of the two visuals is registered per page load, so the animation that exists
+     * decides which contract plays.
+     */
     override getAttackingAnimation(): string {
-        return `attacking`
+        if (this.scene.anims.exists(creatureAnimationKey(this.getAnimationTextureName(), "attacking", this.facing))) return "attacking"
+        return super.getAttackingAnimation()
     }
 
+    /** Legacy LPC visual only: the atlas brings its own attacks and impact frames. */
     override extractAttackingAnimation() {
-        this.attackAnimationImpactFrame = 6
-        this.extractAnimationsFromSpritesheet("attacking", 1, 6)
-        this.extractAnimationsFromSpritesheet("casting", 208, 13)
+        const { attacking, casting } = LPC_SPELLCASTER_ANIMATIONS
+        this.attackAnimationImpactFrame = attacking.impactFrame
+        this.extractAnimationsFromSpritesheet("attacking", attacking.startingFrame, attacking.usedFramesPerRow)
+        this.extractAnimationsFromSpritesheet("casting", casting.startingFrame, casting.usedFramesPerRow)
     }
 
     override landAttack() {

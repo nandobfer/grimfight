@@ -27,6 +27,7 @@ export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "dranho", kind: "character", legacy: "svg" },
     { name: "iago", kind: "character", legacy: "svg" },
     { name: "zombie", kind: "monster", legacy: "lpc" },
+    { name: "megumin", kind: "character", legacy: "lpc" },
 ]
 
 /** Own key, outside the run keys: a new run never clears it and saves never read it. */
@@ -79,6 +80,31 @@ export function saveLegacyCreatureVisuals(names: Iterable<string>, storage: Pick
 export function creatureVisualChoice(name: string, legacy: ReadonlySet<string> = loadLegacyCreatureVisuals()): CreatureVisualChoice {
     if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
     return legacy.has(name) ? "legacy" : "atlas"
+}
+
+export interface RigAtlasPaths {
+    /** Atlas page and JSON written by `pnpm atlas:creatures`, relative to public/assets. */
+    texturePath: string
+    atlasPath: string
+    /** Visual the atlas replaced, kept in public/ for the reversal. */
+    legacyPath: string
+}
+
+/**
+ * Where a migrated creature's atlas and legacy visual live. A character that replaced an SVG keeps
+ * `characters/<name>.{png,json}` next to `<name>.svg`; a legacy LPC sheet is already `<name>.png`
+ * (characters and monsters), so its atlas is `<name>-rig.{png,json}` and the old sheet stays loadable.
+ * Shared by the game (registries) and the exporter, so both read and write the same files.
+ */
+export function rigAtlasPaths(migration: RigAtlasMigration): RigAtlasPaths {
+    const directory = migration.kind === "monster" ? "monsters" : "characters"
+    const base = `spritesheets/${directory}/${migration.name}`
+    const atlas = migration.kind === "monster" || migration.legacy === "lpc" ? `${base}-rig` : base
+    return {
+        texturePath: `${atlas}.png`,
+        atlasPath: `${atlas}.json`,
+        legacyPath: `${base}.${migration.legacy === "lpc" ? "png" : "svg"}`,
+    }
 }
 
 /** Portrait exported from the rig (`pnpm atlas:creatures`), relative to public/assets. */

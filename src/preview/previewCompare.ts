@@ -16,6 +16,7 @@ import {
     SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
     svgSpritesheetFrameRate,
 } from "../game/creature/visual/SvgSpritesheetLayout"
+import type { LegacyAnimationRows, LegacyRowAction } from "../game/creature/visual/LpcSpellcasterLayout"
 
 export const PREVIEW_ZOOM_LEVELS = [1, 2, 4] as const
 export type PreviewZoom = (typeof PREVIEW_ZOOM_LEVELS)[number]
@@ -26,6 +27,12 @@ export const PREVIEW_CREATURE_ORIGIN = { x: 0.5, y: 0.75 } as const
 
 /** Layout of the visual a rig atlas replaced. */
 export type PreviewLegacyLayout = "svg" | "lpc"
+
+export interface PreviewLegacyAsset {
+    path: string
+    layout: PreviewLegacyLayout
+    animations?: LegacyAnimationRows
+}
 
 /** Frame range of one legacy animation in one direction (rows go up > left > down > right). */
 export interface LegacyAnimationFrames {
@@ -42,10 +49,10 @@ export interface LegacyAnimationFrames {
  * Frames a legacy visual plays for an action and direction column, or `undefined` when the legacy
  * layout has no such animation (LPC sheets have no casting row).
  */
-export function legacyAnimationFrames(layout: PreviewLegacyLayout, action: string, column: number): LegacyAnimationFrames | undefined {
+export function legacyAnimationFrames(layout: PreviewLegacyLayout, action: string, column: number, rows?: LegacyAnimationRows): LegacyAnimationFrames | undefined {
     const animations = layout === "svg" ? SVG_SPRITESHEET_ANIMATIONS : LPC_SPRITESHEET_ANIMATIONS
     const perRow = layout === "svg" ? SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW : LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-    const animation = animations.find((entry) => entry.key === action)
+    const animation = rows?.[action as LegacyRowAction] ?? animations.find((entry) => entry.key === action)
     if (!animation) return undefined
     const start = animation.startingFrame + column * perRow
     return {
@@ -53,7 +60,7 @@ export function legacyAnimationFrames(layout: PreviewLegacyLayout, action: strin
         end: start + animation.usedFramesPerRow - 1,
         frameCount: animation.usedFramesPerRow,
         frameRate: layout === "svg" ? svgSpritesheetFrameRate(animation.usedFramesPerRow) : lpcSpritesheetFrameRate(animation.usedFramesPerRow),
-        impactFrame: legacyImpactFrame(action, layout),
+        impactFrame: legacyImpactFrame(action, layout, rows),
     }
 }
 
@@ -178,7 +185,9 @@ export function stepFrameIndex(index: number, count: number, delta: number): num
 }
 
 /** Impact frame (1-based) of the legacy visual for an action, if it lands an attack. */
-export function legacyImpactFrame(action: string, layout: PreviewLegacyLayout = "svg"): number | undefined {
+export function legacyImpactFrame(action: string, layout: PreviewLegacyLayout = "svg", rows?: LegacyAnimationRows): number | undefined {
+    const row = rows?.[action as LegacyRowAction]
+    if (row) return row.impactFrame
     if (action !== "attacking1" && action !== "attacking2") return undefined
     return layout === "svg" ? SVG_SPRITESHEET_IMPACT_FRAMES[action] : LPC_SPRITESHEET_IMPACT_FRAMES[action]
 }

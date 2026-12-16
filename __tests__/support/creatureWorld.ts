@@ -1,22 +1,29 @@
-import { existsSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { Game } from "../../src/game/scenes/Game"
+import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
+import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { FakeAnimationManager } from "./fakeAnimationManager"
 import { permissive } from "./phaserRuntimeStub"
 
 /**
  * JSON cache double: serves the committed creature atlases (`<name>-atlas-data`) like the Preloader
- * would, from `characters/<name>.json` or, for monsters, `monsters/<name>-rig.json`.
+ * would, using the registered visual's actual preload URL.
  */
-function committedAtlasJson(key: unknown): unknown {
+export function committedAtlasJson(key: unknown): unknown {
     const match = /^(.+)-atlas-data$/.exec(String(key))
     if (!match) return undefined
-    const candidates = [
-        join(process.cwd(), "public/assets/spritesheets/characters", `${match[1]}.json`),
-        join(process.cwd(), "public/assets/spritesheets/monsters", `${match[1]}-rig.json`),
-    ]
-    const file = candidates.find((candidate) => existsSync(candidate))
-    return file ? JSON.parse(readFileSync(file, "utf8")) : undefined
+    const visual = CreatureVisualRegistry.get(match[1])
+    if (!(visual instanceof JsonAtlasCreatureVisualDefinition)) return undefined
+
+    let data: unknown
+    visual.preload({ load: {
+        atlas: () => undefined,
+        json: (jsonKey: string, url: string) => {
+            if (jsonKey === key) data = JSON.parse(readFileSync(join(process.cwd(), "public/assets", url.split("?")[0]), "utf8"))
+        },
+    } } as unknown as Phaser.Scene)
+    return data
 }
 
 /**

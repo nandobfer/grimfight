@@ -1,0 +1,85 @@
+{
+  "preview": {
+    "sprites": 40,
+    "attacks": 16,
+    "legacyImpact": 6,
+    "atlasImpact": 11
+  },
+  "loading": {
+    "legacy": {
+      "samples": [
+        151.8,
+        110.4,
+        92.9,
+        78.3,
+        90.5,
+        110.7,
+        35.1
+      ],
+      "median": 92.9
+    },
+    "atlas": {
+      "samples": [
+        27.7,
+        25.8,
+        101.5,
+        105.4,
+        21.2,
+        86.9,
+        88
+      ],
+      "median": 86.9
+    }
+  },
+  "history": {
+    "displayedSize": 48,
+    "legacy": "assets/portraits/megumin.webp",
+    "atlas": "assets/portraits/megumin-rig.webp"
+  },
+  "problems": [],
+  "combat": [
+    "megumin-attacking1-up",
+    "megumin-attacking1-up",
+    "Fireball",
+    "Fireball",
+    "megumin-attacking1-up",
+    "megumin-attacking1-up",
+    "Explosion",
+    "Explosion"
+  ],
+  "reversal": {
+    "atlas": [
+      1176,
+      236
+    ],
+    "legacy": [
+      832,
+      3456
+    ],
+    "team": [
+      [
+        "dranho",
+        "gri50-dranho-2",
+        1
+      ],
+      [
+        "fandral",
+        "gri50-fandral-3",
+        1
+      ],
+      [
+        "megumin",
+        "gri50-megumin-0",
+        1
+      ],
+      [
+        "megumin",
+        "gri50-megumin-1",
+        1
+      ]
+    ],
+    "floor": 2,
+    "gold": 4,
+    "lives": 10
+  }
+}

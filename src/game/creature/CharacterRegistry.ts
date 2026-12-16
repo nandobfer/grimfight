@@ -115,7 +115,8 @@ export class CharacterRegistry {
 CharacterRegistry.register("mordred", Rogue)
 CharacterRegistry.register("maximus", Knight)
 CharacterRegistry.register("laherce", Archer)
-CharacterRegistry.register("megumin", Mage)
+// Rig atlas (GRI-50): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice.
+CharacterRegistry.register("megumin", Mage, migratedCreatureVisual("megumin"))
 CharacterRegistry.register("jadis", Sorcerer)
 CharacterRegistry.register("lizwan", Lizwan)
 CharacterRegistry.register("zairon", Necromancer)

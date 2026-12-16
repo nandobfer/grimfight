@@ -75,6 +75,31 @@
         "uniqueFrames": 112
       },
       "rgbaRatio": 0.07
+    },
+    {
+      "creature": "megumin",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/megumin.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 353831,
+        "frames": 120
+      },
+      "after": {
+        "visual": "spritesheets/characters/megumin-rig.png",
+        "page": "1176x236x4",
+        "rgbaBytes": 1110144,
+        "rgbaKiB": 1084.1,
+        "fileBytes": 316770,
+        "pngBytes": 266321,
+        "playedFrames": 176,
+        "namedFrames": 120,
+        "uniqueFrames": 120
+      },
+      "rgbaRatio": 0.097
     }
   ]
 }

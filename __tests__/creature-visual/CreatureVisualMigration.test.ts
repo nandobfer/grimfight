@@ -6,6 +6,7 @@ import {
     creatureVisualChoice,
     legacyPortraitPath,
     rigPortraitPath,
+    rigAtlasPaths,
     loadLegacyCreatureVisuals,
     saveLegacyCreatureVisuals,
 } from "../../src/game/creature/visual/CreatureVisualMigration"
@@ -71,9 +72,31 @@ function host(overrides: Partial<CreatureVisualSwitchHost> = {}) {
 }
 
 describe("creature visual migration list", () => {
-    it("lists the three pilots: two characters and a monster, from SVG and LPC sheets", () => {
-        expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie"]))
+    it("lists characters and monsters migrated from SVG and LPC sheets", () => {
+        expect(RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "megumin"]))
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "zombie")).toMatchObject({ kind: "monster", legacy: "lpc" })
+    })
+
+    it.each([
+        ["dranho", "characters/dranho", "characters/dranho.svg"],
+        ["megumin", "characters/megumin-rig", "characters/megumin.png"],
+        ["zombie", "monsters/zombie-rig", "monsters/zombie.png"],
+    ])("keeps the legacy visual beside the atlas for %s", (name, atlas, legacy) => {
+        expect(rigAtlasPaths(RIG_ATLAS_MIGRATIONS.find((entry) => entry.name === name)!)).toEqual({
+            texturePath: `spritesheets/${atlas}.png`,
+            atlasPath: `spritesheets/${atlas}.json`,
+            legacyPath: `spritesheets/${legacy}`,
+        })
+    })
+
+    it("uses the same choice for Megumin's visual and portrait", () => {
+        for (const [legacy, choice, portrait] of [
+            [new Set<string>(), "atlas", "megumin-rig.webp"],
+            [new Set(["megumin"]), "legacy", "megumin.webp"],
+        ] as const) {
+            expect(creatureVisualChoice("megumin", legacy)).toBe(choice)
+            expect(characterPortraitPath("megumin", legacy)).toBe(`portraits/${portrait}`)
+        }
     })
 
     it("plays the atlas by default and the legacy visual only for the creatures chosen", () => {

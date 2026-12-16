@@ -2,19 +2,20 @@
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
-skeleton is computed during combat. The three pilots are Dranho (light caster), Iago (melee
-swordsman) and the zombie (heavy monster, replacing an LPC sheet).
+skeleton is computed during combat. The rigged creatures include Dranho (light caster), Iago (melee
+swordsman), the zombie (heavy monster, replacing an LPC sheet), and Megumin (staff-wielding
+spellcaster, the first character to migrate from LPC).
 
 | Item | Path |
 | --- | --- |
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie) |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago}.{png,json}`, `public/assets/spritesheets/monsters/zombie-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago}-rig.webp` (GRI-87) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, zombie, megumin) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,megumin-rig}.{png,json}`, `public/assets/spritesheets/monsters/zombie-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,megumin}-rig.webp` |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (Dranho: `docs/evidence/gri-35/`; Megumin: `docs/evidence/gri-50/`; portrait pipeline: `docs/evidence/gri-87/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -118,7 +119,10 @@ keep working (atlas-wide `meta.framerate`).
 
 The JSON also names its creature and the visual it replaced, for the preview and the reversal:
 `meta.creature` and `meta.legacy` (`{ path, layout }`, path relative to `public/assets`, layout
-`svg` or `lpc`).
+`svg` or `lpc`). For a creature that played custom rows, `meta.legacy.animations` maps each
+overridden action to its starting frame, frame count per direction, and optional one-based impact
+frame. The preview plays those rows and aligns their impact with the atlas; the inventory counts
+the same legacy row only once if more than one action points to it.
 
 ## Variations: proportions, weapons and movement (GRI-36)
 
@@ -152,6 +156,10 @@ The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` 
   frames per row. Their attacks land on the creature default impact frame, so the second attack
   lands later in the animation than on the SVG creatures. LPC sheets have no casting row, so the
   new casting loop keeps the standard SVG cycle.
+- **`LPC_SPELLCASTER_TIMING_REFERENCE`:** read from `LpcSpellcasterLayout.ts`. Both Megumin atlas
+  attacks land at the same point as her single LPC spellcast attack, and the atlas casting loop
+  follows the legacy shoot row. `Mage` chooses between the two atlas attacks and uses the original
+  single attack when the LPC visual is active.
 
 The game, the preview and the exporter read the same layout modules.
 
@@ -159,10 +167,11 @@ The game, the preview and the exporter read the same layout modules.
 
 | Kind | Atlas (written by the exporter) | Legacy visual (kept for the reversal) | Game factory |
 | --- | --- | --- | --- |
-| Character | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.character` |
-| Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.monster` |
+| Character (legacy SVG) | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` | `JsonAtlasCreatureVisualDefinition.rig` |
+| Character (legacy LPC) | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` | `JsonAtlasCreatureVisualDefinition.rig` |
+| Monster | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` (LPC) | `JsonAtlasCreatureVisualDefinition.rig` |
 
-The texture key is always the creature name, so the atlas and the legacy visual are
+The game and exporter share `rigAtlasPaths`. The texture key is always the creature name, so the atlas and the legacy visual are
 interchangeable. Only one of them is registered per page load.
 
 ## Adding the next creature (gradual migration)
@@ -220,7 +229,7 @@ images never go into the repository.
 ### How the export works (implemented once, then reused; GRI-87)
 
 The export lives in `scripts/creature-rig/portrait.ts` and runs for every `CREATURE_RIGS` entry with
-a `portraitPath` (`characterPaths` sets it to `portraits/<name>-rig.webp`, the same path the game
+a `portraitPath` (the character path helpers set it to `portraits/<name>-rig.webp`, the same path the game
 resolves with `rigPortraitPath`). The exporter logs the pose and crop of each portrait.
 
 - **Pose and view:** the first pose of the `idle` clip, in the `front` view (`down`). A skin may set

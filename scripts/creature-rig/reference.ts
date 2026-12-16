@@ -16,6 +16,13 @@ import {
     svgSpritesheetCycleSeconds,
     svgSpritesheetImpactFraction,
 } from "../../src/game/creature/visual/SvgSpritesheetLayout.ts"
+import {
+    LPC_SPELLCASTER_ATTACK,
+    LPC_SPELLCASTER_CASTING,
+    legacyRowCycleSeconds,
+    legacyRowImpactFraction,
+    type LegacyAnimationRows,
+} from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
 import type { ClipTimingReference } from "./clips.ts"
 
 /** Layout of the visual a rig atlas replaces. */
@@ -49,6 +56,23 @@ export const LPC_TIMING_REFERENCE: ClipTimingReference = {
     },
 }
 
+/**
+ * LPC spellcasters (Megumin): the class plays one spellcast attack and a casting loop from the shoot
+ * row. Both atlas attacks land at the moment that attack lands, and casting keeps the shoot loop;
+ * idle and walking keep the LPC rows.
+ */
+export const LPC_SPELLCASTER_TIMING_REFERENCE: ClipTimingReference = {
+    cycles: {
+        idle: lpcSpritesheetCycleSeconds("idle"),
+        walking: lpcSpritesheetCycleSeconds("walking"),
+        casting: legacyRowCycleSeconds(LPC_SPELLCASTER_CASTING),
+    },
+    impactFractions: {
+        attacking1: legacyRowImpactFraction(LPC_SPELLCASTER_ATTACK),
+        attacking2: legacyRowImpactFraction(LPC_SPELLCASTER_ATTACK),
+    },
+}
+
 export const TIMING_REFERENCES: Readonly<Record<LegacyLayout, ClipTimingReference>> = {
     svg: SVG_TIMING_REFERENCE,
     lpc: LPC_TIMING_REFERENCE,
@@ -65,7 +89,7 @@ export interface LegacyPage {
  * Texture page the legacy visual loads. An SVG is rasterized at its 576x1280 size; an LPC PNG is
  * loaded whole (its real size, empty rows included), so the caller passes its measured size.
  */
-export function legacyPage(layout: LegacyLayout, measured?: { width: number; height: number }): LegacyPage {
+export function legacyPage(layout: LegacyLayout, measured?: { width: number; height: number }, rows?: LegacyAnimationRows): LegacyPage {
     if (layout === "svg") {
         return {
             width: SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW * SVG_SPRITESHEET_FRAME_SIZE,
@@ -80,6 +104,20 @@ export function legacyPage(layout: LegacyLayout, measured?: { width: number; hei
     return {
         width: measured.width,
         height: measured.height,
-        playedFrames: LPC_SPRITESHEET_ANIMATIONS.reduce((sum, animation) => sum + animation.usedFramesPerRow, 0) * 4,
+        playedFrames: lpcPlayedFramesPerDirection(rows) * 4,
     }
+}
+
+/**
+ * Frames one direction of an LPC creature plays: the standard rows, or the rows its class plays
+ * instead (`rows`, shared rows counted once, e.g. one spellcast attack for both atlas attacks).
+ */
+function lpcPlayedFramesPerDirection(rows: LegacyAnimationRows | undefined): number {
+    const played = new Map<number, number>()
+    const animations = LPC_SPRITESHEET_ANIMATIONS.map((animation) => rows?.[animation.key] ?? animation)
+    if (rows?.casting) animations.push(rows.casting)
+    for (const { startingFrame, usedFramesPerRow } of animations) {
+        played.set(startingFrame, Math.max(played.get(startingFrame) ?? 0, usedFramesPerRow))
+    }
+    return [...played.values()].reduce((sum, frames) => sum + frames, 0)
 }
