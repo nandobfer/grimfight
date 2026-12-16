@@ -23,10 +23,8 @@ export const ItemAnvilModal: React.FC<ItemAnvilModalProps> = (props) => {
 
     const onChoose = (chosenItem: Item) => {
         handleClose()
-        const item = ItemRegistry.create(chosenItem.key, props.game)
-        props.game.addItemToBag(item)
-        props.game.claimPendingItemChoiceReward()
-        setAnvilAvailable(false)
+        // The scene validates the pending choice and grants the item once.
+        if (props.game.claimItemChoice(chosenItem.key)) setAnvilAvailable(false)
     }
 
     useEffect(() => {

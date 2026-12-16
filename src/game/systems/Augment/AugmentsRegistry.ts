@@ -23,6 +23,11 @@ export class AugmentsRegistry {
     static register(name: string, cls: Ctor) {
         this.registry.set(name, cls)
     }
+    /** Whether an augment name is registered (saved names of removed augments are not). */
+    static has(name: string): boolean {
+        return this.registry.has(name)
+    }
+
     static create(name: string, data?: Augment): Augment {
         const CustomAugment = this.registry.get(name)
         if (!CustomAugment) throw new Error(`Augment not found: ${name}`)

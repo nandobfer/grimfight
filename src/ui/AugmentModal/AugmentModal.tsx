@@ -4,6 +4,7 @@ import { PlayerTeam } from "../../game/creature/character/PlayerTeam"
 import { Augment } from "../../game/systems/Augment/Augment"
 import { EventBus } from "../../game/tools/EventBus"
 import { AugmentCard } from "./AugmentCard"
+import { useGameState } from "../hooks/useGameState"
 
 interface AugmentModalProps {
     team: PlayerTeam
@@ -15,13 +16,16 @@ export const AugmentModal: React.FC<AugmentModalProps> = (props) => {
     const [open, setOpen] = useState(false)
     const [augments, setAugments] = useState<Augment[]>([])
     const [augmentAvailable, setAugmentAvailable] = useState(false)
+    // an augment resets the team: it can only be chosen during preparation
+    const fighting = useGameState(props.team.scene.state) === "fighting"
 
     const handleClose = () => {
         setOpen(false)
     }
 
     const onChoose = (augment: Augment) => {
-        props.team.addAugment(augment)
+        // The scene validates the offer and applies the augment once.
+        if (!props.team.scene.chooseAugment(augment)) return
         handleClose()
         setAugmentAvailable(false)
     }
@@ -63,13 +67,14 @@ export const AugmentModal: React.FC<AugmentModalProps> = (props) => {
                         },
                     }}
                     onClick={() => setOpen(true)}
+                    disabled={fighting}
                     color="success"
                 >
                     Available Augment!
                 </Button>
             )}
 
-            <Dialog open={open} onClose={handleClose} slotProps={{ paper: { elevation: 0, style: { backgroundColor: "transparent" } } }}>
+            <Dialog open={open && !fighting} onClose={handleClose} slotProps={{ paper: { elevation: 0, style: { backgroundColor: "transparent" } } }}>
                 <Box
                     sx={{
                         gap: 1,

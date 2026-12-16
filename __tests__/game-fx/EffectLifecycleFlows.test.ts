@@ -427,7 +427,9 @@ describe("Game combat clock wiring", () => {
 
     it("does not spend combat time, battle time or tween time while the menu pauses the game", () => {
         const { scene, game, phaserGame, tweens, frame, wait } = createSceneGame()
-        ;(game as unknown as { startBattleTimer(): void }).startBattleTimer()
+        // the battle timer starts the way RoundFlow.start starts it (teams stay as built)
+        game.battleTimer.start()
+        ;(game as unknown as { applyGameSpeed(): void }).applyGameSpeed()
         for (let i = 0; i < 30; i++) frame(1000 / 144)
         const before = { combat: scene.combatClock.nowMs, battle: game.battleTimer.elapsedMs, tween: tweens.progressMs }
 

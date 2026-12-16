@@ -47,7 +47,9 @@ describe("backpack deposit wiring", () => {
         // Rewards, the anvil and Sorita's loot use the scene helper.
         expect(game).toContain("addItemToBag(item")
         expect(game).toContain("private rewardDeposit(")
-        expect(anvil).toContain("props.game.addItemToBag(item)")
+        // the anvil only sends the choice; the scene grants the item through the same helper
+        expect(anvil).toContain("props.game.claimItemChoice(chosenItem.key)")
+        expect(game).toContain("this.addItemToBag(ItemRegistry.create(key, this))")
         expect(sorita).toContain("this.scene.addItemToBag(item, { from:")
         // Unequip/reject paths fly in from the character itself.
         expect(character).toContain("private characterDeposit(): ItemDeposit")
@@ -57,10 +59,10 @@ describe("backpack deposit wiring", () => {
     it("keeps save hydration and merged components silent", () => {
         const game = readSource(join(root, "src/game/scenes/Game.ts"))
         const creature = readSource(join(root, "src/game/creature/Creature.ts"))
-        const hydration = game.slice(game.indexOf("progress.availableItems?.forEach"))
+        const hydration = game.slice(game.indexOf("for (const key of progress.availableItems)"), game.indexOf("const restoreAugments"))
 
         // Hydration restores state, it never replays animations.
-        expect(hydration).toContain("this.availableItems.add(ItemRegistry.create(item, this))")
+        expect(hydration).toContain("this.availableItems.add(ItemRegistry.create(key, this))")
         expect(hydration).not.toContain("addItemToBag")
         // A component consumed by a merge is detached, never routed through the bag.
         expect(creature).toContain("applyItemTransfer<Item>(item, source, this, plan")

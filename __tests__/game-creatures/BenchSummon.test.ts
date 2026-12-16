@@ -144,6 +144,8 @@ describe("Bench persistence and level-up", () => {
     it("loads an old save with items in the bench without them and persists the cleanup", () => {
         storage.data.set("bench", JSON.stringify([dto("a", { items: ["sword", "bow"] }), dto("a")]))
         const bench = new Bench(makeTeam() as never)
+        // the scene loads the saved bench when it loads the run
+        bench.load()
 
         expect(bench.characters).toHaveLength(1)
         expect(bench.characters[0].items).toEqual([])

@@ -50,7 +50,7 @@ import { TweenClockResync } from "../systems/Performance/TweenClockResync"
 import { createGamePerformanceHost } from "../systems/Performance/GamePerformanceProbe"
 import { ROUND_RESOLVED_EVENT, SoakRunner, SoakOutcome } from "../systems/Performance/SoakRunner"
 import { GameSoakPort } from "../systems/Performance/GameSoakPort"
-import { setRunStorageWritesSuspended, writeRunStorage } from "../tools/RunStorage"
+import { setRunStorageWritesSuspended } from "../tools/RunStorage"
 import { CombatProximity, MovementStrategy } from "../systems/Movement/CombatProximity"
 import { PhysicsProgress, WORLD_STEP_EVENT } from "../systems/Movement/PhysicsProgress"
 import type { ArenaBounds } from "../systems/Movement/ArenaBounds"
@@ -59,6 +59,10 @@ import type { LegacyAvoidanceCounters } from "../creature/LegacyAvoidance"
 import { CrowdScenario } from "../systems/Performance/CrowdScenario"
 import { GameCrowdPort } from "../systems/Performance/GameCrowdPort"
 import { Lifetime } from "../tools/Lifetime"
+import { RunPersistence } from "../systems/Run/RunPersistence"
+import { RunProgression, RunProgressionHost, STARTING_PLAYER_GOLD, STARTING_PLAYER_LIVES } from "../systems/Run/RunProgression"
+import { RoundFlow, RoundFlowHost } from "../systems/Run/RoundFlow"
+import { RunCatalog, sanitizeCharacterDtos, sanitizeProgress } from "../systems/Run/RunSaveSchema"
 
 export type GameState = "fighting" | "idle"
 
@@ -84,9 +88,18 @@ export interface GameProgressDto {
     record?: GameRecord
 }
 
-export const starting_player_lives = 10
-export const starting_player_gold = 1
+export const starting_player_lives = STARTING_PLAYER_LIVES
+export const starting_player_gold = STARTING_PLAYER_GOLD
 export const max_bench_size = Infinity
+
+const hasOwn = (target: object, key: string) => Object.prototype.hasOwnProperty.call(target, key)
+
+/** Saved names that still exist in the registries. */
+const registryCatalog: RunCatalog = {
+    hasItem: (key) => ItemRegistry.has(key),
+    hasAugment: (name) => AugmentsRegistry.has(name),
+    hasCharacter: (name) => CharacterRegistry.has(name),
+}
 
 export class Game extends Scene {
     version = "v1.1.0"
@@ -98,7 +111,6 @@ export class Game extends Scene {
     state: GameState = "idle"
     walls: Phaser.GameObjects.Group
     projectiles: Phaser.GameObjects.Group
-    floor = 1
     grid: Grid
     private fireEffects: Phaser.GameObjects.Group
     /** Graphics preset (Econômico/Normal/Alto): lights, glow, particles and decorative detail. */
@@ -112,9 +124,13 @@ export class Game extends Scene {
     currentRecord: GameRecord
     inventory = new ItemInventory()
     inventoryBag?: InventoryBag
-    claimedItemChoiceFloors = new Set<number>()
-    pendingItemChoiceFloor?: number
-    isHydratingSavedRun = false
+
+    /** Single writer of the run keys (see RunPersistence); kept across scene restarts. */
+    private runPersistenceInstance?: RunPersistence
+    /** Floor, gold, lives and pending choices of the run (see RunProgression). */
+    private runProgressionInstance?: RunProgression
+    /** Preparation → battle → resolution cycle (see RoundFlow). */
+    private roundFlowInstance?: RoundFlow
 
     battleTimer: BattleTimer
     battleTimerHud: BattleTimerHud
@@ -123,7 +139,6 @@ export class Game extends Scene {
     /** Physics time scale waiting for the next frame boundary (see setGameSpeed). */
     private pendingPhysicsTimeScale?: number
     private manualGameSpeed = 1
-    private fastVictory = false
 
     /** Times Arcade physics in its original slot of the scene loop (see PhysicsTimingDispatcher). */
     private physicsTiming?: PhysicsTimingDispatcher
@@ -151,13 +166,10 @@ export class Game extends Scene {
     /** Cost of the legacy avoidance while the crowd scenario compares it (cumulative). */
     readonly legacyMovementCounters: LegacyAvoidanceCounters = { pairs: 0, allocations: 0 }
 
-    playerGold = starting_player_gold
-    playerLives = starting_player_lives
     max_bench_size = max_bench_size
 
     private uiGhost?: Character
     private dragFromBoard = new Map<string, Character>()
-    private endingRound = false
 
     // keep handler refs to unsubscribe cleanly on shutdown
     private sceneBindingsDisposed = false
@@ -188,6 +200,118 @@ export class Game extends Scene {
 
     get max_characters_in_board() {
         return this.playerTeam?.getMaxBoardCharacters() ?? 1
+    }
+
+    // The controllers are created on first use (own properties only), so a scene built without its
+    // constructor (tests, restarts) still gets real ones.
+    get runPersistence(): RunPersistence {
+        if (!hasOwn(this, "runPersistenceInstance") || !this.runPersistenceInstance) this.runPersistenceInstance = new RunPersistence()
+        return this.runPersistenceInstance
+    }
+
+    get runProgression(): RunProgression {
+        if (!hasOwn(this, "runProgressionInstance") || !this.runProgressionInstance) {
+            this.runProgressionInstance = new RunProgression(this.createProgressionHost())
+        }
+        return this.runProgressionInstance
+    }
+
+    get roundFlow(): RoundFlow {
+        if (!hasOwn(this, "roundFlowInstance") || !this.roundFlowInstance) this.roundFlowInstance = new RoundFlow(this.createRoundFlowHost())
+        return this.roundFlowInstance
+    }
+
+    get floor(): number {
+        return this.runProgression.floor
+    }
+
+    set floor(floor: number) {
+        this.runProgression.floor = floor
+    }
+
+    get playerGold(): number {
+        return this.runProgression.gold
+    }
+
+    set playerGold(gold: number) {
+        this.runProgression.gold = gold
+    }
+
+    get playerLives(): number {
+        return this.runProgression.lives
+    }
+
+    set playerLives(lives: number) {
+        this.runProgression.lives = lives
+    }
+
+    get claimedItemChoiceFloors(): Set<number> {
+        return this.runProgression.claimedItemChoiceFloors
+    }
+
+    set claimedItemChoiceFloors(floors: Set<number>) {
+        this.runProgression.claimedItemChoiceFloors = floors
+    }
+
+    get pendingItemChoiceFloor(): number | undefined {
+        return this.runProgression.pendingItemChoiceFloor
+    }
+
+    /** True while a saved run is loading: ordinary saves are ignored until it is complete. */
+    get isHydratingSavedRun(): boolean {
+        return this.runPersistence.isHydrating
+    }
+
+    set isHydratingSavedRun(hydrating: boolean) {
+        this.runPersistence.setHydrating(hydrating)
+    }
+
+    private createProgressionHost(): RunProgressionHost {
+        return {
+            isDebugSessionActive: () => this.isDebugSessionActive(),
+            grantVictoryReward: (floor, fastVictory) => this.playerTeam.grantFloorReward(floor, fastVictory),
+            rollLootPercent: () => Phaser.Math.RND.between(1, 100),
+            grantLoot: (components) => this.spawnItems(components, true),
+            changeLives: (lives) => this.changePlayerLives(lives),
+            grantDefeatConsolation: (floor) => this.playerTeam.grantDefeatConsolation(floor),
+            advanceToFloor: (floor) => {
+                this.clearFloor()
+                this.buildFloor()
+                EventBus.emit("floor-change", floor)
+            },
+            resetFloor: () => this.resetFloor(),
+            endRun: () => this.gameOver(),
+            saveProgress: () => this.saveProgress(),
+        }
+    }
+
+    private createRoundFlowHost(): RoundFlowHost {
+        const scene = this
+        return {
+            get state() {
+                return scene.state
+            },
+            setState: (state) => this.changeState(state),
+            battleTimer: () => this.battleTimer,
+            applySpeed: () => this.applyGameSpeed(),
+            updateTimerHud: () => this.battleTimerHud.update(this.battleTimer),
+            prepareBattle: () => {
+                this.enemyTeam.reset()
+                this.playerTeam.reset()
+                this.playerTeam.damageChart.reset()
+            },
+            defer: (callback) => {
+                this.time.delayedCall(0, callback)
+            },
+            flushRoundTotals: () => this.playerTeam.damageChart.flush(),
+            isEnemyWiped: () => this.enemyTeam.isWiped(),
+            isPlayerWiped: () => this.playerTeam.isWiped(),
+            roundResolved: (outcome) => {
+                this.events.emit(ROUND_RESOLVED_EVENT, outcome)
+            },
+            onVictory: (fastVictory) => this.onFloorDefeated(fastVictory),
+            onDefeat: () => this.onPlayerDefeated(),
+        }
     }
 
     /** Backpack that holds every item the player owns. Kept as a compatibility
@@ -236,8 +360,7 @@ export class Game extends Scene {
 
         this.enemyTeam.reset()
 
-        this.loadProgress()
-        this.loadPlayerCharacters()
+        this.loadRun()
         // The meter is new with this scene: start it with one empty row per hydrated unit.
         this.playerTeam.damageChart.reset()
         this.inventoryBag = new InventoryBag(this, this.inventory)
@@ -344,14 +467,10 @@ export class Game extends Scene {
      */
     private resetRuntimeRunState() {
         this.state = "idle"
-        this.floor = 1
-        this.playerGold = starting_player_gold
-        this.playerLives = starting_player_lives
+        this.runProgression.startNewRun()
         this.inventory.clear()
-        this.claimedItemChoiceFloors = new Set()
-        this.pendingItemChoiceFloor = undefined
-        this.endingRound = false
-        this.fastVictory = false
+        this.roundFlow.abandonPending()
+        this.runPersistence.setHydrating(false)
         this.movementStrategy = "indexed"
         this.characterCountRefresh = new CharacterCountRefresh()
         // A soak that ended with a restart kept run writes suspended until the save was reloaded.
@@ -823,12 +942,9 @@ export class Game extends Scene {
         }
     }
 
+    /** Starts the battle from preparation (see RoundFlow). Returns whether it started. */
     startRound() {
-        this.enemyTeam.reset()
-        this.playerTeam.reset()
-        this.playerTeam.damageChart.reset()
-        this.changeState("fighting")
-        this.startBattleTimer()
+        return this.roundFlow.start()
     }
 
     spawnItem(key: string, silent = false) {
@@ -844,10 +960,10 @@ export class Game extends Scene {
         for (let count = 1; count <= quantity; count++) {
             const item = ItemRegistry.randomComponent(this)
             this.addItemToBag(item, this.rewardDeposit(count - 1))
+        }
 
-            if (!silent) {
-                this.saveProgress()
-            }
+        if (!silent) {
+            this.saveProgress()
         }
     }
 
@@ -871,38 +987,12 @@ export class Game extends Scene {
         return { from: { x: point.x + (column - 1) * 44, y: point.y + (row - 1) * 44 } }
     }
 
-    handleLootReward() {
-        if (this.isDebugSessionActive()) return
-
-        if (this.floor === 1) {
-            this.spawnItems(3, true)
-            return
-        }
-
-        if (this.floor % 10 === 0) {
-            this.spawnItems(1, true)
-        }
-
-        for (let count = 1; count <= 3; count++) {
-            const result = Phaser.Math.RND.between(1, 100)
-            if (result <= 3) {
-                this.spawnItems(1, true)
-            }
-        }
-    }
-
-    onFloorDefeated() {
-        const fastVictory = this.fastVictory
-        this.fastVictory = false
-        this.playerTeam.grantFloorReward(this.floor, fastVictory)
-
-        this.handleLootReward()
-
-        this.floor += 1
-        this.clearFloor()
-        this.buildFloor()
-        EventBus.emit("floor-change", this.floor)
-        this.saveProgress()
+    /**
+     * Victory over the current floor (also the debug "next floor" button): reward, loot and next
+     * floor, saved once at the end, or not at all if anything fails on the way.
+     */
+    onFloorDefeated(fastVictory = this.roundFlow.consumeFastVictory()) {
+        this.runPersistence.batch(() => this.runProgression.completeFloor(fastVictory))
     }
 
     clearFloor() {
@@ -982,11 +1072,7 @@ export class Game extends Scene {
 
     handleEnemiesAugments() {
         if (this.isDebugSessionActive()) return
-        if (this.floor === 1 || (this.floor - 1) % 5 !== 0) {
-            return
-        }
-        const enemiesAugments = Array.from(this.enemyTeam.augments.values())
-        if (enemiesAugments.find((augment) => augment.chosenFloor === this.floor)) return
+        if (!this.runProgression.enemyAugmentDue(this.enemyTeam.augments)) return
 
         const excludeList = ["bonusgold", "bonushealth", "anvil", "item"]
         const randomAugment = AugmentsRegistry.random(excludeList)
@@ -994,41 +1080,53 @@ export class Game extends Scene {
         console.log(this.enemyTeam.augments)
     }
 
+    /** Offers player augments on augment floors (again on request, while none was chosen). */
     handleAugmentsFloor() {
         if (this.isDebugSessionActive()) return
-        if (this.floor % 5 !== 0 || this.floor % 10 === 0) {
-            return
-        }
-
-        const playerAugments = Array.from(this.playerTeam.augments.values())
-        if (playerAugments.find((augment) => augment.chosenFloor === this.floor)) return
+        if (!this.runProgression.augmentOfferDue(this.playerTeam.augments)) return
 
         const augments = AugmentsRegistry.randomList(3, ["anvil", "item"])
+        this.runProgression.offerAugments(augments)
 
         EventBus.emit("choose-augment", augments)
     }
 
-    handleArtifactsFloor() {
-        if (this.isDebugSessionActive()) return
-        if (this.floor % 10 !== 0) {
-            return
-        }
+    /**
+     * The player's pick among the offered augments. Accepted once, only for the current offer and
+     * only during preparation (an augment resets the team). Returns whether it was applied.
+     */
+    chooseAugment(augment: Augment): boolean {
+        if (!this.roundFlow.canPrepare()) return false
 
-        if (this.claimedItemChoiceFloors.has(this.floor)) return
-
-        const playerAugments = Array.from(this.playerTeam.augments.values())
-        if (playerAugments.find((augment) => augment.chosenFloor === this.floor)) return
-
-        this.pendingItemChoiceFloor = this.floor
-        new ArtifactAndCompletedAnvilAugment().onPick(this.playerTeam)
+        return this.runPersistence.batch(() => {
+            if (!this.runProgression.takeAugmentOffer(augment)) return false
+            this.playerTeam.addAugment(augment)
+            return true
+        })
     }
 
-    claimPendingItemChoiceReward() {
-        if (this.pendingItemChoiceFloor) {
-            this.claimedItemChoiceFloors.add(this.pendingItemChoiceFloor)
-            this.pendingItemChoiceFloor = undefined
-        }
-        this.saveProgress()
+    /** Offers the special item choice on item-choice floors not claimed yet. */
+    handleArtifactsFloor() {
+        if (this.isDebugSessionActive()) return
+        if (!this.runProgression.itemChoiceDue(this.playerTeam.augments)) return
+
+        const items = ArtifactAndCompletedAnvilAugment.rollOffer(this)
+        this.runProgression.offerItemChoice(items.map((item) => item.key))
+        EventBus.emit("choose-item-anvil", items)
+    }
+
+    /**
+     * The player's pick of the special item choice: the item goes to the backpack and the floor is
+     * marked as claimed in one save. Refused without a pending choice, for an item that was not
+     * offered and after the floor was claimed. Returns whether the item was granted.
+     */
+    claimItemChoice(key: string): boolean {
+        return this.runPersistence.batch(() => {
+            if (!this.runProgression.claimItemChoice(key)) return false
+            this.addItemToBag(ItemRegistry.create(key, this))
+            this.saveProgress()
+            return true
+        })
     }
 
     /** Soak script: go back to the base floor after a victory advanced it. */
@@ -1061,20 +1159,12 @@ export class Game extends Scene {
         this.disposeRoundResources()
         this.enemyTeam.reset()
         this.playerTeam.reset()
-        this.resetBattleTimer()
+        this.roundFlow.reset()
     }
 
+    /** Defeat: one life less and the floor again, or the end of the run; saved once. */
     onPlayerDefeated() {
-        this.changePlayerLives(this.playerLives - 1)
-
-        if (this.playerLives === 0) {
-            this.gameOver()
-            return
-        }
-
-        this.playerTeam.grantDefeatConsolation(this.floor)
-        this.resetFloor()
-        this.saveProgress()
+        this.runPersistence.batch(() => this.runProgression.loseRound())
     }
 
     changePlayerLives(lives: number) {
@@ -1083,33 +1173,25 @@ export class Game extends Scene {
         this.saveProgress()
     }
 
-    handleTeamWiping() {
-        if (this.enemyTeam.isWiped()) {
-            this.onFloorDefeated()
-            return true
-        }
-
-        if (this.playerTeam.isWiped()) {
-            this.onPlayerDefeated()
-            return true
-        }
-
-        return false
-    }
-
+    /**
+     * End of the run (last life, or the debug restart): record, reset and the first floor of a new
+     * run, saved once at the end.
+     */
     gameOver(saveRecord = true) {
-        if (saveRecord) {
-            this.saveRecord()
-        }
+        this.runPersistence.batch(() => {
+            if (saveRecord) {
+                this.saveRecord()
+            }
 
-        this.resetProgress()
-        this.clearFloor()
-        // Teardown of the finished run (item sprites...) before the new floor exists, so
-        // nothing created for the next run reacts to the previous run's end.
-        this.events.emit("gameover")
-        this.buildFloor()
-        this.playerTeam.bench.clear()
-        this.playerTeam.store.shuffle()
+            this.resetProgress()
+            this.clearFloor()
+            // Teardown of the finished run (item sprites...) before the new floor exists, so
+            // nothing created for the next run reacts to the previous run's end.
+            this.events.emit("gameover")
+            this.buildFloor()
+            this.playerTeam.bench.clear()
+            this.playerTeam.store.shuffle()
+        })
 
         EventBus.emit("gameover")
     }
@@ -1123,45 +1205,29 @@ export class Game extends Scene {
         this.currentRecord.finishedAt = Date.now()
         this.currentRecord.traits = GameRecordTraits.fromComposition(this.currentRecord.comp.map((character) => character.name))
 
-        const records = this.getSavedGameRecords()
-        records.push(this.currentRecord)
-        try {
-            localStorage.setItem("gamerecords", JSON.stringify(records))
-        } catch (error) {
-            console.log(error)
-        }
+        this.runPersistence.appendRecord(this.currentRecord)
     }
 
     getSavedGameRecords() {
-        try {
-            const data = localStorage.getItem("gamerecords")
-            if (data) {
-                return JSON.parse(data) as GameRecord[]
-            }
-        } catch (error) {
-            console.log(error)
-        }
-        return []
+        return this.runPersistence.readRecords()
     }
 
     resetProgress() {
-        this.resetBattleTimer()
-        this.floor = 1
-        this.playerLives = starting_player_lives
-        this.playerGold = starting_player_gold
-        // Flights from the previous run must not survive the reset.
-        this.inventoryBag?.cancelFlights()
-        for (const item of this.availableItems) {
-            item.sprite.destroy(true)
-        }
-        this.availableItems.clear()
-        this.claimedItemChoiceFloors.clear()
-        this.pendingItemChoiceFloor = undefined
-        this.resetAugments()
-        this.saveProgress()
-        this.savePlayerCharacters([])
-        this.loadPlayerCharacters()
-        this.emitProgress()
+        this.runPersistence.batch(() => {
+            this.roundFlow.reset()
+            this.runProgression.startNewRun()
+            // Flights from the previous run must not survive the reset.
+            this.inventoryBag?.cancelFlights()
+            for (const item of this.availableItems) {
+                item.sprite.destroy(true)
+            }
+            this.availableItems.clear()
+            this.resetAugments()
+            this.saveProgress()
+            this.savePlayerCharacters([])
+            this.loadPlayerCharacters([])
+            this.emitProgress()
+        })
     }
 
     resetAugments() {
@@ -1170,77 +1236,89 @@ export class Game extends Scene {
         this.playerTeam.emitAugments()
     }
 
+    /** Board saved in storage (the last complete save), sanitized. */
     getSavedCharacters(): CharacterDto[] {
-        try {
-            const data = localStorage.getItem("characters")
-            if (data) {
-                return JSON.parse(data) as CharacterDto[]
-            }
-        } catch (error) {
-            console.error("Error loading saved characters:", error)
-        }
-        return []
+        const { value } = this.runPersistence.read("characters")
+        return sanitizeCharacterDtos(value, registryCatalog).value
     }
 
-    loadPlayerCharacters() {
-        let repaired = false
-        this.isHydratingSavedRun = true
-        try {
-            this.playerTeam.clear(true, true)
-            const characters = this.getSavedCharacters()
-            const seenIds = new Set<string>()
+    /**
+     * Loads the saved run as one unit: bench, store, progress and board are restored without any
+     * partial save, and only the repairs of the loaded data are written, once, at the end. The
+     * order (bench, store, progress, board) is the order the random offers always used.
+     */
+    loadRun() {
+        this.runPersistence.batch(() => {
+            this.runPersistence.hydrate(() => {
+                this.playerTeam.bench.load((name) => registryCatalog.hasCharacter(name))
+                this.playerTeam.store.load(registryCatalog)
+                this.loadProgress()
+            })
+            this.loadPlayerCharacters()
+        })
+    }
 
-            for (const dto of characters) {
-                let character: Character | undefined
-                try {
-                    character = CharacterRegistry.create(dto.name, this, dto.id, dto.boardX, dto.boardY)
-                    // Old saves may hold two units with one id: keep both, give the copy a new id.
-                    if (seenIds.has(character.id)) {
-                        character.id = RNG.uuid()
-                        repaired = true
-                    }
-                    seenIds.add(character.id)
-                    hydrateOrDiscard(character, dto)
-                    this.playerTeam.add(character)
-                } catch (error) {
-                    console.error("Error creating character:", error)
-                    // Never leave a partial sprite behind (it would drift to the corner).
-                    if (character?.scene) this.playerTeam.discardCharacter(character)
+    /**
+     * Rebuilds the board from the saved units (or from `characters`). Units that fail to load are
+     * discarded without a partial sprite, repeated ids get a new id, invalid or shared positions are
+     * normalized, bench entries already on the board are dropped, and the board is written once
+     * when anything was repaired. An empty board gets a first random unit.
+     */
+    loadPlayerCharacters(characters?: CharacterDto[]) {
+        this.runPersistence.batch(() => {
+            let repaired = false
+
+            this.runPersistence.hydrate(() => {
+                this.playerTeam.clear(true, true)
+                let dtos = characters
+                if (!dtos) {
+                    const saved = sanitizeCharacterDtos(this.runPersistence.read("characters").value, registryCatalog)
+                    if (saved.changed) repaired = true
+                    dtos = saved.value
                 }
+                const seenIds = new Set<string>()
+
+                for (const dto of dtos) {
+                    let character: Character | undefined
+                    try {
+                        character = CharacterRegistry.create(dto.name, this, dto.id, dto.boardX, dto.boardY)
+                        // Old saves may hold two units with one id: keep both, give the copy a new id.
+                        if (seenIds.has(character.id)) {
+                            character.id = RNG.uuid()
+                            repaired = true
+                        }
+                        seenIds.add(character.id)
+                        hydrateOrDiscard(character, dto)
+                        this.playerTeam.add(character)
+                    } catch (error) {
+                        console.error("Error creating character:", error)
+                        // Never leave a partial sprite behind (it would drift to the corner).
+                        if (character?.scene) this.playerTeam.discardCharacter(character)
+                    }
+                }
+
+                // Saved positions may be outside the grid, on a forbidden row or shared.
+                if (this.playerTeam.normalizeBoardPlacements()) repaired = true
+                this.playerTeam.reset()
+            })
+
+            this.playerTeam.bench.reconcileWithBoard(this.playerTeam.getChildren().map((character) => character.id))
+            if (repaired) this.playerTeam.saveCurrentCharacters()
+
+            if (this.playerTeam.getLength() === 0) {
+                this.generateFirstCharacter()
             }
-
-            // Saved positions may be outside the grid, on a forbidden row or shared.
-            if (this.playerTeam.normalizeBoardPlacements()) repaired = true
-            this.playerTeam.reset()
-        } finally {
-            this.isHydratingSavedRun = false
-        }
-
-        this.playerTeam.bench.reconcileWithBoard(this.playerTeam.getChildren().map((character) => character.id))
-        if (repaired) this.playerTeam.saveCurrentCharacters()
-
-        if (this.playerTeam.getLength() === 0) {
-            this.generateFirstCharacter()
-        }
+        })
     }
 
     savePlayerCharacters(characters: CharacterDto[]) {
-        try {
-            writeRunStorage("characters", JSON.stringify(characters))
-        } catch (error) {
-            console.error("Error saving characters:", error)
-        }
+        const value = JSON.stringify(characters)
+        this.runPersistence.request("characters", () => value)
     }
 
+    /** Persists the run progress (once per batch, never while a saved run is loading). */
     saveProgress() {
-        if (this.isHydratingSavedRun) return
-
-        const data = this.getProgress()
-        try {
-            writeRunStorage("progress", JSON.stringify(data))
-        } catch (error) {
-            console.error("Error saving progress:", error)
-        }
+        this.runPersistence.request("progress", () => JSON.stringify(this.getProgress()))
     }
 
     getProgress() {
@@ -1269,27 +1347,47 @@ export class Game extends Scene {
         return record
     }
 
+    /**
+     * Restores floor, gold, lives, claimed item floors, backpack and augments. Missing or invalid
+     * fields fall back to the new-run values and only the entries that no longer exist are dropped;
+     * a save that needed fixing is rewritten once the run is loaded.
+     */
     loadProgress() {
-        try {
-            const data = localStorage.getItem("progress")
-            if (data) {
-                const progress = JSON.parse(data) as GameProgressDto
-                console.log({ progress })
+        const saved = this.runPersistence.read("progress")
+        if (saved.status !== "ok") return
 
-                this.floor = progress.floor
-                this.playerGold = progress.playerGold
-                this.playerLives = progress.playerLives
-                this.currentRecord = progress.record || this.getCurrentRecord(progress)
-                this.claimedItemChoiceFloors = new Set(progress.claimedItemChoiceFloors ?? [])
-                progress.availableItems?.forEach((item) => this.availableItems.add(ItemRegistry.create(item, this)))
-                progress.playerAugments?.forEach((aug) => this.playerTeam.augments.add(AugmentsRegistry.create(aug.name, aug)))
-                progress.enemyAugments?.forEach((aug) => this.enemyTeam.augments.add(AugmentsRegistry.create(aug.name, aug)))
-                this.playerTeam.emitAugments()
-                this.inventory.emit()
+        const { value: progress, changed } = sanitizeProgress(saved.value, registryCatalog)
+        let repaired = changed
+
+        this.runProgression.restore(progress)
+        this.currentRecord = progress.record || this.getCurrentRecord(progress)
+
+        for (const key of progress.availableItems) {
+            try {
+                this.availableItems.add(ItemRegistry.create(key, this))
+            } catch (error) {
+                console.error(`Error loading saved item ${key}:`, error)
+                repaired = true
             }
-        } catch (error) {
-            console.error("Error loading saved progress:", error)
         }
+
+        const restoreAugments = (team: PlayerTeam | EnemyTeam, augments: Augment[]) => {
+            for (const data of augments) {
+                try {
+                    team.augments.add(AugmentsRegistry.create(data.name, data))
+                } catch (error) {
+                    console.error(`Error loading saved augment ${data.name}:`, error)
+                    repaired = true
+                }
+            }
+        }
+        restoreAugments(this.playerTeam, progress.playerAugments)
+        restoreAugments(this.enemyTeam, progress.enemyAugments)
+
+        this.playerTeam.emitAugments()
+        this.inventory.emit()
+
+        if (repaired) this.runPersistence.repair("progress", () => JSON.stringify(this.getProgress()))
     }
 
     emitProgress() {
@@ -1309,8 +1407,10 @@ export class Game extends Scene {
     }
 
     clearAllCharacters() {
-        this.savePlayerCharacters([])
-        this.loadPlayerCharacters()
+        this.runPersistence.batch(() => {
+            this.savePlayerCharacters([])
+            this.loadPlayerCharacters([])
+        })
     }
 
     generateFirstCharacter() {
@@ -1380,41 +1480,16 @@ export class Game extends Scene {
         this.torchLighting = new TorchLighting(this.time, torches)
     }
 
-    /** schedule a round end once; verify team is still wiped when it runs */
+    /**
+     * Schedules the end of the current battle once (see RoundFlow): the state flips to idle at
+     * once so actors stop fighting, and the outcome is decided after the frame, a single time.
+     */
     endRoundSoon() {
-        if (this.endingRound || this.state !== "fighting") return
-        this.endingRound = true
-        // capture whether the battle ended within the time limit before leaving fighting
-        this.stopBattleTimer()
-        // flip to idle immediately so actors stop doing combat logic
-        this.changeState("idle")
-
-        this.time.delayedCall(0, () => {
-            // Publish the fight's final totals once the lethal action and its synchronous follow-ups
-            // (e.g. a shield granted after the killing blow) have been counted, before the outcome
-            // can change the team.
-            this.playerTeam.damageChart.flush()
-            this.finishRoundNow()
-            this.endingRound = false
-        })
-    }
-
-    /** do the actual resolution (no state changes / scans inside actor updates) */
-    private finishRoundNow() {
-        // decide the outcome; ROUND_RESOLVED_EVENT fires before rewards or penalties change the
-        // floor, so both outcomes are observed at the same point of the round
-        if (this.enemyTeam.isWiped()) {
-            this.events.emit(ROUND_RESOLVED_EVENT, "victory")
-            this.onFloorDefeated()
-        } else if (this.playerTeam.isWiped()) {
-            this.events.emit(ROUND_RESOLVED_EVENT, "defeat")
-            this.onPlayerDefeated()
-        }
+        this.roundFlow.requestEnd()
     }
 
     // keep a public entry that is safe to call but just defers
     finishRound() {
-        // infer reason cheaply; either side wiped gets handled correctly later
         this.endRoundSoon()
     }
 
@@ -1462,41 +1537,11 @@ export class Game extends Scene {
         return this.battleTimer.snapshot()
     }
 
-    private startBattleTimer() {
-        this.fastVictory = false
-        this.battleTimer.start()
-        this.applyGameSpeed()
-        this.battleTimerHud.update(this.battleTimer)
-    }
-
-    /** Capture whether the battle ended within the time limit, then stop the timer. */
-    private stopBattleTimer() {
-        this.fastVictory = this.battleTimer.isRunning && !this.battleTimer.isExpired
-        this.battleTimer.stop()
-        this.applyGameSpeed()
-        this.battleTimerHud.update(this.battleTimer)
-    }
-
-    private resetBattleTimer() {
-        this.fastVictory = false
-        this.battleTimer.reset()
-        this.applyGameSpeed()
-        this.battleTimerHud.update(this.battleTimer)
-    }
-
     update(_time: number, delta: number): void {
         // Only when something changed: rebuilding the counter text every frame re-uploads its texture.
         this.flushCharacterCount()
 
-        if (this.state === "idle") return
-
-        if (this.state === "fighting") {
-            if (this.battleTimer.tick(delta)) {
-                // Battle time ran out: switch to overtime speed.
-                this.applyGameSpeed()
-            }
-
-            this.battleTimerHud.update(this.battleTimer)
-        }
+        // Battle time counts real (unscaled) frame time; when it runs out the game speeds up.
+        this.roundFlow.tick(delta)
     }
 }

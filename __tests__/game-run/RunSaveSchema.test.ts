@@ -1,0 +1,178 @@
+import { describe, expect, it } from "vitest"
+import {
+    defaultProgress,
+    RunCatalog,
+    sanitizeCharacterDtos,
+    sanitizeProgress,
+    sanitizeStoreItems,
+} from "../../src/game/systems/Run/RunSaveSchema"
+
+// Names that "still exist": everything else stands for content removed from the game.
+const catalog: RunCatalog = {
+    hasItem: (key) => ["sword", "bow", "rod"].includes(key),
+    hasAugment: (name) => ["colossus", "attacker"].includes(name),
+    hasCharacter: (name) => ["nala", "clover"].includes(name),
+}
+
+const augment = (name: string, chosenFloor: number) => ({ name, chosenFloor, description: "", values: {}, descriptionValues: {} })
+
+const unit = (id: string, overrides: Record<string, unknown> = {}) => ({
+    id,
+    name: "nala",
+    level: 2,
+    boardX: 480,
+    boardY: 600,
+    abilityDescription: "text",
+    baseCritDamageMultiplier: 1.5,
+    items: ["sword"],
+    ...overrides,
+})
+
+describe("progress sanitizer", () => {
+    it("keeps a complete save as it is", () => {
+        const saved = {
+            floor: 7,
+            playerGold: 12,
+            playerLives: 4,
+            version: "v1.1.0",
+            availableItems: ["sword", "bow"],
+            playerAugments: [augment("colossus", 5)],
+            enemyAugments: [augment("attacker", 6)],
+            claimedItemChoiceFloors: [],
+        }
+
+        const result = sanitizeProgress(saved, catalog)
+
+        expect(result.changed).toBe(false)
+        expect(result.dropped).toEqual([])
+        expect(result.value).toMatchObject(saved)
+    })
+
+    it("drops only the item or augment that no longer exists and keeps every other record", () => {
+        const result = sanitizeProgress(
+            {
+                floor: 7,
+                playerGold: 12,
+                playerLives: 4,
+                availableItems: ["sword", "removed-item", "bow"],
+                playerAugments: [augment("removed-augment", 5), augment("colossus", 5)],
+                enemyAugments: [augment("attacker", 6), { chosenFloor: 1 }],
+            },
+            catalog
+        )
+
+        expect(result.changed).toBe(true)
+        expect(result.value.availableItems).toEqual(["sword", "bow"])
+        expect(result.value.playerAugments.map((entry) => entry.name)).toEqual(["colossus"])
+        expect(result.value.enemyAugments.map((entry) => entry.name)).toEqual(["attacker"])
+        expect({ floor: result.value.floor, gold: result.value.playerGold, lives: result.value.playerLives }).toEqual({ floor: 7, gold: 12, lives: 4 })
+    })
+
+    it("replaces invalid numbers with the new-run values, field by field", () => {
+        const defaults = defaultProgress()
+        const result = sanitizeProgress({ floor: Number.NaN, playerGold: "lots", playerLives: 0, availableItems: ["rod"] }, catalog)
+
+        expect(result.changed).toBe(true)
+        expect(result.value.floor).toBe(defaults.floor)
+        expect(result.value.playerGold).toBe(defaults.playerGold)
+        expect(result.value.playerLives).toBe(defaults.playerLives)
+        expect(result.value.availableItems).toEqual(["rod"])
+    })
+
+    it("treats missing optional lists as empty without reporting a repair", () => {
+        const result = sanitizeProgress({ floor: 3, playerGold: 1, playerLives: 2 }, catalog)
+
+        expect(result.changed).toBe(false)
+        expect(result.value.availableItems).toEqual([])
+        expect(result.value.claimedItemChoiceFloors).toEqual([])
+    })
+
+    it("cleans claimed item floors without losing the valid ones", () => {
+        const result = sanitizeProgress({ floor: 3, playerGold: 1, playerLives: 2, claimedItemChoiceFloors: [10, 10, -1, "x", 20] }, catalog)
+
+        expect(result.changed).toBe(true)
+        expect(result.value.claimedItemChoiceFloors).toEqual([10, 20])
+    })
+
+    it("is stable: sanitizing a sanitized value changes nothing", () => {
+        const first = sanitizeProgress({ floor: "x", playerGold: 3, playerLives: 2, availableItems: ["sword", "gone"] }, catalog)
+        const second = sanitizeProgress(JSON.parse(JSON.stringify(first.value)), catalog)
+
+        expect(second.changed).toBe(false)
+        expect(second.value).toEqual(first.value)
+    })
+
+    it("falls back to the new-run values for something that is not a progress object", () => {
+        expect(sanitizeProgress([1, 2], catalog)).toMatchObject({ value: defaultProgress(), changed: true })
+        expect(sanitizeProgress(undefined, catalog)).toMatchObject({ value: defaultProgress(), changed: false })
+    })
+})
+
+describe("board sanitizer", () => {
+    it("keeps a unit whose item was removed, with its other items", () => {
+        const result = sanitizeCharacterDtos([unit("a", { items: ["sword", "removed-item", "bow"] })], catalog)
+
+        expect(result.changed).toBe(true)
+        expect(result.value).toHaveLength(1)
+        expect(result.value[0].items).toEqual(["sword", "bow"])
+        expect(result.value[0]).toMatchObject({ id: "a", level: 2, boardX: 480, boardY: 600 })
+    })
+
+    it("gives an empty item list to a unit saved without one instead of discarding it", () => {
+        const { items: _items, ...withoutItems } = unit("a")
+        const result = sanitizeCharacterDtos([withoutItems], catalog)
+
+        expect(result.changed).toBe(true)
+        expect(result.value).toEqual([expect.objectContaining({ id: "a", items: [] })])
+    })
+
+    it("drops only entries without identity or with a removed character", () => {
+        const result = sanitizeCharacterDtos([unit("a"), unit("", {}), unit("b", { name: "removed-character" }), null, unit("c", { name: "clover" })], catalog)
+
+        expect(result.value.map((dto) => dto.id)).toEqual(["a", "c"])
+        expect(result.changed).toBe(true)
+    })
+
+    it("fixes an invalid level or position instead of discarding the unit", () => {
+        const result = sanitizeCharacterDtos([unit("a", { level: 0, boardX: "left", boardY: null })], catalog)
+
+        expect(result.value[0]).toMatchObject({ id: "a", level: 1, boardX: 0, boardY: 0 })
+    })
+
+    it("keeps repeated ids (the scene gives the copy a new id) and reports a clean board as unchanged", () => {
+        const result = sanitizeCharacterDtos([unit("a"), unit("a")], catalog)
+
+        expect(result.value).toHaveLength(2)
+        expect(result.changed).toBe(false)
+    })
+
+    it("reads a missing board as empty and a non-list board as a repair", () => {
+        expect(sanitizeCharacterDtos(undefined, catalog)).toEqual({ value: [], changed: false, dropped: [] })
+        expect(sanitizeCharacterDtos({ a: 1 }, catalog).changed).toBe(true)
+    })
+})
+
+describe("store sanitizer", () => {
+    it("keeps valid offers and drops only the invalid ones", () => {
+        const result = sanitizeStoreItems(
+            [
+                { character: unit("a", { items: [] }), cost: 1, sold: false },
+                { character: unit("b", { name: "removed-character" }), cost: 1, sold: false },
+                { character: unit("c", { items: [] }), cost: "free", sold: false },
+                { character: unit("d", { items: [] }), cost: 3, sold: true },
+            ],
+            catalog
+        )
+
+        expect(result.changed).toBe(true)
+        expect(result.value.map((offer) => [offer.character.id, offer.sold])).toEqual([
+            ["a", false],
+            ["d", true],
+        ])
+    })
+
+    it("reports a clean store as unchanged", () => {
+        const offers = [{ character: unit("a", { items: [] }), cost: 1, sold: false }]
+        expect(sanitizeStoreItems(offers, catalog)).toMatchObject({ value: offers, changed: false })
+    })
+})

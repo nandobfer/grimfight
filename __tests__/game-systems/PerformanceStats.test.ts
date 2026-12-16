@@ -218,10 +218,14 @@ describe("RunStorage", () => {
                 expect(source).not.toContain(`localStorage.setItem("${key}"`)
             }
         }
-        expect(sources.join("\n")).toMatch(/writeRunStorage\("progress"/)
-        expect(sources.join("\n")).toMatch(/writeRunStorage\("characters"/)
-        expect(sources.join("\n")).toMatch(/writeRunStorage\("store"/)
-        expect(sources.join("\n")).toMatch(/writeRunStorage\("bench"/)
+        // Every run key goes through the single run writer, which writes through the suspendable writer.
+        const persistence = readFileSync(join(process.cwd(), "src/game/systems/Run/RunPersistence.ts"), "utf8")
+        expect(persistence).toContain("writeRunStorage(key, produce(), this.storage())")
+        expect(persistence).not.toContain("setItem(key")
+        expect(sources.join("\n")).toMatch(/runPersistence\.request\("progress"/)
+        expect(sources.join("\n")).toMatch(/runPersistence\.request\("characters"/)
+        expect(sources.join("\n")).toMatch(/requestRunWrite\(this\.scene, "store"/)
+        expect(sources.join("\n")).toMatch(/requestRunWrite\(this\.scene, "bench"/)
     })
 
     it("has no code path that writes a snapshot of the run keys back", () => {

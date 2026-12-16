@@ -138,9 +138,12 @@ export class Character extends Creature {
         this.boardX = dto.boardX
         this.boardY = dto.boardY
         this.baseCritDamageMultiplier = dto.baseCritDamageMultiplier || this.baseCritDamageMultiplier
-        const savedItems = dto.items.includes("thiefsgloves") ? ["thiefsgloves"] : dto.items
+        const items = dto.items ?? []
+        const savedItems = items.includes("thiefsgloves") ? ["thiefsgloves"] : items
 
         for (const entry of savedItems) {
+            // An item that no longer exists is dropped; the unit and its other items stay.
+            if (!ItemRegistry.has(entry)) continue
             const item = ItemRegistry.create(entry, this.scene)
             item.snapToCreature(this)
             this.equipItem(item)

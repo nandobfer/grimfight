@@ -89,7 +89,10 @@ describe("movement contracts", () => {
 
     it("keeps the crowd scenario isolated like the soak: no manual rounds, rewards or records", () => {
         expect(game).toContain("return Boolean(this.soakSession || this.crowdSession)")
-        for (const signature of ["handleLootReward() {", "handleEnemiesAugments() {", "handleAugmentsFloor() {", "handleArtifactsFloor() {", "saveRecord() {"]) {
+        // victory loot is skipped by the progression itself while a debug session owns the run
+        const progression = read("src/game/systems/Run/RunProgression.ts")
+        expect(methodBody(progression, "completeFloor(fastVictory: boolean): void {")).toContain("if (!host.isDebugSessionActive())")
+        for (const signature of ["handleEnemiesAugments() {", "handleAugmentsFloor() {", "handleArtifactsFloor() {", "saveRecord() {"]) {
             expect(methodBody(game, signature)).toContain("if (this.isDebugSessionActive()) return")
         }
         expect(methodBody(game, "disposeSceneBindings() {")).toContain("this.crowdScenario?.dispose()")

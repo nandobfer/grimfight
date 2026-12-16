@@ -11,8 +11,9 @@ import { BoardCell, BoardPoint, cellKey, cellToCenter, confirmedCell, DropPlan, 
 import { calculateMaxCharactersInBoard } from "./boardLimit"
 import { Character } from "./Character"
 import { CharacterStore } from "./CharacterStore"
-import { calculateFloorVictoryReward } from "./floorReward"
+import { calculateDefeatConsolationGold, calculateFloorVictoryExtraLives, calculateFloorVictoryReward } from "./floorReward"
 import { relocateBoardUnit } from "../../tools/boardRelocation"
+import { runBatch } from "../../systems/Run/RunPersistence"
 
 export class PlayerTeam extends CreatureGroup {
     damageChart: DamageChart
@@ -188,12 +189,14 @@ export class PlayerTeam extends CreatureGroup {
                 delay,
                 ease: "Sine.easeInOut",
                 onComplete: () => {
-                    // destroy donor after reaching the keeper
-                    for (const item of donor.items) {
-                        donor.unequipItem(item)
-                    }
-                    donor.destroy(true)
-                    doneOne()
+                    // destroy donor after reaching the keeper; its items return to the backpack in one save
+                    runBatch(scene, () => {
+                        for (const item of donor.items) {
+                            donor.unequipItem(item)
+                        }
+                        donor.destroy(true)
+                        doneOne()
+                    })
                 },
             })
         }
@@ -210,13 +213,15 @@ export class PlayerTeam extends CreatureGroup {
                     yoyo: true,
                     ease: "Sine.easeOut",
                     onComplete: () => {
-                        keep.merging = false
-                        keep.levelUp()
-                        enable(keep)
-                        this.resetTraits()
-                        this.refreshAllStats()
-                        this.saveAndEmit()
-                        onComplete?.()
+                        runBatch(scene, () => {
+                            keep.merging = false
+                            keep.levelUp()
+                            enable(keep)
+                            this.resetTraits()
+                            this.refreshAllStats()
+                            this.saveAndEmit()
+                            onComplete?.()
+                        })
                     },
                 })
             }
@@ -229,14 +234,15 @@ export class PlayerTeam extends CreatureGroup {
     grantFloorReward(floor: number, fastVictory = false) {
         const reward = calculateFloorVictoryReward(floor, fastVictory)
         this.scene.addPlayerGold(reward.totalGold)
-        if (floor % 10 === 0) {
-            this.scene.changePlayerLives(this.scene.playerLives + 3)
+        const extraLives = calculateFloorVictoryExtraLives(floor)
+        if (extraLives > 0) {
+            this.scene.changePlayerLives(this.scene.playerLives + extraLives)
         }
         this.store.shuffle()
     }
 
     grantDefeatConsolation(floor: number) {
-        const gold = Math.round(floor * 0.3)
+        const gold = calculateDefeatConsolationGold(floor)
         this.scene.addPlayerGold(gold)
         this.store.shuffle()
     }
@@ -308,7 +314,9 @@ export class PlayerTeam extends CreatureGroup {
         this.emitArray()
     }
 
+    /** Applies a chosen augment; refused during combat, because it resets the team. */
     override addAugment(augment: Augment): void {
+        if (this.scene.state !== "idle") return
         super.addAugment(augment)
         augment.onPick(this)
         this.refreshAllStats()
@@ -326,7 +334,7 @@ export class PlayerTeam extends CreatureGroup {
      */
     benchCharacter(character: Character): boolean {
         if (!this.canBench(character)) return false
-        this.storeInBench(character)
+        runBatch(this.scene, () => this.storeInBench(character))
         return true
     }
 
@@ -374,6 +382,11 @@ export class PlayerTeam extends CreatureGroup {
      * DTO leave the bench and the occupant go through the benching path.
      */
     enterFromBench(character: Character, point: BoardPoint, occupant?: Character): boolean {
+        // the swap is saved once, with the final board, bench and backpack
+        return runBatch(this.scene, () => this.enterFromBenchNow(character, point, occupant))
+    }
+
+    private enterFromBenchNow(character: Character, point: BoardPoint, occupant?: Character): boolean {
         if (this.scene.state !== "idle" || (occupant && !this.canBench(occupant))) {
             this.discardCharacter(character)
             return false

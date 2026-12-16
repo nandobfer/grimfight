@@ -34,38 +34,45 @@ describe("Game Scene aicontext", () => {
 describe("Game Scene contracts", () => {
     it("handles round deferral and combat transitions safely", () => {
         const source = readSource(join(sceneDir, "Game.ts"))
+        const flowSource = readSource(join(root, "src/game/systems/Run/RoundFlow.ts"))
 
-        expect(source).toContain("startRound()")
-        expect(source).toContain("this.changeState(\"fighting\")")
-        expect(source).toContain("endRoundSoon()")
-        expect(source).toContain("this.changeState(\"idle\")")
-        expect(source).toContain("this.time.delayedCall(0,")
-        expect(source).toContain("this.finishRoundNow()")
+        // The scene delegates the cycle to RoundFlow and only provides the Phaser side.
+        expect(source).toContain("return this.roundFlow.start()")
+        expect(source).toContain("this.roundFlow.requestEnd()")
+        expect(source).toContain("this.time.delayedCall(0, callback)")
+        expect(flowSource).toContain('this.host.setState("fighting")')
+        expect(flowSource).toContain('this.host.setState("idle")')
+        expect(flowSource).toContain("this.host.defer(() => this.resolve(token))")
+        expect(flowSource).not.toMatch(/from "phaser"/)
     })
 
     it("manages floor progression and augment triggers", () => {
         const source = readSource(join(sceneDir, "Game.ts"))
         const playerTeamSource = readSource(join(root, "src/game/creature/character/PlayerTeam.ts"))
+        const progressionSource = readSource(join(root, "src/game/systems/Run/RunProgression.ts"))
 
-        expect(source).toContain("onFloorDefeated()")
-        expect(source).toContain("this.floor += 1")
+        expect(source).toContain("onFloorDefeated(fastVictory = this.roundFlow.consumeFastVictory())")
+        expect(source).toContain("this.runPersistence.batch(() => this.runProgression.completeFloor(fastVictory))")
+        expect(progressionSource).toContain("this.floor = floor + 1")
+        expect(progressionSource).toContain("host.grantVictoryReward(floor, fastVictory)")
         expect(source).toContain("buildFloor()")
-        expect(source).toContain("this.playerTeam.grantFloorReward(this.floor, fastVictory)")
+        expect(source).toContain("grantVictoryReward: (floor, fastVictory) => this.playerTeam.grantFloorReward(floor, fastVictory)")
         expect(playerTeamSource).toContain("grantFloorReward(floor: number, fastVictory = false)")
-        expect(playerTeamSource).toContain("if (floor % 10 === 0)")
-        expect(playerTeamSource).toContain("this.scene.changePlayerLives(this.scene.playerLives + 3)")
+        expect(playerTeamSource).toContain("calculateFloorVictoryExtraLives(floor)")
         expect(source).toContain("generateEncounter(this, this.floor)")
         expect(source).toContain("handleAugmentsFloor()")
         expect(source).toContain("handleArtifactsFloor()")
         expect(source).toContain("handleEnemiesAugments()")
+        expect(progressionSource).not.toMatch(/from "phaser"/)
     })
 
     it("defines the configured starting player lives", () => {
         const source = readSource(join(sceneDir, "Game.ts"))
+        const progressionSource = readSource(join(root, "src/game/systems/Run/RunProgression.ts"))
 
-        expect(source).toContain("export const starting_player_lives = 10")
-        expect(source).toContain("playerLives = starting_player_lives")
-        expect(source).toContain("this.playerLives = starting_player_lives")
+        expect(source).toContain("export const starting_player_lives = STARTING_PLAYER_LIVES")
+        expect(progressionSource).toContain("lives = STARTING_PLAYER_LIVES")
+        expect(progressionSource).toContain("this.lives = STARTING_PLAYER_LIVES")
     })
 
     it("exposes board size as a derived player team rule instead of floor progression", () => {
@@ -89,13 +96,15 @@ describe("Game Scene contracts", () => {
 
     it("runs a battle timer that accelerates overtime and rewards fast victories", () => {
         const source = readSource(join(sceneDir, "Game.ts"))
+        const flowSource = readSource(join(root, "src/game/systems/Run/RoundFlow.ts"))
         const playerTeamSource = readSource(join(root, "src/game/creature/character/PlayerTeam.ts"))
 
         expect(source).toContain("new BattleTimer(")
-        expect(source).toContain("this.battleTimer.tick(delta)")
-        expect(source).toContain("this.startBattleTimer()")
-        expect(source).toContain("this.stopBattleTimer()")
-        expect(source).toContain("this.resetBattleTimer()")
+        expect(source).toContain("this.roundFlow.tick(delta)")
+        expect(flowSource).toContain("this.host.battleTimer().tick(rawDeltaMs)")
+        expect(flowSource).toContain("this.host.battleTimer().start()")
+        expect(flowSource).toContain("this.fastVictory = timer.isRunning && !timer.isExpired")
+        expect(flowSource).toContain("this.host.battleTimer().reset()")
         expect(source).toContain("this.applyGameSpeed()")
         expect(source).toContain("getBattleTimerSnapshot()")
         expect(playerTeamSource).toContain("calculateFloorVictoryReward(floor, fastVictory)")
@@ -121,7 +130,7 @@ describe("Game Scene contracts", () => {
         expect(source).toContain("this.installTweenClockResync()")
         expect(source).not.toContain("\"ParticleEmitterManager\"")
         // The battle timer keeps its contract: it counts real combat time.
-        expect(source).toContain("this.battleTimer.tick(delta)")
+        expect(source).toContain("this.roundFlow.tick(delta)")
 
         expect(groupSource).toContain("override preUpdate(time: number, delta: number)")
         expect(groupSource).toContain("super.preUpdate(combatNow(this.scene, time), combatDelta(this.scene, delta))")
@@ -175,31 +184,33 @@ describe("Game Scene contracts", () => {
         const source = readSource(join(sceneDir, "Game.ts"))
 
         expect(source).toContain("saveProgress()")
-        expect(source).toContain("if (this.isHydratingSavedRun) return")
-        expect(source).toContain("writeRunStorage(\"progress\"")
+        expect(source).toContain('this.runPersistence.request("progress", () => JSON.stringify(this.getProgress()))')
         expect(source).toContain("loadProgress()")
-        expect(source).toContain("localStorage.getItem(\"progress\"")
+        expect(source).toContain('this.runPersistence.read("progress")')
+        expect(source).toContain("sanitizeProgress(saved.value, registryCatalog)")
         expect(source).toContain("claimedItemChoiceFloors")
         expect(source).toContain("saveRecord()")
-        expect(source).toContain("localStorage.setItem(\"gamerecords\"")
+        expect(source).toContain("this.runPersistence.appendRecord(this.currentRecord)")
     })
 
     it("hydrates saved characters before allowing persistence side effects", () => {
         const source = readSource(join(sceneDir, "Game.ts"))
 
-        expect(source).toContain("isHydratingSavedRun = false")
-        expect(source).toContain("this.isHydratingSavedRun = true")
+        expect(source).toContain("this.runPersistence.hydrate(() => {")
+        expect(source).toContain("get isHydratingSavedRun(): boolean")
         expect(source).toContain("hydrateOrDiscard(character, dto)")
         expect(source).toContain("this.playerTeam.add(character)")
-        expect(source).toContain("this.isHydratingSavedRun = false")
+        expect(source).toContain("this.loadRun()")
     })
 
     it("marks floor item choices as claimed after the chosen item is accepted", () => {
         const source = readSource(join(sceneDir, "Game.ts"))
+        const progressionSource = readSource(join(root, "src/game/systems/Run/RunProgression.ts"))
 
-        expect(source).toContain("if (this.claimedItemChoiceFloors.has(this.floor)) return")
-        expect(source).toContain("this.pendingItemChoiceFloor = this.floor")
-        expect(source).toContain("claimPendingItemChoiceReward()")
-        expect(source).toContain("this.claimedItemChoiceFloors.add(this.pendingItemChoiceFloor)")
+        expect(source).toContain("this.runProgression.itemChoiceDue(this.playerTeam.augments)")
+        expect(source).toContain("this.runProgression.offerItemChoice(items.map((item) => item.key))")
+        expect(source).toContain("claimItemChoice(key: string): boolean")
+        expect(progressionSource).toContain("this.claimedItemChoiceFloors.add(pending.floor)")
+        expect(source).not.toContain("claimPendingItemChoiceReward")
     })
 })

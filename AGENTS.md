@@ -41,7 +41,8 @@ Antes de implementar, leia nesta ordem:
 ## 4. Arquitetura atual
 
 - `src/game/main.ts`: configuração Phaser, escala, render, physics, FPS e cenas.
-- `src/game/scenes/Game.ts`: cena principal, estado global da run, floors, times, grid, economia, progressão, persistência e ponte com UI.
+- `src/game/scenes/Game.ts`: cena principal, integração Phaser/EventBus da run, times, grid e ponte com UI; delega ciclo de rodada, progressão e persistência local aos controladores de `src/game/systems/Run/`.
+- `src/game/systems/Run/`: controladores sem Phaser da run (`RoundFlow`, `RunProgression`, `RunPersistence`, `RunSaveSchema`). Toda escrita das chaves da run passa por `RunPersistence`; transições que mudam várias chaves rodam em `batch` (ver `aicontext/game-run-flow.md`).
 - `src/game/creature/`: hierarquia de entidades combatentes.
 - `src/game/creature/Creature.ts`: classe base para unidades com stats, combate, movimento, itens, status effects, auras e UI interna.
 - `src/game/creature/character/`: unidades do jogador, bench, store e time do jogador.

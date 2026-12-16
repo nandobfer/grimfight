@@ -178,6 +178,9 @@ function setup(offers: StoreItem[] = [{ character: dtoFor("offer", "offered"), c
 
     const team = new PlayerTeam(game, true)
     game.playerTeam = team
+    // the scene loads the saved bench and store when it loads the run
+    team.bench.load()
+    team.store.load()
 
     /** One scene frame, as Phaser runs it. */
     const frame = () => game.update(0, 1000 / 144)
