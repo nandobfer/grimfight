@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-16T20:21:50.962Z",
+  "checkedAt": "2026-12-16T20:42:01.445Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -81,16 +81,16 @@
         "spritesheet"
       ],
       "samples": [
-        2783.3,
-        908.2,
-        1673.5
+        1014,
+        1159.8,
+        1799.5
       ],
       "notReady": 0,
       "page": {
         "width": 832,
         "height": 3456
       },
-      "medianMs": 1673.5,
+      "medianMs": 1159.8,
       "rgbaBytes": 11501568
     },
     {
@@ -102,16 +102,16 @@
         "json"
       ],
       "samples": [
-        1015.7,
-        3109.5,
-        2796.2
+        1127.9,
+        1502.1,
+        74.6
       ],
       "notReady": 0,
       "page": {
         "width": 752,
         "height": 277
       },
-      "medianMs": 2796.2,
+      "medianMs": 1127.9,
       "rgbaBytes": 833216
     }
   ],
@@ -280,18 +280,26 @@
     ],
     "bolts": {
       "page": "752x277",
-      "shots": 33,
+      "shots": 34,
       "silverBolts": 10,
-      "litSilverBolts": 10,
-      "onImpactFrame": 33,
-      "launchedFromCrossbow": 33,
-      "endedOnBody": "15/33",
+      "litSilverBolts": 9,
+      "onImpactFrame": 34,
+      "launchedFromCrossbow": 34,
+      "endedOnBody": "22/34",
+      "flightFrames": {
+        "seen": 147,
+        "seenOffBody": 0,
+        "hidden": 129
+      },
+      "wallHits": "0/0 lodged where the body stopped",
       "bodyFromOrigin": [
         "{\"x\":0,\"y\":-8}"
       ],
       "launchOffsets": [
+        "attacking1-down: -4,-6",
         "attacking1-left: -21,-17",
         "attacking1-up: -9,-18",
+        "attacking2-down: -4,-6",
         "attacking2-left: -21,-16",
         "attacking2-up: -9,-16"
       ],
@@ -315,6 +323,11 @@
           "expected": {
             "x": 373.8,
             "y": 518.36
+          },
+          "frames": {
+            "seen": 13,
+            "seenOffBody": 0,
+            "hidden": 4
           },
           "end": {
             "shift": {
@@ -350,6 +363,11 @@
             "x": 444.28,
             "y": 518.36
           },
+          "frames": {
+            "seen": 12,
+            "seenOffBody": 0,
+            "hidden": 4
+          },
           "end": {
             "shift": {
               "x": 0,
@@ -384,12 +402,17 @@
             "x": 374.3,
             "y": 519.46
           },
+          "frames": {
+            "seen": 9,
+            "seenOffBody": 0,
+            "hidden": 4
+          },
           "end": {
             "shift": {
               "x": 0,
               "y": 0
             },
-            "traveled": 117
+            "traveled": 108
           },
           "arrow": {
             "x": 374.3,
@@ -417,6 +440,11 @@
           "expected": {
             "x": 444.78,
             "y": 519.46
+          },
+          "frames": {
+            "seen": 8,
+            "seenOffBody": 0,
+            "hidden": 4
           },
           "end": {
             "shift": {
@@ -452,12 +480,17 @@
             "x": 373.8,
             "y": 518.36
           },
+          "frames": {
+            "seen": 6,
+            "seenOffBody": 0,
+            "hidden": 4
+          },
           "end": {
             "shift": {
               "x": 0,
               "y": 0
             },
-            "traveled": 100
+            "traveled": 83
           },
           "arrow": {
             "x": 373.8,
@@ -489,6 +522,11 @@
             "x": 444.28,
             "y": 518.36
           },
+          "frames": {
+            "seen": 4,
+            "seenOffBody": 0,
+            "hidden": 4
+          },
           "end": {
             "shift": {
               "x": 0,
@@ -515,16 +553,23 @@
     },
     "legacyBolts": {
       "page": "832x3456",
-      "shots": 29,
-      "silverBolts": 9,
-      "litSilverBolts": 8,
-      "onImpactFrame": 29,
-      "launchedFromCrossbow": 29,
-      "endedOnBody": "29/29",
+      "shots": 26,
+      "silverBolts": 8,
+      "litSilverBolts": 7,
+      "onImpactFrame": 26,
+      "launchedFromCrossbow": 26,
+      "endedOnBody": "26/26",
+      "flightFrames": {
+        "seen": 165,
+        "seenOffBody": 0,
+        "hidden": 0
+      },
+      "wallHits": "0/0 lodged where the body stopped",
       "bodyFromOrigin": [
         "{\"x\":0,\"y\":-8}"
       ],
       "launchOffsets": [
+        "attacking1-down: 0,0",
         "attacking1-left: 0,0",
         "attacking1-up: 0,0",
         "attacking2-left: 0,0",
@@ -550,6 +595,11 @@
           "expected": {
             "x": 383,
             "y": 535.96
+          },
+          "frames": {
+            "seen": 17,
+            "seenOffBody": 0,
+            "hidden": 0
           },
           "end": {
             "shift": {
@@ -585,6 +635,11 @@
             "x": 453.47999999999996,
             "y": 535.96
           },
+          "frames": {
+            "seen": 16,
+            "seenOffBody": 0,
+            "hidden": 0
+          },
           "end": {
             "shift": {
               "x": 0,
@@ -618,6 +673,11 @@
           "expected": {
             "x": 383,
             "y": 535.96
+          },
+          "frames": {
+            "seen": 14,
+            "seenOffBody": 0,
+            "hidden": 0
           },
           "end": {
             "shift": {
@@ -653,6 +713,11 @@
             "x": 453.47999999999996,
             "y": 535.96
           },
+          "frames": {
+            "seen": 12,
+            "seenOffBody": 0,
+            "hidden": 0
+          },
           "end": {
             "shift": {
               "x": 0,
@@ -687,12 +752,17 @@
             "x": 383,
             "y": 535.96
           },
+          "frames": {
+            "seen": 9,
+            "seenOffBody": 0,
+            "hidden": 0
+          },
           "end": {
             "shift": {
               "x": 0,
               "y": 0
             },
-            "traveled": 83
+            "traveled": 75
           },
           "arrow": {
             "x": 383,
@@ -723,6 +793,11 @@
           "expected": {
             "x": 453.47999999999996,
             "y": 535.96
+          },
+          "frames": {
+            "seen": 8,
+            "seenOffBody": 0,
+            "hidden": 0
           },
           "end": {
             "shift": {
@@ -778,60 +853,70 @@
             "y": 518.36
           }
         }
-      ]
+      ],
+      "frames": {
+        "seen": 0,
+        "seenOffBody": 0,
+        "hidden": 0
+      }
     },
     "combat": {
-      "steps": 968,
-      "gameSeconds": 16.1,
+      "steps": 1062,
+      "gameSeconds": 17.7,
       "state": "idle",
       "played": {
-        "vania-attacking1-up": 458,
-        "dranho-casting-up": 625,
-        "iago-attacking2-up": 120,
-        "fandral-attacking2-up": 673,
-        "zombie-attacking1-down": 1281,
-        "zombie-walking-down": 265,
+        "vania-attacking1-up": 393,
+        "dranho-casting-up": 604,
+        "iago-attacking2-up": 274,
+        "fandral-attacking1-up": 644,
+        "zombie-attacking2-down": 778,
+        "zombie-walking-down": 186,
         "skeleton-walking-down": 61,
-        "skeleton-attacking1-down": 159,
-        "slime-walking-down": 150,
-        "skeleton-attacking2-down": 137,
-        "vania-attacking2-up": 445,
-        "fandral-attacking1-up": 159,
-        "iago-attacking1-up": 100,
-        "zombie-attacking2-down": 399,
-        "slime-attacking2-down": 180,
-        "vania-idle-up": 2,
-        "slime-attacking1-down": 215,
-        "iago-idle-up": 1,
-        "iago-walking-left": 119,
-        "iago-attacking2-left": 460,
-        "slime-idle-down": 270,
-        "zombie-idle-down": 3,
-        "zombie-attacking1-right": 213,
-        "slime-idle-right": 6,
-        "slime-attacking1-right": 345,
-        "iago-attacking1-left": 74,
-        "slime-walking-left": 112,
-        "slime-attacking1-left": 120,
-        "slime-attacking2-right": 306,
-        "slime-attacking2-left": 266,
-        "iago-idle-left": 2,
-        "vania-attacking1-left": 194,
-        "iago-walking-down": 30,
-        "iago-attacking1-down": 60,
-        "vania-attacking2-left": 180,
+        "skeleton-attacking2-down": 178,
+        "slime-walking-down": 126,
+        "vania-attacking2-up": 309,
+        "fandral-attacking2-up": 205,
+        "zombie-attacking1-down": 1031,
+        "skeleton-attacking1-down": 120,
+        "slime-attacking1-down": 906,
+        "slime-attacking2-down": 308,
+        "vania-idle-up": 4,
+        "iago-attacking1-up": 96,
+        "iago-idle-up": 2,
+        "iago-walking-left": 146,
+        "slime-idle-down": 420,
+        "iago-idle-left": 3,
+        "vania-attacking2-left": 263,
+        "vania-attacking1-left": 225,
+        "iago-walking-down": 13,
+        "iago-attacking1-down": 238,
+        "slime-walking-left": 228,
+        "slime-attacking1-left": 56,
+        "iago-attacking2-down": 179,
         "slime-idle-left": 1,
-        "zombie-walking-left": 21,
-        "slime-walking-right": 73,
-        "vania-idle-left": 2,
-        "iago-idle-down": 1,
-        "zombie-walking-up": 8,
-        "zombie-attacking1-up": 177,
-        "slime-attacking1-up": 180,
-        "slime-walking-up": 96,
-        "zombie-idle-up": 1,
-        "zombie-attacking2-right": 120,
-        "slime-attacking2-up": 56
+        "zombie-idle-down": 3,
+        "zombie-attacking1-up": 242,
+        "slime-idle-up": 2,
+        "slime-attacking2-up": 181,
+        "slime-walking-up": 80,
+        "slime-attacking1-up": 275,
+        "zombie-walking-left": 24,
+        "zombie-attacking2-up": 40,
+        "zombie-walking-up": 5,
+        "zombie-attacking1-left": 215,
+        "vania-idle-left": 1,
+        "iago-idle-down": 4,
+        "vania-attacking1-down": 45,
+        "slime-attacking2-right": 82,
+        "vania-attacking2-down": 29,
+        "iago-attacking1-left": 25,
+        "vania-idle-down": 1,
+        "zombie-idle-left": 1,
+        "zombie-walking-right": 51,
+        "iago-attacking2-left": 77,
+        "zombie-attacking2-right": 76,
+        "iago-walking-up": 4,
+        "slime-attacking2-left": 90
       },
       "bodies": {
         "vania": [
@@ -851,22 +936,23 @@
         ],
         "skeleton": [
           "64x64@0,0",
-          "64.00063164636947x64.00063164636947@0,0.00007895501693866436",
-          "64.00568421887529x64.00568421887529@0,0.0007104642588728893",
-          "64.01578617257383x64.01578617257383@0,0.001972784966667973",
-          "64.03550428317536x64.03550428317536@0,0.00443557474220313"
+          "64.71915223452004x64.71915223452004@0,0.08889513656347958",
+          "64.82687170571812x64.82687170571812@0,0.10204061173541845",
+          "64.91814950934035x64.91814950934035@0,0.11314549367532578",
+          "65.06343439068408x65.06343439068408@0,0.13075662551700162",
+          "65.13978675045078x65.13978675045078@0,0.13998040918583854"
         ],
         "slime": [
           "64x64@0,0",
-          "40x40@0,0",
-          "28x28@0,0",
-          "14x14@0,0"
+          "32x32@0,0",
+          "24x24@0,0",
+          "12x12@0,0"
         ]
       },
       "depthChecks": {
         "vania": {
-          "samples": 42,
-          "gridRow": 42,
+          "samples": 41,
+          "gridRow": 41,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
@@ -877,20 +963,20 @@
           "mismatches": []
         },
         "iago": {
-          "samples": 32,
-          "gridRow": 32,
+          "samples": 35,
+          "gridRow": 35,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "fandral": {
-          "samples": 27,
-          "gridRow": 27,
+          "samples": 28,
+          "gridRow": 28,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zombie": {
-          "samples": 82,
-          "gridRow": 82,
+          "samples": 87,
+          "gridRow": 87,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
@@ -901,17 +987,10 @@
           "mismatches": []
         },
         "slime": {
-          "samples": 80,
-          "gridRow": 79,
+          "samples": 93,
+          "gridRow": 93,
           "notUpdatedByGame": 0,
-          "mismatches": [
-            {
-              "step": 840,
-              "row": 4,
-              "depth": 0,
-              "y": 568
-            }
-          ]
+          "mismatches": []
         }
       }
     }

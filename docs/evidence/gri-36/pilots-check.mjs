@@ -666,10 +666,26 @@ async function watchBolts(featured) {
                         }
                     }
                     arrow.once("destroy", settle)
+                    // Every frame of the flight: seen (alpha > 0) only while drawn on its body.
+                    entry.frames = { seen: 0, seenOffBody: 0, hidden: 0 }
+                    const update = arrow.preUpdate
+                    arrow.preUpdate = function (...args) {
+                        const result = update.apply(this, args)
+                        const shift = this.visualShift ?? { x: 0, y: 0 }
+                        const onBody = shift.x === 0 && shift.y === 0
+                        if (this.alpha > 0) entry.frames[onBody ? "seen" : "seenOffBody"] += 1
+                        else entry.frames.hidden += 1
+                        return result
+                    }
                     const wall = arrow.onHitWall
                     arrow.onHitWall = function (...args) {
+                        // Called inside the physics step: the body is already separated from the wall.
+                        const stopped = { x: this.body.position.x, y: this.body.position.y }
                         const result = wall.apply(this, args)
                         settle()
+                        const body = this.body
+                        const drawnBody = { x: this.x + this.scaleX * (body.offset.x - this.displayOriginX), y: this.y + this.scaleY * (body.offset.y - this.displayOriginY) }
+                        entry.wall = { gap: Math.round(Math.hypot(drawnBody.x - stopped.x, drawnBody.y - stopped.y) * 1000) / 1000, alpha: this.alpha }
                         return result
                     }
                 }
@@ -752,6 +768,10 @@ async function readBolts(page, visual) {
         const onBody = shot.end.shift.x === 0 && shot.end.shift.y === 0
         if (!onBody && shot.end.traveled >= PROJECTILE_VISUAL_CONVERGENCE_DISTANCE) problems.push(`${label}: arrow ended ${shot.end.traveled}px away still drawn off its body ${JSON.stringify(shot.end.shift)}`)
     }
+    for (const shot of shots) {
+        if (shot.frames?.seenOffBody) problems.push(`${label}: arrow seen off its body on ${shot.frames.seenOffBody} frames`)
+        if (shot.wall && shot.wall.gap > 0.01) problems.push(`${label}: arrow lodged ${shot.wall.gap}px away from where its body stopped`)
+    }
     if (shots.length >= 3 && silver.length === 0) problems.push(`${label}: no Silver Bolt in ${shots.length} shots`)
     return {
         page: result.page,
@@ -763,6 +783,8 @@ async function readBolts(page, visual) {
         // The hit body must sit at the same place relative to her origin in every shot and with both
         // visuals: only the drawing leaves the crossbow.
         endedOnBody: `${shots.filter((shot) => shot.end && shot.end.shift.x === 0 && shot.end.shift.y === 0).length}/${shots.filter((shot) => shot.end).length}`,
+        flightFrames: shots.reduce((sum, shot) => ({ seen: sum.seen + (shot.frames?.seen ?? 0), seenOffBody: sum.seenOffBody + (shot.frames?.seenOffBody ?? 0), hidden: sum.hidden + (shot.frames?.hidden ?? 0) }), { seen: 0, seenOffBody: 0, hidden: 0 }),
+        wallHits: `${shots.filter((shot) => shot.wall && shot.wall.gap <= 0.01).length}/${shots.filter((shot) => shot.wall).length} lodged where the body stopped`,
         bodyFromOrigin: [...new Set(shots.map((shot) => JSON.stringify(shot.arrows[0]?.bodyFromOrigin)))],
         launchOffsets: [...new Set(shots.map((shot) => `${shot.animation.split("-").slice(1).join("-")}: ${Math.round(shot.arrows[0]?.x - shot.at.x)},${Math.round(shot.arrows[0]?.y - shot.at.y)}`))].sort(),
         atlas: result.atlas,
