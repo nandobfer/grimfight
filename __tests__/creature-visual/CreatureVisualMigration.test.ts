@@ -22,6 +22,7 @@ import { RoundFlow, type RoundFlowHost, type RoundState } from "../../src/game/s
 import { BattleTimer, defaultBattleTimerOptions } from "../../src/game/systems/BattleTimer"
 import { GAME_RECORDS_KEY, RUN_STORAGE_KEYS } from "../../src/game/tools/RunStorage"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
+import { LEGACY_ATTACK_SHEETS } from "../../src/game/creature/visual/LegacyAttackSheets"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
@@ -210,6 +211,25 @@ describe("character portrait choice", () => {
     it("Mordred's legacy visual also brings back his legacy portrait", () => {
         expect(characterPortraitPath("mordred", new Set(["mordred"]))).toBe("portraits/mordred.webp")
     })
+
+    it.each(LEGACY_ATTACK_SHEETS.map((sheet) => [sheet.creature, sheet] as const))(
+        "%s (legacy attack sheet): rig portrait and atlas while migrated, legacy files kept for the reversal",
+        (name, sheet) => {
+            // Removing the entry from RIG_ATLAS_MIGRATIONS reverts it for good: legacy portrait, no other edit.
+            const migrated = Boolean(rigAtlasMigration(name))
+            expect(characterPortraitPath(name, none)).toBe(migrated ? `portraits/${name}-rig.webp` : `portraits/${name}.webp`)
+            expect(characterPortraitPath(name, new Set([name]))).toBe(`portraits/${name}.webp`)
+            if (migrated) expect(rigAtlasMigration(name)).toEqual({ name, kind: "character", legacy: "lpc" })
+            expect(rigAtlasPaths({ name, kind: "character", legacy: "lpc" })).toEqual({
+                texturePath: `spritesheets/characters/${name}-rig.png`,
+                atlasPath: `spritesheets/characters/${name}-rig.json`,
+                legacyPath: `spritesheets/characters/${name}.png`,
+            })
+            for (const path of [`spritesheets/characters/${name}.png`, sheet.path, `portraits/${name}.webp`]) {
+                expect(existsSync(join(process.cwd(), "public/assets", path)), path).toBe(true)
+            }
+        }
+    )
 
     it("shows the legacy portrait when the legacy visual was chosen in the debug menu", () => {
         const legacy = loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["dranho", "maximus"]) }))

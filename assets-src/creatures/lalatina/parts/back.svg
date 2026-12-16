@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limb art; the red cape covers the back plate, the long blond hair falls over it and the shield shows its wooden back. -->
+  <g id="b-boot-l"><use href="#la-f-boot" /></g>
+  <g id="b-boot-r"><use href="#la-f-boot" transform="translate(7.6 0)" /></g>
+  <g id="b-shin-l"><use href="#la-f-shin" /></g>
+  <g id="b-shin-r"><use href="#la-f-shin" transform="translate(7.6 0)" /></g>
+  <g id="b-thigh-l"><use href="#la-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#la-f-thigh" transform="translate(7.6 0)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M24 40.6 L40 40.6 L42 47 L36.4 47.8 L32 46.4 L27.6 47.8 L22 47 Z" fill="url(#la-armor-back)" />
+    <rect x="23.6" y="39" width="16.8" height="2.6" rx="0.8" fill="#7a3e10" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M24.4 29.6 Q32 27.4 39.6 29.6 L40.6 40.2 L23.4 40.2 Z" fill="url(#la-armor-back)" />
+  </g>
+  <g id="b-cape">
+    <path d="M24 29.4 Q32 27 40 29.4 L43 49.4 Q37.6 51.4 32 50.4 Q26.4 51.4 21 49.4 Z" fill="url(#la-cape)" />
+    <path d="M27.6 31 Q26.4 40 25 49.6 M36.4 31 Q37.6 40 39 49.6" fill="none" stroke="#5a0a10" stroke-width="0.6" opacity="0.7" />
+    <path d="M25.4 30 Q32 28.2 38.6 30" fill="none" stroke="#ff7a70" stroke-width="0.5" opacity="0.7" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#la-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#la-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#la-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#la-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#la-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#la-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-sword"><use href="#la-sword" transform="translate(19.5 41.5)" /></g>
+  <g id="b-shield"><use href="#la-shield-back" transform="translate(45.4 39.6) scale(0.92)" /></g>
+
+  <g id="b-hair">
+    <ellipse cx="32" cy="20.6" rx="6.8" ry="7.4" fill="url(#la-hair)" />
+    <path d="M27.6 15 Q32 13.4 36.4 15 M28.4 18 Q32 16.6 35.6 18" fill="none" stroke="#fffbe0" stroke-width="0.5" opacity="0.8" />
+    <path d="M25.6 23 Q32 26 38.4 23 Q39.4 30 37.6 36 Q32 38.2 26.4 36 Q24.6 30 25.6 23 Z" fill="url(#la-hair)" stroke="#a87818" stroke-width="0.4" />
+    <path d="M29.4 26 L28.8 35.4 M32 26.4 L32 36.6 M34.6 26 L35.2 35.4" stroke="#c8961e" stroke-width="0.4" />
+  </g>
+</svg>
