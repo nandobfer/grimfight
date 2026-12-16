@@ -18,7 +18,8 @@
 //    (localStorage run keys) and the hydrated run (floor, gold, lives, team) must not change, the
 //    portrait follows the sprite, and the other migrated creatures keep their atlas.
 import { chromium } from "playwright"
-import { mkdirSync, writeFileSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import os from "node:os"
@@ -32,6 +33,20 @@ const COPIES = Number(process.env.GF_COPIES ?? 6)
 const MIN_COST_FRAMES = Number(process.env.GF_MIN_COST_FRAMES ?? 60)
 /** Arcade body of every creature at base scale: the full 64x64 frame, no offset. */
 const EXPECTED_BODY = "64x64@0,0"
+/** Committed assets of the checkout the dev server serves (run-in-docker.sh mounts it at /work). */
+const ASSETS = process.env.GF_ASSETS ?? "/work/public/assets"
+const ATLAS_FILES = { texture: "spritesheets/characters/chichi-rig.png", json: "spritesheets/characters/chichi-rig.json", legacy: "spritesheets/characters/chichi.png", rigPortrait: "portraits/chichi-rig.webp", legacyPortrait: "portraits/chichi.webp" }
+const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex")
+/** The files this evidence measured, by hash: a later export with other bytes makes it stale. */
+const ASSET_HASHES = Object.fromEntries(Object.entries(ATLAS_FILES).map(([key, file]) => [key, existsSync(join(ASSETS, file)) ? sha256(readFileSync(join(ASSETS, file))) : null]))
+const ATLAS_PAGE = (() => {
+    try {
+        const { w, h } = JSON.parse(readFileSync(join(ASSETS, ATLAS_FILES.json), "utf8")).meta.size
+        return `${w}x${h}`
+    } catch {
+        return null
+    }
+})()
 /** Headless simulation step of the in-page checks (ms), for the timing tolerance checked here. */
 const STEP_MS_NODE = 1000 / 60
 mkdirSync(OUT, { recursive: true })
@@ -72,6 +87,7 @@ const problems = []
 const evidence = {
     url: URL,
     checkedAt: new Date().toISOString(),
+    assets: { files: ATLAS_FILES, sha256: ASSET_HASHES, atlasPage: ATLAS_PAGE },
     environment: { platform: `${os.type()} ${os.release()}`, cpus: os.cpus().length, cpu: os.cpus()[0]?.model, browser: `chromium ${browser.version()}`, viewport: "1600x1000", renderer: "WebGL (SwiftShader, headless)" },
 }
 
@@ -229,12 +245,14 @@ async function loadChecks() {
                     const probeKey = (key) => `${probe}:${key}`
                     const busted = (value) => (typeof value === "string" && value.includes("spritesheets/") ? `${value}${value.includes("?") ? "&" : "?"}${bust}` : value)
                     const calls = []
+                    const urls = []
                     const load = new Proxy(scene.load, {
                         get(target, property) {
                             const value = Reflect.get(target, property)
                             if (typeof value !== "function") return value
                             return (key, ...rest) => {
                                 calls.push(String(property))
+                                for (const argument of rest) if (typeof argument === "string" && argument.includes("spritesheets/")) urls.push(argument)
                                 return value.call(target, probeKey(key), ...rest.map(busted))
                             }
                         },
@@ -247,7 +265,7 @@ async function loadChecks() {
                         const animationData = kind === "atlas" ? scene.cache.json.get(probeKey(`${visual.textureKey}-atlas-data`)) : null
                         const ready = Boolean(source) && (kind !== "atlas" || Boolean(animationData?.animations && Object.keys(animationData.animations).length))
                         game.scene.stop(probe)
-                        resolve({ ms: elapsed, page: source ? { width: source.width, height: source.height } : null, ready, calls })
+                        resolve({ ms: elapsed, page: source ? { width: source.width, height: source.height } : null, ready, calls, urls })
                     })
                     visual.preload({ load })
                     const started = performance.now()
@@ -264,7 +282,14 @@ async function loadChecks() {
                         if (last.ready) samples.push(last.ms)
                         else notReady += 1
                     }
-                    rows.push({ creature: pilot.name, visual: kind, layout: kind === "legacy" ? pilot.legacy.layout : "atlas", loaderCalls: last.calls, samples, notReady, page: last.page })
+                    // The bytes the dev server served for those files, hashed like the committed ones.
+                    const files = {}
+                    for (const url of new Set(last.urls)) {
+                        const bytes = await (await fetch(`/assets/${url}`, { cache: "no-store" })).arrayBuffer()
+                        const digest = await crypto.subtle.digest("SHA-256", bytes)
+                        files[url.split("?")[0]] = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("")
+                    }
+                    rows.push({ creature: pilot.name, visual: kind, layout: kind === "legacy" ? pilot.legacy.layout : "atlas", loaderCalls: last.calls, samples, notReady, page: last.page, files })
                 }
             }
             return rows
@@ -274,6 +299,9 @@ async function loadChecks() {
     await page.close()
     for (const row of result) {
         if (row.notReady > 0 || row.samples.length !== LOAD_RUNS) problems.push(`load ${row.creature} ${row.visual}: ${row.notReady} of ${LOAD_RUNS} loads ended without the data to animate`)
+        const expected = row.visual === "atlas" ? { [ATLAS_FILES.texture]: ASSET_HASHES.texture, [ATLAS_FILES.json]: ASSET_HASHES.json } : { [ATLAS_FILES.legacy]: ASSET_HASHES.legacy }
+        if (JSON.stringify(row.files) !== JSON.stringify(expected)) problems.push(`load ${row.creature} ${row.visual}: measured files ${JSON.stringify(row.files)}, committed ${JSON.stringify(expected)}`)
+        if (row.visual === "atlas" && row.page && `${row.page.width}x${row.page.height}` !== ATLAS_PAGE) problems.push(`load ${row.creature} atlas: page ${row.page.width}x${row.page.height}, committed atlas ${ATLAS_PAGE}`)
         if (row.visual === "atlas" && !(row.loaderCalls.includes("atlas") && row.loaderCalls.includes("json"))) problems.push(`load ${row.creature} atlas: the game definition did not load the atlas and its animation data (${row.loaderCalls})`)
     }
     return result.map((row) => ({
@@ -784,8 +812,33 @@ async function switchVisuals(page, legacyNames) {
         if ((await toggle.isChecked()) !== legacyNames.includes(pilot.name)) await toggle.click()
     }
     await Promise.all([page.waitForEvent("load", { timeout: 120000 }), page.getByRole("button", { name: "aplicar e recarregar" }).click()])
+    const avatar = await historyAvatar(page, legacyNames.includes("chichi") ? "legacy" : "atlas")
     await page.getByRole("button", { name: "Continuar" }).click({ timeout: 180000 })
     await waitGame(page)
+    return avatar
+}
+
+/**
+ * Chichi's avatar as the run history renders it (`RecordItem`: `CharacterAvatar` in a level badge),
+ * opened from the main menu of the reloaded page: the image file it loaded, whether it decoded, and
+ * a capture of the circular avatar.
+ */
+async function historyAvatar(page, label) {
+    await page.getByRole("button", { name: "Histórico" }).click({ timeout: 180000 })
+    await page.getByRole("tab", { name: /^Runs/ }).click()
+    const avatar = page.locator("#history-runs-panel article").first().locator("div", { has: page.locator('[title="chichi"]') }).last()
+    const image = avatar.locator("img").first()
+    await image.waitFor({ timeout: 60000 })
+    await page.waitForFunction((element) => element.complete && element.naturalWidth > 0, await image.elementHandle(), { timeout: 60000 }).catch(() => undefined)
+    const shown = await image.evaluate((element) => ({ src: new URL(element.currentSrc || element.src).pathname, complete: element.complete, naturalWidth: element.naturalWidth, naturalHeight: element.naturalHeight, rendered: `${Math.round(element.getBoundingClientRect().width)}x${Math.round(element.getBoundingClientRect().height)}` }))
+    const bytes = await page.evaluate(async (src) => {
+        const digest = await crypto.subtle.digest("SHA-256", await (await fetch(src, { cache: "no-store" })).arrayBuffer())
+        return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("")
+    }, shown.src)
+    await avatar.screenshot({ path: join(OUT, `history-avatar-${label}.png`) })
+    await page.keyboard.press("Escape")
+    await page.getByRole("dialog").waitFor({ state: "hidden", timeout: 30000 }).catch(() => undefined)
+    return { ...shown, sha256: bytes }
 }
 
 const readRun = async () => {
@@ -806,7 +859,7 @@ const readRun = async () => {
             items: progress.availableItems,
         },
         portrait: characterPortraitPath("chichi"),
-        textures: Object.fromEntries(["dranho", "iago", "zombie", "skeleton", "chichi"].map((name) => {
+        textures: Object.fromEntries(["dranho", "iago", "zombie", "skeleton", "maximus", "mordred", "chichi"].map((name) => {
             const source = game.textures.get(name)?.source?.[0]
             return [name, source ? `${source.width}x${source.height}` : null]
         })),
@@ -905,8 +958,15 @@ async function costAndReversalChecks() {
         scene.playerTeam.saveCurrentCharacters()
         scene.saveProgress()
     })
+    // A finished run in the history with this composition: its avatars are rendered after each reload.
+    await page.evaluate(() => {
+        const comp = JSON.parse(localStorage.getItem("characters") ?? "[]")
+        const records = JSON.parse(localStorage.getItem("gamerecords") ?? "[]")
+        records.unshift({ finishedAt: Date.now(), floor: 1, comp, augments: [], traits: [], runId: "gri65-history-avatar" })
+        localStorage.setItem("gamerecords", JSON.stringify(records))
+    })
     const beforeSwitch = await page.evaluate(readRun)
-    await switchVisuals(page, PILOTS.map((pilot) => pilot.name))
+    const legacyAvatar = await switchVisuals(page, PILOTS.map((pilot) => pilot.name))
     const asLegacy = await page.evaluate(readRun)
     await page.locator("canvas").first().screenshot({ path: join(OUT, "reversal-legacy.png"), timeout: 120000 })
     for (const pilot of PILOTS) cost[pilot.name].legacy = await measureCost(page, pilot, "legacy")
@@ -918,7 +978,7 @@ async function costAndReversalChecks() {
         scene.saveProgress()
     })
     const beforeBack = await page.evaluate(readRun)
-    await switchVisuals(page, [])
+    const atlasAvatar = await switchVisuals(page, [])
     const backToAtlas = await page.evaluate(readRun)
     await page.locator("canvas").first().screenshot({ path: join(OUT, "reversal-atlas.png"), timeout: 120000 })
 
@@ -930,13 +990,21 @@ async function costAndReversalChecks() {
     sameRun(beforeBack, backToAtlas, "back to atlas")
     // Only Chichi goes back to her LPC sheet (and portrait); the other migrated creatures keep their atlas.
     if (!/^832x/.test(asLegacy.textures.chichi ?? "")) problems.push(`reversal: legacy Chichi sheet not loaded ${JSON.stringify(asLegacy.textures)}`)
-    for (const name of ["dranho", "iago", "zombie", "skeleton"]) if (asLegacy.textures[name] !== start.textures[name]) problems.push(`reversal: ${name} changed visual with Chichi (${asLegacy.textures[name]} vs ${start.textures[name]})`)
+    for (const name of ["dranho", "iago", "zombie", "skeleton", "maximus", "mordred"]) if (asLegacy.textures[name] !== start.textures[name]) problems.push(`reversal: ${name} changed visual with Chichi (${asLegacy.textures[name]} vs ${start.textures[name]})`)
     if (start.portrait !== "portraits/chichi-rig.webp" || asLegacy.portrait !== "portraits/chichi.webp" || backToAtlas.portrait !== "portraits/chichi-rig.webp") problems.push(`reversal: portrait ${start.portrait} -> ${asLegacy.portrait} -> ${backToAtlas.portrait}`)
+    if (backToAtlas.textures.chichi !== ATLAS_PAGE || start.textures.chichi !== ATLAS_PAGE) problems.push(`reversal: Chichi atlas ${start.textures.chichi} -> ${backToAtlas.textures.chichi}, committed atlas ${ATLAS_PAGE}`)
+    const avatarProblems = (avatar, file, hash, label) => {
+        if (avatar.src !== `/assets/${file}`) problems.push(`history avatar ${label}: shows ${avatar.src}, expected /assets/${file}`)
+        if (!avatar.complete || !(avatar.naturalWidth > 0)) problems.push(`history avatar ${label}: image did not load (${JSON.stringify(avatar)})`)
+        if (avatar.sha256 !== hash) problems.push(`history avatar ${label}: served bytes differ from the committed ${file}`)
+    }
+    avatarProblems(legacyAvatar, ATLAS_FILES.legacyPortrait, ASSET_HASHES.legacyPortrait, "legacy")
+    avatarProblems(atlasAvatar, ATLAS_FILES.rigPortrait, ASSET_HASHES.rigPortrait, "atlas")
     if (JSON.stringify(backToAtlas.textures) !== JSON.stringify(start.textures)) problems.push(`reversal: atlas textures not restored ${JSON.stringify(backToAtlas.textures)}`)
     if (backToAtlas.legacyChoice !== null) problems.push("reversal: the legacy choice was not cleared")
     await page.close()
     const summary = (run) => ({ hydrated: run.hydrated, textures: run.textures, portrait: run.portrait, legacyChoice: run.legacyChoice })
-    return { cost, reversal: { start: summary(start), beforeSwitch: summary(beforeSwitch), asLegacy: summary(asLegacy), beforeBack: summary(beforeBack), backToAtlas: summary(backToAtlas) } }
+    return { cost, reversal: { start: summary(start), beforeSwitch: summary(beforeSwitch), asLegacy: summary(asLegacy), beforeBack: summary(beforeBack), backToAtlas: summary(backToAtlas), historyAvatar: { legacy: legacyAvatar, atlas: atlasAvatar } } }
 }
 
 try {

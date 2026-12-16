@@ -2,11 +2,15 @@
   "method": "Median browser load time over N runs through the game's own visual definition (migratedCreatureVisual, legacy or atlas) in a probe scene of the running game, with cache-busting URLs; a sample counts only once the creature can animate. Measured by each migration's Playwright evidence (headless Chromium, software WebGL); absolute values depend on the host load at measurement time.",
   "creatures": {
     "chichi": {
-      "legacyMedianMs": 1083.8,
-      "atlasMedianMs": 819.6,
+      "legacyMedianMs": 1198.8,
+      "atlasMedianMs": 1000.4,
       "runs": 7,
       "evidence": "docs/evidence/gri-65/chichi-check.json#load",
-      "measuredAt": "2026-12-16T20:11:51.857Z"
+      "measuredAt": "2026-12-16T22:09:32.644Z",
+      "atlasSha256": {
+        "png": "0753b6c9684b96b78e2a340fbac2198273e51e932ac4ae7d8133ccd806131b52",
+        "json": "a59a789dfce1ca5a894f695e32850d53fb2b632ca9e748e57e8bb26a1f8407e4"
+      }
     }
   }
 }

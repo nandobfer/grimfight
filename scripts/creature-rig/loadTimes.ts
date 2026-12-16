@@ -15,6 +15,8 @@ export interface MeasuredLoadTime {
     /** Evidence file (relative to the repository root) and the section holding the samples. */
     evidence: string
     measuredAt: string
+    /** SHA-256 of the atlas files measured (PNG and JSON): a later export with other bytes makes the row stale. */
+    atlasSha256: { png: string; json: string }
 }
 
 export interface LoadTimeTable {
@@ -32,7 +34,9 @@ function isMeasuredLoadTime(value: unknown): value is MeasuredLoadTime {
         Number.isFinite(row.atlasMedianMs) &&
         typeof row.runs === "number" &&
         typeof row.evidence === "string" &&
-        typeof row.measuredAt === "string"
+        typeof row.measuredAt === "string" &&
+        typeof (row.atlasSha256 as Record<string, unknown> | undefined)?.png === "string" &&
+        typeof (row.atlasSha256 as Record<string, unknown> | undefined)?.json === "string"
     )
 }
 

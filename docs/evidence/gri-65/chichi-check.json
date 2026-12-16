@@ -118,20 +118,23 @@
         "spritesheet"
       ],
       "samples": [
-        909.6,
-        1107.6,
-        936,
-        1461.1,
-        712.4,
-        1083.8,
-        1122.8
+        605.5,
+        978.9,
+        1198.8,
+        724.8,
+        2005.3,
+        2117.6,
+        2383.1
       ],
       "notReady": 0,
       "page": {
         "width": 832,
         "height": 3456
       },
-      "medianMs": 1083.8,
+      "files": {
+        "spritesheets/characters/chichi.png": "84370069f30b40701f77df943284f36f82c9831e566516fcd14eebd704402ed6"
+      },
+      "medianMs": 1198.8,
       "rgbaBytes": 11501568
     },
     {
@@ -143,21 +146,25 @@
         "json"
       ],
       "samples": [
-        1002.2,
-        581,
-        378.2,
-        811.6,
-        1093.7,
-        819.6,
-        1016.3
+        1194.5,
+        414.7,
+        892.8,
+        1000.4,
+        1608.2,
+        783.2,
+        1618.7
       ],
       "notReady": 0,
       "page": {
-        "width": 370,
-        "height": 465
+        "width": 547,
+        "height": 312
       },
-      "medianMs": 819.6,
-      "rgbaBytes": 688200
+      "files": {
+        "spritesheets/characters/chichi-rig.png": "0753b6c9684b96b78e2a340fbac2198273e51e932ac4ae7d8133ccd806131b52",
+        "spritesheets/characters/chichi-rig.json": "a59a789dfce1ca5a894f695e32850d53fb2b632ca9e748e57e8bb26a1f8407e4"
+      },
+      "medianMs": 1000.4,
+      "rgbaBytes": 682656
     }
   ],
   "battle": {
@@ -653,27 +660,27 @@
     "chichi": {
       "atlas": {
         "condition": "state === \"fighting\" and the whole roster (chichi, chichi, chichi, chichi, chichi, chichi vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
-        "totalFrames": 85,
-        "referenceFrames": 85,
+        "totalFrames": 132,
+        "referenceFrames": 132,
         "segments": 1,
         "discardedSegments": 0,
-        "measuredFrames": 85,
-        "stepMedianMs": 5.9,
-        "stepP95Ms": 67.1,
-        "frameIntervalMedianMs": 968.8,
-        "frameIntervalP95Ms": 1728.9
+        "measuredFrames": 132,
+        "stepMedianMs": 5.2,
+        "stepP95Ms": 70.4,
+        "frameIntervalMedianMs": 1028,
+        "frameIntervalP95Ms": 2087.2
       },
       "legacy": {
         "condition": "state === \"fighting\" and the whole roster (chichi, chichi, chichi, chichi, chichi, chichi vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
-        "totalFrames": 65,
-        "referenceFrames": 65,
+        "totalFrames": 193,
+        "referenceFrames": 193,
         "segments": 1,
         "discardedSegments": 0,
-        "measuredFrames": 65,
-        "stepMedianMs": 7.2,
-        "stepP95Ms": 155.3,
-        "frameIntervalMedianMs": 1402,
-        "frameIntervalP95Ms": 1988.6
+        "measuredFrames": 193,
+        "stepMedianMs": 3,
+        "stepP95Ms": 61.8,
+        "frameIntervalMedianMs": 694.3,
+        "frameIntervalP95Ms": 1336.8
       }
     }
   },
@@ -695,7 +702,9 @@
         "iago": "842x273",
         "zombie": "830x241",
         "skeleton": "1229x152",
-        "chichi": "370x465"
+        "maximus": "716x253",
+        "mordred": "418x469",
+        "chichi": "547x312"
       },
       "portrait": "portraits/chichi-rig.webp",
       "legacyChoice": null
@@ -717,7 +726,9 @@
         "iago": "842x273",
         "zombie": "830x241",
         "skeleton": "1229x152",
-        "chichi": "370x465"
+        "maximus": "716x253",
+        "mordred": "418x469",
+        "chichi": "547x312"
       },
       "portrait": "portraits/chichi-rig.webp",
       "legacyChoice": null
@@ -739,6 +750,8 @@
         "iago": "842x273",
         "zombie": "830x241",
         "skeleton": "1229x152",
+        "maximus": "716x253",
+        "mordred": "418x469",
         "chichi": "832x3456"
       },
       "portrait": "portraits/chichi.webp",
@@ -761,6 +774,8 @@
         "iago": "842x273",
         "zombie": "830x241",
         "skeleton": "1229x152",
+        "maximus": "716x253",
+        "mordred": "418x469",
         "chichi": "832x3456"
       },
       "portrait": "portraits/chichi.webp",
@@ -783,10 +798,30 @@
         "iago": "842x273",
         "zombie": "830x241",
         "skeleton": "1229x152",
-        "chichi": "370x465"
+        "maximus": "716x253",
+        "mordred": "418x469",
+        "chichi": "547x312"
       },
       "portrait": "portraits/chichi-rig.webp",
       "legacyChoice": null
+    },
+    "historyAvatar": {
+      "legacy": {
+        "src": "/assets/portraits/chichi.webp",
+        "complete": true,
+        "naturalWidth": 34,
+        "naturalHeight": 34,
+        "rendered": "48x48",
+        "sha256": "ac8fc7dec70c156dc22436b41f15a17df00e546d0901739d862406e7f4b36fab"
+      },
+      "atlas": {
+        "src": "/assets/portraits/chichi-rig.webp",
+        "complete": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "rendered": "48x48",
+        "sha256": "a78b076d6d7f4b62bc03fa9e39e09fe35d0c1ca895c6c57ab408416b780edaac"
+      }
     }
   },
   "problems": [],
@@ -809,5 +844,33 @@
       "GF_ONLY=battle"
     ],
     "reason": "plan v2: the attacks became a kung fu punch and a side kick; the preview, attack timing and combat sections were run again on the new atlas. Load, cost and reversal do not depend on the pose shapes and keep their earlier runs."
+  },
+  "assets": {
+    "files": {
+      "texture": "spritesheets/characters/chichi-rig.png",
+      "json": "spritesheets/characters/chichi-rig.json",
+      "legacy": "spritesheets/characters/chichi.png",
+      "rigPortrait": "portraits/chichi-rig.webp",
+      "legacyPortrait": "portraits/chichi.webp"
+    },
+    "sha256": {
+      "texture": "0753b6c9684b96b78e2a340fbac2198273e51e932ac4ae7d8133ccd806131b52",
+      "json": "a59a789dfce1ca5a894f695e32850d53fb2b632ca9e748e57e8bb26a1f8407e4",
+      "legacy": "84370069f30b40701f77df943284f36f82c9831e566516fcd14eebd704402ed6",
+      "rigPortrait": "a78b076d6d7f4b62bc03fa9e39e09fe35d0c1ca895c6c57ab408416b780edaac",
+      "legacyPortrait": "ac8fc7dec70c156dc22436b41f15a17df00e546d0901739d862406e7f4b36fab"
+    },
+    "atlasPage": "547x312"
+  },
+  "finalAssetsRun": {
+    "load": {
+      "checkedAt": "2026-12-16T22:09:32.644Z",
+      "command": "GF_ONLY=load"
+    },
+    "costAndReversal": {
+      "checkedAt": "2026-12-16T22:17:12.830Z",
+      "command": "GF_ONLY=cost GF_COST_SECONDS=150"
+    },
+    "reason": "load, cost and reversal measured again on the final atlas (kung fu strikes, merged with origin/main); every section records the SHA-256 of the files it measured (assets.sha256). A first cost run in that round sampled 90 s while the host load average was above 30 and got 48 legacy frames, under the 60-frame minimum; it was run again with 150 s."
   }
 }

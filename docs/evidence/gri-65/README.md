@@ -145,7 +145,13 @@ Vitest repeats these checks on the Phaser stub:
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames played (atlas) | Unique frames | Load time, median of 7 (legacy -> atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Chichi | 832x3456 = 11,232 KiB | 547x312 = 667 KiB | 0.059 | 229,629 B | 235,876 B (PNG 188,212) | 136 | 108 | 1,084 ms -> 820 ms |
+| Chichi | 832x3456 = 11,232 KiB | 547x312 = 667 KiB | 0.059 | 229,629 B | 235,876 B (PNG 188,212) | 136 | 108 | 1,199 ms -> 1,000 ms |
+
+**Measured files.** Load, cost and reversal were measured on the final atlas (kung fu strikes,
+after the merge with `origin/main`). `chichi-check.json` → `assets.sha256` holds the SHA-256 of the
+committed atlas PNG and JSON, of the legacy sheet and of both portraits. Each load row also records
+the hash of the bytes the dev server served (`files`); the script fails if they differ from the
+committed files or if the loaded page is not the committed atlas size (547x312).
 
 **Reading:**
 
@@ -155,15 +161,18 @@ Vitest repeats these checks on the Phaser stub:
 - **Frames:** the LPC sheet plays 100 frames (no casting row). The atlas plays 136 frames from 108
   unique rectangles.
 - **Load time:** it is measured the same way as in GRI-36 and GRI-38. This run happened while the
-  host was loaded by other jobs (load average about 30). The absolute times are therefore much
-  higher than in GRI-38, and the 7 samples vary from 378 to 1,461 ms. The atlas makes two requests
-  (PNG and JSON), and its median is 264 ms below the single LPC PNG, within that noise. The samples
+  host was loaded by other jobs (load average up to about 38). The absolute times are therefore much
+  higher than in GRI-38, and the 7 samples vary from 415 to 2,383 ms. The atlas makes two requests
+  (PNG and JSON), and its median is 198 ms below the single LPC PNG, within that noise. The samples
   are in `chichi-check.json` → `load`.
 - **In the inventory:** the exporter cannot measure a browser load, so the medians are kept in
-  `docs/evidence/gri-36/load-times.json`, with the runs, the date and the evidence section that
-  holds the samples. Every `pnpm atlas:creatures` copies them into the inventory row as
-  `loadTime` (`scripts/creature-rig/loadTimes.ts`). `RigLoadTimes.test.ts` checks that the medians
-  match the samples of the evidence and that the committed inventory carries exactly that table.
+  `docs/evidence/gri-36/load-times.json`, with the runs, the date, the evidence section that holds
+  the samples and the SHA-256 of the atlas PNG and JSON measured (`atlasSha256`). Every
+  `pnpm atlas:creatures` copies them into the inventory row as `loadTime`
+  (`scripts/creature-rig/loadTimes.ts`). `RigLoadTimes.test.ts` checks that the medians match the
+  samples of the evidence, that the hashes match the committed atlas files and the files the
+  evidence loaded, and that the committed inventory carries exactly that table. A new export of the
+  atlas makes the row stale and the test red until it is measured again.
 
 ### Cost in battle
 
@@ -176,12 +185,13 @@ debug menu:
 
 | Scenario | Measured frames (one contiguous segment) | Step + render CPU median / p95 | Frame interval median / p95 |
 | --- | --- | --- | --- |
-| Chichi x6, atlas | 85 | 5.9 / 67.1 ms | 969 / 1729 ms |
-| Chichi x6, legacy | 65 | 7.2 / 155.3 ms | 1402 / 1989 ms |
+| Chichi x6, atlas | 132 | 5.2 / 70.4 ms | 1028 / 2087 ms |
+| Chichi x6, legacy | 193 | 3.0 / 61.8 ms | 694 / 1337 ms |
 
 The host load average was about 30 (other jobs), so the software renderer drew about 1 frame per
-second. Each scenario is sampled for 90 s (`GF_COST_SECONDS=90`) instead of 20 s, so it reaches the
-60-frame minimum.
+second. Each scenario is sampled for 150 s (`GF_COST_SECONDS=150`) instead of 20 s, so it reaches
+the 60-frame minimum. A first run with 90 s got 48 legacy frames while the load average was above
+30 and was discarded (`chichi-check.json` → `finalAssetsRun`).
 
 **Environment:**
 
@@ -199,15 +209,29 @@ The debug menu switch "visual anterior (pilotos do rig)" now lists `chichi (LPC)
 switches Chichi alone to her legacy sheet and then back, with Chichi, Iago and Dranho on the
 saved team:
 
-| Step | Floor / gold / lives | Team | Textures (dranho, iago, zombie, skeleton, chichi) | Chichi portrait | Run keys |
+| Step | Floor / gold / lives | Team | Textures (dranho, iago, zombie, skeleton, maximus, mordred, chichi) | Chichi portrait | Run keys |
 | --- | --- | --- | --- | --- | --- |
-| Before the switch | 1 / 1 / 10 | chichi, dranho, iago | 1004x230, 842x273, 830x241, 1229x152, 370x465 | `portraits/chichi-rig.webp` | — |
-| Legacy Chichi (after reload) | 1 / 1 / 10 | same ids and levels | 1004x230, 842x273, 830x241, 1229x152, **832x3456** | **`portraits/chichi.webp`** | identical |
-| Back to atlas (after reload) | 1 / 1 / 10 | same | 1004x230, 842x273, 830x241, 1229x152, 370x465 | `portraits/chichi-rig.webp` | identical; legacy key removed |
+| Before the switch | 1 / 1 / 10 | chichi, dranho, iago | 1004x230, 842x273, 830x241, 1229x152, 716x253, 418x469, 547x312 | `portraits/chichi-rig.webp` | — |
+| Legacy Chichi (after reload) | 1 / 1 / 10 | same ids and levels | 1004x230, 842x273, 830x241, 1229x152, 716x253, 418x469, **832x3456** | **`portraits/chichi.webp`** | identical |
+| Back to atlas (after reload) | 1 / 1 / 10 | same | 1004x230, 842x273, 830x241, 1229x152, 716x253, 418x469, 547x312 | `portraits/chichi-rig.webp` | identical; legacy key removed |
 
-Only Chichi changes visual, and her portrait follows the sprite (the avatars read
-`characterPortraitPath` from the same page-load choice as the registries). The other migrated
-creatures keep their atlas. Captures: `reversal-legacy.webp` and `reversal-atlas.webp`.
+Only Chichi changes visual, and her portrait follows the sprite. The other migrated creatures
+(including Maximus and Mordred) keep their atlas. The atlas Chichi plays before the switch and after
+it is the committed one (547x312, checked against the atlas JSON). Captures: `reversal-legacy.webp`
+and `reversal-atlas.webp`.
+
+**Avatar in the run history.** Before the switch the script adds a finished run with this team to
+the history. After each reload it opens "Histórico" from the main menu, the "Runs" tab, and reads
+Chichi's avatar as `RecordItem` renders it (`CharacterAvatar` in the level badge, 48 px):
+
+| Option | Image file shown | Loaded | Bytes served |
+| --- | --- | --- | --- |
+| Legacy | `/assets/portraits/chichi.webp` | yes, 34x34 natural, 48x48 rendered | same SHA-256 as the committed file |
+| Atlas | `/assets/portraits/chichi-rig.webp` | yes, 64x64 natural, 48x48 rendered | same SHA-256 as the committed file |
+
+Captures of the circular avatar: `history-avatar-legacy.webp` and `history-avatar-atlas.webp`.
+The face, eyes and hair stay inside the circle in both; the level badge sits on the top-right edge,
+outside the face.
 
 **Reverting for good:** remove `{ name: "chichi", ... }` from `RIG_ATLAS_MIGRATIONS`, and
 nothing else. The registry registers Chichi through `rigAtlasVisualOrDefault("chichi")`, which
@@ -236,5 +260,5 @@ pnpm test
 docker run --rm --ipc=host -v <checkout>:/work -v <dir with node_modules/playwright 1.65.1>:/pw -v <out>:/out \
   mcr.microsoft.com/playwright:v1.65.1-noble sh /work/docs/evidence/gri-65/run-in-docker.sh
 # GF_ONLY=preview|load|battle|cost runs one section; GF_COST_SECONDS sets the cost window (default 20,
-# 90 for this evidence: docker run -e GF_COST_SECONDS=90 ...)
+# 150 for this evidence: docker run -e GF_COST_SECONDS=150 ...)
 ```
