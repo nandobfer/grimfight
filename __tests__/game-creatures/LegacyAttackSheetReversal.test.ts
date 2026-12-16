@@ -26,7 +26,11 @@ import { LALATINA_ATTACK_SHEET } from "../../src/game/creature/visual/LegacyAtta
 
 const removed = "lalatina"
 const entries = RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
-entries.splice(entries.findIndex((migration) => migration.name === removed), 1)
+// The other migrations, captured before the mutation: each must stay on its atlas.
+const others = entries.map(({ name }) => name).filter((name) => name !== removed)
+const index = entries.findIndex((migration) => migration.name === removed)
+// When the entry was already removed for good, there is nothing to take out (never splice -1).
+if (index >= 0) entries.splice(index, 1)
 
 const { CharacterRegistry } = await import("../../src/game/creature/CharacterRegistry")
 const { CreatureVisualRegistry } = await import("../../src/game/creature/visual/CreatureVisualRegistry")
@@ -61,8 +65,9 @@ describe("removing Lalatina from RIG_ATLAS_MIGRATIONS reverts her for good", () 
     })
 
     it("keeps every other migrated creature on its atlas", () => {
-        expect(RIG_ATLAS_MIGRATIONS.length).toBeGreaterThan(0)
-        for (const { name } of RIG_ATLAS_MIGRATIONS) {
+        expect(others.length).toBeGreaterThan(0)
+        expect(RIG_ATLAS_MIGRATIONS.map(({ name }) => name)).toEqual(others)
+        for (const name of others) {
             expect(CreatureVisualRegistry.get(name), name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         }
     })
