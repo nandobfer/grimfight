@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Side view (facing left; the exporter mirrors it for the right direction). L = near limb (wand hand), R = far limb. -->
+  <g id="s-boot-l">
+    <path d="M24.2 53.4 Q24.4 51.8 26.4 51.8 L27.8 51.8 L27.8 49.8 L31.4 49.8 L31.4 55.8 L24.8 55.8 Q23.8 55.2 24.2 53.4 Z" fill="#b9c5d9" />
+    <path d="M28.4 51.2 L30.8 51.2" stroke="#f4f8ff" stroke-width="0.9" stroke-linecap="round" />
+  </g>
+  <g id="s-boot-r">
+    <path d="M29.2 53.4 Q29.4 51.8 31.4 51.8 L32.8 51.8 L32.8 49.8 L36.4 49.8 L36.4 55.8 L29.8 55.8 Q28.8 55.2 29.2 53.4 Z" fill="#94a3bd" />
+  </g>
+
+  <g id="s-skirt">
+    <path d="M25.2 40 L38.6 40 Q41.4 45.6 43 51 Q34 53 22.8 51.6 Q23.4 45.6 25.2 40 Z" fill="url(#jd-dress)" />
+    <path d="M36.6 41 Q39.4 46 41.4 51.4 L38.6 52.4 Q37.4 46.4 35.4 41 Z" fill="#6f84aa" opacity="0.35" />
+    <path d="M30.6 41.4 Q30 46.6 29.6 52.4" stroke="#8fa3c6" stroke-width="0.7" opacity="0.6" />
+    <path d="M23.4 51.5 Q34 52.8 42.6 51.1" fill="none" stroke="url(#jd-fur)" stroke-width="1.6" stroke-linecap="round" />
+  </g>
+
+  <g id="s-torso">
+    <path d="M26.4 29.4 Q31.6 26.8 37.6 29.6 L38.8 41.6 L25.2 41.6 Z" fill="url(#jd-dress)" />
+    <rect x="25" y="38.6" width="14" height="2.7" rx="1" fill="#9aa8c0" />
+    <path d="M26.3 38.2 L27.6 39.95 L26.3 41.7 L25 39.95 Z" fill="url(#jd-crystal)" />
+    <!-- Fur collar rising behind the neck, and the mantle over the shoulder. -->
+    <path d="M33.6 28.4 Q36.4 25 35.6 21.4 L37.8 23 Q38.8 27 36.6 29.8 Z" fill="url(#jd-fur)" />
+    <path d="M26 29.8 Q27 26.4 31 26.4 Q35.6 26.6 37.8 29.8 Q38 32.6 36.2 33.2 Q34.6 34.2 33 33.2 Q31.2 34.2 29.6 33.2 Q27.8 34 26.6 32.8 Z" fill="url(#jd-fur)" stroke="#a9b7cf" stroke-width="0.5" />
+  </g>
+
+  <g id="s-upperarm-r">
+    <path d="M36.4 29.6 Q33.6 29.2 33 31.6 L33 37.8 L37 38.2 L37.2 33 Z" fill="#a9b8d0" />
+  </g>
+  <g id="s-forearm-r">
+    <path d="M32.9 36.6 L37.2 37.2 L37.2 41.4 Q34.8 42.6 32.6 41.4 Z" fill="#97a8c5" />
+    <path d="M32.8 41 Q34.8 42.1 37.1 41.1" fill="none" stroke="#dfe6f1" stroke-width="1.5" stroke-linecap="round" />
+  </g>
+  <g id="s-hand-r"><circle cx="34.9" cy="43" r="1.75" fill="#d8def0" /></g>
+  <g id="s-glow-r"><circle cx="34.9" cy="43" r="4" fill="url(#jd-frost)" /></g>
+
+  <g id="s-upperarm-l">
+    <path d="M32.6 29.6 Q29 29.2 28.4 31.6 L27.6 37.8 L31.6 38.2 L32.4 33 Z" fill="url(#jd-sleeve)" />
+  </g>
+  <g id="s-forearm-l">
+    <path d="M27.4 36.6 L31.8 37.2 L31.4 41.4 Q28.9 42.6 26.6 41.4 Z" fill="#c6d2e6" />
+    <path d="M26.8 41 Q28.9 42.1 31.3 41.1" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+  </g>
+  <g id="s-wand">
+    <path d="M28.6 42.9 L27.1 43.85" stroke="#d9a636" stroke-width="1.3" stroke-linecap="round" />
+    <path d="M27.1 43.85 L21.9 47.1" stroke="#a9e2fb" stroke-width="1.1" stroke-linecap="round" />
+    <path d="M26.6 43.9 L22.6 46.4" stroke="#ffffff" stroke-width="0.4" stroke-linecap="round" />
+    <path d="M22.4 46.3 L21.8 48 L19.6 48.4 L21.1 46.6 Z" fill="url(#jd-crystal)" />
+  </g>
+  <g id="s-sparkle"><circle cx="21" cy="47.6" r="3.2" fill="url(#jd-frost)" /></g>
+  <g id="s-hand-l"><circle cx="28.9" cy="43.1" r="1.8" fill="url(#jd-skin)" /></g>
+  <g id="s-glow-l"><circle cx="28.9" cy="43.1" r="4.4" fill="url(#jd-frost)" /></g>
+
+  <!-- Hair swept back into a long braid down her back. -->
+  <g id="s-hair-back">
+    <path d="M29 16.2 Q37.8 15 39 21.6 Q39.6 25.4 37.6 27.8 Q35 26.8 33.4 24.4 Z" fill="url(#jd-hair-dark)" />
+    <ellipse cx="37.4" cy="29.2" rx="1.8" ry="1.6" fill="url(#jd-hair)" />
+    <ellipse cx="37.8" cy="31.8" rx="1.75" ry="1.55" fill="url(#jd-hair-dark)" />
+    <ellipse cx="38.1" cy="34.4" rx="1.7" ry="1.5" fill="url(#jd-hair)" />
+    <ellipse cx="38.3" cy="37" rx="1.6" ry="1.45" fill="url(#jd-hair-dark)" />
+    <ellipse cx="38.4" cy="39.5" rx="1.4" ry="1.35" fill="url(#jd-hair)" />
+    <rect x="37.3" y="40.7" width="2.2" height="1" rx="0.5" fill="#cfeeff" />
+    <path d="M37.4 41.6 L38.4 43.4 L39.4 41.6 Z" fill="url(#jd-hair)" />
+  </g>
+
+  <g id="s-head">
+    <path d="M27 16.6 Q25.4 19 25.6 21.4 L24.2 23.4 L25.8 24 Q26 26.8 29 28 Q33.6 28.6 35.6 24.6 Q37 20 34.6 16.6 Q31 14.2 27 16.6 Z" fill="url(#jd-skin)" />
+    <path d="M26.6 21.2 L28.6 21.6" stroke="#a89464" stroke-width="0.55" stroke-linecap="round" />
+    <ellipse cx="27.6" cy="22.7" rx="0.95" ry="1.2" fill="#2f74a6" />
+    <circle cx="27.85" cy="22.3" r="0.34" fill="#ffffff" />
+    <path d="M25.6 26.1 L27.2 26.4" stroke="#c3162e" stroke-width="0.95" stroke-linecap="round" />
+  </g>
+
+  <g id="s-hair">
+    <path d="M26 19.6 Q26.4 15.6 31 15.2 Q36 15.4 37.4 19.6 Q37.6 22 36.6 24.2 Q34.6 21.6 32.4 19.6 Q29.6 18 26 19.6 Z" fill="url(#jd-hair)" />
+    <path d="M28 17.2 Q31.6 16 35.2 17.6" fill="none" stroke="#fffbe9" stroke-width="0.5" stroke-linecap="round" />
+  </g>
+
+  <g id="s-crown">
+    <path d="M26.2 18 L25.8 12.4 L28 16.2 L29.4 9.4 L31 16 L32.6 7.2 L34 16 L35.6 10.8 L36.2 16.6 L37.2 13.6 L36.8 17.6 Q31.6 16.6 26.2 18 Z" fill="url(#jd-crystal)" />
+    <path d="M32.6 8.8 L32.2 15.6 M29.5 11 L29.8 15.6" stroke="#ffffff" stroke-width="0.45" stroke-linecap="round" />
+    <path d="M26 17.8 Q31.6 16.4 37 17.4 L36.6 18.8 Q31.6 17.8 26.4 19 Z" fill="#8fd3f0" />
+  </g>
+</svg>
