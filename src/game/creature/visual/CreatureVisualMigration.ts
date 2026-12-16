@@ -51,6 +51,17 @@ export function loadLegacyCreatureVisuals(storage: Pick<StorageLike, "getItem"> 
     }
 }
 
+let pageChoice: ReadonlySet<string> | undefined
+
+/**
+ * The legacy choice of this page load, read once and shared by everything that depends on it: the
+ * creature registries (sprites) and `CharacterAvatar` (portraits). Another tab may change the stored
+ * choice meanwhile; this page keeps the visual it registered until it reloads, and so do its portraits.
+ */
+export function pageLegacyCreatureVisuals(): ReadonlySet<string> {
+    return (pageChoice ??= loadLegacyCreatureVisuals())
+}
+
 /** Stores the legacy choice (only migrated names, sorted). Returns whether it was written. */
 export function saveLegacyCreatureVisuals(names: Iterable<string>, storage: Pick<StorageLike, "setItem" | "removeItem"> | undefined = safeLocalStorage()): boolean {
     const valid = [...new Set(names)].filter((name) => Boolean(rigAtlasMigration(name))).sort()
@@ -85,7 +96,7 @@ export function legacyPortraitPath(name: string): string {
  * character plays its atlas; the legacy portrait when the legacy visual was chosen, for characters
  * that were never migrated and for monsters (they have no rig portrait). Never throws.
  */
-export function characterPortraitPath(name: string, legacy: ReadonlySet<string> = loadLegacyCreatureVisuals()): string {
+export function characterPortraitPath(name: string, legacy: ReadonlySet<string> = pageLegacyCreatureVisuals()): string {
     const migration = rigAtlasMigration(name)
     if (migration?.kind === "character" && creatureVisualChoice(name, legacy) === "atlas") return rigPortraitPath(name)
     return legacyPortraitPath(name)

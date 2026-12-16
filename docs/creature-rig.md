@@ -27,7 +27,8 @@ pnpm atlas:creatures --check                  # regenerate in memory and compare
 pnpm atlas:creatures --sheet /tmp/opencode/x  # also write contact sheets (1x and 4x nearest) and portrait sheets to inspect the art
 ```
 
-`sharp` (devDependency) rasterizes the SVG. Node 24+ runs the TypeScript directly, so the rig
+`CREATURE_ATLAS_PUBLIC_DIR` redirects the output and the files `--check` compares (the exporter tests
+use a temporary directory). `sharp` (devDependency) rasterizes the SVG. Node 24+ runs the TypeScript directly, so the rig
 sources use only erasable syntax: no `enum` and no parameter properties.
 
 ## Style guide (stylized fantasy, real game scale)
@@ -248,11 +249,13 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
   - the legacy `portraits/<name>.webp` stays for the reversal, as the legacy sheet does;
   - `CharacterAvatar` takes the path from `characterPortraitPath` (`CreatureVisualMigration.ts`),
     which follows the migration choice (`RIG_ATLAS_MIGRATIONS` and the debug menu switch), so the
-    legacy visual also shows the legacy portrait. The avatar reads the choice once per page load
-    (the switch reloads the page).
+    legacy visual also shows the legacy portrait. The avatar and the registries share the same
+    choice, read once per page load (`pageLegacyCreatureVisuals`): a change made in another tab
+    reaches the sprite and the portrait together, on the next reload.
 - **Commands:**
   - `pnpm atlas:creatures` also writes the portraits of the rigged characters;
-  - `--check` also compares them, pixel by pixel after decoding (not the WebP bytes);
+  - `--check` also compares them, pixel by pixel after decoding (not the WebP bytes), and fails
+    when one is missing;
   - `--sheet` adds `<name>-portrait-4x.png` (nearest, over a checkerboard) and
     `<name>-portrait-sizes.png` (legacy portrait above, rig portrait below, at 64, 48, 35, 30 and
     20 px and in the round 48 px avatar, over the avatar background).

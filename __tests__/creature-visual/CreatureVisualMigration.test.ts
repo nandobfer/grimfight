@@ -146,10 +146,40 @@ describe("character portrait choice", () => {
         }
     })
 
-    it("CharacterAvatar takes its image from the portrait choice", () => {
+    it("CharacterAvatar takes its image from the portrait choice of the page load", () => {
         const source = readFileSync(join(process.cwd(), "src/ui/CharacterSheet/CharacterAvatar.tsx"), "utf8")
-        expect(source).toContain("characterPortraitPath(props.name")
+        expect(source).toContain("characterPortraitPath(props.name)")
         expect(source).not.toContain("portraits/${props.name}.webp")
+        expect(source).not.toContain("loadLegacyCreatureVisuals")
+    })
+
+    it("sprites and portraits keep the choice read when the page loaded, even if another tab changes it before the first avatar", async () => {
+        const storage = memoryStorage()
+        vi.resetModules()
+        vi.stubGlobal("localStorage", storage)
+        try {
+            const migration = await import("../../src/game/creature/visual/CreatureVisualMigration")
+            // The registries register the sprites first (atlas for Dranho).
+            expect(migration.creatureVisualChoice("dranho", migration.pageLegacyCreatureVisuals())).toBe("atlas")
+
+            // Another tab switches Dranho to the legacy visual; this page has not reloaded.
+            storage.setItem(LEGACY_CREATURE_VISUALS_STORAGE_KEY, JSON.stringify(["dranho"]))
+            expect(migration.loadLegacyCreatureVisuals().has("dranho")).toBe(true)
+
+            // The first avatar rendered afterwards still matches the registered sprite.
+            expect(migration.characterPortraitPath("dranho")).toBe(migration.rigPortraitPath("dranho"))
+            expect(migration.creatureVisualChoice("dranho", migration.pageLegacyCreatureVisuals())).toBe("atlas")
+        } finally {
+            vi.unstubAllGlobals()
+            vi.resetModules()
+        }
+    })
+
+    it("the registries and the avatar read the same page-load choice", () => {
+        const sprite = readFileSync(join(process.cwd(), "src/game/creature/visual/migratedCreatureVisual.ts"), "utf8")
+        expect(sprite).toMatch(/legacy: ReadonlySet<string> = pageLegacyCreatureVisuals\(\)/)
+        const migration = readFileSync(join(process.cwd(), "src/game/creature/visual/CreatureVisualMigration.ts"), "utf8")
+        expect(migration).toMatch(/characterPortraitPath\(name: string, legacy: ReadonlySet<string> = pageLegacyCreatureVisuals\(\)\)/)
     })
 })
 

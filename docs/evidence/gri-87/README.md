@@ -67,6 +67,13 @@ reported no problems.
   - path choice (atlas, legacy, not migrated, monster, empty name);
   - coherence with `CREATURE_RIGS` and the files in `public/`;
   - `CharacterAvatar` source contract.
+- `__tests__/creature-rig/RigPortraitExporter.test.ts`: the real exporter on Dranho in a temporary
+  directory (`CREATURE_ATLAS_PUBLIC_DIR`) writes the portrait and its sheets; `--check` accepts it and
+  rejects it when missing or with different pixels.
+- `CreatureVisualMigration.test.ts` also covers another tab changing the stored choice between the
+  registration of the sprites and the first avatar: both keep the page-load choice.
 - Mutations checked (red, then restored):
+  - `checkPortrait` call or portrait write removed from the exporter: the exporter test fails;
+  - avatar default back to a fresh storage read: the two-tab test fails;
   - `-rig` suffix changed in `rigPortraitPath`: the path, coherence and committed-portrait tests fail;
   - contour removed from `renderRigPortrait`: the contour and committed-portrait tests fail.

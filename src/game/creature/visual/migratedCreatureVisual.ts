@@ -1,5 +1,5 @@
 import type { CreatureVisualDefinition } from "./CreatureVisualDefinition"
-import { creatureVisualChoice, loadLegacyCreatureVisuals, rigAtlasMigration } from "./CreatureVisualMigration"
+import { creatureVisualChoice, pageLegacyCreatureVisuals, rigAtlasMigration } from "./CreatureVisualMigration"
 import { JsonAtlasCreatureVisualDefinition } from "./JsonAtlasCreatureVisualDefinition"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./SpritesheetCreatureVisualDefinition"
 
@@ -11,7 +11,7 @@ export const RIG_ATLAS_INITIAL_FRAME = "idle_down_0"
  * the player chose it in the debug menu. Both use the creature name as texture key, and only one
  * of them is registered per page load.
  */
-export function migratedCreatureVisual(name: string, legacy: ReadonlySet<string> = loadLegacyCreatureVisuals()): CreatureVisualDefinition {
+export function migratedCreatureVisual(name: string, legacy: ReadonlySet<string> = pageLegacyCreatureVisuals()): CreatureVisualDefinition {
     const migration = rigAtlasMigration(name)
     if (!migration) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
 
