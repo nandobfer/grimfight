@@ -8,6 +8,7 @@ import {
     stepAnimationFrame,
     type SteppableAnimation,
     compareCell,
+    compareCounterLabel,
     compareLayout,
     frameCounterLabel,
     isImpactFrame,
@@ -70,13 +71,43 @@ import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset }
 import type { PreviewAsset } from "../../src/preview/previewAssets"
 import { parsePreviewRoute } from "../../src/preview/previewRoute"
 import {
+    LPC_SHOOT_ATTACK_ROWS,
     LPC_SPRITESHEET_ANIMATIONS,
     LPC_SPRITESHEET_IMPACT_FRAMES,
+    LPC_SPRITESHEET_SHOOT_ANIMATION,
     LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
     lpcSpritesheetFrameRate,
 } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 
+it("compares both Demonic attacks to the real legacy shooting row in all directions", () => {
+    const directory = join(process.cwd(), "public/assets/spritesheets/monsters")
+    const groups = groupRigAtlasFiles(readdirSync(directory), (file: string) => JSON.parse(readFileSync(join(directory, file), "utf8")))
+    const demonic = groups.find((group: { name: string }) => group.name === "demonic")!
+    expect(demonic.legacy.attacks).toEqual(LPC_SHOOT_ATTACK_ROWS)
+    const row = LPC_SPRITESHEET_SHOOT_ANIMATION
+    for (const action of ["attacking1", "attacking2"]) {
+        for (let column = 0; column < 4; column++) {
+            const start = row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
+            expect(legacyAnimationFrames("lpc", action, column, undefined, demonic.legacy.attacks)).toMatchObject({
+                start,
+                end: start + row.usedFramesPerRow - 1,
+                frameCount: row.usedFramesPerRow,
+                impactFrame: row.impactFrame,
+            })
+        }
+    }
+    expect(legacyAnimationFrames("lpc", "casting", 0, undefined, demonic.legacy.attacks)).toBeUndefined()
+    const invalid = { ...demonic.legacy, attacks: { ...LPC_SHOOT_ATTACK_ROWS, attacking2: { ...row, impactFrame: row.usedFramesPerRow + 1 } } }
+    expect(atlasLegacyVisual({ meta: { legacy: invalid } })).not.toHaveProperty("attacks")
+})
+
 describe("preview comparison helpers", () => {
+    it("separates the Demonic name and the impact counter at real scale", () => {
+        const impact = frameCounterLabel(9, 13, 9)
+        expect(compareCounterLabel("demonic", impact, 1)).toBe("demonic\n9/13 impacto")
+        expect(compareCounterLabel("demonic", impact, 2)).toBe("demonic 9/13 impacto")
+    })
+
     it("steps frames forward and backward, wrapping around the animation", () => {
         expect(stepFrameIndex(0, 4, 1)).toBe(1)
         expect(stepFrameIndex(3, 4, 1)).toBe(0)

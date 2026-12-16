@@ -10,7 +10,7 @@ export interface PreviewAsset {
     path: string
     /** Creature rig atlas; with a `legacy` visual too, the preview compares both side by side. */
     atlas?: { texture: string; json: string; drawMargin?: number }
-    /** Visual the rig atlas replaced (SVG or LPC spritesheet). */
+    /** Visual the rig atlas replaced (SVG or LPC spritesheet), with its own attack sheet or the LPC rows its class attacks with. */
     legacy?: PreviewLegacyVisual
     /** Pilots view: every rig atlas next to each other. */
     pilots?: PreviewAsset[]

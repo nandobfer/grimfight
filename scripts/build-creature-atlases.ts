@@ -184,10 +184,10 @@ function rgbaBytes(width: number, height: number): number {
 const toKiB = (bytes: number) => Math.round((bytes / 1024) * 10) / 10
 
 async function measuredLegacyPage(entry: CreatureRigEntry, file: string) {
-    if (entry.legacy.layout === "svg") return legacyPage("svg", undefined, entry.legacyAttack)
+    if (entry.legacy.layout === "svg") return legacyPage("svg", undefined, undefined, entry.legacyAttack)
     if (!existsSync(file)) throw new Error(`${entry.name}: legacy sheet ${entry.legacy.path} is missing (it is kept for the reversal)`)
     const metadata = await sharp(file).metadata()
-    return legacyPage("lpc", { width: metadata.width ?? 0, height: metadata.height ?? 0 }, entry.legacyAttack)
+    return legacyPage("lpc", { width: metadata.width ?? 0, height: metadata.height ?? 0 }, entry.legacy.attacks, entry.legacyAttack)
 }
 
 /** The legacy class's own attack sheet: a second texture the legacy visual loads (kept for the reversal). */
