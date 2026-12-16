@@ -9,6 +9,7 @@ import type { EffectAnimationConfig } from "../../fx/visual/EffectVisualDefiniti
 import { EffectVisualRegistry } from "../../fx/visual/EffectVisualRegistry"
 import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../../systems/Graphics/SceneGraphics"
 import { PROJECTILE_WALL_LINGER_MS, ProjectileLifecycle, projectileFlightLimitMs, resolveWallPolicy } from "./ProjectileLifecycle"
+import { visualShiftAt, type VisualShift } from "./ProjectileVisualShift"
 
 export interface ProjectileVisualOptions {
     flipX?: boolean
@@ -37,6 +38,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     protected lightTween?: Phaser.Tweens.Tween
     private lightUpdateHandler?: () => void
     private fadeTween?: Phaser.Tweens.Tween
+    private visualLaunch?: VisualShift
+    private currentVisualShift: VisualShift = { x: 0, y: 0 }
     protected colliders: Phaser.Physics.Arcade.Collider[] = []
 
     constructor(scene: Game, x: number, y: number, owner: Creature, texture: string, damageType: DamageType, visualOptions: ProjectileVisualOptions = {}) {
@@ -150,16 +153,45 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     }
 
     /**
-     * Draws the projectile `(dx, dy)` world pixels away from its physics body, for the rest of the
-     * flight. Presentation only: the Arcade body keeps the position, trajectory and overlaps it had,
-     * because the body offset takes back the shift (Arcade places the body at
-     * `x + scaleX · (offset.x − displayOriginX)`, without rotation). Call it after launching.
+     * Draws the projectile leaving a point `(dx, dy)` world pixels away from its physics body; the
+     * drawing converges onto the body's line within `PROJECTILE_VISUAL_CONVERGENCE_DISTANCE` of flight
+     * (`visualShiftAt`) and settles on it at once if a wall stops the flight. Presentation only: the
+     * Arcade body keeps the position, trajectory and overlaps it had, because the body offset takes
+     * back the shift (Arcade places the body at `x + scaleX · (offset.x − displayOriginX)`, without
+     * rotation). Call it after launching.
      */
     displaceVisual(dx: number, dy: number): this {
         if (this.lifecycle.disposed || !this.body || (dx === 0 && dy === 0)) return this
-        this.setPosition(this.x + dx, this.y + dy)
-        this.body.setOffset(this.body.offset.x - dx / this.scaleX, this.body.offset.y - dy / this.scaleY)
+        this.visualLaunch = { x: dx, y: dy }
+        this.setVisualShift({ x: dx, y: dy })
         return this
+    }
+
+    /** Offset currently drawn between the projectile and its body (zero once converged). */
+    get visualShift(): VisualShift {
+        return { ...this.currentVisualShift }
+    }
+
+    override preUpdate(time: number, delta: number) {
+        super.preUpdate(time, delta)
+        if (!this.visualLaunch) return
+        const body = { x: this.x - this.currentVisualShift.x, y: this.y - this.currentVisualShift.y }
+        this.setVisualShift(visualShiftAt(this.visualLaunch, Math.hypot(body.x - this.startX, body.y - this.startY)))
+    }
+
+    /** Puts the drawing back on the body (end of the convergence, or a wall stopping the flight). */
+    protected settleVisual() {
+        if (this.visualLaunch || this.currentVisualShift.x !== 0 || this.currentVisualShift.y !== 0) this.setVisualShift({ x: 0, y: 0 })
+    }
+
+    private setVisualShift(next: VisualShift) {
+        const dx = next.x - this.currentVisualShift.x
+        const dy = next.y - this.currentVisualShift.y
+        this.currentVisualShift = { ...next }
+        if (next.x === 0 && next.y === 0) this.visualLaunch = undefined
+        if (dx === 0 && dy === 0) return
+        this.setPosition(this.x + dx, this.y + dy)
+        if (this.body) this.body.setOffset(this.body.offset.x - dx / this.scaleX, this.body.offset.y - dy / this.scaleY)
     }
 
     /** Longest straight line inside the visible arena. */
@@ -177,6 +209,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
     onHitWall() {
         if (!this.lifecycle.claimWallHit()) return
+        // Stopped where its body is: the drawing (and the hit FX) lodge there too.
+        this.settleVisual()
 
         this.scene?.onHitFx(this.damageType, this.x, this.y)
 

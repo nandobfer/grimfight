@@ -656,6 +656,23 @@ async function watchBolts(featured) {
                 return land.apply(this, args)
             } finally {
                 current = undefined
+                for (const arrow of entry.arrows) {
+                    // Where the arrow is drawn when its flight ends (hit or wall): back on its body.
+                    const settle = () => {
+                        const shift = arrow.visualShift ?? { x: 0, y: 0 }
+                        entry.end = {
+                            shift: { x: Math.round(shift.x * 1000) / 1000, y: Math.round(shift.y * 1000) / 1000 },
+                            traveled: Math.round(Math.hypot(arrow.x - shift.x - arrow.startX, arrow.y - shift.y - arrow.startY)),
+                        }
+                    }
+                    arrow.once("destroy", settle)
+                    const wall = arrow.onHitWall
+                    arrow.onHitWall = function (...args) {
+                        const result = wall.apply(this, args)
+                        settle()
+                        return result
+                    }
+                }
                 entry.arrows = entry.arrows.map((arrow) => {
                     // Where Phaser places the hit body for the current transform (read only).
                     arrow.body?.updateFromGameObject()
@@ -729,6 +746,12 @@ async function readBolts(page, visual) {
         if (arrow && arrow.silver !== (shot.attackNumber === 3)) problems.push(`${label}: attack ${shot.attackNumber} silver=${arrow.silver}`)
     }
     const silver = shots.filter((shot) => shot.arrows[0]?.silver)
+    const PROJECTILE_VISUAL_CONVERGENCE_DISTANCE = await page.evaluate(async () => (await import("/src/game/objects/Projectile/ProjectileVisualShift.ts")).PROJECTILE_VISUAL_CONVERGENCE_DISTANCE)
+    for (const shot of shots) {
+        if (!shot.end) continue
+        const onBody = shot.end.shift.x === 0 && shot.end.shift.y === 0
+        if (!onBody && shot.end.traveled >= PROJECTILE_VISUAL_CONVERGENCE_DISTANCE) problems.push(`${label}: arrow ended ${shot.end.traveled}px away still drawn off its body ${JSON.stringify(shot.end.shift)}`)
+    }
     if (shots.length >= 3 && silver.length === 0) problems.push(`${label}: no Silver Bolt in ${shots.length} shots`)
     return {
         page: result.page,
@@ -739,6 +762,7 @@ async function readBolts(page, visual) {
         launchedFromCrossbow: shots.filter((shot) => shot.expected && shot.arrows[0] && Math.abs(shot.arrows[0].x - shot.expected.x) < 0.01 && Math.abs(shot.arrows[0].y - shot.expected.y) < 0.01).length,
         // The hit body must sit at the same place relative to her origin in every shot and with both
         // visuals: only the drawing leaves the crossbow.
+        endedOnBody: `${shots.filter((shot) => shot.end && shot.end.shift.x === 0 && shot.end.shift.y === 0).length}/${shots.filter((shot) => shot.end).length}`,
         bodyFromOrigin: [...new Set(shots.map((shot) => JSON.stringify(shot.arrows[0]?.bodyFromOrigin)))],
         launchOffsets: [...new Set(shots.map((shot) => `${shot.animation.split("-").slice(1).join("-")}: ${Math.round(shot.arrows[0]?.x - shot.at.x)},${Math.round(shot.arrows[0]?.y - shot.at.y)}`))].sort(),
         atlas: result.atlas,

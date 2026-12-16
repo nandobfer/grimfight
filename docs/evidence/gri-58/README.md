@@ -8,7 +8,7 @@ A Vania é o primeiro personagem LPC migrado. Três extensões foram necessária
 
 - **Saída própria do atlas.** O legado é `characters/vania.png`, então o atlas é gravado em `characters/vania-rig.{png,json}`. Uma regra única, `rigAtlasPaths(name, kind, legacy)` em `CreatureVisualMigration.ts`, dá o caminho ao exportador (`lpcCharacterPaths`), ao jogo (`JsonAtlasCreatureVisualDefinition.rig`) e ao duplo de cache dos testes. O manifesto da prévia lista o atlas `-rig` sob a criatura de `meta.creature`. Dranho, Iago, Zombie e Skeleton continuam nos mesmos caminhos, e o `--check` confirmou que os arquivos deles não mudaram.
 - **Contrato de ataque da classe.** No legado, a classe tocava um único `attacking`, na linha de estocada (quadro 52, 8 quadros, impacto no 6). Agora ela alterna `attacking1` e `attacking2`. A alternância não usa `Phaser.Math.RND`, o gerador que a run também usa para o loot, então atacar não muda o estado dele, como antes da migração. No legado, as duas animações saem da mesma linha (`VANIA_ATTACK_ROW`), com o mesmo impacto. No atlas, os impactos vêm do JSON. A referência de tempo do exportador (`lpcAttackRowTimingReference`) exige que os dois ataques do atlas acertem a 5/8 da animação, a fração dessa linha. O JSON registra a linha em `meta.legacy.attackRow`, que a prévia usa para mostrar o que a classe toca de fato. Os dois ataques do atlas têm os mesmos 8 ticks da linha, com o impacto no 6º, então a prévia avança os dois lados em fase.
-- **Ponto de saída da seta.** O atlas desenha a besta à altura do ombro, estendida à frente, longe da origem do sprite. A flecha e a luz do Silver Bolt são desenhadas saindo da besta do quadro de impacto, em cada ataque e direção. A tabela `VANIA_ATLAS_MUZZLE` (`VaniaCrossbow.ts`) guarda esses pontos, medidos no rig pelo `VaniaRig.test.ts`, que falha se a arte e a tabela divergirem. O deslocamento é só de apresentação (`Projectile.displaceVisual`): o corpo físico da flecha é lançado da origem da Vania, com o mesmo ângulo e as mesmas sobreposições do LPC, e o offset do corpo compensa o desenho. Assim o visual escolhido nunca muda qual inimigo recebe a flecha nem o dano verdadeiro do Silver Bolt. Com a folha LPC, a seta continua saindo da origem, como antes.
+- **Ponto de saída da seta.** O atlas desenha a besta à altura do ombro, estendida à frente, longe da origem do sprite. A flecha e a luz do Silver Bolt são desenhadas saindo da besta do quadro de impacto, em cada ataque e direção. A tabela `VANIA_ATLAS_MUZZLE` (`VaniaCrossbow.ts`) guarda esses pontos, medidos no rig pelo `VaniaRig.test.ts`, que falha se a arte e a tabela divergirem. O deslocamento é só de apresentação e só na saída (`Projectile.displaceVisual`, `ProjectileVisualShift.ts`). O corpo físico da flecha é lançado da origem da Vania, com o mesmo ângulo e as mesmas sobreposições do LPC, e o offset do corpo compensa o desenho. O desenho e a luz convergem linearmente para a linha do corpo nos primeiros `PROJECTILE_VISUAL_CONVERGENCE_DISTANCE` pixels de voo e daí em diante coincidem com ela. Se uma parede para a flecha antes disso, o desenho, o efeito de impacto e a flecha encravada vão para onde o corpo parou. Assim o visual escolhido nunca muda qual inimigo recebe a flecha nem o dano verdadeiro do Silver Bolt, e a flecha nunca é desenhada atravessando um inimigo que ela não atinge. Com a folha LPC, a seta continua saindo da origem, como antes.
 
 ## 1. Prévia e arte
 
@@ -37,12 +37,13 @@ Limitações conhecidas:
 | --- | --- |
 | Textura e quadro inicial | `vania` em `idle_down_0`, página 752×277 |
 | Sprite, origem e corpo | 64×64, origem 0,5, 0,75, corpo Arcade 64×64@0,0 na criação e em todos os quadros do combate |
-| Profundidade | 46 de 46 amostras na profundidade da linha da arena |
+| Profundidade | 42 de 42 amostras na profundidade da linha da arena |
 | Unidades repetidas | 1 textura e 20 definições de animação; mais cópias não acrescentam nenhuma |
 | Ataque controlado (atlas, velocidade 1,35) | `attacking1` e `attacking2` duraram 750 ms (esperado 741 ms). `landAttack` foi chamado uma vez, no quadro 6/8 (configurado 6), aos 467 ms |
-| Silver Bolt no combate (atlas) | 36 disparos, todos no quadro de impacto da animação tocada, nos dois ataques. As 36 flechas foram desenhadas no ponto da besta, calculado pelo script a partir da tabela, independentemente da classe (por exemplo, `attacking1-left: -21,-17` e `attacking1-up: -9,-18` em relação à origem). Houve 11 Silver Bolts, sempre no 3º ataque, e a luz de cada um nasceu no mesmo ponto |
-| Silver Bolt no combate (legado LPC, página 832×3456) | 47 disparos, todos no impacto e desenhados na origem da Vania (`0,0`), como antes; 15 Silver Bolts, sempre no 3º ataque, todos com luz na origem |
-| Corpo físico da flecha | Lido do Arcade do Phaser real em cada disparo (`bodyFromOrigin`): o centro do corpo ficou em `0, -8` da origem da Vania em todos os 36 disparos do atlas e nos 47 do LPC. O visual não move o corpo, então a trajetória e quem a flecha atinge são os mesmos nos dois visuais |
+| Silver Bolt no combate (atlas) | 33 disparos, todos no quadro de impacto da animação tocada, nos dois ataques. As 33 flechas foram desenhadas saindo do ponto da besta, calculado pelo script a partir da tabela, independentemente da classe (por exemplo, `attacking1-left: -21,-17` e `attacking1-up: -9,-18` em relação à origem). Houve 10 Silver Bolts, sempre no 3º ataque, e a luz de cada um nasceu no mesmo ponto |
+| Silver Bolt no combate (legado LPC, página 832×3456) | 29 disparos, todos no impacto e desenhados na origem da Vania (`0,0`), como antes. Houve 9 Silver Bolts, sempre no 3º ataque; 8 receberam luz (o orçamento de luzes dinâmicas da cena recusou uma), todas na origem |
+| Corpo físico da flecha | Lido do Arcade do Phaser real em cada disparo (`bodyFromOrigin`): o centro do corpo ficou em `0, -8` da origem da Vania em todos os 33 disparos do atlas e nos 29 do LPC. O visual não move o corpo, então a trajetória e quem a flecha atinge são os mesmos nos dois visuais |
+| Fim do voo | Todas as flechas cujo voo terminou durante o combate observado (15 do atlas, 29 do LPC; as outras do atlas ainda voavam quando o combate acabou) estavam desenhadas sobre o corpo, com deslocamento `0, 0`, depois de 67 a 142 px de voo. O script falha se uma flecha termina além da distância de convergência ainda desenhada fora do corpo |
 | Disparo no mesmo quadro | [Captura](battle-silver-bolt.webp) do quadro em que um Silver Bolt sai (`attacking1-up`, quadro 6/8): sprite em 383, 536, besta e flecha em 373,8, 518,4, e luz no mesmo ponto (`shotCapture`) |
 
 O Vitest repete essas verificações no stub do Phaser (`__tests__/game-creatures/VaniaRigAtlas.test.ts` e `PilotsCombatFlow.test.ts`):
@@ -52,7 +53,8 @@ O Vitest repete essas verificações no stub do Phaser (`__tests__/game-creature
 - definições compartilhadas entre unidades repetidas;
 - Vania no mesmo combate que os pilotos (incluindo o Skeleton) e Laherce, Arthas e Armored Skeleton legados;
 - a seta e o Silver Bolt são desenhados na besta com o atlas e na origem com a folha LPC;
-- com `Arrow.fire` real e a regra de posicionamento do corpo do Arcade, um inimigo cuja borda cruza só a linha desenhada pela besta não tira a flecha do alvo, com o atlas nem com o LPC;
+- com `Arrow.fire` real, o `preUpdate` da flecha quadro a quadro e a regra de posicionamento do corpo do Arcade, um inimigo cuja borda chega à altura da besta não tira a flecha do alvo e a flecha nunca é desenhada sobre ele, com o atlas nem com o LPC; o desenho converge para o corpo dentro da distância de convergência;
+- uma parede que para a flecha durante a convergência encrava o desenho e o efeito de impacto onde o corpo parou, sem mover o corpo;
 - a alternância dos ataques não chama o gerador aleatório do Phaser.
 
 ## 3. Reversão
@@ -69,10 +71,10 @@ Para reverter de vez, basta remover a entrada de `RIG_ATLAS_MIGRATIONS`. A Vania
 | Memória RGBA | 11.232 KiB | 813,7 KiB (7,2%) |
 | Download | 235.459 bytes (PNG) | 238.376 bytes (PNG 186.302 + JSON 52.074) |
 | Quadros | 76 usados (a linha de estocada conta uma vez) | 144 reproduzidos, 128 nomeados, 112 únicos |
-| Mediana de carga fria, 3 amostras | 717,9 ms | 722,9 ms |
+| Mediana de carga fria, 3 amostras | 1.673,5 ms | 2.796,2 ms |
 
 - O atlas fica dentro do orçamento de cerca de 300 KB (PNG + JSON). O download é 1,2% maior que o da folha LPC, e a memória de textura cai 92,8%.
-- A carga mede o `preload` real de cada visual, com o cache contornado, e inclui download e processamento. O ambiente foi Chromium headless com SwiftShader, com Vite local e amostras ruidosas (LPC de 297,5 a 854,3 ms, atlas de 717,9 a 951,6 ms; em rodadas anteriores, na mesma máquina, as medianas foram 114,7/71,3 ms e 1.317,6/882,4 ms). A diferença de carga não é conclusiva neste ambiente.
+- A carga mede o `preload` real de cada visual, com o cache contornado, e inclui download e processamento. O ambiente foi Chromium headless com SwiftShader, com Vite local e amostras ruidosas (LPC de 908,2 a 2.783,3 ms, atlas de 1.015,7 a 3.109,5 ms, com a máquina carregada; em rodadas anteriores, na mesma máquina, as medianas LPC/atlas foram 114,7/71,3 ms, 1.317,6/882,4 ms e 717,9/722,9 ms). A diferença de carga não é conclusiva neste ambiente.
 - O critério 7 da GRI-36 (medir o custo num desktop com GPU) segue aberto.
 
 ## Reprodução

@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-16T20:00:59.755Z",
+  "checkedAt": "2026-12-16T20:21:50.962Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -81,16 +81,16 @@
         "spritesheet"
       ],
       "samples": [
-        717.9,
-        854.3,
-        297.5
+        2783.3,
+        908.2,
+        1673.5
       ],
       "notReady": 0,
       "page": {
         "width": 832,
         "height": 3456
       },
-      "medianMs": 717.9,
+      "medianMs": 1673.5,
       "rgbaBytes": 11501568
     },
     {
@@ -102,16 +102,16 @@
         "json"
       ],
       "samples": [
-        722.9,
-        717.9,
-        951.6
+        1015.7,
+        3109.5,
+        2796.2
       ],
       "notReady": 0,
       "page": {
         "width": 752,
         "height": 277
       },
-      "medianMs": 722.9,
+      "medianMs": 2796.2,
       "rgbaBytes": 833216
     }
   ],
@@ -280,11 +280,12 @@
     ],
     "bolts": {
       "page": "752x277",
-      "shots": 36,
-      "silverBolts": 11,
-      "litSilverBolts": 11,
-      "onImpactFrame": 36,
-      "launchedFromCrossbow": 36,
+      "shots": 33,
+      "silverBolts": 10,
+      "litSilverBolts": 10,
+      "onImpactFrame": 33,
+      "launchedFromCrossbow": 33,
+      "endedOnBody": "15/33",
       "bodyFromOrigin": [
         "{\"x\":0,\"y\":-8}"
       ],
@@ -315,6 +316,13 @@
             "x": 373.8,
             "y": 518.36
           },
+          "end": {
+            "shift": {
+              "x": 0,
+              "y": 0
+            },
+            "traveled": 142
+          },
           "arrow": {
             "x": 373.8,
             "y": 518.36,
@@ -342,6 +350,13 @@
             "x": 444.28,
             "y": 518.36
           },
+          "end": {
+            "shift": {
+              "x": 0,
+              "y": 0
+            },
+            "traveled": 133
+          },
           "arrow": {
             "x": 444.28,
             "y": 518.36,
@@ -368,6 +383,13 @@
           "expected": {
             "x": 374.3,
             "y": 519.46
+          },
+          "end": {
+            "shift": {
+              "x": 0,
+              "y": 0
+            },
+            "traveled": 117
           },
           "arrow": {
             "x": 374.3,
@@ -396,6 +418,13 @@
             "x": 444.78,
             "y": 519.46
           },
+          "end": {
+            "shift": {
+              "x": 0,
+              "y": 0
+            },
+            "traveled": 100
+          },
           "arrow": {
             "x": 444.78,
             "y": 519.46,
@@ -422,6 +451,13 @@
           "expected": {
             "x": 373.8,
             "y": 518.36
+          },
+          "end": {
+            "shift": {
+              "x": 0,
+              "y": 0
+            },
+            "traveled": 100
           },
           "arrow": {
             "x": 373.8,
@@ -453,6 +489,13 @@
             "x": 444.28,
             "y": 518.36
           },
+          "end": {
+            "shift": {
+              "x": 0,
+              "y": 0
+            },
+            "traveled": 67
+          },
           "arrow": {
             "x": 444.28,
             "y": 518.36,
@@ -472,20 +515,19 @@
     },
     "legacyBolts": {
       "page": "832x3456",
-      "shots": 47,
-      "silverBolts": 15,
-      "litSilverBolts": 15,
-      "onImpactFrame": 47,
-      "launchedFromCrossbow": 47,
+      "shots": 29,
+      "silverBolts": 9,
+      "litSilverBolts": 8,
+      "onImpactFrame": 29,
+      "launchedFromCrossbow": 29,
+      "endedOnBody": "29/29",
       "bodyFromOrigin": [
         "{\"x\":0,\"y\":-8}"
       ],
       "launchOffsets": [
         "attacking1-left: 0,0",
-        "attacking1-right: 0,0",
         "attacking1-up: 0,0",
         "attacking2-left: 0,0",
-        "attacking2-right: 0,0",
         "attacking2-up: 0,0"
       ],
       "atlas": false,
@@ -509,6 +551,13 @@
             "x": 383,
             "y": 535.96
           },
+          "end": {
+            "shift": {
+              "x": 0,
+              "y": 0
+            },
+            "traveled": 142
+          },
           "arrow": {
             "x": 383,
             "y": 535.96,
@@ -535,6 +584,13 @@
           "expected": {
             "x": 453.47999999999996,
             "y": 535.96
+          },
+          "end": {
+            "shift": {
+              "x": 0,
+              "y": 0
+            },
+            "traveled": 133
           },
           "arrow": {
             "x": 453.47999999999996,
@@ -563,6 +619,13 @@
             "x": 383,
             "y": 535.96
           },
+          "end": {
+            "shift": {
+              "x": 0,
+              "y": 0
+            },
+            "traveled": 117
+          },
           "arrow": {
             "x": 383,
             "y": 535.96,
@@ -589,6 +652,13 @@
           "expected": {
             "x": 453.47999999999996,
             "y": 535.96
+          },
+          "end": {
+            "shift": {
+              "x": 0,
+              "y": 0
+            },
+            "traveled": 100
           },
           "arrow": {
             "x": 453.47999999999996,
@@ -616,6 +686,13 @@
           "expected": {
             "x": 383,
             "y": 535.96
+          },
+          "end": {
+            "shift": {
+              "x": 0,
+              "y": 0
+            },
+            "traveled": 83
           },
           "arrow": {
             "x": 383,
@@ -646,6 +723,13 @@
           "expected": {
             "x": 453.47999999999996,
             "y": 535.96
+          },
+          "end": {
+            "shift": {
+              "x": 0,
+              "y": 0
+            },
+            "traveled": 67
           },
           "arrow": {
             "x": 453.47999999999996,
@@ -697,54 +781,57 @@
       ]
     },
     "combat": {
-      "steps": 999,
-      "gameSeconds": 16.7,
+      "steps": 968,
+      "gameSeconds": 16.1,
       "state": "idle",
       "played": {
-        "vania-attacking1-up": 381,
-        "dranho-casting-up": 603,
-        "iago-attacking2-up": 172,
-        "fandral-attacking1-up": 139,
-        "zombie-attacking1-down": 956,
-        "zombie-walking-down": 168,
-        "skeleton-walking-down": 60,
-        "skeleton-attacking2-down": 122,
-        "slime-walking-down": 262,
-        "skeleton-attacking1-down": 177,
-        "vania-attacking2-up": 345,
-        "fandral-attacking2-up": 712,
-        "iago-attacking1-up": 50,
-        "zombie-attacking2-down": 727,
-        "slime-attacking2-down": 267,
-        "vania-idle-up": 3,
-        "slime-attacking1-down": 423,
-        "slime-idle-down": 252,
-        "vania-attacking1-left": 356,
+        "vania-attacking1-up": 458,
+        "dranho-casting-up": 625,
+        "iago-attacking2-up": 120,
+        "fandral-attacking2-up": 673,
+        "zombie-attacking1-down": 1281,
+        "zombie-walking-down": 265,
+        "skeleton-walking-down": 61,
+        "skeleton-attacking1-down": 159,
+        "slime-walking-down": 150,
+        "skeleton-attacking2-down": 137,
+        "vania-attacking2-up": 445,
+        "fandral-attacking1-up": 159,
+        "iago-attacking1-up": 100,
+        "zombie-attacking2-down": 399,
+        "slime-attacking2-down": 180,
+        "vania-idle-up": 2,
+        "slime-attacking1-down": 215,
         "iago-idle-up": 1,
-        "iago-walking-left": 78,
-        "vania-attacking2-left": 305,
-        "slime-walking-left": 35,
-        "iago-walking-down": 3,
-        "iago-attacking1-down": 400,
-        "slime-attacking1-left": 90,
+        "iago-walking-left": 119,
+        "iago-attacking2-left": 460,
+        "slime-idle-down": 270,
         "zombie-idle-down": 3,
+        "zombie-attacking1-right": 213,
+        "slime-idle-right": 6,
+        "slime-attacking1-right": 345,
+        "iago-attacking1-left": 74,
+        "slime-walking-left": 112,
+        "slime-attacking1-left": 120,
+        "slime-attacking2-right": 306,
+        "slime-attacking2-left": 266,
+        "iago-idle-left": 2,
+        "vania-attacking1-left": 194,
+        "iago-walking-down": 30,
+        "iago-attacking1-down": 60,
+        "vania-attacking2-left": 180,
         "slime-idle-left": 1,
-        "zombie-attacking2-up": 240,
-        "slime-attacking2-up": 234,
-        "iago-attacking2-down": 51,
-        "slime-idle-up": 3,
-        "slime-walking-up": 36,
-        "zombie-attacking1-up": 299,
-        "slime-attacking1-up": 360,
         "zombie-walking-left": 21,
-        "zombie-walking-up": 8,
+        "slime-walking-right": 73,
         "vania-idle-left": 2,
         "iago-idle-down": 1,
-        "slime-walking-right": 128,
+        "zombie-walking-up": 8,
+        "zombie-attacking1-up": 177,
+        "slime-attacking1-up": 180,
+        "slime-walking-up": 96,
         "zombie-idle-up": 1,
-        "zombie-walking-right": 212,
-        "slime-attacking1-right": 60,
-        "slime-attacking2-right": 77
+        "zombie-attacking2-right": 120,
+        "slime-attacking2-up": 56
       },
       "bodies": {
         "vania": [
@@ -764,29 +851,22 @@
         ],
         "skeleton": [
           "64x64@0,0",
+          "64.00063164636947x64.00063164636947@0,0.00007895501693866436",
+          "64.00568421887529x64.00568421887529@0,0.0007104642588728893",
           "64.01578617257383x64.01578617257383@0,0.001972784966667973",
-          "64.71915223452004x64.71915223452004@0,0.08889513656347958",
-          "65.19204414564247x65.19204414564247@0,0.1462809348919194",
-          "69.91326794968083x69.91326794968083@0,0.6766404287022425",
-          "70.25485406882765x70.25485406882765@0,0.7122473345628038",
-          "73.20180471296605x73.20180471296605@0,1.005636923739523",
-          "73.79416608759504x73.79416608759504@0,1.0617821550792144",
-          "74.89820293363637x74.89820293363637@0,1.1640549446338753",
-          "77.43962702977936x77.43962702977936@0,1.3883979089528609",
-          "77.69228541767428x77.69228541767428@0,1.4098991006959807",
-          "77.9339341819099x77.9339341819099@0,1.430332943221977"
+          "64.03550428317536x64.03550428317536@0,0.00443557474220313"
         ],
         "slime": [
           "64x64@0,0",
-          "32x32@0,0",
-          "24x24@0,0",
-          "20x20@0,0"
+          "40x40@0,0",
+          "28x28@0,0",
+          "14x14@0,0"
         ]
       },
       "depthChecks": {
         "vania": {
-          "samples": 46,
-          "gridRow": 46,
+          "samples": 42,
+          "gridRow": 42,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
@@ -797,20 +877,20 @@
           "mismatches": []
         },
         "iago": {
-          "samples": 25,
-          "gridRow": 25,
+          "samples": 32,
+          "gridRow": 32,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "fandral": {
-          "samples": 28,
-          "gridRow": 28,
+          "samples": 27,
+          "gridRow": 27,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zombie": {
-          "samples": 86,
-          "gridRow": 86,
+          "samples": 82,
+          "gridRow": 82,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
@@ -821,10 +901,17 @@
           "mismatches": []
         },
         "slime": {
-          "samples": 74,
-          "gridRow": 74,
+          "samples": 80,
+          "gridRow": 79,
           "notUpdatedByGame": 0,
-          "mismatches": []
+          "mismatches": [
+            {
+              "step": 840,
+              "row": 4,
+              "depth": 0,
+              "y": 568
+            }
+          ]
         }
       }
     }

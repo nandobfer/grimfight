@@ -123,6 +123,8 @@ class StubSprite extends StubBase {
     clearFX() {
         return this
     }
+    /** Phaser's Sprite.preUpdate advances its animation; subclasses call it through `super`. */
+    preUpdate(_time: number, _delta: number) {}
     destroy() {
         this.emit("destroy", this)
         this.active = false
