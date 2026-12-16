@@ -113,7 +113,7 @@ export class CharacterRegistry {
 }
 
 CharacterRegistry.register("mordred", Rogue)
-CharacterRegistry.register("maximus", Knight)
+CharacterRegistry.register("maximus", Knight, migratedCreatureVisual("maximus"))
 CharacterRegistry.register("laherce", Archer)
 CharacterRegistry.register("megumin", Mage)
 CharacterRegistry.register("jadis", Sorcerer)
