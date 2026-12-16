@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down) over the rest pose of the zombie rig: dropped shoulders, long arms, low head. -->
+  <g id="zo-foot">
+    <path d="M24.6 52.6 Q24.8 51 26.6 51 L28.6 51 Q30.4 51.2 30.4 53 L30.6 55.6 Q27.4 56.6 24.4 55.6 Z" fill="url(#zo-limb)" />
+    <path d="M25.6 55.4 L25.8 54.4 M27.2 55.8 L27.3 54.6 M28.8 55.6 L28.8 54.5" stroke="#6d7357" stroke-width="0.5" />
+  </g>
+  <g id="zo-f-shin">
+    <path d="M24.4 48.2 L30.8 48.2 L30.6 51.4 L29.4 52.6 L28.4 51.2 L27.2 52.8 L26 51.2 L24.6 52.2 Z" fill="url(#zo-pants)" />
+  </g>
+  <g id="zo-f-thigh">
+    <path d="M24.6 42.6 L30.8 42.6 L30.9 49.2 L24.4 49.2 Z" fill="url(#zo-pants)" />
+    <path d="M26 45.6 L27.8 46.6 L26.4 47.4" fill="none" stroke="#1f1d27" stroke-width="0.5" />
+  </g>
+  <g id="zo-f-upperarm">
+    <path d="M24.4 30.8 Q20.2 30.6 19.2 33.2 L18.2 36.4 L22.8 37.2 L24 34 Z" fill="url(#zo-rag)" />
+    <path d="M18.4 35.6 L22.8 36.4 L21.6 40.8 L17.4 40.2 Z" fill="url(#zo-limb)" />
+    <path d="M18.4 36.2 L19.4 37.4 L20.4 36.4 L21.6 37.6 L22.6 36.6" fill="none" stroke="#43372b" stroke-width="0.6" />
+  </g>
+  <g id="zo-f-forearm">
+    <path d="M17.2 39.2 L21.2 39.8 L20 45.4 L16.2 44.8 Z" fill="url(#zo-limb)" />
+    <use href="#zo-wound" transform="translate(18.8 42) scale(0.7)" />
+  </g>
+  <g id="zo-f-hand">
+    <path d="M15.6 44.2 Q18 43.4 20.4 44.4 L20.6 46.8 L19.9 48.6 L19.2 47.2 L18.4 48.9 L17.6 47.2 L16.8 48.6 L16 46.8 Z" fill="url(#zo-limb-far)" />
+  </g>
+
+  <g id="f-foot-l"><use href="#zo-foot" /></g>
+  <g id="f-foot-r"><use href="#zo-foot" transform="translate(9 0)" /></g>
+  <g id="f-shin-l"><use href="#zo-f-shin" /></g>
+  <g id="f-shin-r"><use href="#zo-f-shin" transform="translate(9 0)" /></g>
+  <g id="f-thigh-l"><use href="#zo-f-thigh" /></g>
+  <g id="f-thigh-r"><use href="#zo-f-thigh" transform="translate(9 0)" /></g>
+
+  <g id="f-pelvis">
+    <path d="M23.2 40.8 L40.8 40.8 L41.2 45 L22.8 45 Z" fill="url(#zo-pants)" />
+    <path d="M23.2 41.6 Q32 42.8 40.8 41.6" fill="none" stroke="#8a7550" stroke-width="1" />
+    <path d="M30.6 42.4 L29.8 45.4 M31.6 42.5 L32.6 45.4" stroke="#8a7550" stroke-width="0.6" />
+  </g>
+
+  <g id="f-torso">
+    <path d="M23 31.6 Q32 28.4 41 31.6 L41.6 41.6 L39.2 43.2 L37.4 41.6 L35 43.4 L32.8 41.8 L30.2 43.4 L28 41.6 L25.6 43.2 L22.4 41.6 Z" fill="url(#zo-rag)" />
+    <path d="M28.6 31 L32.2 37.4 L35.4 31 Z" fill="url(#zo-limb)" />
+    <path d="M30.8 33.4 L33.4 33.4 M31.2 35 L33 35" stroke="#8a9070" stroke-width="0.6" />
+    <path d="M36.2 36.2 L38.6 38.6 L37.4 39.4 Z" fill="#2b231b" opacity="0.85" />
+    <use href="#zo-wound" transform="translate(26.4 37.6)" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#zo-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#zo-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#zo-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#zo-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#zo-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#zo-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="f-head">
+    <path d="M25.6 23.6 Q25.4 16.4 32 16 Q38.6 16.4 38.4 23.6 Q38.4 28 35.8 30.4 L28.2 30.4 Q25.6 28 25.6 23.6 Z" fill="url(#zo-skin)" />
+    <path d="M24.8 23.4 L25.8 22.6 L25.9 25.4 Z M39.2 23.4 L38.2 22.6 L38.1 25.4 Z" fill="#8a9070" />
+    <path d="M27.4 21.4 Q29.6 20.2 31 21.6 M33 21.6 Q34.4 20.2 36.6 21.4" fill="none" stroke="#5c614a" stroke-width="1" stroke-linecap="round" />
+    <ellipse cx="29.4" cy="23.4" rx="1.7" ry="1.5" fill="#2b2a22" />
+    <ellipse cx="34.6" cy="23.4" rx="1.7" ry="1.5" fill="#2b2a22" />
+    <circle cx="29.5" cy="23.5" r="0.8" fill="url(#zo-eye)" />
+    <circle cx="34.5" cy="23.5" r="0.8" fill="url(#zo-eye)" />
+    <path d="M29.4 26.8 Q32 25.8 34.6 26.8 L34 29 Q32 29.8 30 29 Z" fill="#2b1414" />
+    <path d="M30.4 26.6 L30.6 27.6 M32 26.3 L32 27.3 M33.6 26.6 L33.4 27.6" stroke="#e7e5c8" stroke-width="0.6" />
+    <use href="#zo-wound" transform="translate(35.4 18.6) rotate(-20) scale(0.9)" />
+  </g>
+</svg>

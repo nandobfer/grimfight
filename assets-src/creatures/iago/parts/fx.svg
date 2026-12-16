@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and Iago's wind effects. Slash and thrust art sits on the fxHand joint of each view; the wind on fxAura (32, 32); the gleam on the blade. -->
+  <g id="ia-shadow"><ellipse cx="32" cy="56" rx="13" ry="3.6" fill="#000000" opacity="0.32" /></g>
+
+  <g id="ia-slash-arc">
+    <path d="M-14 -4 Q0 9 14 -4 Q0 3.4 -14 -4 Z" fill="url(#ia-slash)" opacity="0.95" />
+    <path d="M-11 -1.6 Q0 6.4 11 -1.6" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.9" />
+    <use href="#ia-leaf-shape" transform="translate(-9 3) rotate(-20)" />
+  </g>
+  <g id="ia-thrust-burst">
+    <path d="M-12 -0.8 L6 -1.6 L6 1.6 L-12 0.8 Z" fill="url(#ia-slash)" opacity="0.85" />
+    <use href="#ia-spark" transform="translate(6 0) scale(1.4)" />
+    <path d="M-8 -3.4 L2 -3.2 M-9 3.2 L1 3.4" stroke="#e6f6ff" stroke-width="0.6" opacity="0.8" />
+  </g>
+  <g id="ia-wind-ring">
+    <circle cx="32" cy="32" r="19" fill="url(#ia-wind)" />
+    <path d="M32 13.6 Q47 15 50.2 29 M50.2 35 Q47 49 32 50.4 M32 50.4 Q17 49 13.8 35 M13.8 29 Q17 15 32 13.6" fill="none" stroke="#e6f6ff" stroke-width="1.1" opacity="0.75" stroke-linecap="round" />
+    <use href="#ia-leaf-shape" transform="translate(46 20) rotate(35)" />
+    <use href="#ia-leaf-shape" transform="translate(18 44) rotate(215)" />
+    <use href="#ia-leaf-shape" transform="translate(16 22) rotate(130)" />
+  </g>
+
+  <g id="f-shadow"><use href="#ia-shadow" /></g>
+  <g id="b-shadow"><use href="#ia-shadow" /></g>
+  <g id="s-shadow"><use href="#ia-shadow" /></g>
+
+  <g id="f-slash"><use href="#ia-slash-arc" transform="translate(32 45)" /></g>
+  <g id="b-slash"><use href="#ia-slash-arc" transform="translate(32 17) scale(1 -1)" /></g>
+  <g id="s-slash"><use href="#ia-slash-arc" transform="translate(20 35) rotate(90) scale(0.9)" /></g>
+
+  <g id="f-thrust"><use href="#ia-thrust-burst" transform="translate(32 45) rotate(90) scale(0.8)" /></g>
+  <g id="b-thrust"><use href="#ia-thrust-burst" transform="translate(32 17) rotate(-90) scale(0.8)" /></g>
+  <g id="s-thrust"><use href="#ia-thrust-burst" transform="translate(20 35) rotate(180)" /></g>
+
+  <g id="f-wind"><use href="#ia-wind-ring" /></g>
+  <g id="b-wind"><use href="#ia-wind-ring" /></g>
+  <g id="s-wind"><use href="#ia-wind-ring" /></g>
+
+  <g id="f-gleam"><use href="#ia-spark" transform="translate(18.2 51) scale(0.7)" /></g>
+  <g id="b-gleam"><use href="#ia-spark" transform="translate(18.2 51) scale(0.7)" /></g>
+  <g id="s-gleam"><use href="#ia-spark" transform="translate(27.6 51) scale(0.7)" /></g>
+</svg>

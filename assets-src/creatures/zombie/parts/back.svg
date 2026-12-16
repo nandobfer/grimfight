@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limbs; the rag is torn over the spine and the bald scalp is stitched. -->
+  <g id="b-foot-l"><use href="#zo-foot" /></g>
+  <g id="b-foot-r"><use href="#zo-foot" transform="translate(9 0)" /></g>
+  <g id="b-shin-l"><use href="#zo-f-shin" /></g>
+  <g id="b-shin-r"><use href="#zo-f-shin" transform="translate(9 0)" /></g>
+  <g id="b-thigh-l"><use href="#zo-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#zo-f-thigh" transform="translate(9 0)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M23.2 40.8 L40.8 40.8 L41.2 45 L22.8 45 Z" fill="url(#zo-pants)" />
+    <path d="M23.2 41.6 Q32 42.8 40.8 41.6" fill="none" stroke="#8a7550" stroke-width="1" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M23 31.6 Q32 29.4 41 31.6 L41.6 41.6 L39.2 43.2 L37.4 41.6 L35 43.4 L32.8 41.8 L30.2 43.4 L28 41.6 L25.6 43.2 L22.4 41.6 Z" fill="url(#zo-rag)" />
+    <path d="M30.6 31 L33.4 31 L33.8 38.6 L32 40.2 L30.2 38.6 Z" fill="url(#zo-limb)" />
+    <path d="M30.8 33 L33.2 33 M30.8 35 L33.2 35 M31 37 L33 37" stroke="#8a9070" stroke-width="0.6" />
+    <use href="#zo-wound" transform="translate(37.4 35.4)" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#zo-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#zo-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#zo-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#zo-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#zo-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#zo-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="b-head">
+    <path d="M25.6 23.6 Q25.4 16.4 32 16 Q38.6 16.4 38.4 23.6 Q38.4 28.6 35.6 30.8 L28.4 30.8 Q25.6 28.6 25.6 23.6 Z" fill="url(#zo-skin)" />
+    <path d="M24.8 23.4 L25.8 22.6 L25.9 25.4 Z M39.2 23.4 L38.2 22.6 L38.1 25.4 Z" fill="#8a9070" />
+    <path d="M29.4 18 Q32.6 21 31.4 26.4" fill="none" stroke="#5c614a" stroke-width="0.7" />
+    <path d="M29.6 19.4 L31.6 19 M30.4 21.4 L32.4 21.2 M30.8 23.6 L32.6 23.6" stroke="#3a2a22" stroke-width="0.5" />
+    <use href="#zo-wound" transform="translate(35 20.6) rotate(25)" />
+  </g>
+</svg>

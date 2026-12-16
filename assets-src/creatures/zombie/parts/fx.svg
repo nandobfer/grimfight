@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and the zombie's effects: the poison miasma on fxAura (32, 32), claw rakes and the bite burst on fxHand. -->
+  <g id="zo-shadow"><ellipse cx="32" cy="56" rx="14" ry="3.8" fill="#000000" opacity="0.36" /></g>
+
+  <g id="zo-miasma-cloud">
+    <circle cx="32" cy="32" r="19" fill="url(#zo-miasma)" />
+    <path d="M17 38 Q20 30 26 33 Q30 26 37 30 Q44 27 47 36" fill="none" stroke="#bef264" stroke-width="1.1" opacity="0.6" stroke-linecap="round" />
+    <use href="#zo-blob" transform="translate(18 26)" />
+    <use href="#zo-blob" transform="translate(45 24) scale(0.8)" />
+    <use href="#zo-blob" transform="translate(40 46) scale(0.9)" />
+    <use href="#zo-blob" transform="translate(22 45) scale(0.7)" />
+  </g>
+  <g id="zo-claw-rake">
+    <path d="M-9 -6 Q0 -1 9 -6 Q0 -3 -9 -6 Z M-10 -1 Q0 4 10 -1 Q0 2 -10 -1 Z M-9 4 Q0 9 9 4 Q0 7 -9 4 Z" fill="#fecaca" opacity="0.9" />
+    <path d="M-7 -4.8 Q0 -1.6 7 -4.8 M-8 0.2 Q0 3.4 8 0.2 M-7 5.2 Q0 8.4 7 5.2" fill="none" stroke="#b91c1c" stroke-width="0.5" opacity="0.8" />
+  </g>
+  <g id="zo-bite-burst">
+    <circle r="6" fill="url(#zo-burst)" />
+    <path d="M-4.6 -2 L-2.6 0.6 L-1 -2 L1 0.6 L2.6 -2 L4.6 0.6 M-4.6 2.4 L-2.6 -0.2 L-1 2.4 L1 -0.2 L2.6 2.4 L4.6 -0.2" fill="none" stroke="#fef2f2" stroke-width="0.8" stroke-linejoin="round" />
+  </g>
+
+  <g id="f-shadow"><use href="#zo-shadow" /></g>
+  <g id="b-shadow"><use href="#zo-shadow" /></g>
+  <g id="s-shadow"><use href="#zo-shadow" /></g>
+
+  <g id="f-miasma"><use href="#zo-miasma-cloud" /></g>
+  <g id="b-miasma"><use href="#zo-miasma-cloud" /></g>
+  <g id="s-miasma"><use href="#zo-miasma-cloud" /></g>
+
+  <g id="f-claw"><use href="#zo-claw-rake" transform="translate(32 45)" /></g>
+  <g id="b-claw"><use href="#zo-claw-rake" transform="translate(32 17) scale(1 -1)" /></g>
+  <g id="s-claw"><use href="#zo-claw-rake" transform="translate(20 37) rotate(80) scale(0.9)" /></g>
+
+  <g id="f-bite"><use href="#zo-bite-burst" transform="translate(32 41)" /></g>
+  <g id="b-bite"><use href="#zo-bite-burst" transform="translate(32 17)" /></g>
+  <g id="s-bite"><use href="#zo-bite-burst" transform="translate(20 30)" /></g>
+</svg>

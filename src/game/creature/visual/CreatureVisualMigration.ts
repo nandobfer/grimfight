@@ -1,0 +1,79 @@
+/**
+ * Creatures migrated from their legacy visual to a rig atlas (GRI-36), and the local choice to play
+ * the legacy visual again. Pure (no Phaser): the registries read it once, when each creature is
+ * registered, so a change takes effect on the next page load.
+ *
+ * - Migrate one more creature: export its atlas (`pnpm atlas:creatures`) and add it here.
+ * - Revert one creature for good: remove its entry (its legacy file stays in public/).
+ * - Revert locally (debug menu): its name goes to `LEGACY_CREATURE_VISUALS_STORAGE_KEY`.
+ *
+ * Saves never store the visual (only names, ids, items and positions), so switching visuals does
+ * not touch any run key and needs no save migration.
+ */
+
+import type { StorageLike } from "../../tools/RunStorage"
+
+export type RigAtlasKind = "character" | "monster"
+export type LegacyVisualLayout = "svg" | "lpc"
+
+export interface RigAtlasMigration {
+    name: string
+    kind: RigAtlasKind
+    /** Layout of the visual the atlas replaced (the one the reversal plays again). */
+    legacy: LegacyVisualLayout
+}
+
+export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
+    { name: "dranho", kind: "character", legacy: "svg" },
+    { name: "iago", kind: "character", legacy: "svg" },
+    { name: "zombie", kind: "monster", legacy: "lpc" },
+]
+
+/** Own key, outside the run keys: a new run never clears it and saves never read it. */
+export const LEGACY_CREATURE_VISUALS_STORAGE_KEY = "legacy-creature-visuals"
+
+export type CreatureVisualChoice = "atlas" | "legacy"
+
+export function rigAtlasMigration(name: string): RigAtlasMigration | undefined {
+    return RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === name)
+}
+
+/** Migrated creatures the player chose to see with their legacy visual. Unknown names and invalid data are dropped. */
+export function loadLegacyCreatureVisuals(storage: Pick<StorageLike, "getItem"> | undefined = safeLocalStorage()): Set<string> {
+    try {
+        const raw = storage?.getItem(LEGACY_CREATURE_VISUALS_STORAGE_KEY)
+        if (!raw) return new Set()
+        const parsed: unknown = JSON.parse(raw)
+        if (!Array.isArray(parsed)) return new Set()
+        return new Set(parsed.filter((name): name is string => typeof name === "string" && Boolean(rigAtlasMigration(name))))
+    } catch {
+        return new Set()
+    }
+}
+
+/** Stores the legacy choice (only migrated names, sorted). Returns whether it was written. */
+export function saveLegacyCreatureVisuals(names: Iterable<string>, storage: Pick<StorageLike, "setItem" | "removeItem"> | undefined = safeLocalStorage()): boolean {
+    const valid = [...new Set(names)].filter((name) => Boolean(rigAtlasMigration(name))).sort()
+    try {
+        if (!storage) return false
+        if (valid.length === 0) storage.removeItem(LEGACY_CREATURE_VISUALS_STORAGE_KEY)
+        else storage.setItem(LEGACY_CREATURE_VISUALS_STORAGE_KEY, JSON.stringify(valid))
+        return true
+    } catch {
+        return false
+    }
+}
+
+/** Visual a migrated creature plays: its atlas unless the legacy one was chosen. */
+export function creatureVisualChoice(name: string, legacy: ReadonlySet<string> = loadLegacyCreatureVisuals()): CreatureVisualChoice {
+    if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
+    return legacy.has(name) ? "legacy" : "atlas"
+}
+
+function safeLocalStorage(): StorageLike | undefined {
+    try {
+        return typeof localStorage === "undefined" ? undefined : localStorage
+    } catch {
+        return undefined
+    }
+}

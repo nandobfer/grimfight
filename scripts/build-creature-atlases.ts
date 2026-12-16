@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import sharp from "sharp"
-import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_FRAME_SIZE, SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from "../src/game/creature/visual/SvgSpritesheetLayout.ts"
+import { SVG_SPRITESHEET_FRAME_SIZE } from "../src/game/creature/visual/SvgSpritesheetLayout.ts"
 import { packAtlas, packingProblems, type PackItem } from "./fire-atlas/pack.ts"
 import { blitRgba, cropRgba, frameDedupeKey, trimRect, type Rect } from "./fire-atlas/trim.ts"
 import { createPartBoundsCache, renderRigFrame, type RenderedRigFrame } from "./creature-rig/render.ts"
@@ -23,13 +23,13 @@ import { atlasFrameName, clipProblems, expandClip, RIG_DIRECTIONS } from "./crea
 import { declaredIds, extractSvgContent } from "./creature-rig/compose.ts"
 import { CREATURE_RIGS, RIG_SUPERSAMPLE, type CreatureRigEntry } from "./creature-rig/creatures.ts"
 import { borderContact, flipHorizontal } from "./creature-rig/outline.ts"
-import { SVG_TIMING_REFERENCE } from "./creature-rig/reference.ts"
+import { legacyPage } from "./creature-rig/reference.ts"
 import { rootContact, viewForDirection } from "./creature-rig/skeleton.ts"
 import type { RigDirection } from "./creature-rig/types.ts"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const PUBLIC_ASSETS = join(ROOT, "public/assets")
-const INVENTORY_PATH = join(ROOT, "docs/evidence/gri-35/inventory.json")
+const INVENTORY_PATH = join(ROOT, "docs/evidence/gri-36/inventory.json")
 const PADDING = 2
 const MAX_PAGE_SIZE = 2048
 
@@ -64,7 +64,7 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
     const { rig, skin } = entry
     if (rig.frameSize !== SVG_SPRITESHEET_FRAME_SIZE) throw new Error(`${entry.name}: frames must be ${SVG_SPRITESHEET_FRAME_SIZE}px like the creature body`)
 
-    const problems = clipProblems(skin.clips, entry.poses, SVG_TIMING_REFERENCE)
+    const problems = clipProblems(skin.clips, entry.poses, entry.timing)
     if (problems.length) throw new Error(`${entry.name}: invalid clips:\n- ${problems.join("\n- ")}`)
 
     const defs = loadDefs(entry)
@@ -140,6 +140,8 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
         supersample: RIG_SUPERSAMPLE,
         source: entry.skinDir,
         uniqueFrames: unique.size,
+        creature: entry.name,
+        legacy: entry.legacy,
         initialFrame: entry.initialFrame,
         frames: placed,
         clips: atlasClips,
@@ -154,25 +156,33 @@ function rgbaBytes(width: number, height: number): number {
 
 const toKiB = (bytes: number) => Math.round((bytes / 1024) * 10) / 10
 
-function inventory(atlases: BuiltCreatureAtlas[], pngSizes: Map<string, number>) {
-    const legacyRows = SVG_SPRITESHEET_ANIMATIONS.length * 4
-    const legacyPage = { width: SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW * SVG_SPRITESHEET_FRAME_SIZE, height: legacyRows * SVG_SPRITESHEET_FRAME_SIZE }
+async function measuredLegacyPage(entry: CreatureRigEntry, file: string) {
+    if (entry.legacy.layout === "svg") return legacyPage("svg")
+    if (!existsSync(file)) throw new Error(`${entry.name}: legacy sheet ${entry.legacy.path} is missing (it is kept for the reversal)`)
+    const metadata = await sharp(file).metadata()
+    return legacyPage("lpc", { width: metadata.width ?? 0, height: metadata.height ?? 0 })
+}
 
-    const creatures = atlases.map(({ entry, json, width, height }) => {
-        const svgFile = join(PUBLIC_ASSETS, entry.legacySvgPath)
-        const svgBytes = existsSync(svgFile) ? statSync(svgFile).size : null
+async function inventory(atlases: BuiltCreatureAtlas[], pngSizes: Map<string, number>) {
+    const creatures = []
+    for (const { entry, json, width, height } of atlases) {
+        const legacyFile = join(PUBLIC_ASSETS, entry.legacy.path)
+        const legacyBytes = existsSync(legacyFile) ? statSync(legacyFile).size : null
+        const page = await measuredLegacyPage(entry, legacyFile)
         const playedFrames = Object.values(json.animations).reduce((sum, frames) => sum + frames.length, 0)
-        const before = rgbaBytes(legacyPage.width, legacyPage.height)
+        const before = rgbaBytes(page.width, page.height)
         const after = rgbaBytes(width, height)
-        return {
+        creatures.push({
             creature: entry.name,
+            kind: entry.kind,
             before: {
-                visual: entry.legacySvgPath,
-                page: `${legacyPage.width}x${legacyPage.height}x4`,
+                visual: entry.legacy.path,
+                layout: entry.legacy.layout,
+                page: `${page.width}x${page.height}x4`,
                 rgbaBytes: before,
                 rgbaKiB: toKiB(before),
-                fileBytes: svgBytes,
-                frames: SVG_SPRITESHEET_ANIMATIONS.reduce((sum, animation) => sum + animation.usedFramesPerRow, 0) * 4,
+                fileBytes: legacyBytes,
+                frames: page.playedFrames,
             },
             after: {
                 visual: entry.texturePath,
@@ -186,11 +196,11 @@ function inventory(atlases: BuiltCreatureAtlas[], pngSizes: Map<string, number>)
                 uniqueFrames: json.meta.uniqueFrames,
             },
             rgbaRatio: Math.round((after / before) * 1000) / 1000,
-        }
-    })
+        })
+    }
 
     return {
-        method: "width x height x 4 per loaded texture page (RGBA, empty space included); the SVG spritesheet is rasterized by Phaser at its full 576x1280 size. fileBytes = bytes downloaded (SVG, or PNG + JSON).",
+        method: "width x height x 4 per loaded texture page (RGBA, empty space included); an SVG spritesheet is rasterized by Phaser at its full 576x1280 size and an LPC PNG is loaded whole. fileBytes = bytes downloaded (SVG or PNG, or atlas PNG + JSON).",
         creatures,
     }
 }
@@ -283,10 +293,10 @@ async function main() {
 
     const pngs = new Map<string, Buffer>()
     for (const atlas of atlases) pngs.set(atlas.entry.name, await encodePng(atlas))
-    const report = inventory(atlases, new Map([...pngs].map(([name, png]) => [name, png.length])))
+    const report = await inventory(atlases, new Map([...pngs].map(([name, png]) => [name, png.length])))
     for (const row of report.creatures) {
         console.log(
-            `${row.creature.padEnd(10)} SVG ${row.before.page} (${row.before.rgbaKiB} KiB RGBA)  ->  atlas ${row.after.page} (${row.after.rgbaKiB} KiB RGBA, ${row.after.uniqueFrames} unique of ${row.after.playedFrames} played frames)`
+            `${row.creature.padEnd(10)} ${row.before.layout.toUpperCase()} ${row.before.page} (${row.before.rgbaKiB} KiB RGBA)  ->  atlas ${row.after.page} (${row.after.rgbaKiB} KiB RGBA, ${row.after.uniqueFrames} unique of ${row.after.playedFrames} played frames)`
         )
     }
 

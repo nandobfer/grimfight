@@ -12,6 +12,7 @@ import type { ItemDeposit } from "../systems/Items/ItemDeposit"
 import { Aura } from "../systems/Aura/Aura"
 import { calculateResourceRegen } from "./CreatureResources"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
+import { LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW, lpcSpritesheetAnimation } from "./visual/LpcSpritesheetLayout"
 import { Lifetime } from "../tools/Lifetime"
 import { AvoidanceController, headingOf, obstacleRadius, SteeringResult } from "./CreatureSteering"
 import { legacyAvoidance } from "./LegacyAvoidance"
@@ -776,7 +777,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         key: string,
         startingFrame: number,
         usedFramesPerRow: number,
-        totalFramesPerRow = 13,
+        totalFramesPerRow = LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
         texture = this.name,
         identifier = this.name
     ) {
@@ -784,8 +785,10 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     extractAttackingAnimation() {
-        this.extractAnimationsFromSpritesheet("attacking1", 52, 8)
-        this.extractAnimationsFromSpritesheet("attacking2", 156, 6)
+        for (const key of ["attacking1", "attacking2"] as const) {
+            const animation = lpcSpritesheetAnimation(key)
+            this.extractAnimationsFromSpritesheet(key, animation.startingFrame, animation.usedFramesPerRow)
+        }
     }
 
     idle() {

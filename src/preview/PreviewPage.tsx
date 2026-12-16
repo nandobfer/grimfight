@@ -19,7 +19,16 @@ import {
 } from "@mui/material"
 import { useMuiTheme } from "../ui/hooks/useMuiTheme"
 import { buildPreviewRoute, parsePreviewRoute, type PreviewAssetType } from "./previewRoute"
-import { findPreviewAsset, getFirstAvailablePreviewAsset, getFirstPreviewAsset, previewAssetLabels, previewAssets, type PreviewAsset } from "./previewAssets"
+import {
+    findPreviewAsset,
+    getFirstAvailablePreviewAsset,
+    getFirstPreviewAsset,
+    isCreatureComparison,
+    isPilotsPreview,
+    previewAssetLabels,
+    previewAssets,
+    type PreviewAsset,
+} from "./previewAssets"
 import { PreviewPhaserCanvas } from "./PreviewPhaserCanvas"
 import { PREVIEW_ZOOM_LEVELS, PreviewPlaybackController, type PreviewZoom } from "./previewCompare"
 
@@ -151,7 +160,7 @@ function SelectedAssetPreview({ asset }: { asset: PreviewAsset }) {
             >
                 {asset.type === "portrait" ? (
                     <PortraitPreview asset={asset} />
-                ) : asset.type === "creature" && asset.atlas ? (
+                ) : isCreatureComparison(asset) || isPilotsPreview(asset) ? (
                     <CreatureComparePreview key={`${asset.type}-${asset.name}`} asset={asset} />
                 ) : (
                     <PreviewPhaserCanvas key={`${asset.type}-${asset.name}`} asset={asset} />
@@ -161,7 +170,7 @@ function SelectedAssetPreview({ asset }: { asset: PreviewAsset }) {
     )
 }
 
-/** Current SVG and rig atlas side by side, with real scale, zoom and frame stepping. */
+/** Legacy visual and rig atlas (or every pilot atlas) side by side, with real scale, zoom and frame stepping. */
 function CreatureComparePreview({ asset }: { asset: PreviewAsset }) {
     const controller = useMemo(() => new PreviewPlaybackController(), [])
     const [zoom, setZoom] = useState<PreviewZoom>(2)

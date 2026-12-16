@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limb art; the haori carries a gold crest and the ponytail falls down the back. -->
+  <g id="b-boot-l"><use href="#ia-tabi" /></g>
+  <g id="b-boot-r"><use href="#ia-tabi" transform="translate(8 0)" /></g>
+  <g id="b-shin-l"><use href="#ia-f-shin" /></g>
+  <g id="b-shin-r"><use href="#ia-f-shin" transform="translate(8 0)" /></g>
+  <g id="b-thigh-l"><use href="#ia-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#ia-f-thigh" transform="translate(8 0)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M23.6 41.4 L40.4 41.4 L40.8 45.2 L23.2 45.2 Z" fill="url(#ia-hakama)" />
+    <rect x="23.2" y="39.2" width="17.6" height="3.4" rx="1" fill="url(#ia-sash)" />
+    <path d="M29 38.6 Q32 41 35 38.6 L35 43.4 Q32 41.4 29 43.4 Z" fill="#8e2a38" />
+    <path d="M17.4 46.4 L28 41.6 L28.6 43 L18 47.8 Z" fill="#0c0e14" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M24.2 29.4 Q32 27.4 39.8 29.4 L41.2 40.4 L22.8 40.4 Z" fill="url(#ia-haori-back)" />
+    <circle cx="32" cy="33.6" r="3" fill="none" stroke="url(#ia-gold)" stroke-width="1" />
+    <path d="M32 31.4 L33.2 33.6 L32 35.8 L30.8 33.6 Z" fill="url(#ia-gold)" />
+    <path d="M32 29 L32 40" stroke="#141d38" stroke-width="0.7" opacity="0.6" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#ia-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#ia-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#ia-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#ia-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#ia-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#ia-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-katana"><use href="#ia-katana" transform="translate(18.5 41.5)" /></g>
+
+  <g id="b-hair">
+    <ellipse cx="32" cy="20.6" rx="6.8" ry="7.4" fill="url(#ia-hair)" />
+    <path d="M28.4 14.2 Q32 13 35.6 14.2" fill="none" stroke="#5a6178" stroke-width="0.6" />
+    <ellipse cx="32" cy="12.4" rx="2.6" ry="2" fill="url(#ia-hair)" />
+    <rect x="30.7" y="13.6" width="2.6" height="1.2" rx="0.5" fill="#c24a58" />
+    <path d="M30 14.6 Q32 14 34 14.6 Q35.4 24 33.6 33.6 Q32 35.6 30.4 33.6 Q28.6 24 30 14.6 Z" fill="url(#ia-hair)" stroke="#12151f" stroke-width="0.4" />
+  </g>
+</svg>
