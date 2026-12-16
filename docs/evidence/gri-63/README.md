@@ -55,21 +55,23 @@ animations step and that realigning puts every sprite back on frame 1.
 
 | | Rukia |
 | --- | --- |
-| Identity | Silver bob down to the jaw with a swept fringe, pale skin and cyan eyes; black suit with dark leather shoulder pads, belt and skirt plates; a gem bracer (cyan) on her right forearm; a short blade with a brown grip in her left hand. The palette is sampled from `rukia.png` (`#ffffff`/`#d8dcdc`/`#b8bbbc`/`#8b9498` hair, `#f9d5ba`/`#e4a47c` skin, `#00cfdf` eyes and gem, `#2a3034`/`#101414` suit, `#271920` leather, `#99423c`/`#723e2a` grip) |
-| Hands | As on the LPC sheet, the blade is in her left hand: screen-right in the front view, screen-left in the back view, the near hand in profile. The bracer is on the other arm. The blade parts are bound to the hand bone of each view, so no `armedRig` was needed |
-| Gem bracer in profile | In the side view the far upper arm stays behind the body, but the far forearm and hand are drawn over the torso, as on the LPC walk rows: the cyan gem stays visible in the left and right directions (walking, attacks, casting). The right direction is the mirror of the left one, so both show it |
+| Identity | Silver bob down to the jaw with a swept fringe, pale skin and cyan eyes (from `rukia.png`: `#ffffff`/`#d8dcdc`/`#b8bbbc`/`#8b9498` hair, `#f9d5ba`/`#e4a47c` skin, `#00cfdf` eyes), dressed in a **black kimono and hakama with ice-blue details** (plan v2): a crossed V collar in ice blue over a light under-collar, an ice-blue obi with its knot at the right hip (a bow at the back), wide sleeves with ice-blue cuffs, pleated hakama with an ice-blue hem, black tabi with ice-blue sandal straps. An ice gem (cyan) sits on her right cuff; the short blade has a black grip with ice-blue diamonds and a dark guard. Kimono black `#3a4152`/`#1f2430`/`#0f1218` (blue-tinted so the cloth stays apart from the `#0c0e10` outline), ice blue `#c8f4fb`/`#7fe8f2`/`#2b9fc0` |
+| Hands | As on the LPC sheet, the blade is in her left hand: screen-right in the front view, screen-left in the back view, the near hand in profile. The gem cuff is on the other arm. The blade parts are bound to the hand bone of each view, so no `armedRig` was needed |
+| Gem cuff in profile | In the side view the far upper arm stays behind the body, but the far sleeve end and hand are drawn over the torso: the ice-blue cuff and the cyan gem stay visible in the left and right directions (walking, attacks, casting). The right direction is the mirror of the left one, so both show it |
 | Weight transfer | Light and quick: short, springy steps with a small bounce and a forward lean. In the attacks the pelvis shifts back on the wind-up and forward on the strike, with a stepping lunge and planted feet (`plantFeet`) |
 | Anticipation | Thrust (attacking1, LPC thrust row): the blade is drawn back by the hip for 2 ticks, then coiled for 1 tick. Slash (attacking2, LPC slash row): the blade rises over the shoulder for 2 ticks, then cocks for 1 tick |
 | Impact | Thrust: a lunge with a pale streak and an ice sparkle at the point, held for 2 ticks, then a follow-through with the arm still extended. Slash: the blade sweeps across with the pale crescent of the LPC slash row, then follows through |
 | Casting (new loop) | Low guard while the cold gathers on the blade and frost crystals turn around her (Frozen Blades). The game does not play it yet (Rukia never played a casting animation); it completes the contract of the five actions, as on the zombie |
-| Readability at 1x | Hair, face, eyes and blade read in every direction |
+| Readability at 1x | Hair, face, eyes and blade read in every direction; the ice-blue collar, obi, cuffs and hems keep the black kimono apart from the dark arena floor |
 | Feet | No limb goes below the feet line (checked by `PilotAtlases.test.ts` on every frame) |
 
 **Known limits of the art:**
 
+- The outfit differs from the legacy sheet on purpose: the LPC sheet wears a black suit with leather
+  plates, the atlas the kimono asked for in plan v2. The preview comparison shows that difference.
 - The legacy LPC idle (frame 286) shows the body without clothes in the up, left and right
-  directions; only down is dressed. The atlas uses the dressed Rukia of the walk and attack rows in
-  every direction (decision 1 of the plan).
+  directions; only down is dressed. The atlas uses the dressed Rukia in every direction (decision 1
+  of the plan).
 - The cold glow on the blade appears only in the casting loop (decision 2 of the plan); the attacks
   keep the base palette.
 - In the front view the thrust goes toward the camera, so it reads by its streak more than by the arm.
@@ -166,13 +168,15 @@ Criterion 7 of GRI-36 stays **open**: measure the cost in battle on a desktop br
 ## 4. Portrait
 
 The portrait is exported from the same rig (`scripts/creature-rig/portrait.ts`): first `idle` pose,
-`front` view, the computed crop (29 px at 18,11: head, shoulders and chest), 1 px contour, lossless
+`front` view, the skin's crop (30 px at 17,9: head, ice-blue collar and the top of the sleeves; the
+computed crop, 29 px at 18,11, ended inside the wide kimono sleeves at its bottom corners, which the
+round avatar would cut), 1 px contour, lossless
 WebP with a transparent background, at `public/assets/portraits/rukia-rig.webp`. The legacy
 `portraits/rukia.webp` stays for the reversal.
 
 - `rukia-portrait-sizes.png`: legacy portrait above and rig portrait below, at 64, 48, 35, 30 and
-  20 px and in the round 48 px avatar. The face, eyes and silver bob read down to 20 px, and the
-  corners stay clear for the round avatar.
+  20 px and in the round 48 px avatar. The face, eyes, silver bob and ice-blue collar read down to
+  20 px, and the corners stay clear for the round avatar.
 - `rukia-portrait-4x.png`: the rig portrait at 4x (nearest).
 - `history-atlas.webp` / `history-legacy.webp`: the record history avatar with the atlas
   (`portraits/rukia-rig.webp`) and after switching to the legacy visual (`portraits/rukia.webp`).

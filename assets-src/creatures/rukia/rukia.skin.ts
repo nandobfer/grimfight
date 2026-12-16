@@ -1,8 +1,9 @@
 /**
  * Rukia skin, rig and clips (GRI-63): an agile duelist on the humanoid rig, replacing the LPC sheet
- * `characters/rukia.png`. Keeps her identity (silver bob, pale skin, cyan eyes, black suit with
- * leather plates, gem bracer on the right forearm, short blade with a brown grip in the left hand)
- * with the rig's contour and 3/4 perspective. Art lives in ./parts/*.svg.
+ * `characters/rukia.png`. Keeps her silver bob, pale skin and cyan eyes, dressed in a black kimono
+ * and hakama with ice-blue details (collar, obi, hems, sandal straps), an ice gem on the right cuff
+ * and a short blade on a black grip with ice-blue diamonds in the left hand, with the rig's contour
+ * and 3/4 perspective. Art lives in ./parts/*.svg.
  *
  * The blade is in her left hand, as on the LPC sheet. Her left hand is screen-right (`R`) in the
  * front view and screen-left (`L`) in the back view and the side view (near hand), so the blade
@@ -398,15 +399,20 @@ export const RUKIA_SKIN: SkinDef = {
         skinDark: "#e4a47c",
         eye: "#00cfdf",
         gem: "#00cfdf",
-        suitLight: "#484e57",
-        suit: "#2a3034",
-        suitDark: "#101414",
-        leather: "#271920",
-        strap: "#99423c",
-        grip: "#723e2a",
+        kimonoLight: "#3a4152",
+        kimono: "#1f2430",
+        kimonoDark: "#0f1218",
+        iceLight: "#c8f4fb",
+        ice: "#7fe8f2",
+        iceDeep: "#2b9fc0",
+        grip: "#1a1e27",
         steel: "#b8bbbc",
         trail: "#e5e6c7",
         frost: "#7fe8f2",
     },
     clips: RUKIA_CLIPS,
+    // The default crop (29 px at 18,11) ends inside the wide kimono sleeves at its bottom corners: one
+    // pixel wider and two higher puts both corners between the sleeves and the head, keeping the
+    // face, the ice-blue collar and the sleeves in view.
+    portrait: { crop: { x: 17, y: 9, size: 30 } },
 }

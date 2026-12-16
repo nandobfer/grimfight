@@ -271,7 +271,7 @@ async function checkAttacks() {
  * - A capture of the frame rendered right after the second impact, with its hit FX on screen.
  */
 async function checkFrozenBlades() {
-    await page.evaluate(() => {
+    await page.evaluate((mutate) => {
         const game = window.gri63Game
         const unit = window.gri63Rukia
         const scene = unit.scene
@@ -324,6 +324,42 @@ async function checkFrozenBlades() {
         }
         restore.push(() => (scene.add.existing = addExisting))
         const burstEmitters = () => [...(scene.particleBursts?.emitters?.entries() ?? [])]
+        const camera = scene.cameras.main
+        // The checks of the renderer itself: `willRender` (visible, alpha, scale, camera filter) and
+        // the camera view for the sprite; for each particle, the WebGL particle renderer skips it when
+        // its alpha or a scale is zero, so at least one particle of the burst must pass that test.
+        const drawnByCamera = (sprite) => {
+            const view = camera.worldView
+            const bounds = sprite.getBounds()
+            const overlaps = bounds.right > view.x && bounds.x < view.right && bounds.bottom > view.y && bounds.y < view.bottom
+            return sprite.willRender(camera) && bounds.width > 0 && bounds.height > 0 && overlaps
+        }
+        const particleDrawn = (emitter, particle) => particle.alpha > 0 && particle.scaleX !== 0 && particle.scaleY !== 0 && camera.worldView.contains(emitter.x + particle.x, emitter.y + particle.y)
+        // Mutation switches (GF_MUTATE) prove the checks: they hide the output in the first render after
+        // its impact only, as a ColdHit growing from scale 0 or a burst born transparent would.
+        const onPreRender = () => {
+            for (const dash of record.dashes) {
+                for (const output of dash.shown) {
+                    if (output.firstRender !== undefined || output.mutated) continue
+                    if (output.kind === "cold" && mutate === "cold-scale-zero") {
+                        const { scaleX, scaleY } = output.sprite
+                        output.sprite.setScale(0)
+                        output.mutated = () => output.sprite.setScale(scaleX, scaleY)
+                    }
+                    if (output.kind !== "cold" && mutate === "particles-alpha-zero") {
+                        // The burst emitters have no alpha ramp, so the particle keeps whatever alpha it
+                        // has: keep the real one and give it back after this render.
+                        const alphas = output.particles.map((particle) => particle.alpha)
+                        for (const particle of output.particles) particle.alpha = 0
+                        output.mutated = () => output.particles.forEach((particle, index) => (particle.alpha = alphas[index]))
+                    }
+                }
+            }
+        }
+        if (mutate) {
+            game.events.on("prerender", onPreRender)
+            restore.push(() => game.events.off("prerender", onPreRender))
+        }
         const onRender = () => {
             renders += 1
             for (const dash of record.dashes) {
@@ -331,7 +367,7 @@ async function checkFrozenBlades() {
                     if (output.firstRender !== undefined) continue
                     if (output.kind === "cold") {
                         const sprite = output.sprite
-                        if (sprite.active && sprite.visible && sprite.alpha > 0 && scene.children.exists(sprite) && sprite.frame?.name !== undefined) {
+                        if (sprite.active && scene.children.exists(sprite) && sprite.frame?.name !== undefined && drawnByCamera(sprite)) {
                             output.firstRender = renders
                             output.at = [sprite.x, sprite.y]
                             output.textureFrame = sprite.frame.name
@@ -339,11 +375,16 @@ async function checkFrozenBlades() {
                         }
                     } else {
                         const emitter = output.emitter
-                        const alive = output.particles.filter((particle) => emitter.alive.includes(particle))
-                        if (emitter.visible && emitter.active && alive.length) {
+                        const drawn = emitter.active && emitter.willRender(camera) ? output.particles.filter((particle) => emitter.alive.includes(particle) && particleDrawn(emitter, particle)) : []
+                        if (drawn.length) {
                             output.firstRender = renders
-                            output.visibleParticles = alive.length
+                            output.visibleParticles = drawn.length
                         }
+                    }
+                    // The mutated output gets its normal look back once that render is over.
+                    if (typeof output.mutated === "function") {
+                        output.mutated()
+                        output.mutated = true
                     }
                 }
             }
@@ -361,7 +402,9 @@ async function checkFrozenBlades() {
                     return takeDamage.apply(this, args)
                 }
                 striking = dash
-                const hit = { enemy: enemy.name, id: enemy.id ?? enemy.name, type: args[2], x: enemy.x, y: enemy.y, order: order++ }
+                // A slime that is splitting ignores every hit before any feedback (`Slime.takeDamage`
+                // returns 0 with no damage text, no hit FX and no burst): a game rule, recorded as such.
+                const hit = { enemy: enemy.name, id: enemy.id ?? enemy.name, type: args[2], x: enemy.x, y: enemy.y, order: order++, ignored: Boolean(enemy.isSplitting) }
                 dash.hits.push(hit)
                 const before = new Set(burstEmitters().flatMap(([, emitter]) => emitter.alive))
                 try {
@@ -394,8 +437,56 @@ async function checkFrozenBlades() {
             }
             restore.push(() => (enemy.takeDamage = takeDamage))
         }
+        // Only the tweens of this cast count as dashes: the chain of `Rukia.castAbility` and the dash
+        // back started from its end. Other moves with coordinates (an Assassin leap, a knockback) and
+        // other tweens on her are not part of the ability.
+        const abilityPoints = []
+        let chainEnded = false
+        let returnPoint
+        let inChainEnd = false
+        const tweens = scene.tweens
+        const chain = tweens.chain
+        tweens.chain = function (config) {
+            const end = (callback) =>
+                function (...args) {
+                    chainEnded = true
+                    inChainEnd = true
+                    try {
+                        return callback?.apply(this, args)
+                    } finally {
+                        inChainEnd = false
+                    }
+                }
+            const created = chain.call(this, { ...config, onComplete: end(config.onComplete), onStop: end(config.onStop) })
+            const add = created.add
+            created.add = function (list) {
+                for (const tween of list) if (typeof tween.x === "number") abilityPoints.push({ x: tween.x, y: tween.y })
+                return add.call(this, list)
+            }
+            tweens.chain = chain
+            return created
+        }
+        const addTween = tweens.add
+        tweens.add = function (config) {
+            if (inChainEnd && config?.targets === unit && !returnPoint) {
+                returnPoint = { x: config.x, y: config.y }
+                abilityPoints.push(returnPoint)
+            }
+            return addTween.call(this, config)
+        }
+        restore.push(() => {
+            tweens.chain = chain
+            tweens.add = addTween
+        })
+        const consumed = new Set()
         const onMove = (_creature, x, y) => {
             if (typeof x !== "number") return
+            const point = abilityPoints.find((candidate) => !consumed.has(candidate) && candidate.x === x && candidate.y === y)
+            if (!point) {
+                record.otherMoves = (record.otherMoves ?? 0) + 1
+                return
+            }
+            consumed.add(point)
             const animation = unit.anims.currentAnim
             record.dashes.push({
                 frame,
@@ -438,8 +529,10 @@ async function checkFrozenBlades() {
                 x: Math.round(unit.x),
                 y: Math.round(unit.y),
             })
-            const moving = scene.tweens.getTweensOf(unit).length > 0
-            if (!unit.casting && !moving && performance.now() - start > 200) {
+            // Finished: the chain ended and the dash back (when there is one) arrived.
+            const finished = chainEnded && (!returnPoint || consumed.has(returnPoint))
+            record.progress = { frame, chainEnded, returnPoint: Boolean(returnPoint), returned: Boolean(returnPoint && consumed.has(returnPoint)), casting: unit.casting }
+            if (finished && !unit.casting && performance.now() - start > 200) {
                 scene.events.off("postupdate", onUpdate)
                 unit.off("move", onMove)
                 for (const undo of restore) undo()
@@ -450,7 +543,7 @@ async function checkFrozenBlades() {
         // The frame number moves on after each update, so a dash and the hits of its `onComplete` share one.
         scene.events.on("postupdate", onUpdate)
         unit.castAbility()
-    })
+    }, process.env.GF_MUTATE ?? "")
     // The frame rendered right after the second impact, then the rest of the chain.
     await page.waitForFunction(() => window.gri63Blades.paused, null, { timeout: 30000 })
     await shot("frozen-blades")
@@ -459,7 +552,7 @@ async function checkFrozenBlades() {
         const state = await page.evaluate(() => {
             const blades = window.gri63Blades
             const unit = window.gri63Rukia
-            return { dashes: blades.dashes.length, samples: blades.samples.length, casting: unit.casting, tweens: unit.scene.tweens.getTweensOf(unit).length, state: unit.scene.state, sleeping: window.gri63Game.loop.sleeping, running: window.gri63Game.loop.running }
+            return { dashes: blades.dashes.length, otherMoves: blades.otherMoves ?? 0, samples: blades.samples.length, progress: blades.progress, paused: blades.paused, casting: unit.casting, tweens: unit.scene.tweens.getTweensOf(unit).length, state: unit.scene.state, sleeping: window.gri63Game.loop.sleeping, running: window.gri63Game.loop.running }
         })
         throw new Error(`${error.message}: ${JSON.stringify(state)}`)
     })
@@ -501,6 +594,8 @@ async function checkFrozenBlades() {
             target: target ? { enemy: target.enemy, x: Math.round(target.x), y: Math.round(target.y) } : null,
             distanceToTarget: target ? Math.round(Math.hypot(dash.at[0] - target.x, dash.at[1] - target.y)) : null,
             hits: dash.hits.map(({ type }) => type),
+            ignoredHits: dash.hits.filter(({ ignored }) => ignored).map(({ type }) => type),
+            landedHits: dash.hits.filter(({ ignored }) => !ignored).map(({ type }) => type),
             fx: dash.fx.map(({ type, x, y, target: fxTarget, frame, created }) => ({ type, x, y, target: fxTarget, sameFrameAsImpact: frame === dash.frame, created })),
             fxAfterImpact: dash.fx.every(({ order }) => order > dash.order),
             // On screen: the ColdHit sprite and the burst particles, their position against the enemy
@@ -527,6 +622,7 @@ async function checkFrozenBlades() {
         depthOnRow: record.samples.filter(({ row, depth }) => row === null || depth === row).length,
         depthOnUpdateRow: record.samples.filter(({ row, depth, depthRow }) => row !== null && depth !== row && depth === depthRow).length,
         depthElsewhere: record.samples.filter(({ row, depth, depthRow }) => row !== null && depth !== row && depth !== depthRow).length,
+        depthElsewhereSamples: record.samples.filter(({ row, depth, depthRow }) => row !== null && depth !== row && depth !== depthRow),
         positions: new Set(record.samples.map(({ x, y }) => `${x},${y}`)).size,
         animationsBefore: record.animationsBefore,
         animationsAfter: record.animationsAfter,
@@ -549,27 +645,35 @@ async function checkFrozenBlades() {
         assert(dash.animation?.startsWith("rukia-"), `${label}: animation ${dash.animation}`)
         assert.equal(dash.directionShown, dash.facing, `${label}: shows ${dash.directionShown} while facing ${dash.facing}`)
         assert(dash.frameInAnimation, `${label}: frame ${dash.shownFrame} is not a frame of ${dash.animation}`)
-        // The hit FX: emitted by those hits, in the impact frame, on the enemy struck.
-        assert.deepEqual(dash.fx.map(({ type }) => type).sort(), ["cold", "normal"], `${label}: fx ${JSON.stringify(dash.fx)}`)
+        // The hit FX: emitted by the hits that landed, in the impact frame, on the enemy struck. A hit
+        // the game ignored (a splitting slime) shows nothing at all.
+        const landed = dash.landedHits
+        assert.deepEqual(dash.fx.map(({ type }) => type).sort(), [...landed].sort(), `${label}: fx ${JSON.stringify(dash.fx)} for the landed hits ${landed}`)
         for (const fx of dash.fx) {
             assert(fx.sameFrameAsImpact, `${label}: ${fx.type} FX in another frame than the impact`)
             assert.equal(fx.target, dash.target.enemy, `${label}: ${fx.type} FX on ${fx.target}`)
             assert.deepEqual([fx.x, fx.y], [dash.target.x, dash.target.y], `${label}: ${fx.type} FX away from the enemy struck`)
         }
         assert(dash.fxAfterImpact, `${label}: FX before the arrival`)
-        // What is shown: one ColdHit sprite and one particle burst, on the enemy struck, both visible
-        // in the very render that follows the impact.
+        // What is shown: one ColdHit sprite for the landed cold hit and one particle burst for the landed
+        // physical hit, on the enemy struck, both visible in the very render that follows the impact.
         const cold = dash.shown.filter(({ kind }) => kind === "ColdHit")
         const bursts = dash.shown.filter(({ kind }) => kind.endsWith("particles"))
-        assert.equal(cold.length, 1, `${label}: ${cold.length} ColdHit sprites`)
-        assert.equal(cold[0].animation, "cold-hit", `${label}: ColdHit plays ${cold[0].animation}`)
-        assert(cold[0].offsetPx !== null && cold[0].offsetPx <= 1, `${label}: ColdHit drawn ${cold[0].offsetPx} px from the enemy struck`)
-        assert.equal(cold[0].firstRenderAfterImpact, 1, `${label}: ColdHit first shown ${cold[0].firstRenderAfterImpact} renders after the impact`)
-        assert.equal(bursts.length, 1, `${label}: ${bursts.length} particle bursts`)
-        assert.equal(bursts[0].kind, dash.target.enemy === "skeleton" ? "bone particles" : "blood particles", `${label}: ${bursts[0].kind} on ${dash.target.enemy}`)
-        assert(bursts[0].particles > 0 && bursts[0].maxEmissionOffsetPx <= 1, `${label}: particles emitted up to ${bursts[0].maxEmissionOffsetPx} px from the enemy struck`)
-        assert.equal(bursts[0].firstRenderAfterImpact, 1, `${label}: particles first shown ${bursts[0].firstRenderAfterImpact} renders after the impact`)
+        assert.equal(cold.length, landed.includes("cold") ? 1 : 0, `${label}: ${cold.length} ColdHit sprites`)
+        for (const sprite of cold) {
+            assert.equal(sprite.animation, "cold-hit", `${label}: ColdHit plays ${sprite.animation}`)
+            assert(sprite.offsetPx !== null && sprite.offsetPx <= 1, `${label}: ColdHit drawn ${sprite.offsetPx} px from the enemy struck`)
+            assert.equal(sprite.firstRenderAfterImpact, 1, `${label}: ColdHit first shown ${sprite.firstRenderAfterImpact} renders after the impact`)
+        }
+        assert.equal(bursts.length, landed.includes("normal") ? 1 : 0, `${label}: ${bursts.length} particle bursts`)
+        for (const burst of bursts) {
+            assert.equal(burst.kind, dash.target.enemy === "skeleton" ? "bone particles" : "blood particles", `${label}: ${burst.kind} on ${dash.target.enemy}`)
+            assert(burst.particles > 0 && burst.maxEmissionOffsetPx <= 1, `${label}: particles emitted up to ${burst.maxEmissionOffsetPx} px from the enemy struck`)
+            assert.equal(burst.firstRenderAfterImpact, 1, `${label}: particles first shown ${burst.firstRenderAfterImpact} renders after the impact`)
+        }
     }
+    // The FX checks must have something to check: at least one dash with both hits landed.
+    assert(dashes.slice(0, 5).some(({ landedHits }) => landedHits.length === 2), "no dash landed both hits")
     assert.deepEqual(summary.textures, ["rukia"])
     assert.deepEqual(summary.sizes, ["64x64"])
     assert.deepEqual(summary.origins, ["0.5,0.75"])

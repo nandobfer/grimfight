@@ -115,11 +115,11 @@
       },
       "after": {
         "visual": "spritesheets/characters/rukia-rig.png",
-        "page": "571x361x4",
-        "rgbaBytes": 824524,
-        "rgbaKiB": 805.2,
-        "fileBytes": 239338,
-        "pngBytes": 191695,
+        "page": "667x311x4",
+        "rgbaBytes": 829748,
+        "rgbaKiB": 810.3,
+        "fileBytes": 257442,
+        "pngBytes": 209806,
         "playedFrames": 136,
         "namedFrames": 116,
         "uniqueFrames": 108

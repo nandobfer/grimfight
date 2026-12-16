@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shared paint of Rukia's parts (palette of rukia.png: silver bob, pale skin, cyan eyes and gem, black suit and leather, short blade with a brown grip). Light from the upper left. -->
+  <!-- Shared paint of Rukia's parts: silver bob, pale skin and cyan eyes of rukia.png, a black kimono and hakama with ice-blue collar, obi, hems and straps, and a short blade on a black wrapped grip with ice-blue diamonds. Light from the upper left. -->
   <linearGradient id="ru-hair" x1="0.2" y1="0" x2="0.8" y2="1">
     <stop offset="0" stop-color="#ffffff" />
     <stop offset="0.35" stop-color="#d8dcdc" />
@@ -16,29 +16,31 @@
     <stop offset="0.45" stop-color="#f9d5ba" />
     <stop offset="1" stop-color="#e4a47c" />
   </radialGradient>
-  <linearGradient id="ru-suit" x1="0.15" y1="0" x2="0.85" y2="1">
-    <stop offset="0" stop-color="#484e57" />
-    <stop offset="0.4" stop-color="#2a3034" />
-    <stop offset="1" stop-color="#101414" />
+  <!-- Kimono black: a blue-tinted black, so the cloth stays apart from the #0c0e10 outline at 1x. -->
+  <linearGradient id="ru-kimono" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#3a4152" />
+    <stop offset="0.4" stop-color="#1f2430" />
+    <stop offset="1" stop-color="#0f1218" />
   </linearGradient>
-  <linearGradient id="ru-suit-back" x1="0.15" y1="0" x2="0.85" y2="1">
-    <stop offset="0" stop-color="#3a4048" />
-    <stop offset="1" stop-color="#101414" />
+  <linearGradient id="ru-kimono-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#333a4a" />
+    <stop offset="1" stop-color="#0f1218" />
   </linearGradient>
-  <linearGradient id="ru-leather" x1="0.2" y1="0" x2="0.8" y2="1">
-    <stop offset="0" stop-color="#4a3040" />
-    <stop offset="0.5" stop-color="#271920" />
-    <stop offset="1" stop-color="#1d131e" />
+  <linearGradient id="ru-hakama" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#333a4a" />
+    <stop offset="0.5" stop-color="#1a1e27" />
+    <stop offset="1" stop-color="#0f1218" />
+  </linearGradient>
+  <!-- Ice blue of the collar, obi, hems and straps (light, mid and a deep shade that reads on dark ground). -->
+  <linearGradient id="ru-ice" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#c8f4fb" />
+    <stop offset="0.5" stop-color="#7fe8f2" />
+    <stop offset="1" stop-color="#2b9fc0" />
   </linearGradient>
   <linearGradient id="ru-steel" x1="0" y1="0" x2="1" y2="0">
     <stop offset="0" stop-color="#f2f7f8" />
     <stop offset="0.55" stop-color="#b8bbbc" />
     <stop offset="1" stop-color="#726b7e" />
-  </linearGradient>
-  <linearGradient id="ru-grip" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#c26b48" />
-    <stop offset="0.5" stop-color="#99423c" />
-    <stop offset="1" stop-color="#723e2a" />
   </linearGradient>
   <radialGradient id="ru-gem" cx="35%" cy="30%" r="70%">
     <stop offset="0" stop-color="#e6ffff" />
@@ -58,9 +60,10 @@
 
   <!-- Short blade held at the grip (the hand joint), blade hanging below the hand. Authored at the origin; each view places it on its hand. -->
   <g id="ru-blade">
-    <circle cx="0" cy="-2.6" r="0.8" fill="#723e2a" />
-    <rect x="-0.8" y="-2.4" width="1.6" height="3.6" rx="0.5" fill="url(#ru-grip)" />
-    <ellipse cx="0" cy="1.5" rx="1.9" ry="0.7" fill="#2a3034" stroke="#101414" stroke-width="0.3" />
+    <circle cx="0" cy="-2.6" r="0.8" fill="#2b9fc0" />
+    <rect x="-0.8" y="-2.4" width="1.6" height="3.6" rx="0.5" fill="#1a1e27" />
+    <path d="M0 -2 L0.55 -1.3 L0 -0.6 L-0.55 -1.3 Z M0 -0.3 L0.55 0.4 L0 1.1 L-0.55 0.4 Z" fill="#7fe8f2" />
+    <ellipse cx="0" cy="1.5" rx="1.9" ry="0.7" fill="#1a1e27" stroke="#2b9fc0" stroke-width="0.3" />
     <path d="M-0.9 2.1 L0.9 2.1 L0.8 10.6 L0 12.6 L-0.8 10.6 Z" fill="url(#ru-steel)" stroke="#484e57" stroke-width="0.35" />
     <path d="M-0.2 2.8 L-0.2 10.4" fill="none" stroke="#ffffff" stroke-width="0.35" opacity="0.85" />
   </g>
