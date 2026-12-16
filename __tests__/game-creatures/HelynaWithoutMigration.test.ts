@@ -21,9 +21,12 @@ vi.mock("phaser", () => {
 })
 
 // Remove the entry before any registry module evaluates (the registries read the list on load).
+// After a reversal for good the entry is already gone: then nothing is removed and the same cases run.
 const migrations = await import("../../src/game/creature/visual/CreatureVisualMigration")
 const list = migrations.RIG_ATLAS_MIGRATIONS as migrations.RigAtlasMigration[]
-const removed = list.splice(list.findIndex((migration) => migration.name === "helyna"), 1)[0]
+const original = list.map((migration) => migration.name)
+const index = list.findIndex((migration) => migration.name === "helyna")
+const removed = index >= 0 ? list.splice(index, 1)[0] : undefined
 
 const { Game } = await import("../../src/game/scenes/Game")
 const { CharacterRegistry } = await import("../../src/game/creature/CharacterRegistry")
@@ -37,8 +40,12 @@ type Helyna = import("../../src/game/creature/classes/Helyna").Helyna
 void Game
 
 describe("Helyna without a rig migration entry", () => {
-    it("owns the same forms her migration entry lists", () => {
-        expect(removed.forms).toEqual(HELYNA_FORM_TEXTURES)
+    it.runIf(removed)("owns the same forms her migration entry lists, while she is migrated", () => {
+        expect(removed!.forms).toEqual(HELYNA_FORM_TEXTURES)
+    })
+
+    it("removes only Helyna from the migration list", () => {
+        expect(list.map((migration) => migration.name)).toEqual(original.filter((name) => name !== "helyna"))
     })
 
     it("registers the full LPC visual: her sheet and both forms", () => {

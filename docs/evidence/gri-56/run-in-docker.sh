@@ -11,4 +11,4 @@ for i in $(seq 1 90); do
     sleep 1
 done
 cp /work/docs/evidence/gri-56/helyna-check.mjs /pw/gri56-helyna-check.mjs
-GF_URL=http://127.0.0.1:7156/ GF_OUT=/out GF_ONLY=${GF_ONLY:-} GF_COMBAT_TIMEOUT=${GF_COMBAT_TIMEOUT:-180000} node /pw/gri56-helyna-check.mjs
+GF_URL=http://127.0.0.1:7156/ GF_OUT=/out GF_ONLY=${GF_ONLY:-} node /pw/gri56-helyna-check.mjs

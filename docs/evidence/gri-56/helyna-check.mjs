@@ -132,17 +132,42 @@ async function combat(legacy) {
             display: [unit.displayWidth, unit.displayHeight],
             body: { w: unit.body.width, h: unit.body.height, cx: unit.body.center.x, cy: unit.body.center.y },
         })
+        const clock = scene.combatClock
+        // Tweens (the bear's cleave) run on the tween manager's own clock: wall time from
+        // Date.now(), scaled by game speed, with long gaps cut by maxLag/lagSkip. It only matches
+        // the combat clock at a steady frame rate, so tween-driven events are timed on it.
+        const tweenNow = () => scene.tweens.time * 1000 * scene.tweens.timeScale
+        const tweenSteps = { last: tweenNow(), current: 0, max: 0 }
+        const trackTween = () => {
+            const now = tweenNow()
+            tweenSteps.current = now - tweenSteps.last
+            tweenSteps.max = Math.max(tweenSteps.max, tweenSteps.current)
+            tweenSteps.last = now
+        }
+        scene.events.on("postupdate", trackTween)
         const wrap = (role, unit, method, record) => {
             const original = unit[method]
             unit[method] = function (...args) {
-                const entry = { role, event: method, t: scene.combatClock.now, state: scene.state, form: unit.druidForm, texture: unit.texture.key, ...record?.before?.(...args) }
+                const entry = { role, event: method, t: clock.nowMs, dt: clock.frameDeltaMs, tween: tweenNow(), tweenStep: tweenSteps.current, state: scene.state, form: unit.druidForm, texture: unit.texture.key, ...record?.before?.(...args) }
                 const result = original.apply(this, args)
-                log.push({ ...entry, ...record?.after?.(...args) })
+                const done = { ...entry, ...record?.after?.(...args) }
+                if (record?.keep?.(done) !== false) log.push(done)
                 return result
             }
         }
+        // The Arcade body after the first physics step that follows a form change, once the world's
+        // post-update has synced the sprite to it (mid-step the body is ahead by its velocity).
+        const afterNextStep = (role, unit, event) => scene.physics.world.once("worldstep", () => scene.events.once("postupdate", () => {
+            log.push({ role, event: `${event}:step`, t: clock.nowMs, dt: clock.frameDeltaMs, form: unit.druidForm, texture: unit.texture.key, ...body(unit) })
+        }))
         for (const [role, unit] of Object.entries(units)) {
             unit.getPlacement = () => placements[role]
+            wrap(role, unit, "startAttack", {
+                before: () => ({ wasAttacking: unit.attacking }),
+                after: () => ({ started: unit.attacking, animation: unit.anims.currentAnim?.key, msPerFrame: unit.anims.msPerFrame }),
+                // Called every frame; only the calls that start an attack animation are kept.
+                keep: (entry) => entry.started && !entry.wasAttacking,
+            })
             wrap(role, unit, "landAttack", {
                 before: () => {
                     const animation = unit.anims.currentAnim?.key ?? ""
@@ -159,10 +184,17 @@ async function combat(legacy) {
             })
             wrap(role, unit, "hitBearCleave", { before: (bounds) => ({ bounds, target: unit.target && { x: unit.target.x, y: unit.target.y } }) })
             wrap(role, unit, "drawRakeBite", { before: (target) => ({ target: { x: target.x, y: target.y }, ...body(unit) }) })
-            wrap(role, unit, "shapeshift", { after: () => ({ formAfter: unit.druidForm, frameAfter: unit.frame.name, ...body(unit) }) })
-            wrap(role, unit, "returnToHuman", { after: () => ({ formAfter: unit.druidForm, textureAfter: unit.texture.key, frameAfter: unit.frame.name, ...body(unit) }) })
+            wrap(role, unit, "shapeshift", { after: () => (afterNextStep(role, unit, "shapeshift"), { formAfter: unit.druidForm, frameAfter: unit.frame.name, ...body(unit) }) })
+            wrap(role, unit, "returnToHuman", { after: () => (afterNextStep(role, unit, "returnToHuman"), { formAfter: unit.druidForm, textureAfter: unit.texture.key, frameAfter: unit.frame.name, ...body(unit) }) })
         }
-        window.__gri56Combat = { scene, units, enemy, log, body }
+        window.__gri56Combat = { scene, units, enemy, log, body, tweenSteps, stopTracking: () => scene.events.off("postupdate", trackTween) }
+        const helynaForms = await import("/src/game/creature/classes/HelynaForms.ts")
+        const slash = await import("/src/game/creature/classes/FandralFlameSlash.ts")
+        const timing = {
+            transformationMs: helynaForms.HELYNA_TRANSFORMATION_DURATION_MS,
+            // The cleave lands when its Sine.easeInOut tween passes the impact progress.
+            cleaveMs: slash.FANDRAL_FLAME_SLASH_DURATION_MS * (Math.acos(1 - 2 * slash.FANDRAL_FLAME_SLASH_IMPACT_PROGRESS) / Math.PI),
+        }
 
         if (!scene.startRound()) throw new Error("Could not start the reference fight")
         // The fight must outlast the transformation: the zombie neither dies nor deals damage.
@@ -171,7 +203,7 @@ async function combat(legacy) {
         scene.setManualGameSpeed(2)
         for (const unit of Object.values(units)) unit.gainMana(unit.maxMana)
         const druidism = scene.playerTeam.activeTraits.find((trait) => trait.name === "Druid")?.activeStage ?? 0
-        return { state: scene.state, druidism, animations: { before, afterFirst, afterCopies }, reusedTextures }
+        return { state: scene.state, druidism, animations: { before, afterFirst, afterCopies }, reusedTextures, timing }
     }, { forms })
 
     // Mid-fight screenshot with both animals on the board.
@@ -179,40 +211,62 @@ async function combat(legacy) {
         const { units } = window.__gri56Combat
         return units.bear.druidForm === "bear" && units.jaguar.druidForm === "cat" && units.bear.anims.currentAnim
     }, null, { timeout: 120000 })
-    const cdp = await page.context().newCDPSession(page)
-    try {
-        const { data } = await cdp.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false })
-        writeFileSync(join(out, legacy ? "battle-legacy.png" : "battle-atlas.png"), Buffer.from(data, "base64"))
-    } finally {
-        await cdp.detach()
-    }
+    // Phaser's own renderer snapshot: a CDP screenshot can stall the headless game loop mid-fight.
+    const snapshot = await page.evaluate(() => new Promise((resolve) => window.__gri56Game.renderer.snapshot((image) => resolve(image.src), "image/png")))
+    writeFileSync(join(out, legacy ? "battle-legacy.png" : "battle-atlas.png"), Buffer.from(snapshot.split(",")[1], "base64"))
 
     // Until the timer turns both animals back while the fight goes on, after each form attacked.
-    await page.waitForFunction(() => {
-        const { log } = window.__gri56Combat
+    // The wait is measured in combat time, not wall time: under a loaded host the headless loop can
+    // drop to a couple of frames per second, and each frame only advances the clamped delta. It
+    // fails if the combat clock stops moving, or if the timer is late in combat time (a real bug).
+    const settled = () => page.evaluate(() => {
+        const { scene, log } = window.__gri56Combat
         const done = (role, form) => log.some((entry) => entry.role === role && entry.event === "landAttack" && entry.form === form)
         const back = (role) => log.some((entry) => entry.role === role && entry.event === "returnToHuman" && entry.state === "fighting")
-        return done("human", "human") && done("bear", "bear") && done("jaguar", "cat") && back("bear") && back("jaguar")
-            && log.some((entry) => entry.event === "hitBearCleave") && log.some((entry) => entry.event === "drawRakeBite")
-    }, null, { timeout: Number(process.env.GF_COMBAT_TIMEOUT ?? 180000), polling: 250 }).catch(async (error) => {
-        const seen = await page.evaluate(() => {
-            const { scene, units, log } = window.__gri56Combat
-            return {
-                state: scene.state, clock: { now: scene.time.now, timeScale: scene.time.timeScale, paused: scene.time.paused, pending: scene.time.getAllEvents?.().length },
-                units: Object.fromEntries(Object.entries(units).map(([role, unit]) => {
-                    const timer = unit.transformationTimer
-                    return [role, { form: unit.druidForm, active: unit.active, health: unit.health, animation: unit.anims.currentAnim?.key, target: unit.target?.name,
-                        timer: timer && { delay: timer.delay, elapsed: timer.elapsed, paused: timer.paused, dispatched: timer.hasDispatched, progress: timer.getProgress(), timeScale: timer.timeScale } }]
-                })),
-                events: log.map(({ role, event, form, state, t }) => `${t} ${role} ${event} ${form} ${state}`).slice(-40),
-            }
-        })
-        throw new Error(`${error.message}\n${JSON.stringify(seen, null, 2)}`)
+        const shiftedAt = Math.max(...log.filter((entry) => entry.event === "shapeshift").map((entry) => entry.t))
+        return {
+            done: done("human", "human") && done("bear", "bear") && done("jaguar", "cat") && back("bear") && back("jaguar")
+                && log.some((entry) => entry.event === "hitBearCleave") && log.some((entry) => entry.event === "drawRakeBite"),
+            nowMs: scene.combatClock.nowMs,
+            shiftedAt,
+        }
     })
+    const diagnose = () => page.evaluate(() => {
+        const { scene, units, log } = window.__gri56Combat
+        return {
+            state: scene.state,
+            loop: (({ loop }) => ({ running: loop.running, inFocus: loop.inFocus, delta: loop.delta, rawDelta: loop.rawDelta, actualFps: loop.actualFps, frame: loop.frame }))(window.__gri56Game),
+            combatClock: { nowMs: scene.combatClock.nowMs, frameDeltaMs: scene.combatClock.frameDeltaMs, speed: scene.combatClock.speed },
+            units: Object.fromEntries(Object.entries(units).map(([role, unit]) => {
+                const timer = unit.transformationTimer
+                return [role, { form: unit.druidForm, animation: unit.anims.currentAnim?.key,
+                    timer: timer && { delay: timer.delay, elapsed: timer.elapsed, paused: timer.paused, dispatched: timer.hasDispatched } }]
+            })),
+            events: log.filter((entry) => entry.event !== "startAttack").map(({ role, event, form, state, t }) => `${Math.round(t)} ${role} ${event} ${form} ${state}`).slice(-30),
+        }
+    })
+    const { transformationMs } = setup.timing
+    let lastClock = -1
+    let lastProgressAt = Date.now()
+    for (;;) {
+        const status = await settled()
+        if (status.done) break
+        if (status.nowMs > lastClock) {
+            lastClock = status.nowMs
+            lastProgressAt = Date.now()
+        } else if (Date.now() - lastProgressAt > 60000) {
+            throw new Error(`the combat clock stopped moving\n${JSON.stringify(await diagnose(), null, 2)}`)
+        }
+        if (status.nowMs > status.shiftedAt + transformationMs + 3000) {
+            throw new Error(`the fight passed the transformation time without every expected event\n${JSON.stringify(await diagnose(), null, 2)}`)
+        }
+        await page.waitForTimeout(1000)
+    }
 
     const report = await page.evaluate(({ legacy, forms }) => {
-        const { scene, units, log, body } = window.__gri56Combat
+        const { scene, units, log, body, tweenSteps, stopTracking } = window.__gri56Combat
         scene.scene.pause()
+        stopTracking()
         const game = window.__gri56Game
         const preloaded = forms.map((name) => {
             const texture = game.textures.get(name)
@@ -220,7 +274,7 @@ async function combat(legacy) {
             const resources = performance.getEntriesByType("resource").filter(({ name: url }) => new URL(url).pathname.includes(`/characters/${name}${legacy ? "." : "-rig."}`))
             return { name, page, rgbaBytes: page[0] * page[1] * 4, atlas: texture.has("idle_down_0"), loads: resources.map(({ name: url, duration, decodedBodySize }) => ({ file: new URL(url).pathname.split("/").at(-1), durationMs: Math.round(duration), decodedBodySize })) }
         })
-        return { legacy, preloaded, final: Object.fromEntries(Object.entries(units).map(([role, unit]) => [role, { form: unit.druidForm, texture: unit.texture.key, ...body(unit) }])), log }
+        return { legacy, preloaded, final: Object.fromEntries(Object.entries(units).map(([role, unit]) => [role, { form: unit.druidForm, texture: unit.texture.key, ...body(unit) }])), log, maxTweenStepMs: tweenSteps.max }
     }, { legacy, forms })
     Object.assign(report, setup)
 
@@ -264,14 +318,56 @@ async function combat(legacy) {
         assert.equal(back.textureAfter, "helyna")
         assert.equal(back.scale, report.final.human.scale)
     }
+
+    // Timing, in combat-clock milliseconds (`CombatClock.nowMs`, the time the scene timers and the
+    // animations run on), except the cleave: its tween runs on the tween clock (see `tweenNow`).
+    // A frame boundary can move each event by up to one frame step of its clock.
+    const slack = 2 * Math.max(...report.log.map((entry) => entry.dt)) + 1
+    const previous = (entry, event, match = () => true) =>
+        report.log.slice(0, report.log.indexOf(entry)).reverse().find((other) => other.role === entry.role && other.event === event && match(other))
+    report.timingChecks = []
+    const within = (label, actual, expected, clock = "combat", tolerance = slack) => {
+        report.timingChecks.push({ label, clock, actualMs: Math.round(actual), expectedMs: Math.round(expected), slackMs: Math.round(tolerance), ok: Math.abs(actual - expected) <= tolerance })
+    }
+    for (const attack of attacks) {
+        // From the play of the attack animation to its impact frame: (impact - 1) frames.
+        const start = previous(attack, "startAttack", (other) => other.started && !other.wasAttacking && other.animation === attack.animation)
+        assert(start, `${attack.role} landed ${attack.animation} without a recorded start`)
+        within(`${attack.role} ${attack.animation} impact`, attack.t - start.t, (attack.impact - 1) * start.msPerFrame)
+    }
+    for (const cleave of report.log.filter((entry) => entry.event === "hitBearCleave")) {
+        const land = previous(cleave, "landAttack", (other) => other.form === "bear")
+        // Tolerance from the tween steps around this cleave (one late frame can stretch a single step).
+        within("bear cleave after its impact frame", cleave.tween - land.tween, report.timing.cleaveMs, "tween", 2 * Math.max(land.tweenStep, cleave.tweenStep) + 1)
+    }
+    for (const back of report.log.filter((entry) => entry.event === "returnToHuman")) {
+        within(`${back.role} transformation`, back.t - previous(back, "shapeshift").t, report.timing.transformationMs)
+    }
+
+    writeFileSync(join(out, `helyna-check-${legacy ? "legacy" : "atlas"}.json`), JSON.stringify(report, null, 2) + "\n")
+    const late = report.timingChecks.filter(({ ok }) => !ok)
+    assert.deepEqual(late, [], `events off their expected time: ${JSON.stringify(late)}`)
+
+    // The first physics step after each form change: the body follows the new frame and scale at once.
+    const steps = report.log.filter((entry) => entry.event.endsWith(":step"))
+    assert.equal(steps.length, report.log.filter((entry) => entry.event === "shapeshift" || entry.event === "returnToHuman").length)
+    for (const step of steps) {
+        const center = { x: step.x + (0.5 - step.origin[0]) * step.display[0], y: step.y + (0.5 - step.origin[1]) * step.display[1] }
+        assert(Math.abs(step.body.cx - center.x) <= 1 && Math.abs(step.body.cy - center.y) <= 1, `${step.role} ${step.event}: body off its frame ${JSON.stringify(step)}`)
+        assert.deepEqual([step.body.w, step.body.h], step.display, `${step.role} ${step.event}: body not resized with the form`)
+    }
     return report
 }
 
-/** Per form, the Arcade body relative to the sprite after the physics step, which both visuals must share. */
+/**
+ * Per form, the Arcade body relative to the sprite (on attacks and on the first physics step after
+ * each form change), which both visuals must share.
+ */
 function bodyGeometry(report) {
     const geometry = {}
-    for (const attack of report.log.filter((entry) => entry.event === "landAttack")) {
-        geometry[attack.form] ??= { size: [attack.body.w, attack.body.h], offset: [Math.round(attack.body.cx - attack.x), Math.round(attack.body.cy - attack.y)], display: attack.display }
+    for (const entry of report.log.filter((other) => other.event === "landAttack" || other.event.endsWith(":step"))) {
+        const key = entry.event === "landAttack" ? `attack:${entry.form}` : `${entry.role}:${entry.event}`
+        geometry[key] ??= { size: [entry.body.w, entry.body.h], offset: [Math.round(entry.body.cx - entry.x), Math.round(entry.body.cy - entry.y)], display: entry.display, scale: entry.scale }
     }
     return geometry
 }

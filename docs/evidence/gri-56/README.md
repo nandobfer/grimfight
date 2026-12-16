@@ -30,13 +30,29 @@ O relatório confere, nos dois visuais:
 - todo ataque cai exatamente no quadro de impacto da animação que a textura atual está tocando (`helyna-*`, `druid_bear-*` ou `druid_cat-*`);
 - a flecha nasce na posição da Helyna humana, no quadro de impacto;
 - o cleave do urso e a mordida do Rake da onça acontecem pelo fluxo real;
-- depois do passo da física, o corpo Arcade fica centrado no quadro desenhado, inclusive no urso a 1,5×. O tamanho e o deslocamento do corpo, por forma, são idênticos entre atlas e LPC;
+- depois do passo da física, o corpo Arcade fica centrado no quadro desenhado, inclusive no urso a 1,5×;
 - a troca de forma acontece em `fighting`, já com um quadro válido do atlas;
 - a volta à humana vem do temporizador, ainda em `fighting`, e recupera textura e escala.
 
+**Tempo (`timingChecks` no relatório).** Cada evento grava `CombatClock.nowMs`, o tempo simulado em que rodam os temporizadores de cena e as animações. Também grava o relógio dos tweens (`tweens.time × timeScale`). O roteiro confere três intervalos contra os valores que deriva da própria configuração, sem números fixos:
+
+- do início da animação de ataque até o impacto, `(impacto − 1) × msPerFrame` da animação tocada, no relógio de combate;
+- do impacto do urso até o golpe do cleave, o ponto em que o tween do corte passa do progresso de impacto (`FANDRAL_FLAME_SLASH_*`), no relógio dos tweens;
+- da transformação até a volta, `HELYNA_TRANSFORMATION_DURATION_MS`, no relógio de combate.
+
+A tolerância é de dois passos do relógio medido, porque cada evento só acontece numa fronteira de quadro. No cleave, são os passos dos tweens em volta do próprio golpe, e não o maior da partida. Na execução registrada, nos dois visuais:
+
+- os ataques caíram exatamente no intervalo esperado;
+- as duas transformações voltaram em `10000/10000` ms;
+- o cleave caiu a 264 ms do impacto contra 175 ms esperados, com tolerância de 133 ms. São quatro passos de 66 ms do relógio dos tweens, já que o tween começa no quadro seguinte ao impacto.
+
+O cleave é medido no relógio dos tweens porque o `TweenManager` do Phaser avança por `Date.now()` (com `maxLag`/`lagSkip`), e não pelo delta limitado do laço. Com o host carregado (cerca de 1,7 quadro por segundo), o corte chegava entre 33 e 100 ms de combate depois do impacto, contra cerca de 175 ms esperados. No relógio dos tweens, o intervalo bate. Esse descompasso é do motor e já existe na `main`, porque o corte é o mesmo do Fandral e esta tarefa não o alterou. A 60 quadros por segundo os dois relógios coincidem.
+
+**Física na troca.** Depois de cada `shapeshift` e `returnToHuman`, o roteiro amostra o corpo no primeiro passo de física, depois que o pós-update do mundo sincroniza o sprite (eventos `shapeshift:step` e `returnToHuman:step`). O corpo tem de ter o tamanho do quadro desenhado na escala nova e ficar centrado nele. Tamanho, deslocamento e escala no ataque e nesses passos, por forma, são idênticos entre atlas e LPC.
+
 As páginas e definições de animação das três formas são compartilhadas entre as cópias.
 
-Nesta rodada, duas execuções do roteiro de combate esgotaram a espera de 180 s sem a volta pelo temporizador. Nas duas, o combate seguia e os ataques caíam no quadro de impacto. Elas rodaram enquanto o worktree era editado, com a suíte completa do Vitest em paralelo, e a causa não foi confirmada. Em seguida, três execuções sem outra carga passaram: uma completa e duas só de combate. Se a espera esgotar, o roteiro grava o estado do temporizador de cada Helyna (`delay`, `elapsed`, `paused`, `progress`) para investigar.
+**Espera do combate.** A espera conta tempo de combate, não tempo real. Com o host carregado, o laço headless chegou a 1,7 quadro por segundo. Como o Phaser limita o delta de cada quadro, os 10 s simulados levavam vários minutos. Nas rodadas anteriores, esses casos esgotavam a espera fixa de 180 s, com o temporizador correto mas lento: o diagnóstico mostrou `elapsed` igual ao relógio de combate e `actualFps` perto de 1,7. Agora o roteiro só falha se o relógio de combate parar por 60 s ou se a luta passar do tempo da transformação sem os eventos esperados. A captura do combate usa o `renderer.snapshot` do próprio Phaser.
 
 No Vitest, o stub de Phaser não tem relógio de animação: o teste de formas emite os eventos de animação à mão. Ele cobre o escopo do impacto e o disparo único do callback; o quadro real e as posições ficam com o roteiro do Chromium acima.
 
