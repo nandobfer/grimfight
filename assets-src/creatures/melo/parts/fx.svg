@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and holy light. The prayer halo is centered on the fxAura joint (32, 32); the gathered
+       light and the blessing flash on the fxHand joint of each view; the hand glow on each hand. -->
+  <g id="ml-shadow"><ellipse cx="32" cy="56" rx="12.5" ry="3.4" fill="#000000" opacity="0.34" /></g>
+
+  <g id="ml-halo-ring">
+    <circle cx="32" cy="32" r="18" fill="url(#ml-halo)" />
+    <circle cx="32" cy="32" r="15.5" fill="none" stroke="#ffe9a0" stroke-width="1.1" opacity="0.75" />
+    <circle cx="32" cy="32" r="11.5" fill="none" stroke="#f2c84a" stroke-width="0.7" opacity="0.5" />
+    <path d="M32 13.5 L32 17.5 M32 46.5 L32 50.5 M13.5 32 L17.5 32 M46.5 32 L50.5 32 M18.9 18.9 L21.7 21.7 M42.3 42.3 L45.1 45.1 M45.1 18.9 L42.3 21.7 M21.7 42.3 L18.9 45.1" stroke="#fff3b8" stroke-width="0.9" stroke-linecap="round" opacity="0.8" />
+  </g>
+  <g id="ml-sparks">
+    <use href="#ml-spark" transform="translate(19 26) scale(0.55)" />
+    <use href="#ml-spark" transform="translate(45 30) scale(0.5)" />
+    <use href="#ml-spark" transform="translate(40 15) scale(0.45)" />
+    <use href="#ml-spark" transform="translate(23 12) scale(0.4)" />
+  </g>
+
+  <g id="ml-orb">
+    <circle r="4.6" fill="url(#ml-holy)" />
+    <circle r="1.7" fill="#ffffff" />
+  </g>
+  <g id="ml-burst">
+    <circle r="6.8" fill="url(#ml-halo)" />
+    <path d="M0 -6.6 L1.5 -1.5 L6.6 0 L1.5 1.5 L0 6.6 L-1.5 1.5 L-6.6 0 L-1.5 -1.5 Z" fill="#ffe27a" opacity="0.95" />
+    <path d="M0 -4 L0.8 -0.8 L4 0 L0.8 0.8 L0 4 L-0.8 0.8 L-4 0 L-0.8 -0.8 Z" fill="#ffffff" transform="rotate(45)" />
+    <circle r="1.8" fill="#ffffff" />
+  </g>
+  <g id="ml-hand-light"><circle r="4" fill="url(#ml-holy)" /></g>
+
+  <g id="f-shadow"><use href="#ml-shadow" /></g>
+  <g id="b-shadow"><use href="#ml-shadow" /></g>
+  <g id="s-shadow"><use href="#ml-shadow" /></g>
+  <g id="f-aura-back"><use href="#ml-halo-ring" /></g>
+  <g id="b-aura-back"><use href="#ml-halo-ring" /></g>
+  <g id="s-aura-back"><use href="#ml-halo-ring" /></g>
+  <g id="f-aura-front"><use href="#ml-sparks" /></g>
+  <g id="b-aura-front"><use href="#ml-sparks" /></g>
+  <g id="s-aura-front"><use href="#ml-sparks" /></g>
+  <g id="f-orb"><use href="#ml-orb" transform="translate(32 45)" /></g>
+  <g id="b-orb"><use href="#ml-orb" transform="translate(32 17)" /></g>
+  <g id="s-orb"><use href="#ml-orb" transform="translate(20 35)" /></g>
+  <g id="f-burst"><use href="#ml-burst" transform="translate(32 45)" /></g>
+  <g id="b-burst"><use href="#ml-burst" transform="translate(32 17)" /></g>
+  <g id="s-burst"><use href="#ml-burst" transform="translate(20 35)" /></g>
+  <g id="f-glow-l"><use href="#ml-hand-light" transform="translate(19 43.1)" /></g>
+  <g id="f-glow-r"><use href="#ml-hand-light" transform="translate(45 43.1)" /></g>
+  <g id="b-glow-l"><use href="#ml-hand-light" transform="translate(19 43.1)" /></g>
+  <g id="b-glow-r"><use href="#ml-hand-light" transform="translate(45 43.1)" /></g>
+  <g id="s-glow-l"><use href="#ml-hand-light" transform="translate(29 43.1)" /></g>
+  <g id="s-glow-r"><use href="#ml-hand-light" transform="translate(34.6 43.1)" /></g>
+</svg>

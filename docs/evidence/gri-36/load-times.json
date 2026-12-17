@@ -11,6 +11,17 @@
         "png": "0753b6c9684b96b78e2a340fbac2198273e51e932ac4ae7d8133ccd806131b52",
         "json": "a59a789dfce1ca5a894f695e32850d53fb2b632ca9e748e57e8bb26a1f8407e4"
       }
+    },
+    "melo": {
+      "legacyMedianMs": 317.4,
+      "atlasMedianMs": 101.2,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-67/melo-check.json#load",
+      "measuredAt": "2026-12-17T03:08:48.173Z",
+      "atlasSha256": {
+        "png": "52f3a85153f6d52e8e6964fb6dbe85a60429f98cb77ade81ba5c4eb9e52793d3",
+        "json": "d81e890b6c2598a1c6771925cf8edd6f7bbe54141f84d12933773f08ffdb29e4"
+      }
     }
   }
 }

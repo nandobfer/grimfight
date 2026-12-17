@@ -18,13 +18,14 @@ import { LIZWAN_POSES, LIZWAN_RIG, LIZWAN_SKIN } from "../../assets-src/creature
 import { LAHERCE_POSES, LAHERCE_RIG, LAHERCE_SKIN } from "../../assets-src/creatures/laherce/laherce.skin.ts"
 import { ZAIRON_POSES, ZAIRON_RIG, ZAIRON_SKIN } from "../../assets-src/creatures/zairon/zairon.skin.ts"
 import { VANIA_POSES, VANIA_RIG, VANIA_SKIN } from "../../assets-src/creatures/vania/vania.skin.ts"
+import { MELO_POSES, MELO_RIG, MELO_SKIN } from "../../assets-src/creatures/melo/melo.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
 import { legacyAttackTimingReference, LPC_SPELLCASTER_TIMING_REFERENCE, lpcTimingReference, TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
 import { LPC_SHOOT_ATTACK_ROWS, VANIA_ATTACK_ROWS, type LpcAttackRows } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
-import { LPC_SPELLCASTER_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
+import { LPC_SPELLCASTER_ATTACK_ROWS, LPC_SPELLCASTER_CASTING } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
 import type { Point, PoseLibrary, RigAction, RigDef, SkinDef } from "./types.ts"
 
 /** Output directory and legacy layout mapping used by `rigAtlasPaths`. */
@@ -116,10 +117,13 @@ function lpcCharacterPaths(name: string, attack: LegacyAttackSheet): EntryPaths 
 /**
  * Megumin plays one spellcast attack instead of the two LPC attacks (`attacks` names that row for
  * both) and her casting loop keeps the shoot-row cycle: her timing reference carries both (GRI-50).
+ * The legacy side declares that shoot row as its casting (GRI-67), so the preview shows it.
  */
 function spellcasterCharacterPaths(name: string): EntryPaths {
+    const paths = migrationPaths(name, "character", "lpc", LPC_SPELLCASTER_ATTACK_ROWS)
     return {
-        ...migrationPaths(name, "character", "lpc", LPC_SPELLCASTER_ATTACK_ROWS),
+        ...paths,
+        legacy: { ...paths.legacy, casting: LPC_SPELLCASTER_CASTING },
         portraitPath: rigPortraitPath(name),
         timing: LPC_SPELLCASTER_TIMING_REFERENCE,
     }
@@ -358,6 +362,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("chichi", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "melo",
+        kind: "character",
+        rig: MELO_RIG,
+        skin: MELO_SKIN,
+        poses: MELO_POSES,
+        skinDir: "assets-src/creatures/melo",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // The class plays one spellcast attack and the shoot row as casting, like Megumin (GRI-67).
+        ...spellcasterCharacterPaths("melo"),
         initialFrame: INITIAL_FRAME,
     },
 ]

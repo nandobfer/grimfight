@@ -8,7 +8,15 @@ type CharacterContract = {
     registryClassName?: string
     registryName: string
     docHeading?: string
+    /** Intermediate class between `Character` and this one (it must itself extend `Character`). */
+    baseClass?: string
 }
+
+/** Intermediate `Character` subclasses shared by several playable classes (src/game/creature/character). */
+const intermediateClasses: Record<string, string> = {
+    LpcSpellcasterCharacter: "LpcSpellcasterCharacter.ts",
+}
+const characterDir = join(process.cwd(), "src/game/creature/character")
 
 const classesDir = join(process.cwd(), "src/game/creature/classes")
 const characterRegistryPath = join(process.cwd(), "src/game/creature/CharacterRegistry.ts")
@@ -59,11 +67,11 @@ const characterContracts: CharacterContract[] = [
     { file: "Lalatina.ts", className: "Lalatina", registryName: "lalatina" },
     { file: "Lizwan.ts", className: "Lizwan", registryName: "lizwan" },
     { file: "Lucio.ts", className: "Lucio", registryName: "lucio" },
-    { file: "Mage.ts", className: "Mage", registryName: "megumin" },
+    { file: "Mage.ts", className: "Mage", registryName: "megumin", baseClass: "LpcSpellcasterCharacter" },
     { file: "Maricuri.ts", className: "Maricuri", registryName: "maricuri" },
     { file: "Melisandre.ts", className: "Melisandre", registryName: "melisandre" },
     { file: "Maximus.ts", className: "Knight", registryName: "maximus", docHeading: "Knight" },
-    { file: "Melo.ts", className: "Melo", registryName: "melo" },
+    { file: "Melo.ts", className: "Melo", registryName: "melo", baseClass: "LpcSpellcasterCharacter" },
     { file: "Mordred.ts", className: "Rogue", registryName: "mordred", docHeading: "Rogue" },
     { file: "Nala.ts", className: "Nala", registryName: "nala" },
     { file: "Necromancer.ts", className: "Necromancer", registryName: "zairon" },
@@ -99,7 +107,12 @@ describe("playable character class contracts", () => {
     it.each(characterContracts)("$className extends Character, names its ability, and calls Character with its registry key", (contract) => {
         const source = readClassSource(contract.file)
 
-        expect(source).toMatch(new RegExp(`export class ${contract.className} extends Character`))
+        const base = contract.baseClass ?? "Character"
+        expect(source).toMatch(new RegExp(`export class ${contract.className} extends ${base}\\b`))
+        if (contract.baseClass) {
+            const baseSource = readFileSync(join(characterDir, intermediateClasses[contract.baseClass]), "utf8")
+            expect(baseSource).toMatch(new RegExp(`export abstract class ${contract.baseClass} extends Character\\b`))
+        }
         expect(source).toMatch(/abilityName\??\s*(?::[^=]+)?=/)
         expect(source).toContain(`super(scene, "${contract.registryName}", id)`)
     })

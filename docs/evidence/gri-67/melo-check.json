@@ -1,0 +1,2692 @@
+{
+  "url": "http://127.0.0.1:7156/",
+  "checkedAt": "2026-12-17T03:08:48.173Z",
+  "assets": {
+    "files": {
+      "texture": "spritesheets/characters/melo-rig.png",
+      "json": "spritesheets/characters/melo-rig.json",
+      "legacy": "spritesheets/characters/melo.png",
+      "rigPortrait": "portraits/melo-rig.webp",
+      "legacyPortrait": "portraits/melo.webp"
+    },
+    "sha256": {
+      "texture": "52f3a85153f6d52e8e6964fb6dbe85a60429f98cb77ade81ba5c4eb9e52793d3",
+      "json": "d81e890b6c2598a1c6771925cf8edd6f7bbe54141f84d12933773f08ffdb29e4",
+      "legacy": "7fe169db77bde0a1b056f54f9026be609b9abdd472eaf92d1c448cab617d03bb",
+      "rigPortrait": "551357bc47e5c59317dd8632f405e4b3c1e5a0f781cd1a2535cfd3eb99767a6c",
+      "legacyPortrait": "d13b28cbcabb6a657b9e2e6c1f22a17ea564c568196a6210da0fef794cf254ab"
+    },
+    "atlasPage": "533x422"
+  },
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "preview": {
+    "legacyRows": [
+      {
+        "key": "preview-compare-legacy-melo-attacking1-up",
+        "action": "attacking1",
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "frame": 6,
+        "impactFrame": 6,
+        "frameRate": 6
+      },
+      {
+        "key": "preview-compare-legacy-melo-attacking1-left",
+        "action": "attacking1",
+        "frames": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "expected": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "frame": 6,
+        "impactFrame": 6,
+        "frameRate": 6
+      },
+      {
+        "key": "preview-compare-legacy-melo-attacking1-down",
+        "action": "attacking1",
+        "frames": [
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ],
+        "expected": [
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ],
+        "frame": 6,
+        "impactFrame": 6,
+        "frameRate": 6
+      },
+      {
+        "key": "preview-compare-legacy-melo-attacking1-right",
+        "action": "attacking1",
+        "frames": [
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
+        ],
+        "expected": [
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
+        ],
+        "frame": 6,
+        "impactFrame": 6,
+        "frameRate": 6
+      },
+      {
+        "key": "preview-compare-legacy-melo-attacking2-up",
+        "action": "attacking2",
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "frame": 6,
+        "impactFrame": 6,
+        "frameRate": 6
+      },
+      {
+        "key": "preview-compare-legacy-melo-attacking2-left",
+        "action": "attacking2",
+        "frames": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "expected": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "frame": 6,
+        "impactFrame": 6,
+        "frameRate": 6
+      },
+      {
+        "key": "preview-compare-legacy-melo-attacking2-down",
+        "action": "attacking2",
+        "frames": [
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ],
+        "expected": [
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ],
+        "frame": 6,
+        "impactFrame": 6,
+        "frameRate": 6
+      },
+      {
+        "key": "preview-compare-legacy-melo-attacking2-right",
+        "action": "attacking2",
+        "frames": [
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
+        ],
+        "expected": [
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
+        ],
+        "frame": 6,
+        "impactFrame": 6,
+        "frameRate": 6
+      },
+      {
+        "key": "preview-compare-legacy-melo-casting-up",
+        "action": "casting",
+        "frames": [
+          208,
+          209,
+          210,
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217,
+          218,
+          219,
+          220
+        ],
+        "expected": [
+          208,
+          209,
+          210,
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217,
+          218,
+          219,
+          220
+        ],
+        "frame": 1,
+        "frameRate": 14,
+        "expectedFrameRate": 14
+      },
+      {
+        "key": "preview-compare-legacy-melo-casting-left",
+        "action": "casting",
+        "frames": [
+          221,
+          222,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231,
+          232,
+          233
+        ],
+        "expected": [
+          221,
+          222,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231,
+          232,
+          233
+        ],
+        "frame": 1,
+        "frameRate": 14,
+        "expectedFrameRate": 14
+      },
+      {
+        "key": "preview-compare-legacy-melo-casting-down",
+        "action": "casting",
+        "frames": [
+          234,
+          235,
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246
+        ],
+        "expected": [
+          234,
+          235,
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246
+        ],
+        "frame": 1,
+        "frameRate": 14,
+        "expectedFrameRate": 14
+      },
+      {
+        "key": "preview-compare-legacy-melo-casting-right",
+        "action": "casting",
+        "frames": [
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255,
+          256,
+          257,
+          258,
+          259
+        ],
+        "expected": [
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255,
+          256,
+          257,
+          258,
+          259
+        ],
+        "frame": 1,
+        "frameRate": 14,
+        "expectedFrameRate": 14
+      }
+    ],
+    "melo": {
+      "shots": [
+        {
+          "name": "preview-melo-1x",
+          "canvas": {
+            "width": 672,
+            "height": 746
+          },
+          "parts": [
+            {
+              "file": "preview-melo-1x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 672,
+              "height": 746
+            }
+          ],
+          "covered": true
+        },
+        {
+          "name": "preview-melo-2x",
+          "canvas": {
+            "width": 1184,
+            "height": 1016
+          },
+          "parts": [
+            {
+              "file": "preview-melo-2x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1184,
+              "height": 950
+            },
+            {
+              "file": "preview-melo-2x-part2.png",
+              "x": 0,
+              "y": 66,
+              "width": 1184,
+              "height": 950
+            }
+          ],
+          "covered": true
+        },
+        {
+          "name": "preview-melo-4x",
+          "canvas": {
+            "width": 2208,
+            "height": 1656
+          },
+          "parts": [
+            {
+              "file": "preview-melo-4x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-melo-4x-part2.png",
+              "x": 395,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-melo-4x-part3.png",
+              "x": 0,
+              "y": 706,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-melo-4x-part4.png",
+              "x": 395,
+              "y": 706,
+              "width": 1813,
+              "height": 950
+            }
+          ],
+          "covered": true
+        },
+        {
+          "name": "preview-melo-stepped",
+          "canvas": {
+            "width": 1184,
+            "height": 1016
+          },
+          "parts": [
+            {
+              "file": "preview-melo-stepped-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1184,
+              "height": 950
+            },
+            {
+              "file": "preview-melo-stepped-part2.png",
+              "x": 0,
+              "y": 66,
+              "width": 1184,
+              "height": 950
+            }
+          ],
+          "covered": true
+        },
+        {
+          "name": "preview-melo-impact",
+          "canvas": {
+            "width": 1184,
+            "height": 1016
+          },
+          "parts": [
+            {
+              "file": "preview-melo-impact-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1184,
+              "height": 950
+            },
+            {
+              "file": "preview-melo-impact-part2.png",
+              "x": 0,
+              "y": 66,
+              "width": 1184,
+              "height": 950
+            }
+          ],
+          "covered": true
+        }
+      ],
+      "animations": {
+        "legacy": 20,
+        "atlas": 20
+      },
+      "stepped": [
+        [
+          "2/6",
+          "4/12"
+        ],
+        [
+          "3/6",
+          "5/12"
+        ],
+        [
+          "4/6",
+          "6/12"
+        ],
+        [
+          "5/6",
+          "7/12"
+        ],
+        [
+          "6/6",
+          "8/12"
+        ],
+        [
+          "1/6",
+          "9/12"
+        ]
+      ],
+      "attackSpritesOnImpact": "16/16"
+    },
+    "pilotos": {
+      "shots": [
+        {
+          "name": "preview-pilotos-1x",
+          "canvas": {
+            "width": 15008,
+            "height": 1386
+          },
+          "parts": [
+            {
+              "file": "preview-pilotos-1x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-1x-part2.png",
+              "x": 1813,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-1x-part3.png",
+              "x": 3626,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-1x-part4.png",
+              "x": 5439,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-1x-part5.png",
+              "x": 7252,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-1x-part6.png",
+              "x": 9065,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-1x-part7.png",
+              "x": 10878,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-1x-part8.png",
+              "x": 12691,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-1x-part9.png",
+              "x": 13195,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-1x-part10.png",
+              "x": 0,
+              "y": 436,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-1x-part11.png",
+              "x": 1813,
+              "y": 436,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-1x-part12.png",
+              "x": 3626,
+              "y": 436,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-1x-part13.png",
+              "x": 5439,
+              "y": 436,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-1x-part14.png",
+              "x": 7252,
+              "y": 436,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-1x-part15.png",
+              "x": 9065,
+              "y": 436,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-1x-part16.png",
+              "x": 10878,
+              "y": 436,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-1x-part17.png",
+              "x": 12691,
+              "y": 436,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-1x-part18.png",
+              "x": 13195,
+              "y": 436,
+              "width": 1813,
+              "height": 950
+            }
+          ],
+          "covered": true
+        },
+        {
+          "name": "preview-pilotos-2x",
+          "canvas": {
+            "width": 28832,
+            "height": 2296
+          },
+          "parts": [
+            {
+              "file": "preview-pilotos-2x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part2.png",
+              "x": 1813,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part3.png",
+              "x": 3626,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part4.png",
+              "x": 5439,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part5.png",
+              "x": 7252,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part6.png",
+              "x": 9065,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part7.png",
+              "x": 10878,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part8.png",
+              "x": 12691,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part9.png",
+              "x": 14504,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part10.png",
+              "x": 16317,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part11.png",
+              "x": 18130,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part12.png",
+              "x": 19943,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part13.png",
+              "x": 21756,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part14.png",
+              "x": 23569,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part15.png",
+              "x": 25382,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part16.png",
+              "x": 27019,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part17.png",
+              "x": 0,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part18.png",
+              "x": 1813,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part19.png",
+              "x": 3626,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part20.png",
+              "x": 5439,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part21.png",
+              "x": 7252,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part22.png",
+              "x": 9065,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part23.png",
+              "x": 10878,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part24.png",
+              "x": 12691,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part25.png",
+              "x": 14504,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part26.png",
+              "x": 16317,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part27.png",
+              "x": 18130,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part28.png",
+              "x": 19943,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part29.png",
+              "x": 21756,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part30.png",
+              "x": 23569,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part31.png",
+              "x": 25382,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part32.png",
+              "x": 27019,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part33.png",
+              "x": 0,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part34.png",
+              "x": 1813,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part35.png",
+              "x": 3626,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part36.png",
+              "x": 5439,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part37.png",
+              "x": 7252,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part38.png",
+              "x": 9065,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part39.png",
+              "x": 10878,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part40.png",
+              "x": 12691,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part41.png",
+              "x": 14504,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part42.png",
+              "x": 16317,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part43.png",
+              "x": 18130,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part44.png",
+              "x": 19943,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part45.png",
+              "x": 21756,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part46.png",
+              "x": 23569,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part47.png",
+              "x": 25382,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-2x-part48.png",
+              "x": 27019,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            }
+          ],
+          "covered": true
+        },
+        {
+          "name": "preview-pilotos-stepped",
+          "canvas": {
+            "width": 28832,
+            "height": 2296
+          },
+          "parts": [
+            {
+              "file": "preview-pilotos-stepped-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part2.png",
+              "x": 1813,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part3.png",
+              "x": 3626,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part4.png",
+              "x": 5439,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part5.png",
+              "x": 7252,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part6.png",
+              "x": 9065,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part7.png",
+              "x": 10878,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part8.png",
+              "x": 12691,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part9.png",
+              "x": 14504,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part10.png",
+              "x": 16317,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part11.png",
+              "x": 18130,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part12.png",
+              "x": 19943,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part13.png",
+              "x": 21756,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part14.png",
+              "x": 23569,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part15.png",
+              "x": 25382,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part16.png",
+              "x": 27019,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part17.png",
+              "x": 0,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part18.png",
+              "x": 1813,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part19.png",
+              "x": 3626,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part20.png",
+              "x": 5439,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part21.png",
+              "x": 7252,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part22.png",
+              "x": 9065,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part23.png",
+              "x": 10878,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part24.png",
+              "x": 12691,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part25.png",
+              "x": 14504,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part26.png",
+              "x": 16317,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part27.png",
+              "x": 18130,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part28.png",
+              "x": 19943,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part29.png",
+              "x": 21756,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part30.png",
+              "x": 23569,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part31.png",
+              "x": 25382,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part32.png",
+              "x": 27019,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part33.png",
+              "x": 0,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part34.png",
+              "x": 1813,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part35.png",
+              "x": 3626,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part36.png",
+              "x": 5439,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part37.png",
+              "x": 7252,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part38.png",
+              "x": 9065,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part39.png",
+              "x": 10878,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part40.png",
+              "x": 12691,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part41.png",
+              "x": 14504,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part42.png",
+              "x": 16317,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part43.png",
+              "x": 18130,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part44.png",
+              "x": 19943,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part45.png",
+              "x": 21756,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part46.png",
+              "x": 23569,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part47.png",
+              "x": 25382,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-stepped-part48.png",
+              "x": 27019,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            }
+          ],
+          "covered": true
+        },
+        {
+          "name": "preview-pilotos-impact",
+          "canvas": {
+            "width": 28832,
+            "height": 2296
+          },
+          "parts": [
+            {
+              "file": "preview-pilotos-impact-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part2.png",
+              "x": 1813,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part3.png",
+              "x": 3626,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part4.png",
+              "x": 5439,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part5.png",
+              "x": 7252,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part6.png",
+              "x": 9065,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part7.png",
+              "x": 10878,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part8.png",
+              "x": 12691,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part9.png",
+              "x": 14504,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part10.png",
+              "x": 16317,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part11.png",
+              "x": 18130,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part12.png",
+              "x": 19943,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part13.png",
+              "x": 21756,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part14.png",
+              "x": 23569,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part15.png",
+              "x": 25382,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part16.png",
+              "x": 27019,
+              "y": 0,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part17.png",
+              "x": 0,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part18.png",
+              "x": 1813,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part19.png",
+              "x": 3626,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part20.png",
+              "x": 5439,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part21.png",
+              "x": 7252,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part22.png",
+              "x": 9065,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part23.png",
+              "x": 10878,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part24.png",
+              "x": 12691,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part25.png",
+              "x": 14504,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part26.png",
+              "x": 16317,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part27.png",
+              "x": 18130,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part28.png",
+              "x": 19943,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part29.png",
+              "x": 21756,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part30.png",
+              "x": 23569,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part31.png",
+              "x": 25382,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part32.png",
+              "x": 27019,
+              "y": 950,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part33.png",
+              "x": 0,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part34.png",
+              "x": 1813,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part35.png",
+              "x": 3626,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part36.png",
+              "x": 5439,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part37.png",
+              "x": 7252,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part38.png",
+              "x": 9065,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part39.png",
+              "x": 10878,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part40.png",
+              "x": 12691,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part41.png",
+              "x": 14504,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part42.png",
+              "x": 16317,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part43.png",
+              "x": 18130,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part44.png",
+              "x": 19943,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part45.png",
+              "x": 21756,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part46.png",
+              "x": 23569,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part47.png",
+              "x": 25382,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            },
+            {
+              "file": "preview-pilotos-impact-part48.png",
+              "x": 27019,
+              "y": 1346,
+              "width": 1813,
+              "height": 950
+            }
+          ],
+          "covered": true
+        }
+      ],
+      "animations": {
+        "legacy": 0,
+        "atlas": 360
+      },
+      "stepped": [
+        [
+          "3/10",
+          "2/8",
+          "3/13",
+          "2/8",
+          "2/8",
+          "2/8",
+          "3/18",
+          "3/13",
+          "3/10",
+          "2/8",
+          "2/8",
+          "2/12",
+          "2/12",
+          "2/8",
+          "2/8",
+          "2/8",
+          "2/8",
+          "2/8"
+        ],
+        [
+          "4/10",
+          "3/8",
+          "4/13",
+          "3/8",
+          "3/8",
+          "3/8",
+          "4/18",
+          "4/13",
+          "4/10",
+          "3/8",
+          "3/8",
+          "3/12",
+          "3/12",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8"
+        ],
+        [
+          "5/10",
+          "4/8",
+          "5/13",
+          "4/8",
+          "4/8",
+          "4/8",
+          "5/18",
+          "5/13",
+          "5/10",
+          "4/8",
+          "4/8",
+          "4/12",
+          "4/12",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8"
+        ],
+        [
+          "6/10",
+          "5/8",
+          "6/13",
+          "5/8",
+          "5/8",
+          "5/8",
+          "6/18",
+          "6/13",
+          "6/10",
+          "5/8",
+          "5/8",
+          "5/12",
+          "5/12",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8"
+        ],
+        [
+          "7/10",
+          "6/8",
+          "7/13",
+          "6/8",
+          "6/8",
+          "6/8",
+          "7/18",
+          "7/13",
+          "7/10",
+          "6/8",
+          "6/8",
+          "6/12",
+          "6/12",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8"
+        ],
+        [
+          "8/10",
+          "7/8",
+          "8/13",
+          "7/8",
+          "7/8",
+          "7/8",
+          "8/18",
+          "8/13",
+          "8/10",
+          "7/8",
+          "7/8",
+          "7/12",
+          "7/12",
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "144/144"
+    },
+    "pilotosExpected": [
+      "arthas",
+      "chichi",
+      "demonic",
+      "dracula",
+      "dranho",
+      "iago",
+      "jadis",
+      "laherce",
+      "lalatina",
+      "lizwan",
+      "maximus",
+      "megumin",
+      "melo",
+      "mordred",
+      "skeleton",
+      "vania",
+      "zairon",
+      "zombie"
+    ],
+    "pilotosCreatures": [
+      "arthas",
+      "chichi",
+      "demonic",
+      "dracula",
+      "dranho",
+      "iago",
+      "jadis",
+      "laherce",
+      "lalatina",
+      "lizwan",
+      "maximus",
+      "megumin",
+      "melo",
+      "mordred",
+      "skeleton",
+      "vania",
+      "zairon",
+      "zombie"
+    ],
+    "pilotosMeloCells": 20
+  },
+  "load": [
+    {
+      "creature": "melo",
+      "visual": "legacy",
+      "layout": "lpc",
+      "loaderCalls": [
+        "spritesheet"
+      ],
+      "samples": [
+        458.3,
+        322.5,
+        193.1,
+        317.4,
+        452.9,
+        311.7,
+        184.2
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 832,
+        "height": 3456
+      },
+      "files": {
+        "spritesheets/characters/melo.png": "7fe169db77bde0a1b056f54f9026be609b9abdd472eaf92d1c448cab617d03bb"
+      },
+      "medianMs": 317.4,
+      "rgbaBytes": 11501568
+    },
+    {
+      "creature": "melo",
+      "visual": "atlas",
+      "layout": "atlas",
+      "loaderCalls": [
+        "atlas",
+        "json"
+      ],
+      "samples": [
+        206.5,
+        123.1,
+        12.4,
+        97.6,
+        97.8,
+        101.2,
+        149.5
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 533,
+        "height": 422
+      },
+      "files": {
+        "spritesheets/characters/melo-rig.png": "52f3a85153f6d52e8e6964fb6dbe85a60429f98cb77ade81ba5c4eb9e52793d3",
+        "spritesheets/characters/melo-rig.json": "d81e890b6c2598a1c6771925cf8edd6f7bbe54141f84d12933773f08ffdb29e4"
+      },
+      "medianMs": 101.2,
+      "rgbaBytes": 899704
+    }
+  ],
+  "battle": {
+    "units": [
+      {
+        "name": "melo",
+        "texture": "melo",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "megumin",
+        "texture": "megumin",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "banguela",
+        "texture": "banguela",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "fandral",
+        "texture": "fandral",
+        "frame": 18,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton_necromancer",
+        "texture": "skeleton_necromancer",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      }
+    ],
+    "resources": {
+      "dranho": {
+        "textures": 1,
+        "page": "1004x230",
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "page": "842x273",
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "page": "830x241",
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "page": "1229x152",
+        "animations": 20
+      },
+      "megumin": {
+        "textures": 1,
+        "page": "1176x236",
+        "animations": 20
+      },
+      "melo": {
+        "textures": 1,
+        "page": "533x422",
+        "animations": 20
+      }
+    },
+    "resourcesAfterRepeats": {
+      "dranho": {
+        "textures": 1,
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "animations": 20
+      },
+      "megumin": {
+        "textures": 1,
+        "animations": 20
+      },
+      "melo": {
+        "textures": 1,
+        "animations": 20
+      }
+    },
+    "attacks": [
+      {
+        "creature": "melo",
+        "variant": "attacking1",
+        "started": true,
+        "configuredImpact": 11,
+        "landed": {
+          "ms": 1667,
+          "frame": 11,
+          "frames": 12,
+          "key": "melo-attacking1-up"
+        },
+        "lands": 1,
+        "durationMs": 2000,
+        "expectedMs": 2000
+      },
+      {
+        "creature": "melo",
+        "variant": "attacking2",
+        "started": true,
+        "configuredImpact": 11,
+        "landed": {
+          "ms": 1667,
+          "frame": 11,
+          "frames": 12,
+          "key": "melo-attacking2-up"
+        },
+        "lands": 1,
+        "durationMs": 2000,
+        "expectedMs": 2000
+      },
+      {
+        "creature": "skeleton",
+        "variant": "attacking1",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 500,
+          "frame": 5,
+          "frames": 8,
+          "key": "skeleton-attacking1-down"
+        },
+        "lands": 1,
+        "durationMs": 1000,
+        "expectedMs": 1000
+      },
+      {
+        "creature": "skeleton",
+        "variant": "attacking2",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 667,
+          "frame": 5,
+          "frames": 6,
+          "key": "skeleton-attacking2-down"
+        },
+        "lands": 1,
+        "durationMs": 1000,
+        "expectedMs": 1000
+      }
+    ],
+    "prayer": {
+      "cast": {
+        "step": 0,
+        "expected": [
+          {
+            "id": "gri67-dranho-2",
+            "name": "dranho",
+            "share": 0.2
+          },
+          {
+            "id": "gri67-banguela-4",
+            "name": "banguela",
+            "share": 0.5
+          },
+          {
+            "id": "gri67-iago-3",
+            "name": "iago",
+            "share": 0.6
+          }
+        ]
+      },
+      "events": [
+        {
+          "kind": "heal",
+          "step": 0,
+          "id": "gri67-dranho-2",
+          "name": "dranho",
+          "at": {
+            "x": 312.52,
+            "y": 535.96
+          },
+          "byMelo": true,
+          "source": "Healing Prayer",
+          "value": 51.56048199007316
+        },
+        {
+          "kind": "fx",
+          "step": 0,
+          "at": {
+            "x": 312.52,
+            "y": 535.96
+          }
+        },
+        {
+          "kind": "heal",
+          "step": 0,
+          "id": "gri67-banguela-4",
+          "name": "banguela",
+          "at": {
+            "x": 242.07122191216945,
+            "y": 529.2934476985957
+          },
+          "byMelo": true,
+          "source": "Healing Prayer",
+          "value": 47.02708046993047
+        },
+        {
+          "kind": "fx",
+          "step": 0,
+          "at": {
+            "x": 242.07122191216945,
+            "y": 529.2934476985957
+          }
+        },
+        {
+          "kind": "heal",
+          "step": 0,
+          "id": "gri67-iago-3",
+          "name": "iago",
+          "at": {
+            "x": 520.8064770851977,
+            "y": 471.0579730609484
+          },
+          "byMelo": true,
+          "source": "Healing Prayer",
+          "value": 54.67835432473065
+        },
+        {
+          "kind": "fx",
+          "step": 0,
+          "at": {
+            "x": 520.8064770851977,
+            "y": 471.0579730609484
+          }
+        }
+      ],
+      "before": {
+        "textures": 1,
+        "animations": 20
+      },
+      "after": {
+        "textures": 1,
+        "animations": 20
+      },
+      "state": "fighting",
+      "summary": {
+        "castStep": 0,
+        "healed": [
+          "dranho",
+          "banguela",
+          "iago"
+        ],
+        "fxOffsetPx": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "attackChoice": {
+      "attacks": [
+        {
+          "key": "melo-attacking1-up",
+          "impact": 11,
+          "drawsDuringAttack": 0
+        },
+        {
+          "key": "melo-attacking2-up",
+          "impact": 11,
+          "drawsDuringAttack": 0
+        },
+        {
+          "key": "melo-attacking1-up",
+          "impact": 11,
+          "drawsDuringAttack": 0
+        },
+        {
+          "key": "melo-attacking2-up",
+          "impact": 11,
+          "drawsDuringAttack": 0
+        }
+      ],
+      "fired": [
+        {
+          "at": {
+            "x": 383,
+            "y": 535.96
+          },
+          "from": {
+            "x": 383,
+            "y": 535.96
+          },
+          "frame": 11,
+          "key": "melo-attacking1-up"
+        },
+        {
+          "at": {
+            "x": 383,
+            "y": 535.96
+          },
+          "from": {
+            "x": 383,
+            "y": 535.96
+          },
+          "frame": 11,
+          "key": "melo-attacking2-up"
+        },
+        {
+          "at": {
+            "x": 383,
+            "y": 535.96
+          },
+          "from": {
+            "x": 383,
+            "y": 535.96
+          },
+          "frame": 11,
+          "key": "melo-attacking1-up"
+        },
+        {
+          "at": {
+            "x": 383,
+            "y": 535.96
+          },
+          "from": {
+            "x": 383,
+            "y": 535.96
+          },
+          "frame": 11,
+          "key": "melo-attacking2-up"
+        }
+      ],
+      "state": "idle",
+      "meloActive": true,
+      "targetActive": true
+    },
+    "capture": {
+      "state": "fighting",
+      "melo": 1,
+      "prayerCast": true,
+      "skeleton": 3,
+      "zombie": 1,
+      "armored_skeleton": 1,
+      "banguela": 1,
+      "fandral": 1,
+      "stillFightingAfterCapture": true
+    },
+    "combat": {
+      "steps": 1500,
+      "gameSeconds": 25,
+      "state": "fighting",
+      "played": {
+        "melo-attacking1-up": 345,
+        "megumin-attacking1-up": 443,
+        "dranho-casting-up": 191,
+        "iago-walking-up": 21,
+        "banguela-attacking-up": 566,
+        "fandral-attacking1-up": 90,
+        "skeleton-walking-right": 152,
+        "skeleton-attacking2-down": 105,
+        "zombie-walking-left": 22,
+        "armored_skeleton-walking-left": 121,
+        "skeleton_necromancer-attacking-down": 1015,
+        "iago-attacking1-up": 50,
+        "zombie-attacking2-left": 120,
+        "skeleton-attacking2-right": 126,
+        "skeleton-attacking1-down": 64,
+        "iago-attacking2-left": 457,
+        "melo-attacking2-up": 551,
+        "megumin-attacking2-up": 452,
+        "skeleton-attacking1-right": 28,
+        "fandral-attacking2-up": 80,
+        "dranho-idle-up": 2,
+        "armored_skeleton-attacking1-left": 120,
+        "iago-walking-left": 23,
+        "zombie-attacking1-left": 199,
+        "melo-idle-up": 3,
+        "fandral-idle-up": 1,
+        "fandral-attacking2-right": 169,
+        "armored_skeleton-attacking2-left": 100,
+        "banguela-idle-up": 2,
+        "dranho-casting-right": 1304,
+        "banguela-walking-right": 31,
+        "banguela-attacking-right": 885,
+        "zombie-idle-left": 1,
+        "armored_skeleton-idle-left": 1,
+        "skeleton_necromancer-idle-down": 3,
+        "zombie-walking-down": 174,
+        "armored_skeleton-attacking1-right": 300,
+        "skeleton_necromancer-walking-down": 148,
+        "iago-attacking1-left": 150,
+        "zombie-attacking1-down": 257,
+        "zombie-attacking2-down": 120,
+        "armored_skeleton-attacking2-right": 60,
+        "zombie-idle-down": 1,
+        "armored_skeleton-idle-right": 1,
+        "armored_skeleton-walking-down": 45,
+        "armored_skeleton-attacking1-down": 29,
+        "dranho-idle-right": 3,
+        "banguela-idle-right": 1,
+        "banguela-walking-up": 15,
+        "melo-attacking1-right": 359,
+        "melo-idle-right": 2,
+        "megumin-idle-up": 1,
+        "megumin-attacking1-right": 120,
+        "megumin-attacking2-right": 41,
+        "melo-attacking2-right": 240
+      },
+      "bodies": {
+        "melo": [
+          "64x64@0,0"
+        ],
+        "megumin": [
+          "64x64@0,0"
+        ],
+        "dranho": [
+          "64x64@0,0"
+        ],
+        "iago": [
+          "64x64@0,0"
+        ],
+        "banguela": [
+          "64x64@0,0"
+        ],
+        "fandral": [
+          "64x64@0,0"
+        ],
+        "skeleton": [
+          "64x64@0,0"
+        ],
+        "zombie": [
+          "64x64@0,0"
+        ],
+        "armored_skeleton": [
+          "64x64@0,0"
+        ],
+        "skeleton_necromancer": [
+          "64x64@0,0"
+        ]
+      },
+      "depthChecks": {
+        "melo": {
+          "samples": 50,
+          "gridRow": 50,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "megumin": {
+          "samples": 35,
+          "gridRow": 35,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "dranho": {
+          "samples": 50,
+          "gridRow": 50,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "iago": {
+          "samples": 23,
+          "gridRow": 23,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "banguela": {
+          "samples": 50,
+          "gridRow": 50,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "fandral": {
+          "samples": 11,
+          "gridRow": 11,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton": {
+          "samples": 14,
+          "gridRow": 14,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "zombie": {
+          "samples": 29,
+          "gridRow": 29,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "armored_skeleton": {
+          "samples": 25,
+          "gridRow": 25,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton_necromancer": {
+          "samples": 15,
+          "gridRow": 14,
+          "notUpdatedByGame": 23,
+          "mismatches": [
+            {
+              "step": 720,
+              "row": 1,
+              "rowBefore": 0,
+              "depth": 0,
+              "y": 304
+            }
+          ]
+        }
+      }
+    }
+  },
+  "cost": {
+    "melo": {
+      "atlas": {
+        "condition": "state === \"fighting\" and the whole roster (melo, melo, melo, melo, melo, melo vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 177,
+        "referenceFrames": 177,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 177,
+        "stepMedianMs": 1.6,
+        "stepP95Ms": 8.4,
+        "frameIntervalMedianMs": 311.7,
+        "frameIntervalP95Ms": 495.8
+      },
+      "legacy": {
+        "condition": "state === \"fighting\" and the whole roster (melo, melo, melo, melo, melo, melo vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 203,
+        "referenceFrames": 203,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 203,
+        "stepMedianMs": 1.5,
+        "stepP95Ms": 7.3,
+        "frameIntervalMedianMs": 293.7,
+        "frameIntervalP95Ms": 415.3
+      }
+    }
+  },
+  "reversal": {
+    "start": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri67-dranho-1@1",
+          "iago#gri67-iago-0@1",
+          "melo#gri67-melo-2@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "maximus": "716x253",
+        "mordred": "418x469",
+        "megumin": "1176x236",
+        "chichi": "547x312",
+        "melo": "533x422"
+      },
+      "portrait": "portraits/melo-rig.webp",
+      "legacyChoice": null
+    },
+    "beforeSwitch": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri67-dranho-1@1",
+          "iago#gri67-iago-0@1",
+          "melo#gri67-melo-2@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "maximus": "716x253",
+        "mordred": "418x469",
+        "megumin": "1176x236",
+        "chichi": "547x312",
+        "melo": "533x422"
+      },
+      "portrait": "portraits/melo-rig.webp",
+      "legacyChoice": null
+    },
+    "asLegacy": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri67-dranho-1@1",
+          "iago#gri67-iago-0@1",
+          "melo#gri67-melo-2@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "maximus": "716x253",
+        "mordred": "418x469",
+        "megumin": "1176x236",
+        "chichi": "547x312",
+        "melo": "832x3456"
+      },
+      "portrait": "portraits/melo.webp",
+      "legacyChoice": "[\"melo\"]"
+    },
+    "beforeBack": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri67-dranho-1@1",
+          "iago#gri67-iago-0@1",
+          "melo#gri67-melo-2@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "maximus": "716x253",
+        "mordred": "418x469",
+        "megumin": "1176x236",
+        "chichi": "547x312",
+        "melo": "832x3456"
+      },
+      "portrait": "portraits/melo.webp",
+      "legacyChoice": "[\"melo\"]"
+    },
+    "backToAtlas": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri67-dranho-1@1",
+          "iago#gri67-iago-0@1",
+          "melo#gri67-melo-2@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "maximus": "716x253",
+        "mordred": "418x469",
+        "megumin": "1176x236",
+        "chichi": "547x312",
+        "melo": "533x422"
+      },
+      "portrait": "portraits/melo-rig.webp",
+      "legacyChoice": null
+    },
+    "historyAvatar": {
+      "legacy": {
+        "src": "/assets/portraits/melo.webp",
+        "complete": true,
+        "naturalWidth": 34,
+        "naturalHeight": 34,
+        "rendered": "48x48",
+        "sha256": "d13b28cbcabb6a657b9e2e6c1f22a17ea564c568196a6210da0fef794cf254ab"
+      },
+      "atlas": {
+        "src": "/assets/portraits/melo-rig.webp",
+        "complete": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "rendered": "48x48",
+        "sha256": "551357bc47e5c59317dd8632f405e4b3c1e5a0f781cd1a2535cfd3eb99767a6c"
+      }
+    }
+  },
+  "problems": [],
+  "ok": true
+}
