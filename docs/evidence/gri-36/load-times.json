@@ -11,6 +11,17 @@
         "png": "0753b6c9684b96b78e2a340fbac2198273e51e932ac4ae7d8133ccd806131b52",
         "json": "a59a789dfce1ca5a894f695e32850d53fb2b632ca9e748e57e8bb26a1f8407e4"
       }
+    },
+    "fandral": {
+      "legacyMedianMs": 770.3,
+      "atlasMedianMs": 789.2,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-69/fandral-check.json#load",
+      "measuredAt": "2026-12-17T01:22:44.372Z",
+      "atlasSha256": {
+        "png": "8e361af71acd78beea64dd4c953c1db3bc58e9844c437b9b1113bb3ddd25415d",
+        "json": "7428a41ade0db8af9044a89054dd4234efe8031d00a3164b7f07b8b31cb26bc1"
+      }
     }
   }
 }

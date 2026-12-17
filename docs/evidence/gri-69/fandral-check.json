@@ -1,0 +1,1254 @@
+{
+  "url": "http://127.0.0.1:7156/",
+  "assets": {
+    "files": {
+      "texture": "spritesheets/characters/fandral.png",
+      "json": "spritesheets/characters/fandral.json",
+      "legacy": "spritesheets/characters/fandral.svg",
+      "rigPortrait": "portraits/fandral-rig.webp",
+      "legacyPortrait": "portraits/fandral.webp"
+    },
+    "sha256": {
+      "texture": "8e361af71acd78beea64dd4c953c1db3bc58e9844c437b9b1113bb3ddd25415d",
+      "json": "7428a41ade0db8af9044a89054dd4234efe8031d00a3164b7f07b8b31cb26bc1",
+      "legacy": "765486d7e58c0044cc4d73faf1b1c86ce010b3f381a8a064b75c27882ba702ee",
+      "rigPortrait": "2b8c130e3e3b0cfbef2411583be49d12a96e291842bb384f389065a9551f9ad6",
+      "legacyPortrait": "88380ea82444eec124d1f1f78555e1e256af5c6d7cf496eabf1909d242df2155"
+    },
+    "atlasPage": "976x214"
+  },
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "runs": {
+    "preview": {
+      "only": "preview",
+      "checkedAt": "2026-12-17T02:36:15.847Z",
+      "ok": true,
+      "problems": []
+    },
+    "loadAndBattle": {
+      "only": "preview,load,battle",
+      "checkedAt": "2026-12-17T01:22:44.372Z",
+      "ok": false,
+      "problems": [
+        "capture preview-fandral-4x: 3626 sampled canvas points outside every part (first 1816,1252)",
+        "capture preview-pilotos-2x: 21090 sampled canvas points outside every part (first 1816,1252)",
+        "capture preview-pilotos-stepped: 21090 sampled canvas points outside every part (first 1816,1252)",
+        "capture preview-pilotos-impact: 21090 sampled canvas points outside every part (first 1816,1252)"
+      ],
+      "note": "its preview section, captured before the capture fixes, is superseded by the preview run"
+    },
+    "costAndReversal": {
+      "only": "cost",
+      "checkedAt": "2026-12-17T02:03:57.059Z",
+      "ok": true,
+      "problems": [],
+      "note": "GF_COST_SECONDS=120"
+    }
+  },
+  "preview": {
+    "fandral": {
+      "shots": [
+        {
+          "name": "preview-fandral-1x",
+          "canvas": {
+            "width": 672,
+            "height": 746
+          },
+          "parts": [
+            {
+              "file": "preview-fandral-1x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 672,
+              "height": 746
+            }
+          ],
+          "covered": true
+        },
+        {
+          "name": "preview-fandral-2x",
+          "canvas": {
+            "width": 1184,
+            "height": 1016
+          },
+          "parts": [
+            {
+              "file": "preview-fandral-2x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1184,
+              "height": 1016
+            }
+          ],
+          "covered": true
+        },
+        {
+          "name": "preview-fandral-4x",
+          "canvas": {
+            "width": 2208,
+            "height": 1656
+          },
+          "parts": [
+            {
+              "file": "preview-fandral-4x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 2208,
+              "height": 1656
+            }
+          ],
+          "covered": true
+        },
+        {
+          "name": "preview-fandral-stepped",
+          "canvas": {
+            "width": 1184,
+            "height": 1016
+          },
+          "parts": [
+            {
+              "file": "preview-fandral-stepped-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1184,
+              "height": 1016
+            }
+          ],
+          "covered": true
+        },
+        {
+          "name": "preview-fandral-impact",
+          "canvas": {
+            "width": 1184,
+            "height": 1016
+          },
+          "parts": [
+            {
+              "file": "preview-fandral-impact-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1184,
+              "height": 1016
+            }
+          ],
+          "covered": true
+        }
+      ],
+      "animations": {
+        "legacy": 20,
+        "atlas": 20
+      },
+      "stepped": [
+        [
+          "2/8",
+          "2/8"
+        ],
+        [
+          "3/8",
+          "3/8"
+        ],
+        [
+          "4/8",
+          "4/8"
+        ],
+        [
+          "5/8",
+          "5/8"
+        ],
+        [
+          "6/8",
+          "6/8"
+        ],
+        [
+          "7/8",
+          "7/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "16/16"
+    },
+    "pilotos": {
+      "shots": [
+        {
+          "name": "preview-pilotos-1x",
+          "canvas": {
+            "width": 4096,
+            "height": 1386
+          },
+          "parts": [
+            {
+              "file": "preview-pilotos-1x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 3913,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part2.png",
+              "x": 3913,
+              "y": 0,
+              "width": 183,
+              "height": 1386
+            }
+          ],
+          "covered": true
+        },
+        {
+          "name": "preview-pilotos-2x",
+          "canvas": {
+            "width": 4096,
+            "height": 1700
+          },
+          "parts": [
+            {
+              "file": "preview-pilotos-2x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 3913,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part2.png",
+              "x": 3913,
+              "y": 0,
+              "width": 183,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part3.png",
+              "x": 0,
+              "y": 0,
+              "width": 3913,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part4.png",
+              "x": 3913,
+              "y": 0,
+              "width": 183,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part5.png",
+              "x": 0,
+              "y": 33,
+              "width": 3913,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part6.png",
+              "x": 3916,
+              "y": 33,
+              "width": 180,
+              "height": 1667
+            }
+          ],
+          "covered": true
+        },
+        {
+          "name": "preview-pilotos-stepped",
+          "canvas": {
+            "width": 4096,
+            "height": 1700
+          },
+          "parts": [
+            {
+              "file": "preview-pilotos-stepped-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 3913,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part2.png",
+              "x": 3913,
+              "y": 0,
+              "width": 183,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part3.png",
+              "x": 0,
+              "y": 0,
+              "width": 3913,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part4.png",
+              "x": 3913,
+              "y": 0,
+              "width": 183,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part5.png",
+              "x": 0,
+              "y": 33,
+              "width": 3913,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-stepped-part6.png",
+              "x": 3916,
+              "y": 33,
+              "width": 180,
+              "height": 1667
+            }
+          ],
+          "covered": true
+        },
+        {
+          "name": "preview-pilotos-impact",
+          "canvas": {
+            "width": 4096,
+            "height": 1700
+          },
+          "parts": [
+            {
+              "file": "preview-pilotos-impact-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 3913,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part2.png",
+              "x": 3913,
+              "y": 0,
+              "width": 183,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part3.png",
+              "x": 0,
+              "y": 0,
+              "width": 3913,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part4.png",
+              "x": 3913,
+              "y": 0,
+              "width": 183,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part5.png",
+              "x": 0,
+              "y": 33,
+              "width": 3913,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part6.png",
+              "x": 3916,
+              "y": 33,
+              "width": 180,
+              "height": 1667
+            }
+          ],
+          "covered": true
+        }
+      ],
+      "animations": {
+        "legacy": 0,
+        "atlas": 360
+      },
+      "stepped": [
+        [
+          "4/10",
+          "3/8",
+          "5/13",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "7/18",
+          "5/13",
+          "4/10",
+          "3/8",
+          "3/8",
+          "5/12",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8"
+        ],
+        [
+          "5/10",
+          "4/8",
+          "6/13",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8",
+          "8/18",
+          "6/13",
+          "5/10",
+          "4/8",
+          "4/8",
+          "6/12",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8"
+        ],
+        [
+          "6/10",
+          "5/8",
+          "7/13",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8",
+          "9/18",
+          "7/13",
+          "6/10",
+          "5/8",
+          "5/8",
+          "7/12",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8"
+        ],
+        [
+          "7/10",
+          "6/8",
+          "8/13",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "10/18",
+          "8/13",
+          "7/10",
+          "6/8",
+          "6/8",
+          "8/12",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8"
+        ],
+        [
+          "8/10",
+          "7/8",
+          "9/13",
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8",
+          "11/18",
+          "9/13",
+          "8/10",
+          "7/8",
+          "7/8",
+          "9/12",
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8"
+        ],
+        [
+          "9/10",
+          "8/8",
+          "10/13",
+          "8/8",
+          "8/8",
+          "8/8",
+          "8/8",
+          "12/18",
+          "10/13",
+          "9/10",
+          "8/8",
+          "8/8",
+          "10/12",
+          "8/8",
+          "8/8",
+          "8/8",
+          "8/8",
+          "8/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "144/144"
+    },
+    "pilotosExpected": [
+      "arthas",
+      "chichi",
+      "demonic",
+      "dracula",
+      "dranho",
+      "fandral",
+      "iago",
+      "jadis",
+      "laherce",
+      "lalatina",
+      "lizwan",
+      "maximus",
+      "megumin",
+      "mordred",
+      "skeleton",
+      "vania",
+      "zairon",
+      "zombie"
+    ],
+    "pilotosCreatures": [
+      "arthas",
+      "chichi",
+      "demonic",
+      "dracula",
+      "dranho",
+      "fandral",
+      "iago",
+      "jadis",
+      "laherce",
+      "lalatina",
+      "lizwan",
+      "maximus",
+      "megumin",
+      "mordred",
+      "skeleton",
+      "vania",
+      "zairon",
+      "zombie"
+    ],
+    "pilotosFandralCells": 20,
+    "stitched": {
+      "preview-fandral-1x": {
+        "canvas": "672x746",
+        "parts": 1,
+        "contentRightPx": 671
+      },
+      "preview-fandral-2x": {
+        "canvas": "1184x1016",
+        "parts": 1,
+        "contentRightPx": 1183
+      },
+      "preview-fandral-4x": {
+        "canvas": "2208x1656",
+        "parts": 1,
+        "contentRightPx": 2207
+      },
+      "preview-fandral-stepped": {
+        "canvas": "1184x1016",
+        "parts": 1,
+        "contentRightPx": 1183
+      },
+      "preview-fandral-impact": {
+        "canvas": "1184x1016",
+        "parts": 1,
+        "contentRightPx": 1183
+      },
+      "preview-pilotos-1x": {
+        "canvas": "4096x1386",
+        "parts": 2,
+        "contentRightPx": 4095
+      },
+      "preview-pilotos-2x": {
+        "canvas": "4096x1700",
+        "parts": 6,
+        "contentRightPx": 4095
+      },
+      "preview-pilotos-stepped": {
+        "canvas": "4096x1700",
+        "parts": 6,
+        "contentRightPx": 4095
+      },
+      "preview-pilotos-impact": {
+        "canvas": "4096x1700",
+        "parts": 6,
+        "contentRightPx": 4095
+      }
+    }
+  },
+  "load": [
+    {
+      "creature": "fandral",
+      "visual": "legacy",
+      "layout": "svg",
+      "loaderCalls": [
+        "spritesheet"
+      ],
+      "samples": [
+        824.2,
+        916.1,
+        959,
+        642.2,
+        681.6,
+        770.3,
+        635.8
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 576,
+        "height": 1280
+      },
+      "files": {
+        "spritesheets/characters/fandral.svg": "765486d7e58c0044cc4d73faf1b1c86ce010b3f381a8a064b75c27882ba702ee"
+      },
+      "medianMs": 770.3,
+      "rgbaBytes": 2949120
+    },
+    {
+      "creature": "fandral",
+      "visual": "atlas",
+      "layout": "atlas",
+      "loaderCalls": [
+        "atlas",
+        "json"
+      ],
+      "samples": [
+        553.7,
+        516.2,
+        392.7,
+        789.2,
+        808.2,
+        890.2,
+        902.5
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 976,
+        "height": 214
+      },
+      "files": {
+        "spritesheets/characters/fandral.png": "8e361af71acd78beea64dd4c953c1db3bc58e9844c437b9b1113bb3ddd25415d",
+        "spritesheets/characters/fandral.json": "7428a41ade0db8af9044a89054dd4234efe8031d00a3164b7f07b8b31cb26bc1"
+      },
+      "medianMs": 789.2,
+      "rgbaBytes": 835456
+    }
+  ],
+  "battle": {
+    "units": [
+      {
+        "name": "fandral",
+        "texture": "fandral",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "chichi",
+        "texture": "chichi",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "yue",
+        "texture": "yue",
+        "frame": 18,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "helyna",
+        "texture": "helyna",
+        "frame": 0,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton_necromancer",
+        "texture": "skeleton_necromancer",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      }
+    ],
+    "resources": {
+      "dranho": {
+        "textures": 1,
+        "page": "1004x230",
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "page": "842x273",
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "page": "830x241",
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "page": "1229x152",
+        "animations": 20
+      },
+      "chichi": {
+        "textures": 1,
+        "page": "547x312",
+        "animations": 20
+      },
+      "fandral": {
+        "textures": 1,
+        "page": "976x214",
+        "animations": 20
+      }
+    },
+    "resourcesAfterRepeats": {
+      "dranho": {
+        "textures": 1,
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "animations": 20
+      },
+      "chichi": {
+        "textures": 1,
+        "animations": 20
+      },
+      "fandral": {
+        "textures": 1,
+        "animations": 20
+      }
+    },
+    "attacks": [
+      {
+        "creature": "fandral",
+        "variant": "attacking1",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 450,
+          "frame": 5,
+          "frames": 8,
+          "key": "fandral-attacking1-up"
+        },
+        "lands": 1,
+        "durationMs": 883,
+        "expectedMs": 870
+      },
+      {
+        "creature": "fandral",
+        "variant": "attacking2",
+        "started": true,
+        "configuredImpact": 4,
+        "landed": {
+          "ms": 450,
+          "frame": 4,
+          "frames": 6,
+          "key": "fandral-attacking2-up"
+        },
+        "lands": 1,
+        "durationMs": 883,
+        "expectedMs": 870
+      },
+      {
+        "creature": "skeleton",
+        "variant": "attacking1",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 500,
+          "frame": 5,
+          "frames": 8,
+          "key": "skeleton-attacking1-down"
+        },
+        "lands": 1,
+        "durationMs": 1000,
+        "expectedMs": 1000
+      },
+      {
+        "creature": "skeleton",
+        "variant": "attacking2",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 667,
+          "frame": 5,
+          "frames": 6,
+          "key": "skeleton-attacking2-down"
+        },
+        "lands": 1,
+        "durationMs": 1000,
+        "expectedMs": 1000
+      }
+    ],
+    "flameSlash": {
+      "durationMs": 360,
+      "before": {
+        "textures": 1,
+        "animations": 20
+      },
+      "after": {
+        "textures": 1,
+        "animations": 20
+      },
+      "cases": [
+        {
+          "mode": "in range",
+          "draws": 1,
+          "hits": 1,
+          "cells": 3,
+          "facing": "left",
+          "pounceDistancePx": 0,
+          "targetInsideSlash": true,
+          "hitTargets": [
+            "skeleton",
+            "skeleton"
+          ],
+          "impactMsAfterDraw": 4069,
+          "sweepMs": 7665,
+          "impactDuringSweep": true,
+          "graphicsCreated": 1,
+          "graphicsCleaned": true,
+          "depthAboveCaster": true,
+          "castingAfter": false
+        },
+        {
+          "mode": "pounce",
+          "draws": 1,
+          "hits": 1,
+          "cells": 3,
+          "facing": "right",
+          "pounceDistancePx": 440.5,
+          "targetInsideSlash": true,
+          "hitTargets": [
+            "skeleton"
+          ],
+          "impactMsAfterDraw": 2417,
+          "sweepMs": 2417,
+          "impactDuringSweep": true,
+          "graphicsCreated": 1,
+          "graphicsCleaned": true,
+          "depthAboveCaster": true,
+          "castingAfter": false
+        }
+      ]
+    },
+    "capture": {
+      "state": "fighting",
+      "fandral": 1,
+      "skeleton": 3,
+      "zombie": 1,
+      "armored_skeleton": 1,
+      "yue": 1,
+      "helyna": 1,
+      "stillFightingAfterCapture": true
+    },
+    "combat": {
+      "steps": 1158,
+      "gameSeconds": 19.3,
+      "state": "idle",
+      "played": {
+        "fandral-attacking1-left": 38,
+        "dranho-casting-up": 1155,
+        "iago-walking-up": 40,
+        "chichi-walking-up": 77,
+        "yue-attacking2-up": 427,
+        "helyna-attacking2-up": 66,
+        "skeleton-walking-right": 92,
+        "skeleton-walking-down": 114,
+        "zombie-walking-down": 47,
+        "armored_skeleton-walking-left": 151,
+        "skeleton_necromancer-walking-down": 35,
+        "helyna-attacking1-up": 120,
+        "chichi-attacking1-up": 150,
+        "iago-attacking1-up": 539,
+        "skeleton_necromancer-attacking-down": 936,
+        "fandral-walking-right": 64,
+        "skeleton-attacking1-down": 150,
+        "zombie-walking-left": 24,
+        "fandral-walking-down": 32,
+        "iago-attacking2-up": 236,
+        "chichi-attacking1-left": 506,
+        "zombie-attacking1-left": 121,
+        "fandral-attacking1-down": 42,
+        "fandral-idle-down": 2,
+        "skeleton-attacking2-down": 104,
+        "iago-attacking1-right": 182,
+        "fandral-attacking1-right": 162,
+        "chichi-walking-left": 30,
+        "armored_skeleton-attacking2-left": 60,
+        "fandral-idle-right": 2,
+        "iago-idle-right": 3,
+        "iago-walking-right": 41,
+        "druid_cat-attacking1-up": 24,
+        "zombie-attacking2-down": 120,
+        "druid_cat-idle-up": 1,
+        "fandral-walking-up": 13,
+        "druid_cat-attacking2-up": 96,
+        "armored_skeleton-attacking1-up": 450,
+        "chichi-attacking2-left": 333,
+        "fandral-attacking2-up": 616,
+        "iago-attacking2-right": 116,
+        "armored_skeleton-attacking2-up": 180,
+        "druid_cat-attacking1-left": 145,
+        "zombie-attacking1-right": 121,
+        "yue-attacking1-right": 415,
+        "zombie-attacking2-right": 19,
+        "dranho-idle-up": 3,
+        "druid_cat-idle-left": 1,
+        "druid_cat-attacking1-down": 192,
+        "druid_cat-attacking2-down": 144,
+        "helyna-attacking1-down": 51,
+        "fandral-attacking1-up": 133,
+        "armored_skeleton-idle-up": 1,
+        "skeleton_necromancer-idle-down": 1,
+        "chichi-idle-left": 2,
+        "yue-idle-right": 156,
+        "fandral-idle-up": 1,
+        "iago-idle-up": 1,
+        "yue-idle-up": 40,
+        "fandral-attacking2-right": 53,
+        "yue-attacking1-up": 120,
+        "chichi-attacking2-up": 60
+      },
+      "bodies": {
+        "fandral": [
+          "64x64@0,0"
+        ],
+        "dranho": [
+          "64x64@0,0"
+        ],
+        "iago": [
+          "64x64@0,0"
+        ],
+        "chichi": [
+          "64x64@0,0"
+        ],
+        "yue": [
+          "64x64@0,0"
+        ],
+        "helyna": [
+          "64x64@0,0"
+        ],
+        "skeleton": [
+          "64x64@0,0"
+        ],
+        "zombie": [
+          "64x64@0,0"
+        ],
+        "armored_skeleton": [
+          "64x64@0,0"
+        ],
+        "skeleton_necromancer": [
+          "64x64@0,0"
+        ]
+      },
+      "depthChecks": {
+        "fandral": {
+          "samples": 37,
+          "gridRow": 37,
+          "notUpdatedByGame": 1,
+          "mismatches": []
+        },
+        "dranho": {
+          "samples": 38,
+          "gridRow": 38,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "iago": {
+          "samples": 38,
+          "gridRow": 38,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "chichi": {
+          "samples": 38,
+          "gridRow": 38,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "yue": {
+          "samples": 38,
+          "gridRow": 38,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "helyna": {
+          "samples": 28,
+          "gridRow": 28,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton": {
+          "samples": 14,
+          "gridRow": 14,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "zombie": {
+          "samples": 15,
+          "gridRow": 15,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "armored_skeleton": {
+          "samples": 28,
+          "gridRow": 28,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton_necromancer": {
+          "samples": 0,
+          "gridRow": 0,
+          "notUpdatedByGame": 32,
+          "mismatches": []
+        }
+      }
+    }
+  },
+  "cost": {
+    "fandral": {
+      "atlas": {
+        "condition": "state === \"fighting\" and the whole roster (fandral, fandral, fandral, fandral, fandral, fandral vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 87,
+        "referenceFrames": 87,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 87,
+        "stepMedianMs": 6.4,
+        "stepP95Ms": 102.1,
+        "frameIntervalMedianMs": 1327.6,
+        "frameIntervalP95Ms": 2201.9
+      },
+      "legacy": {
+        "condition": "state === \"fighting\" and the whole roster (fandral, fandral, fandral, fandral, fandral, fandral vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 100,
+        "referenceFrames": 100,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 100,
+        "stepMedianMs": 4.6,
+        "stepP95Ms": 74.8,
+        "frameIntervalMedianMs": 1101.5,
+        "frameIntervalP95Ms": 2006.5
+      }
+    }
+  },
+  "reversal": {
+    "start": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri69-dranho-1@1",
+          "fandral#gri69-fandral-2@1",
+          "iago#gri69-iago-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "maximus": "716x253",
+        "mordred": "418x469",
+        "chichi": "547x312",
+        "fandral": "976x214"
+      },
+      "portrait": "portraits/fandral-rig.webp",
+      "legacyChoice": null
+    },
+    "beforeSwitch": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri69-dranho-1@1",
+          "fandral#gri69-fandral-2@1",
+          "iago#gri69-iago-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "maximus": "716x253",
+        "mordred": "418x469",
+        "chichi": "547x312",
+        "fandral": "976x214"
+      },
+      "portrait": "portraits/fandral-rig.webp",
+      "legacyChoice": null
+    },
+    "asLegacy": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri69-dranho-1@1",
+          "fandral#gri69-fandral-2@1",
+          "iago#gri69-iago-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "maximus": "716x253",
+        "mordred": "418x469",
+        "chichi": "547x312",
+        "fandral": "576x1280"
+      },
+      "portrait": "portraits/fandral.webp",
+      "legacyChoice": "[\"fandral\"]"
+    },
+    "beforeBack": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri69-dranho-1@1",
+          "fandral#gri69-fandral-2@1",
+          "iago#gri69-iago-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "maximus": "716x253",
+        "mordred": "418x469",
+        "chichi": "547x312",
+        "fandral": "576x1280"
+      },
+      "portrait": "portraits/fandral.webp",
+      "legacyChoice": "[\"fandral\"]"
+    },
+    "backToAtlas": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri69-dranho-1@1",
+          "fandral#gri69-fandral-2@1",
+          "iago#gri69-iago-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "maximus": "716x253",
+        "mordred": "418x469",
+        "chichi": "547x312",
+        "fandral": "976x214"
+      },
+      "portrait": "portraits/fandral-rig.webp",
+      "legacyChoice": null
+    },
+    "historyAvatar": {
+      "legacy": {
+        "src": "/assets/portraits/fandral.webp",
+        "complete": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "rendered": "48x48",
+        "sha256": "88380ea82444eec124d1f1f78555e1e256af5c6d7cf496eabf1909d242df2155"
+      },
+      "atlas": {
+        "src": "/assets/portraits/fandral-rig.webp",
+        "complete": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "rendered": "48x48",
+        "sha256": "2b8c130e3e3b0cfbef2411583be49d12a96e291842bb384f389065a9551f9ad6"
+      }
+    }
+  },
+  "problems": [],
+  "ok": true
+}

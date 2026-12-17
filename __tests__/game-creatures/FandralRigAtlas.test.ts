@@ -1,0 +1,219 @@
+import { EventEmitter } from "node:events"
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+// GRI-69: Fandral plays the atlas of his feline rig in combat. Repeated Fandrals share one texture
+// and one set of animations, the Flame Slash still lands on its own timing and cleans up after
+// itself, and the legacy choice plays the rows of fandral.svg again. Real creatures on the Phaser
+// runtime stub.
+const phaser = await vi.hoisted(async () => {
+    const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
+    const runtime = createPhaserRuntimeStub()
+    ;(globalThis as Record<string, unknown>).Phaser = runtime
+    return { runtime }
+})
+
+vi.mock("phaser", () => {
+    const runtime = phaser.runtime
+    return new Proxy(
+        { __esModule: true },
+        {
+            get: (target, key) => (key === "default" ? runtime : key in target ? Reflect.get(target, key) : runtime[key]),
+            has: () => true,
+        }
+    )
+})
+
+/**
+ * Fandral on his atlas through an explicit migration list, whatever the real list says: removing his
+ * entry to revert him for good leaves this configuration tested. Every lookup goes through it.
+ */
+vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("../../src/game/creature/visual/CreatureVisualMigration")>()
+    const fandral = { name: "fandral", kind: "character", legacy: "svg" } as const
+    const list = [...actual.RIG_ATLAS_MIGRATIONS.filter((migration) => migration.name !== "fandral"), fandral]
+    const rigAtlasMigration = (name: string) => list.find((migration) => migration.name === name)
+    return {
+        ...actual,
+        RIG_ATLAS_MIGRATIONS: list,
+        rigAtlasMigration,
+        loadLegacyCreatureVisuals: () => new Set<string>(),
+        pageLegacyCreatureVisuals: () => new Set<string>(),
+        creatureVisualChoice: (name: string, legacy: ReadonlySet<string> = new Set()) => {
+            if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
+            return legacy.has(name) ? "legacy" : "atlas"
+        },
+    }
+})
+
+import { Game } from "../../src/game/scenes/Game"
+import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
+import { Fandral } from "../../src/game/creature/classes/Fandral"
+import { FANDRAL_FLAME_SLASH_IMPACT_PROGRESS } from "../../src/game/creature/classes/FandralFlameSlash"
+import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
+import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
+import { rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
+import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
+import { migratedCreatureVisual, RIG_ATLAS_INITIAL_FRAME } from "../../src/game/creature/visual/migratedCreatureVisual"
+import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
+import { SVG_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/SvgSpritesheetLayout"
+import { createCombatArena } from "../support/combatArena"
+import { createCreatureScene } from "../support/creatureWorld"
+import { permissive } from "../support/phaserRuntimeStub"
+import type { FakeAnimationManager } from "../support/fakeAnimationManager"
+
+void Game
+
+const directions = ["up", "left", "down", "right"] as const
+const actions = ["idle", "walking", "attacking1", "attacking2", "casting"] as const
+
+function fandralDefinitions(manager: FakeAnimationManager) {
+    return [...manager.animations.entries()].filter(([key]) => String(key).startsWith("fandral-")).map(([key, animation]) => `${String(key)} ${JSON.stringify(animation)}`)
+}
+
+type SlashTween = { onUpdate: (tween: { getValue: () => number }) => void; onComplete: () => void; onStop?: () => void }
+
+/** Fandral next to a zombie in range, with a grid, a graphics double and a recorded counter tween. */
+function flameSlashArena() {
+    const arena = createCombatArena()
+    const events = new EventEmitter()
+    const graphic = Object.assign(new EventEmitter(), {
+        active: true,
+        destroyed: false,
+        setDepth() {
+            return graphic
+        },
+        setBlendMode() {
+            return graphic
+        },
+        clear() {},
+        lineStyle() {},
+        lineBetween() {},
+        destroy() {
+            graphic.active = false
+            graphic.destroyed = true
+            graphic.emit("destroy")
+        },
+    })
+    const counters: SlashTween[] = []
+    const zombie = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 64, 0)
+    const fandral = arena.addPlayer(CharacterRegistry.create("fandral", arena.scene, "fandral-slash") as Fandral, 0, 0)
+    // Created after the combatants, whose HUD builds on the permissive `add`.
+    Object.assign(arena.scene, {
+        events,
+        perRoundFx: { add() {} },
+        add: permissive({ graphics: () => graphic }),
+        grid: permissive({
+            cols: 8,
+            rows: 6,
+            cellW: 64,
+            cellH: 64,
+            worldToCell: () => ({ col: 3, row: 2 }),
+            cellToCenter: (col: number, row: number) => ({ x: col * 64 + 32, y: row * 64 + 32 }),
+            getBandForRow: () => null,
+            updateCharacterCount() {},
+        }),
+    })
+    Object.assign(arena.scene.tweens, {
+        addCounter: (config: SlashTween) => {
+            counters.push(config)
+            return permissive({ stop: () => config.onStop?.() })
+        },
+    })
+    fandral.target = zombie
+    vi.spyOn(fandral, "isInAttackRange").mockReturnValue(true)
+    const hits = vi.spyOn(fandral as unknown as { hitFlameSlashBounds: (bounds: unknown, multiplier: number) => void }, "hitFlameSlashBounds").mockImplementation(() => undefined)
+    return { arena, events, graphic, counters, fandral, hits }
+}
+
+afterEach(() => vi.restoreAllMocks())
+
+describe("Fandral plays his rig atlas (GRI-69)", () => {
+    it("is registered with the character SVG atlas, next to fandral.svg, under his own texture key", () => {
+        const visual = CreatureVisualRegistry.get("fandral")
+        expect(visual).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+        expect(visual?.textureKey).toBe("fandral")
+        expect(visual?.initialFrame).toBe(RIG_ATLAS_INITIAL_FRAME)
+
+        const preloaded: string[] = []
+        visual!.preload({ load: { atlas: (_key: string, texture: string, json: string) => preloaded.push(texture, json), json: () => undefined, svg: (_key: string, path: string) => preloaded.push(path) } } as unknown as Phaser.Scene)
+        const paths = rigAtlasPaths(rigAtlasMigration("fandral")!)
+        expect(paths).toEqual({ texturePath: "spritesheets/characters/fandral.png", atlasPath: "spritesheets/characters/fandral.json", legacyPath: "spritesheets/characters/fandral.svg" })
+        expect(preloaded.map((path) => path.split("?")[0])).toEqual([paths.texturePath, paths.atlasPath])
+        // The legacy SVG sheet keeps its own file for the reversal and is not downloaded with the atlas.
+        expect(preloaded.map((path) => path.split("?")[0])).not.toContain(paths.legacyPath)
+    })
+
+    it("repeated Fandrals in combat share one texture and one set of animations", () => {
+        const { scene, anims } = createCreatureScene()
+        CharacterRegistry.create("fandral", scene, "fandral-1")
+        for (const action of actions) {
+            for (const direction of directions) {
+                const animation = anims.get(creatureAnimationKey("fandral", action, direction))
+                expect(animation, `${action} ${direction}`).toBeDefined()
+                expect(new Set(animation.frames.map((frame) => frame.textureKey))).toEqual(new Set(["fandral"]))
+            }
+        }
+        const created = anims.createCalls
+        const shared = fandralDefinitions(anims)
+        for (let copy = 2; copy <= 4; copy++) CharacterRegistry.create("fandral", scene, `fandral-${copy}`)
+        expect(anims.createCalls).toBe(created)
+        expect(fandralDefinitions(anims)).toEqual(shared)
+    })
+})
+
+describe("the Flame Slash on the atlas (GRI-69)", () => {
+    it("draws on the target's cells and lands once, when the sweep reaches its impact", () => {
+        const { graphic, counters, fandral, hits } = flameSlashArena()
+        expect(fandral.castAbility()).toBe(true)
+        expect(fandral.casting).toBe(true)
+        expect(counters).toHaveLength(1)
+        const [slash] = counters
+
+        slash.onUpdate({ getValue: () => FANDRAL_FLAME_SLASH_IMPACT_PROGRESS / 2 })
+        expect(hits).not.toHaveBeenCalled()
+        slash.onUpdate({ getValue: () => FANDRAL_FLAME_SLASH_IMPACT_PROGRESS })
+        slash.onUpdate({ getValue: () => 1 })
+        expect(hits).toHaveBeenCalledTimes(1)
+
+        slash.onComplete()
+        expect(hits).toHaveBeenCalledTimes(1)
+        expect(graphic.destroyed).toBe(true)
+        expect(fandral.casting).toBe(false)
+    })
+
+    it("cleans its graphic, tween and listeners when the round changes mid-sweep", () => {
+        const { events, graphic, counters, fandral } = flameSlashArena()
+        fandral.castAbility()
+        expect(events.listenerCount("gamestate")).toBeGreaterThan(0)
+        counters[0].onUpdate({ getValue: () => FANDRAL_FLAME_SLASH_IMPACT_PROGRESS / 2 })
+
+        events.emit("gamestate", "idle")
+        expect(graphic.destroyed).toBe(true)
+        expect(fandral.casting).toBe(false)
+        expect(events.listenerCount("gamestate")).toBe(0)
+        expect(fandral.listenerCount("died")).toBe(0)
+    })
+})
+
+describe("returning Fandral to fandral.svg (GRI-69)", () => {
+    const registered = CreatureVisualRegistry.get("fandral")!
+    afterEach(() => CreatureVisualRegistry.register("fandral", registered))
+
+    it("the legacy choice plays the SVG rows again under the same keys", () => {
+        const legacy = migratedCreatureVisual("fandral", new Set(["fandral"]))
+        expect(legacy).toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
+        expect(legacy.textureKey).toBe("fandral")
+
+        CreatureVisualRegistry.register("fandral", legacy)
+        const { scene, anims } = createCreatureScene()
+        CharacterRegistry.create("fandral", scene, "fandral-legacy")
+        for (const animation of SVG_SPRITESHEET_ANIMATIONS) {
+            for (const direction of directions) {
+                const played = anims.get(creatureAnimationKey("fandral", animation.key, direction))
+                expect(played, `${animation.key} ${direction}`).toBeDefined()
+                expect(played.frames).toHaveLength(animation.usedFramesPerRow)
+            }
+        }
+    })
+})

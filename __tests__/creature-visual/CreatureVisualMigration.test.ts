@@ -87,6 +87,7 @@ describe("creature visual migration list", () => {
         ["zairon", "characters/zairon-rig", "characters/zairon.png"],
         ["megumin", "characters/megumin-rig", "characters/megumin.png"],
         ["vania", "characters/vania-rig", "characters/vania.png"],
+        ["fandral", "characters/fandral", "characters/fandral.svg"],
     ])("keeps %s's atlas paths separate from its legacy sheet", (name, base, legacy) => {
         const paths = rigAtlasPaths(rigAtlasMigration(name)!)
         expect(paths).toEqual({ texturePath: `spritesheets/${base}.png`, atlasPath: `spritesheets/${base}.json`, legacyPath: `spritesheets/${legacy}` })
@@ -236,6 +237,16 @@ describe("character portrait choice", () => {
         expect(characterPortraitPath("dracula", none)).toBe("portraits/dracula-rig.webp")
         expect(characterPortraitPath("zairon", none)).toBe("portraits/zairon-rig.webp")
         expect(characterPortraitPath("zairon", new Set(["zairon"]))).toBe("portraits/zairon.webp")
+    })
+
+    it("Fandral (GRI-69, SVG sheet) plays his atlas with the rig portrait; his legacy visual brings back the legacy portrait", () => {
+        expect(rigAtlasMigration("fandral")).toEqual({ name: "fandral", kind: "character", legacy: "svg" })
+        expect(creatureVisualChoice("fandral", none)).toBe("atlas")
+        expect(characterPortraitPath("fandral", none)).toBe("portraits/fandral-rig.webp")
+        expect(characterPortraitPath("fandral", new Set(["fandral"]))).toBe("portraits/fandral.webp")
+        for (const path of ["spritesheets/characters/fandral.svg", "portraits/fandral.webp", "portraits/fandral-rig.webp"]) {
+            expect(existsSync(join(process.cwd(), "public/assets", path)), path).toBe(true)
+        }
     })
 
     it("Dracula's legacy visual also brings back his legacy portrait (GRI-62)", () => {

@@ -452,6 +452,42 @@
           "json": "a59a789dfce1ca5a894f695e32850d53fb2b632ca9e748e57e8bb26a1f8407e4"
         }
       }
+    },
+    {
+      "creature": "fandral",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/fandral.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 41959,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/fandral.png",
+        "page": "976x214x4",
+        "rgbaBytes": 835456,
+        "rgbaKiB": 815.9,
+        "fileBytes": 186393,
+        "pngBytes": 137593,
+        "playedFrames": 128,
+        "namedFrames": 120,
+        "uniqueFrames": 82
+      },
+      "rgbaRatio": 0.283,
+      "loadTime": {
+        "legacyMedianMs": 770.3,
+        "atlasMedianMs": 789.2,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-69/fandral-check.json#load",
+        "measuredAt": "2026-12-17T01:22:44.372Z",
+        "atlasSha256": {
+          "png": "8e361af71acd78beea64dd4c953c1db3bc58e9844c437b9b1113bb3ddd25415d",
+          "json": "7428a41ade0db8af9044a89054dd4234efe8031d00a3164b7f07b8b31cb26bc1"
+        }
+      }
     }
   ]
 }

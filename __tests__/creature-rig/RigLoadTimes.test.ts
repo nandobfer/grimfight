@@ -19,15 +19,16 @@ const inventory = JSON.parse(readFileSync(join(root, "docs/evidence/gri-36/inven
 describe("measured load times in the inventory", () => {
     const table = readLoadTimes(TABLE)
 
-    it("records Chichi's legacy and atlas medians from the samples of her evidence", () => {
-        const chichi = table.creatures.chichi
-        expect(chichi).toBeDefined()
-        const [file, section] = chichi.evidence.split("#")
+    // GRI-69 added Fandral's medians, measured by his own evidence.
+    it.each(["chichi", "fandral"])("records %s's legacy and atlas medians from the samples of the evidence", (creature) => {
+        const measured = table.creatures[creature]
+        expect(measured).toBeDefined()
+        const [file, section] = measured.evidence.split("#")
         const evidence = JSON.parse(readFileSync(join(root, file), "utf8")) as Record<string, { creature: string; visual: string; medianMs: number; samples: number[] }[]>
-        const rows = evidence[section].filter((row) => row.creature === "chichi")
-        expect(chichi.legacyMedianMs).toBe(rows.find((row) => row.visual === "legacy")!.medianMs)
-        expect(chichi.atlasMedianMs).toBe(rows.find((row) => row.visual === "atlas")!.medianMs)
-        for (const row of rows) expect(row.samples).toHaveLength(chichi.runs)
+        const rows = evidence[section].filter((row) => row.creature === creature)
+        expect(measured.legacyMedianMs).toBe(rows.find((row) => row.visual === "legacy")!.medianMs)
+        expect(measured.atlasMedianMs).toBe(rows.find((row) => row.visual === "atlas")!.medianMs)
+        for (const row of rows) expect(row.samples).toHaveLength(measured.runs)
     })
 
     it("every measured row belongs to the committed atlas: same PNG and JSON bytes, same page as the measured one", () => {

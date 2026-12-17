@@ -18,6 +18,7 @@ import { LIZWAN_POSES, LIZWAN_RIG, LIZWAN_SKIN } from "../../assets-src/creature
 import { LAHERCE_POSES, LAHERCE_RIG, LAHERCE_SKIN } from "../../assets-src/creatures/laherce/laherce.skin.ts"
 import { ZAIRON_POSES, ZAIRON_RIG, ZAIRON_SKIN } from "../../assets-src/creatures/zairon/zairon.skin.ts"
 import { VANIA_POSES, VANIA_RIG, VANIA_SKIN } from "../../assets-src/creatures/vania/vania.skin.ts"
+import { FANDRAL_FEET, FANDRAL_POSES, FANDRAL_RIG, FANDRAL_SKIN } from "../../assets-src/creatures/fandral/fandral.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
@@ -358,6 +359,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("chichi", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        // GRI-69: the first quadruped, on a feline rig local to its skin.
+        name: "fandral",
+        kind: "character",
+        rig: FANDRAL_RIG,
+        skin: FANDRAL_SKIN,
+        poses: FANDRAL_POSES,
+        skinDir: "assets-src/creatures/fandral",
+        feet: FANDRAL_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("fandral"),
         initialFrame: INITIAL_FRAME,
     },
 ]

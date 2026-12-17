@@ -1,4 +1,4 @@
-# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-57, GRI-62, GRI-65, GRI-66)
+# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-57, GRI-62, GRI-65, GRI-66, GRI-69)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
@@ -16,19 +16,21 @@ the other creatures are unchanged); his legacy LPC sheet and portrait stay for t
 Vania (GRI-58) is the first crossbow shooter: both attacks play the LPC thrust row, and the atlas marks
 the crossbow firing with its own muzzle flash while the bolt keeps flying from her origin.
 Chichi (GRI-65) follows the same LPC path and fights barehanded, with a kung fu punch and kick.
+Fandral (GRI-69) is the first quadruped: the black fire cat of `fandral.svg`, on a feline rig local
+to his skin (see "Quadruped rig").
 
 | Item | Path |
 | --- | --- |
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, fandral) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
 | Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi}-rig.webp` (GRI-87, GRI-58) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,fandral,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,fandral}-rig.webp` (GRI-87, GRI-58, GRI-69) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Fandral: `docs/evidence/gri-69/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -174,6 +176,31 @@ skeleton or the poses other creatures were exported with.
   back views, behind the shoulders in the side view, where `L` is the near wing). The wings follow
   the body and flap on their own (rotation and scale around the root). Like `armedRig`, it is a
   separate rig: creatures without wings keep their exact skeleton. Dracula uses it.
+
+## Quadruped rig (GRI-69)
+
+Fandral is a cat on four paws, so the humanoid rig and its pose helpers (`walkPose`, `idlePose`,
+`plantFeet`, built on thighs, shins and feet) do not apply. `assets-src/creatures/fandral/fandral.skin.ts`
+declares its own `RigDef` (`FANDRAL_RIG`), local to the skin like Lizwan's ponytail bone, so no other
+creature changes:
+
+- **Bones:** `root` and `shadow` on the feet pivot (`HUMANOID_FEET`, the shadow center of
+  `fandral.svg`), the effect bones `fxAura` (fire ring), `fxClaw` (claw trail) and `fxTail` (tail
+  sweep), `pelvis` (hindquarters) with `tailBase` → `tailTip` and the hind legs, `torso` with the
+  front legs and `head`. Every leg is a `*Leg` bone with its `*Paw` child.
+- **Views:** `front` is the sitting cat facing the camera (front paws near, hind paws far behind the
+  body), `back` shows the hind paws as the near pair, `side` faces left with the `L` paws near.
+- **Art:** the parts are the legacy art of `fandral.svg` itself, inside `translate(0 2)` so the paws
+  stand on the feet line, with the toe flames kept above the soles.
+- **Ground:** `plantPaws(pose, support)` is the only ground compensation. Every derived pose goes
+  through it: each support paw is put back at its rest height in every view by moving the leg above
+  it (never the paw), and the paws left out (the striking paw, the stepping pair of the trot) keep
+  their own offset and angle. `FANDRAL_POSE_SUPPORT` names the support paws of every pose.
+- **Clips:** the same frame counts and impact frames as `fandral.svg` (idle 2, walking 9, attacking1
+  8 with the impact on 5, attacking2 6 with the impact on 4, casting 7), at the legacy row rates.
+- **Portrait:** the head bone is `head`, and the skin sets a crop so the ear tips stay inside.
+
+When a second beast migrates, extract the shared parts of this rig into `assets-src/creatures/rig/`.
 
 ## Skeleton family (GRI-38)
 
@@ -414,7 +441,9 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
   affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania and Chichi) falls
-  back to the default sheet on its own, so removing the entry is the whole reversal. An LPC character with
+  back to the default sheet on its own, so removing the entry is the whole reversal. Fandral, an SVG
+  character, is registered with `rigAtlasVisualOrDefault("fandral") ?? SvgSpritesheetCreatureVisualDefinition.character("fandral")`:
+  removing his entry brings back `fandral.svg` with no other edit. An LPC character with
   a separate legacy attack sheet (Arthas, Lalatina) does the same: `migratedCreatureVisual` falls
   back to the LPC character definition, with its attack sheet, when the migration entry is removed,
   so the character register call can stay as is.

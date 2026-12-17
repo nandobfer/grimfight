@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Side view (facing left): fandral.svg's profile, two pixels lower like the other views; the near paws are raised 1 px so their soles meet the feet line. The legacy art is kept inside translate(0 2). -->
+  <g id="s-shadow"><ellipse cx="32" cy="56" rx="17" ry="4.5" fill="#000000" opacity="0.28" /></g>
+
+  <g id="s-tail"><g transform="translate(0 2)"><path d="M47 37 C58 31 58 20 47 18" fill="none" stroke="#0d1019" stroke-width="6" stroke-linecap="round" /></g></g>
+  <g id="s-tail-flame"><g transform="translate(0 2)"><use href="#fd-tail-flame-shape" transform="translate(47 18) rotate(24) scale(0.75)" /></g></g>
+
+  <!-- Far paws (L near, R far), mostly behind the body. -->
+  <g id="s-forepaw-r"><g transform="translate(0 2)"><ellipse cx="22" cy="42" rx="4" ry="3" fill="#0b0d14" opacity="0.95" /></g></g>
+  <g id="s-hindpaw-r"><g transform="translate(0 2)"><ellipse cx="40" cy="43" rx="4" ry="3" fill="#0b0d14" opacity="0.95" /></g></g>
+  <g id="s-forepaw-r-flame"><g transform="translate(0 2)"><use href="#fd-paw-flame" transform="translate(21 43) rotate(-80) scale(0.38)" /></g></g>
+  <g id="s-hindpaw-r-flame"><g transform="translate(0 2)"><use href="#fd-paw-flame" transform="translate(40 44) rotate(-80) scale(0.38)" /></g></g>
+  <g id="s-forepaw-l"><g transform="translate(0 2)"><ellipse cx="25" cy="50" rx="5" ry="3.5" fill="#0b0d14" /></g></g>
+  <g id="s-hindpaw-l"><g transform="translate(0 2)"><ellipse cx="43" cy="50" rx="5" ry="3.5" fill="#0b0d14" /></g></g>
+  <g id="s-forepaw-l-flame"><g transform="translate(0 2)"><use href="#fd-paw-flame" transform="translate(24 49.5) rotate(-80) scale(0.5)" /></g></g>
+  <g id="s-hindpaw-l-flame"><g transform="translate(0 2)"><use href="#fd-paw-flame" transform="translate(43 49.5) rotate(-80) scale(0.5)" /></g></g>
+  <g id="s-step-a"><g transform="translate(0 2)"><use href="#fd-paw-flame" transform="translate(18 48) rotate(-90) scale(0.75)" /></g></g>
+  <g id="s-step-b"><g transform="translate(0 2)"><use href="#fd-paw-flame" transform="translate(48 48) rotate(-70) scale(0.75)" /></g></g>
+
+  <g id="s-body"><g transform="translate(0 2)">
+    <path d="M19 36 Q25 25 39 27 Q48 29 50 38 Q45 49 29 49 Q18 47 16 41 Z" fill="url(#fd-fur)" stroke="#05060a" stroke-width="1.5" />
+    <path d="M24 33 Q33 29 44 34" fill="none" stroke="#59637b" stroke-width="1.3" opacity="0.65" />
+  </g></g>
+  <g id="s-rune"><g transform="translate(0 2)"><use href="#fd-ember-rune" transform="translate(28 35) rotate(-18) scale(0.85)" /></g></g>
+
+  <g id="s-head"><g transform="translate(0 2)">
+    <path d="M13 31 Q14 20 24 18 Q32 20 33 29 Q27 37 18 36 Z" fill="#151927" stroke="#05060a" stroke-width="1.5" />
+    <path d="M18 21 L15 12 L23 18 Z" fill="#10131f" stroke="#05060a" stroke-width="1" />
+    <path d="M28 21 L33 15 L30 22 Z" fill="#0f121c" stroke="#05060a" stroke-width="1" />
+    <path d="M15 32 Q19 34 24 32" fill="none" stroke="#555f78" stroke-width="1.2" stroke-linecap="round" opacity="0.7" />
+  </g></g>
+  <g id="s-eyes"><g transform="translate(0 2)"><ellipse cx="19" cy="28" rx="1.5" ry="2.2" fill="url(#fd-eye-fire)" /></g></g>
+
+  <g id="s-ring"><g transform="translate(0 2)"><use href="#fd-fire-ring" transform="translate(-5 -2)" /></g></g>
+  <!-- Lifted 4 px from the legacy placement: the end of the vertical trail stays above the feet line. -->
+  <g id="s-slash"><g transform="translate(0 2)"><use href="#fd-slash-trail" transform="translate(-17 -1) rotate(-90 32 39)" /></g></g>
+  <g id="s-tail-arc"><g transform="translate(0 2)"><use href="#fd-tail-sweep" /></g></g>
+</svg>

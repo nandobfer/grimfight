@@ -84,6 +84,8 @@ A habilidade calcula uma linha curta de células centrada no alvo e perpendicula
 
 Se o alvo atual de Fandral ficar inválido no momento do cast, ele tenta retargetar para outro inimigo ativo. Quando o novo alvo está fora de alcance, Fandral salta para perto dele com tween e então executa o corte normalmente. Se não houver nenhum alvo válido, o cast aborta sem emitir gatilhos de cast nem reembolsar mana cheia, evitando reentrância de traits e saltos repetidos.
 
+O visual de Fandral é o atlas do rig felino de criaturas (`docs/creature-rig.md`, "Quadruped rig"): o gato preto de fogo de `fandral.svg`, com as mesmas cinco ações, a mesma contagem de quadros e o mesmo quadro de impacto da folha SVG (garra com rastro de fogo no primeiro ataque, chicotada de cauda no segundo, anel de fogo no casting). O portrait sai do mesmo rig (`portraits/fandral-rig.webp`). O interruptor "visual anterior" do menu de debug volta sprite e portrait para `fandral.svg` e `portraits/fandral.webp`; remover a entrada de `RIG_ATLAS_MIGRATIONS` faz o registro voltar para a folha SVG sem outra edição. O Flame Slash e seu FX não dependem do visual.
+
 ### Freud
 Freud é um personagem jogável registrado como `freud`. Ele não usa mana para conjurar e possui duas passivas: uma de retarget corpo a corpo quando inimigos entram em alcance adjacente, e outra de dano sombrio adicional em críticos.
 
