@@ -1,5 +1,5 @@
 /** TexturePacker "JSON Hash" atlas plus the rig clip metadata the game reads. Pure. */
-import type { LpcAttackRows } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
+import type { LpcAttackRows, LpcLoopRow } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import { atlasAnimationName, atlasFrameName, type ExpandedClip } from "./clips.ts"
 import type { Point, RigDirection } from "./types.ts"
 import type { LegacyAttackPreview } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
@@ -50,6 +50,7 @@ export interface CreatureAtlasJson {
         uniqueFrames: number
         /** Creature (texture key) the atlas belongs to. */
         creature: string
+        formOf?: string
         /** Visual the atlas replaces: kept for the side-by-side preview and the reversal to the old visual. */
         legacy: AtlasLegacyVisual
     }
@@ -63,6 +64,8 @@ export interface AtlasLegacyVisual {
     attack?: LegacyAttackPreview
     /** LPC rows the class plays as its attacks, when they are not the default thrust and slash rows. */
     attacks?: LpcAttackRows
+    /** LPC row the class extracts as its casting loop (the spellcasters: the shoot row), shown by the preview. */
+    casting?: LpcLoopRow
 }
 
 export interface PlacedFrame {
@@ -92,6 +95,7 @@ export interface AtlasJsonInput {
     source: string
     uniqueFrames: number
     creature: string
+    formOf?: string
     legacy: AtlasLegacyVisual
     /** Frame listed first: Phaser's default frame for the texture. */
     initialFrame: string
@@ -151,11 +155,13 @@ export function buildCreatureAtlasJson(input: AtlasJsonInput): CreatureAtlasJson
             source: input.source,
             uniqueFrames: input.uniqueFrames,
             creature: input.creature,
+            ...(input.formOf ? { formOf: input.formOf } : {}),
             legacy: {
                 path: input.legacy.path,
                 layout: input.legacy.layout,
                 ...(input.legacy.attack ? { attack: { ...input.legacy.attack } } : {}),
                 ...(input.legacy.attacks ? { attacks: legacyAttackRowsJson(input.legacy.attacks) } : {}),
+                ...(input.legacy.casting ? { casting: { startingFrame: input.legacy.casting.startingFrame, usedFramesPerRow: input.legacy.casting.usedFramesPerRow } } : {}),
             },
         },
     }

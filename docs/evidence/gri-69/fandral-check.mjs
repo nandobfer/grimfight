@@ -1,4 +1,4 @@
-// GRI-69 evidence: Fandral, the first quadruped on the rig, migrated from his SVG sheet to his rig
+// GRI-69 evidence: Fandral, the fire cat on his own feline rig, migrated from his SVG sheet to his rig
 // atlas, in /preview and in real fights, next to the migrated creatures (Dranho, Iago, Zombie,
 // Skeleton, Chichi) and to creatures that keep their legacy visuals.
 //
@@ -645,8 +645,10 @@ async function battleChecks() {
 
     // Flame Slash through the normal combat flow: Fandral fills his mana and the game casts, once
     // with the target in range and once from afar (the pounce). It runs on the real game loop, since
-    // the slash and the pounce are tweens. Recorded on the game's own class: where the slash is drawn
-    // (the target's cells), when it lands (one impact during the sweep) and that its graphic leaves.
+    // the slash and the pounce are tweens. Recorded on the game's own class: where the claws are
+    // actually drawn (every stroke of the slash graphic, against the target's grid cell), the real
+    // damage of the impact on the target (its health before and after, from Fandral's hit only), that
+    // it lands once during the sweep, and that its graphic leaves.
     log("battle", "flame slash")
     const flameSlash = await page.evaluate(async () => {
         const { Fandral } = await import("/src/game/creature/classes/Fandral.ts")
@@ -664,13 +666,36 @@ async function battleChecks() {
         const originals = { draw: proto.drawFlameSlash, hit: proto.hitFlameSlashBounds }
         const events = []
         const graphicsOf = new Map()
+        // Strokes of the slash graphic currently on screen (the slash clears and redraws it every update).
+        let strokes = []
         proto.drawFlameSlash = function (cells, bounds, facing, onImpact) {
-            const before = new Set(scene.children.list)
-            const result = originals.draw.call(this, cells, bounds, facing, onImpact)
-            const graphics = scene.children.list.filter((object) => !before.has(object) && object.type === "Graphics")
+            const add = scene.add
+            const created = []
+            const graphics = add.graphics
+            add.graphics = function (...args) {
+                const graphic = graphics.apply(this, args)
+                created.push(graphic)
+                const clear = graphic.clear
+                const lineBetween = graphic.lineBetween
+                graphic.clear = function (...clearArgs) {
+                    strokes = []
+                    return clear.apply(this, clearArgs)
+                }
+                graphic.lineBetween = function (x1, y1, x2, y2) {
+                    strokes.push({ x: x1, y: y1 }, { x: x2, y: y2 })
+                    return lineBetween.call(this, x1, y1, x2, y2)
+                }
+                return graphic
+            }
+            let result
+            try {
+                result = originals.draw.call(this, cells, bounds, facing, onImpact)
+            } finally {
+                add.graphics = graphics
+            }
             const index = events.length
-            graphicsOf.set(index, graphics)
-            for (const graphic of graphics) graphic.once("destroy", () => (events[index].cleanedAt ??= performance.now()))
+            graphicsOf.set(index, created)
+            for (const graphic of created) graphic.once("destroy", () => (events[index].cleanedAt ??= performance.now()))
             events.push({
                 kind: "draw",
                 at: performance.now(),
@@ -680,27 +705,52 @@ async function battleChecks() {
                 facing,
                 casterAt: { x: this.x, y: this.y },
                 target: this.target ? { name: this.target.name, x: this.target.x, y: this.target.y } : null,
-                depthAboveCaster: graphics.every((graphic) => graphic.depth > this.depth),
+                depthAboveCaster: created.every((graphic) => graphic.depth > this.depth),
             })
             return result
         }
         proto.hitFlameSlashBounds = function (bounds, multiplier) {
-            events.push({ kind: "hit", at: performance.now(), caster: this, targets: this.getTargetsInFlameSlashBounds(bounds).map((target) => target.name) })
-            return originals.hit.call(this, bounds, multiplier)
+            const target = this.target
+            const healthBefore = target?.health
+            // The claws on screen when the impact lands, against the grid cell the target stands on.
+            const drawn = strokes.length ? { x: strokes.reduce((sum, point) => sum + point.x, 0) / strokes.length, y: strokes.reduce((sum, point) => sum + point.y, 0) / strokes.length } : null
+            const cell = target ? scene.grid.worldToCell(target.x, target.y) : null
+            const cellCenter = cell ? scene.grid.cellToCenter(cell.col, cell.row) : null
+            const result = originals.hit.call(this, bounds, multiplier)
+            events.push({
+                kind: "hit",
+                at: performance.now(),
+                caster: this,
+                targets: this.getTargetsInFlameSlashBounds(bounds).map((creature) => creature.name),
+                target: target?.name,
+                healthBefore,
+                healthAfter: target?.health,
+                strokes: strokes.length,
+                drawnCenter: drawn,
+                targetCellCenter: cellCenter,
+                cell: { w: scene.grid.cellW, h: scene.grid.cellH },
+            })
+            return result
         }
 
         const roster = [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()]
+        const fandral = scene.playerTeam.getChildren().find((creature) => creature.name === "fandral" && creature.active)
+        const enemy = scene.enemyTeam.getChildren().find((creature) => creature.active)
         // Nobody dies and the enemies do not cast during these checks: the same units stay on the field.
+        // The target takes Fandral's damage for real (the slash and its burn); every other hit is ignored.
+        const takeDamage = enemy.takeDamage
         for (const creature of roster) creature.takeDamage = () => 0
+        enemy.takeDamage = function (value, source, ...rest) {
+            return source === fandral ? takeDamage.call(this, value, source, ...rest) : 0
+        }
         const enemyManaLocks = scene.enemyTeam.getChildren().map((creature) => [creature, creature.manaLocked])
         for (const [creature] of enemyManaLocks) creature.manaLocked = true
         const before = resources()
-        const fandral = scene.playerTeam.getChildren().find((creature) => creature.name === "fandral" && creature.active)
-        const enemy = scene.enemyTeam.getChildren().find((creature) => creature.active)
         const cases = []
         try {
             for (const mode of ["in range", "pounce"]) {
                 for (let guard = 0; guard < 100 && fandral.casting; guard++) await wait(50)
+                enemy.health = enemy.maxHealth
                 const offset = mode === "in range" ? { x: 48, y: 0 } : { x: 320, y: 160 }
                 fandral.body.reset(enemy.x + offset.x, enemy.y + offset.y)
                 fandral.target = enemy
@@ -716,6 +766,7 @@ async function battleChecks() {
                 const draw = drawIndex === undefined ? undefined : events[drawIndex]
                 const hits = ownIndexes.map((index) => events[index]).filter((event) => event.kind === "hit")
                 const graphics = drawIndex === undefined ? [] : graphicsOf.get(drawIndex)
+                const hit = hits[0]
                 cases.push({
                     mode,
                     draws: ownIndexes.filter((index) => events[index].kind === "draw").length,
@@ -724,11 +775,18 @@ async function battleChecks() {
                     facing: draw?.facing ?? null,
                     pounceDistancePx: draw ? distance(from, draw.casterAt) : null,
                     targetInsideSlash: draw?.target ? inside(draw.target, draw.bounds) : false,
-                    hitTargets: hits[0]?.targets ?? [],
-                    impactMsAfterDraw: draw && hits[0] ? Math.round(hits[0].at - draw.at) : null,
+                    hitTargets: hit?.targets ?? [],
+                    target: hit?.target ?? null,
+                    targetHealth: hit ? { before: Math.round(hit.healthBefore), after: Math.round(hit.healthAfter) } : null,
+                    strokesAtImpact: hit?.strokes ?? 0,
+                    drawnCenterAtImpact: hit?.drawnCenter ? { x: Math.round(hit.drawnCenter.x), y: Math.round(hit.drawnCenter.y) } : null,
+                    targetCellCenter: hit?.targetCellCenter ?? null,
+                    drawnOffsetFromTargetCellPx: hit?.drawnCenter && hit.targetCellCenter ? { x: Math.round(Math.abs(hit.drawnCenter.x - hit.targetCellCenter.x)), y: Math.round(Math.abs(hit.drawnCenter.y - hit.targetCellCenter.y)) } : null,
+                    cell: hit?.cell ?? null,
+                    impactMsAfterDraw: draw && hit ? Math.round(hit.at - draw.at) : null,
                     // The sweep ends when its graphic is destroyed: the impact must land during the sweep.
                     sweepMs: draw?.cleanedAt ? Math.round(draw.cleanedAt - draw.at) : null,
-                    impactDuringSweep: Boolean(draw && hits[0] && draw.cleanedAt && hits[0].at >= draw.at && hits[0].at <= draw.cleanedAt),
+                    impactDuringSweep: Boolean(draw && hit && draw.cleanedAt && hit.at >= draw.at && hit.at <= draw.cleanedAt),
                     graphicsCreated: graphics.length,
                     graphicsCleaned: graphics.every((graphic) => !graphic.active),
                     depthAboveCaster: draw?.depthAboveCaster ?? false,
@@ -740,6 +798,7 @@ async function battleChecks() {
             proto.hitFlameSlashBounds = originals.hit
             for (const creature of roster) delete creature.takeDamage
             for (const [creature, locked] of enemyManaLocks) creature.manaLocked = locked
+            enemy.health = enemy.maxHealth
         }
         return { durationMs: FANDRAL_FLAME_SLASH_DURATION_MS, before, after: resources(), cases }
     })
@@ -747,7 +806,10 @@ async function battleChecks() {
     for (const row of flameSlash.cases) {
         if (row.draws !== 1 || row.hits !== 1) problems.push(`flame slash ${row.mode}: ${row.draws} draws and ${row.hits} impacts, expected one of each`)
         if (!(row.cells > 0) || !row.targetInsideSlash) problems.push(`flame slash ${row.mode}: target outside the slashed cells (${row.cells} cells)`)
-        if (!row.hitTargets.length) problems.push(`flame slash ${row.mode}: the impact found no enemy in the slash`)
+        if (!row.hitTargets.includes(row.target)) problems.push(`flame slash ${row.mode}: the impact did not find its target in the slash (${row.hitTargets})`)
+        if (!row.targetHealth || !(row.targetHealth.after < row.targetHealth.before)) problems.push(`flame slash ${row.mode}: the target took no damage from the impact ${JSON.stringify(row.targetHealth)}`)
+        const offset = row.drawnOffsetFromTargetCellPx
+        if (!(row.strokesAtImpact > 0) || !offset || offset.x >= row.cell.w / 2 || offset.y >= row.cell.h / 2) problems.push(`flame slash ${row.mode}: claws drawn ${JSON.stringify(offset)} px from the target's cell center at the impact (${row.strokesAtImpact} stroke points)`)
         if (!row.impactDuringSweep) problems.push(`flame slash ${row.mode}: impact ${row.impactMsAfterDraw} ms after the slash was drawn, outside the sweep (${row.sweepMs} ms)`)
         if (row.graphicsCreated !== 1 || !row.graphicsCleaned || !row.depthAboveCaster) problems.push(`flame slash ${row.mode}: graphics ${row.graphicsCreated}, cleaned ${row.graphicsCleaned}, above the caster ${row.depthAboveCaster}`)
         if (row.castingAfter) problems.push(`flame slash ${row.mode}: Fandral still casting after the slash`)

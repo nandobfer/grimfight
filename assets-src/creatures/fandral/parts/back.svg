@@ -30,6 +30,8 @@
   </g></g>
 
   <g id="b-ring"><g transform="translate(0 2)"><use href="#fd-fire-ring" transform="translate(0 -5)" /></g></g>
-  <g id="b-slash"><g transform="translate(0 2)"><use href="#fd-slash-trail" transform="translate(0 -11) rotate(180 32 39)" /></g></g>
+  <!-- Facing away, the claw lands beyond the head: the legacy trail is raised above the ears (it sat on the
+       back of the head, hidden by it) so the impact and the follow-through read past the silhouette. -->
+  <g id="b-slash"><g transform="translate(0 2)"><use href="#fd-slash-trail" transform="translate(0 -33) rotate(180 32 39)" /></g></g>
   <g id="b-tail-arc"><g transform="translate(0 2)"><use href="#fd-tail-sweep" /></g></g>
 </svg>

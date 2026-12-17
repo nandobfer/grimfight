@@ -13,6 +13,7 @@ import { rigCatalogProblems } from "../support/rigCatalog"
 import { legacyPage, lpcTimingReference, LPC_TIMING_REFERENCE, TIMING_REFERENCES } from "../../scripts/creature-rig/reference"
 import { legacyAttackPlayedFrames } from "../../src/game/creature/visual/LegacyAttackSheets"
 import { clipProblems } from "../../scripts/creature-rig/clips"
+import { airborneProblems } from "../../scripts/creature-rig/airborne"
 import { LPC_SHOOT_ATTACK_ROWS, LPC_SPRITESHEET_SHOOT_ANIMATION, lpcSpritesheetAnimation } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
@@ -36,6 +37,7 @@ type CommittedAtlas = JsonAtlasData & {
         origin: { x: number; y: number }
         creature: string
         legacy: { path: string; layout: "svg" | "lpc" }
+        formOf?: string
     }
 }
 
@@ -46,6 +48,20 @@ function readAtlas(entry: CreatureRigEntry): CommittedAtlas {
 async function decodePng(entry: CreatureRigEntry) {
     const { data, info } = await sharp(publicFile(entry.texturePath)).raw().toBuffer({ resolveWithObject: true })
     return { data: new Uint8Array(data.buffer, data.byteOffset, data.byteLength), width: info.width, height: info.height, channels: info.channels }
+}
+
+/** A committed frame put back at its place in the full 64x64 source frame, as the game draws it. */
+function sourceFrame(png: Awaited<ReturnType<typeof decodePng>>, frame: CommittedAtlas["frames"][string]): Uint8Array {
+    const size = SVG_SPRITESHEET_FRAME_SIZE
+    const pixels = new Uint8Array(size * size * 4)
+    const trim = frame.spriteSourceSize!
+    for (let y = 0; y < frame.frame.h; y++) {
+        for (let x = 0; x < frame.frame.w; x++) {
+            const from = ((frame.frame.y + y) * png.width + frame.frame.x + x) * 4
+            pixels.set(png.data.subarray(from, from + 4), ((trim.y + y) * size + trim.x + x) * 4)
+        }
+    }
+    return pixels
 }
 
 function lowestOpaqueRow(png: Awaited<ReturnType<typeof decodePng>>, frame: CommittedAtlas["frames"][string]): number {
@@ -132,7 +148,15 @@ it("plays only exported atlases through the migration list, with the same kind a
     for (const migration of RIG_ATLAS_MIGRATIONS) {
         const entry = CREATURE_RIGS.find(({ name }) => name === migration.name)
         expect(entry, migration.name).toBeDefined()
-        expect(migration).toEqual({ name: entry!.name, kind: entry!.kind, legacy: entry!.legacy.layout })
+        expect(migration).toEqual({ name: entry!.name, kind: entry!.kind, legacy: entry!.legacy.layout, ...(migration.forms ? { forms: migration.forms } : {}) })
+        expect(entry!.formOf, migration.name).toBeUndefined()
+        // A creature's forms (GRI-56) are exported too, with its kind and legacy layout.
+        for (const form of migration.forms ?? []) {
+            expect(CREATURE_RIGS.find(({ name }) => name === form), form).toMatchObject({ kind: migration.kind, legacy: { layout: migration.legacy }, formOf: migration.name })
+        }
+    }
+    for (const entry of CREATURE_RIGS.filter(({ formOf }) => formOf)) {
+        expect(RIG_ATLAS_MIGRATIONS.find(({ name }) => name === entry.formOf)?.forms, entry.name).toContain(entry.name)
     }
 })
 
@@ -193,6 +217,7 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
 
     it("names its creature and the legacy visual it replaced, which stays in public/ for the reversal", () => {
         expect(atlas.meta.creature).toBe(entry.name)
+        expect(atlas.meta.formOf).toBe(entry.formOf)
         expect(atlas.meta.legacy).toEqual(entry.legacy)
         expect(existsSync(publicFile(entry.legacy.path))).toBe(true)
         expect(entry.texturePath).not.toBe(entry.legacy.path)
@@ -211,7 +236,9 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         }
     })
 
-    it("stands on the ground in its idle and channel frames (no origin jumps)", async () => {
+    // Walking creatures stand on their feet line; a flying one (`entry.locomotion`, GRI-59) keeps its
+    // shadow on the feet pivot and its whole body above it, measured like the exporter (`airborne.ts`).
+    it.runIf(!entry.locomotion)("stands on the ground in its idle and channel frames (no origin jumps)", async () => {
         const png = await decodePng(entry)
         const groundRows = new Set<number>()
         for (const [name, frames] of Object.entries(atlas.animations)) {
@@ -223,10 +250,19 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         expect(Math.abs(groundRow - atlas.meta.feet.y)).toBeLessThanOrEqual(1)
     })
 
-    it("never drops the body below the ground line in any frame", async () => {
+    it.runIf(!entry.locomotion)("never drops the body below the ground line in any frame", async () => {
         const png = await decodePng(entry)
         for (const [name, frame] of Object.entries(atlas.frames)) {
             expect(lowestOpaqueRow(png, frame), name).toBeLessThanOrEqual(atlas.meta.feet.y + 1)
+        }
+    })
+
+    it.runIf(Boolean(entry.locomotion))("flies in every frame: body above the feet line, shadow on the feet pivot", async () => {
+        const png = await decodePng(entry)
+        for (const [name, frame] of Object.entries(atlas.frames)) {
+            // The right direction is the mirror of the left one: its feet pivot is on the mirrored column.
+            const feet = name.includes("_right_") ? { x: SVG_SPRITESHEET_FRAME_SIZE - atlas.meta.feet.x, y: atlas.meta.feet.y } : atlas.meta.feet
+            expect(airborneProblems(name, sourceFrame(png, frame), SVG_SPRITESHEET_FRAME_SIZE, feet, entry.locomotion!), name).toEqual([])
         }
     })
 

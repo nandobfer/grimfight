@@ -73,10 +73,18 @@ function fandralDefinitions(manager: FakeAnimationManager) {
 
 type SlashTween = { onUpdate: (tween: { getValue: () => number }) => void; onComplete: () => void; onStop?: () => void }
 
-/** Fandral next to a zombie in range, with a grid, a graphics double and a recorded counter tween. */
+const CELL = 64
+const TARGET_CELL = { col: 3, row: 2 }
+
+/**
+ * Fandral one cell left of a zombie, in a fighting arena with a real grid geometry (cells of CELL px),
+ * a graphics double that records every drawn segment and a recorded counter tween. The slash runs
+ * for real: target cells, hit bounds, damage and burn.
+ */
 function flameSlashArena() {
     const arena = createCombatArena()
     const events = new EventEmitter()
+    const drawn: { x: number; y: number }[] = []
     const graphic = Object.assign(new EventEmitter(), {
         active: true,
         destroyed: false,
@@ -86,9 +94,13 @@ function flameSlashArena() {
         setBlendMode() {
             return graphic
         },
-        clear() {},
+        clear() {
+            drawn.length = 0
+        },
         lineStyle() {},
-        lineBetween() {},
+        lineBetween(x1: number, y1: number, x2: number, y2: number) {
+            drawn.push({ x: x1, y: y1 }, { x: x2, y: y2 })
+        },
         destroy() {
             graphic.active = false
             graphic.destroyed = true
@@ -96,8 +108,12 @@ function flameSlashArena() {
         },
     })
     const counters: SlashTween[] = []
-    const zombie = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 64, 0)
-    const fandral = arena.addPlayer(CharacterRegistry.create("fandral", arena.scene, "fandral-slash") as Fandral, 0, 0)
+    const center = (cell: { col: number; row: number }) => ({ x: cell.col * CELL + CELL / 2, y: cell.row * CELL + CELL / 2 })
+    const targetAt = center(TARGET_CELL)
+    const zombie = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), targetAt.x, targetAt.y)
+    const fandral = arena.addPlayer(CharacterRegistry.create("fandral", arena.scene, "fandral-slash") as Fandral, targetAt.x - CELL, targetAt.y)
+    // The stub body has no position: give the zombie the body the arcade world would (centered on it).
+    Object.assign(zombie.body!, { x: zombie.x - zombie.body!.width / 2, y: zombie.y - zombie.body!.height / 2 })
     // Created after the combatants, whose HUD builds on the permissive `add`.
     Object.assign(arena.scene, {
         events,
@@ -106,10 +122,10 @@ function flameSlashArena() {
         grid: permissive({
             cols: 8,
             rows: 6,
-            cellW: 64,
-            cellH: 64,
-            worldToCell: () => ({ col: 3, row: 2 }),
-            cellToCenter: (col: number, row: number) => ({ x: col * 64 + 32, y: row * 64 + 32 }),
+            cellW: CELL,
+            cellH: CELL,
+            worldToCell: (x: number, y: number) => ({ col: Math.floor(x / CELL), row: Math.floor(y / CELL) }),
+            cellToCenter: (col: number, row: number) => center({ col, row }),
             getBandForRow: () => null,
             updateCharacterCount() {},
         }),
@@ -122,8 +138,9 @@ function flameSlashArena() {
     })
     fandral.target = zombie
     vi.spyOn(fandral, "isInAttackRange").mockReturnValue(true)
-    const hits = vi.spyOn(fandral as unknown as { hitFlameSlashBounds: (bounds: unknown, multiplier: number) => void }, "hitFlameSlashBounds").mockImplementation(() => undefined)
-    return { arena, events, graphic, counters, fandral, hits }
+    // Spied through: the real hit runs.
+    const hits = vi.spyOn(fandral as unknown as { hitFlameSlashBounds: (bounds: unknown, multiplier: number) => void }, "hitFlameSlashBounds")
+    return { arena, events, graphic, drawn, counters, fandral, zombie, targetAt, hits }
 }
 
 afterEach(() => vi.restoreAllMocks())
@@ -163,21 +180,35 @@ describe("Fandral plays his rig atlas (GRI-69)", () => {
 })
 
 describe("the Flame Slash on the atlas (GRI-69)", () => {
-    it("draws on the target's cells and lands once, when the sweep reaches its impact", () => {
-        const { graphic, counters, fandral, hits } = flameSlashArena()
+    it("draws its claws over the target's cell and damages the target once, when the sweep reaches its impact", () => {
+        const { arena, graphic, drawn, counters, fandral, zombie, targetAt, hits } = flameSlashArena()
+        expect(arena.scene.state).toBe("fighting")
+        const healthBefore = zombie.health
         expect(fandral.castAbility()).toBe(true)
         expect(fandral.casting).toBe(true)
         expect(counters).toHaveLength(1)
         const [slash] = counters
 
-        slash.onUpdate({ getValue: () => FANDRAL_FLAME_SLASH_IMPACT_PROGRESS / 2 })
+        // Before the impact: claws drawn, no damage yet. At mid-sweep the claws cross the target's cell.
+        const midSweep = Math.min(0.5, FANDRAL_FLAME_SLASH_IMPACT_PROGRESS / 2)
+        slash.onUpdate({ getValue: () => midSweep })
         expect(hits).not.toHaveBeenCalled()
-        slash.onUpdate({ getValue: () => FANDRAL_FLAME_SLASH_IMPACT_PROGRESS })
-        slash.onUpdate({ getValue: () => 1 })
-        expect(hits).toHaveBeenCalledTimes(1)
+        expect(zombie.health).toBe(healthBefore)
+        expect(drawn.length).toBeGreaterThan(0)
+        const centroid = { x: drawn.reduce((sum, point) => sum + point.x, 0) / drawn.length, y: drawn.reduce((sum, point) => sum + point.y, 0) / drawn.length }
+        expect(Math.abs(centroid.x - targetAt.x)).toBeLessThan(CELL / 2)
+        expect(Math.abs(centroid.y - targetAt.y)).toBeLessThan(CELL / 2)
 
+        slash.onUpdate({ getValue: () => FANDRAL_FLAME_SLASH_IMPACT_PROGRESS })
+        expect(hits).toHaveBeenCalledTimes(1)
+        const healthAfterImpact = zombie.health
+        expect(healthAfterImpact).toBeLessThan(healthBefore)
+
+        // The rest of the sweep and its end land nothing more.
+        slash.onUpdate({ getValue: () => 1 })
         slash.onComplete()
         expect(hits).toHaveBeenCalledTimes(1)
+        expect(zombie.health).toBe(healthAfterImpact)
         expect(graphic.destroyed).toBe(true)
         expect(fandral.casting).toBe(false)
     })

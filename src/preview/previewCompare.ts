@@ -10,6 +10,7 @@ import {
     LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
     lpcSpritesheetFrameRate,
     type LpcAttackRows,
+    type LpcLoopRow,
 } from "../game/creature/visual/LpcSpritesheetLayout"
 import {
     SVG_SPRITESHEET_ANIMATIONS,
@@ -35,6 +36,8 @@ export interface PreviewLegacyVisual {
     attack?: LegacyAttackPreview
     /** LPC rows the class plays as its attacks when they are not the default ones (Demonic: the shooting row). */
     attacks?: LpcAttackRows
+    /** LPC row the class extracts as its casting loop (the spellcasters: the shoot row); LPC sheets have none by default. */
+    casting?: LpcLoopRow
 }
 
 /** Frame range of one legacy animation in one direction (rows go up > left > down > right). */
@@ -53,21 +56,24 @@ export interface LegacyAnimationFrames {
  * Frames a legacy visual plays for an action and direction column, or `undefined` when the legacy
  * layout has no such animation (LPC sheets have no casting row). `attack` is a larger attack sheet
  * of the class's own; `attacks` are the LPC rows the class plays as its attacks when they are not
- * the default ones (e.g. the shooting row).
+ * the default ones (e.g. the shooting row); `casting` is the LPC row the class extracts as its casting
+ * loop (the spellcasters), which LPC sheets otherwise do not have.
  */
 export function legacyAnimationFrames(
     layout: PreviewLegacyLayout,
     action: string,
     column: number,
     attack?: LegacyAttackPreview,
-    attacks?: LpcAttackRows
+    attacks?: LpcAttackRows,
+    casting?: LpcLoopRow
 ): LegacyAnimationFrames | undefined {
     if (attack && (action === "attacking1" || action === "attacking2")) {
         const frames = legacyAttackFrames(attack, column)
         return { ...frames, frameRate: lpcSpritesheetFrameRate(frames.frameCount), attack }
     }
     const perRow = layout === "svg" ? SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW : LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-    const row = layout === "lpc" && attacks && (action === "attacking1" || action === "attacking2") ? attacks[action] : undefined
+    const attackRow = layout === "lpc" && attacks && (action === "attacking1" || action === "attacking2") ? attacks[action] : undefined
+    const row = attackRow ?? (layout === "lpc" && action === "casting" ? casting : undefined)
     const animations = layout === "svg" ? SVG_SPRITESHEET_ANIMATIONS : LPC_SPRITESHEET_ANIMATIONS
     const animation = row ?? animations.find((entry) => entry.key === action)
     if (!animation) return undefined

@@ -1,14 +1,17 @@
 # GRI-69: Fandral migrated to the rig atlas, with a new portrait
 
 Branch `feat/gri-69-migrar-fandral-para-o-atlas-do-rig-2d-co`. The process is in
-`docs/creature-rig.md` (including the new "Quadruped rig" section), and the migration criteria are in
+`docs/creature-rig.md` (section "Feline rig of Fandral"), and the migration criteria are in
 `docs/evidence/gri-36/README.md`.
+
+All the measurements below were taken **after integrating `origin/main` 1.42.0** (Frank, Reno,
+Banguela, Rukia, Ymir and Helyna with her forms), on the final atlas.
 
 The raw data comes from three sources:
 
 - `fandral-check.json`, written by `fandral-check.mjs` (`run-in-docker.sh`). The script is adapted
-  from the GRI-65 one, which stays untouched. Its sections come from three runs, listed in
-  `fandral-check.json` → `runs` (see "Runs");
+  from the GRI-65 one, which stays untouched. Its sections come from two runs on the same committed
+  files, listed in `fandral-check.json` → `runs` (see "Runs");
 - the Fandral row of `docs/evidence/gri-36/inventory.json`, written by `pnpm atlas:creatures`. Its
   `loadTime` comes from `docs/evidence/gri-36/load-times.json`;
 - `fandral-portrait-sizes.png` and `fandral-portrait-4x.png`, written by
@@ -16,20 +19,27 @@ The raw data comes from three sources:
 
 | Creature | Replaces | What it tests |
 | --- | --- | --- |
-| Fandral | `characters/fandral.svg` (standard SVG layout, 576x1280) | First **quadruped** on the rig: a black fire cat whose rig, poses and ground compensation live in his own skin. A melee assassin whose ability (Flame Slash) pounces onto the target and rakes the grid around it |
+| Fandral | `characters/fandral.svg` (standard SVG layout, 576x1280) | A quadruped replacing an **SVG** sheet: a black fire cat whose rig, poses and ground compensation live in his own skin. A melee assassin whose ability (Flame Slash) pounces onto the target and rakes the grid around it |
 
 ## Feline rig
 
-Every creature migrated before Fandral is a humanoid. Fandral is a cat on four paws, so the humanoid
-pose helpers (`walkPose`, `idlePose`, `plantFeet`) do not apply. `assets-src/creatures/fandral/fandral.skin.ts`
-declares its own rig (`FANDRAL_RIG`): body halves, head, a two-bone tail and four legs with paws.
-Nothing else in the rig engine or the other skins changed.
+Fandral is a cat on four paws, so the humanoid pose helpers (`walkPose`, `idlePose`, `plantFeet`)
+do not apply. `assets-src/creatures/fandral/fandral.skin.ts` declares its own rig (`FANDRAL_RIG`):
+body halves, head, a two-bone tail and four legs with paws. Nothing else in the rig engine or the
+other skins changed.
+
+Helyna (GRI-56) brought the shared quadruped rig (`assets-src/creatures/rig/quadruped.ts`) to `main`
+while this migration ran. Fandral keeps his own rig: its views reproduce the sitting cat of
+`fandral.svg` (front paws near, hind paws behind the body), which the shared rig does not draw.
+Moving him to the shared rig would be a separate change.
 
 - **Art:** the parts in `assets-src/creatures/fandral/parts/` are the legacy art of `fandral.svg`
   itself (the same paths, gradients, flames, eyes and ember rune). They sit inside `translate(0 2)`,
-  so the paws stand on the feet line (y 56, the shadow center). The legacy cat floated 3 px above
-  its shadow. The toe flames now end on the soles instead of below them, and the near paws of the
-  profile are 1 px higher, for the same reason.
+  so the paws stand on the feet line (y 56, the shadow center); the legacy cat floated 3 px above its
+  shadow. Three placements changed:
+  - the toe flames now end on the soles instead of below them;
+  - the near paws of the profile are 1 px higher;
+  - the claw trail of the back view sits above the ears (see "Back view of the claw").
 - **Ground:** `plantPaws(pose, support)` is the single ground compensation, and every pose goes
   through it. Each support paw goes back to its rest height in every view, and the leg above it
   moves, never the paw. The paws left out of `support` keep their own offset and angle: the raking
@@ -52,6 +62,20 @@ Nothing else in the rig engine or the other skins changed.
 The loops play at the legacy row rates (`svgSpritesheetFrameRate`): idle 3 fps, walking 10, casting 8.
 `FandralRig.test.ts` checks this table against `SvgSpritesheetLayout`.
 
+### Back view of the claw (review round 1)
+
+In the first round, the back-view trail sat on the back of the head, drawn behind the body and the
+head as in the legacy. The impact frame of `attacking1 up` (5/8) only showed small fragments at its
+sides. The trail is now raised above the ears (`parts/back.svg`, `b-slash`), still behind the cat
+(he faces away), so the impact and the follow-through read past the silhouette:
+
+- the impact frame and the pose library are unchanged;
+- nothing goes below the feet line or past the frame (`pnpm atlas:creatures` and `PilotAtlases.test.ts`);
+- the 1x, 2x and 4x contact sheets and `preview-fandral-impact.webp` (cell `attacking1 up`, 5/8)
+  were checked.
+
+The atlas page grew from 976x214 to 976x217.
+
 ## 1. Comparison in the preview (5 actions x 4 directions, pause, frame by frame)
 
 - `/preview/creature-fandral` shows `fandral.svg` and the atlas side by side, 20 cells on each side.
@@ -61,12 +85,12 @@ The loops play at the legacy row rates (`svgSpritesheetFrameRate`): idle 3 fps, 
 | View | Compared animations (legacy + atlas) | Attack sprites on their impact frame after "Ir ao impacto" |
 | --- | --- | --- |
 | fandral | 20 + 20 | 16/16 |
-| pilotos | 0 + 360 (18 atlases x 20; Fandral: 20 of 20 cells) | 144/144 |
+| pilotos | 0 + 520 (26 atlases x 20; Fandral: 20 of 20 cells) | 208/208 |
 
 The script also checks three more things: every compared animation has all of its frames, stepping
 moves the paused animations, and realigning puts every sprite back on frame 1. Every capture covers
-the whole canvas (`fandral-check.json` → `preview.stitched`: the drawn content reaches the last
-column in all nine captures).
+the whole canvas: `fandral-check.json` → `preview.stitched` shows the drawn content reaching the
+last column in all nine captures.
 
 Captures:
 
@@ -98,10 +122,10 @@ the parts into the committed `.webp` files.
 | | Fandral |
 | --- | --- |
 | Identity | Black cat with lit fur (`#303449` to `#06070d`), pointed ears, fire eyes, an ember rune on the flank, flames on the four paws and a flaming tail tip. This is the art of `fandral.svg`, with the 1 px contour (`#05060a`) of the rig |
-| Silhouette | Sitting cat facing the camera, back with the tail curling out, profile on four paws with the tail up. The same shapes as the legacy views. `right` is now the mirror of `left`, so the tail flame leans the mirrored way, where the legacy right view drew it rotated by hand |
+| Silhouette | Sitting cat facing the camera, back with the tail curling out, profile on four paws with the tail up: the same shapes as the legacy views. `right` is now the mirror of `left`, so the tail flame leans the mirrored way (the legacy right view drew it rotated by hand) |
 | Weight | Light and quick, which contrasts with the heavy zombie and the upright humanoids. The trot moves the paws in diagonal pairs, with a light body bob |
 | Anticipation | Claw: 2 ticks crouched back on the haunches, then 2 ticks reaching with the raised paw. Tail whip: the tail coils away from the target, then winds further (2 ticks) |
-| Impact | Claw: the near fore paw extended with the legacy fire trail, a follow-through with the fading trail. Tail whip: the tail lashes through with the legacy sweep, then a follow-through with the fading sweep. In profile the sweep is pushed out from behind the head, so it reads |
+| Impact | Claw: the near fore paw extended with the legacy fire trail, then a follow-through with the fading trail. From the back, the trail flashes above the ears. Tail whip: the tail lashes through with the legacy sweep, then a follow-through with the fading sweep. In profile the sweep is pushed out from behind the head, so it reads |
 | Casting loop | The legacy fire ring growing and fading around the cat |
 | Feet | No paw, flame or effect goes below the feet line in any frame (`PilotAtlases.test.ts`). Idle and casting frames share one ground row |
 
@@ -109,40 +133,44 @@ the parts into the committed `.webp` files.
 
 - In the front view, the claw trail is drawn over the cat. The legacy drew it behind the body,
   where the body hid it, and the impact must be visible.
-- In the back view, the claw lands beyond the head, behind the cat, as in the legacy.
-- The legacy tail sweep sits on the head side in profile (the target side). This is kept on
-  purpose.
+- The legacy tail sweep sits on the head side in profile (the target side); this is kept.
 
 ## 2. Fights with migrated and legacy creatures
 
 The script runs on the Vite dev server inside `mcr.microsoft.com/playwright:v1.65.1-noble`. The
 creatures are built through the game registries:
 
-- Fandral, Dranho, Iago and Chichi (atlases), plus Yue and Helyna (legacy sheets), against
-  Skeleton x3, Zombie, Armored Skeleton (LPC) and Skeleton Necromancer (LPC);
-- the fight runs with `Game.headlessStep` (19.3 s of game time until the round ended).
+- Fandral, Dranho, Iago, Chichi and Helyna (atlases) and Yue (legacy sheet), against Skeleton x3,
+  Zombie, Armored Skeleton (LPC) and Skeleton Necromancer (LPC);
+- the fight runs with `Game.headlessStep` (18 s of game time until the round ended).
 
 | Check | Result |
 | --- | --- |
-| Texture / initial frame | Fandral: his own key `fandral` on `idle_down_0` (page 976x214) |
+| Texture / initial frame | Fandral: his own key `fandral` on `idle_down_0` (page 976x217) |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | Fandral: exactly 64x64 @0,0 when created and in every frame of the fight, the geometry of the legacy creatures |
-| Depth | Fandral is drawn at the depth of his grid row in 37/37 samples |
-| Animations played | Fandral: idle, walking, attacking1 and attacking2 in several directions. No missing-frame or texture warning |
-| Repeated units | 1 texture and 20 animation definitions for each migrated creature (Dranho, Iago, Zombie, Skeleton, Chichi, Fandral). Adding more copies adds nothing |
-| Fandral attacking1 / attacking2 (controlled) | 883 ms / 883 ms (expected 870 ms, within the 2-step tolerance). `landAttack` fires once each: on frame 5/8 and on frame 4/6 at 450 ms, the same frames as `fandral.svg` |
-| Flame Slash, in range | Through the normal combat flow: Fandral fills his mana and the game casts. One slash is drawn on 3 cells around the target, with the target inside them. One impact during the sweep hits the two skeletons in the area. The graphic is drawn above Fandral and destroyed when the sweep ends, and Fandral stops casting |
-| Flame Slash, pounce | Cast about 360 px away from the target: Fandral pounces 440 px, then draws one slash with the target inside it. One impact during the sweep, then the graphic is cleaned and the cast ends |
+| Depth | Fandral is drawn at the depth of his grid row in 36/36 samples |
+| Animations played | Fandral: idle, walking, attacking1 and attacking2. No missing-frame or texture warning |
+| Repeated units | 1 texture and 20 animation definitions for each migrated creature checked (Dranho, Iago, Zombie, Skeleton, Chichi, Fandral). More copies add nothing |
+| Fandral attacking1 / attacking2 (controlled) | 883 ms / 883 ms (expected 870 ms, within the 2-step tolerance). `landAttack` fires once each, on frame 5/8 and on frame 4/6, the same frames as `fandral.svg` |
+| Flame Slash, in range | Through the normal combat flow: Fandral fills his mana and the game casts. One slash is drawn on 3 cells, with the target inside them. **At the impact, the 216 stroke points of the claws on screen are centered 5 px / 19 px (x / y) from the center of the target's grid cell (cells of 70x66 px)**. One impact, during the sweep (513 ms after the drawing, sweep 514 ms), hits the target and its neighbour. **The target takes the real damage: 101 → 72 health** (only Fandral's hits reach it during the check). The graphic is drawn above Fandral and destroyed at the end of the sweep, and Fandral stops casting |
+| Flame Slash, pounce | Cast about 360 px from the target: Fandral pounces 310 px, then draws one slash with the target inside it. The claws are 5 px / 18 px from the target's cell center at the impact. One impact (335 ms into a 908 ms sweep) takes the target from 125 to 97 health. The graphic is cleaned and the cast ends |
 | Resources | The two casts add no texture and no animation definition (1 / 20 before and after) |
 
 The Flame Slash check runs on the real game loop, because the slash and the pounce are tweens and
-headless steps do not advance tweens. Under the loaded host the software renderer ran at a few frames
-per second, so the sweeps lasted seconds of wall time (`sweepMs`). The script only requires the
-impact to land between the drawing and the end of the sweep, and exactly once.
+headless steps do not advance tweens. It records the strokes the slash graphic actually draws
+(`lineBetween`, reset by each `clear`). At the impact it compares their centre with the grid cell the
+target stands on, and the target's health right before and after the hit. During the check every
+other unit ignores damage, so nobody dies, and the target takes only Fandral's hits. The script
+fails if any of these holds:
+
+- the target takes no damage;
+- the claws are half a cell or more from the target's cell;
+- the impact does not land exactly once during the sweep.
 
 Capture: `battle-fandral.webp`. It was taken 2.5 s into the round, while the scene was still in
-`fighting` (checked before and after). On screen: Fandral, the atlas pilots and Chichi, next to
-the legacy Yue and Helyna and the LPC Armored Skeleton.
+`fighting` (checked before and after). On screen: Fandral, the atlas pilots, Chichi and Helyna, next
+to the legacy Yue and the LPC Armored Skeleton.
 
 Vitest repeats these checks on the Phaser stub:
 
@@ -158,41 +186,54 @@ Vitest repeats these checks on the Phaser stub:
 - in `__tests__/game-creatures/FandralRigAtlas.test.ts`:
   - Fandral is registered on his atlas, and `fandral.svg` is never preloaded with it;
   - repeated Fandrals share one texture and one set of definitions;
-  - the Flame Slash lands once, at its impact progress, and cleans its graphic, tween and listeners
-    at the end or when the round changes;
+  - the Flame Slash runs for real in a fighting arena with a real grid geometry. At mid-sweep the
+    recorded claw strokes are centered on the target's cell. At the impact progress the zombie
+    target loses health, exactly once, and the rest of the sweep and its end do nothing more. Two
+    mutations turn it red (checked): removing the damage call in `Fandral.hitFlameSlashBounds`, and
+    drawing the claws shifted away from the target;
+  - the slash cleans its graphic, tween and listeners when the round changes;
   - the legacy choice plays the SVG rows again under the same keys;
 - in `__tests__/game-creatures/FandralMigrationRemoval.test.ts`: with the Fandral entry removed from
-  `RIG_ATLAS_MIGRATIONS`, the character registry still loads, Fandral is on `fandral.svg`, his atlas
-  stays exported for the preview, and the other migrated characters keep their atlas;
+  `RIG_ATLAS_MIGRATIONS`:
+  - the character registry still loads, and Fandral is on `fandral.svg`;
+  - his atlas stays exported for the preview;
+  - every other migrated character keeps the atlas of each of its textures: its own, and for Helyna
+    her bear and jaguar forms inside her shapeshift visual;
+- in `__tests__/creature-visual/CreatureVisualMigration.test.ts`:
+  - Fandral's atlas paths are checked from an explicit entry;
+  - his portrait is checked with and without his entry in the list (the entry is removed and
+    restored inside the test);
+  - removing the entry for good therefore leaves the suite green with no other edit;
 - in `PilotAtlases.test.ts` and `PilotsCombatFlow.test.ts`: the generic checks over every exported
   atlas (frames, feet, ground row, timing, mirror, memory, loader, impact frame and shared
-  definitions) now include Fandral.
+  definitions) include Fandral.
 
 ## 3. Memory, frames, download and load time
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames played (atlas) | Unique frames | Load time, median of 7 (legacy -> atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Fandral | 576x1280 = 2,880 KiB | 976x214 = 816 KiB | 0.283 | 41,959 B | 186,393 B (PNG 137,593) | 128 | 82 | 770 ms -> 789 ms |
+| Fandral | 576x1280 = 2,880 KiB | 976x217 = 827 KiB | 0.287 | 41,959 B | 187,096 B (PNG 138,297) | 128 | 82 | 716 ms -> 381 ms |
 
 **Measured files.** `fandral-check.json` → `assets.sha256` holds the SHA-256 of the committed atlas
-PNG and JSON, of `fandral.svg` and of both portraits. The three runs measured the same files. Each
-load row records the hash of the bytes the dev server served, and the script fails if those differ
-from the committed files.
+PNG and JSON, of `fandral.svg` and of both portraits. Both runs measured the same files. Each load
+row records the hash of the bytes the dev server served, and the script fails if those differ from
+the committed files.
 
 **Reading:**
 
-- **Memory:** texture memory drops by 72% (2.8 MiB to 0.8 MiB). The SVG sheet is rasterized at its
+- **Memory:** texture memory drops by 71% (2.8 MiB to 0.8 MiB). The SVG sheet is rasterized at its
   full 576x1280 size.
-- **Download:** the atlas is 186 KB, under the ~300 KB budget of the migration criteria. It is 4.4
+- **Download:** the atlas is 187 KB, under the ~300 KB budget of the migration criteria. It is 4.5
   times the SVG, because the SVG is vector text of a few reusable shapes, while the atlas is a raster
   of 82 distinct frames.
 - **Frames:** both visuals play 128 frames (2 + 9 + 8 + 6 + 7 per direction). The atlas packs them
   into 82 unique rectangles.
 - **Load time:** measured as in GRI-65 (7 cache-busted loads through the game's own visual
-  definition). The medians are 770 ms (SVG) and 789 ms (atlas, two requests), within the noise of a
-  host that other jobs were loading. The samples are in `fandral-check.json` → `load`. They are
-  copied to `docs/evidence/gri-36/load-times.json` and, through `pnpm atlas:creatures`, to the
-  inventory row. `RigLoadTimes.test.ts` checks the medians and hashes.
+  definition). The medians are 716 ms (SVG, which the browser rasterizes) and 381 ms (atlas, two
+  requests); the samples vary with the host load, from 121 to 899 ms. They are in
+  `fandral-check.json` → `load`. They are copied to `docs/evidence/gri-36/load-times.json` and,
+  through `pnpm atlas:creatures`, to the inventory row. `RigLoadTimes.test.ts` checks the medians and
+  hashes.
 
 ### Cost in battle
 
@@ -205,25 +246,24 @@ debug menu:
 
 | Scenario | Measured frames (one contiguous segment) | Step + render CPU median / p95 | Frame interval median / p95 |
 | --- | --- | --- | --- |
-| Fandral x6, atlas | 87 | 6.4 / 102.1 ms | 1328 / 2202 ms |
-| Fandral x6, legacy | 100 | 4.6 / 74.8 ms | 1102 / 2007 ms |
+| Fandral x6, atlas | 267 | 2.1 / 50.4 ms | 401 / 791 ms |
+| Fandral x6, legacy | 289 | 1.6 / 51.4 ms | 392 / 605 ms |
 
-The host was loaded by the evidence runs of other tasks, so the software renderer drew about one
-frame per second. Each scenario is sampled for 120 s (`GF_COST_SECONDS=120`) so it reaches the
-60-frame minimum. As in GRI-36, GRI-38 and GRI-65, the frame interval reflects software
-rasterization on a loaded host, not the creatures. **Criterion 7 of GRI-36 stays open:** measure the
-cost on a desktop browser with a GPU.
+Each scenario is sampled for 120 s (`GF_COST_SECONDS=120`). The software renderer drew about 2.5
+frames per second on the shared host. As in GRI-36, GRI-38 and GRI-65, the frame interval reflects
+software rasterization, not the creatures, and the CPU cost is in the same range for both formats.
+**Criterion 7 of GRI-36 stays open:** measure the cost on a desktop browser with a GPU.
 
 ## 4. Returning to the old visual without touching saves
 
-The debug menu switch "visual anterior (pilotos do rig)" now lists `fandral (SVG)`. The script
-switches Fandral alone to `fandral.svg` and then back, with Fandral, Iago and Dranho on the saved team:
+The debug menu switch "visual anterior (pilotos do rig)" lists `fandral (SVG)`. The script switches
+Fandral alone to `fandral.svg` and then back, with Fandral, Iago and Dranho on the saved team:
 
 | Step | Floor / gold / lives | Team | Textures (dranho, iago, zombie, skeleton, maximus, mordred, chichi, fandral) | Fandral portrait | Run keys |
 | --- | --- | --- | --- | --- | --- |
-| Before the switch | 1 / 1 / 10 | dranho, fandral, iago | 1004x230, 842x273, 830x241, 1229x152, 716x253, 418x469, 547x312, 976x214 | `portraits/fandral-rig.webp` | — |
+| Before the switch | 1 / 1 / 10 | dranho, fandral, iago | 1004x230, 842x273, 830x241, 1229x152, 716x253, 418x469, 547x312, 976x217 | `portraits/fandral-rig.webp` | — |
 | Legacy Fandral (after reload) | 1 / 1 / 10 | same ids and levels | same, Fandral **576x1280** | **`portraits/fandral.webp`** | identical |
-| Back to atlas (after reload) | 1 / 1 / 10 | same | 1004x230, 842x273, 830x241, 1229x152, 716x253, 418x469, 547x312, 976x214 | `portraits/fandral-rig.webp` | identical; legacy key removed |
+| Back to atlas (after reload) | 1 / 1 / 10 | same | 1004x230, 842x273, 830x241, 1229x152, 716x253, 418x469, 547x312, 976x217 | `portraits/fandral-rig.webp` | identical; legacy key removed |
 
 Only Fandral changes visual, and his portrait follows the sprite. The other migrated creatures keep
 their atlas. Captures: `reversal-legacy.webp` and `reversal-atlas.webp`.
@@ -240,9 +280,10 @@ Captures of the circular avatar: `history-avatar-legacy.webp` and `history-avata
 **Reverting for good:** remove `{ name: "fandral", ... }` from `RIG_ATLAS_MIGRATIONS`, and nothing
 else. The registry registers Fandral with
 `rigAtlasVisualOrDefault("fandral") ?? SvgSpritesheetCreatureVisualDefinition.character("fandral")`.
-Without the entry, that expression returns the SVG sheet instead of throwing, so the rest of the
-catalog keeps loading. `FandralMigrationRemoval.test.ts` covers this path. `characters/fandral.svg`
-and `portraits/fandral.webp` never left `public/`.
+Without the entry, that call returns the SVG sheet instead of throwing, so the rest of the catalog
+keeps loading. `FandralMigrationRemoval.test.ts` covers this path. The Fandral cases of
+`CreatureVisualMigration.test.ts` pass in both states. `characters/fandral.svg` and
+`portraits/fandral.webp` never left `public/`.
 
 ## 5. Portrait
 
@@ -251,7 +292,7 @@ and `portraits/fandral.webp` never left `public/`.
 - 64x64, transparent background, 1 px contour, lossless WebP;
 - first pose of `idle` in the `front` view (the cat's face with its fire eyes);
 - crop `{ x: 14, y: 7, size: 36 }` set in the skin. The default crop cut the ear tips at the top
-  edge. This one keeps both ears and the face whole, with the tail flame at the right edge, as in
+  edge; this one keeps both ears and the face whole, with the tail flame at the right edge, as in
   the legacy portrait. No corner is painted.
 
 `fandral-portrait-sizes.png` shows the legacy portrait above and the rig portrait below, at 64, 48,
@@ -261,22 +302,24 @@ view over a checkerboard.
 
 ## Runs
 
-The host also ran the evidence of other tasks. Two full runs were killed from outside (exit 137) in
-their last section. The sections in `fandral-check.json` therefore come from three runs on the same
-committed files (identical `assets.sha256`):
+The host also runs the evidence of other tasks, and a long single run was killed from outside
+(exit 137) in the first round. The evidence therefore runs in two parts on the same committed files
+(identical `assets.sha256`):
 
 | Section | Run | Result |
 | --- | --- | --- |
-| `preview` | `GF_ONLY=preview`, after the capture fixes | no problem |
-| `load`, `battle` | `GF_ONLY=preview,load,battle` | no problem in load and battle (its preview, captured before the fixes, is superseded) |
+| `preview`, `load`, `battle` | `GF_ONLY=preview,load,battle` | no problem |
 | `cost`, `reversal` | `GF_ONLY=cost`, `GF_COST_SECONDS=120` | no problem |
 
 ## Open items
 
 - Criterion 7 of GRI-36 (cost on a desktop browser with a GPU).
-- The visual review at game speed on a real browser, by the owner: the synchronization of the claw
-  and the whip with their impact, the paw contact while trotting, and the change of look between
-  idle and walking. The headless captures show the paused frames.
+- The owner's visual review at game speed on a real browser, still pending:
+  - the timing of the claw and the whip against their impact;
+  - the paw contact while trotting;
+  - the change of look between idle and walking.
+
+  The headless captures show the paused frames.
 
 ## How to reproduce
 

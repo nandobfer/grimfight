@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Reno (identity of the LPC sheet reno.png: spiky silver hair, tan skin, ice-white
+       tank top over a slate band, dark belt, ice gloves, white-blue trousers and boots). Light from the upper left. -->
+  <radialGradient id="re-skin" cx="35%" cy="30%" r="80%">
+    <stop offset="0" stop-color="#e4a47c" />
+    <stop offset="0.55" stop-color="#d38b59" />
+    <stop offset="1" stop-color="#ae6b3f" />
+  </radialGradient>
+  <linearGradient id="re-limb" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e4a47c" />
+    <stop offset="0.5" stop-color="#d38b59" />
+    <stop offset="1" stop-color="#ae6b3f" />
+  </linearGradient>
+  <linearGradient id="re-limb-far" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#c47f50" />
+    <stop offset="1" stop-color="#7f4c31" />
+  </linearGradient>
+  <linearGradient id="re-hair" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#f2f4f4" />
+    <stop offset="0.45" stop-color="#d8dcdc" />
+    <stop offset="0.8" stop-color="#b8bbbc" />
+    <stop offset="1" stop-color="#8b9498" />
+  </linearGradient>
+  <linearGradient id="re-hair-back" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#d8dcdc" />
+    <stop offset="0.6" stop-color="#b8bbbc" />
+    <stop offset="1" stop-color="#8b9498" />
+  </linearGradient>
+  <linearGradient id="re-top" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.45" stop-color="#c6eefd" />
+    <stop offset="1" stop-color="#9fbbcb" />
+  </linearGradient>
+  <linearGradient id="re-band" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#586b90" />
+    <stop offset="1" stop-color="#484e57" />
+  </linearGradient>
+  <linearGradient id="re-pants" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#f2f7f8" />
+    <stop offset="0.55" stop-color="#c6eefd" />
+    <stop offset="1" stop-color="#9fbbcb" />
+  </linearGradient>
+  <linearGradient id="re-pants-far" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#c6eefd" />
+    <stop offset="1" stop-color="#8b9fb0" />
+  </linearGradient>
+  <linearGradient id="re-glove" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.5" stop-color="#d9f4fe" />
+    <stop offset="1" stop-color="#9fbbcb" />
+  </linearGradient>
+  <linearGradient id="re-glove-far" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#d9f4fe" />
+    <stop offset="1" stop-color="#8b9fb0" />
+  </linearGradient>
+  <radialGradient id="re-frost" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.95" />
+    <stop offset="0.4" stop-color="#c6eefd" stop-opacity="0.75" />
+    <stop offset="0.75" stop-color="#57cee4" stop-opacity="0.4" />
+    <stop offset="1" stop-color="#2f7fae" stop-opacity="0" />
+  </radialGradient>
+  <radialGradient id="re-aura" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#e0f7ff" stop-opacity="0" />
+    <stop offset="0.6" stop-color="#57cee4" stop-opacity="0.22" />
+    <stop offset="0.88" stop-color="#c6eefd" stop-opacity="0.6" />
+    <stop offset="1" stop-color="#2f7fae" stop-opacity="0" />
+  </radialGradient>
+
+  <g id="re-flake">
+    <path d="M0 -2.4 V2.4 M-2.1 -1.2 L2.1 1.2 M-2.1 1.2 L2.1 -1.2" stroke="#ffffff" stroke-width="0.7" stroke-linecap="round" />
+    <circle r="0.7" fill="#c6eefd" />
+  </g>
+  <g id="re-shard">
+    <path d="M-4.6 0 L-0.6 -1.6 L4.8 0 L-0.6 1.6 Z" fill="#e0f7ff" stroke="#2f7fae" stroke-width="0.45" />
+    <path d="M-3.4 0 L4 0" stroke="#ffffff" stroke-width="0.5" />
+  </g>
+</svg>

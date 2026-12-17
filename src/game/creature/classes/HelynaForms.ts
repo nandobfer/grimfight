@@ -2,6 +2,14 @@ import { calculateRageFromDamageTaken, CREATURE_RAGE_FULL_DAMAGE_FRACTION } from
 
 export type HelynaForm = "human" | "bear" | "cat"
 
+/**
+ * Textures Helyna switches to in her animal forms. Owned by her, not by the rig migration list, so
+ * her full visual (with the forms) still exists if she leaves `RIG_ATLAS_MIGRATIONS`. While she is
+ * migrated, her entry lists the same forms (`shapeshiftCharacterVisual` refuses a mismatch). The
+ * migration list stays free of imports: the Node exporter loads it directly.
+ */
+export const HELYNA_FORM_TEXTURES = ["druid_bear", "druid_cat"] as const
+
 export interface HelynaHealingCandidate {
     health: number
     maxHealth: number

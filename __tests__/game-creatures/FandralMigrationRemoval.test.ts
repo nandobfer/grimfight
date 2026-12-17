@@ -41,7 +41,7 @@ vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async (importO
 import { Game } from "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasTextures } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
@@ -49,6 +49,7 @@ import { SVG_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/SvgSp
 import { createCreatureScene } from "../support/creatureWorld"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
 import { rigCatalogProblems } from "../support/rigCatalog"
+import { textureVisuals } from "../support/textureVisuals"
 
 void Game
 
@@ -74,6 +75,12 @@ describe("removing Fandral from the migration list (GRI-69)", () => {
         expect(CharacterRegistry.getAllRegistered()).toContain("fandral")
         const characters = RIG_ATLAS_MIGRATIONS.filter((entry) => entry.kind === "character")
         expect(characters.length).toBeGreaterThan(0)
-        for (const migration of characters) expect(CreatureVisualRegistry.get(migration.name), migration.name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+        for (const migration of characters) {
+            // Every texture of the migration keeps its atlas: the character's own and each form's (Helyna's
+            // shapeshift visual holds her atlas and her bear and jaguar atlases).
+            const visuals = textureVisuals(CreatureVisualRegistry.get(migration.name))
+            expect(visuals.map((visual) => (visual as JsonAtlasCreatureVisualDefinition).textureKey), migration.name).toEqual(rigAtlasTextures(migration).map((texture) => texture.name))
+            for (const visual of visuals) expect(visual, migration.name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+        }
     })
 })

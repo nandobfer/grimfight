@@ -1,5 +1,5 @@
 /**
- * Fandral skin, rig and clips (GRI-69): the black fire cat of `fandral.svg`, the first quadruped on
+ * Fandral skin, rig and clips (GRI-69): the black fire cat of `fandral.svg`, a quadruped on
  * the rig. Its rig is local to this skin (like Lizwan's ponytail bone), so the humanoid skeleton and
  * every other creature stay unchanged. The art in ./parts/*.svg is the legacy art itself (black fur,
  * fire paws, flaming tail, fire eyes, ember rune), two pixels lower so the paws stand on the feet

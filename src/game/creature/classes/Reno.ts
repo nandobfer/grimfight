@@ -3,6 +3,8 @@ import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
+import { LEGACY_CLASS_ATTACK_ACTION, RENO_LEGACY_ATTACK } from "../visual/LegacyClassAttacks"
+import { renoShotOffset, type RenoShot } from "../visual/RenoBowShot"
 
 /** Converted AD is live state: a fresh unit (store offer) has converted nothing yet. */
 type RenoSheet = CharacterSheet & { convertedAttackDamage?: number }
@@ -47,13 +49,39 @@ Passive: Your attack speed is locked at [warning.main:${
         return { ...super.abilitySheet(), convertedAttackDamage: this.convertedAttackDamage }
     }
 
+    /**
+     * Set while the legacy LPC visual plays: its single punch comes from `RENO_LEGACY_ATTACK`. With the
+     * rig atlas (GRI-61) Reno shoots `attacking1` and `attacking2` with his bow, and the atlas sets their
+     * impact frames. Declared without an initializer: it is set inside the base constructor
+     * (`createAnimations`), before field initializers would run and reset it.
+     */
+    private declare usesLegacyAttack?: boolean
+    /** Bow shot of the attack in progress (atlas only). */
+    private shot?: RenoShot
+
+    /**
+     * Legacy: the single punch. Atlas: the two bow shots alternate, one per attack. Neither draws from
+     * the gameplay RNG (`Phaser.Math.RND`), so switching the visual never shifts the run's draws.
+     */
     override getAttackingAnimation(): string {
-        return `attacking`
+        if (this.usesLegacyAttack === true) return LEGACY_CLASS_ATTACK_ACTION
+        this.shot = this.shot === "attacking1" ? "attacking2" : "attacking1"
+        return this.shot
     }
 
+    /** Legacy visual only: `JsonAtlasCreatureVisualDefinition` never calls it. */
     override extractAttackingAnimation() {
-        this.attackAnimationImpactFrame = 6
-        this.extractAnimationsFromSpritesheet("attacking", 52, 8)
+        const attack = RENO_LEGACY_ATTACK
+        this.usesLegacyAttack = true
+        this.attackAnimationImpactFrame = attack.impactFrame
+        this.extractAnimationsFromSpritesheet(LEGACY_CLASS_ATTACK_ACTION, attack.startingFrame, attack.usedFramesPerRow)
+    }
+
+    /** Where the ice shard leaves: the bow's release point on the atlas, the sprite origin on the legacy sheet. */
+    shotOrigin(): { x: number; y: number } {
+        if (this.usesLegacyAttack === true || !this.shot) return { x: this.x, y: this.y }
+        const offset = renoShotOffset(this.shot, this.facing, this.scaleX, this.scaleY)
+        return { x: this.x + offset.x, y: this.y + offset.y }
     }
 
     override landAttack() {
@@ -61,7 +89,8 @@ Passive: Your attack speed is locked at [warning.main:${
 
         this.attacksCount += 1
 
-        const iceshard = new IceShard(this.scene, this.x, this.y, this, 500)
+        const origin = this.shotOrigin()
+        const iceshard = new IceShard(this.scene, origin.x, origin.y, this, 500)
         iceshard.damageType = "normal"
 
         if (this.attacksCount === 4) {
@@ -73,7 +102,7 @@ Passive: Your attack speed is locked at [warning.main:${
             this.makeBigShot(iceshard)
         }
 
-        iceshard.fire(this.target)
+        iceshard.fire(this.target, origin.x, origin.y)
     }
 
     // criar um tipo de lamina giratoria? glaive? pegar sprite?

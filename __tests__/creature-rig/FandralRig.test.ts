@@ -19,7 +19,7 @@ import { PORTRAIT_HEAD_BONE } from "../../scripts/creature-rig/portrait"
 import type { Pose, RigView } from "../../scripts/creature-rig/types"
 import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 
-// GRI-69: Fandral, the black fire cat of fandral.svg, is the first quadruped on the rig. His rig,
+// GRI-69: Fandral, the black fire cat of fandral.svg, is a quadruped on a feline rig of his own. His rig,
 // poses and ground compensation live in his skin; these checks run on the pure rig engine.
 const views: readonly RigView[] = ["front", "back", "side"]
 const EPSILON = 1e-6
