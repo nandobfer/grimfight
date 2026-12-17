@@ -232,6 +232,8 @@ Rukia é uma personagem jogável registrada como `rukia`. Ela aplica dano frio p
 
 Durante a habilidade, Rukia trava mana, se move por tween entre alvos, aplica dano normal e frio por ataque e retorna ao alvo original quando a cadeia termina ou é interrompida. A mudança de `gamestate` deve parar a cadeia e acionar cleanup do estado de casting/mana.
 
+O visual de Rukia é o atlas exportado do rig (`characters/rukia-rig.{png,json}`), registrado por `rigAtlasVisualOrDefault("rukia")`; a folha LPC `characters/rukia.png` e o retrato `portraits/rukia.webp` continuam para a reversão pelo menu de debug ou pela remoção da entrada em `RIG_ATLAS_MIGRATIONS`. A habilidade não toca animação de casting: os dashes mantêm a animação corrente e só movem o sprite, sem mudar textura, origem ou corpo.
+
 ### Sorcerer
 Sorcerer é uma personagem jogável registrada como `jadis`. Ela usa `IceShard` no ataque básico e canaliza `Blizzard` no alvo atual.
 

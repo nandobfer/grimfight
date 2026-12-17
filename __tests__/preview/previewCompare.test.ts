@@ -404,7 +404,7 @@ describe("preview manifest creature grouping", () => {
         const byName = new Map(creatures.map((creature) => [creature.name, creature]))
         const asset = (file: string) => expect.stringContaining(`/assets/spritesheets/characters/${file}?v=`)
 
-        for (const name of ["jadis", "maximus", "dracula", "lizwan"]) {
+        for (const name of ["jadis", "maximus", "dracula", "lizwan", "ymir"]) {
             expect(byName.has(`${name}-rig`), name).toBe(false)
             expect(byName.get(name), name).toMatchObject({
                 label: `${name} (LPC + atlas)`,
@@ -418,6 +418,30 @@ describe("preview manifest creature grouping", () => {
                 legacy: { path: asset(`${name}.svg`), layout: "svg" },
             })
         }
+    })
+
+    it("the manifest the plugin serves compares Ymir as one entry (rig atlas + LPC sheet), also in the pilots view", () => {
+        const creatures: PreviewAsset[] = assetPreviewManifestCreatures().map((asset: Omit<PreviewAsset, "type">) => ({ ...asset, type: "creature" as const }))
+        const named = (name: string) => creatures.filter((asset) => asset.name === name)
+        const path = (url: string) => url.split("?")[0]
+
+        expect(named("ymir-rig")).toEqual([])
+        expect(named("ymir")).toHaveLength(1)
+        const [ymir] = named("ymir")
+        expect(path(ymir.atlas!.texture)).toBe("/assets/spritesheets/characters/ymir-rig.png")
+        expect(path(ymir.atlas!.json)).toBe("/assets/spritesheets/characters/ymir-rig.json")
+        expect(ymir.legacy?.layout).toBe("lpc")
+        expect(path(ymir.legacy!.path)).toBe("/assets/spritesheets/characters/ymir.png")
+        // `/preview/creature-ymir`: the legacy sheet and the atlas side by side.
+        expect(parsePreviewRoute("/preview/creature-ymir")).toMatchObject({ type: "creature", name: "ymir" })
+        expect(compareSources(ymir).map((source) => [source.kind, source.label])).toEqual([
+            ["legacy", "atual"],
+            ["atlas", "novo"],
+        ])
+        // `/preview/creature-pilotos`: Ymir's atlas next to the other rig atlases, once.
+        const pilots = pilotsPreviewAsset(creatures)!
+        expect(pilots.pilots!.filter((pilot) => pilot.name === "ymir")).toHaveLength(1)
+        expect(compareSources(pilots).filter((source) => source.label === "ymir")).toHaveLength(1)
     })
 
     it("pairs monster rig atlases with the legacy sheet named in their meta, and ignores the legacy sheets alone", () => {
@@ -569,4 +593,13 @@ describe("an LPC class attacking on a row of its own (GRI-58, Vania)", () => {
         const [legacy] = compareSources({ type: "creature", name: "vania", label: "vania", path: "/vania.png", legacy: { ...vania.legacy, path: "/vania.png" }, atlas: { texture: "/vania-rig.png", json: "/vania-rig.json" } } as PreviewAsset)
         expect(legacy).toMatchObject({ kind: "legacy", layout: "lpc", attacks: VANIA_ATTACK_ROWS })
     })
+})
+
+it("joins an LPC character rig atlas under the character name and ignores an unpaired sheet", () => {
+    const legacy = { path: "spritesheets/characters/helyna.png", layout: "lpc" }
+    const read = (file: string) => file === "helyna-rig.json" ? { meta: { creature: "helyna", legacy } } : undefined
+    expect(groupCreatureFiles(["helyna.png"], read)).toEqual([])
+    expect(groupCreatureFiles(["helyna.png", "helyna-rig.png", "helyna-rig.json"], read)).toEqual([
+        { name: "helyna", atlas: { texture: "helyna-rig.png", json: "helyna-rig.json" }, legacy },
+    ])
 })

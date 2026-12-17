@@ -1,0 +1,716 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "renderer": "headless WebGL / SwiftShader",
+  "problems": [],
+  "preview": {
+    "rukia": {
+      "legacy": 16,
+      "atlas": 20,
+      "legacyOnImpact": 8,
+      "atlasOnImpact": 8,
+      "atlasImpact": {
+        "attacking1_up": 5,
+        "attacking1_left": 5,
+        "attacking1_down": 5,
+        "attacking1_right": 5,
+        "attacking2_up": 5,
+        "attacking2_left": 5,
+        "attacking2_down": 5,
+        "attacking2_right": 5
+      }
+    },
+    "pilots": {
+      "sprites": 360,
+      "rukia": 20,
+      "textures": [
+        "preview-compare-atlas-arthas",
+        "preview-compare-atlas-chichi",
+        "preview-compare-atlas-demonic",
+        "preview-compare-atlas-dracula",
+        "preview-compare-atlas-dranho",
+        "preview-compare-atlas-iago",
+        "preview-compare-atlas-jadis",
+        "preview-compare-atlas-laherce",
+        "preview-compare-atlas-lalatina",
+        "preview-compare-atlas-lizwan",
+        "preview-compare-atlas-maximus",
+        "preview-compare-atlas-megumin",
+        "preview-compare-atlas-mordred",
+        "preview-compare-atlas-rukia",
+        "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-vania",
+        "preview-compare-atlas-zairon",
+        "preview-compare-atlas-zombie"
+      ]
+    }
+  },
+  "load": {
+    "atlas": {
+      "samples": [
+        620,
+        181,
+        419,
+        496,
+        485,
+        295,
+        225
+      ],
+      "medianMs": 419,
+      "pages": [
+        {
+          "width": 667,
+          "height": 311
+        }
+      ]
+    },
+    "legacy": {
+      "samples": [
+        674,
+        1809,
+        1509,
+        864,
+        498,
+        814,
+        401
+      ],
+      "medianMs": 814,
+      "pages": [
+        {
+          "width": 832,
+          "height": 3456
+        }
+      ]
+    }
+  },
+  "battle": {
+    "resources": [
+      1,
+      20
+    ],
+    "frame": "idle_down_0",
+    "texture": {
+      "width": 667,
+      "height": 311
+    }
+  },
+  "attacks": {
+    "before": {
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "depth": 4,
+    "results": [
+      {
+        "variant": "attacking1",
+        "hits": [
+          5
+        ],
+        "expected": 5,
+        "durationMs": 667,
+        "expectedMs": 667
+      },
+      {
+        "variant": "attacking2",
+        "hits": [
+          5
+        ],
+        "expected": 5,
+        "durationMs": 667,
+        "expectedMs": 667
+      }
+    ]
+  },
+  "fight": {
+    "state": "fighting",
+    "elapsedMs": 23350,
+    "casts": 1,
+    "bodyRelative": [
+      "0.00,0.00,0.5,0.75"
+    ],
+    "bodySizes": [
+      "64x64"
+    ],
+    "summary": {
+      "attacking1": {
+        "completed": 1,
+        "interrupted": 0
+      },
+      "attacking2": {
+        "completed": 1,
+        "interrupted": 0
+      }
+    }
+  },
+  "frozenBlades": {
+    "dashes": [
+      {
+        "dash": 1,
+        "point": [
+          300,
+          541
+        ],
+        "at": [
+          300,
+          541
+        ],
+        "animation": "rukia-attacking2-right",
+        "shownFrame": "attacking2_right_1",
+        "frameInAnimation": true,
+        "facing": "right",
+        "directionShown": "right",
+        "target": {
+          "enemy": "slime",
+          "x": 329,
+          "y": 489
+        },
+        "distanceToTarget": 59,
+        "hits": [
+          "normal",
+          "cold"
+        ],
+        "ignoredHits": [],
+        "landedHits": [
+          "normal",
+          "cold"
+        ],
+        "damage": [
+          {
+            "type": "normal",
+            "ignored": false,
+            "dealt": 30.082977661481845,
+            "healthLost": 30.08,
+            "shieldBefore": 0,
+            "numbers": [
+              {
+                "text": "30",
+                "dx": 0,
+                "dy": -18
+              }
+            ]
+          },
+          {
+            "type": "cold",
+            "ignored": false,
+            "dealt": 4.206266345563268,
+            "healthLost": 4.21,
+            "shieldBefore": 0,
+            "numbers": [
+              {
+                "text": "4",
+                "dx": 2,
+                "dy": -18
+              }
+            ]
+          }
+        ],
+        "fx": [
+          {
+            "type": "normal",
+            "x": 329,
+            "y": 489,
+            "target": "slime",
+            "sameFrameAsImpact": true,
+            "created": false
+          },
+          {
+            "type": "cold",
+            "x": 329,
+            "y": 489,
+            "target": "slime",
+            "sameFrameAsImpact": true,
+            "created": true
+          }
+        ],
+        "fxAfterImpact": true,
+        "shown": [
+          {
+            "kind": "blood particles",
+            "target": "slime",
+            "particles": 6,
+            "maxEmissionOffsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "visibleParticles": 6
+          },
+          {
+            "kind": "ColdHit",
+            "target": "slime",
+            "offsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "animation": "cold-hit",
+            "textureFrame": 1
+          }
+        ]
+      },
+      {
+        "dash": 2,
+        "point": [
+          358,
+          377
+        ],
+        "at": [
+          358,
+          377
+        ],
+        "animation": "rukia-attacking2-right",
+        "shownFrame": "attacking2_right_1",
+        "frameInAnimation": true,
+        "facing": "right",
+        "directionShown": "right",
+        "target": {
+          "enemy": "slime",
+          "x": 327,
+          "y": 442
+        },
+        "distanceToTarget": 72,
+        "hits": [
+          "normal",
+          "cold"
+        ],
+        "ignoredHits": [],
+        "landedHits": [
+          "normal",
+          "cold"
+        ],
+        "damage": [
+          {
+            "type": "normal",
+            "ignored": false,
+            "dealt": 39.056621605389836,
+            "healthLost": 39.06,
+            "shieldBefore": 0,
+            "numbers": [
+              {
+                "text": "39",
+                "dx": -2,
+                "dy": -18
+              }
+            ]
+          },
+          {
+            "type": "cold",
+            "ignored": false,
+            "dealt": 4.626752850523227,
+            "healthLost": 4.63,
+            "shieldBefore": 0,
+            "numbers": [
+              {
+                "text": "5",
+                "dx": 0,
+                "dy": -18
+              }
+            ]
+          }
+        ],
+        "fx": [
+          {
+            "type": "normal",
+            "x": 327,
+            "y": 442,
+            "target": "slime",
+            "sameFrameAsImpact": true,
+            "created": false
+          },
+          {
+            "type": "cold",
+            "x": 327,
+            "y": 442,
+            "target": "slime",
+            "sameFrameAsImpact": true,
+            "created": true
+          }
+        ],
+        "fxAfterImpact": true,
+        "shown": [
+          {
+            "kind": "blood particles",
+            "target": "slime",
+            "particles": 6,
+            "maxEmissionOffsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "visibleParticles": 6
+          },
+          {
+            "kind": "ColdHit",
+            "target": "slime",
+            "offsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "animation": "cold-hit",
+            "textureFrame": 1
+          }
+        ]
+      },
+      {
+        "dash": 3,
+        "point": [
+          275,
+          514
+        ],
+        "at": [
+          275,
+          514
+        ],
+        "animation": "rukia-attacking2-right",
+        "shownFrame": "attacking2_right_1",
+        "frameInAnimation": true,
+        "facing": "right",
+        "directionShown": "right",
+        "target": {
+          "enemy": "slime",
+          "x": 314,
+          "y": 538
+        },
+        "distanceToTarget": 46,
+        "hits": [
+          "normal",
+          "cold"
+        ],
+        "ignoredHits": [],
+        "landedHits": [
+          "normal",
+          "cold"
+        ],
+        "damage": [
+          {
+            "type": "normal",
+            "ignored": false,
+            "dealt": 17.145418748124076,
+            "healthLost": 17.15,
+            "shieldBefore": 0,
+            "numbers": [
+              {
+                "text": "17",
+                "dx": -1,
+                "dy": -18
+              }
+            ]
+          },
+          {
+            "type": "cold",
+            "ignored": false,
+            "dealt": 4.648299828452561,
+            "healthLost": 4.65,
+            "shieldBefore": 0,
+            "numbers": [
+              {
+                "text": "5",
+                "dx": 2,
+                "dy": -18
+              }
+            ]
+          }
+        ],
+        "fx": [
+          {
+            "type": "normal",
+            "x": 314,
+            "y": 538,
+            "target": "slime",
+            "sameFrameAsImpact": true,
+            "created": false
+          },
+          {
+            "type": "cold",
+            "x": 314,
+            "y": 538,
+            "target": "slime",
+            "sameFrameAsImpact": true,
+            "created": true
+          }
+        ],
+        "fxAfterImpact": true,
+        "shown": [
+          {
+            "kind": "blood particles",
+            "target": "slime",
+            "particles": 6,
+            "maxEmissionOffsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "visibleParticles": 6
+          },
+          {
+            "kind": "ColdHit",
+            "target": "slime",
+            "offsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "animation": "cold-hit",
+            "textureFrame": 1
+          }
+        ]
+      },
+      {
+        "dash": 4,
+        "point": [
+          279,
+          432
+        ],
+        "at": [
+          279,
+          432
+        ],
+        "animation": "rukia-attacking2-right",
+        "shownFrame": "attacking2_right_1",
+        "frameInAnimation": true,
+        "facing": "right",
+        "directionShown": "right",
+        "target": {
+          "enemy": "slime",
+          "x": 327,
+          "y": 442
+        },
+        "distanceToTarget": 49,
+        "hits": [
+          "normal",
+          "cold"
+        ],
+        "ignoredHits": [],
+        "landedHits": [
+          "normal",
+          "cold"
+        ],
+        "damage": [
+          {
+            "type": "normal",
+            "ignored": false,
+            "dealt": 38.369165189465704,
+            "healthLost": 38.37,
+            "shieldBefore": 0,
+            "numbers": [
+              {
+                "text": "38",
+                "dx": 1,
+                "dy": -18
+              }
+            ]
+          },
+          {
+            "type": "cold",
+            "ignored": false,
+            "dealt": 4.545976327467799,
+            "healthLost": 4.55,
+            "shieldBefore": 0,
+            "numbers": [
+              {
+                "text": "5",
+                "dx": -1,
+                "dy": -18
+              }
+            ]
+          }
+        ],
+        "fx": [
+          {
+            "type": "normal",
+            "x": 327,
+            "y": 442,
+            "target": "slime",
+            "sameFrameAsImpact": true,
+            "created": false
+          },
+          {
+            "type": "cold",
+            "x": 327,
+            "y": 442,
+            "target": "slime",
+            "sameFrameAsImpact": true,
+            "created": true
+          }
+        ],
+        "fxAfterImpact": true,
+        "shown": [
+          {
+            "kind": "blood particles",
+            "target": "slime",
+            "particles": 6,
+            "maxEmissionOffsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "visibleParticles": 6
+          },
+          {
+            "kind": "ColdHit",
+            "target": "slime",
+            "offsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "animation": "cold-hit",
+            "textureFrame": 1
+          }
+        ]
+      },
+      {
+        "dash": 5,
+        "point": [
+          378,
+          462
+        ],
+        "at": [
+          378,
+          462
+        ],
+        "animation": "rukia-attacking2-right",
+        "shownFrame": "attacking2_right_2",
+        "frameInAnimation": true,
+        "facing": "right",
+        "directionShown": "right",
+        "target": {
+          "enemy": "slime",
+          "x": 309,
+          "y": 416
+        },
+        "distanceToTarget": 83,
+        "hits": [
+          "normal",
+          "cold"
+        ],
+        "ignoredHits": [],
+        "landedHits": [
+          "normal",
+          "cold"
+        ],
+        "damage": [
+          {
+            "type": "normal",
+            "ignored": false,
+            "dealt": 16.49448022443143,
+            "healthLost": 16.49,
+            "shieldBefore": 0,
+            "numbers": [
+              {
+                "text": "16",
+                "dx": 2,
+                "dy": -18
+              }
+            ]
+          },
+          {
+            "type": "cold",
+            "ignored": false,
+            "dealt": 5.744129308017589,
+            "healthLost": 5.74,
+            "shieldBefore": 0,
+            "numbers": [
+              {
+                "text": "6",
+                "dx": 0,
+                "dy": -18
+              }
+            ]
+          }
+        ],
+        "fx": [
+          {
+            "type": "normal",
+            "x": 309,
+            "y": 416,
+            "target": "slime",
+            "sameFrameAsImpact": true,
+            "created": false
+          },
+          {
+            "type": "cold",
+            "x": 309,
+            "y": 416,
+            "target": "slime",
+            "sameFrameAsImpact": true,
+            "created": true
+          }
+        ],
+        "fxAfterImpact": true,
+        "shown": [
+          {
+            "kind": "blood particles",
+            "target": "slime",
+            "particles": 6,
+            "maxEmissionOffsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "visibleParticles": 6
+          },
+          {
+            "kind": "ColdHit",
+            "target": "slime",
+            "offsetPx": 0,
+            "firstRenderAfterImpact": 1,
+            "animation": "cold-hit",
+            "textureFrame": 1
+          }
+        ]
+      },
+      {
+        "dash": 6,
+        "point": [
+          362,
+          397
+        ],
+        "at": [
+          362,
+          397
+        ],
+        "animation": "rukia-attacking2-right",
+        "shownFrame": "attacking2_right_2",
+        "frameInAnimation": true,
+        "facing": "right",
+        "directionShown": "right",
+        "target": null,
+        "distanceToTarget": null,
+        "hits": [],
+        "ignoredHits": [],
+        "landedHits": [],
+        "damage": [],
+        "fx": [],
+        "fxAfterImpact": true,
+        "shown": []
+      }
+    ],
+    "strayHits": 0,
+    "preventedDeaths": [],
+    "samples": 19,
+    "textures": [
+      "rukia"
+    ],
+    "sizes": [
+      "64x64"
+    ],
+    "origins": [
+      "0.5,0.75"
+    ],
+    "bodies": [
+      "0.00,0.00,64x64,64x64"
+    ],
+    "depthOnRow": 13,
+    "depthOnUpdateRow": 6,
+    "depthElsewhere": 0,
+    "depthElsewhereSamples": [],
+    "positions": 14,
+    "animationsBefore": 141,
+    "animationsAfter": 141,
+    "restBody": "0.00,0.00,64x64,64x64"
+  },
+  "portrait": {
+    "atlas": {
+      "src": "assets/portraits/rukia-rig.webp",
+      "width": 48
+    },
+    "legacy": {
+      "src": "assets/portraits/rukia.webp",
+      "width": 48
+    }
+  },
+  "reversal": {
+    "textures": {
+      "before": "667x311",
+      "legacy": "832x3456",
+      "back": "667x311"
+    },
+    "legacyChoice": {
+      "legacy": "[\"rukia\"]",
+      "back": null
+    },
+    "sameTeam": true,
+    "sameFloorGoldLives": [
+      1,
+      1,
+      10
+    ],
+    "sameBenchAndStore": true
+  }
+}

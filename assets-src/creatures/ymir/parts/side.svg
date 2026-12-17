@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Side view (facing left; mirrored for the right direction). L = near limb, R = far limb. Hunched giant: the head juts forward under the crown, the beard hangs over the chest, a crest of ice crystals rises from the back. -->
+  <g id="ym-s-foot">
+    <path d="M23.4 54.2 Q23.8 52.2 26.6 52 L32.2 52 L32.6 55.8 L23.2 55.8 Z" fill="url(#ym-limb)" />
+    <path d="M24.6 55.7 L24.8 54.6 M26.2 55.8 L26.3 54.5" stroke="#3e6694" stroke-width="0.45" />
+  </g>
+  <g id="ym-s-shin">
+    <path d="M26.4 48.4 Q29.6 47.6 32.8 48.4 L32.6 53 Q29.6 53.8 26.6 53 Z" fill="url(#ym-limb)" />
+  </g>
+  <g id="ym-s-thigh">
+    <path d="M26.6 43 L33.6 43 L33.2 50 Q30 51 26.8 50 Z" fill="url(#ym-limb)" />
+  </g>
+
+  <g id="s-foot-l"><use href="#ym-s-foot" /></g>
+  <g id="s-foot-r">
+    <path d="M28.4 54.2 Q28.8 52.2 31.6 52 L37.2 52 L37.6 55.8 L28.2 55.8 Z" fill="url(#ym-limb-far)" />
+  </g>
+  <g id="s-shin-l"><use href="#ym-s-shin" /></g>
+  <g id="s-shin-r">
+    <path d="M30.9 48.4 Q34.1 47.6 37.3 48.4 L37.1 53 Q34.1 53.8 31.1 53 Z" fill="url(#ym-limb-far)" />
+  </g>
+  <g id="s-thigh-l"><use href="#ym-s-thigh" /></g>
+  <g id="s-thigh-r">
+    <path d="M30.6 43 L37.6 43 L37.2 50 Q34 51 30.8 50 Z" fill="url(#ym-limb-far)" />
+  </g>
+
+  <g id="s-pelvis">
+    <path d="M24.8 41.6 L39.4 41.6 L40 47 L37.6 46.2 L35.4 48.4 L32.4 46.6 L29.4 48.6 L26.8 46.4 L24.2 47 Z" fill="url(#ym-fur)" />
+    <path d="M25 40 L39.2 40 L39.4 42.4 L24.8 42.4 Z" fill="#5b4031" />
+    <path d="M24.4 39.8 L26.6 39.8 L26.8 42.8 L25.2 43.6 L24 42.6 Z" fill="url(#ym-ice)" />
+  </g>
+
+  <g id="s-torso">
+    <path d="M25.6 28.6 Q32 23.6 39.6 26.8 Q43.4 30.6 42 36.6 L40 42 L25 42 Q22.2 37.4 22.8 32.6 Q23.4 29.8 25.6 28.6 Z" fill="url(#ym-skin)" />
+    <path d="M23.6 34.4 Q26.4 36.8 29.6 35" fill="none" stroke="#4f7fac" stroke-width="0.8" />
+    <path d="M24.8 38.6 Q27 39.6 29.4 38.8" fill="none" stroke="#6b9cc4" stroke-width="0.6" />
+    <path d="M36.6 31.4 L35.4 34 L37 35.8 L36 38.4" fill="none" stroke="#2f5482" stroke-width="0.55" />
+    <use href="#ym-crystal" transform="translate(37.6 28.6) rotate(38) scale(1 1)" />
+    <use href="#ym-crystal" transform="translate(40.2 31.8) rotate(62) scale(0.9 0.85)" />
+    <use href="#ym-crystal" transform="translate(41.2 35.8) rotate(80) scale(0.7 0.65)" />
+    <use href="#ym-crystal" transform="translate(33.8 27) rotate(14) scale(0.8 0.75)" />
+  </g>
+
+  <g id="s-upperarm-r">
+    <path d="M38.6 28.6 Q32.4 27 30.6 30.8 L30 36.6 Q31.2 40.4 34.8 40.2 L37.2 38.6 L38.8 33.6 Z" fill="url(#ym-limb-far)" />
+  </g>
+  <g id="s-forearm-r">
+    <path d="M31.2 38.2 L38.8 38.6 L38.4 45.8 L31 45.6 Z" fill="url(#ym-limb-far)" />
+    <path d="M30.9 41 L38.7 41.3 L38.6 44.5 L30.8 44.3 Z" fill="#5fb2e0" opacity="0.85" />
+  </g>
+  <g id="s-hand-r">
+    <path d="M30.4 44.6 Q35 43 39.6 44.6 L40 49 Q35.2 51.4 30.4 49.6 Z" fill="#3e6694" />
+  </g>
+
+  <g id="s-head">
+    <path d="M28.6 19.6 Q33.6 18.4 36.4 22 Q38.6 27 37.8 33.4 L35.6 31.8 L34.4 34.4 L32.4 32 L30.6 33 Z" fill="url(#ym-hair)" />
+    <path d="M33.4 22.6 L35.2 28.4 M35.4 23.4 L36.8 29.4" stroke="#a9c6da" stroke-width="0.5" stroke-linecap="round" />
+    <path d="M24.2 20.6 Q28.4 18.8 32 20.8 L32.6 27.4 Q29.8 30.2 25.6 29.4 L24.4 26.2 Z" fill="url(#ym-skin)" />
+    <path d="M23.2 21.8 Q27.4 20.4 31 22.2 L30.8 23.8 Q27.2 22.6 23.4 23.8 Z" fill="#2f5482" />
+    <path d="M24.2 23.8 L27.8 23.8 L27.4 25.2 L24.4 25.1 Z" fill="#7ff6ff" />
+    <path d="M24.9 23.9 L26.6 23.9" stroke="#ffffff" stroke-width="0.45" />
+    <path d="M24 24 L21.6 26.4 L24.2 27 Z" fill="#a8d4ea" />
+    <path d="M21.6 26.4 L24.2 27" stroke="#3e6694" stroke-width="0.45" />
+    <path d="M22.6 27.2 Q26.4 28.4 31.4 26.8 L31 31.6 Q29.4 36.4 26.4 39.6 L25.4 42 L24.6 39.4 L23.8 41 Q22.2 36.4 22.4 31 Z" fill="url(#ym-hair)" />
+    <path d="M23 27.6 Q25.6 28.4 28 27.6" fill="none" stroke="#ffffff" stroke-width="0.8" />
+    <path d="M24.4 31 L25 36.6 M26.8 31 L26.8 37" stroke="#a9c6da" stroke-width="0.5" />
+    <circle cx="24.8" cy="41.4" r="0.7" fill="url(#ym-ice)" />
+    <path d="M25 20.2 Q29.4 18.8 33.2 20.6 L33 21.8 Q29.2 20.4 25.2 21.6 Z" fill="url(#ym-ice)" />
+    <use href="#ym-crystal" transform="translate(29 19.6) rotate(-6) scale(0.85 0.8)" />
+    <use href="#ym-crystal" transform="translate(26.4 20.2) rotate(-22) scale(0.6 0.55)" />
+    <use href="#ym-crystal" transform="translate(31.6 19.8) rotate(14) scale(0.65 0.6)" />
+  </g>
+
+  <g id="s-upperarm-l">
+    <path d="M34.6 28.6 Q28.4 27 26.6 30.8 L26 36.6 Q27.2 40.4 30.8 40.2 L33.2 38.6 L34.8 33.6 Z" fill="url(#ym-limb)" />
+    <path d="M27 34.4 Q28.8 37 31.8 36" fill="none" stroke="#4f7fac" stroke-width="0.7" />
+  </g>
+  <g id="s-forearm-l">
+    <path d="M25.2 38.2 L32.8 38.6 L32.4 45.8 L25 45.6 Z" fill="url(#ym-limb)" />
+    <path d="M24.9 41 L32.7 41.3 L32.6 44.5 L24.8 44.3 Z" fill="url(#ym-ice)" opacity="0.92" />
+    <path d="M27 41.1 L27.3 44.3 M29.6 41.2 L29.7 44.4" stroke="#3f9fd6" stroke-width="0.5" />
+  </g>
+  <g id="s-hand-l">
+    <path d="M24.4 44.6 Q29 43 33.6 44.6 L34 49 Q29.2 51.4 24.4 49.6 Z" fill="url(#ym-limb-far)" />
+    <path d="M24.8 45.4 L24.9 48.8 M26.6 45 L26.7 49.2" stroke="#2f5482" stroke-width="0.45" />
+    <path d="M25 45.6 Q29 44.4 33.2 45.6" fill="none" stroke="#d4edf8" stroke-width="0.6" />
+  </g>
+</svg>
