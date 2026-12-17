@@ -125,7 +125,7 @@ Zombie, Armored Skeleton (LPC) and Slime (procedural), stepped with `Game.headle
 | Texture / initial frame | Robilton: his own key `robilton` on `idle_down_0`, page 1354x168 |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | 64x64 @0,0 when created and in every frame of the fight |
-| Depth | drawn at the depth of his grid row in 74/74 samples |
+| Depth | drawn at the depth of his grid row in 96/96 samples |
 | Repeated units | 1 texture and 20 animation definitions per migrated creature; adding Robilton, Iago, Dranho, Jacrost, Skeleton and Zombie adds nothing |
 | Errors | no missing-frame, texture or HTTP error |
 
@@ -152,20 +152,27 @@ Neutron Star (`battle.attacks.casts`, `releases`, `detonations`, `blackHoles`, `
 
 | Check | Result |
 | --- | --- |
-| Cast | in `fighting`, step 209, facing up |
+| Cast | in `fighting`, step 205, facing up |
 | Clip | `robilton-casting-up`, played by name, `repeat: -1` |
 | Channel clip | 7 frames at 142.86 ms per frame: one loop = 1,000 ms |
 | Channel tween | one counter tween of 1,000 ms (`calculateRobiltonCastDuration` at his attack speed: 1,000 ms) |
 | Frames seen while channeling | 1 → 7, then back to 1 on the step the star leaves: exactly one loop |
-| Release | in `fighting`, step 270, 1,017 ms after the cast (one 60 fps step after the tween) |
+| Release | in `fighting`, step 266, 1,017 ms after the cast (one 60 fps step after the tween) |
 | Star hitbox leaves from | 383, 512, with Robilton at 383, 536: 24 px above his feet, as with the legacy visual |
-| Channel FX (drawn) | the channel star drawn on 60 steps, from step 211 to step 270 (the release step), centered on Robilton 24 px above his feet in every draw (383, 512 with him at 383, 536), at full size (progress 1) on its last draw, never after the release; its Graphics active, visible, opaque, on the scene and above Robilton |
-| Star FX (drawn) | the flying star first drawn on step 271, the step after it leaves, at 385.2, 501.9, one step of flight from its start (383, 512); then drawn on its hitbox in each of its 16 draws until step 286, the step before it explodes; same Graphics checks |
-| Explosion and black hole | step 287, in `fighting`, the black hole at the explosion point (384, 307.2) |
+| Channel FX (drawn) | the channel star drawn on 60 steps, from step 207 to step 266 (the release step), centered on Robilton 24 px above his feet in every draw (383, 512 with him at 383, 536), at full size (progress 1) on its last draw, never after the release; its Graphics active, visible, opaque, on the scene and above Robilton |
+| Star FX (drawn) | the flying star first drawn on step 267, the step after it leaves, at 385.2, 501.9 in scene coordinates, one step of flight from its start (383, 512); then drawn on its hitbox in each of its 16 draws until step 282, the step before it explodes; same Graphics checks, its transform at the origin (0, 0, no rotation, scale 1) |
+| Explosion and black hole | step 283, in `fighting`, the black hole at the explosion point (384, 307.2) |
 
 The FX rows come from the draws themselves: the script wraps `drawChannelStar` and
 `drawNeutronProjectile` and records the circles each call puts on its Graphics, so a star drawn off its
 hitbox, missing, hidden or still drawn after the release fails the run, not only a misplaced hitbox.
+The centers are compared in scene coordinates (review round 2): each local point `fillCircle` receives
+goes through the Graphics' world transform (`getWorldTransformMatrix`, so position, rotation, scale and
+any parent container count), and the transform is recorded with each draw. Mutation check:
+`GF_MUTATE_FX=1` moves only the star's Graphics 32 px to the right (`setPosition(32, 0)`), leaving the
+`fillCircle` arguments unchanged; that run fails with "the flying star is first drawn at 417.2, 501.9,
+it left from 383, 512" and "flying star drawn off its hitbox in 16 draws"
+(`robilton-check-fx-mutation.json`), and the evidence run without it is green.
 
 The same loop length holds with the legacy SVG: its casting row also has seven frames, and the
 `RobiltonRigAtlas.test.ts` cases cast through the real ability path with the atlas, with the SVG and with

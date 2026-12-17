@@ -12,7 +12,7 @@
   "runs": {
     "preview": "2026-12-17T18:49:54.852Z",
     "load": "2026-12-17T19:02:40.985Z",
-    "battle": "2026-12-17T19:02:16.068Z"
+    "battle": "2026-12-17T19:14:48.257Z"
   },
   "preview": {
     "robilton": {
@@ -2531,7 +2531,7 @@
     "attacks": {
       "shots": [
         {
-          "step": 29,
+          "step": 25,
           "state": "fighting",
           "key": "robilton-attacking1-up",
           "action": "attacking1",
@@ -2550,7 +2550,7 @@
           ]
         },
         {
-          "step": 89,
+          "step": 85,
           "state": "fighting",
           "key": "robilton-attacking2-up",
           "action": "attacking2",
@@ -2569,7 +2569,7 @@
           ]
         },
         {
-          "step": 149,
+          "step": 145,
           "state": "fighting",
           "key": "robilton-attacking1-up",
           "action": "attacking1",
@@ -2588,7 +2588,7 @@
           ]
         },
         {
-          "step": 209,
+          "step": 205,
           "state": "fighting",
           "key": "robilton-attacking2-up",
           "action": "attacking2",
@@ -2609,72 +2609,72 @@
       ],
       "hits": [
         {
-          "step": 43,
+          "step": 39,
           "target": "zombie",
-          "damage": 20,
+          "damage": 17,
           "type": "normal",
           "healthBefore": 10000000,
-          "healthAfter": 9999980,
+          "healthAfter": 9999983,
           "shot": 1
         },
         {
-          "step": 98,
+          "step": 94,
           "target": "zombie",
           "damage": 16,
           "type": "normal",
-          "healthBefore": 9999962,
-          "healthAfter": 9999946,
+          "healthBefore": 9999964,
+          "healthAfter": 9999949,
           "shot": 2
         },
         {
-          "step": 154,
+          "step": 149,
           "target": "zombie",
-          "damage": 18,
+          "damage": 19,
           "type": "normal",
-          "healthBefore": 9999919,
-          "healthAfter": 9999901,
+          "healthBefore": 9999923,
+          "healthAfter": 9999904,
           "shot": 3
         },
         {
-          "step": 232,
+          "step": 227,
           "target": "zombie",
-          "damage": 21,
+          "damage": 17,
           "type": "normal",
-          "healthBefore": 9999880,
-          "healthAfter": 9999859,
+          "healthBefore": 9999774,
+          "healthAfter": 9999757,
           "shot": 4
         },
         {
-          "step": 287,
+          "step": 283,
           "target": "skeleton",
-          "damage": 114,
+          "damage": 107,
           "type": "dark",
           "healthBefore": 10000000,
-          "healthAfter": 9999886,
+          "healthAfter": 9999893,
           "shot": 4
         },
         {
-          "step": 287,
+          "step": 283,
           "target": "zombie",
-          "damage": 89,
+          "damage": 116,
           "type": "dark",
-          "healthBefore": 9999859,
-          "healthAfter": 9999770,
-          "shot": 4
-        },
-        {
-          "step": 287,
-          "target": "zombie",
-          "damage": 129,
-          "type": "dark",
-          "healthBefore": 9999770,
+          "healthBefore": 9999757,
           "healthAfter": 9999641,
+          "shot": 4
+        },
+        {
+          "step": 283,
+          "target": "zombie",
+          "damage": 122,
+          "type": "dark",
+          "healthBefore": 9999641,
+          "healthAfter": 9999519,
           "shot": 4
         }
       ],
       "casts": [
         {
-          "step": 209,
+          "step": 205,
           "state": "fighting",
           "facing": "up",
           "animation": "robilton-casting-up",
@@ -2690,7 +2690,7 @@
       ],
       "releases": [
         {
-          "step": 270,
+          "step": 266,
           "state": "fighting",
           "afterCastMs": 1017,
           "robiltonAt": {
@@ -2769,7 +2769,7 @@
       ],
       "detonations": [
         {
-          "step": 287,
+          "step": 283,
           "state": "fighting",
           "at": {
             "x": 384,
@@ -2779,7 +2779,7 @@
       ],
       "blackHoles": [
         {
-          "step": 287,
+          "step": 283,
           "state": "fighting",
           "at": {
             "x": 384,
@@ -2787,11 +2787,11 @@
           }
         }
       ],
-      "steps": 287,
+      "steps": 283,
       "channelDraws": {
         "count": 60,
         "first": {
-          "step": 211,
+          "step": 207,
           "progress": 0.001,
           "center": {
             "x": 383,
@@ -2807,11 +2807,19 @@
             "visible": true,
             "alpha": 1,
             "onScene": true,
-            "depthOverRobilton": true
+            "depthOverRobilton": true,
+            "transform": {
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1,
+              "scrollFactor": "1,1"
+            }
           }
         },
         "last": {
-          "step": 270,
+          "step": 266,
           "progress": 1,
           "center": {
             "x": 383,
@@ -2827,12 +2835,20 @@
             "visible": true,
             "alpha": 1,
             "onScene": true,
-            "depthOverRobilton": true
+            "depthOverRobilton": true,
+            "transform": {
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1,
+              "scrollFactor": "1,1"
+            }
           }
         },
         "all": [
           {
-            "step": 211,
+            "step": 207,
             "progress": 0.001,
             "center": {
               "x": 383,
@@ -2848,11 +2864,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 212,
+            "step": 208,
             "progress": 0.003,
             "center": {
               "x": 383,
@@ -2868,11 +2892,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 213,
+            "step": 209,
             "progress": 0.006,
             "center": {
               "x": 383,
@@ -2888,11 +2920,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 214,
+            "step": 210,
             "progress": 0.011,
             "center": {
               "x": 383,
@@ -2908,11 +2948,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 215,
+            "step": 211,
             "progress": 0.017,
             "center": {
               "x": 383,
@@ -2928,11 +2976,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 216,
+            "step": 212,
             "progress": 0.024,
             "center": {
               "x": 383,
@@ -2948,11 +3004,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 217,
+            "step": 213,
             "progress": 0.033,
             "center": {
               "x": 383,
@@ -2968,11 +3032,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 218,
+            "step": 214,
             "progress": 0.043,
             "center": {
               "x": 383,
@@ -2988,11 +3060,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 219,
+            "step": 215,
             "progress": 0.054,
             "center": {
               "x": 383,
@@ -3008,11 +3088,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 220,
+            "step": 216,
             "progress": 0.067,
             "center": {
               "x": 383,
@@ -3028,11 +3116,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 221,
+            "step": 217,
             "progress": 0.081,
             "center": {
               "x": 383,
@@ -3048,11 +3144,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 222,
+            "step": 218,
             "progress": 0.095,
             "center": {
               "x": 383,
@@ -3068,11 +3172,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 223,
+            "step": 219,
             "progress": 0.111,
             "center": {
               "x": 383,
@@ -3088,11 +3200,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 224,
+            "step": 220,
             "progress": 0.128,
             "center": {
               "x": 383,
@@ -3108,11 +3228,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 225,
+            "step": 221,
             "progress": 0.146,
             "center": {
               "x": 383,
@@ -3128,11 +3256,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 226,
+            "step": 222,
             "progress": 0.165,
             "center": {
               "x": 383,
@@ -3148,11 +3284,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 227,
+            "step": 223,
             "progress": 0.185,
             "center": {
               "x": 383,
@@ -3168,11 +3312,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 228,
+            "step": 224,
             "progress": 0.206,
             "center": {
               "x": 383,
@@ -3188,11 +3340,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 229,
+            "step": 225,
             "progress": 0.228,
             "center": {
               "x": 383,
@@ -3208,11 +3368,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 230,
+            "step": 226,
             "progress": 0.25,
             "center": {
               "x": 383,
@@ -3228,11 +3396,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 231,
+            "step": 227,
             "progress": 0.273,
             "center": {
               "x": 383,
@@ -3248,11 +3424,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 232,
+            "step": 228,
             "progress": 0.297,
             "center": {
               "x": 383,
@@ -3268,11 +3452,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 233,
+            "step": 229,
             "progress": 0.321,
             "center": {
               "x": 383,
@@ -3288,11 +3480,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 234,
+            "step": 230,
             "progress": 0.345,
             "center": {
               "x": 383,
@@ -3308,11 +3508,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 235,
+            "step": 231,
             "progress": 0.371,
             "center": {
               "x": 383,
@@ -3328,11 +3536,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 236,
+            "step": 232,
             "progress": 0.396,
             "center": {
               "x": 383,
@@ -3348,11 +3564,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 237,
+            "step": 233,
             "progress": 0.422,
             "center": {
               "x": 383,
@@ -3368,11 +3592,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 238,
+            "step": 234,
             "progress": 0.448,
             "center": {
               "x": 383,
@@ -3388,11 +3620,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 239,
+            "step": 235,
             "progress": 0.474,
             "center": {
               "x": 383,
@@ -3408,11 +3648,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 240,
+            "step": 236,
             "progress": 0.5,
             "center": {
               "x": 383,
@@ -3428,11 +3676,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 241,
+            "step": 237,
             "progress": 0.526,
             "center": {
               "x": 383,
@@ -3448,11 +3704,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 242,
+            "step": 238,
             "progress": 0.552,
             "center": {
               "x": 383,
@@ -3468,11 +3732,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 243,
+            "step": 239,
             "progress": 0.578,
             "center": {
               "x": 383,
@@ -3488,11 +3760,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 244,
+            "step": 240,
             "progress": 0.604,
             "center": {
               "x": 383,
@@ -3508,11 +3788,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 245,
+            "step": 241,
             "progress": 0.629,
             "center": {
               "x": 383,
@@ -3528,11 +3816,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 246,
+            "step": 242,
             "progress": 0.655,
             "center": {
               "x": 383,
@@ -3548,11 +3844,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 247,
+            "step": 243,
             "progress": 0.679,
             "center": {
               "x": 383,
@@ -3568,11 +3872,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 248,
+            "step": 244,
             "progress": 0.703,
             "center": {
               "x": 383,
@@ -3588,11 +3900,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 249,
+            "step": 245,
             "progress": 0.727,
             "center": {
               "x": 383,
@@ -3608,11 +3928,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 250,
+            "step": 246,
             "progress": 0.75,
             "center": {
               "x": 383,
@@ -3628,11 +3956,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 251,
+            "step": 247,
             "progress": 0.772,
             "center": {
               "x": 383,
@@ -3648,11 +3984,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 252,
+            "step": 248,
             "progress": 0.794,
             "center": {
               "x": 383,
@@ -3668,11 +4012,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 253,
+            "step": 249,
             "progress": 0.815,
             "center": {
               "x": 383,
@@ -3688,11 +4040,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 254,
+            "step": 250,
             "progress": 0.835,
             "center": {
               "x": 383,
@@ -3708,11 +4068,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 255,
+            "step": 251,
             "progress": 0.854,
             "center": {
               "x": 383,
@@ -3728,11 +4096,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 256,
+            "step": 252,
             "progress": 0.872,
             "center": {
               "x": 383,
@@ -3748,11 +4124,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 257,
+            "step": 253,
             "progress": 0.889,
             "center": {
               "x": 383,
@@ -3768,11 +4152,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 258,
+            "step": 254,
             "progress": 0.905,
             "center": {
               "x": 383,
@@ -3788,11 +4180,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 259,
+            "step": 255,
             "progress": 0.919,
             "center": {
               "x": 383,
@@ -3808,11 +4208,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 260,
+            "step": 256,
             "progress": 0.933,
             "center": {
               "x": 383,
@@ -3828,11 +4236,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 261,
+            "step": 257,
             "progress": 0.946,
             "center": {
               "x": 383,
@@ -3848,11 +4264,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 262,
+            "step": 258,
             "progress": 0.957,
             "center": {
               "x": 383,
@@ -3868,11 +4292,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 263,
+            "step": 259,
             "progress": 0.967,
             "center": {
               "x": 383,
@@ -3888,11 +4320,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 264,
+            "step": 260,
             "progress": 0.976,
             "center": {
               "x": 383,
@@ -3908,11 +4348,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 265,
+            "step": 261,
             "progress": 0.983,
             "center": {
               "x": 383,
@@ -3928,11 +4376,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 266,
+            "step": 262,
             "progress": 0.989,
             "center": {
               "x": 383,
@@ -3948,11 +4404,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 267,
+            "step": 263,
             "progress": 0.994,
             "center": {
               "x": 383,
@@ -3968,11 +4432,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 268,
+            "step": 264,
             "progress": 0.997,
             "center": {
               "x": 383,
@@ -3988,11 +4460,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 269,
+            "step": 265,
             "progress": 0.999,
             "center": {
               "x": 383,
@@ -4008,11 +4488,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 270,
+            "step": 266,
             "progress": 1,
             "center": {
               "x": 383,
@@ -4028,7 +4516,15 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           }
         ]
@@ -4036,7 +4532,7 @@
       "starDraws": {
         "count": 16,
         "first": {
-          "step": 271,
+          "step": 267,
           "hitboxAt": {
             "x": 385.2,
             "y": 501.9
@@ -4052,11 +4548,19 @@
             "visible": true,
             "alpha": 1,
             "onScene": true,
-            "depthOverRobilton": true
+            "depthOverRobilton": true,
+            "transform": {
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1,
+              "scrollFactor": "1,1"
+            }
           }
         },
         "last": {
-          "step": 286,
+          "step": 282,
           "hitboxAt": {
             "x": 418.1,
             "y": 350.4
@@ -4072,12 +4576,20 @@
             "visible": true,
             "alpha": 1,
             "onScene": true,
-            "depthOverRobilton": true
+            "depthOverRobilton": true,
+            "transform": {
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1,
+              "scrollFactor": "1,1"
+            }
           }
         },
         "all": [
           {
-            "step": 271,
+            "step": 267,
             "hitboxAt": {
               "x": 385.2,
               "y": 501.9
@@ -4093,11 +4605,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 272,
+            "step": 268,
             "hitboxAt": {
               "x": 387.4,
               "y": 491.8
@@ -4113,11 +4633,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 273,
+            "step": 269,
             "hitboxAt": {
               "x": 389.6,
               "y": 481.7
@@ -4133,11 +4661,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 274,
+            "step": 270,
             "hitboxAt": {
               "x": 391.8,
               "y": 471.6
@@ -4153,11 +4689,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 275,
+            "step": 271,
             "hitboxAt": {
               "x": 394,
               "y": 461.5
@@ -4173,11 +4717,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 276,
+            "step": 272,
             "hitboxAt": {
               "x": 396.2,
               "y": 451.4
@@ -4193,11 +4745,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 277,
+            "step": 273,
             "hitboxAt": {
               "x": 398.4,
               "y": 441.3
@@ -4213,11 +4773,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 278,
+            "step": 274,
             "hitboxAt": {
               "x": 400.5,
               "y": 431.2
@@ -4233,11 +4801,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 279,
+            "step": 275,
             "hitboxAt": {
               "x": 402.7,
               "y": 421.1
@@ -4253,11 +4829,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 280,
+            "step": 276,
             "hitboxAt": {
               "x": 404.9,
               "y": 411
@@ -4273,11 +4857,19 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
-            "step": 281,
+            "step": 277,
             "hitboxAt": {
               "x": 407.1,
               "y": 400.9
@@ -4293,92 +4885,132 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 278,
+            "hitboxAt": {
+              "x": 409.3,
+              "y": 390.8
+            },
+            "center": {
+              "x": 409.3,
+              "y": 390.8
+            },
+            "sameCenter": true,
+            "circles": 28,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 279,
+            "hitboxAt": {
+              "x": 411.5,
+              "y": 380.7
+            },
+            "center": {
+              "x": 411.5,
+              "y": 380.7
+            },
+            "sameCenter": true,
+            "circles": 28,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 280,
+            "hitboxAt": {
+              "x": 413.7,
+              "y": 370.6
+            },
+            "center": {
+              "x": 413.7,
+              "y": 370.6
+            },
+            "sameCenter": true,
+            "circles": 28,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 281,
+            "hitboxAt": {
+              "x": 415.9,
+              "y": 360.5
+            },
+            "center": {
+              "x": 415.9,
+              "y": 360.5
+            },
+            "sameCenter": true,
+            "circles": 28,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           },
           {
             "step": 282,
             "hitboxAt": {
-              "x": 409.3,
-              "y": 390.8
-            },
-            "center": {
-              "x": 409.3,
-              "y": 390.8
-            },
-            "sameCenter": true,
-            "circles": 28,
-            "graphic": {
-              "active": true,
-              "visible": true,
-              "alpha": 1,
-              "onScene": true,
-              "depthOverRobilton": true
-            }
-          },
-          {
-            "step": 283,
-            "hitboxAt": {
-              "x": 411.5,
-              "y": 380.7
-            },
-            "center": {
-              "x": 411.5,
-              "y": 380.7
-            },
-            "sameCenter": true,
-            "circles": 28,
-            "graphic": {
-              "active": true,
-              "visible": true,
-              "alpha": 1,
-              "onScene": true,
-              "depthOverRobilton": true
-            }
-          },
-          {
-            "step": 284,
-            "hitboxAt": {
-              "x": 413.7,
-              "y": 370.6
-            },
-            "center": {
-              "x": 413.7,
-              "y": 370.6
-            },
-            "sameCenter": true,
-            "circles": 28,
-            "graphic": {
-              "active": true,
-              "visible": true,
-              "alpha": 1,
-              "onScene": true,
-              "depthOverRobilton": true
-            }
-          },
-          {
-            "step": 285,
-            "hitboxAt": {
-              "x": 415.9,
-              "y": 360.5
-            },
-            "center": {
-              "x": 415.9,
-              "y": 360.5
-            },
-            "sameCenter": true,
-            "circles": 28,
-            "graphic": {
-              "active": true,
-              "visible": true,
-              "alpha": 1,
-              "onScene": true,
-              "depthOverRobilton": true
-            }
-          },
-          {
-            "step": 286,
-            "hitboxAt": {
               "x": 418.1,
               "y": 350.4
             },
@@ -4393,7 +5025,15 @@
               "visible": true,
               "alpha": 1,
               "onScene": true,
-              "depthOverRobilton": true
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
             }
           }
         ]
@@ -4411,63 +5051,67 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 1116,
-      "gameSeconds": 18.6,
+      "steps": 1469,
+      "gameSeconds": 24.5,
       "state": "idle",
       "played": {
-        "robilton-attacking2-up": 140,
-        "dranho-casting-up": 1036,
-        "iago-attacking2-up": 18,
-        "jacrost-attacking2-right": 685,
-        "arthas-attacking2-up": 372,
-        "fandral-attacking1-up": 420,
-        "skeleton-walking-right": 82,
-        "zombie-attacking2-down": 88,
-        "armored_skeleton-attacking2-down": 715,
-        "slime-attacking1-left": 585,
-        "arthas-attacking1-up": 417,
-        "iago-attacking1-up": 25,
-        "slime-idle-down": 372,
+        "robilton-attacking1-up": 300,
+        "dranho-casting-up": 1119,
+        "iago-walking-up": 32,
+        "jacrost-attacking1-up": 251,
+        "arthas-walking-up": 2,
+        "fandral-attacking1-up": 100,
+        "skeleton-walking-right": 166,
+        "skeleton-walking-down": 9,
+        "zombie-walking-down": 2,
+        "armored_skeleton-attacking2-down": 155,
+        "slime-walking-left": 557,
+        "arthas-attacking1-up": 320,
+        "zombie-attacking1-down": 247,
+        "iago-attacking1-up": 125,
+        "robilton-attacking2-up": 294,
+        "skeleton-attacking2-right": 85,
+        "slime-attacking2-left": 551,
+        "armored_skeleton-attacking1-down": 300,
+        "arthas-attacking2-up": 288,
+        "fandral-attacking2-up": 354,
+        "slime-attacking1-left": 778,
+        "zombie-attacking2-down": 360,
+        "dranho-idle-up": 3,
+        "iago-attacking2-up": 51,
+        "skeleton-attacking1-right": 114,
+        "slime-idle-down": 373,
         "iago-idle-up": 1,
-        "iago-walking-up": 7,
-        "iago-walking-left": 41,
-        "robilton-attacking1-up": 120,
-        "dranho-idle-up": 2,
-        "jacrost-idle-right": 3,
-        "jacrost-walking-up": 13,
-        "zombie-attacking1-down": 363,
-        "armored_skeleton-attacking1-down": 120,
-        "iago-attacking2-left": 275,
-        "jacrost-attacking1-up": 235,
-        "slime-idle-left": 9,
-        "slime-walking-left": 183,
-        "robilton-casting-up": 1308,
-        "iago-attacking1-left": 300,
-        "slime-attacking2-left": 229,
-        "jacrost-attacking2-up": 120,
-        "slime-attacking2-up": 594,
-        "slime-idle-up": 6,
-        "slime-attacking1-up": 488,
+        "iago-walking-left": 59,
+        "jacrost-idle-up": 944,
+        "slime-idle-left": 10,
+        "iago-attacking1-left": 350,
+        "robilton-casting-up": 1212,
         "armored_skeleton-idle-down": 1,
-        "armored_skeleton-attacking2-right": 120,
-        "slime-walking-up": 76,
-        "slime-walking-down": 12,
-        "slime-attacking1-down": 57,
-        "robilton-idle-up": 196,
-        "jacrost-idle-up": 1,
+        "armored_skeleton-attacking1-right": 201,
+        "slime-attacking2-up": 497,
+        "slime-walking-up": 359,
+        "slime-idle-up": 6,
+        "slime-attacking1-up": 216,
+        "slime-attacking1-down": 350,
+        "armored_skeleton-attacking2-right": 60,
+        "slime-attacking2-down": 302,
+        "robilton-idle-up": 731,
         "arthas-idle-up": 1,
-        "dranho-casting-right": 76,
-        "jacrost-walking-right": 41,
-        "arthas-walking-right": 48,
-        "arthas-attacking1-right": 148,
-        "armored_skeleton-attacking1-right": 126,
-        "dranho-idle-right": 2,
-        "arthas-idle-right": 5,
-        "robilton-idle-right": 468,
-        "arthas-attacking2-right": 125,
-        "jacrost-attacking1-right": 18,
+        "dranho-casting-right": 342,
+        "arthas-walking-right": 30,
+        "iago-attacking2-left": 98,
+        "arthas-attacking1-right": 240,
+        "dranho-idle-right": 5,
+        "robilton-idle-right": 401,
         "armored_skeleton-idle-right": 1,
-        "armored_skeleton-walking-down": 32
+        "armored_skeleton-attacking2-left": 220,
+        "arthas-attacking2-right": 236,
+        "armored_skeleton-attacking1-left": 180,
+        "armored_skeleton-idle-left": 1,
+        "armored_skeleton-walking-down": 76,
+        "slime-walking-down": 277,
+        "jacrost-idle-right": 274
       },
       "bodies": {
         "robilton": [
@@ -4502,31 +5146,32 @@
           "32x32@0,0",
           "24x24@0,0",
           "12x12@0,0",
-          "16x16@0,0"
+          "16x16@0,0",
+          "20x20@0,0"
         ]
       },
       "depthChecks": {
         "robilton": {
-          "samples": 74,
-          "gridRow": 74,
+          "samples": 96,
+          "gridRow": 96,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "dranho": {
-          "samples": 37,
-          "gridRow": 37,
+          "samples": 48,
+          "gridRow": 48,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "iago": {
-          "samples": 22,
-          "gridRow": 22,
+          "samples": 23,
+          "gridRow": 23,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "jacrost": {
-          "samples": 37,
-          "gridRow": 37,
+          "samples": 48,
+          "gridRow": 48,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
@@ -4537,33 +5182,33 @@
           "mismatches": []
         },
         "fandral": {
-          "samples": 14,
-          "gridRow": 14,
-          "notUpdatedByGame": 0,
-          "mismatches": []
-        },
-        "skeleton": {
-          "samples": 2,
-          "gridRow": 2,
-          "notUpdatedByGame": 0,
-          "mismatches": []
-        },
-        "zombie": {
           "samples": 15,
           "gridRow": 15,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
+        "skeleton": {
+          "samples": 12,
+          "gridRow": 12,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "zombie": {
+          "samples": 20,
+          "gridRow": 20,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
         "armored_skeleton": {
-          "samples": 37,
-          "gridRow": 37,
+          "samples": 39,
+          "gridRow": 39,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "slime": {
-          "samples": 85,
-          "gridRow": 85,
-          "notUpdatedByGame": 2,
+          "samples": 139,
+          "gridRow": 139,
+          "notUpdatedByGame": 4,
           "mismatches": []
         }
       }

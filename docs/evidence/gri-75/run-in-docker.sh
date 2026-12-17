@@ -13,7 +13,7 @@ for i in $(seq 1 90); do node -e "fetch('http://127.0.0.1:7156/').then(()=>proce
 cp /work/docs/evidence/gri-75/robilton-check.mjs /pw/gri75-robilton-check.mjs
 cd /pw
 set +e
-GF_URL=http://127.0.0.1:7156/ GF_OUT=/out GF_ONLY=$GF_ONLY GF_STACK=$GF_STACK GF_COST_SECONDS=${GF_COST_SECONDS:-20} node gri75-robilton-check.mjs
+GF_URL=http://127.0.0.1:7156/ GF_OUT=/out GF_ONLY=$GF_ONLY GF_STACK=$GF_STACK GF_MUTATE_FX=$GF_MUTATE_FX GF_COST_SECONDS=${GF_COST_SECONDS:-20} node gri75-robilton-check.mjs
 STATUS=$?
 kill $VITE || true
 exit $STATUS

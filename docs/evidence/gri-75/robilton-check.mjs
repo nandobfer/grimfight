@@ -623,6 +623,7 @@ async function battleChecks() {
         other.body.reset(scene.scale.width * 0.56, scene.scale.height * 0.4)
     })
     await startFight(page)
+    if (process.env.GF_MUTATE_FX === "1") await page.evaluate(() => (window.__gri75MutateFx = true))
     const attacks = await page.evaluate(async () => {
         const { calculateRobiltonCastDuration } = await import("/src/game/creature/classes/RobiltonNeutronStar.ts")
         const game = window.__gri75Game
@@ -655,11 +656,16 @@ async function battleChecks() {
         }
         // What the Neutron Star FX actually draws: the circles each draw call puts on its Graphics (their
         // centers and the largest radius), and the state of that Graphics (visible, alpha, on the scene).
+        // Circle centers are taken in scene coordinates: the Graphics' own transform (position, rotation,
+        // scale, and any parent container) is applied to the local point fillCircle receives, so a
+        // Graphics moved away from the star shows up as a star drawn off its hitbox.
         const drawnCircles = (graphic, draw) => {
             const circles = []
             const fillCircle = graphic.fillCircle
+            const matrix = graphic.getWorldTransformMatrix()
             graphic.fillCircle = function (x, y, radius) {
-                circles.push({ x, y, radius })
+                const world = matrix.transformPoint(x, y, { x: 0, y: 0 })
+                circles.push({ x: world.x, y: world.y, localX: x, localY: y, radius })
                 return fillCircle.call(this, x, y, radius)
             }
             try {
@@ -669,7 +675,17 @@ async function battleChecks() {
             }
             return circles
         }
-        const graphicState = (graphic) => ({ active: graphic.active, visible: graphic.visible, alpha: graphic.alpha, onScene: scene.children.exists(graphic), depthOverRobilton: graphic.depth > robilton.depth })
+        const graphicState = (graphic) => ({
+            active: graphic.active,
+            visible: graphic.visible,
+            alpha: graphic.alpha,
+            onScene: scene.children.exists(graphic),
+            depthOverRobilton: graphic.depth > robilton.depth,
+            transform: { x: graphic.x, y: graphic.y, rotation: graphic.rotation, scaleX: graphic.scaleX, scaleY: graphic.scaleY, scrollFactor: `${graphic.scrollFactorX},${graphic.scrollFactorY}` },
+        })
+        // GF_MUTATE_FX=1 (mutation check only, never in the evidence run): the star's Graphics is moved
+        // 32 px to the right, so its drawing leaves the hitbox while the fillCircle arguments stay the same.
+        const mutateFx = window.__gri75MutateFx === true
         const channelDraws = []
         const starDraws = []
         robilton.drawChannelStar = function (graphic, progress, ...rest) {
@@ -678,6 +694,7 @@ async function battleChecks() {
             channelDraws.push({ step, progress: Math.round(progress * 1000) / 1000, center: circles[0] ? point(circles[0]) : null, robiltonAt: point(this), circles: circles.length, graphic: graphicState(graphic) })
         }
         robilton.drawNeutronProjectile = function (graphic, x, y, ...rest) {
+            if (mutateFx && graphic.x !== 32) graphic.setPosition(32, 0)
             const circles = drawnCircles(graphic, () => real.drawStar.call(this, graphic, x, y, ...rest))
             // The star's body is drawn last: three circles around its center, then a highlight off it (the
             // trail comes before them).
