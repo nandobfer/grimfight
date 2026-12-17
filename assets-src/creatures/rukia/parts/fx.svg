@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and Rukia's effects. Slash and thrust art sits on the fxHand joint of each view; the frost on fxAura (32, 32); the chill on the blade hand. -->
+  <g id="ru-shadow"><ellipse cx="32" cy="56" rx="12" ry="3.4" fill="#000000" opacity="0.32" /></g>
+
+  <!-- The pale crescent the blade leaves on the slash row of rukia.png. -->
+  <g id="ru-slash-arc">
+    <path d="M-13 -4 Q0 9 13 -4 Q0 3.4 -13 -4 Z" fill="url(#ru-slash)" opacity="0.95" />
+    <path d="M-10.4 -1.6 Q0 6.2 10.4 -1.6" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.9" />
+  </g>
+  <g id="ru-thrust-streak">
+    <path d="M-12 -0.7 L6 -1.4 L6 1.4 L-12 0.7 Z" fill="url(#ru-slash)" opacity="0.85" />
+    <use href="#ru-flake" transform="translate(6 0) scale(1.1)" />
+    <path d="M-8 -3 L1 -2.8 M-9 2.8 L0 3" stroke="#e5e6c7" stroke-width="0.6" opacity="0.8" />
+  </g>
+  <!-- Frost turning around her while she gathers the cold (casting loop). -->
+  <g id="ru-frost-ring">
+    <circle cx="32" cy="32" r="15" fill="none" stroke="#9eeaf5" stroke-width="0.6" opacity="0.4" />
+    <use href="#ru-flake" transform="translate(32 17) scale(0.6)" />
+    <use href="#ru-flake" transform="translate(46.3 27.4) scale(0.5)" />
+    <use href="#ru-flake" transform="translate(40.8 44.1) scale(0.6)" />
+    <use href="#ru-flake" transform="translate(23.2 44.1) scale(0.5)" />
+    <use href="#ru-flake" transform="translate(17.7 27.4) scale(0.6)" />
+  </g>
+  <!-- Cold glow along the blade, from the grip (origin) to the point. -->
+  <g id="ru-chill">
+    <ellipse cx="0" cy="7" rx="2.8" ry="6.8" fill="url(#ru-chill-glow)" />
+    <use href="#ru-flake" transform="translate(0.4 11.6) scale(0.45)" />
+    <use href="#ru-flake" transform="translate(-0.6 5) scale(0.3)" />
+  </g>
+
+  <g id="f-shadow"><use href="#ru-shadow" /></g>
+  <g id="b-shadow"><use href="#ru-shadow" /></g>
+  <g id="s-shadow"><use href="#ru-shadow" /></g>
+
+  <g id="f-slash"><use href="#ru-slash-arc" transform="translate(32 45)" /></g>
+  <g id="b-slash"><use href="#ru-slash-arc" transform="translate(32 17) scale(1 -1)" /></g>
+  <g id="s-slash"><use href="#ru-slash-arc" transform="translate(20 35) rotate(90) scale(0.9)" /></g>
+
+  <g id="f-thrust"><use href="#ru-thrust-streak" transform="translate(31 47) rotate(120) scale(0.8)" /></g>
+  <g id="b-thrust"><use href="#ru-thrust-streak" transform="translate(19 13) rotate(-104) scale(0.8)" /></g>
+  <g id="s-thrust"><use href="#ru-thrust-streak" transform="translate(18 34) rotate(180)" /></g>
+
+  <g id="f-frost"><use href="#ru-frost-ring" /></g>
+  <g id="b-frost"><use href="#ru-frost-ring" /></g>
+  <g id="s-frost"><use href="#ru-frost-ring" /></g>
+
+  <g id="f-chill"><use href="#ru-chill" transform="translate(43.5 41.8)" /></g>
+  <g id="b-chill"><use href="#ru-chill" transform="translate(20.5 41.8)" /></g>
+  <g id="s-chill"><use href="#ru-chill" transform="translate(29 41.8)" /></g>
+</svg>

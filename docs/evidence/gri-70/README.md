@@ -17,7 +17,7 @@ Os dados brutos vêm de duas fontes:
 - **Cajado na mão `R` (decisão D1):** fica do lado direito da tela na frente e nas costas, como no SVG. No perfil, essa é a mão de trás, então o braço do cajado é desenhado por cima do corpo (o perfil do SVG também desenha os dois braços por cima do tronco), e em repouso o cajado fica inclinado para trás, sobre o ombro, sem cobrir o rosto.
 - **Kit completo (memória do projeto):** cajado, barba e calça aparecem em todos os clipes. No SVG, todos os clipes já tinham o cajado, então nenhuma parte precisou ser completada de outro clipe.
 - **Efeitos de pose:** o anel violeta de estrelas da conjuração (`fxAura`), o brilho do cristal (no cajado), a poeira do golpe (no chão, onde a cabeça do cajado bate em cada vista) e o lampejo da estocada (na cabeça do cajado). Os FX de jogo (constelações, estrelas do Arqueiro, aura da Taça) continuam na classe, sem mudança.
-- **Escolha do ataque sem o gerador de jogo:** `Character.getAttackingAnimation` agora alterna `attacking1`/`attacking2` por unidade, com qualquer visual (SVG, LPC ou atlas), em vez de sortear com `Phaser.Math.RND`. A escolha é só visual, então trocar o visual nunca desloca loot nem outro sorteio da run. Monstros e classes com escolha própria (Mage, Vania, Reno, Dracula etc.) seguem como estavam.
+- **Escolha do ataque:** Rokmora mantém a escolha padrão do jogo entre `attacking1` e `attacking2`. O SVG e o atlas têm as mesmas duas variantes, então a escolha consome os mesmos sorteios com qualquer visual: trocar o visual nunca desloca loot nem outro sorteio da run. O resto do elenco não muda.
 - **Reversão de vez (decisão D2):** Rokmora é registrado com `rigAtlasVisualOrSvg("rokmora")`. Sem a entrada em `RIG_ATLAS_MIGRATIONS`, o helper registra o SVG de novo, sem lançar erro e sem quebrar o `CharacterRegistry`.
 
 ### Tempo (clipe a clipe)
@@ -30,7 +30,7 @@ Os dados brutos vêm de duas fontes:
 | `attacking2` | 6 | 4 | 6 | 4 |
 | `casting` | 7 | — | 7 | — |
 
-- `attacking1` (golpe de cima para baixo): pronto (1), cajado puxado para trás e para cima com o peso atrás (2), cajado no alto com o cristal aceso (1), **batida** (2, poeira no chão), acompanhamento (1), recuperação (1). São 4 ticks de antecipação.
+- `attacking1` (golpe de cima para baixo): pronto (1), cajado puxado para trás e para cima com o peso atrás (2), cajado no alto com o cristal aceso (1), **batida** (2, poeira no chão), acompanhamento (1), recuperação (1). São 4 ticks de antecipação. De costas, o golpe vai para longe da câmera: o cajado desce do alto até bater no chão logo à frente, ao lado do quadril, onde fica a poeira.
 - `attacking2` (estocada): pronto (1), recolhe o cajado (1), arma o golpe (1), **estocada** (2, lampejo na cabeça do cajado), recuperação (1). São 3 ticks de antecipação.
 
 **Diferença esperada (D3):** no SVG, o cajado erguido na conjuração passa da borda de cima do quadro e é cortado. No atlas, ele cabe inteiro (o exportador recusa pixels na borda).
@@ -111,23 +111,23 @@ Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS (`bat
 - `pnpm atlas:creatures --check`: todos os atlas e portraits conferem com o gerador.
 - `pnpm test`: veja o resumo da entrega.
 - Testes novos:
-  - `RokmoraRigAtlas.test.ts`:
+  - `RokmoraRigAtlas.test.ts`, sempre com as regras reais de migração e de portrait (sem cópias no teste; só a escolha salva varia):
     - registro no atlas ao lado do SVG e volta ao SVG com a escolha do legado;
-    - portrait que segue a escolha;
+    - portrait que segue a escolha (`characterPortraitPath` real);
     - número de quadros e impacto iguais aos de `SvgSpritesheetLayout`;
     - kit (cajado, barba e calça) em todo quadro e vista, pelas partes que o exportador desenha (`visibleParts`);
     - unidades repetidas sem textura nem animação nova;
-    - escolha do ataque alternada sem usar o `Phaser.Math.RND`;
-    - estrela do Arqueiro no quadro de impacto, saindo da posição de Rokmora.
-  - `RokmoraRigAtlasReverted.test.ts`: sem a entrada, o registro carrega, Rokmora volta ao SVG e ao portrait antigo, e os demais migrados seguem no atlas.
+    - escolha do ataque: com o atlas e com o SVG, a mesma sequência de sorteios do gerador de jogo e as mesmas variantes;
+    - estrela do Arqueiro: entra na constelação no quadro de impacto, sai do ponto dela em volta de Rokmora depois do atraso, e o acerto tira vida do alvo com dano radiante da habilidade (com o aviso de dano), uma vez só.
+  - `RokmoraRigAtlasReverted.test.ts`: só a entrada de Rokmora sai do catálogo real; o registro carrega, Rokmora volta ao SVG e ao portrait antigo, e os demais migrados seguem no atlas.
 - `PilotAtlases.test.ts` e `PilotsCombatFlow.test.ts` passam a cobrir Rokmora pela nova entrada.
-- `SorcererRigAtlas.test.ts` escolhia a variante do ataque simulando o `Phaser.Math.RND`. Agora escolhe pela própria função de escolha do ataque.
 - **Mutação:**
   - tirar o cajado da ordem de desenho deixa os 5 testes de kit vermelhos;
   - mover o impacto de `attacking1` deixa o teste de tempo vermelho;
-  - voltar o `Character.getAttackingAnimation` ao sorteio deixa o teste de escolha vermelho.
+  - não lançar a estrela depois do atraso deixa os 2 testes da estrela vermelhos;
+  - fazer `characterPortraitPath` ignorar a escolha do legado deixa o teste do avatar vermelho.
 
-  Com o código restaurado, os três voltam ao verde.
+  Com o código restaurado, todos voltam ao verde.
 
 ## Reprodução
 

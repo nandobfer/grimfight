@@ -28,6 +28,8 @@ Cada fireball da habilidade define seu próprio `onHit`, aplica dano de fogo via
 
 Cada orbe preparado tem um `Lifetime` próprio (`src/game/tools/Lifetime.ts`) que reúne o sprite do orbe com sua luz, o tween de rotação, o fireball ainda oculto e o timer de disparo. No momento do disparo, `resolveBanguelaOrbTarget` (`BanguelaOrbs.ts`, sem Phaser) exige Banguela ativo e alvo atual ativo: sem isso o orbe é liberado inteiro sem disparar. Com alvo válido, o fireball sai do `Lifetime` e passa a seguir o ciclo de `Projectile`, enquanto orbe, rotação e timer são liberados. A morte ou destruição de Banguela e qualquer mudança de estado da rodada (vitória, derrota, volta a `idle`) também liberam os orbes ainda não disparados; fireballs já disparados seguem normalmente.
 
+O visual do Banguela é o atlas exportado do rig de criaturas, com o visual LPC antigo disponível pela reversão do menu de debug. No atlas ele é um dragãozinho sempre voando: paira no repouso, voa ao se deslocar e ataca e canaliza no ar, com a sombra no chão sob ele. Com o atlas ele alterna, por unidade e sem usar o gerador aleatório do jogo, entre os dois ataques padrão (uma cuspida rápida de bola de fogo e uma cuspida mais forte depois de bater as asas); com a folha LPC ele volta a tocar o ataque único e o canal do contrato de conjurador compartilhado com Megumin e Jadis (`LpcSpellcasterLayout`). Nos dois visuais o ataque dura o mesmo tempo, acerta no mesmo momento da animação e o `Fireball` sai da posição do Banguela.
+
 ### Barbarian
 Barbarian é um personagem jogável registrado como `grok`. Ele não usa mana para conjurar e opera com uma passiva de berserker que escala velocidade e attack speed conforme sua vida muda.
 
@@ -227,6 +229,8 @@ As fórmulas e a geometria pura da passiva ficam em `src/game/creature/classes/R
 Rukia é uma personagem jogável registrada como `rukia`. Ela aplica dano frio passivo após ataques e sua habilidade executa uma cadeia de dashes atacando inimigos escolhidos pelo sistema de RNG.
 
 Durante a habilidade, Rukia trava mana, se move por tween entre alvos, aplica dano normal e frio por ataque e retorna ao alvo original quando a cadeia termina ou é interrompida. A mudança de `gamestate` deve parar a cadeia e acionar cleanup do estado de casting/mana.
+
+O visual de Rukia é o atlas exportado do rig (`characters/rukia-rig.{png,json}`), registrado por `rigAtlasVisualOrDefault("rukia")`; a folha LPC `characters/rukia.png` e o retrato `portraits/rukia.webp` continuam para a reversão pelo menu de debug ou pela remoção da entrada em `RIG_ATLAS_MIGRATIONS`. A habilidade não toca animação de casting: os dashes mantêm a animação corrente e só movem o sprite, sem mudar textura, origem ou corpo.
 
 ### Sorcerer
 Sorcerer é uma personagem jogável registrada como `jadis`. Ela usa `IceShard` no ataque básico e canaliza `Blizzard` no alvo atual.

@@ -50,6 +50,6 @@
   <g id="s-flash"><use href="#rk-flash" transform="translate(35.6 18.2)" /></g>
 
   <g id="f-dust"><use href="#rk-impact-dust" transform="translate(49 49.6)" /></g>
-  <g id="b-dust"><use href="#rk-impact-dust" transform="translate(42 11) scale(1 -1)" /></g>
+  <g id="b-dust"><use href="#rk-impact-dust" transform="translate(54 46.6) scale(0.85)" /></g>
   <g id="s-dust"><use href="#rk-impact-dust" transform="translate(12.4 49.6)" /></g>
 </svg>

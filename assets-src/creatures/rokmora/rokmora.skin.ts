@@ -151,7 +151,9 @@ const poses: Record<string, Pose> = {
         bones: { pelvis: { y: 0.8 } },
         views: {
             front: { torso: { y: 1, rot: -2 }, upperArmR: { rot: 24, sy: 0.7 }, lowerArmR: { rot: -24 }, weapon: { rot: 160, sy: 0.45 }, upperArmL: { rot: 8 }, lowerArmL: { rot: -6 } },
-            back: { torso: { y: -1, rot: -2 }, upperArmR: { rot: -170 }, lowerArmR: { rot: 10 }, weapon: { rot: 160, sy: 0.42 }, upperArmL: { rot: 8 }, lowerArmL: { rot: -6 } },
+            // Seen from behind, the strike goes away from the camera: the arm reaches forward (shortened) and
+            // the staff comes down until its head hits the ground just ahead, beside the hip.
+            back: { torso: { y: -1, rot: -2 }, upperArmR: { rot: -24 }, lowerArmR: { rot: -16 }, weapon: { rot: 200, sy: 0.35 }, upperArmL: { rot: 8 }, lowerArmL: { rot: -6 } },
             side: {
                 pelvis: { x: -1.8 },
                 torso: { rot: -12 },
@@ -172,7 +174,7 @@ const poses: Record<string, Pose> = {
         bones: { pelvis: { y: 0.6 } },
         views: {
             front: { torso: { y: 0.6, rot: -1 }, upperArmR: { rot: 20, sy: 0.75 }, lowerArmR: { rot: -20 }, weapon: { rot: 150, sy: 0.5 }, upperArmL: { rot: 8 }, lowerArmL: { rot: -6 } },
-            back: { torso: { y: -0.6, rot: -1 }, upperArmR: { rot: -150 }, lowerArmR: { rot: 10 }, weapon: { rot: 150, sy: 0.45 }, upperArmL: { rot: 8 }, lowerArmL: { rot: -6 } },
+            back: { torso: { y: -0.6, rot: -1 }, upperArmR: { rot: -20 }, lowerArmR: { rot: -14 }, weapon: { rot: 196, sy: 0.4 }, upperArmL: { rot: 8 }, lowerArmL: { rot: -6 } },
             side: { pelvis: { x: -1.4 }, torso: { rot: -9 }, thighL: { rot: 16 }, thighR: { rot: -14 }, shinR: { rot: -8 }, upperArmR: { rot: 18 }, lowerArmR: { rot: 0 }, weapon: { rot: -120, sy: 0.8 }, upperArmL: { rot: 24 }, lowerArmL: { rot: 10 } },
         },
         effects: { glow: 0.6, dust: 0.45 },

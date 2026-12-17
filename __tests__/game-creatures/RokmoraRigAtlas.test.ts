@@ -4,8 +4,8 @@ import { join } from "node:path"
 
 // GRI-70: Rokmora, a character migrated from a standard SVG sheet, plays its rig atlas in combat.
 // The atlas keeps the SVG timing and the whole kit (staff, beard, trousers) in every frame, the
-// Archer stars still leave from Rokmora on the atlas impact, and the legacy choice plays the SVG
-// sheet and portrait again. Real creatures on the Phaser runtime stub.
+// Archer stars still leave from Rokmora's constellation after the atlas impact and hurt the target,
+// and the legacy choice plays the SVG sheet and portrait again. Real creatures on the Phaser runtime stub.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
@@ -24,36 +24,12 @@ vi.mock("phaser", () => {
     )
 })
 
-/**
- * Rokmora on its atlas through an explicit migration list, whatever the real list says: removing its
- * entry to revert it for good leaves this configuration tested. Every lookup goes through it.
- */
-vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async (importOriginal) => {
-    const actual = await importOriginal<typeof import("../../src/game/creature/visual/CreatureVisualMigration")>()
-    const rokmora = { name: "rokmora", kind: "character", legacy: "svg" } as const
-    const list = [...actual.RIG_ATLAS_MIGRATIONS.filter((migration) => migration.name !== "rokmora"), rokmora]
-    const rigAtlasMigration = (name: string) => list.find((migration) => migration.name === name)
-    return {
-        ...actual,
-        RIG_ATLAS_MIGRATIONS: list,
-        rigAtlasMigration,
-        loadLegacyCreatureVisuals: () => new Set<string>(),
-        pageLegacyCreatureVisuals: () => new Set<string>(),
-        creatureVisualChoice: (name: string, legacy: ReadonlySet<string> = new Set()) => {
-            if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
-            return legacy.has(name) ? "legacy" : "atlas"
-        },
-        characterPortraitPath: (name: string, legacy: ReadonlySet<string> = new Set()) => {
-            const migration = rigAtlasMigration(name)
-            if (migration?.kind === "character" && !legacy.has(name)) return actual.rigPortraitPath(name)
-            return actual.legacyPortraitPath(name)
-        },
-    }
-})
-
+// Every migration lookup is the real one (`RIG_ATLAS_MIGRATIONS`, `creatureVisualChoice`,
+// `characterPortraitPath`); only the saved legacy choice varies, passed explicitly.
 import { Game } from "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import type { Rokmora } from "../../src/game/creature/classes/Rokmora"
+import { ROKMORA_ARCHER_STAR_DELAY_MS } from "../../src/game/creature/classes/RokmoraConstellations"
 import type { Creature } from "../../src/game/creature/Creature"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { characterPortraitPath, rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
@@ -90,6 +66,7 @@ type StarAccess = {
     orbitingArcherStars: { angle: number; radiusX: number; radiusY: number; size: number }[]
     getConstellationStarPosition(star: StarAccess["orbitingArcherStars"][number]): { x: number; y: number }
     fireStarArrow(target: Creature): void
+    launchArcherStarProjectile(target: Creature, x: number, y: number, size: number): void
 }
 
 afterEach(() => vi.restoreAllMocks())
@@ -171,26 +148,35 @@ describe("Rokmora in combat on the atlas (GRI-70)", () => {
         }
     })
 
-    it("picks its attack variant without the gameplay generator, alternating per unit, with either visual", () => {
-        const { scene } = createCreatureScene()
+    it("draws the same gameplay rolls for its attack choice with either visual (switching visuals never shifts loot)", () => {
         const math = (globalThis as unknown as { Phaser: { Math: Record<string, unknown> } }).Phaser.Math
         const generator = math.RND
-        const used: string[] = []
-        // Any draw from the shared generator (loot, items, crits...) would shift every later roll of the run.
-        math.RND = new Proxy({}, { get: (_target, key) => () => used.push(String(key)) })
-        try {
-            const first = CharacterRegistry.create("rokmora", scene, "rokmora-a")
-            const second = CharacterRegistry.create("rokmora", scene, "rokmora-b")
-            const drawn = Array.from({ length: 4 }, () => first.getAttackingAnimation())
-            expect(drawn).toEqual(["attacking1", "attacking2", "attacking1", "attacking2"])
-            expect(second.getAttackingAnimation()).toBe("attacking1")
-            expect(used).toEqual([])
-        } finally {
-            math.RND = generator
+        const drawsWith = (legacy: ReadonlySet<string>) => {
+            const atlasVisual = CreatureVisualRegistry.get("rokmora")!
+            CreatureVisualRegistry.register("rokmora", migratedCreatureVisual("rokmora", legacy))
+            const used: string[] = []
+            let roll = 0
+            // A recorded stand-in for the shared generator: every draw is logged and answers in turn.
+            math.RND = new Proxy({}, { get: (_target, key) => (choices: unknown[]) => (used.push(String(key)), Array.isArray(choices) ? choices[roll++ % choices.length] : 0) })
+            try {
+                const { scene } = createCreatureScene()
+                const rokmora = CharacterRegistry.create("rokmora", scene, "rokmora-rolls")
+                const variants = Array.from({ length: 6 }, () => rokmora.getAttackingAnimation())
+                return { used, variants }
+            } finally {
+                math.RND = generator
+                CreatureVisualRegistry.register("rokmora", atlasVisual)
+            }
         }
+
+        const atlasDraws = drawsWith(new Set())
+        const svgDraws = drawsWith(new Set(["rokmora"]))
+        expect(svgDraws).toEqual(atlasDraws)
+        // Both visuals have the two variants the choice can return.
+        for (const variant of new Set(atlasDraws.variants)) expect(["attacking1", "attacking2"]).toContain(variant)
     })
 
-    it.each(["attacking1", "attacking2"] as const)("the Archer star leaves from Rokmora on the atlas impact frame of %s", (action) => {
+    it.each(["attacking1", "attacking2"] as const)("on the atlas impact frame of %s, an Archer star joins the constellation, leaves from it and hurts the target", (action) => {
         const arena = createCombatArena()
         const enemy = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 40, 0)
         const rokmora = arena.addPlayer(CharacterRegistry.create("rokmora", arena.scene, "rokmora-atk") as Rokmora, 0, 0)
@@ -198,6 +184,8 @@ describe("Rokmora in combat on the atlas (GRI-70)", () => {
         vi.spyOn(rokmora, "getAttackingAnimation").mockReturnValue(action)
         const access = rokmora as unknown as StarAccess
         const fire = vi.spyOn(access, "fireStarArrow")
+        const launch = vi.spyOn(access, "launchArcherStarProjectile")
+        const hurt = vi.spyOn(enemy, "takeDamage")
 
         rokmora.startAttack()
         const key = arena.lastPlay(rokmora)!
@@ -210,13 +198,37 @@ describe("Rokmora in combat on the atlas (GRI-70)", () => {
         }
         rokmora.emit("animationcomplete", { key })
         expect(fire).toHaveBeenCalledWith(enemy)
-
-        // The new star orbits Rokmora: moving Rokmora moves its launch point by the same amount.
         const star = access.orbitingArcherStars.at(-1)!
-        const before = access.getConstellationStarPosition(star)
-        rokmora.setPosition(rokmora.x + 120, rokmora.y + 45)
-        const after = access.getConstellationStarPosition(star)
-        expect(after.x - before.x).toBeCloseTo(120)
-        expect(after.y - before.y).toBeCloseTo(45)
+        expect(star).toBeDefined()
+        expect(launch).not.toHaveBeenCalled()
+        hurt.mockClear()
+
+        // After the star's delay it leaves from its place in the constellation around Rokmora.
+        const from = access.getConstellationStarPosition(star)
+        arena.frame(ROKMORA_ARCHER_STAR_DELAY_MS)
+        expect(launch).toHaveBeenCalledTimes(1)
+        const [target, x, y] = launch.mock.calls[0]
+        expect(target).toBe(enemy)
+        expect(x).toBeCloseTo(from.x)
+        expect(y).toBeCloseTo(from.y)
+        expect(Math.abs(x - rokmora.x)).toBeLessThanOrEqual(star.radiusX)
+        expect(access.orbitingArcherStars).not.toContain(star)
+
+        // The star's hitbox meets the target: radiant damage from Rokmora's ability, with its damage feedback.
+        const overlap = arena.overlaps.find((candidate) => (candidate.group as unknown) === enemy && !candidate.destroyed)!
+        expect(overlap).toBeDefined()
+        const healthBefore = enemy.health
+        overlap.callback(overlap.projectile, enemy)
+        expect(hurt).toHaveBeenCalledTimes(1)
+        const [damage, source, type, crit, emit, ability] = hurt.mock.calls[0]
+        expect(damage).toBeGreaterThan(0)
+        expect(source).toBe(rokmora)
+        expect(type).toBe("holy")
+        expect(crit).toBe(false)
+        expect(emit).toBe(true)
+        expect(ability).toBe(rokmora.abilityName)
+        expect(enemy.health).toBeLessThan(healthBefore)
+        // One hit per star: the overlap is gone once it landed.
+        expect(overlap.destroyed).toBe(true)
     })
 })

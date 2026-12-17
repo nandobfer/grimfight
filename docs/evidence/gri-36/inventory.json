@@ -68,7 +68,7 @@
         "page": "879x282x4",
         "rgbaBytes": 991512,
         "rgbaKiB": 968.3,
-        "fileBytes": 239275,
+        "fileBytes": 239364,
         "pngBytes": 185701,
         "playedFrames": 248,
         "namedFrames": 124,
@@ -343,6 +343,31 @@
       "rgbaRatio": 0.072
     },
     {
+      "creature": "frank",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/frank.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 237613,
+        "frames": 76
+      },
+      "after": {
+        "visual": "spritesheets/characters/frank-rig.png",
+        "page": "1074x208x4",
+        "rgbaBytes": 893568,
+        "rgbaKiB": 872.6,
+        "fileBytes": 271178,
+        "pngBytes": 221626,
+        "playedFrames": 144,
+        "namedFrames": 120,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.078
+    },
+    {
       "creature": "megumin",
       "kind": "character",
       "before": {
@@ -359,7 +384,7 @@
         "page": "1176x236x4",
         "rgbaBytes": 1110144,
         "rgbaKiB": 1084.1,
-        "fileBytes": 316670,
+        "fileBytes": 316759,
         "pngBytes": 266321,
         "playedFrames": 176,
         "namedFrames": 120,
@@ -479,6 +504,81 @@
       "rgbaRatio": 0.074
     },
     {
+      "creature": "banguela",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/banguela.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 282162,
+        "frames": 68
+      },
+      "after": {
+        "visual": "spritesheets/characters/banguela-rig.png",
+        "page": "1402x202x4",
+        "rgbaBytes": 1132816,
+        "rgbaKiB": 1106.3,
+        "fileBytes": 252538,
+        "pngBytes": 200275,
+        "playedFrames": 248,
+        "namedFrames": 120,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.098
+    },
+    {
+      "creature": "rukia",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/rukia.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 235272,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/rukia-rig.png",
+        "page": "667x311x4",
+        "rgbaBytes": 829748,
+        "rgbaKiB": 810.3,
+        "fileBytes": 257442,
+        "pngBytes": 209806,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 108
+      },
+      "rgbaRatio": 0.072
+    },
+    {
+      "creature": "ymir",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/ymir.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 169690,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/ymir-rig.png",
+        "page": "734x361x4",
+        "rgbaBytes": 1059896,
+        "rgbaKiB": 1035.1,
+        "fileBytes": 312159,
+        "pngBytes": 264533,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.092
+    },
+    {
       "creature": "rokmora",
       "kind": "character",
       "before": {
@@ -492,25 +592,25 @@
       },
       "after": {
         "visual": "spritesheets/characters/rokmora.png",
-        "page": "940x278x4",
-        "rgbaBytes": 1045280,
-        "rgbaKiB": 1020.8,
-        "fileBytes": 309176,
-        "pngBytes": 261547,
+        "page": "533x491x4",
+        "rgbaBytes": 1046812,
+        "rgbaKiB": 1022.3,
+        "fileBytes": 317522,
+        "pngBytes": 269876,
         "playedFrames": 136,
         "namedFrames": 116,
         "uniqueFrames": 108
       },
-      "rgbaRatio": 0.354,
+      "rgbaRatio": 0.355,
       "loadTime": {
-        "legacyMedianMs": 1518.2,
-        "atlasMedianMs": 718.4,
+        "legacyMedianMs": 1577.1,
+        "atlasMedianMs": 1397.7,
         "runs": 7,
         "evidence": "docs/evidence/gri-70/rokmora-check.json#load",
-        "measuredAt": "2026-12-17T01:34:57.466Z",
+        "measuredAt": "2026-12-17T02:24:26.076Z",
         "atlasSha256": {
-          "png": "2ab008ee6d07b9e27905a01c03c61382e1af6bf8ba0215034d78c2255417f094",
-          "json": "6c4e7fc9c7845ed5d224a212091f0bd6a2a0e761e4a5739337aeda2c698637f8"
+          "png": "fb4a6ef04886956e25816d2541afe504cb1904160d84c4f0fdcb1436f39417dc",
+          "json": "adb3cf868e5e6e76aaf148286f1d27c4300646b6dc2cb3ad6c53db567d71a736"
         }
       }
     }

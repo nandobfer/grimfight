@@ -4,7 +4,7 @@
  * class (`Mage.extractAttackingAnimation`), the asset preview and the offline atlas exporter
  * (scripts/, Node) read the same rows, cadence and impact frame.
  */
-import { LPC_SPRITESHEET_SHOOT_ANIMATION, lpcSpritesheetFrameRate, type LpcAttackRow, type LpcAttackRows } from "./LpcSpritesheetLayout.ts"
+import { LPC_SPRITESHEET_SHOOT_ANIMATION, lpcSpritesheetFrameRate, type LpcAttackRow, type LpcAttackRows, type LpcLoopRow } from "./LpcSpritesheetLayout.ts"
 
 /** The spellcast row the class plays as its only attack, landing on its last frame. */
 export const LPC_SPELLCASTER_ATTACK: LpcAttackRow = { startingFrame: 1, usedFramesPerRow: 6, impactFrame: 6 }
@@ -16,7 +16,7 @@ export const LPC_SPELLCASTER_ATTACK_ROWS: LpcAttackRows = {
 }
 
 /** The shoot row, extracted as `casting`. */
-export const LPC_SPELLCASTER_CASTING = { startingFrame: LPC_SPRITESHEET_SHOOT_ANIMATION.startingFrame, usedFramesPerRow: LPC_SPRITESHEET_SHOOT_ANIMATION.usedFramesPerRow } as const
+export const LPC_SPELLCASTER_CASTING: LpcLoopRow = { startingFrame: LPC_SPRITESHEET_SHOOT_ANIMATION.startingFrame, usedFramesPerRow: LPC_SPRITESHEET_SHOOT_ANIMATION.usedFramesPerRow }
 
 export const LPC_SPELLCASTER_ANIMATIONS = {
     attacking: LPC_SPELLCASTER_ATTACK,

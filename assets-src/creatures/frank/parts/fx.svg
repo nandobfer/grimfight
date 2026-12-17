@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and Frank's effects: the life-drain jolt on fxHand (impact of both strikes), the crackling charge on fxAura (32, 32) and sparks leaping from the neck bolts while he channels. -->
+  <g id="fr-shadow"><ellipse cx="32" cy="56" rx="14" ry="3.8" fill="#000000" opacity="0.36" /></g>
+
+  <g id="fr-jolt">
+    <circle r="5.4" fill="url(#fr-spark)" />
+    <use href="#fr-zap" transform="rotate(-30) scale(0.9)" />
+    <use href="#fr-zap" transform="rotate(40) scale(0.75)" />
+    <use href="#fr-zap" transform="rotate(150) scale(0.7)" />
+  </g>
+  <g id="fr-charge-field">
+    <circle cx="32" cy="32" r="18" fill="url(#fr-drain)" />
+    <use href="#fr-zap" transform="translate(16 30) rotate(-70)" />
+    <use href="#fr-zap" transform="translate(48 28) rotate(75)" />
+    <use href="#fr-zap" transform="translate(21 47) rotate(30) scale(0.8)" />
+    <use href="#fr-zap" transform="translate(44 47) rotate(-35) scale(0.8)" />
+  </g>
+
+  <g id="f-shadow"><use href="#fr-shadow" /></g>
+  <g id="b-shadow"><use href="#fr-shadow" /></g>
+  <g id="s-shadow"><use href="#fr-shadow" /></g>
+
+  <g id="f-charge"><use href="#fr-charge-field" /></g>
+  <g id="b-charge"><use href="#fr-charge-field" /></g>
+  <g id="s-charge"><use href="#fr-charge-field" /></g>
+
+  <g id="f-jolt"><use href="#fr-jolt" transform="translate(32 45)" /></g>
+  <g id="b-jolt"><use href="#fr-jolt" transform="translate(32 17)" /></g>
+  <g id="s-jolt"><use href="#fr-jolt" transform="translate(20 35)" /></g>
+
+  <!-- Sparks between the bolts, drawn over the head rest pose (bolts at 24/40, 22.4 front and back; 37.6, 24.6 side). -->
+  <g id="f-sparks">
+    <use href="#fr-zap" transform="translate(44.6 20.4) rotate(-55) scale(0.75)" />
+    <use href="#fr-zap" transform="translate(19.4 20.4) rotate(-125) scale(0.75)" />
+  </g>
+  <g id="b-sparks">
+    <use href="#fr-zap" transform="translate(44.6 20.4) rotate(-55) scale(0.75)" />
+    <use href="#fr-zap" transform="translate(19.4 20.4) rotate(-125) scale(0.75)" />
+  </g>
+  <g id="s-sparks">
+    <use href="#fr-zap" transform="translate(42.6 21.4) rotate(-50) scale(0.75)" />
+  </g>
+</svg>

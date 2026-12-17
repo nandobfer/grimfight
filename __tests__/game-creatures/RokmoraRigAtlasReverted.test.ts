@@ -21,32 +21,22 @@ vi.mock("phaser", () => {
     )
 })
 
-/** The real migration list without Rokmora, read through every lookup. */
+/**
+ * Only the catalog changes: Rokmora's entry is removed from the real `RIG_ATLAS_MIGRATIONS` before any
+ * registry reads it, and every lookup (`rigAtlasMigration`, `creatureVisualChoice`,
+ * `characterPortraitPath`) is the real one reading that list.
+ */
 vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async (importOriginal) => {
     const actual = await importOriginal<typeof import("../../src/game/creature/visual/CreatureVisualMigration")>()
-    const list = actual.RIG_ATLAS_MIGRATIONS.filter((migration) => migration.name !== "rokmora")
-    const rigAtlasMigration = (name: string) => list.find((migration) => migration.name === name)
-    return {
-        ...actual,
-        RIG_ATLAS_MIGRATIONS: list,
-        rigAtlasMigration,
-        loadLegacyCreatureVisuals: () => new Set<string>(),
-        pageLegacyCreatureVisuals: () => new Set<string>(),
-        creatureVisualChoice: (name: string, legacy: ReadonlySet<string> = new Set()) => {
-            if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
-            return legacy.has(name) ? "legacy" : "atlas"
-        },
-        characterPortraitPath: (name: string, legacy: ReadonlySet<string> = new Set()) => {
-            const migration = rigAtlasMigration(name)
-            if (migration?.kind === "character" && !legacy.has(name)) return actual.rigPortraitPath(name)
-            return actual.legacyPortraitPath(name)
-        },
-    }
+    const list = actual.RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
+    const index = list.findIndex((migration) => migration.name === "rokmora")
+    if (index >= 0) list.splice(index, 1)
+    return actual
 })
 
 import { Game } from "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
-import { characterPortraitPath, RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { characterPortraitPath, RIG_ATLAS_MIGRATIONS, rigAtlasMigration, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { rigAtlasVisualOrSvg } from "../../src/game/creature/visual/migratedCreatureVisual"
@@ -56,12 +46,14 @@ void Game
 
 describe("reverting Rokmora for good (GRI-70)", () => {
     it("the registry loads and registers Rokmora with its SVG sheet again", () => {
+        expect(rigAtlasMigration("rokmora")).toBeUndefined()
         expect(CharacterRegistry.getAllRegistered()).toContain("rokmora")
         const visual = CreatureVisualRegistry.get("rokmora")
         expect(visual).toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
         expect(visual?.textureKey).toBe("rokmora")
         expect(rigAtlasVisualOrSvg("rokmora")).toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
-        expect(characterPortraitPath("rokmora")).toBe("portraits/rokmora.webp")
+        // The real portrait rule, with no legacy choice saved: an unlisted character shows its old portrait.
+        expect(characterPortraitPath("rokmora", new Set())).toBe("portraits/rokmora.webp")
     })
 
     it("every creature still listed keeps its rig atlas", () => {

@@ -311,8 +311,7 @@ it.each([1, 2])("fires a single IceShard at the atlas impact of attack %i", (var
     const play = vi.fn(() => jadis)
     Object.assign(jadis, { anims: { get: () => null }, play })
     vi.spyOn(jadis, "updateFacingDirection").mockImplementation(() => { jadis.facing = "down" })
-    // The variant is a per-unit alternation (no gameplay draw, GRI-70): pick it directly.
-    vi.spyOn(jadis, "getAttackingAnimation").mockReturnValue(`attacking${variant}`)
+    vi.spyOn(Phaser.Math.RND, "weightedPick").mockReturnValue(variant)
 
     const action = `attacking${variant}`
     const key = creatureAnimationKey("jadis", action, "down")

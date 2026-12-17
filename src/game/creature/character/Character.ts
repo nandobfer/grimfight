@@ -12,6 +12,7 @@ import type { GraphicsProfile } from "../../systems/Graphics/GraphicsQuality"
 import { graphicsProfileOf } from "../../systems/Graphics/SceneGraphics"
 import { Creature } from "../Creature"
 import type { LegacyAttackSheet } from "../visual/LegacyAttackSheets"
+import { LPC_SPELLCASTER_ANIMATIONS } from "../visual/LpcSpellcasterLayout"
 import { applyCharacterLevelUp, type CreatureProfileOverrides } from "../CreatureProfile"
 import { characterSheetFrom, DEFAULT_DESTINY_ROLLS, type CharacterSheet } from "./CharacterSheet"
 import { DragEndPayload, isCancelEventType, isCancelledDragEvent } from "./DragEnd"
@@ -470,19 +471,18 @@ export class Character extends Creature {
      * initializers would run.
      */
     private declare usesLegacyAttackSheet?: boolean
-    /** Attack variant played last by this unit (`attacking1`/`attacking2` alternate). */
+    /** Rig attack variant played last (atlas of a character with a legacy attack sheet). */
     private declare lastRigAttackVariant?: "attacking1" | "attacking2"
 
     /**
-     * Characters pick their attack variant without the gameplay generator (`Phaser.Math.RND`): the
-     * choice is purely visual, so each unit alternates `attacking1` and `attacking2` instead of drawing
-     * one, whatever its visual (SVG sheet, LPC sheet or rig atlas, GRI-70). A character with a legacy
-     * attack sheet plays that sheet's single attack with its legacy visual. Switching visuals then
-     * never shifts loot or any other roll of the run.
+     * A character with a legacy attack sheet picks its attack without the gameplay generator
+     * (`Phaser.Math.RND`): the legacy sheet needs no draw, so the atlas alternates its two variants
+     * per unit instead of drawing one. Switching visuals then never shifts loot or any other roll.
      */
     override getAttackingAnimation(): string {
         const sheet = this.legacyAttackSheet
-        if (sheet && this.usesLegacyAttackSheet === true) return sheet.action
+        if (!sheet) return super.getAttackingAnimation()
+        if (this.usesLegacyAttackSheet === true) return sheet.action
         this.lastRigAttackVariant = this.lastRigAttackVariant === "attacking1" ? "attacking2" : "attacking1"
         return this.lastRigAttackVariant
     }
@@ -515,6 +515,19 @@ export class Character extends Creature {
 
         this.on("animationstart", onAnimationStart)
         this.once("destroy", () => this.off("animationstart", onAnimationStart))
+    }
+
+    /**
+     * Legacy LPC visual of the spellcasters that play one spellcast `attacking` and the shoot row as
+     * `casting` (Megumin and Banguela, `LPC_SPELLCASTER_ANIMATIONS`): the one place that applies those
+     * rows and their impact frame, so every class plays the legacy sheet the way the exporter and the
+     * preview read it.
+     */
+    protected extractLpcSpellcasterAnimations(): void {
+        const { attacking, casting } = LPC_SPELLCASTER_ANIMATIONS
+        this.attackAnimationImpactFrame = attacking.impactFrame
+        this.extractAnimationsFromSpritesheet("attacking", attacking.startingFrame, attacking.usedFramesPerRow)
+        this.extractAnimationsFromSpritesheet("casting", casting.startingFrame, casting.usedFramesPerRow)
     }
 
     override equipItem(item: Item, fromThiefsGloves = false): Item | undefined {

@@ -13,14 +13,14 @@
       }
     },
     "rokmora": {
-      "legacyMedianMs": 1518.2,
-      "atlasMedianMs": 718.4,
+      "legacyMedianMs": 1577.1,
+      "atlasMedianMs": 1397.7,
       "runs": 7,
       "evidence": "docs/evidence/gri-70/rokmora-check.json#load",
-      "measuredAt": "2026-12-17T01:34:57.466Z",
+      "measuredAt": "2026-12-17T02:24:26.076Z",
       "atlasSha256": {
-        "png": "2ab008ee6d07b9e27905a01c03c61382e1af6bf8ba0215034d78c2255417f094",
-        "json": "6c4e7fc9c7845ed5d224a212091f0bd6a2a0e761e4a5739337aeda2c698637f8"
+        "png": "fb4a6ef04886956e25816d2541afe504cb1904160d84c4f0fdcb1436f39417dc",
+        "json": "adb3cf868e5e6e76aaf148286f1d27c4300646b6dc2cb3ad6c53db567d71a736"
       }
     }
   }

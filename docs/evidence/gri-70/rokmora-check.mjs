@@ -50,7 +50,7 @@ const MIGRATED = [
     { name: "rokmora", kind: "character", legacy: { path: "spritesheets/characters/rokmora.svg", layout: "svg" } },
 ]
 /** Rig atlases integrated on main besides those above (GRI-46..66): only the pilots view shows them here. */
-const OTHER_ATLASES = ["jadis", "demonic", "arthas", "lalatina", "mordred", "maximus", "dracula", "laherce", "megumin", "zairon", "lizwan", "vania", "chichi", "reno"]
+const OTHER_ATLASES = ["jadis", "demonic", "arthas", "lalatina", "mordred", "maximus", "dracula", "laherce", "megumin", "zairon", "lizwan", "vania", "chichi", "frank", "reno", "banguela", "rukia", "ymir"]
 /** The creature this change migrates. */
 const ROKMORA = MIGRATED.find((creature) => creature.name === "rokmora")
 const PILOTS = [ROKMORA]
@@ -495,8 +495,10 @@ async function battleChecks() {
         if (swing.constellation === "archer" && swing.starAdded !== 1) problems.push(`${label}: ${swing.starAdded} stars added under the Archer constellation`)
         if (swing.constellation !== "archer" && swing.starAdded !== 0) problems.push(`${label}: a star was added under the ${swing.constellation} constellation`)
     }
-    const variants = attacks.swings.slice(0, 4).map((swing) => swing.key?.split("-")[1])
-    if (variants.join() !== "attacking1,attacking2,attacking1,attacking2") problems.push(`attacks: ${variants.join()}, expected the two staff strikes alternating`)
+    // Rokmora keeps the game's default attack choice (the same draws with either visual): every swing is
+    // one of the two staff strikes, each checked above on its own impact frame.
+    const variants = attacks.swings.map((swing) => swing.key?.split("-")[1])
+    if (variants.some((variant) => variant !== "attacking1" && variant !== "attacking2")) problems.push(`attacks: ${variants.join()}, expected only the two staff strikes`)
     if (attacks.launches.length < 1) problems.push("attacks: no Archer star was launched")
     for (const [index, launch] of attacks.launches.entries()) {
         // The constellation orbits around Rokmora's head: an ellipse a few dozen pixels around him.
