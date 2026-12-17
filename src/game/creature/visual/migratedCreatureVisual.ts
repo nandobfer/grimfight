@@ -37,3 +37,14 @@ export function rigAtlasVisualOrDefault(name: string, legacy?: ReadonlySet<strin
     if (!rigAtlasMigration(name)) return undefined
     return migratedCreatureVisual(name, legacy)
 }
+
+/**
+ * Registry form of `migratedCreatureVisual` for a character that replaced a standard SVG sheet
+ * (GRI-70): the migrated visual while it is listed in `RIG_ATLAS_MIGRATIONS`, otherwise its SVG sheet
+ * (`characters/<name>.svg`, never removed from public/). Removing the entry then reverts the character
+ * for good with no other edit and without breaking the registry.
+ */
+export function rigAtlasVisualOrSvg(name: string, legacy?: ReadonlySet<string>): CreatureVisualDefinition {
+    if (!rigAtlasMigration(name)) return SvgSpritesheetCreatureVisualDefinition.character(name)
+    return migratedCreatureVisual(name, legacy)
+}

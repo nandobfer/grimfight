@@ -470,18 +470,19 @@ export class Character extends Creature {
      * initializers would run.
      */
     private declare usesLegacyAttackSheet?: boolean
-    /** Rig attack variant played last (atlas of a character with a legacy attack sheet). */
+    /** Attack variant played last by this unit (`attacking1`/`attacking2` alternate). */
     private declare lastRigAttackVariant?: "attacking1" | "attacking2"
 
     /**
-     * A character with a legacy attack sheet picks its attack without the gameplay generator
-     * (`Phaser.Math.RND`): the legacy sheet needs no draw, so the atlas alternates its two variants
-     * per unit instead of drawing one. Switching visuals then never shifts loot or any other roll.
+     * Characters pick their attack variant without the gameplay generator (`Phaser.Math.RND`): the
+     * choice is purely visual, so each unit alternates `attacking1` and `attacking2` instead of drawing
+     * one, whatever its visual (SVG sheet, LPC sheet or rig atlas, GRI-70). A character with a legacy
+     * attack sheet plays that sheet's single attack with its legacy visual. Switching visuals then
+     * never shifts loot or any other roll of the run.
      */
     override getAttackingAnimation(): string {
         const sheet = this.legacyAttackSheet
-        if (!sheet) return super.getAttackingAnimation()
-        if (this.usesLegacyAttackSheet === true) return sheet.action
+        if (sheet && this.usesLegacyAttackSheet === true) return sheet.action
         this.lastRigAttackVariant = this.lastRigAttackVariant === "attacking1" ? "attacking2" : "attacking1"
         return this.lastRigAttackVariant
     }

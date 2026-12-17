@@ -1,0 +1,812 @@
+{
+  "url": "http://127.0.0.1:7170/",
+  "checkedAt": "2026-12-17T01:08:07.661Z",
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "preview": {
+    "rokmora": {
+      "shots": [
+        "preview-rokmora-1x.png",
+        "preview-rokmora-2x.png",
+        "preview-rokmora-4x.png",
+        "preview-rokmora-stepped.png",
+        "preview-rokmora-impact.png"
+      ],
+      "animations": {
+        "legacy": 20,
+        "atlas": 20
+      },
+      "stepped": [
+        [
+          "2/8",
+          "2/8"
+        ],
+        [
+          "3/8",
+          "3/8"
+        ],
+        [
+          "4/8",
+          "4/8"
+        ],
+        [
+          "5/8",
+          "5/8"
+        ],
+        [
+          "6/8",
+          "6/8"
+        ],
+        [
+          "7/8",
+          "7/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "16/16"
+    },
+    "pilotos": {
+      "shots": [
+        "preview-pilotos-1x.png",
+        "preview-pilotos-2x.png",
+        "preview-pilotos-impact.png"
+      ],
+      "animations": {
+        "legacy": 0,
+        "atlas": 380
+      },
+      "stepped": [],
+      "attackSpritesOnImpact": "152/152"
+    }
+  },
+  "load": [
+    {
+      "creature": "rokmora",
+      "visual": "legacy",
+      "layout": "svg",
+      "loaderCalls": [
+        "spritesheet"
+      ],
+      "samples": [
+        1518.2,
+        1099.1,
+        1660.1,
+        1207.1,
+        1801.8,
+        2596.9,
+        1099.6
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 576,
+        "height": 1280
+      },
+      "files": {
+        "spritesheets/characters/rokmora.svg": "7131853842832346c3ee4293ddae58364279e8b0f8450359ff4e244a8e748e6a"
+      },
+      "medianMs": 1518.2,
+      "rgbaBytes": 2949120
+    },
+    {
+      "creature": "rokmora",
+      "visual": "atlas",
+      "layout": "atlas",
+      "loaderCalls": [
+        "atlas",
+        "json"
+      ],
+      "samples": [
+        627.2,
+        1082.2,
+        718.4,
+        580.7,
+        207.3,
+        1012.3,
+        878.4
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 940,
+        "height": 278
+      },
+      "files": {
+        "spritesheets/characters/rokmora.png": "2ab008ee6d07b9e27905a01c03c61382e1af6bf8ba0215034d78c2255417f094",
+        "spritesheets/characters/rokmora.json": "6c4e7fc9c7845ed5d224a212091f0bd6a2a0e761e4a5739337aeda2c698637f8"
+      },
+      "medianMs": 718.4,
+      "rgbaBytes": 1045280
+    }
+  ],
+  "battle": {
+    "units": [
+      {
+        "name": "rokmora",
+        "texture": "rokmora",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "rokmora",
+        "texture": "rokmora",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "arthas",
+        "texture": "arthas",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "fandral",
+        "texture": "fandral",
+        "frame": 18,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "slime",
+        "texture": "slime-idle-down-0",
+        "frame": "__BASE",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      }
+    ],
+    "resources": {
+      "dranho": {
+        "textures": 1,
+        "page": "1004x230",
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "page": "842x273",
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "page": "830x241",
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "page": "1229x152",
+        "animations": 20
+      },
+      "rokmora": {
+        "textures": 1,
+        "page": "940x278",
+        "animations": 20
+      }
+    },
+    "resourcesAfterRepeats": {
+      "dranho": {
+        "textures": 1,
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "animations": 20
+      },
+      "rokmora": {
+        "textures": 1,
+        "animations": 20
+      }
+    },
+    "attacks": {
+      "swings": [
+        {
+          "step": 95,
+          "state": "fighting",
+          "key": "rokmora-attacking1-up",
+          "frame": 5,
+          "configuredImpact": 5,
+          "constellation": "archer",
+          "rokmoraAt": {
+            "x": 402.9,
+            "y": 443.5
+          },
+          "starAdded": 1
+        },
+        {
+          "step": 176,
+          "state": "fighting",
+          "key": "rokmora-attacking2-up",
+          "frame": 4,
+          "configuredImpact": 4,
+          "constellation": "dragon",
+          "rokmoraAt": {
+            "x": 402.9,
+            "y": 443.5
+          },
+          "starAdded": 0
+        },
+        {
+          "step": 256,
+          "state": "fighting",
+          "key": "rokmora-attacking1-up",
+          "frame": 5,
+          "configuredImpact": 5,
+          "constellation": "dragon",
+          "rokmoraAt": {
+            "x": 402.9,
+            "y": 443.5
+          },
+          "starAdded": 0
+        },
+        {
+          "step": 337,
+          "state": "fighting",
+          "key": "rokmora-attacking2-up",
+          "frame": 4,
+          "configuredImpact": 4,
+          "constellation": "dragon",
+          "rokmoraAt": {
+            "x": 402.9,
+            "y": 443.5
+          },
+          "starAdded": 0
+        },
+        {
+          "step": 417,
+          "state": "fighting",
+          "key": "rokmora-attacking1-up",
+          "frame": 5,
+          "configuredImpact": 5,
+          "constellation": "chalice",
+          "rokmoraAt": {
+            "x": 402.9,
+            "y": 443.5
+          },
+          "starAdded": 0
+        },
+        {
+          "step": 498,
+          "state": "fighting",
+          "key": "rokmora-attacking2-up",
+          "frame": 4,
+          "configuredImpact": 4,
+          "constellation": "chalice",
+          "rokmoraAt": {
+            "x": 402.9,
+            "y": 443.5
+          },
+          "starAdded": 0
+        },
+        {
+          "step": 578,
+          "state": "fighting",
+          "key": "rokmora-attacking1-up",
+          "frame": 5,
+          "configuredImpact": 5,
+          "constellation": "archer",
+          "rokmoraAt": {
+            "x": 402.9,
+            "y": 443.5
+          },
+          "starAdded": 1
+        },
+        {
+          "step": 659,
+          "state": "fighting",
+          "key": "rokmora-attacking2-up",
+          "frame": 4,
+          "configuredImpact": 4,
+          "constellation": "archer",
+          "rokmoraAt": {
+            "x": 402.9,
+            "y": 443.5
+          },
+          "starAdded": 1
+        }
+      ],
+      "launches": [
+        {
+          "step": 113,
+          "from": {
+            "x": 378.1,
+            "y": 430.7
+          },
+          "rokmoraAt": {
+            "x": 402.9,
+            "y": 443.5
+          },
+          "targetIsAttackTarget": true,
+          "offset": {
+            "x": -24.8,
+            "y": -12.8
+          }
+        },
+        {
+          "step": 596,
+          "from": {
+            "x": 375.5,
+            "y": 430
+          },
+          "rokmoraAt": {
+            "x": 402.9,
+            "y": 443.5
+          },
+          "targetIsAttackTarget": true,
+          "offset": {
+            "x": -27.4,
+            "y": -13.5
+          }
+        },
+        {
+          "step": 677,
+          "from": {
+            "x": 375.8,
+            "y": 430.1
+          },
+          "rokmoraAt": {
+            "x": 402.9,
+            "y": 443.5
+          },
+          "targetIsAttackTarget": true,
+          "offset": {
+            "x": -27.1,
+            "y": -13.4
+          }
+        }
+      ],
+      "hits": [
+        {
+          "step": 95,
+          "damage": 41,
+          "type": "normal",
+          "healthBefore": 10000000,
+          "healthAfter": 9999959
+        },
+        {
+          "step": 116,
+          "damage": 72,
+          "type": "holy",
+          "source": "Círculo das Estrelas",
+          "healthBefore": 9999959,
+          "healthAfter": 9999887
+        },
+        {
+          "step": 176,
+          "damage": 28,
+          "type": "normal",
+          "healthBefore": 9999887,
+          "healthAfter": 9999859
+        },
+        {
+          "step": 256,
+          "damage": 54,
+          "type": "normal",
+          "healthBefore": 9999859,
+          "healthAfter": 9999805
+        },
+        {
+          "step": 337,
+          "damage": 25,
+          "type": "normal",
+          "healthBefore": 9999805,
+          "healthAfter": 9999780
+        },
+        {
+          "step": 417,
+          "damage": 25,
+          "type": "normal",
+          "healthBefore": 9999780,
+          "healthAfter": 9999755
+        },
+        {
+          "step": 498,
+          "damage": 26,
+          "type": "normal",
+          "healthBefore": 9999755,
+          "healthAfter": 9999729
+        },
+        {
+          "step": 578,
+          "damage": 30,
+          "type": "normal",
+          "healthBefore": 9999729,
+          "healthAfter": 9999699
+        },
+        {
+          "step": 599,
+          "damage": 72,
+          "type": "holy",
+          "source": "Círculo das Estrelas",
+          "healthBefore": 9999699,
+          "healthAfter": 9999628
+        },
+        {
+          "step": 659,
+          "damage": 22,
+          "type": "normal",
+          "healthBefore": 9999628,
+          "healthAfter": 9999605
+        }
+      ],
+      "steps": 677
+    },
+    "capture": {
+      "state": "fighting",
+      "rokmora": 2,
+      "skeleton": 2,
+      "zombie": 1,
+      "iago": 1,
+      "armored_skeleton": 1,
+      "arthas": 1,
+      "fandral": 1,
+      "stillFightingAfterCapture": true
+    },
+    "combat": {
+      "steps": 832,
+      "gameSeconds": 13.9,
+      "state": "idle",
+      "played": {
+        "rokmora-walking-up": 164,
+        "dranho-casting-up": 791,
+        "iago-walking-up": 50,
+        "arthas-walking-up": 36,
+        "fandral-attacking1-up": 386,
+        "skeleton-walking-right": 160,
+        "skeleton-walking-down": 6,
+        "zombie-attacking1-down": 431,
+        "armored_skeleton-walking-left": 44,
+        "slime-walking-left": 275,
+        "rokmora-attacking1-up": 700,
+        "skeleton-attacking2-right": 188,
+        "arthas-attacking1-up": 80,
+        "armored_skeleton-attacking2-left": 180,
+        "iago-walking-left": 55,
+        "fandral-attacking2-up": 127,
+        "iago-attacking1-left": 387,
+        "armored_skeleton-attacking1-left": 290,
+        "rokmora-attacking2-up": 641,
+        "arthas-walking-right": 144,
+        "zombie-attacking2-down": 240,
+        "iago-attacking2-left": 339,
+        "skeleton-attacking1-right": 60,
+        "arthas-attacking2-right": 264,
+        "dranho-idle-up": 2,
+        "slime-attacking1-left": 330,
+        "arthas-attacking1-right": 191,
+        "arthas-idle-right": 2,
+        "dranho-casting-right": 38,
+        "dranho-idle-right": 1,
+        "iago-idle-left": 1,
+        "slime-idle-down": 249,
+        "slime-idle-left": 63,
+        "slime-attacking2-right": 166,
+        "slime-idle-right": 2,
+        "slime-attacking2-left": 183,
+        "slime-attacking2-down": 60,
+        "slime-attacking1-down": 63,
+        "zombie-idle-down": 1,
+        "armored_skeleton-idle-left": 1,
+        "armored_skeleton-attacking2-down": 60,
+        "slime-attacking1-up": 93,
+        "slime-idle-up": 1,
+        "armored_skeleton-attacking1-down": 256,
+        "slime-attacking2-up": 33,
+        "rokmora-idle-up": 1,
+        "rokmora-walking-right": 26,
+        "rokmora-attacking2-right": 81,
+        "arthas-walking-down": 3,
+        "arthas-attacking1-down": 80,
+        "rokmora-attacking1-right": 51,
+        "arthas-attacking2-down": 32
+      },
+      "bodies": {
+        "rokmora": [
+          "64x64@0,0"
+        ],
+        "dranho": [
+          "64x64@0,0"
+        ],
+        "iago": [
+          "64x64@0,0"
+        ],
+        "arthas": [
+          "64x64@0,0"
+        ],
+        "fandral": [
+          "64x64@0,0"
+        ],
+        "skeleton": [
+          "64x64@0,0"
+        ],
+        "zombie": [
+          "64x64@0,0"
+        ],
+        "armored_skeleton": [
+          "64x64@0,0"
+        ],
+        "slime": [
+          "64x64@0,0",
+          "32x32@0,0",
+          "16x16@0,0"
+        ]
+      },
+      "depthChecks": {
+        "rokmora": {
+          "samples": 54,
+          "gridRow": 54,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "dranho": {
+          "samples": 27,
+          "gridRow": 27,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "iago": {
+          "samples": 27,
+          "gridRow": 27,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "arthas": {
+          "samples": 27,
+          "gridRow": 27,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "fandral": {
+          "samples": 17,
+          "gridRow": 17,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton": {
+          "samples": 13,
+          "gridRow": 13,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "zombie": {
+          "samples": 22,
+          "gridRow": 22,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "armored_skeleton": {
+          "samples": 27,
+          "gridRow": 27,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "slime": {
+          "samples": 50,
+          "gridRow": 50,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        }
+      }
+    }
+  },
+  "cost": {
+    "rokmora": {
+      "atlas": {
+        "condition": "state === \"fighting\" and the whole roster (rokmora, rokmora, rokmora, rokmora, rokmora, rokmora vs skeleton, skeleton, skeleton) alive, Rokmora's stars not fired; metrics over the longest contiguous segment",
+        "totalFrames": 132,
+        "referenceFrames": 132,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 132,
+        "stepMedianMs": 9.1,
+        "stepP95Ms": 71.5,
+        "frameIntervalMedianMs": 712.4,
+        "frameIntervalP95Ms": 1135.2
+      },
+      "legacy": {
+        "condition": "state === \"fighting\" and the whole roster (rokmora, rokmora, rokmora, rokmora, rokmora, rokmora vs skeleton, skeleton, skeleton) alive, Rokmora's stars not fired; metrics over the longest contiguous segment",
+        "totalFrames": 89,
+        "referenceFrames": 89,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 89,
+        "stepMedianMs": 12.5,
+        "stepP95Ms": 80.6,
+        "frameIntervalMedianMs": 1014.7,
+        "frameIntervalP95Ms": 1764
+      }
+    }
+  },
+  "reversal": {
+    "start": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri70-dranho-2@1",
+          "iago#gri70-iago-1@1",
+          "rokmora#gri70-rokmora-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "rokmora": "940x278"
+      },
+      "rokmoraPortrait": "portraits/rokmora-rig.webp",
+      "legacyChoice": null
+    },
+    "beforeSwitch": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri70-dranho-2@1",
+          "iago#gri70-iago-1@1",
+          "rokmora#gri70-rokmora-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "rokmora": "940x278"
+      },
+      "rokmoraPortrait": "portraits/rokmora-rig.webp",
+      "legacyChoice": null
+    },
+    "asLegacy": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri70-dranho-2@1",
+          "iago#gri70-iago-1@1",
+          "rokmora#gri70-rokmora-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "rokmora": "576x1280"
+      },
+      "rokmoraPortrait": "portraits/rokmora.webp",
+      "legacyChoice": "[\"rokmora\"]"
+    },
+    "beforeBack": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri70-dranho-2@1",
+          "iago#gri70-iago-1@1",
+          "rokmora#gri70-rokmora-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "rokmora": "576x1280"
+      },
+      "rokmoraPortrait": "portraits/rokmora.webp",
+      "legacyChoice": "[\"rokmora\"]"
+    },
+    "backToAtlas": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri70-dranho-2@1",
+          "iago#gri70-iago-1@1",
+          "rokmora#gri70-rokmora-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "rokmora": "940x278"
+      },
+      "rokmoraPortrait": "portraits/rokmora-rig.webp",
+      "legacyChoice": null
+    }
+  },
+  "problems": [],
+  "ok": true,
+  "costRun": {
+    "checkedAt": "2026-12-17T01:22:33.273Z",
+    "command": "GF_ONLY=cost GF_COST_SECONDS=100 (run-in-docker.sh)",
+    "note": "The 20 s cost samples of the full run had fewer than 60 frames on this host (SwiftShader); the cost and reversal sections come from this longer run, which passed with no problem."
+  },
+  "firstRunProblems": [
+    "cost rokmora (atlas): the longest contiguous reference segment has 24 frames, at least 60 needed (1 segments, 24 frames)",
+    "cost rokmora (legacy): the longest contiguous reference segment has 22 frames, at least 60 needed (1 segments, 22 frames)"
+  ],
+  "loadRun": {
+    "checkedAt": "2026-12-17T01:34:57.466Z",
+    "command": "GF_ONLY=load (run-in-docker.sh)",
+    "note": "Load section measured again with the served bytes hashed (files), as the load-times table requires; no problem."
+  }
+}

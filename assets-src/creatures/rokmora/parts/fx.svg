@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and Rokmora's pose effects: the violet star ring of the casting loop (on fxAura, centered on its joint so it turns in place), the crystal glow and the stone dust of the strike, both on the staff head (weapon bone). -->
+  <g id="rk-shadow"><ellipse cx="32" cy="56" rx="15" ry="4.5" fill="#000000" opacity="0.28" /></g>
+
+  <g id="rk-star">
+    <path d="M0 -3 L0.8 -0.8 L3 0 L0.8 0.8 L0 3 L-0.8 0.8 L-3 0 L-0.8 -0.8 Z" fill="#f5f3ff" />
+  </g>
+  <g id="rk-star-ring">
+    <circle cx="32" cy="32" r="11" fill="none" stroke="#a78bfa" stroke-width="1.4" opacity="0.6" />
+    <path d="M32 24.4 L33.6 29.6 L39 29.6 L34.6 32.8 L36.2 38 L32 34.8 L27.8 38 L29.4 32.8 L25 29.6 L30.4 29.6 Z" fill="#ddd6fe" opacity="0.3" />
+    <use href="#rk-star" transform="translate(21.6 35.4) scale(0.7)" />
+    <use href="#rk-star" transform="translate(42.4 27.4) scale(0.6)" />
+    <use href="#rk-star" transform="translate(36 21.6) scale(0.45)" />
+    <circle cx="25" cy="25" r="1.2" fill="#c4b5fd" opacity="0.85" />
+    <circle cx="39.6" cy="38.6" r="1" fill="#c4b5fd" opacity="0.85" />
+  </g>
+  <g id="rk-crystal-glow">
+    <circle cx="0.6" cy="-24.8" r="5.2" fill="url(#rk-glow)" />
+    <use href="#rk-star" transform="translate(0.6 -24.8) scale(0.8)" />
+  </g>
+  <g id="rk-flash">
+    <circle cx="0" cy="0" r="5" fill="url(#rk-glow)" />
+    <use href="#rk-star" transform="scale(1.3)" />
+    <path d="M-5.4 -1.8 L-3 -0.8 M5.4 -1.8 L3 -0.8 M0 -5.6 L0 -3.2" stroke="#ffffff" stroke-width="0.7" stroke-linecap="round" opacity="0.85" />
+  </g>
+  <g id="rk-impact-dust">
+    <circle cx="0" cy="0" r="6" fill="url(#rk-glow)" />
+    <path d="M-7.4 -4.2 L-3 -1.4 M7.4 -4.2 L3 -1.4 M-6 5 L-2.4 2 M6 5 L2.4 2 M0 -7.6 L0 -3.4" stroke="#ece9e6" stroke-width="1.3" stroke-linecap="round" opacity="0.9" />
+    <circle cx="-7.4" cy="1" r="2" fill="#9ca3af" opacity="0.75" />
+    <circle cx="7.2" cy="0.4" r="2.2" fill="#9ca3af" opacity="0.75" />
+    <circle cx="-3.6" cy="6" r="1.5" fill="#d6d3d1" opacity="0.7" />
+    <circle cx="4" cy="6.2" r="1.3" fill="#d6d3d1" opacity="0.7" />
+  </g>
+
+  <g id="f-shadow"><use href="#rk-shadow" /></g>
+  <g id="b-shadow"><use href="#rk-shadow" /></g>
+  <g id="s-shadow"><use href="#rk-shadow" /></g>
+
+  <g id="f-stars"><use href="#rk-star-ring" /></g>
+  <g id="b-stars"><use href="#rk-star-ring" /></g>
+  <g id="s-stars"><use href="#rk-star-ring" /></g>
+
+  <g id="f-glow"><use href="#rk-crystal-glow" transform="translate(46.5 43)" /></g>
+  <g id="b-glow"><use href="#rk-crystal-glow" transform="translate(46.5 43)" /></g>
+  <g id="s-glow"><use href="#rk-crystal-glow" transform="translate(35 43)" /></g>
+
+  <!-- The flash of the jab sits on the staff head; the dust of the slam stays on the ground where the head lands in each view. -->
+  <g id="f-flash"><use href="#rk-flash" transform="translate(47.1 18.2)" /></g>
+  <g id="b-flash"><use href="#rk-flash" transform="translate(47.1 18.2)" /></g>
+  <g id="s-flash"><use href="#rk-flash" transform="translate(35.6 18.2)" /></g>
+
+  <g id="f-dust"><use href="#rk-impact-dust" transform="translate(49 49.6)" /></g>
+  <g id="b-dust"><use href="#rk-impact-dust" transform="translate(42 11) scale(1 -1)" /></g>
+  <g id="s-dust"><use href="#rk-impact-dust" transform="translate(12.4 49.6)" /></g>
+</svg>

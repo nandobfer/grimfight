@@ -11,6 +11,17 @@
         "png": "0753b6c9684b96b78e2a340fbac2198273e51e932ac4ae7d8133ccd806131b52",
         "json": "a59a789dfce1ca5a894f695e32850d53fb2b632ca9e748e57e8bb26a1f8407e4"
       }
+    },
+    "rokmora": {
+      "legacyMedianMs": 1518.2,
+      "atlasMedianMs": 718.4,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-70/rokmora-check.json#load",
+      "measuredAt": "2026-12-17T01:34:57.466Z",
+      "atlasSha256": {
+        "png": "2ab008ee6d07b9e27905a01c03c61382e1af6bf8ba0215034d78c2255417f094",
+        "json": "6c4e7fc9c7845ed5d224a212091f0bd6a2a0e761e4a5739337aeda2c698637f8"
+      }
     }
   }
 }

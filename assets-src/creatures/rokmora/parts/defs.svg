@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Rokmora (identity of rokmora.svg: grey stone goliath with dark cracks, long rust beard, brown-grey trousers, gnarled wooden staff with a forked head and a violet crystal). Light from the upper left. -->
+  <linearGradient id="rk-stone" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#c5cac5" />
+    <stop offset="0.35" stop-color="#8f9490" />
+    <stop offset="1" stop-color="#5f6663" />
+  </linearGradient>
+  <linearGradient id="rk-stone-limb" x1="0" y1="0" x2="1" y2="0.4">
+    <stop offset="0" stop-color="#a9afab" />
+    <stop offset="0.55" stop-color="#838a86" />
+    <stop offset="1" stop-color="#555d59" />
+  </linearGradient>
+  <linearGradient id="rk-stone-far" x1="0" y1="0" x2="1" y2="0.4">
+    <stop offset="0" stop-color="#7d8581" />
+    <stop offset="1" stop-color="#4b5250" />
+  </linearGradient>
+  <linearGradient id="rk-stone-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#aeb5b0" />
+    <stop offset="0.5" stop-color="#7d8581" />
+    <stop offset="1" stop-color="#4f5755" />
+  </linearGradient>
+  <radialGradient id="rk-head" cx="34%" cy="28%" r="78%">
+    <stop offset="0" stop-color="#d3d7d2" />
+    <stop offset="0.35" stop-color="#9a9f9b" />
+    <stop offset="0.8" stop-color="#6f7672" />
+    <stop offset="1" stop-color="#555d59" />
+  </radialGradient>
+  <radialGradient id="rk-head-back" cx="40%" cy="30%" r="80%">
+    <stop offset="0" stop-color="#b4bab5" />
+    <stop offset="0.55" stop-color="#7f8783" />
+    <stop offset="1" stop-color="#4f5755" />
+  </radialGradient>
+  <linearGradient id="rk-beard" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#d0672b" />
+    <stop offset="0.45" stop-color="#b4531f" />
+    <stop offset="1" stop-color="#7a3214" />
+  </linearGradient>
+  <linearGradient id="rk-beard-back" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#a04a1c" />
+    <stop offset="1" stop-color="#5c2510" />
+  </linearGradient>
+  <linearGradient id="rk-cloth" x1="0" y1="0" x2="1" y2="0.6">
+    <stop offset="0" stop-color="#6e6352" />
+    <stop offset="0.5" stop-color="#5c5042" />
+    <stop offset="1" stop-color="#3d352c" />
+  </linearGradient>
+  <linearGradient id="rk-cloth-far" x1="0" y1="0" x2="1" y2="0.6">
+    <stop offset="0" stop-color="#4f463a" />
+    <stop offset="1" stop-color="#2f2a24" />
+  </linearGradient>
+  <linearGradient id="rk-foot" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#5a4a3c" />
+    <stop offset="1" stop-color="#31251c" />
+  </linearGradient>
+  <linearGradient id="rk-wood" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#9a6a3a" />
+    <stop offset="0.5" stop-color="#6f4527" />
+    <stop offset="1" stop-color="#4a2c17" />
+  </linearGradient>
+  <radialGradient id="rk-crystal" cx="40%" cy="35%" r="65%">
+    <stop offset="0" stop-color="#f5f3ff" />
+    <stop offset="0.45" stop-color="#c4b5fd" />
+    <stop offset="1" stop-color="#7c5ce0" />
+  </radialGradient>
+  <radialGradient id="rk-glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#f5f3ff" stop-opacity="0.9" />
+    <stop offset="0.45" stop-color="#a78bfa" stop-opacity="0.55" />
+    <stop offset="1" stop-color="#a78bfa" stop-opacity="0" />
+  </radialGradient>
+
+  <!-- Gnarled staff held at the grip (the hand joint): the forked head and the crystal above the hand, the foot below it. Authored at the origin; each view places it on its hand. -->
+  <g id="rk-staff">
+    <path d="M0.2 10 C1.2 5 -0.8 0 0.4 -6 C1.2 -12 -0.6 -17 0.6 -23" fill="none" stroke="#3b2414" stroke-width="3.6" stroke-linecap="round" />
+    <path d="M0.2 10 C1.2 5 -0.8 0 0.4 -6 C1.2 -12 -0.6 -17 0.6 -23" fill="none" stroke="url(#rk-wood)" stroke-width="2.4" stroke-linecap="round" />
+    <path d="M-0.3 -2 L0.9 -3.4 M-0.2 4.6 L0.9 3.4 M-0.4 -14 L0.8 -15.6" stroke="#2f1d12" stroke-width="0.6" stroke-linecap="round" opacity="0.85" />
+    <path d="M-0.2 -7 C0 -11 -0.6 -15 0 -20" fill="none" stroke="#c08a52" stroke-width="0.5" opacity="0.7" />
+    <path d="M-3.4 -20.6 L0.6 -24.6 L4.6 -20.6" fill="none" stroke="#3b2414" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M-3.4 -20.6 L0.6 -24.6 L4.6 -20.6" fill="none" stroke="#6f4527" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="0.6" cy="-24.8" r="2.4" fill="url(#rk-crystal)" stroke="#4c3596" stroke-width="0.4" />
+    <circle cx="0" cy="-25.4" r="0.7" fill="#ffffff" opacity="0.9" />
+  </g>
+
+  <!-- Thick stone limbs (front view, L side; R mirrors). -->
+  <g id="rk-f-upperarm">
+    <path d="M18.4 31.4 Q17 35 16.8 38.6 L20.6 39 Q21 35.6 22.6 32.4 Z" fill="url(#rk-stone-limb)" />
+    <circle cx="20.6" cy="30.4" r="4" fill="url(#rk-stone)" />
+    <path d="M18.4 29 Q19.6 27.6 21.6 27.4" fill="none" stroke="#dde1dc" stroke-width="0.6" opacity="0.7" stroke-linecap="round" />
+    <path d="M19 33.6 L17.4 35.6" stroke="#555d59" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+  <g id="rk-f-forearm">
+    <path d="M16 37.4 L21.2 37.8 L20 43 L15.6 42.6 Z" fill="url(#rk-stone-limb)" />
+    <path d="M16.6 39.6 L18.6 40.4" stroke="#555d59" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+  <g id="rk-f-hand">
+    <circle cx="17.6" cy="43.6" r="2.7" fill="url(#rk-stone)" />
+    <path d="M16.2 44.4 L18.8 44.4" stroke="#555d59" stroke-width="0.5" stroke-linecap="round" />
+  </g>
+  <g id="rk-f-thigh">
+    <path d="M22.6 42.6 L31 42.6 L30.8 49.6 L23.2 49.6 Q22.2 46 22.6 42.6 Z" fill="url(#rk-cloth)" />
+    <path d="M24.2 46.4 L27.4 45.4" stroke="#2f2a24" stroke-width="0.6" stroke-linecap="round" opacity="0.75" />
+  </g>
+  <g id="rk-f-shin">
+    <path d="M23.2 48.6 L30.8 48.6 L30.4 53.4 L23.6 53.4 Z" fill="url(#rk-cloth)" />
+    <path d="M23.4 52.6 L30.6 52.6" stroke="#31251c" stroke-width="0.9" stroke-linecap="round" />
+  </g>
+  <g id="rk-f-foot">
+    <path d="M22.6 53.2 Q22.8 51.8 24.6 51.8 L29.6 51.8 Q31.4 51.8 31.4 53.2 L31.4 55.2 Q27 56.2 22.6 55.2 Z" fill="url(#rk-foot)" />
+  </g>
+
+  <!-- Side view pieces (facing left). -->
+  <g id="rk-s-thigh">
+    <path d="M26.6 42.6 L33.6 42.6 L33.2 49.6 L26.8 49.6 Z" fill="url(#rk-cloth)" />
+  </g>
+  <g id="rk-s-shin">
+    <path d="M26.6 48.6 L32.8 48.6 L32.4 53.4 L26.8 53.4 Z" fill="url(#rk-cloth)" />
+    <path d="M26.8 52.6 L32.6 52.6" stroke="#31251c" stroke-width="0.9" stroke-linecap="round" />
+  </g>
+  <g id="rk-s-foot">
+    <path d="M23.6 53.6 Q23.8 51.8 26 51.8 L32.6 51.8 L32.8 55.4 L24.4 55.4 Q23.4 55 23.6 53.6 Z" fill="url(#rk-foot)" />
+  </g>
+  <g id="rk-s-upperarm">
+    <path d="M28.8 31.4 L33 31.4 L32.2 38.6 L28.2 38.4 Z" fill="url(#rk-stone-limb)" />
+    <circle cx="30.8" cy="30.2" r="4" fill="url(#rk-stone)" />
+    <path d="M28.6 28.8 Q29.6 27.2 31.6 27" fill="none" stroke="#dde1dc" stroke-width="0.6" opacity="0.7" stroke-linecap="round" />
+  </g>
+  <g id="rk-s-forearm">
+    <path d="M27.4 37.4 L32 37.8 L31.4 43 L27 42.6 Z" fill="url(#rk-stone-limb)" />
+    <path d="M27.8 39.6 L30 40.4" stroke="#555d59" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+  <g id="rk-s-hand"><circle cx="29" cy="43.6" r="2.6" fill="url(#rk-stone)" /></g>
+</svg>
