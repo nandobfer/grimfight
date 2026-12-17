@@ -111,13 +111,13 @@ Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS (`bat
 - `pnpm atlas:creatures --check`: todos os atlas e portraits conferem com o gerador.
 - `pnpm test`: veja o resumo da entrega.
 - Testes novos:
-  - `RokmoraRigAtlas.test.ts`, sempre com as regras reais de migração e de portrait (sem cópias no teste; só a escolha salva varia):
+  - `RokmoraRigAtlas.test.ts`, sempre com as regras reais de migração e de portrait (sem cópias no teste; só a escolha salva varia). Como fixture, a entrada de Rokmora é posta no catálogo real quando falta, então a suíte continua verde depois da reversão definitiva:
     - registro no atlas ao lado do SVG e volta ao SVG com a escolha do legado;
     - portrait que segue a escolha (`characterPortraitPath` real);
     - número de quadros e impacto iguais aos de `SvgSpritesheetLayout`;
     - kit (cajado, barba e calça) em todo quadro e vista, pelas partes que o exportador desenha (`visibleParts`);
     - unidades repetidas sem textura nem animação nova;
-    - escolha do ataque: com o atlas e com o SVG, a mesma sequência de sorteios do gerador de jogo e as mesmas variantes;
+    - escolha do ataque: com o atlas e com o SVG, um sorteio ponderado entre os dois golpes por ataque, e a variante tocada segue cada valor de uma sequência conhecida do gerador de jogo;
     - estrela do Arqueiro: entra na constelação no quadro de impacto, sai do ponto dela em volta de Rokmora depois do atraso, e o acerto tira vida do alvo com dano radiante da habilidade (com o aviso de dano), uma vez só.
   - `RokmoraRigAtlasReverted.test.ts`: só a entrada de Rokmora sai do catálogo real; o registro carrega, Rokmora volta ao SVG e ao portrait antigo, e os demais migrados seguem no atlas.
 - `PilotAtlases.test.ts` e `PilotsCombatFlow.test.ts` passam a cobrir Rokmora pela nova entrada.
@@ -126,6 +126,8 @@ Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS (`bat
   - mover o impacto de `attacking1` deixa o teste de tempo vermelho;
   - não lançar a estrela depois do atraso deixa os 2 testes da estrela vermelhos;
   - fazer `characterPortraitPath` ignorar a escolha do legado deixa o teste do avatar vermelho.
+  - fazer Rokmora devolver sempre `attacking1` deixa o teste da escolha do ataque vermelho;
+  - tirar só a entrada de Rokmora de `RIG_ATLAS_MIGRATIONS` mantém as duas suítes de Rokmora verdes (a de reversão confere o SVG).
 
   Com o código restaurado, todos voltam ao verde.
 

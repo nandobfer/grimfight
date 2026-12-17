@@ -24,15 +24,27 @@ vi.mock("phaser", () => {
     )
 })
 
-// Every migration lookup is the real one (`RIG_ATLAS_MIGRATIONS`, `creatureVisualChoice`,
-// `characterPortraitPath`); only the saved legacy choice varies, passed explicitly.
+/**
+ * Atlas fixture with the real migration functions: Rokmora's entry is put in the real
+ * `RIG_ATLAS_MIGRATIONS` when it is missing (reverted for good), before any registry reads it, so every
+ * lookup (`rigAtlasMigration`, `creatureVisualChoice`, `characterPortraitPath`) stays the real one and
+ * this suite keeps testing the atlas whatever the catalog says. Only the saved legacy choice varies,
+ * passed explicitly. The reversal itself is `RokmoraRigAtlasReverted.test.ts`.
+ */
+vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("../../src/game/creature/visual/CreatureVisualMigration")>()
+    const list = actual.RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
+    if (!list.some((migration) => migration.name === "rokmora")) list.push({ name: "rokmora", kind: "character", legacy: "svg" })
+    return actual
+})
+
 import { Game } from "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import type { Rokmora } from "../../src/game/creature/classes/Rokmora"
 import { ROKMORA_ARCHER_STAR_DELAY_MS } from "../../src/game/creature/classes/RokmoraConstellations"
 import type { Creature } from "../../src/game/creature/Creature"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
-import { characterPortraitPath, rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { characterPortraitPath, rigAtlasMigration, rigAtlasPaths, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
@@ -148,32 +160,42 @@ describe("Rokmora in combat on the atlas (GRI-70)", () => {
         }
     })
 
-    it("draws the same gameplay rolls for its attack choice with either visual (switching visuals never shifts loot)", () => {
+    it("draws one gameplay roll per attack and plays the drawn variant, the same with either visual (switching visuals never shifts loot)", () => {
         const math = (globalThis as unknown as { Phaser: { Math: Record<string, unknown> } }).Phaser.Math
         const generator = math.RND
+        // A known sequence from the shared generator (not alternating, so a fixed or alternating choice fails).
+        const rolls = [2, 2, 1, 2, 1, 1]
         const drawsWith = (legacy: ReadonlySet<string>) => {
-            const atlasVisual = CreatureVisualRegistry.get("rokmora")!
+            const registered = CreatureVisualRegistry.get("rokmora")!
             CreatureVisualRegistry.register("rokmora", migratedCreatureVisual("rokmora", legacy))
-            const used: string[] = []
-            let roll = 0
-            // A recorded stand-in for the shared generator: every draw is logged and answers in turn.
-            math.RND = new Proxy({}, { get: (_target, key) => (choices: unknown[]) => (used.push(String(key)), Array.isArray(choices) ? choices[roll++ % choices.length] : 0) })
+            const used: { method: string; choices: unknown }[] = []
+            let next = 0
+            const draw = (method: string, choices: unknown) => {
+                used.push({ method, choices })
+                return rolls[next++ % rolls.length]
+            }
+            math.RND = new Proxy({}, { get: (_target, key) => (choices: unknown) => draw(String(key), choices) })
             try {
                 const { scene } = createCreatureScene()
                 const rokmora = CharacterRegistry.create("rokmora", scene, "rokmora-rolls")
-                const variants = Array.from({ length: 6 }, () => rokmora.getAttackingAnimation())
+                // Only the attack choice draws from here on.
+                used.length = 0
+                next = 0
+                const variants = rolls.map(() => rokmora.getAttackingAnimation())
                 return { used, variants }
             } finally {
                 math.RND = generator
-                CreatureVisualRegistry.register("rokmora", atlasVisual)
+                CreatureVisualRegistry.register("rokmora", registered)
             }
         }
 
-        const atlasDraws = drawsWith(new Set())
-        const svgDraws = drawsWith(new Set(["rokmora"]))
-        expect(svgDraws).toEqual(atlasDraws)
-        // Both visuals have the two variants the choice can return.
-        for (const variant of new Set(atlasDraws.variants)) expect(["attacking1", "attacking2"]).toContain(variant)
+        for (const legacy of [new Set<string>(), new Set(["rokmora"])]) {
+            const { used, variants } = drawsWith(legacy)
+            // One weighted draw between the two strikes per attack, and the variant follows each roll.
+            expect(used).toEqual(rolls.map(() => ({ method: "weightedPick", choices: [1, 2] })))
+            expect(variants).toEqual(rolls.map((roll) => `attacking${roll}`))
+        }
+        expect(drawsWith(new Set(["rokmora"]))).toEqual(drawsWith(new Set()))
     })
 
     it.each(["attacking1", "attacking2"] as const)("on the atlas impact frame of %s, an Archer star joins the constellation, leaves from it and hurts the target", (action) => {
