@@ -1,0 +1,221 @@
+{
+  "url": "http://127.0.0.1:7172/",
+  "checkedAt": "2026-12-17T02:52:41.670Z",
+  "browser": "chromium 159.0.8154.6",
+  "atlas": {
+    "hud": [
+      {
+        "src": "assets/portraits/freud.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/yue-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/zairon-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/dranho-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/robilton.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/silvia.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/lucio.webp",
+        "size": 30,
+        "loaded": true
+      }
+    ],
+    "history": [
+      {
+        "src": "assets/portraits/iago-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/reno-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/vania-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/freud.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/saulo.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/yue-rig.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/iago-rig.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/rodolfo.webp",
+        "size": 48,
+        "loaded": true
+      }
+    ]
+  },
+  "legacy": {
+    "choice": "[\"yue\"]",
+    "hud": [
+      {
+        "src": "assets/portraits/freud.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/yue.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/zairon-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/dranho-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/robilton.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/silvia.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/lucio.webp",
+        "size": 30,
+        "loaded": true
+      }
+    ],
+    "history": [
+      {
+        "src": "assets/portraits/iago-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/reno-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/vania-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/freud.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/saulo.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/yue.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/iago-rig.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/rodolfo.webp",
+        "size": 48,
+        "loaded": true
+      }
+    ]
+  },
+  "restored": [
+    {
+      "src": "assets/portraits/freud.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/yue-rig.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/zairon-rig.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/dranho-rig.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/robilton.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/silvia.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/lucio.webp",
+      "size": 30,
+      "loaded": true
+    }
+  ],
+  "requested": {
+    "portraits/dranho-rig.webp": 200,
+    "portraits/freud.webp": 200,
+    "portraits/iago-rig.webp": 200,
+    "portraits/lucio.webp": 200,
+    "portraits/reno-rig.webp": 200,
+    "portraits/robilton.webp": 200,
+    "portraits/rodolfo.webp": 200,
+    "portraits/saulo.webp": 200,
+    "portraits/silvia.webp": 200,
+    "portraits/vania-rig.webp": 200,
+    "portraits/yue-rig.webp": 200,
+    "portraits/yue.webp": 200,
+    "portraits/zairon-rig.webp": 200
+  },
+  "problems": []
+}
