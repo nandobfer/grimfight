@@ -18,6 +18,8 @@ import { LIZWAN_POSES, LIZWAN_RIG, LIZWAN_SKIN } from "../../assets-src/creature
 import { LAHERCE_POSES, LAHERCE_RIG, LAHERCE_SKIN } from "../../assets-src/creatures/laherce/laherce.skin.ts"
 import { ZAIRON_POSES, ZAIRON_RIG, ZAIRON_SKIN } from "../../assets-src/creatures/zairon/zairon.skin.ts"
 import { VANIA_POSES, VANIA_RIG, VANIA_SKIN } from "../../assets-src/creatures/vania/vania.skin.ts"
+import { FRANK_POSES, FRANK_RIG, FRANK_SKIN } from "../../assets-src/creatures/frank/frank.skin.ts"
+import { FRANK_ATTACK_ROWS } from "../../src/game/creature/classes/FrankAttack.ts"
 import { RENO_POSES, RENO_RIG, RENO_SKIN } from "../../assets-src/creatures/reno/reno.skin.ts"
 import { BANGUELA_HOVER, BANGUELA_POSES, BANGUELA_RIG, BANGUELA_SKIN } from "../../assets-src/creatures/banguela/banguela.skin.ts"
 import type { FlyingLocomotion } from "./airborne.ts"
@@ -318,6 +320,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         // Both attacks play the LPC thrust row (the crossbow): the atlas keeps that impact (GRI-58).
         ...characterPaths("vania", "lpc", { attacks: VANIA_ATTACK_ROWS }),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "frank",
+        kind: "character",
+        rig: FRANK_RIG,
+        skin: FRANK_SKIN,
+        poses: FRANK_POSES,
+        skinDir: "assets-src/creatures/frank",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Both attacks play the LPC thrust row, landing on its sixth frame: the atlas keeps that impact (GRI-60).
+        ...characterPaths("frank", "lpc", { attacks: FRANK_ATTACK_ROWS }),
         initialFrame: INITIAL_FRAME,
     },
     {

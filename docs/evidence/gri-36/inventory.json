@@ -343,6 +343,31 @@
       "rgbaRatio": 0.072
     },
     {
+      "creature": "frank",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/frank.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 237613,
+        "frames": 76
+      },
+      "after": {
+        "visual": "spritesheets/characters/frank-rig.png",
+        "page": "1074x208x4",
+        "rgbaBytes": 893568,
+        "rgbaKiB": 872.6,
+        "fileBytes": 271178,
+        "pngBytes": 221626,
+        "playedFrames": 144,
+        "namedFrames": 120,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.078
+    },
+    {
       "creature": "megumin",
       "kind": "character",
       "before": {
