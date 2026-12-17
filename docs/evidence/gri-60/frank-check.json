@@ -1,0 +1,892 @@
+{
+  "url": "http://127.0.0.1:7156/",
+  "checkedAt": "2026-12-16T23:43:32.356Z",
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "preview": {
+    "frank": {
+      "shots": [
+        "preview-frank-1x.png",
+        "preview-frank-2x.png",
+        "preview-frank-4x.png",
+        "preview-frank-stepped.png",
+        "preview-frank-impact.png"
+      ],
+      "animations": {
+        "legacy": 16,
+        "atlas": 20
+      },
+      "legacyAttackRows": [
+        {
+          "key": "preview-compare-legacy-frank-attacking1-up",
+          "first": 52,
+          "expected": 52
+        },
+        {
+          "key": "preview-compare-legacy-frank-attacking1-left",
+          "first": 65,
+          "expected": 65
+        },
+        {
+          "key": "preview-compare-legacy-frank-attacking1-down",
+          "first": 78,
+          "expected": 78
+        },
+        {
+          "key": "preview-compare-legacy-frank-attacking1-right",
+          "first": 91,
+          "expected": 91
+        },
+        {
+          "key": "preview-compare-legacy-frank-attacking2-up",
+          "first": 52,
+          "expected": 52
+        },
+        {
+          "key": "preview-compare-legacy-frank-attacking2-left",
+          "first": 65,
+          "expected": 65
+        },
+        {
+          "key": "preview-compare-legacy-frank-attacking2-down",
+          "first": 78,
+          "expected": 78
+        },
+        {
+          "key": "preview-compare-legacy-frank-attacking2-right",
+          "first": 91,
+          "expected": 91
+        }
+      ],
+      "stepped": [
+        [
+          "2/8",
+          "2/8"
+        ],
+        [
+          "3/8",
+          "3/8"
+        ],
+        [
+          "4/8",
+          "4/8"
+        ],
+        [
+          "5/8",
+          "5/8"
+        ],
+        [
+          "6/8",
+          "6/8"
+        ],
+        [
+          "7/8",
+          "7/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "16/16"
+    },
+    "pilotos": {
+      "shots": [
+        "preview-pilotos-1x.png",
+        "preview-pilotos-2x.png",
+        "preview-pilotos-stepped.png",
+        "preview-pilotos-impact.png"
+      ],
+      "animations": {
+        "legacy": 0,
+        "atlas": 100
+      },
+      "legacyAttackRows": [],
+      "stepped": [
+        [
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8"
+        ],
+        [
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8"
+        ],
+        [
+          "8/8",
+          "8/8",
+          "8/8",
+          "8/8",
+          "8/8"
+        ],
+        [
+          "1/8",
+          "1/8",
+          "1/8",
+          "1/8",
+          "1/8"
+        ],
+        [
+          "2/8",
+          "2/8",
+          "2/8",
+          "2/8",
+          "2/8"
+        ],
+        [
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "40/40"
+    }
+  },
+  "load": [
+    {
+      "creature": "frank",
+      "visual": "legacy",
+      "layout": "lpc",
+      "loaderCalls": [
+        "spritesheet"
+      ],
+      "samples": [
+        982.3,
+        520.3,
+        2288.2,
+        996.2,
+        716.9,
+        1811.3,
+        1103
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 832,
+        "height": 3456
+      },
+      "medianMs": 996.2,
+      "rgbaBytes": 11501568
+    },
+    {
+      "creature": "frank",
+      "visual": "atlas",
+      "layout": "atlas",
+      "loaderCalls": [
+        "atlas",
+        "json"
+      ],
+      "samples": [
+        1620.2,
+        1105.5,
+        1076.9,
+        1414.3,
+        1002.6,
+        1581.7,
+        1701.3
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 1074,
+        "height": 208
+      },
+      "medianMs": 1414.3,
+      "rgbaBytes": 893568
+    }
+  ],
+  "battle": {
+    "units": [
+      {
+        "name": "frank",
+        "texture": "frank",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "frank",
+        "texture": "frank",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "arthas",
+        "texture": "arthas",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "fandral",
+        "texture": "fandral",
+        "frame": 18,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton_necromancer",
+        "texture": "skeleton_necromancer",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      }
+    ],
+    "resources": {
+      "dranho": {
+        "textures": 1,
+        "page": "1004x230",
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "page": "842x273",
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "page": "830x241",
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "page": "1229x152",
+        "animations": 20
+      },
+      "frank": {
+        "textures": 1,
+        "page": "1074x208",
+        "animations": 20
+      }
+    },
+    "resourcesAfterRepeats": {
+      "dranho": {
+        "textures": 1,
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "animations": 20
+      },
+      "frank": {
+        "textures": 1,
+        "animations": 20
+      }
+    },
+    "attacks": [
+      {
+        "creature": "frank",
+        "variant": "attacking1",
+        "started": true,
+        "configuredImpact": 6,
+        "landed": {
+          "ms": 500,
+          "frame": 6,
+          "frames": 8,
+          "key": "frank-attacking1-up"
+        },
+        "lands": 1,
+        "durationMs": 800,
+        "expectedMs": 800
+      },
+      {
+        "creature": "frank",
+        "variant": "attacking2",
+        "started": true,
+        "configuredImpact": 6,
+        "landed": {
+          "ms": 500,
+          "frame": 6,
+          "frames": 8,
+          "key": "frank-attacking2-up"
+        },
+        "lands": 1,
+        "durationMs": 800,
+        "expectedMs": 800
+      },
+      {
+        "creature": "skeleton",
+        "variant": "attacking1",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 500,
+          "frame": 5,
+          "frames": 8,
+          "key": "skeleton-attacking1-down"
+        },
+        "lands": 1,
+        "durationMs": 1000,
+        "expectedMs": 1000
+      },
+      {
+        "creature": "skeleton",
+        "variant": "attacking2",
+        "started": true,
+        "configuredImpact": 5,
+        "landed": {
+          "ms": 667,
+          "frame": 5,
+          "frames": 6,
+          "key": "skeleton-attacking2-down"
+        },
+        "lands": 1,
+        "durationMs": 1000,
+        "expectedMs": 1000
+      }
+    ],
+    "lifeDrain": {
+      "before": {
+        "textures": 1,
+        "animations": 20
+      },
+      "after": {
+        "textures": 1,
+        "animations": 20
+      },
+      "abilityName": "Life Drain",
+      "maxHealth": 500,
+      "targetAlive": true,
+      "attacks": [
+        {
+          "attack": 1,
+          "animation": "frank-attacking1-up",
+          "impactFrame": 6,
+          "inRange": true,
+          "events": [
+            {
+              "kind": "damage",
+              "source": null,
+              "type": "normal",
+              "frame": 6,
+              "key": "frank-attacking1-up",
+              "state": "fighting",
+              "healthBefore": 150,
+              "healthAfter": 135,
+              "fx": [
+                {
+                  "kind": "fx",
+                  "type": "normal",
+                  "frame": 6,
+                  "object": {
+                    "created": false
+                  }
+                }
+              ],
+              "numbers": [
+                {
+                  "text": "15",
+                  "x": 262,
+                  "y": 333
+                }
+              ],
+              "target": {
+                "x": 260,
+                "y": 351
+              }
+            }
+          ]
+        },
+        {
+          "attack": 2,
+          "animation": "frank-attacking1-up",
+          "impactFrame": 6,
+          "inRange": true,
+          "events": [
+            {
+              "kind": "damage",
+              "source": null,
+              "type": "normal",
+              "frame": 6,
+              "key": "frank-attacking1-up",
+              "state": "fighting",
+              "healthBefore": 135,
+              "healthAfter": 121,
+              "fx": [
+                {
+                  "kind": "fx",
+                  "type": "normal",
+                  "frame": 6,
+                  "object": {
+                    "created": false
+                  }
+                }
+              ],
+              "numbers": [
+                {
+                  "text": "14",
+                  "x": 288,
+                  "y": 339
+                }
+              ],
+              "target": {
+                "x": 289,
+                "y": 357
+              }
+            }
+          ]
+        },
+        {
+          "attack": 3,
+          "animation": "frank-attacking1-right",
+          "impactFrame": 6,
+          "inRange": true,
+          "events": [
+            {
+              "kind": "damage",
+              "source": null,
+              "type": "normal",
+              "frame": 6,
+              "key": "frank-attacking1-right",
+              "state": "fighting",
+              "healthBefore": 121,
+              "healthAfter": 106,
+              "fx": [
+                {
+                  "kind": "fx",
+                  "type": "normal",
+                  "frame": 6,
+                  "object": {
+                    "created": false
+                  }
+                }
+              ],
+              "numbers": [
+                {
+                  "text": "15",
+                  "x": 260,
+                  "y": 332
+                },
+                {
+                  "text": "15",
+                  "x": 297,
+                  "y": 373
+                }
+              ],
+              "target": {
+                "x": 298,
+                "y": 391
+              }
+            },
+            {
+              "kind": "damage",
+              "source": "Life Drain",
+              "type": "poison",
+              "frame": 6,
+              "key": "frank-attacking1-right",
+              "state": "fighting",
+              "healthBefore": 106,
+              "healthAfter": 89,
+              "fx": [
+                {
+                  "kind": "fx",
+                  "type": "poison",
+                  "frame": 6,
+                  "object": {
+                    "created": true,
+                    "kind": "PoisonHit",
+                    "active": true,
+                    "visible": true,
+                    "x": 298,
+                    "y": 391,
+                    "texture": "poison",
+                    "frame": 1
+                  }
+                }
+              ],
+              "numbers": [
+                {
+                  "text": "18",
+                  "x": 298,
+                  "y": 373
+                }
+              ],
+              "target": {
+                "x": 298,
+                "y": 391
+              }
+            },
+            {
+              "kind": "heal",
+              "source": "Life Drain",
+              "frame": 6,
+              "state": "fighting",
+              "healthBefore": 250,
+              "healthAfter": 268
+            }
+          ]
+        }
+      ],
+      "capture": {
+        "frankFrame": 6,
+        "frankAnimation": "frank-attacking1-right",
+        "fx": {
+          "created": true,
+          "kind": "PoisonHit",
+          "active": true,
+          "visible": true,
+          "x": 298,
+          "y": 391,
+          "texture": "poison",
+          "frame": 1
+        },
+        "target": {
+          "x": 298,
+          "y": 392
+        }
+      }
+    },
+    "capture": {
+      "state": "fighting",
+      "frank": 2,
+      "skeleton": 2,
+      "zombie": 1,
+      "iago": 1,
+      "armored_skeleton": 1,
+      "arthas": 1,
+      "stillFightingAfterCapture": true
+    },
+    "combat": {
+      "steps": 1072,
+      "gameSeconds": 17.9,
+      "state": "idle",
+      "played": {
+        "frank-attacking1-right": 278,
+        "frank-attacking2-up": 521,
+        "dranho-casting-up": 1029,
+        "iago-attacking1-left": 606,
+        "arthas-attacking-up": 356,
+        "fandral-attacking1-up": 117,
+        "skeleton-walking-right": 32,
+        "skeleton-attacking1-right": 38,
+        "zombie-attacking2-down": 193,
+        "armored_skeleton-attacking1-left": 93,
+        "skeleton_necromancer-attacking-down": 1069,
+        "frank-attacking1-up": 564,
+        "arthas-attacking-right": 569,
+        "fandral-attacking2-up": 75,
+        "skeleton-attacking2-right": 107,
+        "armored_skeleton-attacking2-left": 100,
+        "frank-walking-right": 116,
+        "iago-attacking2-left": 357,
+        "dranho-idle-up": 5,
+        "frank-idle-right": 3,
+        "arthas-idle-right": 3,
+        "arthas-walking-right": 74,
+        "frank-attacking2-right": 336,
+        "zombie-idle-down": 1,
+        "armored_skeleton-idle-left": 1,
+        "skeleton_necromancer-idle-down": 2,
+        "zombie-attacking1-left": 121,
+        "armored_skeleton-attacking2-down": 120,
+        "armored_skeleton-attacking1-down": 563,
+        "zombie-attacking2-left": 172,
+        "arthas-walking-up": 68,
+        "frank-idle-left": 1,
+        "frank-idle-up": 4,
+        "arthas-idle-up": 2,
+        "iago-idle-left": 2,
+        "dranho-walking-up": 38,
+        "iago-walking-up": 57,
+        "frank-walking-up": 260,
+        "iago-walking-left": 50
+      },
+      "bodies": {
+        "frank": [
+          "64x64@0,0"
+        ],
+        "dranho": [
+          "64x64@0,0"
+        ],
+        "iago": [
+          "64x64@0,0"
+        ],
+        "arthas": [
+          "64x64@64,64",
+          "64x64@0,0"
+        ],
+        "fandral": [
+          "64x64@0,0"
+        ],
+        "skeleton": [
+          "64x64@0,0"
+        ],
+        "zombie": [
+          "64x64@0,0"
+        ],
+        "armored_skeleton": [
+          "64x64@0,0"
+        ],
+        "skeleton_necromancer": [
+          "64x64@0,0"
+        ]
+      },
+      "depthChecks": {
+        "frank": {
+          "samples": 63,
+          "gridRow": 63,
+          "notUpdatedByGame": 5,
+          "mismatches": []
+        },
+        "dranho": {
+          "samples": 35,
+          "gridRow": 35,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "iago": {
+          "samples": 32,
+          "gridRow": 32,
+          "notUpdatedByGame": 3,
+          "mismatches": []
+        },
+        "arthas": {
+          "samples": 33,
+          "gridRow": 33,
+          "notUpdatedByGame": 2,
+          "mismatches": []
+        },
+        "fandral": {
+          "samples": 6,
+          "gridRow": 6,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton": {
+          "samples": 5,
+          "gridRow": 5,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "zombie": {
+          "samples": 16,
+          "gridRow": 16,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "armored_skeleton": {
+          "samples": 29,
+          "gridRow": 29,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton_necromancer": {
+          "samples": 0,
+          "gridRow": 0,
+          "notUpdatedByGame": 35,
+          "mismatches": []
+        }
+      }
+    }
+  },
+  "problems": [],
+  "ok": true,
+  "cost": {
+    "frank": {
+      "atlas": {
+        "condition": "state === \"fighting\" and the whole roster (frank, frank, frank, frank, frank, frank vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 251,
+        "referenceFrames": 251,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 251,
+        "stepMedianMs": 4.1,
+        "stepP95Ms": 67,
+        "frameIntervalMedianMs": 892.2,
+        "frameIntervalP95Ms": 1708.8
+      },
+      "legacy": {
+        "condition": "state === \"fighting\" and the whole roster (frank, frank, frank, frank, frank, frank vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 174,
+        "referenceFrames": 174,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 174,
+        "stepMedianMs": 4.8,
+        "stepP95Ms": 66.3,
+        "frameIntervalMedianMs": 1286.9,
+        "frameIntervalP95Ms": 2323.2
+      }
+    }
+  },
+  "reversal": {
+    "start": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri60-dranho-2@1",
+          "frank#gri60-frank-0@1",
+          "iago#gri60-iago-1@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "frank": "1074x208"
+      },
+      "legacyChoice": null
+    },
+    "beforeSwitch": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri60-dranho-2@1",
+          "frank#gri60-frank-0@1",
+          "iago#gri60-iago-1@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "frank": "1074x208"
+      },
+      "legacyChoice": null
+    },
+    "asLegacy": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri60-dranho-2@1",
+          "frank#gri60-frank-0@1",
+          "iago#gri60-iago-1@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "frank": "832x3456"
+      },
+      "legacyChoice": "[\"frank\"]"
+    },
+    "beforeBack": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri60-dranho-2@1",
+          "frank#gri60-frank-0@1",
+          "iago#gri60-iago-1@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "frank": "832x3456"
+      },
+      "legacyChoice": "[\"frank\"]"
+    },
+    "backToAtlas": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri60-dranho-2@1",
+          "frank#gri60-frank-0@1",
+          "iago#gri60-iago-1@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "frank": "1074x208"
+      },
+      "legacyChoice": null
+    }
+  },
+  "runs": {
+    "preview,load,battle": "2026-12-16T23:43:32.356Z",
+    "cost,reversal": "2026-12-16T23:31:02.553Z"
+  }
+}

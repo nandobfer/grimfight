@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down) over the rest pose of Frank's rig: broad shoulders, heavy arms, a tall flat-topped head with bolts on both sides. -->
+  <g id="fr-foot">
+    <path d="M24.2 53 Q24.4 51.2 26.6 51 L28.8 51 Q30.8 51.2 30.8 53.2 L31 55.6 Q27.6 56.7 24 55.6 Z" fill="url(#fr-limb)" />
+    <path d="M25.4 55.5 L25.6 54.5 M27.2 55.9 L27.3 54.7 M29 55.7 L29 54.6" stroke="#4a7a69" stroke-width="0.5" />
+  </g>
+  <g id="fr-f-shin">
+    <path d="M24.2 47.8 L31 47.8 L30.8 52.2 Q27.6 53 24.4 52.2 Z" fill="url(#fr-limb)" />
+    <!-- Trouser leg torn off at mid-shin, bloodied at the hem. -->
+    <path d="M24.2 47.6 L31 47.6 L30.9 50 L29.8 51.2 L28.8 50.2 L27.6 51.4 L26.4 50.2 L25.2 51.1 L24.3 50 Z" fill="url(#fr-pants)" />
+    <use href="#fr-blood" transform="translate(29.4 49.4) scale(0.55)" />
+  </g>
+  <g id="fr-f-thigh">
+    <path d="M24 42.4 L31.2 42.4 L31.2 49 Q27.6 49.8 24 49 Z" fill="url(#fr-pants)" />
+    <path d="M29.8 43.2 L30 48.6" stroke="#262c39" stroke-width="0.6" />
+    <use href="#fr-tear" transform="translate(26.6 46.6) scale(0.8)" />
+  </g>
+  <g id="fr-f-upperarm">
+    <path d="M24.8 30 Q19.4 28.8 17.2 32.6 Q16.2 35.6 16.8 38.8 L21.6 39.4 Q22.6 36.6 24 34.4 Z" fill="url(#fr-limb)" />
+    <path d="M17.4 37.6 Q19.4 38.4 21.4 37.8" fill="none" stroke="#4a7a69" stroke-width="0.6" />
+    <!-- Torn short sleeve: ragged points above the elbow. -->
+    <path d="M24.8 29.8 Q19.4 28.6 17.1 32.5 Q16.3 34.9 16.5 36.8 L17.9 35.8 L19 37 L20.2 35.8 L21.5 36.8 L22.4 35.6 Q23.2 34.9 24 34.4 Z" fill="url(#fr-shirt)" />
+    <path d="M18.2 32.8 Q19.6 31.1 22 31.2" fill="none" stroke="#f4f5ea" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+  <g id="fr-f-forearm">
+    <path d="M16.2 37.6 L21.4 38.2 L20.6 44.2 L15.6 43.6 Z" fill="url(#fr-limb)" />
+    <path d="M16.6 40.6 L17.6 40.2 L17.8 41.2 L18.8 40.8" fill="none" stroke="#074337" stroke-width="0.45" />
+  </g>
+  <g id="fr-f-hand">
+    <path d="M14.6 43.4 Q17.6 42 20.6 43.4 L20.8 46.4 Q17.6 48.2 14.4 46.4 Z" fill="url(#fr-limb-far)" />
+    <path d="M15.6 46 L15.8 44.8 M17.2 46.6 L17.3 45.2 M18.8 46.4 L18.8 45" stroke="#4a7a69" stroke-width="0.5" />
+  </g>
+
+  <g id="f-foot-l"><use href="#fr-foot" /></g>
+  <g id="f-foot-r"><use href="#fr-foot" transform="translate(9 0)" /></g>
+  <g id="f-shin-l"><use href="#fr-f-shin" /></g>
+  <g id="f-shin-r"><use href="#fr-f-shin" transform="translate(9 0)" /></g>
+  <g id="f-thigh-l"><use href="#fr-f-thigh" /></g>
+  <g id="f-thigh-r"><use href="#fr-f-thigh" transform="translate(9 0)" /></g>
+
+  <g id="f-pelvis">
+    <path d="M23.2 40.2 L40.8 40.2 L41.4 45 Q32 46.6 22.6 45 Z" fill="url(#fr-pants)" />
+    <!-- Rope belt and the trouser fly. -->
+    <path d="M23.2 41.6 Q27.6 42.6 32 42.2 Q36.4 42.6 40.8 41.6" fill="none" stroke="#8a7a5a" stroke-width="0.9" />
+    <path d="M32 42.6 L32 45.6" stroke="#262c39" stroke-width="0.5" />
+    <use href="#fr-blood" transform="translate(36.8 44) scale(0.6)" />
+  </g>
+
+  <g id="f-torso">
+    <path d="M22.6 31.4 Q32 27.6 41.4 31.4 L42.2 36.2 Q41.4 40 40.6 41.8 Q32 43.4 23.4 41.8 Q22.6 40 21.8 36.2 Z" fill="url(#fr-chest)" />
+    <!-- Torn linen shirt: ragged hem and an open rip down the chest. -->
+    <path d="M22.6 31.2 Q32 27.4 41.4 31.2 L42.2 36.2 Q41.6 39.6 41 41.6 L39.6 43 L38.2 41.8 L36.4 43.4 L34.6 42 L32.6 43.6 L30.6 42 L28.6 43.4 L26.8 41.8 L25 43 L23.2 41.8 Q22.4 39.6 21.8 36.2 Z" fill="url(#fr-shirt)" />
+    <path d="M28.8 29.8 L30.6 33.6 L31.4 32.8 L32.2 38.6 L33.4 34.4 L34.2 35 L35.4 29.8 Z" fill="url(#fr-chest)" />
+    <path d="M31.2 31 L33 31 M31.4 32.8 L32.8 32.8 M31.8 34.8 L32.6 34.8" stroke="#074337" stroke-width="0.4" />
+    <path d="M24.2 35 Q25 38 24.6 40.6" fill="none" stroke="#868c76" stroke-width="0.5" />
+    <use href="#fr-blood" transform="translate(37.6 33.4) scale(1.1)" />
+    <use href="#fr-blood-drip" transform="translate(38.2 34.4)" />
+    <use href="#fr-blood" transform="translate(26.4 39.2) scale(0.9)" />
+    <use href="#fr-blood-drip" transform="translate(26 40) scale(0.8)" />
+    <use href="#fr-tear" transform="translate(37.4 39.6)" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#fr-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#fr-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#fr-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#fr-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#fr-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#fr-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="f-head">
+    <path d="M28.4 27 L35.6 27 L36 31.4 L28 31.4 Z" fill="#a9b97a" />
+    <use href="#fr-bolt-iron" transform="translate(40 22.4)" />
+    <use href="#fr-bolt-iron" transform="translate(24 22.4) scale(-1 1)" />
+    <path d="M23.6 15.2 Q23.4 13 25.6 12.8 L38.4 12.8 Q40.6 13 40.4 15.2 L40.6 24.2 Q40.4 28.6 36.6 30 Q32 31.2 27.4 30 Q23.6 28.6 23.4 24.2 Z" fill="url(#fr-skin)" />
+    <path d="M23.5 14.6 Q23.6 12.6 25.6 12.5 L38.4 12.5 Q40.4 12.6 40.5 14.6 L39.4 14 L38.2 14.6 L36.6 13.9 L35 14.5 L33.2 13.9 L31.4 14.5 L29.6 13.9 L27.8 14.5 L26.2 13.9 L24.6 14.5 Z" fill="url(#fr-hair)" />
+    <path d="M25.2 15.4 Q32 14.6 38.8 15.4" fill="none" stroke="#f2f0c4" stroke-width="0.6" opacity="0.8" />
+    <path d="M26.4 18.4 L37.6 18.4" stroke="#4a7a69" stroke-width="0.6" />
+    <path d="M27.4 17.6 L27.2 19.2 M29.4 17.6 L29.2 19.2 M31.4 17.6 L31.2 19.2 M33.4 17.6 L33.2 19.2 M35.4 17.6 L35.2 19.2" stroke="#074337" stroke-width="0.45" />
+    <path d="M26.6 21 Q28.8 20.2 31 21.2 M33 21.2 Q35.2 20.2 37.4 21" fill="none" stroke="#4a7a69" stroke-width="1" stroke-linecap="round" />
+    <ellipse cx="29.2" cy="22.8" rx="1.5" ry="1.2" fill="#101925" />
+    <ellipse cx="34.8" cy="22.8" rx="1.5" ry="1.2" fill="#101925" />
+    <circle cx="29.4" cy="22.9" r="0.75" fill="url(#fr-eye)" />
+    <circle cx="34.6" cy="22.9" r="0.75" fill="url(#fr-eye)" />
+    <path d="M31.4 22.6 L31.8 25.2 L32.6 25.2" fill="none" stroke="#839f6e" stroke-width="0.6" />
+    <path d="M29.4 27.2 Q32 27.8 34.6 27.2" fill="none" stroke="#074337" stroke-width="0.7" stroke-linecap="round" />
+    <path d="M24 25 Q25 27.8 27.6 29.2" fill="none" stroke="#839f6e" stroke-width="0.6" />
+  </g>
+</svg>

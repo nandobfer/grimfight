@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up): same limbs as the front view; the tank top covers the back and the silver spikes the whole head. -->
+  <g id="b-foot-l"><use href="#re-f-boot" /></g>
+  <g id="b-foot-r"><use href="#re-f-boot" transform="translate(9 0)" /></g>
+  <g id="b-shin-l"><use href="#re-f-shin" /></g>
+  <g id="b-shin-r"><use href="#re-f-shin" transform="translate(9 0)" /></g>
+  <g id="b-thigh-l"><use href="#re-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#re-f-thigh" transform="translate(9 0)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M23.4 40.8 L40.6 40.8 L41 45.2 L23 45.2 Z" fill="url(#re-pants)" />
+    <path d="M23.4 40.6 L40.6 40.6 L40.8 42.8 L23.2 42.8 Z" fill="#31313e" />
+    <path d="M31.6 43.2 L31.6 45" stroke="#9fbbcb" stroke-width="0.5" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M24.6 31.2 Q32 28.6 39.4 31.2 L40 34.4 L24 34.4 Z" fill="url(#re-skin)" />
+    <path d="M26.4 30.6 Q32 29.4 37.6 30.6 L39.4 32.2 L40 39.2 Q32 40.4 24 39.2 L24.6 32.2 Z" fill="url(#re-top)" />
+    <path d="M32 31 L32 38.6" stroke="#9fbbcb" stroke-width="0.6" />
+    <path d="M26.6 33 Q28 35.4 27.4 37.6" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-linecap="round" opacity="0.9" />
+    <path d="M24 38.4 Q32 39.8 40 38.4 L40.2 41.2 Q32 42.4 23.8 41.2 Z" fill="url(#re-band)" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#re-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#re-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#re-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#re-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#re-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#re-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="b-head">
+    <rect x="29.6" y="26.4" width="4.8" height="4.6" fill="#ae6b3f" />
+    <path d="M25.2 22.4 L24.6 24.6 L25.8 25.6 Z M38.8 22.4 L39.4 24.6 L38.2 25.6 Z" fill="#ae6b3f" />
+  </g>
+
+  <g id="b-hair">
+    <path
+      d="M25.4 27.6 L23 24.4 L24.6 23.2 L22 18.4 L24.8 17.6 L23 13.6 L26.4 14 L25.8 9.6 L29 12 L29.8 7 L32.4 10.6 L34.6 6.6 L35.6 11 L38.6 8.6 L38 13 L41.2 12.6 L39.4 16.4 L42.2 17.8 L39.6 19.6 L42 23 L39.4 23.6 L38.8 27.6 L36.8 26 L35 28.6 L33.2 26.6 L32 29 L30.6 26.6 L29 28.6 L27.2 26 Z"
+      fill="url(#re-hair-back)"
+    />
+    <path d="M27.4 15.6 L28.8 21 M30.4 11.6 L31.2 18 M33.6 11.8 L33.2 19 M36.6 13.6 L35.6 20.4 M29.6 22.4 L30.2 26 M34.4 22.4 L33.8 26 M25 19.4 L26.6 23.4 M39.2 19.4 L37.8 23.4" fill="none" stroke="#8b9498" stroke-width="0.6" stroke-linecap="round" />
+    <path d="M27.6 12.6 L28.8 15.4 M31.6 9.4 L32 12.4" fill="none" stroke="#f2f4f4" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+</svg>

@@ -1,5 +1,5 @@
 /** TexturePacker "JSON Hash" atlas plus the rig clip metadata the game reads. Pure. */
-import type { LpcAttackRows } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
+import type { LpcAttackRows, LpcLoopRow } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import { atlasAnimationName, atlasFrameName, type ExpandedClip } from "./clips.ts"
 import type { Point, RigDirection } from "./types.ts"
 import type { LegacyAttackPreview } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
@@ -63,6 +63,8 @@ export interface AtlasLegacyVisual {
     attack?: LegacyAttackPreview
     /** LPC rows the class plays as its attacks, when they are not the default thrust and slash rows. */
     attacks?: LpcAttackRows
+    /** LPC row the class extracts as its casting loop (the spellcasters: the shoot row), shown by the preview. */
+    casting?: LpcLoopRow
 }
 
 export interface PlacedFrame {
@@ -156,6 +158,7 @@ export function buildCreatureAtlasJson(input: AtlasJsonInput): CreatureAtlasJson
                 layout: input.legacy.layout,
                 ...(input.legacy.attack ? { attack: { ...input.legacy.attack } } : {}),
                 ...(input.legacy.attacks ? { attacks: legacyAttackRowsJson(input.legacy.attacks) } : {}),
+                ...(input.legacy.casting ? { casting: { startingFrame: input.legacy.casting.startingFrame, usedFramesPerRow: input.legacy.casting.usedFramesPerRow } } : {}),
             },
         },
     }

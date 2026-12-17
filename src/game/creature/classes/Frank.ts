@@ -3,6 +3,8 @@ import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
+import { FRANK_ATTACK_ROW } from "./FrankAttack"
+import { attackVariantAt } from "../AttackVariant"
 
 export class Frank extends Character {
     static override readonly profile: CreatureProfileOverrides = {
@@ -17,6 +19,8 @@ export class Frank extends Character {
 
     manaLocked: boolean = true
     attacksCount = 0
+    /** Strikes Frank played (`getAttackingAnimation`); visual only, never reset by stats. */
+    private strikesPlayed = 0
 
     constructor(scene: Game, id: string) {
         super(scene, "frank", id)
@@ -26,13 +30,26 @@ export class Frank extends Character {
         return `Every [primary.main:3rd attack] drains [info.main:${Math.round(sheet.abilityPower * 0.4)} (40% AP)] health from the target.`
     }
 
+    /**
+     * Legacy LPC sheet only (the rig atlas brings its own two strikes and impact frames): both
+     * attacks play the thrust row, so Frank picks `attacking1`/`attacking2` like the others with
+     * either visual.
+     */
     override extractAttackingAnimation() {
-        this.attackAnimationImpactFrame = 6
-        this.extractAnimationsFromSpritesheet("attacking", 52, 8)
+        const row = FRANK_ATTACK_ROW
+        for (const key of ["attacking1", "attacking2"] as const) {
+            this.extractAnimationsFromSpritesheet(key, row.startingFrame, row.usedFramesPerRow)
+            this.setAttackAnimationImpactFrame(key, row.impactFrame)
+        }
     }
 
+    /**
+     * Alternates the two standard strikes (`AttackVariant`) instead of drawing them: the choice is
+     * visual, and the gameplay RNG (`Phaser.Math.RND`) also rolls the loot. Other creatures keep the
+     * base choice.
+     */
     override getAttackingAnimation(): string {
-        return `attacking`
+        return attackVariantAt(this.strikesPlayed++)
     }
 
     // levelUp(): void {

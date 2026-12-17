@@ -22,6 +22,7 @@ const helperFiles = new Set([
     "DranhoChannelFx.ts",
     "EdnoAegis.ts",
     "FandralFlameSlash.ts",
+    "FrankAttack.ts",
     "HelynaForms.ts",
     "IagoDice.ts",
     "LaherceVolley.ts",
@@ -35,6 +36,7 @@ const helperFiles = new Set([
     "SauloPoisonGas.ts",
     "SilviaChains.ts",
     "SoritaDice.ts",
+    "VaniaCrossbow.ts",
     "YueFireRay.ts",
 ])
 

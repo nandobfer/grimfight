@@ -8,13 +8,15 @@ import { getJsonAtlasImpactFrames, parseJsonAtlasAnimationName, type JsonAtlasDa
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_FRAME_SIZE, impactFraction } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { packingProblems } from "../../scripts/fire-atlas/pack"
-import { CREATURE_RIGS, type CreatureRigEntry } from "../../scripts/creature-rig/creatures"
+import { CREATURE_RIGS, exportedRigMigration, type CreatureRigEntry } from "../../scripts/creature-rig/creatures"
+import { rigCatalogProblems } from "../support/rigCatalog"
 import { legacyPage, lpcTimingReference, LPC_TIMING_REFERENCE, TIMING_REFERENCES } from "../../scripts/creature-rig/reference"
 import { legacyAttackPlayedFrames } from "../../src/game/creature/visual/LegacyAttackSheets"
 import { clipProblems } from "../../scripts/creature-rig/clips"
+import { airborneProblems } from "../../scripts/creature-rig/airborne"
 import { LPC_SHOOT_ATTACK_ROWS, LPC_SPRITESHEET_SHOOT_ANIMATION, lpcSpritesheetAnimation } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
-import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 
 // GRI-35/GRI-36/GRI-47: every rigged creature (Dranho, Iago, Zombie, Mordred) against its committed PNG + JSON
 // and the timing of the legacy visual it replaced (SVG or LPC).
@@ -47,6 +49,20 @@ async function decodePng(entry: CreatureRigEntry) {
     return { data: new Uint8Array(data.buffer, data.byteOffset, data.byteLength), width: info.width, height: info.height, channels: info.channels }
 }
 
+/** A committed frame put back at its place in the full 64x64 source frame, as the game draws it. */
+function sourceFrame(png: Awaited<ReturnType<typeof decodePng>>, frame: CommittedAtlas["frames"][string]): Uint8Array {
+    const size = SVG_SPRITESHEET_FRAME_SIZE
+    const pixels = new Uint8Array(size * size * 4)
+    const trim = frame.spriteSourceSize!
+    for (let y = 0; y < frame.frame.h; y++) {
+        for (let x = 0; x < frame.frame.w; x++) {
+            const from = ((frame.frame.y + y) * png.width + frame.frame.x + x) * 4
+            pixels.set(png.data.subarray(from, from + 4), ((trim.y + y) * size + trim.x + x) * 4)
+        }
+    }
+    return pixels
+}
+
 function lowestOpaqueRow(png: Awaited<ReturnType<typeof decodePng>>, frame: CommittedAtlas["frames"][string]): number {
     let lowest = -1
     for (let y = 0; y < frame.frame.h; y++) {
@@ -67,7 +83,7 @@ function migrationOf(entry: CreatureRigEntry) {
 }
 
 it("exports the pilots of the rig pipeline (a light caster, a melee fighter and a monster) and the migrated characters", () => {
-    expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "mordred", "megumin"]))
+    expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "jadis", "zombie", "mordred", "megumin"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.kind))).toEqual(new Set(["character", "monster"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.legacy.layout))).toEqual(new Set(["svg", "lpc"]))
 })
@@ -78,6 +94,51 @@ it("exports Maximus (GRI-48), the first character replacing an LPC sheet, next t
     expect([maximus.texturePath, maximus.atlasPath]).toEqual(["spritesheets/characters/maximus-rig.png", "spritesheets/characters/maximus-rig.json"])
     expect(maximus.portraitPath).toBe("portraits/maximus-rig.webp")
     expect(existsSync(publicFile("portraits/maximus.webp"))).toBe(true)
+})
+
+it("plays every migrated creature from an exported atlas of the same kind and legacy layout, written where the game loads it", () => {
+    expect(RIG_ATLAS_MIGRATIONS.length).toBeGreaterThan(0)
+    expect(rigCatalogProblems(CREATURE_RIGS, RIG_ATLAS_MIGRATIONS)).toEqual([])
+})
+
+it("keeps an atlas valid after its creature is reverted for good (entry removed from the migration list)", () => {
+    for (const entry of CREATURE_RIGS) {
+        const reverted = RIG_ATLAS_MIGRATIONS.filter((migration) => migration.name !== entry.name)
+        expect(rigCatalogProblems(CREATURE_RIGS, reverted), entry.name).toEqual([])
+    }
+    // A migration without its exported atlas, or with another layout, is still caught.
+    expect(rigCatalogProblems(CREATURE_RIGS, [...RIG_ATLAS_MIGRATIONS, { name: "ghost", kind: "monster", legacy: "lpc" }])).toHaveLength(1)
+    expect(rigCatalogProblems(CREATURE_RIGS, [{ name: "chichi", kind: "character", legacy: "svg" }])).toHaveLength(1)
+})
+
+it("catches an atlas written over the legacy visual it replaced", () => {
+    const chichi = CREATURE_RIGS.find((entry) => entry.name === "chichi")!
+    const overwriting = { ...chichi, texturePath: chichi.legacy.path }
+    expect(rigCatalogProblems([overwriting], []).length).toBeGreaterThan(0)
+})
+
+it("keeps a character that replaced an LPC sheet apart from it: `<name>-rig` next to the legacy `<name>.png`", () => {
+    const lpcCharacters = CREATURE_RIGS.filter((entry) => entry.kind === "character" && entry.legacy.layout === "lpc")
+    expect(lpcCharacters.map((entry) => entry.name)).toContain("chichi")
+    for (const entry of lpcCharacters) {
+        expect(entry.legacy.path).toBe(`spritesheets/characters/${entry.name}.png`)
+        expect(entry.texturePath).toBe(`spritesheets/characters/${entry.name}-rig.png`)
+        expect(entry.atlasPath).toBe(`spritesheets/characters/${entry.name}-rig.json`)
+    }
+    // Characters that replaced an SVG sheet keep their atlas next to it.
+    expect(rigAtlasPaths({ name: "dranho", kind: "character", legacy: "svg" })).toEqual({
+        texturePath: "spritesheets/characters/dranho.png",
+        atlasPath: "spritesheets/characters/dranho.json",
+        legacyPath: "spritesheets/characters/dranho.svg",
+    })
+})
+
+it("exports Lizwan (GRI-52) next to the LPC sheet and never over it", () => {
+    const lizwan = CREATURE_RIGS.find((entry) => entry.name === "lizwan")!
+    expect(lizwan).toMatchObject({ kind: "character", legacy: { path: "spritesheets/characters/lizwan.png", layout: "lpc" }, timing: TIMING_REFERENCES.lpc })
+    expect([lizwan.texturePath, lizwan.atlasPath]).toEqual(["spritesheets/characters/lizwan-rig.png", "spritesheets/characters/lizwan-rig.json"])
+    expect(lizwan.portraitPath).toBe("portraits/lizwan-rig.webp")
+    expect(existsSync(publicFile("portraits/lizwan.webp"))).toBe(true)
 })
 
 it("plays only exported atlases through the migration list, with the same kind and legacy layout", () => {
@@ -165,7 +226,9 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         }
     })
 
-    it("stands on the ground in its idle and channel frames (no origin jumps)", async () => {
+    // Walking creatures stand on their feet line; a flying one (`entry.locomotion`, GRI-59) keeps its
+    // shadow on the feet pivot and its whole body above it, measured like the exporter (`airborne.ts`).
+    it.runIf(!entry.locomotion)("stands on the ground in its idle and channel frames (no origin jumps)", async () => {
         const png = await decodePng(entry)
         const groundRows = new Set<number>()
         for (const [name, frames] of Object.entries(atlas.animations)) {
@@ -177,10 +240,19 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         expect(Math.abs(groundRow - atlas.meta.feet.y)).toBeLessThanOrEqual(1)
     })
 
-    it("never drops the body below the ground line in any frame", async () => {
+    it.runIf(!entry.locomotion)("never drops the body below the ground line in any frame", async () => {
         const png = await decodePng(entry)
         for (const [name, frame] of Object.entries(atlas.frames)) {
             expect(lowestOpaqueRow(png, frame), name).toBeLessThanOrEqual(atlas.meta.feet.y + 1)
+        }
+    })
+
+    it.runIf(Boolean(entry.locomotion))("flies in every frame: body above the feet line, shadow on the feet pivot", async () => {
+        const png = await decodePng(entry)
+        for (const [name, frame] of Object.entries(atlas.frames)) {
+            // The right direction is the mirror of the left one: its feet pivot is on the mirrored column.
+            const feet = name.includes("_right_") ? { x: SVG_SPRITESHEET_FRAME_SIZE - atlas.meta.feet.x, y: atlas.meta.feet.y } : atlas.meta.feet
+            expect(airborneProblems(name, sourceFrame(png, frame), SVG_SPRITESHEET_FRAME_SIZE, feet, entry.locomotion!), name).toEqual([])
         }
     })
 
@@ -232,8 +304,9 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
             setVisualFeetRow: (row: number | undefined) => (feetRow = row),
         } as unknown as Creature
-        // The factory the game registers migrated creatures with (`migratedCreatureVisual`).
-        const visual = JsonAtlasCreatureVisualDefinition.fromMigration(migrationOf(entry), entry.initialFrame)
+        // The factory the game registers migrated creatures with (`migratedCreatureVisual`), for the
+        // migration the atlas was exported for (valid even after a creature is reverted for good).
+        const visual = JsonAtlasCreatureVisualDefinition.fromMigration(exportedRigMigration(entry), entry.initialFrame)
 
         visual.preload({ load: {
             atlas: (_key: string, texture: string, data: string) => {

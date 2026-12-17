@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limb art; the long hair falls over the back down to the waist. -->
+  <g id="b-shoe-l"><use href="#ch-shoe" /></g>
+  <g id="b-shoe-r"><use href="#ch-shoe" transform="translate(7 0)" /></g>
+  <g id="b-shin-l"><use href="#ch-f-shin" /></g>
+  <g id="b-shin-r"><use href="#ch-f-shin" transform="translate(7 0)" /></g>
+  <g id="b-thigh-l"><use href="#ch-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#ch-f-thigh" transform="translate(7 0)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M25.4 39.8 L38.6 39.8 L40.2 46.8 Q32 48.2 23.8 46.8 Z" fill="url(#ch-tunic-back)" />
+    <path d="M28.6 41 L27.6 47.2 M32 41 L32 47.6 M35.4 41 L36.4 47.2" stroke="#8c8481" stroke-width="0.5" opacity="0.8" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M25.2 29.6 Q32 28 38.8 29.6 L39.4 41 L24.6 41 Z" fill="url(#ch-tunic-back)" />
+    <rect x="24.7" y="38.6" width="14.6" height="1.9" rx="0.6" fill="url(#ch-sash)" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#ch-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#ch-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#ch-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#ch-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#ch-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#ch-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="b-hair">
+    <path d="M24.6 15.4 Q24.4 12.2 32 11.8 Q39.6 12.2 39.4 15.4 Q41.8 22 41.4 31 Q41 38 38.8 42.2 Q35.4 43.4 32 42.6 Q28.6 43.4 25.2 42.2 Q23 38 22.6 31 Q22.2 22 24.6 15.4 Z" fill="url(#ch-hair-long)" />
+    <ellipse cx="32" cy="18" rx="6.4" ry="5.6" fill="url(#ch-crown)" opacity="0.85" />
+    <path d="M28.2 22 Q27 30 27.6 40 M32 22.6 L32 41.4 M35.8 22 Q37 30 36.4 40" fill="none" stroke="#a87472" stroke-width="0.5" opacity="0.6" />
+  </g>
+</svg>
