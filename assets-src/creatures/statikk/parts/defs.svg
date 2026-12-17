@@ -51,11 +51,11 @@
 
   <!-- Golden longsword held at the grip (the hand joint), blade hanging below the hand. Authored at the origin; each view places it on its hand. -->
   <g id="st-sword">
-    <rect x="-0.9" y="-3.6" width="1.8" height="3.8" rx="0.5" fill="#5a2c0e" />
-    <circle cx="0" cy="-4" r="1" fill="url(#st-gold)" />
-    <path d="M-3.2 0.8 L3.2 0.8 L2.5 2.2 L-2.5 2.2 Z" fill="url(#st-gold)" stroke="#7a400c" stroke-width="0.3" />
-    <path d="M-1.1 2.2 L1.1 2.2 L1 15.6 L0 17.8 L-1 15.6 Z" fill="url(#st-blade)" stroke="#8a4a10" stroke-width="0.35" />
-    <path d="M0 3 L0 15.8" stroke="#fffbe0" stroke-width="0.4" opacity="0.9" />
+    <rect x="-1" y="-4.4" width="2" height="4.6" rx="0.5" fill="#5a2c0e" />
+    <circle cx="0" cy="-4.9" r="1.2" fill="url(#st-gold)" />
+    <path d="M-4 0.8 L4 0.8 L3.2 2.5 L-3.2 2.5 Z" fill="url(#st-gold)" stroke="#7a400c" stroke-width="0.3" />
+    <path d="M-1.4 2.5 L1.4 2.5 L1.3 20.2 L0 23 L-1.3 20.2 Z" fill="url(#st-blade)" stroke="#8a4a10" stroke-width="0.35" />
+    <path d="M0 3.4 L0 20.6" stroke="#fffbe0" stroke-width="0.45" opacity="0.9" />
   </g>
   <!-- A static spark: a small zigzag bolt in gold and cyan. -->
   <g id="st-spark">

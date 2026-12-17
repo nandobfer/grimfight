@@ -935,25 +935,25 @@
       },
       "after": {
         "visual": "spritesheets/characters/statikk-rig.png",
-        "page": "616x468x4",
-        "rgbaBytes": 1153152,
-        "rgbaKiB": 1126.1,
-        "fileBytes": 320026,
-        "pngBytes": 271508,
+        "page": "723x417x4",
+        "rgbaBytes": 1205964,
+        "rgbaKiB": 1177.7,
+        "fileBytes": 331894,
+        "pngBytes": 283370,
         "playedFrames": 116,
         "namedFrames": 116,
         "uniqueFrames": 100
       },
-      "rgbaRatio": 0.053,
+      "rgbaRatio": 0.055,
       "loadTime": {
-        "legacyMedianMs": 93,
-        "atlasMedianMs": 92,
+        "legacyMedianMs": 402,
+        "atlasMedianMs": 488,
         "runs": 5,
         "evidence": "docs/evidence/gri-55/statikk-check.json#load",
-        "measuredAt": "2026-12-17T17:37:35.983Z",
+        "measuredAt": "2026-12-17T18:30:26.525Z",
         "atlasSha256": {
-          "png": "83cd2be322bade5aab49a03d8f8cc43cb29907fdc8e8322e1f114aabc962b6cf",
-          "json": "8d14e719a7c9e1e1fb60dcc87a637f993fe73dbdb6e90fa3778e8dc2abdba67f"
+          "png": "1cfce26324648a450c35425114b55cfe9c5339b61a81ab3abff6ed1dfb5b5962",
+          "json": "7a58e97035e4d3d73cba30704d9763e39beeb1e9aa2a551636dd8a8c5cf73fda"
         }
       }
     }

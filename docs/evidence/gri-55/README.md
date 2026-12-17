@@ -53,7 +53,7 @@ Capturas:
 | | Statikk |
 | --- | --- |
 | Identidade | Cabelo dourado enorme e espetado, subindo bem acima da cabeça; pele marrom-escura e olhos ciano; peitoral dourado com faixas bronze; ombreiras douradas; mangas e saia de cota de malha cinza; manoplas, grevas e botas douradas. Paleta tirada de `statikk.png` e `statikk_attacking.png` |
-| Kit | Corpo + espada longa dourada (osso `weapon`) em todos os clipes. O walk legado já carrega a espada, e o idle e o casting a recebem do walk, baixa ao lado do corpo. Os arcos, o brilho da lâmina e as faíscas são efeitos, nunca equipamento (coberto em `StatikkRigAtlas.test.ts`) |
+| Kit | Corpo + espada longa dourada (osso `weapon`) em todos os clipes. A lâmina tem cerca de 20,5 px de comprimento e a guarda cerca de 8 px de largura, cerca de 30% maior que na primeira versão, que lia pequena na prévia (plano v2). O walk legado já carrega a espada, e o idle e o casting a recebem do walk, baixa ao lado do corpo. Os arcos, o brilho da lâmina e as faíscas são efeitos, nunca equipamento (coberto em `StatikkRigAtlas.test.ts`) |
 | Peso | Duelista leve e rápido (Swift): passo longo, pouco balanço, golpes com o corpo inteiro e pés plantados |
 | Antecipação | `attacking1`: a espada sobe ao lado do ombro e depois vai atrás do corpo, com o peso no pé de trás (2 ticks). `attacking2`: a lâmina desce baixa e depois engatilha atrás do quadril (2 ticks) |
 | Impacto | `attacking1`: a lâmina varre a frente e deixa um arco dourado largo. `attacking2`: a lâmina sobe num golpe em gancho e enrola um crescente dourado. Acompanhamento com o arco se apagando (0,4) e a espada voltando à guarda |
@@ -106,19 +106,19 @@ Resultados:
 | | Página(s) | Memória RGBA | Download | Quadros tocados |
 | --- | --- | ---: | ---: | ---: |
 | Legado: LPC + folha de ataque | 837×3464 + 1664×1536 | 21.309,7 KiB (11.325,7 + 9.984) | 396.899 B (280.497 + 116.402) | 88 (44 de idle e walk do LPC + 44 das duas linhas da folha) |
-| Rig: PNG + JSON | 616×468 | 1.126,1 KiB | 320.026 B (271.508 + 48.518) | 116 (100 únicos) |
+| Rig: PNG + JSON | 723×417 | 1.177,7 KiB | 331.894 B (283.370 + 48.524) | 116 (100 únicos) |
 
-- **Memória:** o atlas usa cerca de 94,7% menos memória de textura que as duas páginas do legado. A razão do inventário (0,053) já compara com as duas páginas somadas: os 21.309,7 KiB do inventário são a página LPC (11.325,7 KiB) mais a folha de ataque (9.984 KiB, também listada à parte em `before.attackSheet`).
-- **Download:** cerca de 77 KB menor que o legado.
-- **Orçamento de ~300 KB (justificativa):** o par fica em cerca de 320 KB, uns 7% acima do orçamento. A sobra vem dos arcos dourados semitransparentes, que passam do quadro em 8 dos 11 quadros de ataque de cada direção: é a parte da identidade que o legado já tinha (`statikk_attacking.png`). O PNG já foi reduzido simplificando detalhes de alta frequência (listras da cota de malha nas coxas e mangas e as faixas do peitoral em cor sólida), sem mudar a leitura no tamanho do jogo. Encolher ou cortar os arcos contrariaria o padrão da GRI-57 ("do not shrink the swing"). A Ymir (GRI-64) já tem um par de tamanho parecido (~311 KB).
-- **Carga:** no Chromium do teste (WebGL por software, Vite em desenvolvimento, URLs distintas por amostra), a mediana de cinco cargas pelo loader do jogo foi de 92 ms no atlas e 93 ms no legado (a medida varia entre rodadas na mesma máquina: rodadas anteriores deram 238/301 e 92/109 ms; o atlas nunca ficou acima do legado), que carrega duas texturas. Os arquivos medidos têm os mesmos hashes dos arquivos commitados (`statikk-check.json#load`).
+- **Memória:** o atlas usa cerca de 94,5% menos memória de textura que as duas páginas do legado. A razão do inventário (0,055) já compara com as duas páginas somadas: os 21.309,7 KiB do inventário são a página LPC (11.325,7 KiB) mais a folha de ataque (9.984 KiB, também listada à parte em `before.attackSheet`).
+- **Download:** cerca de 65 KB menor que o legado.
+- **Orçamento de ~300 KB (justificativa):** o par fica em cerca de 332 KB, uns 11% acima do orçamento. A espada maior pedida na prévia (plano v2) acrescentou cerca de 12 KB. A sobra vem dos arcos dourados semitransparentes, que passam do quadro em 8 dos 11 quadros de ataque de cada direção: é a parte da identidade que o legado já tinha (`statikk_attacking.png`). O PNG já foi reduzido simplificando detalhes de alta frequência (listras da cota de malha nas coxas e mangas e as faixas do peitoral em cor sólida), sem mudar a leitura no tamanho do jogo. Encolher ou cortar os arcos contrariaria o padrão da GRI-57 ("do not shrink the swing"). A Ymir (GRI-64) já tem um par de tamanho parecido (~311 KB).
+- **Carga:** no Chromium do teste (WebGL por software, Vite em desenvolvimento, URLs distintas por amostra), a mediana de cinco cargas pelo loader do jogo foi de 488 ms no atlas e 402 ms no legado. A medida oscila muito entre rodadas na mesma máquina (WebGL por software, servidor de desenvolvimento): as rodadas anteriores deram 238/301, 92/109 e 92/93 ms. Nesta rodada, pela primeira vez, o atlas ficou acima do legado. Não há diferença estável a favor de nenhum dos dois, que carrega duas texturas. Os arquivos medidos têm os mesmos hashes dos arquivos commitados (`statikk-check.json#load`).
 - O custo de renderização em desktop com GPU física (critério 7 da GRI-36) continua em aberto.
 
 ## 5. Portrait
 
 `portraits/statikk-rig.webp` foi exportado do mesmo rig: primeira pose de `idle`, vista de frente, recorte padrão de 37 px em 14/3. O recorte padrão começa 1 px acima do topo da silhueta, então já inclui o cabelo inteiro. Tem contorno de 1 px, fundo transparente e é WebP sem perdas.
 
-- `portrait-sizes.webp`: portrait antigo em cima e novo embaixo, a 64, 48, 35, 30 e 20 px e no avatar redondo. O rosto (olhos ciano em pele escura, sob o cabelo dourado) fica centrado, e o peitoral listrado aparece embaixo. `portrait-rig-4x.webp` mostra o novo ampliado.
+- `portrait-sizes.webp`: portrait antigo em cima e novo embaixo, a 64, 48, 35, 30 e 20 px e no avatar redondo. O rosto (olhos ciano em pele escura, sob o cabelo dourado) fica centrado, e o peitoral listrado aparece embaixo. A espada maior atravessa o canto inferior em diagonal, abaixo dos olhos, sem cobri-los. `portrait-rig-4x.webp` mostra o novo ampliado.
 - `atlas-history.webp` e `legacy-history.webp`: o avatar de 48 px do histórico de recordes mostra `statikk-rig.webp` com o atlas e `statikk.webp` com o visual anterior.
 
 ## Verificações automatizadas

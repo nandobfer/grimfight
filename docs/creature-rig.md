@@ -389,7 +389,7 @@ first version); the LPC sheet only gives the timing and stays for the reversal.
   A huge spiky golden hair rising well above the head, dark brown skin, cyan eyes, a golden
   breastplate banded in bronze, golden pauldrons, grey chainmail sleeves and skirt, and golden
   gauntlets, greaves and boots.
-- **Kit:** the golden longsword (`weapon` bone) in every clip. The legacy walk already carries it, and
+- **Kit:** the golden longsword (`weapon` bone) in every clip: a blade of about 20 frame pixels with an 8 px guard, long enough to read at 1x. The legacy walk already carries it, and
   idle and casting take it from there, held low at the side.
 - **Movement:** a light duelist's step (`walkStyle`). The walk keeps flat soles through `plantFeet`
   and lifts the pelvis by half the bob, as Laherce does, so the stepping boot never crosses the feet
