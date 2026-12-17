@@ -1,0 +1,185 @@
+{
+  "url": "http://127.0.0.1:7156/",
+  "checkedAt": "2026-12-17T19:03:02.875Z",
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "cost": {
+    "robilton": {
+      "atlas": {
+        "condition": "state === \"fighting\" and the whole roster (robilton, robilton, robilton, robilton, robilton, robilton vs skeleton, skeleton, skeleton) alive, Robilton's gravity arrows not fired; metrics over the longest contiguous segment",
+        "totalFrames": 365,
+        "referenceFrames": 365,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 365,
+        "stepMedianMs": 1.5,
+        "stepP95Ms": 6.3,
+        "frameIntervalMedianMs": 268.5,
+        "frameIntervalP95Ms": 429.2
+      },
+      "legacy": {
+        "condition": "state === \"fighting\" and the whole roster (robilton, robilton, robilton, robilton, robilton, robilton vs skeleton, skeleton, skeleton) alive, Robilton's gravity arrows not fired; metrics over the longest contiguous segment",
+        "totalFrames": 373,
+        "referenceFrames": 373,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 373,
+        "stepMedianMs": 1.3,
+        "stepP95Ms": 7.5,
+        "frameIntervalMedianMs": 267.2,
+        "frameIntervalP95Ms": 401.2
+      }
+    }
+  },
+  "reversal": {
+    "start": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri75-dranho-2@1",
+          "iago#gri75-iago-1@1",
+          "robilton#gri75-robilton-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "jacrost": "724x336",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "robilton": "1354x168"
+      },
+      "robiltonPortrait": "portraits/robilton-rig.webp",
+      "legacyChoice": null
+    },
+    "beforeSwitch": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri75-dranho-2@1",
+          "iago#gri75-iago-1@1",
+          "robilton#gri75-robilton-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "jacrost": "724x336",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "robilton": "1354x168"
+      },
+      "robiltonPortrait": "portraits/robilton-rig.webp",
+      "legacyChoice": null
+    },
+    "asLegacy": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri75-dranho-2@1",
+          "iago#gri75-iago-1@1",
+          "robilton#gri75-robilton-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "jacrost": "724x336",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "robilton": "576x1280"
+      },
+      "robiltonPortrait": "portraits/robilton.webp",
+      "legacyChoice": "[\"robilton\"]"
+    },
+    "beforeBack": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri75-dranho-2@1",
+          "iago#gri75-iago-1@1",
+          "robilton#gri75-robilton-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "jacrost": "724x336",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "robilton": "576x1280"
+      },
+      "robiltonPortrait": "portraits/robilton.webp",
+      "legacyChoice": "[\"robilton\"]"
+    },
+    "backToAtlas": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri75-dranho-2@1",
+          "iago#gri75-iago-1@1",
+          "robilton#gri75-robilton-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "jacrost": "724x336",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "robilton": "1354x168"
+      },
+      "robiltonPortrait": "portraits/robilton-rig.webp",
+      "legacyChoice": null
+    },
+    "historyAvatar": {
+      "atlasBefore": {
+        "src": "/assets/portraits/robilton-rig.webp",
+        "complete": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "rendered": "48x48",
+        "sha256": "c6a2c72d97009407e7e6a16e793203654e2fcf035f5c39ac5ceb1431f4b838b3"
+      },
+      "legacy": {
+        "src": "/assets/portraits/robilton.webp",
+        "complete": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "rendered": "48x48",
+        "sha256": "c29bac1445bf5f176f9089b02a942cb10f5261025957cf93c8439ba77a60c938"
+      },
+      "atlas": {
+        "src": "/assets/portraits/robilton-rig.webp",
+        "complete": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "rendered": "48x48",
+        "sha256": "c6a2c72d97009407e7e6a16e793203654e2fcf035f5c39ac5ceb1431f4b838b3"
+      }
+    }
+  },
+  "problems": [],
+  "ok": true
+}

@@ -1,0 +1,2842 @@
+{
+  "url": "http://127.0.0.1:7156/",
+  "checkedAt": "2026-12-17T19:14:23.989Z",
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "battle": {
+    "units": [
+      {
+        "name": "robilton",
+        "texture": "robilton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "robilton",
+        "texture": "robilton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "jacrost",
+        "texture": "jacrost",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "arthas",
+        "texture": "arthas",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "fandral",
+        "texture": "fandral",
+        "frame": "idle_down_1",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "slime",
+        "texture": "slime-idle-down-0",
+        "frame": "__BASE",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      }
+    ],
+    "resources": {
+      "dranho": {
+        "textures": 1,
+        "page": "1004x230",
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "page": "842x273",
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "page": "830x241",
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "page": "1229x152",
+        "animations": 20
+      },
+      "jacrost": {
+        "textures": 1,
+        "page": "724x336",
+        "animations": 20
+      },
+      "robilton": {
+        "textures": 1,
+        "page": "1354x168",
+        "animations": 20
+      }
+    },
+    "resourcesAfterRepeats": {
+      "dranho": {
+        "textures": 1,
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "animations": 20
+      },
+      "jacrost": {
+        "textures": 1,
+        "animations": 20
+      },
+      "robilton": {
+        "textures": 1,
+        "animations": 20
+      }
+    },
+    "attacks": {
+      "shots": [
+        {
+          "step": 25,
+          "state": "fighting",
+          "key": "robilton-attacking1-up",
+          "action": "attacking1",
+          "frame": 5,
+          "configuredImpact": 5,
+          "facing": "up",
+          "robiltonAt": {
+            "x": 383,
+            "y": 536
+          },
+          "arrows": [
+            {
+              "x": 383,
+              "y": 520
+            }
+          ]
+        },
+        {
+          "step": 85,
+          "state": "fighting",
+          "key": "robilton-attacking2-up",
+          "action": "attacking2",
+          "frame": 4,
+          "configuredImpact": 4,
+          "facing": "up",
+          "robiltonAt": {
+            "x": 383,
+            "y": 536
+          },
+          "arrows": [
+            {
+              "x": 383,
+              "y": 520
+            }
+          ]
+        },
+        {
+          "step": 145,
+          "state": "fighting",
+          "key": "robilton-attacking1-up",
+          "action": "attacking1",
+          "frame": 5,
+          "configuredImpact": 5,
+          "facing": "up",
+          "robiltonAt": {
+            "x": 383,
+            "y": 536
+          },
+          "arrows": [
+            {
+              "x": 383,
+              "y": 520
+            }
+          ]
+        },
+        {
+          "step": 205,
+          "state": "fighting",
+          "key": "robilton-attacking2-up",
+          "action": "attacking2",
+          "frame": 4,
+          "configuredImpact": 4,
+          "facing": "up",
+          "robiltonAt": {
+            "x": 383,
+            "y": 536
+          },
+          "arrows": [
+            {
+              "x": 383,
+              "y": 520
+            }
+          ]
+        }
+      ],
+      "hits": [
+        {
+          "step": 39,
+          "target": "zombie",
+          "damage": 19,
+          "type": "normal",
+          "healthBefore": 10000000,
+          "healthAfter": 9999981,
+          "shot": 1
+        },
+        {
+          "step": 94,
+          "target": "zombie",
+          "damage": 21,
+          "type": "normal",
+          "healthBefore": 9999956,
+          "healthAfter": 9999935,
+          "shot": 2
+        },
+        {
+          "step": 150,
+          "target": "zombie",
+          "damage": 15,
+          "type": "normal",
+          "healthBefore": 9999916,
+          "healthAfter": 9999901,
+          "shot": 3
+        },
+        {
+          "step": 283,
+          "target": "skeleton",
+          "damage": 111,
+          "type": "dark",
+          "healthBefore": 9999895,
+          "healthAfter": 9999784,
+          "shot": 4
+        },
+        {
+          "step": 283,
+          "target": "zombie",
+          "damage": 90,
+          "type": "dark",
+          "healthBefore": 9999777,
+          "healthAfter": 9999687,
+          "shot": 4
+        },
+        {
+          "step": 283,
+          "target": "zombie",
+          "damage": 40,
+          "type": "dark",
+          "healthBefore": 9999687,
+          "healthAfter": 9999647,
+          "shot": 4
+        }
+      ],
+      "casts": [
+        {
+          "step": 205,
+          "state": "fighting",
+          "facing": "up",
+          "animation": "robilton-casting-up",
+          "frames": 7,
+          "msPerFrame": 142.86,
+          "loopMs": 1000,
+          "castDurationMs": 1000,
+          "tweenDurationMs": [
+            1000
+          ],
+          "repeat": -1
+        }
+      ],
+      "releases": [
+        {
+          "step": 266,
+          "state": "fighting",
+          "afterCastMs": 1017,
+          "robiltonAt": {
+            "x": 383,
+            "y": 536
+          },
+          "channelIndices": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            1
+          ],
+          "stars": [
+            {
+              "x": 383,
+              "y": 512
+            }
+          ]
+        }
+      ],
+      "detonations": [
+        {
+          "step": 283,
+          "state": "fighting",
+          "at": {
+            "x": 384,
+            "y": 307.2
+          }
+        }
+      ],
+      "blackHoles": [
+        {
+          "step": 283,
+          "state": "fighting",
+          "at": {
+            "x": 384,
+            "y": 307.2
+          }
+        }
+      ],
+      "steps": 283,
+      "channelDraws": {
+        "count": 60,
+        "first": {
+          "step": 207,
+          "progress": 0.001,
+          "center": {
+            "x": 383,
+            "y": 512
+          },
+          "robiltonAt": {
+            "x": 383,
+            "y": 536
+          },
+          "circles": 9,
+          "graphic": {
+            "active": true,
+            "visible": true,
+            "alpha": 1,
+            "onScene": true,
+            "depthOverRobilton": true,
+            "transform": {
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1,
+              "scrollFactor": "1,1"
+            }
+          }
+        },
+        "last": {
+          "step": 266,
+          "progress": 1,
+          "center": {
+            "x": 383,
+            "y": 512
+          },
+          "robiltonAt": {
+            "x": 383,
+            "y": 536
+          },
+          "circles": 9,
+          "graphic": {
+            "active": true,
+            "visible": true,
+            "alpha": 1,
+            "onScene": true,
+            "depthOverRobilton": true,
+            "transform": {
+              "x": 0,
+              "y": 0,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1,
+              "scrollFactor": "1,1"
+            }
+          }
+        },
+        "all": [
+          {
+            "step": 207,
+            "progress": 0.001,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 208,
+            "progress": 0.003,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 209,
+            "progress": 0.006,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 210,
+            "progress": 0.011,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 211,
+            "progress": 0.017,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 212,
+            "progress": 0.024,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 213,
+            "progress": 0.033,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 214,
+            "progress": 0.043,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 215,
+            "progress": 0.054,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 216,
+            "progress": 0.067,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 217,
+            "progress": 0.081,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 218,
+            "progress": 0.095,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 219,
+            "progress": 0.111,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 220,
+            "progress": 0.128,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 221,
+            "progress": 0.146,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 222,
+            "progress": 0.165,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 223,
+            "progress": 0.185,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 224,
+            "progress": 0.206,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 225,
+            "progress": 0.228,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 226,
+            "progress": 0.25,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 227,
+            "progress": 0.273,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 228,
+            "progress": 0.297,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 229,
+            "progress": 0.321,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 230,
+            "progress": 0.345,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 231,
+            "progress": 0.371,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 232,
+            "progress": 0.396,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 233,
+            "progress": 0.422,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 234,
+            "progress": 0.448,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 235,
+            "progress": 0.474,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 236,
+            "progress": 0.5,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 237,
+            "progress": 0.526,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 238,
+            "progress": 0.552,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 239,
+            "progress": 0.578,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 240,
+            "progress": 0.604,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 241,
+            "progress": 0.629,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 242,
+            "progress": 0.655,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 243,
+            "progress": 0.679,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 244,
+            "progress": 0.703,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 245,
+            "progress": 0.727,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 246,
+            "progress": 0.75,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 247,
+            "progress": 0.772,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 248,
+            "progress": 0.794,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 249,
+            "progress": 0.815,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 250,
+            "progress": 0.835,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 251,
+            "progress": 0.854,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 252,
+            "progress": 0.872,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 253,
+            "progress": 0.889,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 254,
+            "progress": 0.905,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 255,
+            "progress": 0.919,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 256,
+            "progress": 0.933,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 257,
+            "progress": 0.946,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 258,
+            "progress": 0.957,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 259,
+            "progress": 0.967,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 260,
+            "progress": 0.976,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 261,
+            "progress": 0.983,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 262,
+            "progress": 0.989,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 263,
+            "progress": 0.994,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 264,
+            "progress": 0.997,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 265,
+            "progress": 0.999,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 266,
+            "progress": 1,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 0,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          }
+        ]
+      },
+      "starDraws": {
+        "count": 16,
+        "first": {
+          "step": 267,
+          "hitboxAt": {
+            "x": 385.2,
+            "y": 501.9
+          },
+          "center": {
+            "x": 417.2,
+            "y": 501.9
+          },
+          "sameCenter": true,
+          "circles": 6,
+          "graphic": {
+            "active": true,
+            "visible": true,
+            "alpha": 1,
+            "onScene": true,
+            "depthOverRobilton": true,
+            "transform": {
+              "x": 32,
+              "y": 0,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1,
+              "scrollFactor": "1,1"
+            }
+          }
+        },
+        "last": {
+          "step": 282,
+          "hitboxAt": {
+            "x": 418.1,
+            "y": 350.4
+          },
+          "center": {
+            "x": 450.1,
+            "y": 350.4
+          },
+          "sameCenter": true,
+          "circles": 28,
+          "graphic": {
+            "active": true,
+            "visible": true,
+            "alpha": 1,
+            "onScene": true,
+            "depthOverRobilton": true,
+            "transform": {
+              "x": 32,
+              "y": 0,
+              "rotation": 0,
+              "scaleX": 1,
+              "scaleY": 1,
+              "scrollFactor": "1,1"
+            }
+          }
+        },
+        "all": [
+          {
+            "step": 267,
+            "hitboxAt": {
+              "x": 385.2,
+              "y": 501.9
+            },
+            "center": {
+              "x": 417.2,
+              "y": 501.9
+            },
+            "sameCenter": true,
+            "circles": 6,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 32,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 268,
+            "hitboxAt": {
+              "x": 387.4,
+              "y": 491.8
+            },
+            "center": {
+              "x": 419.4,
+              "y": 491.8
+            },
+            "sameCenter": true,
+            "circles": 8,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 32,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 269,
+            "hitboxAt": {
+              "x": 389.6,
+              "y": 481.7
+            },
+            "center": {
+              "x": 421.6,
+              "y": 481.7
+            },
+            "sameCenter": true,
+            "circles": 10,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 32,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 270,
+            "hitboxAt": {
+              "x": 391.8,
+              "y": 471.6
+            },
+            "center": {
+              "x": 423.8,
+              "y": 471.6
+            },
+            "sameCenter": true,
+            "circles": 12,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 32,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 271,
+            "hitboxAt": {
+              "x": 394,
+              "y": 461.5
+            },
+            "center": {
+              "x": 426,
+              "y": 461.5
+            },
+            "sameCenter": true,
+            "circles": 14,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 32,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 272,
+            "hitboxAt": {
+              "x": 396.2,
+              "y": 451.4
+            },
+            "center": {
+              "x": 428.2,
+              "y": 451.4
+            },
+            "sameCenter": true,
+            "circles": 16,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 32,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 273,
+            "hitboxAt": {
+              "x": 398.4,
+              "y": 441.3
+            },
+            "center": {
+              "x": 430.4,
+              "y": 441.3
+            },
+            "sameCenter": true,
+            "circles": 18,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 32,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 274,
+            "hitboxAt": {
+              "x": 400.5,
+              "y": 431.2
+            },
+            "center": {
+              "x": 432.5,
+              "y": 431.2
+            },
+            "sameCenter": true,
+            "circles": 20,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 32,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 275,
+            "hitboxAt": {
+              "x": 402.7,
+              "y": 421.1
+            },
+            "center": {
+              "x": 434.7,
+              "y": 421.1
+            },
+            "sameCenter": true,
+            "circles": 22,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 32,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 276,
+            "hitboxAt": {
+              "x": 404.9,
+              "y": 411
+            },
+            "center": {
+              "x": 436.9,
+              "y": 411
+            },
+            "sameCenter": true,
+            "circles": 24,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 32,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 277,
+            "hitboxAt": {
+              "x": 407.1,
+              "y": 400.9
+            },
+            "center": {
+              "x": 439.1,
+              "y": 400.9
+            },
+            "sameCenter": true,
+            "circles": 26,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 32,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 278,
+            "hitboxAt": {
+              "x": 409.3,
+              "y": 390.8
+            },
+            "center": {
+              "x": 441.3,
+              "y": 390.8
+            },
+            "sameCenter": true,
+            "circles": 28,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 32,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 279,
+            "hitboxAt": {
+              "x": 411.5,
+              "y": 380.7
+            },
+            "center": {
+              "x": 443.5,
+              "y": 380.7
+            },
+            "sameCenter": true,
+            "circles": 28,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 32,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 280,
+            "hitboxAt": {
+              "x": 413.7,
+              "y": 370.6
+            },
+            "center": {
+              "x": 445.7,
+              "y": 370.6
+            },
+            "sameCenter": true,
+            "circles": 28,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 32,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 281,
+            "hitboxAt": {
+              "x": 415.9,
+              "y": 360.5
+            },
+            "center": {
+              "x": 447.9,
+              "y": 360.5
+            },
+            "sameCenter": true,
+            "circles": 28,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 32,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          },
+          {
+            "step": 282,
+            "hitboxAt": {
+              "x": 418.1,
+              "y": 350.4
+            },
+            "center": {
+              "x": 450.1,
+              "y": 350.4
+            },
+            "sameCenter": true,
+            "circles": 28,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true,
+              "transform": {
+                "x": 32,
+                "y": 0,
+                "rotation": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "scrollFactor": "1,1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "capture": {
+      "state": "fighting",
+      "robilton": 2,
+      "skeleton": 2,
+      "zombie": 1,
+      "iago": 1,
+      "armored_skeleton": 1,
+      "arthas": 1,
+      "fandral": 1,
+      "stillFightingAfterCapture": true
+    },
+    "combat": {
+      "steps": 1098,
+      "gameSeconds": 18.3,
+      "state": "idle",
+      "played": {
+        "robilton-attacking2-up": 194,
+        "dranho-casting-up": 1056,
+        "iago-attacking1-up": 150,
+        "jacrost-attacking1-up": 200,
+        "arthas-attacking1-up": 484,
+        "fandral-attacking2-up": 127,
+        "skeleton-walking-right": 61,
+        "skeleton-attacking1-right": 142,
+        "zombie-attacking2-down": 284,
+        "armored_skeleton-attacking1-down": 465,
+        "slime-attacking1-left": 266,
+        "arthas-attacking2-up": 560,
+        "robilton-attacking1-up": 240,
+        "skeleton-attacking2-right": 119,
+        "zombie-attacking1-down": 267,
+        "slime-attacking2-left": 90,
+        "dranho-idle-up": 3,
+        "fandral-attacking1-up": 230,
+        "iago-attacking2-up": 26,
+        "slime-idle-down": 188,
+        "iago-idle-up": 1,
+        "iago-walking-up": 4,
+        "iago-walking-left": 51,
+        "jacrost-idle-up": 390,
+        "robilton-casting-up": 1216,
+        "iago-attacking1-left": 441,
+        "slime-idle-left": 3,
+        "slime-attacking1-down": 60,
+        "iago-attacking2-left": 255,
+        "slime-attacking2-down": 120,
+        "armored_skeleton-idle-down": 1,
+        "armored_skeleton-attacking2-right": 180,
+        "slime-attacking1-up": 319,
+        "slime-walking-right": 53,
+        "slime-walking-down": 2,
+        "slime-attacking2-right": 25,
+        "armored_skeleton-attacking1-right": 390,
+        "slime-idle-up": 1,
+        "slime-attacking1-right": 91,
+        "arthas-idle-up": 1,
+        "robilton-idle-up": 546,
+        "dranho-casting-right": 38,
+        "arthas-walking-right": 14,
+        "arthas-attacking1-right": 24,
+        "dranho-idle-right": 1,
+        "jacrost-idle-right": 508,
+        "arthas-idle-right": 1,
+        "arthas-walking-up": 14,
+        "armored_skeleton-idle-right": 1,
+        "armored_skeleton-attacking2-down": 60
+      },
+      "bodies": {
+        "robilton": [
+          "64x64@0,0"
+        ],
+        "dranho": [
+          "64x64@0,0"
+        ],
+        "iago": [
+          "64x64@0,0"
+        ],
+        "jacrost": [
+          "64x64@0,0"
+        ],
+        "arthas": [
+          "64x64@0,0"
+        ],
+        "fandral": [
+          "64x64@0,0"
+        ],
+        "skeleton": [
+          "64x64@0,0"
+        ],
+        "zombie": [
+          "64x64@0,0"
+        ],
+        "armored_skeleton": [
+          "64x64@0,0"
+        ],
+        "slime": [
+          "64x64@0,0",
+          "32x32@0,0",
+          "24x24@0,0",
+          "12x12@0,0"
+        ]
+      },
+      "depthChecks": {
+        "robilton": {
+          "samples": 72,
+          "gridRow": 72,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "dranho": {
+          "samples": 36,
+          "gridRow": 36,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "iago": {
+          "samples": 30,
+          "gridRow": 30,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "jacrost": {
+          "samples": 36,
+          "gridRow": 36,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "arthas": {
+          "samples": 36,
+          "gridRow": 36,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "fandral": {
+          "samples": 11,
+          "gridRow": 11,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton": {
+          "samples": 10,
+          "gridRow": 10,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "zombie": {
+          "samples": 18,
+          "gridRow": 18,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "armored_skeleton": {
+          "samples": 36,
+          "gridRow": 36,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "slime": {
+          "samples": 41,
+          "gridRow": 41,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        }
+      }
+    }
+  },
+  "problems": [
+    "neutron star FX: the flying star is first drawn at {\"x\":417.2,\"y\":501.9}, it left from {\"x\":383,\"y\":512}",
+    "neutron star FX: flying star drawn off its hitbox in 16 draws, first {\"step\":267,\"hitboxAt\":{\"x\":385.2,\"y\":501.9},\"center\":{\"x\":417.2,\"y\":501.9},\"sameCenter\":true,\"circles\":6,\"graphic\":{\"active\":true,\"visible\":true,\"alpha\":1,\"onScene\":true,\"depthOverRobilton\":true,\"transform\":{\"x\":32,\"y\":0,\"rotation\":0,\"scaleX\":1,\"scaleY\":1,\"scrollFactor\":\"1,1\"}}}"
+  ],
+  "ok": false
+}

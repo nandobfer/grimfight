@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Robilton (robilton.svg palette): purple leather, grey hair and beard, dark wood bow,
+       arcane violet magic. Light comes from the upper left. -->
+  <linearGradient id="rb-leather" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#6d2a83" />
+    <stop offset="0.55" stop-color="#3f1856" />
+    <stop offset="1" stop-color="#1d1028" />
+  </linearGradient>
+  <linearGradient id="rb-leather-back" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4c1d5f" />
+    <stop offset="1" stop-color="#160d22" />
+  </linearGradient>
+  <linearGradient id="rb-skirt" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3f1856" />
+    <stop offset="1" stop-color="#1d1028" />
+  </linearGradient>
+  <linearGradient id="rb-wood" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#6b3f24" />
+    <stop offset="0.55" stop-color="#3a2118" />
+    <stop offset="1" stop-color="#1a1010" />
+  </linearGradient>
+  <radialGradient id="rb-arcane" cx="45%" cy="42%" r="65%">
+    <stop offset="0" stop-color="#f5e8ff" />
+    <stop offset="0.36" stop-color="#c084fc" />
+    <stop offset="0.72" stop-color="#8b5cf6" />
+    <stop offset="1" stop-color="#581c87" stop-opacity="0" />
+  </radialGradient>
+
+  <path id="rb-spark" d="M0 -3 L1.2 -1 L3 0 L1.2 1 L0 3 L-1.2 1 L-3 0 L-1.2 -1 Z" fill="#ead7ff" opacity="0.9" />
+  <path id="rb-rune" d="M0 -4 L3 0 L0 4 L-3 0 Z" fill="#c084fc" stroke="#2e1065" stroke-width="0.5" />
+
+  <!-- Charges of robilton.svg (small, medium, large), centered on the origin. -->
+  <g id="rb-charge-small"><circle r="5" fill="url(#rb-arcane)" opacity="0.6" /><use href="#rb-spark" transform="translate(5 -5) scale(0.75)" /></g>
+  <g id="rb-charge-medium"><circle r="8" fill="url(#rb-arcane)" opacity="0.72" /><use href="#rb-spark" transform="translate(8 -7)" /><use href="#rb-spark" transform="translate(-7 5) scale(0.7)" /></g>
+  <g id="rb-charge-large">
+    <circle r="11" fill="url(#rb-arcane)" opacity="0.84" />
+    <circle r="5" fill="#f5e8ff" opacity="0.7" />
+    <use href="#rb-spark" transform="translate(11 -8)" />
+    <use href="#rb-spark" transform="translate(-10 7) scale(0.85)" />
+    <use href="#rb-spark" transform="translate(2 12) scale(0.7)" />
+  </g>
+</svg>
