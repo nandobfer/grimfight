@@ -231,8 +231,12 @@ async function probeLoad() {
     })
 }
 
-async function prepareBattle() {
-    return page.evaluate(async () => {
+/**
+ * `solo`: Statikk alone against a single Skeleton straight ahead, so the only enemy on the lightning's
+ * path is the one he aims at (the aimed-hit check of Guinsoo's Rage).
+ */
+async function prepareBattle({ solo = false } = {}) {
+    return page.evaluate(async (solo) => {
         const { CharacterRegistry } = await import("/src/game/creature/CharacterRegistry.ts")
         const { MonsterRegistry } = await import("/src/game/creature/monsters/MonsterRegistry.ts")
         const game = window.gri55Game
@@ -250,6 +254,13 @@ async function prepareBattle() {
             return unit
         }
         const statikk = add("statikk", 0)
+        if (solo) {
+            const unit = MonsterRegistry.create("skeleton", scene)
+            enemies.add(unit)
+            unit.body.reset(statikk.x, height * 0.4)
+            window.gri55Statikk = statikk
+            return { roster: players.getChildren().map((unit) => unit.name), enemies: enemies.getChildren().map((unit) => unit.name) }
+        }
         const textureCount = () => game.textures.getTextureKeys().filter((key) => key === "statikk" || key === "statikk_attacking").length
         const animationCount = () => game.anims.anims.keys().filter((key) => key.startsWith("statikk-")).length
         const resources = [textureCount(), animationCount()]
@@ -276,7 +287,7 @@ async function prepareBattle() {
             textureType: game.textures.get(unit.texture.key).source[0]?.image?.constructor.name ?? null,
         }]))
         return { resources, frame: statikk.frame.name, roster: players.getChildren().map((unit) => unit.name), enemies: enemies.getChildren().map((unit) => unit.name), visuals }
-    })
+    }, solo)
 }
 
 /**
@@ -355,8 +366,9 @@ async function checkAttacks() {
  * attack (animation key, impact frames, duration from animation start to end), the chain lightnings he
  * launches, and the Arcade body position relative to the sprite on every step, attacks included.
  */
-async function checkMixedFight() {
-    const result = await page.evaluate(() => {
+/** `lightnings`: run until that many lightnings landed a hit, instead of three completed attacks of each variant. */
+async function checkMixedFight({ lightnings = 0, capture = "battle-statikk" } = {}) {
+    const result = await page.evaluate((lightnings) => {
         const game = window.gri55Game
         const scene = game.scene.getScene("Game")
         const unit = window.gri55Statikk
@@ -461,7 +473,8 @@ async function checkMixedFight() {
             scene.requestStartRound()
             const completed = (variant) => attacks.filter((attack) => attack.status === "completed" && attack.variant === variant).length
             const units = [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()]
-            for (let step = 0; step < 60 * 60 && (completed("attacking1") < 3 || completed("attacking2") < 3) && scene.state === "fighting"; step++) {
+            const done = () => (lightnings ? flights.filter((flight) => flight.hits.length > 0).length >= lightnings : completed("attacking1") >= 3 && completed("attacking2") >= 3)
+            for (let step = 0; step < 60 * 60 && !done() && scene.state === "fighting"; step++) {
                 for (const creature of units) if (creature.active) creature.health = creature.maxHealth
                 time += tick
                 elapsed += tick
@@ -500,8 +513,8 @@ async function checkMixedFight() {
             for (const restore of restoreDamage) restore()
             game.loop.wake()
         }
-    })
-    await shot("battle-statikk")
+    }, lightnings)
+    await shot(capture)
     return result
 }
 
@@ -626,6 +639,28 @@ try {
     }
     assert.equal(fight.bodyRelative.length, 1, `body moved relative to the sprite: ${JSON.stringify(fight.bodyRelative)}`)
     assert.deepEqual(fight.bodySizes, ["64x64"])
+    // Guinsoo's Rage against a single enemy straight ahead: with nothing else on the path, every lightning
+    // must fly its real path and strike the very target Statikk aimed at, taking its health under the
+    // ability's name with the hit effect on it.
+    await page.reload()
+    await button("Continuar").click()
+    await waitGame()
+    evidence.soloBattle = await prepareBattle({ solo: true })
+    assert.deepEqual(evidence.soloBattle.enemies, ["skeleton"])
+    evidence.solo = await checkMixedFight({ lightnings: 2, capture: "battle-statikk-solo" })
+    const { solo } = evidence
+    const soloLanded = solo.flights.filter((flight) => flight.hits.length > 0)
+    assert(soloLanded.length >= 2, `solo: ${soloLanded.length} lightnings hit: ${JSON.stringify(solo.flights)}`)
+    for (const [index, flight] of solo.flights.entries()) {
+        assert.equal(flight.target, "skeleton", `solo lightning ${index + 1} aimed at ${flight.target}`)
+        assert.deepEqual(flight.from, flight.unit, `solo lightning ${index + 1} left from ${JSON.stringify(flight.from)}, Statikk at ${JSON.stringify(flight.unit)}`)
+        assert(flight.hits.length >= 1, `solo lightning ${index + 1} missed its target: ${JSON.stringify(flight)}`)
+        const [hit] = flight.hits
+        assert.equal(hit.target, flight.target, `solo lightning ${index + 1} first hit ${hit.target}, aimed at ${flight.target}`)
+        assert.equal(hit.source, "Guinsoo's Rage")
+        assert(hit.dealt > 0 && hit.lost > 0, `solo lightning ${index + 1}: dealt ${hit.dealt}, lost ${hit.lost}`)
+        assert(hit.fx?.atTarget, `solo lightning ${index + 1}: hit effect ${JSON.stringify(hit.fx)}`)
+    }
     // A separate prepared run for the reversal so combat rewards do not enter the comparison.
     await page.reload()
     await button("Continuar").click()

@@ -946,11 +946,11 @@
       },
       "rgbaRatio": 0.053,
       "loadTime": {
-        "legacyMedianMs": 301,
-        "atlasMedianMs": 238,
+        "legacyMedianMs": 109,
+        "atlasMedianMs": 92,
         "runs": 5,
         "evidence": "docs/evidence/gri-55/statikk-check.json#load",
-        "measuredAt": "2026-12-17T17:20:50.257Z",
+        "measuredAt": "2026-12-17T17:30:20.066Z",
         "atlasSha256": {
           "png": "83cd2be322bade5aab49a03d8f8cc43cb29907fdc8e8322e1f114aabc962b6cf",
           "json": "8d14e719a7c9e1e1fb60dcc87a637f993fe73dbdb6e90fa3778e8dc2abdba67f"

@@ -83,8 +83,13 @@ Resultados:
   - Pelo `takeDamage` real dos inimigos, o script registra cada elo com o nome da habilidade (`Guinsoo's Rage`), o dano causado e a vida perdida.
   - Pelo `scene.onHitFx`, registra o efeito de acerto, desenhado na posição do inimigo atingido.
   - O primeiro elo de cada raio acertou um inimigo, tirou vida dele sob o nome da habilidade e mostrou o efeito de acerto nele. O script exige isso de todo raio (`fight.flights[].hits`).
-  - Um projétil acerta o primeiro inimigo no caminho. Por isso, numa das rodadas o primeiro elo pegou o Zombie, que estava entre Statikk e o Skeleton mirado (`firstHitAimed`).
+  - Um projétil acerta o primeiro inimigo no caminho. Por isso, numa das rodadas o primeiro elo pegou o Zombie, que estava entre Statikk e o Skeleton mirado (`firstHitAimed`). A luta mista só registra esse campo; quem garante o acerto no alvo mirado é a luta seguinte.
   - Os elos seguintes da corrente ficam registrados como aconteceram. O dano cai pela metade a cada elo, e o último pode chegar a zero.
+- **Raio no alvo mirado (luta solo):** numa rodada à parte, Statikk enfrenta um único Skeleton, em linha reta à frente, pelo mesmo fluxo de combate ativo. O raio voa pelo caminho real, sem dublês, e não há outro inimigo na trajetória.
+  - A luta segue até dois raios acertarem.
+  - O script exige que cada raio seja mirado no Skeleton e saia da posição do Statikk.
+  - O primeiro acerto tem de cair no Skeleton mirado, tirar vida dele sob o nome da habilidade e desenhar o efeito de acerto na posição dele (`solo.flights` no JSON; captura `battle-statikk-solo.webp`).
+  - Se o raio passasse pelo alvo sem acertá-lo, a checagem falharia.
 
 ## 3. Reversão
 
@@ -101,7 +106,7 @@ Resultados:
 - **Memória:** o atlas usa cerca de 94,7% menos memória de textura que as duas páginas do legado. A razão do inventário (0,053) já compara com as duas páginas somadas: os 21.309,7 KiB do inventário são a página LPC (11.325,7 KiB) mais a folha de ataque (9.984 KiB, também listada à parte em `before.attackSheet`).
 - **Download:** cerca de 77 KB menor que o legado.
 - **Orçamento de ~300 KB (justificativa):** o par fica em cerca de 320 KB, uns 7% acima do orçamento. A sobra vem dos arcos dourados semitransparentes, que passam do quadro em 8 dos 11 quadros de ataque de cada direção: é a parte da identidade que o legado já tinha (`statikk_attacking.png`). O PNG já foi reduzido simplificando detalhes de alta frequência (listras da cota de malha nas coxas e mangas e as faixas do peitoral em cor sólida), sem mudar a leitura no tamanho do jogo. Encolher ou cortar os arcos contrariaria o padrão da GRI-57 ("do not shrink the swing"). A Ymir (GRI-64) já tem um par de tamanho parecido (~311 KB).
-- **Carga:** no Chromium do teste (WebGL por software, Vite em desenvolvimento, URLs distintas por amostra), a mediana de cinco cargas pelo loader do jogo foi de 238 ms no atlas e 301 ms no legado, que carrega duas texturas. Os arquivos medidos têm os mesmos hashes dos arquivos commitados (`statikk-check.json#load`).
+- **Carga:** no Chromium do teste (WebGL por software, Vite em desenvolvimento, URLs distintas por amostra), a mediana de cinco cargas pelo loader do jogo foi de 92 ms no atlas e 109 ms no legado (a medida varia entre rodadas na mesma máquina: rodadas anteriores deram 238 e 301 ms; o atlas ficou abaixo do legado em todas), que carrega duas texturas. Os arquivos medidos têm os mesmos hashes dos arquivos commitados (`statikk-check.json#load`).
 - O custo de renderização em desktop com GPU física (critério 7 da GRI-36) continua em aberto.
 
 ## 5. Portrait
