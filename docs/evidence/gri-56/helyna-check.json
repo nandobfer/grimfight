@@ -112,10 +112,11 @@
       }
     },
     "pilotos": {
-      "atlas": 380,
+      "atlas": 400,
       "legacy": 0,
       "creatures": [
         "arthas",
+        "chichi",
         "demonic",
         "dracula",
         "dranho",
