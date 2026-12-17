@@ -391,7 +391,9 @@ first version); the LPC sheet only gives the timing and stays for the reversal.
   gauntlets, greaves and boots.
 - **Kit:** the golden longsword (`weapon` bone) in every clip. The legacy walk already carries it, and
   idle and casting take it from there, held low at the side.
-- **Movement:** a light duelist's step (`walkStyle`, planted attack poses through `plantFeet`). Each
+- **Movement:** a light duelist's step (`walkStyle`). The walk keeps flat soles through `plantFeet`
+  and lifts the pelvis by half the bob, as Laherce does, so the stepping boot never crosses the feet
+  line; the attack poses are planted too. Each
   rig attack keeps the frame count and impact of its row (`STATIKK_ATTACK_SHEET.rows`). `attacking1`
   (6 ticks) is the long sweeping cut: the sword rises, winds back and sweeps across the front, leaving
   a wide golden arc. `attacking2` (5 ticks) is the short hooked crescent: the blade is pulled low,

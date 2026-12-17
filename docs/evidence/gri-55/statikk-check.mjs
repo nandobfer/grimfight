@@ -255,17 +255,27 @@ async function prepareBattle() {
         const resources = [textureCount(), animationCount()]
         add("statikk", 1)
         if (resources.join() !== [textureCount(), animationCount()].join()) throw new Error("A second Statikk added resources")
-        // Already migrated (Arthas, Iago) and legacy (Fandral) characters in the same fight.
+        // Already migrated (Arthas, Iago) and still legacy characters in the same fight: Grok on his LPC
+        // sheet and Nala on her SVG sheet (neither is in RIG_ATLAS_MIGRATIONS).
         add("arthas", 2)
         add("iago", 3)
-        add("fandral", 4)
+        add("grok", 4)
+        add("nala", 5)
         for (const [index, name] of ["zombie", "skeleton", "slime"].entries()) {
             const unit = MonsterRegistry.create(name, scene)
             enemies.add(unit)
             unit.body.reset(width * (0.35 + index * 0.11), height * 0.4)
         }
         window.gri55Statikk = statikk
-        return { resources, frame: statikk.frame.name, roster: players.getChildren().map((unit) => unit.name), enemies: enemies.getChildren().map((unit) => unit.name) }
+        const { CreatureVisualRegistry } = await import("/src/game/creature/visual/CreatureVisualRegistry.ts")
+        // The visual each fighter plays, read from the registry and from the texture the sprite shows.
+        const visuals = Object.fromEntries(players.getChildren().map((unit) => [unit.name, {
+            definition: CreatureVisualRegistry.get(unit.name)?.constructor.name ?? null,
+            texture: unit.texture.key,
+            atlasFrames: unit.texture.frameTotal,
+            textureType: game.textures.get(unit.texture.key).source[0]?.image?.constructor.name ?? null,
+        }]))
+        return { resources, frame: statikk.frame.name, roster: players.getChildren().map((unit) => unit.name), enemies: enemies.getChildren().map((unit) => unit.name), visuals }
     })
 }
 
@@ -409,9 +419,41 @@ async function checkMixedFight() {
                 scene.add.existing = existing
                 for (const bolt of added.filter((object) => object.owner === unit && object.constructor.name === "LightningBolt")) {
                     knives += 1
-                    flights.push({ target: unit.target?.name ?? null, impact: this.anims.currentFrame?.index, from: { x: Math.round(bolt.x), y: Math.round(bolt.y) }, unit: { x: Math.round(unit.x), y: Math.round(unit.y) } })
+                    const flight = { target: unit.target?.name ?? null, impact: this.anims.currentFrame?.index, from: { x: Math.round(bolt.x), y: Math.round(bolt.y) }, unit: { x: Math.round(unit.x), y: Math.round(unit.y) }, hits: [] }
+                    flights.push(flight)
+                    // The bolt flies on its real path; every link it lands is attributed to this flight.
+                    const onHit = bolt.onHit
+                    bolt.onHit = function (...hitArgs) {
+                        const previous = currentFlight
+                        currentFlight = flight
+                        try { return onHit.apply(this, hitArgs) } finally { currentFlight = previous }
+                    }
                 }
             }
+        }
+        // Guinsoo's Rage hits: the damage each enemy takes from Statikk's ability, the health it lost and
+        // the hit effect drawn on it, recorded inside the real damage path.
+        let currentFlight
+        const restoreDamage = []
+        const hitFx = scene.onHitFx
+        let fxOn
+        scene.onHitFx = function (type, x, y, owner) {
+            if (fxOn && owner === fxOn.target) fxOn.fx = { type, x: Math.round(x), y: Math.round(y), atTarget: Math.round(x) === Math.round(owner.x) && Math.round(y) === Math.round(owner.y) }
+            return hitFx.apply(this, arguments)
+        }
+        for (const enemy of scene.enemyTeam.getChildren()) {
+            const takeDamage = enemy.takeDamage
+            enemy.takeDamage = function (...args) {
+                if (args[1] !== unit || args[5] !== unit.abilityName || !currentFlight) return takeDamage.apply(this, args)
+                const record = { target: this, before: this.health }
+                fxOn = record
+                try {
+                    const dealt = takeDamage.apply(this, args)
+                    currentFlight.hits.push({ target: this.name, source: args[5], dealt: Math.round(dealt), lost: Math.round(record.before - this.health), fx: record.fx ?? null })
+                    return dealt
+                } finally { fxOn = undefined }
+            }
+            restoreDamage.push(() => { enemy.takeDamage = takeDamage })
         }
         game.loop.sleep()
         let time = scene.time.now
@@ -426,10 +468,19 @@ async function checkMixedFight() {
                 game.headlessStep(time, tick)
                 if (!unit.active || !unit.body) break
                 const scale = unit.scaleX
-                bodyRelative.add(`${(unit.body.x - (unit.x - unit.displayOriginX * scale)).toFixed(2)},${(unit.body.y - (unit.y - unit.displayOriginY * scale)).toFixed(2)},${unit.originX},${unit.originY}`)
+                // Rounded to hundredths, with a float residue near zero (-0.00) read as 0.00.
+                const relative = (value) => (Math.abs(value) < 0.005 ? 0 : value).toFixed(2)
+                bodyRelative.add(`${relative(unit.body.x - (unit.x - unit.displayOriginX * scale))},${relative(unit.body.y - (unit.y - unit.displayOriginY * scale))},${unit.originX},${unit.originY}`)
                 bodySizes.add(`${unit.body.sourceWidth}x${unit.body.sourceHeight}`)
             }
             const counted = flights.length
+            // Let the lightnings still in flight reach their target (no new attack is counted after this point).
+            for (let step = 0; step < 120 && flights.slice(0, counted).some((flight) => flight.hits.length === 0) && scene.state === "fighting"; step++) {
+                for (const creature of units) if (creature.active) creature.health = creature.maxHealth
+                time += tick
+                elapsed += tick
+                game.headlessStep(time, tick)
+            }
             finish("open")
             return {
                 state: scene.state,
@@ -445,6 +496,8 @@ async function checkMixedFight() {
             unit.off("animationcomplete", onComplete)
             unit.off("animationstop", onStop)
             unit.landAttack = land
+            scene.onHitFx = hitFx
+            for (const restore of restoreDamage) restore()
             game.loop.wake()
         }
     })
@@ -515,6 +568,12 @@ try {
     assert.deepEqual(Object.keys(loadRow("legacy").files), ["spritesheets/characters/statikk.png", "spritesheets/characters/statikk_attacking.png"])
     evidence.battle = await prepareBattle()
     assert.deepEqual(evidence.battle.resources, [1, 20])
+    // Statikk on his atlas next to characters still on legacy sheets: Grok (LPC PNG) and Nala (SVG).
+    const { visuals } = evidence.battle
+    assert.equal(visuals.statikk.definition, "JsonAtlasCreatureVisualDefinition")
+    assert.equal(visuals.arthas.definition, "JsonAtlasCreatureVisualDefinition")
+    assert.equal(visuals.grok.definition, "SpritesheetCreatureVisualDefinition")
+    assert.equal(visuals.nala.definition, "SvgSpritesheetCreatureVisualDefinition")
     evidence.attacks = await checkAttacks()
     for (const [index, attack] of evidence.attacks.results.entries()) {
         assert.deepEqual(attack.hits, [attack.expected])
@@ -551,6 +610,20 @@ try {
     const landed = fight.attacks.reduce((sum, attack) => sum + attack.impacts.length, 0)
     // Guinsoo's Rage in the round: a lightning for (at most) every third landed attack, never more.
     assert(fight.knives >= 1 && fight.knives <= Math.floor(landed / 3), `${fight.knives} lightning bolts for ${landed} impacts`)
+    // Each lightning flew its real path and hit: its first link struck an enemy, took
+    // health under the ability's name and drew the hit effect on that enemy. The chain links that follow
+    // are recorded as they happened (their damage halves at each link; balance is out of scope here).
+    for (const [index, flight] of fight.flights.entries()) {
+        assert.deepEqual(flight.from, flight.unit, `lightning ${index + 1} left from ${JSON.stringify(flight.from)}, Statikk at ${JSON.stringify(flight.unit)}`)
+        assert(flight.hits.length >= 1, `lightning ${index + 1} hit nothing: ${JSON.stringify(flight)}`)
+        const [hit] = flight.hits
+        // A projectile strikes the first enemy on its path: usually the aimed target, sometimes one in between.
+        assert(evidence.battle.enemies.includes(hit.target), `lightning ${index + 1} first hit ${hit.target}`)
+        flight.firstHitAimed = hit.target === flight.target
+        assert.equal(hit.source, "Guinsoo's Rage")
+        assert(hit.dealt > 0 && hit.lost > 0, `lightning ${index + 1} on ${hit.target}: dealt ${hit.dealt}, lost ${hit.lost}`)
+        assert(hit.fx?.atTarget, `lightning ${index + 1} on ${hit.target}: hit effect ${JSON.stringify(hit.fx)}`)
+    }
     assert.equal(fight.bodyRelative.length, 1, `body moved relative to the sprite: ${JSON.stringify(fight.bodyRelative)}`)
     assert.deepEqual(fight.bodySizes, ["64x64"])
     // A separate prepared run for the reversal so combat rewards do not enter the comparison.

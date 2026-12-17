@@ -5,7 +5,7 @@
   "preview": {
     "legacy": 16,
     "atlas": 20,
-    "pilots": 640,
+    "pilots": 660,
     "rows": {
       "attacking1": {
         "legacyRow": {
@@ -37,7 +37,7 @@
           "height": 1800
         },
         "grid": {
-          "width": 51232,
+          "width": 52832,
           "height": 2296
         },
         "canvas": {
@@ -53,11 +53,11 @@
           8192
         ],
         "scroll": {
-          "x": 47136,
+          "x": 48736,
           "y": 496
         },
         "camera": {
-          "x": 47136,
+          "x": 48736,
           "y": 496
         },
         "lastPilotInView": true
@@ -74,7 +74,7 @@
           "height": 1800
         },
         "grid": {
-          "width": 100384,
+          "width": 103520,
           "height": 4216
         },
         "canvas": {
@@ -90,11 +90,11 @@
           8192
         ],
         "scroll": {
-          "x": 96288,
+          "x": 99424,
           "y": 2416
         },
         "camera": {
-          "x": 96288,
+          "x": 99424,
           "y": 2416
         },
         "lastPilotInView": true
@@ -106,36 +106,36 @@
       "creature": "statikk",
       "visual": "atlas",
       "samples": [
-        204,
-        463,
-        212,
-        118,
-        248
+        106,
+        243,
+        332,
+        182,
+        238
       ],
-      "medianMs": 212,
+      "medianMs": 238,
       "pages": [
         {
           "key": "statikk",
-          "width": 618,
-          "height": 469
+          "width": 616,
+          "height": 468
         }
       ],
       "files": {
-        "spritesheets/characters/statikk-rig.json": "ed200b03b9a8b6af9a1c2c9e85cf9a11f8c7d053f5e0d8c034c7f0bce41baecb",
-        "spritesheets/characters/statikk-rig.png": "230249aa344388cb13a3fa50ac67113532adb611096ea69561dfe34ceb15b173"
+        "spritesheets/characters/statikk-rig.json": "8d14e719a7c9e1e1fb60dcc87a637f993fe73dbdb6e90fa3778e8dc2abdba67f",
+        "spritesheets/characters/statikk-rig.png": "83cd2be322bade5aab49a03d8f8cc43cb29907fdc8e8322e1f114aabc962b6cf"
       }
     },
     {
       "creature": "statikk",
       "visual": "legacy",
       "samples": [
-        328,
-        188,
-        291,
-        211,
-        246
+        241,
+        130,
+        301,
+        437,
+        310
       ],
-      "medianMs": 246,
+      "medianMs": 301,
       "pages": [
         {
           "key": "statikk",
@@ -165,13 +165,46 @@
       "statikk",
       "arthas",
       "iago",
-      "fandral"
+      "grok",
+      "nala"
     ],
     "enemies": [
       "zombie",
       "skeleton",
       "slime"
-    ]
+    ],
+    "visuals": {
+      "statikk": {
+        "definition": "JsonAtlasCreatureVisualDefinition",
+        "texture": "statikk",
+        "atlasFrames": 117,
+        "textureType": "HTMLImageElement"
+      },
+      "arthas": {
+        "definition": "JsonAtlasCreatureVisualDefinition",
+        "texture": "arthas",
+        "atlasFrames": 121,
+        "textureType": "HTMLImageElement"
+      },
+      "iago": {
+        "definition": "JsonAtlasCreatureVisualDefinition",
+        "texture": "iago",
+        "atlasFrames": 117,
+        "textureType": "HTMLImageElement"
+      },
+      "grok": {
+        "definition": "SpritesheetCreatureVisualDefinition",
+        "texture": "grok",
+        "atlasFrames": 703,
+        "textureType": "HTMLImageElement"
+      },
+      "nala": {
+        "definition": "SvgSpritesheetCreatureVisualDefinition",
+        "texture": "nala",
+        "atlasFrames": 181,
+        "textureType": "HTMLImageElement"
+      }
+    }
   },
   "attacks": {
     "before": {
@@ -268,12 +301,12 @@
   ],
   "fight": {
     "state": "fighting",
-    "elapsedMs": 6067,
+    "elapsedMs": 6317,
     "attacks": [
       {
         "key": "statikk-attacking1-up",
         "variant": "attacking1",
-        "start": 1033.3333333333323,
+        "start": 1283.3333333333335,
         "impacts": [
           3
         ],
@@ -284,9 +317,9 @@
         "target": "skeleton"
       },
       {
-        "key": "statikk-attacking2-up",
+        "key": "statikk-attacking2-right",
         "variant": "attacking2",
-        "start": 1883.3333333333362,
+        "start": 2133.333333333336,
         "impacts": [
           3
         ],
@@ -297,9 +330,9 @@
         "target": "skeleton"
       },
       {
-        "key": "statikk-attacking1-up",
+        "key": "statikk-attacking1-right",
         "variant": "attacking1",
-        "start": 2716.6666666666642,
+        "start": 2966.666666666662,
         "impacts": [
           3
         ],
@@ -310,9 +343,9 @@
         "target": "skeleton"
       },
       {
-        "key": "statikk-attacking2-up",
+        "key": "statikk-attacking2-right",
         "variant": "attacking2",
-        "start": 3566.6666666666565,
+        "start": 3816.6666666666542,
         "impacts": [
           3
         ],
@@ -323,9 +356,9 @@
         "target": "skeleton"
       },
       {
-        "key": "statikk-attacking1-up",
+        "key": "statikk-attacking1-right",
         "variant": "attacking1",
-        "start": 4399.999999999991,
+        "start": 4649.999999999995,
         "impacts": [
           3
         ],
@@ -336,9 +369,9 @@
         "target": "skeleton"
       },
       {
-        "key": "statikk-attacking2-up",
+        "key": "statikk-attacking2-right",
         "variant": "attacking2",
-        "start": 5250.000000000006,
+        "start": 5500.000000000011,
         "impacts": [
           3
         ],
@@ -355,25 +388,98 @@
         "target": "skeleton",
         "impact": 3,
         "from": {
-          "x": 383,
-          "y": 445
+          "x": 356,
+          "y": 446
         },
         "unit": {
-          "x": 383,
-          "y": 445
-        }
+          "x": 356,
+          "y": 446
+        },
+        "hits": [
+          {
+            "target": "skeleton",
+            "source": "Guinsoo's Rage",
+            "dealt": 45,
+            "lost": 45,
+            "fx": {
+              "type": "lightning",
+              "x": 400,
+              "y": 408,
+              "atTarget": true
+            }
+          },
+          {
+            "target": "slime",
+            "source": "Guinsoo's Rage",
+            "dealt": 22,
+            "lost": 22,
+            "fx": {
+              "type": "lightning",
+              "x": 432,
+              "y": 428,
+              "atTarget": true
+            }
+          },
+          {
+            "target": "zombie",
+            "source": "Guinsoo's Rage",
+            "dealt": 29,
+            "lost": 29,
+            "fx": {
+              "type": "lightning",
+              "x": 329,
+              "y": 435,
+              "atTarget": true
+            }
+          }
+        ],
+        "firstHitAimed": true
       },
       {
         "target": "skeleton",
         "impact": 3,
         "from": {
-          "x": 383,
-          "y": 445
+          "x": 356,
+          "y": 446
         },
         "unit": {
-          "x": 383,
-          "y": 445
-        }
+          "x": 356,
+          "y": 446
+        },
+        "hits": [
+          {
+            "target": "zombie",
+            "source": "Guinsoo's Rage",
+            "dealt": 53,
+            "lost": 53,
+            "fx": {
+              "type": "lightning",
+              "x": 329,
+              "y": 435,
+              "atTarget": true
+            }
+          },
+          {
+            "target": "skeleton",
+            "source": "Guinsoo's Rage",
+            "dealt": 11,
+            "lost": 11,
+            "fx": {
+              "type": "lightning",
+              "x": 400,
+              "y": 408,
+              "atTarget": true
+            }
+          },
+          {
+            "target": "slime",
+            "source": "Guinsoo's Rage",
+            "dealt": 0,
+            "lost": 0,
+            "fx": null
+          }
+        ],
+        "firstHitAimed": false
       }
     ],
     "bodyRelative": [

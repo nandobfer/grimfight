@@ -58,7 +58,7 @@ Capturas:
 | Antecipação | `attacking1`: a espada sobe ao lado do ombro e depois vai atrás do corpo, com o peso no pé de trás (2 ticks). `attacking2`: a lâmina desce baixa e depois engatilha atrás do quadril (2 ticks) |
 | Impacto | `attacking1`: a lâmina varre a frente e deixa um arco dourado largo. `attacking2`: a lâmina sobe num golpe em gancho e enrola um crescente dourado. Acompanhamento com o arco se apagando (0,4) e a espada voltando à guarda |
 | Casting | Novo loop (o LPC não tinha): espada atravessada no corpo, à altura do ombro, com faíscas de estática douradas e ciano na lâmina, no ciclo SVG. Só aparece na prévia: o Guinsoo's Rage é passivo e a classe não toca casting (decisão D2) |
-| Pés | Nas poses plantadas (idle, ataques, casting), nada abaixo da linha dos pés em nenhuma vista, contando espada e arcos (`StatikkRig.test.ts`). No walk, só a bota que dá o passo desce 0,5 a 1,5 px, igual a todo humanoide armado (Arthas), e a espada nunca passa dela |
+| Pés | Nada abaixo da linha dos pés em nenhum quadro de nenhum clipe (walk incluído) nem vista, contando botas, espada e arcos (`StatikkRig.test.ts`). O walk usa solas planas (`plantFeet`) e ergue a pelve em meio *bob*, como a Laherce. Sem isso, a bota que dá o passo descia de 0,5 a 1,5 px. A cadência do walk (9 ticks, mesma taxa) não mudou |
 
 **Limites conhecidos da arte:**
 
@@ -69,7 +69,7 @@ Capturas:
 
 Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS.
 
-- **Time:** dois Statikk ao lado de Arthas (atlas com folha de ataque), Iago (atlas) e Fandral (SVG).
+- **Time:** dois Statikk ao lado de Arthas (atlas com folha de ataque) e Iago (atlas), e de dois personagens ainda no visual legado, fora de `RIG_ATLAS_MIGRATIONS`: Grok (folha LPC em PNG) e Nala (folha SVG). O script confere a definição de visual de cada um no registro: `JsonAtlasCreatureVisualDefinition` para Statikk, Arthas e Iago, `SpritesheetCreatureVisualDefinition` para Grok e `SvgSpritesheetCreatureVisualDefinition` para Nala (`battle.visuals` no JSON).
 - **Inimigos:** Zombie (atlas), Skeleton (atlas) e Slime (procedural).
 - **Capturas:** `battle-statikk.webp`; `swing-attacking1.webp`, `swing-attacking2.webp` e `swing-attacking1-glow.webp` (golpe pausado no quadro de impacto, com e sem o brilho da criatura).
 
@@ -78,7 +78,13 @@ Resultados:
 - Um segundo Statikk não criou textura nem animação nova: continuaram 1 textura e 20 animações.
 - Três ataques seguidos (`attacking1`, `attacking2`, `attacking1`) pelo caminho de ataque do jogo acertaram uma única vez cada, no quadro de impacto do atlas (3). A geometria (origem, offset e tamanho do corpo, profundidade) não mudou durante os golpes.
 - **Guinsoo's Rage:** o `LightningBolt` saiu só no terceiro impacto, com dono Statikk, na posição dele naquele instante.
-- **Luta mista:** `attacking1` e `attacking2` completaram três vezes cada, sem interrupção, cada uma com um único impacto no quadro configurado e a duração da velocidade de ataque (tolerância de dois passos). Saíram dois raios, os dois do Statikk, no quadro 3 e da posição dele. O corpo Arcade ficou na mesma posição relativa ao sprite em todos os passos (`0,0`, origem 0.5/0.75), sempre 64x64.
+- **Luta mista:** `attacking1` e `attacking2` completaram três vezes cada, sem interrupção, cada uma com um único impacto no quadro configurado e a duração da velocidade de ataque (tolerância de dois passos). O corpo Arcade ficou na mesma posição relativa ao sprite em todos os passos (`0,0`, origem 0.5/0.75), sempre 64x64.
+- **Os raios até o acerto:** saíram dois raios, os dois do Statikk, no quadro 3 e da posição dele. Cada um percorreu o caminho real: o script não dubla o voo nem o dano.
+  - Pelo `takeDamage` real dos inimigos, o script registra cada elo com o nome da habilidade (`Guinsoo's Rage`), o dano causado e a vida perdida.
+  - Pelo `scene.onHitFx`, registra o efeito de acerto, desenhado na posição do inimigo atingido.
+  - O primeiro elo de cada raio acertou um inimigo, tirou vida dele sob o nome da habilidade e mostrou o efeito de acerto nele. O script exige isso de todo raio (`fight.flights[].hits`).
+  - Um projétil acerta o primeiro inimigo no caminho. Por isso, numa das rodadas o primeiro elo pegou o Zombie, que estava entre Statikk e o Skeleton mirado (`firstHitAimed`).
+  - Os elos seguintes da corrente ficam registrados como aconteceram. O dano cai pela metade a cada elo, e o último pode chegar a zero.
 
 ## 3. Reversão
 
@@ -89,13 +95,13 @@ Resultados:
 
 | | Página(s) | Memória RGBA | Download | Quadros tocados |
 | --- | --- | ---: | ---: | ---: |
-| Legado: LPC + folha de ataque | 837×3464 + 1664×1536 | 31.293,7 KiB (21.309,7 + 9.984) | 513.301 B (396.899 + 116.402) | 132 (88 do LPC + 44 das duas linhas da folha) |
-| Rig: PNG + JSON | 618×469 | 1.132,2 KiB | 325.895 B (277.374 + 48.521) | 116 (100 únicos) |
+| Legado: LPC + folha de ataque | 837×3464 + 1664×1536 | 21.309,7 KiB (11.325,7 + 9.984) | 396.899 B (280.497 + 116.402) | 88 (44 de idle e walk do LPC + 44 das duas linhas da folha) |
+| Rig: PNG + JSON | 616×468 | 1.126,1 KiB | 320.026 B (271.508 + 48.518) | 116 (100 únicos) |
 
-- **Memória:** o atlas usa cerca de 96,4% menos memória de textura que as duas páginas do legado. A razão do inventário (0,053) compara só com a página LPC.
-- **Download:** cerca de 187 KB menor que o legado.
-- **Orçamento de ~300 KB (justificativa):** o par fica em cerca de 326 KB, uns 9% acima do orçamento. A sobra vem dos arcos dourados semitransparentes, que passam do quadro em 8 dos 11 quadros de ataque de cada direção: é a parte da identidade que o legado já tinha (`statikk_attacking.png`). O PNG já foi reduzido simplificando detalhes de alta frequência (listras da cota de malha nas coxas e mangas e as faixas do peitoral em cor sólida), sem mudar a leitura no tamanho do jogo. Encolher ou cortar os arcos contrariaria o padrão da GRI-57 ("do not shrink the swing"). A Ymir (GRI-64) já tem um par de tamanho parecido (~311 KB).
-- **Carga:** no Chromium do teste (WebGL por software, Vite em desenvolvimento, URLs distintas por amostra), a mediana de cinco cargas pelo loader do jogo foi de 212 ms no atlas e 246 ms no legado, que carrega duas texturas. Os arquivos medidos têm os mesmos hashes dos arquivos commitados (`statikk-check.json#load`).
+- **Memória:** o atlas usa cerca de 94,7% menos memória de textura que as duas páginas do legado. A razão do inventário (0,053) já compara com as duas páginas somadas: os 21.309,7 KiB do inventário são a página LPC (11.325,7 KiB) mais a folha de ataque (9.984 KiB, também listada à parte em `before.attackSheet`).
+- **Download:** cerca de 77 KB menor que o legado.
+- **Orçamento de ~300 KB (justificativa):** o par fica em cerca de 320 KB, uns 7% acima do orçamento. A sobra vem dos arcos dourados semitransparentes, que passam do quadro em 8 dos 11 quadros de ataque de cada direção: é a parte da identidade que o legado já tinha (`statikk_attacking.png`). O PNG já foi reduzido simplificando detalhes de alta frequência (listras da cota de malha nas coxas e mangas e as faixas do peitoral em cor sólida), sem mudar a leitura no tamanho do jogo. Encolher ou cortar os arcos contrariaria o padrão da GRI-57 ("do not shrink the swing"). A Ymir (GRI-64) já tem um par de tamanho parecido (~311 KB).
+- **Carga:** no Chromium do teste (WebGL por software, Vite em desenvolvimento, URLs distintas por amostra), a mediana de cinco cargas pelo loader do jogo foi de 238 ms no atlas e 301 ms no legado, que carrega duas texturas. Os arquivos medidos têm os mesmos hashes dos arquivos commitados (`statikk-check.json#load`).
 - O custo de renderização em desktop com GPU física (critério 7 da GRI-36) continua em aberto.
 
 ## 5. Portrait
@@ -108,8 +114,9 @@ Resultados:
 ## Verificações automatizadas
 
 - `pnpm atlas:creatures --check`: todos os atlas e portraits conferem com o gerador.
-- `pnpm test`, depois de integrar a `origin/main` (Fandral, GRI-69): 238 arquivos verdes e 1 pulado (3.398 testes verdes, 35 pulados).
-- Merge com a `origin/main`: Fandral fica antes de Statikk no catálogo, na lista de migração e nos tempos de carga; o inventário foi regenerado pelo exportador, e o atlas do Statikk manteve os mesmos bytes (o hash medido continua válido).
+- `pnpm test`, depois de integrar a `origin/main` (Fandral, GRI-69) e corrigir a revisão: 238 arquivos verdes e 1 pulado (3.397 testes verdes, 35 pulados).
+- Merge com a `origin/main`: Fandral fica antes de Statikk no catálogo, na lista de migração e nos tempos de carga, e o inventário foi regenerado pelo exportador.
+- Correção do walk (revisão, rodada 1): o atlas foi reexportado. A prévia, o combate, a reversão e a carga foram medidos de novo sobre ele, e os hashes medidos são os do atlas commitado.
 - Testes novos ou estendidos:
   - `StatikkRigAtlas.test.ts`:
     - registro do atlas `statikk-rig`, sem baixar as folhas legadas;
@@ -119,10 +126,10 @@ Resultados:
     - um segundo Statikk não cria nada;
     - kit: a espada no osso `weapon` em todas as vistas, e nenhuma pose a esconde;
     - cada arco pertence ao seu ataque e aparece a partir do impacto, nunca antes;
-    - Guinsoo's Rage: com o atlas e com o legado, seis ataques alternam `attacking1`/`attacking2`, o raio sai no 3º e no 6º, no quadro de impacto e da posição do Statikk, sem `weightedPick`;
+    - Guinsoo's Rage: com o atlas e com o legado, seis ataques alternam `attacking1`/`attacking2`, sem `weightedPick`. O raio sai no 3º e no 6º, no quadro de impacto e da posição do Statikk. Ao chegar, cada raio acerta o alvo pelo caminho real de dano: o golpe sai do Statikk com o nome da habilidade, o alvo perde vida e o efeito de acerto aparece na posição dele;
     - o legado com as duas linhas de 128x128, impacto, origem e corpo trocados e ouvinte removido no `destroy`.
   - `StatikkMigrationRemoval.test.ts`: sem a entrada, Statikk volta ao LPC com a folha de ataque e o portrait antigo, e o resto do catálogo fica no atlas.
-  - `StatikkRig.test.ts`: nada abaixo da linha dos pés nas poses plantadas (espada e arcos incluídos), e a espada nunca abaixo da bota no walk.
+  - `StatikkRig.test.ts`: nada abaixo da linha dos pés em nenhuma pose dos clipes (walk incluído) nem vista, com botas, espada e arcos. Com o walk anterior (sem solas planas nem pelve erguida), o caso fica vermelho nos quadros de passo das três vistas.
   - `LegacyAttackSheets.test.ts`, `previewCompare.test.ts` e `CreatureAnimationSharing.test.ts`: os casos de folha com `rows` passaram a cobrir Freud e Statikk. `PilotsCombatFlow.test.ts` e `PilotAtlases.test.ts` já percorrem toda a lista.
 - **Mutações:**
   - fazer o Statikk sortear a variante com `Phaser.Math.RND.weightedPick` deixa os dois casos do Guinsoo's Rage vermelhos; com o código restaurado, voltam ao verde;

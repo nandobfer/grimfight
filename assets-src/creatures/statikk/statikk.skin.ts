@@ -139,7 +139,8 @@ const poses: Record<string, Pose> = {
 export const STATIKK_ATTACK_POSES = ["raise", "windup", "sweep", "sweepFollow", "sweepRecover", "low", "cock", "hook", "hookFollow"] as const
 for (const name of STATIKK_ATTACK_POSES) poses[name] = plantFeet(poses[name])
 for (let index = 0; index < WALK_FRAMES; index++) {
-    poses[`walk${index}`] = layerPoses(walkPose(index, WALK_FRAMES, walkStyle), { views: guard })
+    // Flat soles and the pelvis lifted by half the bob, so the stepping boot never crosses the feet line (as Laherce).
+    poses[`walk${index}`] = plantFeet(layerPoses(walkPose(index, WALK_FRAMES, walkStyle), { bones: { pelvis: { y: -0.5 * walkStyle.bob } }, views: guard }))
 }
 /** Static charge: the sword held up across the body, sparks crackling along the blade. */
 for (let index = 0; index < CAST_FRAMES; index++) {

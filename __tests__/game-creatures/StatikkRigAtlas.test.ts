@@ -201,10 +201,15 @@ describe("Guinsoo's Rage from the atlas and the legacy sheet (GRI-55)", () => {
         if (visual === "legacy") CreatureVisualRegistry.register(name, migratedCreatureVisual(name, new Set([name])))
         const { scene, anims } = createCreatureScene({ state: "fighting" })
         const statikk = CharacterRegistry.create(name, scene, "statikk-rage")
+        // Combat stats as a round starts (ability power included), with the attack counter reset.
+        statikk.refreshStats()
         const target = MonsterRegistry.create("zombie", scene)
         statikk.target = target
-        // The target soaks the hits: the test watches the lightning, not the kill.
-        vi.spyOn(target, "takeDamage").mockImplementation((() => 0) as never)
+        // The target soaks the basic attacks (the test watches the lightning, not the kill); the
+        // lightning's own hit goes through the real damage path.
+        const realTakeDamage = target.takeDamage.bind(target)
+        const takeDamage = vi.spyOn(target, "takeDamage").mockImplementation(((...args: Parameters<typeof target.takeDamage>) =>
+            args[5] === statikk.abilityName ? realTakeDamage(...args) : 0) as never)
         statikk.setPosition(140, 200)
         vi.spyOn(statikk, "updateFacingDirection").mockImplementation(() => undefined)
         const bolts: { bolt: LightningBolt; attack: number; frame: number }[] = []
@@ -232,9 +237,24 @@ describe("Guinsoo's Rage from the atlas and the legacy sheet (GRI-55)", () => {
         }
         // The lightning leaves on the third and the sixth attack, on that attack's impact frame, from Statikk.
         expect(bolts.map(({ attack }) => attack)).toEqual([3, 6])
+        const hitFx = vi.spyOn(scene, "onHitFx")
+        // The chain looks for its next link among Statikk's enemies: the target is the only one.
+        vi.spyOn(statikk, "getEnemyTeam").mockReturnValue({ getChildren: () => [target] } as never)
         for (const { bolt, attack, frame } of bolts) {
             expect(frame, `attack ${attack}`).toBe(STATIKK_ATTACK_SHEET.rows![played[attack - 1] as "attacking1" | "attacking2"].impactFrame)
             expect(bolt).toMatchObject({ x: statikk.x, y: statikk.y })
+            // The lightning reaches the target: it loses health to Guinsoo's Rage, with the hit effect on it.
+            // A deep pool of health keeps the target alive through the hit (the kill is not the point here).
+            target.health = 1e9
+            const health = target.health
+            const fx = hitFx.mock.calls.length
+            bolt.onHit(target)
+            const hit = takeDamage.mock.calls.at(-1)!
+            expect(hit[1], `attack ${attack}`).toBe(statikk)
+            expect(hit[5], `attack ${attack}`).toBe(statikk.abilityName)
+            expect(hit[0], `attack ${attack}`).toBeGreaterThan(0)
+            expect(target.health, `attack ${attack}`).toBeLessThan(health)
+            expect(hitFx.mock.calls.slice(fx).some(([, x, y, owner]) => owner === target && x === target.x && y === target.y), `attack ${attack}`).toBe(true)
         }
         // Both attacks play, alternated per unit without the gameplay generator, in either visual.
         expect(played).toEqual(["attacking1", "attacking2", "attacking1", "attacking2", "attacking1", "attacking2"])
