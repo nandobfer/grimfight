@@ -20,6 +20,7 @@ import { MAXIMUS_POSES, MAXIMUS_RIG, MAXIMUS_SKIN } from "../../assets-src/creat
 import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
 import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin.ts"
 import { CHICHI_POSES, CHICHI_RIG, CHICHI_SKIN } from "../../assets-src/creatures/chichi/chichi.skin.ts"
+import { FREUD_POSES, FREUD_RIG, FREUD_SKIN } from "../../assets-src/creatures/freud/freud.skin.ts"
 import { LIZWAN_POSES, LIZWAN_RIG, LIZWAN_SKIN } from "../../assets-src/creatures/lizwan/lizwan.skin.ts"
 import { LAHERCE_POSES, LAHERCE_RIG, LAHERCE_SKIN } from "../../assets-src/creatures/laherce/laherce.skin.ts"
 import { ZAIRON_POSES, ZAIRON_RIG, ZAIRON_SKIN } from "../../assets-src/creatures/zairon/zairon.skin.ts"
@@ -35,7 +36,7 @@ import { YMIR_POSES, YMIR_RIG, YMIR_SKIN } from "../../assets-src/creatures/ymir
 import { MELO_POSES, MELO_RIG, MELO_SKIN } from "../../assets-src/creatures/melo/melo.skin.ts"
 import { RAGNAROS_POSES, RAGNAROS_RIG, RAGNAROS_SKIN } from "../../assets-src/creatures/ragnaros/ragnaros.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
-import { ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
+import { ARTHAS_ATTACK_SHEET, FREUD_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import { RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
@@ -117,8 +118,12 @@ function characterPaths(name: string, layout: LegacyLayout = "svg", options: { a
 
 /** Legacy attack sheet as the atlas JSON names it (`meta.legacy.attack`), for the preview. */
 function atlasLegacyAttack(sheet: LegacyAttackSheet): NonNullable<AtlasLegacyVisual["attack"]> {
-    const { path, frameSize, action, startingFrame, usedFramesPerRow, totalFramesPerRow, impactFrame, origin } = sheet
-    return { path, frameSize, action, startingFrame, usedFramesPerRow, totalFramesPerRow, impactFrame, origin: { ...origin } }
+    const { path, frameSize, action, startingFrame, usedFramesPerRow, totalFramesPerRow, impactFrame, origin, rows } = sheet
+    return {
+        path, frameSize, action, startingFrame, usedFramesPerRow, totalFramesPerRow, impactFrame, origin: { ...origin },
+        // Only a sheet with a row per attack names them, so the single-row atlases keep their JSON.
+        ...(rows ? { rows: { attacking1: { ...rows.attacking1 }, attacking2: { ...rows.attacking2 } } } : {}),
+    }
 }
 
 /**
@@ -543,5 +548,20 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         // A legless lava colossus replacing ragnaros.svg: the atlas is `characters/ragnaros.*` next to it.
         ...characterPaths("ragnaros"),
         initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "freud",
+        kind: "character",
+        rig: FREUD_RIG,
+        skin: FREUD_SKIN,
+        poses: FREUD_POSES,
+        skinDir: "assets-src/creatures/freud",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Two rows of the 128x128 legacy sheet, each attack with its own row and impact (GRI-68).
+        ...lpcCharacterPaths("freud", FREUD_ATTACK_SHEET),
+        initialFrame: INITIAL_FRAME,
+        // Margins of the GRI-57 standard for large legacy attack sheets; the dagger throw fits inside the frame.
+        drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW },
     },
 ]

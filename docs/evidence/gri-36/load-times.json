@@ -66,6 +66,17 @@
         "png": "3648807d5c7ddc6076aee7802828dcf783f7788be05a76937bf58669f72610d7",
         "json": "e237a63f5b91d606c3648d0ab61049a32bec8a03a0da5fee9670eb8da397a4a0"
       }
+    },
+    "freud": {
+      "legacyMedianMs": 678,
+      "atlasMedianMs": 282,
+      "runs": 5,
+      "evidence": "docs/evidence/gri-68/freud-check.json#load",
+      "measuredAt": "2026-12-17T11:42:17.567Z",
+      "atlasSha256": {
+        "png": "27aa4195e41cbd8a12a174ca6c801ee6f001d7f4fe314b02966c63113888ae92",
+        "json": "6c9589158720256226b81f4e583238fd36d31a269bb1056b7e855210bd0edf32"
+      }
     }
   }
 }

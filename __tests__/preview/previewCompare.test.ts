@@ -60,7 +60,7 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
     }
 }
 import { assetPreviewManifest, atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
-import { LEGACY_ATTACK_SHEETS } from "../../src/game/creature/visual/LegacyAttackSheets"
+import { FREUD_ATTACK_SHEET, LEGACY_ATTACK_ACTIONS, LEGACY_ATTACK_SHEETS, legacyAttackRow } from "../../src/game/creature/visual/LegacyAttackSheets"
 import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS, PREVIEW_MAX_CANVAS_SIZE, PREVIEW_ZOOM_LEVELS, previewViewportSize } from "../../src/preview/previewCompare"
 
 import { LPC_SPELLCASTER_ATTACK_ROWS, LPC_SPELLCASTER_CASTING } from "../../src/game/creature/visual/LpcSpellcasterLayout"
@@ -272,12 +272,15 @@ describe("preview manifest creature grouping", () => {
         expect(manifest.creatures.filter(({ name }: { name: string }) => name === creature || name === `${creature}-rig`).map(({ name }: { name: string }) => name)).toEqual([creature])
         expect(pilotsPreviewAsset(manifest.creatures)?.pilots?.map(({ name }) => name)).toContain(creature)
 
-        for (const action of ["attacking1", "attacking2"]) {
+        for (const action of LEGACY_ATTACK_ACTIONS) {
+            // Each attack shows its own row when the sheet declares one per attack (Freud), else the single row.
+            const row = legacyAttackRow(sheet, action)
             for (let column = 0; column < 4; column++) {
                 expect(legacyAnimationFrames("lpc", action, column, asset.legacy.attack)).toMatchObject({
-                    start: sheet.startingFrame + column * sheet.totalFramesPerRow,
-                    frameCount: sheet.usedFramesPerRow,
-                    impactFrame: sheet.impactFrame,
+                    start: row.startingFrame + column * sheet.totalFramesPerRow,
+                    end: row.startingFrame + column * sheet.totalFramesPerRow + row.usedFramesPerRow - 1,
+                    frameCount: row.usedFramesPerRow,
+                    impactFrame: row.impactFrame,
                     attack: { frameSize: sheet.frameSize, origin: sheet.origin },
                 })
             }
@@ -285,6 +288,25 @@ describe("preview manifest creature grouping", () => {
         expect(legacyAnimationFrames("lpc", "casting", 0, asset.legacy.attack)).toBeUndefined()
         const layout = compareLayout(2, 4, 5, 2, asset.atlas.drawMargin)
         expect(compareCell(layout, 0, 0).atlas.x - compareCell(layout, 0, 0).current.x).toBeGreaterThan(192 * 2)
+    })
+
+    it("shows each Freud attack from its own row of the legacy sheet, frame for frame (GRI-68)", () => {
+        const sheet = FREUD_ATTACK_SHEET
+        expect(sheet.rows).toBeDefined()
+        expect(sheet.rows!.attacking1.startingFrame).not.toBe(sheet.rows!.attacking2.startingFrame)
+        for (const action of LEGACY_ATTACK_ACTIONS) {
+            const row = sheet.rows![action]
+            for (let column = 0; column < 4; column++) {
+                const shown = legacyAnimationFrames("lpc", action, column, sheet)!
+                const sequence = Array.from({ length: shown.end - shown.start + 1 }, (_, index) => shown.start + index)
+                const first = row.startingFrame + column * sheet.totalFramesPerRow
+                expect(sequence).toEqual(Array.from({ length: row.usedFramesPerRow }, (_, index) => first + index))
+                // Never past the row: the last frame stays on the same sheet row as the first.
+                expect(Math.floor(shown.end / sheet.totalFramesPerRow)).toBe(Math.floor(shown.start / sheet.totalFramesPerRow))
+                expect(shown.impactFrame).toBe(row.impactFrame)
+            }
+        }
+        expect(legacyAnimationFrames("lpc", "casting", 0, sheet)).toBeUndefined()
     })
 
     it("draws only the visible part of a grid wider than a WebGL viewport, in every zoom", () => {

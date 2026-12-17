@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Pose effects: the shadow, the psychic dagger Freud conjures on his throwing hand (only before the release), the burst of its release on the impact frame (when the game spawns the Soul Knife) and the psychic focus around the head. No weapon and no slash trails: Freud fights at range. -->
+  <g id="fr-shadow"><ellipse cx="32" cy="54" rx="11" ry="1.8" opacity=".27" /></g>
+  <g id="f-shadow"><use href="#fr-shadow" /></g>
+  <g id="b-shadow"><use href="#fr-shadow" /></g>
+  <g id="s-shadow"><use href="#fr-shadow" /></g>
+  <g id="f-dagger"><use href="#fr-dagger-shape" transform="translate(19.5 41.5)" /></g>
+  <g id="b-dagger"><use href="#fr-dagger-shape" transform="translate(19.5 41.5)" /></g>
+  <g id="s-dagger"><use href="#fr-dagger-shape" transform="translate(29 41.5)" /></g>
+  <g id="f-release"><use href="#fr-release-shape" transform="translate(19.5 41.5)" /></g>
+  <g id="b-release"><use href="#fr-release-shape" transform="translate(19.5 41.5)" /></g>
+  <g id="s-release"><use href="#fr-release-shape" transform="translate(29 41.5)" /></g>
+  <g id="f-psi">
+    <circle cx="32" cy="20" r="9" fill="url(#fr-glow)" opacity=".3" />
+    <use href="#fr-spark" transform="translate(32 9) scale(0.9)" />
+  </g>
+  <g id="b-psi">
+    <circle cx="32" cy="20" r="9" fill="url(#fr-glow)" opacity=".3" />
+    <use href="#fr-spark" transform="translate(32 9) scale(0.9)" />
+  </g>
+  <g id="s-psi">
+    <circle cx="31" cy="20" r="9" fill="url(#fr-glow)" opacity=".3" />
+    <use href="#fr-spark" transform="translate(31 9) scale(0.9)" />
+  </g>
+</svg>

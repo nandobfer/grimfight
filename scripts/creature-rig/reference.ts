@@ -66,11 +66,14 @@ export const TIMING_REFERENCES: Readonly<Record<LegacyLayout, ClipTimingReferenc
 /**
  * Timing of a legacy class that plays a larger attack sheet of its own (`LegacyAttackSheets`)
  * instead of the layout's attack rows: both rig attacks land at that sheet's impact moment, and
- * the loops keep the layout's timing.
+ * the loops keep the layout's timing. A sheet that declares a row per attack (`rows`, Freud) gives
+ * each rig attack the impact moment of its own row.
  */
 export function legacyAttackTimingReference(base: ClipTimingReference, sheet: LegacyAttackSheet): ClipTimingReference {
-    const fraction = legacyAttackImpactFraction(sheet)
-    return { cycles: { ...base.cycles }, impactFractions: { attacking1: fraction, attacking2: fraction } }
+    return {
+        cycles: { ...base.cycles },
+        impactFractions: { attacking1: legacyAttackImpactFraction(sheet, "attacking1"), attacking2: legacyAttackImpactFraction(sheet, "attacking2") },
+    }
 }
 
 export interface LegacyPage {
@@ -100,7 +103,9 @@ export function legacyPage(layout: LegacyLayout, measured?: { width: number; hei
         }
     }
     if (!measured) throw new Error("An LPC legacy page needs the measured PNG size")
-    if (measured.width !== LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW * LPC_SPRITESHEET_FRAME_SIZE) {
+    // Phaser slices whole 64 px frames, so a few stray columns past the 13th frame (freud.png is
+    // 837 px wide) never become a frame; the page still loads whole, at its measured size.
+    if (Math.floor(measured.width / LPC_SPRITESHEET_FRAME_SIZE) !== LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW) {
         throw new Error(`LPC sheet must be ${LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW} frames wide, got ${measured.width}px`)
     }
     const loops = lpcSpritesheetAnimation("idle").usedFramesPerRow + lpcSpritesheetAnimation("walking").usedFramesPerRow

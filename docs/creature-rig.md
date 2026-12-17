@@ -1,4 +1,4 @@
-# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-56, GRI-57, GRI-62, GRI-63, GRI-65, GRI-66, GRI-61, GRI-67, GRI-73)
+# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-56, GRI-57, GRI-62, GRI-63, GRI-65, GRI-66, GRI-61, GRI-67, GRI-73, GRI-68)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
@@ -26,6 +26,9 @@ Melo (GRI-67), an unarmed monk healer, reuses Megumin's spellcaster contract thr
 prayer loop with a turning halo.
 Jacrost (GRI-73), a frost caster, is the third character to replace a standard SVG sheet (after
 Dranho and Iago) and the first whose `RIG_ATLAS_MIGRATIONS` entry alone reverts him for good.
+Freud (GRI-68) is the first legacy attack sheet with a row per attack: his class plays two rows of
+the 128x128 `freud_attacking.png`, and each rig attack keeps the frame count and impact of its row.
+He fights at range, so his rig is empty-handed and both attacks conjure and throw a psychic dagger.
 
 | Item | Path |
 | --- | --- |
@@ -34,13 +37,13 @@ Dranho and Iago) and the first whose `RIG_ATLAS_MIGRATIONS` entry alone reverts 
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
 | Flying dragon rig | `assets-src/creatures/rig/dragon.ts` (see "Flying creatures") |
 | Quadruped rig and pose library | `assets-src/creatures/rig/quadruped.ts`, `assets-src/creatures/rig/quadrupedPoses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, jacrost, melo) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, jacrost, melo, freud) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
 | Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig,jacrost,melo-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna,jacrost,melo}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56, GRI-73, GRI-67) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig,jacrost,melo-rig,freud-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna,jacrost,melo,freud}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56, GRI-73, GRI-67, GRI-68) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`; Jacrost: `docs/evidence/gri-73/`; Melo: `docs/evidence/gri-67/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`; Jacrost: `docs/evidence/gri-73/`; Melo: `docs/evidence/gri-67/`; Freud: `docs/evidence/gri-68/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -165,7 +168,9 @@ The JSON also names its creature and the visual it replaced, for the preview and
 `meta.creature` and `meta.legacy` (`{ path, layout, attack?, attacks? }`, path relative to
 `public/assets`, layout `svg` or `lpc`). `meta.legacy.attack` optionally describes the separate
 sheet actually used by the legacy attack (relative path, frame size and rows, origin, impact
-frame). The optional `attacks` field declares the LPC rows the class plays, with `startingFrame`,
+frame), plus `rows` when the class plays each attack from its own row of that sheet (Freud:
+`attacking1` and `attacking2`, each with `startingFrame`, `usedFramesPerRow` and `impactFrame`). The
+optional `attacks` field declares the LPC rows the class plays, with `startingFrame`,
 `usedFramesPerRow` and the 1-based `impactFrame` for each attack. The preview uses either one for
 the legacy side of the comparison.
 
@@ -397,33 +402,44 @@ game, including creature glow, and verify that nothing visible drops below the f
 
 The GRI-57 solution is **the** pattern for every creature whose legacy class plays its attack
 from a separate sheet with frames larger than 64x64 (it overrides `extractAttackingAnimation` with
-its own texture, origin and body offset). Arthas (GRI-57) and Lalatina (GRI-66) follow it; the next
-ones (for example Statikk and Freud, with 128x128 sheets) must follow it too. Do not shrink the
-swing into 64x64, do not export a single `attacking` action and do not invent another variant.
+its own texture, origin and body offset). Arthas (GRI-57), Lalatina (GRI-66) and Freud (GRI-68)
+follow it; the next ones (for example Statikk, with a 128x128 sheet) must follow it too. Do not
+shrink the swing into 64x64, do not export a single `attacking` action and do not invent another
+variant.
 
 1. **Sheet:** describe it in `src/game/creature/visual/LegacyAttackSheets.ts` (texture key, path,
    frame size, action, frames, impact frame, origin and body offset) and add it to
-   `LEGACY_ATTACK_SHEETS`. The game, the preview and the exporter read this one description.
+   `LEGACY_ATTACK_SHEETS`. The game, the preview and the exporter read this one description. When
+   the class plays each attack from its own row of the sheet (Freud: `attacking1` from frame 52,
+   `attacking2` from frame 1), declare them in `rows`, each with its frames and impact frame; read a
+   row through `legacyAttackRow(sheet, action)`, never from the top-level fields.
 2. **Class:** override only `protected get legacyAttackSheet()` to return that sheet. `Character`
    does the rest: with the legacy visual it extracts the sheet, uses its impact frame and swaps
    origin and body offset while it plays (the listener leaves with the sprite); with the atlas it
-   alternates `attacking1` and `attacking2` per unit and the atlas sets their impact frames. The
-   variant is chosen without the gameplay generator (`Phaser.Math.RND`): the legacy sheet needs no
-   draw, so switching visuals never shifts loot or any other roll of the run. Remove the old
-   `getAttackingAnimation`/`extractAttackingAnimation` overrides.
+   alternates `attacking1` and `attacking2` per unit and the atlas sets their impact frames. A sheet
+   with `rows` extracts both attacks from their rows, each with its own impact frame, and alternates
+   them per unit in the legacy visual too. The variant is chosen without the gameplay generator
+   (`Phaser.Math.RND`), so switching visuals never shifts loot or any other roll of the run. Remove
+   the old `getAttackingAnimation`/`extractAttackingAnimation` overrides.
 3. **Loading:** remove the sheet from `Preloader`. `SpritesheetCreatureVisualDefinition.character`
    preloads it for the legacy visual only, so the atlas page never downloads it.
 4. **Exporter entry:** `lpcCharacterPaths(name, SHEET)` (atlas in
    `characters/<name>-rig.{png,json}`, legacy LPC sheet kept, timing from
-   `legacyAttackTimingReference`, so both rig attacks land at the sheet's impact fraction; the
-   loops keep the LPC timing and the new casting loop the SVG cycle) and
-   `drawMargins: { attacking1: 64, attacking2: 64 }` when the swing reaches past the frame.
+   `legacyAttackTimingReference`, so both rig attacks land at the sheet's impact fraction, or each
+   at its own row's fraction with `rows`; the loops keep the LPC timing and the new casting loop the
+   SVG cycle) and `drawMargins: { attacking1: 64, attacking2: 64 }` when the swing reaches past the
+   frame.
 5. **Art:** the five standard actions; the two attacks are variants of the legacy swing, with at
    least two ticks of anticipation, the impact and a follow-through, and nothing below the feet
-   line.
-6. **Comparison and inventory:** the atlas JSON declares the sheet under `meta.legacy.attack`, so the
-   preview shows the single legacy attack, at its real scale and with its original anchor, beside
-   each rig variant, and the inventory adds the sheet to the legacy texture memory and download.
+   line. With `rows`, each rig attack keeps the frame count and impact frame of its row. Follow
+   what the class does, not only what the old sheet painted: Freud fights at range, so his rig is
+   empty-handed and both attacks conjure a psychic dagger on the hand and release it on the impact
+   frame (when `SoulKnife` spawns), with no slash trail. His draw margins stay, by this standard,
+   but the throw fits inside the frame.
+6. **Comparison and inventory:** the atlas JSON declares the sheet under `meta.legacy.attack` (with
+   its `rows` when present), so the preview shows the legacy attack each rig variant replaces, at
+   its real scale and with its original anchor, and the inventory adds the sheet (every played row)
+   to the legacy texture memory, download and frames.
 7. **Reversal:** both legacy textures stay in `public/`. Removing the entry from
    `RIG_ATLAS_MIGRATIONS` brings back the LPC visual with its sheet (`migratedCreatureVisual`), with
    no other edit.

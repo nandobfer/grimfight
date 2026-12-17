@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Side view (facing left; the exporter mirrors it for the right direction). L = near limb (the throwing hand), R = far limb. Spiky wine-red hair sweeps back over the nape. -->
+  <g id="fr-s-shoe">
+    <path d="M24.4 53.6 Q24.6 52 26.6 52 L27.8 52 L27.8 50.2 L31.2 50.2 L31.2 55.8 L25.2 55.8 Q24 55.2 24.4 53.6 Z" fill="url(#fr-shoe)" />
+    <path d="M25.4 53.2 L27.4 52.8" stroke="#5a5866" stroke-width="0.5" stroke-linecap="round" />
+  </g>
+  <g id="fr-s-shin">
+    <path d="M27 48.4 L32.4 48.4 L32.4 52.6 L27 52.6 Z" fill="url(#fr-legs)" />
+  </g>
+  <g id="fr-s-thigh">
+    <path d="M27.6 42.8 L32.8 42.8 L32.6 49.4 L27.2 49.4 Z" fill="url(#fr-legs)" />
+  </g>
+
+  <g id="s-shoe-l"><use href="#fr-s-shoe" /></g>
+  <g id="s-shoe-r"><use href="#fr-s-shoe" transform="translate(5 0)" opacity="0.85" /></g>
+  <g id="s-shin-l"><use href="#fr-s-shin" /></g>
+  <g id="s-shin-r"><use href="#fr-s-shin" transform="translate(4.4 0)" /></g>
+  <g id="s-thigh-l"><use href="#fr-s-thigh" /></g>
+  <g id="s-thigh-r"><use href="#fr-s-thigh" transform="translate(4 0)" /></g>
+
+  <g id="s-pelvis">
+    <path d="M26.6 40.4 L37.4 40.4 L38 45.6 L26 45.6 Z" fill="url(#fr-legs)" />
+    <rect x="26.4" y="39.2" width="11.2" height="1.8" rx="0.6" fill="#0c0b10" />
+  </g>
+
+  <g id="s-torso">
+    <path d="M27.2 29.8 Q32 27.4 36.8 29.8 L37.6 40.4 L26.4 40.4 Z" fill="url(#fr-suit)" />
+    <path d="M27.4 29.6 L28.6 29.2 L29.2 33.4 Z" fill="url(#fr-skin)" />
+    <path d="M27 30 L29.6 35.6 L28.8 40.2" fill="none" stroke="#0c0b10" stroke-width="0.7" />
+  </g>
+
+  <g id="s-upperarm-r">
+    <path d="M36 29.6 Q33.4 29.2 32.8 31.6 L32.8 38 L36.6 38.4 L36.8 33 Z" fill="#1c1b22" />
+  </g>
+  <g id="s-forearm-r">
+    <path d="M32.8 36.6 L36.8 37.2 L36.8 40.8 Q34.6 41.8 32.2 40.8 Z" fill="#1e1d24" />
+  </g>
+  <g id="s-hand-r"><circle cx="35" cy="42.2" r="1.6" fill="#d6a080" /></g>
+
+  <g id="s-upperarm-l">
+    <path d="M33.4 30.2 Q30.6 29.6 29.6 31.6 L28.2 38 L32 38.4 L33.2 33.6 Z" fill="url(#fr-sleeve)" />
+    <path d="M30 31.6 Q31.2 30.6 32.8 30.8" fill="none" stroke="#6e6c7a" stroke-width="0.5" opacity="0.9" />
+  </g>
+  <g id="s-forearm-l">
+    <path d="M27.8 36.6 L32 37.2 L31.8 40.6 Q29 41.6 26.8 40.6 Z" fill="url(#fr-sleeve)" />
+    <path d="M26.9 40.4 Q29 41.4 31.7 40.6" fill="none" stroke="#08070b" stroke-width="0.6" />
+  </g>
+  <g id="s-hand-l"><circle cx="29" cy="42" r="1.8" fill="url(#fr-skin)" /></g>
+
+  <g id="s-hair-back">
+    <path d="M33 13.6 Q40.6 13 41.4 20 L43.4 22.6 L40.6 23.2 L41.2 26 L38.4 25 Q36.8 28.4 35.4 29.4 Q35.6 22 33 13.6 Z" fill="url(#fr-hair)" />
+  </g>
+  <g id="s-head">
+    <path d="M27 16.6 Q25.4 19 25.6 21.4 L24.4 23.2 L25.8 23.8 Q26 26.6 29 27.8 Q33.6 28.4 35.6 24.6 Q37 20 34.6 16.6 Q31 14.2 27 16.6 Z" fill="url(#fr-skin)" />
+    <path d="M26.4 20.8 L28.7 21.2" stroke="#5a1430" stroke-width="0.7" stroke-linecap="round" />
+    <ellipse cx="27.6" cy="22.6" rx="0.9" ry="1.2" fill="#2aa6cc" />
+    <circle cx="27.85" cy="22.2" r="0.33" fill="#ffffff" />
+    <path d="M26 25.8 L27.3 25.9" stroke="#b0605a" stroke-width="0.55" stroke-linecap="round" />
+    <ellipse cx="33.4" cy="22.4" rx="1" ry="1.4" fill="#e2b090" />
+  </g>
+  <g id="s-hair">
+    <path d="M25 20 Q24 15.6 26 13.4 L24.4 11.6 L27.8 11.8 L28.4 9.2 L31 11.4 L33.6 9.4 L34.4 12.2 L37.8 11.2 L37.2 14 L40.4 14.8 L38.2 16.8 Q39 19.8 37.6 22.6 L36 20.2 L34.6 21.6 L33.4 18.4 L31.4 19.8 L30.4 17.8 L28.4 19.2 L27.6 17.8 Z" fill="url(#fr-hair)" />
+    <path d="M27.4 13.8 Q30.4 12.4 34 13.4" fill="none" stroke="#e890b4" stroke-width="0.5" opacity="0.85" />
+  </g>
+</svg>

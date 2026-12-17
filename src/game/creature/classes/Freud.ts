@@ -4,6 +4,7 @@ import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
+import { FREUD_ATTACK_SHEET, type LegacyAttackSheet } from "../visual/LegacyAttackSheets"
 
 export class Freud extends Character {
     static override readonly profile: CreatureProfileOverrides = {
@@ -37,23 +38,9 @@ Passiva - [primary.main:Mente Afiada]: acertos críticos causam [info.main:${Mat
         )} (50% AP)] de dano mágico adicional com crítico garantido. Freud recebe um escudo equivalente ao dano adicional causado.`
     }
 
-    override extractAttackingAnimation() {
-        this.attackAnimationImpactFrame = 3
-        const attacking = this.extractAnimationsFromSpritesheet("attacking2", 1, 5, 13, "freud_attacking")
-        const specialAttacking = this.extractAnimationsFromSpritesheet("attacking1", 52, 6, 13, "freud_attacking")
-
-        const onUpdate = (animation: Phaser.Animations.Animation) => {
-            if ([...attacking, ...specialAttacking].find((anim) => anim.key === animation.key)) {
-                this.setOrigin(0.5, 0.6)
-                this.body.setOffset(64, 64)
-            } else {
-                this.setOrigin(0.5, 0.75)
-                this.body.setOffset(0, 0)
-            }
-        }
-
-        this.on("animationstart", onUpdate)
-        this.once("destroy", () => this.off("animationstart", onUpdate))
+    /** Legacy visual: two rows of the large `freud_attacking` sheet (the rig atlas plays `attacking1`/`attacking2`). */
+    protected override get legacyAttackSheet(): LegacyAttackSheet {
+        return FREUD_ATTACK_SHEET
     }
 
     override landAttack() {
