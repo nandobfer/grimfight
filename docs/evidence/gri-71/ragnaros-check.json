@@ -1,0 +1,373 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "renderer": "headless WebGL / SwiftShader",
+  "problems": [],
+  "preview": {
+    "ragnaros": {
+      "legacy": 20,
+      "atlas": 20,
+      "legacyOnImpact": 8,
+      "atlasOnImpact": 8,
+      "atlasImpact": {
+        "attacking1_up": 5,
+        "attacking1_left": 5,
+        "attacking1_down": 5,
+        "attacking1_right": 5,
+        "attacking2_up": 4,
+        "attacking2_left": 4,
+        "attacking2_down": 4,
+        "attacking2_right": 4
+      }
+    },
+    "pilots": {
+      "sprites": 440,
+      "ragnaros": 20,
+      "textures": [
+        "preview-compare-atlas-arthas",
+        "preview-compare-atlas-banguela",
+        "preview-compare-atlas-chichi",
+        "preview-compare-atlas-demonic",
+        "preview-compare-atlas-dracula",
+        "preview-compare-atlas-dranho",
+        "preview-compare-atlas-frank",
+        "preview-compare-atlas-iago",
+        "preview-compare-atlas-jadis",
+        "preview-compare-atlas-laherce",
+        "preview-compare-atlas-lalatina",
+        "preview-compare-atlas-lizwan",
+        "preview-compare-atlas-maximus",
+        "preview-compare-atlas-megumin",
+        "preview-compare-atlas-mordred",
+        "preview-compare-atlas-ragnaros",
+        "preview-compare-atlas-reno",
+        "preview-compare-atlas-rukia",
+        "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-vania",
+        "preview-compare-atlas-zairon",
+        "preview-compare-atlas-zombie"
+      ]
+    }
+  },
+  "load": {
+    "atlas": {
+      "samples": [
+        1306,
+        593,
+        1040,
+        781,
+        668,
+        619,
+        817
+      ],
+      "medianMs": 781,
+      "pages": [
+        {
+          "width": 644,
+          "height": 336
+        }
+      ]
+    },
+    "legacy": {
+      "samples": [
+        1211,
+        1497,
+        1280,
+        1514,
+        1158,
+        1345,
+        667
+      ],
+      "medianMs": 1280,
+      "pages": [
+        {
+          "width": 576,
+          "height": 1280
+        }
+      ]
+    }
+  },
+  "loadRows": [
+    {
+      "creature": "ragnaros",
+      "visual": "legacy",
+      "medianMs": 1280,
+      "samples": [
+        1211,
+        1497,
+        1280,
+        1514,
+        1158,
+        1345,
+        667
+      ],
+      "files": {
+        "spritesheets/characters/ragnaros.svg": "d672be803db5d51a4035b53f807f7a4ff680e14269c6b9d2704043eb99067724"
+      }
+    },
+    {
+      "creature": "ragnaros",
+      "visual": "atlas",
+      "medianMs": 781,
+      "samples": [
+        1306,
+        593,
+        1040,
+        781,
+        668,
+        619,
+        817
+      ],
+      "files": {
+        "spritesheets/characters/ragnaros.png": "3648807d5c7ddc6076aee7802828dcf783f7788be05a76937bf58669f72610d7",
+        "spritesheets/characters/ragnaros.json": "e237a63f5b91d606c3648d0ab61049a32bec8a03a0da5fee9670eb8da397a4a0"
+      }
+    }
+  ],
+  "battle": {
+    "resources": [
+      1,
+      20
+    ],
+    "frame": "idle_down_0",
+    "texture": {
+      "width": 644,
+      "height": 336
+    }
+  },
+  "attacks": {
+    "before": {
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "depth": 4,
+    "results": [
+      {
+        "variant": "attacking1",
+        "hits": [
+          5
+        ],
+        "expected": 5,
+        "durationMs": 1333,
+        "expectedMs": 1333
+      },
+      {
+        "variant": "attacking2",
+        "hits": [
+          4
+        ],
+        "expected": 4,
+        "durationMs": 1350,
+        "expectedMs": 1333
+      }
+    ]
+  },
+  "fight": {
+    "state": "fighting",
+    "elapsedMs": 4067,
+    "retaliations": [
+      {
+        "at": 1683,
+        "attacker": "skeleton",
+        "frames": [
+          {
+            "progress": 0.02,
+            "dx": 0,
+            "dy": -14,
+            "offDegrees": 0,
+            "depthOverSprite": 9,
+            "frame": "attacking1_up_3"
+          },
+          {
+            "progress": 0.04,
+            "dx": 0,
+            "dy": -14,
+            "offDegrees": 0,
+            "depthOverSprite": 9,
+            "frame": "attacking1_up_4"
+          },
+          {
+            "progress": 0.06,
+            "dx": 0,
+            "dy": -14,
+            "offDegrees": 0,
+            "depthOverSprite": 9,
+            "frame": "attacking1_up_5"
+          },
+          {
+            "progress": 0.07,
+            "dx": 0,
+            "dy": -14,
+            "offDegrees": 0,
+            "depthOverSprite": 9,
+            "frame": "attacking1_up_6"
+          },
+          {
+            "progress": 0.09,
+            "dx": 0,
+            "dy": -14,
+            "offDegrees": 0,
+            "depthOverSprite": 9,
+            "frame": "attacking2_up_0"
+          },
+          {
+            "progress": 0.11,
+            "dx": 0,
+            "dy": -14,
+            "offDegrees": 0,
+            "depthOverSprite": 9,
+            "frame": "attacking2_up_1"
+          },
+          {
+            "progress": 0.13,
+            "dx": 0,
+            "dy": -14,
+            "offDegrees": 0,
+            "depthOverSprite": 9,
+            "frame": "attacking2_up_2"
+          },
+          {
+            "progress": 0.15,
+            "dx": 0,
+            "dy": -14,
+            "offDegrees": 0,
+            "depthOverSprite": 9,
+            "frame": "attacking2_up_2"
+          },
+          {
+            "progress": 0.36,
+            "dx": 0,
+            "dy": -14,
+            "offDegrees": 0,
+            "depthOverSprite": 9,
+            "frame": "attacking2_up_4"
+          },
+          {
+            "progress": 0.39,
+            "dx": 0,
+            "dy": -14,
+            "offDegrees": 0,
+            "depthOverSprite": 9,
+            "frame": "attacking2_up_4"
+          },
+          {
+            "progress": 0.39,
+            "dx": 0,
+            "dy": -14,
+            "offDegrees": 0,
+            "depthOverSprite": 9,
+            "frame": "attacking2_up_4"
+          },
+          {
+            "progress": 0.41,
+            "dx": 0,
+            "dy": -14,
+            "offDegrees": 0,
+            "depthOverSprite": 9,
+            "frame": "attacking2_up_4"
+          },
+          {
+            "progress": 0.43,
+            "dx": 0,
+            "dy": -14,
+            "offDegrees": 0,
+            "depthOverSprite": 9,
+            "frame": "attacking1_up_0"
+          },
+          {
+            "progress": 0.44,
+            "dx": 0,
+            "dy": -14,
+            "offDegrees": 0,
+            "depthOverSprite": 9,
+            "frame": "attacking1_up_1"
+          },
+          {
+            "progress": 0.46,
+            "dx": 0,
+            "dy": -14,
+            "offDegrees": 0,
+            "depthOverSprite": 9,
+            "frame": "attacking1_up_2"
+          }
+        ]
+      },
+      {
+        "at": 3683,
+        "attacker": "skeleton",
+        "frames": [
+          {
+            "progress": 0.03,
+            "dx": 0,
+            "dy": -14,
+            "offDegrees": 0,
+            "depthOverSprite": 9,
+            "frame": "attacking1_up_0"
+          },
+          {
+            "progress": 0.03,
+            "dx": 0,
+            "dy": -14,
+            "offDegrees": 0,
+            "depthOverSprite": 9,
+            "frame": "attacking1_up_1"
+          },
+          {
+            "progress": 0.05,
+            "dx": 0,
+            "dy": -14,
+            "offDegrees": 0,
+            "depthOverSprite": 9,
+            "frame": "attacking1_up_2"
+          }
+        ]
+      }
+    ],
+    "unownedConeFrames": 0,
+    "bodyRelative": [
+      "0.00,0.00,0.5,0.75"
+    ],
+    "bodySizes": [
+      "64x64"
+    ],
+    "summary": {
+      "attacking1": {
+        "completed": 1,
+        "interrupted": 0
+      },
+      "attacking2": {
+        "completed": 1,
+        "interrupted": 0
+      }
+    }
+  },
+  "portrait": {
+    "atlas": {
+      "src": "assets/portraits/ragnaros-rig.webp",
+      "width": 48
+    },
+    "legacy": {
+      "src": "assets/portraits/ragnaros.webp",
+      "width": 48
+    }
+  },
+  "reversal": {
+    "textures": {
+      "before": "644x336",
+      "legacy": "576x1280",
+      "back": "644x336"
+    },
+    "legacyChoice": {
+      "legacy": "[\"ragnaros\"]",
+      "back": null
+    },
+    "sameTeam": true,
+    "sameFloorGoldLives": [
+      1,
+      1,
+      10
+    ],
+    "sameBenchAndStore": true
+  }
+}

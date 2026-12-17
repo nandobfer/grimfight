@@ -798,6 +798,42 @@
       }
     },
     {
+      "creature": "ragnaros",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/ragnaros.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 48228,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/ragnaros.png",
+        "page": "644x336x4",
+        "rgbaBytes": 865536,
+        "rgbaKiB": 845.3,
+        "fileBytes": 305375,
+        "pngBytes": 256628,
+        "playedFrames": 128,
+        "namedFrames": 120,
+        "uniqueFrames": 76
+      },
+      "rgbaRatio": 0.293,
+      "loadTime": {
+        "legacyMedianMs": 1280,
+        "atlasMedianMs": 781,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-71/ragnaros-check.json#loadRows",
+        "measuredAt": "2026-12-17T03:13:29.865Z",
+        "atlasSha256": {
+          "png": "3648807d5c7ddc6076aee7802828dcf783f7788be05a76937bf58669f72610d7",
+          "json": "e237a63f5b91d606c3648d0ab61049a32bec8a03a0da5fee9670eb8da397a4a0"
+        }
+      }
+    },
+    {
       "creature": "freud",
       "kind": "character",
       "before": {

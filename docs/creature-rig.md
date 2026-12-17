@@ -91,6 +91,9 @@ These rules are set for reading the creature at the real 64x64 scale of the game
   Jacrost keeps the spiky white hair, pale
   skin, pearl-white tunic with blue-grey shading and open sleeves, gold belt, brown shoes and cyan
   frost magic of `jacrost.svg`, including the cyan casting shadow of his attacks and channel.
+  Ragnaros (GRI-71) keeps the angular basalt head with a crown of flame horns, the basalt torso
+  cracked with lava around a magma core, the shoulder flames, the magma fists and the lava hammer
+  Sulfuras of `ragnaros.svg`.
 - **Effects:** they belong to the creature only when they are part of the pose (hand glow,
   channel halo, gathered bolt). Gameplay FX stay in the game (`src/game/fx`, `Projectile`).
 
@@ -232,6 +235,14 @@ skeleton or the poses other creatures were exported with.
   back views, behind the shoulders in the side view, where `L` is the near wing). The wings follow
   the body and flap on their own (rotation and scale around the root). Like `armedRig`, it is a
   separate rig: creatures without wings keep their exact skeleton. Dracula uses it.
+- **No legs (GRI-71):** Ragnaros keeps the humanoid rig (so the feet pivot, origin and Arcade body
+  are the shared ones) but binds no part to the leg bones. His lower body is a column of lava bound
+  to the `pelvis`, in three flows switched by pose effects (`tailA`, `tailB`, `tailC`, exactly one
+  per pose), like the alternating lava rows of `ragnaros.svg`. The column ends on the feet line; the
+  lava pool under it is a `shadow` part, translucent, so the ground rule does not count it. No
+  `plantFeet`: there are no soles. His walk and channel loops follow the legacy rows tick by tick
+  with few distinct poses (the rest ticks reuse the idle poses, as the SVG rows do), which keeps the
+  atlas within the download budget.
 
 ## Flying creatures (GRI-59)
 
@@ -604,7 +615,9 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
   back to the LPC character definition, with its attack sheet, when the migration entry is removed,
   so the character register call can stay as is. A shapeshifting character (Helyna) is registered
   through `shapeshiftCharacterVisual(name, forms)`, which plays the full LPC visual (the character
-  and every form sheet) when the entry is gone, with the legacy portrait.
+  and every form sheet) when the entry is gone, with the legacy portrait. Characters whose legacy
+  visual is an SVG sheet (Rokmora, Ragnaros) are registered through `rigAtlasVisualOrSvg(name)`:
+  removing the entry is the whole reversal.
 
 ## Scale changes on the feet line
 

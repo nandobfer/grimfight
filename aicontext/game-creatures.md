@@ -229,6 +229,8 @@ O cone e o efeito constante de lava derretendo são desenhados com `Graphics`. O
 
 As fórmulas e a geometria pura da passiva ficam em `src/game/creature/classes/RagnarosLavaRetaliation.ts` para manter a regra testável sem instanciar Phaser.
 
+O visual de Ragnaros é o atlas exportado do rig de criaturas, com reversão pelo menu de debug para `ragnaros.svg`. Com qualquer um dos dois visuais, ele alterna as duas animações de ataque por unidade (`AttackVariant`), sem sortear pelo gerador de gameplay, que também sorteia o loot. Os FX da passiva continuam desenhados pela classe, com a mesma origem no peito nos dois visuais.
+
 ### Rukia
 Rukia é uma personagem jogável registrada como `rukia`. Ela aplica dano frio passivo após ataques e sua habilidade executa uma cadeia de dashes atacando inimigos escolhidos pelo sistema de RNG.
 
