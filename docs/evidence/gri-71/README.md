@@ -43,7 +43,7 @@ The raw data comes from:
 - **Feet pivot:** (32, 56), the shared pivot. `ragnaros.svg` draws its shadow one row lower (cy 57)
   than the standard SVG creatures. `PilotAtlases.test.ts` now accepts the legacy shadow center within
   the ground tolerance (1 px) of the pivot instead of the exact row.
-- **Registration:** `rigAtlasVisualOrDefault("ragnaros") ?? SvgSpritesheetCreatureVisualDefinition.character("ragnaros")`,
+- **Registration:** `rigAtlasVisualOrSvg("ragnaros")`, the shared resolver of the SVG characters (Rokmora uses it too),
   so removing the `RIG_ATLAS_MIGRATIONS` entry is the whole reversal (`RagnarosMigrationRemoval.test.ts`).
 
 ### Clip contract (frames of ragnaros.svg kept tick by tick)

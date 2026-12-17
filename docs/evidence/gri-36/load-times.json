@@ -12,6 +12,17 @@
         "json": "a59a789dfce1ca5a894f695e32850d53fb2b632ca9e748e57e8bb26a1f8407e4"
       }
     },
+    "rokmora": {
+      "legacyMedianMs": 1577.1,
+      "atlasMedianMs": 1397.7,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-70/rokmora-check.json#load",
+      "measuredAt": "2026-12-17T02:24:26.076Z",
+      "atlasSha256": {
+        "png": "fb4a6ef04886956e25816d2541afe504cb1904160d84c4f0fdcb1436f39417dc",
+        "json": "adb3cf868e5e6e76aaf148286f1d27c4300646b6dc2cb3ad6c53db567d71a736"
+      }
+    },
     "ragnaros": {
       "legacyMedianMs": 1280,
       "atlasMedianMs": 781,

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and nature effects. The leaf halo is centered on fxAura (32, 32); the seed of light and the thorn burst on fxHand; the glows on each hand. -->
+  <g id="he-shadow"><ellipse cx="32" cy="56" rx="11" ry="3.2" fill="#000000" opacity="0.34" /></g>
+
+  <g id="he-aura-disc">
+    <circle cx="32" cy="32" r="18" fill="url(#he-halo)" />
+    <circle cx="32" cy="32" r="15.5" fill="none" stroke="#bbf7d0" stroke-width="1" opacity="0.55" stroke-dasharray="3 2.4" />
+  </g>
+  <g id="he-aura-leaves">
+    <use href="#he-leaflet" transform="translate(32 15) rotate(90) scale(1.2)" />
+    <use href="#he-leaflet" transform="translate(47 26) rotate(150) scale(1.1)" />
+    <use href="#he-leaflet" transform="translate(44 45) rotate(220) scale(1.2)" />
+    <use href="#he-leaflet" transform="translate(20 45) rotate(300) scale(1.1)" />
+    <use href="#he-leaflet" transform="translate(17 26) rotate(30) scale(1.2)" />
+  </g>
+
+  <g id="he-orb">
+    <circle r="4.2" fill="url(#he-nature)" />
+    <use href="#he-leaflet" transform="rotate(30) scale(0.9)" />
+    <circle r="1.2" fill="#ffffff" />
+  </g>
+  <g id="he-burst">
+    <circle r="6" fill="url(#he-nature)" />
+    <path d="M0 -6.2 L1.2 -1.4 L5.4 -3.2 L1.6 0 L5.4 3.2 L1.2 1.4 L0 6.2 L-1.2 1.4 L-5.4 3.2 L-1.6 0 L-5.4 -3.2 L-1.2 -1.4 Z" fill="#d9f99d" opacity="0.85" />
+    <circle r="4.6" fill="none" stroke="#f7fee7" stroke-width="0.8" opacity="0.85" />
+  </g>
+  <g id="he-glow">
+    <circle r="2.8" fill="url(#he-nature)" />
+  </g>
+
+  <g id="f-shadow"><use href="#he-shadow" /></g>
+  <g id="b-shadow"><use href="#he-shadow" /></g>
+  <g id="s-shadow"><use href="#he-shadow" /></g>
+  <g id="f-aura-back"><use href="#he-aura-disc" /></g>
+  <g id="b-aura-back"><use href="#he-aura-disc" /></g>
+  <g id="s-aura-back"><use href="#he-aura-disc" /></g>
+  <g id="f-aura-front"><use href="#he-aura-leaves" /></g>
+  <g id="b-aura-front"><use href="#he-aura-leaves" /></g>
+  <g id="s-aura-front"><use href="#he-aura-leaves" /></g>
+  <g id="f-orb"><use href="#he-orb" transform="translate(32 45)" /></g>
+  <g id="b-orb"><use href="#he-orb" transform="translate(32 17)" /></g>
+  <g id="s-orb"><use href="#he-orb" transform="translate(20 35)" /></g>
+  <g id="f-burst"><use href="#he-burst" transform="translate(32 45)" /></g>
+  <g id="b-burst"><use href="#he-burst" transform="translate(32 17)" /></g>
+  <g id="s-burst"><use href="#he-burst" transform="translate(20 35)" /></g>
+  <g id="f-glow-l"><use href="#he-glow" transform="translate(20.6 43)" /></g>
+  <g id="f-glow-r"><use href="#he-glow" transform="translate(43.4 43)" /></g>
+  <g id="b-glow-l"><use href="#he-glow" transform="translate(20.6 43)" /></g>
+  <g id="b-glow-r"><use href="#he-glow" transform="translate(43.4 43)" /></g>
+  <g id="s-glow-l"><use href="#he-glow" transform="translate(29 43)" /></g>
+  <g id="s-glow-r"><use href="#he-glow" transform="translate(35 43)" /></g>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Ymir, the primordial frost giant: pale glacier-blue skin with deep-blue shading and ice cracks, frost-white hair and beard, cyan glowing eyes, ice crystals, a dark fur loincloth. Light from the upper left. -->
+  <radialGradient id="ym-skin" cx="34%" cy="26%" r="82%">
+    <stop offset="0" stop-color="#e3f5fc" />
+    <stop offset="0.42" stop-color="#a8d4ea" />
+    <stop offset="0.78" stop-color="#6b9cc4" />
+    <stop offset="1" stop-color="#3e6694" />
+  </radialGradient>
+  <linearGradient id="ym-limb" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#d4edf8" />
+    <stop offset="0.55" stop-color="#93c2de" />
+    <stop offset="1" stop-color="#4f7fac" />
+  </linearGradient>
+  <linearGradient id="ym-limb-far" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#93c2de" />
+    <stop offset="0.6" stop-color="#5c8bb6" />
+    <stop offset="1" stop-color="#3e6694" />
+  </linearGradient>
+  <linearGradient id="ym-hair" x1="0.25" y1="0" x2="0.75" y2="1">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.55" stop-color="#e2eff7" />
+    <stop offset="1" stop-color="#a9c6da" />
+  </linearGradient>
+  <linearGradient id="ym-ice" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f4feff" />
+    <stop offset="0.5" stop-color="#9fe4ff" />
+    <stop offset="1" stop-color="#3f9fd6" />
+  </linearGradient>
+  <linearGradient id="ym-fur" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#6a5446" />
+    <stop offset="0.5" stop-color="#46372e" />
+    <stop offset="1" stop-color="#2a201b" />
+  </linearGradient>
+  <radialGradient id="ym-frost" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#e0faff" stop-opacity="0" />
+    <stop offset="0.6" stop-color="#9be3ff" stop-opacity="0.25" />
+    <stop offset="0.86" stop-color="#e0faff" stop-opacity="0.7" />
+    <stop offset="1" stop-color="#3b82c4" stop-opacity="0" />
+  </radialGradient>
+  <radialGradient id="ym-glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.95" />
+    <stop offset="0.45" stop-color="#7ff6ff" stop-opacity="0.7" />
+    <stop offset="1" stop-color="#3b82c4" stop-opacity="0" />
+  </radialGradient>
+  <radialGradient id="ym-burst" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.95" />
+    <stop offset="0.5" stop-color="#9be3ff" stop-opacity="0.65" />
+    <stop offset="1" stop-color="#3b82c4" stop-opacity="0" />
+  </radialGradient>
+
+  <!-- One faceted ice crystal pointing up from (0, 0), 2.6 wide and 7 tall (scaled and rotated by its users). -->
+  <g id="ym-crystal">
+    <path d="M-1.3 0 L-1.1 -4.6 L0 -7 L1.1 -4.6 L1.3 0 Z" fill="url(#ym-ice)" />
+    <path d="M0 -7 L0.2 -0.4 L1.3 0 L1.1 -4.6 Z" fill="#3f9fd6" opacity="0.7" />
+  </g>
+  <!-- Crown of icicles over the brow, on the head joint of the front and back views. -->
+  <g id="ym-crown">
+    <path d="M26.6 19.4 Q32 18.2 37.4 19.4 L37.2 20.8 Q32 19.8 26.8 20.8 Z" fill="url(#ym-ice)" />
+    <use href="#ym-crystal" transform="translate(32 19) scale(0.9 0.85)" />
+    <use href="#ym-crystal" transform="translate(29.2 19.3) rotate(-14) scale(0.7 0.6)" />
+    <use href="#ym-crystal" transform="translate(34.8 19.3) rotate(14) scale(0.7 0.6)" />
+    <use href="#ym-crystal" transform="translate(27.2 19.8) rotate(-28) scale(0.55 0.45)" />
+    <use href="#ym-crystal" transform="translate(36.8 19.8) rotate(28) scale(0.55 0.45)" />
+  </g>
+  <!-- Cluster of crystals growing from the left shoulder (mirrored for the right one). -->
+  <g id="ym-shoulder-crystals">
+    <use href="#ym-crystal" transform="translate(18.6 27.4) rotate(-24) scale(1 1.05)" />
+    <use href="#ym-crystal" transform="translate(21.4 26.6) rotate(-6) scale(0.85 0.8)" />
+    <use href="#ym-crystal" transform="translate(16.4 29) rotate(-48) scale(0.7 0.65)" />
+  </g>
+</svg>

@@ -37,6 +37,7 @@ import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAni
 import { characterPortraitPath, RIG_ATLAS_MIGRATIONS, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
+import { ShapeshiftCreatureVisualDefinition } from "../../src/game/creature/visual/ShapeshiftCreatureVisualDefinition"
 import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { createCreatureScene } from "../support/creatureWorld"
@@ -63,7 +64,9 @@ describe("removing Ragnaros from the migration list (GRI-71)", () => {
 
     it("every other migrated character keeps its atlas", () => {
         for (const migration of RIG_ATLAS_MIGRATIONS.filter((entry) => entry.kind === "character")) {
-            expect(CreatureVisualRegistry.get(migration.name)).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+            const visual = CreatureVisualRegistry.get(migration.name)
+            // A character with forms (Helyna) plays its atlas as the main visual of a shapeshift definition.
+            expect(visual instanceof ShapeshiftCreatureVisualDefinition ? visual.main : visual, migration.name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         }
     })
 })
