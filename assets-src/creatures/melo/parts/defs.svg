@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Melo's parts (GRI-67), sampled from melo.png: a bald monk with a short blond
+       fringe of hair around the back of the head, blue eyes, a charcoal-plum cassock with a shoulder
+       mantle and two rows of gold buttons, bare shins and dark sandals with cream straps. Holy light
+       is gold and white. Light comes from the upper left. -->
+  <radialGradient id="ml-skin" cx="38%" cy="30%" r="78%">
+    <stop offset="0" stop-color="#fdebdc" />
+    <stop offset="0.55" stop-color="#f9d5ba" />
+    <stop offset="1" stop-color="#e4a47c" />
+  </radialGradient>
+  <linearGradient id="ml-limb" x1="0" y1="0" x2="1" y2="0.4">
+    <stop offset="0" stop-color="#f9d5ba" />
+    <stop offset="0.6" stop-color="#e4a47c" />
+    <stop offset="1" stop-color="#cc8665" />
+  </linearGradient>
+  <linearGradient id="ml-limb-far" x1="0" y1="0" x2="1" y2="0.4">
+    <stop offset="0" stop-color="#e0a27c" />
+    <stop offset="1" stop-color="#b8735a" />
+  </linearGradient>
+  <linearGradient id="ml-robe" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#5a525b" />
+    <stop offset="0.45" stop-color="#3a313a" />
+    <stop offset="1" stop-color="#1d131e" />
+  </linearGradient>
+  <linearGradient id="ml-robe-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#4b444c" />
+    <stop offset="0.5" stop-color="#302732" />
+    <stop offset="1" stop-color="#1a111b" />
+  </linearGradient>
+  <linearGradient id="ml-mantle" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#635a64" />
+    <stop offset="0.5" stop-color="#433a44" />
+    <stop offset="1" stop-color="#271920" />
+  </linearGradient>
+  <linearGradient id="ml-sleeve" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#4f4750" />
+    <stop offset="1" stop-color="#271920" />
+  </linearGradient>
+  <linearGradient id="ml-hair" x1="0.2" y1="0" x2="0.6" y2="1">
+    <stop offset="0" stop-color="#f6eab0" />
+    <stop offset="0.45" stop-color="#eddf95" />
+    <stop offset="1" stop-color="#a87d52" />
+  </linearGradient>
+  <radialGradient id="ml-gold" cx="35%" cy="30%" r="75%">
+    <stop offset="0" stop-color="#fff4b0" />
+    <stop offset="0.55" stop-color="#dfbd00" />
+    <stop offset="1" stop-color="#8a6a00" />
+  </radialGradient>
+  <radialGradient id="ml-holy" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.3" stop-color="#fffbe0" />
+    <stop offset="0.62" stop-color="#ffe27a" stop-opacity="0.85" />
+    <stop offset="1" stop-color="#f2b81e" stop-opacity="0" />
+  </radialGradient>
+  <radialGradient id="ml-halo" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#fffbe6" stop-opacity="0.7" />
+    <stop offset="0.5" stop-color="#ffe27a" stop-opacity="0.35" />
+    <stop offset="1" stop-color="#f2b81e" stop-opacity="0" />
+  </radialGradient>
+
+  <g id="ml-spark">
+    <path d="M0 -2.6 L0.6 -0.6 L2.6 0 L0.6 0.6 L0 2.6 L-0.6 0.6 L-2.6 0 L-0.6 -0.6 Z" fill="#fff6c8" />
+  </g>
+  <g id="ml-button"><rect x="-0.7" y="-0.7" width="1.4" height="1.4" rx="0.3" fill="url(#ml-gold)" /></g>
+</svg>

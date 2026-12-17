@@ -1,11 +1,12 @@
 import { HolyHeal } from "../../fx/HolyHeal"
 import { Holybolt } from "../../objects/Projectile/Holybolt"
 import { Game } from "../../scenes/Game"
-import { Character } from "../character/Character"
+import { LpcSpellcasterCharacter } from "../character/LpcSpellcasterCharacter"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
-export class Melo extends Character {
+/** Attack contract of the LPC spellcasters (`LpcSpellcasterCharacter`): legacy sheet and rig atlas (GRI-67). */
+export class Melo extends LpcSpellcasterCharacter {
     static override readonly profile: CreatureProfileOverrides = {
         baseAttackSpeed: 0.5,
         baseAttackRange: 3,
@@ -21,16 +22,6 @@ export class Melo extends Character {
 
     static override describeAbility(sheet: CharacterSheet): string {
         return `Heals the 3 allies with the lowest health for [info.main:${Math.round(sheet.abilityPower * 1)} (100% AP)]`
-    }
-
-    override getAttackingAnimation(): string {
-        return `attacking`
-    }
-
-    override extractAttackingAnimation() {
-        this.attackAnimationImpactFrame = 6
-        this.extractAnimationsFromSpritesheet("attacking", 1, 6)
-        this.extractAnimationsFromSpritesheet("casting", 208, 13)
     }
 
     override landAttack() {

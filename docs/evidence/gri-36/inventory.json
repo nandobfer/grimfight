@@ -760,6 +760,42 @@
           "json": "ad2b5af10123c14a582543a59176db55d9ea267c339ae8e2334961b846e7d6f3"
         }
       }
+    },
+    {
+      "creature": "melo",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/melo.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 218124,
+        "frames": 68
+      },
+      "after": {
+        "visual": "spritesheets/characters/melo-rig.png",
+        "page": "533x422x4",
+        "rgbaBytes": 899704,
+        "rgbaKiB": 878.6,
+        "fileBytes": 266788,
+        "pngBytes": 216235,
+        "playedFrames": 176,
+        "namedFrames": 120,
+        "uniqueFrames": 116
+      },
+      "rgbaRatio": 0.078,
+      "loadTime": {
+        "legacyMedianMs": 317.4,
+        "atlasMedianMs": 101.2,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-67/melo-check.json#load",
+        "measuredAt": "2026-12-17T03:08:48.173Z",
+        "atlasSha256": {
+          "png": "52f3a85153f6d52e8e6964fb6dbe85a60429f98cb77ade81ba5c4eb9e52793d3",
+          "json": "d81e890b6c2598a1c6771925cf8edd6f7bbe54141f84d12933773f08ffdb29e4"
+        }
+      }
     }
   ]
 }

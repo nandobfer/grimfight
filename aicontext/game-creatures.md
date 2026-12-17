@@ -133,7 +133,7 @@ Um recast concedido por trait de feitiçaria usa o mesmo fluxo com um multiplica
 ### Mage
 Mage é uma personagem jogável registrada como `megumin`. Ela usa `Fireball` no ataque básico e sua habilidade causa explosão de fogo no alvo atual.
 
-`castAbility` calcula dano pelo fluxo padrão do `Creature`, aplica dano fire ao alvo e cria `Explosion` para afetar inimigos adjacentes conforme a implementação do FX/sistema. `refreshStats` inicializa mana conforme a regra atual da personagem.
+`castAbility` calcula dano pelo fluxo padrão do `Creature`, aplica dano fire ao alvo e cria `Explosion` para afetar inimigos adjacentes conforme a implementação do FX/sistema. `refreshStats` inicializa mana conforme a regra atual da personagem. A escolha da animação de ataque vem de `LpcSpellcasterCharacter`, compartilhada com Melo.
 
 ### Knight
 Knight é um personagem jogável registrado como `maximus`. Sua habilidade cria um escudo mágico em si mesmo e trava mana enquanto o escudo existir.
@@ -143,7 +143,7 @@ Knight é um personagem jogável registrado como `maximus`. Sua habilidade cria 
 ### Melo
 Melo é um personagem jogável registrado como `melo`. Ele usa `Holybolt` no ataque básico e sua habilidade cura aliados priorizando os que têm menor proporção de vida.
 
-`castAbility` ordena aliados pela fração de vida, cura os alvos selecionados com o cálculo padrão e cria `HolyHeal` para feedback visual. `refreshStats` inicializa mana conforme a regra atual do personagem.
+`castAbility` ordena aliados pela fração de vida, cura os alvos selecionados com o cálculo padrão e cria `HolyHeal` na posição de cada aliado curado para feedback visual. `refreshStats` inicializa mana conforme a regra atual do personagem. Estende `LpcSpellcasterCharacter`: com a folha LPC toca o único ataque da linha de spellcast; com o atlas do rig alterna as duas variantes de ataque sem consumir o gerador aleatório de gameplay.
 
 ### Melisandre
 Melisandre é uma personagem jogável registrada como `melisandre`, ligada às identidades de suporte, cleric e incendiary. Ela usa `Fireball` no ataque básico à distância e começa o combate com mana inicial pelo fluxo padrão de ganho de mana.
