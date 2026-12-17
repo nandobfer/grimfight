@@ -203,6 +203,8 @@ function comparisonLabel(name, legacy) {
     return `${name} (${legacy.layout.toUpperCase()} + atlas)`
 }
 
+const helynaFormLabels = { druid_bear: "Urso de Helyna", druid_cat: "Onça de Helyna" }
+
 function collectCharacterCreatures() {
     const root = path.resolve(process.cwd(), assetRoots.creatures)
     if (!fs.existsSync(root)) return []
@@ -214,10 +216,11 @@ function collectCharacterCreatures() {
             ? { texture: toAssetUrl(path.join(root, group.atlas.texture)), json: toAssetUrl(path.join(root, group.atlas.json)), ...(drawMargin ? { drawMargin } : {}) }
             : undefined
         const declared = group.legacy
+        const name = (data?.meta?.formOf === "helyna" ? helynaFormLabels[group.name] : undefined) ?? group.name
         const legacy = declared ? legacyEntry(declared) : group.svg && atlas ? { path: toAssetUrl(path.join(root, group.svg)), layout: "svg" } : undefined
         return {
             name: group.name,
-            label: atlas && legacy ? comparisonLabel(group.name, legacy) : group.name,
+            label: atlas && legacy ? comparisonLabel(name, legacy) : name,
             path: group.svg ? toAssetUrl(path.join(root, group.svg)) : legacy?.path ?? atlas?.texture ?? "",
             ...(atlas ? { atlas } : {}),
             ...(legacy ? { legacy } : {}),

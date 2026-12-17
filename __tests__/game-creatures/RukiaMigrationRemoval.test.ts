@@ -45,6 +45,7 @@ import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visua
 import { LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCreatureScene } from "../support/creatureWorld"
+import { textureVisuals } from "../support/textureVisuals"
 
 void Game
 
@@ -69,6 +70,8 @@ describe("removing Rukia from the migration list (GRI-63)", () => {
         for (const name of ["dranho", "iago", "arthas", "lizwan"]) expect(CharacterRegistry.has(name), name).toBe(true)
         const characters = RIG_ATLAS_MIGRATIONS.filter((entry) => entry.kind === "character")
         expect(characters.length).toBeGreaterThan(0)
-        for (const migration of characters) expect(CreatureVisualRegistry.get(migration.name)).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+        for (const migration of characters) {
+            for (const visual of textureVisuals(CreatureVisualRegistry.get(migration.name))) expect(visual, migration.name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+        }
     })
 })

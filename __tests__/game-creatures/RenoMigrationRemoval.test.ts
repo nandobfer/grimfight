@@ -48,6 +48,7 @@ import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visua
 import { LEGACY_CLASS_ATTACK_ACTION } from "../../src/game/creature/visual/LegacyClassAttacks"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCreatureScene } from "../support/creatureWorld"
+import { textureVisuals } from "../support/textureVisuals"
 
 void Game
 
@@ -68,7 +69,7 @@ describe("removing Reno from the migration list (GRI-61)", () => {
 
     it("the other migrated characters keep their atlas", () => {
         for (const migration of RIG_ATLAS_MIGRATIONS.filter((entry) => entry.kind === "character")) {
-            expect(CreatureVisualRegistry.get(migration.name), migration.name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+            for (const visual of textureVisuals(CreatureVisualRegistry.get(migration.name))) expect(visual, migration.name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         }
         expect(CharacterRegistry.getAllRegistered()).toContain("reno")
     })

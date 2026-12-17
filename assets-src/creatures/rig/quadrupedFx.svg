@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="quad-shadow"><ellipse cx="32" cy="56" rx="14" ry="2.8" fill="#000" opacity=".32"/></g>
+  <g id="quad-swipe"><path d="M-6-3Q0 1 6-3Q0 3-6-3ZM-7 0Q0 5 7 0Q0 7-7 0ZM-5 4Q0 7 5 4Q0 9-5 4Z" fill="#fff2d0"/></g>
+  <g id="quad-bite"><path d="M-4-2l2 1 2-3 2 3 2-1-1 3 1 2-2-1-2 2-2-2-2 1 1-2Z" fill="#fff4d7"/></g>
+  <g id="quad-roar"><ellipse cx="32" cy="40" rx="14" ry="10" fill="none" stroke="#cee5a0" stroke-width=".85" stroke-dasharray="6 5"/></g>
+  <use id="f-shadow" href="#quad-shadow"/><use id="b-shadow" href="#quad-shadow"/><use id="s-shadow" href="#quad-shadow"/>
+  <use id="f-roar" href="#quad-roar"/><use id="b-roar" href="#quad-roar"/><use id="s-roar" href="#quad-roar"/>
+  <use id="f-swipe" href="#quad-swipe" transform="translate(32 50)"/><use id="b-swipe" href="#quad-swipe" transform="translate(32 22)"/><use id="s-swipe" href="#quad-swipe" transform="translate(13 43) rotate(70)"/>
+  <use id="f-bite" href="#quad-bite" transform="translate(32 50)"/><use id="b-bite" href="#quad-bite" transform="translate(32 22)"/><use id="s-bite" href="#quad-bite" transform="translate(13 43)"/>
+</svg>

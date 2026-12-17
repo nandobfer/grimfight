@@ -55,6 +55,8 @@ import {
 } from "./FandralFlameSlash"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
+import { CreatureVisualRegistry } from "../visual/CreatureVisualRegistry"
+import { ShapeshiftCreatureVisualDefinition } from "../visual/ShapeshiftCreatureVisualDefinition"
 
 const humanRegrowthSource = "Regrowth"
 const humanRejuvenationSource = "Rejuvenation"
@@ -216,7 +218,7 @@ ${human}`
         const healthRate = this.maxHealth > 0 ? this.health / this.maxHealth : 1
         this.clearTransformationTimer()
         this.druidForm = "human"
-        this.setTexture(this.name)
+        this.setFormTexture(this.name)
         this.setScale(this.baseFormScale)
         this.maxHealth = this.baseFormMaxHealth
         this.health = Math.min(this.maxHealth, this.maxHealth * healthRate)
@@ -313,7 +315,7 @@ ${human}`
     }
 
     private makeBear(multiplier: number) {
-        this.setTexture("druid_bear")
+        this.setFormTexture("druid_bear")
         this.attackRange = 1
         const healthRate = this.maxHealth > 0 ? this.health / this.maxHealth : 1
         this.maxHealth = calculateHelynaBearMaxHealth(this.baseFormMaxHealth, this.abilityPower)
@@ -329,7 +331,7 @@ ${human}`
     }
 
     private makeCat() {
-        this.setTexture("druid_cat")
+        this.setFormTexture("druid_cat")
         this.attackRange = 1
         this.attackDamage = calculateHelynaCatAttackDamage(this.baseFormAD, this.abilityPower)
         this.attackSpeed = this.baseFormAttackSpeed * HELYNA_CAT_ATTACK_SPEED_MULTIPLIER
@@ -552,18 +554,13 @@ ${human}`
         }
     }
 
-    override extractAnimationsFromSpritesheet(
-        key: string,
-        startingFrame: number,
-        usedFramesPerRow: number,
-        totalFramesPerRow?: number,
-        texture?: string
-    ): Phaser.Animations.Animation[] {
-        super.extractAnimationsFromSpritesheet(key, startingFrame, usedFramesPerRow, totalFramesPerRow, "druid_bear", "druid_bear")
-        super.extractAnimationsFromSpritesheet(key, startingFrame, usedFramesPerRow, totalFramesPerRow, "druid_cat", "druid_cat")
-        return super.extractAnimationsFromSpritesheet(key, startingFrame, usedFramesPerRow, totalFramesPerRow, texture)
+    private setFormTexture(textureKey: string) {
+        const visual = CreatureVisualRegistry.get(this.name)
+        if (visual instanceof ShapeshiftCreatureVisualDefinition) visual.setFormTexture(this, textureKey)
+        else this.setTexture(textureKey, visual?.initialFrame)
     }
 
+    /** The form textures (`HELYNA_FORM_TEXTURES`) and their animations come from her registered visual. */
     override getAnimationTextureName(): string {
         return this.druidForm === "human" ? this.name : `druid_${this.druidForm}`
     }
@@ -571,7 +568,7 @@ ${human}`
     override refreshStats(): void {
         this.clearTransformationTimer()
         super.refreshStats()
-        this.setTexture(this.name)
+        this.setFormTexture(this.name)
         this.druidForm = "human"
         this.baseFormSpeed = this.speed
         this.baseFormMaxHealth = this.maxHealth

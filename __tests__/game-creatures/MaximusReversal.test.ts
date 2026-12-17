@@ -39,6 +39,7 @@ import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureV
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { RIG_ATLAS_MIGRATIONS, characterPortraitPath, rigAtlasMigration, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { textureVisuals } from "../support/textureVisuals"
 
 void Game
 void MonsterRegistry
@@ -59,7 +60,7 @@ describe("Maximus without an entry in RIG_ATLAS_MIGRATIONS", () => {
         expect(characterPortraitPath("maximus")).toBe("portraits/maximus.webp")
 
         for (const name of RIG_ATLAS_MIGRATIONS.map((migration) => migration.name)) {
-            expect(CreatureVisualRegistry.get(name), name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+            for (const visual of textureVisuals(CreatureVisualRegistry.get(name))) expect(visual, name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         }
     })
 })
