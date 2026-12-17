@@ -6,17 +6,17 @@
  *
  * Timing (LPC_SPELLCASTER_TIMING_REFERENCE): both attacks land where the class's one spellcast
  * attack lands (late in the animation), casting keeps the shoot-row loop, idle and walking keep the
- * LPC rows. The staff stays upright through idle, walk and casting (`staffAt`).
+ * LPC rows. The staff stays upright through idle, walk and casting (`staffAt`, shared in ../rig/staff.ts).
  */
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { DEFAULT_WALK_STYLE, idlePose, layerPoses, loopPulse, plantFeet, walkPose, type WalkStyle } from "../rig/poses.ts"
 import type { BonePoseMap, ClipDef, PartDef, Pose, PoseLibrary, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
 import { LPC_SPELLCASTER_TIMING_REFERENCE } from "../../../scripts/creature-rig/reference.ts"
+import { staffAt } from "../rig/staff.ts"
 
 /** Slimmer shoulders and hips than the base humanoid; the staff is held in the near (`L`) hand. */
 export const MEGUMIN_RIG = armedRig(proportionedHumanoidRig("humanoid-megumin", { shoulder: -1, hip: -0.5 }), "handL")
 
-const VIEWS: readonly RigView[] = ["front", "back", "side"]
 const VIEW_PREFIX: Record<RigView, string> = { front: "f", back: "b", side: "s" }
 
 function commonParts(view: RigView): PartDef[] {
@@ -71,23 +71,6 @@ const staffArm = (p: string) => [`${p}-upperarm-l`, `${p}-forearm-l`, `${p}-staf
 /** Same bone changes in the front and back views (the back reuses the front limbs). */
 function frontBack(map: BonePoseMap): { front: BonePoseMap; back: BonePoseMap } {
     return { front: map, back: map }
-}
-
-/** Total rotation of a bone chain in one view (shared `bones` plus the view's additions). */
-function chainRotation(pose: Pose, view: RigView, bones: readonly string[]): number {
-    return bones.reduce((sum, bone) => sum + (pose.bones?.[bone]?.rot ?? 0) + (pose.views?.[view]?.[bone]?.rot ?? 0), 0)
-}
-
-const STAFF_CHAIN = ["root", "pelvis", "torso", "upperArmL", "lowerArmL", "handL", "weapon"] as const
-
-/**
- * Turns the staff so it stands at `tilt` degrees from upright on screen in each view, whatever the
- * arm does (negative leans the top to screen-left: outward in front/back, forward in the side view).
- */
-function staffAt(pose: Pose, tilt: Readonly<Record<RigView, number>>): Pose {
-    const views: Partial<Record<RigView, BonePoseMap>> = {}
-    for (const view of VIEWS) views[view] = { weapon: { rot: tilt[view] - chainRotation(pose, view, STAFF_CHAIN) } }
-    return layerPoses(pose, { views })
 }
 
 /** Resting grip: the staff hand a little forward, the free arm relaxed. */

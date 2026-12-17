@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and pink magic. The ring is centered on the fxAura joint (32, 32); the strike spark on the
+       fxHand joint of each view; the orb glow on the staff orb (weapon bone). -->
+  <g id="yu-shadow"><ellipse cx="32" cy="56" rx="12" ry="3.4" fill="#000000" opacity="0.3" /></g>
+
+  <g id="yu-ring">
+    <circle cx="32" cy="32" r="16" fill="url(#yu-halo)" />
+    <circle cx="32" cy="32" r="14" fill="none" stroke="#f472b6" stroke-width="1.6" opacity="0.85" />
+    <circle cx="32" cy="32" r="9.5" fill="none" stroke="#fbcfe8" stroke-width="0.7" opacity="0.55" />
+    <path d="M32 19 L34.6 28.4 L44.4 28.6 L36.4 34.2 L39.6 43.6 L32 37.6 L24.4 43.6 L27.6 34.2 L19.6 28.6 L29.4 28.4 Z" fill="#ec4899" opacity="0.4" />
+    <circle cx="32" cy="32" r="2.6" fill="#fce7f3" opacity="0.85" />
+  </g>
+  <g id="yu-sparkles">
+    <use href="#yu-sparkle" transform="translate(18 22) scale(0.6)" />
+    <use href="#yu-sparkle" transform="translate(46 30) scale(0.5)" />
+    <use href="#yu-sparkle" transform="translate(40 16) scale(0.45)" />
+  </g>
+
+  <g id="yu-orb-glow">
+    <circle r="4.4" fill="url(#yu-glow)" />
+    <use href="#yu-sparkle" transform="scale(0.8)" />
+  </g>
+  <g id="yu-spark">
+    <circle r="6" fill="url(#yu-halo)" />
+    <path d="M-8 3 L-1 -1.6 L6.4 4.4" fill="none" stroke="#fbcfe8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+    <circle cx="6.4" cy="4.4" r="2.6" fill="#ec4899" opacity="0.85" />
+    <use href="#yu-sparkle" transform="translate(-1 -1.6) scale(1.1)" />
+  </g>
+
+  <g id="f-shadow"><use href="#yu-shadow" /></g>
+  <g id="b-shadow"><use href="#yu-shadow" /></g>
+  <g id="s-shadow"><use href="#yu-shadow" /></g>
+  <g id="f-aura-back"><use href="#yu-ring" /></g>
+  <g id="b-aura-back"><use href="#yu-ring" /></g>
+  <g id="s-aura-back"><use href="#yu-ring" /></g>
+  <g id="f-aura-front"><use href="#yu-sparkles" /></g>
+  <g id="b-aura-front"><use href="#yu-sparkles" /></g>
+  <g id="s-aura-front"><use href="#yu-sparkles" /></g>
+  <g id="f-orb"><use href="#yu-orb-glow" transform="translate(43.6 23.6)" /></g>
+  <g id="b-orb"><use href="#yu-orb-glow" transform="translate(43.6 23.6)" /></g>
+  <g id="s-orb"><use href="#yu-orb-glow" transform="translate(35.1 23.6)" /></g>
+  <g id="f-burst"><use href="#yu-spark" transform="translate(32 45)" /></g>
+  <g id="b-burst"><use href="#yu-spark" transform="translate(32 17)" /></g>
+  <g id="s-burst"><use href="#yu-spark" transform="translate(20 35)" /></g>
+</svg>
