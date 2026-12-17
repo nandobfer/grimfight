@@ -71,7 +71,8 @@ only: Berserker is passive and the class never plays `casting`.
 - On the impact, 8 legacy and 8 atlas attack cells sit on their impact frame (frame 5 on both).
 - Pause and "Próximo quadro" are checked by the script: every sprite is paused on frame 1, then at
   least one is on frame 2.
-- `/preview/creature-pilotos` shows the 32 rig atlases side by side, Grok included (20 sprites).
+- `/preview/creature-pilotos` shows the 33 rig atlases side by side (Fandral, GRI-69, included
+  after the merge of `origin/main`), Grok included (20 sprites).
   Captures: `preview-pilotos-1x.webp`, `preview-pilotos-2x.webp` and `preview-pilotos-impact.webp`.
 
 ## 2. Timing (`pnpm atlas:creatures` validates the clips against `LPC_TIMING_REFERENCE`)
@@ -95,7 +96,7 @@ the LPC row it replaces.
 
 ## 3. Combat next to old and migrated creatures (`battle-grok.webp`)
 
-The team is two Groks, Iago (migrated) and Fandral (legacy), against the zombie and the skeleton
+The team is two Groks, Iago (migrated) and Statikk (legacy), against the zombie and the skeleton
 (migrated) and a slime (legacy). In a real round:
 
 - the second Grok added no texture and no animation: 1 texture, 20 animations before and after;
@@ -146,10 +147,12 @@ Removing the entry from `RIG_ATLAS_MIGRATIONS` reverts him for good.
 | RGBA memory | 11232 KiB | 658.9 KiB (5.9%) |
 | Download | 253199 B (PNG) | 224893 B (PNG 177265 + JSON 47628), within the ~300 KB budget |
 | Frames | 100 used of the LPC rows | 136 played, 116 named, 96 unique |
-| Load (median of 7, `load-times.json`) | 250 ms | 118 ms |
+| Load (median of 7, `load-times.json`) | 231 ms | 203 ms |
 
 The load row records the SHA-256 of the measured PNG and JSON, the same bytes as the committed
-files (`RigLoadTimes.test.ts`). The absolute times depend on the host load at measurement time.
+files (`RigLoadTimes.test.ts`). The absolute times depend on the host load at measurement time:
+the samples of this run spread from 45 to 317 ms for the atlas and from 75 to 304 ms for the
+legacy sheet. An earlier run of the same atlas, before the merge, measured 118 ms against 250 ms.
 
 ## 7. Portrait (`grok-portrait-4x.png`, `grok-portrait-sizes.png`)
 

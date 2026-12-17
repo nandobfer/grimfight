@@ -213,7 +213,7 @@ async function prepareBattle() {
         add("grok", 1)
         if (resources.join() !== [textureCount(), animationCount()].join()) throw new Error("A second Grok added resources")
         add("iago", 2)
-        add("fandral", 3)
+        add("statikk", 3)
         for (const [index, name] of ["zombie", "skeleton", "slime"].entries()) {
             const unit = MonsterRegistry.create(name, scene)
             enemies.add(unit)
@@ -415,6 +415,9 @@ async function captureHistory(mode) {
     await page.getByRole("dialog").screenshot({ path: join(out, `history-${mode}.png`) })
     await button("Fechar histórico").click()
     await button("Fechar Menu").click()
+    // Wait for the menu to fade out so the next capture shows the arena.
+    await button("Fechar Menu").waitFor({ state: "detached" })
+    await page.waitForTimeout(500)
     return result
 }
 

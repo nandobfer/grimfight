@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Profile facing left, on the jaguar's anatomy (Helyna's druid_cat), one pixel taller and longer:
+       black fur with a blue sheen, the ember rune of fandral.svg on the flank, fire eyes and glowing
+       claws. The flames (crest, mane, ears, tail, paws) are parts of their own, in ./flames.svg. -->
+  <g id="fd-side-shoulder"><path d="M22 42Q24 39 28 41L27 50.8H23.5Z" fill="url(#fd-body)"/><path d="M23 44l2-.5m-.8 3.8 1.6.1" stroke="#262b3d" stroke-width=".8"/></g>
+  <g id="fd-side-shin"><path d="M23.6 48.5 26.8 48.5 26.2 54 23.8 54Z" fill="url(#fd-under)"/></g>
+  <g id="fd-side-paw"><path d="M21.1 55.7Q21.4 52.6 24 52.8H26.5V55.7Z" fill="#0b0d14"/><path d="M21.3 55.3l-.7.3m1.7-.4-.5.5" stroke="#ffb347" stroke-width=".55" stroke-linecap="round"/></g>
+  <g id="fd-side-haunch"><path d="M35.6 43Q38 38.5 43.5 40.5Q45.1 42 43 46.5L40.8 50.5H37.4Z" fill="url(#fd-body)"/></g>
+  <g id="fd-side-hock"><path d="M38.6 48.8H42L40.4 54.1H37.5Z" fill="url(#fd-under)"/></g>
+  <g id="s-front-upper-l" transform="translate(-.5 -1)"><use href="#fd-side-shoulder"/></g><g id="s-front-upper-r" transform="translate(2.5 -2)" opacity=".8"><use href="#fd-side-shoulder"/></g>
+  <g id="s-front-lower-l" transform="translate(-.5 -.5)"><use href="#fd-side-shin"/></g><g id="s-front-lower-r" transform="translate(2.5 -1.5)" opacity=".8"><use href="#fd-side-shin"/></g>
+  <g id="s-front-paw-l" transform="translate(-.5)"><use href="#fd-side-paw"/></g><g id="s-front-paw-r" transform="translate(2.5 -1)" opacity=".8"><use href="#fd-side-paw"/></g>
+  <g id="s-hind-upper-l" transform="translate(.5 -1)"><use href="#fd-side-haunch"/></g><g id="s-hind-upper-r" transform="translate(-2.5 -2)" opacity=".8"><use href="#fd-side-haunch"/></g>
+  <g id="s-hind-lower-l" transform="translate(.5 -.5)"><use href="#fd-side-hock"/></g><g id="s-hind-lower-r" transform="translate(-2.5 -1.5)" opacity=".8"><use href="#fd-side-hock"/></g>
+  <g id="s-hind-paw-l" transform="translate(14.5)"><use href="#fd-side-paw"/></g><g id="s-hind-paw-r" transform="translate(11.5 -1)" opacity=".8"><use href="#fd-side-paw"/></g>
+  <g id="s-tail-tip" transform="translate(1 -1)"><path d="M46 41Q48.6 45.6 51 44Q53.2 42.4 51.8 39.2" fill="none" stroke="url(#fd-body)" stroke-width="2.1" stroke-linecap="round"/><path d="M48.2 44.4l.4-1.3m2.2.6-.8-1.1" stroke="#262b3d" stroke-width=".9" stroke-linecap="round"/></g>
+  <g id="s-tail" transform="translate(1 -1)"><path d="M42.5 39Q46 38 48 42.7" fill="none" stroke="url(#fd-body)" stroke-width="2.5"/><path d="M45.4 39.4l-.7 1.6" stroke="#262b3d" stroke-width=".9"/></g>
+  <g id="s-rump" transform="translate(.5 -1)">
+    <path d="M30 37.8Q39 35.2 43.7 37.6Q48 41.2 43.2 45.7L34.8 47.1 28 45Z" fill="url(#fd-body)"/>
+    <path d="M31.5 38.6Q38.5 36.4 42.8 38.3Q38 38.2 32 39.6Z" fill="url(#fd-core)"/>
+    <path d="M31 44Q38 45.2 43.2 43.6L41.7 46.2 34.4 47.6Z" fill="url(#fd-under)"/>
+  <use href="#fd-rune" transform="translate(38.6 41.6) rotate(-18) scale(.55)"/></g>
+  <g id="s-chest" transform="translate(-.5 -1)">
+    <path d="M21 39.4Q24 35.7 31 36.6L37 39.4 35.3 45.9Q30 47.7 24.5 47L21 44Z" fill="url(#fd-body)"/>
+    <path d="M23 38.6Q27 36.6 32 37.6Q27 38 23.6 40Z" fill="url(#fd-core)"/>
+    <path d="M22.2 42.6Q29 46.3 35.4 44.5L35.3 46.3Q28 49 24.1 46.6Z" fill="url(#fd-under)"/>
+  </g>
+  <g id="s-neck" transform="translate(-1 -1.3)"><path d="M18.5 35.5Q23.4 33.8 27 38.4L25 45.2Q19.9 44.6 18 41.8Z" fill="url(#fd-body)"/></g>
+  <g id="s-collar" transform="translate(-1 -1.3)"><path d="M21.4 39.4Q25.6 40.4 25.2 45.4Q22.4 45.8 20.8 43.6Z" fill="url(#fd-body)"/></g>
+  <g id="s-jaw" transform="translate(-1.5 -1.3)"><path d="M13.3 40.5 20.4 39.9 19.8 43.1Q16.3 44 13.3 41.9Z" fill="url(#fd-under)"/><path d="m13.6 40.8 5.9-.7-1.2 1.9-3.8-.1Z" fill="#05060a"/></g>
+  <g id="s-head" transform="translate(-1.5 -1.3)">
+    <path d="M13.2 38.2Q14.2 33.8 19.2 33.3Q24.6 33.5 24.6 37.8Q24.1 41.8 19.1 42.3H13.2L11.8 39.5Z" fill="url(#fd-body)"/>
+    <path d="M14.6 35.4Q17.6 33.4 21.8 34.2Q18 34.4 15.6 36.4Z" fill="url(#fd-core)"/>
+    <path d="M12.2 39.2Q15.7 38.1 18.5 39.9L17.2 42.4H13.3Z" fill="url(#fd-core)"/>
+    <path d="m11.9 38.8 2.1-.2-.4 1.6-1.4.2Z" fill="#05060a"/>
+    <use href="#fd-eye" transform="translate(16 37.1) rotate(-12)"/>
+  </g>
+</svg>

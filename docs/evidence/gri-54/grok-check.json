@@ -20,7 +20,7 @@
       }
     },
     "pilots": {
-      "sprites": 640,
+      "sprites": 660,
       "grok": 20,
       "textures": [
         "preview-compare-atlas-arthas",
@@ -31,6 +31,7 @@
         "preview-compare-atlas-dranho",
         "preview-compare-atlas-druid_bear",
         "preview-compare-atlas-druid_cat",
+        "preview-compare-atlas-fandral",
         "preview-compare-atlas-frank",
         "preview-compare-atlas-freud",
         "preview-compare-atlas-grok",
@@ -63,15 +64,15 @@
       "creature": "grok",
       "visual": "atlas",
       "samples": [
-        130,
-        271,
-        89,
-        86,
-        118,
-        95,
-        174
+        317,
+        293,
+        203,
+        181,
+        112,
+        45,
+        257
       ],
-      "medianMs": 118,
+      "medianMs": 203,
       "pages": [
         {
           "key": "grok",
@@ -88,15 +89,15 @@
       "creature": "grok",
       "visual": "legacy",
       "samples": [
-        250,
-        250,
-        137,
-        213,
-        252,
-        280,
-        255
+        231,
+        299,
+        75,
+        302,
+        100,
+        304,
+        98
       ],
-      "medianMs": 250,
+      "medianMs": 231,
       "pages": [
         {
           "key": "grok",

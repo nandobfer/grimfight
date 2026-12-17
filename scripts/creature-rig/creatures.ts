@@ -33,6 +33,7 @@ import { YUE_POSES, YUE_RIG, YUE_SKIN } from "../../assets-src/creatures/yue/yue
 import type { FlyingLocomotion } from "./airborne.ts"
 import { RUKIA_POSES, RUKIA_RIG, RUKIA_SKIN } from "../../assets-src/creatures/rukia/rukia.skin.ts"
 import { YMIR_POSES, YMIR_RIG, YMIR_SKIN } from "../../assets-src/creatures/ymir/ymir.skin.ts"
+import { FANDRAL_POSES, FANDRAL_RIG, FANDRAL_SKIN } from "../../assets-src/creatures/fandral/fandral.skin.ts"
 import { MELO_POSES, MELO_RIG, MELO_SKIN } from "../../assets-src/creatures/melo/melo.skin.ts"
 import { RAGNAROS_POSES, RAGNAROS_RIG, RAGNAROS_SKIN } from "../../assets-src/creatures/ragnaros/ragnaros.skin.ts"
 import { GROK_POSES, GROK_RIG, GROK_SKIN } from "../../assets-src/creatures/grok/grok.skin.ts"
@@ -564,6 +565,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         initialFrame: INITIAL_FRAME,
         // Margins of the GRI-57 standard for large legacy attack sheets; the dagger throw fits inside the frame.
         drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW },
+    },
+    {
+        // GRI-69: the fire cat of the Druid of the Flame, on the quadruped rig (SVG legacy sheet kept for the reversal).
+        name: "fandral",
+        kind: "character",
+        rig: FANDRAL_RIG,
+        skin: FANDRAL_SKIN,
+        poses: FANDRAL_POSES,
+        skinDir: "assets-src/creatures/fandral",
+        feet: QUADRUPED_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("fandral"),
+        initialFrame: INITIAL_FRAME,
     },
     {
         name: "grok",

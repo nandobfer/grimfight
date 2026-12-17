@@ -878,6 +878,42 @@
       }
     },
     {
+      "creature": "fandral",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/fandral.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 41959,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/fandral.png",
+        "page": "706x410x4",
+        "rgbaBytes": 1157840,
+        "rgbaKiB": 1130.7,
+        "fileBytes": 351544,
+        "pngBytes": 293996,
+        "playedFrames": 144,
+        "namedFrames": 144,
+        "uniqueFrames": 132
+      },
+      "rgbaRatio": 0.393,
+      "loadTime": {
+        "legacyMedianMs": 244.7,
+        "atlasMedianMs": 204.5,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-69/fandral-check.json#load",
+        "measuredAt": "2026-12-17T15:06:14.746Z",
+        "atlasSha256": {
+          "png": "4c8834c1d75c3c6cf86871944a408954ce7f05cece52d4d5f8e4764953dff819",
+          "json": "1eb0f66e6dff02aef2cc31225f137b564a8ec56f5b5fc1c7df754c49e026f4d5"
+        }
+      }
+    },
+    {
       "creature": "grok",
       "kind": "character",
       "before": {
@@ -902,11 +938,11 @@
       },
       "rgbaRatio": 0.059,
       "loadTime": {
-        "legacyMedianMs": 250,
-        "atlasMedianMs": 118,
+        "legacyMedianMs": 231,
+        "atlasMedianMs": 203,
         "runs": 7,
         "evidence": "docs/evidence/gri-54/grok-check.json#load",
-        "measuredAt": "2026-12-17T16:51:15.259Z",
+        "measuredAt": "2026-12-17T17:06:06.250Z",
         "atlasSha256": {
           "png": "cb609da441878d7c2b996d1cfecf32d9e76623253d098fa7ed9568752466aafb",
           "json": "8712b25292bfe7cc1c279d75588f1f5b3157dd26e63014ce9572604e50b62677"
