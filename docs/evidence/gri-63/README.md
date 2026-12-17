@@ -36,12 +36,14 @@ change, the atlas would show up as a creature called `rukia-rig`.
 
 - `/preview/creature-rukia` shows the legacy LPC sheet and the atlas side by side. The legacy casting
   cell shows "sem animação", as on the zombie.
-- `/preview/creature-pilotos` now shows five atlases: Dranho, Iago, Rukia, Skeleton and Zombie.
+- `/preview/creature-pilotos` shows every rig atlas side by side: 18 in this run (Arthas, Chichi,
+  Demonic, Dracula, Dranho, Iago, Jadis, Laherce, Lalatina, Lizwan, Maximus, Megumin, Mordred, Rukia,
+  Skeleton, Vania, Zairon and Zombie).
 
 | View | Compared animations (legacy + atlas) | Attack sprites on their impact frame after "Ir ao impacto" |
 | --- | --- | --- |
 | rukia | 16 + 20 (no casting on LPC) | 8/8 legacy (frame 5) and 8/8 atlas (frame 5, from the atlas `clips`) |
-| pilotos | 0 + 100 (20 of them Rukia) | — |
+| pilotos | 0 + 360 (20 of them Rukia) | — |
 
 The script also checks that every compared animation has all of its frames, that the paused
 animations step and that realigning puts every sprite back on frame 1.
@@ -88,9 +90,9 @@ Zombie and Skeleton (atlas) and Slime (legacy).
 | Repeated units | 1 texture and 20 animation definitions; the second Rukia adds nothing |
 | attacking1 / attacking2 (controlled, attack speed 1.5) | 667 ms / 667 ms (expected 667 ms). `landAttack` fires once each, on frame 5, as the atlas declares |
 | Geometry during attacks | Sprite 64x64, origin 0.5, 0.75, Arcade body 64x64 at offset 0,0 and the same depth on every step |
-| Mixed fight (round flow, fixed 60 FPS clock, until both attacks and a cast were seen; 16.8 s of game time) | attacking1 x1 and attacking2 x1 completed, none interrupted, each landing once on its declared frame. One natural Frozen Blades cast. Every step: body offset `0,0` against the sprite, origin 0.5, 0.75, body 64x64 (the script requires exactly these values) |
-| Frozen Blades, every frame of the chain (one cast isolated in the running round, real frames, 13 frames) | Texture `rukia`, frame size 64x64, origin 0.5, 0.75; the Arcade body is `0,0` with a 64x64 body (source and on screen) at rest and on every frame of the chain (the script compares each frame with that geometry); 0 animations added |
-| Depth during the dashes | Always the depth her own update left: 11 frames on the row of her final position and 2 one step behind, because the tween moves her after that update (as with any visual and any tweened creature); never any other depth. On grid row 0, `Creature.updateDepth` keeps the previous depth (it skips row 0), so the script compares with the depth that update actually left, not with the row |
+| Mixed fight (round flow, fixed 60 FPS clock, until both attacks and a cast were seen; 23.4 s of game time) | attacking1 x1 and attacking2 x1 completed, none interrupted, each landing once on its declared frame. One natural Frozen Blades cast. Every step: body offset `0,0` against the sprite, origin 0.5, 0.75, body 64x64 (the script requires exactly these values) |
+| Frozen Blades, every frame of the chain (one cast isolated in the running round, real frames, 19 frames) | Texture `rukia`, frame size 64x64, origin 0.5, 0.75; the Arcade body is `0,0` with a 64x64 body (source and on screen) at rest and on every frame of the chain (the script compares each frame with that geometry); 0 animations added |
+| Depth during the dashes | Always the depth her own update left: 13 frames on the row of her final position and 6 one step behind, because the tween moves her after that update (as with any visual and any tweened creature); never any other depth. On grid row 0, `Creature.updateDepth` keeps the previous depth (it skips row 0), so the script compares with the depth that update actually left, not with the row |
 | Deaths during the cast | None. Health is refilled every frame and a lethal hit would be recorded and undone: `Creature.die` lowers the depth by one row, which an earlier run showed as a depth off the grid row (`frozenBlades.preventedDeaths` is empty in this run) |
 
 **Each dash of that cast** (`rukia-check.json` → `frozenBlades.dashes`). During the cast the other
@@ -112,11 +114,11 @@ script records:
 
 | Dash | Shown (animation, frame) | Facing | Enemy struck | Distance | Physical hit: health lost / number | Cold hit: health lost / number | `ColdHit` on screen | Hit particles on screen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `rukia-attacking2-right`, `attacking2_right_1` | right | skeleton | 55 px | 14.75 / "15" | 5.16 / "5" | `cold-hit`, 0 px from the skeleton, render after the impact | 2 bone, emitted 0 px from the skeleton, render after the impact |
-| 2 | `rukia-attacking2-right`, `attacking2_right_1` | right | zombie | 63 px | 16.43 / "16" | 12.02 / "12" | `cold-hit`, 0 px, render after the impact | 6 blood, 0 px, render after the impact |
-| 3 | `rukia-attacking2-right`, `attacking2_right_1` | right | slime | 82 px | 34.73 / "35" | 5.28 / "5" | `cold-hit`, 0 px, render after the impact | 6 blood, 0 px, render after the impact |
-| 4 | `rukia-attacking2-right`, `attacking2_right_1` | right | slime | 44 px | 26.86 / "27" | 9.50 / "9" | `cold-hit`, 0 px, render after the impact | 6 blood, 0 px, render after the impact |
-| 5 | `rukia-attacking2-right`, `attacking2_right_1` | right | slime | 72 px | 15.12 / "15" | 4.40 / "4" | `cold-hit`, 0 px, render after the impact | 6 blood, 0 px, render after the impact |
+| 1 | `rukia-attacking2-right`, `attacking2_right_1` | right | slime | 59 px | 30.08 / "30" | 4.21 / "4" | `cold-hit`, 0 px from the slime, render after the impact | 6 blood, emitted 0 px from the slime, render after the impact |
+| 2 | `rukia-attacking2-right`, `attacking2_right_1` | right | slime | 72 px | 39.06 / "39" | 4.63 / "5" | `cold-hit`, 0 px, render after the impact | 6 blood, 0 px, render after the impact |
+| 3 | `rukia-attacking2-right`, `attacking2_right_1` | right | slime | 46 px | 17.15 / "17" | 4.65 / "5" | `cold-hit`, 0 px, render after the impact | 6 blood, 0 px, render after the impact |
+| 4 | `rukia-attacking2-right`, `attacking2_right_1` | right | slime | 49 px | 38.37 / "38" | 4.55 / "5" | `cold-hit`, 0 px, render after the impact | 6 blood, 0 px, render after the impact |
+| 5 | `rukia-attacking2-right`, `attacking2_right_2` | right | slime | 83 px | 16.49 / "16" | 5.74 / "6" | `cold-hit`, 0 px, render after the impact | 6 blood, 0 px, render after the impact |
 | back | `rukia-attacking2-right`, `attacking2_right_2` | right | — | — | — | — | — | — |
 
 The enemies struck are picked at random, so the table changes from run to run. The script asserts:
@@ -142,8 +144,9 @@ both restore the real values after it. Both runs fail, with "ColdHit first shown
 impact" and "particles first shown 2 renders after the impact".
 
 **Stability:** after the last change to the script, three normal runs in a row passed with no
-problem. The tables, `rukia-check.json` and every capture of this folder come from the third of
-them, on the committed atlas (667x311) and portrait (`rukia-rig.webp`, kimono).
+problem, and so did a fourth one after integrating `origin/main` (Vania and Chichi). The tables,
+`rukia-check.json` and every capture of this folder come from that fourth run, on the committed
+atlas (667x311) and portrait (`rukia-rig.webp`, kimono).
 
 The ability never changes the facing, so she keeps the direction and the animation she already
 plays, as with the LPC sheet.
@@ -171,7 +174,7 @@ nothing turns it red ("dash 1 cold: expected 0 to be greater than 0").
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames played (atlas) | Unique frames | Load time, median of 7 (legacy -> atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Rukia | 832x3456 = 11,232 KiB | 667x311 = 810 KiB | 0.072 | 235,272 B | 257,442 B (PNG 209,806) | 136 | 108 | 481 ms -> 494 ms |
+| Rukia | 832x3456 = 11,232 KiB | 667x311 = 810 KiB | 0.072 | 235,272 B | 257,442 B (PNG 209,806) | 136 | 108 | 814 ms -> 419 ms |
 
 **Reading:**
 
@@ -183,8 +186,8 @@ nothing turns it red ("dash 1 cold: expected 0 to be greater than 0").
   unique rectangles.
 - **Load time:** measured as in GRI-36 and GRI-38 (the game's own definition in a probe scene,
   cache-busting URLs). The samples vary a lot in this software-rendered environment, which was
-  shared with other runs (`rukia-check.json` → `load`). In this run both medians are close (481 ms
-  and 494 ms); earlier runs gave the atlas the shorter one. They only show that the atlas loads in
+  shared with other runs (`rukia-check.json` → `load`). In this run the atlas median is 419 ms
+  against 814 ms for the LPC sheet; other runs gave closer medians. They only show that the atlas loads in
   the same range as the LPC sheet.
 
 Criterion 7 of GRI-36 stays **open**: measure the cost in battle on a desktop browser with a GPU.
@@ -230,7 +233,7 @@ default LPC sheet when the entry is gone, and `characterPortraitPath` returns th
 - The rest of the suite does not depend on her entry. An exported atlas may stay in `CREATURE_RIGS`
   without being active in the game; the tests require the opposite: every active migration has an
   exported atlas of the same kind and legacy layout. The Rukia-only suites run while she is listed.
-- Removing the line for real and running `pnpm test` gives 194 files passed and 2 skipped (the
+- Removing the line for real and running `pnpm test` gives 201 files passed and 2 skipped (the
   Rukia atlas suite, plus the file the suite always skips), with no other change.
 
 ## How to reproduce
