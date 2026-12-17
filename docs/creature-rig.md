@@ -200,8 +200,11 @@ The exporter only writes the five standard actions. A legacy class that played a
 own (an `attacking` animation from one row, picked by an override of `getAttackingAnimation`) is
 migrated by moving that row into the standard contract first:
 
-- the class drops the `getAttackingAnimation` override and picks `attacking1`/`attacking2` like the
-  others;
+- the class stops returning its single `attacking` key and returns one of the two standard keys,
+  `attacking1`/`attacking2`. Keep a `getAttackingAnimation` override that alternates them per
+  creature with `attackVariantAt` (`src/game/creature/AttackVariant.ts`, as in `Frank.ts`): do not
+  fall back to the base choice, which draws the variant from the shared gameplay RNG
+  (`Phaser.Math.RND`) and would shift the loot rolls on every attack;
 - its `extractAttackingAnimation` (called only by the legacy sheet) builds both actions from the
   row and sets each impact frame with `setAttackAnimationImpactFrame`, so the legacy visual still
   plays the same single strike;

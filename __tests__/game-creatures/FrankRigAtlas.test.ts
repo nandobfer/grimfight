@@ -21,16 +21,65 @@ vi.mock("phaser", () => {
     )
 })
 
-/** Every floating damage number `takeDamage` shows (the real one is still drawn). */
-const damageNumbers = vi.hoisted(() => [] as { x: number; y: number; value: unknown; type?: string }[])
-vi.mock("../../src/game/ui/DamageNumbers", async (importOriginal) => {
-    const actual = (await importOriginal()) as typeof import("../../src/game/ui/DamageNumbers")
-    const showDamageText: typeof actual.showDamageText = (scene, x, y, value, options) => {
-        damageNumbers.push({ x, y, value, type: options?.type })
-        return actual.showDamageText(scene, x, y, value, options)
+/** Tint `showDamageText` gives poison damage numbers. */
+const POISON_NUMBER_COLOR = "#9ccc65"
+
+/** Text layer double that keeps what `showDamageText` writes on it (text and color). */
+class FloatingTextLayer {
+    text = ""
+    color = ""
+    setText(text: string) {
+        this.text = text
+        return this
     }
-    return { ...actual, showDamageText }
-})
+    setColor(color: string) {
+        this.color = color
+        return this
+    }
+    setOrigin() {
+        return this
+    }
+    setShadow() {
+        return this
+    }
+    setScale() {
+        return this
+    }
+    setBlendMode() {
+        return this
+    }
+}
+
+/** Container double that keeps the position and visibility the damage number gets. */
+class FloatingTextContainer {
+    x = 0
+    y = 0
+    visible = true
+    front?: FloatingTextLayer
+    back?: FloatingTextLayer
+    constructor(readonly layers: FloatingTextLayer[]) {}
+    setPosition(x: number, y: number) {
+        this.x = x
+        this.y = y
+        return this
+    }
+    setVisible(visible: boolean) {
+        this.visible = visible
+        return this
+    }
+    setDepth() {
+        return this
+    }
+    setAlpha() {
+        return this
+    }
+    setScale() {
+        return this
+    }
+    setRotation() {
+        return this
+    }
+}
 
 import { Game } from "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
@@ -46,6 +95,7 @@ import { LPC_SPRITESHEET_THRUST_ROW, LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from
 import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
 import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCreatureScene } from "../support/creatureWorld"
+import { permissive } from "../support/phaserRuntimeStub"
 import { FRANK_POSES, FRANK_SKIN } from "../../assets-src/creatures/frank/frank.skin"
 import { extractSvgContent } from "../../scripts/creature-rig/compose"
 import { attackVariantAt } from "../../src/game/creature/AttackVariant"
@@ -206,8 +256,19 @@ describe("Frank on his rig atlas", () => {
         type Fx = { type: string; x: number; y: number; owner: unknown; frame: number; health: number }
         const fx: Fx[] = []
         let frame = 0
+        // The real `showDamageText` draws on these doubles: text layers and their container keep their state.
+        const numbers: FloatingTextContainer[] = []
+        const add = permissive({
+            text: () => permissive(new FloatingTextLayer()),
+            container: (_x: number, _y: number, layers: FloatingTextLayer[]) => {
+                const container = permissive(new FloatingTextContainer(layers))
+                numbers.push(container)
+                return container
+            },
+        })
         const { scene } = createCreatureScene({
             state: "fighting",
+            add,
             // Called by takeDamage once the health is taken: `health` is the target's health after that hit.
             onHitFx: (type: string, x: number, y: number, owner: Creature) => void fx.push({ type, x, y, owner, frame, health: owner.health }),
         })
@@ -237,7 +298,7 @@ describe("Frank on his rig atlas", () => {
 
         for (let attack = 1; attack <= 6; attack++) {
             landedOn = []
-            const before = { target: target.health, frank: frank.health, fx: fx.length, numbers: damageNumbers.length }
+            const before = { target: target.health, frank: frank.health, fx: fx.length, numbers: numbers.length }
             frank.startAttack()
             for (frame = 1; frame <= FRANK_ATTACK_ROW.usedFramesPerRow; frame++) frank.emit("animationupdate", { key: played.key }, { index: frame })
             frank.emit("animationcomplete")
@@ -251,14 +312,19 @@ describe("Frank on his rig atlas", () => {
             const poison = hits.filter((hit) => hit.type === "poison")
             expect(poison, `attack ${attack} drain hit`).toHaveLength(drains ? 1 : 0)
             for (const hit of poison) expect({ x: hit.x, y: hit.y }).toEqual({ x: target.x, y: target.y })
-            // The drain's floating number: on the target (not on Frank), with the health the drain took.
-            const drainNumbers = damageNumbers.slice(before.numbers).filter((number) => number.type === "poison")
+            // The drain's floating number as drawn: a visible poison-tinted text over the target (not
+            // over Frank) that reads the health the drain took.
+            const drainNumbers = numbers.slice(before.numbers).filter((number) => number.visible && number.front?.color === POISON_NUMBER_COLOR)
             expect(drainNumbers, `attack ${attack} drain number`).toHaveLength(drains ? 1 : 0)
             if (drains) {
                 const basic = hits.find((hit) => hit.type === "normal")!
                 const drained = basic.health - poison[0].health
                 expect(drained, `attack ${attack} drain takes health`).toBeGreaterThan(0)
-                expect(drainNumbers[0]).toMatchObject({ x: target.x, y: target.y, value: Math.round(drained) })
+                const [number] = drainNumbers
+                expect(number.front?.text).toBe(String(Math.round(drained)))
+                expect(Math.abs(number.x - target.x), `attack ${attack} number x`).toBeLessThanOrEqual(2)
+                expect(number.y, `attack ${attack} number above the target`).toBeLessThan(target.y)
+                expect(number.y, `attack ${attack} number near the target`).toBeGreaterThanOrEqual(target.y - 24)
             }
             expect(target.health, `attack ${attack} target health`).toBeLessThan(before.target)
             if (drains) expect(frank.health, `attack ${attack} heals Frank`).toBeGreaterThan(before.frank)
