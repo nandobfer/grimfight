@@ -237,14 +237,21 @@ pnpm atlas:creatures --check
 pnpm atlas:creatures --only jacrost --sheet /tmp/opencode/jacrost   # contact and portrait sheets
 pnpm test
 
-# One run per section, each with its own output directory: every run writes jacrost-check.json, and one
-# browser through preview, load and battle runs out of memory with the 26 atlases of main.
-for section in preview load battle cost; do
-  mkdir -p /tmp/opencode/gri73-$section
+# One run per section, each with its own, emptied output directory: every run writes jacrost-check.json,
+# and one browser through preview, load and battle runs out of memory with the 26 atlases of main.
+# `set -e` stops at the first failing container, before anything is joined or copied.
+set -e
+run_section() {  # run_section <section> [extra docker args...]
+  section=$1; shift
+  rm -rf /tmp/opencode/gri73-$section && mkdir -p /tmp/opencode/gri73-$section
   docker run --rm --ipc=host -v <checkout>:/work -v <dir with node_modules/playwright 1.65.1>:/pw \
-    -v /tmp/opencode/gri73-$section:/out -e GF_ONLY=$section $([ $section = cost ] && echo -e GF_COST_SECONDS=100) \
+    -v /tmp/opencode/gri73-$section:/out -e GF_ONLY=$section "$@" \
     mcr.microsoft.com/playwright:v1.65.1-noble sh /work/docs/evidence/gri-73/run-in-docker.sh
-done
+}
+run_section preview
+run_section load
+run_section battle
+run_section cost -e GF_COST_SECONDS=100
 
 # Published files: the three first runs joined into jacrost-check.json, the cost run as is.
 node docs/evidence/gri-73/merge-sections.mjs /tmp/opencode/gri73-preview /tmp/opencode/gri73-load /tmp/opencode/gri73-battle
