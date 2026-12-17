@@ -25,8 +25,9 @@ The raw data comes from three sources:
   `attacking` animation of its own, so the row moved into the standard contract:
   - `FRANK_ATTACK_ROW` (`src/game/creature/classes/FrankAttack.ts`, no dependencies) is the LPC
     thrust row with the class's impact frame;
-  - the class drops its `getAttackingAnimation` override and picks `attacking1`/`attacking2` like
-    the others. On the legacy sheet, `extractAttackingAnimation` builds both from that row and sets
+  - the class no longer plays an `attacking` animation of its own: it picks `attacking1`/`attacking2`
+    like the others, alternating them (`AttackVariant`) instead of drawing them, so the visual
+    choice never consumes the gameplay RNG that also rolls the loot. On the legacy sheet, `extractAttackingAnimation` builds both from that row and sets
     each impact frame, so the legacy Frank still plays the same single strike;
   - the atlas has two strikes (a reaching grab with the near hand and a hook with the other fist).
     Both land at the row's impact moment: `lpcAttackRowTimingReference(FRANK_ATTACK_ROW)` makes the

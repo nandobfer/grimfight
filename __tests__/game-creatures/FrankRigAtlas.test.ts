@@ -21,6 +21,17 @@ vi.mock("phaser", () => {
     )
 })
 
+/** Every floating damage number `takeDamage` shows (the real one is still drawn). */
+const damageNumbers = vi.hoisted(() => [] as { x: number; y: number; value: unknown; type?: string }[])
+vi.mock("../../src/game/ui/DamageNumbers", async (importOriginal) => {
+    const actual = (await importOriginal()) as typeof import("../../src/game/ui/DamageNumbers")
+    const showDamageText: typeof actual.showDamageText = (scene, x, y, value, options) => {
+        damageNumbers.push({ x, y, value, type: options?.type })
+        return actual.showDamageText(scene, x, y, value, options)
+    }
+    return { ...actual, showDamageText }
+})
+
 import { Game } from "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { Frank } from "../../src/game/creature/classes/Frank"
@@ -63,9 +74,16 @@ describe("Frank's attack contract (GRI-60)", () => {
         expect(FRANK_ATTACK_ROW.impactFrame).toBeLessThanOrEqual(FRANK_ATTACK_ROW.usedFramesPerRow)
     })
 
+    it("leaves the base strike choice of the other creatures as it was", () => {
+        const rnd = (phaser.runtime as unknown as { Math: { RND: { weightedPick: (items: unknown[]) => unknown } } }).Math.RND
+        const { scene } = createCreatureScene()
+        const dranho = CharacterRegistry.create("dranho", scene, "dranho-strikes")
+        const draw = vi.spyOn(rnd, "weightedPick")
+        expect(attacks).toContain(dranho.getAttackingAnimation())
+        expect(draw).toHaveBeenCalledWith([1, 2])
+    })
+
     it("picks attacking1/attacking2 like the other classes (no own `attacking` animation)", () => {
-        const source = readFileSync(join(process.cwd(), "src/game/creature/classes/Frank.ts"), "utf8")
-        expect(source).not.toMatch(/getAttackingAnimation/)
         const { scene } = createCreatureScene()
         const frank = buildFrank(scene)
         for (let pick = 0; pick < 20; pick++) expect(attacks).toContain(frank.getAttackingAnimation())
@@ -185,18 +203,20 @@ describe("Frank on his rig atlas", () => {
     })
 
     it("in a fight, drains life on the impact of every third attack only: the target loses health, Frank heals and the poison hit plays on the target", () => {
-        type Fx = { type: string; x: number; y: number; owner: unknown; frame: number }
+        type Fx = { type: string; x: number; y: number; owner: unknown; frame: number; health: number }
         const fx: Fx[] = []
         let frame = 0
         const { scene } = createCreatureScene({
             state: "fighting",
-            onHitFx: (type: string, x: number, y: number, owner: unknown) => void fx.push({ type, x, y, owner, frame }),
+            // Called by takeDamage once the health is taken: `health` is the target's health after that hit.
+            onHitFx: (type: string, x: number, y: number, owner: Creature) => void fx.push({ type, x, y, owner, frame, health: owner.health }),
         })
         const frank = buildFrank(scene)
         const target = buildFrank(scene) as Creature
         frank.refreshStats()
         target.refreshStats()
         target.setPosition(140, 90)
+        frank.setPosition(100, 90)
         frank.target = target
         frank.health = frank.maxHealth / 2
         Object.assign(frank, { anims: { get: () => null }, play: () => frank })
@@ -217,7 +237,7 @@ describe("Frank on his rig atlas", () => {
 
         for (let attack = 1; attack <= 6; attack++) {
             landedOn = []
-            const before = { target: target.health, frank: frank.health, fx: fx.length }
+            const before = { target: target.health, frank: frank.health, fx: fx.length, numbers: damageNumbers.length }
             frank.startAttack()
             for (frame = 1; frame <= FRANK_ATTACK_ROW.usedFramesPerRow; frame++) frank.emit("animationupdate", { key: played.key }, { index: frame })
             frank.emit("animationcomplete")
@@ -231,6 +251,15 @@ describe("Frank on his rig atlas", () => {
             const poison = hits.filter((hit) => hit.type === "poison")
             expect(poison, `attack ${attack} drain hit`).toHaveLength(drains ? 1 : 0)
             for (const hit of poison) expect({ x: hit.x, y: hit.y }).toEqual({ x: target.x, y: target.y })
+            // The drain's floating number: on the target (not on Frank), with the health the drain took.
+            const drainNumbers = damageNumbers.slice(before.numbers).filter((number) => number.type === "poison")
+            expect(drainNumbers, `attack ${attack} drain number`).toHaveLength(drains ? 1 : 0)
+            if (drains) {
+                const basic = hits.find((hit) => hit.type === "normal")!
+                const drained = basic.health - poison[0].health
+                expect(drained, `attack ${attack} drain takes health`).toBeGreaterThan(0)
+                expect(drainNumbers[0]).toMatchObject({ x: target.x, y: target.y, value: Math.round(drained) })
+            }
             expect(target.health, `attack ${attack} target health`).toBeLessThan(before.target)
             if (drains) expect(frank.health, `attack ${attack} heals Frank`).toBeGreaterThan(before.frank)
             else expect(frank.health, `attack ${attack} does not heal Frank`).toBe(before.frank)

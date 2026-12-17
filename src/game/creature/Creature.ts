@@ -11,7 +11,6 @@ import { Item } from "../systems/Items/Item"
 import type { ItemDeposit } from "../systems/Items/ItemDeposit"
 import { Aura } from "../systems/Aura/Aura"
 import { calculateResourceRegen } from "./CreatureResources"
-import { attackVariantAt } from "./AttackVariant"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { feetAnchor } from "./visual/FeetAnchor"
 import { LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW, lpcSpritesheetAnimation } from "./visual/LpcSpritesheetLayout"
@@ -81,8 +80,6 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     id: string
     team: CreatureGroup
     attackAnimationImpactFrame = 5
-    /** Attack animations this creature played (`getAttackingAnimation`); visual only. */
-    private attackAnimationsPlayed = 0
     /** Ground row of the current visual's frames (rig atlas `meta.feet.y`); unknown for legacy sheets. */
     visualFeetRow?: number
     minDamageMultiplier = 0.8
@@ -810,9 +807,9 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.animator.playOnce(key, executeOnFrame, callback, onCleanup, override)
     }
 
-    /** Alternates `attacking1`/`attacking2` without touching the gameplay RNG (`AttackVariant`). */
-    getAttackingAnimation(): string {
-        return attackVariantAt(this.attackAnimationsPlayed++)
+    getAttackingAnimation() {
+        const spriteVariant = Phaser.Math.RND.weightedPick([1, 2])
+        return `attacking${spriteVariant}`
     }
 
     setAttackAnimationImpactFrame(animation: string, frame: number): void {

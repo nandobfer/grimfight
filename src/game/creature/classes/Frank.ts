@@ -4,6 +4,7 @@ import { Creature } from "../Creature"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 import { FRANK_ATTACK_ROW } from "./FrankAttack"
+import { attackVariantAt } from "../AttackVariant"
 
 export class Frank extends Character {
     static override readonly profile: CreatureProfileOverrides = {
@@ -18,6 +19,8 @@ export class Frank extends Character {
 
     manaLocked: boolean = true
     attacksCount = 0
+    /** Strikes Frank played (`getAttackingAnimation`); visual only, never reset by stats. */
+    private strikesPlayed = 0
 
     constructor(scene: Game, id: string) {
         super(scene, "frank", id)
@@ -38,6 +41,15 @@ export class Frank extends Character {
             this.extractAnimationsFromSpritesheet(key, row.startingFrame, row.usedFramesPerRow)
             this.setAttackAnimationImpactFrame(key, row.impactFrame)
         }
+    }
+
+    /**
+     * Alternates the two standard strikes (`AttackVariant`) instead of drawing them: the choice is
+     * visual, and the gameplay RNG (`Phaser.Math.RND`) also rolls the loot. Other creatures keep the
+     * base choice.
+     */
+    override getAttackingAnimation(): string {
+        return attackVariantAt(this.strikesPlayed++)
     }
 
     // levelUp(): void {
