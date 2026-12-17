@@ -90,6 +90,11 @@ Resultados:
   - O script exige que cada raio seja mirado no Skeleton e saia da posição do Statikk.
   - O primeiro acerto tem de cair no Skeleton mirado, tirar vida dele sob o nome da habilidade e desenhar o efeito de acerto na posição dele (`solo.flights` no JSON; captura `battle-statikk-solo.webp`).
   - Se o raio passasse pelo alvo sem acertá-lo, a checagem falharia.
+- **Raio no alvo mirado com outro inimigo em campo (luta de flanco):** numa rodada à parte, o Skeleton fica à frente do Statikk e um Zombie fica ao lado dele, fora da trajetória entre os dois. A escolha de alvo do Statikk é fixada no Skeleton (`aimAt`). Só a mira é controlada: o voo, a colisão e o dano seguem a física e o caminho reais do jogo.
+  - Os dois raios contados tinham o Skeleton como alvo.
+  - Nos dois, o primeiro acerto caiu no Skeleton, tirou vida dele sob o nome da habilidade e mostrou o efeito de acerto na posição dele. Só depois a corrente saltou para o Zombie (`flank.flights` no JSON; captura `battle-statikk-flank.webp`).
+  - Se a presença de outro inimigo desviasse o raio para o Zombie, a checagem falharia.
+  - Sem a mira fixada, numa tentativa a IA escolheu o Zombie como alvo depois que as unidades se aproximaram. Por isso a mira é controlada: o cenário verifica o acerto no alvo escolhido, não a escolha de alvo.
 
 ## 3. Reversão
 
@@ -106,7 +111,7 @@ Resultados:
 - **Memória:** o atlas usa cerca de 94,7% menos memória de textura que as duas páginas do legado. A razão do inventário (0,053) já compara com as duas páginas somadas: os 21.309,7 KiB do inventário são a página LPC (11.325,7 KiB) mais a folha de ataque (9.984 KiB, também listada à parte em `before.attackSheet`).
 - **Download:** cerca de 77 KB menor que o legado.
 - **Orçamento de ~300 KB (justificativa):** o par fica em cerca de 320 KB, uns 7% acima do orçamento. A sobra vem dos arcos dourados semitransparentes, que passam do quadro em 8 dos 11 quadros de ataque de cada direção: é a parte da identidade que o legado já tinha (`statikk_attacking.png`). O PNG já foi reduzido simplificando detalhes de alta frequência (listras da cota de malha nas coxas e mangas e as faixas do peitoral em cor sólida), sem mudar a leitura no tamanho do jogo. Encolher ou cortar os arcos contrariaria o padrão da GRI-57 ("do not shrink the swing"). A Ymir (GRI-64) já tem um par de tamanho parecido (~311 KB).
-- **Carga:** no Chromium do teste (WebGL por software, Vite em desenvolvimento, URLs distintas por amostra), a mediana de cinco cargas pelo loader do jogo foi de 92 ms no atlas e 109 ms no legado (a medida varia entre rodadas na mesma máquina: rodadas anteriores deram 238 e 301 ms; o atlas ficou abaixo do legado em todas), que carrega duas texturas. Os arquivos medidos têm os mesmos hashes dos arquivos commitados (`statikk-check.json#load`).
+- **Carga:** no Chromium do teste (WebGL por software, Vite em desenvolvimento, URLs distintas por amostra), a mediana de cinco cargas pelo loader do jogo foi de 92 ms no atlas e 93 ms no legado (a medida varia entre rodadas na mesma máquina: rodadas anteriores deram 238/301 e 92/109 ms; o atlas nunca ficou acima do legado), que carrega duas texturas. Os arquivos medidos têm os mesmos hashes dos arquivos commitados (`statikk-check.json#load`).
 - O custo de renderização em desktop com GPU física (critério 7 da GRI-36) continua em aberto.
 
 ## 5. Portrait

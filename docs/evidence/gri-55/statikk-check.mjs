@@ -233,10 +233,11 @@ async function probeLoad() {
 
 /**
  * `solo`: Statikk alone against a single Skeleton straight ahead, so the only enemy on the lightning's
- * path is the one he aims at (the aimed-hit check of Guinsoo's Rage).
+ * path is the one he aims at (the aimed-hit check of Guinsoo's Rage). `flank`: the same Skeleton ahead,
+ * plus a Zombie off to his side, out of the path from Statikk to the Skeleton.
  */
-async function prepareBattle({ solo = false } = {}) {
-    return page.evaluate(async (solo) => {
+async function prepareBattle({ solo = false, flank = false } = {}) {
+    return page.evaluate(async ({ solo, flank }) => {
         const { CharacterRegistry } = await import("/src/game/creature/CharacterRegistry.ts")
         const { MonsterRegistry } = await import("/src/game/creature/monsters/MonsterRegistry.ts")
         const game = window.gri55Game
@@ -254,10 +255,16 @@ async function prepareBattle({ solo = false } = {}) {
             return unit
         }
         const statikk = add("statikk", 0)
-        if (solo) {
+        if (solo || flank) {
             const unit = MonsterRegistry.create("skeleton", scene)
             enemies.add(unit)
-            unit.body.reset(statikk.x, height * 0.4)
+            unit.body.reset(statikk.x, statikk.y - height * 0.15)
+            if (flank) {
+                // Beside Statikk, farther than the Skeleton and never between them.
+                const side = MonsterRegistry.create("zombie", scene)
+                enemies.add(side)
+                side.body.reset(statikk.x + width * 0.3, statikk.y)
+            }
             window.gri55Statikk = statikk
             return { roster: players.getChildren().map((unit) => unit.name), enemies: enemies.getChildren().map((unit) => unit.name) }
         }
@@ -287,7 +294,7 @@ async function prepareBattle({ solo = false } = {}) {
             textureType: game.textures.get(unit.texture.key).source[0]?.image?.constructor.name ?? null,
         }]))
         return { resources, frame: statikk.frame.name, roster: players.getChildren().map((unit) => unit.name), enemies: enemies.getChildren().map((unit) => unit.name), visuals }
-    }, solo)
+    }, { solo, flank })
 }
 
 /**
@@ -367,8 +374,8 @@ async function checkAttacks() {
  * launches, and the Arcade body position relative to the sprite on every step, attacks included.
  */
 /** `lightnings`: run until that many lightnings landed a hit, instead of three completed attacks of each variant. */
-async function checkMixedFight({ lightnings = 0, capture = "battle-statikk" } = {}) {
-    const result = await page.evaluate((lightnings) => {
+async function checkMixedFight({ lightnings = 0, capture = "battle-statikk", aimAt = null } = {}) {
+    const result = await page.evaluate(({ lightnings, aimAt }) => {
         const game = window.gri55Game
         const scene = game.scene.getScene("Game")
         const unit = window.gri55Statikk
@@ -382,6 +389,13 @@ async function checkMixedFight({ lightnings = 0, capture = "battle-statikk" } = 
         const bodyRelative = new Set()
         const bodySizes = new Set()
         const land = unit.landAttack
+        // `aimAt`: Statikk's target choice is pinned to that enemy (only the aim is controlled; the
+        // projectile, its collisions and the damage still run on the game's real path).
+        const closest = unit.getClosestEnemy
+        if (aimAt) unit.getClosestEnemy = function () {
+            const pinned = scene.enemyTeam.getChildren().find((enemy) => enemy.name === aimAt && enemy.active)
+            return pinned ?? closest.call(this)
+        }
         const finish = (status, extra = {}) => {
             if (!current) return
             attacks.push({
@@ -509,11 +523,12 @@ async function checkMixedFight({ lightnings = 0, capture = "battle-statikk" } = 
             unit.off("animationcomplete", onComplete)
             unit.off("animationstop", onStop)
             unit.landAttack = land
+            unit.getClosestEnemy = closest
             scene.onHitFx = hitFx
             for (const restore of restoreDamage) restore()
             game.loop.wake()
         }
-    }, lightnings)
+    }, { lightnings, aimAt })
     await shot(capture)
     return result
 }
@@ -660,6 +675,28 @@ try {
         assert.equal(hit.source, "Guinsoo's Rage")
         assert(hit.dealt > 0 && hit.lost > 0, `solo lightning ${index + 1}: dealt ${hit.dealt}, lost ${hit.lost}`)
         assert(hit.fx?.atTarget, `solo lightning ${index + 1}: hit effect ${JSON.stringify(hit.fx)}`)
+    }
+    // Guinsoo's Rage with a second enemy off the path: the Skeleton ahead is the aimed target and a Zombie
+    // stands to Statikk's side. The lightning flies on the real physics; every lightning aimed at the
+    // Skeleton must strike the Skeleton first (health lost under the ability's name, hit effect on it),
+    // never divert to the Zombie only because another enemy is on the field.
+    await page.reload()
+    await button("Continuar").click()
+    await waitGame()
+    evidence.flankBattle = await prepareBattle({ flank: true })
+    assert.deepEqual([...evidence.flankBattle.enemies].sort(), ["skeleton", "zombie"])
+    evidence.flank = await checkMixedFight({ lightnings: 2, capture: "battle-statikk-flank", aimAt: "skeleton" })
+    const flankAimed = evidence.flank.flights.filter((flight) => flight.target === "skeleton")
+    assert(flankAimed.length >= 2, `flank: ${flankAimed.length} lightnings aimed at the Skeleton: ${JSON.stringify(evidence.flank.flights)}`)
+    for (const [index, flight] of evidence.flank.flights.entries()) {
+        assert.equal(flight.target, "skeleton", `flank lightning ${index + 1} aimed at ${flight.target}`)
+        assert.deepEqual(flight.from, flight.unit, `flank lightning ${index + 1} left from ${JSON.stringify(flight.from)}, Statikk at ${JSON.stringify(flight.unit)}`)
+        assert(flight.hits.length >= 1, `flank lightning ${index + 1} hit nothing: ${JSON.stringify(flight)}`)
+        const [hit] = flight.hits
+        assert.equal(hit.target, "skeleton", `flank lightning ${index + 1} first hit ${hit.target}, aimed at the Skeleton`)
+        assert.equal(hit.source, "Guinsoo's Rage")
+        assert(hit.dealt > 0 && hit.lost > 0, `flank lightning ${index + 1}: dealt ${hit.dealt}, lost ${hit.lost}`)
+        assert(hit.fx?.atTarget, `flank lightning ${index + 1}: hit effect ${JSON.stringify(hit.fx)}`)
     }
     // A separate prepared run for the reversal so combat rewards do not enter the comparison.
     await page.reload()
