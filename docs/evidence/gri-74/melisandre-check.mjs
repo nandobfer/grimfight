@@ -19,6 +19,7 @@
 //    and the hydrated run must not change, and the other migrated creatures keep their atlas.
 import { chromium } from "playwright"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { createRequire } from "node:module"
 import { createHash } from "node:crypto"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -118,6 +119,147 @@ async function waitGame(page) {
 // ---------------------------------------------------------------------------------------------
 // 1. Preview
 // ---------------------------------------------------------------------------------------------
+/**
+ * Scrolls grid point (x, y) to the top-left of the visible area and returns the visible region
+ * (locator.evaluate callback on the grid spacer). Copied from docs/evidence/gri-69/fandral-check.mjs:
+ * the compare canvas only covers the visible part of the scroll container and its camera follows the
+ * scroll, so grid (spacer) coordinates are the world coordinates of the scene.
+ */
+function placeCanvasPoint(element, { x, y }) {
+    const clippers = []
+    for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
+        const style = getComputedStyle(node)
+        if (style.overflowX !== "visible" || style.overflowY !== "visible") clippers.push(node)
+    }
+    const page = document.scrollingElement
+    const scrollerX = clippers.find((node) => node.scrollWidth > node.clientWidth) ?? page
+    const scrollerY = clippers.find((node) => node.scrollHeight > node.clientHeight) ?? page
+    const origin = (node) => (node === page ? { left: 0, top: 0 } : node.getBoundingClientRect())
+    for (let pass = 0; pass < 2; pass++) {
+        const rect = element.getBoundingClientRect()
+        scrollerX.scrollLeft += rect.left + x - origin(scrollerX).left - (scrollerX === page ? 0 : scrollerX.clientLeft)
+        const after = element.getBoundingClientRect()
+        scrollerY.scrollTop += after.top + y - origin(scrollerY).top - (scrollerY === page ? 0 : scrollerY.clientTop)
+    }
+    if (scrollerY !== page) {
+        const pointTop = element.getBoundingClientRect().top + y
+        if (pointTop < 0 || pointTop >= window.innerHeight) page.scrollTop += pointTop
+    }
+    const canvasRect = element.getBoundingClientRect()
+    let left = Math.max(canvasRect.left, 0)
+    let top = Math.max(canvasRect.top, 0)
+    let right = Math.min(canvasRect.right, window.innerWidth)
+    let bottom = Math.min(canvasRect.bottom, window.innerHeight)
+    const drawn = element.querySelector("canvas")?.getBoundingClientRect()
+    if (drawn) {
+        left = Math.max(left, drawn.left)
+        top = Math.max(top, drawn.top)
+        right = Math.min(right, drawn.right)
+        bottom = Math.min(bottom, drawn.bottom)
+    }
+    for (const node of clippers) {
+        const box = node.getBoundingClientRect()
+        left = Math.max(left, box.left + node.clientLeft)
+        top = Math.max(top, box.top + node.clientTop)
+        right = Math.min(right, box.left + node.clientLeft + node.clientWidth)
+        bottom = Math.min(bottom, box.top + node.clientTop + node.clientHeight)
+    }
+    const offsetX = Math.max(0, Math.round(left - canvasRect.left))
+    const offsetY = Math.max(0, Math.round(top - canvasRect.top))
+    const clipX = canvasRect.left + offsetX
+    const clipY = canvasRect.top + offsetY
+    return {
+        clip: { x: clipX, y: clipY, width: Math.floor(right - clipX), height: Math.floor(bottom - clipY) },
+        offset: { x: offsetX, y: offsetY },
+    }
+}
+
+/** Share of a sprite box that must differ from its background for the cell to count as drawn (GRI-69). */
+const MIN_DRAWN_FRACTION = 0.08
+/** Grid pixels kept around each of Melisandre's cells in her capture (her counter sits below the sprite). */
+const CELL_PADDING = { side: 12, top: 12, bottom: 44 }
+const TILE_ACTIONS = ["idle", "walking", "attacking1", "attacking2", "casting"]
+const TILE_DIRECTIONS = ["up", "left", "down", "right"]
+
+/**
+ * Captures Melisandre's own cells in the pilots view. The pilots grid is far wider than the window and
+ * its canvas only paints the visible part, with her column inside each action/direction box. So the
+ * preview is scrolled to each of her 20 atlas cells and that cell (with its counter) is taken as it is
+ * painted there; the 20 crops are joined into `<name>.png` (rows: actions; columns: directions). Every
+ * cell must be fully visible after scrolling and drawn in its crop (enough pixels differ from the cell
+ * background).
+ */
+async function captureCreatureCells(page, name, creature) {
+    const sharp = createRequire(process.env.GF_SHARP_FROM ?? "/work/package.json")("sharp")
+    const spacer = page.getByTestId("preview-compare-viewport").locator("xpath=..")
+    const size = await spacer.evaluate((element) => ({ width: element.offsetWidth, height: element.offsetHeight }))
+    const cells = await page.evaluate((key) => {
+        const scene = window.__gri74Game.scene.getScenes(true)[0]
+        return scene.children.list
+            .filter((object) => object.type === "Sprite" && object.texture.key === key)
+            .map((sprite) => {
+                const bounds = sprite.getBounds()
+                const [action, direction] = (sprite.anims.currentAnim?.key ?? "").split("-").slice(-2)
+                return { action, direction, frame: sprite.anims.currentFrame?.index, x: Math.round(bounds.x), y: Math.round(bounds.y), width: Math.round(bounds.width), height: Math.round(bounds.height) }
+            })
+    }, `preview-compare-atlas-${creature}`)
+    if (cells.length !== 20) problems.push(`capture ${name}: ${cells.length} of 20 ${creature} atlas cells in the scene`)
+    const tileWidth = Math.max(...cells.map((cell) => cell.width)) + 2 * CELL_PADDING.side
+    const tileHeight = Math.max(...cells.map((cell) => cell.height)) + CELL_PADDING.top + CELL_PADDING.bottom
+    const composites = []
+    const crops = []
+    for (const cell of cells) {
+        const x = Math.max(0, cell.x - CELL_PADDING.side)
+        const y = Math.max(0, cell.y - CELL_PADDING.top)
+        const width = Math.min(size.width, cell.x + cell.width + CELL_PADDING.side) - x
+        const height = Math.min(size.height, cell.y + cell.height + CELL_PADDING.bottom) - y
+        await spacer.evaluate(placeCanvasPoint, { x, y })
+        await sleep(400)
+        const region = await spacer.evaluate(placeCanvasPoint, { x, y })
+        await sleep(100)
+        // The whole crop must be visible after scrolling: inside the painted canvas region.
+        const visible = x >= region.offset.x && y >= region.offset.y && x + width <= region.offset.x + region.clip.width && y + height <= region.offset.y + region.clip.height
+        if (!visible) {
+            problems.push(`capture ${name}: ${cell.action}-${cell.direction} not fully visible after scrolling (${JSON.stringify(region)})`)
+            continue
+        }
+        const buffer = await page.screenshot({ clip: { x: region.clip.x + (x - region.offset.x), y: region.clip.y + (y - region.offset.y), width, height }, timeout: 120000 })
+        const { data, info } = await sharp(buffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+        const counts = new Map()
+        let total = 0
+        for (let py = cell.y - y; py < cell.y - y + cell.height; py++) {
+            for (let px = cell.x - x; px < cell.x - x + cell.width; px++) {
+                if (px < 0 || py < 0 || px >= info.width || py >= info.height) continue
+                const index = (py * info.width + px) * info.channels
+                counts.set((data[index] << 16) | (data[index + 1] << 8) | data[index + 2], (counts.get((data[index] << 16) | (data[index + 1] << 8) | data[index + 2]) ?? 0) + 1)
+                total++
+            }
+        }
+        const background = Math.max(0, ...counts.values())
+        const drawn = total === cell.width * cell.height && (total - background) / total >= MIN_DRAWN_FRACTION
+        crops.push({ action: cell.action, direction: cell.direction, frame: cell.frame, grid: { x, y }, drawn })
+        const row = TILE_ACTIONS.indexOf(cell.action)
+        const column = TILE_DIRECTIONS.indexOf(cell.direction)
+        if (row < 0 || column < 0) problems.push(`capture ${name}: unexpected cell ${cell.action}-${cell.direction}`)
+        else composites.push({ input: buffer, left: column * tileWidth, top: row * tileHeight })
+    }
+    await spacer.evaluate((element) => {
+        for (let node = element.parentElement; node; node = node.parentElement) {
+            node.scrollLeft = 0
+            node.scrollTop = 0
+        }
+        window.scrollTo(0, 0)
+    })
+    await sharp({ create: { width: tileWidth * TILE_DIRECTIONS.length, height: tileHeight * TILE_ACTIONS.length, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 1 } } })
+        .composite(composites)
+        .png()
+        .toFile(join(OUT, `${name}.png`))
+    const drawnCells = crops.filter((crop) => crop.drawn).length
+    const placed = new Set(crops.map((crop) => `${crop.action}-${crop.direction}`))
+    if (drawnCells !== 20 || placed.size !== 20) problems.push(`capture ${name}: ${drawnCells} of 20 ${creature} atlas cells drawn, ${placed.size} distinct cells captured`)
+    return { file: `${name}.png`, grid: `${size.width}x${size.height}`, tile: `${tileWidth}x${tileHeight}`, layout: "rows idle, walking, attacking1, attacking2, casting; columns up, left, down, right", cellsDrawn: `${drawnCells}/${cells.length}`, crops }
+}
+
 async function previewChecks() {
     const page = await openPage(previewContext)
     const result = {}
@@ -148,6 +290,7 @@ async function previewChecks() {
         await activeScene()
         await sleep(1200)
         const shots = []
+        const melisandreCells = []
         // With the nine atlases now on main, the pilots view at 4x needs a framebuffer larger than
         // headless SwiftShader allocates ("Incomplete Attachment"): that view is captured at 1x and 2x.
         for (const zoom of view === "pilotos" ? ["1x (escala real)", "2x"] : ["1x (escala real)", "2x", "4x"]) {
@@ -158,6 +301,8 @@ async function previewChecks() {
             const file = `preview-${view}-${zoom.split(" ")[0]}.png`
             await page.locator("canvas").first().screenshot({ path: join(OUT, file), timeout: 120000 })
             shots.push(file)
+            // The pilots canvas only shows the start of the grid: Melisandre's own cells are captured too.
+            if (view === "pilotos") melisandreCells.push(await captureCreatureCells(page, `preview-pilotos-melisandre-${zoom.split(" ")[0]}`, MELISANDRE.name))
         }
         await page.getByRole("button", { name: "2x", exact: true }).click()
         await activeScene()
@@ -195,6 +340,7 @@ async function previewChecks() {
         if (onImpact !== attackSprites) problems.push(`preview ${view}: ${onImpact} of ${attackSprites} attack sprites on their impact frame`)
         await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-impact.png`), timeout: 120000 })
         shots.push(`preview-${view}-impact.png`)
+        if (view === "pilotos") melisandreCells.push(await captureCreatureCells(page, "preview-pilotos-melisandre-impact", MELISANDRE.name))
 
         // Expected sources come from the preview's own manifest (`previewAssets` + `compareSources`), so the
         // base may add atlases without this script knowing them, and swapping Melisandre for another atlas
@@ -217,7 +363,7 @@ async function previewChecks() {
         // Melisandre by name in both views: the legacy SVG and the atlas in her own, the atlas among the pilots.
         const melisandreKeys = view === "pilotos" ? ["preview-compare-atlas-melisandre"] : ["preview-compare-legacy-melisandre", "preview-compare-atlas-melisandre"]
         for (const key of melisandreKeys) if (!(expectedKeys ?? []).includes(key)) problems.push(`preview ${view}: ${key} is not in the manifest sources`)
-        result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, sources: expectedKeys, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}` }
+        result[view] = { shots, ...(view === "pilotos" ? { melisandreCells } : {}), animations: { legacy: legacy.length, atlas: atlas.length }, sources: expectedKeys, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}` }
     }
     await page.close()
     return result
@@ -388,8 +534,9 @@ async function battleChecks() {
     const page = await openPage()
     await startNewRun(page)
     await installRoster(page)
-    // Melisandre and the other migrated creatures with legacy ones (Arthas and Fandral keep their LPC sheets).
-    const players = ["melisandre", "melisandre", "dranho", "iago", "arthas", "fandral"]
+    // Melisandre and the other migrated creatures (Arthas and Fandral now play atlases too) with legacy
+    // ones: Silvia keeps her SVG sheet, the Armored Skeleton its LPC sheet and the Slime its procedural visual.
+    const players = ["melisandre", "melisandre", "dranho", "iago", "arthas", "silvia"]
     const enemies = ["skeleton", "skeleton", "zombie", "armored_skeleton", "slime"]
     await page.evaluate(({ players, enemies }) => window.__gri74Roster(players, enemies), { players, enemies })
     await sleep(500)
@@ -444,22 +591,29 @@ async function battleChecks() {
         const team = [melisandre, ally]
         const enemies = scene.enemyTeam.getChildren()
         for (const creature of team) creature.takeDamage = () => 0
-        // Hits also count the bonus fire damage of the empowerment on her own attacks (same source).
         // The ally is the one with the lowest health: the empowerment picks the most wounded allies first.
         ally.health = ally.maxHealth * 0.4
         for (const enemy of enemies) {
             enemy.maxHealth = 1e7
             enemy.health = 1e7
         }
+        const round = (point) => (point ? { x: Math.round(point.x * 10) / 10, y: Math.round(point.y * 10) / 10 } : point)
         const shots = []
+        // Damage on the enemies, sorted by what dealt it: the Fireball of a given shot (`hits`, tied to the
+        // Fireball instance whose onHit is running), the bonus fire of the empowerment (`bonuses`, its own
+        // label) or anything else credited to Melisandre (`other`).
         const hits = []
+        const bonuses = []
+        const other = []
         const casts = []
         let step = 0
         const realLand = melisandre.landAttack
         const realCast = melisandre.castAbility
         const realAdd = scene.projectiles.add
         let pending = null
-        const empowered = (creature) => [...creature.statusEffects].some((effect) => effect instanceof FireEmpowerment && effect.user === melisandre)
+        /** The Fireball whose onHit is running, with the shot that fired it. */
+        let hitting = null
+        const empowerment = (creature) => [...creature.statusEffects].find((effect) => effect instanceof FireEmpowerment && effect.user === melisandre)
         scene.projectiles.add = function (child, ...rest) {
             // Projectiles register themselves while built: only the ones built during landAttack count.
             if (pending) pending.balls.push(child)
@@ -468,41 +622,75 @@ async function battleChecks() {
         melisandre.landAttack = function (...args) {
             const key = this.anims.currentAnim?.key
             const action = key?.split("-")[1]
-            pending = { step, state: scene.state, key, action, frame: this.anims.currentFrame?.index, configuredImpact: this.getAttackAnimationImpactFrame(action), facing: this.facing, melisandreAt: { x: this.x, y: this.y }, balls: [] }
+            pending = { index: shots.length, step, state: scene.state, key, action, frame: this.anims.currentFrame?.index, configuredImpact: this.getAttackAnimationImpactFrame(action), facing: this.facing, melisandreAt: { x: this.x, y: this.y }, balls: [] }
             realLand.apply(this, args)
             const record = pending
             pending = null
-            record.balls = record.balls.map((ball) => ({ object: ball, type: ball.constructor?.name, from: { x: ball.x, y: ball.y }, path: [] }))
+            record.balls = record.balls.map((ball, ballIndex) => {
+                const tracked = { object: ball, type: ball.constructor?.name, from: { x: ball.x, y: ball.y }, path: [], shot: record.index, ball: ballIndex }
+                const realOnHit = ball.onHit
+                ball.onHit = function (target, ...rest) {
+                    hitting = tracked
+                    try {
+                        return realOnHit.call(this, target, ...rest)
+                    } finally {
+                        hitting = null
+                    }
+                }
+                return tracked
+            })
             shots.push(record)
         }
-        let auras = []
+        // Fire auras, one per empowered ally: the aura of that ally's own FireEmpowerment. Every ellipse it
+        // draws is recorded, so its drawn center is compared with that same ally.
+        const auras = []
+        const watchAura = (creature, castIndex) => {
+            const aura = empowerment(creature)?.aura
+            const graphic = aura?.graphic
+            if (!graphic || auras.some((entry) => entry.graphic === graphic)) return
+            const entry = { ally: creature, allyName: creature.name, castIndex, graphic, auraTarget: aura.target === creature, ellipses: [], samples: [] }
+            const realStroke = graphic.strokeEllipse
+            graphic.strokeEllipse = function (x, y, ...rest) {
+                entry.ellipses.push({ step, x, y })
+                return realStroke.call(this, x, y, ...rest)
+            }
+            auras.push(entry)
+        }
         melisandre.castAbility = function (...args) {
-            const before = team.map((creature) => ({ name: creature.name, empowered: empowered(creature), attackSpeed: creature.attackSpeed, healthRatio: Math.round((creature.health / creature.maxHealth) * 100) / 100 }))
+            const before = team.map((creature) => ({ name: creature.name, empowered: Boolean(empowerment(creature)), attackSpeed: creature.attackSpeed, healthRatio: Math.round((creature.health / creature.maxHealth) * 100) / 100 }))
             const childrenBefore = new Set(scene.children.list)
             const result = realCast.apply(this, args)
-            // Fire auras built by this cast: the Graphics that were not on the scene before.
-            auras = scene.children.list.filter((child) => !childrenBefore.has(child) && child.type === "Graphics")
+            const built = scene.children.list.filter((child) => !childrenBefore.has(child) && child.type === "Graphics")
+            for (const creature of team) watchAura(creature, casts.length)
             casts.push({
                 step,
                 state: scene.state,
-                melisandreAt: { x: this.x, y: this.y },
-                allies: team.map((creature, index) => ({ ...before[index], empoweredAfter: empowered(creature), attackSpeedAfter: Math.round(creature.attackSpeed * 1000) / 1000, at: { x: Math.round(creature.x * 10) / 10, y: Math.round(creature.y * 10) / 10 } })),
-                aurasBuilt: auras.length,
+                melisandreAt: round({ x: this.x, y: this.y }),
+                allies: team.map((creature, index) => ({ ...before[index], empoweredAfter: Boolean(empowerment(creature)), attackSpeedAfter: Math.round(creature.attackSpeed * 1000) / 1000, at: round(creature) })),
+                graphicsBuilt: built.length,
+                // Each newly empowered ally's own aura is one of the Graphics this cast built.
+                aurasOfAllies: team.filter((creature, index) => !before[index].empowered).map((creature) => ({ ally: creature.name, builtByThisCast: built.includes(empowerment(creature)?.aura?.graphic) })),
                 castingAfter: this.casting,
             })
             return result
         }
         const realTakeDamage = enemies.map((enemy) => enemy.takeDamage)
         enemies.forEach((enemy, index) => {
-            enemy.takeDamage = function (damage, source, type, crit, ...rest) {
+            enemy.takeDamage = function (damage, source, type, crit, emit, label, ...rest) {
                 const before = this.health
-                const result = realTakeDamage[index].call(this, damage, source, type, crit, ...rest)
-                if (source === melisandre) hits.push({ step, target: this.name, damage: Math.round(damage), type, healthBefore: Math.round(before), healthAfter: Math.round(this.health), shot: shots.length, at: { x: this.x, y: this.y } })
+                const result = realTakeDamage[index].call(this, damage, source, type, crit, emit, label, ...rest)
+                if (source !== melisandre) return result
+                const row = { step, target: this.name, damage: Math.round(damage), type, label: label ?? null, healthBefore: Math.round(before), healthAfter: Math.round(this.health) }
+                if (label === melisandre.abilityName) bonuses.push({ ...row, duringShot: hitting?.shot ?? null })
+                else if (hitting) hits.push({ ...row, shot: hitting.shot, ball: hitting.ball, ballAt: round(hitting.object) })
+                else other.push(row)
                 return result
             }
         })
         const castingKeys = new Set()
-        const auraDepths = []
+        const hitShot = (index) => hits.some((hit) => hit.shot === index && hit.healthAfter < hit.healthBefore)
+        // Once the auras are sampled at the cast, the ally is moved across the board: its aura must follow.
+        let moved = null
         // Stepped at 60 steps per game second; `Date.now()` follows the stepped clock, as in a 60 fps game.
         const realDateNow = Date.now
         let clock = realDateNow()
@@ -510,16 +698,28 @@ async function battleChecks() {
         game.loop.sleep()
         let time = performance.now()
         try {
-            while (step < 60 * 40 && scene.state === "fighting" && (shots.length < 4 || hits.length < 4 || casts.length < 1)) {
+            while (step < 60 * 40 && scene.state === "fighting" && (shots.length < 4 || ![0, 1, 2, 3].every(hitShot) || casts.length < 1 || !moved?.sampled)) {
                 time += 1000 / 60
                 clock += 1000 / 60
                 step += 1
+                const positionsBefore = new Map(team.map((creature) => [creature, { x: creature.x, y: creature.y }]))
                 game.headlessStep(time, 1000 / 60)
                 if (melisandre.casting && melisandre.anims.currentAnim) castingKeys.add(melisandre.anims.currentAnim.key)
                 for (const shot of shots) for (const ball of shot.balls) if (ball.object.active && ball.path.length < 600) ball.path.push({ x: ball.object.x, y: ball.object.y })
-                // Each live aura is drawn just above an empowered ally (its depth follows the ally's).
-                if (auras.length && step % 10 === 0) {
-                    for (const aura of auras.filter((graphic) => graphic.active)) auraDepths.push({ step, depth: aura.depth, allyDepths: team.filter(empowered).map((creature) => creature.depth) })
+                // Each aura's first ellipse of this step is its drawn center (the outer ring).
+                for (const aura of auras) {
+                    const drawn = aura.ellipses.find((ellipse) => ellipse.step === step)
+                    if (!drawn || !aura.graphic.active) continue
+                    if (aura.samples.length < 6 || (moved && !moved.sampled && aura.ally === ally)) {
+                        aura.samples.push({ step, drawn: round(drawn), allyBefore: round(positionsBefore.get(aura.ally)), allyAfter: round(aura.ally), depth: aura.graphic.depth, allyDepth: aura.ally.depth, afterMove: Boolean(moved && aura.ally === ally) })
+                    }
+                    aura.ellipses.length = 0
+                }
+                if (moved && !moved.sampled && auras.find((aura) => aura.ally === ally)?.samples.some((sample) => sample.afterMove)) moved.sampled = true
+                if (!moved && auras.length && auras.every((aura) => aura.samples.length >= 3)) {
+                    const from = { x: ally.x, y: ally.y }
+                    ally.body.reset(ally.x + (ally.x < scene.scale.width / 2 ? 96 : -96), ally.y - 48)
+                    moved = { ally: ally.name, step, from: round(from), to: round(ally), sampled: false }
                 }
             }
         } finally {
@@ -530,7 +730,6 @@ async function battleChecks() {
             scene.projectiles.add = realAdd
             enemies.forEach((enemy, index) => (enemy.takeDamage = realTakeDamage[index]))
         }
-        const round = (point) => (point ? { x: Math.round(point.x * 10) / 10, y: Math.round(point.y * 10) / 10 } : point)
         const result = {
             shots: shots.map((shot) => ({
                 ...shot,
@@ -541,8 +740,11 @@ async function battleChecks() {
                 }),
             })),
             hits,
-            casts: casts.map((cast) => ({ ...cast, melisandreAt: round(cast.melisandreAt) })),
-            auraDepths: auraDepths.slice(0, 12),
+            bonuses,
+            other,
+            casts,
+            auras: auras.map((aura) => ({ ally: aura.allyName, castIndex: aura.castIndex, auraTarget: aura.auraTarget, samples: aura.samples })),
+            moved,
             castingKeys: [...castingKeys],
             steps: step,
         }
@@ -559,14 +761,21 @@ async function battleChecks() {
         if (shot.balls.length !== 1) problems.push(`${label}: ${shot.balls.length} fireballs fired, expected 1`)
         const ball = shot.balls[0]
         if (ball && (Math.abs(ball.from.x - shot.melisandreAt.x) > 1 || Math.abs(ball.from.y - shot.melisandreAt.y) > 1)) problems.push(`${label}: fireball left from ${JSON.stringify(ball.from)}, Melisandre at ${JSON.stringify(shot.melisandreAt)}`)
+        // The damage of this shot is the one its own Fireball dealt when it hit, after it was fired.
+        const own = attacks.hits.filter((hit) => hit.shot === index)
+        if (own.length !== 1) problems.push(`${label}: its Fireball dealt ${own.length} hits, expected 1`)
+        for (const hit of own) {
+            if (!(hit.healthAfter < hit.healthBefore)) problems.push(`${label}: target health ${hit.healthBefore} -> ${hit.healthAfter}`)
+            if (!(hit.step >= shot.step)) problems.push(`${label}: hit on step ${hit.step}, before the shot on step ${shot.step}`)
+            if (hit.label === "Fire Empowerment") problems.push(`${label}: its hit carries the empowerment label`)
+        }
     }
     // Attacks alternate per unit (AttackVariant), with no draw from the gameplay RNG.
     const variants = attacks.shots.slice(0, 4).map((shot) => shot.action)
     if (variants.join() !== "attacking1,attacking2,attacking1,attacking2") problems.push(`attacks: ${variants.join()}, expected attacking1 and attacking2 alternating`)
-    if (attacks.hits.length < 4) problems.push(`attacks: ${attacks.hits.length} hits, expected 4`)
-    for (const [index, hit] of attacks.hits.slice(0, 4).entries()) if (!(hit.healthAfter < hit.healthBefore)) problems.push(`hit ${index + 1}: target health ${hit.healthBefore} -> ${hit.healthAfter}`)
+    if (attacks.other.length) problems.push(`attacks: ${attacks.other.length} damage rows from Melisandre tied to no Fireball and no empowerment ${JSON.stringify(attacks.other)}`)
     // Fire Empowerment: cast in the round, every ally (both are among the most wounded) gets the status,
-    // its attack speed bonus and one fire aura, drawn just above that ally.
+    // its attack speed bonus and its own fire aura.
     const cast = attacks.casts[0]
     if (!cast) problems.push("empowerment: Melisandre never cast Fire Empowerment")
     else {
@@ -575,12 +784,36 @@ async function battleChecks() {
             if (!ally.empoweredAfter) problems.push(`empowerment: ${ally.name} not empowered ${JSON.stringify(cast.allies)}`)
             if (!ally.empowered && !(ally.attackSpeedAfter > ally.attackSpeed)) problems.push(`empowerment: ${ally.name} attack speed ${ally.attackSpeed} -> ${ally.attackSpeedAfter}`)
         }
-        const newlyEmpowered = cast.allies.filter((ally) => !ally.empowered).length
-        if (cast.aurasBuilt !== newlyEmpowered) problems.push(`empowerment: ${cast.aurasBuilt} fire auras for ${newlyEmpowered} newly empowered allies`)
+        for (const aura of cast.aurasOfAllies) if (!aura.builtByThisCast) problems.push(`empowerment: the aura of ${aura.ally} was not built by the cast`)
         if (cast.castingAfter) problems.push("empowerment: Melisandre still casting after the instant cast")
     }
-    if (!attacks.auraDepths.length) problems.push("empowerment: no live fire aura sampled")
-    for (const sample of attacks.auraDepths) if (!sample.allyDepths.some((depth) => sample.depth === depth + 2)) problems.push(`empowerment: aura at depth ${sample.depth}, allies at ${sample.allyDepths}`)
+    // Each aura belongs to its own ally and is drawn on that ally, at the cast and after the ally moves:
+    // its drawn center has the ally's x and stays at one fixed height above the ally (the ally's position
+    // at the start or the end of the step, since the ally may move during it), and its depth is that ally's
+    // depth plus 2.
+    const POSITION_TOLERANCE = 0.5
+    if (attacks.auras.length !== (cast?.allies.length ?? 0)) problems.push(`empowerment: ${attacks.auras.length} auras for ${cast?.allies.length} empowered allies`)
+    for (const aura of attacks.auras) {
+        if (!aura.auraTarget) problems.push(`empowerment: the aura of ${aura.ally} follows another creature`)
+        if (aura.samples.length < 3) problems.push(`empowerment: ${aura.samples.length} samples of the aura of ${aura.ally}`)
+        // Per sample, the heights above the ally the drawn center can be (the ally at the start or the end of
+        // the step, with the same x); one height must fit every sample.
+        let common
+        for (const sample of aura.samples) {
+            const lifts = [sample.allyBefore, sample.allyAfter].filter((at) => Math.abs(sample.drawn.x - at.x) <= POSITION_TOLERANCE).map((at) => Math.round((at.y - sample.drawn.y) * 10) / 10)
+            if (!lifts.length) problems.push(`empowerment: aura of ${aura.ally} drawn at ${JSON.stringify(sample.drawn)}, ally between ${JSON.stringify(sample.allyBefore)} and ${JSON.stringify(sample.allyAfter)} (step ${sample.step})`)
+            common = common ? common.filter((lift) => lifts.some((other) => Math.abs(other - lift) <= POSITION_TOLERANCE)) : lifts
+            if (sample.depth !== sample.allyDepth + 2) problems.push(`empowerment: aura of ${aura.ally} at depth ${sample.depth}, ally at ${sample.allyDepth} (step ${sample.step})`)
+        }
+        aura.liftAboveAlly = common?.[0] ?? null
+        if (!common?.some((lift) => lift > 0)) problems.push(`empowerment: aura of ${aura.ally} not at one fixed height above its ally ${JSON.stringify(aura.samples)}`)
+    }
+    const movedAura = attacks.auras.find((aura) => aura.ally === attacks.moved?.ally)
+    if (!attacks.moved?.sampled || !movedAura?.samples.some((sample) => sample.afterMove)) problems.push(`empowerment: the aura was not sampled after the ally moved ${JSON.stringify(attacks.moved)}`)
+    else {
+        const after = movedAura.samples.find((sample) => sample.afterMove)
+        if (Math.hypot(after.drawn.x - movedAura.samples[0].drawn.x, after.drawn.y - movedAura.samples[0].drawn.y) < 40) problems.push(`empowerment: the aura of ${movedAura.ally} stayed near ${JSON.stringify(movedAura.samples[0].drawn)} after the ally moved`)
+    }
     // Recorded only: the class never played a casting loop for this instant cast (legacy SVG included), and
     // this change keeps that behavior; the atlas casting clip serves the preview.
     log("battle", "animations while casting", attacks.castingKeys.join() || "none")
@@ -590,15 +823,35 @@ async function battleChecks() {
     await startFight(page)
     // Combat capture: a real frame while the round is still being fought, with atlas and legacy units on the field.
     await sleep(2500)
-    const captureState = await page.evaluate(() => {
-        const scene = window.__gri74Game.scene.getScene("Game")
-        const alive = (name) => [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()].filter((creature) => creature.active && creature.name === name).length
-        return { state: scene.state, melisandre: alive("melisandre"), skeleton: alive("skeleton"), zombie: alive("zombie"), iago: alive("iago"), armored_skeleton: alive("armored_skeleton"), arthas: alive("arthas"), fandral: alive("fandral") }
-    })
+    // Which visual each unit on screen actually plays: the definition the registry holds for it (an atlas
+    // or a legacy sheet) and the frame it shows (atlas frames are named, legacy frames are indexed).
+    const onScreen = () =>
+        page.evaluate(async () => {
+            const { CreatureVisualRegistry } = await import("/src/game/creature/visual/CreatureVisualRegistry.ts")
+            const { JsonAtlasCreatureVisualDefinition } = await import("/src/game/creature/visual/JsonAtlasCreatureVisualDefinition.ts")
+            const scene = window.__gri74Game.scene.getScene("Game")
+            const view = scene.cameras.main.worldView
+            return {
+                state: scene.state,
+                units: [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()]
+                    .filter((creature) => creature.active && creature.visible && creature.alpha > 0 && view.contains(creature.x, creature.y))
+                    .map((creature) => {
+                        const atlas = CreatureVisualRegistry.get(creature.name) instanceof JsonAtlasCreatureVisualDefinition
+                        const namedFrame = /^(idle|walking|attacking1|attacking2|casting)_(up|down|left|right)_\d+$/.test(String(creature.frame?.name))
+                        return { name: creature.name, visual: atlas ? "atlas" : "legacy", frame: creature.frame?.name, consistent: atlas === namedFrame }
+                    }),
+            }
+        })
+    const captureState = await onScreen()
     await page.locator("canvas").first().screenshot({ path: join(OUT, "battle-melisandre.png"), timeout: 120000 })
-    const stillFighting = await page.evaluate(() => window.__gri74Game.scene.getScene("Game").state === "fighting")
+    const afterCapture = await onScreen()
+    const stillFighting = afterCapture.state === "fighting"
     if (captureState.state !== "fighting" || !stillFighting) problems.push(`battle capture: taken in state ${captureState.state}, not while fighting`)
-    if (!captureState.melisandre || !(captureState.armored_skeleton || captureState.arthas || captureState.fandral)) problems.push(`battle capture: atlas and legacy units not both on the field ${JSON.stringify(captureState)}`)
+    for (const shown of [captureState, afterCapture]) {
+        if (!shown.units.some((unit) => unit.name === "melisandre" && unit.visual === "atlas")) problems.push(`battle capture: no atlas Melisandre on screen ${JSON.stringify(shown.units)}`)
+        if (!shown.units.some((unit) => unit.visual === "legacy")) problems.push(`battle capture: no unit with a legacy visual on screen ${JSON.stringify(shown.units)}`)
+        for (const unit of shown.units) if (!unit.consistent) problems.push(`battle capture: ${unit.name} registered as ${unit.visual} but shows frame ${unit.frame}`)
+    }
     const combat = await page.evaluate(() => {
         const game = window.__gri74Game
         const scene = game.scene.getScene("Game")
