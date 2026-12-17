@@ -216,7 +216,10 @@ const poses: Record<string, Pose> = {
     atk2_slash: grok({
         bones: { pelvis: { y: 0.5 } },
         views: {
-            ...frontBack({ torso: { y: 1, rot: -3 }, upperArmR: { rot: 34 }, lowerArmR: { rot: 30 }, weapon: { rot: 20 } }),
+            front: { torso: { y: 1, rot: -3 }, upperArmR: { rot: 34 }, lowerArmR: { rot: 30 }, weapon: { rot: 20 } },
+            // Seen from behind the chop lands away from the camera: the arm swings out past the
+            // shoulder, the knife up beside the head, as in the up row of grok.png.
+            back: { torso: { y: -1, rot: 3 }, upperArmR: { rot: -112 }, lowerArmR: { rot: -26 }, weapon: { rot: -10 } },
             side: {
                 pelvis: { x: -1.8 },
                 torso: { rot: -13 },
@@ -234,7 +237,8 @@ const poses: Record<string, Pose> = {
     atk2_follow: grok({
         bones: { pelvis: { y: 0.4 } },
         views: {
-            ...frontBack({ torso: { y: 0.6, rot: -2 }, upperArmR: { rot: 44 }, lowerArmR: { rot: 30 }, weapon: { rot: 26 } }),
+            front: { torso: { y: 0.6, rot: -2 }, upperArmR: { rot: 44 }, lowerArmR: { rot: 30 }, weapon: { rot: 26 } },
+            back: { torso: { y: -0.6, rot: 2 }, upperArmR: { rot: -92 }, lowerArmR: { rot: -18 }, weapon: { rot: -16 } },
             side: { pelvis: { x: -1.4 }, torso: { rot: -10 }, thighL: { rot: 18 }, thighR: { rot: -14 }, shinR: { rot: -8 }, upperArmR: { rot: 30 }, lowerArmR: { rot: -6 }, weapon: { rot: -88 } },
         },
         effects: { slash: 0.4 },
@@ -336,7 +340,8 @@ export const GROK_SKIN: SkinDef = {
     drawOrder: {
         front: ["f-shadow", "f-rage", ...legs("f"), "f-pelvis", "f-torso", ...freeArm("f"), ...knifeArm("f"), "f-head", "f-slash", "f-thrust"],
         // Facing away: what happens in front of him is behind him on screen.
-        back: ["b-shadow", "b-rage", "b-slash", "b-thrust", "b-knife", ...legs("b"), "b-pelvis", "b-torso", "b-upperarm-l", "b-forearm-l", "b-hand-l", "b-upperarm-r", "b-forearm-r", "b-hand-r", "b-head"],
+        // The overhead chop sweeps beside his head, so its arc is drawn over him.
+        back: ["b-shadow", "b-rage", "b-thrust", "b-knife", ...legs("b"), "b-pelvis", "b-torso", "b-upperarm-l", "b-forearm-l", "b-hand-l", "b-upperarm-r", "b-forearm-r", "b-hand-r", "b-head", "b-slash"],
         // Empty arm and far leg behind the body; the knife arm in front of everything.
         side: [
             "s-shadow",

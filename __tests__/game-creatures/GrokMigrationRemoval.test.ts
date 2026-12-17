@@ -25,15 +25,21 @@ vi.mock("phaser", () => {
 
 /** The real module, from its own source without Grok's entry (the source as is once the entry is gone). */
 vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async () => {
-    const { mkdtempSync, readFileSync, writeFileSync } = await import("node:fs")
+    const { mkdtempSync, readFileSync, rmSync, writeFileSync } = await import("node:fs")
     const { tmpdir } = await import("node:os")
     const { join } = await import("node:path")
     const source = readFileSync(join(process.cwd(), "src/game/creature/visual/CreatureVisualMigration.ts"), "utf8")
     const reverted = source.replace(/^[ \t]*\{ name: "grok",[^\n]*\},?[ \t]*\n/m, "")
     if (/name: "grok"/.test(reverted)) throw new Error("Grok's migration entry was not removed from the source")
-    const file = join(mkdtempSync(join(tmpdir(), "gri54-removal-")), "CreatureVisualMigration.ts")
-    writeFileSync(file, reverted)
-    return import(/* @vite-ignore */ file)
+    const directory = mkdtempSync(join(tmpdir(), "gri54-removal-"))
+    const file = join(directory, "CreatureVisualMigration.ts")
+    try {
+        writeFileSync(file, reverted)
+        // Loaded before the copy is removed: the module stays in memory for the whole test file.
+        return await import(/* @vite-ignore */ file)
+    } finally {
+        rmSync(directory, { recursive: true, force: true })
+    }
 })
 
 import { Game } from "../../src/game/scenes/Game"

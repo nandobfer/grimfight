@@ -269,6 +269,106 @@ async function checkAttacks() {
 }
 
 /**
+ * Each strike in a running round with the real `landAttack` (nothing replaced): the other units keep
+ * updating but cannot attack or cast, so the only damage the target takes is Grok's. Every frame of
+ * the attack records the target's health; the drop must come once, on the impact frame, and bring
+ * the damage text over the target and the hit FX on the target (`Game.onHitFx` with the target, and
+ * the blood burst of a normal hit). The wrappers only record and call through.
+ */
+async function checkStrikes() {
+    const result = await page.evaluate(() => {
+        const game = window.gri54Game
+        const scene = game.scene.getScene("Game")
+        const unit = window.gri54Grok
+        if (scene.state !== "fighting") throw new Error(`Strike check needs a running round, got ${scene.state}`)
+        const tick = 1000 / 60
+        const target = scene.enemyTeam.getChildren().find((enemy) => enemy.active)
+        const others = [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()].filter((creature) => creature !== unit)
+        const locks = others.map((creature) => [creature, creature.attackLocked, creature.manaLocked])
+        for (const creature of others) {
+            creature.attackLocked = true
+            creature.manaLocked = true
+            // An attack already running would still land: end it.
+            creature.anims?.stop()
+            creature.attacking = false
+        }
+        const variantFor = unit.getAttackingAnimation
+        const hitFx = scene.onHitFx
+        const fx = []
+        scene.onHitFx = function (type, x, y, victim) {
+            fx.push({ type, onTarget: victim === target, x: victim?.x ?? x, y: victim?.y ?? y })
+            return hitFx.call(this, type, x, y, victim)
+        }
+        const normalHit = target.onNormalHit
+        const blood = []
+        target.onNormalHit = function (...args) {
+            blood.push({ x: this.x, y: this.y })
+            return normalHit.apply(this, args)
+        }
+        const damageTexts = () => scene.children.list.filter((object) => object.front && object.visible)
+        game.loop.sleep()
+        let time = scene.time.now
+        const results = []
+        try {
+            for (const variant of ["attacking1", "attacking2"]) {
+                unit.getAttackingAnimation = () => variant
+                // End the attack the fight left running first: its cleanup would clear the new one.
+                unit.anims.stop()
+                unit.attacking = false
+                unit.target = target
+                target.health = target.maxHealth
+                const drops = []
+                const takeDamage = target.takeDamage
+                const taken = []
+                target.takeDamage = function (damage, attacker, ...rest) {
+                    const dealt = takeDamage.call(this, damage, attacker, ...rest)
+                    taken.push({ by: attacker === unit ? "grok" : attacker?.name, damage: Math.round(damage), dealt: Math.round(dealt ?? 0), state: scene.state })
+                    return dealt
+                }
+                unit.startAttack()
+                const started = { attacking: unit.attacking, casting: unit.casting, attackLocked: unit.attackLocked, frozen: unit.frozen, targetActive: target.active }
+                const startHealth = target.health
+                let steps = 0
+                for (let step = 0; step < 600 && unit.attacking; step++) {
+                    steps++
+                    const health = target.health
+                    const shown = new Set(damageTexts())
+                    const fxBefore = fx.length
+                    const bloodBefore = blood.length
+                    time += tick
+                    game.headlessStep(time, tick)
+                    if (target.health < health) {
+                        const texts = damageTexts()
+                            .filter((entry) => !shown.has(entry))
+                            .map((entry) => ({ text: entry.front.text, dx: Math.round(entry.x - target.x), dy: Math.round(entry.y - target.y) }))
+                        drops.push({
+                            frame: unit.anims.currentFrame?.index,
+                            damage: Math.round((health - target.health) * 100) / 100,
+                            texts,
+                            fx: fx.slice(fxBefore).map(({ x, y, ...hit }) => ({ ...hit, dx: Math.round(x - target.x), dy: Math.round(y - target.y) })),
+                            blood: blood.slice(bloodBefore).map(({ x, y }) => ({ dx: Math.round(x - target.x), dy: Math.round(y - target.y) })),
+                        })
+                    }
+                }
+                delete target.takeDamage
+                results.push({ variant, target: target.name, expected: unit.getAttackAnimationImpactFrame(variant), started, steps, taken, startHealth: Math.round(startHealth), endHealth: Math.round(target.health), drops })
+            }
+        } finally {
+            unit.getAttackingAnimation = variantFor
+            scene.onHitFx = hitFx
+            delete target.onNormalHit
+            for (const [creature, attackLocked, manaLocked] of locks) {
+                creature.attackLocked = attackLocked
+                creature.manaLocked = manaLocked
+            }
+            game.loop.wake()
+        }
+        return results
+    })
+    return result
+}
+
+/**
  * Berserker on the atlas: Grok at full health has no tint; once his health falls under the
  * class threshold his `update` tints the atlas sprite red. The texture, frame size, origin and body
  * stay those of the atlas, and a capture shows the red Grok next to the other units.
@@ -472,6 +572,19 @@ try {
     evidence.attacks = await checkAttacks()
     for (const attack of evidence.attacks.results) assert.deepEqual(attack.hits, [attack.expected], `${attack.variant} hits ${attack.hits}`)
     evidence.fight = await checkMixedFight()
+    evidence.strikes = await checkStrikes()
+    for (const strike of evidence.strikes) {
+        assert.equal(strike.drops.length, 1, `${strike.variant}: the target lost health ${strike.drops.length} times`)
+        assert.deepEqual(strike.taken.map(({ by }) => by), ["grok"], `${strike.variant}: damage from ${JSON.stringify(strike.taken)}`)
+        const [drop] = strike.drops
+        assert.equal(drop.frame, strike.expected, `${strike.variant}: damage on frame ${drop.frame}`)
+        assert(drop.damage > 0 && strike.endHealth < strike.startHealth, `${strike.variant}: no damage`)
+        // The damage text appears over the target with the damage dealt (whole number, as shown).
+        assert(drop.texts.some(({ text, dx, dy }) => Math.abs(Number(text) - drop.damage) <= 1 && Math.abs(dx) <= 24 && dy <= 0 && dy >= -40), `${strike.variant}: damage text ${JSON.stringify(drop.texts)}`)
+        // The hit FX is on the target: Game.onHitFx with the target, and the blood burst at its position.
+        assert(drop.fx.some((hit) => hit.onTarget && hit.type === "normal" && hit.dx === 0 && hit.dy === 0), `${strike.variant}: hit FX ${JSON.stringify(drop.fx)}`)
+        assert.deepEqual(drop.blood, [{ dx: 0, dy: 0 }], `${strike.variant}: blood ${JSON.stringify(drop.blood)}`)
+    }
     evidence.berserker = await checkBerserker()
     const { fight } = evidence
     for (const variant of ["attacking1", "attacking2"]) {

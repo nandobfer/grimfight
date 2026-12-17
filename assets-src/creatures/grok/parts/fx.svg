@@ -21,7 +21,8 @@
   <g id="s-shadow"><use href="#gk-shadow" /></g>
 
   <g id="f-slash"><use href="#gk-slash-arc" transform="translate(32 45)" /></g>
-  <g id="b-slash"><use href="#gk-slash-arc" transform="translate(32 17) scale(1 -1)" /></g>
+  <!-- Seen from behind: the sweep beside the head on the knife side, where the up row of grok.png draws it. -->
+  <g id="b-slash"><use href="#gk-slash-arc" transform="translate(47 17) rotate(-62) scale(0.8)" /></g>
   <g id="s-slash"><use href="#gk-slash-arc" transform="translate(18 35) rotate(90) scale(0.85)" /></g>
 
   <g id="f-thrust"><use href="#gk-thrust-flash" transform="translate(46 49.6)" /></g>

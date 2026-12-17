@@ -927,25 +927,25 @@
       },
       "after": {
         "visual": "spritesheets/characters/grok-rig.png",
-        "page": "835x202x4",
-        "rgbaBytes": 674680,
-        "rgbaKiB": 658.9,
-        "fileBytes": 224893,
-        "pngBytes": 177265,
+        "page": "676x257x4",
+        "rgbaBytes": 694928,
+        "rgbaKiB": 678.6,
+        "fileBytes": 231635,
+        "pngBytes": 183995,
         "playedFrames": 136,
         "namedFrames": 116,
         "uniqueFrames": 96
       },
-      "rgbaRatio": 0.059,
+      "rgbaRatio": 0.06,
       "loadTime": {
-        "legacyMedianMs": 231,
-        "atlasMedianMs": 203,
+        "legacyMedianMs": 382,
+        "atlasMedianMs": 315,
         "runs": 7,
         "evidence": "docs/evidence/gri-54/grok-check.json#load",
-        "measuredAt": "2026-12-17T17:06:06.250Z",
+        "measuredAt": "2026-12-17T17:21:19.646Z",
         "atlasSha256": {
-          "png": "cb609da441878d7c2b996d1cfecf32d9e76623253d098fa7ed9568752466aafb",
-          "json": "8712b25292bfe7cc1c279d75588f1f5b3157dd26e63014ce9572604e50b62677"
+          "png": "192af7553fe6192a86f7bce2a0b7891b5e0e21f48f201afb1d8f50c95944c5e5",
+          "json": "939fe8405768ba7a697f3d4ca97ade203f20d826325c1e7e7509bcaa4f015c60"
         }
       }
     }

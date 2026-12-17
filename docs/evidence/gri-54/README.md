@@ -46,7 +46,9 @@ What the rig keeps from the sheet:
 - baggy brown shorts with a dark rope belt;
 - bare feet;
 - a short steel knife (plan decision D2: no barbarian axe);
-- the pale sweep of the slash.
+- the pale sweep of the slash. Seen from behind (the up row) the chop swings the knife out past the
+  shoulder and the sweep is drawn over him beside the head, where the legacy up row draws it, so the
+  blade and the trail stay visible on the impact frame (review round 1, F1).
 
 The kit (knife) is present in every clip, idle included, as on the sheet.
 
@@ -94,13 +96,27 @@ In the game, each strike was played alone with the real loop (`attacks` in `grok
 `GrokRigAtlas.test.ts` locks the same contract: frame count and impact tick of each rig strike equal
 the LPC row it replaces.
 
+Each strike was then played again in a running round with the real `landAttack` (`strikes` in
+`grok-check.json`, review round 1, F2):
+
+- the other units keep updating, but their running attacks were ended and they could not attack or
+  cast, so every damage the zombie took came from Grok (`taken`);
+- the zombie's health was recorded on every frame: it dropped once per strike, on frame 5, by the
+  damage dealt (28 and 31 in this run);
+- the damage text appeared over the zombie with that number (2 px to the side, 18 px above, where
+  `showDamageText` places it);
+- the hit FX were on the zombie: `Game.onHitFx` with the zombie as target (normal hit) and the blood
+  burst at its position.
+
+The wrappers only record and call through.
+
 ## 3. Combat next to old and migrated creatures (`battle-grok.webp`)
 
 The team is two Groks, Iago (migrated) and Statikk (legacy), against the zombie and the skeleton
 (migrated) and a slime (legacy). In a real round:
 
 - the second Grok added no texture and no animation: 1 texture, 20 animations before and after;
-- the initial frame is `idle_down_0` on the 835x202 page;
+- the initial frame is `idle_down_0` on the 676x257 page;
 - both variants completed with their impact on the configured frame, with no interrupted attack;
 - at every step the body stayed at 0,0 from the sprite, with origin 0.5, 0.75 and the 64x64 body;
 - the console showed no missing texture, frame or animation.
@@ -124,7 +140,7 @@ every color, so the whole silhouette turns red, as before.
 
 The script used the debug menu switch "grok (LPC)", then "aplicar e recarregar" and "Continuar":
 
-- the Grok texture went from 835x202 to 832x3456 and back;
+- the Grok texture went from 676x257 to 832x3456 and back;
 - the stored choice was `["grok"]` and then empty;
 - team DTOs, floor, gold, lives, bench and store were identical before, with the legacy visual and
   back.
@@ -143,16 +159,17 @@ Removing the entry from `RIG_ATLAS_MIGRATIONS` reverts him for good.
 
 | | Legacy LPC | Atlas |
 | --- | --- | --- |
-| Page | 832x3456 | 835x202 |
-| RGBA memory | 11232 KiB | 658.9 KiB (5.9%) |
-| Download | 253199 B (PNG) | 224893 B (PNG 177265 + JSON 47628), within the ~300 KB budget |
+| Page | 832x3456 | 676x257 |
+| RGBA memory | 11232 KiB | 678.6 KiB (6.0%) |
+| Download | 253199 B (PNG) | 231635 B (PNG 183995 + JSON 47640), within the ~300 KB budget |
 | Frames | 100 used of the LPC rows | 136 played, 116 named, 96 unique |
-| Load (median of 7, `load-times.json`) | 231 ms | 203 ms |
+| Load (median of 7, `load-times.json`) | 382 ms | 315 ms |
 
 The load row records the SHA-256 of the measured PNG and JSON, the same bytes as the committed
 files (`RigLoadTimes.test.ts`). The absolute times depend on the host load at measurement time:
-the samples of this run spread from 45 to 317 ms for the atlas and from 75 to 304 ms for the
-legacy sheet. An earlier run of the same atlas, before the merge, measured 118 ms against 250 ms.
+the samples of this run spread from 115 to 411 ms for the atlas and from 107 to 487 ms for the
+legacy sheet. Earlier runs on a lighter host measured 118 ms against 250 ms and 203 ms against
+231 ms.
 
 ## 7. Portrait (`grok-portrait-4x.png`, `grok-portrait-sizes.png`)
 
