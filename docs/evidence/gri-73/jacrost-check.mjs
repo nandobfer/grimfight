@@ -18,7 +18,8 @@
 // 5. Reversal: the debug menu switches Jacrost to his legacy SVG and portrait and back; the saved run
 //    and the hydrated run must not change, and the other migrated creatures keep their atlas.
 import { chromium } from "playwright"
-import { mkdirSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { createHash } from "node:crypto"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import os from "node:os"
@@ -32,6 +33,9 @@ const COPIES = Number(process.env.GF_COPIES ?? 6)
 const MIN_COST_FRAMES = Number(process.env.GF_MIN_COST_FRAMES ?? 60)
 /** Arcade body of every creature at base scale: the full 64x64 frame, no offset. */
 const EXPECTED_BODY = "64x64@0,0"
+/** Committed public assets of the checkout (mounted at /work in Docker), to compare with the served bytes. */
+const ASSETS = process.env.GF_ASSETS ?? "/work/public/assets"
+const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex")
 mkdirSync(OUT, { recursive: true })
 
 /** The migrated creatures the battle and reversal checks follow (the pilots view shows every atlas). */
@@ -42,8 +46,6 @@ const MIGRATED = [
     { name: "skeleton", kind: "monster", legacy: { path: "spritesheets/monsters/skeleton.png", layout: "lpc" } },
     { name: "jacrost", kind: "character", legacy: { path: "spritesheets/characters/jacrost.svg", layout: "svg" } },
 ]
-/** Rig atlases integrated on main besides those above: only the pilots view shows them here. */
-const OTHER_ATLASES = ["jadis", "demonic", "arthas", "lalatina", "mordred", "maximus", "dracula", "laherce", "megumin", "zairon", "lizwan", "vania", "chichi", "reno", "banguela", "frank"]
 /** The creature this change migrates. */
 const JACROST = MIGRATED.find((creature) => creature.name === "jacrost")
 const PILOTS = [JACROST]
@@ -194,11 +196,28 @@ async function previewChecks() {
         await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-impact.png`), timeout: 120000 })
         shots.push(`preview-${view}-impact.png`)
 
-        const expectedAtlas = view === "pilotos" ? (MIGRATED.length + OTHER_ATLASES.length) * 20 : 20
-        // The standard SVG sheet has all five actions: 5 x 4 directions on the legacy side too.
-        const expectedLegacy = view === "pilotos" ? 0 : 20
-        if (atlas.length !== expectedAtlas || legacy.length !== expectedLegacy) problems.push(`preview ${view}: expected ${expectedLegacy} legacy + ${expectedAtlas} atlas animations, got ${legacy.length} + ${atlas.length}`)
-        result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}` }
+        // Expected sources come from the preview's own manifest (`previewAssets` + `compareSources`), so the
+        // base may add atlases without this script knowing them, and swapping Jacrost for another atlas
+        // never keeps the same total.
+        const expectedKeys = await page.evaluate(async (name) => {
+            const { findPreviewAsset } = await import("/src/preview/previewAssets.ts")
+            const { compareSources } = await import("/src/preview/previewSources.ts")
+            const asset = findPreviewAsset("creature", name)
+            return asset ? compareSources(asset).map((source) => source.key) : null
+        }, view)
+        if (!expectedKeys) problems.push(`preview ${view}: no such preview asset in the manifest`)
+        const ACTION_DIRECTIONS = ["idle", "walking", "attacking1", "attacking2", "casting"].flatMap((action) => ["up", "left", "down", "right"].map((direction) => `${action}-${direction}`))
+        const shownBy = (key) => all.filter((sprite) => sprite.texture === key).map((sprite) => sprite.key?.split("-").slice(-2).join("-"))
+        for (const key of expectedKeys ?? []) {
+            const shown = shownBy(key)
+            if (shown.length !== ACTION_DIRECTIONS.length || !ACTION_DIRECTIONS.every((actionDirection) => shown.includes(actionDirection))) problems.push(`preview ${view}: ${key} shows ${JSON.stringify(shown.sort())}, expected the 5 actions x 4 directions once each`)
+        }
+        const shownKeys = new Set(all.map((sprite) => sprite.texture).filter((texture) => texture.startsWith("preview-compare-")))
+        if (expectedKeys && (shownKeys.size !== expectedKeys.length || ![...shownKeys].every((key) => expectedKeys.includes(key)))) problems.push(`preview ${view}: shows ${[...shownKeys].sort()} instead of the manifest sources ${[...expectedKeys].sort()}`)
+        // Jacrost by name in both views: the legacy SVG and the atlas in his own, the atlas among the pilots.
+        const jacrostKeys = view === "pilotos" ? ["preview-compare-atlas-jacrost"] : ["preview-compare-legacy-jacrost", "preview-compare-atlas-jacrost"]
+        for (const key of jacrostKeys) if (!(expectedKeys ?? []).includes(key)) problems.push(`preview ${view}: ${key} is not in the manifest sources`)
+        result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, sources: expectedKeys, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}` }
     }
     await page.close()
     return result
@@ -233,12 +252,14 @@ async function loadChecks() {
                     const probeKey = (key) => `${probe}:${key}`
                     const busted = (value) => (typeof value === "string" && value.includes("spritesheets/") ? `${value}${value.includes("?") ? "&" : "?"}${bust}` : value)
                     const calls = []
+                    const urls = []
                     const load = new Proxy(scene.load, {
                         get(target, property) {
                             const value = Reflect.get(target, property)
                             if (typeof value !== "function") return value
                             return (key, ...rest) => {
                                 calls.push(String(property))
+                                for (const arg of rest) if (typeof arg === "string" && arg.includes("spritesheets/")) urls.push(arg)
                                 return value.call(target, probeKey(key), ...rest.map(busted))
                             }
                         },
@@ -251,7 +272,7 @@ async function loadChecks() {
                         const animationData = kind === "atlas" ? scene.cache.json.get(probeKey(`${visual.textureKey}-atlas-data`)) : null
                         const ready = Boolean(source) && (kind !== "atlas" || Boolean(animationData?.animations && Object.keys(animationData.animations).length))
                         game.scene.stop(probe)
-                        resolve({ ms: elapsed, page: source ? { width: source.width, height: source.height } : null, ready, calls })
+                        resolve({ ms: elapsed, page: source ? { width: source.width, height: source.height } : null, ready, calls, urls })
                     })
                     visual.preload({ load })
                     const started = performance.now()
@@ -268,7 +289,14 @@ async function loadChecks() {
                         if (last.ready) samples.push(last.ms)
                         else notReady += 1
                     }
-                    rows.push({ creature: pilot.name, visual: kind, layout: kind === "legacy" ? pilot.legacy.layout : "atlas", loaderCalls: last.calls, samples, notReady, page: last.page })
+                    // The bytes the dev server served for those files, hashed like the committed ones.
+                    const files = {}
+                    for (const url of new Set(last.urls)) {
+                        const bytes = await (await fetch(`/assets/${url}`, { cache: "no-store" })).arrayBuffer()
+                        const digest = await crypto.subtle.digest("SHA-256", bytes)
+                        files[url.split("?")[0]] = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("")
+                    }
+                    rows.push({ creature: pilot.name, visual: kind, layout: kind === "legacy" ? pilot.legacy.layout : "atlas", loaderCalls: last.calls, samples, notReady, page: last.page, files })
                 }
             }
             return rows
@@ -279,6 +307,11 @@ async function loadChecks() {
     for (const row of result) {
         if (row.notReady > 0 || row.samples.length !== LOAD_RUNS) problems.push(`load ${row.creature} ${row.visual}: ${row.notReady} of ${LOAD_RUNS} loads ended without the data to animate`)
         if (row.visual === "atlas" && !(row.loaderCalls.includes("atlas") && row.loaderCalls.includes("json"))) problems.push(`load ${row.creature} atlas: the game definition did not load the atlas and its animation data (${row.loaderCalls})`)
+        // The measured files must be the committed ones (a later export with other bytes makes this stale).
+        for (const [file, hash] of Object.entries(row.files)) {
+            const committed = join(ASSETS, file)
+            if (!existsSync(committed) || sha256(readFileSync(committed)) !== hash) problems.push(`load ${row.creature} ${row.visual}: served ${file} differs from the committed file`)
+        }
     }
     return result.map((row) => ({
         ...row,
@@ -438,20 +471,32 @@ async function battleChecks() {
             record.balls = record.balls.map((ball) => ({ object: ball, type: ball.constructor?.name, from: { x: ball.x, y: ball.y }, path: [] }))
             shots.push(record)
         }
+        // The storm's own sweep: the counter tween that castAbility adds (other units run tweens of their own).
+        let stormTweens = []
         jacrost.castAbility = function (...args) {
             casts.push({ step, state: scene.state })
-            return realCast.apply(this, args)
+            const tweensBefore = new Set(scene.tweens.getTweens())
+            const result = realCast.apply(this, args)
+            stormTweens = scene.tweens.getTweens().filter((tween) => !tweensBefore.has(tween) && tween.data?.[0]?.key === "value")
+            return result
         }
         jacrost.applyProtectiveFrost = function (...args) {
             const shieldsBefore = [jacrost, ally].map((creature) => creature.shield)
+            // The storm sweep is a counter tween from 0 to 1; read where it stands when the storm lands.
+            const sweeps = stormTweens.map((tween) => ({ value: Math.round(tween.getValue() * 1000) / 1000, progress: Math.round((tween.data[0].progress ?? 0) * 1000) / 1000, durationMs: tween.data[0].duration }))
+            const childrenBefore = new Set(scene.children.list)
             const result = realStorm.apply(this, args)
+            // Shield FX built by this call: the `magic_shield` sprites that were not on the scene before.
+            const shieldFx = scene.children.list.filter((child) => !childrenBefore.has(child) && child.texture?.key === "magic_shield").map((child) => ({ x: Math.round(child.x * 10) / 10, y: Math.round(child.y * 10) / 10 }))
             storms.push({
                 step,
                 // Game time from the cast to the storm landing.
                 afterCastMs: Math.round(((step - (casts.at(-1)?.step ?? step)) * 1000) / 60),
                 state: scene.state,
                 castStep: casts.at(-1)?.step,
-                shields: [jacrost, ally].map((creature, index) => ({ name: creature.name, before: Math.round(shieldsBefore[index]), after: Math.round(creature.shield) })),
+                sweeps,
+                shields: [jacrost, ally].map((creature, index) => ({ name: creature.name, at: { x: Math.round(creature.x * 10) / 10, y: Math.round(creature.y * 10) / 10 }, before: Math.round(shieldsBefore[index]), after: Math.round(creature.shield) })),
+                shieldFx,
                 frozen: enemies.map((enemy) => ({ name: enemy.name, frozen: Boolean(enemy.frozen) })),
             })
             return result
@@ -550,6 +595,19 @@ async function battleChecks() {
         if (storm.state !== "fighting") problems.push(`storm: landed in state ${storm.state}`)
         if (!(storm.step > storm.castStep)) problems.push(`storm: landed on step ${storm.step}, cast on ${storm.castStep}`)
         if (storm.shields.some((shield) => !(shield.after > shield.before))) problems.push(`storm: not every ally gained a shield ${JSON.stringify(storm.shields)}`)
+        // Impact phase: the storm lands midway through its sweep (a window around the middle, not the end).
+        const [sweep] = storm.sweeps
+        if (storm.sweeps.length !== 1) problems.push(`storm: ${storm.sweeps.length} sweep tweens running when the storm landed ${JSON.stringify(storm.sweeps)}`)
+        else {
+            if (!(sweep.value >= 0.4 && sweep.value <= 0.6 && sweep.progress >= 0.35 && sweep.progress <= 0.65)) problems.push(`storm: landed at sweep ${JSON.stringify(sweep)}, not midway`)
+            const elapsed = storm.afterCastMs / sweep.durationMs
+            if (!(elapsed >= 0.35 && elapsed <= 0.65)) problems.push(`storm: landed ${storm.afterCastMs} ms after the cast, ${Math.round(elapsed * 100)}% of the ${sweep.durationMs} ms sweep`)
+        }
+        // One shield FX per ally, on that ally.
+        if (storm.shieldFx.length !== storm.shields.length) problems.push(`storm: ${storm.shieldFx.length} shield FX for ${storm.shields.length} allies`)
+        for (const shield of storm.shields) {
+            if (!storm.shieldFx.some((fx) => Math.abs(fx.x - shield.at.x) <= 1 && Math.abs(fx.y - shield.at.y) <= 1)) problems.push(`storm: no shield FX on ${shield.name} at ${JSON.stringify(shield.at)} (${JSON.stringify(storm.shieldFx)})`)
+        }
         if (storm.frozen.some((enemy) => !enemy.frozen)) problems.push(`storm: not every enemy was frozen ${JSON.stringify(storm.frozen)}`)
     }
     // Recorded only: the class never played a casting loop during the storm (legacy SVG included), and

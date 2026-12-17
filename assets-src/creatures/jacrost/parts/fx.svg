@@ -49,6 +49,11 @@
   <g id="f-orb" transform="translate(0 2)"><use href="#jc-orb" transform="translate(32 45)" /></g>
   <g id="b-orb" transform="translate(0 2)"><use href="#jc-orb" transform="translate(32 17)" /></g>
   <g id="s-orb" transform="translate(0 2)"><use href="#jc-orb" transform="translate(20 35)" /></g>
+  <!-- Beam toward the target on the impact of the first strike: down (front), up (back), ahead (side).
+       The front beam fades out before the feet line. -->
+  <g id="f-beam" transform="translate(0 2)"><use href="#jc-beam" transform="translate(32 45) rotate(90) scale(0.8 1)" /></g>
+  <g id="b-beam" transform="translate(0 2)"><use href="#jc-beam" transform="translate(32 17) rotate(-90) scale(0.85 1)" /></g>
+  <g id="s-beam" transform="translate(0 2)"><use href="#jc-beam" transform="translate(20 35) rotate(180) scale(0.85 1)" /></g>
   <!-- The same bolt raised over the head (second strike and channel): drawn over the hair in every view. -->
   <g id="f-crown" transform="translate(0 2)"><use href="#jc-orb" transform="translate(32 45)" /></g>
   <g id="b-crown" transform="translate(0 2)"><use href="#jc-orb" transform="translate(32 17)" /></g>

@@ -65,25 +65,25 @@
       },
       "after": {
         "visual": "spritesheets/characters/jacrost.png",
-        "page": "1036x226x4",
-        "rgbaBytes": 936544,
-        "rgbaKiB": 914.6,
-        "fileBytes": 265603,
-        "pngBytes": 217994,
+        "page": "846x280x4",
+        "rgbaBytes": 947520,
+        "rgbaKiB": 925.3,
+        "fileBytes": 275027,
+        "pngBytes": 227412,
         "playedFrames": 136,
         "namedFrames": 116,
         "uniqueFrames": 112
       },
-      "rgbaRatio": 0.318,
+      "rgbaRatio": 0.321,
       "loadTime": {
-        "legacyMedianMs": 1288.7,
-        "atlasMedianMs": 1192,
+        "legacyMedianMs": 775.3,
+        "atlasMedianMs": 586.6,
         "runs": 7,
         "evidence": "docs/evidence/gri-73/jacrost-check.json#load",
-        "measuredAt": "2026-12-17T02:14:56.631Z",
+        "measuredAt": "2026-12-17T03:15:34.536Z",
         "atlasSha256": {
-          "png": "d714ee2b49d9a1bf324f509e58e9673f6ebe1748dd3cf420686206fe23688c1f",
-          "json": "04a75eaff97bd8ea4f4f5634bb571dd80bc94c885ec0502813fdaf7ad91ed1d9"
+          "png": "17fac4c19c5668a6cc148ecb90a019b781b347c1885e211739f8f1d63623f90c",
+          "json": "57df03e2ad5c135a77c92e51f229030b5ba1890349ca88b226d48fd0afc536e6"
         }
       }
     },

@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-17T02:14:56.631Z",
+  "checkedAt": "2026-12-17T02:53:06.455Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -8,6 +8,11 @@
     "browser": "chromium 159.0.8154.6",
     "viewport": "1600x1000",
     "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "runs": {
+    "preview": "2026-12-17T02:53:06.455Z",
+    "load": "2026-12-17T03:15:34.536Z",
+    "battle": "2026-12-17T02:58:22.159Z"
   },
   "preview": {
     "jacrost": {
@@ -22,6 +27,10 @@
         "legacy": 20,
         "atlas": 20
       },
+      "sources": [
+        "preview-compare-legacy-jacrost",
+        "preview-compare-atlas-jacrost"
+      ],
       "stepped": [
         [
           "2/8",
@@ -58,10 +67,38 @@
       ],
       "animations": {
         "legacy": 0,
-        "atlas": 420
+        "atlas": 520
       },
+      "sources": [
+        "preview-compare-atlas-arthas",
+        "preview-compare-atlas-banguela",
+        "preview-compare-atlas-chichi",
+        "preview-compare-atlas-demonic",
+        "preview-compare-atlas-dracula",
+        "preview-compare-atlas-dranho",
+        "preview-compare-atlas-druid_bear",
+        "preview-compare-atlas-druid_cat",
+        "preview-compare-atlas-frank",
+        "preview-compare-atlas-helyna",
+        "preview-compare-atlas-iago",
+        "preview-compare-atlas-jacrost",
+        "preview-compare-atlas-jadis",
+        "preview-compare-atlas-laherce",
+        "preview-compare-atlas-lalatina",
+        "preview-compare-atlas-lizwan",
+        "preview-compare-atlas-maximus",
+        "preview-compare-atlas-megumin",
+        "preview-compare-atlas-mordred",
+        "preview-compare-atlas-reno",
+        "preview-compare-atlas-rukia",
+        "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-vania",
+        "preview-compare-atlas-ymir",
+        "preview-compare-atlas-zairon",
+        "preview-compare-atlas-zombie"
+      ],
       "stepped": [],
-      "attackSpritesOnImpact": "168/168"
+      "attackSpritesOnImpact": "208/208"
     }
   },
   "load": [
@@ -73,20 +110,23 @@
         "spritesheet"
       ],
       "samples": [
-        989.1,
-        1882.3,
-        1288.7,
-        1532.2,
-        1684.1,
-        689.6,
-        815.4
+        397.2,
+        775.3,
+        1316.6,
+        721.2,
+        601,
+        801.3,
+        836.3
       ],
       "notReady": 0,
       "page": {
         "width": 576,
         "height": 1280
       },
-      "medianMs": 1288.7,
+      "files": {
+        "spritesheets/characters/jacrost.svg": "472972244cc0b251575b6e5e588b0193d5fc56df822d942c154f22292ab9fe40"
+      },
+      "medianMs": 775.3,
       "rgbaBytes": 2949120
     },
     {
@@ -98,21 +138,25 @@
         "json"
       ],
       "samples": [
-        1394.2,
-        913.4,
-        800.9,
-        1470.2,
-        1192,
-        1420.6,
-        989.5
+        605.5,
+        390.5,
+        686,
+        311.3,
+        200.4,
+        598.4,
+        586.6
       ],
       "notReady": 0,
       "page": {
-        "width": 1036,
-        "height": 226
+        "width": 846,
+        "height": 280
       },
-      "medianMs": 1192,
-      "rgbaBytes": 936544
+      "files": {
+        "spritesheets/characters/jacrost.png": "17fac4c19c5668a6cc148ecb90a019b781b347c1885e211739f8f1d63623f90c",
+        "spritesheets/characters/jacrost.json": "57df03e2ad5c135a77c92e51f229030b5ba1890349ca88b226d48fd0afc536e6"
+      },
+      "medianMs": 586.6,
+      "rgbaBytes": 947520
     }
   ],
   "battle": {
@@ -229,7 +273,7 @@
       },
       "jacrost": {
         "textures": 1,
-        "page": "1036x226",
+        "page": "846x280",
         "animations": 20
       }
     },
@@ -258,7 +302,7 @@
     "attacks": {
       "shots": [
         {
-          "step": 60,
+          "step": 61,
           "state": "fighting",
           "key": "jacrost-attacking1-up",
           "action": "attacking1",
@@ -281,7 +325,7 @@
           ]
         },
         {
-          "step": 271,
+          "step": 272,
           "state": "fighting",
           "key": "jacrost-attacking2-up",
           "action": "attacking2",
@@ -304,7 +348,7 @@
           ]
         },
         {
-          "step": 392,
+          "step": 393,
           "state": "fighting",
           "key": "jacrost-attacking1-up",
           "action": "attacking1",
@@ -327,7 +371,7 @@
           ]
         },
         {
-          "step": 512,
+          "step": 513,
           "state": "fighting",
           "key": "jacrost-attacking2-up",
           "action": "attacking2",
@@ -352,80 +396,105 @@
       ],
       "hits": [
         {
-          "step": 83,
-          "target": "zombie",
-          "damage": 8,
-          "type": "cold",
-          "healthBefore": 10000000,
-          "healthAfter": 9999992,
-          "shot": 1,
-          "at": {
-            "x": 381.01758219262445,
-            "y": 407.22151526129693
-          }
-        },
-        {
-          "step": 280,
-          "target": "zombie",
-          "damage": 11,
-          "type": "cold",
-          "healthBefore": 9999895,
-          "healthAfter": 9999884,
-          "shot": 2,
-          "at": {
-            "x": 397.2969758541289,
-            "y": 468.87294019514536
-          }
-        },
-        {
-          "step": 401,
-          "target": "zombie",
-          "damage": 8,
-          "type": "cold",
-          "healthBefore": 9999822,
-          "healthAfter": 9999814,
-          "shot": 3,
-          "at": {
-            "x": 397.2969758541289,
-            "y": 468.87294019514536
-          }
-        },
-        {
-          "step": 521,
+          "step": 84,
           "target": "zombie",
           "damage": 9,
           "type": "cold",
-          "healthBefore": 9999910,
-          "healthAfter": 9999902,
+          "healthBefore": 10000000,
+          "healthAfter": 9999991,
+          "shot": 1,
+          "at": {
+            "x": 377.86589880665184,
+            "y": 405.83909690281837
+          }
+        },
+        {
+          "step": 281,
+          "target": "zombie",
+          "damage": 11,
+          "type": "cold",
+          "healthBefore": 9999906,
+          "healthAfter": 9999895,
+          "shot": 2,
+          "at": {
+            "x": 390.514885875971,
+            "y": 467.71583087257056
+          }
+        },
+        {
+          "step": 402,
+          "target": "zombie",
+          "damage": 11,
+          "type": "cold",
+          "healthBefore": 9999739,
+          "healthAfter": 9999728,
+          "shot": 3,
+          "at": {
+            "x": 390.514885875971,
+            "y": 467.71583087257056
+          }
+        },
+        {
+          "step": 522,
+          "target": "zombie",
+          "damage": 12,
+          "type": "cold",
+          "healthBefore": 9999797,
+          "healthAfter": 9999785,
           "shot": 4,
           "at": {
-            "x": 397.2969758541289,
-            "y": 468.87294019514536
+            "x": 390.514885875971,
+            "y": 467.71583087257056
           }
         }
       ],
       "casts": [
         {
-          "step": 103,
+          "step": 104,
           "state": "fighting"
         }
       ],
       "storms": [
         {
-          "step": 157,
+          "step": 158,
           "afterCastMs": 900,
           "state": "fighting",
-          "castStep": 103,
+          "castStep": 104,
+          "sweeps": [
+            {
+              "value": 0.5,
+              "progress": 0.5,
+              "durationMs": 1800
+            }
+          ],
           "shields": [
             {
               "name": "jacrost",
+              "at": {
+                "x": 383,
+                "y": 531
+              },
               "before": 0,
-              "after": 23
+              "after": 36
             },
             {
               "name": "iago",
+              "at": {
+                "x": 419.3,
+                "y": 438
+              },
               "before": 0,
-              "after": 25
+              "after": 22
+            }
+          ],
+          "shieldFx": [
+            {
+              "x": 383,
+              "y": 531
+            },
+            {
+              "x": 419.3,
+              "y": 438
             }
           ],
           "frozen": [
@@ -443,7 +512,7 @@
       "castingKeys": [
         "jacrost-attacking1-up"
       ],
-      "steps": 521,
+      "steps": 522,
       "endFlags": {
         "attacking": true,
         "casting": false,
@@ -473,69 +542,64 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 1217,
-      "gameSeconds": 20.3,
+      "steps": 1342,
+      "gameSeconds": 22.4,
       "state": "idle",
       "played": {
-        "jacrost-attacking1-up": 2344,
-        "dranho-casting-up": 1204,
-        "iago-walking-up": 45,
-        "arthas-walking-up": 43,
-        "fandral-walking-up": 6,
-        "skeleton-walking-right": 163,
-        "skeleton-walking-down": 14,
-        "zombie-walking-down": 6,
-        "armored_skeleton-walking-down": 5,
-        "slime-walking-left": 202,
-        "armored_skeleton-walking-left": 140,
-        "fandral-attacking2-up": 159,
-        "zombie-attacking1-down": 242,
-        "skeleton-attacking1-right": 146,
+        "jacrost-attacking1-up": 1942,
+        "dranho-casting-up": 1328,
+        "iago-walking-up": 53,
+        "arthas-walking-up": 40,
+        "fandral-walking-up": 3,
+        "skeleton-walking-right": 160,
+        "skeleton-walking-down": 11,
+        "zombie-walking-down": 3,
+        "armored_skeleton-walking-down": 22,
+        "slime-walking-left": 150,
+        "armored_skeleton-walking-left": 48,
+        "fandral-attacking2-up": 106,
+        "zombie-attacking2-down": 267,
+        "skeleton-attacking1-right": 191,
         "iago-attacking2-up": 51,
         "arthas-attacking1-up": 80,
-        "armored_skeleton-attacking2-left": 138,
-        "iago-attacking1-left": 550,
-        "skeleton-attacking2-right": 120,
-        "armored_skeleton-attacking1-left": 240,
-        "arthas-walking-right": 84,
-        "arthas-attacking2-right": 480,
-        "iago-walking-left": 52,
-        "slime-attacking2-left": 150,
-        "fandral-attacking1-up": 265,
-        "dranho-idle-up": 2,
-        "slime-attacking1-left": 127,
-        "arthas-attacking1-right": 439,
-        "iago-attacking2-left": 182,
-        "zombie-attacking2-down": 183,
+        "armored_skeleton-attacking2-left": 520,
+        "fandral-attacking1-up": 160,
+        "iago-attacking1-left": 365,
+        "arthas-walking-right": 124,
+        "skeleton-attacking2-right": 114,
+        "arthas-attacking2-right": 600,
+        "iago-walking-left": 30,
+        "slime-attacking2-left": 60,
+        "armored_skeleton-attacking1-left": 335,
+        "iago-attacking2-left": 204,
+        "slime-attacking1-left": 60,
+        "dranho-idle-up": 3,
+        "arthas-attacking1-right": 496,
         "arthas-idle-right": 2,
         "dranho-casting-right": 10,
-        "slime-idle-down": 123,
-        "dranho-idle-right": 1,
-        "iago-idle-left": 1,
-        "slime-idle-left": 61,
-        "slime-walking-up": 28,
-        "slime-attacking1-up": 13,
         "zombie-idle-down": 1,
         "armored_skeleton-idle-left": 1,
-        "slime-idle-up": 1,
-        "zombie-attacking1-left": 605,
-        "armored_skeleton-attacking2-right": 240,
-        "slime-walking-down": 9,
-        "slime-attacking2-down": 67,
-        "slime-idle-right": 2,
-        "armored_skeleton-attacking1-right": 210,
-        "slime-walking-right": 2,
-        "slime-attacking2-right": 74,
-        "slime-attacking1-right": 76,
-        "slime-attacking1-down": 60,
+        "slime-idle-left": 1,
+        "zombie-walking-left": 41,
+        "slime-attacking1-right": 401,
+        "slime-idle-down": 186,
+        "dranho-idle-right": 1,
+        "iago-idle-left": 1,
+        "armored_skeleton-attacking1-right": 354,
+        "zombie-attacking1-left": 121,
+        "slime-idle-right": 5,
+        "slime-attacking2-right": 248,
+        "slime-walking-right": 151,
+        "armored_skeleton-attacking2-right": 60,
+        "zombie-attacking2-left": 166,
+        "jacrost-idle-up": 742,
         "armored_skeleton-idle-right": 1,
-        "armored_skeleton-walking-up": 2,
-        "armored_skeleton-attacking1-up": 179,
-        "zombie-attacking2-left": 89,
-        "armored_skeleton-attacking2-up": 60,
-        "jacrost-idle-up": 90,
-        "arthas-attacking2-down": 80,
-        "arthas-attacking1-down": 9
+        "slime-walking-up": 31,
+        "slime-walking-down": 8,
+        "slime-attacking2-down": 180,
+        "slime-attacking1-up": 60,
+        "slime-attacking1-down": 427,
+        "slime-attacking2-up": 20
       },
       "bodies": {
         "jacrost": [
@@ -565,61 +629,62 @@
         "slime": [
           "64x64@0,0",
           "32x32@0,0",
-          "24x24@0,0"
+          "24x24@0,0",
+          "12x12@0,0"
         ]
       },
       "depthChecks": {
         "jacrost": {
-          "samples": 80,
-          "gridRow": 80,
+          "samples": 88,
+          "gridRow": 88,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "dranho": {
-          "samples": 40,
-          "gridRow": 40,
+          "samples": 44,
+          "gridRow": 44,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "iago": {
-          "samples": 29,
-          "gridRow": 29,
+          "samples": 23,
+          "gridRow": 23,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "arthas": {
-          "samples": 40,
-          "gridRow": 40,
+          "samples": 44,
+          "gridRow": 44,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "fandral": {
-          "samples": 14,
-          "gridRow": 14,
+          "samples": 8,
+          "gridRow": 8,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton": {
-          "samples": 13,
-          "gridRow": 13,
+          "samples": 15,
+          "gridRow": 15,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zombie": {
-          "samples": 37,
-          "gridRow": 37,
+          "samples": 19,
+          "gridRow": 19,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 40,
-          "gridRow": 40,
+          "samples": 44,
+          "gridRow": 44,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "slime": {
-          "samples": 31,
-          "gridRow": 31,
+          "samples": 66,
+          "gridRow": 66,
           "notUpdatedByGame": 0,
           "mismatches": []
         }

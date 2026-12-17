@@ -44,6 +44,7 @@ function commonParts(view: RigView): PartDef[] {
         { id: `${p}-orb`, bone: "fxHand", view, layer: "fx", effect: "orb" },
         { id: `${p}-burst`, bone: "fxHand", view, layer: "fx", effect: "burst" },
         { id: `${p}-crown`, bone: "fxHand", view, layer: "fx", effect: "crown" },
+        { id: `${p}-beam`, bone: "fxHand", view, layer: "fx", effect: "beam" },
         { id: `${p}-boot-l`, bone: "footL", view, layer: "body" },
         { id: `${p}-boot-r`, bone: "footR", view, layer: "body" },
         { id: `${p}-skirt`, bone: "pelvis", view, layer: "body" },
@@ -110,9 +111,11 @@ const poses: Record<string, Pose> = { ...HUMANOID_POSES }
 
 for (let index = 0; index < WALK_FRAMES; index++) poses[`walk_${index}`] = plantFeet(walkPose(index, WALK_FRAMES, JACROST_WALK_STYLE))
 
-// First strike: the generic bolt thrust, over the cyan casting shadow of the legacy row.
+// First strike: the generic bolt thrust, over the cyan casting shadow of the legacy row. On the impact
+// the frost beam of `jacrost.svg` leaves toward the target (the impact frame only, as in the legacy row).
+const ATK1_BEAM: Readonly<Record<string, number>> = { atk1_strike: 1 }
 for (const name of ["atk1_ready", "atk1_windup", "atk1_charge", "atk1_strike", "atk1_follow", "atk1_recover"]) {
-    poses[name] = layerPoses(HUMANOID_POSES[name], frost(name === "atk1_ready" || name === "atk1_recover" ? 0.6 : 1))
+    poses[name] = layerPoses(HUMANOID_POSES[name], frost(name === "atk1_ready" || name === "atk1_recover" ? 0.6 : 1), { effects: { beam: ATK1_BEAM[name] ?? 0 } })
 }
 
 // Second strike: a large orb raised over the head, then brought down as an ice burst.
@@ -155,11 +158,11 @@ export const JACROST_SKIN: SkinDef = {
     sources: ["parts/defs.svg", "parts/fx.svg", "parts/front.svg", "parts/back.svg", "parts/side.svg"],
     parts,
     drawOrder: {
-        front: ["f-shadow", "f-frost-ring", "f-aura-back", "f-boot-l", "f-boot-r", "f-skirt", "f-torso", ...armL("f"), ...armR("f"), "f-head", "f-hair", "f-orb", "f-burst", "f-crown", "f-aura-front"],
+        front: ["f-shadow", "f-frost-ring", "f-aura-back", "f-boot-l", "f-boot-r", "f-skirt", "f-torso", ...armL("f"), ...armR("f"), "f-head", "f-hair", "f-beam", "f-orb", "f-burst", "f-crown", "f-aura-front"],
         // Facing away: what happens in front of Jacrost is behind him on screen; the orb over his head is not.
-        back: ["b-shadow", "b-frost-ring", "b-orb", "b-burst", "b-aura-back", "b-boot-l", "b-boot-r", "b-skirt", "b-torso", ...armL("b"), ...armR("b"), "b-head", "b-hair", "b-crown", "b-aura-front"],
+        back: ["b-shadow", "b-frost-ring", "b-beam", "b-orb", "b-burst", "b-aura-back", "b-boot-l", "b-boot-r", "b-skirt", "b-torso", ...armL("b"), ...armR("b"), "b-head", "b-hair", "b-crown", "b-aura-front"],
         // Far arm and far shoe behind the tunic, near arm over the head.
-        side: ["s-shadow", "s-frost-ring", "s-aura-back", ...armR("s"), "s-boot-r", "s-boot-l", "s-skirt", "s-torso", "s-head", "s-hair", ...armL("s"), "s-orb", "s-burst", "s-crown", "s-aura-front"],
+        side: ["s-shadow", "s-frost-ring", "s-aura-back", ...armR("s"), "s-boot-r", "s-boot-l", "s-skirt", "s-torso", "s-head", "s-hair", ...armL("s"), "s-beam", "s-orb", "s-burst", "s-crown", "s-aura-front"],
     },
     outline: { color: "#1a2b3c", alphaThreshold: 150 },
     palette: {

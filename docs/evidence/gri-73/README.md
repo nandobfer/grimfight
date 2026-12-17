@@ -5,7 +5,9 @@ Branch `feat/gri-73-migrar-jacrost-para-o-atlas-do-rig-2d-co`. The process is in
 
 The raw data comes from three sources:
 
-- `jacrost-check.json`, written by `jacrost-check.mjs` (`run-in-docker.sh`, `GF_ONLY=preview,load,battle`).
+- `jacrost-check.json`, written by `jacrost-check.mjs` (`run-in-docker.sh`), from three runs, one per
+  section (`GF_ONLY=preview`, `GF_ONLY=load`, `GF_ONLY=battle`; their times are under `runs`): with the
+  26 atlases of main, one browser through all three sections runs out of memory on this machine.
   The script is adapted from the GRI-61 one, which stays untouched;
 - `jacrost-check-cost.json`, from a dedicated run of the cost and reversal section
   (`GF_ONLY=cost GF_COST_SECONDS=100`);
@@ -28,6 +30,11 @@ The raw data comes from three sources:
   the generator, so nothing to migrate.
 - **D3, poses:** the generic humanoid clips (SVG timing) with Jacrost's own frost layered on them.
 
+The branch integrates `origin/main` up to GRI-56 (Helyna), GRI-63 (Rukia) and GRI-64 (Ymir): the
+catalog, the migration list and the guide keep every entry of the base, Jacrost is added next to them,
+and the version goes from 1.42.0 (base) to 1.43.0. The atlas, the inventory and all the evidence
+here were regenerated after that merge.
+
 ## Identity and timing
 
 Kit taken from `jacrost.svg` and kept in every clip and view (the legacy sheet has no weapon and no
@@ -35,7 +42,8 @@ gear that comes and goes between clips): spiky white hair with the two side spik
 navy eyes, pearl-white tunic shaded in blue-grey with open triangular sleeves, gold belt (darker from
 behind), blue-grey legs and brown shoes. Frost effects of the legacy rows: the cyan casting shadow
 (`shadow-cast`) under every attack and the channel, a bolt gathered at the chest and thrown in the
-first strike, a large orb raised over the head and brought down as an ice star in the second, and an
+first strike (with the frost beam toward the target on the impact frame, in each direction: down
+in front, up from behind, ahead in profile), a large orb raised over the head and brought down as an ice star in the second, and an
 orb growing over the raised hands in the channel.
 
 **Ground row:** the shadow of `jacrost.svg` sits at (32, 58), 2 px lower than the other standard SVG
@@ -63,14 +71,22 @@ the head) before the release (held 2 ticks), then recover. Nothing goes below th
   directions: 20 + 20 animations, all frames present; stepping moved the paused animations
   (2/8 → 7/8); realign put every sprite on frame 1; "Ir ao impacto" put 16/16 attack sprites on
   their impact frame.
-- `/preview/creature-pilotos` shows the 21 atlases (420 animations, 168/168 attack sprites on
-  their impact frame), Jacrost among them.
+- `/preview/creature-pilotos` shows the 26 atlases of the preview manifest (520 animations,
+  208/208 attack sprites on their impact frame), Jacrost among them.
+- The expected sources come from the preview's own manifest (`findPreviewAsset` + `compareSources`,
+  imported from the running preview), not from a list in the script: every source must show the five
+  actions in the four directions once each, the view must show exactly those sources, and Jacrost's
+  sources (`preview-compare-legacy-jacrost` and `preview-compare-atlas-jacrost` in his view, the atlas
+  among the pilots) must be among them by name.
 
 Captures: `preview-jacrost-{1x,2x,4x}.webp`, `preview-jacrost-stepped.webp`,
-`preview-jacrost-impact.webp` and `preview-pilotos-1x.webp`. Headless SwiftShader draws only the left
-1,820 px of the 4,096 px wide pilots canvas, so the pilots capture is cropped to that area (Jacrost is
-the ninth column); at 2x Jacrost falls outside it, so the pilots view keeps only the 1x capture and
-its counts. `contact-sheet-1x.webp` holds every pose of the atlas at 1x.
+`preview-jacrost-impact.webp` and `preview-pilotos-1x.webp`. On the impact frame of `attacking1` both
+columns show the beam leaving toward the target; the atlas beam is shorter than the legacy one, which
+runs to the edge of the 64x64 cell: the atlas keeps it inside the frame and fading above the feet line
+in the front view. Headless SwiftShader draws only the left 1,820 px of the 4,096 px wide pilots canvas,
+so the pilots capture is cropped to that area; with 26 atlases Jacrost falls outside it, and the
+pilots view is proven by the per-source checks above. `contact-sheet-1x.webp` holds every pose of the
+atlas at 1x.
 
 ## 2. Fights with migrated and legacy creatures
 
@@ -80,10 +96,10 @@ Armored Skeleton (LPC) and Slime (procedural), stepped with `Game.headlessStep`.
 
 | Check | Result |
 | --- | --- |
-| Texture / initial frame | Jacrost: his own key `jacrost` on `idle_down_0`, page 1036x226 |
+| Texture / initial frame | Jacrost: his own key `jacrost` on `idle_down_0`, page 846x280 |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | 64x64 @0,0 when created and in every frame of the fight |
-| Depth | drawn at the depth of his grid row in 80/80 samples |
+| Depth | drawn at the depth of his grid row in 88/88 samples |
 | Repeated units | 1 texture and 20 animation definitions per migrated creature; adding Jacrost, Iago, Dranho, Skeleton and Zombie adds nothing |
 | Errors | no missing-frame, texture or HTTP error |
 
@@ -94,13 +110,23 @@ tweens read the wall clock, which SwiftShader stretches by the render time.
 
 | Attack | Strike | Landed (state, frame/impact) | Snowball leaves from | Jacrost at | Hit |
 | --- | --- | --- | --- | --- | --- |
-| 1 | attacking1 | fighting, 5/5 | 383, 531 | 383, 531 | cold, −8 |
+| 1 | attacking1 | fighting, 5/5 | 383, 531 | 383, 531 | cold, −9 |
 | 2 | attacking2 | fighting, 4/4 | 383, 531 | 383, 531 | cold, −11 |
-| 3 | attacking1 | fighting, 5/5 | 383, 531 | 383, 531 | cold, −8 |
-| 4 | attacking2 | fighting, 4/4 | 383, 531 | 383, 531 | cold, −8 |
+| 3 | attacking1 | fighting, 5/5 | 383, 531 | 383, 531 | cold, −11 |
+| 4 | attacking2 | fighting, 4/4 | 383, 531 | 383, 531 | cold, −12 |
 
-Protective Frost: cast in `fighting` (step 103); the storm lands 900 ms later, midway through its
-sweep (step 157): Jacrost's shield 0 → 23 and Iago's 0 → 25, skeleton and zombie frozen. The class
+Protective Frost (`battle.attacks.storms`):
+
+| Check | Result |
+| --- | --- |
+| Cast | in `fighting`, step 104 |
+| Storm lands | step 158, 900 ms after the cast, in `fighting` |
+| Impact phase | the storm's own sweep tween (the counter tween `castAbility` added, told apart from the other units' tweens) stands at value 0.5 and progress 0.5 of its 1,800 ms: midway. The script fails outside a window around the middle, on the tween and on the elapsed time |
+| Shields | Jacrost 0 → 36 at (383, 531), Iago 0 → 22 at (419.3, 438) |
+| Shield FX | two `magic_shield` sprites built by the storm, at (383, 531) and (419.3, 438): one on each ally (the script requires one per ally, within 1 px) |
+| Freeze | skeleton and zombie frozen |
+
+The class
 plays no casting loop during the storm (it never did with the SVG either); the atlas casting clip
 serves the preview.
 
@@ -111,16 +137,16 @@ next to Dranho, Iago, the atlas skeletons and zombie, and the LPC Arthas, Fandra
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames (legacy / atlas played) | Unique frames | Load time, median of 7 (legacy → atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Jacrost | 576x1280 = 2,880 KiB | 1036x226 = 915 KiB | 0.318 | 57,787 B | 265,603 B (PNG 217,994) | 128 / 136 | 112 | 1,289 ms → 1,192 ms |
+| Jacrost | 576x1280 = 2,880 KiB | 846x280 = 925 KiB | 0.321 | 57,787 B | 275,027 B (PNG 227,412) | 128 / 136 | 112 | 775 ms → 587 ms |
 
 - **Memory:** texture memory drops by 68% (the SVG is rasterized at the full 576x1280 page).
-- **Download:** it grows by about 208 KB (the SVG is vector text); the atlas stays under the ~300 KB
+- **Download:** it grows by about 217 KB (the SVG is vector text); the atlas stays under the ~300 KB
   budget of the migration criteria.
 - **Frames:** the SVG plays 128 frames (2 + 9 + 8 + 6 + 7 in 4 directions); the atlas plays 136 (idle
   holds 2 poses for 2 ticks each, at the same loop length) from 112 unique rectangles.
 - **Load time:** measured as in GRI-36, through the game's own definition in a probe scene with
-  cache-busting URLs. The samples are noisy on this machine (legacy 0.69 to 1.88 s, atlas 0.80 to
-  1.47 s); the atlas makes two requests (PNG and JSON), the SVG one, which the browser rasterizes.
+  cache-busting URLs. The samples are noisy on this machine (legacy 0.40 to 1.32 s, atlas 0.20 to
+  0.69 s); the atlas makes two requests (PNG and JSON), the SVG one, which the browser rasterizes.
 
 ### Cost in battle
 
@@ -130,12 +156,12 @@ roster alive count.
 
 | Scenario | Measured frames (one contiguous segment) | Step + render CPU median / p95 | Frame interval median / p95 |
 | --- | --- | --- | --- |
-| Jacrost x6, atlas | 96 | 4.8 / 87.5 ms | 1,013 / 1,580 ms |
-| Jacrost x6, legacy | 101 | 5.2 / 77.0 ms | 972 / 1,416 ms |
+| Jacrost x6, atlas | 144 | 2.5 / 55.1 ms | 600 / 1,286 ms |
+| Jacrost x6, legacy | 145 | 3.2 / 56.6 ms | 609 / 1,216 ms |
 
 Environment: headless Chromium 159 with WebGL on SwiftShader (software), AMD EPYC 9355P, 8 CPUs,
 viewport 1600x1000. The frame interval reflects software rasterization, not the creatures; the CPU
-medians differ by 0.4 ms, within the noise of this machine. Criterion 7 of GRI-36 stays **open**:
+medians differ by 0.7 ms, within the noise of this machine. Criterion 7 of GRI-36 stays **open**:
 measure the cost on a desktop browser with a GPU.
 
 ## 4. Returning to the old visual and portrait without touching saves
@@ -145,7 +171,7 @@ switches Jacrost alone to his legacy visual, then back (`jacrost-check-cost.json
 
 | Step | Floor / gold / lives | Team | Textures (dranho, iago, zombie, skeleton, jacrost) | Jacrost portrait | Run keys |
 | --- | --- | --- | --- | --- | --- |
-| Before the switch | 1 / 1 / 10 | jacrost, iago, dranho | 1004x230, 842x273, 830x241, 1229x152, 1036x226 | `portraits/jacrost-rig.webp` | — |
+| Before the switch | 1 / 1 / 10 | jacrost, iago, dranho | 1004x230, 842x273, 830x241, 1229x152, 846x280 | `portraits/jacrost-rig.webp` | — |
 | Legacy Jacrost (after reload) | 1 / 1 / 10 | same ids and levels | same, Jacrost **576x1280** | `portraits/jacrost.webp` | identical |
 | Back to atlas (after reload) | 1 / 1 / 10 | same | same as before | `portraits/jacrost-rig.webp` | identical; legacy key removed |
 
@@ -181,10 +207,15 @@ a smooth white cap instead of the spikes, which the sprite and the new portrait 
   equal to `SvgSpritesheetLayout` (derived from the layout, no literals) and loops within one tick;
   the animations the game creates match the atlas; repeated units add nothing; strikes alternate per
   unit without calling the gameplay RNG (mutation: going back to `super.getAttackingAnimation()`
-  turns it red); each attack lands once on its impact frame; the portrait follows the visual; the
+  turns it red); each attack lands once on its impact frame; the frost beam part exists and is drawn
+  in every view, and only the impact pose of `attacking1` turns it on; the portrait follows the visual; the
   skin draws the same kit in every view; the legacy SVG plays its own rows and impact frames; a saved
   Jacrost comes back identical with either visual.
-- `__tests__/game-creatures/JacrostMigrationRemoval.test.ts`: reverting for good (section 4).
+- `__tests__/game-creatures/JacrostMigrationRemoval.test.ts`: reverting for good (section 4). The
+  entry is taken out of the real `RIG_ATLAS_MIGRATIONS`, so the real `characterPortraitPath` (the one
+  `CharacterAvatar` calls), `rigAtlasMigration` and `creatureVisualChoice` run unchanged. Mutation:
+  making `characterPortraitPath` ask `creatureVisualChoice` before checking the migration turns the
+  portrait case red.
 - `PilotAtlases.test.ts` covers the committed PNG + JSON. Its SVG feet check now also reads a shadow
   named just `shadow` (as in `jacrost.svg`).
 

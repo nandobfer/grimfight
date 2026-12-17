@@ -40,7 +40,7 @@ import {
     svgSpritesheetCycleSeconds,
     svgSpritesheetImpactFraction,
 } from "../../src/game/creature/visual/SvgSpritesheetLayout"
-import { JACROST_SKIN } from "../../assets-src/creatures/jacrost/jacrost.skin"
+import { JACROST_POSES, JACROST_SKIN } from "../../assets-src/creatures/jacrost/jacrost.skin"
 import { createCreatureScene } from "../support/creatureWorld"
 
 void Game
@@ -204,6 +204,20 @@ describe("Jacrost's rig skin", () => {
             for (const part of ["torso", "skirt", "upperarm-l", "forearm-l", "upperarm-r", "forearm-r", "boot-l", "boot-r", "head", "hair"]) {
                 expect(drawn.has(`${prefix}-${part}`), `${view} ${part}`).toBe(true)
             }
+        }
+    })
+
+    it("throws the frost beam toward the target on the impact of his first strike only, in every view", () => {
+        const clip = JACROST_SKIN.clips.find((entry) => entry.action === "attacking1")!
+        for (const view of ["front", "back", "side"] as const) {
+            const beam = JACROST_SKIN.parts.find((part) => part.view === view && part.effect === "beam")
+            expect(beam, view).toBeDefined()
+            expect(JACROST_SKIN.drawOrder[view]).toContain(beam!.id)
+        }
+        for (const frame of clip.frames) {
+            const beam = JACROST_POSES[frame.pose].effects?.beam ?? 0
+            if (frame.impact) expect(beam, frame.pose).toBeGreaterThan(0)
+            else expect(beam, frame.pose).toBe(0)
         }
     })
 

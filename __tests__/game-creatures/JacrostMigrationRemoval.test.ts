@@ -21,28 +21,18 @@ vi.mock("phaser", () => {
     )
 })
 
-/** The migration list without the Jacrost entry; every lookup goes through the trimmed list. */
+/**
+ * The migration list without the Jacrost entry. The entry is taken out of the real list, so every real
+ * function of the module (`rigAtlasMigration`, `creatureVisualChoice`, `characterPortraitPath`, the one
+ * `CharacterAvatar` calls) runs unchanged over the trimmed list; only the stored choice is fixed (none).
+ */
 vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async (importOriginal) => {
     const actual = await importOriginal<typeof import("../../src/game/creature/visual/CreatureVisualMigration")>()
-    const list = actual.RIG_ATLAS_MIGRATIONS.filter((migration) => migration.name !== "jacrost")
-    const rigAtlasMigration = (name: string) => list.find((migration) => migration.name === name)
-    const creatureVisualChoice = (name: string, legacy: ReadonlySet<string> = new Set()) => {
-        if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
-        return legacy.has(name) ? "legacy" : "atlas"
-    }
-    return {
-        ...actual,
-        RIG_ATLAS_MIGRATIONS: list,
-        rigAtlasMigration,
-        loadLegacyCreatureVisuals: () => new Set<string>(),
-        pageLegacyCreatureVisuals: () => new Set<string>(),
-        creatureVisualChoice,
-        characterPortraitPath: (name: string, legacy: ReadonlySet<string> = new Set()) => {
-            const migration = rigAtlasMigration(name)
-            if (migration?.kind === "character" && creatureVisualChoice(name, legacy) === "atlas") return actual.rigPortraitPath(name)
-            return actual.legacyPortraitPath(name)
-        },
-    }
+    const list = actual.RIG_ATLAS_MIGRATIONS as unknown as { name: string }[]
+    const index = list.findIndex((migration) => migration.name === "jacrost")
+    if (index < 0) throw new Error("jacrost is not in RIG_ATLAS_MIGRATIONS")
+    list.splice(index, 1)
+    return { ...actual, loadLegacyCreatureVisuals: () => new Set<string>(), pageLegacyCreatureVisuals: () => new Set<string>() }
 })
 
 import { Game } from "../../src/game/scenes/Game"
@@ -54,6 +44,7 @@ import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visua
 import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { createCreatureScene } from "../support/creatureWorld"
+import { textureVisuals } from "../support/textureVisuals"
 
 void Game
 
@@ -79,7 +70,7 @@ describe("removing Jacrost from the migration list (GRI-73)", () => {
 
     it("the other migrated characters keep their atlas", () => {
         for (const migration of RIG_ATLAS_MIGRATIONS.filter((entry) => entry.kind === "character")) {
-            expect(CreatureVisualRegistry.get(migration.name), migration.name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+            for (const visual of textureVisuals(CreatureVisualRegistry.get(migration.name))) expect(visual, migration.name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         }
         expect(CharacterRegistry.getAllRegistered()).toContain("jacrost")
     })
