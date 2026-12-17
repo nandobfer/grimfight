@@ -156,7 +156,9 @@ The script fails in three cases:
 checks, in each published image, that every one of Fandral's 20 sprite boxes is drawn (enough pixels
 differ from the box background), and fails otherwise. `fandral-check.json` → `preview.stitched`
 records the grid size, the parts, the published files, how far the content reaches and
-`fandralCellsDrawn` (20/20 in all nine captures).
+`fandralCellsDrawn` (20/20 in all nine captures). A capture that fails also goes into the report's
+`problems` (prefixed `stitch: `) and sets its `ok` to false; a new stitching replaces the `stitch: `
+problems of the previous one (`__tests__/evidence/FandralStitchCaptures.test.ts`).
 
 **Artistic reading at game size (1x and 2x):**
 
@@ -183,19 +185,19 @@ creatures are built through the game registries:
 
 - Fandral, Dranho, Iago, Chichi and Helyna (atlases) and Yue (legacy sheet), against Skeleton x3,
   Zombie, Armored Skeleton (LPC) and Skeleton Necromancer (LPC);
-- the fight runs with `Game.headlessStep` (18.9 s of game time until the round ended).
+- the fight runs with `Game.headlessStep` (11.1 s of game time until the round ended).
 
 | Check | Result |
 | --- | --- |
 | Texture / initial frame | Fandral: his own key `fandral` on `idle_down_0` at creation (page 706x410). The frame is read right when the unit is created: the idle loop now plays at 9 fps, so a later read already found it on `idle_down_1` |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | Fandral: exactly 64x64 @0,0 when created and in every frame of the fight, the geometry of the legacy creatures |
-| Depth | Fandral is drawn at the depth of his grid row in 37/37 samples |
+| Depth | Fandral is drawn at the depth of his grid row in 22/22 samples |
 | Animations played | Fandral: idle, walking, attacking1 and attacking2. No missing-frame or texture warning |
 | Repeated units | 1 texture and 20 animation definitions for each migrated creature checked (Dranho, Iago, Zombie, Skeleton, Chichi, Fandral). More copies add nothing |
 | Fandral attacking1 / attacking2 (controlled) | 883 ms / 883 ms (expected 870 ms, within the 2-step tolerance). `landAttack` fires once each, on frame 5/8 and on frame 4/6, the same frames as `fandral.svg` |
-| Flame Slash, in range | Through the normal combat flow: Fandral fills his mana and the game casts. One slash is drawn on 3 cells, with the target inside them. **At the impact, the claws on screen are centered 5 px / 11 px (x / y) from the centre of the slashed cells, here the target's own cell (cells of 70x66 px)**. **Timing on the real sweep tween:** 2 updates before the impact progress (0.48) with the target unhurt, the last at 0.398; the impact fired by the update at 0.797, 1280 ms into a 2019 ms sweep (tweens at a fifth of their speed), before completion. It hits the target and its neighbour. **The target takes the real damage: 130 -> 107 health.** The same impact shows **one fire damage number "23" at the target** and asks the scene for **one fire hit effect on the target, at its exact position**. The graphic is drawn above Fandral and destroyed at the end of the sweep, and Fandral stops casting |
-| Flame Slash, pounce | Cast about 360 px from the target: Fandral pounces 432 px, then draws one slash on 2 cells (the target stands at the grid edge) with the target inside them. The claws are 8 px / 5 px from their centre at the impact. Timing: 2 updates before the impact progress with the target unhurt, the last at 0.415; the impact fired by the update at 0.696, 1133 ms into a 1903 ms sweep, before completion. It takes the target from 150 to 118 health, shows one fire damage number "32" at the target and plays one fire hit effect at the target's position. The graphic is cleaned and the cast ends |
+| Flame Slash, in range | Through the normal combat flow: Fandral fills his mana and the game casts. One slash is drawn on 3 cells, with the target inside them. **At the impact, the claws on screen are centered 5 px / 2 px (x / y) from the centre of the slashed cells, here the target's own cell (cells of 70x66 px)**. **Timing on the real sweep tween (conclusive):** 21 updates; 10 before the impact progress (0.48) with the target unhurt, the last at 0.459; the impact fired by update 10, the first to reach the threshold, at 0.545, 1950 ms into a 3781 ms sweep (tweens at a tenth of their speed). It hits the target and its neighbour. **The target takes the real damage: 112 -> 80 health.** The same impact shows **one fire damage number "32" at the target** and asks the scene for **one fire hit effect on the target, at its exact position**. The graphic is drawn above Fandral and destroyed at the end of the sweep, and Fandral stops casting |
+| Flame Slash, pounce | Cast from afar: Fandral pounces 211 px, then draws one slash on 3 cells with the target inside them. The claws are 5 px / 1 px from their centre at the impact. Timing (conclusive): 20 updates; 9 before the threshold with the target unhurt, the last at 0.436; the impact fired by update 9, the first to reach it, at 0.523, 1856 ms into a 3704 ms sweep. It takes the target from 478 to 465 health, shows one fire damage number "13" at the target and plays one fire hit effect at the target's position. The graphic is cleaned and the cast ends |
 | Resources | The two casts add no texture and no animation definition (1 / 20 before and after) |
 
 The Flame Slash check runs on the real game loop, because the slash and the pounce are tweens and
@@ -214,28 +216,37 @@ slow sweep. The script also records three things around the hit:
 - every damage number the hit makes visible. These are read right after the hit, before their float
   tween moves them.
 
-**Impact timing (review round 1 of plan v3).** The game fires the impact in two ways: from the update
-of the sweep tween once its progress passes `FANDRAL_FLAME_SLASH_IMPACT_PROGRESS`, or from the
-completion of the tween if no update got there (a fallback). The earlier samples could not tell them
-apart: on the slow host the first update came at the end of the sweep. The script now wraps the real
-sweep tween (`tweens.addCounter` during the cast) and records:
+**Impact timing (review rounds 1 and 2 of plan v3).** The game fires the impact in two ways: from the
+first update of the sweep tween whose progress reaches `FANDRAL_FLAME_SLASH_IMPACT_PROGRESS`, or from
+the completion of the tween if no update got there (a fallback). The earlier samples could not tell
+them apart: on the slow host the first update came at the end of the sweep. The script now wraps the
+real sweep tween (`tweens.addCounter` during the cast) and records:
 
-- every update, with its progress and the target's health when it starts;
-- the callback that fired the impact (`update` or `complete`) and its progress.
+- every update, with its index, its progress and the target's health when it starts;
+- the callback that fired the impact (`update` or `complete`), the index of that update and its
+  progress.
 
-During these checks the tweens run at a fifth of their speed, so a sweep spans enough rendered
-frames. Progress, not time, decides the impact, so the outcome does not change. A case is
-**conclusive** when it shows, on the real tween, at least one update before the impact progress with
-the target not yet hurt by the slash, then the impact fired by an update at or past that progress,
-before the sweep completes. A sample that jumps straight to the end is inconclusive: the cast is
-tried again, up to three times, and the case fails if it stays inconclusive. Both cases were
-conclusive at the first cast (table above). The previous case's burn may still tick on the target,
-so each slash starts with the target at full health, and the creatures the impact finds are read
-before it lands.
+During these checks the tweens run at a tenth of their speed, so a sweep spans enough rendered
+frames. Progress, not time, decides the impact, so the outcome does not change. `flameSlashTiming.mjs`
+classifies each cast (the page imports it, and `__tests__/evidence/FandralFlameSlashTiming.test.ts`
+tests it):
 
-During the check every other unit ignores damage, so nobody dies, and the target takes only
-Fandral's hits. That is also why the neighbours in the slash show no number. The script fails if
-any of these holds:
+- **conclusive:** at least one update before the impact progress with the target not yet hurt, then
+  the impact fired by **the first update that reaches that progress**, at most
+  `FLAME_SLASH_MAX_OVERSHOOT` past it, before the sweep completes;
+- **late:** an update reached the impact progress and the impact fired on a later update, or only on
+  completion. With updates at 0.40, 0.55 and 0.98, an impact on 0.98 is late. The case fails at once;
+- **inconclusive:** no unhurt update before the impact progress, or a first eligible update that
+  skipped most of the sweep. The cast is tried again, up to three times, and the case fails if it
+  stays inconclusive.
+
+Both cases were conclusive at the first cast (table above). The previous case's burn may still tick
+on the target, so each slash starts with its target at full health. The creatures the impact finds
+are read before it lands.
+
+During the check the allies ignore damage and the enemies take only Fandral's hits, so the units
+stay on the field. During a slowed sweep the game may retarget Fandral to another enemy, and the
+impact must then hurt that one. The script fails if any of these holds:
 
 - the target takes no damage;
 - the impact shows no damage number at the target (within 2.5 px, 18 px above it), shows more than
@@ -243,7 +254,7 @@ any of these holds:
 - the impact does not play exactly one fire hit effect on the target at its position;
 - the target is outside the slashed cells, or the claws are half a cell or more from their centre;
 - the impact does not land exactly once during the sweep;
-- the impact timing stays inconclusive after three casts.
+- the impact timing is late, or stays inconclusive after three casts.
 
 Capture: `battle-fandral.webp`. It was taken 2.5 s into the round, while the scene was still in
 `fighting` (checked before and after). On screen: Fandral, the atlas pilots, Chichi and Helyna, next
@@ -296,7 +307,7 @@ Vitest repeats these checks on the Phaser stub:
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames played (atlas) | Unique frames | Load time, median of 7 (legacy -> atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Fandral | 576x1280 = 2,880 KiB | 706x410 = 1,131 KiB | 0.393 | 41,959 B | 351,544 B (PNG 293,996) | 144 (legacy 128) | 132 | 394 ms -> 441 ms |
+| Fandral | 576x1280 = 2,880 KiB | 706x410 = 1,131 KiB | 0.393 | 41,959 B | 351,544 B (PNG 293,996) | 144 (legacy 128) | 132 | 245 ms -> 205 ms |
 
 **Measured files.** `fandral-check.json` → `assets.sha256` holds the SHA-256 of the committed atlas
 PNG and JSON, of `fandral.svg` and of both portraits. Both runs measured the same files. Each load
@@ -320,8 +331,8 @@ the committed files.
 - **Frames:** the legacy sheet plays 128 frames (2 + 9 + 8 + 6 + 7 per direction), the atlas 144
   (6 + 9 + 8 + 6 + 7: the finer idle loop). The atlas packs them into 132 unique rectangles.
 - **Load time:** measured as in GRI-65 (7 cache-busted loads through the game's own visual
-  definition). The medians are 394 ms (SVG, which the browser rasterizes) and 441 ms (atlas, two
-  requests); the samples go from 15 to 586 ms with the host load, so both medians fall in the same range. They are in
+  definition). The medians are 245 ms (SVG, which the browser rasterizes) and 205 ms (atlas, two
+  requests); the samples go from 155 to 280 ms with the host load. They are in
   `fandral-check.json` → `load`. They are copied to `docs/evidence/gri-36/load-times.json` and,
   through `pnpm atlas:creatures`, to the inventory row. `RigLoadTimes.test.ts` checks the medians and
   hashes.

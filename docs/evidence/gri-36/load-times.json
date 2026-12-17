@@ -79,11 +79,11 @@
       }
     },
     "fandral": {
-      "legacyMedianMs": 394.1,
-      "atlasMedianMs": 440.5,
+      "legacyMedianMs": 244.7,
+      "atlasMedianMs": 204.5,
       "runs": 7,
       "evidence": "docs/evidence/gri-69/fandral-check.json#load",
-      "measuredAt": "2026-12-17T14:55:24.073Z",
+      "measuredAt": "2026-12-17T15:06:14.746Z",
       "atlasSha256": {
         "png": "4c8834c1d75c3c6cf86871944a408954ce7f05cece52d4d5f8e4764953dff819",
         "json": "1eb0f66e6dff02aef2cc31225f137b564a8ec56f5b5fc1c7df754c49e026f4d5"

@@ -18,6 +18,8 @@ const failures = []
 const MIN_DRAWN_FRACTION = 0.08
 const WEBP_MAX_SIDE = 16383
 const SLICE_WIDTH = 16000
+/** Prefix of the problems the stitching adds to the report. */
+const STITCH_PROBLEM = "stitch: "
 
 for (const view of Object.values(evidence.preview ?? {})) {
     for (const shot of view?.shots ?? []) {
@@ -77,9 +79,12 @@ for (const view of Object.values(evidence.preview ?? {})) {
 
 writeFileSync(join(source, "stitched.json"), `${JSON.stringify(report, null, 2)}\n`)
 // The published report carries these results in `preview.stitched`: written into the report the
-// captures came from, so the reproduction produces the committed format.
+// captures came from, so the reproduction produces the committed format. The stitching failures join
+// its problems and its status; a new stitching replaces the diagnoses of the previous one.
 if (evidence.preview) {
     evidence.preview.stitched = report
+    evidence.problems = [...(evidence.problems ?? []).filter((problem) => !problem.startsWith(STITCH_PROBLEM)), ...failures.map((failure) => `${STITCH_PROBLEM}${failure}`)]
+    evidence.ok = evidence.problems.length === 0
     writeFileSync(join(source, "fandral-check.json"), `${JSON.stringify(evidence, null, 2)}\n`)
 }
 console.log(JSON.stringify(report, null, 2))

@@ -34,7 +34,7 @@
     },
     "load,battle": {
       "file": "fandral-check.load-battle.json",
-      "checkedAt": "2026-12-17T14:55:24.073Z",
+      "checkedAt": "2026-12-17T15:06:14.746Z",
       "ok": true,
       "problems": []
     },
@@ -227,13 +227,13 @@
         "spritesheet"
       ],
       "samples": [
-        220.6,
-        296.4,
-        406.1,
-        394.1,
-        484.9,
-        237.8,
-        490.7
+        221.4,
+        155.3,
+        244.7,
+        259.8,
+        280.2,
+        211.6,
+        261.8
       ],
       "notReady": 0,
       "page": {
@@ -243,7 +243,7 @@
       "files": {
         "spritesheets/characters/fandral.svg": "765486d7e58c0044cc4d73faf1b1c86ce010b3f381a8a064b75c27882ba702ee"
       },
-      "medianMs": 394.1,
+      "medianMs": 244.7,
       "rgbaBytes": 2949120
     },
     {
@@ -255,13 +255,13 @@
         "json"
       ],
       "samples": [
-        440.5,
-        498.8,
-        390.2,
-        479,
-        14.9,
-        586.4,
-        400.4
+        215.5,
+        192.1,
+        222.3,
+        204.5,
+        266.1,
+        194.9,
+        200.6
       ],
       "notReady": 0,
       "page": {
@@ -272,7 +272,7 @@
         "spritesheets/characters/fandral.png": "4c8834c1d75c3c6cf86871944a408954ce7f05cece52d4d5f8e4764953dff819",
         "spritesheets/characters/fandral.json": "1eb0f66e6dff02aef2cc31225f137b564a8ec56f5b5fc1c7df754c49e026f4d5"
       },
-      "medianMs": 440.5,
+      "medianMs": 204.5,
       "rgbaBytes": 1157840
     }
   ],
@@ -510,13 +510,20 @@
           "mode": "in range",
           "attempts": 1,
           "timing": {
-            "impactProgress": 0.48,
-            "updates": 5,
-            "updatesBeforeImpactUnhurt": 2,
-            "lastProgressBeforeImpact": 0.398,
+            "threshold": 0.48,
+            "updates": 21,
+            "updatesBeforeImpactUnhurt": 10,
+            "lastProgressBeforeImpact": 0.45859589624389785,
+            "firstEligibleUpdate": {
+              "index": 10,
+              "progress": 0.54531629009889
+            },
             "impactSource": "update",
-            "progressAtImpact": 0.797,
+            "impactUpdateIndex": 10,
+            "progressAtImpact": 0.54531629009889,
             "impactBeforeCompletion": true,
+            "verdict": "conclusive",
+            "reason": "impact on the first update past the threshold",
             "conclusive": true
           },
           "draws": 1,
@@ -530,65 +537,65 @@
           ],
           "target": "skeleton",
           "targetHealth": {
-            "before": 130,
-            "after": 107
+            "before": 112,
+            "after": 80
           },
           "targetAt": {
-            "x": 261.6,
-            "y": 359
+            "x": 292.5,
+            "y": 456.7
           },
           "hitFxOnTarget": [
             {
               "type": "fire",
-              "x": 261.6,
-              "y": 359
+              "x": 292.5,
+              "y": 456.7
             }
           ],
           "damageNumbersAtTarget": [
             {
-              "text": "23",
-              "x": 263.6,
-              "y": 341,
+              "text": "32",
+              "x": 293.5,
+              "y": 438.7,
               "alpha": 1
             }
           ],
           "damageNumbersShown": [
             {
-              "text": "23",
-              "x": 263.6,
-              "y": 341,
+              "text": "32",
+              "x": 293.5,
+              "y": 438.7,
               "alpha": 1
             }
           ],
-          "targetHealthLost": 23,
+          "targetHealthLost": 32,
           "strokesAtImpact": 216,
           "drawnCenterAtImpact": {
             "x": 237,
-            "y": 325
+            "y": 401
           },
           "targetCellCenter": {
             "x": 242.04000000000002,
-            "y": 336.52
+            "y": 403
           },
-          "targetMovedDuringSweepPx": 2.5,
+          "targetMovedDuringSweepPx": 86.6,
           "drawnOffsetFromTargetCellPx": {
             "x": 5,
-            "y": 11
+            "y": 2
           },
           "slashCenter": {
             "x": 242,
-            "y": 337
+            "y": 403
           },
           "drawnOffsetFromSlashCenterPx": {
             "x": 5,
-            "y": 11
+            "y": 2
           },
           "cell": {
             "w": 70.47999999999999,
             "h": 66.47999999999999
           },
-          "impactMsAfterDraw": 1280,
-          "sweepMs": 2019,
+          "impactMsAfterDraw": 1950,
+          "sweepMs": 3781,
           "impactDuringSweep": true,
           "graphicsCreated": 1,
           "graphicsCleaned": true,
@@ -599,87 +606,113 @@
           "mode": "pounce",
           "attempts": 1,
           "timing": {
-            "impactProgress": 0.48,
-            "updates": 5,
-            "updatesBeforeImpactUnhurt": 2,
-            "lastProgressBeforeImpact": 0.415,
+            "threshold": 0.48,
+            "updates": 20,
+            "updatesBeforeImpactUnhurt": 9,
+            "lastProgressBeforeImpact": 0.4356022017112187,
+            "firstEligibleUpdate": {
+              "index": 9,
+              "progress": 0.5226814940646269
+            },
             "impactSource": "update",
-            "progressAtImpact": 0.696,
+            "impactUpdateIndex": 9,
+            "progressAtImpact": 0.5226814940646269,
             "impactBeforeCompletion": true,
+            "verdict": "conclusive",
+            "reason": "impact on the first update past the threshold",
             "conclusive": true
           },
           "draws": 1,
           "hits": 1,
-          "cells": 2,
-          "facing": "down",
-          "pounceDistancePx": 432,
+          "cells": 3,
+          "facing": "left",
+          "pounceDistancePx": 211.1,
           "targetInsideSlash": true,
           "hitTargets": [
             "skeleton",
             "skeleton",
-            "skeleton"
+            "zombie",
+            "armored_skeleton"
           ],
-          "target": "skeleton",
+          "target": "armored_skeleton",
           "targetHealth": {
-            "before": 150,
-            "after": 118
+            "before": 478,
+            "after": 465
           },
           "targetAt": {
-            "x": 265.1,
-            "y": 368.4
+            "x": 440.9,
+            "y": 486.5
           },
           "hitFxOnTarget": [
             {
               "type": "fire",
-              "x": 265.1,
-              "y": 368.4
+              "x": 440.9,
+              "y": 486.5
             }
           ],
           "damageNumbersAtTarget": [
             {
-              "text": "32",
-              "x": 266.1,
-              "y": 350.4,
+              "text": "13",
+              "x": 440.9,
+              "y": 468.5,
               "alpha": 1
             }
           ],
           "damageNumbersShown": [
             {
-              "text": "32",
-              "x": 266.1,
-              "y": 350.4,
+              "text": "26",
+              "x": 385.5,
+              "y": 442.3,
+              "alpha": 1
+            },
+            {
+              "text": "49",
+              "x": 404.8,
+              "y": 422.8,
+              "alpha": 1
+            },
+            {
+              "text": "23",
+              "x": 434.7,
+              "y": 420.3,
+              "alpha": 1
+            },
+            {
+              "text": "13",
+              "x": 440.9,
+              "y": 468.5,
               "alpha": 1
             }
           ],
-          "targetHealthLost": 32,
+          "targetHealthLost": 13,
           "strokesAtImpact": 216,
           "drawnCenterAtImpact": {
-            "x": 270,
-            "y": 341
+            "x": 449,
+            "y": 469
           },
           "targetCellCenter": {
-            "x": 242.04000000000002,
-            "y": 336.52
+            "x": 453.47999999999996,
+            "y": 469.47999999999996
           },
-          "targetMovedDuringSweepPx": 2.3,
+          "targetMovedDuringSweepPx": 0,
           "drawnOffsetFromTargetCellPx": {
-            "x": 27,
-            "y": 5
+            "x": 5,
+            "y": 1
           },
           "slashCenter": {
-            "x": 277,
-            "y": 337
+            "x": 453,
+            "y": 469
           },
           "drawnOffsetFromSlashCenterPx": {
-            "x": 8,
-            "y": 5
+            "x": 5,
+            "y": 1
           },
           "cell": {
             "w": 70.47999999999999,
             "h": 66.47999999999999
           },
-          "impactMsAfterDraw": 1133,
-          "sweepMs": 1903,
+          "impactMsAfterDraw": 1856,
+          "sweepMs": 3704,
           "impactDuringSweep": true,
           "graphicsCreated": 1,
           "graphicsCleaned": true,
@@ -699,64 +732,54 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 1134,
-      "gameSeconds": 18.9,
+      "steps": 667,
+      "gameSeconds": 11.1,
       "state": "idle",
       "played": {
-        "fandral-attacking1-left": 37,
-        "dranho-casting-up": 1125,
-        "iago-walking-up": 89,
-        "chichi-walking-up": 25,
-        "yue-attacking1-up": 408,
-        "helyna-attacking1-up": 64,
-        "skeleton-walking-right": 109,
-        "skeleton-walking-down": 108,
-        "zombie-walking-down": 46,
-        "armored_skeleton-walking-left": 149,
-        "skeleton_necromancer-walking-down": 38,
-        "helyna-attacking2-up": 204,
-        "chichi-attacking2-up": 60,
-        "iago-attacking2-up": 102,
-        "skeleton_necromancer-attacking-down": 1094,
-        "fandral-walking-down": 46,
-        "skeleton-attacking1-down": 221,
-        "zombie-walking-left": 22,
-        "iago-walking-right": 57,
-        "iago-attacking1-right": 424,
-        "chichi-attacking2-left": 377,
-        "zombie-attacking2-left": 120,
-        "fandral-attacking2-down": 52,
-        "skeleton-attacking2-down": 60,
-        "fandral-idle-down": 2,
-        "fandral-walking-right": 47,
-        "chichi-walking-left": 123,
-        "fandral-attacking1-right": 32,
-        "armored_skeleton-attacking2-left": 60,
-        "iago-attacking2-right": 316,
-        "fandral-idle-right": 1,
-        "iago-idle-right": 5,
-        "druid_cat-walking-left": 8,
-        "zombie-attacking1-right": 219,
-        "druid_cat-attacking1-left": 263,
-        "armored_skeleton-attacking2-up": 60,
-        "chichi-attacking1-left": 546,
-        "druid_cat-idle-left": 2,
-        "fandral-walking-up": 15,
-        "fandral-attacking2-up": 822,
-        "armored_skeleton-attacking1-right": 360,
-        "druid_cat-attacking2-left": 327,
-        "armored_skeleton-attacking2-right": 154,
-        "dranho-idle-up": 4,
-        "yue-idle-right": 366,
-        "yue-attacking2-right": 282,
-        "chichi-idle-left": 3,
-        "helyna-idle-left": 1,
-        "iago-attacking1-up": 140,
-        "skeleton_necromancer-idle-down": 1,
-        "iago-idle-up": 1,
-        "yue-idle-up": 78,
-        "fandral-attacking1-up": 80,
-        "dranho-walking-up": 5
+        "fandral-attacking1-left": 62,
+        "dranho-casting-up": 657,
+        "iago-attacking2-right": 136,
+        "chichi-attacking2-left": 126,
+        "yue-attacking1-up": 1,
+        "druid_cat-attacking1-left": 3,
+        "skeleton-attacking1-right": 85,
+        "skeleton-attacking2-right": 2,
+        "zombie-attacking1-up": 77,
+        "armored_skeleton-attacking2-up": 50,
+        "skeleton_necromancer-attacking-down": 666,
+        "yue-attacking2-right": 464,
+        "druid_cat-idle-left": 1,
+        "druid_cat-attacking2-down": 96,
+        "armored_skeleton-attacking1-up": 415,
+        "iago-attacking1-right": 306,
+        "fandral-attacking2-left": 404,
+        "chichi-attacking1-left": 416,
+        "zombie-attacking2-up": 75,
+        "iago-idle-right": 4,
+        "iago-walking-right": 64,
+        "druid_cat-attacking1-down": 48,
+        "helyna-attacking2-down": 65,
+        "dranho-idle-up": 3,
+        "helyna-idle-down": 2,
+        "helyna-attacking1-down": 251,
+        "chichi-idle-left": 2,
+        "yue-idle-right": 202,
+        "fandral-idle-left": 1,
+        "iago-walking-up": 82,
+        "chichi-walking-up": 60,
+        "helyna-attacking2-up": 60,
+        "fandral-walking-up": 129,
+        "chichi-walking-left": 63,
+        "druid_cat-attacking1-up": 15,
+        "fandral-idle-up": 1,
+        "druid_cat-idle-up": 1,
+        "dranho-walking-up": 7,
+        "druid_cat-walking-up": 68,
+        "druid_cat-walking-left": 2,
+        "druid_cat-attacking2-left": 48,
+        "iago-attacking1-up": 75,
+        "fandral-walking-left": 70,
+        "druid_cat-attacking2-up": 7
       },
       "bodies": {
         "fandral": [
@@ -792,63 +815,63 @@
       },
       "depthChecks": {
         "fandral": {
-          "samples": 37,
-          "gridRow": 37,
+          "samples": 22,
+          "gridRow": 22,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "dranho": {
-          "samples": 37,
-          "gridRow": 37,
+          "samples": 22,
+          "gridRow": 22,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "iago": {
-          "samples": 37,
-          "gridRow": 37,
+          "samples": 22,
+          "gridRow": 22,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "chichi": {
-          "samples": 37,
-          "gridRow": 37,
-          "notUpdatedByGame": 0,
+          "samples": 20,
+          "gridRow": 20,
+          "notUpdatedByGame": 2,
           "mismatches": []
         },
         "yue": {
-          "samples": 37,
-          "gridRow": 37,
+          "samples": 22,
+          "gridRow": 22,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "helyna": {
-          "samples": 28,
-          "gridRow": 28,
+          "samples": 22,
+          "gridRow": 22,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton": {
-          "samples": 15,
-          "gridRow": 15,
+          "samples": 2,
+          "gridRow": 2,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zombie": {
-          "samples": 13,
-          "gridRow": 13,
+          "samples": 5,
+          "gridRow": 5,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 26,
-          "gridRow": 26,
+          "samples": 15,
+          "gridRow": 15,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton_necromancer": {
           "samples": 0,
           "gridRow": 0,
-          "notUpdatedByGame": 37,
+          "notUpdatedByGame": 22,
           "mismatches": []
         }
       }

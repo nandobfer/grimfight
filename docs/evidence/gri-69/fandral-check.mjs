@@ -723,6 +723,7 @@ async function battleChecks() {
     const flameSlash = await page.evaluate(async () => {
         const { Fandral } = await import("/src/game/creature/classes/Fandral.ts")
         const { FANDRAL_FLAME_SLASH_DURATION_MS, FANDRAL_FLAME_SLASH_IMPACT_PROGRESS } = await import("/src/game/creature/classes/FandralFlameSlash.ts")
+        const { classifyFlameSlashTiming } = await import("/docs/evidence/gri-69/flameSlashTiming.mjs")
         const game = window.__gri69Game
         const scene = game.scene.getScene("Game")
         const resources = () => ({
@@ -732,7 +733,7 @@ async function battleChecks() {
         const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
         // Tween time scale during the Flame Slash checks, and casts tried per case before a sample that
         // cannot show the impact timing is reported as inconclusive.
-        const FLAME_SLASH_TWEEN_SLOWDOWN = 0.2
+        const FLAME_SLASH_TWEEN_SLOWDOWN = 0.1
         const FLAME_SLASH_ATTEMPTS = 3
         const distance = (a, b) => Math.round(Math.hypot(a.x - b.x, a.y - b.y) * 10) / 10
         const inside = (point, bounds) => point.x >= bounds.minX && point.x <= bounds.maxX && point.y >= bounds.minY && point.y <= bounds.maxY
@@ -760,8 +761,9 @@ async function battleChecks() {
                     onUpdate: (activeTween, ...rest) => {
                         const progress = activeTween.getValue()
                         // Target health when the update starts: unchanged on every update before the impact.
-                        updates.push({ at: performance.now(), progress: Math.round(progress * 1000) / 1000, targetHealth: caster.target?.health })
-                        sweepCallback = { source: "update", progress }
+                        const index = updates.length
+                        updates.push({ index, at: performance.now(), progress, targetHealth: caster.target?.health })
+                        sweepCallback = { source: "update", progress, index }
                         try {
                             return onUpdate?.(activeTween, ...rest)
                         } finally {
@@ -769,7 +771,7 @@ async function battleChecks() {
                         }
                     },
                     onComplete: (...rest) => {
-                        sweepCallback = { source: "complete", progress: 1 }
+                        sweepCallback = { source: "complete", progress: 1, index: null }
                         try {
                             return onComplete?.(...rest)
                         } finally {
@@ -855,7 +857,9 @@ async function battleChecks() {
                 at: performance.now(),
                 // Callback of the sweep tween that fired the impact (`update` past the impact progress, or the `complete` fallback).
                 source: sweepCallback?.source ?? null,
-                progress: sweepCallback ? Math.round(sweepCallback.progress * 1000) / 1000 : null,
+                progress: sweepCallback?.progress ?? null,
+                // Index of the sweep update that fired the impact (null for the completion fallback).
+                updateIndex: sweepCallback?.index ?? null,
                 caster: this,
                 targets: targetsFound,
                 target: target?.name,
@@ -877,10 +881,15 @@ async function battleChecks() {
         const enemy = scene.enemyTeam.getChildren().find((creature) => creature.active)
         // Nobody dies and the enemies do not cast during these checks: the same units stay on the field.
         // The target takes Fandral's damage for real (the slash and its burn); every other hit is ignored.
-        const takeDamage = enemy.takeDamage
-        for (const creature of roster) creature.takeDamage = () => 0
-        enemy.takeDamage = function (value, source, ...rest) {
-            return source === fandral ? takeDamage.call(this, value, source, ...rest) : 0
+        // Every enemy takes Fandral's hits: during a slowed sweep the game may retarget him to another
+        // enemy, and the impact must then hurt that one.
+        for (const creature of roster) {
+            const takeDamage = creature.takeDamage
+            creature.takeDamage = scene.enemyTeam.getChildren().includes(creature)
+                ? function (value, source, ...rest) {
+                      return source === fandral ? takeDamage.call(this, value, source, ...rest) : 0
+                  }
+                : () => 0
         }
         const enemyManaLocks = scene.enemyTeam.getChildren().map((creature) => [creature, creature.manaLocked])
         for (const [creature] of enemyManaLocks) creature.manaLocked = true
@@ -912,24 +921,18 @@ async function battleChecks() {
                 const hits = ownIndexes.map((index) => events[index]).filter((event) => event.kind === "hit")
                 const graphics = drawIndex === undefined ? [] : graphicsOf.get(drawIndex)
                 const hit = hits[0]
-                // Timing of the impact on the real sweep tween: updates seen before the impact progress with
-                // the target still unhurt, and the callback (and progress) that fired the impact.
-                const updates = draw?.updates ?? []
-                const beforeThreshold = updates.filter((update) => update.progress < FANDRAL_FLAME_SLASH_IMPACT_PROGRESS && hit && update.targetHealth >= hit.healthBefore)
-                const timing = {
-                    impactProgress: FANDRAL_FLAME_SLASH_IMPACT_PROGRESS,
-                    updates: updates.length,
-                    updatesBeforeImpactUnhurt: beforeThreshold.length,
-                    lastProgressBeforeImpact: beforeThreshold.length ? beforeThreshold[beforeThreshold.length - 1].progress : null,
-                    impactSource: hit?.source ?? null,
-                    progressAtImpact: hit?.progress ?? null,
-                    impactBeforeCompletion: Boolean(draw?.cleanedAt && hit && hit.at < draw.cleanedAt && hit.source === "update" && hit.progress < 1),
-                }
-                // A sample that jumps straight to the end (no unhurt frame before the impact progress, or
-                // an impact from the completion fallback) cannot show the timing: it is inconclusive and
-                // the cast is tried again.
-                timing.conclusive = timing.updatesBeforeImpactUnhurt > 0 && timing.impactSource === "update" && timing.progressAtImpact >= FANDRAL_FLAME_SLASH_IMPACT_PROGRESS && timing.impactBeforeCompletion
-                if (!timing.conclusive && attempt < FLAME_SLASH_ATTEMPTS) continue
+                // Timing of the impact on the real sweep tween (flameSlashTiming.mjs): the update that fired it
+                // must be the first one past the impact progress, after an update with the target unhurt.
+                // A sample that skips most of the sweep is inconclusive and the cast is tried again; an
+                // impact on a later update (or only on completion) is late, and fails at once.
+                const timing = classifyFlameSlashTiming({
+                    updates: draw?.updates ?? [],
+                    impact: hit ? { source: hit.source, updateIndex: hit.updateIndex, progress: hit.progress, at: hit.at } : undefined,
+                    healthBefore: hit?.healthBefore,
+                    cleanedAt: draw?.cleanedAt,
+                    threshold: FANDRAL_FLAME_SLASH_IMPACT_PROGRESS,
+                })
+                if (timing.verdict === "inconclusive" && attempt < FLAME_SLASH_ATTEMPTS) continue
                 cases.push({
                     mode,
                     attempts: attempt,
@@ -989,7 +992,7 @@ async function battleChecks() {
         if (row.draws !== 1 || row.hits !== 1) problems.push(`flame slash ${row.mode}: ${row.draws} draws and ${row.hits} impacts, expected one of each`)
         // The impact on its moment of the sweep: an unhurt frame before the impact progress, then the
         // impact fired by the sweep update past that progress, before the sweep completes.
-        if (!row.timing.conclusive) problems.push(`flame slash ${row.mode}: impact timing inconclusive after ${row.attempts} casts ${JSON.stringify(row.timing)}`)
+        if (row.timing.verdict !== "conclusive") problems.push(`flame slash ${row.mode}: impact timing ${row.timing.verdict} after ${row.attempts} casts (${row.timing.reason}) ${JSON.stringify(row.timing)}`)
         if (!(row.cells > 0) || !row.targetInsideSlash) problems.push(`flame slash ${row.mode}: target outside the slashed cells (${row.cells} cells)`)
         if (!row.hitTargets.includes(row.target)) problems.push(`flame slash ${row.mode}: the impact did not find its target in the slash (${row.hitTargets})`)
         if (!row.targetHealth || !(row.targetHealth.after < row.targetHealth.before)) problems.push(`flame slash ${row.mode}: the target took no damage from the impact ${JSON.stringify(row.targetHealth)}`)
