@@ -23,6 +23,8 @@ import { LAHERCE_POSES, LAHERCE_RIG, LAHERCE_SKIN } from "../../assets-src/creat
 import { ZAIRON_POSES, ZAIRON_RIG, ZAIRON_SKIN } from "../../assets-src/creatures/zairon/zairon.skin.ts"
 import { VANIA_POSES, VANIA_RIG, VANIA_SKIN } from "../../assets-src/creatures/vania/vania.skin.ts"
 import { RENO_POSES, RENO_RIG, RENO_SKIN } from "../../assets-src/creatures/reno/reno.skin.ts"
+import { BANGUELA_HOVER, BANGUELA_POSES, BANGUELA_RIG, BANGUELA_SKIN } from "../../assets-src/creatures/banguela/banguela.skin.ts"
+import type { FlyingLocomotion } from "./airborne.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import { RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
@@ -30,7 +32,7 @@ import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
 import { legacyAttackTimingReference, LPC_SPELLCASTER_TIMING_REFERENCE, lpcTimingReference, TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
 import { LPC_SHOOT_ATTACK_ROWS, VANIA_ATTACK_ROWS, type LpcAttackRows } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
-import { LPC_SPELLCASTER_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
+import { LPC_SPELLCASTER_ATTACK_ROWS, LPC_SPELLCASTER_CASTING } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
 import type { Point, PoseLibrary, RigAction, RigDef, SkinDef } from "./types.ts"
 
 /** Output directory and legacy layout mapping used by `rigAtlasPaths`. */
@@ -69,6 +71,8 @@ export interface CreatureRigEntry {
     drawMargins?: Partial<Record<RigAction, number>>
     /** Larger attack sheet the legacy class plays (`LegacyAttackSheets`): timing, preview and inventory. */
     legacyAttack?: LegacyAttackSheet
+    /** Always in the air (GRI-59): the shadow stays on the feet pivot and the body above it. Absent: on its feet. */
+    locomotion?: FlyingLocomotion
 }
 
 export const RIG_SUPERSAMPLE = 4
@@ -128,8 +132,11 @@ function lpcCharacterPaths(name: string, attack: LegacyAttackSheet): EntryPaths 
  * both) and her casting loop keeps the shoot-row cycle: her timing reference carries both (GRI-50).
  */
 function spellcasterCharacterPaths(name: string): EntryPaths {
+    const paths = migrationPaths(name, "character", "lpc", LPC_SPELLCASTER_ATTACK_ROWS)
     return {
-        ...migrationPaths(name, "character", "lpc", LPC_SPELLCASTER_ATTACK_ROWS),
+        ...paths,
+        // The preview shows the shoot row the class extracts as casting (`meta.legacy.casting`).
+        legacy: { ...paths.legacy, casting: LPC_SPELLCASTER_CASTING },
         portraitPath: rigPortraitPath(name),
         timing: LPC_SPELLCASTER_TIMING_REFERENCE,
     }
@@ -381,6 +388,21 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         // The class plays a single punch row on its LPC sheet: both rig shots keep its impact (GRI-61).
         ...characterPaths("reno", "lpc", { attacks: RENO_LEGACY_ATTACK_ROWS }),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "banguela",
+        kind: "character",
+        rig: BANGUELA_RIG,
+        skin: BANGUELA_SKIN,
+        poses: BANGUELA_POSES,
+        skinDir: "assets-src/creatures/banguela",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Same legacy contract as Megumin: one spellcast attack and the shoot row as casting (GRI-59).
+        ...spellcasterCharacterPaths("banguela"),
+        // A small dragon, always flying.
+        locomotion: BANGUELA_HOVER,
         initialFrame: INITIAL_FRAME,
     },
     {

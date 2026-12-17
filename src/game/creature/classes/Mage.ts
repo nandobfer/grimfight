@@ -5,7 +5,6 @@ import { Character } from "../character/Character"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 import { creatureAnimationKey } from "../visual/CreatureAnimationLibrary"
-import { LPC_SPELLCASTER_ANIMATIONS } from "../visual/LpcSpellcasterLayout"
 
 export class Mage extends Character {
     static override readonly profile: CreatureProfileOverrides = {
@@ -45,10 +44,7 @@ export class Mage extends Character {
 
     /** Legacy LPC visual only: the atlas brings its own attacks and impact frames. */
     override extractAttackingAnimation() {
-        const { attacking, casting } = LPC_SPELLCASTER_ANIMATIONS
-        this.attackAnimationImpactFrame = attacking.impactFrame
-        this.extractAnimationsFromSpritesheet("attacking", attacking.startingFrame, attacking.usedFramesPerRow)
-        this.extractAnimationsFromSpritesheet("casting", casting.startingFrame, casting.usedFramesPerRow)
+        this.extractLpcSpellcasterAnimations()
     }
 
     override landAttack() {

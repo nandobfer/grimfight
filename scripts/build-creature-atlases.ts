@@ -30,7 +30,8 @@ import { decodePortrait, decodeRgba, encodePortraitWebp, PORTRAIT_SIZE, renderRi
 import { legacyPage } from "./creature-rig/reference.ts"
 import { inventoryLoadTime, readLoadTimes } from "./creature-rig/loadTimes.ts"
 import { legacyAttackPlayedFrames } from "../src/game/creature/visual/LegacyAttackSheets.ts"
-import { rootContact, viewForDirection } from "./creature-rig/skeleton.ts"
+import { airborneProblems } from "./creature-rig/airborne.ts"
+import { mirrorPoint, rootContact, viewForDirection } from "./creature-rig/skeleton.ts"
 import type { RigDirection } from "./creature-rig/types.ts"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
@@ -83,6 +84,7 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
 
     const defs = loadDefs(entry)
     const rendered: RenderedFrame[] = []
+    const flightIssues: string[] = []
     const atlasClips: AtlasClip[] = []
     const cache = new Map<string, RenderedRigFrame>()
     const boundsCache = createPartBoundsCache()
@@ -117,10 +119,18 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
                 const pixels = mirrored ? flipHorizontal(render.pixels, render.size, render.size) : render.pixels
 
                 if (borderContact(pixels, render.size, render.size)) throw new Error(`${entry.name}: ${name} touches the border of the ${area} (it would be cut)`)
+                if (entry.locomotion) {
+                    // Feet pivot in drawing-area pixels (the area is the frame plus the margin on every side).
+                    const feet = mirrored ? mirrorPoint(entry.feet, rig.frameSize) : entry.feet
+                    flightIssues.push(...airborneProblems(name, pixels, render.size, { x: feet.x + drawMargin, y: feet.y + drawMargin }, entry.locomotion))
+                }
                 rendered.push({ name, pixels, size: render.size, drawMargin })
             }
         }
     }
+
+    // Nothing is written when a flying creature touches down in any frame.
+    if (flightIssues.length) throw new Error(`${entry.name}: frames off the ground rule:\n- ${flightIssues.join("\n- ")}`)
 
     const frames: { name: string; trim: Rect; hash: string }[] = []
     const unique = new Map<string, { item: PackItem; pixels: Uint8Array }>()
