@@ -36,8 +36,9 @@ import { YMIR_POSES, YMIR_RIG, YMIR_SKIN } from "../../assets-src/creatures/ymir
 import { FANDRAL_POSES, FANDRAL_RIG, FANDRAL_SKIN } from "../../assets-src/creatures/fandral/fandral.skin.ts"
 import { MELO_POSES, MELO_RIG, MELO_SKIN } from "../../assets-src/creatures/melo/melo.skin.ts"
 import { RAGNAROS_POSES, RAGNAROS_RIG, RAGNAROS_SKIN } from "../../assets-src/creatures/ragnaros/ragnaros.skin.ts"
+import { STATIKK_POSES, STATIKK_RIG, STATIKK_SKIN } from "../../assets-src/creatures/statikk/statikk.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
-import { ARTHAS_ATTACK_SHEET, FREUD_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
+import { ARTHAS_ATTACK_SHEET, FREUD_ATTACK_SHEET, LALATINA_ATTACK_SHEET, STATIKK_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import { RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
@@ -577,5 +578,20 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         ...characterPaths("fandral"),
         initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "statikk",
+        kind: "character",
+        rig: STATIKK_RIG,
+        skin: STATIKK_SKIN,
+        poses: STATIKK_POSES,
+        skinDir: "assets-src/creatures/statikk",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Two rows of the 128x128 legacy sheet, each attack with its own row and impact (GRI-55).
+        ...lpcCharacterPaths("statikk", STATIKK_ATTACK_SHEET),
+        initialFrame: INITIAL_FRAME,
+        // The golden slash arcs reach past the frame (GRI-57 standard for large legacy attack sheets).
+        drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW },
     },
 ]

@@ -250,6 +250,8 @@ Statikk é um personagem jogável registrado como `statikk`. Ele não usa mana p
 
 Quando o ataque configurado da sequência é alcançado, cria `LightningBolt`, dispara no alvo atual e reseta o contador. `refreshStats` também reseta o contador para não carregar progresso entre rounds.
 
+Visual: Statikk usa o atlas do rig de criaturas (`characters/statikk-rig`, portrait `statikk-rig.webp`). O visual LPC anterior continua disponível pelo menu de debug e pela remoção da entrada em `RIG_ATLAS_MIGRATIONS`: a classe só sobrescreve o getter `legacyAttackSheet` (`STATIKK_ATTACK_SHEET`, com uma linha por ataque em `rows`), e `Character` extrai as duas variantes de ataque das linhas próprias da folha de ataque grande, com o impacto de cada linha e a troca de origem e corpo Arcade. A folha de ataque não é mais carregada pelo `Preloader`; só o visual legado a baixa. Nos dois visuais a variante de ataque alterna por unidade, sem consumir o gerador de gameplay, e o `LightningBolt` nasce na posição de Statikk no quadro de impacto do ataque que completa a sequência. No atlas, Statikk carrega a espada dourada em todos os clipes, e os dois ataques deixam arcos de corte dourados que passam do quadro, dentro das margens de desenho.
+
 ### Vania
 Vania é uma personagem jogável registrada como `vania`. Ela não usa mana para conjurar e conta ataques para periodicamente transformar seu projétil em `Silver Bolt`.
 
