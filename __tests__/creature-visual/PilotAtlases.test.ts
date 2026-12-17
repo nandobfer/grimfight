@@ -84,7 +84,7 @@ function migrationOf(entry: CreatureRigEntry) {
 }
 
 it("exports the pilots of the rig pipeline (a light caster, a melee fighter and a monster) and the migrated characters", () => {
-    expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "jadis", "zombie", "mordred", "megumin"]))
+    expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "jadis", "zombie", "mordred", "megumin", "fandral"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.kind))).toEqual(new Set(["character", "monster"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.legacy.layout))).toEqual(new Set(["svg", "lpc"]))
 })

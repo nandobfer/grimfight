@@ -59,6 +59,7 @@ export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "melo", kind: "character", legacy: "lpc" },
     { name: "ragnaros", kind: "character", legacy: "svg" },
     { name: "freud", kind: "character", legacy: "lpc" },
+    { name: "fandral", kind: "character", legacy: "svg" },
     { name: "robilton", kind: "character", legacy: "svg" },
 ]
 

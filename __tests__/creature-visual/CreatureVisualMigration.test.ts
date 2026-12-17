@@ -10,6 +10,7 @@ import {
     rigAtlasMigration,
     loadLegacyCreatureVisuals,
     saveLegacyCreatureVisuals,
+    type RigAtlasMigration,
 } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
 import {
@@ -276,6 +277,47 @@ describe("character portrait choice", () => {
         const legacy = loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["ymir"]) }))
         expect(characterPortraitPath("ymir", legacy)).toBe("portraits/ymir.webp")
         expect(characterPortraitPath("dranho", legacy)).toBe("portraits/dranho-rig.webp")
+    })
+
+    // GRI-69: written for both states of the list, so reverting Fandral for good (removing his entry)
+    // keeps this suite green with no other edit.
+    it("Fandral (GRI-69, SVG sheet): atlas paths from an explicit entry, portrait of the selected visual with and without his entry", () => {
+        const entry = { name: "fandral", kind: "character", legacy: "svg" } as const
+        expect(rigAtlasPaths(entry)).toEqual({
+            texturePath: "spritesheets/characters/fandral.png",
+            atlasPath: "spritesheets/characters/fandral.json",
+            legacyPath: "spritesheets/characters/fandral.svg",
+        })
+        const migrated = rigAtlasMigration("fandral")
+        if (migrated) {
+            expect(migrated).toEqual(entry)
+            expect(creatureVisualChoice("fandral", none)).toBe("atlas")
+        }
+        expect(characterPortraitPath("fandral", none)).toBe(migrated ? "portraits/fandral-rig.webp" : "portraits/fandral.webp")
+        expect(characterPortraitPath("fandral", new Set(["fandral"]))).toBe("portraits/fandral.webp")
+        for (const path of ["spritesheets/characters/fandral.svg", "portraits/fandral.webp", "portraits/fandral-rig.webp"]) {
+            expect(existsSync(join(process.cwd(), "public/assets", path)), path).toBe(true)
+        }
+    })
+
+    it("Fandral (GRI-69): with his entry the atlas portrait shows, without it the legacy portrait, whatever the stored choice", () => {
+        const list = RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
+        const original = [...list]
+        try {
+            if (!rigAtlasMigration("fandral")) list.push({ name: "fandral", kind: "character", legacy: "svg" })
+            expect(characterPortraitPath("fandral", none)).toBe("portraits/fandral-rig.webp")
+            expect(characterPortraitPath("fandral", new Set(["fandral"]))).toBe("portraits/fandral.webp")
+
+            list.splice(list.findIndex((migration) => migration.name === "fandral"), 1)
+            expect(rigAtlasMigration("fandral")).toBeUndefined()
+            expect(characterPortraitPath("fandral", none)).toBe("portraits/fandral.webp")
+            expect(characterPortraitPath("fandral", new Set(["fandral"]))).toBe("portraits/fandral.webp")
+            // A stored legacy choice for an unlisted creature is dropped, as for any unknown name.
+            expect(loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["fandral"]) })).has("fandral")).toBe(false)
+        } finally {
+            list.splice(0, list.length, ...original)
+        }
+        expect(RIG_ATLAS_MIGRATIONS).toEqual(original)
     })
 
     it("Dracula's legacy visual also brings back his legacy portrait (GRI-62)", () => {

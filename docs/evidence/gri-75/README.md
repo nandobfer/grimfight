@@ -7,8 +7,8 @@ The raw data comes from three sources:
 
 - `robilton-check.json`, written by `robilton-check.mjs` (`run-in-docker.sh`), joined by
   `merge-sections.mjs` from three runs, one per section (`GF_ONLY=preview`, `GF_ONLY=load`,
-  `GF_ONLY=battle`): one browser through all three sections runs out of memory with the 30 atlases of
-  main. The script is adapted from the GRI-73 one, which stays untouched;
+  `GF_ONLY=battle`): one browser through all three sections runs out of memory with the 33 atlases of
+  the branch. The script is adapted from the GRI-73 one, which stays untouched;
 - `robilton-check-cost.json`, from a dedicated run of the cost and reversal section
   (`GF_ONLY=cost GF_COST_SECONDS=100`);
 - the robilton row of `docs/evidence/gri-36/inventory.json`, written by `pnpm atlas:creatures` (its
@@ -16,7 +16,7 @@ The raw data comes from three sources:
 
 | Creature | Replaces | What it tests |
 | --- | --- | --- |
-| Robilton | `characters/robilton.svg` (standard SVG layout, 576x1280) and `portraits/robilton.webp` | The fifth character replacing a standard SVG sheet (atlas written as `characters/robilton.{png,json}`, next to the SVG) and the first rig archer with a bow in each hand (`bowL`/`bowR`). Ranged arcane archer: a gravity arrow on every attack and the Neutron Star, a channel whose clip runs at a rate of its own |
+| Robilton | `characters/robilton.svg` (standard SVG layout, 576x1280) and `portraits/robilton.webp` | A character replacing a standard SVG sheet (atlas written as `characters/robilton.{png,json}`, next to the SVG) and the first rig archer with a bow in each hand (`bowL`/`bowR`). Ranged arcane archer: a gravity arrow on every attack and the Neutron Star, a channel whose clip runs at a rate of its own |
 
 ## Decisions (plan v1)
 
@@ -38,6 +38,10 @@ order of operations. Proof: `pnpm atlas:creatures --check --only reno` right aft
 ("committed creature atlases and portraits match the generator"), then the full export, which left
 every other committed atlas and portrait byte-identical (`git status` lists only Robilton's files),
 and `pnpm atlas:creatures --check` green at the end.
+
+The branch integrates `origin/main` up to GRI-69 (Fandral): the catalog, the migration list, the load
+times and the guide keep every entry of the base, Robilton is added after Fandral, and the version goes
+from 1.50.2 (base) to 1.51.0. The inventory and all the evidence here were regenerated after that merge.
 
 ## Identity and timing
 
@@ -77,9 +81,9 @@ with the soles kept flat (`plantFeet`).
 
 - `/preview/creature-robilton` shows the SVG and the atlas side by side in the five actions and four
   directions: 20 + 20 animations, all frames present; stepping moved the paused animations
-  (4/8 → 5/8 → …); realign put every sprite on frame 1; "Ir ao impacto" put 16/16 attack sprites on
+  (2/8 → 3/8 → …); realign put every sprite on frame 1; "Ir ao impacto" put 16/16 attack sprites on
   their impact frame.
-- `/preview/creature-pilotos` shows the 32 atlases of the preview manifest (640 animations, 256/256
+- `/preview/creature-pilotos` shows the 33 atlases of the preview manifest (660 animations, 264/264
   attack sprites on their impact frame), Robilton among them.
 - The expected sources come from the preview's own manifest (`findPreviewAsset` + `compareSources`),
   and Robilton's sources (`preview-compare-legacy-robilton` and `preview-compare-atlas-robilton` in his
@@ -101,7 +105,7 @@ Zombie, Armored Skeleton (LPC) and Slime (procedural), stepped with `Game.headle
 | Texture / initial frame | Robilton: his own key `robilton` on `idle_down_0`, page 511x443 |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | 64x64 @0,0 when created and in every frame of the fight |
-| Depth | drawn at the depth of his grid row in 90/90 samples |
+| Depth | drawn at the depth of his grid row in 68/68 samples |
 | Repeated units | 1 texture and 20 animation definitions per migrated creature; adding Robilton, Iago, Dranho, Jacrost, Skeleton and Zombie adds nothing |
 | Errors | no missing-frame, texture or HTTP error |
 
@@ -125,14 +129,14 @@ Neutron Star (`battle.attacks.casts`, `releases`, `detonations`, `blackHoles`):
 
 | Check | Result |
 | --- | --- |
-| Cast | in `fighting`, step 207, facing up |
+| Cast | in `fighting`, step 205, facing up |
 | Clip | `robilton-casting-up`, played by name, `repeat: -1` |
 | Channel clip | 7 frames at 142.86 ms per frame: one loop = 1,000 ms |
 | Channel tween | one counter tween of 1,000 ms (`calculateRobiltonCastDuration` at his attack speed: 1,000 ms) |
 | Frames seen while channeling | 1 → 7, then back to 1 on the step the star leaves: exactly one loop |
 | Release | in `fighting`, 1,017 ms after the cast (one 60 fps step after the tween) |
 | Star hitbox leaves from | 383, 512, with Robilton at 383, 536: 24 px above his feet, as with the legacy visual |
-| Explosion and black hole | step 269, in `fighting`, the black hole at the explosion point (391.9, 472.8) |
+| Explosion and black hole | step 267, in `fighting`, the black hole at the explosion point (385.1, 472.6) |
 
 The same loop length holds with the legacy SVG: its casting row also has seven frames, and the
 `RobiltonRigAtlas.test.ts` cases cast through the real ability path with the atlas, with the SVG and with
@@ -146,7 +150,7 @@ Skeleton.
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames (legacy / atlas played) | Unique frames | Load time, median of 7 (legacy → atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Robilton | 576x1280 = 2,880 KiB | 511x443 = 884 KiB | 0.307 | 36,937 B | 262,585 B (PNG 213,644) | 128 / 136 | 108 | 214 ms → 200 ms |
+| Robilton | 576x1280 = 2,880 KiB | 511x443 = 884 KiB | 0.307 | 36,937 B | 262,585 B (PNG 213,644) | 128 / 136 | 108 | 297 ms → 236 ms |
 
 - **Memory:** texture memory drops by 69% (the SVG is rasterized at the full 576x1280 page).
 - **Download:** it grows by about 226 KB (the SVG is vector text); the atlas stays under the ~300 KB
@@ -155,7 +159,8 @@ Skeleton.
   holds 2 poses for 2 ticks each, at the same loop length) from 108 unique rectangles.
 - **Load time:** measured as in GRI-36, through the game's own definition in a probe scene with
   cache-busting URLs; the atlas makes two requests (PNG and JSON), the SVG one, which the browser
-  rasterizes. The samples are noisy on this machine (legacy 206 to 244 ms, atlas 193 to 266 ms).
+  rasterizes. The samples are noisy on this machine (legacy 249 to 308 ms, atlas 196 to 292 ms; a run
+  before the merge measured 214 → 200 ms).
 
 ### Cost in battle
 
@@ -165,12 +170,14 @@ whole roster alive count.
 
 | Scenario | Measured frames (one contiguous segment) | Step + render CPU median / p95 | Frame interval median / p95 |
 | --- | --- | --- | --- |
-| Robilton x6, atlas | 457 | 1.3 / 5.5 ms | 203 / 311 ms |
-| Robilton x6, legacy | 480 | 1.2 / 3.5 ms | 199 / 303 ms |
+| Robilton x6, atlas | 370 | 1.3 / 6.7 ms | 274 / 383 ms |
+| Robilton x6, legacy | 406 | 1.3 / 5.6 ms | 227 / 325 ms |
 
 Environment: headless Chromium 159 with WebGL on SwiftShader (software), AMD EPYC 9355P, 8 CPUs,
 viewport 1600x1000. The frame interval reflects software rasterization, not the creatures; the CPU
-medians differ by 0.1 ms and the p95 is not conclusive on SwiftShader. Criterion 7 of GRI-36 stays
+medians are equal. In this run the atlas frame interval and CPU p95 are higher than the legacy ones;
+the run before the merge measured them equal (atlas 203 / 311 ms, legacy 199 / 303 ms), so the
+SwiftShader samples show no stable difference and the p95 is not conclusive. Criterion 7 of GRI-36 stays
 **open**: measure the cost on a desktop browser with a GPU.
 
 ## 4. Returning to the old visual and portrait without touching saves
