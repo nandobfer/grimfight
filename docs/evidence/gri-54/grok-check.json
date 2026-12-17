@@ -64,15 +64,15 @@
       "creature": "grok",
       "visual": "atlas",
       "samples": [
-        115,
-        394,
-        389,
-        299,
-        411,
-        291,
-        315
+        97,
+        6,
+        111,
+        6,
+        184,
+        189,
+        6
       ],
-      "medianMs": 315,
+      "medianMs": 97,
       "pages": [
         {
           "key": "grok",
@@ -89,15 +89,15 @@
       "creature": "grok",
       "visual": "legacy",
       "samples": [
-        313,
-        415,
-        382,
-        284,
-        487,
-        418,
-        107
+        96,
+        204,
+        97,
+        98,
+        219,
+        91,
+        98
       ],
-      "medianMs": 382,
+      "medianMs": 98,
       "pages": [
         {
           "key": "grok",
@@ -187,20 +187,20 @@
       "taken": [
         {
           "by": "grok",
-          "damage": 28,
-          "dealt": 28,
+          "damage": 33,
+          "dealt": 33,
           "state": "fighting"
         }
       ],
       "startHealth": 750,
-      "endHealth": 722,
+      "endHealth": 717,
       "drops": [
         {
           "frame": 5,
-          "damage": 28.37,
+          "damage": 33.18,
           "texts": [
             {
-              "text": "28",
+              "text": "33",
               "dx": -2,
               "dy": -18
             }
@@ -215,8 +215,10 @@
           ],
           "blood": [
             {
+              "style": "blood",
               "dx": 0,
-              "dy": 0
+              "dy": 0,
+              "count": 6
             }
           ]
         }
@@ -237,21 +239,21 @@
       "taken": [
         {
           "by": "grok",
-          "damage": 31,
-          "dealt": 31,
+          "damage": 28,
+          "dealt": 28,
           "state": "fighting"
         }
       ],
       "startHealth": 750,
-      "endHealth": 719,
+      "endHealth": 722,
       "drops": [
         {
           "frame": 5,
-          "damage": 31.32,
+          "damage": 27.9,
           "texts": [
             {
-              "text": "31",
-              "dx": -2,
+              "text": "28",
+              "dx": 2,
               "dy": -18
             }
           ],
@@ -265,8 +267,10 @@
           ],
           "blood": [
             {
+              "style": "blood",
               "dx": 0,
-              "dy": 0
+              "dy": 0,
+              "count": 6
             }
           ]
         }

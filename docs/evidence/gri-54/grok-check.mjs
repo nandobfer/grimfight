@@ -273,7 +273,8 @@ async function checkAttacks() {
  * updating but cannot attack or cast, so the only damage the target takes is Grok's. Every frame of
  * the attack records the target's health; the drop must come once, on the impact frame, and bring
  * the damage text over the target and the hit FX on the target (`Game.onHitFx` with the target, and
- * the blood burst of a normal hit). The wrappers only record and call through.
+ * the blood burst the shared particle pool emits for a normal hit: style, position handed to the
+ * emitter and particle count). The wrappers only record and call through.
  */
 async function checkStrikes() {
     const result = await page.evaluate(() => {
@@ -299,11 +300,15 @@ async function checkStrikes() {
             fx.push({ type, onTarget: victim === target, x: victim?.x ?? x, y: victim?.y ?? y })
             return hitFx.call(this, type, x, y, victim)
         }
-        const normalHit = target.onNormalHit
+        // What reaches the emitter: the pool's `burst` receives the style and the position it explodes at.
+        const pool = scene.particleBursts
+        if (!pool) throw new Error("The Game scene has no shared particle burst pool")
+        const burst = pool.burst
         const blood = []
-        target.onNormalHit = function (...args) {
-            blood.push({ x: this.x, y: this.y })
-            return normalHit.apply(this, args)
+        pool.burst = function (style, x, y, baseCount) {
+            const count = burst.call(this, style, x, y, baseCount)
+            blood.push({ style, x, y, count })
+            return count
         }
         const damageTexts = () => scene.children.list.filter((object) => object.front && object.visible)
         game.loop.sleep()
@@ -346,7 +351,7 @@ async function checkStrikes() {
                             damage: Math.round((health - target.health) * 100) / 100,
                             texts,
                             fx: fx.slice(fxBefore).map(({ x, y, ...hit }) => ({ ...hit, dx: Math.round(x - target.x), dy: Math.round(y - target.y) })),
-                            blood: blood.slice(bloodBefore).map(({ x, y }) => ({ dx: Math.round(x - target.x), dy: Math.round(y - target.y) })),
+                            blood: blood.slice(bloodBefore).map(({ style, x, y, count }) => ({ style, dx: Math.round(x - target.x), dy: Math.round(y - target.y), count })),
                         })
                     }
                 }
@@ -356,7 +361,7 @@ async function checkStrikes() {
         } finally {
             unit.getAttackingAnimation = variantFor
             scene.onHitFx = hitFx
-            delete target.onNormalHit
+            delete pool.burst
             for (const [creature, attackLocked, manaLocked] of locks) {
                 creature.attackLocked = attackLocked
                 creature.manaLocked = manaLocked
@@ -583,7 +588,11 @@ try {
         assert(drop.texts.some(({ text, dx, dy }) => Math.abs(Number(text) - drop.damage) <= 1 && Math.abs(dx) <= 24 && dy <= 0 && dy >= -40), `${strike.variant}: damage text ${JSON.stringify(drop.texts)}`)
         // The hit FX is on the target: Game.onHitFx with the target, and the blood burst at its position.
         assert(drop.fx.some((hit) => hit.onTarget && hit.type === "normal" && hit.dx === 0 && hit.dy === 0), `${strike.variant}: hit FX ${JSON.stringify(drop.fx)}`)
-        assert.deepEqual(drop.blood, [{ dx: 0, dy: 0 }], `${strike.variant}: blood ${JSON.stringify(drop.blood)}`)
+        // One blood burst handed to the emitter at the target's position, with particles.
+        assert.equal(drop.blood.length, 1, `${strike.variant}: bursts ${JSON.stringify(drop.blood)}`)
+        const [burst] = drop.blood
+        assert.deepEqual([burst.style, burst.dx, burst.dy], ["blood", 0, 0], `${strike.variant}: burst ${JSON.stringify(burst)}`)
+        assert(burst.count > 0, `${strike.variant}: the blood burst emitted no particles`)
     }
     evidence.berserker = await checkBerserker()
     const { fight } = evidence

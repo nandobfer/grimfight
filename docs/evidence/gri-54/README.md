@@ -105,10 +105,14 @@ Each strike was then played again in a running round with the real `landAttack` 
   damage dealt (28 and 31 in this run);
 - the damage text appeared over the zombie with that number (2 px to the side, 18 px above, where
   `showDamageText` places it);
-- the hit FX were on the zombie: `Game.onHitFx` with the zombie as target (normal hit) and the blood
-  burst at its position.
+- the hit FX were on the zombie: `Game.onHitFx` with the zombie as target (normal hit), and exactly
+  one `blood` burst handed to the scene's shared emitter pool (`ParticleBurstPool.burst`) at the
+  zombie's position, with particles (review round 2, F2: the check reads what reaches the emitter,
+  not the target's position).
 
-The wrappers only record and call through.
+The wrappers only record and call through. Mutation check: with `Creature.onNormalHit` bursting
+12 px to the side, the run fails on `attacking1: burst {"style":"blood","dx":12,...}`; restored, it
+passes.
 
 ## 3. Combat next to old and migrated creatures (`battle-grok.webp`)
 
@@ -163,13 +167,13 @@ Removing the entry from `RIG_ATLAS_MIGRATIONS` reverts him for good.
 | RGBA memory | 11232 KiB | 678.6 KiB (6.0%) |
 | Download | 253199 B (PNG) | 231635 B (PNG 183995 + JSON 47640), within the ~300 KB budget |
 | Frames | 100 used of the LPC rows | 136 played, 116 named, 96 unique |
-| Load (median of 7, `load-times.json`) | 382 ms | 315 ms |
+| Load (median of 7, `load-times.json`) | 98 ms | 97 ms |
 
 The load row records the SHA-256 of the measured PNG and JSON, the same bytes as the committed
 files (`RigLoadTimes.test.ts`). The absolute times depend on the host load at measurement time:
-the samples of this run spread from 115 to 411 ms for the atlas and from 107 to 487 ms for the
-legacy sheet. Earlier runs on a lighter host measured 118 ms against 250 ms and 203 ms against
-231 ms.
+the samples of this run spread from 6 to 189 ms for the atlas and from 91 to 219 ms for the legacy
+sheet. Earlier runs measured 118 ms against 250 ms, 203 ms against 231 ms and 315 ms against
+382 ms.
 
 ## 7. Portrait (`grok-portrait-4x.png`, `grok-portrait-sizes.png`)
 
