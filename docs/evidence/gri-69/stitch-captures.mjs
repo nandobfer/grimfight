@@ -11,6 +11,11 @@ const source = process.argv[2]
 const out = process.argv[3] ?? source
 const evidence = JSON.parse(readFileSync(join(source, "fandral-check.json"), "utf8"))
 const report = {}
+const failures = []
+/** Share of a sprite box that must differ from its background for the cell to count as drawn. */
+const MIN_DRAWN_FRACTION = 0.08
+const WEBP_MAX_SIDE = 16383
+const SLICE_WIDTH = 16000
 
 for (const view of Object.values(evidence.preview ?? {})) {
     for (const shot of view?.shots ?? []) {
@@ -30,10 +35,47 @@ for (const view of Object.values(evidence.preview ?? {})) {
                 }
             }
         }
-        await image.webp({ quality: 82 }).toFile(join(out, `${shot.name}.webp`))
-        report[shot.name] = { canvas: `${shot.canvas.width}x${shot.canvas.height}`, parts: shot.parts.length, contentRightPx: contentRight }
+        // Fandral's 20 atlas cells must be drawn in the published image: inside each sprite box (grid
+        // coordinates), enough pixels differ from the box's most common colour (its background) to
+        // be the cat, so it is not an empty or uncaptured stretch.
+        const cells = shot.fandralCells ?? []
+        const drawnCells = cells.filter((cell) => {
+            const counts = new Map()
+            let total = 0
+            for (let y = Math.max(0, cell.y); y < Math.min(info.height, cell.y + cell.height); y++) {
+                for (let x = Math.max(0, cell.x); x < Math.min(info.width, cell.x + cell.width); x++) {
+                    const index = (y * info.width + x) * info.channels
+                    const colour = (data[index] << 16) | (data[index + 1] << 8) | data[index + 2]
+                    counts.set(colour, (counts.get(colour) ?? 0) + 1)
+                    total++
+                }
+            }
+            const background = Math.max(0, ...counts.values())
+            return total > 0 && (total - background) / total >= MIN_DRAWN_FRACTION
+        })
+        // WebP holds at most 16383 px a side: a wider grid (the pilots view) is published as
+        // consecutive vertical slices `<name>-1.webp`, `<name>-2.webp`, ... that join edge to edge.
+        const files = []
+        const raw = { raw: { width: info.width, height: info.height, channels: info.channels } }
+        if (info.width <= WEBP_MAX_SIDE) {
+            await sharp(data, raw).webp({ quality: 82 }).toFile(join(out, `${shot.name}.webp`))
+            files.push(`${shot.name}.webp`)
+        } else {
+            for (let left = 0, index = 1; left < info.width; left += SLICE_WIDTH, index++) {
+                const width = Math.min(SLICE_WIDTH, info.width - left)
+                const file = `${shot.name}-${index}.webp`
+                await sharp(data, raw).extract({ left, top: 0, width, height: info.height }).webp({ quality: 82 }).toFile(join(out, file))
+                files.push(file)
+            }
+        }
+        report[shot.name] = { canvas: `${shot.canvas.width}x${shot.canvas.height}`, parts: shot.parts.length, files, contentRightPx: contentRight, fandralCellsDrawn: `${drawnCells.length}/${cells.length}` }
+        if (cells.length !== 20 || drawnCells.length !== cells.length) failures.push(`${shot.name}: ${drawnCells.length} of ${cells.length} Fandral cells drawn (expected 20 of 20)`)
     }
 }
 
 writeFileSync(join(source, "stitched.json"), `${JSON.stringify(report, null, 2)}\n`)
 console.log(JSON.stringify(report, null, 2))
+if (failures.length) {
+    console.error(failures.join("\n"))
+    process.exit(1)
+}

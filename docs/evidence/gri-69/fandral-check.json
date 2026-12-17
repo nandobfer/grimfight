@@ -26,603 +26,195 @@
     "renderer": "WebGL (SwiftShader, headless)"
   },
   "runs": {
-    "previewLoadAndBattle": {
-      "only": "preview,load,battle",
-      "checkedAt": "2026-12-17T11:40:26.859Z",
+    "cost": {
+      "file": "fandral-check.cost.json",
+      "checkedAt": "2026-12-17T12:19:27.696Z",
       "ok": true,
-      "problems": [],
-      "note": "plan v2: fire cat on the quadruped rig"
+      "problems": []
     },
-    "costAndReversal": {
-      "only": "cost",
-      "checkedAt": "2026-12-17T11:46:05.637Z",
+    "load,battle": {
+      "file": "fandral-check.load-battle.json",
+      "checkedAt": "2026-12-17T12:56:55.351Z",
       "ok": true,
-      "problems": [],
-      "note": "GF_COST_SECONDS=120"
+      "problems": []
+    },
+    "preview": {
+      "file": "fandral-check.preview.json",
+      "checkedAt": "2026-12-17T12:58:25.065Z",
+      "ok": true,
+      "problems": []
     }
   },
-  "preview": {
+  "cost": {
     "fandral": {
-      "shots": [
-        {
-          "name": "preview-fandral-1x",
-          "canvas": {
-            "width": 672,
-            "height": 746
-          },
-          "parts": [
-            {
-              "file": "preview-fandral-1x-part1.png",
-              "x": 0,
-              "y": 0,
-              "width": 672,
-              "height": 746
-            }
-          ],
-          "covered": true
-        },
-        {
-          "name": "preview-fandral-2x",
-          "canvas": {
-            "width": 1184,
-            "height": 1016
-          },
-          "parts": [
-            {
-              "file": "preview-fandral-2x-part1.png",
-              "x": 0,
-              "y": 0,
-              "width": 1184,
-              "height": 1016
-            }
-          ],
-          "covered": true
-        },
-        {
-          "name": "preview-fandral-4x",
-          "canvas": {
-            "width": 2208,
-            "height": 1656
-          },
-          "parts": [
-            {
-              "file": "preview-fandral-4x-part1.png",
-              "x": 0,
-              "y": 0,
-              "width": 2208,
-              "height": 1656
-            }
-          ],
-          "covered": true
-        },
-        {
-          "name": "preview-fandral-stepped",
-          "canvas": {
-            "width": 1184,
-            "height": 1016
-          },
-          "parts": [
-            {
-              "file": "preview-fandral-stepped-part1.png",
-              "x": 0,
-              "y": 0,
-              "width": 1184,
-              "height": 1016
-            }
-          ],
-          "covered": true
-        },
-        {
-          "name": "preview-fandral-impact",
-          "canvas": {
-            "width": 1184,
-            "height": 1016
-          },
-          "parts": [
-            {
-              "file": "preview-fandral-impact-part1.png",
-              "x": 0,
-              "y": 0,
-              "width": 1184,
-              "height": 1016
-            }
-          ],
-          "covered": true
-        }
-      ],
-      "animations": {
-        "legacy": 20,
-        "atlas": 20
+      "atlas": {
+        "condition": "state === \"fighting\" and the whole roster (fandral, fandral, fandral, fandral, fandral, fandral vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 532,
+        "referenceFrames": 532,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 532,
+        "stepMedianMs": 1.2,
+        "stepP95Ms": 3.4,
+        "frameIntervalMedianMs": 200.5,
+        "frameIntervalP95Ms": 384
       },
-      "stepped": [
-        [
-          "2/8",
-          "2/8"
+      "legacy": {
+        "condition": "state === \"fighting\" and the whole roster (fandral, fandral, fandral, fandral, fandral, fandral vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 604,
+        "referenceFrames": 604,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 604,
+        "stepMedianMs": 1.1,
+        "stepP95Ms": 2.4,
+        "frameIntervalMedianMs": 194.6,
+        "frameIntervalP95Ms": 274.1
+      }
+    }
+  },
+  "reversal": {
+    "start": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri69-dranho-1@1",
+          "fandral#gri69-fandral-2@1",
+          "iago#gri69-iago-0@1"
         ],
-        [
-          "3/8",
-          "3/8"
-        ],
-        [
-          "4/8",
-          "4/8"
-        ],
-        [
-          "5/8",
-          "5/8"
-        ],
-        [
-          "6/8",
-          "6/8"
-        ],
-        [
-          "7/8",
-          "7/8"
-        ]
-      ],
-      "attackSpritesOnImpact": "16/16"
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "maximus": "716x253",
+        "mordred": "418x469",
+        "chichi": "547x312",
+        "fandral": "410x497"
+      },
+      "portrait": "portraits/fandral-rig.webp",
+      "legacyChoice": null
     },
-    "pilotos": {
-      "shots": [
-        {
-          "name": "preview-pilotos-1x",
-          "canvas": {
-            "width": 4096,
-            "height": 1386
-          },
-          "parts": [
-            {
-              "file": "preview-pilotos-1x-part1.png",
-              "x": 0,
-              "y": 0,
-              "width": 3913,
-              "height": 1386
-            },
-            {
-              "file": "preview-pilotos-1x-part2.png",
-              "x": 3913,
-              "y": 0,
-              "width": 183,
-              "height": 1386
-            }
-          ],
-          "covered": true
-        },
-        {
-          "name": "preview-pilotos-2x",
-          "canvas": {
-            "width": 4096,
-            "height": 1700
-          },
-          "parts": [
-            {
-              "file": "preview-pilotos-2x-part1.png",
-              "x": 0,
-              "y": 0,
-              "width": 3913,
-              "height": 1550
-            },
-            {
-              "file": "preview-pilotos-2x-part2.png",
-              "x": 3913,
-              "y": 0,
-              "width": 183,
-              "height": 1550
-            },
-            {
-              "file": "preview-pilotos-2x-part3.png",
-              "x": 0,
-              "y": 0,
-              "width": 3913,
-              "height": 1550
-            },
-            {
-              "file": "preview-pilotos-2x-part4.png",
-              "x": 3913,
-              "y": 0,
-              "width": 183,
-              "height": 1550
-            },
-            {
-              "file": "preview-pilotos-2x-part5.png",
-              "x": 0,
-              "y": 33,
-              "width": 3913,
-              "height": 1667
-            },
-            {
-              "file": "preview-pilotos-2x-part6.png",
-              "x": 3916,
-              "y": 33,
-              "width": 180,
-              "height": 1667
-            }
-          ],
-          "covered": true
-        },
-        {
-          "name": "preview-pilotos-stepped",
-          "canvas": {
-            "width": 4096,
-            "height": 1700
-          },
-          "parts": [
-            {
-              "file": "preview-pilotos-stepped-part1.png",
-              "x": 0,
-              "y": 0,
-              "width": 3913,
-              "height": 1550
-            },
-            {
-              "file": "preview-pilotos-stepped-part2.png",
-              "x": 3913,
-              "y": 0,
-              "width": 183,
-              "height": 1550
-            },
-            {
-              "file": "preview-pilotos-stepped-part3.png",
-              "x": 0,
-              "y": 0,
-              "width": 3913,
-              "height": 1550
-            },
-            {
-              "file": "preview-pilotos-stepped-part4.png",
-              "x": 3913,
-              "y": 0,
-              "width": 183,
-              "height": 1550
-            },
-            {
-              "file": "preview-pilotos-stepped-part5.png",
-              "x": 0,
-              "y": 33,
-              "width": 3913,
-              "height": 1667
-            },
-            {
-              "file": "preview-pilotos-stepped-part6.png",
-              "x": 3916,
-              "y": 33,
-              "width": 180,
-              "height": 1667
-            }
-          ],
-          "covered": true
-        },
-        {
-          "name": "preview-pilotos-impact",
-          "canvas": {
-            "width": 4096,
-            "height": 1700
-          },
-          "parts": [
-            {
-              "file": "preview-pilotos-impact-part1.png",
-              "x": 0,
-              "y": 0,
-              "width": 3913,
-              "height": 1550
-            },
-            {
-              "file": "preview-pilotos-impact-part2.png",
-              "x": 3913,
-              "y": 0,
-              "width": 183,
-              "height": 1550
-            },
-            {
-              "file": "preview-pilotos-impact-part3.png",
-              "x": 0,
-              "y": 0,
-              "width": 3913,
-              "height": 1550
-            },
-            {
-              "file": "preview-pilotos-impact-part4.png",
-              "x": 3913,
-              "y": 0,
-              "width": 183,
-              "height": 1550
-            },
-            {
-              "file": "preview-pilotos-impact-part5.png",
-              "x": 0,
-              "y": 33,
-              "width": 3913,
-              "height": 1667
-            },
-            {
-              "file": "preview-pilotos-impact-part6.png",
-              "x": 3916,
-              "y": 33,
-              "width": 180,
-              "height": 1667
-            }
-          ],
-          "covered": true
-        }
-      ],
-      "animations": {
-        "legacy": 0,
-        "atlas": 520
+    "beforeSwitch": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri69-dranho-1@1",
+          "fandral#gri69-fandral-2@1",
+          "iago#gri69-iago-0@1"
+        ],
+        "items": []
       },
-      "stepped": [
-        [
-          "4/10",
-          "6/18",
-          "3/8",
-          "5/13",
-          "3/8",
-          "3/8",
-          "3/8",
-          "3/8",
-          "3/8",
-          "3/8",
-          "3/8",
-          "3/8",
-          "6/18",
-          "5/13",
-          "4/10",
-          "3/8",
-          "3/8",
-          "4/12",
-          "3/8",
-          "5/16",
-          "3/8",
-          "3/8",
-          "3/8",
-          "3/8",
-          "3/8",
-          "3/8"
-        ],
-        [
-          "5/10",
-          "7/18",
-          "4/8",
-          "6/13",
-          "4/8",
-          "4/8",
-          "4/8",
-          "4/8",
-          "4/8",
-          "4/8",
-          "4/8",
-          "4/8",
-          "7/18",
-          "6/13",
-          "5/10",
-          "4/8",
-          "4/8",
-          "5/12",
-          "4/8",
-          "6/16",
-          "4/8",
-          "4/8",
-          "4/8",
-          "4/8",
-          "4/8",
-          "4/8"
-        ],
-        [
-          "6/10",
-          "8/18",
-          "5/8",
-          "7/13",
-          "5/8",
-          "5/8",
-          "5/8",
-          "5/8",
-          "5/8",
-          "5/8",
-          "5/8",
-          "5/8",
-          "8/18",
-          "7/13",
-          "6/10",
-          "5/8",
-          "5/8",
-          "6/12",
-          "5/8",
-          "7/16",
-          "5/8",
-          "5/8",
-          "5/8",
-          "5/8",
-          "5/8",
-          "5/8"
-        ],
-        [
-          "7/10",
-          "9/18",
-          "6/8",
-          "8/13",
-          "6/8",
-          "6/8",
-          "6/8",
-          "6/8",
-          "6/8",
-          "6/8",
-          "6/8",
-          "6/8",
-          "9/18",
-          "8/13",
-          "7/10",
-          "6/8",
-          "6/8",
-          "7/12",
-          "6/8",
-          "8/16",
-          "6/8",
-          "6/8",
-          "6/8",
-          "6/8",
-          "6/8",
-          "6/8"
-        ],
-        [
-          "8/10",
-          "10/18",
-          "7/8",
-          "9/13",
-          "7/8",
-          "7/8",
-          "7/8",
-          "7/8",
-          "7/8",
-          "7/8",
-          "7/8",
-          "7/8",
-          "10/18",
-          "9/13",
-          "8/10",
-          "7/8",
-          "7/8",
-          "8/12",
-          "7/8",
-          "9/16",
-          "7/8",
-          "7/8",
-          "7/8",
-          "7/8",
-          "7/8",
-          "7/8"
-        ],
-        [
-          "9/10",
-          "11/18",
-          "8/8",
-          "10/13",
-          "8/8",
-          "8/8",
-          "8/8",
-          "8/8",
-          "8/8",
-          "8/8",
-          "8/8",
-          "8/8",
-          "11/18",
-          "10/13",
-          "9/10",
-          "8/8",
-          "8/8",
-          "9/12",
-          "8/8",
-          "10/16",
-          "8/8",
-          "8/8",
-          "8/8",
-          "8/8",
-          "8/8",
-          "8/8"
-        ]
-      ],
-      "attackSpritesOnImpact": "208/208"
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "maximus": "716x253",
+        "mordred": "418x469",
+        "chichi": "547x312",
+        "fandral": "410x497"
+      },
+      "portrait": "portraits/fandral-rig.webp",
+      "legacyChoice": null
     },
-    "pilotosExpected": [
-      "arthas",
-      "banguela",
-      "chichi",
-      "demonic",
-      "dracula",
-      "dranho",
-      "druid_bear",
-      "druid_cat",
-      "fandral",
-      "frank",
-      "helyna",
-      "iago",
-      "jadis",
-      "laherce",
-      "lalatina",
-      "lizwan",
-      "maximus",
-      "megumin",
-      "mordred",
-      "reno",
-      "rukia",
-      "skeleton",
-      "vania",
-      "ymir",
-      "zairon",
-      "zombie"
-    ],
-    "pilotosCreatures": [
-      "arthas",
-      "banguela",
-      "chichi",
-      "demonic",
-      "dracula",
-      "dranho",
-      "druid_bear",
-      "druid_cat",
-      "fandral",
-      "frank",
-      "helyna",
-      "iago",
-      "jadis",
-      "laherce",
-      "lalatina",
-      "lizwan",
-      "maximus",
-      "megumin",
-      "mordred",
-      "reno",
-      "rukia",
-      "skeleton",
-      "vania",
-      "ymir",
-      "zairon",
-      "zombie"
-    ],
-    "pilotosFandralCells": 20,
-    "stitched": {
-      "preview-fandral-1x": {
-        "canvas": "672x746",
-        "parts": 1,
-        "contentRightPx": 671
+    "asLegacy": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri69-dranho-1@1",
+          "fandral#gri69-fandral-2@1",
+          "iago#gri69-iago-0@1"
+        ],
+        "items": []
       },
-      "preview-fandral-2x": {
-        "canvas": "1184x1016",
-        "parts": 1,
-        "contentRightPx": 1183
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "maximus": "716x253",
+        "mordred": "418x469",
+        "chichi": "547x312",
+        "fandral": "576x1280"
       },
-      "preview-fandral-4x": {
-        "canvas": "2208x1656",
-        "parts": 1,
-        "contentRightPx": 2207
+      "portrait": "portraits/fandral.webp",
+      "legacyChoice": "[\"fandral\"]"
+    },
+    "beforeBack": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri69-dranho-1@1",
+          "fandral#gri69-fandral-2@1",
+          "iago#gri69-iago-0@1"
+        ],
+        "items": []
       },
-      "preview-fandral-stepped": {
-        "canvas": "1184x1016",
-        "parts": 1,
-        "contentRightPx": 1183
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "maximus": "716x253",
+        "mordred": "418x469",
+        "chichi": "547x312",
+        "fandral": "576x1280"
       },
-      "preview-fandral-impact": {
-        "canvas": "1184x1016",
-        "parts": 1,
-        "contentRightPx": 1183
+      "portrait": "portraits/fandral.webp",
+      "legacyChoice": "[\"fandral\"]"
+    },
+    "backToAtlas": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri69-dranho-1@1",
+          "fandral#gri69-fandral-2@1",
+          "iago#gri69-iago-0@1"
+        ],
+        "items": []
       },
-      "preview-pilotos-1x": {
-        "canvas": "4096x1386",
-        "parts": 2,
-        "contentRightPx": 4095
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "maximus": "716x253",
+        "mordred": "418x469",
+        "chichi": "547x312",
+        "fandral": "410x497"
       },
-      "preview-pilotos-2x": {
-        "canvas": "4096x1700",
-        "parts": 6,
-        "contentRightPx": 4095
+      "portrait": "portraits/fandral-rig.webp",
+      "legacyChoice": null
+    },
+    "historyAvatar": {
+      "legacy": {
+        "src": "/assets/portraits/fandral.webp",
+        "complete": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "rendered": "48x48",
+        "sha256": "88380ea82444eec124d1f1f78555e1e256af5c6d7cf496eabf1909d242df2155"
       },
-      "preview-pilotos-stepped": {
-        "canvas": "4096x1700",
-        "parts": 6,
-        "contentRightPx": 4095
-      },
-      "preview-pilotos-impact": {
-        "canvas": "4096x1700",
-        "parts": 6,
-        "contentRightPx": 4095
+      "atlas": {
+        "src": "/assets/portraits/fandral-rig.webp",
+        "complete": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "rendered": "48x48",
+        "sha256": "a1b763f4bbd6106bdb403dc6fa59d6cf5f02e1074e60c0b0b52a746905a68484"
       }
     }
   },
@@ -635,13 +227,13 @@
         "spritesheet"
       ],
       "samples": [
-        717.2,
-        478.9,
-        427.4,
-        462.3,
-        346.2,
-        374.3,
-        315.9
+        1201.4,
+        1365.7,
+        998.7,
+        420.9,
+        666.1,
+        422.8,
+        584.1
       ],
       "notReady": 0,
       "page": {
@@ -651,7 +243,7 @@
       "files": {
         "spritesheets/characters/fandral.svg": "765486d7e58c0044cc4d73faf1b1c86ce010b3f381a8a064b75c27882ba702ee"
       },
-      "medianMs": 427.4,
+      "medianMs": 666.1,
       "rgbaBytes": 2949120
     },
     {
@@ -663,13 +255,13 @@
         "json"
       ],
       "samples": [
-        340,
-        391.2,
-        395.9,
-        124.7,
-        84.8,
-        285.1,
-        308.5
+        685.6,
+        928.1,
+        561.1,
+        498,
+        410.1,
+        879.7,
+        819.4
       ],
       "notReady": 0,
       "page": {
@@ -680,7 +272,7 @@
         "spritesheets/characters/fandral.png": "7527baa06ec6beec265b0e0e981ae4e2785b2e7c2ff4fc06a4c94cff0f96c33a",
         "spritesheets/characters/fandral.json": "af87ef2391c65adbfabb27a8577875f8937d53e3b905e6548812c8599335721a"
       },
-      "medianMs": 308.5,
+      "medianMs": 685.6,
       "rgbaBytes": 815080
     }
   ],
@@ -923,42 +515,41 @@
           "pounceDistancePx": 0,
           "targetInsideSlash": true,
           "hitTargets": [
-            "skeleton",
             "skeleton"
           ],
           "target": "skeleton",
           "targetHealth": {
-            "before": 98,
-            "after": 68
+            "before": 127,
+            "after": 103
           },
           "targetAt": {
-            "x": 255.4,
-            "y": 349.9
+            "x": 260.4,
+            "y": 357.8
           },
           "hitFxOnTarget": [
             {
               "type": "fire",
-              "x": 255.4,
-              "y": 349.9
+              "x": 260.4,
+              "y": 357.8
             }
           ],
           "damageNumbersAtTarget": [
             {
-              "text": "30",
-              "x": 255.4,
-              "y": 331.9,
+              "text": "24",
+              "x": 261.4,
+              "y": 339.8,
               "alpha": 1
             }
           ],
           "damageNumbersShown": [
             {
-              "text": "30",
-              "x": 255.4,
-              "y": 331.9,
+              "text": "24",
+              "x": 261.4,
+              "y": 339.8,
               "alpha": 1
             }
           ],
-          "targetHealthLost": 30,
+          "targetHealthLost": 24,
           "strokesAtImpact": 216,
           "drawnCenterAtImpact": {
             "x": 237,
@@ -968,17 +559,25 @@
             "x": 242.04000000000002,
             "y": 336.52
           },
-          "targetMovedDuringSweepPx": 0.8,
+          "targetMovedDuringSweepPx": 4.2,
           "drawnOffsetFromTargetCellPx": {
             "x": 5,
-            "y": 18
+            "y": 19
+          },
+          "slashCenter": {
+            "x": 242,
+            "y": 337
+          },
+          "drawnOffsetFromSlashCenterPx": {
+            "x": 5,
+            "y": 19
           },
           "cell": {
             "w": 70.47999999999999,
             "h": 66.47999999999999
           },
-          "impactMsAfterDraw": 411,
-          "sweepMs": 776,
+          "impactMsAfterDraw": 2952,
+          "sweepMs": 2953,
           "impactDuringSweep": true,
           "graphicsCreated": 1,
           "graphicsCleaned": true,
@@ -989,52 +588,50 @@
           "mode": "pounce",
           "draws": 1,
           "hits": 1,
-          "cells": 2,
-          "facing": "down",
-          "pounceDistancePx": 374.9,
+          "cells": 3,
+          "facing": "right",
+          "pounceDistancePx": 403.8,
           "targetInsideSlash": true,
           "hitTargets": [
-            "skeleton",
-            "skeleton",
             "skeleton"
           ],
           "target": "skeleton",
           "targetHealth": {
-            "before": 130,
-            "after": 100
+            "before": 107,
+            "after": 49
           },
           "targetAt": {
-            "x": 256.7,
-            "y": 353.6
+            "x": 261.7,
+            "y": 361.4
           },
           "hitFxOnTarget": [
             {
               "type": "fire",
-              "x": 256.7,
-              "y": 353.6
+              "x": 261.7,
+              "y": 361.4
             }
           ],
           "damageNumbersAtTarget": [
             {
-              "text": "29",
-              "x": 254.7,
-              "y": 335.6,
+              "text": "58",
+              "x": 262.7,
+              "y": 343.4,
               "alpha": 1
             }
           ],
           "damageNumbersShown": [
             {
-              "text": "29",
-              "x": 254.7,
-              "y": 335.6,
+              "text": "58",
+              "x": 262.7,
+              "y": 343.4,
               "alpha": 1
             }
           ],
-          "targetHealthLost": 29,
+          "targetHealthLost": 58,
           "strokesAtImpact": 216,
           "drawnCenterAtImpact": {
-            "x": 260,
-            "y": 341
+            "x": 247,
+            "y": 354
           },
           "targetCellCenter": {
             "x": 242.04000000000002,
@@ -1042,15 +639,23 @@
           },
           "targetMovedDuringSweepPx": 0.8,
           "drawnOffsetFromTargetCellPx": {
-            "x": 18,
-            "y": 5
+            "x": 5,
+            "y": 18
+          },
+          "slashCenter": {
+            "x": 242,
+            "y": 337
+          },
+          "drawnOffsetFromSlashCenterPx": {
+            "x": 5,
+            "y": 18
           },
           "cell": {
             "w": 70.47999999999999,
             "h": 66.47999999999999
           },
-          "impactMsAfterDraw": 299,
-          "sweepMs": 698,
+          "impactMsAfterDraw": 331,
+          "sweepMs": 804,
           "impactDuringSweep": true,
           "graphicsCreated": 1,
           "graphicsCleaned": true,
@@ -1070,67 +675,68 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 918,
-      "gameSeconds": 15.3,
+      "steps": 982,
+      "gameSeconds": 16.4,
       "state": "idle",
       "played": {
-        "fandral-attacking2-left": 44,
-        "dranho-casting-up": 916,
-        "iago-walking-up": 28,
-        "chichi-walking-up": 40,
-        "yue-attacking1-up": 155,
-        "helyna-attacking2-up": 191,
-        "skeleton-walking-right": 111,
-        "skeleton-walking-down": 154,
-        "zombie-walking-down": 67,
-        "armored_skeleton-walking-left": 178,
-        "skeleton_necromancer-walking-down": 55,
-        "iago-attacking2-up": 51,
+        "fandral-attacking1-left": 44,
+        "dranho-casting-up": 980,
+        "iago-walking-up": 42,
+        "chichi-walking-up": 95,
+        "yue-attacking2-up": 401,
+        "helyna-attacking1-up": 75,
+        "skeleton-walking-right": 110,
+        "skeleton-walking-down": 136,
+        "zombie-walking-down": 57,
+        "armored_skeleton-walking-left": 160,
+        "skeleton_necromancer-walking-down": 44,
         "chichi-attacking2-up": 60,
-        "fandral-walking-down": 50,
-        "skeleton_necromancer-attacking-down": 706,
-        "skeleton-attacking1-down": 185,
-        "zombie-walking-left": 24,
-        "iago-walking-right": 45,
-        "iago-attacking1-right": 175,
-        "chichi-attacking1-left": 325,
-        "fandral-attacking1-down": 42,
-        "zombie-attacking1-left": 242,
-        "fandral-idle-down": 2,
-        "fandral-walking-right": 40,
-        "fandral-attacking1-right": 13,
-        "chichi-walking-left": 102,
-        "skeleton-attacking2-down": 5,
-        "fandral-idle-right": 1,
-        "iago-idle-right": 3,
-        "yue-idle-right": 256,
-        "armored_skeleton-attacking1-left": 447,
-        "iago-attacking2-right": 93,
-        "druid_cat-idle-up": 1,
-        "fandral-walking-up": 12,
-        "druid_cat-attacking1-right": 373,
-        "fandral-attacking1-up": 505,
+        "iago-attacking1-up": 100,
+        "fandral-walking-right": 388,
+        "skeleton_necromancer-attacking-down": 456,
+        "fandral-walking-down": 8,
+        "fandral-attacking2-down": 53,
+        "skeleton-attacking1-down": 271,
+        "zombie-walking-left": 22,
+        "iago-attacking1-right": 484,
+        "helyna-attacking2-up": 120,
         "chichi-attacking2-left": 360,
-        "druid_cat-attacking2-right": 240,
-        "fandral-attacking2-up": 53,
-        "armored_skeleton-attacking2-left": 180,
-        "zombie-attacking2-left": 60,
+        "skeleton-attacking2-down": 60,
+        "zombie-attacking1-left": 121,
+        "fandral-idle-down": 1,
+        "chichi-walking-left": 27,
+        "fandral-attacking1-right": 80,
+        "armored_skeleton-attacking2-left": 120,
+        "chichi-attacking1-left": 399,
+        "iago-attacking2-right": 153,
+        "druid_cat-attacking1-up": 44,
+        "zombie-attacking2-down": 360,
+        "fandral-idle-right": 2,
+        "iago-idle-right": 3,
+        "iago-walking-right": 38,
+        "druid_cat-idle-up": 1,
+        "fandral-walking-up": 16,
+        "druid_cat-attacking1-right": 48,
+        "fandral-attacking2-up": 245,
+        "armored_skeleton-attacking1-up": 180,
+        "yue-attacking1-up": 554,
+        "druid_cat-attacking2-down": 188,
+        "druid_cat-attacking1-down": 144,
+        "armored_skeleton-attacking2-up": 161,
+        "fandral-idle-up": 1,
+        "zombie-attacking1-down": 61,
+        "zombie-idle-down": 1,
+        "armored_skeleton-idle-up": 1,
+        "zombie-attacking2-left": 124,
+        "armored_skeleton-attacking2-down": 180,
+        "armored_skeleton-attacking1-down": 62,
         "dranho-idle-up": 2,
-        "druid_cat-idle-right": 1,
-        "iago-walking-down": 31,
-        "yue-attacking2-right": 351,
-        "iago-attacking1-down": 150,
-        "iago-attacking2-down": 230,
-        "fandral-idle-up": 156,
-        "yue-idle-up": 156,
-        "iago-idle-down": 1,
+        "iago-attacking2-up": 162,
+        "fandral-attacking2-right": 76,
+        "yue-attacking1-right": 26,
         "chichi-idle-left": 1,
-        "helyna-idle-right": 1,
-        "iago-walking-left": 3,
-        "helyna-attacking1-up": 35,
-        "iago-attacking1-left": 57,
-        "iago-attacking2-left": 51,
-        "chichi-attacking1-up": 30
+        "yue-idle-right": 1,
+        "chichi-attacking1-up": 40
       },
       "bodies": {
         "fandral": [
@@ -1166,238 +772,2905 @@
       },
       "depthChecks": {
         "fandral": {
-          "samples": 29,
-          "gridRow": 29,
-          "notUpdatedByGame": 1,
+          "samples": 30,
+          "gridRow": 30,
+          "notUpdatedByGame": 0,
           "mismatches": []
         },
         "dranho": {
-          "samples": 30,
-          "gridRow": 30,
+          "samples": 32,
+          "gridRow": 32,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "iago": {
-          "samples": 30,
-          "gridRow": 30,
+          "samples": 32,
+          "gridRow": 32,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "chichi": {
-          "samples": 30,
-          "gridRow": 30,
+          "samples": 32,
+          "gridRow": 32,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "yue": {
-          "samples": 30,
-          "gridRow": 30,
+          "samples": 32,
+          "gridRow": 32,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "helyna": {
-          "samples": 28,
-          "gridRow": 28,
+          "samples": 20,
+          "gridRow": 20,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton": {
-          "samples": 14,
-          "gridRow": 14,
+          "samples": 17,
+          "gridRow": 17,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zombie": {
-          "samples": 13,
-          "gridRow": 13,
+          "samples": 24,
+          "gridRow": 24,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 26,
-          "gridRow": 26,
+          "samples": 28,
+          "gridRow": 28,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton_necromancer": {
           "samples": 0,
           "gridRow": 0,
-          "notUpdatedByGame": 25,
+          "notUpdatedByGame": 16,
           "mismatches": []
         }
       }
     }
   },
-  "cost": {
+  "preview": {
     "fandral": {
-      "atlas": {
-        "condition": "state === \"fighting\" and the whole roster (fandral, fandral, fandral, fandral, fandral, fandral vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
-        "totalFrames": 341,
-        "referenceFrames": 341,
-        "segments": 1,
-        "discardedSegments": 0,
-        "measuredFrames": 341,
-        "stepMedianMs": 1.4,
-        "stepP95Ms": 16.2,
-        "frameIntervalMedianMs": 329.2,
-        "frameIntervalP95Ms": 520.8
+      "shots": [
+        {
+          "name": "preview-fandral-1x",
+          "canvas": {
+            "width": 672,
+            "height": 746
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 929,
+                "height": 1518
+              },
+              "canvas": {
+                "width": 672,
+                "height": 746
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-fandral-1x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 672,
+              "height": 746
+            }
+          ],
+          "covered": true,
+          "fandralCells": [
+            {
+              "key": "preview-compare-atlas-fandral-idle-up",
+              "x": 92,
+              "y": 90,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-left",
+              "x": 260,
+              "y": 90,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-down",
+              "x": 428,
+              "y": 90,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-right",
+              "x": 596,
+              "y": 90,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-up",
+              "x": 92,
+              "y": 228,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-left",
+              "x": 260,
+              "y": 228,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-down",
+              "x": 428,
+              "y": 228,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-right",
+              "x": 596,
+              "y": 228,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-up",
+              "x": 92,
+              "y": 366,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-left",
+              "x": 260,
+              "y": 366,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-down",
+              "x": 428,
+              "y": 366,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-right",
+              "x": 596,
+              "y": 366,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-up",
+              "x": 92,
+              "y": 504,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-left",
+              "x": 260,
+              "y": 504,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-down",
+              "x": 428,
+              "y": 504,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-right",
+              "x": 596,
+              "y": 504,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-up",
+              "x": 92,
+              "y": 642,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-left",
+              "x": 260,
+              "y": 642,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-down",
+              "x": 428,
+              "y": 642,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-right",
+              "x": 596,
+              "y": 642,
+              "width": 64,
+              "height": 64
+            }
+          ]
+        },
+        {
+          "name": "preview-fandral-2x",
+          "canvas": {
+            "width": 1184,
+            "height": 1016
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 1184,
+                "height": 1518
+              },
+              "canvas": {
+                "width": 1184,
+                "height": 1016
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-fandral-2x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1184,
+              "height": 1016
+            }
+          ],
+          "covered": true,
+          "fandralCells": [
+            {
+              "key": "preview-compare-atlas-fandral-idle-up",
+              "x": 156,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-left",
+              "x": 452,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-down",
+              "x": 748,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-right",
+              "x": 1044,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-up",
+              "x": 156,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-left",
+              "x": 452,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-down",
+              "x": 748,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-right",
+              "x": 1044,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-up",
+              "x": 156,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-left",
+              "x": 452,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-down",
+              "x": 748,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-right",
+              "x": 1044,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-up",
+              "x": 156,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-left",
+              "x": 452,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-down",
+              "x": 748,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-right",
+              "x": 1044,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-up",
+              "x": 156,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-left",
+              "x": 452,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-down",
+              "x": 748,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-right",
+              "x": 1044,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            }
+          ]
+        },
+        {
+          "name": "preview-fandral-4x",
+          "canvas": {
+            "width": 2208,
+            "height": 1656
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 2208,
+                "height": 1656
+              },
+              "canvas": {
+                "width": 2208,
+                "height": 1656
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-fandral-4x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 2208,
+              "height": 1656
+            }
+          ],
+          "covered": true,
+          "fandralCells": [
+            {
+              "key": "preview-compare-atlas-fandral-idle-up",
+              "x": 284,
+              "y": 90,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-left",
+              "x": 836,
+              "y": 90,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-down",
+              "x": 1388,
+              "y": 90,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-right",
+              "x": 1940,
+              "y": 90,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-up",
+              "x": 284,
+              "y": 410,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-left",
+              "x": 836,
+              "y": 410,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-down",
+              "x": 1388,
+              "y": 410,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-right",
+              "x": 1940,
+              "y": 410,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-up",
+              "x": 284,
+              "y": 730,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-left",
+              "x": 836,
+              "y": 730,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-down",
+              "x": 1388,
+              "y": 730,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-right",
+              "x": 1940,
+              "y": 730,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-up",
+              "x": 284,
+              "y": 1050,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-left",
+              "x": 836,
+              "y": 1050,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-down",
+              "x": 1388,
+              "y": 1050,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-right",
+              "x": 1940,
+              "y": 1050,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-up",
+              "x": 284,
+              "y": 1370,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-left",
+              "x": 836,
+              "y": 1370,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-down",
+              "x": 1388,
+              "y": 1370,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-right",
+              "x": 1940,
+              "y": 1370,
+              "width": 256,
+              "height": 256
+            }
+          ]
+        },
+        {
+          "name": "preview-fandral-stepped",
+          "canvas": {
+            "width": 1184,
+            "height": 1016
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 1184,
+                "height": 1518
+              },
+              "canvas": {
+                "width": 1184,
+                "height": 1016
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-fandral-stepped-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1184,
+              "height": 1016
+            }
+          ],
+          "covered": true,
+          "fandralCells": [
+            {
+              "key": "preview-compare-atlas-fandral-idle-up",
+              "x": 156,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-left",
+              "x": 452,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-down",
+              "x": 748,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-right",
+              "x": 1044,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-up",
+              "x": 156,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-left",
+              "x": 452,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-down",
+              "x": 748,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-right",
+              "x": 1044,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-up",
+              "x": 156,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-left",
+              "x": 452,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-down",
+              "x": 748,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-right",
+              "x": 1044,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-up",
+              "x": 156,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-left",
+              "x": 452,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-down",
+              "x": 748,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-right",
+              "x": 1044,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-up",
+              "x": 156,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-left",
+              "x": 452,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-down",
+              "x": 748,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-right",
+              "x": 1044,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            }
+          ]
+        },
+        {
+          "name": "preview-fandral-impact",
+          "canvas": {
+            "width": 1184,
+            "height": 1016
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 1184,
+                "height": 1518
+              },
+              "canvas": {
+                "width": 1184,
+                "height": 1016
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-fandral-impact-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1184,
+              "height": 1016
+            }
+          ],
+          "covered": true,
+          "fandralCells": [
+            {
+              "key": "preview-compare-atlas-fandral-idle-up",
+              "x": 156,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-left",
+              "x": 452,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-down",
+              "x": 748,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-right",
+              "x": 1044,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-up",
+              "x": 156,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-left",
+              "x": 452,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-down",
+              "x": 748,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-right",
+              "x": 1044,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-up",
+              "x": 156,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-left",
+              "x": 452,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-down",
+              "x": 748,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-right",
+              "x": 1044,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-up",
+              "x": 156,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-left",
+              "x": 452,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-down",
+              "x": 748,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-right",
+              "x": 1044,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-up",
+              "x": 156,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-left",
+              "x": 452,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-down",
+              "x": 748,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-right",
+              "x": 1044,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            }
+          ]
+        }
+      ],
+      "animations": {
+        "legacy": 20,
+        "atlas": 20
       },
-      "legacy": {
-        "condition": "state === \"fighting\" and the whole roster (fandral, fandral, fandral, fandral, fandral, fandral vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
-        "totalFrames": 269,
-        "referenceFrames": 269,
-        "segments": 1,
-        "discardedSegments": 0,
-        "measuredFrames": 269,
-        "stepMedianMs": 2,
-        "stepP95Ms": 49.4,
-        "frameIntervalMedianMs": 405.1,
-        "frameIntervalP95Ms": 709.4
-      }
-    }
-  },
-  "reversal": {
-    "start": {
-      "hydrated": {
-        "floor": 1,
-        "gold": 1,
-        "lives": 10,
-        "team": [
-          "dranho#gri69-dranho-1@1",
-          "fandral#gri69-fandral-2@1",
-          "iago#gri69-iago-0@1"
+      "stepped": [
+        [
+          "2/8",
+          "2/8"
         ],
-        "items": []
-      },
-      "textures": {
-        "dranho": "1004x230",
-        "iago": "842x273",
-        "zombie": "830x241",
-        "skeleton": "1229x152",
-        "maximus": "716x253",
-        "mordred": "418x469",
-        "chichi": "547x312",
-        "fandral": "410x497"
-      },
-      "portrait": "portraits/fandral-rig.webp",
-      "legacyChoice": null
-    },
-    "beforeSwitch": {
-      "hydrated": {
-        "floor": 1,
-        "gold": 1,
-        "lives": 10,
-        "team": [
-          "dranho#gri69-dranho-1@1",
-          "fandral#gri69-fandral-2@1",
-          "iago#gri69-iago-0@1"
+        [
+          "3/8",
+          "3/8"
         ],
-        "items": []
-      },
-      "textures": {
-        "dranho": "1004x230",
-        "iago": "842x273",
-        "zombie": "830x241",
-        "skeleton": "1229x152",
-        "maximus": "716x253",
-        "mordred": "418x469",
-        "chichi": "547x312",
-        "fandral": "410x497"
-      },
-      "portrait": "portraits/fandral-rig.webp",
-      "legacyChoice": null
-    },
-    "asLegacy": {
-      "hydrated": {
-        "floor": 1,
-        "gold": 1,
-        "lives": 10,
-        "team": [
-          "dranho#gri69-dranho-1@1",
-          "fandral#gri69-fandral-2@1",
-          "iago#gri69-iago-0@1"
+        [
+          "4/8",
+          "4/8"
         ],
-        "items": []
-      },
-      "textures": {
-        "dranho": "1004x230",
-        "iago": "842x273",
-        "zombie": "830x241",
-        "skeleton": "1229x152",
-        "maximus": "716x253",
-        "mordred": "418x469",
-        "chichi": "547x312",
-        "fandral": "576x1280"
-      },
-      "portrait": "portraits/fandral.webp",
-      "legacyChoice": "[\"fandral\"]"
-    },
-    "beforeBack": {
-      "hydrated": {
-        "floor": 1,
-        "gold": 1,
-        "lives": 10,
-        "team": [
-          "dranho#gri69-dranho-1@1",
-          "fandral#gri69-fandral-2@1",
-          "iago#gri69-iago-0@1"
+        [
+          "5/8",
+          "5/8"
         ],
-        "items": []
-      },
-      "textures": {
-        "dranho": "1004x230",
-        "iago": "842x273",
-        "zombie": "830x241",
-        "skeleton": "1229x152",
-        "maximus": "716x253",
-        "mordred": "418x469",
-        "chichi": "547x312",
-        "fandral": "576x1280"
-      },
-      "portrait": "portraits/fandral.webp",
-      "legacyChoice": "[\"fandral\"]"
-    },
-    "backToAtlas": {
-      "hydrated": {
-        "floor": 1,
-        "gold": 1,
-        "lives": 10,
-        "team": [
-          "dranho#gri69-dranho-1@1",
-          "fandral#gri69-fandral-2@1",
-          "iago#gri69-iago-0@1"
+        [
+          "6/8",
+          "6/8"
         ],
-        "items": []
-      },
-      "textures": {
-        "dranho": "1004x230",
-        "iago": "842x273",
-        "zombie": "830x241",
-        "skeleton": "1229x152",
-        "maximus": "716x253",
-        "mordred": "418x469",
-        "chichi": "547x312",
-        "fandral": "410x497"
-      },
-      "portrait": "portraits/fandral-rig.webp",
-      "legacyChoice": null
+        [
+          "7/8",
+          "7/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "16/16"
     },
-    "historyAvatar": {
-      "legacy": {
-        "src": "/assets/portraits/fandral.webp",
-        "complete": true,
-        "naturalWidth": 64,
-        "naturalHeight": 64,
-        "rendered": "48x48",
-        "sha256": "88380ea82444eec124d1f1f78555e1e256af5c6d7cf496eabf1909d242df2155"
+    "pilotos": {
+      "shots": [
+        {
+          "name": "preview-pilotos-1x",
+          "canvas": {
+            "width": 21664,
+            "height": 1386
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 4096,
+                "height": 1518
+              },
+              "canvas": {
+                "width": 4096,
+                "height": 1386
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-pilotos-1x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part2.png",
+              "x": 4096,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part3.png",
+              "x": 8192,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part4.png",
+              "x": 12288,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part5.png",
+              "x": 16384,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part6.png",
+              "x": 17568,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            }
+          ],
+          "covered": true,
+          "fandralCells": [
+            {
+              "key": "preview-compare-atlas-fandral-idle-up",
+              "x": 1740,
+              "y": 154,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-left",
+              "x": 7156,
+              "y": 154,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-down",
+              "x": 12572,
+              "y": 154,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-right",
+              "x": 17988,
+              "y": 154,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-up",
+              "x": 1740,
+              "y": 420,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-left",
+              "x": 7156,
+              "y": 420,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-down",
+              "x": 12572,
+              "y": 420,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-right",
+              "x": 17988,
+              "y": 420,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-up",
+              "x": 1740,
+              "y": 686,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-left",
+              "x": 7156,
+              "y": 686,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-down",
+              "x": 12572,
+              "y": 686,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-right",
+              "x": 17988,
+              "y": 686,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-up",
+              "x": 1740,
+              "y": 952,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-left",
+              "x": 7156,
+              "y": 952,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-down",
+              "x": 12572,
+              "y": 952,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-right",
+              "x": 17988,
+              "y": 952,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-up",
+              "x": 1740,
+              "y": 1218,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-left",
+              "x": 7156,
+              "y": 1218,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-down",
+              "x": 12572,
+              "y": 1218,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-right",
+              "x": 17988,
+              "y": 1218,
+              "width": 64,
+              "height": 64
+            }
+          ]
+        },
+        {
+          "name": "preview-pilotos-2x",
+          "canvas": {
+            "width": 41632,
+            "height": 2296
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 4096,
+                "height": 1700
+              },
+              "canvas": {
+                "width": 4096,
+                "height": 1700
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-pilotos-2x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part2.png",
+              "x": 4096,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part3.png",
+              "x": 8192,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part4.png",
+              "x": 12288,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part5.png",
+              "x": 16384,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part6.png",
+              "x": 20480,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part7.png",
+              "x": 24576,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part8.png",
+              "x": 28672,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part9.png",
+              "x": 32768,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part10.png",
+              "x": 36864,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part11.png",
+              "x": 37536,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part12.png",
+              "x": 0,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part13.png",
+              "x": 4096,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part14.png",
+              "x": 8192,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part15.png",
+              "x": 12288,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part16.png",
+              "x": 16384,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part17.png",
+              "x": 20480,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part18.png",
+              "x": 24576,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part19.png",
+              "x": 28672,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part20.png",
+              "x": 32768,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part21.png",
+              "x": 36864,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part22.png",
+              "x": 37536,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part23.png",
+              "x": 0,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part24.png",
+              "x": 4096,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part25.png",
+              "x": 8192,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part26.png",
+              "x": 12288,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part27.png",
+              "x": 16384,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part28.png",
+              "x": 20480,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part29.png",
+              "x": 24576,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part30.png",
+              "x": 28672,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part31.png",
+              "x": 32768,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part32.png",
+              "x": 36864,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part33.png",
+              "x": 37536,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part34.png",
+              "x": 0,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part35.png",
+              "x": 4096,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part36.png",
+              "x": 8192,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part37.png",
+              "x": 12288,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part38.png",
+              "x": 16384,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part39.png",
+              "x": 20480,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part40.png",
+              "x": 24576,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part41.png",
+              "x": 28672,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part42.png",
+              "x": 32768,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part43.png",
+              "x": 36864,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part44.png",
+              "x": 37536,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            }
+          ],
+          "covered": true,
+          "fandralCells": [
+            {
+              "key": "preview-compare-atlas-fandral-idle-up",
+              "x": 3340,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-left",
+              "x": 13748,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-down",
+              "x": 24156,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-right",
+              "x": 34564,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-up",
+              "x": 3340,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-left",
+              "x": 13748,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-down",
+              "x": 24156,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-right",
+              "x": 34564,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-up",
+              "x": 3340,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-left",
+              "x": 13748,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-down",
+              "x": 24156,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-right",
+              "x": 34564,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-up",
+              "x": 3340,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-left",
+              "x": 13748,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-down",
+              "x": 24156,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-right",
+              "x": 34564,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-up",
+              "x": 3340,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-left",
+              "x": 13748,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-down",
+              "x": 24156,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-right",
+              "x": 34564,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            }
+          ]
+        },
+        {
+          "name": "preview-pilotos-stepped",
+          "canvas": {
+            "width": 41632,
+            "height": 2296
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 4096,
+                "height": 1700
+              },
+              "canvas": {
+                "width": 4096,
+                "height": 1700
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-pilotos-stepped-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part2.png",
+              "x": 4096,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part3.png",
+              "x": 8192,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part4.png",
+              "x": 12288,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part5.png",
+              "x": 16384,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part6.png",
+              "x": 20480,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part7.png",
+              "x": 24576,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part8.png",
+              "x": 28672,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part9.png",
+              "x": 32768,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part10.png",
+              "x": 36864,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part11.png",
+              "x": 37536,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part12.png",
+              "x": 0,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part13.png",
+              "x": 4096,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part14.png",
+              "x": 8192,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part15.png",
+              "x": 12288,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part16.png",
+              "x": 16384,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part17.png",
+              "x": 20480,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part18.png",
+              "x": 24576,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part19.png",
+              "x": 28672,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part20.png",
+              "x": 32768,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part21.png",
+              "x": 36864,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part22.png",
+              "x": 37536,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part23.png",
+              "x": 0,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part24.png",
+              "x": 4096,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part25.png",
+              "x": 8192,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part26.png",
+              "x": 12288,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part27.png",
+              "x": 16384,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part28.png",
+              "x": 20480,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part29.png",
+              "x": 24576,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part30.png",
+              "x": 28672,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part31.png",
+              "x": 32768,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part32.png",
+              "x": 36864,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part33.png",
+              "x": 37536,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-stepped-part34.png",
+              "x": 0,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-stepped-part35.png",
+              "x": 4096,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-stepped-part36.png",
+              "x": 8192,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-stepped-part37.png",
+              "x": 12288,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-stepped-part38.png",
+              "x": 16384,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-stepped-part39.png",
+              "x": 20480,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-stepped-part40.png",
+              "x": 24576,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-stepped-part41.png",
+              "x": 28672,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-stepped-part42.png",
+              "x": 32768,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-stepped-part43.png",
+              "x": 36864,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-stepped-part44.png",
+              "x": 37536,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            }
+          ],
+          "covered": true,
+          "fandralCells": [
+            {
+              "key": "preview-compare-atlas-fandral-idle-up",
+              "x": 3340,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-left",
+              "x": 13748,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-down",
+              "x": 24156,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-right",
+              "x": 34564,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-up",
+              "x": 3340,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-left",
+              "x": 13748,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-down",
+              "x": 24156,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-right",
+              "x": 34564,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-up",
+              "x": 3340,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-left",
+              "x": 13748,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-down",
+              "x": 24156,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-right",
+              "x": 34564,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-up",
+              "x": 3340,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-left",
+              "x": 13748,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-down",
+              "x": 24156,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-right",
+              "x": 34564,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-up",
+              "x": 3340,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-left",
+              "x": 13748,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-down",
+              "x": 24156,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-right",
+              "x": 34564,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            }
+          ]
+        },
+        {
+          "name": "preview-pilotos-impact",
+          "canvas": {
+            "width": 41632,
+            "height": 2296
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 4096,
+                "height": 1700
+              },
+              "canvas": {
+                "width": 4096,
+                "height": 1700
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-pilotos-impact-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part2.png",
+              "x": 4096,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part3.png",
+              "x": 8192,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part4.png",
+              "x": 12288,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part5.png",
+              "x": 16384,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part6.png",
+              "x": 20480,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part7.png",
+              "x": 24576,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part8.png",
+              "x": 28672,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part9.png",
+              "x": 32768,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part10.png",
+              "x": 36864,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part11.png",
+              "x": 37536,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part12.png",
+              "x": 0,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part13.png",
+              "x": 4096,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part14.png",
+              "x": 8192,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part15.png",
+              "x": 12288,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part16.png",
+              "x": 16384,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part17.png",
+              "x": 20480,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part18.png",
+              "x": 24576,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part19.png",
+              "x": 28672,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part20.png",
+              "x": 32768,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part21.png",
+              "x": 36864,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part22.png",
+              "x": 37536,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part23.png",
+              "x": 0,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part24.png",
+              "x": 4096,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part25.png",
+              "x": 8192,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part26.png",
+              "x": 12288,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part27.png",
+              "x": 16384,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part28.png",
+              "x": 20480,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part29.png",
+              "x": 24576,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part30.png",
+              "x": 28672,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part31.png",
+              "x": 32768,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part32.png",
+              "x": 36864,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part33.png",
+              "x": 37536,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part34.png",
+              "x": 0,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part35.png",
+              "x": 4096,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part36.png",
+              "x": 8192,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part37.png",
+              "x": 12288,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part38.png",
+              "x": 16384,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part39.png",
+              "x": 20480,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part40.png",
+              "x": 24576,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part41.png",
+              "x": 28672,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part42.png",
+              "x": 32768,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part43.png",
+              "x": 36864,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part44.png",
+              "x": 37536,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            }
+          ],
+          "covered": true,
+          "fandralCells": [
+            {
+              "key": "preview-compare-atlas-fandral-idle-up",
+              "x": 3340,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-left",
+              "x": 13748,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-down",
+              "x": 24156,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-idle-right",
+              "x": 34564,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-up",
+              "x": 3340,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-left",
+              "x": 13748,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-down",
+              "x": 24156,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-walking-right",
+              "x": 34564,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-up",
+              "x": 3340,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-left",
+              "x": 13748,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-down",
+              "x": 24156,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking1-right",
+              "x": 34564,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-up",
+              "x": 3340,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-left",
+              "x": 13748,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-down",
+              "x": 24156,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-attacking2-right",
+              "x": 34564,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-up",
+              "x": 3340,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-left",
+              "x": 13748,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-down",
+              "x": 24156,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-fandral-casting-right",
+              "x": 34564,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            }
+          ]
+        }
+      ],
+      "animations": {
+        "legacy": 0,
+        "atlas": 520
       },
-      "atlas": {
-        "src": "/assets/portraits/fandral-rig.webp",
-        "complete": true,
-        "naturalWidth": 64,
-        "naturalHeight": 64,
-        "rendered": "48x48",
-        "sha256": "a1b763f4bbd6106bdb403dc6fa59d6cf5f02e1074e60c0b0b52a746905a68484"
+      "stepped": [
+        [
+          "4/10",
+          "6/18",
+          "3/8",
+          "5/13",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "6/18",
+          "5/13",
+          "4/10",
+          "3/8",
+          "3/8",
+          "4/12",
+          "3/8",
+          "6/16",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8"
+        ],
+        [
+          "5/10",
+          "7/18",
+          "4/8",
+          "6/13",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8",
+          "7/18",
+          "6/13",
+          "5/10",
+          "4/8",
+          "4/8",
+          "5/12",
+          "4/8",
+          "7/16",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8"
+        ],
+        [
+          "6/10",
+          "8/18",
+          "5/8",
+          "7/13",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8",
+          "8/18",
+          "7/13",
+          "6/10",
+          "5/8",
+          "5/8",
+          "6/12",
+          "5/8",
+          "8/16",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8"
+        ],
+        [
+          "7/10",
+          "9/18",
+          "6/8",
+          "8/13",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "9/18",
+          "8/13",
+          "7/10",
+          "6/8",
+          "6/8",
+          "7/12",
+          "6/8",
+          "9/16",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8"
+        ],
+        [
+          "8/10",
+          "10/18",
+          "7/8",
+          "9/13",
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8",
+          "10/18",
+          "9/13",
+          "8/10",
+          "7/8",
+          "7/8",
+          "8/12",
+          "7/8",
+          "10/16",
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8",
+          "7/8"
+        ],
+        [
+          "9/10",
+          "11/18",
+          "8/8",
+          "10/13",
+          "8/8",
+          "8/8",
+          "8/8",
+          "8/8",
+          "8/8",
+          "8/8",
+          "8/8",
+          "8/8",
+          "11/18",
+          "10/13",
+          "9/10",
+          "8/8",
+          "8/8",
+          "9/12",
+          "8/8",
+          "11/16",
+          "8/8",
+          "8/8",
+          "8/8",
+          "8/8",
+          "8/8",
+          "8/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "208/208"
+    },
+    "pilotosExpected": [
+      "arthas",
+      "banguela",
+      "chichi",
+      "demonic",
+      "dracula",
+      "dranho",
+      "druid_bear",
+      "druid_cat",
+      "fandral",
+      "frank",
+      "helyna",
+      "iago",
+      "jadis",
+      "laherce",
+      "lalatina",
+      "lizwan",
+      "maximus",
+      "megumin",
+      "mordred",
+      "reno",
+      "rukia",
+      "skeleton",
+      "vania",
+      "ymir",
+      "zairon",
+      "zombie"
+    ],
+    "pilotosCreatures": [
+      "arthas",
+      "banguela",
+      "chichi",
+      "demonic",
+      "dracula",
+      "dranho",
+      "druid_bear",
+      "druid_cat",
+      "fandral",
+      "frank",
+      "helyna",
+      "iago",
+      "jadis",
+      "laherce",
+      "lalatina",
+      "lizwan",
+      "maximus",
+      "megumin",
+      "mordred",
+      "reno",
+      "rukia",
+      "skeleton",
+      "vania",
+      "ymir",
+      "zairon",
+      "zombie"
+    ],
+    "pilotosFandralCells": 20,
+    "stitched": {
+      "preview-fandral-1x": {
+        "canvas": "672x746",
+        "parts": 1,
+        "files": [
+          "preview-fandral-1x.webp"
+        ],
+        "contentRightPx": 671,
+        "fandralCellsDrawn": "20/20"
+      },
+      "preview-fandral-2x": {
+        "canvas": "1184x1016",
+        "parts": 1,
+        "files": [
+          "preview-fandral-2x.webp"
+        ],
+        "contentRightPx": 1183,
+        "fandralCellsDrawn": "20/20"
+      },
+      "preview-fandral-4x": {
+        "canvas": "2208x1656",
+        "parts": 1,
+        "files": [
+          "preview-fandral-4x.webp"
+        ],
+        "contentRightPx": 2207,
+        "fandralCellsDrawn": "20/20"
+      },
+      "preview-fandral-stepped": {
+        "canvas": "1184x1016",
+        "parts": 1,
+        "files": [
+          "preview-fandral-stepped.webp"
+        ],
+        "contentRightPx": 1183,
+        "fandralCellsDrawn": "20/20"
+      },
+      "preview-fandral-impact": {
+        "canvas": "1184x1016",
+        "parts": 1,
+        "files": [
+          "preview-fandral-impact.webp"
+        ],
+        "contentRightPx": 1183,
+        "fandralCellsDrawn": "20/20"
+      },
+      "preview-pilotos-1x": {
+        "canvas": "21664x1386",
+        "parts": 6,
+        "files": [
+          "preview-pilotos-1x-1.webp",
+          "preview-pilotos-1x-2.webp"
+        ],
+        "contentRightPx": 21663,
+        "fandralCellsDrawn": "20/20"
+      },
+      "preview-pilotos-2x": {
+        "canvas": "41632x2296",
+        "parts": 44,
+        "files": [
+          "preview-pilotos-2x-1.webp",
+          "preview-pilotos-2x-2.webp",
+          "preview-pilotos-2x-3.webp"
+        ],
+        "contentRightPx": 41631,
+        "fandralCellsDrawn": "20/20"
+      },
+      "preview-pilotos-stepped": {
+        "canvas": "41632x2296",
+        "parts": 44,
+        "files": [
+          "preview-pilotos-stepped-1.webp",
+          "preview-pilotos-stepped-2.webp",
+          "preview-pilotos-stepped-3.webp"
+        ],
+        "contentRightPx": 41631,
+        "fandralCellsDrawn": "20/20"
+      },
+      "preview-pilotos-impact": {
+        "canvas": "41632x2296",
+        "parts": 44,
+        "files": [
+          "preview-pilotos-impact-1.webp",
+          "preview-pilotos-impact-2.webp",
+          "preview-pilotos-impact-3.webp"
+        ],
+        "contentRightPx": 41631,
+        "fandralCellsDrawn": "20/20"
       }
     }
   },

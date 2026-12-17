@@ -1,0 +1,43 @@
+// Joins the partial reports of fandral-check.mjs (`fandral-check.<sections>.json`, one per GF_ONLY
+// run) into fandral-check.json. A later partial run never overwrites an earlier one, and the merge
+// refuses reports that measured different committed files (different `assets.sha256`) or that ran
+// the same section twice.
+//
+//   node docs/evidence/gri-69/merge-reports.mjs <dir with the partial reports>
+import { readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+
+const SECTIONS = { preview: ["preview"], load: ["load"], battle: ["battle"], cost: ["cost", "reversal"] }
+
+const dir = process.argv[2]
+if (!dir) throw new Error("usage: node merge-reports.mjs <dir with fandral-check.<sections>.json>")
+const files = readdirSync(dir)
+    .filter((file) => /^fandral-check\.[a-z-]+\.json$/.test(file))
+    .sort()
+if (!files.length) throw new Error(`no partial report (fandral-check.<sections>.json) in ${dir}`)
+
+const reports = files.map((file) => ({ file, report: JSON.parse(readFileSync(join(dir, file), "utf8")) }))
+const [first] = reports
+const hashes = JSON.stringify(first.report.assets?.sha256)
+for (const { file, report } of reports) {
+    if (JSON.stringify(report.assets?.sha256) !== hashes) throw new Error(`${file} measured other files than ${first.file}: ${JSON.stringify(report.assets?.sha256)} vs ${hashes}`)
+    if (!Array.isArray(report.only)) throw new Error(`${file} is not a partial report (no "only" list)`)
+}
+
+const merged = { url: first.report.url, assets: first.report.assets, environment: first.report.environment, runs: {} }
+const owner = {}
+for (const { file, report } of reports) {
+    for (const section of report.only) {
+        for (const key of SECTIONS[section] ?? [section]) {
+            if (owner[key]) throw new Error(`section "${key}" is in both ${owner[key]} and ${file}`)
+            if (report[key] === undefined) throw new Error(`${file} ran "${section}" but has no "${key}" section`)
+            owner[key] = file
+            merged[key] = report[key]
+        }
+    }
+    merged.runs[report.only.join(",")] = { file, checkedAt: report.checkedAt, ok: report.ok, problems: report.problems }
+}
+merged.problems = reports.flatMap(({ report }) => report.problems)
+merged.ok = merged.problems.length === 0
+writeFileSync(join(dir, "fandral-check.json"), `${JSON.stringify(merged, null, 2)}\n`)
+console.log(`merged ${files.join(", ")} -> fandral-check.json (ok ${merged.ok})`)

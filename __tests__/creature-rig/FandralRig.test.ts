@@ -14,7 +14,12 @@ import { SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
 import { apply, rootContact, solveSkeleton } from "../../scripts/creature-rig/skeleton"
 import { PORTRAIT_HEAD_BONE } from "../../scripts/creature-rig/portrait"
 import type { RigView } from "../../scripts/creature-rig/types"
-import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES } from "../../src/game/creature/visual/SvgSpritesheetLayout"
+import {
+    SVG_SPRITESHEET_ANIMATIONS,
+    SVG_SPRITESHEET_IMPACT_FRAMES,
+    svgSpritesheetCycleSeconds,
+    svgSpritesheetFrameRate,
+} from "../../src/game/creature/visual/SvgSpritesheetLayout"
 
 // GRI-69: Fandral is the fire cat of the Druid of the Flame, on the shared quadruped rig of Helyna's
 // forms. His poses come from the shared library; his clips keep the timing of fandral.svg. These
@@ -49,6 +54,15 @@ describe("Fandral on the quadruped rig (GRI-69)", () => {
             expect(expanded.sequence, legacy.key).toHaveLength(legacy.usedFramesPerRow)
             if (legacy.key === "attacking1" || legacy.key === "attacking2") expect(expanded.impactFrame, legacy.key).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[legacy.key])
             else expect(expanded.impactFrame, legacy.key).toBeUndefined()
+        }
+    })
+
+    it("plays every loop for exactly as long as its fandral.svg row, at the row rate", () => {
+        // No tolerance: a clip regenerated at another rate (idle at 4 fps instead of the row rate) fails here.
+        for (const legacy of SVG_SPRITESHEET_ANIMATIONS) {
+            const clip = FANDRAL_CLIPS.find((entry) => entry.action === legacy.key)!
+            expect(clip.frameRate, legacy.key).toBe(svgSpritesheetFrameRate(legacy.usedFramesPerRow))
+            expect(expandClip(clip).sequence.length / clip.frameRate, legacy.key).toBeCloseTo(svgSpritesheetCycleSeconds(legacy.key), 12)
         }
     })
 

@@ -33,6 +33,8 @@ const COPIES = Number(process.env.GF_COPIES ?? 6)
 const MIN_COST_FRAMES = Number(process.env.GF_MIN_COST_FRAMES ?? 60)
 /** Arcade body of every creature at base scale: the full 64x64 frame, no offset. */
 const EXPECTED_BODY = "64x64@0,0"
+/** Largest canvas side of the comparison (`PREVIEW_MAX_CANVAS_SIZE`, src/preview/previewCompare.ts). */
+const PREVIEW_MAX_CANVAS_SIZE = 4096
 /** Committed assets of the checkout the dev server serves (run-in-docker.sh mounts it at /work). */
 const ASSETS = process.env.GF_ASSETS ?? "/work/public/assets"
 const ATLAS_FILES = { texture: "spritesheets/characters/fandral.png", json: "spritesheets/characters/fandral.json", legacy: "spritesheets/characters/fandral.svg", rigPortrait: "portraits/fandral-rig.webp", legacyPortrait: "portraits/fandral.webp" }
@@ -96,7 +98,10 @@ const evidence = {
 // GRI-69: with more atlases in the catalog, the compare canvas reached the 4096 px cap and a
 // 2200x1100 window left its bottom-right corner out of every part. The window is now as wide as
 // the cap and tall enough for the grid, so the captures only scroll sideways inside the preview.
-const previewContext = await browser.newContext({ viewport: { width: 4300, height: 1700 } })
+// The scroll container reaches the 4096 px cap and starts after the preview sidebar (about 390 px):
+// a 4300 px window cut its last 183 px off, the last columns of a grid scrolled to its end. The
+// window now holds the whole container.
+const previewContext = await browser.newContext({ viewport: { width: 4600, height: 1700 } })
 
 async function openPage(target = context) {
     const page = await target.newPage()
@@ -137,7 +142,12 @@ async function waitGame(page) {
 // ---------------------------------------------------------------------------------------------
 // 1. Preview
 // ---------------------------------------------------------------------------------------------
-/** Scrolls canvas point (x, y) to the top-left of the visible area and returns the visible region (canvas.evaluate callback). */
+/**
+ * Scrolls grid point (x, y) to the top-left of the visible area and returns the visible region
+ * (locator.evaluate callback on the grid spacer). The compare canvas only covers the visible part of
+ * the scroll container and its camera follows the scroll, so grid (spacer) coordinates are the
+ * world coordinates of the scene; the region is also clipped to the canvas, where the grid is drawn.
+ */
 function placeCanvasPoint(element, { x, y }) {
     // Clipping ancestors (overflow other than visible) and the scrollers among them.
     const clippers = []
@@ -167,6 +177,13 @@ function placeCanvasPoint(element, { x, y }) {
     let top = Math.max(canvasRect.top, 0)
     let right = Math.min(canvasRect.right, window.innerWidth)
     let bottom = Math.min(canvasRect.bottom, window.innerHeight)
+    const drawn = element.querySelector("canvas")?.getBoundingClientRect()
+    if (drawn) {
+        left = Math.max(left, drawn.left)
+        top = Math.max(top, drawn.top)
+        right = Math.min(right, drawn.right)
+        bottom = Math.min(bottom, drawn.bottom)
+    }
     for (const node of clippers) {
         const box = node.getBoundingClientRect()
         left = Math.max(left, box.left + node.clientLeft)
@@ -186,13 +203,16 @@ function placeCanvasPoint(element, { x, y }) {
 }
 
 /**
- * Captures the whole compare canvas. A canvas larger than what its scroll container shows is only
- * painted where it is visible, so it is captured in parts: the container (and the page) is scrolled
- * over the canvas and each visible region is saved as `<name>-part<n>.png` with its canvas offset.
- * The parts must cover every canvas pixel; `docs/evidence/gri-69` stitches them into `<name>.webp`.
+ * Captures the whole compare grid. The grid (the spacer inside the scroll container) can be larger
+ * than the canvas, which only covers the visible region and moves its camera with the scroll
+ * (src/preview/PreviewPhaserCanvas.tsx). So it is captured in parts: the container (and the page) is
+ * scrolled over the grid and each visible region is saved as `<name>-part<n>.png` with its grid
+ * offset. The parts must cover every grid pixel, and every atlas cell of Fandral must lie inside the
+ * parts; `stitch-captures.mjs` joins them into `<name>.webp` and checks those cells are drawn.
  */
 async function captureCanvas(page, name) {
-    const canvas = page.locator("canvas").first()
+    // The grid spacer: the parent of the viewport the canvas lives in.
+    const canvas = page.getByTestId("preview-compare-viewport").locator("xpath=..")
     // The parts are taken over several hundred ms: every sprite must stay paused on the same frame.
     const frames = () =>
         page.evaluate(() =>
@@ -204,7 +224,47 @@ async function captureCanvas(page, name) {
         )
     const framesBefore = await frames()
     if (/:false(\||$)/.test(framesBefore)) problems.push(`capture ${name}: sprites still playing while the parts are captured`)
-    const size = await canvas.evaluate((element) => ({ width: element.width, height: element.height }))
+    const size = await canvas.evaluate((element) => ({ width: element.offsetWidth, height: element.offsetHeight }))
+    // The canvas must cover the whole visible width of the container, or the last columns of the grid
+    // stay undrawn at the furthest scroll. The preview sizes it from the container on resize; the
+    // sizes are recorded, and a canvas narrower than the container is reported.
+    const measureFit = () =>
+        canvas.evaluate((element) => {
+            const container = element.parentElement
+            const drawn = element.querySelector("canvas")
+            return { container: { width: container.clientWidth, height: container.clientHeight }, canvas: { width: drawn.clientWidth, height: drawn.clientHeight } }
+        })
+    const expectedSide = (grid, shown) => Math.min(grid, shown, PREVIEW_MAX_CANVAS_SIZE)
+    const fits = (fit) => fit.canvas.width >= expectedSide(size.width, fit.container.width) && fit.canvas.height >= expectedSide(size.height, fit.container.height)
+    const viewportFit = { before: await measureFit() }
+    if (!fits(viewportFit.before)) {
+        // The canvas was sized while the page laid out (narrower than the container it ends up in),
+        // and the preview only resizes it when the container resizes. One pixel of container
+        // resize, undone at once, makes the preview size it again (its ResizeObserver).
+        await canvas.evaluate(async (element) => {
+            const container = element.parentElement
+            const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+            const width = container.style.width
+            container.style.width = `${container.clientWidth - 1}px`
+            await frame()
+            container.style.width = width
+            await frame()
+        })
+        await sleep(300)
+        viewportFit.afterResize = await measureFit()
+    }
+    const fit = viewportFit.afterResize ?? viewportFit.before
+    if (!fits(fit)) problems.push(`capture ${name}: canvas ${fit.canvas.width}x${fit.canvas.height} does not cover the visible ${fit.container.width}x${fit.container.height} of the grid`)
+    // Fandral's atlas sprites in grid coordinates (world = grid: the camera scrolls with the container).
+    const fandralCells = await page.evaluate((creature) => {
+        const scene = window.__gri69Game.scene.getScenes(true)[0]
+        return scene.children.list
+            .filter((object) => object.type === "Sprite" && object.texture.key === `preview-compare-atlas-${creature}`)
+            .map((sprite) => {
+                const bounds = sprite.getBounds()
+                return { key: sprite.anims.currentAnim?.key, x: Math.round(bounds.x), y: Math.round(bounds.y), width: Math.round(bounds.width), height: Math.round(bounds.height) }
+            })
+    }, FANDRAL.name)
     const parts = []
     const covered = []
     // GRI-69: the preview may move its scroll back after it is placed, so the point is placed again
@@ -254,8 +314,12 @@ async function captureCanvas(page, name) {
     // Every canvas pixel lies in some part.
     const uncovered = []
     for (let y = 0; y < size.height; y += 4) for (let x = 0; x < size.width; x += 4) if (!covered.some((part) => x >= part.x && x < part.x + part.width && y >= part.y && y < part.y + part.height)) uncovered.push(`${x},${y}`)
-    if (uncovered.length) problems.push(`capture ${name}: ${uncovered.length} sampled canvas points outside every part (first ${uncovered[0]})`)
-    return { name, canvas: size, parts, covered: uncovered.length === 0 }
+    if (uncovered.length) problems.push(`capture ${name}: ${uncovered.length} sampled grid points outside every part (first ${uncovered[0]})`)
+    const inside = (cell) => cell.x >= 0 && cell.y >= 0 && cell.x + cell.width <= size.width && cell.y + cell.height <= size.height
+    const outside = fandralCells.filter((cell) => !inside(cell))
+    if (fandralCells.length !== 20) problems.push(`capture ${name}: ${fandralCells.length} of 20 Fandral atlas cells in the scene`)
+    if (outside.length) problems.push(`capture ${name}: ${outside.length} Fandral cells outside the captured grid (first ${outside[0].key})`)
+    return { name, canvas: size, viewportFit, parts, covered: uncovered.length === 0, fandralCells }
 }
 
 async function previewChecks() {
@@ -815,6 +879,11 @@ async function battleChecks() {
                     targetCellCenter: draw?.targetCellCenter ?? null,
                     targetMovedDuringSweepPx: draw?.target && hit?.targetAt ? distance(draw.target, hit.targetAt) : null,
                     drawnOffsetFromTargetCellPx: hit?.drawnCenter && draw?.targetCellCenter ? { x: Math.round(Math.abs(hit.drawnCenter.x - draw.targetCellCenter.x)), y: Math.round(Math.abs(hit.drawnCenter.y - draw.targetCellCenter.y)) } : null,
+                    // The slashed cells are the target's cell and its neighbours across Fandral's facing,
+                    // clipped to the grid: at an edge only two cells remain and their centre moves half a
+                    // cell off the target's. The claws are drawn over those cells.
+                    slashCenter: draw ? { x: Math.round((draw.bounds.minX + draw.bounds.maxX) / 2), y: Math.round((draw.bounds.minY + draw.bounds.maxY) / 2) } : null,
+                    drawnOffsetFromSlashCenterPx: hit?.drawnCenter && draw ? { x: Math.round(Math.abs(hit.drawnCenter.x - (draw.bounds.minX + draw.bounds.maxX) / 2)), y: Math.round(Math.abs(hit.drawnCenter.y - (draw.bounds.minY + draw.bounds.maxY) / 2)) } : null,
                     cell: hit?.cell ?? null,
                     impactMsAfterDraw: draw && hit ? Math.round(hit.at - draw.at) : null,
                     // The sweep ends when its graphic is destroyed: the impact must land during the sweep.
@@ -843,8 +912,11 @@ async function battleChecks() {
         if (!row.targetHealth || !(row.targetHealth.after < row.targetHealth.before)) problems.push(`flame slash ${row.mode}: the target took no damage from the impact ${JSON.stringify(row.targetHealth)}`)
         if (row.hitFxOnTarget.length !== 1 || row.hitFxOnTarget[0].type !== "fire" || row.hitFxOnTarget[0].x !== row.targetAt?.x || row.hitFxOnTarget[0].y !== row.targetAt?.y) problems.push(`flame slash ${row.mode}: hit effects on the target ${JSON.stringify(row.hitFxOnTarget)}, expected one fire effect at ${JSON.stringify(row.targetAt)}`)
         if (row.damageNumbersAtTarget.length !== 1 || row.damageNumbersAtTarget[0].text !== String(row.targetHealthLost)) problems.push(`flame slash ${row.mode}: damage numbers at the target ${JSON.stringify(row.damageNumbersAtTarget)}, expected one showing ${row.targetHealthLost}`)
-        const offset = row.drawnOffsetFromTargetCellPx
-        if (!(row.strokesAtImpact > 0) || !offset || offset.x >= row.cell.w / 2 || offset.y >= row.cell.h / 2) problems.push(`flame slash ${row.mode}: claws drawn ${JSON.stringify(offset)} px from the target's cell center at the impact (${row.strokesAtImpact} stroke points)`)
+        // Claws on the slashed cells (which contain the target, checked above): their centre within
+        // half a cell of the centre of those cells. The target's own cell is half a cell further at
+        // a grid edge, so it is recorded but not the reference.
+        const offset = row.drawnOffsetFromSlashCenterPx
+        if (!(row.strokesAtImpact > 0) || !offset || offset.x >= row.cell.w / 2 || offset.y >= row.cell.h / 2) problems.push(`flame slash ${row.mode}: claws drawn ${JSON.stringify(offset)} px from the centre of the slashed cells at the impact (${row.strokesAtImpact} stroke points)`)
         if (!row.impactDuringSweep) problems.push(`flame slash ${row.mode}: impact ${row.impactMsAfterDraw} ms after the slash was drawn, outside the sweep (${row.sweepMs} ms)`)
         if (row.graphicsCreated !== 1 || !row.graphicsCleaned || !row.depthAboveCaster) problems.push(`flame slash ${row.mode}: graphics ${row.graphicsCreated}, cleaned ${row.graphicsCleaned}, above the caster ${row.depthAboveCaster}`)
         if (row.castingAfter) problems.push(`flame slash ${row.mode}: Fandral still casting after the slash`)
@@ -1146,7 +1218,13 @@ try {
 
 evidence.problems = problems
 evidence.ok = problems.length === 0
-writeFileSync(join(OUT, "fandral-check.json"), `${JSON.stringify(evidence, null, 2)}\n`)
+// A partial run (GF_ONLY) writes its own report, so a later partial run in the same output directory
+// never overwrites it; `merge-reports.mjs` joins the partial reports into fandral-check.json after
+// checking they measured the same committed files.
+const only = process.env.GF_ONLY ? process.env.GF_ONLY.split(",") : undefined
+evidence.only = only ?? null
+const reportFile = only ? `fandral-check.${only.join("-")}.json` : "fandral-check.json"
+writeFileSync(join(OUT, reportFile), `${JSON.stringify(evidence, null, 2)}\n`)
 log("ok", evidence.ok, "problems", problems.length)
 if (problems.length) console.log(problems.join("\n"))
 await browser.close()

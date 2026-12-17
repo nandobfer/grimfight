@@ -97,34 +97,48 @@ second attack is now the bite of the cat library (plan v2, D3).
 | pilotos | 0 + 520 (26 atlases x 20; Fandral: 20 of 20 cells) | 208/208 |
 
 The script also checks three more things: every compared animation has all of its frames, stepping
-moves the paused animations, and realigning puts every sprite back on frame 1. Every capture covers
-the whole canvas: `fandral-check.json` → `preview.stitched` shows the drawn content reaching the
-last column in all nine captures.
+moves the paused animations, and realigning puts every sprite back on frame 1.
 
 Captures:
 
 - `preview-fandral-1x.webp` (real scale), `preview-fandral-2x.webp` and `preview-fandral-4x.webp`;
 - `preview-fandral-impact.webp` (2x, every attack cell on its impact frame);
 - `preview-fandral-stepped.webp` (paused and stepped);
-- `preview-pilotos-1x.webp`, `preview-pilotos-2x.webp`, `preview-pilotos-stepped.webp` and
-  `preview-pilotos-impact.webp`.
+- `preview-pilotos-1x-{1,2}.webp`, `preview-pilotos-2x-{1,2,3}.webp`, `preview-pilotos-stepped-{1,2,3}.webp`
+  and `preview-pilotos-impact-{1,2,3}.webp`. The pilots grid is 21664 px wide at 1x and 41632 px at
+  2x, and WebP holds at most 16383 px a side, so each capture is published as vertical slices of
+  16000 px that join edge to edge.
 
-**Whole canvas in every capture (script fix).** With the catalog at this size, the compare canvas
-reaches its 4096 px cap. The GRI-65 capture left part of the canvas out of every part:
+**The whole grid in every capture (review round 1 of plan v2).** The compare grid is the spacer
+inside the scroll container. Its canvas only covers the visible region, and its camera scrolls with
+the container (`src/preview/PreviewPhaserCanvas.tsx`). The earlier capture walked the canvas
+(`canvas.width` x `canvas.height`) and recorded its parts in canvas coordinates. For the pilots grid
+at 2x, that is one viewport: `preview-pilotos-2x.webp` showed only a stretch of the catalog, without
+Fandral, while the report still said `covered: true`.
 
-- in a 2200x1100 window, the bottom-right corner;
-- in a taller window, the last rows of the 2x pilots grid. Those rows need the page itself
-  scrolled, because the preview main area grows with its scroll container.
+The capture now works on the grid itself:
 
-`fandral-check.mjs` now does four things:
+- it walks the spacer in its own (world) coordinates, scrolling the container (and the page) over
+  it;
+- it clips each part to the canvas where the camera draws it;
+- it records the offset of each part in the grid.
 
-- uses a 4300x1700 window;
-- places each canvas point twice before its screenshot (the preview may move its scroll back);
-- scrolls the page as well as the container;
-- adds a bounded fill pass for any region the grid walk missed.
+The window is 4600 px wide. With 4300 px, the right 183 px of the 4096 px scroll container fell
+outside the window, after the preview sidebar, so the last columns of a grid scrolled to its end were
+never captured. Each capture also records the visible size of the container and of the canvas
+(`viewportFit`). The canvas covered the container in every capture.
 
-The script still fails if a sampled canvas point is outside every part. `stitch-captures.mjs` joins
-the parts into the committed `.webp` files.
+The script fails in three cases:
+
+- a sampled grid point is outside every part;
+- the canvas does not cover the visible part of the container;
+- the scene does not have Fandral's 20 atlas sprites inside the captured grid.
+
+`stitch-captures.mjs` joins the parts into the committed `.webp` files at the grid size. It also
+checks, in each published image, that every one of Fandral's 20 sprite boxes is drawn (enough pixels
+differ from the box background), and fails otherwise. `fandral-check.json` → `preview.stitched`
+records the grid size, the parts, the published files, how far the content reaches and
+`fandralCellsDrawn` (20/20 in all nine captures).
 
 **Artistic reading at game size (1x and 2x):**
 
@@ -149,26 +163,31 @@ creatures are built through the game registries:
 
 - Fandral, Dranho, Iago, Chichi and Helyna (atlases) and Yue (legacy sheet), against Skeleton x3,
   Zombie, Armored Skeleton (LPC) and Skeleton Necromancer (LPC);
-- the fight runs with `Game.headlessStep` (15.3 s of game time until the round ended).
+- the fight runs with `Game.headlessStep` (16.4 s of game time until the round ended).
 
 | Check | Result |
 | --- | --- |
 | Texture / initial frame | Fandral: his own key `fandral` on `idle_down_0` (page 410x497) |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | Fandral: exactly 64x64 @0,0 when created and in every frame of the fight, the geometry of the legacy creatures |
-| Depth | Fandral is drawn at the depth of his grid row in 29/29 samples |
+| Depth | Fandral is drawn at the depth of his grid row in 30/30 samples |
 | Animations played | Fandral: idle, walking, attacking1 and attacking2. No missing-frame or texture warning |
 | Repeated units | 1 texture and 20 animation definitions for each migrated creature checked (Dranho, Iago, Zombie, Skeleton, Chichi, Fandral). More copies add nothing |
 | Fandral attacking1 / attacking2 (controlled) | 883 ms / 883 ms (expected 870 ms, within the 2-step tolerance). `landAttack` fires once each, on frame 5/8 and on frame 4/6, the same frames as `fandral.svg` |
-| Flame Slash, in range | Through the normal combat flow: Fandral fills his mana and the game casts. One slash is drawn on 3 cells, with the target inside them. **At the impact, the claws on screen are centered 5 px / 18 px (x / y) from the center of the target's grid cell (cells of 70x66 px)**. One impact, during the sweep (411 ms after the drawing, sweep 776 ms), hits the target and its neighbour. **The target takes the real damage: 98 -> 68 health.** The same impact shows **one fire damage number "30" at the target** and asks the scene for **one fire hit effect on the target, at its exact position**. The graphic is drawn above Fandral and destroyed at the end of the sweep, and Fandral stops casting |
-| Flame Slash, pounce | Cast about 360 px from the target: Fandral pounces 375 px, then draws one slash with the target inside it. The claws are 18 px / 5 px from the target's cell center at the impact. One impact (299 ms into a 698 ms sweep) takes the target from 130 to 100 health, shows one fire damage number "29" at the target and plays one fire hit effect at the target's position. The graphic is cleaned and the cast ends |
+| Flame Slash, in range | Through the normal combat flow: Fandral fills his mana and the game casts. One slash is drawn on 3 cells, with the target inside them. **At the impact, the claws on screen are centered 5 px / 19 px (x / y) from the centre of the slashed cells, here the target's own cell (cells of 70x66 px)**. One impact, during the sweep (the host was slow: the first update of the sweep came 2952 ms after the drawing, already past the impact progress, in a 2953 ms sweep), hits the target and its neighbour. **The target takes the real damage: 127 -> 103 health.** The same impact shows **one fire damage number "24" at the target** and asks the scene for **one fire hit effect on the target, at its exact position**. The graphic is drawn above Fandral and destroyed at the end of the sweep, and Fandral stops casting |
+| Flame Slash, pounce | Cast about 360 px from the target: Fandral pounces 404 px, then draws one slash on 3 cells with the target inside them. The claws are 5 px / 18 px from their centre at the impact. One impact (331 ms into an 804 ms sweep) takes the target from 107 to 49 health, shows one fire damage number "58" at the target and plays one fire hit effect at the target's position. The graphic is cleaned and the cast ends |
 | Resources | The two casts add no texture and no animation definition (1 / 20 before and after) |
 
 The Flame Slash check runs on the real game loop, because the slash and the pounce are tweens and
 headless steps do not advance tweens. It records the strokes the slash graphic actually draws
 (`lineBetween`, reset by each `clear`). At the impact, it compares the centre of the strokes with the
-grid cell the target stood on when the slash was cast. The claws stay on those cells, even if the
-target walks on during a slow sweep. The script also records three things around the hit:
+centre of the slashed cells. Those cells are the target's cell (at the cast) and its neighbours
+across Fandral's facing, clipped to the grid, and the target must lie inside them. At a grid edge
+only two cells remain, so their centre is half a cell off the target's own cell. One run cast the
+pounce on a target in the first column: the claws sat on the two slashed cells, 38 px from the
+target's cell centre, which the previous reference reported as a problem. The offset from the
+target's cell is still recorded. The claws stay on those cells even if the target walks on during a
+slow sweep. The script also records three things around the hit:
 
 - the target's health right before and after;
 - every hit effect the scene is asked to play (`onHitFx`) during the hit;
@@ -183,7 +202,7 @@ any of these holds:
 - the impact shows no damage number at the target (within 2.5 px, 18 px above it), shows more than
   one, or shows a number other than the health the target lost;
 - the impact does not play exactly one fire hit effect on the target at its position;
-- the claws are half a cell or more from the target's cell;
+- the target is outside the slashed cells, or the claws are half a cell or more from their centre;
 - the impact does not land exactly once during the sweep.
 
 Capture: `battle-fandral.webp`. It was taken 2.5 s into the round, while the scene was still in
@@ -237,7 +256,7 @@ Vitest repeats these checks on the Phaser stub:
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames played (atlas) | Unique frames | Load time, median of 7 (legacy -> atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Fandral | 576x1280 = 2,880 KiB | 410x497 = 796 KiB | 0.276 | 41,959 B | 259,565 B (PNG 212,147) | 128 | 92 | 427 ms -> 309 ms |
+| Fandral | 576x1280 = 2,880 KiB | 410x497 = 796 KiB | 0.276 | 41,959 B | 259,565 B (PNG 212,147) | 128 | 92 | 666 ms -> 686 ms |
 
 **Measured files.** `fandral-check.json` → `assets.sha256` holds the SHA-256 of the committed atlas
 PNG and JSON, of `fandral.svg` and of both portraits. Both runs measured the same files. Each load
@@ -256,8 +275,10 @@ the committed files.
 - **Frames:** both visuals play 128 frames (2 + 9 + 8 + 6 + 7 per direction). The atlas packs them
   into 92 unique rectangles.
 - **Load time:** measured as in GRI-65 (7 cache-busted loads through the game's own visual
-  definition). The medians are 427 ms (SVG, which the browser rasterizes) and 309 ms (atlas, two
-  requests); the samples vary with the host load, from 85 to 717 ms. They are in
+  definition). The medians are 666 ms (SVG, which the browser rasterizes) and 686 ms (atlas, two
+  requests). The host was loaded by the evidence of other tasks: the samples go from 410 to 1366 ms,
+  and both medians fall in the same range (the previous run on the same files measured 427 ms and
+  309 ms). They are in
   `fandral-check.json` → `load`. They are copied to `docs/evidence/gri-36/load-times.json` and,
   through `pnpm atlas:creatures`, to the inventory row. `RigLoadTimes.test.ts` checks the medians and
   hashes.
@@ -273,10 +294,10 @@ debug menu:
 
 | Scenario | Measured frames (one contiguous segment) | Step + render CPU median / p95 | Frame interval median / p95 |
 | --- | --- | --- | --- |
-| Fandral x6, atlas | 341 | 1.4 / 16.2 ms | 329 / 521 ms |
-| Fandral x6, legacy | 269 | 2.0 / 49.4 ms | 405 / 709 ms |
+| Fandral x6, atlas | 532 | 1.2 / 3.4 ms | 201 / 384 ms |
+| Fandral x6, legacy | 604 | 1.1 / 2.4 ms | 195 / 274 ms |
 
-Each scenario is sampled for 120 s (`GF_COST_SECONDS=120`). The software renderer drew about 3 frames
+Each scenario is sampled for 120 s (`GF_COST_SECONDS=120`). The software renderer drew about 5 frames
 per second on the shared host. As in GRI-36, GRI-38 and GRI-65, the frame interval reflects software
 rasterization, not the creatures, and the CPU cost is in the same range for both formats.
 **Criterion 7 of GRI-36 stays open:** measure the cost on a desktop browser with a GPU.
@@ -329,14 +350,19 @@ down to 20 px. `fandral-portrait-4x.png` is the 4x nearest view over a checkerbo
 ## Runs
 
 The host also runs the evidence of other tasks, and a long single run was killed from outside
-(exit 137) in the first round. The evidence therefore runs in two parts on the same committed files
-(identical `assets.sha256`), on the atlas of plan version 2. The battle section includes the hit
-feedback checks of review round 2:
+(exit 137) in the first round. The evidence therefore runs in partial runs in the same output
+directory, on the same committed files:
 
-| Section | Run | Result |
+- each partial run (`GF_ONLY`) writes its own report, `fandral-check.<sections>.json`, so a later one
+  never overwrites an earlier one;
+- `merge-reports.mjs` joins them into `fandral-check.json`. It refuses reports that measured other
+  files (different `assets.sha256`) or that ran a section twice, and lists each run under `runs`.
+
+| Section | Run (report) | Result |
 | --- | --- | --- |
-| `preview`, `load`, `battle` | `GF_ONLY=preview,load,battle` | no problem |
-| `cost`, `reversal` | `GF_ONLY=cost`, `GF_COST_SECONDS=120` | no problem |
+| `cost`, `reversal` | `GF_ONLY=cost`, `GF_COST_SECONDS=120` (`fandral-check.cost.json`) | no problem |
+| `load`, `battle` | `GF_ONLY=load,battle` (`fandral-check.load-battle.json`) | no problem |
+| `preview` | `GF_ONLY=preview` (`fandral-check.preview.json`) | no problem |
 
 ## Open items
 
@@ -351,11 +377,14 @@ feedback checks of review round 2:
 
 ## How to reproduce
 
-```sh
 pnpm atlas:creatures --check
 pnpm test
-docker run --rm --ipc=host -v <checkout>:/work -v <dir with node_modules/playwright 1.65.1>:/pw -v <out>:/out \
+# A full run writes fandral-check.json directly. A partial run (GF_ONLY=preview|load|battle|cost,
+# comma-separated) writes fandral-check.<sections>.json; GF_COST_SECONDS sets the cost window (default 20).
+docker run --rm --ipc=host -e GF_ONLY=preview,load,battle -v <checkout>:/work -v <dir with node_modules/playwright 1.65.1>:/pw -v <out>:/out \
   mcr.microsoft.com/playwright:v1.65.1-noble sh /work/docs/evidence/gri-69/run-in-docker.sh
-node docs/evidence/gri-69/stitch-captures.mjs <out> docs/evidence/gri-69   # preview captures in parts -> .webp
-# GF_ONLY=preview|load|battle|cost runs one section; GF_COST_SECONDS sets the cost window (default 20)
+docker run --rm --ipc=host -e GF_ONLY=cost -e GF_COST_SECONDS=120 -v <checkout>:/work -v <dir with node_modules/playwright 1.65.1>:/pw -v <out>:/out \
+  mcr.microsoft.com/playwright:v1.65.1-noble sh /work/docs/evidence/gri-69/run-in-docker.sh
+node docs/evidence/gri-69/merge-reports.mjs <out>                         # partial reports -> fandral-check.json
+node docs/evidence/gri-69/stitch-captures.mjs <out> docs/evidence/gri-69  # preview captures in parts -> .webp
 ```
