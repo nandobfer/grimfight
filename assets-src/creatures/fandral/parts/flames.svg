@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Fandral's flames (GRI-69, plan v3): crest, mane, ears, tail and paws, as parts of their own on the
+       same bones as the fur they burn on. Each flame has three phases (a, b, c) bound to the pose effects
+       flameA, flameB and flameC; withFlamePhases lights one phase per frame, so the flames flicker in
+       every clip. Each tongue cycles through the three shapes of ./defs.svg from the same base. -->
+  <g id="f-flame-rump-a" transform="translate(0 -1)"><use href="#fd-tongue-0" transform="translate(37.6 34.6) rotate(18) scale(1.45)"/><use href="#fd-tongue-1" transform="translate(29.4 33.6) rotate(-10) scale(.85)"/><use href="#fd-tongue-2" transform="translate(33.4 33.4) rotate(6) scale(.95)"/></g>
+  <g id="f-flame-rump-b" transform="translate(0 -1)"><use href="#fd-tongue-1" transform="translate(37.6 34.6) rotate(18) scale(1.45)"/><use href="#fd-tongue-2" transform="translate(29.4 33.6) rotate(-10) scale(.85)"/><use href="#fd-tongue-0" transform="translate(33.4 33.4) rotate(6) scale(.95)"/></g>
+  <g id="f-flame-rump-c" transform="translate(0 -1)"><use href="#fd-tongue-2" transform="translate(37.6 34.6) rotate(18) scale(1.45)"/><use href="#fd-tongue-0" transform="translate(29.4 33.6) rotate(-10) scale(.85)"/><use href="#fd-tongue-1" transform="translate(33.4 33.4) rotate(6) scale(.95)"/></g>
+  <g id="f-flame-collar-a" transform="translate(0 -1)"><use href="#fd-tongue-0" transform="translate(25 41.6) rotate(-34) scale(1.1)"/><use href="#fd-tongue-1" transform="translate(39 41.6) rotate(34) scale(1.1)"/><use href="#fd-tongue-2" transform="translate(29.6 46.6) rotate(-160) scale(.8)"/><use href="#fd-tongue-0" transform="translate(34.4 46.6) rotate(160) scale(.8)"/></g>
+  <g id="f-flame-collar-b" transform="translate(0 -1)"><use href="#fd-tongue-1" transform="translate(25 41.6) rotate(-34) scale(1.1)"/><use href="#fd-tongue-2" transform="translate(39 41.6) rotate(34) scale(1.1)"/><use href="#fd-tongue-0" transform="translate(29.6 46.6) rotate(-160) scale(.8)"/><use href="#fd-tongue-1" transform="translate(34.4 46.6) rotate(160) scale(.8)"/></g>
+  <g id="f-flame-collar-c" transform="translate(0 -1)"><use href="#fd-tongue-2" transform="translate(25 41.6) rotate(-34) scale(1.1)"/><use href="#fd-tongue-0" transform="translate(39 41.6) rotate(34) scale(1.1)"/><use href="#fd-tongue-1" transform="translate(29.6 46.6) rotate(-160) scale(.8)"/><use href="#fd-tongue-2" transform="translate(34.4 46.6) rotate(160) scale(.8)"/></g>
+  <g id="f-flame-head-a" transform="translate(0 -1)"><use href="#fd-tongue-0" transform="translate(26.6 37.4) rotate(-14) scale(1.25)"/><use href="#fd-tongue-1" transform="translate(37.4 37.4) rotate(14) scale(1.25)"/></g>
+  <g id="f-flame-head-b" transform="translate(0 -1)"><use href="#fd-tongue-1" transform="translate(26.6 37.4) rotate(-14) scale(1.25)"/><use href="#fd-tongue-2" transform="translate(37.4 37.4) rotate(14) scale(1.25)"/></g>
+  <g id="f-flame-head-c" transform="translate(0 -1)"><use href="#fd-tongue-2" transform="translate(26.6 37.4) rotate(-14) scale(1.25)"/><use href="#fd-tongue-0" transform="translate(37.4 37.4) rotate(14) scale(1.25)"/></g>
+  <g id="b-flame-head-a" transform="translate(0 -1)"><use href="#fd-tongue-0" transform="translate(27.8 30.4) rotate(-14) scale(1.2)"/><use href="#fd-tongue-1" transform="translate(36.2 30.4) rotate(14) scale(1.2)"/></g>
+  <g id="b-flame-head-b" transform="translate(0 -1)"><use href="#fd-tongue-1" transform="translate(27.8 30.4) rotate(-14) scale(1.2)"/><use href="#fd-tongue-2" transform="translate(36.2 30.4) rotate(14) scale(1.2)"/></g>
+  <g id="b-flame-head-c" transform="translate(0 -1)"><use href="#fd-tongue-2" transform="translate(27.8 30.4) rotate(-14) scale(1.2)"/><use href="#fd-tongue-0" transform="translate(36.2 30.4) rotate(14) scale(1.2)"/></g>
+  <g id="b-flame-collar-a" transform="translate(0 -1)"><use href="#fd-tongue-0" transform="translate(26.6 36.4) rotate(-36) scale(1.05)"/><use href="#fd-tongue-1" transform="translate(37.4 36.4) rotate(36) scale(1.05)"/><use href="#fd-tongue-2" transform="translate(29.4 35.6) rotate(-12) scale(.8)"/><use href="#fd-tongue-0" transform="translate(34.6 35.6) rotate(12) scale(.8)"/></g>
+  <g id="b-flame-collar-b" transform="translate(0 -1)"><use href="#fd-tongue-1" transform="translate(26.6 36.4) rotate(-36) scale(1.05)"/><use href="#fd-tongue-2" transform="translate(37.4 36.4) rotate(36) scale(1.05)"/><use href="#fd-tongue-0" transform="translate(29.4 35.6) rotate(-12) scale(.8)"/><use href="#fd-tongue-1" transform="translate(34.6 35.6) rotate(12) scale(.8)"/></g>
+  <g id="b-flame-collar-c" transform="translate(0 -1)"><use href="#fd-tongue-2" transform="translate(26.6 36.4) rotate(-36) scale(1.05)"/><use href="#fd-tongue-0" transform="translate(37.4 36.4) rotate(36) scale(1.05)"/><use href="#fd-tongue-1" transform="translate(29.4 35.6) rotate(-12) scale(.8)"/><use href="#fd-tongue-2" transform="translate(34.6 35.6) rotate(12) scale(.8)"/></g>
+  <g id="b-flame-rump-a" transform="translate(0 -1)"><use href="#fd-tongue-0" transform="translate(30.2 39.8) rotate(-8) scale(.75)"/><use href="#fd-tongue-1" transform="translate(33.8 39.8) rotate(8) scale(.75)"/></g>
+  <g id="b-flame-rump-b" transform="translate(0 -1)"><use href="#fd-tongue-1" transform="translate(30.2 39.8) rotate(-8) scale(.75)"/><use href="#fd-tongue-2" transform="translate(33.8 39.8) rotate(8) scale(.75)"/></g>
+  <g id="b-flame-rump-c" transform="translate(0 -1)"><use href="#fd-tongue-2" transform="translate(30.2 39.8) rotate(-8) scale(.75)"/><use href="#fd-tongue-0" transform="translate(33.8 39.8) rotate(8) scale(.75)"/></g>
+  <g id="b-flame-tail-tip-a" transform="translate(0 -1)"><use href="#fd-tongue-0" transform="translate(38.4 46.8) rotate(18) scale(1.4)"/></g>
+  <g id="b-flame-tail-tip-b" transform="translate(0 -1)"><use href="#fd-tongue-1" transform="translate(38.4 46.8) rotate(18) scale(1.4)"/></g>
+  <g id="b-flame-tail-tip-c" transform="translate(0 -1)"><use href="#fd-tongue-2" transform="translate(38.4 46.8) rotate(18) scale(1.4)"/></g>
+  <g id="s-flame-tail-tip-a" transform="translate(1 -1)"><use href="#fd-tongue-0" transform="translate(51.8 40.6) rotate(12) scale(1.45)"/></g>
+  <g id="s-flame-tail-tip-b" transform="translate(1 -1)"><use href="#fd-tongue-1" transform="translate(51.8 40.6) rotate(12) scale(1.45)"/></g>
+  <g id="s-flame-tail-tip-c" transform="translate(1 -1)"><use href="#fd-tongue-2" transform="translate(51.8 40.6) rotate(12) scale(1.45)"/></g>
+  <g id="s-flame-rump-a" transform="translate(.5 -1)"><use href="#fd-tongue-0" transform="translate(33.4 37.6) rotate(26) scale(0.95)"/><use href="#fd-tongue-1" transform="translate(38.2 36.6) rotate(30) scale(1.05)"/><use href="#fd-tongue-2" transform="translate(42.6 37.4) rotate(36) scale(0.85)"/></g>
+  <g id="s-flame-rump-b" transform="translate(.5 -1)"><use href="#fd-tongue-1" transform="translate(33.4 37.6) rotate(26) scale(0.95)"/><use href="#fd-tongue-2" transform="translate(38.2 36.6) rotate(30) scale(1.05)"/><use href="#fd-tongue-0" transform="translate(42.6 37.4) rotate(36) scale(0.85)"/></g>
+  <g id="s-flame-rump-c" transform="translate(.5 -1)"><use href="#fd-tongue-2" transform="translate(33.4 37.6) rotate(26) scale(0.95)"/><use href="#fd-tongue-0" transform="translate(38.2 36.6) rotate(30) scale(1.05)"/><use href="#fd-tongue-1" transform="translate(42.6 37.4) rotate(36) scale(0.85)"/></g>
+  <g id="s-flame-chest-a" transform="translate(-.5 -1)"><use href="#fd-tongue-0" transform="translate(24.4 37.8) rotate(20) scale(0.85)"/><use href="#fd-tongue-1" transform="translate(28.4 36.7) rotate(24) scale(1)"/><use href="#fd-tongue-2" transform="translate(32.6 37) rotate(28) scale(0.95)"/></g>
+  <g id="s-flame-chest-b" transform="translate(-.5 -1)"><use href="#fd-tongue-1" transform="translate(24.4 37.8) rotate(20) scale(0.85)"/><use href="#fd-tongue-2" transform="translate(28.4 36.7) rotate(24) scale(1)"/><use href="#fd-tongue-0" transform="translate(32.6 37) rotate(28) scale(0.95)"/></g>
+  <g id="s-flame-chest-c" transform="translate(-.5 -1)"><use href="#fd-tongue-2" transform="translate(24.4 37.8) rotate(20) scale(0.85)"/><use href="#fd-tongue-0" transform="translate(28.4 36.7) rotate(24) scale(1)"/><use href="#fd-tongue-1" transform="translate(32.6 37) rotate(28) scale(0.95)"/></g>
+  <g id="s-flame-collar-a" transform="translate(-1 -1.3)"><use href="#fd-tongue-0" transform="translate(23.2 40.6) rotate(-48) scale(1.1)"/><use href="#fd-tongue-1" transform="translate(24.6 43.4) rotate(-62) scale(1)"/><use href="#fd-tongue-2" transform="translate(23 45) rotate(-100) scale(.8)"/></g>
+  <g id="s-flame-collar-b" transform="translate(-1 -1.3)"><use href="#fd-tongue-1" transform="translate(23.2 40.6) rotate(-48) scale(1.1)"/><use href="#fd-tongue-2" transform="translate(24.6 43.4) rotate(-62) scale(1)"/><use href="#fd-tongue-0" transform="translate(23 45) rotate(-100) scale(.8)"/></g>
+  <g id="s-flame-collar-c" transform="translate(-1 -1.3)"><use href="#fd-tongue-2" transform="translate(23.2 40.6) rotate(-48) scale(1.1)"/><use href="#fd-tongue-0" transform="translate(24.6 43.4) rotate(-62) scale(1)"/><use href="#fd-tongue-1" transform="translate(23 45) rotate(-100) scale(.8)"/></g>
+  <g id="s-flame-head-a" transform="translate(-1.5 -1.3)"><use href="#fd-tongue-0" transform="translate(21.4 34.6) rotate(14) scale(1.25)"/></g>
+  <g id="s-flame-head-b" transform="translate(-1.5 -1.3)"><use href="#fd-tongue-1" transform="translate(21.4 34.6) rotate(14) scale(1.25)"/></g>
+  <g id="s-flame-head-c" transform="translate(-1.5 -1.3)"><use href="#fd-tongue-2" transform="translate(21.4 34.6) rotate(14) scale(1.25)"/></g>
+  <g id="fd-front-paw-flame-a"><use href="#fd-tongue-0" transform="translate(27 53.4) scale(.72)"/></g>
+  <g id="fd-front-paw-flame-b"><use href="#fd-tongue-1" transform="translate(27 53.4) scale(.72)"/></g>
+  <g id="fd-front-paw-flame-c"><use href="#fd-tongue-2" transform="translate(27 53.4) scale(.72)"/></g>
+  <g id="fd-side-paw-flame-a"><use href="#fd-tongue-0" transform="translate(24.8 53.4) scale(.72)"/></g>
+  <g id="fd-side-paw-flame-b"><use href="#fd-tongue-1" transform="translate(24.8 53.4) scale(.72)"/></g>
+  <g id="fd-side-paw-flame-c"><use href="#fd-tongue-2" transform="translate(24.8 53.4) scale(.72)"/></g>
+  <use id="fd-front-far-paw-flame-a" href="#fd-front-paw-flame-a" transform="translate(-1.5 -4.5)" opacity=".8"/>
+  <use id="fd-front-far-paw-flame-b" href="#fd-front-paw-flame-b" transform="translate(-1.5 -4.5)" opacity=".8"/>
+  <use id="fd-front-far-paw-flame-c" href="#fd-front-paw-flame-c" transform="translate(-1.5 -4.5)" opacity=".8"/>
+  <use id="fd-back-far-paw-flame-a" href="#fd-front-paw-flame-a" transform="translate(-1.5 -5.5)" opacity=".8"/>
+  <use id="fd-back-far-paw-flame-b" href="#fd-front-paw-flame-b" transform="translate(-1.5 -5.5)" opacity=".8"/>
+  <use id="fd-back-far-paw-flame-c" href="#fd-front-paw-flame-c" transform="translate(-1.5 -5.5)" opacity=".8"/>
+  <use id="f-flame-front-paw-l-a" href="#fd-front-paw-flame-a"/>
+  <use id="f-flame-front-paw-l-b" href="#fd-front-paw-flame-b"/>
+  <use id="f-flame-front-paw-l-c" href="#fd-front-paw-flame-c"/>
+  <use id="f-flame-front-paw-r-a" href="#fd-front-paw-flame-c" transform="translate(64) scale(-1 1)"/>
+  <use id="f-flame-front-paw-r-b" href="#fd-front-paw-flame-a" transform="translate(64) scale(-1 1)"/>
+  <use id="f-flame-front-paw-r-c" href="#fd-front-paw-flame-b" transform="translate(64) scale(-1 1)"/>
+  <use id="f-flame-hind-paw-l-a" href="#fd-front-far-paw-flame-a"/>
+  <use id="f-flame-hind-paw-l-b" href="#fd-front-far-paw-flame-b"/>
+  <use id="f-flame-hind-paw-l-c" href="#fd-front-far-paw-flame-c"/>
+  <use id="f-flame-hind-paw-r-a" href="#fd-front-far-paw-flame-b" transform="translate(64) scale(-1 1)"/>
+  <use id="f-flame-hind-paw-r-b" href="#fd-front-far-paw-flame-c" transform="translate(64) scale(-1 1)"/>
+  <use id="f-flame-hind-paw-r-c" href="#fd-front-far-paw-flame-a" transform="translate(64) scale(-1 1)"/>
+  <use id="b-flame-front-paw-l-a" href="#fd-back-far-paw-flame-a"/>
+  <use id="b-flame-front-paw-l-b" href="#fd-back-far-paw-flame-b"/>
+  <use id="b-flame-front-paw-l-c" href="#fd-back-far-paw-flame-c"/>
+  <use id="b-flame-front-paw-r-a" href="#fd-back-far-paw-flame-c" transform="translate(64) scale(-1 1)"/>
+  <use id="b-flame-front-paw-r-b" href="#fd-back-far-paw-flame-a" transform="translate(64) scale(-1 1)"/>
+  <use id="b-flame-front-paw-r-c" href="#fd-back-far-paw-flame-b" transform="translate(64) scale(-1 1)"/>
+  <use id="b-flame-hind-paw-l-a" href="#fd-front-paw-flame-a"/>
+  <use id="b-flame-hind-paw-l-b" href="#fd-front-paw-flame-b"/>
+  <use id="b-flame-hind-paw-l-c" href="#fd-front-paw-flame-c"/>
+  <use id="b-flame-hind-paw-r-a" href="#fd-front-paw-flame-b" transform="translate(64) scale(-1 1)"/>
+  <use id="b-flame-hind-paw-r-b" href="#fd-front-paw-flame-c" transform="translate(64) scale(-1 1)"/>
+  <use id="b-flame-hind-paw-r-c" href="#fd-front-paw-flame-a" transform="translate(64) scale(-1 1)"/>
+  <g id="s-flame-front-paw-l-a" transform="translate(-.5)"><use href="#fd-side-paw-flame-a"/></g>
+  <g id="s-flame-front-paw-l-b" transform="translate(-.5)"><use href="#fd-side-paw-flame-b"/></g>
+  <g id="s-flame-front-paw-l-c" transform="translate(-.5)"><use href="#fd-side-paw-flame-c"/></g>
+  <g id="s-flame-front-paw-r-a" transform="translate(2.5 -1)" opacity=".8"><use href="#fd-side-paw-flame-c"/></g>
+  <g id="s-flame-front-paw-r-b" transform="translate(2.5 -1)" opacity=".8"><use href="#fd-side-paw-flame-a"/></g>
+  <g id="s-flame-front-paw-r-c" transform="translate(2.5 -1)" opacity=".8"><use href="#fd-side-paw-flame-b"/></g>
+  <g id="s-flame-hind-paw-l-a" transform="translate(14.5)"><use href="#fd-side-paw-flame-a"/></g>
+  <g id="s-flame-hind-paw-l-b" transform="translate(14.5)"><use href="#fd-side-paw-flame-b"/></g>
+  <g id="s-flame-hind-paw-l-c" transform="translate(14.5)"><use href="#fd-side-paw-flame-c"/></g>
+  <g id="s-flame-hind-paw-r-a" transform="translate(11.5 -1)" opacity=".8"><use href="#fd-side-paw-flame-b"/></g>
+  <g id="s-flame-hind-paw-r-b" transform="translate(11.5 -1)" opacity=".8"><use href="#fd-side-paw-flame-c"/></g>
+  <g id="s-flame-hind-paw-r-c" transform="translate(11.5 -1)" opacity=".8"><use href="#fd-side-paw-flame-a"/></g>
+</svg>

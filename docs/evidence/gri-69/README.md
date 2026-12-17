@@ -4,9 +4,9 @@ Branch `feat/gri-69-migrar-fandral-para-o-atlas-do-rig-2d-co`. The process is in
 `docs/creature-rig.md` (section "Fandral on the quadruped rig"), and the migration criteria are in
 `docs/evidence/gri-36/README.md`.
 
-All the measurements below were taken on the atlas of **plan version 2**: the fire cat on the shared
-quadruped rig, after integrating `origin/main` 1.42.0 (Frank, Reno, Banguela, Rukia, Ymir and Helyna
-with her forms).
+All the measurements below were taken on the atlas of **plan version 3**: the black cat with animated
+flames on the shared quadruped rig, after integrating `origin/main` 1.48.0 (Melo, Freud, Rokmora,
+Ragnaros, Yue and Jacrost, on top of Frank, Reno, Banguela, Rukia, Ymir and Helyna with her forms).
 
 The raw data comes from three sources:
 
@@ -20,42 +20,45 @@ The raw data comes from three sources:
 
 | Creature | Replaces | What it tests |
 | --- | --- | --- |
-| Fandral | `characters/fandral.svg` (standard SVG layout, 576x1280) | A creature on the shared quadruped rig replacing an **SVG** sheet, with a new identity: the fire cat of the Druid of the Flame. A melee assassin whose ability (Flame Slash) pounces onto the target and rakes the grid around it |
+| Fandral | `characters/fandral.svg` (standard SVG layout, 576x1280) | A creature on the shared quadruped rig replacing an **SVG** sheet: the black cat of the Druid of the Flame, with animated flames. A melee assassin whose ability (Flame Slash) pounces onto the target and rakes the grid around it |
 
-## Fire cat on the quadruped rig (plan version 2)
+## Black cat with animated flames on the quadruped rig (plan version 3)
 
 The first version kept the black cat of `fandral.svg` on a rig of its own. In the preview, the owner
 found it unacceptable and asked for Fandral to follow Helyna's cat and bear: he is a Druid of the
-Flame (World of Warcraft), so his form is a cat of fire. Version 2 rebuilds him on the shared
-quadruped rig.
+Flame (World of Warcraft), so his form is a cat with fire. Version 2 rebuilt him on the shared
+quadruped rig, with a body of fire. In the preview of version 2, the owner asked for two more
+changes: the flames should move, and the fur should be dark, black. Version 3 does both.
 
-**Scope of the new identity:** it is the whole visual of Fandral, who has no other form. It no
-longer copies `fandral.svg`:
+**Scope of the new identity:** it is the whole visual of Fandral, who has no other form. The black fur
+and the fire eyes, claws and rune come from `fandral.svg`; the silhouette (a big cat standing on four
+legs instead of a small sitting cat) and the moving flames are new:
 
-- the side-by-side preview shows the black cat (legacy) next to the fire cat (atlas) on purpose;
+- the side-by-side preview shows both cats next to each other on purpose;
 - the debug-menu reversal brings back `fandral.svg` and `portraits/fandral.webp` exactly. Both files
   are untouched.
 
 - **Rig:** `proportionedQuadrupedRig("quadruped-fandral", FANDRAL_PROPORTIONS)`, the bones of
   `QUADRUPED_RIG` with the proportions of a lean big cat: a little longer and taller than the jaguar,
   as narrow. The feet pivot is `QUADRUPED_FEET` (the shadow center of every creature).
-- **Poses:** the shared library `quadrupedActionPoses` (breath, diagonal trot, claw swipe, bite,
-  raised roar and the planted paws), drawn at `FANDRAL_SCALE` from the feet like the jaguar. His
-  scale and hitbox in the game do not change. The custom rig, poses and ground compensation of
-  version 1 are gone.
-- **Art** (`assets-src/creatures/fandral/parts/`): the jaguar's anatomy (`druid_cat`) as the model of
-  volumes, painted as fire:
-  - a pale core along the back, an orange body, and a deep red belly and paws;
-  - ember stripes in place of the rosettes;
-  - a crest of flames on the spine;
-  - a mane of flames in place of the leaf collar;
-  - flame ears;
-  - white-hot eyes in dark ember sockets, so they read on the fire;
-  - glowing claws;
-  - a long tail ending in a flame.
+- **Poses:** the shared library `quadrupedActionPoses` (diagonal trot, claw swipe, bite, raised roar
+  and the planted paws), drawn at `FANDRAL_SCALE` from the feet like the jaguar, and six breath poses
+  for the idle loop built with the same helpers. His scale and hitbox in the game do not change.
+- **Fur** (`assets-src/creatures/fandral/parts/{defs,front,back,side}.svg`): the jaguar's anatomy
+  (`druid_cat`) as the model of volumes, painted with the fur of `fandral.svg`:
+  - blue-black, lit from above (`#303449`, `#121622`, `#06070d`), with a blue sheen along the back
+    and the head so he reads on the dark arena;
+  - a darker belly and legs;
+  - the ember rune of the legacy sheet on the flank;
+  - fire eyes (the legacy eye gradient) in dark sockets;
+  - glowing claws.
 
-  The outline is dark ember (`#3a1206`), not black.
-- **Effects** (`parts/fx.svg`, through the new `fxSource` option of `quadrupedSkin`):
+  The outline is the legacy `#05060a`.
+- **Flames** (`parts/flames.svg`): the crest along the spine, the mane, the ears, the tail flame (in
+  the front view, where the rig draws no tail, it licks up behind the back) and the four paws, in the
+  fire of `fandral.svg` (`#fff4a3`, `#f97316`, `#b91c1c`). Each flame is a part of its own in three
+  phases (see "Animated flames" below).
+- **Effects** (`parts/fx.svg`, through the `fxSource` option of `quadrupedSkin`):
   - fire claws on the swipe;
   - a fire bite;
   - the ring of fire of his casting, as in `fandral.svg`;
@@ -63,27 +66,40 @@ longer copies `fandral.svg`:
 
   Helyna's forms keep the shared `../rig/quadrupedFx.svg`. Their atlases did not change (`pnpm
   atlas:creatures --check`, and they are absent from the diff).
-- **Kit:** in every frame of every clip and view, the cat keeps:
-  - the crest (`chest`, `rump`);
-  - the mane (`collar`);
-  - the flame ears and eyes (`head`);
-  - the claws (paws);
-  - the tail flame (`tail-tip`). In the front view, where the rig draws no tail, the tail flame
-    licks up inside `f-rump`.
+- **Kit:** in every frame of every clip and view, the cat keeps his fur parts (body, head with the
+  fire eyes, paws with the claws, tail) and every flame, each in exactly one phase.
 
-**Clips (same frame counts and impact frames as `fandral.svg`):**
+### Animated flames
+
+The atlas only holds pre-rendered frames, so a moving flame is a flame drawn differently in each
+frame. Each flame has three phases (`a`, `b`, `c`): the same base for each flame tongue, with a
+different height, lean and tips. Each phase is a part bound to a pose effect (`flameA`, `flameB`,
+`flameC`). `withFlamePhases` (in the skin) gives every frame of every clip its own pose variant with
+one phase lit:
+
+- consecutive frames never share a phase, the wrap of a loop included;
+- a pose held for several ticks becomes as many frames with the phase changing, so the flames never
+  freeze;
+- the ticks and the impact frame do not change;
+- tongues next to each other and the four paws start on different shapes, so they do not move in
+  step.
+
+**Clips (same frame counts and impact frames as `fandral.svg`, except the finer idle):**
 
 | Clip | Legacy frames | Atlas frames | Impact (legacy / atlas) | Content |
 | --- | --- | --- | --- | --- |
-| idle | 2 | 2 | — | breath, the tail swaying |
+| idle | 2 (3 fps, 667 ms) | 6 (9 fps, 667 ms) | — | breath up and down, the tail swaying, the flames flickering |
 | walking | 9 | 9 | — | diagonal trot of the shared library |
 | attacking1 | 8 | 8 | 5 / 5 | rest, rear up (2 ticks), wind up, **fire claws** (swipe), follow-through (2 ticks), rest |
 | attacking2 | 6 | 6 | 4 / 4 | crouch (2 ticks), pounce, **fire bite**, follow-through, rest |
 | casting | 7 | 7 | — | raised roar with the ring of fire growing and fading |
 
-The loops play at the legacy row rates (`svgSpritesheetFrameRate`): idle 3 fps, walking 10, casting 8.
-`FandralRig.test.ts` checks this table against `SvgSpritesheetLayout`. The tail whip of the legacy
-second attack is now the bite of the cat library (plan v2, D3).
+The idle loop keeps the length of the legacy row in 6 frames instead of 2 (plan v3, D4), so the
+flames change three times per breath instead of twice. Walking and casting play at the legacy row
+rates (`svgSpritesheetFrameRate`). `FandralRig.test.ts` checks this table against
+`SvgSpritesheetLayout`, and the flames: one phase per flame in every frame, a new phase on every
+frame, all three phases in every clip. The tail whip of the legacy second attack is the bite of the
+cat library (plan v2, D3).
 
 ## 1. Comparison in the preview (5 actions x 4 directions, pause, frame by frame)
 
@@ -94,7 +110,7 @@ second attack is now the bite of the cat library (plan v2, D3).
 | View | Compared animations (legacy + atlas) | Attack sprites on their impact frame after "Ir ao impacto" |
 | --- | --- | --- |
 | fandral | 20 + 20 | 16/16 |
-| pilotos | 0 + 520 (26 atlases x 20; Fandral: 20 of 20 cells) | 208/208 |
+| pilotos | 0 + 640 (32 atlases x 20; Fandral: 20 of 20 cells) | 256/256 |
 
 The script also checks three more things: every compared animation has all of its frames, stepping
 moves the paused animations, and realigning puts every sprite back on frame 1.
@@ -104,8 +120,8 @@ Captures:
 - `preview-fandral-1x.webp` (real scale), `preview-fandral-2x.webp` and `preview-fandral-4x.webp`;
 - `preview-fandral-impact.webp` (2x, every attack cell on its impact frame);
 - `preview-fandral-stepped.webp` (paused and stepped);
-- `preview-pilotos-1x-{1,2}.webp`, `preview-pilotos-2x-{1,2,3}.webp`, `preview-pilotos-stepped-{1,2,3}.webp`
-  and `preview-pilotos-impact-{1,2,3}.webp`. The pilots grid is 21664 px wide at 1x and 41632 px at
+- `preview-pilotos-1x-{1,2}.webp`, `preview-pilotos-2x-{1,2,3,4}.webp`, `preview-pilotos-stepped-{1,2,3,4}.webp`
+  and `preview-pilotos-impact-{1,2,3,4}.webp`. The pilots grid is 26656 px wide at 1x and 51232 px at
   2x, and WebP holds at most 16383 px a side, so each capture is published as vertical slices of
   16000 px that join edge to edge.
 
@@ -126,7 +142,9 @@ The capture now works on the grid itself:
 The window is 4600 px wide. With 4300 px, the right 183 px of the 4096 px scroll container fell
 outside the window, after the preview sidebar, so the last columns of a grid scrolled to its end were
 never captured. Each capture also records the visible size of the container and of the canvas
-(`viewportFit`). The canvas covered the container in every capture.
+(`viewportFit`). The canvas covered the container in every capture. The fill pass after the grid walk
+may add one part per part of the walk: with 32 atlases the 2x pilots grid is 13 viewports wide, and
+the former fixed bound of 12 left the last column of the bottom band out.
 
 The script fails in three cases:
 
@@ -144,17 +162,19 @@ records the grid size, the parts, the published files, how far the content reach
 
 | | Fandral |
 | --- | --- |
-| Identity | The fire cat of the Druid of the Flame: a body of fire (pale core on the back, orange body, deep red belly and paws), ember stripes, a crest of flames, a mane of flames, flame ears, white-hot eyes in dark sockets, glowing claws and a tail ending in a flame. A dark ember outline of 1 px. New on purpose: the black cat of `fandral.svg` stays on the legacy side |
-| Silhouette | The jaguar's anatomy, a little longer and taller: a big cat standing on four legs in profile, a broad face from the front, the rump and tail from the back. It reads as a cat of fire at 1x, and the crest and the tail flame break the outline |
+| Identity | The black cat of the Druid of the Flame: the blue-black fur of `fandral.svg` with a sheen on the back and head, the ember rune on the flank, fire eyes in dark sockets, glowing claws, and flames on the spine, the neck, the ears, the tail tip and the four paws. Outline `#05060a` |
+| Flames | Animated in every clip: one of three phases per flame and per frame, a new phase on every frame. Standing still, the idle loop changes them three times per breath |
+| Silhouette | The jaguar's anatomy, a little longer and taller: a big cat standing on four legs in profile, a broad face from the front, the rump and tail from the back. At 1x the black body reads by the sheen of its back and its outline, and the flames break the silhouette |
 | Weight | Light and quick, like the jaguar: diagonal trot with a long stride and a loose tail |
 | Anticipation | Claw: 2 ticks rearing up on the hind legs, then the wind-up with the paw raised. Bite: 2 ticks crouched, then the pounce |
 | Impact | Claw: the fore paw strikes with the fire claws on the target side, then a 2-tick follow-through. Bite: the head lunges with the fire bite. From the back, both effects land beyond the head |
 | Casting loop | Raised roar, with the ring of fire growing and fading around the cat |
 | Feet | No paw, flame or effect goes below the feet line in any frame (`PilotAtlases.test.ts`). Idle and casting frames share one ground row |
 
-**Known limits of the art:** a body of fire on the orange-lit arena relies on the dark ember outline,
-the dark belly and paws and the stripes to separate the legs from the body. The owner's review at
-game speed in the preview is still the final check.
+**Known limits of the art:** a black cat on the dark arena relies on the blue sheen of the back and
+head and on the flames to stand out. The flicker is three phases per flame: at game speed it must read
+as burning, not as blinking. The owner's review at game speed in the preview is still the final
+check.
 
 ## 2. Fights with migrated and legacy creatures
 
@@ -163,19 +183,19 @@ creatures are built through the game registries:
 
 - Fandral, Dranho, Iago, Chichi and Helyna (atlases) and Yue (legacy sheet), against Skeleton x3,
   Zombie, Armored Skeleton (LPC) and Skeleton Necromancer (LPC);
-- the fight runs with `Game.headlessStep` (16.4 s of game time until the round ended).
+- the fight runs with `Game.headlessStep` (23.8 s of game time until the round ended).
 
 | Check | Result |
 | --- | --- |
-| Texture / initial frame | Fandral: his own key `fandral` on `idle_down_0` (page 410x497) |
+| Texture / initial frame | Fandral: his own key `fandral` on `idle_down_0` at creation (page 706x410). The frame is read right when the unit is created: the idle loop now plays at 9 fps, so a later read already found it on `idle_down_1` |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | Fandral: exactly 64x64 @0,0 when created and in every frame of the fight, the geometry of the legacy creatures |
-| Depth | Fandral is drawn at the depth of his grid row in 30/30 samples |
+| Depth | Fandral is drawn at the depth of his grid row in 40/40 samples |
 | Animations played | Fandral: idle, walking, attacking1 and attacking2. No missing-frame or texture warning |
 | Repeated units | 1 texture and 20 animation definitions for each migrated creature checked (Dranho, Iago, Zombie, Skeleton, Chichi, Fandral). More copies add nothing |
 | Fandral attacking1 / attacking2 (controlled) | 883 ms / 883 ms (expected 870 ms, within the 2-step tolerance). `landAttack` fires once each, on frame 5/8 and on frame 4/6, the same frames as `fandral.svg` |
-| Flame Slash, in range | Through the normal combat flow: Fandral fills his mana and the game casts. One slash is drawn on 3 cells, with the target inside them. **At the impact, the claws on screen are centered 5 px / 19 px (x / y) from the centre of the slashed cells, here the target's own cell (cells of 70x66 px)**. One impact, during the sweep (the host was slow: the first update of the sweep came 2952 ms after the drawing, already past the impact progress, in a 2953 ms sweep), hits the target and its neighbour. **The target takes the real damage: 127 -> 103 health.** The same impact shows **one fire damage number "24" at the target** and asks the scene for **one fire hit effect on the target, at its exact position**. The graphic is drawn above Fandral and destroyed at the end of the sweep, and Fandral stops casting |
-| Flame Slash, pounce | Cast about 360 px from the target: Fandral pounces 404 px, then draws one slash on 3 cells with the target inside them. The claws are 5 px / 18 px from their centre at the impact. One impact (331 ms into an 804 ms sweep) takes the target from 107 to 49 health, shows one fire damage number "58" at the target and plays one fire hit effect at the target's position. The graphic is cleaned and the cast ends |
+| Flame Slash, in range | Through the normal combat flow: Fandral fills his mana and the game casts. One slash is drawn on 3 cells, with the target inside them. **At the impact, the claws on screen are centered 5 px / 19 px (x / y) from the centre of the slashed cells, here the target's own cell (cells of 70x66 px)**. One impact, during the sweep (the host was slow: the first update of the sweep came 1112 ms after the drawing, already past the impact progress, at the end of the sweep), hits the target and its neighbour. **The target takes the real damage: 100 -> 78 health.** The same impact shows **one fire damage number "22" at the target** and asks the scene for **one fire hit effect on the target, at its exact position**. The graphic is drawn above Fandral and destroyed at the end of the sweep, and Fandral stops casting |
+| Flame Slash, pounce | Cast about 360 px from the target: Fandral pounces 327 px, then draws one slash on 2 cells (the target stands at the grid edge) with the target inside them. The claws are 20 px / 5 px from their centre at the impact (under half a cell). One impact (at the end of a 401 ms sweep on the slow host) takes the target from 127 to 101 health, shows one fire damage number "26" at the target and plays one fire hit effect at the target's position. The graphic is cleaned and the cast ends |
 | Resources | The two casts add no texture and no animation definition (1 / 20 before and after) |
 
 The Flame Slash check runs on the real game loop, because the slash and the pounce are tweens and
@@ -256,7 +276,7 @@ Vitest repeats these checks on the Phaser stub:
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames played (atlas) | Unique frames | Load time, median of 7 (legacy -> atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Fandral | 576x1280 = 2,880 KiB | 410x497 = 796 KiB | 0.276 | 41,959 B | 259,565 B (PNG 212,147) | 128 | 92 | 666 ms -> 686 ms |
+| Fandral | 576x1280 = 2,880 KiB | 706x410 = 1,131 KiB | 0.393 | 41,959 B | 351,544 B (PNG 293,996) | 144 (legacy 128) | 132 | 433 ms -> 382 ms |
 
 **Measured files.** `fandral-check.json` → `assets.sha256` holds the SHA-256 of the committed atlas
 PNG and JSON, of `fandral.svg` and of both portraits. Both runs measured the same files. Each load
@@ -265,20 +285,23 @@ the committed files.
 
 **Reading:**
 
-- **Memory:** texture memory drops by 72% (2.8 MiB to 0.8 MiB). The SVG sheet is rasterized at its
+- **Memory:** texture memory drops by 61% (2.8 MiB to 1.1 MiB). The SVG sheet is rasterized at its
   full 576x1280 size.
-- **Download:** the atlas is 260 KB, under the ~300 KB budget of the migration criteria. It is 6.2
-  times the SVG, for three reasons:
+- **Download:** the atlas is 352 KB, **above the ~300 KB target** of the migration criteria (plan v3,
+  D5). It is 8.4 times the SVG, for three reasons:
   - the SVG is vector text of a few reusable shapes;
-  - the atlas is a raster of 92 distinct frames;
-  - the fire gradients compress less than the flat black fur of version 1.
-- **Frames:** both visuals play 128 frames (2 + 9 + 8 + 6 + 7 per direction). The atlas packs them
-  into 92 unique rectangles.
+  - the atlas is a raster of 132 distinct frames;
+  - the animated flames make almost every played frame unique (92 unique frames before them, in
+    version 2).
+
+  Accepted as the GRI-36 criteria allow, with this justification: the flames that move were the
+  owner's request, and they only exist as different pre-rendered frames. The memory, which is what
+  the game keeps, stays far under the legacy sheet's.
+- **Frames:** the legacy sheet plays 128 frames (2 + 9 + 8 + 6 + 7 per direction), the atlas 144
+  (6 + 9 + 8 + 6 + 7: the finer idle loop). The atlas packs them into 132 unique rectangles.
 - **Load time:** measured as in GRI-65 (7 cache-busted loads through the game's own visual
-  definition). The medians are 666 ms (SVG, which the browser rasterizes) and 686 ms (atlas, two
-  requests). The host was loaded by the evidence of other tasks: the samples go from 410 to 1366 ms,
-  and both medians fall in the same range (the previous run on the same files measured 427 ms and
-  309 ms). They are in
+  definition). The medians are 433 ms (SVG, which the browser rasterizes) and 382 ms (atlas, two
+  requests); the samples go from 285 to 696 ms with the host load. They are in
   `fandral-check.json` → `load`. They are copied to `docs/evidence/gri-36/load-times.json` and,
   through `pnpm atlas:creatures`, to the inventory row. `RigLoadTimes.test.ts` checks the medians and
   hashes.
@@ -294,10 +317,10 @@ debug menu:
 
 | Scenario | Measured frames (one contiguous segment) | Step + render CPU median / p95 | Frame interval median / p95 |
 | --- | --- | --- | --- |
-| Fandral x6, atlas | 532 | 1.2 / 3.4 ms | 201 / 384 ms |
-| Fandral x6, legacy | 604 | 1.1 / 2.4 ms | 195 / 274 ms |
+| Fandral x6, atlas | 551 | 1.3 / 3.1 ms | 206 / 301 ms |
+| Fandral x6, legacy | 248 | 1.6 / 55.1 ms | 420 / 778 ms |
 
-Each scenario is sampled for 120 s (`GF_COST_SECONDS=120`). The software renderer drew about 5 frames
+Each scenario is sampled for 120 s (`GF_COST_SECONDS=120`). The software renderer drew about 2 to 5 frames
 per second on the shared host. As in GRI-36, GRI-38 and GRI-65, the frame interval reflects software
 rasterization, not the creatures, and the CPU cost is in the same range for both formats.
 **Criterion 7 of GRI-36 stays open:** measure the cost on a desktop browser with a GPU.
@@ -338,14 +361,15 @@ keeps loading. `FandralMigrationRemoval.test.ts` covers this path. The Fandral c
 `portraits/fandral-rig.webp` is exported from the same rig by the GRI-87 exporter:
 
 - 64x64, transparent background, 1 px contour, lossless WebP;
-- first pose of `idle` in the `front` view: the face of fire, with the flame ears, the white-hot eyes
-  and the mane;
+- first pose of `idle` in the `front` view, with its first flame phase: the black face with the fire
+  eyes, the flame ears and the mane;
 - crop `{ x: 18, y: 16, size: 28 }` set in the skin. The quadruped rig has no `pelvis` bone for the
   default crop. This one frames the face, the flame ears and the mane, and no corner is painted.
 
 `fandral-portrait-sizes.png` shows the legacy portrait above and the rig portrait below, at 64, 48,
-35, 30 and 20 px and in the round 48 px avatar. The face, the eyes and the flame ears stay readable
-down to 20 px. `fandral-portrait-4x.png` is the 4x nearest view over a checkerboard.
+35, 30 and 20 px and in the round 48 px avatar. The fire eyes are a glowing ellipse in a dark socket
+so they read on the black face; the face, the eyes and the flame ears stay readable down to 20 px.
+`fandral-portrait-4x.png` is the 4x nearest view over a checkerboard.
 
 ## Runs
 
@@ -376,7 +400,8 @@ directory, on the same committed files:
 
 - Criterion 7 of GRI-36 (cost on a desktop browser with a GPU).
 - The owner's visual review at game speed on a real browser, still pending:
-  - the new fire cat itself;
+  - the black cat of version 3 itself, on the dark arena;
+  - the flicker of the flames (burning, not blinking), standing and moving;
   - the timing of the claw and the bite against their impact;
   - the paw contact while trotting;
   - the change of look between idle and walking.

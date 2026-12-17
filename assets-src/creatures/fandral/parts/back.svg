@@ -10,28 +10,20 @@
   <g id="b-hind-upper-l" transform="translate(0 -1)"><use href="#fd-front-leg"/></g><g id="b-hind-upper-r" transform="translate(64 -1) scale(-1 1)"><use href="#fd-front-leg"/></g>
   <g id="b-hind-lower-l" transform="translate(0 -.5)"><use href="#fd-front-shin"/></g><g id="b-hind-lower-r" transform="translate(64 -.5) scale(-1 1)"><use href="#fd-front-shin"/></g>
   <use id="b-hind-paw-l" href="#fd-front-paw"/><use id="b-hind-paw-r" href="#fd-front-paw" transform="translate(64) scale(-1 1)"/>
-
   <g id="b-head" transform="translate(0 -1)">
-    <use href="#fd-tongue" transform="translate(27.8 30.4) rotate(-14) scale(1.2)"/><use href="#fd-tongue" transform="translate(36.2 30.4) rotate(14) scale(1.2)"/>
     <path d="M26.6 33Q26.8 28.8 32 28.8Q37.2 28.8 37.4 33L36 36.4H28Z" fill="url(#fd-body)"/>
     <path d="M28.6 30.8Q32 29.4 35.4 30.8Q32 30.6 29.2 31.8Z" fill="url(#fd-core)"/>
-    <path d="M30 31.4l.6 1m1.4-1.1v1.5m2-1.4-.6 1" stroke="#5c1608" stroke-width=".7"/>
+    <path d="M30 31.4l.6 1m1.4-1.1v1.5m2-1.4-.6 1" stroke="#262b3d" stroke-width=".7"/>
   </g>
   <g id="b-chest" transform="translate(0 -1)">
     <ellipse cx="32" cy="38.4" rx="7.9" ry="6.8" fill="url(#fd-body)"/>
     <ellipse cx="32" cy="35.4" rx="4.6" ry="2.4" fill="url(#fd-core)"/>
-    <use href="#fd-stripe" transform="translate(28.4 38.6) rotate(-62) scale(.75)"/><use href="#fd-stripe" transform="translate(35.6 38.6) rotate(62) scale(.75)"/>
   </g>
-  <g id="b-collar" transform="translate(0 -1)">
-    <use href="#fd-tongue" transform="translate(26.6 36.4) rotate(-36) scale(1.05)"/><use href="#fd-tongue" transform="translate(37.4 36.4) rotate(36) scale(1.05)"/>
-    <use href="#fd-tongue" transform="translate(29.4 35.6) rotate(-12) scale(.8)"/><use href="#fd-tongue" transform="translate(34.6 35.6) rotate(12) scale(.8)"/>
-  </g>
+  <g id="b-collar" transform="translate(0 -1)"><ellipse cx="32" cy="36.2" rx="6.2" ry="2.1" fill="url(#fd-body)"/></g>
   <g id="b-rump" transform="translate(0 -1)">
     <path d="M23.2 43.8Q23 36.8 32 37.5Q41 36.8 40.8 43.8L38.5 48Q32 51 25.5 48Z" fill="url(#fd-body)"/>
     <path d="M27.4 39.8Q32 38.2 36.6 39.8Q32 40.4 28 41.6Z" fill="url(#fd-core)"/>
-    <use href="#fd-tongue" transform="translate(30.2 39.8) rotate(-8) scale(.75)"/><use href="#fd-tongue" transform="translate(33.8 39.8) rotate(8) scale(.75)"/>
-    <use href="#fd-stripe" transform="translate(26.5 42.5) rotate(-60) scale(.8)"/><use href="#fd-stripe" transform="translate(37.5 42.5) rotate(60) scale(.8)"/><use href="#fd-stripe" transform="translate(32 46.4) scale(.7)"/>
-  </g>
-  <g id="b-tail" transform="translate(0 -1)"><path d="M31.8 40.4Q30.6 43 32 46" fill="none" stroke="url(#fd-body)" stroke-width="2.6"/><path d="M30.6 43.8l2.1-.5" stroke="#5c1608" stroke-width=".85"/></g>
-  <g id="b-tail-tip" transform="translate(0 -1)"><path d="M31.8 44Q33 49 36.6 48Q38.6 47.5 38.4 46" fill="none" stroke="url(#fd-body)" stroke-width="2.2" stroke-linecap="round"/><path d="m32.5 46.7 1.5-.8m1.4 2.5.2-1.5" stroke="#5c1608" stroke-width=".85" stroke-linecap="round"/><use href="#fd-tongue" transform="translate(38.4 46.8) rotate(18) scale(1.4)"/></g>
+  <use href="#fd-rune" transform="translate(27.4 42.4) rotate(-18) scale(.5)"/></g>
+  <g id="b-tail" transform="translate(0 -1)"><path d="M31.8 40.4Q30.6 43 32 46" fill="none" stroke="url(#fd-body)" stroke-width="2.6"/><path d="M30.6 43.8l2.1-.5" stroke="#262b3d" stroke-width=".85"/></g>
+  <g id="b-tail-tip" transform="translate(0 -1)"><path d="M31.8 44Q33 49 36.6 48Q38.6 47.5 38.4 46" fill="none" stroke="url(#fd-body)" stroke-width="2.2" stroke-linecap="round"/><path d="m32.5 46.7 1.5-.8m1.4 2.5.2-1.5" stroke="#262b3d" stroke-width=".85" stroke-linecap="round"/></g>
 </svg>

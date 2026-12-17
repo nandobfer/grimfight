@@ -297,8 +297,11 @@ async function captureCanvas(page, name) {
         if (reached <= y) break
         y = reached
     }
-    // Fill pass: one more part on each region the grid walk left out (bounded).
-    for (let attempt = 0; attempt < 12; attempt++) {
+    // Fill pass: one more part on each region the grid walk left out, at most one per part of the walk.
+    // (A fixed bound of 12 left the last column of the bottom band out once the catalog reached
+    // 32 atlases: the 2x pilots grid is 13 viewports wide.)
+    const walked = parts.length
+    for (let attempt = 0; attempt < walked; attempt++) {
         const missing = firstUncovered()
         if (!missing) break
         await shoot(missing.x, missing.y)
@@ -554,6 +557,8 @@ async function installRoster(page) {
             const copies = {}
             players.forEach((name, index) => {
                 const character = CharacterRegistry.create(name, scene, `gri69-${name}-${index}`)
+                // Frame right at creation: the idle loop starts playing at once, so a later read may be on its next frame.
+                character.setData("gri69CreatedFrame", character.frame.name)
                 // At most two copies per level: three equal units would merge into a higher level.
                 copies[name] = (copies[name] ?? 0) + 1
                 character.levelUpTo(Math.ceil(copies[name] / 2))
@@ -563,6 +568,7 @@ async function installRoster(page) {
             })
             enemies.forEach((name, index) => {
                 const monster = MonsterRegistry.create(name, scene)
+                monster.setData("gri69CreatedFrame", monster.frame.name)
                 scene.enemyTeam.add(monster)
                 monster.refreshStats()
                 monster.body.reset(width * (0.2 + 0.6 * ((index % 6) / 5)), height * (0.25 - 0.08 * Math.floor(index / 6)))
@@ -578,7 +584,7 @@ const describeUnits = () => {
     return [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()].map((creature) => ({
         name: creature.name,
         texture: creature.texture.key,
-        frame: creature.frame.name,
+        frame: creature.getData("gri69CreatedFrame") ?? creature.frame.name,
         size: `${creature.width}x${creature.height}`,
         origin: `${creature.originX},${creature.originY}`,
         body: creature.body ? `${creature.body.width}x${creature.body.height}@${creature.body.offset.x},${creature.body.offset.y}` : null,

@@ -29,8 +29,9 @@ Dranho and Iago) and the first whose `RIG_ATLAS_MIGRATIONS` entry alone reverts 
 Freud (GRI-68) is the first legacy attack sheet with a row per attack: his class plays two rows of
 the 128x128 `freud_attacking.png`, and each rig attack keeps the frame count and impact of its row.
 He fights at range, so his rig is empty-handed and both attacks conjure and throw a psychic dagger.
-Fandral (GRI-69) replaces an SVG sheet with the fire cat of the Druid of the Flame, on the shared
-quadruped rig of Helyna's forms (see "Fandral on the quadruped rig").
+Fandral (GRI-69) replaces an SVG sheet with the black cat of the Druid of the Flame, on the shared
+quadruped rig of Helyna's forms, and is the first rig with animated flames (see "Fandral on the
+quadruped rig").
 
 | Item | Path |
 | --- | --- |
@@ -271,36 +272,55 @@ Banguela is the first flying creature: a dragonling that spits fireballs.
 
 ## Fandral on the quadruped rig (GRI-69)
 
-Fandral is the fire cat of the Druid of the Flame (the form Majordomo Staghelm takes in the
-Firelands). He stands on the shared quadruped rig of Helyna's forms, with the same pose library and
-the jaguar's anatomy as the model for his parts. His identity is new on purpose: `fandral.svg` (a
-sitting black cat with flaming paws) stays in `public/` for the side-by-side preview and the
-reversal.
+Fandral is the black cat of `fandral.svg` as the Druid of the Flame: a big black cat with burning
+flames on his spine, neck, ears, tail and paws. He stands on the shared quadruped rig of Helyna's
+forms, with the same pose library and the jaguar's anatomy as the model for his parts. His
+silhouette is new on purpose (a standing big cat instead of the small sitting cat): `fandral.svg`
+stays in `public/` for the side-by-side preview and the reversal.
 
 - **Rig:** `proportionedQuadrupedRig("quadruped-fandral", FANDRAL_PROPORTIONS)`, a lean big cat a
   little longer and taller than the jaguar. The bones are those of `QUADRUPED_RIG`, so every pose of
   the library applies, and the feet pivot is `QUADRUPED_FEET`.
-- **Poses:** `quadrupedActionPoses` (breath, trot, claw swipe, bite, raised roar, the shared planted
-  paws), drawn at `FANDRAL_SCALE` from the feet like the jaguar.
-- **Art** (`assets-src/creatures/fandral/parts/`): a body of fire, with these features:
-  - a pale core along the back, an orange body, and a deep red belly and paws;
-  - ember stripes;
-  - a crest of flames on the spine and a mane of flames;
-  - flame ears and white-hot eyes in dark ember sockets;
-  - glowing claws;
-  - a long tail ending in a flame. In the front view, where the rig draws no tail, the tail flame
-    licks up inside `f-rump`, so the kit never disappears.
+- **Poses:** `quadrupedActionPoses` (trot, claw swipe, bite, raised roar, the shared planted
+  paws), drawn at `FANDRAL_SCALE` from the feet like the jaguar. The idle breath has six poses of
+  its own, built with the same helpers (`quadrupedBreathPose`, `plantPaws`) and the same figure.
+- **Fur** (`assets-src/creatures/fandral/parts/{defs,front,back,side}.svg`): the fur of
+  `fandral.svg`, blue-black and lit from above, with a blue sheen along the back and the head so he
+  reads on the dark arena; a darker belly and legs; the ember rune of the legacy sheet on the flank;
+  fire eyes in dark sockets and glowing claws. The outline is the legacy `#05060a`.
+- **Flames** (`parts/flames.svg`): see "Animated flames" below.
 - **Effects:** `quadrupedSkin(name, outline, longTail, { fxSource })` takes the source of the shadow
   and effect parts. Fandral passes `parts/fx.svg`, with fire claws, a fire bite and the ring of fire
   of his casting. Helyna's forms keep the default `../rig/quadrupedFx.svg`.
 - **Clips:** his own, at the frame counts, impact frames and row rates of `fandral.svg`:
-  - idle 2;
+  - idle: the 2-frame loop of the legacy row, with the same length, in 6 frames, so the flames
+    change three times per breath;
   - walking 9;
   - attacking1 8, with the claw swipe landing on 5;
   - attacking2 6, with the bite landing on 4;
   - casting 7.
-- **Portrait:** the face from the front view. The rig has no `pelvis` bone for the default crop, so the
-  skin sets `portrait.crop`.
+- **Portrait:** the face from the front view, in the first idle pose with its first flame phase. The
+  rig has no `pelvis` bone for the default crop, so the skin sets `portrait.crop`.
+
+### Animated flames
+
+The atlas only holds pre-rendered frames, so a flame that moves is a flame drawn differently in each
+frame. The engine already has what that needs: a part bound to an `effect` is drawn only while the
+pose gives that effect a value above 0.
+
+- Each flame (crest, mane, ears, tail flame, each paw) is a part of its own in the `fx` layer, on the
+  bone of the fur part it burns on, and drawn right after it. It has three phases (`a`, `b`, `c`),
+  bound to the effects `flameA`, `flameB` and `flameC`. The phases share the base of each flame
+  tongue and change its height, lean and tips, so they flicker instead of blinking.
+- `withFlamePhases(clips, poses)` (in the skin) is the only place that lights them. Each frame of
+  each clip plays its own variant `<pose>@<phase>`, the pose plus one phase. Consecutive frames never
+  share a phase, the loop's wrap included, and a pose held for several ticks becomes as many frames
+  with the phase changing. The ticks and the impact frame do not change.
+- Every played frame is unique, so the atlas grows. Fandral's is still far under the memory of the
+  legacy sheet; its download is above the ~300 KB target, see `docs/evidence/gri-69/`.
+
+Another creature with fire, water or smoke can reuse the pattern: parts in phases bound to effects,
+and one function that lights them per frame.
 
 ## Skeleton family (GRI-38)
 
