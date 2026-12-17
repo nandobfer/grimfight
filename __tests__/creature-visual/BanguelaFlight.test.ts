@@ -42,9 +42,13 @@ describe("Banguela uses the shared spellcaster contract", () => {
 
     it("the class applies those rows through the shared Character method, like Megumin's, with no extraction of its own", () => {
         // Behaviour (the legacy sheet goes through the shared method) is covered in BanguelaRigAtlas.test.ts.
-        for (const file of ["Banguela.ts", "Mage.ts"]) {
+        // Banguela, Megumin and Melo extend LpcSpellcasterCharacter, whose single extraction calls the shared method.
+        const base = readFileSync(join(root, "src/game/creature/character/LpcSpellcasterCharacter.ts"), "utf8")
+        expect(base).toContain("this.extractLpcSpellcasterAnimations()")
+        for (const file of ["Banguela.ts", "Mage.ts", "Melo.ts"]) {
             const source = readFileSync(join(root, "src/game/creature/classes", file), "utf8")
-            expect(source, file).toContain("this.extractLpcSpellcasterAnimations()")
+            expect(source, file).toContain("extends LpcSpellcasterCharacter")
+            expect(source, file).not.toContain("extractAttackingAnimation")
             expect(source, file).not.toContain("extractAnimationsFromSpritesheet(")
             expect(source, file).not.toContain("LPC_SPELLCASTER_ANIMATIONS")
         }

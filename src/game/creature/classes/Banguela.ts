@@ -4,12 +4,11 @@ import { Game } from "../../scenes/Game"
 import { EventBus } from "../../tools/EventBus"
 import { Lifetime } from "../../tools/Lifetime"
 import { resolveBanguelaOrbTarget } from "./BanguelaOrbs"
-import { Character } from "../character/Character"
+import { LpcSpellcasterCharacter } from "../character/LpcSpellcasterCharacter"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
-import { creatureAnimationKey } from "../visual/CreatureAnimationLibrary"
 
-export class Banguela extends Character {
+export class Banguela extends LpcSpellcasterCharacter {
     static override readonly profile: CreatureProfileOverrides = {
         baseAttackSpeed: 1,
         baseAttackRange: 3,
@@ -20,9 +19,6 @@ export class Banguela extends Character {
         abilityName: "Flaming Orbs",
     }
 
-    /** Atlas attack played next: the two clips alternate, so no gameplay random number is drawn. */
-    private nextAttackVariant: 1 | 2 = 1
-
     constructor(scene: Game, id: string) {
         super(scene, "banguela", id)
     }
@@ -31,24 +27,6 @@ export class Banguela extends Character {
         return `Launches [info.main:${Math.floor(sheet.abilityPower * 0.05)} (5% AP)] fireballs at the target, each dealing [error.main:${Math.round(
             sheet.attackDamage * 1
         )} (100% AD)] damage.`
-    }
-
-    /**
-     * The legacy LPC sheet has one spellcast attack (`attacking`); the rig atlas has the two standard
-     * attacks. Only one of the two visuals is registered per page load, so the animation that exists
-     * decides which contract plays. The atlas attacks alternate per instance instead of drawing from
-     * the shared `Phaser.Math.RND` (which also rolls loot), so the visual choice never shifts it.
-     */
-    override getAttackingAnimation(): string {
-        if (this.scene.anims.exists(creatureAnimationKey(this.getAnimationTextureName(), "attacking", this.facing))) return "attacking"
-        const variant = this.nextAttackVariant
-        this.nextAttackVariant = variant === 1 ? 2 : 1
-        return `attacking${variant}`
-    }
-
-    /** Legacy LPC visual only (the spellcaster rows, as Megumin): the atlas brings its own attacks and impact frames. */
-    override extractAttackingAnimation() {
-        this.extractLpcSpellcasterAnimations()
     }
 
     override landAttack() {

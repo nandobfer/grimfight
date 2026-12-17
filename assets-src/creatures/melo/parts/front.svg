@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down). Every part is drawn over the rest pose in frame pixels. -->
+  <g id="ml-thigh"><rect x="25.6" y="43" width="3.8" height="7.4" rx="1.4" fill="#302732" /></g>
+  <g id="ml-shin"><rect x="25.9" y="49.2" width="3.2" height="5" rx="1.2" fill="url(#ml-limb)" /></g>
+  <g id="ml-foot">
+    <path d="M25 53.8 L30 53.8 L30.2 55.5 Q27.5 56.1 24.8 55.5 Z" fill="#1c2222" />
+    <path d="M25.7 52.2 L29.3 52.2 M25.4 54.2 L29.6 54.2" stroke="#e9dcc8" stroke-width="0.8" stroke-linecap="round" />
+  </g>
+  <g id="ml-f-upperarm">
+    <path d="M24.2 29.6 Q19.8 29.6 18.8 32.4 L16.8 38.8 L22.4 39.4 L24 33.4 Z" fill="url(#ml-sleeve)" />
+    <path d="M17 38.4 L22.3 39" stroke="#1d131e" stroke-width="0.9" stroke-linecap="round" />
+  </g>
+  <g id="ml-f-forearm"><path d="M17.6 37.6 L21.8 38.2 L21.4 41.8 Q19.4 42.6 17.6 41.6 Z" fill="url(#ml-limb)" /></g>
+  <g id="ml-f-hand"><circle cx="19" cy="43.1" r="1.9" fill="url(#ml-skin)" /></g>
+
+  <g id="f-thigh-l"><use href="#ml-thigh" /></g>
+  <g id="f-thigh-r"><use href="#ml-thigh" transform="translate(9 0)" /></g>
+  <g id="f-shin-l"><use href="#ml-shin" /></g>
+  <g id="f-shin-r"><use href="#ml-shin" transform="translate(9 0)" /></g>
+  <g id="f-foot-l"><use href="#ml-foot" /></g>
+  <g id="f-foot-r"><use href="#ml-foot" transform="translate(9 0)" /></g>
+
+  <g id="f-skirt">
+    <path d="M23.4 40 L40.6 40 Q41.6 44.6 42.4 48.6 Q32 50 21.6 48.6 Q22.4 44.6 23.4 40 Z" fill="url(#ml-robe)" />
+    <path d="M38.4 41 Q39.6 44.4 40.6 48.6 L38.4 49 Q37.6 45 36.6 41 Z" fill="#1d131e" opacity="0.45" />
+    <path d="M32 44 L32 49.2" stroke="#1d131e" stroke-width="0.8" />
+    <use href="#ml-button" transform="translate(30.8 41.6)" />
+    <use href="#ml-button" transform="translate(33.2 41.6)" />
+    <path d="M22 48.6 Q32 50 42 48.6" fill="none" stroke="#1d131e" stroke-width="1" />
+  </g>
+
+  <g id="f-torso">
+    <path d="M24.6 29.4 Q32 27 39.4 29.4 L40.6 41.2 L23.4 41.2 Z" fill="url(#ml-robe)" />
+    <path d="M27.8 28.2 Q32 30.2 36.2 28.2 L36 29.6 Q32 31.4 28 29.6 Z" fill="#1d131e" />
+    <use href="#ml-button" transform="translate(30.8 32.4)" />
+    <use href="#ml-button" transform="translate(33.2 32.4)" />
+    <use href="#ml-button" transform="translate(30.8 34.8)" />
+    <use href="#ml-button" transform="translate(33.2 34.8)" />
+    <use href="#ml-button" transform="translate(30.8 37.2)" />
+    <use href="#ml-button" transform="translate(33.2 37.2)" />
+  </g>
+
+  <g id="f-mantle">
+    <path d="M24.8 29 Q32 26.8 39.2 29 Q43 30.4 44.6 33.6 L46 37.4 Q43 38.6 40.4 37.4 L38.6 34.2 Q35.4 33.2 34.4 31 L29.6 31 Q28.6 33.2 25.4 34.2 L23.6 37.4 Q21 38.6 18 37.4 L19.4 33.6 Q21 30.4 24.8 29 Z" fill="url(#ml-mantle)" />
+    <path d="M18.4 37.2 Q21 38.2 23.4 37.2 M40.6 37.2 Q43 38.2 45.6 37.2" fill="none" stroke="#1d131e" stroke-width="0.8" />
+    <path d="M22.4 31.6 Q20.6 33.2 20.4 35.4" fill="none" stroke="#6e6570" stroke-width="0.7" opacity="0.8" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#ml-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#ml-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#ml-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#ml-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#ml-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#ml-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="f-head">
+    <ellipse cx="24.9" cy="22.8" rx="1.4" ry="1.9" fill="#e4a47c" />
+    <ellipse cx="39.1" cy="22.8" rx="1.4" ry="1.9" fill="#e4a47c" />
+    <path d="M32 13 Q39.2 13 39.2 20.8 Q39.2 26.6 35.4 28.4 Q32 29.6 28.6 28.4 Q24.8 26.6 24.8 20.8 Q24.8 13 32 13 Z" fill="url(#ml-skin)" />
+    <ellipse cx="29.2" cy="16.2" rx="1.9" ry="1.2" fill="#ffffff" opacity="0.6" />
+    <path d="M27.6 21.6 L30.4 21.4 M33.6 21.4 L36.4 21.6" stroke="#c0ab81" stroke-width="0.7" stroke-linecap="round" />
+    <ellipse cx="29.2" cy="23.3" rx="1.15" ry="1.45" fill="#2a3c49" />
+    <ellipse cx="34.8" cy="23.3" rx="1.15" ry="1.45" fill="#2a3c49" />
+    <ellipse cx="29.2" cy="23.7" rx="0.7" ry="0.8" fill="#57cee4" />
+    <ellipse cx="34.8" cy="23.7" rx="0.7" ry="0.8" fill="#57cee4" />
+    <circle cx="29.5" cy="22.8" r="0.38" fill="#ffffff" />
+    <circle cx="35.1" cy="22.8" r="0.38" fill="#ffffff" />
+    <ellipse cx="27.6" cy="25.6" rx="0.9" ry="0.45" fill="#e88a7a" opacity="0.5" />
+    <ellipse cx="36.4" cy="25.6" rx="0.9" ry="0.45" fill="#e88a7a" opacity="0.5" />
+    <path d="M31.1 26.6 Q32 27.1 32.9 26.6" fill="none" stroke="#99423c" stroke-width="0.75" stroke-linecap="round" />
+  </g>
+
+  <g id="f-hair">
+    <path d="M24.9 18.2 Q25.2 16 26.6 15 Q25.8 17.6 26.2 21 L25 21.6 Q24.6 19.8 24.9 18.2 Z" fill="url(#ml-hair)" />
+    <path d="M39.1 18.2 Q38.8 16 37.4 15 Q38.2 17.6 37.8 21 L39 21.6 Q39.4 19.8 39.1 18.2 Z" fill="url(#ml-hair)" />
+  </g>
+</svg>

@@ -397,6 +397,44 @@ describe("preview manifest creature grouping", () => {
         expect(pilotsPreviewAsset(creatures)?.pilots?.map((asset) => asset.name)).toContain("jadis")
     })
 
+    it("compares all five of Melo's legacy actions: the spellcast row in both attacks and the shoot row as casting (GRI-67)", () => {
+        const plugin = assetPreviewManifest()
+        const manifest = JSON.parse(plugin.load(plugin.resolveId("virtual:asset-preview-manifest")).replace(/^export default /, ""))
+        const creatures: PreviewAsset[] = manifest.creatures.map((asset: Omit<PreviewAsset, "type">) => ({ ...asset, type: "creature" }))
+        expect(creatures.some((asset) => asset.name === "melo-rig")).toBe(false)
+        const melo = creatures.find((asset) => asset.name === "melo")!
+        expect(melo.path).toMatch(/\/melo\.png\?v=/)
+        expect(melo.atlas?.texture).toMatch(/\/melo-rig\.png\?v=/)
+        const [legacy] = compareSources(melo)
+        if (legacy.kind !== "legacy") throw new Error("Melo is missing his LPC comparison")
+        expect(legacy).toMatchObject({ layout: "lpc", attacks: LPC_SPELLCASTER_ATTACK_ROWS, casting: LPC_SPELLCASTER_CASTING })
+        for (let column = 0; column < 4; column++) {
+            for (const key of ["idle", "walking", "attacking1", "attacking2", "casting"]) {
+                expect(legacyAnimationFrames(legacy.layout, key, column, legacy.attack, legacy.attacks, legacy.casting), `${key} ${column}`).toBeDefined()
+            }
+            const casting = legacyAnimationFrames(legacy.layout, "casting", column, legacy.attack, legacy.attacks, legacy.casting)!
+            expect(casting).toEqual({
+                start: LPC_SPELLCASTER_CASTING.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
+                end: LPC_SPELLCASTER_CASTING.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW + LPC_SPELLCASTER_CASTING.usedFramesPerRow - 1,
+                frameCount: LPC_SPELLCASTER_CASTING.usedFramesPerRow,
+                frameRate: lpcSpritesheetFrameRate(LPC_SPELLCASTER_CASTING.usedFramesPerRow),
+                impactFrame: undefined,
+            })
+        }
+        expect(pilotsPreviewAsset(creatures)?.pilots?.map((asset) => asset.name)).toContain("melo")
+    })
+
+    it("drops only a malformed legacy casting row and keeps the creature and its attack rows", () => {
+        const legacy = { path: "spritesheets/characters/melo.png", layout: "lpc", attacks: LPC_SPELLCASTER_ATTACK_ROWS }
+        for (const casting of [{ startingFrame: -1, usedFramesPerRow: 13 }, { startingFrame: 208, usedFramesPerRow: 0 }, { startingFrame: 1.5, usedFramesPerRow: 13 }, "row"]) {
+            const parsed = atlasLegacyVisual({ meta: { legacy: { ...legacy, casting } } })
+            expect(parsed).toEqual(legacy)
+        }
+        expect(atlasLegacyVisual({ meta: { legacy: { ...legacy, casting: LPC_SPELLCASTER_CASTING } } })).toEqual({ ...legacy, casting: LPC_SPELLCASTER_CASTING })
+        // A layout without the row keeps showing no casting.
+        expect(legacyAnimationFrames("lpc", "casting", 0, undefined, LPC_SPELLCASTER_ATTACK_ROWS)).toBeUndefined()
+    })
+
     it("serves the LPC sheet and the separately named Maximus and Dracula atlases from the same preview entry", () => {
         const plugin = assetPreviewManifest()
         const module = plugin.load(plugin.resolveId("virtual:asset-preview-manifest"))!
