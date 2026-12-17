@@ -43,6 +43,12 @@ const MIGRATED = [
     { name: "iago", kind: "character", legacy: { path: "spritesheets/characters/iago.svg", layout: "svg" } },
     { name: "zombie", kind: "monster", legacy: { path: "spritesheets/monsters/zombie.png", layout: "lpc" } },
     { name: "skeleton", kind: "monster", legacy: { path: "spritesheets/monsters/skeleton.png", layout: "lpc" } },
+    { name: "demonic", kind: "monster", legacy: { path: "spritesheets/monsters/demonic.png", layout: "lpc" } },
+    ...["arthas", "lalatina", "mordred", "maximus", "dracula", "megumin", "zairon"].map((name) => ({
+        name,
+        kind: "character",
+        legacy: { path: `spritesheets/characters/${name}.png`, layout: "lpc" },
+    })),
     { name: "ymir", kind: "character", legacy: { path: "spritesheets/characters/ymir.png", layout: "lpc" } },
 ]
 /** The creature this change migrates. */
@@ -384,13 +390,15 @@ async function battleChecks() {
                 })
             )
         }, names)
-    const resources = await resourcesOf(MIGRATED.map((pilot) => pilot.name))
+    // Migrated creatures that take part in this fight (the others build no animation until one is created).
+    const fighting = MIGRATED.filter((pilot) => [...players, ...enemies, "ymir", "iago", "dranho", "skeleton", "zombie"].includes(pilot.name))
+    const resources = await resourcesOf(fighting.map((pilot) => pilot.name))
 
     // More copies of every migrated creature must not add textures or animation definitions.
     log("battle", "repeats")
     await page.evaluate(({ players, enemies }) => window.__gri64Roster([...players, "ymir", "ymir", "iago", "dranho"], [...enemies, "skeleton", "zombie"]), { players, enemies })
-    const resourcesAfterRepeats = await resourcesOf(MIGRATED.map((pilot) => pilot.name))
-    for (const pilot of MIGRATED) {
+    const resourcesAfterRepeats = await resourcesOf(fighting.map((pilot) => pilot.name))
+    for (const pilot of fighting) {
         if (resources[pilot.name].textures !== 1) problems.push(`battle: ${pilot.name} uses ${resources[pilot.name].textures} textures`)
         if (resources[pilot.name].animations !== 20) problems.push(`battle: ${pilot.name} has ${resources[pilot.name].animations} animation definitions (expected 5 actions x 4 directions)`)
         if (JSON.stringify(resourcesAfterRepeats[pilot.name]) !== JSON.stringify(resources[pilot.name])) problems.push(`battle: repeating ${pilot.name} added resources`)
