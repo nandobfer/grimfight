@@ -5,7 +5,6 @@ import {
     characterPortraitPath,
     creatureVisualChoice,
     legacyPortraitPath,
-    rigAtlasPaths,
     rigPortraitPath,
     rigAtlasMigration,
     rigAtlasPaths,

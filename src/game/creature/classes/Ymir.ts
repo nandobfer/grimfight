@@ -33,6 +33,7 @@ Emits a freezing wave that expands around you. For each enemy hit and frozen, ga
 
     castAbility(): void {
         this.casting = true
+        this.playCastingAnimation()
 
         const enemiesFrozen = new Set<Creature>()
 
@@ -91,6 +92,16 @@ Emits a freezing wave that expands around you. For each enemy hit and frozen, ga
         this.scene.events.once("gamestate", () => {
             tween.stop()
         })
+    }
+
+    /**
+     * The rig atlas has a channel clip for the nova (arms out inside a ring of frost). The LPC sheet
+     * has no casting row: without the animation he keeps playing what he was playing, as before.
+     */
+    private playCastingAnimation(): void {
+        const key = `${this.getAnimationTextureName()}-casting-${this.facing}`
+        if (!this.scene.anims.exists(key)) return
+        this.play({ key, repeat: 0 }, true)
     }
 
     tryFreezeAttacker(damage: number, attacker: Creature) {

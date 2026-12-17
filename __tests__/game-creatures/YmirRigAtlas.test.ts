@@ -95,8 +95,11 @@ describe("Ymir plays his rig atlas (GRI-64)", () => {
         const ymirAnimations = () => [...anims.animations.keys()].filter((key) => key.startsWith("ymir")).sort()
         const before = ymirAnimations()
         expect(before.length).toBeGreaterThan(0)
+        const play = vi.spyOn(ymir, "play").mockReturnValue(ymir)
 
         ymir.castAbility()
+        // He plays the channel clip of his atlas while the wave expands.
+        expect(play).toHaveBeenCalledWith(expect.objectContaining({ key: creatureAnimationKey("ymir", "casting", ymir.facing) }), true)
         expect(ymir.casting).toBe(true)
         expect(ymir.moveLocked).toBe(true)
         expect(counters).toHaveLength(1)
@@ -147,5 +150,17 @@ describe("returning Ymir to his LPC sheet (GRI-64)", () => {
         }
         expect(anims.exists(creatureAnimationKey("ymir", "casting", "down"))).toBe(false)
         expect(anims.get(creatureAnimationKey("ymir", "walking", "down")).frames).toHaveLength(LPC_SPRITESHEET_ANIMATIONS.find((entry) => entry.key === "walking")!.usedFramesPerRow)
+    })
+
+    it("casts the Freezing Nova without a casting animation, as before the migration", () => {
+        CreatureVisualRegistry.register("ymir", migratedCreatureVisual("ymir", new Set(["ymir"])))
+        const arena = createCombatArena()
+        Object.assign(arena.scene.tweens, { addCounter: () => ({ stop: () => undefined }) })
+        const ymir = arena.addPlayer(new Ymir(arena.scene, "ymir-legacy-nova"), 100, 100)
+        const play = vi.spyOn(ymir, "play").mockReturnValue(ymir)
+
+        ymir.castAbility()
+        expect(ymir.casting).toBe(true)
+        expect(play.mock.calls.filter(([config]) => JSON.stringify(config).includes("-casting-"))).toEqual([])
     })
 })

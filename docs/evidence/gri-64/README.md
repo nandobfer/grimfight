@@ -16,10 +16,15 @@ The raw data comes from two sources:
 
 ## Identity: a frost giant, not the legacy werewolf
 
-The first version copied the werewolf of `ymir.png` (snout, pointed ears, spiky mane). After testing
-the preview, the user asked for Ymir to be **a frost giant**, the primordial giant of Norse myth.
-The rig skin was redrawn (plan v2). The identity **diverges on purpose** from the legacy sheet,
-which still gives the timing (LPC rows) and stays in `public/` for the reversal.
+The first version (plan v1) copied the werewolf of `ymir.png` (snout, pointed ears, spiky mane), as
+the original acceptance criterion asked ("silhouette, palette and equipment of the current visual
+recognizable"). After testing the preview, the user replaced that criterion: the feedback that
+opened **plan v2** reads *"o ymir está bem esquisito, precisamos refazer sua identidade visual. Ele
+deve ser, na verdade, um gigante de gelo"*, and plan v2 (approved on the workbench, see
+`opex_mesa_list_plan_versions`: version 2, `aprovada: true`) redraws him as a frost giant. So the
+identity **diverges on purpose** from the legacy sheet: the side-by-side preview shows two
+different identities by design. The legacy sheet still gives the timing (LPC rows) and stays in
+`public/` for the reversal, which brings the werewolf back exactly.
 
 ## Where the atlas goes
 
@@ -33,7 +38,10 @@ groups `ymir-rig.json` under `meta.creature`, so the comparison opens at `/previ
 
 - `/preview/creature-ymir` shows the legacy LPC sheet and the atlas side by side. The four legacy
   casting cells show "sem animação" (4 labels counted).
-- `/preview/creature-pilotos` shows the 13 rig atlases of the branch, Ymir included.
+- `/preview/creature-pilotos` shows every rig atlas of the preview manifest (13 on this branch).
+  The script derives the expected count from the creatures the view shows (20 animations each), so
+  atlases added by the base later do not break it, and checks that Ymir appears once, with one
+  animation per action and direction.
 
 | View | Compared animations (legacy + atlas) | Attack sprites on their impact frame after "Ir ao impacto" |
 | --- | --- | --- |
@@ -52,7 +60,7 @@ groups `ymir-rig.json` under `meta.creature`, so the comparison opens at `/previ
 | Weight transfer | Giant's stride (`YMIR_WALK_STYLE`): shorter heavy steps, strong bounce, forward lean, little arm swing, flat soles. In the attacks the pelvis goes back on the wind-up and forward on the strike, with a stepping leg |
 | Anticipation | Punch (thrust row): the fist cocks back with the shoulder for 2 ticks, then a lunge tick. Hammer (slash row): both fists rise together over the crown for 2 ticks, then drop |
 | Impact | Punch: ice shatters on the fist, then a follow-through. Hammer: the fists slam down in front of him, ice spikes burst from the ground and ice shatters on the fists. Seen from behind (`up`), both effects sit above the crown and are drawn over the head |
-| Casting | Freezing Nova channel: arms flexed out, chest up, a turning ring of frost, glowing fists (pose effects only; the gameplay ring stays in `Ymir.ts`) |
+| Casting | Freezing Nova channel: arms flexed out, chest up, a turning ring of frost, glowing fists (pose effects only; the gameplay ring stays in `Ymir.ts`). `Ymir.castAbility` plays this clip in his facing when the nova starts; the LPC sheet has no casting row, so with the legacy visual nothing is played, as before |
 | Feet | No pixel goes below the feet line (`PilotAtlases.test.ts`). The ground spikes are bound to the `root` bone: on the `torso` they followed the hunched slam and sank 5 px below the ground, which the test caught |
 
 **Known limits of the art:**
@@ -74,7 +82,7 @@ Dranho, Iago, Arthas and Fandral fight Skeleton x2, Zombie, Armored Skeleton (LP
 | Depth | Ymir drawn at the depth of his grid row in 41/41 samples |
 | Repeated units | 1 texture and 20 animation definitions for each migrated creature in the fight (Dranho, Iago, Zombie, Skeleton, Arthas, Ymir). Adding Ymir x2, Iago, Dranho, Skeleton and Zombie adds nothing |
 | Ymir attacking1 / attacking2 (controlled, attack speed 1) | 1000 ms / 1000 ms. `landAttack` fires once each: on frame 5/8 at 500 ms and on frame 5/6 at 667 ms, the same frames as the LPC sheet |
-| Freezing Nova (cast during a round) | Ymir channels while the ring grows; all 13 ring draws are centered on him and drawn above him. It freezes the enemies it reaches (zombie at 89 px, skeletons and armored skeleton at 112 and 165 px), not the slime out of reach. At the end the shield FX appears on his position, once; one shield grant; he is free again. 0 textures and 0 animation definitions added |
+| Freezing Nova (cast during a round) | Ymir channels while the ring grows; all 13 ring draws are centered on him and drawn above him. It freezes the enemies it reaches (zombie at 89 px, skeletons and armored skeleton at 112 and 165 px), not the slime out of reach. At the end the shield FX appears on his position, once; one shield grant; he is free again. He plays `ymir-casting-<facing>` from the cast and no other animation while the wave expands. 0 textures and 0 animation definitions added |
 
 `battle-ymir.webp` is taken while the scene is still in `fighting`.
 
@@ -149,8 +157,10 @@ docker run --rm --ipc=host -v <checkout>:/work -v <dir with node_modules/playwri
 # GF_ONLY=preview|load|battle|cost|portraits runs a subset; GF_COST_SECONDS sets the cost window (-e on docker run)
 ```
 
-`ymir-check.json` merges three runs of the same script on this commit (`runs` in the JSON). A full
-run was killed by the host (SIGKILL) during the portraits section, so the sections ran in parts:
-preview, load, battle, cost and reversal; then portraits; then battle again, after limiting the
-shared-resource check to the migrated creatures in the fight (the others build no animation until
-one is created). No problems remain.
+`ymir-check.json` merges four runs of the same script (`runs` in the JSON). A full run was killed by
+the host (SIGKILL) during the portraits section, so the sections ran in parts: preview, load,
+battle, cost and reversal; then portraits; then battle again, after limiting the shared-resource
+check to the migrated creatures in the fight (the others build no animation until one is created);
+then, after review round 1, preview and battle again (the casting clip during the nova, the pilots
+count derived from the creatures shown). Load, cost and reversal come from the first run, portraits
+from the second, preview and battle from the fourth. No problems remain.

@@ -24,10 +24,6 @@
       "missingCastingLabels": 4,
       "stepped": [
         [
-          "7/8",
-          "7/8"
-        ],
-        [
           "8/8",
           "8/8"
         ],
@@ -46,6 +42,10 @@
         [
           "4/8",
           "4/8"
+        ],
+        [
+          "5/8",
+          "5/8"
         ]
       ],
       "attackSpritesOnImpact": "16/16"
@@ -61,6 +61,21 @@
         "legacy": 0,
         "atlas": 260
       },
+      "atlasCreatures": [
+        "arthas",
+        "demonic",
+        "dracula",
+        "dranho",
+        "iago",
+        "lalatina",
+        "maximus",
+        "megumin",
+        "mordred",
+        "skeleton",
+        "ymir",
+        "zairon",
+        "zombie"
+      ],
       "missingCastingLabels": 0,
       "stepped": [
         [
@@ -427,65 +442,67 @@
     "freezingNova": {
       "atCast": {
         "casting": true,
-        "moveLocked": true
+        "moveLocked": true,
+        "animation": "ymir-casting-up",
+        "expected": "ymir-casting-up"
       },
       "atEnd": {
         "casting": false,
         "moveLocked": false
       },
       "distances": {
-        "skeleton#3b0d41d6-f486-4c76-a9e5-6178c31231d1": 167,
-        "skeleton#75f2ba78-1a1f-4572-934a-48fb99a5c9ac": 114,
-        "zombie#c72d264e-97c4-450b-9542-c64e1fbafdd3": 90,
-        "armored_skeleton#f7a789c1-cc58-499f-8722-353706cfd476": 114,
-        "slime#a361c4bd-ae5a-436d-90cb-e799ddeea5e3": 325
+        "skeleton#ee50d980-77e9-40f6-8f45-7f5a76a333b7": 167,
+        "skeleton#4ce41fae-6047-42a7-96c4-c5b5ae3fdf90": 114,
+        "zombie#874baaae-91e5-4a8c-9c82-e850c7e8fae9": 90,
+        "armored_skeleton#45819788-50c9-4eab-9870-95224507f7fd": 114,
+        "slime#89e685d9-6979-4874-bb31-099a101dc7e1": 325
       },
       "frozen": [
         {
+          "name": "skeleton",
+          "ms": 357,
+          "distance": 166
+        },
+        {
+          "name": "skeleton",
+          "ms": 357,
+          "distance": 113
+        },
+        {
           "name": "zombie",
-          "ms": 1502,
+          "ms": 357,
           "distance": 89
         },
         {
-          "name": "skeleton",
-          "ms": 2384,
-          "distance": 112
-        },
-        {
           "name": "armored_skeleton",
-          "ms": 2384,
-          "distance": 112
-        },
-        {
-          "name": "skeleton",
-          "ms": 3063,
-          "distance": 165
+          "ms": 357,
+          "distance": 113
         }
       ],
       "nearFrozen": true,
       "farFrozen": false,
       "circles": {
-        "count": 13,
+        "count": 2,
         "first": {
-          "ms": 788,
+          "ms": 352,
           "x": 383,
-          "y": 430,
-          "radius": 57,
+          "y": 428,
+          "radius": 259,
           "caster": {
             "x": 383,
-            "y": 430
+            "y": 428
           },
           "casting": true,
           "depthAboveCaster": true
         },
         "last": {
-          "ms": 9703,
+          "ms": 688,
           "x": 383,
-          "y": 430,
+          "y": 428,
           "radius": 260,
           "caster": {
             "x": 383,
-            "y": 430
+            "y": 428
           },
           "casting": true,
           "depthAboveCaster": true
@@ -495,20 +512,23 @@
       },
       "shieldFx": [
         {
-          "ms": 9703,
+          "ms": 688,
           "x": 383,
-          "y": 430,
+          "y": 428,
           "caster": {
             "x": 383,
-            "y": 430
+            "y": 428
           },
           "casting": false
         }
       ],
+      "playedWhileCasting": [
+        "ymir-casting-up"
+      ],
       "state": "fighting",
       "shieldGranted": [
         {
-          "ms": 9703,
+          "ms": 689,
           "value": 150
         }
       ],
@@ -532,71 +552,74 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 1500,
-      "gameSeconds": 25,
-      "state": "fighting",
+      "steps": 1402,
+      "gameSeconds": 23.4,
+      "state": "idle",
       "played": {
-        "ymir-walking-up": 31,
-        "dranho-casting-up": 717,
-        "iago-walking-up": 31,
-        "arthas-walking-up": 31,
-        "fandral-walking-up": 16,
-        "skeleton-walking-down": 47,
-        "zombie-walking-down": 31,
-        "armored_skeleton-walking-down": 150,
-        "slime-walking-down": 521,
-        "fandral-attacking1-up": 395,
-        "skeleton-attacking2-down": 297,
-        "ymir-attacking1-up": 952,
-        "iago-attacking2-up": 153,
-        "arthas-attacking1-up": 80,
-        "skeleton-attacking1-down": 480,
-        "zombie-attacking1-down": 564,
-        "slime-attacking1-down": 701,
-        "iago-attacking1-up": 125,
-        "ymir-attacking2-up": 247,
-        "arthas-attacking2-up": 48,
-        "fandral-attacking2-up": 106,
-        "armored_skeleton-attacking1-down": 408,
-        "slime-idle-down": 543,
+        "ymir-walking-up": 25,
+        "dranho-casting-up": 565,
+        "iago-walking-up": 32,
+        "arthas-walking-up": 25,
+        "fandral-walking-up": 10,
+        "skeleton-walking-down": 35,
+        "zombie-walking-down": 25,
+        "armored_skeleton-walking-down": 144,
+        "slime-walking-down": 118,
+        "fandral-attacking2-up": 212,
+        "skeleton-attacking2-down": 300,
+        "ymir-attacking2-up": 120,
+        "iago-attacking1-up": 225,
+        "arthas-attacking1-up": 128,
+        "zombie-attacking2-down": 221,
+        "slime-attacking1-down": 570,
+        "ymir-attacking1-up": 149,
+        "skeleton-attacking1-down": 323,
+        "slime-attacking2-down": 730,
+        "arthas-attacking2-up": 80,
+        "armored_skeleton-attacking2-down": 120,
+        "zombie-attacking1-down": 726,
+        "fandral-attacking1-up": 137,
+        "iago-attacking2-up": 51,
+        "slime-idle-down": 404,
         "arthas-idle-up": 1,
-        "arthas-walking-left": 9,
-        "arthas-attacking1-left": 340,
-        "slime-walking-right": 265,
-        "slime-attacking2-down": 737,
-        "arthas-attacking2-left": 320,
-        "zombie-attacking2-down": 636,
-        "armored_skeleton-attacking2-down": 160,
+        "arthas-walking-left": 15,
+        "arthas-attacking2-left": 319,
+        "armored_skeleton-attacking1-down": 302,
+        "ymir-casting-up": 677,
         "iago-idle-up": 1,
-        "iago-walking-right": 33,
-        "iago-attacking2-right": 498,
-        "iago-attacking1-right": 650,
+        "iago-walking-left": 25,
+        "arthas-attacking1-left": 240,
+        "iago-attacking1-left": 25,
+        "iago-idle-left": 1,
         "fandral-idle-up": 1,
-        "fandral-walking-right": 239,
-        "slime-idle-right": 2,
-        "slime-attacking1-left": 897,
-        "slime-attacking1-right": 120,
-        "armored_skeleton-idle-down": 40,
-        "fandral-attacking2-right": 159,
-        "armored_skeleton-attacking1-right": 72,
-        "slime-attacking2-right": 49,
+        "iago-walking-right": 31,
+        "fandral-walking-right": 874,
+        "iago-attacking1-right": 600,
+        "slime-attacking2-left": 453,
+        "iago-attacking2-right": 410,
+        "slime-attacking1-left": 366,
+        "armored_skeleton-idle-down": 1,
+        "armored_skeleton-attacking1-right": 60,
+        "armored_skeleton-attacking2-right": 182,
+        "slime-idle-left": 69,
+        "slime-walking-left": 956,
         "armored_skeleton-idle-right": 1,
-        "armored_skeleton-walking-left": 92,
-        "slime-walking-left": 1871,
-        "fandral-attacking1-right": 584,
-        "armored_skeleton-attacking2-left": 120,
-        "slime-attacking2-left": 598,
-        "armored_skeleton-attacking1-left": 210,
-        "slime-idle-left": 11,
+        "armored_skeleton-walking-left": 107,
+        "armored_skeleton-attacking1-left": 60,
+        "armored_skeleton-attacking2-left": 61,
         "zombie-idle-down": 1,
         "armored_skeleton-idle-left": 1,
-        "zombie-attacking1-left": 268,
-        "armored_skeleton-walking-up": 100,
-        "slime-walking-up": 251,
-        "armored_skeleton-attacking1-up": 145,
-        "slime-attacking2-up": 113,
+        "zombie-attacking2-left": 165,
+        "armored_skeleton-walking-up": 119,
+        "armored_skeleton-attacking1-up": 143,
+        "zombie-attacking1-left": 263,
+        "armored_skeleton-attacking2-up": 100,
+        "zombie-idle-left": 1,
         "armored_skeleton-idle-up": 1,
-        "slime-idle-up": 2
+        "slime-walking-up": 136,
+        "slime-idle-up": 1,
+        "slime-attacking1-up": 150,
+        "slime-attacking2-up": 16
       },
       "bodies": {
         "ymir": [
@@ -616,25 +639,10 @@
         ],
         "skeleton": [
           "64x64@0,0",
-          "64.00142118095353x64.00142118095353@0,0.00017764367444783602",
-          "64.007736522575x64.007736522575@0,0.0009669484340903978",
-          "64.0227287979151x64.0227287979151@0,0.002840091116617316",
-          "64.0403918641496x64.0403918641496@0,0.005045798499835996",
-          "64.06308238948418x64.06308238948418@0,0.007877534096863315",
-          "64.09078604209668x64.09078604209668@0,0.011332180202884956",
-          "64.12348532376636x64.12348532376636@0,0.015405940353097947",
-          "64.91814950934035x64.91814950934035@0,0.11314549367532578",
-          "65.06343439068408x65.06343439068408@0,0.13075662551700162",
-          "65.13978675045078x65.13978675045078@0,0.13998040918583854",
-          "65.24537659598388x65.24537659598388@0,0.15270067072437143",
-          "65.35523280643349x65.35523280643349@0,0.16589126816484168",
-          "65.64807681081732x65.64807681081732@0,0.20083778729015478",
-          "65.80397551841013x65.80397551841013@0,0.21931507988060162",
-          "66.03247083660655x66.03247083660655@0,0.2462389561809104",
-          "66.13395723021952x66.13395723021952@0,0.25813755227632385",
-          "66.23752780089674x66.23752780089674@0,0.2702429121597092",
-          "66.34314575050762x66.34314575050762@0,0.28254864601318275",
-          "66.48708953290121x66.48708953290121@0,0.29925683922987645"
+          "64.00568421887529x64.00568421887529@0,0.0007104642588728893",
+          "64.0127875991282x64.0127875991282@0,0.0015981305745711438",
+          "64.4729538483662x64.4729538483662@0,0.058685550468624115",
+          "64.58043877332271x64.58043877332271@0,0.07190273517466039"
         ],
         "zombie": [
           "64x64@0,0"
@@ -647,62 +655,62 @@
           "32x32@0,0",
           "24x24@0,0",
           "12x12@0,0",
-          "16x16@0,0"
+          "20x20@0,0"
         ]
       },
       "depthChecks": {
         "ymir": {
+          "samples": 32,
+          "gridRow": 32,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "dranho": {
+          "samples": 18,
+          "gridRow": 18,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "iago": {
+          "samples": 46,
+          "gridRow": 46,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "arthas": {
+          "samples": 26,
+          "gridRow": 26,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "fandral": {
           "samples": 41,
           "gridRow": 41,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
-        "dranho": {
-          "samples": 23,
-          "gridRow": 23,
-          "notUpdatedByGame": 0,
-          "mismatches": []
-        },
-        "iago": {
-          "samples": 49,
-          "gridRow": 49,
-          "notUpdatedByGame": 0,
-          "mismatches": []
-        },
-        "arthas": {
-          "samples": 27,
-          "gridRow": 27,
-          "notUpdatedByGame": 0,
-          "mismatches": []
-        },
-        "fandral": {
-          "samples": 50,
-          "gridRow": 50,
-          "notUpdatedByGame": 0,
-          "mismatches": []
-        },
         "skeleton": {
-          "samples": 27,
-          "gridRow": 27,
+          "samples": 21,
+          "gridRow": 21,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zombie": {
-          "samples": 50,
-          "gridRow": 50,
+          "samples": 46,
+          "gridRow": 46,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 50,
-          "gridRow": 50,
+          "samples": 46,
+          "gridRow": 46,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "slime": {
-          "samples": 216,
-          "gridRow": 216,
-          "notUpdatedByGame": 10,
+          "samples": 126,
+          "gridRow": 126,
+          "notUpdatedByGame": 5,
           "mismatches": []
         }
       }
@@ -1132,6 +1140,11 @@
     "third": {
       "checkedAt": "2026-12-17T00:16:05.926Z",
       "sections": "battle (resource checks limited to the migrated creatures in the fight)",
+      "problems": []
+    },
+    "fourth": {
+      "checkedAt": "2026-12-17T00:27:21.257Z",
+      "sections": "preview and battle after review round 1 (casting clip during the Freezing Nova, pilots count from the creatures shown); replaces the preview and battle of the earlier runs",
       "problems": []
     }
   }

@@ -206,16 +206,27 @@ async function previewChecks() {
         await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-impact.png`), timeout: 120000 })
         shots.push(`preview-${view}-impact.png`)
 
-        const expectedAtlas = view === "pilotos" ? MIGRATED.length * 20 : 20
+        // The pilots view shows every atlas of the preview manifest (the base may add more than this
+        // branch knows), so its count comes from the creatures it actually shows: 20 per creature.
+        const atlasCreatures = new Set(atlas.map((sprite) => sprite.texture.replace("preview-compare-atlas-", "")))
+        const expectedAtlas = view === "pilotos" ? atlasCreatures.size * 20 : 20
         // LPC sheets have no casting row: 4 actions x 4 directions on the legacy side, and the 4 casting cells say "sem animação".
         const expectedLegacy = view === "pilotos" ? 0 : 16
         if (atlas.length !== expectedAtlas || legacy.length !== expectedLegacy) problems.push(`preview ${view}: expected ${expectedLegacy} legacy + ${expectedAtlas} atlas animations, got ${legacy.length} + ${atlas.length}`)
         if (view !== "pilotos" && missing < 4) problems.push(`preview ${view}: ${missing} "sem animação" labels, expected one per legacy casting cell`)
         if (view === "pilotos") {
-            const textures = new Set(atlas.map((sprite) => sprite.texture.replace("preview-compare-atlas-", "")))
-            for (const creature of MIGRATED) if (!textures.has(creature.name)) problems.push(`preview pilotos: ${creature.name} missing`)
+            for (const creature of MIGRATED) if (!atlasCreatures.has(creature.name)) problems.push(`preview pilotos: ${creature.name} missing`)
+            for (const creature of atlasCreatures) {
+                const count = atlas.filter((sprite) => sprite.texture === `preview-compare-atlas-${creature}`).length
+                if (count !== 20) problems.push(`preview pilotos: ${creature} shows ${count} animations, expected 5 actions x 4 directions`)
+            }
+            // Ymir exactly once: one sprite per action and direction.
+            const ymirKeys = atlas.filter((sprite) => sprite.texture === "preview-compare-atlas-ymir").map((sprite) => sprite.key).sort()
+            const expectedKeys = ["idle", "walking", "attacking1", "attacking2", "casting"].flatMap((action) => ["up", "left", "down", "right"].map((direction) => `${action}-${direction}`)).sort()
+            if (ymirKeys.length !== 20 || new Set(ymirKeys.map((key) => key?.split("-").slice(-2).join("-"))).size !== 20 || !expectedKeys.every((key) => ymirKeys.some((ymirKey) => ymirKey?.endsWith(`-${key}`))))
+                problems.push(`preview pilotos: Ymir not shown once per action and direction ${JSON.stringify(ymirKeys)}`)
         }
-        result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, missingCastingLabels: missing, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}` }
+        result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, ...(view === "pilotos" ? { atlasCreatures: [...atlasCreatures].sort() } : {}), missingCastingLabels: missing, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}` }
     }
     await page.close()
     return result
@@ -513,13 +524,13 @@ async function battleChecks() {
         ymir.on("gain-shield", onShield)
         const state = scene.state
         const frozen = new Map()
-        let animation = null
+        const played = new Set()
         try {
             ymir.castAbility()
-            const atCast = { casting: ymir.casting, moveLocked: ymir.moveLocked }
+            const atCast = { casting: ymir.casting, moveLocked: ymir.moveLocked, animation: ymir.anims.currentAnim?.key ?? null, expected: `ymir-casting-${ymir.facing}` }
             await new Promise((resolve) => {
                 const tick = () => {
-                    animation ??= ymir.anims.currentAnim?.key ?? null
+                    if (ymir.casting && ymir.anims.currentAnim) played.add(ymir.anims.currentAnim.key)
                     enemies.forEach((enemy, index) => {
                         if (enemy.frozen && !frozen.has(index)) frozen.set(index, { name: enemy.name, ms: Math.round(performance.now() - started), distance: Math.round(Math.hypot(enemy.x - ymir.x, enemy.y - ymir.y)) })
                     })
@@ -537,6 +548,7 @@ async function battleChecks() {
                 farFrozen: [...frozen.keys()].includes(enemies.indexOf(far)),
                 circles: { count: circles.length, first: circles[0], last: circles.at(-1), offCenter: circles.filter((circle) => circle.x !== circle.caster.x || circle.y !== circle.caster.y).length, belowCaster: circles.filter((circle) => !circle.depthAboveCaster).length },
                 shieldFx,
+                playedWhileCasting: [...played],
                 state,
                 shieldGranted: granted,
                 before,
@@ -556,6 +568,9 @@ async function battleChecks() {
     if (freezingNova.atEnd.casting || freezingNova.atEnd.moveLocked) problems.push(`freezing nova: Ymir still locked after the nova ${JSON.stringify(freezingNova.atEnd)}`)
     if (!freezingNova.circles.count || freezingNova.circles.offCenter) problems.push(`freezing nova: ring not centered on Ymir ${JSON.stringify(freezingNova.circles)}`)
     if (freezingNova.circles.belowCaster) problems.push("freezing nova: ring drawn below Ymir")
+    // The atlas channel clip plays from the cast and is the only animation while the wave expands.
+    if (freezingNova.atCast.animation !== freezingNova.atCast.expected) problems.push(`freezing nova: playing ${freezingNova.atCast.animation} at the cast, expected ${freezingNova.atCast.expected}`)
+    if (freezingNova.playedWhileCasting.some((key) => !key.startsWith("ymir-casting-"))) problems.push(`freezing nova: other animations during the wave ${JSON.stringify(freezingNova.playedWhileCasting)}`)
     if (!freezingNova.nearFrozen) problems.push(`freezing nova: the nearby enemy was not frozen ${JSON.stringify(freezingNova.frozen)}`)
     if (freezingNova.farFrozen) problems.push("freezing nova: an enemy out of reach was frozen")
     if (freezingNova.shieldFx.length !== 1 || freezingNova.shieldFx.some((entry) => entry.x !== entry.caster.x || entry.y !== entry.caster.y || entry.casting)) problems.push(`freezing nova: shield FX ${JSON.stringify(freezingNova.shieldFx)}`)
