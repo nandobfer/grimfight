@@ -24,6 +24,7 @@ import { RENO_POSES, RENO_RIG, RENO_SKIN } from "../../assets-src/creatures/reno
 import { BANGUELA_HOVER, BANGUELA_POSES, BANGUELA_RIG, BANGUELA_SKIN } from "../../assets-src/creatures/banguela/banguela.skin.ts"
 import type { FlyingLocomotion } from "./airborne.ts"
 import { RUKIA_POSES, RUKIA_RIG, RUKIA_SKIN } from "../../assets-src/creatures/rukia/rukia.skin.ts"
+import { RAGNAROS_POSES, RAGNAROS_RIG, RAGNAROS_SKIN } from "../../assets-src/creatures/ragnaros/ragnaros.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import { RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
@@ -424,6 +425,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         // The atlas is `characters/rukia-rig.*`; the LPC `characters/rukia.png` stays for the reversal.
         ...characterPaths("rukia", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "ragnaros",
+        kind: "character",
+        rig: RAGNAROS_RIG,
+        skin: RAGNAROS_SKIN,
+        poses: RAGNAROS_POSES,
+        skinDir: "assets-src/creatures/ragnaros",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // A legless lava colossus replacing ragnaros.svg: the atlas is `characters/ragnaros.*` next to it.
+        ...characterPaths("ragnaros"),
         initialFrame: INITIAL_FRAME,
     },
 ]

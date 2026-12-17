@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint and pieces of Ragnaros (palette of ragnaros.svg: magma core, basalt body, lava flow). Light from the upper left. -->
+  <radialGradient id="rg-magma" cx="38%" cy="28%" r="76%">
+    <stop offset="0" stop-color="#fff3a6" />
+    <stop offset="0.22" stop-color="#ffb21f" />
+    <stop offset="0.58" stop-color="#e64512" />
+    <stop offset="1" stop-color="#54120a" />
+  </radialGradient>
+  <linearGradient id="rg-basalt" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#5a3528" />
+    <stop offset="0.48" stop-color="#2a1c19" />
+    <stop offset="1" stop-color="#110b0a" />
+  </linearGradient>
+  <linearGradient id="rg-basalt-arm" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#7a4430" />
+    <stop offset="1" stop-color="#3c1f17" />
+  </linearGradient>
+  <linearGradient id="rg-lava-flow" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff1a6" />
+    <stop offset="0.25" stop-color="#ff8a16" />
+    <stop offset="0.68" stop-color="#cf2c0b" />
+    <stop offset="1" stop-color="#5a1007" />
+  </linearGradient>
+  <linearGradient id="rg-horn" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="#e64512" />
+    <stop offset="0.6" stop-color="#ff7a14" />
+    <stop offset="1" stop-color="#ffd166" />
+  </linearGradient>
+
+  <!-- Lava column (the lower body): three flows of ragnaros.svg, scaled so its base rests on the feet line (y 56). -->
+  <g id="rg-tail-a">
+    <g transform="translate(32 55.2) scale(0.78) translate(-32.5 -61.4)">
+      <path d="M15 35 Q24 29 33 35 Q42 40 50 33 Q49 47 39 57 Q32 64 22 57 Q13 50 15 35" fill="url(#rg-lava-flow)" stroke="#250604" stroke-width="1.4" />
+      <path d="M20 41 Q12 46 11 54 M45 39 Q54 45 54 54" fill="none" stroke="#ff6a13" stroke-width="3" stroke-linecap="round" />
+      <path d="M27 37 Q24 44 28 52 M34 38 Q39 46 35 56 M41 39 Q36 44 39 50" fill="none" stroke="#fff0a3" stroke-width="1.8" stroke-linecap="round" opacity="0.62" />
+      <circle cx="24" cy="53" r="2" fill="#ffb21f" opacity="0.85" />
+      <circle cx="40" cy="52" r="1.7" fill="#ffdd6e" opacity="0.75" />
+    </g>
+  </g>
+  <g id="rg-tail-b">
+    <g transform="translate(32 55.2) scale(0.78) translate(-32.5 -61.4)">
+      <path d="M14 37 Q26 30 32 36 Q39 43 51 35 Q47 50 37 58 Q29 63 19 56 Q12 50 14 37" fill="url(#rg-lava-flow)" stroke="#250604" stroke-width="1.4" />
+      <path d="M21 42 Q13 48 13 55 M44 40 Q51 48 50 55" fill="none" stroke="#ff6a13" stroke-width="3" stroke-linecap="round" />
+      <path d="M25 38 Q30 45 26 54 M32 38 Q34 47 32 57 M41 39 Q34 45 38 52" fill="none" stroke="#fff0a3" stroke-width="1.8" stroke-linecap="round" opacity="0.62" />
+      <circle cx="29" cy="55" r="1.8" fill="#ffb21f" opacity="0.85" />
+      <circle cx="42" cy="48" r="1.5" fill="#ffdd6e" opacity="0.7" />
+    </g>
+  </g>
+  <g id="rg-tail-c">
+    <g transform="translate(32 55.2) scale(0.78) translate(-32.5 -61.4)">
+      <path d="M13 36 Q23 32 31 35 Q40 37 51 33 Q51 47 40 56 Q32 64 21 57 Q12 50 13 36" fill="url(#rg-lava-flow)" stroke="#250604" stroke-width="1.4" />
+      <path d="M19 40 Q10 46 10 54 M46 39 Q55 45 55 54" fill="none" stroke="#ff6a13" stroke-width="3" stroke-linecap="round" />
+      <path d="M23 39 Q27 45 24 53 M31 37 Q37 45 33 57 M39 38 Q42 45 37 53" fill="none" stroke="#fff0a3" stroke-width="1.8" stroke-linecap="round" opacity="0.62" />
+      <circle cx="22" cy="50" r="1.7" fill="#ff9d1a" opacity="0.85" />
+      <circle cx="36" cy="55" r="2" fill="#ffdd6e" opacity="0.75" />
+    </g>
+  </g>
+
+  <!-- Lava pool under the column: translucent, on the ground (shadow layer, never body). -->
+  <g id="rg-pool">
+    <ellipse cx="32" cy="55.4" rx="15" ry="3.6" fill="#000000" opacity="0.26" />
+    <ellipse cx="32" cy="55.4" rx="11.5" ry="2.5" fill="#ff4d00" opacity="0.24" />
+  </g>
+
+  <!-- Shoulder flames of the torso (translucent, behind the body). -->
+  <g id="rg-shoulder-flames">
+    <path d="M16 30 Q10 21 18 15 Q17 22 22 26 Q20 17 28 10 Q26 21 33 27 Q38 17 47 13 Q43 22 49 29 Q39 24 32 29 Q24 25 16 30" fill="#ff5a12" opacity="0.5" />
+    <path d="M20 28 Q18 22 24 17 M35 28 Q38 21 44 18" fill="none" stroke="#fff0a3" stroke-width="1.6" stroke-linecap="round" opacity="0.62" />
+  </g>
+
+  <!-- Sulfuras, the lava hammer. Held at the grip (origin), head above the hand. Authored upright; each view places it on its hand. -->
+  <g id="rg-hammer">
+    <path d="M0 5 L0 -13" stroke="#2a140f" stroke-width="3" stroke-linecap="round" />
+    <path d="M0 4.4 L0 -12.4" stroke="#ff6a13" stroke-width="0.9" stroke-linecap="round" opacity="0.9" />
+    <path d="M-9.4 -22.2 L8.3 -20.7 L11.4 -15.6 L7.8 -10.6 L-9.4 -11.1 L-12.5 -17.1 Z" fill="url(#rg-basalt)" stroke="#080403" stroke-width="0.8" />
+    <path d="M-7.8 -19.1 L0 -14 L6.8 -20.2 M2.6 -11.9 L6.3 -17.1 M-10.4 -17.1 L-4.7 -13.5" fill="none" stroke="#ff8a16" stroke-width="1.3" stroke-linecap="round" />
+    <circle cx="-3.6" cy="-15.6" r="1.1" fill="#fff0a3" opacity="0.85" />
+    <path d="M7.8 -11.1 Q9.4 -8.5 5.7 -6 M-8.3 -11.1 Q-9.4 -8.5 -6.8 -6.5" fill="none" stroke="#ff6a13" stroke-width="1.2" stroke-linecap="round" />
+  </g>
+
+  <!-- Magma fist (hand). -->
+  <g id="rg-fist"><circle cx="0" cy="0" r="2.7" fill="url(#rg-magma)" stroke="#260604" stroke-width="0.6" /></g>
+
+  <!-- Lava splash where the hammer lands, centered on the origin. -->
+  <g id="rg-impact">
+    <path d="M-12 2 Q-1.6 -6 11.2 2" fill="none" stroke="#ffb21f" stroke-width="3.2" stroke-linecap="round" opacity="0.8" />
+    <circle cx="-12" cy="2.8" r="2.4" fill="#ff5a12" opacity="0.6" />
+    <circle cx="11.2" cy="2.8" r="2.7" fill="#ff5a12" opacity="0.6" />
+    <circle cx="0" cy="-1.6" r="1.9" fill="#fff0a3" opacity="0.9" />
+  </g>
+
+  <!-- Eruption glow of the channel, centered on the origin. -->
+  <g id="rg-flare">
+    <circle cx="0" cy="0" r="12" fill="#ff5a12" opacity="0.2" />
+    <circle cx="0" cy="0" r="7.6" fill="#ffb21f" opacity="0.26" />
+    <path d="M0 -15.3 L2.6 -5.1 L12.8 -5.1 L4.3 0.9 L8.5 11 L0 5.1 L-8.5 11 L-4.3 0.9 L-12.8 -5.1 L-2.6 -5.1 Z" fill="#fff0a3" opacity="0.28" />
+    <circle cx="-10.2" cy="5.1" r="1.9" fill="#ff7a14" opacity="0.8" />
+    <circle cx="11" cy="-1.7" r="1.5" fill="#fff0a3" opacity="0.8" />
+  </g>
+</svg>
