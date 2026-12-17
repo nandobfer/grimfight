@@ -104,7 +104,7 @@ Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS. No t
 ## Verificações automatizadas
 
 - `pnpm atlas:creatures --check`: todos os atlas e portraits conferem; Arthas e Lalatina mantêm os arquivos de antes.
-- `pnpm test --maxWorkers=4`: 225 arquivos verdes e 1 pulado (3.202 testes verdes, 31 pulados), depois de integrar a `origin/main` (Frank, Reno, Banguela, Rukia, Ymir, Helyna, Rokmora, Yue e Jacrost).
+- `pnpm test --maxWorkers=4`: 226 arquivos verdes e 1 pulado (3.231 testes verdes, 32 pulados), depois de integrar a `origin/main` (Frank, Reno, Banguela, Rukia, Ymir, Helyna, Rokmora, Yue, Jacrost e Melo).
 - Testes novos ou estendidos:
   - `FreudRigAtlas.test.ts`:
     - registro do atlas `freud-rig`;

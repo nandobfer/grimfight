@@ -45,6 +45,17 @@
         "json": "737b4c128665f7df05ef22ef98a181819ae2e495eeed02f9c6b9ed89438c137a"
       }
     },
+    "melo": {
+      "legacyMedianMs": 317.4,
+      "atlasMedianMs": 101.2,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-67/melo-check.json#load",
+      "measuredAt": "2026-12-17T03:08:48.173Z",
+      "atlasSha256": {
+        "png": "52f3a85153f6d52e8e6964fb6dbe85a60429f98cb77ade81ba5c4eb9e52793d3",
+        "json": "d81e890b6c2598a1c6771925cf8edd6f7bbe54141f84d12933773f08ffdb29e4"
+      }
+    },
     "freud": {
       "legacyMedianMs": 678,
       "atlasMedianMs": 282,

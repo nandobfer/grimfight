@@ -33,6 +33,7 @@ import { YUE_POSES, YUE_RIG, YUE_SKIN } from "../../assets-src/creatures/yue/yue
 import type { FlyingLocomotion } from "./airborne.ts"
 import { RUKIA_POSES, RUKIA_RIG, RUKIA_SKIN } from "../../assets-src/creatures/rukia/rukia.skin.ts"
 import { YMIR_POSES, YMIR_RIG, YMIR_SKIN } from "../../assets-src/creatures/ymir/ymir.skin.ts"
+import { MELO_POSES, MELO_RIG, MELO_SKIN } from "../../assets-src/creatures/melo/melo.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, FREUD_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import { RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
@@ -519,6 +520,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         // Replaces the standard SVG: `characters/yue.{png,json}` next to `yue.svg` (GRI-72).
         ...characterPaths("yue"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "melo",
+        kind: "character",
+        rig: MELO_RIG,
+        skin: MELO_SKIN,
+        poses: MELO_POSES,
+        skinDir: "assets-src/creatures/melo",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // The class plays one spellcast attack and the shoot row as casting, like Megumin (GRI-67).
+        ...spellcasterCharacterPaths("melo"),
         initialFrame: INITIAL_FRAME,
     },
     {
