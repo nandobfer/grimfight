@@ -88,7 +88,7 @@ describe("copies of a visual share its animation definitions", () => {
         expect(anims.createCalls).toBe(afterFirstWave)
     })
 
-    it("special variants keep their own keys (Helyna forms, large legacy attacks, Arthas, Lalatina and Freud atlases, slime, monster attack alias)", () => {
+    it("special variants keep their own keys (Helyna forms, Arthas, Lalatina, Freud and Statikk atlases, slime, monster attack alias)", () => {
         const { scene, anims } = createCreatureScene()
         for (const name of ["helyna", "statikk", "freud", "arthas", "lalatina"]) CharacterRegistry.create(name, scene, name)
         for (const name of ["slime", "demonic", "skeleton_pyromancer"]) MonsterRegistry.create(name, scene)
@@ -99,7 +99,6 @@ describe("copies of a visual share its animation definitions", () => {
             expect(anims.exists(creatureAnimationKey("helyna", "walking", direction))).toBe(true)
             expect(anims.exists(creatureAnimationKey("slime", "casting", direction))).toBe(true)
         }
-        expect(anims.get(creatureAnimationKey("statikk", "attacking2", "down")).frames[0].textureKey).toBe("statikk_attacking")
         // Atlas characters that replaced a large legacy attack sheet play both rig attacks, never the sheet.
         // A reverted one (entry removed from RIG_ATLAS_MIGRATIONS) plays its legacy sheet again.
         for (const sheet of LEGACY_ATTACK_SHEETS) {

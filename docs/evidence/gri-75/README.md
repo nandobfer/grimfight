@@ -41,7 +41,7 @@ order of operations. Proof: `pnpm atlas:creatures --check --only reno` right aft
 every other committed atlas and portrait byte-identical (`git status` lists only Robilton's files),
 and `pnpm atlas:creatures --check` green at the end.
 
-The branch integrates `origin/main` up to GRI-69 (Fandral): the catalog, the migration list, the load
+The branch integrates `origin/main` up to GRI-55 (Statikk, merged second; catalog, migration list, load times and guide keep both, Robilton after Statikk, inventory regenerated with 34 atlases, version 1.52.0). The captures and measurements below were taken before that last merge, with 33 atlases in the manifest. Earlier, it integrated up to GRI-69 (Fandral): the catalog, the migration list, the load
 times and the guide keep every entry of the base, Robilton is added after Fandral, and the version goes
 from 1.50.2 (base) to 1.51.0. The inventory and all the evidence here were regenerated after that merge
 and again after the review of round 1 (back-view bow, captures of the pilots grid, Neutron Star FX

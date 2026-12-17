@@ -60,7 +60,7 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
     }
 }
 import { assetPreviewManifest, atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
-import { FREUD_ATTACK_SHEET, LEGACY_ATTACK_ACTIONS, LEGACY_ATTACK_SHEETS, legacyAttackRow } from "../../src/game/creature/visual/LegacyAttackSheets"
+import { FREUD_ATTACK_SHEET, STATIKK_ATTACK_SHEET, LEGACY_ATTACK_ACTIONS, LEGACY_ATTACK_SHEETS, legacyAttackRow } from "../../src/game/creature/visual/LegacyAttackSheets"
 import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS, PREVIEW_MAX_CANVAS_SIZE, PREVIEW_ZOOM_LEVELS, previewViewportSize } from "../../src/preview/previewCompare"
 
 import { LPC_SPELLCASTER_ATTACK_ROWS, LPC_SPELLCASTER_CASTING } from "../../src/game/creature/visual/LpcSpellcasterLayout"
@@ -290,8 +290,7 @@ describe("preview manifest creature grouping", () => {
         expect(compareCell(layout, 0, 0).atlas.x - compareCell(layout, 0, 0).current.x).toBeGreaterThan(192 * 2)
     })
 
-    it("shows each Freud attack from its own row of the legacy sheet, frame for frame (GRI-68)", () => {
-        const sheet = FREUD_ATTACK_SHEET
+    it.each([FREUD_ATTACK_SHEET, STATIKK_ATTACK_SHEET].map((sheet) => [sheet.creature, sheet] as const))("shows each %s attack from its own row of the legacy sheet, frame for frame (GRI-68, GRI-55)", (_creature, sheet) => {
         expect(sheet.rows).toBeDefined()
         expect(sheet.rows!.attacking1.startingFrame).not.toBe(sheet.rows!.attacking2.startingFrame)
         for (const action of LEGACY_ATTACK_ACTIONS) {
