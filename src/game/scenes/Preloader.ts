@@ -52,8 +52,6 @@ export class Preloader extends Scene {
     }
 
     loadExtraSprites() {
-        this.loadSpritesheets(["druid_bear", "druid_cat"], "characters")
-
         this.load.spritesheet("statikk_attacking", `spritesheets/characters/statikk_attacking.png`, { frameWidth: 128 })
         this.load.spritesheet("goldcoin", `gold.png`, { frameWidth: 60, frameHeight: 64 })
         this.load.image("shopkeeper", "shopkeeper.webp")

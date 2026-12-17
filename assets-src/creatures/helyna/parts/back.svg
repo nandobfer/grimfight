@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limbs; the long leafy hair covers the head and the upper back. -->
+  <g id="b-foot-l"><use href="#he-foot" /></g>
+  <g id="b-foot-r"><use href="#he-foot" transform="translate(7 0)" /></g>
+  <g id="b-shin-l"><use href="#he-f-shin" /></g>
+  <g id="b-shin-r"><use href="#he-f-shin" transform="translate(7 0)" /></g>
+  <g id="b-thigh-l"><use href="#he-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#he-f-thigh" transform="translate(7 0)" /></g>
+
+  <g id="b-skirt">
+    <path d="M26 40.2 L38 40.2 L39.6 47 L37.8 46.2 L36.4 47.6 L34.6 46.4 L32.8 47.8 L31 46.4 L29.2 47.6 L27.6 46.2 L24.4 47 Z" fill="url(#he-tunic)" />
+    <path d="M26 40.6 L38 40.6" stroke="#3f2a17" stroke-width="1.2" />
+  </g>
+  <g id="b-sash"><use href="#he-sash" transform="translate(25.6 40.8) rotate(10)" /></g>
+
+  <g id="b-torso">
+    <path d="M26 31.4 Q32 30.2 38 31.4 L38.4 41 L25.6 41 Z" fill="url(#he-tunic)" />
+    <path d="M32 33 L32 40.4" stroke="#4e341f" stroke-width="0.5" opacity="0.7" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#he-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#he-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#he-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#he-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#he-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#he-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="b-hair">
+    <path d="M25.2 25 Q24.4 17 32 16 Q39.6 17 38.8 25 Q40.4 32 39.8 40 L38.2 38.8 L37.4 41.6 L35.6 39.6 L34.2 42.4 L32 40.4 L29.8 42.4 L28.4 39.6 L26.6 41.6 L25.8 38.8 L24.2 40 Q23.6 32 25.2 25 Z" fill="url(#he-hair)" />
+    <path d="M29 18.6 Q28.2 28 29.4 38 M32 17.4 L32 39 M35 18.6 Q35.8 28 34.6 38" fill="none" stroke="#14532d" stroke-width="0.5" opacity="0.8" />
+    <path d="M27.4 19.6 Q29.6 17.6 33 17.6" fill="none" stroke="#bbf7d0" stroke-width="0.6" opacity="0.7" stroke-linecap="round" />
+    <use href="#he-leaflet" transform="translate(27.8 18.8) rotate(-40) scale(0.9)" />
+  </g>
+</svg>

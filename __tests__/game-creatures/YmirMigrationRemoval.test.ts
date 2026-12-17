@@ -48,6 +48,7 @@ import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visua
 import { LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCreatureScene } from "../support/creatureWorld"
+import { textureVisuals } from "../support/textureVisuals"
 
 void Game
 
@@ -70,7 +71,7 @@ describe("removing Ymir from the migration list (GRI-64)", () => {
         const names = CharacterRegistry.getAllRegistered()
         for (const name of ["ymir", "dranho", "iago", "rukia", "chichi", "edno"]) expect(names, name).toContain(name)
         for (const migration of RIG_ATLAS_MIGRATIONS.filter((entry) => entry.kind === "character")) {
-            expect(CreatureVisualRegistry.get(migration.name)).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+            for (const visual of textureVisuals(CreatureVisualRegistry.get(migration.name))) expect(visual, migration.name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         }
     })
 })

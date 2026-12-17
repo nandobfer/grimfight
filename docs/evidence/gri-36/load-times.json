@@ -13,11 +13,11 @@
       }
     },
     "freud": {
-      "legacyMedianMs": 1505,
-      "atlasMedianMs": 980,
+      "legacyMedianMs": 1679,
+      "atlasMedianMs": 1021,
       "runs": 5,
       "evidence": "docs/evidence/gri-68/freud-check.json#load",
-      "measuredAt": "2026-12-17T02:11:27.352Z",
+      "measuredAt": "2026-12-17T02:33:36.227Z",
       "atlasSha256": {
         "png": "35ff3e55c9f920a62263805cea37f395b0080d4131bf2c90f3656ab72e6635c8",
         "json": "e8a9ac38969d28b7ed003569305f70339e30687176e01212e06f59c736fd4275"

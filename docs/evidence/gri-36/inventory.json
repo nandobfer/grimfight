@@ -579,6 +579,81 @@
       "rgbaRatio": 0.092
     },
     {
+      "creature": "helyna",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/helyna.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 262710,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/helyna-rig.png",
+        "page": "401x435x4",
+        "rgbaBytes": 697740,
+        "rgbaKiB": 681.4,
+        "fileBytes": 243774,
+        "pngBytes": 197521,
+        "playedFrames": 136,
+        "namedFrames": 112,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.061
+    },
+    {
+      "creature": "druid_bear",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/druid_bear.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 224053,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/druid_bear-rig.png",
+        "page": "434x282x4",
+        "rgbaBytes": 489552,
+        "rgbaKiB": 478.1,
+        "fileBytes": 176223,
+        "pngBytes": 129980,
+        "playedFrames": 136,
+        "namedFrames": 112,
+        "uniqueFrames": 92
+      },
+      "rgbaRatio": 0.043
+    },
+    {
+      "creature": "druid_cat",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/druid_cat.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 220178,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/druid_cat-rig.png",
+        "page": "218x778x4",
+        "rgbaBytes": 678416,
+        "rgbaKiB": 662.5,
+        "fileBytes": 222601,
+        "pngBytes": 176401,
+        "playedFrames": 136,
+        "namedFrames": 112,
+        "uniqueFrames": 92
+      },
+      "rgbaRatio": 0.059
+    },
+    {
       "creature": "freud",
       "kind": "character",
       "before": {
@@ -611,11 +686,11 @@
       },
       "rgbaRatio": 0.055,
       "loadTime": {
-        "legacyMedianMs": 1505,
-        "atlasMedianMs": 980,
+        "legacyMedianMs": 1679,
+        "atlasMedianMs": 1021,
         "runs": 5,
         "evidence": "docs/evidence/gri-68/freud-check.json#load",
-        "measuredAt": "2026-12-17T02:11:27.352Z",
+        "measuredAt": "2026-12-17T02:33:36.227Z",
         "atlasSha256": {
           "png": "35ff3e55c9f920a62263805cea37f395b0080d4131bf2c90f3656ab72e6635c8",
           "json": "e8a9ac38969d28b7ed003569305f70339e30687176e01212e06f59c736fd4275"

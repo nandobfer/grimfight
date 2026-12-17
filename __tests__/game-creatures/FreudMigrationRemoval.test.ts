@@ -23,6 +23,7 @@ vi.mock("phaser", () => {
 
 import { characterPortraitPath, RIG_ATLAS_MIGRATIONS, rigAtlasMigration, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { FREUD_ATTACK_SHEET, LEGACY_ATTACK_ACTIONS } from "../../src/game/creature/visual/LegacyAttackSheets"
+import { textureVisuals } from "../support/textureVisuals"
 
 const removed = "freud"
 const entries = RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
@@ -75,7 +76,8 @@ describe("removing Freud from RIG_ATLAS_MIGRATIONS reverts him for good", () => 
         expect(others.length).toBeGreaterThan(0)
         expect(RIG_ATLAS_MIGRATIONS.map(({ name }) => name)).toEqual(others)
         for (const name of others) {
-            expect(CreatureVisualRegistry.get(name), name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+            // A creature with forms (Helyna) registers one atlas visual per texture.
+            for (const visual of textureVisuals(CreatureVisualRegistry.get(name))) expect(visual, name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         }
     })
 })

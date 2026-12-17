@@ -47,7 +47,8 @@ import { Edno } from "./classes/Edno"
 import type { CreatureVisualDefinition } from "./visual/CreatureVisualDefinition"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./visual/SpritesheetCreatureVisualDefinition"
-import { migratedCreatureVisual, rigAtlasVisualOrDefault } from "./visual/migratedCreatureVisual"
+import { migratedCreatureVisual, rigAtlasVisualOrDefault, shapeshiftCharacterVisual } from "./visual/migratedCreatureVisual"
+import { HELYNA_FORM_TEXTURES } from "./classes/HelynaForms"
 
 // Create a character registry
 export class CharacterRegistry {
@@ -126,7 +127,8 @@ CharacterRegistry.register("lizwan", Lizwan, rigAtlasVisualOrDefault("lizwan"))
 CharacterRegistry.register("zairon", Necromancer, rigAtlasVisualOrDefault("zairon"))
 CharacterRegistry.register("grok", Barbarian)
 CharacterRegistry.register("statikk", Statikk)
-CharacterRegistry.register("helyna", Helyna)
+// Rig atlas (GRI-56): Helyna and her two forms from one choice; without the entry, the full LPC visual.
+CharacterRegistry.register("helyna", Helyna, shapeshiftCharacterVisual("helyna", HELYNA_FORM_TEXTURES))
 CharacterRegistry.register("arthas", Arthas, migratedCreatureVisual("arthas"))
 // Rig atlas (GRI-58), or the legacy LPC sheet per the debug menu choice; without its entry in
 // `RIG_ATLAS_MIGRATIONS` Vania is back on the LPC sheet for good.

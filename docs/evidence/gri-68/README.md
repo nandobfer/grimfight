@@ -71,8 +71,8 @@ Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS. No t
 
 - Um segundo Freud não criou textura nem animação nova: continuaram 1 textura e 20 animações.
 - Cada variante, pelo caminho de ataque do jogo, acertou uma única vez no quadro de impacto do atlas (3). O recorte mais largo do golpe tem 141 px em `attacking1` e 97 px em `attacking2`. A geometria (origem, offset e tamanho do corpo, profundidade) não mudou durante o ataque.
-- **Lâminas Psíquicas:** em cada impacto saiu exatamente um `SoulKnife`, com dono Freud e na posição dele naquele instante. Na luta mista, cada lâmina lançada foi seguida até o fim do voo: as cinco atingiram o inimigo e tiraram vida dele (`fight.flights` no JSON; os valores maiores incluem o dano extra da Mente Afiada em críticos).
-- Na luta mista, `attacking1` e `attacking2` completaram duas vezes cada, com 1.100 ms para os 1.111 ms esperados na velocidade de ataque (tolerância de dois passos). Um ataque de cada variante foi interrompido pela troca de alvo da Mente Ágil, um deles antes do impacto (sem lâmina, como no jogo). O corpo Arcade ficou na mesma posição relativa ao sprite em todos os passos (`0,0`, origem 0.5/0.75), sempre 64x64.
+- **Lâminas Psíquicas:** em cada impacto saiu exatamente um `SoulKnife`, com dono Freud e na posição dele naquele instante. Na luta mista, cada lâmina lançada foi seguida até o fim do voo: as quatro atingiram o inimigo (Skeleton e Slime) e tiraram vida dele (`fight.flights` no JSON).
+- Na luta mista, `attacking1` e `attacking2` completaram duas vezes cada, sem interrupção, com 1.100 ms para os 1.111 ms esperados na velocidade de ataque (tolerância de dois passos). Se a troca de alvo da Mente Ágil interromper um ataque antes do impacto, o script só aceita quando o alvo mudou ou saiu, e nenhuma lâmina sai. O corpo Arcade ficou na mesma posição relativa ao sprite em todos os passos (`0,0`, origem 0.5/0.75), sempre 64x64.
 
 ## 3. Reversão
 
@@ -88,7 +88,7 @@ Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS. No t
 
 - **Memória:** o atlas usa cerca de 94,5% menos memória de textura (razão 0,055).
 - **Download:** cabe no orçamento de ~300 KB e é cerca de 79 KB menor que o legado.
-- **Carga:** no Chromium do teste (WebGL por software, Vite em desenvolvimento, URLs distintas por amostra), a mediana de cinco cargas pelo loader do jogo foi de 980 ms no atlas e 1.505 ms no legado, que carrega duas texturas. Os arquivos medidos têm os mesmos hashes dos arquivos commitados (`freud-check.json#load`).
+- **Carga:** no Chromium do teste (WebGL por software, Vite em desenvolvimento, URLs distintas por amostra), a mediana de cinco cargas pelo loader do jogo foi de 1.021 ms no atlas e 1.679 ms no legado, que carrega duas texturas. Os arquivos medidos têm os mesmos hashes dos arquivos commitados (`freud-check.json#load`).
 - O custo de renderização em desktop com GPU física (critério 7 da GRI-36) continua em aberto.
 
 ## 5. Portrait
@@ -101,7 +101,7 @@ Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS. No t
 ## Verificações automatizadas
 
 - `pnpm atlas:creatures --check`: todos os atlas e portraits conferem; Arthas e Lalatina mantêm os arquivos de antes.
-- `pnpm test --maxWorkers=4`: 216 arquivos verdes e 1 pulado (3.048 testes verdes, 25 pulados), depois de integrar a `origin/main` (Frank, Reno, Banguela, Rukia e Ymir).
+- `pnpm test --maxWorkers=4`: 218 arquivos verdes e 1 pulado (3.107 testes verdes, 28 pulados), depois de integrar a `origin/main` (Frank, Reno, Banguela, Rukia, Ymir e Helyna).
 - Testes novos ou estendidos:
   - `FreudRigAtlas.test.ts`:
     - registro do atlas `freud-rig`;

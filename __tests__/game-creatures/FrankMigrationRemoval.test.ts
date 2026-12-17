@@ -44,6 +44,7 @@ import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureV
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCreatureScene } from "../support/creatureWorld"
+import { textureVisuals } from "../support/textureVisuals"
 
 void Game
 
@@ -68,7 +69,7 @@ describe("removing Frank from the migration list (GRI-60)", () => {
 
     it("every other migrated character keeps its atlas", () => {
         for (const migration of RIG_ATLAS_MIGRATIONS.filter((entry) => entry.kind === "character")) {
-            expect(CreatureVisualRegistry.get(migration.name)).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+            for (const visual of textureVisuals(CreatureVisualRegistry.get(migration.name))) expect(visual, migration.name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         }
     })
 })
