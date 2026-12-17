@@ -2,6 +2,7 @@ import { Fireball } from "../../objects/Projectile/Fireball"
 import { Game } from "../../scenes/Game"
 import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../../systems/Graphics/SceneGraphics"
 import { RNG } from "../../tools/RNG"
+import { attackVariantAt } from "../AttackVariant"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import { calculateYueFireRayDamage, YUE_FIRE_RAY_DURATION_MS } from "./YueFireRay"
@@ -18,8 +19,19 @@ export class Yue extends Character {
         abilityName: "Fire Ray",
     }
 
+    /** Attacks Yue played (`getAttackingAnimation`); visual only, never reset by stats. */
+    private attacksPlayed = 0
+
     constructor(scene: Game, id: string) {
         super(scene, "yue", id)
+    }
+
+    /**
+     * Alternates her two attacks (staff blow, staff thrust) per unit, with the atlas and with the legacy
+     * SVG alike, without drawing from the shared gameplay generator (GRI-72).
+     */
+    override getAttackingAnimation(): string {
+        return attackVariantAt(this.attacksPlayed++)
     }
 
     static override describeAbility(sheet: CharacterSheet): string {

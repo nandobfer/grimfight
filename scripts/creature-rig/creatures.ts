@@ -8,6 +8,7 @@ import { DRUID_BEAR_POSES, DRUID_BEAR_RIG, DRUID_BEAR_SKIN } from "../../assets-
 import { DRUID_CAT_POSES, DRUID_CAT_RIG, DRUID_CAT_SKIN } from "../../assets-src/creatures/druid_cat/druid_cat.skin.ts"
 import { QUADRUPED_FEET } from "../../assets-src/creatures/rig/quadruped.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
+import { ROKMORA_POSES, ROKMORA_RIG, ROKMORA_SKIN } from "../../assets-src/creatures/rokmora/rokmora.skin.ts"
 import { JADIS_POSES, JADIS_RIG, JADIS_SKIN } from "../../assets-src/creatures/jadis/jadis.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { MEGUMIN_POSES, MEGUMIN_RIG, MEGUMIN_SKIN } from "../../assets-src/creatures/megumin/megumin.skin.ts"
@@ -27,6 +28,7 @@ import { FRANK_POSES, FRANK_RIG, FRANK_SKIN } from "../../assets-src/creatures/f
 import { FRANK_ATTACK_ROWS } from "../../src/game/creature/classes/FrankAttack.ts"
 import { RENO_POSES, RENO_RIG, RENO_SKIN } from "../../assets-src/creatures/reno/reno.skin.ts"
 import { BANGUELA_HOVER, BANGUELA_POSES, BANGUELA_RIG, BANGUELA_SKIN } from "../../assets-src/creatures/banguela/banguela.skin.ts"
+import { YUE_POSES, YUE_RIG, YUE_SKIN } from "../../assets-src/creatures/yue/yue.skin.ts"
 import type { FlyingLocomotion } from "./airborne.ts"
 import { RUKIA_POSES, RUKIA_RIG, RUKIA_SKIN } from "../../assets-src/creatures/rukia/rukia.skin.ts"
 import { YMIR_POSES, YMIR_RIG, YMIR_SKIN } from "../../assets-src/creatures/ymir/ymir.skin.ts"
@@ -480,6 +482,32 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         initialFrame: INITIAL_FRAME,
     })),
     {
+        name: "rokmora",
+        kind: "character",
+        rig: ROKMORA_RIG,
+        skin: ROKMORA_SKIN,
+        poses: ROKMORA_POSES,
+        skinDir: "assets-src/creatures/rokmora",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Standard SVG sheet: the atlas sits next to rokmora.svg and keeps its timing (GRI-70).
+        ...characterPaths("rokmora"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "yue",
+        kind: "character",
+        rig: YUE_RIG,
+        skin: YUE_SKIN,
+        poses: YUE_POSES,
+        skinDir: "assets-src/creatures/yue",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Replaces the standard SVG: `characters/yue.{png,json}` next to `yue.svg` (GRI-72).
+        ...characterPaths("yue"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
         name: "freud",
         kind: "character",
         rig: FREUD_RIG,
@@ -491,7 +519,7 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         // Two rows of the 128x128 legacy sheet, each attack with its own row and impact (GRI-68).
         ...lpcCharacterPaths("freud", FREUD_ATTACK_SHEET),
         initialFrame: INITIAL_FRAME,
-        // The psychic trails reach well past the creature, as the legacy 128x128 attack sheet did.
+        // Margins of the GRI-57 standard for large legacy attack sheets; the dagger throw fits inside the frame.
         drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW },
     },
 ]

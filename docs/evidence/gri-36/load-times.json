@@ -12,6 +12,28 @@
         "json": "a59a789dfce1ca5a894f695e32850d53fb2b632ca9e748e57e8bb26a1f8407e4"
       }
     },
+    "rokmora": {
+      "legacyMedianMs": 1577.1,
+      "atlasMedianMs": 1397.7,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-70/rokmora-check.json#load",
+      "measuredAt": "2026-12-17T02:24:26.076Z",
+      "atlasSha256": {
+        "png": "fb4a6ef04886956e25816d2541afe504cb1904160d84c4f0fdcb1436f39417dc",
+        "json": "adb3cf868e5e6e76aaf148286f1d27c4300646b6dc2cb3ad6c53db567d71a736"
+      }
+    },
+    "yue": {
+      "legacyMedianMs": 1314.9,
+      "atlasMedianMs": 987.4,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-72/yue-check.json#load",
+      "measuredAt": "2026-12-17T02:39:31.836Z",
+      "atlasSha256": {
+        "png": "bab553cb648f2671e20f24b5762eadac7e10e227bdc4d37df59b5b4257171c89",
+        "json": "ad2b5af10123c14a582543a59176db55d9ea267c339ae8e2334961b846e7d6f3"
+      }
+    },
     "freud": {
       "legacyMedianMs": 678,
       "atlasMedianMs": 282,

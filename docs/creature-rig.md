@@ -74,7 +74,13 @@ These rules are set for reading the creature at the real 64x64 scale of the game
   theirs. Iago has the navy haori, cream inner robe, red sash, dark hakama, high ponytail and
   katana of `iago.svg`. The zombie has the pale dead skin, red wounds and torn rags of
   `zombie.png`. Dracula keeps the silver spiky hair, pale skin, blue eyes, black coat over a red
-  vest, red cape and black bat wings of `dracula.png`.
+  vest, red cape and black bat wings of `dracula.png`. Rokmora (GRI-70) keeps the grey stone body
+  with dark cracks, big round head, long rust beard, brown-grey trousers and the gnarled staff with
+  a forked head and a violet crystal of `rokmora.svg`, plus the violet star ring of its casting.
+  Yue (GRI-72) keeps the brown skin, pink
+  fringe and curly side buns, green robe with a light green collar, brown belt pouches, brown boots
+  and wooden staff with a pink orb of `yue.svg`; her pose magic is pink (spark on the strikes, ring
+  and star while channeling).
 - **Effects:** they belong to the creature only when they are part of the pose (hand glow,
   channel halo, gathered bolt). Gameplay FX stay in the game (`src/game/fx`, `Projectile`).
 
@@ -168,7 +174,20 @@ skeleton or the poses other creatures were exported with.
 - **Weapons:** `armedRig(rig, hand)` adds a `weapon` bone whose joint is the grip (the hand
   joint). The weapon follows the arm and can still turn at the wrist. It is a separate rig, so
   creatures without a weapon keep their exact skeleton. Iago holds a katana. Reno (GRI-61) holds a
-  huge ice longbow, almost his height, in the near hand.
+  huge ice longbow, almost his height, in the near hand. Rokmora (GRI-70) holds his staff in the `R`
+  hand: screen-right in front and back, as in `rokmora.svg`. In profile that is the far hand, so the
+  staff arm is drawn over the body (as the legacy profile draws both arms) and the resting staff leans
+  back over the shoulder, clear of the face. A heavy build (`shoulder: 2`, `hip: 1`, `arm: 1.5`), a
+  slow walk with the staff as a walking stick, and a staff slam and a jab foreshortened along the
+  line of sight in the front and back views. Seen from behind, the slam comes down from overhead to
+  hit the ground just ahead, beside the hip. The slam dust stays on the ground (`root` bone), where
+  the staff head lands in each view; the jab flash is on the staff head.
+- **Staff (Megumin, Yue):** `staffAt(pose, tilt, hand)` (`assets-src/creatures/rig/staff.ts`) turns
+  the `weapon` bone so the staff stands at a fixed screen angle per view whatever the arm does. It is
+  the one copy of that chain math: Megumin holds her staff in the near hand (`handL`), Yue (GRI-72) in
+  the right hand (`handR`: screen-right in the front and back views as in `yue.svg`, the far hand in
+  profile, with the staff drawn over the robe). In profile Yue carries it low and trailing behind
+  while idle and walking, as `yue.svg` does.
 - **Bow (Reno):** `reno.skin.ts` builds every pose with `archer`:
   - the bow hand reaches a grip point (a two-bone reach);
   - the bow turns to a world angle whatever the arm does;
@@ -559,8 +578,10 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
-  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania, Chichi, Reno, Banguela, Frank and Rukia) falls
-  back to the default sheet on its own, so removing the entry is the whole reversal. An LPC character with
+  affected. A character that replaced an SVG sheet and is registered with `rigAtlasVisualOrSvg(name)`
+  (Rokmora, GRI-70) registers its SVG sheet again on its own, so removing the entry is the whole
+  reversal and the registry never throws. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania, Chichi, Reno, Banguela, Frank and Rukia) falls
+  back to the default sheet on its own, so removing the entry is the whole reversal. Yue (GRI-72) replaces an SVG sheet like Rokmora and is registered the same way, with `rigAtlasVisualOrSvg("yue")`. An LPC character with
   a separate legacy attack sheet (Arthas, Lalatina) does the same: `migratedCreatureVisual` falls
   back to the LPC character definition, with its attack sheet, when the migration entry is removed,
   so the character register call can stay as is. A shapeshifting character (Helyna) is registered
