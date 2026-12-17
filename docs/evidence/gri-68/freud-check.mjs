@@ -352,6 +352,8 @@ async function checkMixedFight() {
         let current
         let elapsed = 0
         let knives = 0
+        // Every Soul Knife thrown, followed until it lands: the health its hit took from the target.
+        const flights = []
         const bodyRelative = new Set()
         const bodySizes = new Set()
         const land = unit.landAttack
@@ -402,7 +404,21 @@ async function checkMixedFight() {
                 return land.apply(this, args)
             } finally {
                 scene.add.existing = existing
-                knives += added.filter((object) => object.owner === unit && object.constructor.name === "SoulKnife").length
+                for (const knife of added.filter((object) => object.owner === unit && object.constructor.name === "SoulKnife")) {
+                    knives += 1
+                    const flight = { target: unit.target?.name ?? null, landed: false, lost: 0 }
+                    flights.push(flight)
+                    const onHit = knife.onHit
+                    knife.onHit = (target) => {
+                        // The test keeps every unit at full health each step: read the loss of this hit alone.
+                        const before = target.health
+                        const result = onHit(target)
+                        flight.landed = true
+                        flight.lost = Math.round(before - target.health)
+                        flight.hitTarget = target.name
+                        return result
+                    }
+                }
             }
         }
         game.loop.sleep()
@@ -421,12 +437,21 @@ async function checkMixedFight() {
                 bodyRelative.add(`${(unit.body.x - (unit.x - unit.displayOriginX * scale)).toFixed(2)},${(unit.body.y - (unit.y - unit.displayOriginY * scale)).toFixed(2)},${unit.originX},${unit.originY}`)
                 bodySizes.add(`${unit.body.sourceWidth}x${unit.body.sourceHeight}`)
             }
+            // Let the knives still in the air land (no new attack is counted after this point).
+            const counted = flights.length
+            for (let step = 0; step < 120 && flights.slice(0, counted).some((flight) => !flight.landed) && scene.state === "fighting"; step++) {
+                for (const creature of units) if (creature.active) creature.health = creature.maxHealth
+                time += tick
+                elapsed += tick
+                game.headlessStep(time, tick)
+            }
             finish("open")
             return {
                 state: scene.state,
                 elapsedMs: Math.round(elapsed),
                 attacks: attacks.map(({ target, ...attack }) => ({ ...attack, target: target?.name })),
                 knives,
+                flights: flights.slice(0, counted),
                 bodyRelative: [...bodyRelative],
                 bodySizes: [...bodySizes],
             }
@@ -536,7 +561,10 @@ try {
         return [variant, { completed: of.filter((attack) => attack.status === "completed").length, interrupted: of.filter((attack) => attack.status === "interrupted").length }]
     }))
     const landed = fight.attacks.reduce((sum, attack) => sum + attack.impacts.length, 0)
-    assert.equal(fight.knives, landed, `${fight.knives} Soul Knives for ${landed} impacts`)
+    assert(fight.knives >= landed, `${fight.knives} Soul Knives for ${landed} impacts`)
+    // Every knife thrown during the counted attacks hit an enemy and took health from it.
+    const thrown = fight.flights
+    assert(thrown.length > 0 && thrown.every((flight) => flight.landed && flight.lost > 0), `Soul Knives that did not land or deal damage: ${JSON.stringify(thrown.filter((flight) => !flight.landed || flight.lost <= 0))}`)
     assert.equal(fight.bodyRelative.length, 1, `body moved relative to the sprite: ${JSON.stringify(fight.bodyRelative)}`)
     assert.deepEqual(fight.bodySizes, ["64x64"])
     // A separate prepared run for the reversal so combat rewards do not enter the comparison.

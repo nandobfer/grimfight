@@ -42,6 +42,9 @@ export interface LpcAttackRow {
  */
 export type LpcAttackRows = Readonly<Record<"attacking1" | "attacking2", LpcAttackRow>>
 
+/** An LPC row a class extracts as its `casting` loop (the spellcasters: the shoot row). No impact frame. */
+export type LpcLoopRow = Pick<LpcAttackRow, "startingFrame" | "usedFramesPerRow">
+
 /** The shooting row of the LPC layout (bow / throw, 13 frames), landing late in the motion. */
 export const LPC_SPRITESHEET_SHOOT_ANIMATION: LpcAttackRow = { startingFrame: 208, usedFramesPerRow: 13, impactFrame: 9 }
 

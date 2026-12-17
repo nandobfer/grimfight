@@ -131,14 +131,21 @@ CharacterRegistry.register("arthas", Arthas, migratedCreatureVisual("arthas"))
 // Rig atlas (GRI-58), or the legacy LPC sheet per the debug menu choice; without its entry in
 // `RIG_ATLAS_MIGRATIONS` Vania is back on the LPC sheet for good.
 CharacterRegistry.register("vania", Vania, rigAtlasVisualOrDefault("vania"))
-CharacterRegistry.register("banguela", Banguela)
-CharacterRegistry.register("frank", Frank)
-CharacterRegistry.register("reno", Reno)
+// Rig atlas (GRI-59), or the legacy LPC sheet; without its entry Banguela is back on it for good.
+CharacterRegistry.register("banguela", Banguela, rigAtlasVisualOrDefault("banguela"))
+// Rig atlas (GRI-60): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice; without
+// its entry it falls back to the default LPC sheet.
+CharacterRegistry.register("frank", Frank, rigAtlasVisualOrDefault("frank"))
+// Rig atlas (GRI-61), same fallback as Dracula: without the entry the default LPC sheet is registered.
+CharacterRegistry.register("reno", Reno, rigAtlasVisualOrDefault("reno"))
 // Rig atlas (GRI-62): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice; without
 // the entry, `rigAtlasVisualOrDefault` returns undefined and the default LPC sheet is registered.
 CharacterRegistry.register("dracula", Dracula, rigAtlasVisualOrDefault("dracula"))
-CharacterRegistry.register("rukia", Rukia)
-CharacterRegistry.register("ymir", Ymir)
+// Rig atlas (GRI-63): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice; without
+// the entry the registry installs the default LPC sheet again, so removing it reverts Rukia for good.
+CharacterRegistry.register("rukia", Rukia, rigAtlasVisualOrDefault("rukia"))
+// Rig atlas (GRI-64); removing its `RIG_ATLAS_MIGRATIONS` entry falls back to the default LPC sheet.
+CharacterRegistry.register("ymir", Ymir, rigAtlasVisualOrDefault("ymir"))
 // Rig atlas (GRI-65); removing its `RIG_ATLAS_MIGRATIONS` entry falls back to the default LPC sheet.
 CharacterRegistry.register("chichi", Chichi, rigAtlasVisualOrDefault("chichi"))
 CharacterRegistry.register("lalatina", Lalatina, migratedCreatureVisual("lalatina"))

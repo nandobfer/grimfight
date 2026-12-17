@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing the camera), hovering: big round head with amber eyes and a short muzzle, membrane wings spread to the sides, little forelegs at the chest, hind legs hanging, tail curling behind. -->
+  <g id="bg-f-wing-inner">
+    <path d="M27.4 32.6 L17 24.8 L15.4 31.4 L19.4 35.4 L24 37.6 L28 37 Z" fill="url(#bg-wing)" />
+    <path d="M27.4 32.8 L17 25" fill="none" stroke="#2d3a3e" stroke-width="1.2" stroke-linecap="round" />
+  </g>
+  <g id="bg-f-wing-tip">
+    <path d="M17.6 25.2 L7.8 27.6 L7.6 32.2 L10.6 33.6 L12.6 36.2 L15.8 34.6 L17 31 Z" fill="url(#bg-wing)" />
+    <path d="M17 25 L7.8 27.6 M17 25 L9.4 33.2 M17 25 L13 35.6" fill="none" stroke="#273034" stroke-width="0.6" stroke-linecap="round" />
+    <path d="M17 25 L7.8 27.6" fill="none" stroke="#2d3a3e" stroke-width="1" stroke-linecap="round" />
+  </g>
+
+  <g id="f-wing-l"><use href="#bg-f-wing-inner" /></g>
+  <g id="f-wingtip-l"><use href="#bg-f-wing-tip" /></g>
+  <g id="f-wing-r"><use href="#bg-f-wing-inner" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-wingtip-r"><use href="#bg-f-wing-tip" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="f-tail-1"><path d="M30.6 40.2 Q33 44.6 38.6 46.4 L38.2 43.8 Q34.6 42.8 33.4 39.8 Z" fill="url(#bg-limb-far)" /></g>
+  <g id="f-tail-2"><path d="M38 43.8 Q40.4 45 42.4 44.2 L42.6 45.4 Q40.2 46.8 38.2 46.4 Z" fill="url(#bg-limb-far)" /></g>
+  <g id="f-tail-3">
+    <path d="M42 44.4 L45.6 41.6 L45 44.6 Z M42 45 L46 46.6 L43.6 45.2 Z" fill="#0d1621" />
+  </g>
+
+  <g id="f-leg-l"><ellipse cx="29" cy="43.6" rx="2.3" ry="2.6" fill="url(#bg-limb)" /></g>
+  <g id="f-foot-l">
+    <path d="M27.2 45.4 L30.8 45.4 L30.6 47.8 L27.4 47.8 Z" fill="url(#bg-limb)" />
+    <path d="M27.6 47.6 L27.4 48.4 M29 47.8 L29 48.6 M30.4 47.6 L30.6 48.4" stroke="#8a8f96" stroke-width="0.5" stroke-linecap="round" />
+  </g>
+  <g id="f-leg-r"><ellipse cx="35" cy="43.6" rx="2.3" ry="2.6" fill="url(#bg-limb)" /></g>
+  <g id="f-foot-r">
+    <path d="M33.2 45.4 L36.8 45.4 L36.6 47.8 L33.4 47.8 Z" fill="url(#bg-limb)" />
+    <path d="M33.6 47.6 L33.4 48.4 M35 47.8 L35 48.6 M36.4 47.6 L36.6 48.4" stroke="#8a8f96" stroke-width="0.5" stroke-linecap="round" />
+  </g>
+
+  <g id="f-body">
+    <ellipse cx="32" cy="37.6" rx="6.6" ry="6" fill="url(#bg-scale)" />
+    <ellipse cx="32" cy="39.2" rx="3.6" ry="4.2" fill="url(#bg-belly)" />
+    <path d="M30 36.4 L34 36.4 M29.8 38.6 L34.2 38.6 M30.2 40.8 L33.8 40.8" stroke="#1b2c36" stroke-width="0.5" />
+    <use href="#bg-mark" transform="translate(27.4 36.6) rotate(-20)" />
+    <use href="#bg-mark" transform="translate(36.6 36.6) scale(-1 1) rotate(-20)" />
+  </g>
+
+  <g id="f-arm-l"><ellipse cx="28.8" cy="39.8" rx="1.6" ry="2.2" fill="url(#bg-scale)" /></g>
+  <g id="f-claw-l">
+    <ellipse cx="28.6" cy="42" rx="1.4" ry="1" fill="url(#bg-limb)" />
+    <path d="M27.8 42.6 L27.6 43.2 M28.8 42.8 L28.8 43.4" stroke="#8a8f96" stroke-width="0.45" stroke-linecap="round" />
+  </g>
+  <g id="f-arm-r"><ellipse cx="35.2" cy="39.8" rx="1.6" ry="2.2" fill="url(#bg-scale)" /></g>
+  <g id="f-claw-r">
+    <ellipse cx="35.4" cy="42" rx="1.4" ry="1" fill="url(#bg-limb)" />
+    <path d="M36.2 42.6 L36.4 43.2 M35.2 42.8 L35.2 43.4" stroke="#8a8f96" stroke-width="0.45" stroke-linecap="round" />
+  </g>
+
+  <g id="f-neck"><path d="M28.6 30.6 L35.4 30.6 L35 34.6 L29 34.6 Z" fill="url(#bg-scale)" /></g>
+
+  <g id="f-head">
+    <!-- Horns, ear fins and crest behind the skull. -->
+    <path d="M27.2 20.6 L24.4 15.4 L29 19.4 Z M36.8 20.6 L39.6 15.4 L35 19.4 Z" fill="#14212c" />
+    <path d="M25.2 23.6 L20.2 21.2 L21.2 25.2 L25.4 27 Z M38.8 23.6 L43.8 21.2 L42.8 25.2 L38.6 27 Z" fill="url(#bg-limb)" />
+    <path d="M30.8 19.6 L32 16.6 L33.2 19.6 Z" fill="#14212c" />
+    <ellipse cx="32" cy="25.4" rx="7.6" ry="6.4" fill="url(#bg-scale)" />
+    <ellipse cx="32" cy="29.2" rx="4.8" ry="2.8" fill="url(#bg-belly)" />
+    <!-- Mouth: the jaw covers it but for a thin line until it opens. -->
+    <ellipse cx="32" cy="31.6" rx="3" ry="1.2" fill="#3b0a0a" />
+    <ellipse cx="30.6" cy="28.6" rx="0.55" ry="0.4" fill="#040510" />
+    <ellipse cx="33.4" cy="28.6" rx="0.55" ry="0.4" fill="#040510" />
+    <ellipse cx="28.3" cy="24.4" rx="2.1" ry="2.4" fill="url(#bg-eye)" />
+    <ellipse cx="35.7" cy="24.4" rx="2.1" ry="2.4" fill="url(#bg-eye)" />
+    <ellipse cx="28.5" cy="24.6" rx="0.5" ry="1.6" fill="#040510" />
+    <ellipse cx="35.5" cy="24.6" rx="0.5" ry="1.6" fill="#040510" />
+    <circle cx="27.6" cy="23.4" r="0.45" fill="#fffbe6" />
+    <circle cx="35" cy="23.4" r="0.45" fill="#fffbe6" />
+    <use href="#bg-mark" transform="translate(32 21.4) rotate(90)" />
+  </g>
+  <g id="f-jaw">
+    <path d="M27.8 30.4 Q28.4 33.6 32 33.6 Q35.6 33.6 36.2 30.4 Q32 31.4 27.8 30.4 Z" fill="url(#bg-limb)" />
+    <path d="M29.8 30.9 L30.2 32 L30.6 31 Z M33.4 31 L33.8 32 L34.2 30.9 Z" fill="#e5e7eb" />
+  </g>
+</svg>

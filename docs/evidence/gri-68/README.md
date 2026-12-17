@@ -26,7 +26,7 @@ Os dados brutos vêm de duas fontes:
 - **Atlas:** o quadro lógico continua 64x64, com origem 0.5/0.75, pivô dos pés, quadro inicial e corpo Arcade iguais. Os dois ataques usam `drawMargins` de 64 px, e os rastros magenta saem do quadro com `spriteSourceSize` negativo. Cada clipe do rig tem o **mesmo número de quadros e o mesmo quadro de impacto** da sua linha legada: `attacking1` tem 6 ticks com impacto no 3, e `attacking2` tem 5 ticks com impacto no 3. Há dois ticks de antecipação antes do impacto. Depois dele vêm três ticks de acompanhamento em `attacking1` e dois em `attacking2`.
 - **Classe:** `Freud` só sobrescreve o getter `legacyAttackSheet`, e o `extractAttackingAnimation` próprio dele saiu. `Character` cuida do resto:
   - com o visual anterior, extrai `attacking1` e `attacking2` cada um da sua linha, com o impacto da linha, e troca a origem e o offset do corpo enquanto o ataque toca;
-  - nos dois visuais, alterna a variante por unidade, sem usar `Phaser.Math.RND`. **Mudança de comportamento no legado:** antes o Freud legado sorteava a variante no gerador de jogo; agora ele alterna, como manda o padrão. Assim, trocar de visual não desloca loot nem nenhum outro sorteio da run.
+  - nos dois visuais, alterna a variante por unidade, sem usar `Phaser.Math.RND`. **Mudança de comportamento no legado:** antes o Freud legado sorteava a variante no gerador de jogo; agora ele alterna, como manda o padrão (`docs/creature-rig.md`, item 2) e como já fazem Arthas, Lalatina, Frank e Banguela. Assim, trocar de visual não desloca loot nem nenhum outro sorteio da run. O primeiro ataque de cada unidade é sempre `attacking1`, o de impacto mais cedo (2/6 contra 2/5), nos dois visuais.
 - **Carga:** a folha saiu do `Preloader`. Só o visual LPC legado a carrega (`SpritesheetCreatureVisualDefinition.character`).
 - **Legado com 837 px de largura:** `freud.png` tem 5 colunas a mais que as 13 de 64 px. O Phaser descarta essas colunas, então o inventário mede a página como ela é carregada (837x3456), e `legacyPage` passou a aceitar a sobra.
 
@@ -71,8 +71,8 @@ Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS. No t
 
 - Um segundo Freud não criou textura nem animação nova: continuaram 1 textura e 20 animações.
 - Cada variante, pelo caminho de ataque do jogo, acertou uma única vez no quadro de impacto do atlas (3). O recorte mais largo do golpe tem 141 px em `attacking1` e 97 px em `attacking2`. A geometria (origem, offset e tamanho do corpo, profundidade) não mudou durante o ataque.
-- **Lâminas Psíquicas:** em cada impacto saiu exatamente um `SoulKnife`, com dono Freud e na posição dele naquele instante. Na luta mista, o número de `SoulKnife` lançados foi igual ao número de impactos.
-- Na luta mista, `attacking1` e `attacking2` completaram duas vezes cada, sem interrupção, com 1.100 ms para os 1.111 ms esperados na velocidade de ataque (tolerância de dois passos). O corpo Arcade ficou na mesma posição relativa ao sprite em todos os passos (`0,0`, origem 0.5/0.75), sempre 64x64.
+- **Lâminas Psíquicas:** em cada impacto saiu exatamente um `SoulKnife`, com dono Freud e na posição dele naquele instante. Na luta mista, cada lâmina lançada foi seguida até o fim do voo: as cinco atingiram o inimigo e tiraram vida dele (`fight.flights` no JSON; os valores maiores incluem o dano extra da Mente Afiada em críticos).
+- Na luta mista, `attacking1` e `attacking2` completaram duas vezes cada, com 1.100 ms para os 1.111 ms esperados na velocidade de ataque (tolerância de dois passos). Um ataque de cada variante foi interrompido pela troca de alvo da Mente Ágil, um deles antes do impacto (sem lâmina, como no jogo). O corpo Arcade ficou na mesma posição relativa ao sprite em todos os passos (`0,0`, origem 0.5/0.75), sempre 64x64.
 
 ## 3. Reversão
 
@@ -88,7 +88,7 @@ Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS. No t
 
 - **Memória:** o atlas usa cerca de 94,5% menos memória de textura (razão 0,055).
 - **Download:** cabe no orçamento de ~300 KB e é cerca de 79 KB menor que o legado.
-- **Carga:** no Chromium do teste (WebGL por software, Vite em desenvolvimento, URLs distintas por amostra), a mediana de cinco cargas pelo loader do jogo foi de 600 ms no atlas e 1.286 ms no legado, que carrega duas texturas. Os arquivos medidos têm os mesmos hashes dos arquivos commitados (`freud-check.json#load`).
+- **Carga:** no Chromium do teste (WebGL por software, Vite em desenvolvimento, URLs distintas por amostra), a mediana de cinco cargas pelo loader do jogo foi de 980 ms no atlas e 1.505 ms no legado, que carrega duas texturas. Os arquivos medidos têm os mesmos hashes dos arquivos commitados (`freud-check.json#load`).
 - O custo de renderização em desktop com GPU física (critério 7 da GRI-36) continua em aberto.
 
 ## 5. Portrait
@@ -101,7 +101,7 @@ Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS. No t
 ## Verificações automatizadas
 
 - `pnpm atlas:creatures --check`: todos os atlas e portraits conferem; Arthas e Lalatina mantêm os arquivos de antes.
-- `pnpm test --maxWorkers=4`: 201 arquivos verdes e 1 pulado (2.884 testes).
+- `pnpm test --maxWorkers=4`: 216 arquivos verdes e 1 pulado (3.048 testes verdes, 25 pulados), depois de integrar a `origin/main` (Frank, Reno, Banguela, Rukia e Ymir).
 - Testes novos ou estendidos:
   - `FreudRigAtlas.test.ts`:
     - registro do atlas `freud-rig`;
@@ -113,6 +113,7 @@ Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS. No t
     - a variante sem o gerador de jogo;
     - o legado com as duas linhas de 128x128, impacto, origem e corpo trocados e ouvinte removido no `destroy`.
   - `FreudMigrationRemoval.test.ts`: sem a entrada, Freud volta ao LPC com a folha de ataque e o portrait antigo, e o resto do catálogo fica no atlas.
+  - `FreudSoulKnifeHits.test.ts`: com o atlas e com o legado, cada lâmina segue o lançamento real e a sobreposição até o alvo, tira vida dele e mostra o número de dano na posição dele; a lâmina gasta não acerta de novo. Tirar o dano do `onHit` deixa os dois casos vermelhos.
   - `LegacyAttackSheets.test.ts`: linhas por ataque, referência de tempo por ataque, folhas de uma linha sem mudança, contagem do inventário e `meta.legacy.attack.rows` só no Freud.
   - `previewCompare.test.ts`: cada ataque do Freud mostra a sua linha, quadro a quadro, com o impacto certo.
   - `PilotsCombatFlow.test.ts` e `CreatureAnimationSharing.test.ts`: legado × atlas para folhas com `rows`.

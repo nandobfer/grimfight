@@ -110,6 +110,7 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
             build("skeleton", scene)
             build("maximus", scene)
             build("vania", scene)
+            build("ymir", scene)
         }
 
         expect(anims.createCalls).toBe(afterFirst)
@@ -400,7 +401,13 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
     })
 
     it("picks the legacy SVG or LPC visual only for the creatures chosen", () => {
-        const legacy = new Set(["iago", "zombie"])
+        const legacy = new Set(["iago", "zombie", "ymir"])
+        // Ymir, a character, goes back to its LPC character sheet (not the SVG one).
+        const ymir = migratedCreatureVisual("ymir", legacy)
+        expect(ymir).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
+        expect(ymir).not.toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
+        expect(ymir.textureKey).toBe("ymir")
+        expect(migratedCreatureVisual("ymir", new Set())).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         expect(migratedCreatureVisual("dranho", legacy)).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         expect(migratedCreatureVisual("iago", legacy)).toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
         const zombie = migratedCreatureVisual("zombie", legacy)
