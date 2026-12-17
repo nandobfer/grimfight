@@ -29,13 +29,13 @@ adds a human atlas and two quadruped form atlases (bear and jaguar).
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
 | Flying dragon rig | `assets-src/creatures/rig/dragon.ts` (see "Flying creatures") |
 | Quadruped rig and pose library | `assets-src/creatures/rig/quadruped.ts`, `assets-src/creatures/rig/quadrupedPoses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, helyna, druid_bear, druid_cat) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, helyna, druid_bear, druid_cat) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
 | Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,helyna-rig,druid_bear-rig,druid_cat-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,helyna}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-56) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,helyna-rig,druid_bear-rig,druid_cat-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,helyna}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Helyna: `docs/evidence/gri-56/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Helyna: `docs/evidence/gri-56/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -266,7 +266,8 @@ The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` 
   the rows the class actually plays. Demonic uses the LPC shooting row for both legacy attacks.
   Its atlas plays two distinct throws at that row's impact moment; the added casting clip is for
   the preview, and the monster's ability still runs on its own timing. Vania (`VANIA_ATTACK_ROWS`)
-  plays the thrust row for both legacy attacks, so her atlas attacks land on that row's sixth frame.
+  and Frank (`FRANK_ATTACK_ROWS`) play the thrust row for both legacy attacks, so their atlas
+  attacks land on that row's sixth frame.
 - **`LPC_SPELLCASTER_TIMING_REFERENCE`:** `lpcTimingReference` over the spellcast row Megumin plays
   for both attacks (`LpcSpellcasterLayout.ts`), with a casting loop that keeps the shoot-row cycle
   of her sheet. `Mage` alternates the two atlas attacks and plays the original single attack when
@@ -283,7 +284,27 @@ The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` 
   shows it on both legacy attack rows. The class plays the same row with the legacy visual. Its
   sheet is 64x64, so the GRI-57 pattern for larger attack sheets does not apply.
 
-The game, the preview and the exporter read the same layout modules.
+The game, the preview and the exporter read the same layout modules (and the same attack row).
+
+### A class with its own attack animation (GRI-60)
+
+The exporter only writes the five standard actions. A legacy class that played an attack of its
+own (an `attacking` animation from one row, picked by an override of `getAttackingAnimation`) is
+migrated by moving that row into the standard contract first:
+
+- the class stops returning its single `attacking` key and returns one of the two standard keys,
+  `attacking1`/`attacking2`. Keep a `getAttackingAnimation` override that alternates them per
+  creature with `attackVariantAt` (`src/game/creature/AttackVariant.ts`, as in `Frank.ts`): do not
+  fall back to the base choice, which draws the variant from the shared gameplay RNG
+  (`Phaser.Math.RND`) and would shift the loot rolls on every attack;
+- its `extractAttackingAnimation` (called only by the legacy sheet) builds both actions from the
+  row and sets each impact frame with `setAttackAnimationImpactFrame`, so the legacy visual still
+  plays the same single strike;
+- the atlas brings two strikes of its own (they may differ) that land at the row's impact moment.
+
+The row lives in a dependency-free module (`FrankAttack.ts`, `FRANK_ATTACK_ROWS`) shared by the
+class and the exporter, which passes it as `characterPaths(name, "lpc", { attacks })`: the atlas
+clips keep its impact moment and `meta.legacy.attacks` names it for the preview and the inventory.
 
 ### Attacks that extend past the logical frame (GRI-57)
 
@@ -496,7 +517,7 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
-  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania, Chichi and Reno) falls
+  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania, Chichi, Reno and Frank) falls
   back to the default sheet on its own, so removing the entry is the whole reversal. An LPC character with
   a separate legacy attack sheet (Arthas, Lalatina) does the same: `migratedCreatureVisual` falls
   back to the LPC character definition, with its attack sheet, when the migration entry is removed,

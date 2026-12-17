@@ -112,7 +112,7 @@
       }
     },
     "pilotos": {
-      "atlas": 440,
+      "atlas": 460,
       "legacy": 0,
       "creatures": [
         "arthas",
@@ -123,6 +123,7 @@
         "dranho",
         "druid_bear",
         "druid_cat",
+        "frank",
         "helyna",
         "iago",
         "jadis",
