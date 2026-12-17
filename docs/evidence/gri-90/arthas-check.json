@@ -100,13 +100,13 @@
   "load": {
     "atlas": {
       "samples": [
-        188,
-        214,
+        310,
+        337,
+        466,
         225,
-        264,
-        221
+        496
       ],
-      "medianMs": 221,
+      "medianMs": 337,
       "pages": [
         {
           "width": 794,
@@ -116,13 +116,13 @@
     },
     "legacy": {
       "samples": [
-        365,
-        345,
-        280,
-        94,
-        297
+        654,
+        707,
+        213,
+        612,
+        383
       ],
-      "medianMs": 297,
+      "medianMs": 612,
       "pages": [
         {
           "width": 832,
@@ -265,7 +265,7 @@
     {
       "key": "ice1",
       "atEnemy": true,
-      "atTarget": true,
+      "atTarget": false,
       "elapsed": 0
     },
     {
@@ -277,7 +277,7 @@
     {
       "key": "ice1",
       "atEnemy": true,
-      "atTarget": true,
+      "atTarget": false,
       "elapsed": 0
     }
   ],
@@ -291,29 +291,29 @@
     "drawn": {
       "width": 269,
       "height": 269,
-      "rotationDeg": -98,
+      "rotationDeg": -30,
       "scale": 1.4,
       "x": 268.79999999999995,
       "y": 307.20000000000005,
-      "rotation": -1.715847217534006,
+      "rotation": -0.5177669472400837,
       "frameReachFromCenter": 190
     },
     "visibleSlash": {
       "alphaThreshold": 32,
       "frames": 15,
       "drawnRotation": {
-        "rotationDeg": -98,
+        "rotationDeg": -30,
         "visiblePixels": 49793,
-        "insideHitArea": 1,
+        "insideHitArea": 0.985,
         "reachFromCenter": 164.5,
         "bounds": {
-          "x": 149.5,
-          "y": 200.2,
-          "w": 255.2,
-          "h": 200.3
+          "x": 182.9,
+          "y": 161.5,
+          "w": 183.7,
+          "h": 306
         },
         "visibleOnEnemy": [
-          11252,
+          11069,
           0,
           0
         ],

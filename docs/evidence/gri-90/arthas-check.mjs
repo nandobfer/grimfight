@@ -725,6 +725,12 @@ async function checkFrostStrikeArea() {
         // The target sits in the middle of the strike: the slash is visible over it at any rotation.
         assert(measured.visibleOnEnemy[0] > 0, `the slash is not visible over the target at ${measured.rotationDeg} degrees`)
     }
+    // Review round 3: at the controlled 45 degrees the fan reaches the enemy on the inner edge of the hit area. Only the
+    // presence of visible pixels is required (no count, and no match between art and hit area at other rotations), so
+    // a slash art that shrinks inside the same frames and stops reaching that edge turns this red.
+    const fortyFive = visibleSlash.controlled.find(({ rotationDeg }) => rotationDeg === 45)
+    assert(fortyFive, "no measure at the controlled 45 degrees")
+    assert(fortyFive.visibleOnEnemy[1] > 0, "at 45 degrees the slash no longer reaches the enemy on the inner edge of the hit area")
     result.overlay = await captureFrostStrikeOverlay(result)
     return result
 }
