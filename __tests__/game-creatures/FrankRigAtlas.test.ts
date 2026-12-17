@@ -55,8 +55,10 @@ class FloatingTextContainer {
     x = 0
     y = 0
     visible = true
+    alpha = 1
     front?: FloatingTextLayer
     back?: FloatingTextLayer
+    /** The layers actually placed in the container (what Phaser draws with it). */
     constructor(readonly layers: FloatingTextLayer[]) {}
     setPosition(x: number, y: number) {
         this.x = x
@@ -70,7 +72,8 @@ class FloatingTextContainer {
     setDepth() {
         return this
     }
-    setAlpha() {
+    setAlpha(alpha: number) {
+        this.alpha = alpha
         return this
     }
     setScale() {
@@ -314,14 +317,18 @@ describe("Frank on his rig atlas", () => {
             for (const hit of poison) expect({ x: hit.x, y: hit.y }).toEqual({ x: target.x, y: target.y })
             // The drain's floating number as drawn: a visible poison-tinted text over the target (not
             // over Frank) that reads the health the drain took.
-            const drainNumbers = numbers.slice(before.numbers).filter((number) => number.visible && number.front?.color === POISON_NUMBER_COLOR)
+            // Only a poison-tinted layer drawn inside a shown container counts.
+            const drainNumbers = numbers
+                .slice(before.numbers)
+                .filter((number) => number.visible && number.alpha > 0 && number.layers.some((layer) => layer.color === POISON_NUMBER_COLOR))
             expect(drainNumbers, `attack ${attack} drain number`).toHaveLength(drains ? 1 : 0)
             if (drains) {
                 const basic = hits.find((hit) => hit.type === "normal")!
                 const drained = basic.health - poison[0].health
                 expect(drained, `attack ${attack} drain takes health`).toBeGreaterThan(0)
                 const [number] = drainNumbers
-                expect(number.front?.text).toBe(String(Math.round(drained)))
+                const shown = number.layers.find((layer) => layer.color === POISON_NUMBER_COLOR)!
+                expect(shown.text, `attack ${attack} number reads the drained health`).toBe(String(Math.round(drained)))
                 expect(Math.abs(number.x - target.x), `attack ${attack} number x`).toBeLessThanOrEqual(2)
                 expect(number.y, `attack ${attack} number above the target`).toBeLessThan(target.y)
                 expect(number.y, `attack ${attack} number near the target`).toBeGreaterThanOrEqual(target.y - 24)
