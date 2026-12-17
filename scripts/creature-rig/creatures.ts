@@ -27,6 +27,7 @@ import { FRANK_POSES, FRANK_RIG, FRANK_SKIN } from "../../assets-src/creatures/f
 import { FRANK_ATTACK_ROWS } from "../../src/game/creature/classes/FrankAttack.ts"
 import { RENO_POSES, RENO_RIG, RENO_SKIN } from "../../assets-src/creatures/reno/reno.skin.ts"
 import { BANGUELA_HOVER, BANGUELA_POSES, BANGUELA_RIG, BANGUELA_SKIN } from "../../assets-src/creatures/banguela/banguela.skin.ts"
+import { YUE_POSES, YUE_RIG, YUE_SKIN } from "../../assets-src/creatures/yue/yue.skin.ts"
 import type { FlyingLocomotion } from "./airborne.ts"
 import { RUKIA_POSES, RUKIA_RIG, RUKIA_SKIN } from "../../assets-src/creatures/rukia/rukia.skin.ts"
 import { YMIR_POSES, YMIR_RIG, YMIR_SKIN } from "../../assets-src/creatures/ymir/ymir.skin.ts"
@@ -487,6 +488,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         // Standard SVG sheet: the atlas sits next to rokmora.svg and keeps its timing (GRI-70).
         ...characterPaths("rokmora"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "yue",
+        kind: "character",
+        rig: YUE_RIG,
+        skin: YUE_SKIN,
+        poses: YUE_POSES,
+        skinDir: "assets-src/creatures/yue",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Replaces the standard SVG: `characters/yue.{png,json}` next to `yue.svg` (GRI-72).
+        ...characterPaths("yue"),
         initialFrame: INITIAL_FRAME,
     },
     {
