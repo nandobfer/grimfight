@@ -24,7 +24,10 @@ it("defines every quadruped joint after its parent in all three views", () => {
 it("keeps the same pivot in every animal pose", () => {
     const forms = CREATURE_RIGS.filter(({ formOf }) => formOf === "helyna")
     expect(forms.map(({ name }) => name)).toEqual(["druid_bear", "druid_cat"])
-    for (const { rig, poses } of forms) for (const pose of Object.values(poses)) for (const direction of RIG_DIRECTIONS) {
+    // Every creature on the quadruped rig: Helyna's forms and Fandral (GRI-69).
+    const animals = CREATURE_RIGS.filter(({ rig }) => rig.bones === QUADRUPED_RIG.bones)
+    expect(animals.map(({ name }) => name)).toEqual(expect.arrayContaining(["druid_bear", "druid_cat", "fandral"]))
+    for (const { rig, poses } of animals) for (const pose of Object.values(poses)) for (const direction of RIG_DIRECTIONS) {
         expect(rootContact(rig, pose, direction)).toEqual(QUADRUPED_FEET)
     }
 })
