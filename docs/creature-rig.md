@@ -1,4 +1,4 @@
-# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-56, GRI-57, GRI-62, GRI-63, GRI-65, GRI-66, GRI-61, GRI-67, GRI-73, GRI-68)
+# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-56, GRI-57, GRI-62, GRI-63, GRI-65, GRI-66, GRI-61, GRI-67, GRI-73, GRI-68, GRI-69)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
@@ -29,6 +29,9 @@ Dranho and Iago) and the first whose `RIG_ATLAS_MIGRATIONS` entry alone reverts 
 Freud (GRI-68) is the first legacy attack sheet with a row per attack: his class plays two rows of
 the 128x128 `freud_attacking.png`, and each rig attack keeps the frame count and impact of its row.
 He fights at range, so his rig is empty-handed and both attacks conjure and throw a psychic dagger.
+Fandral (GRI-69) replaces an SVG sheet with the black cat of the Druid of the Flame, on the shared
+quadruped rig of Helyna's forms, and is the first rig with animated flames (see "Fandral on the
+quadruped rig").
 Statikk (GRI-55) has the same two-row contract on his 128x128 `statikk_attacking.png`; he is a
 swordsman, so his two rig attacks swing a golden longsword and paint golden slash arcs past the frame.
 
@@ -39,13 +42,13 @@ swordsman, so his two rig attacks swing a golden longsword and paint golden slas
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
 | Flying dragon rig | `assets-src/creatures/rig/dragon.ts` (see "Flying creatures") |
 | Quadruped rig and pose library | `assets-src/creatures/rig/quadruped.ts`, `assets-src/creatures/rig/quadrupedPoses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, jacrost, melo, freud, statikk) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, jacrost, melo, freud, fandral, statikk) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
 | Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig,jacrost,melo-rig,freud-rig,statikk-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna,jacrost,melo,freud,statikk}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56, GRI-73, GRI-67, GRI-68, GRI-55) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig,jacrost,melo-rig,freud-rig,fandral,statikk-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna,jacrost,melo,freud,fandral,statikk}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56, GRI-73, GRI-67, GRI-68, GRI-69, GRI-55) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`; Jacrost: `docs/evidence/gri-73/`; Melo: `docs/evidence/gri-67/`; Freud: `docs/evidence/gri-68/`; Statikk: `docs/evidence/gri-55/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`; Jacrost: `docs/evidence/gri-73/`; Melo: `docs/evidence/gri-67/`; Freud: `docs/evidence/gri-68/`; Fandral: `docs/evidence/gri-69/`; Statikk: `docs/evidence/gri-55/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -268,6 +271,58 @@ ground:
   pixels, and nothing is written.
 
 Banguela is the first flying creature: a dragonling that spits fireballs.
+
+## Fandral on the quadruped rig (GRI-69)
+
+Fandral is the black cat of `fandral.svg` as the Druid of the Flame: a big black cat with burning
+flames on his spine, neck, ears, tail and paws. He stands on the shared quadruped rig of Helyna's
+forms, with the same pose library and the jaguar's anatomy as the model for his parts. His
+silhouette is new on purpose (a standing big cat instead of the small sitting cat): `fandral.svg`
+stays in `public/` for the side-by-side preview and the reversal.
+
+- **Rig:** `proportionedQuadrupedRig("quadruped-fandral", FANDRAL_PROPORTIONS)`, a lean big cat a
+  little longer and taller than the jaguar. The bones are those of `QUADRUPED_RIG`, so every pose of
+  the library applies, and the feet pivot is `QUADRUPED_FEET`.
+- **Poses:** `quadrupedActionPoses` (trot, claw swipe, bite, raised roar, the shared planted
+  paws), drawn at `FANDRAL_SCALE` from the feet like the jaguar. The idle breath has six poses of
+  its own, built with the same helpers (`quadrupedBreathPose`, `plantPaws`) and the same figure.
+- **Fur** (`assets-src/creatures/fandral/parts/{defs,front,back,side}.svg`): the fur of
+  `fandral.svg`, blue-black and lit from above, with a blue sheen along the back and the head so he
+  reads on the dark arena; a darker belly and legs; the ember rune of the legacy sheet on the flank;
+  fire eyes in dark sockets and glowing claws. The outline is the legacy `#05060a`.
+- **Flames** (`parts/flames.svg`): see "Animated flames" below.
+- **Effects:** `quadrupedSkin(name, outline, longTail, { fxSource })` takes the source of the shadow
+  and effect parts. Fandral passes `parts/fx.svg`, with fire claws, a fire bite and the ring of fire
+  of his casting. Helyna's forms keep the default `../rig/quadrupedFx.svg`.
+- **Clips:** his own, at the frame counts, impact frames and row rates of `fandral.svg`:
+  - idle: the 2-frame loop of the legacy row, with the same length, in 6 frames, so the flames
+    change three times per breath;
+  - walking 9;
+  - attacking1 8, with the claw swipe landing on 5;
+  - attacking2 6, with the bite landing on 4;
+  - casting 7.
+- **Portrait:** the face from the front view, in the first idle pose with its first flame phase. The
+  rig has no `pelvis` bone for the default crop, so the skin sets `portrait.crop`.
+
+### Animated flames
+
+The atlas only holds pre-rendered frames, so a flame that moves is a flame drawn differently in each
+frame. The engine already has what that needs: a part bound to an `effect` is drawn only while the
+pose gives that effect a value above 0.
+
+- Each flame (crest, mane, ears, tail flame, each paw) is a part of its own in the `fx` layer, on the
+  bone of the fur part it burns on, and drawn right after it. It has three phases (`a`, `b`, `c`),
+  bound to the effects `flameA`, `flameB` and `flameC`. The phases share the base of each flame
+  tongue and change its height, lean and tips, so they flicker instead of blinking.
+- `withFlamePhases(clips, poses)` (in the skin) is the only place that lights them. Each frame of
+  each clip plays its own variant `<pose>@<phase>`, the pose plus one phase. Consecutive frames never
+  share a phase, the loop's wrap included, and a pose held for several ticks becomes as many frames
+  with the phase changing. The ticks and the impact frame do not change.
+- Every played frame is unique, so the atlas grows. Fandral's is still far under the memory of the
+  legacy sheet; its download is above the ~300 KB target, see `docs/evidence/gri-69/`.
+
+Another creature with fire, water or smoke can reuse the pattern: parts in phases bound to effects,
+and one function that lights them per frame.
 
 ## Skeleton family (GRI-38)
 
@@ -631,7 +686,7 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
   affected. A character that replaced an SVG sheet and is registered with `rigAtlasVisualOrSvg(name)`
-  (Rokmora, GRI-70, Yue, GRI-72, and Jacrost, GRI-73) registers its SVG sheet again on its own, so removing the entry is the whole
+  (Rokmora, GRI-70, Yue, GRI-72, Jacrost, GRI-73, and Fandral, GRI-69) registers its SVG sheet again on its own, so removing the entry is the whole
   reversal and the registry never throws. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania, Chichi, Reno, Banguela, Frank, Rukia and Melo) falls
   back to the default sheet on its own, so removing the entry is the whole reversal. Dranho and Iago,
   registered with `migratedCreatureVisual`, still need that register call changed. An LPC character with

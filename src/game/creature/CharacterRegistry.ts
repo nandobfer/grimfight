@@ -154,7 +154,9 @@ CharacterRegistry.register("lalatina", Lalatina, migratedCreatureVisual("lalatin
 // Rig atlas (GRI-67); removing its `RIG_ATLAS_MIGRATIONS` entry falls back to the default LPC sheet.
 CharacterRegistry.register("melo", Melo, rigAtlasVisualOrDefault("melo"))
 CharacterRegistry.register("freud", Freud, migratedCreatureVisual("freud"))
-CharacterRegistry.register("fandral", Fandral, SvgSpritesheetCreatureVisualDefinition.character("fandral"))
+// Rig atlas (GRI-69), or its SVG sheet per the debug menu choice; without its `RIG_ATLAS_MIGRATIONS`
+// entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
+CharacterRegistry.register("fandral", Fandral, rigAtlasVisualOrSvg("fandral"))
 // Rig atlas (GRI-70), or its SVG sheet per the debug menu choice; without its `RIG_ATLAS_MIGRATIONS`
 // entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
 CharacterRegistry.register("rokmora", Rokmora, rigAtlasVisualOrSvg("rokmora"))

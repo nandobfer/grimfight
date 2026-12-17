@@ -108,7 +108,8 @@ Resultados:
 ## Verificações automatizadas
 
 - `pnpm atlas:creatures --check`: todos os atlas e portraits conferem com o gerador.
-- `pnpm test`: 232 arquivos (231 verdes e 1 pulado); 3.346 testes verdes e 34 pulados, antes dos testes compartilhados estendidos. A rodada final está no relatório da etapa.
+- `pnpm test`, depois de integrar a `origin/main` (Fandral, GRI-69): 238 arquivos verdes e 1 pulado (3.398 testes verdes, 35 pulados).
+- Merge com a `origin/main`: Fandral fica antes de Statikk no catálogo, na lista de migração e nos tempos de carga; o inventário foi regenerado pelo exportador, e o atlas do Statikk manteve os mesmos bytes (o hash medido continua válido).
 - Testes novos ou estendidos:
   - `StatikkRigAtlas.test.ts`:
     - registro do atlas `statikk-rig`, sem baixar as folhas legadas;
