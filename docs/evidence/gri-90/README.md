@@ -50,8 +50,13 @@ A identidade nova vale só para o visual do atlas. A folha LPC legada (`arthas.p
 - **Área de acerto do Frost Strike** (revisão 1, F2; `frostStrikeArea` em [arthas-check.json](arthas-check.json)): a segunda conjuração (o golpe largo) foi disparada no alvo com um inimigo parado logo dentro da borda do efeito e outro logo fora, e o jogo avançou no relógio fixo até o efeito acabar.
   - A área de acerto é o corpo Arcade do `ice_slash`: um quadrado alinhado aos eixos, do tamanho do quadro do efeito na escala do golpe (268,8 px de lado, centrado no alvo).
   - Foram atingidos exatamente os inimigos cujo corpo encosta nessa área: o alvo e o inimigo de dentro, uma vez cada. O de fora não foi atingido.
-  - O desenho é o mesmo quadro girado ao acaso, então nos cantos ele alcança um pouco além do quadrado de acerto; o miolo do efeito fica dentro dele.
-  - **Decisão:** manter o alcance atual. A área não depende da espada, do comprimento da lâmina nem do visual do Arthas (atlas ou legado); mudar esse contrato seria uma alteração de balanceamento fora do escopo da GRI-90.
+  - **Onde o golpe aparece** (revisão 2, F2; `visibleSlash` no JSON e [captura do cenário de borda](frost-strike-area.webp)): o script lê o alfa dos 15 quadros da animação do `ice_slash` na textura e posiciona os pixels visíveis (alfa ≥ 32) com a origem, a escala e a rotação do efeito. Mede esses pixels contra a área de acerto e o corpo dos inimigos, na rotação sorteada nesta execução e em duas rotações fixas (0° e 45°).
+    - A parte visível é bem menor que o quadro: fica a até 164,5 px do centro, enquanto o quadro girado chega a 190 px. É um leque de gelo que nasce no alvo e se abre para um lado.
+    - A 0°, 100% dos pixels visíveis caem dentro da área de acerto. A 45°, 97,9% caem dentro e as pontas do leque saem pelos lados.
+    - O efeito aparece sobre o alvo em qualquer rotação; o script exige isso.
+    - **Diferença observada nas bordas:** o inimigo encostado na borda de dentro leva o dano, mas o gelo só aparece sobre ele quando o leque aponta para o seu lado. Na rotação desta execução (−98°) e a 0°, não aparece; a 45°, aparece um pouco. Já o inimigo de fora não leva dano, embora a 45° a ponta do leque passe sobre ele. Na [captura](frost-strike-area.webp): área de acerto em amarelo, corpos atingidos em verde e o não atingido em vermelho, sobre o quadro mais largo do efeito.
+    - Essa folga vem de dois motivos: a área é o quadrado do quadro inteiro, transparência incluída, e o desenho gira ao acaso a cada golpe enquanto o corpo Arcade não gira.
+  - **Decisão:** manter o alcance e a hitbox atuais. A diferença acima já existia antes da GRI-90. A área não depende da espada, do comprimento da lâmina nem do visual do Arthas (atlas ou legado), e mudá-la seria uma alteração de balanceamento fora do escopo desta tarefa. Se a arte do `ice_slash` mudar, `visibleSlash` mostra a nova relação entre o que aparece e o que acerta.
 
 ## Prévia e jogo
 
@@ -93,7 +98,7 @@ Valores do [inventário gerado](../gri-36/inventory.json), sem contar os portrai
 
 - A memória de textura caiu um pouco, porque os rastros acompanham a lâmina e deixam os recortes mais estreitos. O download cresceu 24 KB, com a espada nos quadros de idle e caminhada, e continua abaixo do orçamento de ~300 KB da GRI-36.
 - O legado (LPC mais a folha de ataque) segue com 832×3456 + 1152×768, ou 14.688 KiB.
-- **Carga:** a mediana de cinco cargas pelo loader do jogo foi de 230 ms no atlas e 210 ms no legado (servidor de desenvolvimento do Vite, URLs distintas). As medianas variam bastante entre execuções no WebGL por software (na rodada anterior: 620 ms e 1.040 ms).
+- **Carga:** a mediana de cinco cargas pelo loader do jogo foi de 221 ms no atlas e 297 ms no legado (servidor de desenvolvimento do Vite, URLs distintas). As medianas variam bastante entre execuções no WebGL por software (em rodadas anteriores: 230/210 ms e 620/1.040 ms).
 
 ## Verificações automatizadas
 

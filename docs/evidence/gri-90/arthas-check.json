@@ -100,13 +100,13 @@
   "load": {
     "atlas": {
       "samples": [
-        278,
-        230,
-        94,
-        249,
-        44
+        188,
+        214,
+        225,
+        264,
+        221
       ],
-      "medianMs": 230,
+      "medianMs": 221,
       "pages": [
         {
           "width": 794,
@@ -116,13 +116,13 @@
     },
     "legacy": {
       "samples": [
-        210,
-        339,
-        131,
-        183,
-        359
+        365,
+        345,
+        280,
+        94,
+        297
       ],
-      "medianMs": 210,
+      "medianMs": 297,
       "pages": [
         {
           "width": 832,
@@ -265,7 +265,7 @@
     {
       "key": "ice1",
       "atEnemy": true,
-      "atTarget": false,
+      "atTarget": true,
       "elapsed": 0
     },
     {
@@ -291,9 +291,72 @@
     "drawn": {
       "width": 269,
       "height": 269,
-      "rotationDeg": 81,
+      "rotationDeg": -98,
       "scale": 1.4,
-      "reachFromCenter": 190
+      "x": 268.79999999999995,
+      "y": 307.20000000000005,
+      "rotation": -1.715847217534006,
+      "frameReachFromCenter": 190
+    },
+    "visibleSlash": {
+      "alphaThreshold": 32,
+      "frames": 15,
+      "drawnRotation": {
+        "rotationDeg": -98,
+        "visiblePixels": 49793,
+        "insideHitArea": 1,
+        "reachFromCenter": 164.5,
+        "bounds": {
+          "x": 149.5,
+          "y": 200.2,
+          "w": 255.2,
+          "h": 200.3
+        },
+        "visibleOnEnemy": [
+          11252,
+          0,
+          0
+        ],
+        "widestFrame": 8
+      },
+      "controlled": [
+        {
+          "rotationDeg": 0,
+          "visiblePixels": 49793,
+          "insideHitArea": 1,
+          "reachFromCenter": 164.5,
+          "bounds": {
+            "x": 157.5,
+            "y": 198.7,
+            "w": 224,
+            "h": 229.6
+          },
+          "visibleOnEnemy": [
+            10126,
+            0,
+            0
+          ],
+          "widestFrame": 8
+        },
+        {
+          "rotationDeg": 45,
+          "visiblePixels": 49793,
+          "insideHitArea": 0.979,
+          "reachFromCenter": 164.5,
+          "bounds": {
+            "x": 104.5,
+            "y": 211.2,
+            "w": 316.8,
+            "h": 200
+          },
+          "visibleOnEnemy": [
+            10582,
+            175,
+            655
+          ],
+          "widestFrame": 8
+        }
+      ]
     },
     "enemies": [
       {
@@ -306,7 +369,8 @@
           "h": 64
         },
         "overlapsArea": true,
-        "hits": 1
+        "hits": 1,
+        "slashVisibleOnBody": true
       },
       {
         "role": "inside",
@@ -318,7 +382,8 @@
           "h": 64
         },
         "overlapsArea": true,
-        "hits": 1
+        "hits": 1,
+        "slashVisibleOnBody": false
       },
       {
         "role": "outside",
@@ -330,10 +395,15 @@
           "h": 64
         },
         "overlapsArea": false,
-        "hits": 0
+        "hits": 0,
+        "slashVisibleOnBody": false
       }
     ],
-    "effectEnded": true
+    "effectEnded": true,
+    "overlay": {
+      "frame": 8,
+      "file": "frost-strike-area.png"
+    }
   },
   "fight": {
     "state": "fighting",

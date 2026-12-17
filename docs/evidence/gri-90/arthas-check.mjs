@@ -362,7 +362,9 @@ async function checkMixedFight() {
                 game.headlessStep(time, tick)
                 if (!unit.active || !unit.body) break
                 const scale = unit.scaleX
-                bodyRelative.add(`${(unit.body.x - (unit.x - unit.displayOriginX * scale)).toFixed(2)},${(unit.body.y - (unit.y - unit.displayOriginY * scale)).toFixed(2)},${unit.originX},${unit.originY}`)
+                // Rounded before printing, so a float residue (-0.001) does not read as another offset ("-0.00").
+                const offset = (value) => ((Math.round(value * 100) / 100) || 0).toFixed(2)
+                bodyRelative.add(`${offset(unit.body.x - (unit.x - unit.displayOriginX * scale))},${offset(unit.body.y - (unit.y - unit.displayOriginY * scale))},${unit.originX},${unit.originY}`)
                 bodySizes.add(`${unit.body.sourceWidth}x${unit.body.sourceHeight}`)
             }
             finish("open")
@@ -604,6 +606,83 @@ async function checkFrostStrikeArea() {
             const placed = enemies.map((enemy) => ({ name: enemy.name, body: bodyRect(enemy.body) }))
             const drawn = { width: Math.round(effect.displayWidth), height: Math.round(effect.displayHeight), rotationDeg: Math.round((effect.rotation * 180) / Math.PI), scale: effect.scaleX }
             const halfDiagonal = Math.hypot(drawn.width, drawn.height) / 2
+            // Review round 2: where the ice slash is actually visible. Reads the alpha of every frame of the effect's
+            // animation from its texture, places the visible pixels (alpha >= VISIBLE_ALPHA) with the effect's origin,
+            // scale and rotation, and measures them against the hit area and the enemies' bodies, at the rotation the
+            // effect drew (random per cast) and at two controlled rotations.
+            const VISIBLE_ALPHA = 32
+            const texture = game.textures.get(effect.texture.key)
+            const contexts = new Map()
+            const framePixels = (frame) => {
+                let context = contexts.get(frame.sourceIndex)
+                if (!context) {
+                    const image = texture.getSourceImage(frame.sourceIndex)
+                    const canvas = document.createElement("canvas")
+                    canvas.width = image.width
+                    canvas.height = image.height
+                    context = canvas.getContext("2d", { willReadFrequently: true })
+                    context.drawImage(image, 0, 0)
+                    contexts.set(frame.sourceIndex, context)
+                }
+                return context.getImageData(frame.cutX, frame.cutY, frame.cutWidth, frame.cutHeight)
+            }
+            const frameNames = effect.anims.currentAnim.frames.map(({ textureFrame }) => textureFrame)
+            const localFrames = frameNames.map((name) => {
+                const frame = texture.get(name)
+                const { data, width, height } = framePixels(frame)
+                const points = []
+                for (let v = 0; v < height; v++) for (let u = 0; u < width; u++) {
+                    if (data[(v * width + u) * 4 + 3] < VISIBLE_ALPHA) continue
+                    points.push((frame.x + u + 0.5 - frame.realWidth * effect.originX) * effect.scaleX, (frame.y + v + 0.5 - frame.realHeight * effect.originY) * effect.scaleY)
+                }
+                return { name, points }
+            })
+            const inRect = (x, y, rect) => x >= rect.x && x < rect.x + rect.w && y >= rect.y && y < rect.y + rect.h
+            const measure = (rotation) => {
+                const cos = Math.cos(rotation)
+                const sin = Math.sin(rotation)
+                let visible = 0
+                let insideArea = 0
+                let reach = 0
+                const bounds = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity }
+                const onEnemy = placed.map(() => 0)
+                let widest = { frame: frameNames[0], visible: 0 }
+                for (const { name, points } of localFrames) {
+                    let count = 0
+                    for (let index = 0; index < points.length; index += 2) {
+                        const lx = points[index]
+                        const ly = points[index + 1]
+                        const x = effect.x + lx * cos - ly * sin
+                        const y = effect.y + lx * sin + ly * cos
+                        count += 1
+                        if (inRect(x, y, area)) insideArea += 1
+                        reach = Math.max(reach, Math.hypot(x - effect.x, y - effect.y))
+                        bounds.minX = Math.min(bounds.minX, x)
+                        bounds.minY = Math.min(bounds.minY, y)
+                        bounds.maxX = Math.max(bounds.maxX, x)
+                        bounds.maxY = Math.max(bounds.maxY, y)
+                        placed.forEach(({ body }, enemy) => { if (inRect(x, y, body)) onEnemy[enemy] += 1 })
+                    }
+                    visible += count
+                    if (count > widest.visible) widest = { frame: name, visible: count }
+                }
+                const round = (value) => Math.round(value * 10) / 10
+                return {
+                    rotationDeg: Math.round((rotation * 180) / Math.PI),
+                    visiblePixels: visible,
+                    insideHitArea: Math.round((visible ? insideArea / visible : 0) * 1000) / 1000,
+                    reachFromCenter: round(reach),
+                    bounds: { x: round(bounds.minX), y: round(bounds.minY), w: round(bounds.maxX - bounds.minX), h: round(bounds.maxY - bounds.minY) },
+                    visibleOnEnemy: onEnemy,
+                    widestFrame: widest.frame,
+                }
+            }
+            const visibleSlash = {
+                alphaThreshold: VISIBLE_ALPHA,
+                frames: frameNames.length,
+                drawnRotation: measure(effect.rotation),
+                controlled: [measure(0), measure(Math.PI / 4)],
+            }
             for (let step = 0; step < 240 && effect.active; step++) {
                 time += tick
                 game.headlessStep(time, tick)
@@ -611,12 +690,14 @@ async function checkFrostStrikeArea() {
             const roles = ["target", "inside", "outside"]
             return {
                 area,
-                drawn: { ...drawn, reachFromCenter: Math.round(halfDiagonal) },
+                drawn: { ...drawn, x: effect.x, y: effect.y, rotation: effect.rotation, frameReachFromCenter: Math.round(halfDiagonal) },
+                visibleSlash,
                 enemies: placed.map((entry, index) => ({
                     role: roles[index],
                     ...entry,
                     overlapsArea: overlaps(entry.body, area),
                     hits: hits.get(enemies[index]) ?? 0,
+                    slashVisibleOnBody: visibleSlash.drawnRotation.visibleOnEnemy[index] > 0,
                 })),
                 effectEnded: !effect.active,
             }
@@ -638,7 +719,53 @@ async function checkFrostStrikeArea() {
         assert(enemy.hits <= 1, `${enemy.role} was hit ${enemy.hits} times by one strike`)
     }
     assert.deepEqual(result.enemies.map(({ role, hits }) => [role, hits > 0]), [["target", true], ["inside", true], ["outside", false]])
+    const { visibleSlash } = result
+    for (const measured of [visibleSlash.drawnRotation, ...visibleSlash.controlled]) {
+        assert(measured.visiblePixels > 0, `no visible ice slash at ${measured.rotationDeg} degrees`)
+        // The target sits in the middle of the strike: the slash is visible over it at any rotation.
+        assert(measured.visibleOnEnemy[0] > 0, `the slash is not visible over the target at ${measured.rotationDeg} degrees`)
+    }
+    result.overlay = await captureFrostStrikeOverlay(result)
     return result
+}
+
+/**
+ * Capture of the edge scenario: the widest frame of the ice slash at the rotation it drew, with the hit area
+ * (yellow), the bodies of the enemies that took damage (green) and of the one that did not (red).
+ */
+async function captureFrostStrikeOverlay(result) {
+    const clip = await page.evaluate(({ area, drawn, enemies, frame }) => {
+        const game = window.gri90Game
+        const scene = game.scene.getScene("Game")
+        const slash = scene.add.sprite(drawn.x, drawn.y, "ice_slash", frame).setScale(drawn.scale).setRotation(drawn.rotation).setDepth(1e6)
+        const lines = scene.add.graphics().setDepth(1e6 + 1)
+        lines.lineStyle(2, 0xffd54a, 1).strokeRect(area.x, area.y, area.w, area.h)
+        for (const { body, hits } of enemies) lines.lineStyle(2, hits > 0 ? 0x4cff7a : 0xff4c4c, 1).strokeRect(body.x, body.y, body.w, body.h)
+        window.gri90Overlay = [slash, lines]
+        const camera = scene.cameras.main
+        const canvas = game.canvas.getBoundingClientRect()
+        const scale = canvas.width / game.scale.width
+        const left = Math.min(area.x, ...enemies.map(({ body }) => body.x)) - 24
+        const top = Math.min(area.y, ...enemies.map(({ body }) => body.y), drawn.y - drawn.frameReachFromCenter) - 24
+        const right = Math.max(area.x + area.w, ...enemies.map(({ body }) => body.x + body.w)) + 24
+        const bottom = Math.max(area.y + area.h, drawn.y + drawn.frameReachFromCenter) + 24
+        return {
+            x: Math.max(0, canvas.left + (left - camera.scrollX) * scale),
+            y: Math.max(0, canvas.top + (top - camera.scrollY) * scale),
+            width: (right - left) * scale,
+            height: (bottom - top) * scale,
+        }
+    }, { area: result.area, drawn: result.drawn, enemies: result.enemies, frame: result.visibleSlash.drawnRotation.widestFrame })
+    await page.evaluate(() => new Promise((resolve) => window.gri90Game.events.once("postrender", () => resolve(true))))
+    try {
+        await page.screenshot({ path: join(out, "frost-strike-area.png"), clip })
+    } finally {
+        await page.evaluate(() => {
+            for (const object of window.gri90Overlay ?? []) object.destroy()
+            delete window.gri90Overlay
+        })
+    }
+    return { frame: result.visibleSlash.drawnRotation.widestFrame, file: "frost-strike-area.png" }
 }
 
 async function captureHistory(mode) {
