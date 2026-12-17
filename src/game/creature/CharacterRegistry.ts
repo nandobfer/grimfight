@@ -116,18 +116,21 @@ export class CharacterRegistry {
 // debug menu choice. Without its RIG_ATLAS_MIGRATIONS entry, each falls back to the default LPC character sheet.
 CharacterRegistry.register("mordred", Rogue, rigAtlasVisualOrDefault("mordred"))
 CharacterRegistry.register("maximus", Knight, rigAtlasVisualOrDefault("maximus"))
-CharacterRegistry.register("laherce", Archer)
+CharacterRegistry.register("laherce", Archer, rigAtlasVisualOrDefault("laherce"))
 // Rig atlas (GRI-50): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu
 // choice; without its entry, the default LPC sheet.
 CharacterRegistry.register("megumin", Mage, rigAtlasVisualOrDefault("megumin"))
-CharacterRegistry.register("jadis", Sorcerer)
-CharacterRegistry.register("lizwan", Lizwan)
-CharacterRegistry.register("zairon", Necromancer)
+// Without her RIG_ATLAS_MIGRATIONS entry she falls back to the default LPC sheet.
+CharacterRegistry.register("jadis", Sorcerer, rigAtlasVisualOrDefault("jadis"))
+CharacterRegistry.register("lizwan", Lizwan, rigAtlasVisualOrDefault("lizwan"))
+CharacterRegistry.register("zairon", Necromancer, rigAtlasVisualOrDefault("zairon"))
 CharacterRegistry.register("grok", Barbarian)
 CharacterRegistry.register("statikk", Statikk)
 CharacterRegistry.register("helyna", Helyna)
-CharacterRegistry.register("arthas", Arthas)
-CharacterRegistry.register("vania", Vania)
+CharacterRegistry.register("arthas", Arthas, migratedCreatureVisual("arthas"))
+// Rig atlas (GRI-58), or the legacy LPC sheet per the debug menu choice; without its entry in
+// `RIG_ATLAS_MIGRATIONS` Vania is back on the LPC sheet for good.
+CharacterRegistry.register("vania", Vania, rigAtlasVisualOrDefault("vania"))
 CharacterRegistry.register("banguela", Banguela)
 CharacterRegistry.register("frank", Frank)
 CharacterRegistry.register("reno", Reno)
@@ -138,7 +141,7 @@ CharacterRegistry.register("rukia", Rukia)
 CharacterRegistry.register("ymir", Ymir)
 // Rig atlas (GRI-65); removing its `RIG_ATLAS_MIGRATIONS` entry falls back to the default LPC sheet.
 CharacterRegistry.register("chichi", Chichi, rigAtlasVisualOrDefault("chichi"))
-CharacterRegistry.register("lalatina", Lalatina)
+CharacterRegistry.register("lalatina", Lalatina, migratedCreatureVisual("lalatina"))
 CharacterRegistry.register("melo", Melo)
 CharacterRegistry.register("freud", Freud)
 CharacterRegistry.register("fandral", Fandral, SvgSpritesheetCreatureVisualDefinition.character("fandral"))

@@ -71,6 +71,7 @@ class StubSprite extends StubBase {
     scale = 1
     active = true
     visible = true
+    alpha = 1
     texture = { key: "" }
     // Frame and body geometry read by placement helpers (spawn clamping, avoidance radius).
     originX = 0.5
@@ -91,6 +92,10 @@ class StubSprite extends StubBase {
     }
     setVisible(value: boolean) {
         this.visible = value
+        return this
+    }
+    setAlpha(value: number) {
+        this.alpha = value
         return this
     }
     setDepth(value: number) {
@@ -123,6 +128,8 @@ class StubSprite extends StubBase {
     clearFX() {
         return this
     }
+    /** Phaser's Sprite.preUpdate advances its animation; subclasses call it through `super`. */
+    preUpdate(_time: number, _delta: number) {}
     destroy() {
         this.emit("destroy", this)
         this.active = false

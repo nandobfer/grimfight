@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Side view (facing left; the exporter mirrors it for the right direction). L = near limb (sword hand), R = far limb. -->
+  <g id="ar-s-boot">
+    <path d="M24 53.6 Q24.2 51.8 26.4 51.8 L27.6 51.8 L27.6 50 L31.6 50 L31.6 55.8 L24.8 55.8 Q23.6 55.2 24 53.6 Z" fill="url(#ar-boot)" />
+    <path d="M28 51.4 L31.2 51.4" stroke="#6c6675" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+  <g id="ar-s-shin">
+    <path d="M26.6 48.4 L33 48.4 L33.2 52.6 L26.2 52.6 Z" fill="url(#ar-legs)" />
+    <path d="M25.8 48.2 Q27 46.8 28.8 47.4 L28.8 50.4 Q27 50.8 25.8 50 Z" fill="url(#ar-plate)" stroke="#8a8f9e" stroke-width="0.35" />
+  </g>
+  <g id="ar-s-thigh">
+    <path d="M27.2 42.8 L33.4 42.8 L33.2 49.4 L26.8 49.4 Z" fill="url(#ar-legs)" />
+  </g>
+
+  <g id="s-boot-l"><use href="#ar-s-boot" /></g>
+  <g id="s-boot-r"><use href="#ar-s-boot" transform="translate(5 0)" opacity="0.8" /></g>
+  <g id="s-shin-l"><use href="#ar-s-shin" /></g>
+  <g id="s-shin-r"><use href="#ar-s-shin" transform="translate(4.4 0)" /></g>
+  <g id="s-thigh-l"><use href="#ar-s-thigh" /></g>
+  <g id="s-thigh-r"><use href="#ar-s-thigh" transform="translate(4 0)" /></g>
+
+  <g id="s-pelvis">
+    <path d="M25.8 41.2 L38.6 41.2 L39.2 46.2 L25 46.2 Z" fill="url(#ar-armor)" />
+    <rect x="25.6" y="39.2" width="13.2" height="2.8" rx="0.8" fill="#1a171e" />
+    <rect x="25.8" y="39.1" width="3.4" height="3" rx="0.6" fill="url(#ar-steel)" stroke="#3a3f50" stroke-width="0.3" />
+  </g>
+
+  <g id="s-torso">
+    <path d="M26.6 29.6 Q32 26.8 37.6 29.6 L38.8 40.6 L25.6 40.6 Z" fill="url(#ar-armor)" />
+    <path d="M26.4 30.4 Q28.6 29.6 30.4 30.8 L29.6 37.4 Q27.4 37.8 26 36.8 Z" fill="url(#ar-plate)" />
+    <path d="M27.4 28 Q29.6 29.8 32 29 L31.6 30.4 Q29.4 31.2 27.6 29.6 Z" fill="url(#ar-collar)" />
+  </g>
+
+  <g id="s-upperarm-r">
+    <path d="M36.6 29.4 Q33.4 29 32.8 31.6 L32.8 38 L37.2 38.4 L37.4 33 Z" fill="#1a171e" />
+  </g>
+  <g id="s-forearm-r">
+    <path d="M32.6 36.6 L37.4 37.2 L37.6 41 Q34.6 42.4 31.8 41 Z" fill="#24202a" />
+  </g>
+  <g id="s-hand-r"><circle cx="35" cy="42.6" r="1.8" fill="#16131a" /></g>
+
+  <g id="s-upperarm-l">
+    <path d="M32.8 31.4 L29.2 31.6 L27.6 38 L32 38.4 L32.8 33.6 Z" fill="url(#ar-armor)" />
+    <path d="M35 30 Q34 27 30.4 27.4 Q27 28.2 27 32.4 Q30.4 33.8 34.4 32.4 Z" fill="url(#ar-plate)" stroke="#9aa0b0" stroke-width="0.45" />
+    <path d="M28.2 30.6 Q30.4 28.8 33.4 29.4" fill="none" stroke="#c4c8d4" stroke-width="0.5" opacity="0.8" />
+  </g>
+  <g id="s-forearm-l">
+    <path d="M27.4 36.6 L32.2 37.2 L32.2 41 Q29 42.2 26.2 41 Z" fill="url(#ar-plate)" />
+    <path d="M26.3 40.8 Q29 42 32 40.9" fill="none" stroke="#9aa0b0" stroke-width="0.7" />
+  </g>
+  <g id="s-hand-l">
+    <circle cx="29" cy="42.4" r="2" fill="#24202a" />
+    <path d="M27.8 41.5 Q29 40.9 30.1 41.4" fill="none" stroke="#6c6675" stroke-width="0.5" />
+  </g>
+  <g id="s-sword"><use href="#ar-sword" transform="translate(29 41.5) rotate(8)" /></g>
+
+  <g id="s-hair-back">
+    <path d="M33.6 13.2 Q41.8 13.4 41.4 21 Q41 27.6 38.6 31.4 Q37.4 26.4 36.6 22.6 Q35.6 17 33.6 13.2 Z" fill="url(#ar-hair)" />
+  </g>
+  <g id="s-head">
+    <path d="M27 16.6 Q25.4 19 25.6 21.4 L24.2 23.4 L25.8 24 Q26 26.8 29 28 Q33.6 28.6 35.6 24.6 Q37 20 34.6 16.6 Q31 14.2 27 16.6 Z" fill="url(#ar-skin)" />
+    <path d="M26.4 20.4 L28.9 20.9" stroke="#3a3440" stroke-width="0.9" stroke-linecap="round" />
+    <ellipse cx="27.6" cy="22.4" rx="0.9" ry="1.2" fill="#2a6fb8" />
+    <circle cx="27.85" cy="22" r="0.33" fill="#ffffff" />
+    <path d="M25.9 25.9 L27.4 26" stroke="#8a5a4a" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+  <g id="s-hair">
+    <path d="M25.6 19.6 Q25.2 13.2 31.8 12.8 Q38.4 13 38 20.4 Q37.8 25.4 35.6 28.4 Q35 23.2 32.8 20.4 Q31 18.6 28.8 18.8 Q27 19 25.6 19.6 Z" fill="url(#ar-hair)" />
+    <path d="M27.4 14.8 Q31.6 13.2 36 15.4" fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.9" />
+  </g>
+</svg>
