@@ -14,6 +14,7 @@ vi.mock("phaser", () => new Proxy({ __esModule: true }, {
 
 import "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
+import { Character } from "../../src/game/creature/character/Character"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { characterPortraitPath, legacyPortraitPath, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
@@ -45,7 +46,11 @@ describe("Banguela's rig and legacy combat visuals", () => {
         const { scene } = arena
         Object.assign(scene, { cache: { json: { get: committedAtlasJson } } })
         const warn = vi.spyOn(console, "warn")
+        // The legacy rows are applied only by the method Megumin shares (never by a copy in the class).
+        const shared = vi.spyOn(Character.prototype as unknown as { extractLpcSpellcasterAnimations(): void }, "extractLpcSpellcasterAnimations")
         const banguela = arena.addPlayer(CharacterRegistry.create("banguela", scene, "banguela"))
+        expect(shared).toHaveBeenCalledTimes(legacy ? 1 : 0)
+        if (legacy) expect(shared.mock.contexts[0]).toBe(banguela)
         const anims = scene.anims as unknown as FakeAnimationManager
         const count = anims.createCalls
         arena.addPlayer(CharacterRegistry.create("banguela", scene, "second-banguela"))

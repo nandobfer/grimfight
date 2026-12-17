@@ -78,7 +78,7 @@ branch (`banguela-check.json`):
 - **Units:** two Banguelas with Dranho, Iago, Megumin and Arthas against skeletons, zombies, an Armored
   Skeleton and a Skeleton Archer. Banguela is created on `idle_down_0`, 64x64, origin 0.5/0.75, body
   `64x64@0,0`, one texture and 20 animation definitions; more units add no texture and no animation.
-- **Fight:** 18.9 s of game stepped deterministically; Banguela flies, hovers and attacks; body always
+- **Fight:** 18.6 s of game stepped deterministically; Banguela flies, hovers and attacks; body always
   `64x64@0,0`; drawn at the depth of its grid row in 72 of 72 samples (`battle-banguela.webp`).
 - **Controlled combat, inside a real round** (one Banguela against one zombie that cannot die; the
   round is started and `fighting` confirmed before anything is measured, since `Projectile.fireAtAngle`
@@ -86,11 +86,16 @@ branch (`banguela-check.json`):
   - Attacks: the game's own AI attacks; the variants alternate `attacking1, attacking2, ...`; each lands
     on frame 16 of 18 and lasts 983 ms for 1000 ms expected (within two frames). Every Fireball is
     launched in `fighting` from Banguela's position and is followed for a few steps: it leaves that point
-    toward the target. Six hits from Banguela, each taking health from the target (22, 21, 24, 26, 23 and 25),
-    with that damage number shown at the target and the hit FX (the target's blood burst) at the target.
-  - Flaming Orbs: two orbs, programmed for 534.1 and 606.1 ms, fire at 550 and 616.7 ms of game time
+    toward the target. Six hits from Banguela, each taking health from the target (28, 27, 23, 22, 21 and 28)
+    and the hit FX (the target's blood burst) at the target.
+  - Damage numbers: during each `takeDamage` call the script records the pooled damage-number
+    container that changes state in that call. Each hit emits exactly one number, equal to its own
+    rounded damage and at the target's position, so a number still floating from an earlier hit
+    cannot pass for the current one.
+  - Flaming Orbs: two orbs, programmed for 771.4 and 842.5 ms, fire at 783.3 and 850 ms of game time
     (each on the frame that crosses its own delay), from their own position, in `fighting`, toward the
-    current target; two hits (22 and 57) with damage numbers and fire hit FX at the target; no orb left.
+    current target; two hits (23 and 21), each emitting its own damage number at the target, with fire
+    hit FX; no orb left.
 
 ## 4. Memory, frames, download and load time
 
@@ -130,6 +135,9 @@ and chest, with the wings outside the corners. 64x64 lossless WebP, transparent 
   an isolated root refusing Banguela asked to fly higher than his art, writing nothing.
 - `__tests__/creature-visual/PilotAtlases.test.ts`: ground checks by locomotion; every committed
   Banguela frame flies with its shadow on the pivot.
+- Legacy rows: Banguela and Megumin (`Mage`) apply them through the one shared
+  `Character.extractLpcSpellcasterAnimations`; `BanguelaRigAtlas.test.ts` asserts the legacy visual goes
+  through it (a copy of the extraction in the class turns it red).
 - `__tests__/creature-visual/BanguelaFlight.test.ts`: the shared spellcaster contract (entry equal to
   Megumin's rows, timing reference, `-rig` paths); the class reads `LPC_SPELLCASTER_ANIMATIONS`; clips
   accepted against the spellcaster reference and rejected against the default LPC one; the rows carried
@@ -156,5 +164,5 @@ docker run --rm --ipc=host -v <checkout>:/work -v <dir with node_modules/playwri
 # GF_ONLY=preview|load|battle|cost runs one section (none: only the portraits); GF_SKIP_PORTRAITS=1 skips them
 ```
 
-`banguela-check.json` merges the preview of a `GF_ONLY=preview` run with the other sections of a full run
-of the same code; `portraits-check.json` comes from its own container run (`GF_ONLY=none`).
+`banguela-check.json` merges the preview of a `GF_ONLY=preview` run and the battle of a `GF_ONLY=battle`
+run (review round 2) with the other sections of a full run; `portraits-check.json` comes from its own container run (`GF_ONLY=none`).

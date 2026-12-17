@@ -547,12 +547,18 @@ async function controlledCombatChecks() {
         const takeDamage = target.takeDamage
         target.takeDamage = function (damage, attacker, ...rest) {
             const before = this.health
+            // Damage numbers are pooled containers (`DamageNumbers`): the one this hit emits is the
+            // container whose state changes during this call, never a number still floating from an
+            // earlier hit.
+            const state = (object) => `${object.visible}|${object.front.text}|${object.x}|${object.y}`
+            const numbers = () => scene.children.list.filter((object) => object.front)
+            const previous = new Map(numbers().map((object) => [object, state(object)]))
             const dealt = takeDamage.call(this, damage, attacker, ...rest)
+            const emitted = numbers()
+                .filter((object) => object.visible && previous.get(object) !== state(object))
+                .map((object) => ({ text: object.front.text, atTarget: near(object, { x: this.x, y: this.y - 18 }, 4) }))
             // The damage number the game shows is the rounded damage taken (no shield on the target).
-            const texts = scene.children.list
-                .filter((object) => object.front && object.visible && near(object, { x: this.x, y: this.y - 18 }, 30))
-                .map((object) => object.front.text)
-            hits.push({ attacker: attacker?.name, before, after: this.health, gameMs, texts, damage: Math.round(before - this.health) })
+            hits.push({ attacker: attacker?.name, before, after: this.health, gameMs, emitted, damage: Math.round(before - this.health) })
             return dealt
         }
         // Hit FX of every damage type go through `Game.onHitFx`: new FX objects, or a burst of the
@@ -738,7 +744,7 @@ async function controlledCombatChecks() {
     if (attackHits.length < attacks.results.length) problems.push(`attack banguela: ${attackHits.length} hits for ${attacks.results.length} fireballs`)
     for (const hit of attackHits) {
         if (!(hit.after < hit.before)) problems.push(`attack banguela: the target did not lose health (${hit.before} -> ${hit.after})`)
-        if (!hit.texts.includes(String(hit.damage))) problems.push(`attack banguela: no damage text "${hit.damage}" at the target (${JSON.stringify(hit.texts)})`)
+        if (hit.emitted.length !== 1 || hit.emitted[0].text !== String(hit.damage) || !hit.emitted[0].atTarget) problems.push(`attack banguela: the hit emitted ${JSON.stringify(hit.emitted)}, not one damage number "${hit.damage}" at the target`)
     }
     if (attacks.fx.length < attackHits.length || attacks.fx.some((entry) => entry.atTarget === 0)) problems.push(`attack banguela: hit FX ${JSON.stringify(attacks.fx)} not at the target for every hit`)
 
@@ -762,7 +768,7 @@ async function controlledCombatChecks() {
     if (orbs.hits.length !== orbs.fired.length) problems.push(`flaming orbs: ${orbs.hits.length} hits for ${orbs.fired.length} fireballs`)
     for (const hit of orbs.hits) {
         if (hit.attacker !== "banguela" || !(hit.after < hit.before)) problems.push(`flaming orbs: hit ${JSON.stringify(hit)} took no health from the target`)
-        if (!hit.texts.includes(String(hit.damage))) problems.push(`flaming orbs: no damage text "${hit.damage}" at the target`)
+        if (hit.emitted.length !== 1 || hit.emitted[0].text !== String(hit.damage) || !hit.emitted[0].atTarget) problems.push(`flaming orbs: the hit emitted ${JSON.stringify(hit.emitted)}, not one damage number "${hit.damage}" at the target`)
     }
     if (orbs.fx.length < orbs.hits.length || orbs.fx.some((entry) => entry.atTarget === 0)) problems.push(`flaming orbs: hit FX ${JSON.stringify(orbs.fx)} not at the target for every hit`)
     if (orbs.leftover !== 0) problems.push(`flaming orbs: ${orbs.leftover} orbs left after launching`)

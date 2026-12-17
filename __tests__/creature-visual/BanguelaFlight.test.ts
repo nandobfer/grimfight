@@ -40,10 +40,14 @@ describe("Banguela uses the shared spellcaster contract", () => {
         expect({ attacks: entry.legacy.attacks, casting: entry.legacy.casting }).toEqual({ attacks: megumin.legacy.attacks, casting: megumin.legacy.casting })
     })
 
-    it("the class reads those rows instead of literals of its own", () => {
-        const source = readFileSync(join(root, "src/game/creature/classes/Banguela.ts"), "utf8")
-        expect(source).toContain("LPC_SPELLCASTER_ANIMATIONS")
-        expect(source).not.toMatch(/extractAnimationsFromSpritesheet\("\w+", \d+/)
+    it("the class applies those rows through the shared Character method, like Megumin's, with no extraction of its own", () => {
+        // Behaviour (the legacy sheet goes through the shared method) is covered in BanguelaRigAtlas.test.ts.
+        for (const file of ["Banguela.ts", "Mage.ts"]) {
+            const source = readFileSync(join(root, "src/game/creature/classes", file), "utf8")
+            expect(source, file).toContain("this.extractLpcSpellcasterAnimations()")
+            expect(source, file).not.toContain("extractAnimationsFromSpritesheet(")
+            expect(source, file).not.toContain("LPC_SPELLCASTER_ANIMATIONS")
+        }
     })
 
     it("keeps the legacy timing: clips accepted against the spellcaster reference and rejected against the default LPC one", () => {

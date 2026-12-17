@@ -12,6 +12,7 @@ import type { GraphicsProfile } from "../../systems/Graphics/GraphicsQuality"
 import { graphicsProfileOf } from "../../systems/Graphics/SceneGraphics"
 import { Creature } from "../Creature"
 import type { LegacyAttackSheet } from "../visual/LegacyAttackSheets"
+import { LPC_SPELLCASTER_ANIMATIONS } from "../visual/LpcSpellcasterLayout"
 import { applyCharacterLevelUp, type CreatureProfileOverrides } from "../CreatureProfile"
 import { characterSheetFrom, DEFAULT_DESTINY_ROLLS, type CharacterSheet } from "./CharacterSheet"
 import { DragEndPayload, isCancelEventType, isCancelledDragEvent } from "./DragEnd"
@@ -514,6 +515,19 @@ export class Character extends Creature {
 
         this.on("animationstart", onAnimationStart)
         this.once("destroy", () => this.off("animationstart", onAnimationStart))
+    }
+
+    /**
+     * Legacy LPC visual of the spellcasters that play one spellcast `attacking` and the shoot row as
+     * `casting` (Megumin and Banguela, `LPC_SPELLCASTER_ANIMATIONS`): the one place that applies those
+     * rows and their impact frame, so every class plays the legacy sheet the way the exporter and the
+     * preview read it.
+     */
+    protected extractLpcSpellcasterAnimations(): void {
+        const { attacking, casting } = LPC_SPELLCASTER_ANIMATIONS
+        this.attackAnimationImpactFrame = attacking.impactFrame
+        this.extractAnimationsFromSpritesheet("attacking", attacking.startingFrame, attacking.usedFramesPerRow)
+        this.extractAnimationsFromSpritesheet("casting", casting.startingFrame, casting.usedFramesPerRow)
     }
 
     override equipItem(item: Item, fromThiefsGloves = false): Item | undefined {

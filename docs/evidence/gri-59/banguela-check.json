@@ -516,28 +516,28 @@
             "target": "zombie",
             "positions": [
               {
-                "x": 383,
+                "x": 384,
                 "y": 524
               },
               {
-                "x": 383,
+                "x": 385,
                 "y": 518
               },
               {
-                "x": 382,
+                "x": 386,
                 "y": 511
               },
               {
-                "x": 382,
-                "y": 504
+                "x": 387,
+                "y": 505
               },
               {
-                "x": 382,
+                "x": 389,
                 "y": 498
               },
               {
-                "x": 382,
-                "y": 491
+                "x": 390,
+                "y": 492
               }
             ]
           }
@@ -566,28 +566,28 @@
             "target": "zombie",
             "positions": [
               {
-                "x": 383,
+                "x": 384,
                 "y": 524
               },
               {
-                "x": 383,
+                "x": 385,
                 "y": 518
               },
               {
-                "x": 383,
+                "x": 387,
                 "y": 511
               },
               {
-                "x": 383,
-                "y": 504
+                "x": 388,
+                "y": 505
               },
               {
-                "x": 382,
+                "x": 389,
                 "y": 498
               },
               {
-                "x": 382,
-                "y": 491
+                "x": 390,
+                "y": 492
               }
             ]
           }
@@ -616,28 +616,28 @@
             "target": "zombie",
             "positions": [
               {
-                "x": 383,
+                "x": 384,
                 "y": 524
               },
               {
-                "x": 383,
+                "x": 385,
                 "y": 518
               },
               {
-                "x": 383,
+                "x": 387,
                 "y": 511
               },
               {
-                "x": 383,
-                "y": 504
+                "x": 388,
+                "y": 505
               },
               {
-                "x": 382,
+                "x": 389,
                 "y": 498
               },
               {
-                "x": 382,
-                "y": 491
+                "x": 390,
+                "y": 492
               }
             ]
           }
@@ -666,28 +666,28 @@
             "target": "zombie",
             "positions": [
               {
-                "x": 383,
+                "x": 384,
                 "y": 524
               },
               {
-                "x": 383,
+                "x": 385,
                 "y": 518
               },
               {
-                "x": 383,
+                "x": 387,
                 "y": 511
               },
               {
-                "x": 383,
-                "y": 504
+                "x": 388,
+                "y": 505
               },
               {
-                "x": 382,
+                "x": 389,
                 "y": 498
               },
               {
-                "x": 382,
-                "y": 491
+                "x": 390,
+                "y": 492
               }
             ]
           }
@@ -697,112 +697,123 @@
         {
           "attacker": "banguela",
           "before": 1000000000,
-          "after": 999999977.6550863,
-          "gameMs": 1099.9999999999993,
-          "texts": [
-            "22"
+          "after": 999999972.3089018,
+          "gameMs": 999.9999999999991,
+          "emitted": [
+            {
+              "text": "28",
+              "atTarget": true
+            }
           ],
-          "damage": 22
+          "damage": 28
         },
         {
           "attacker": "banguela",
-          "before": 999999977.6550863,
-          "after": 999999956.1962746,
-          "gameMs": 2000.0000000000034,
-          "texts": [
-            "21"
+          "before": 999999972.3089018,
+          "after": 999999945.1634887,
+          "gameMs": 1900.000000000003,
+          "emitted": [
+            {
+              "text": "27",
+              "atTarget": true
+            }
           ],
-          "damage": 21
+          "damage": 27
         },
         {
           "attacker": "banguela",
-          "before": 999999956.1962746,
-          "after": 999999932.520893,
-          "gameMs": 2916.6666666666624,
-          "texts": [
-            "21",
-            "24"
-          ],
-          "damage": 24
-        },
-        {
-          "attacker": "banguela",
-          "before": 999999932.520893,
-          "after": 999999906.9539024,
-          "gameMs": 3916.6666666666533,
-          "texts": [
-            "24",
-            "26"
-          ],
-          "damage": 26
-        },
-        {
-          "attacker": "banguela",
-          "before": 999999906.9539024,
-          "after": 999999883.7021762,
-          "gameMs": 4916.666666666667,
-          "texts": [
-            "24",
-            "26",
-            "23"
+          "before": 999999945.1634887,
+          "after": 999999921.9045619,
+          "gameMs": 2816.6666666666633,
+          "emitted": [
+            {
+              "text": "23",
+              "atTarget": true
+            }
           ],
           "damage": 23
         },
         {
           "attacker": "banguela",
-          "before": 999999883.7021762,
-          "after": 999999858.7691853,
-          "gameMs": 5916.666666666685,
-          "texts": [
-            "24",
-            "26",
-            "23",
-            "25"
+          "before": 999999921.9045619,
+          "after": 999999900.2293106,
+          "gameMs": 3816.6666666666542,
+          "emitted": [
+            {
+              "text": "22",
+              "atTarget": true
+            }
           ],
-          "damage": 25
+          "damage": 22
+        },
+        {
+          "attacker": "banguela",
+          "before": 999999900.2293106,
+          "after": 999999879.128852,
+          "gameMs": 4816.666666666665,
+          "emitted": [
+            {
+              "text": "21",
+              "atTarget": true
+            }
+          ],
+          "damage": 21
+        },
+        {
+          "attacker": "banguela",
+          "before": 999999879.128852,
+          "after": 999999851.519997,
+          "gameMs": 5816.666666666683,
+          "emitted": [
+            {
+              "text": "28",
+              "atTarget": true
+            }
+          ],
+          "damage": 28
         }
       ],
       "fx": [
         {
-          "gameMs": 1099.9999999999993,
+          "gameMs": 999.9999999999991,
           "type": "normal",
           "spawned": 2,
           "atTarget": 1
         },
         {
-          "gameMs": 2000.0000000000034,
+          "gameMs": 1900.000000000003,
           "type": "normal",
           "spawned": 1,
           "atTarget": 1
         },
         {
-          "gameMs": 2916.6666666666624,
+          "gameMs": 2816.6666666666633,
           "type": "normal",
           "spawned": 1,
           "atTarget": 1
         },
         {
-          "gameMs": 3916.6666666666533,
+          "gameMs": 3816.6666666666542,
           "type": "normal",
           "spawned": 1,
           "atTarget": 1
         },
         {
-          "gameMs": 4916.666666666667,
+          "gameMs": 4816.666666666665,
           "type": "normal",
           "spawned": 1,
           "atTarget": 1
         },
         {
-          "gameMs": 5916.666666666685,
+          "gameMs": 5816.666666666683,
           "type": "normal",
           "spawned": 1,
           "atTarget": 1
         }
       ],
       "targetAt": {
-        "x": 382,
-        "y": 467
+        "x": 394,
+        "y": 468
       }
     },
     "orbs": {
@@ -811,17 +822,17 @@
       "prepared": [
         {
           "index": 0,
-          "x": 351.7227415412529,
-          "y": 497.22970051563806,
-          "delayMs": 534.1,
-          "castMs": 7983.333333333389
+          "x": 448.9537592139607,
+          "y": 533.4301509158129,
+          "delayMs": 771.4,
+          "castMs": 7883.333333333388
         },
         {
           "index": 1,
-          "x": 460.973162527919,
-          "y": 573.8690424665328,
-          "delayMs": 606.1,
-          "castMs": 7983.333333333389
+          "x": 431.62421701357056,
+          "y": 519.3115872404348,
+          "delayMs": 842.5,
+          "castMs": 7883.333333333388
         }
       ],
       "shotsAtCast": 0,
@@ -830,21 +841,37 @@
           "orb": 0,
           "owner": "banguela",
           "state": "fighting",
-          "afterCastMs": 550,
+          "afterCastMs": 783.3,
           "from": {
-            "x": 351.7227415412529,
-            "y": 497.22970051563806
+            "x": 448.9537592139607,
+            "y": 533.4301509158129
           },
           "target": "zombie",
           "targetIsCurrent": true,
           "positions": [
             {
-              "x": 356,
-              "y": 493
+              "x": 445,
+              "y": 528
             },
             {
-              "x": 361,
-              "y": 488
+              "x": 440,
+              "y": 523
+            },
+            {
+              "x": 436,
+              "y": 518
+            },
+            {
+              "x": 432,
+              "y": 513
+            },
+            {
+              "x": 428,
+              "y": 508
+            },
+            {
+              "x": 423,
+              "y": 503
             }
           ]
         },
@@ -852,37 +879,33 @@
           "orb": 1,
           "owner": "banguela",
           "state": "fighting",
-          "afterCastMs": 616.7,
+          "afterCastMs": 850,
           "from": {
-            "x": 460.973162527919,
-            "y": 573.8690424665328
+            "x": 431.62421701357056,
+            "y": 519.3115872404348
           },
           "target": "zombie",
           "targetIsCurrent": true,
           "positions": [
             {
-              "x": 457,
-              "y": 569
+              "x": 428,
+              "y": 514
             },
             {
-              "x": 453,
-              "y": 563
+              "x": 424,
+              "y": 509
             },
             {
-              "x": 449,
-              "y": 558
+              "x": 420,
+              "y": 503
             },
             {
-              "x": 445,
-              "y": 552
+              "x": 416,
+              "y": 498
             },
             {
-              "x": 441,
-              "y": 547
-            },
-            {
-              "x": 437,
-              "y": 542
+              "x": 412,
+              "y": 492
             }
           ]
         }
@@ -890,47 +913,40 @@
       "hits": [
         {
           "attacker": "banguela",
-          "before": 999999948.1810627,
-          "after": 999999926.5060405,
-          "gameMs": 8566.666666666713,
-          "texts": [
-            "24",
-            "26",
-            "23",
-            "25",
-            "29",
-            "21",
-            "22"
+          "before": 999999961.2016269,
+          "after": 999999938.4949999,
+          "gameMs": 8816.666666666704,
+          "emitted": [
+            {
+              "text": "23",
+              "atTarget": true
+            }
           ],
-          "damage": 22
+          "damage": 23
         },
         {
           "attacker": "banguela",
-          "before": 999999926.5060405,
-          "after": 999999869.4849124,
-          "gameMs": 8866.666666666702,
-          "texts": [
-            "24",
-            "26",
-            "23",
-            "25",
-            "29",
-            "21",
-            "22",
-            "57"
+          "before": 999999938.4949999,
+          "after": 999999917.413738,
+          "gameMs": 8816.666666666704,
+          "emitted": [
+            {
+              "text": "21",
+              "atTarget": true
+            }
           ],
-          "damage": 57
+          "damage": 21
         }
       ],
       "fx": [
         {
-          "gameMs": 8566.666666666713,
+          "gameMs": 8816.666666666704,
           "type": "fire",
           "spawned": 1,
           "atTarget": 1
         },
         {
-          "gameMs": 8866.666666666702,
+          "gameMs": 8816.666666666704,
           "type": "fire",
           "spawned": 1,
           "atTarget": 1
@@ -938,8 +954,8 @@
       ],
       "leftover": 0,
       "targetAt": {
-        "x": 382,
-        "y": 467
+        "x": 394,
+        "y": 468
       }
     },
     "capture": {
@@ -952,65 +968,65 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 1135,
-      "gameSeconds": 18.9,
+      "steps": 1114,
+      "gameSeconds": 18.6,
       "state": "idle",
       "played": {
-        "banguela-attacking1-up": 951,
-        "dranho-casting-up": 398,
-        "iago-walking-up": 45,
-        "megumin-attacking1-up": 228,
-        "arthas-walking-up": 16,
-        "skeleton-walking-right": 192,
-        "skeleton-walking-down": 19,
-        "zombie-walking-down": 16,
-        "armored_skeleton-walking-down": 167,
-        "skeleton_archer-attacking-down": 1046,
-        "zombie-walking-left": 149,
-        "arthas-attacking1-up": 188,
-        "zombie-attacking2-down": 120,
-        "armored_skeleton-walking-left": 29,
-        "iago-attacking1-up": 50,
-        "banguela-attacking2-up": 925,
-        "armored_skeleton-attacking2-left": 120,
-        "skeleton-attacking2-right": 78,
-        "iago-attacking2-left": 205,
+        "banguela-attacking1-up": 867,
+        "dranho-casting-up": 396,
+        "iago-walking-up": 33,
+        "megumin-attacking1-up": 198,
+        "arthas-walking-up": 4,
+        "skeleton-walking-right": 179,
+        "skeleton-walking-down": 7,
+        "zombie-walking-down": 4,
+        "armored_skeleton-walking-down": 179,
+        "skeleton_archer-attacking-down": 1024,
+        "zombie-walking-left": 139,
+        "arthas-attacking1-up": 202,
+        "zombie-attacking1-down": 304,
+        "armored_skeleton-walking-left": 27,
+        "iago-attacking2-up": 51,
+        "banguela-attacking2-up": 923,
+        "armored_skeleton-attacking2-left": 207,
+        "skeleton-attacking2-right": 117,
+        "iago-attacking1-left": 375,
         "arthas-attacking2-up": 160,
-        "megumin-attacking2-up": 158,
-        "armored_skeleton-attacking1-left": 193,
-        "skeleton-attacking1-right": 57,
-        "zombie-attacking1-down": 229,
-        "iago-walking-left": 22,
-        "zombie-attacking2-left": 120,
+        "megumin-attacking2-up": 186,
+        "iago-walking-left": 23,
+        "zombie-attacking1-left": 228,
+        "skeleton-attacking1-right": 19,
         "dranho-idle-up": 1,
         "megumin-idle-up": 1,
-        "dranho-casting-right": 719,
-        "megumin-walking-right": 44,
-        "megumin-attacking1-right": 386,
-        "iago-attacking1-left": 300,
-        "zombie-attacking1-left": 96,
-        "megumin-attacking2-right": 289,
+        "dranho-casting-right": 701,
+        "megumin-walking-right": 48,
+        "megumin-attacking1-right": 293,
+        "armored_skeleton-attacking1-left": 120,
+        "zombie-attacking2-down": 120,
+        "megumin-attacking2-right": 360,
         "zombie-idle-down": 1,
         "armored_skeleton-idle-left": 1,
         "skeleton_archer-idle-down": 3,
         "zombie-idle-left": 1,
-        "zombie-walking-right": 183,
-        "armored_skeleton-walking-right": 9,
-        "skeleton_archer-walking-down": 85,
-        "zombie-attacking1-right": 302,
-        "armored_skeleton-attacking1-down": 240,
-        "banguela-attacking1-right": 156,
-        "armored_skeleton-attacking2-down": 136,
+        "zombie-walking-right": 161,
+        "armored_skeleton-walking-right": 6,
+        "skeleton_archer-walking-down": 86,
+        "zombie-attacking1-right": 153,
+        "armored_skeleton-attacking1-down": 210,
+        "armored_skeleton-attacking2-down": 115,
         "dranho-idle-right": 3,
-        "iago-idle-left": 2,
+        "iago-idle-left": 1,
         "megumin-idle-right": 3,
-        "banguela-idle-right": 2,
+        "iago-attacking1-up": 85,
+        "zombie-idle-right": 1,
         "armored_skeleton-idle-down": 1,
-        "banguela-attacking2-right": 93,
+        "banguela-attacking1-right": 170,
+        "banguela-idle-right": 2,
+        "banguela-attacking2-right": 120,
         "banguela-idle-up": 1,
-        "dranho-walking-up": 14,
-        "megumin-walking-up": 26,
-        "banguela-walking-up": 81
+        "dranho-walking-up": 13,
+        "megumin-walking-up": 25,
+        "banguela-walking-up": 80
       },
       "bodies": {
         "banguela": [
@@ -1043,8 +1059,8 @@
       },
       "depthChecks": {
         "banguela": {
-          "samples": 72,
-          "gridRow": 72,
+          "samples": 71,
+          "gridRow": 71,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
@@ -1055,8 +1071,8 @@
           "mismatches": []
         },
         "iago": {
-          "samples": 20,
-          "gridRow": 20,
+          "samples": 18,
+          "gridRow": 18,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
@@ -1079,14 +1095,14 @@
           "mismatches": []
         },
         "zombie": {
-          "samples": 39,
-          "gridRow": 39,
+          "samples": 37,
+          "gridRow": 37,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 29,
-          "gridRow": 29,
+          "samples": 28,
+          "gridRow": 28,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
@@ -1241,7 +1257,8 @@
   "ok": false,
   "runs": {
     "preview": "2026-12-17T00:10:49.129Z",
-    "load, battle, cost, reversal": "2026-12-16T23:57:19.670Z"
+    "load, battle, cost, reversal": "2026-12-16T23:57:19.670Z",
+    "battle": "2026-12-17T00:30:11.127Z"
   },
-  "note": "Run after integrating origin/main. Preview from GF_ONLY=preview (the first full run expected the five pilots of plan v2 in the pilots view; the view now holds every migrated creature). Load, battle (with the controlled combat inside a real round), cost and reversal from the full run. The only open problems are the cost samples (headless software renderer, GRI-36 criterion 7). portraits-check.mjs ran in its own container (GF_ONLY=none)."
+  "note": "Run after integrating origin/main. Preview from GF_ONLY=preview (the first full run expected the five pilots of plan v2 in the pilots view; the view now holds every migrated creature). Load, battle (with the controlled combat inside a real round), cost and reversal from the full run. The only open problems are the cost samples (headless software renderer, GRI-36 criterion 7). portraits-check.mjs ran in its own container (GF_ONLY=none). Battle section re-run (GF_ONLY=battle) after review round 2: each hit records the damage number it emitted itself."
 }
