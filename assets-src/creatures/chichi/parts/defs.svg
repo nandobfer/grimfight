@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Chichi (identity of the LPC sheet: long blonde hair fading to rose tips, blue eyes, white tunic with grey shading, cream shoes). Light from the upper left. -->
+  <radialGradient id="ch-skin" cx="35%" cy="30%" r="80%">
+    <stop offset="0" stop-color="#fbe0c8" />
+    <stop offset="0.6" stop-color="#f2c4a2" />
+    <stop offset="1" stop-color="#d9946f" />
+  </radialGradient>
+  <linearGradient id="ch-limb" x1="0" y1="0" x2="1" y2="0.4">
+    <stop offset="0" stop-color="#f9d5ba" />
+    <stop offset="0.6" stop-color="#e9b08a" />
+    <stop offset="1" stop-color="#cc8665" />
+  </linearGradient>
+  <linearGradient id="ch-limb-far" x1="0" y1="0" x2="1" y2="0.4">
+    <stop offset="0" stop-color="#e4a47c" />
+    <stop offset="1" stop-color="#b8735a" />
+  </linearGradient>
+  <linearGradient id="ch-tunic" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.5" stop-color="#e5e6c7" />
+    <stop offset="1" stop-color="#a59590" />
+  </linearGradient>
+  <linearGradient id="ch-tunic-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#f1f1e0" />
+    <stop offset="0.55" stop-color="#cfcbb4" />
+    <stop offset="1" stop-color="#8c8481" />
+  </linearGradient>
+  <linearGradient id="ch-skirt" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#f4f4e4" />
+    <stop offset="0.6" stop-color="#c9c4ae" />
+    <stop offset="1" stop-color="#958080" />
+  </linearGradient>
+  <linearGradient id="ch-sash" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7a7790" />
+    <stop offset="1" stop-color="#4d4a5d" />
+  </linearGradient>
+  <!-- Hair: pale gold at the crown, rose toward the tips (as on the LPC sheet). -->
+  <linearGradient id="ch-hair" x1="0.2" y1="0" x2="0.5" y2="1">
+    <stop offset="0" stop-color="#fff1c1" />
+    <stop offset="0.35" stop-color="#eddf95" />
+    <stop offset="0.68" stop-color="#d8b49a" />
+    <stop offset="1" stop-color="#b0707c" />
+  </linearGradient>
+  <linearGradient id="ch-hair-long" x1="0.3" y1="0" x2="0.5" y2="1">
+    <stop offset="0" stop-color="#eddf95" />
+    <stop offset="0.3" stop-color="#e3cf98" />
+    <stop offset="0.62" stop-color="#c18f8a" />
+    <stop offset="1" stop-color="#8a4660" />
+  </linearGradient>
+  <radialGradient id="ch-crown" cx="40%" cy="30%" r="75%">
+    <stop offset="0" stop-color="#fff6d6" />
+    <stop offset="0.5" stop-color="#f3e6a6" />
+    <stop offset="1" stop-color="#d2bd84" />
+  </radialGradient>
+  <radialGradient id="ch-eye" cx="45%" cy="40%" r="60%">
+    <stop offset="0" stop-color="#9be8f4" />
+    <stop offset="0.55" stop-color="#57cee4" />
+    <stop offset="1" stop-color="#2a5a7e" />
+  </radialGradient>
+  <linearGradient id="ch-shoe-paint" x1="0" y1="0" x2="0.6" y2="1">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.6" stop-color="#ece2dc" />
+    <stop offset="1" stop-color="#b9a9a4" />
+  </linearGradient>
+  <radialGradient id="ch-ki" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#f0fff6" stop-opacity="0.95" />
+    <stop offset="0.45" stop-color="#7cf5bd" stop-opacity="0.7" />
+    <stop offset="1" stop-color="#10a368" stop-opacity="0" />
+  </radialGradient>
+  <radialGradient id="ch-ki-ring" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#bff7dc" stop-opacity="0" />
+    <stop offset="0.62" stop-color="#4ee0a0" stop-opacity="0.18" />
+    <stop offset="0.86" stop-color="#9bf5cb" stop-opacity="0.55" />
+    <stop offset="1" stop-color="#10a368" stop-opacity="0" />
+  </radialGradient>
+</svg>

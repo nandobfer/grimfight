@@ -94,7 +94,7 @@ import { rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigr
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { LPC_SPRITESHEET_THRUST_ROW, LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from "../../src/game/creature/visual/LpcSpritesheetLayout"
+import { LPC_SPRITESHEET_DEFAULT_IMPACT_FRAME, LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW, lpcSpritesheetAnimation } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
 import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCreatureScene } from "../support/creatureWorld"
@@ -107,7 +107,7 @@ void Game
 
 const directions = ["up", "left", "down", "right"] as const
 const attacks = ["attacking1", "attacking2"] as const
-const atlas = JSON.parse(readFileSync(join(process.cwd(), "public/assets", rigAtlasPaths("frank", "character", "lpc").atlasPath), "utf8")) as JsonAtlasData
+const atlas = JSON.parse(readFileSync(join(process.cwd(), "public/assets", rigAtlasPaths({ name: "frank", kind: "character", legacy: "lpc" }).atlasPath), "utf8")) as JsonAtlasData
 
 function buildFrank(scene: Game): Frank {
     return CharacterRegistry.create("frank", scene, `frank-${Math.random()}`) as Frank
@@ -121,9 +121,9 @@ afterEach(() => {
 
 describe("Frank's attack contract (GRI-60)", () => {
     it("reuses the LPC thrust row, landing later than the LPC default", () => {
-        expect(FRANK_ATTACK_ROW.startingFrame).toBe(LPC_SPRITESHEET_THRUST_ROW.startingFrame)
-        expect(FRANK_ATTACK_ROW.usedFramesPerRow).toBe(LPC_SPRITESHEET_THRUST_ROW.usedFramesPerRow)
-        expect(FRANK_ATTACK_ROW.impactFrame).toBeGreaterThan(LPC_SPRITESHEET_THRUST_ROW.impactFrame)
+        expect(FRANK_ATTACK_ROW.startingFrame).toBe(lpcSpritesheetAnimation("attacking1").startingFrame)
+        expect(FRANK_ATTACK_ROW.usedFramesPerRow).toBe(lpcSpritesheetAnimation("attacking1").usedFramesPerRow)
+        expect(FRANK_ATTACK_ROW.impactFrame).toBeGreaterThan(LPC_SPRITESHEET_DEFAULT_IMPACT_FRAME)
         expect(FRANK_ATTACK_ROW.impactFrame).toBeLessThanOrEqual(FRANK_ATTACK_ROW.usedFramesPerRow)
     })
 

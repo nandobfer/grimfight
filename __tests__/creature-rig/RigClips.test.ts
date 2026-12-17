@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { clipCycleSeconds, clipImpactFraction, clipProblems, expandClip, RIG_ACTIONS } from "../../scripts/creature-rig/clips"
-import { legacyPage, LPC_TIMING_REFERENCE, lpcAttackRowTimingReference, SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
-import { FRANK_ATTACK_ROW } from "../../src/game/creature/classes/FrankAttack"
-import { LPC_SPRITESHEET_DEFAULT_IMPACT_FRAME, lpcAttackRowImpactFraction } from "../../src/game/creature/visual/LpcSpritesheetLayout"
+import { SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
 import type { ClipDef, PoseLibrary } from "../../scripts/creature-rig/types"
 
 const poses: PoseLibrary = { a: {}, b: {}, c: {}, d: {} }
@@ -73,33 +71,6 @@ describe("rig clips", () => {
             entry.action === "attacking1" ? { ...entry, frames: [{ pose: "b", hold: 2 }, ...entry.frames.slice(1)] } : entry
         )
         expect(clipProblems(shifted, poses, SVG_TIMING_REFERENCE).join()).toMatch(/attacking1: impact lands at/)
-    })
-
-    it("keeps an LPC class's own attack row: both attacks land at its impact moment, loops keep the LPC timing (GRI-60)", () => {
-        const row = FRANK_ATTACK_ROW
-        const reference = lpcAttackRowTimingReference(row)
-        expect(reference.cycles).toEqual(LPC_TIMING_REFERENCE.cycles)
-        expect(reference.impactFractions.attacking1).toBeCloseTo(lpcAttackRowImpactFraction(row), 9)
-        expect(reference.impactFractions.attacking2).toBeCloseTo(lpcAttackRowImpactFraction(row), 9)
-
-        const ticks = row.usedFramesPerRow
-        const clips = RIG_ACTIONS.map((action) => {
-            if (action === "attacking1" || action === "attacking2") return clip(action, 10, ticks, row.impactFrame - 1)
-            return clip(action, 10, Math.round(reference.cycles[action] * 10))
-        })
-        expect(clipProblems(clips, poses, reference)).toEqual([])
-        // The default LPC impact is another moment: the same clips no longer fit the class's row.
-        const atDefault = clips.map((entry) => (entry.action === "attacking2" ? clip("attacking2", 10, ticks, LPC_SPRITESHEET_DEFAULT_IMPACT_FRAME - 1) : entry))
-        expect(clipProblems(atDefault, poses, reference).join()).toMatch(/attacking2: impact lands at/)
-    })
-
-    it("counts an LPC class's own attack row once in the frames the legacy sheet plays", () => {
-        const measured = { width: 832, height: 3456 }
-        const withRow = legacyPage("lpc", measured, FRANK_ATTACK_ROW)
-        const without = legacyPage("lpc", measured)
-        expect(withRow).toMatchObject({ width: without.width, height: without.height })
-        expect(withRow.playedFrames).toBeLessThan(without.playedFrames)
-        expect(withRow.playedFrames % 4).toBe(0)
     })
 
     it("fails when a loop lasts more than one tick longer or shorter than the reference", () => {

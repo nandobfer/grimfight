@@ -1,0 +1,1222 @@
+{
+  "url": "http://127.0.0.1:7156/",
+  "checkedAt": "2026-12-16T23:41:24.774Z",
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "preview": {
+    "vania": {
+      "shots": [
+        "preview-vania-1x.png",
+        "preview-vania-impact.png"
+      ],
+      "animations": {
+        "legacy": 16,
+        "atlas": 20
+      },
+      "stepped": [
+        [
+          "2/8",
+          "2/8"
+        ],
+        [
+          "3/8",
+          "3/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "16/16",
+      "legacyAttacks": {
+        "attacking1": {
+          "startingFrame": 52,
+          "usedFramesPerRow": 8,
+          "impactFrame": 6
+        },
+        "attacking2": {
+          "startingFrame": 52,
+          "usedFramesPerRow": 8,
+          "impactFrame": 6
+        }
+      },
+      "steppedToImpact": {
+        "steps": 5,
+        "attackSprites": 16,
+        "onImpact": 16,
+        "frames": [
+          "6/8"
+        ]
+      }
+    },
+    "pilotosExpected": [
+      "arthas",
+      "demonic",
+      "dracula",
+      "dranho",
+      "iago",
+      "jadis",
+      "laherce",
+      "lalatina",
+      "lizwan",
+      "maximus",
+      "megumin",
+      "mordred",
+      "skeleton",
+      "vania",
+      "zairon",
+      "zombie"
+    ],
+    "pilotosCreatures": [
+      "arthas",
+      "demonic",
+      "dracula",
+      "dranho",
+      "iago",
+      "jadis",
+      "laherce",
+      "lalatina",
+      "lizwan",
+      "maximus",
+      "megumin",
+      "mordred",
+      "skeleton",
+      "vania",
+      "zairon",
+      "zombie"
+    ],
+    "pilotos": {
+      "shots": [
+        "preview-pilotos-1x.png",
+        "preview-pilotos-impact.png"
+      ],
+      "animations": {
+        "legacy": 0,
+        "atlas": 320
+      },
+      "stepped": [
+        [
+          "2/10",
+          "3/13",
+          "2/8",
+          "2/8",
+          "2/8",
+          "3/18",
+          "3/13",
+          "2/10",
+          "2/8",
+          "2/8",
+          "2/12",
+          "2/8",
+          "2/8",
+          "2/8",
+          "2/8",
+          "2/8"
+        ],
+        [
+          "3/10",
+          "4/13",
+          "3/8",
+          "3/8",
+          "3/8",
+          "4/18",
+          "4/13",
+          "3/10",
+          "3/8",
+          "3/8",
+          "3/12",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "128/128"
+    }
+  },
+  "load": [
+    {
+      "creature": "vania",
+      "visual": "legacy",
+      "layout": "lpc",
+      "loaderCalls": [
+        "spritesheet"
+      ],
+      "samples": [
+        716.3,
+        1061.5,
+        1328.6
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 832,
+        "height": 3456
+      },
+      "medianMs": 1061.5,
+      "rgbaBytes": 11501568
+    },
+    {
+      "creature": "vania",
+      "visual": "atlas",
+      "layout": "atlas",
+      "loaderCalls": [
+        "atlas",
+        "json"
+      ],
+      "samples": [
+        992,
+        1369.7,
+        1829.3
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 752,
+        "height": 277
+      },
+      "medianMs": 1369.7,
+      "rgbaBytes": 833216
+    }
+  ],
+  "battle": {
+    "units": [
+      {
+        "name": "vania",
+        "texture": "vania",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "vania",
+        "texture": "vania",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "fandral",
+        "texture": "fandral",
+        "frame": 18,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "slime",
+        "texture": "slime-idle-down-0",
+        "frame": "__BASE",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      }
+    ],
+    "resources": {
+      "dranho": {
+        "textures": 1,
+        "page": "1004x230",
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "page": "842x273",
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "page": "830x241",
+        "animations": 20
+      },
+      "vania": {
+        "textures": 1,
+        "page": "752x277",
+        "animations": 20
+      }
+    },
+    "resourcesAfterRepeats": {
+      "dranho": {
+        "textures": 1,
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "animations": 20
+      },
+      "vania": {
+        "textures": 1,
+        "animations": 20
+      }
+    },
+    "attacks": [
+      {
+        "creature": "vania",
+        "variant": "attacking1",
+        "started": true,
+        "configuredImpact": 6,
+        "landed": {
+          "ms": 467,
+          "frame": 6,
+          "frames": 8,
+          "key": "vania-attacking1-up"
+        },
+        "lands": 1,
+        "durationMs": 750,
+        "expectedMs": 741
+      },
+      {
+        "creature": "vania",
+        "variant": "attacking2",
+        "started": true,
+        "configuredImpact": 6,
+        "landed": {
+          "ms": 467,
+          "frame": 6,
+          "frames": 8,
+          "key": "vania-attacking2-up"
+        },
+        "lands": 1,
+        "durationMs": 750,
+        "expectedMs": 741
+      }
+    ],
+    "bolts": {
+      "page": "752x277",
+      "shots": 33,
+      "silverBolts": 10,
+      "litSilverBolts": 8,
+      "onImpactFrame": 33,
+      "seenOnImpactFrame": 33,
+      "crossbowFlashes": 33,
+      "flightFrames": {
+        "seen": 220,
+        "hidden": 0
+      },
+      "hits": 33,
+      "shortHits": "11/11 within 40px dealt damage and were seen up to the impact",
+      "shortestHits": [
+        0,
+        17,
+        17,
+        25,
+        33
+      ],
+      "bodyFromOrigin": [
+        "{\"x\":0,\"y\":-8}"
+      ],
+      "flashOffsets": [
+        "attacking1-left: -21,-17",
+        "attacking1-up: -9,-18",
+        "attacking2-left: -21,-16",
+        "attacking2-up: -9,-16"
+      ],
+      "atlas": true,
+      "animations": [
+        "vania-attacking1",
+        "vania-attacking2"
+      ],
+      "sample": [
+        {
+          "shooter": "gri36-vania-0",
+          "state": "fighting",
+          "animation": "vania-attacking1-up",
+          "frame": 6,
+          "impactFrame": 6,
+          "attackNumber": 1,
+          "at": {
+            "x": 383,
+            "y": 535.96
+          },
+          "expected": {
+            "x": 373.8,
+            "y": 518.36
+          },
+          "flash": {
+            "x": 373.8,
+            "y": 518.36,
+            "silver": false
+          },
+          "frames": {
+            "seen": 17,
+            "hidden": 0
+          },
+          "hit": {
+            "creature": "e1b66bbf-18c7-4542-a638-6320fcc917f9",
+            "traveled": 142,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
+          },
+          "arrow": {
+            "x": 383,
+            "y": 535.96,
+            "seen": true,
+            "bodyFromOrigin": {
+              "x": 0,
+              "y": -8
+            },
+            "texture": "arrow",
+            "silver": false,
+            "light": null
+          }
+        },
+        {
+          "shooter": "gri36-vania-1",
+          "state": "fighting",
+          "animation": "vania-attacking1-up",
+          "frame": 6,
+          "impactFrame": 6,
+          "attackNumber": 1,
+          "at": {
+            "x": 453.47999999999996,
+            "y": 535.96
+          },
+          "expected": {
+            "x": 444.28,
+            "y": 518.36
+          },
+          "flash": {
+            "x": 444.28,
+            "y": 518.36,
+            "silver": false
+          },
+          "frames": {
+            "seen": 16,
+            "hidden": 0
+          },
+          "hit": {
+            "creature": "5aab5a71-0bc5-435e-a395-5b1cef54c57c",
+            "traveled": 133,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
+          },
+          "arrow": {
+            "x": 453.47999999999996,
+            "y": 535.96,
+            "seen": true,
+            "bodyFromOrigin": {
+              "x": 0,
+              "y": -8
+            },
+            "texture": "arrow",
+            "silver": false,
+            "light": null
+          }
+        },
+        {
+          "shooter": "gri36-vania-0",
+          "state": "fighting",
+          "animation": "vania-attacking2-up",
+          "frame": 6,
+          "impactFrame": 6,
+          "attackNumber": 2,
+          "at": {
+            "x": 383,
+            "y": 535.96
+          },
+          "expected": {
+            "x": 374.3,
+            "y": 519.46
+          },
+          "flash": {
+            "x": 374.3,
+            "y": 519.46,
+            "silver": false
+          },
+          "frames": {
+            "seen": 13,
+            "hidden": 0
+          },
+          "hit": {
+            "creature": "e1b66bbf-18c7-4542-a638-6320fcc917f9",
+            "traveled": 108,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
+          },
+          "arrow": {
+            "x": 383,
+            "y": 535.96,
+            "seen": true,
+            "bodyFromOrigin": {
+              "x": 0,
+              "y": -8
+            },
+            "texture": "arrow",
+            "silver": false,
+            "light": null
+          }
+        },
+        {
+          "shooter": "gri36-vania-1",
+          "state": "fighting",
+          "animation": "vania-attacking2-up",
+          "frame": 6,
+          "impactFrame": 6,
+          "attackNumber": 2,
+          "at": {
+            "x": 453.47999999999996,
+            "y": 535.96
+          },
+          "expected": {
+            "x": 444.78,
+            "y": 519.46
+          },
+          "flash": {
+            "x": 444.78,
+            "y": 519.46,
+            "silver": false
+          },
+          "frames": {
+            "seen": 12,
+            "hidden": 0
+          },
+          "hit": {
+            "creature": "5aab5a71-0bc5-435e-a395-5b1cef54c57c",
+            "traveled": 100,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
+          },
+          "arrow": {
+            "x": 453.47999999999996,
+            "y": 535.96,
+            "seen": true,
+            "bodyFromOrigin": {
+              "x": 0,
+              "y": -8
+            },
+            "texture": "arrow",
+            "silver": false,
+            "light": null
+          }
+        },
+        {
+          "shooter": "gri36-vania-0",
+          "state": "fighting",
+          "animation": "vania-attacking1-up",
+          "frame": 6,
+          "impactFrame": 6,
+          "attackNumber": 3,
+          "at": {
+            "x": 383,
+            "y": 535.96
+          },
+          "expected": {
+            "x": 373.8,
+            "y": 518.36
+          },
+          "flash": {
+            "x": 373.8,
+            "y": 518.36,
+            "silver": true
+          },
+          "frames": {
+            "seen": 10,
+            "hidden": 0
+          },
+          "hit": {
+            "creature": "e1b66bbf-18c7-4542-a638-6320fcc917f9",
+            "traveled": 83,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
+          },
+          "arrow": {
+            "x": 383,
+            "y": 535.96,
+            "seen": true,
+            "bodyFromOrigin": {
+              "x": 0,
+              "y": -8
+            },
+            "texture": "arrow",
+            "silver": true,
+            "light": {
+              "x": 383,
+              "y": 535.96
+            }
+          }
+        },
+        {
+          "shooter": "gri36-vania-1",
+          "state": "fighting",
+          "animation": "vania-attacking1-up",
+          "frame": 6,
+          "impactFrame": 6,
+          "attackNumber": 3,
+          "at": {
+            "x": 453.47999999999996,
+            "y": 535.96
+          },
+          "expected": {
+            "x": 444.28,
+            "y": 518.36
+          },
+          "flash": {
+            "x": 444.28,
+            "y": 518.36,
+            "silver": true
+          },
+          "frames": {
+            "seen": 8,
+            "hidden": 0
+          },
+          "hit": {
+            "creature": "5aab5a71-0bc5-435e-a395-5b1cef54c57c",
+            "traveled": 67,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
+          },
+          "arrow": {
+            "x": 453.47999999999996,
+            "y": 535.96,
+            "seen": true,
+            "bodyFromOrigin": {
+              "x": 0,
+              "y": -8
+            },
+            "texture": "arrow",
+            "silver": true,
+            "light": {
+              "x": 453.47999999999996,
+              "y": 535.96
+            }
+          }
+        }
+      ]
+    },
+    "legacyBolts": {
+      "page": "832x3456",
+      "shots": 36,
+      "silverBolts": 11,
+      "litSilverBolts": 10,
+      "onImpactFrame": 36,
+      "seenOnImpactFrame": 36,
+      "crossbowFlashes": 0,
+      "flightFrames": {
+        "seen": 381,
+        "hidden": 0
+      },
+      "hits": 35,
+      "shortHits": "9/9 within 40px dealt damage and were seen up to the impact",
+      "shortestHits": [
+        33,
+        33,
+        33,
+        33,
+        33
+      ],
+      "bodyFromOrigin": [
+        "{\"x\":0,\"y\":-8}"
+      ],
+      "flashOffsets": [],
+      "atlas": false,
+      "animations": [
+        "vania-attacking1",
+        "vania-attacking2"
+      ],
+      "sample": [
+        {
+          "shooter": "gri36-vania-0",
+          "state": "fighting",
+          "animation": "vania-attacking1-up",
+          "frame": 6,
+          "impactFrame": 6,
+          "attackNumber": 1,
+          "at": {
+            "x": 383,
+            "y": 535.96
+          },
+          "expected": {
+            "x": 383,
+            "y": 535.96
+          },
+          "flash": null,
+          "frames": {
+            "seen": 17,
+            "hidden": 0
+          },
+          "hit": {
+            "creature": "96a12b98-11ce-44ba-b339-3676b652c6e1",
+            "traveled": 142,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
+          },
+          "arrow": {
+            "x": 383,
+            "y": 535.96,
+            "seen": true,
+            "bodyFromOrigin": {
+              "x": 0,
+              "y": -8
+            },
+            "texture": "arrow",
+            "silver": false,
+            "light": null
+          }
+        },
+        {
+          "shooter": "gri36-vania-1",
+          "state": "fighting",
+          "animation": "vania-attacking1-up",
+          "frame": 6,
+          "impactFrame": 6,
+          "attackNumber": 1,
+          "at": {
+            "x": 453.47999999999996,
+            "y": 535.96
+          },
+          "expected": {
+            "x": 453.47999999999996,
+            "y": 535.96
+          },
+          "flash": null,
+          "frames": {
+            "seen": 16,
+            "hidden": 0
+          },
+          "hit": {
+            "creature": "141554a7-340a-458a-8625-3d3647362008",
+            "traveled": 133,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
+          },
+          "arrow": {
+            "x": 453.47999999999996,
+            "y": 535.96,
+            "seen": true,
+            "bodyFromOrigin": {
+              "x": 0,
+              "y": -8
+            },
+            "texture": "arrow",
+            "silver": false,
+            "light": null
+          }
+        },
+        {
+          "shooter": "gri36-vania-0",
+          "state": "fighting",
+          "animation": "vania-attacking2-up",
+          "frame": 6,
+          "impactFrame": 6,
+          "attackNumber": 2,
+          "at": {
+            "x": 383,
+            "y": 535.96
+          },
+          "expected": {
+            "x": 383,
+            "y": 535.96
+          },
+          "flash": null,
+          "frames": {
+            "seen": 13,
+            "hidden": 0
+          },
+          "hit": {
+            "creature": "96a12b98-11ce-44ba-b339-3676b652c6e1",
+            "traveled": 108,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
+          },
+          "arrow": {
+            "x": 383,
+            "y": 535.96,
+            "seen": true,
+            "bodyFromOrigin": {
+              "x": 0,
+              "y": -8
+            },
+            "texture": "arrow",
+            "silver": false,
+            "light": null
+          }
+        },
+        {
+          "shooter": "gri36-vania-1",
+          "state": "fighting",
+          "animation": "vania-attacking2-up",
+          "frame": 6,
+          "impactFrame": 6,
+          "attackNumber": 2,
+          "at": {
+            "x": 453.47999999999996,
+            "y": 535.96
+          },
+          "expected": {
+            "x": 453.47999999999996,
+            "y": 535.96
+          },
+          "flash": null,
+          "frames": {
+            "seen": 12,
+            "hidden": 0
+          },
+          "hit": {
+            "creature": "141554a7-340a-458a-8625-3d3647362008",
+            "traveled": 100,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
+          },
+          "arrow": {
+            "x": 453.47999999999996,
+            "y": 535.96,
+            "seen": true,
+            "bodyFromOrigin": {
+              "x": 0,
+              "y": -8
+            },
+            "texture": "arrow",
+            "silver": false,
+            "light": null
+          }
+        },
+        {
+          "shooter": "gri36-vania-0",
+          "state": "fighting",
+          "animation": "vania-attacking1-up",
+          "frame": 6,
+          "impactFrame": 6,
+          "attackNumber": 3,
+          "at": {
+            "x": 383,
+            "y": 535.96
+          },
+          "expected": {
+            "x": 383,
+            "y": 535.96
+          },
+          "flash": null,
+          "frames": {
+            "seen": 9,
+            "hidden": 0
+          },
+          "hit": {
+            "creature": "96a12b98-11ce-44ba-b339-3676b652c6e1",
+            "traveled": 75,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
+          },
+          "arrow": {
+            "x": 383,
+            "y": 535.96,
+            "seen": true,
+            "bodyFromOrigin": {
+              "x": 0,
+              "y": -8
+            },
+            "texture": "arrow",
+            "silver": true,
+            "light": {
+              "x": 383,
+              "y": 535.96
+            }
+          }
+        },
+        {
+          "shooter": "gri36-vania-1",
+          "state": "fighting",
+          "animation": "vania-attacking1-up",
+          "frame": 6,
+          "impactFrame": 6,
+          "attackNumber": 3,
+          "at": {
+            "x": 453.47999999999996,
+            "y": 535.96
+          },
+          "expected": {
+            "x": 453.47999999999996,
+            "y": 535.96
+          },
+          "flash": null,
+          "frames": {
+            "seen": 8,
+            "hidden": 0
+          },
+          "hit": {
+            "creature": "141554a7-340a-458a-8625-3d3647362008",
+            "traveled": 67,
+            "damaged": 1,
+            "seen": true,
+            "seenEveryFrame": true
+          },
+          "arrow": {
+            "x": 453.47999999999996,
+            "y": 535.96,
+            "seen": true,
+            "bodyFromOrigin": {
+              "x": 0,
+              "y": -8
+            },
+            "texture": "arrow",
+            "silver": true,
+            "light": {
+              "x": 453.47999999999996,
+              "y": 535.96
+            }
+          }
+        }
+      ]
+    },
+    "shotCapture": {
+      "shooter": "gri36-vania-0",
+      "state": "fighting",
+      "animation": "vania-attacking1-up",
+      "frame": 6,
+      "impactFrame": 6,
+      "attackNumber": 3,
+      "at": {
+        "x": 383,
+        "y": 535.96
+      },
+      "expected": {
+        "x": 373.8,
+        "y": 518.36
+      },
+      "arrows": [
+        {
+          "x": 383,
+          "y": 535.96,
+          "seen": true,
+          "bodyFromOrigin": {
+            "x": 0,
+            "y": -8
+          },
+          "texture": "arrow",
+          "silver": true,
+          "light": {
+            "x": 383,
+            "y": 535.96
+          }
+        }
+      ],
+      "flash": {
+        "x": 373.8,
+        "y": 518.36,
+        "silver": true
+      },
+      "frames": {
+        "seen": 0,
+        "hidden": 0
+      }
+    },
+    "combat": {
+      "steps": 1063,
+      "gameSeconds": 17.7,
+      "state": "idle",
+      "played": {
+        "vania-attacking1-up": 335,
+        "dranho-casting-up": 817,
+        "iago-attacking1-up": 193,
+        "fandral-attacking1-up": 139,
+        "zombie-attacking2-down": 787,
+        "zombie-walking-down": 157,
+        "skeleton-walking-down": 61,
+        "skeleton-attacking2-down": 68,
+        "slime-walking-down": 245,
+        "vania-attacking2-up": 304,
+        "fandral-attacking2-up": 591,
+        "iago-attacking2-up": 119,
+        "zombie-attacking1-down": 1210,
+        "skeleton-attacking1-down": 43,
+        "iago-idle-up": 1,
+        "iago-walking-left": 129,
+        "iago-attacking2-left": 191,
+        "slime-attacking2-down": 475,
+        "vania-idle-up": 3,
+        "iago-idle-left": 4,
+        "slime-attacking1-down": 244,
+        "iago-attacking1-left": 276,
+        "slime-idle-down": 324,
+        "vania-attacking2-left": 312,
+        "vania-attacking1-left": 271,
+        "slime-walking-left": 104,
+        "slime-attacking2-left": 210,
+        "zombie-idle-down": 2,
+        "slime-idle-left": 2,
+        "zombie-attacking1-right": 203,
+        "slime-idle-up": 2,
+        "slime-idle-right": 4,
+        "slime-attacking2-up": 207,
+        "slime-attacking1-right": 284,
+        "slime-attacking1-up": 244,
+        "slime-walking-right": 54,
+        "slime-attacking2-right": 211,
+        "vania-idle-left": 3,
+        "iago-attacking1-down": 138,
+        "iago-idle-down": 4,
+        "iago-walking-down": 7,
+        "zombie-walking-right": 69,
+        "dranho-idle-up": 2,
+        "slime-attacking1-left": 165,
+        "dranho-casting-right": 105,
+        "dranho-idle-right": 1,
+        "slime-walking-up": 106
+      },
+      "bodies": {
+        "vania": [
+          "64x64@0,0"
+        ],
+        "dranho": [
+          "64x64@0,0"
+        ],
+        "iago": [
+          "64x64@0,0"
+        ],
+        "fandral": [
+          "64x64@0,0"
+        ],
+        "zombie": [
+          "64x64@0,0"
+        ],
+        "skeleton": [
+          "64x64@0,0"
+        ],
+        "slime": [
+          "64x64@0,0",
+          "32x32@0,0",
+          "24x24@0,0",
+          "16x16@0,0",
+          "12x12@0,0",
+          "20x20@0,0"
+        ]
+      },
+      "depthChecks": {
+        "vania": {
+          "samples": 40,
+          "gridRow": 40,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "dranho": {
+          "samples": 30,
+          "gridRow": 30,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "iago": {
+          "samples": 35,
+          "gridRow": 35,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "fandral": {
+          "samples": 24,
+          "gridRow": 24,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "zombie": {
+          "samples": 79,
+          "gridRow": 79,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton": {
+          "samples": 5,
+          "gridRow": 5,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "slime": {
+          "samples": 90,
+          "gridRow": 90,
+          "notUpdatedByGame": 4,
+          "mismatches": []
+        }
+      }
+    }
+  },
+  "cost": {},
+  "reversal": {
+    "start": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri36-dranho-2@1",
+          "iago#gri36-iago-1@1",
+          "vania#gri36-vania-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "vania": "752x277"
+      },
+      "legacyChoice": null
+    },
+    "beforeSwitch": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri36-dranho-2@1",
+          "iago#gri36-iago-1@1",
+          "vania#gri36-vania-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "vania": "752x277"
+      },
+      "legacyChoice": null
+    },
+    "asLegacy": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri36-dranho-2@1",
+          "iago#gri36-iago-1@1",
+          "vania#gri36-vania-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "vania": "832x3456"
+      },
+      "legacyChoice": "[\"vania\"]"
+    },
+    "beforeBack": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri36-dranho-2@1",
+          "iago#gri36-iago-1@1",
+          "vania#gri36-vania-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "vania": "832x3456"
+      },
+      "legacyChoice": "[\"vania\"]"
+    },
+    "backToAtlas": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri36-dranho-2@1",
+          "iago#gri36-iago-1@1",
+          "vania#gri36-vania-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "vania": "752x277"
+      },
+      "legacyChoice": null
+    },
+    "atlasPortrait": {
+      "src": "assets/portraits/vania-rig.webp",
+      "size": 48,
+      "radius": "50%"
+    },
+    "legacyPortrait": {
+      "src": "assets/portraits/vania.webp",
+      "size": 48,
+      "radius": "50%"
+    },
+    "restoredPortrait": {
+      "src": "assets/portraits/vania-rig.webp",
+      "size": 48,
+      "radius": "50%"
+    }
+  },
+  "problems": [],
+  "ok": true
+}

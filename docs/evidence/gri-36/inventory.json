@@ -1,5 +1,5 @@
 {
-  "method": "width x height x 4 per loaded texture page (RGBA, empty space included); an SVG spritesheet is rasterized by Phaser at its full 576x1280 size and an LPC PNG is loaded whole. fileBytes = bytes downloaded (SVG or PNG, or atlas PNG + JSON).",
+  "method": "width x height x 4 per loaded texture page (RGBA, empty space included); an SVG spritesheet is rasterized by Phaser at its full 576x1280 size and an LPC PNG is loaded whole. A legacy class attack sheet (before.attackSheet) is a second legacy texture, summed into before.rgbaBytes, fileBytes and frames. fileBytes = bytes downloaded (SVG or PNG, or atlas PNG + JSON). loadTime (when measured) = median browser load of the legacy visual and of the atlas through the game's own definition, copied from load-times.json.",
   "creatures": [
     {
       "creature": "dranho",
@@ -52,6 +52,31 @@
       "rgbaRatio": 0.312
     },
     {
+      "creature": "jadis",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/jadis.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 339770,
+        "frames": 68
+      },
+      "after": {
+        "visual": "spritesheets/characters/jadis-rig.png",
+        "page": "879x282x4",
+        "rgbaBytes": 991512,
+        "rgbaKiB": 968.3,
+        "fileBytes": 239275,
+        "pngBytes": 185701,
+        "playedFrames": 248,
+        "namedFrames": 124,
+        "uniqueFrames": 120
+      },
+      "rgbaRatio": 0.086
+    },
+    {
       "creature": "zombie",
       "kind": "monster",
       "before": {
@@ -75,6 +100,31 @@
         "uniqueFrames": 112
       },
       "rgbaRatio": 0.07
+    },
+    {
+      "creature": "demonic",
+      "kind": "monster",
+      "before": {
+        "visual": "spritesheets/monsters/demonic.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 271355,
+        "frames": 96
+      },
+      "after": {
+        "visual": "spritesheets/monsters/demonic-rig.png",
+        "page": "565x384x4",
+        "rgbaBytes": 867840,
+        "rgbaKiB": 847.5,
+        "fileBytes": 294650,
+        "pngBytes": 245482,
+        "playedFrames": 184,
+        "namedFrames": 116,
+        "uniqueFrames": 100
+      },
+      "rgbaRatio": 0.075
     },
     {
       "creature": "skeleton",
@@ -102,6 +152,197 @@
       "rgbaRatio": 0.065
     },
     {
+      "creature": "arthas",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/arthas.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 15040512,
+        "rgbaKiB": 14688,
+        "fileBytes": 272175,
+        "frames": 64,
+        "attackSheet": {
+          "visual": "spritesheets/characters/arthas_attacking.png",
+          "page": "1152x768x4",
+          "rgbaBytes": 3538944,
+          "rgbaKiB": 3456,
+          "fileBytes": 28698,
+          "frames": 20
+        }
+      },
+      "after": {
+        "visual": "spritesheets/characters/arthas-rig.png",
+        "page": "692x372x4",
+        "rgbaBytes": 1029696,
+        "rgbaKiB": 1005.6,
+        "fileBytes": 247410,
+        "pngBytes": 196746,
+        "playedFrames": 152,
+        "namedFrames": 120,
+        "uniqueFrames": 92
+      },
+      "rgbaRatio": 0.068
+    },
+    {
+      "creature": "lalatina",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/lalatina.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 15040512,
+        "rgbaKiB": 14688,
+        "fileBytes": 198207,
+        "frames": 64,
+        "attackSheet": {
+          "visual": "spritesheets/characters/lalatina_attacking.png",
+          "page": "1152x768x4",
+          "rgbaBytes": 3538944,
+          "rgbaKiB": 3456,
+          "fileBytes": 36001,
+          "frames": 20
+        }
+      },
+      "after": {
+        "visual": "spritesheets/characters/lalatina-rig.png",
+        "page": "848x314x4",
+        "rgbaBytes": 1065088,
+        "rgbaKiB": 1040.1,
+        "fileBytes": 282178,
+        "pngBytes": 231472,
+        "playedFrames": 152,
+        "namedFrames": 120,
+        "uniqueFrames": 92
+      },
+      "rgbaRatio": 0.071
+    },
+    {
+      "creature": "maximus",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/maximus.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 265965,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/maximus-rig.png",
+        "page": "716x253x4",
+        "rgbaBytes": 724592,
+        "rgbaKiB": 707.6,
+        "fileBytes": 246071,
+        "pngBytes": 198431,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      },
+      "rgbaRatio": 0.063
+    },
+    {
+      "creature": "mordred",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/mordred.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 288107,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/mordred-rig.png",
+        "page": "418x469x4",
+        "rgbaBytes": 784168,
+        "rgbaKiB": 765.8,
+        "fileBytes": 253573,
+        "pngBytes": 205910,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 108
+      },
+      "rgbaRatio": 0.068
+    },
+    {
+      "creature": "dracula",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/dracula.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 396948,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/dracula-rig.png",
+        "page": "1760x158x4",
+        "rgbaBytes": 1112320,
+        "rgbaKiB": 1086.3,
+        "fileBytes": 296224,
+        "pngBytes": 248626,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.097
+    },
+    {
+      "creature": "laherce",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/laherce.png",
+        "layout": "lpc",
+        "page": "832x3968x4",
+        "rgbaBytes": 13205504,
+        "rgbaKiB": 12896,
+        "fileBytes": 351158,
+        "frames": 96
+      },
+      "after": {
+        "visual": "spritesheets/characters/laherce-rig.png",
+        "page": "1373x176x4",
+        "rgbaBytes": 966592,
+        "rgbaKiB": 943.9,
+        "fileBytes": 283078,
+        "pngBytes": 228346,
+        "playedFrames": 184,
+        "namedFrames": 132,
+        "uniqueFrames": 124
+      },
+      "rgbaRatio": 0.073
+    },
+    {
+      "creature": "vania",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/vania.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 235459,
+        "frames": 76
+      },
+      "after": {
+        "visual": "spritesheets/characters/vania-rig.png",
+        "page": "752x277x4",
+        "rgbaBytes": 833216,
+        "rgbaKiB": 813.7,
+        "fileBytes": 238540,
+        "pngBytes": 186302,
+        "playedFrames": 144,
+        "namedFrames": 128,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.072
+    },
+    {
       "creature": "frank",
       "kind": "character",
       "before": {
@@ -118,13 +359,124 @@
         "page": "1074x208x4",
         "rgbaBytes": 893568,
         "rgbaKiB": 872.6,
-        "fileBytes": 271014,
+        "fileBytes": 271178,
         "pngBytes": 221626,
         "playedFrames": 144,
         "namedFrames": 120,
         "uniqueFrames": 112
       },
       "rgbaRatio": 0.078
+    },
+    {
+      "creature": "megumin",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/megumin.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 353831,
+        "frames": 68
+      },
+      "after": {
+        "visual": "spritesheets/characters/megumin-rig.png",
+        "page": "1176x236x4",
+        "rgbaBytes": 1110144,
+        "rgbaKiB": 1084.1,
+        "fileBytes": 316670,
+        "pngBytes": 266321,
+        "playedFrames": 176,
+        "namedFrames": 120,
+        "uniqueFrames": 120
+      },
+      "rgbaRatio": 0.097
+    },
+    {
+      "creature": "zairon",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/zairon.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 279509,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/zairon-rig.png",
+        "page": "803x265x4",
+        "rgbaBytes": 851180,
+        "rgbaKiB": 831.2,
+        "fileBytes": 248906,
+        "pngBytes": 201261,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.074
+    },
+    {
+      "creature": "lizwan",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/lizwan.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 278138,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/lizwan-rig.png",
+        "page": "954x198x4",
+        "rgbaBytes": 755568,
+        "rgbaKiB": 737.9,
+        "fileBytes": 240916,
+        "pngBytes": 193278,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 110
+      },
+      "rgbaRatio": 0.066
+    },
+    {
+      "creature": "chichi",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/chichi.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 229629,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/chichi-rig.png",
+        "page": "547x312x4",
+        "rgbaBytes": 682656,
+        "rgbaKiB": 666.7,
+        "fileBytes": 235876,
+        "pngBytes": 188212,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 108
+      },
+      "rgbaRatio": 0.059,
+      "loadTime": {
+        "legacyMedianMs": 1198.8,
+        "atlasMedianMs": 1000.4,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-65/chichi-check.json#load",
+        "measuredAt": "2026-12-16T22:09:32.644Z",
+        "atlasSha256": {
+          "png": "0753b6c9684b96b78e2a340fbac2198273e51e932ac4ae7d8133ccd806131b52",
+          "json": "a59a789dfce1ca5a894f695e32850d53fb2b632ca9e748e57e8bb26a1f8407e4"
+        }
+      }
     }
   ]
 }

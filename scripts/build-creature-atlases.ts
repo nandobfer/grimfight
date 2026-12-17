@@ -28,6 +28,8 @@ import { borderContact, flipHorizontal, parseHexColor } from "./creature-rig/out
 import { colors } from "../src/style/colors.ts"
 import { decodePortrait, decodeRgba, encodePortraitWebp, PORTRAIT_SIZE, renderRigPortrait, type RenderedPortrait } from "./creature-rig/portrait.ts"
 import { legacyPage } from "./creature-rig/reference.ts"
+import { inventoryLoadTime, readLoadTimes } from "./creature-rig/loadTimes.ts"
+import { legacyAttackPlayedFrames } from "../src/game/creature/visual/LegacyAttackSheets.ts"
 import { rootContact, viewForDirection } from "./creature-rig/skeleton.ts"
 import type { RigDirection } from "./creature-rig/types.ts"
 
@@ -36,12 +38,17 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const REDIRECTED = Boolean(process.env.CREATURE_ATLAS_PUBLIC_DIR)
 const PUBLIC_ASSETS = REDIRECTED ? resolve(process.env.CREATURE_ATLAS_PUBLIC_DIR!) : join(ROOT, "public/assets")
 const INVENTORY_PATH = join(ROOT, "docs/evidence/gri-36/inventory.json")
+/** Load times measured in the browser by each migration's evidence; the inventory carries them on every regeneration. */
+const LOAD_TIMES_PATH = join(ROOT, "docs/evidence/gri-36/load-times.json")
 const PADDING = 2
 const MAX_PAGE_SIZE = 2048
 
 interface RenderedFrame {
     name: string
+    /** Drawing area: the frame, plus `drawMargin` on every side for an overflowing action. */
     pixels: Uint8Array
+    size: number
+    drawMargin: number
 }
 
 interface BuiltCreatureAtlas {
@@ -82,9 +89,11 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
 
     for (const clip of skin.clips) {
         const expanded = expandClip(clip)
+        const drawMargin = entry.drawMargins?.[clip.action] ?? 0
+        if (drawMargin > rig.frameSize) throw new Error(`${entry.name}: ${clip.action} draw margin ${drawMargin} is larger than the ${rig.frameSize}px frame`)
         for (const direction of RIG_DIRECTIONS) {
             const { view, mirrored } = viewForDirection(direction)
-            atlasClips.push({ direction, mirroredFrom: mirrored ? "left" : undefined, clip: expanded })
+            atlasClips.push({ direction, mirroredFrom: mirrored ? "left" : undefined, clip: expanded, drawMargin })
 
             for (const [poseIndex, poseName] of expanded.poses.entries()) {
                 const contact = rootContact(rig, entry.poses[poseName], direction)
@@ -92,21 +101,23 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
                     throw new Error(`${entry.name}: ${poseName} (${direction}) moves the ground contact to ${contact.x},${contact.y}`)
                 }
 
-                const key = `${poseName}|${view}`
+                const key = `${poseName}|${view}|${drawMargin}`
                 let render = cache.get(key)
                 if (!render) {
-                    render = await renderRigFrame(rig, skin, defs, entry.poses[poseName], view, RIG_SUPERSAMPLE, rig.frameSize, boundsCache)
+                    render = await renderRigFrame(rig, skin, defs, entry.poses[poseName], view, RIG_SUPERSAMPLE, rig.frameSize, boundsCache, drawMargin)
                     cache.set(key, render)
                 }
                 const name = atlasFrameName(clip.action, direction as RigDirection, poseIndex)
+                const area = drawMargin ? `${render.size}x${render.size} drawing area (${rig.frameSize}x${rig.frameSize} frame + ${drawMargin}px overflow)` : `${rig.frameSize}x${rig.frameSize} frame`
                 if (render.cut) {
                     const parts = render.cutParts.length ? ` (${render.cutParts.join(", ")})` : ""
-                    throw new Error(`${entry.name}: ${name} has art outside the 64x64 frame${parts}: it would be cut or lost`)
+                    throw new Error(`${entry.name}: ${name} has art outside the ${area}${parts}: it would be cut or lost`)
                 }
-                const pixels = mirrored ? flipHorizontal(render.pixels, rig.frameSize, rig.frameSize) : render.pixels
+                // The drawing area is centered on the frame, so mirroring it mirrors the frame too.
+                const pixels = mirrored ? flipHorizontal(render.pixels, render.size, render.size) : render.pixels
 
-                if (borderContact(pixels, rig.frameSize, rig.frameSize)) throw new Error(`${entry.name}: ${name} touches the frame border (it would be cut)`)
-                rendered.push({ name, pixels })
+                if (borderContact(pixels, render.size, render.size)) throw new Error(`${entry.name}: ${name} touches the border of the ${area} (it would be cut)`)
+                rendered.push({ name, pixels, size: render.size, drawMargin })
             }
         }
     }
@@ -114,8 +125,10 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
     const frames: { name: string; trim: Rect; hash: string }[] = []
     const unique = new Map<string, { item: PackItem; pixels: Uint8Array }>()
     for (const frame of rendered) {
-        const trim = trimRect(frame.pixels, rig.frameSize, rig.frameSize)
-        const cropped = cropRgba(frame.pixels, rig.frameSize, trim)
+        const areaTrim = trimRect(frame.pixels, frame.size, frame.size)
+        const cropped = cropRgba(frame.pixels, frame.size, areaTrim)
+        // Source-frame coordinates: an overflowing frame starts at negative offsets.
+        const trim = { ...areaTrim, x: areaTrim.x - frame.drawMargin, y: areaTrim.y - frame.drawMargin }
         const hash = frameDedupeKey(trim, cropped)
         if (!unique.has(hash)) unique.set(hash, { item: { id: hash, width: trim.width, height: trim.height }, pixels: cropped })
         frames.push({ name: frame.name, trim, hash })
@@ -153,6 +166,9 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
         frames: placed,
         clips: atlasClips,
     })
+    if (entry.legacyAttack && entry.legacy.attack?.path !== entry.legacyAttack.path) {
+        throw new Error(`${entry.name}: the atlas legacy visual must name the legacy attack sheet (meta.legacy.attack)`)
+    }
 
     let portrait: BuiltCreatureAtlas["portrait"]
     if (entry.portraitPath) {
@@ -171,20 +187,43 @@ function rgbaBytes(width: number, height: number): number {
 const toKiB = (bytes: number) => Math.round((bytes / 1024) * 10) / 10
 
 async function measuredLegacyPage(entry: CreatureRigEntry, file: string) {
-    if (entry.legacy.layout === "svg") return legacyPage("svg")
+    if (entry.legacy.layout === "svg") return legacyPage("svg", undefined, undefined, entry.legacyAttack)
     if (!existsSync(file)) throw new Error(`${entry.name}: legacy sheet ${entry.legacy.path} is missing (it is kept for the reversal)`)
     const metadata = await sharp(file).metadata()
-    return legacyPage("lpc", { width: metadata.width ?? 0, height: metadata.height ?? 0 }, entry.legacy.attackRow)
+    return legacyPage("lpc", { width: metadata.width ?? 0, height: metadata.height ?? 0 }, entry.legacy.attacks, entry.legacyAttack)
+}
+
+/** The legacy class's own attack sheet: a second texture the legacy visual loads (kept for the reversal). */
+async function measuredLegacyAttackSheet(entry: CreatureRigEntry) {
+    const sheet = entry.legacyAttack
+    if (!sheet) return undefined
+    const file = join(PUBLIC_ASSETS, sheet.path)
+    if (!existsSync(file)) throw new Error(`${entry.name}: legacy attack sheet ${sheet.path} is missing (it is kept for the reversal)`)
+    const metadata = await sharp(file).metadata()
+    const width = metadata.width ?? 0
+    const height = metadata.height ?? 0
+    const bytes = rgbaBytes(width, height)
+    return {
+        visual: sheet.path,
+        page: `${width}x${height}x4`,
+        rgbaBytes: bytes,
+        rgbaKiB: toKiB(bytes),
+        fileBytes: statSync(file).size,
+        frames: legacyAttackPlayedFrames(sheet),
+    }
 }
 
 async function inventory(atlases: BuiltCreatureAtlas[], pngSizes: Map<string, number>) {
+    const loadTimes = readLoadTimes(LOAD_TIMES_PATH)
     const creatures = []
     for (const { entry, json, width, height } of atlases) {
         const legacyFile = join(PUBLIC_ASSETS, entry.legacy.path)
         const legacyBytes = existsSync(legacyFile) ? statSync(legacyFile).size : null
         const page = await measuredLegacyPage(entry, legacyFile)
+        const attackSheet = await measuredLegacyAttackSheet(entry)
         const playedFrames = Object.values(json.animations).reduce((sum, frames) => sum + frames.length, 0)
-        const before = rgbaBytes(page.width, page.height)
+        // Every texture the legacy visual loads: its page plus the class's own attack sheet.
+        const before = rgbaBytes(page.width, page.height) + (attackSheet?.rgbaBytes ?? 0)
         const after = rgbaBytes(width, height)
         creatures.push({
             creature: entry.name,
@@ -195,8 +234,9 @@ async function inventory(atlases: BuiltCreatureAtlas[], pngSizes: Map<string, nu
                 page: `${page.width}x${page.height}x4`,
                 rgbaBytes: before,
                 rgbaKiB: toKiB(before),
-                fileBytes: legacyBytes,
-                frames: page.playedFrames,
+                fileBytes: legacyBytes === null ? null : legacyBytes + (attackSheet?.fileBytes ?? 0),
+                frames: page.playedFrames + (attackSheet?.frames ?? 0),
+                ...(attackSheet ? { attackSheet } : {}),
             },
             after: {
                 visual: entry.texturePath,
@@ -210,11 +250,12 @@ async function inventory(atlases: BuiltCreatureAtlas[], pngSizes: Map<string, nu
                 uniqueFrames: json.meta.uniqueFrames,
             },
             rgbaRatio: Math.round((after / before) * 1000) / 1000,
+            ...inventoryLoadTime(loadTimes, entry.name),
         })
     }
 
     return {
-        method: "width x height x 4 per loaded texture page (RGBA, empty space included); an SVG spritesheet is rasterized by Phaser at its full 576x1280 size and an LPC PNG is loaded whole. fileBytes = bytes downloaded (SVG or PNG, or atlas PNG + JSON).",
+        method: "width x height x 4 per loaded texture page (RGBA, empty space included); an SVG spritesheet is rasterized by Phaser at its full 576x1280 size and an LPC PNG is loaded whole. A legacy class attack sheet (before.attackSheet) is a second legacy texture, summed into before.rgbaBytes, fileBytes and frames. fileBytes = bytes downloaded (SVG or PNG, or atlas PNG + JSON). loadTime (when measured) = median browser load of the legacy visual and of the atlas through the game's own definition, copied from load-times.json.",
         creatures,
     }
 }
@@ -333,7 +374,8 @@ async function writePortraitSheets(atlas: BuiltCreatureAtlas, directory: string)
 async function writeSheets(atlases: BuiltCreatureAtlas[], directory: string) {
     mkdirSync(directory, { recursive: true })
     for (const atlas of atlases) {
-        const size = atlas.entry.rig.frameSize
+        // One cell per frame, large enough for the widest drawing area; frames are centered in it.
+        const size = Math.max(atlas.entry.rig.frameSize, ...atlas.rendered.map((frame) => frame.size))
         const rows = new Map<string, RenderedFrame[]>()
         for (const frame of atlas.rendered) {
             const row = frame.name.replace(/_\d+$/, "")
@@ -352,11 +394,12 @@ async function writeSheets(atlases: BuiltCreatureAtlas[], directory: string) {
         }
         ;[...rows.values()].forEach((row, rowIndex) => {
             row.forEach((frame, column) => {
-                for (let y = 0; y < size; y++) {
-                    for (let x = 0; x < size; x++) {
-                        const from = (y * size + x) * 4
+                const inset = (size - frame.size) / 2
+                for (let y = 0; y < frame.size; y++) {
+                    for (let x = 0; x < frame.size; x++) {
+                        const from = (y * frame.size + x) * 4
                         const alpha = frame.pixels[from + 3] / 255
-                        const to = ((rowIndex * size + y) * width + column * size + x) * 4
+                        const to = ((rowIndex * size + inset + y) * width + column * size + inset + x) * 4
                         for (let channel = 0; channel < 3; channel++) {
                             sheet[to + channel] = Math.round(frame.pixels[from + channel] * alpha + sheet[to + channel] * (1 - alpha))
                         }

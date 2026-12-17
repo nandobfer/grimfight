@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down). Drawn over the rest pose of Lizwan's rig (shoulders and hips half a pixel narrower than the base humanoid). -->
+  <g id="lz-f-boot">
+    <path d="M25.4 51.2 Q25.4 50.2 26.6 50.2 L30.4 50.2 Q31.6 50.2 31.6 51.4 L31.7 55.2 Q28.5 56.2 25.3 55.2 Z" fill="url(#lz-boot)" />
+    <path d="M26.2 51.4 L30.6 51.4" stroke="#4a5057" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+  <g id="lz-f-thigh">
+    <path d="M26 42.6 L31.2 42.6 L31.4 49.8 L25.8 49.8 Z" fill="url(#lz-pants)" />
+    <path d="M28.6 43.4 L28.4 49.2" stroke="#080a0a" stroke-width="0.5" opacity="0.6" />
+  </g>
+  <g id="lz-f-shin">
+    <path d="M25.8 48.8 L31.4 48.8 L31.6 51.6 L25.6 51.6 Z" fill="url(#lz-pants)" />
+  </g>
+  <g id="lz-f-upperarm">
+    <path d="M25.6 30.2 Q22.2 30 21.4 32.2 L20.4 37.8 L24.2 38.4 L25.4 33.4 Z" fill="url(#lz-skin)" />
+  </g>
+  <g id="lz-f-forearm">
+    <path d="M18.4 36.4 L23.8 36.8 L23.4 41.6 Q20.6 42.8 17.8 41.4 Z" fill="url(#lz-glove)" />
+    <path d="M18.6 37.4 L23.4 37.8" stroke="#64584e" stroke-width="0.6" opacity="0.8" />
+  </g>
+  <g id="lz-f-hand"><circle cx="20" cy="42.6" r="1.9" fill="#1c2222" /></g>
+
+  <g id="f-boot-l"><use href="#lz-f-boot" /></g>
+  <g id="f-boot-r"><use href="#lz-f-boot" transform="translate(7 0)" /></g>
+  <g id="f-shin-l"><use href="#lz-f-shin" /></g>
+  <g id="f-shin-r"><use href="#lz-f-shin" transform="translate(7 0)" /></g>
+  <g id="f-thigh-l"><use href="#lz-f-thigh" /></g>
+  <g id="f-thigh-r"><use href="#lz-f-thigh" transform="translate(7 0)" /></g>
+
+  <g id="f-pelvis">
+    <path d="M23.8 40.6 L40.2 40.6 L41 46 Q32 47 23 46 Z" fill="url(#lz-tunic)" />
+    <rect x="23.6" y="41.2" width="16.8" height="2.6" rx="0.8" fill="#281820" />
+    <rect x="30.4" y="40.9" width="3.2" height="3.2" rx="0.4" fill="#1d131e" stroke="#a8c4b1" stroke-width="0.8" />
+    <path d="M32 43.6 L32 46.6" stroke="#080a0a" stroke-width="0.5" opacity="0.7" />
+  </g>
+
+  <g id="f-torso">
+    <rect x="29.8" y="28" width="4.4" height="3.2" rx="1" fill="#e4a47c" />
+    <path d="M24.4 29.6 Q32 27.6 39.6 29.6 L40.8 41.2 L23.2 41.2 Z" fill="url(#lz-tunic)" />
+    <path d="M32 32 L32 40.8" stroke="#080a0a" stroke-width="0.6" opacity="0.7" />
+    <path d="M26.4 34 L28.4 40 M37.6 34 L35.6 40" stroke="#4a5057" stroke-width="0.5" opacity="0.6" />
+  </g>
+
+  <g id="f-cape">
+    <path d="M23.4 29 Q32 26.6 40.6 29 L47.4 37.4 Q45 39.6 41.6 38.4 L38.6 39.8 Q35.2 38.6 32 39.4 Q28.8 38.6 25.4 39.8 L22.4 38.4 Q19 39.6 16.6 37.4 Z" fill="url(#lz-cape)" />
+    <path d="M20.4 34.4 Q21.8 36 21.4 38.2 M43.6 34.4 Q42.2 36 42.6 38.2 M27.4 33.6 Q28.2 36.2 27 38.8 M36.6 33.6 Q35.8 36.2 37 38.8" fill="none" stroke="#0b4a28" stroke-width="0.8" stroke-linecap="round" />
+    <path d="M17.6 37 L23.2 30.2 M46.4 37 L40.8 30.2" fill="none" stroke="#84c04a" stroke-width="0.7" stroke-linecap="round" opacity="0.75" />
+    <path d="M27.2 28.6 Q32 31.6 36.8 28.6 L36.2 30.8 Q32 33.4 27.8 30.8 Z" fill="#1d131e" />
+    <path d="M28 29.4 Q32 32 36 29.4" fill="none" stroke="#4f9a30" stroke-width="0.5" opacity="0.8" />
+  </g>
+
+  <!-- The low ponytail hangs down the back: from the front only a lock shows beside the neck. -->
+  <g id="f-ponytail">
+    <path d="M36.2 25.6 Q39.6 27 40 30.6 Q39.4 29.6 37.8 29.2 Q36.8 27.6 36.2 25.6 Z" fill="url(#lz-hair-tail)" />
+  </g>
+
+  <g id="f-hair-back">
+    <ellipse cx="32" cy="24.6" rx="6.9" ry="6.6" fill="#a3adbd" />
+  </g>
+  <g id="f-head">
+    <ellipse cx="25.9" cy="27.4" rx="0.9" ry="1.4" fill="#e4a47c" />
+    <ellipse cx="38.1" cy="27.4" rx="0.9" ry="1.4" fill="#e4a47c" />
+    <ellipse cx="32" cy="26.6" rx="5.9" ry="6" fill="url(#lz-skin)" />
+    <path d="M27.4 29.6 Q29 31.8 32 32.4 Q35 31.8 36.6 29.6" fill="none" stroke="#e4a47c" stroke-width="0.6" opacity="0.7" />
+    <ellipse cx="29.5" cy="27" rx="1.15" ry="1.35" fill="#64a42c" />
+    <ellipse cx="34.5" cy="27" rx="1.15" ry="1.35" fill="#64a42c" />
+    <circle cx="29.8" cy="26.6" r="0.5" fill="#d8ff9a" />
+    <circle cx="34.8" cy="26.6" r="0.5" fill="#d8ff9a" />
+    <path d="M31 30.6 Q32 31 33 30.6" fill="none" stroke="#cc8665" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+  <!-- White hair parted on the left: short fringe, side locks framing the face and one lock falling over the right eye. -->
+  <g id="f-hair">
+    <path d="M25.3 27.6 Q24.4 18.6 32 18 Q39.6 18.4 38.9 27.8 Q38 25.8 37.6 23.8 Q37 27.2 35.3 29.2 Q35.2 25.4 33.4 22.8 Q31 24.6 28.6 23.8 Q27.4 23.6 26.6 25.4 Q26 26.4 25.3 27.6 Z" fill="url(#lz-hair)" stroke="#6b7486" stroke-width="0.45" stroke-linejoin="round" />
+    <path d="M29.4 18.8 Q30.6 21 30.2 23.6 M34.4 19.2 Q36.4 21.6 36.4 25.6 M26.6 21.6 Q26 23.6 26.2 25.6" fill="none" stroke="#8d97a8" stroke-width="0.5" stroke-linecap="round" />
+    <path d="M26.4 20.4 Q28 18.8 30.6 18.6" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#lz-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#lz-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#lz-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#lz-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#lz-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#lz-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-dagger"><use href="#lz-dagger" transform="translate(20 41.5)" /></g>
+</svg>

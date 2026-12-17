@@ -17,28 +17,30 @@ The raw data comes from three sources:
 ## What changed outside the art
 
 - **Atlas paths.** A character atlas used to be `characters/<name>.{png,json}`, which would
-  overwrite the LPC `frank.png`. One pure function, `rigAtlasPaths(name, kind, legacy)`
-  (`CreatureVisualMigration.ts`), now gives `characters/frank-rig.{png,json}` to the exporter
-  (`lpcCharacterPaths`), to the game (`JsonAtlasCreatureVisualDefinition.rig`, through
-  `migratedCreatureVisual`) and to the tests. Dranho, Iago and the monsters keep their paths.
+  overwrite the LPC `frank.png`. One pure function, `rigAtlasPaths(migration)`
+  (`CreatureVisualMigration.ts`), gives `characters/frank-rig.{png,json}` to the exporter
+  (`characterPaths("frank", "lpc", { attacks })`), to the game (`JsonAtlasCreatureVisualDefinition`,
+  through `migratedCreatureVisual`) and to the tests. Dranho, Iago and the monsters keep their paths.
 - **Attack contract.** The exporter only writes the five standard actions. Frank's class played an
   `attacking` animation of its own, so the row moved into the standard contract:
-  - `FRANK_ATTACK_ROW` (`src/game/creature/classes/FrankAttack.ts`, no dependencies) is the LPC
-    thrust row with the class's impact frame;
+  - `FRANK_ATTACK_ROW` / `FRANK_ATTACK_ROWS` (`src/game/creature/classes/FrankAttack.ts`, no
+    dependencies) are the LPC thrust row with the class's impact frame, for both attacks;
   - the class no longer plays an `attacking` animation of its own: it picks `attacking1`/`attacking2`
     like the others, alternating them (`AttackVariant`) instead of drawing them, so the visual
     choice never consumes the gameplay RNG that also rolls the loot. On the legacy sheet, `extractAttackingAnimation` builds both from that row and sets
     each impact frame, so the legacy Frank still plays the same single strike;
   - the atlas has two strikes (a reaching grab with the near hand and a hook with the other fist).
-    Both land at the row's impact moment: `lpcAttackRowTimingReference(FRANK_ATTACK_ROW)` makes the
+    Both land at the row's impact moment: `lpcTimingReference(FRANK_ATTACK_ROWS)` makes the
     exporter refuse any other timing;
-  - the atlas JSON names the row in `meta.legacy.attackRow`. The preview plays it in both legacy
+  - the atlas JSON names the rows in `meta.legacy.attacks`. The preview plays it in both legacy
     attack cells, and the inventory counts it once.
 - **Registration.** `CharacterRegistry.register("frank", Frank, rigAtlasVisualOrDefault("frank"))`.
   Without the `RIG_ATLAS_MIGRATIONS` entry it falls back to the default LPC sheet.
 
-This shape follows the local GRI-49 branch (Laherce), which solved the same problem and is not
-merged yet: same names (`LpcAttackRow`, `rigAtlasPaths`, `lpcCharacterPaths`, `attackRow`).
+This shape is the one Vania (GRI-58) already uses on `main`: `LpcAttackRows`, `rigAtlasPaths`,
+`characterPaths(name, "lpc", { attacks })` and `meta.legacy.attacks`. The branch was merged with
+`main` after the first evidence round; the atlas PNG is unchanged and only `meta.legacy` of
+`frank-rig.json` changed (`attackRow` became `attacks`).
 
 ## 1. Comparison in the preview (5 actions x 4 directions, pause, frame by frame)
 

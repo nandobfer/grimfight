@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down). Drawn over the rest pose of Vania's rig (the base humanoid proportions, crossbow in the near L hand). -->
+  <g id="va-boot">
+    <path d="M25.6 52 Q25.6 50.4 27.4 50.4 L28.8 50.4 Q30.6 50.4 30.6 52 L30.8 55.4 Q28.2 56.4 25.4 55.4 Z" fill="#141418" />
+    <path d="M26.2 51.6 L30 51.6" stroke="#5a5a66" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+  <g id="va-f-thigh">
+    <path d="M25.6 42.6 L30.8 42.6 L30.4 49.8 L26 49.8 Z" fill="url(#va-legging)" />
+    <path d="M26.6 43.4 L26.8 49" stroke="#55556a" stroke-width="0.5" opacity="0.7" />
+  </g>
+  <g id="va-f-shin">
+    <path d="M25.8 48.6 L30.6 48.6 L30.6 52.6 Q28.2 53.4 25.8 52.6 Z" fill="url(#va-legging)" />
+  </g>
+  <g id="va-f-upperarm">
+    <path d="M24.4 29.4 Q21.4 29.4 20.6 32 L19.2 37.6 L22.6 38.2 L24.2 33.4 Z" fill="url(#va-skin-limb)" />
+    <path d="M24 29.6 Q22 30 21.2 31.8" fill="none" stroke="#9a6644" stroke-width="0.5" />
+  </g>
+  <g id="va-f-forearm">
+    <path d="M19 36.4 L22.8 37 L22.2 41 Q20 41.8 18 40.8 Z" fill="url(#va-leather)" />
+    <path d="M18.6 38.6 L22.4 39.2" stroke="#9a4630" stroke-width="0.6" />
+  </g>
+  <g id="va-f-hand"><circle cx="19.6" cy="42.2" r="1.7" fill="url(#va-skin)" /></g>
+
+  <g id="f-boot-l"><use href="#va-boot" /></g>
+  <g id="f-boot-r"><use href="#va-boot" transform="translate(8 0)" /></g>
+  <g id="f-shin-l"><use href="#va-f-shin" /></g>
+  <g id="f-shin-r"><use href="#va-f-shin" transform="translate(8 0)" /></g>
+  <g id="f-thigh-l"><use href="#va-f-thigh" /></g>
+  <g id="f-thigh-r"><use href="#va-f-thigh" transform="translate(8.6 0)" /></g>
+
+  <g id="f-pelvis">
+    <path d="M25 41.6 L39 41.6 L39.6 45.4 L24.4 45.4 Z" fill="url(#va-legging)" />
+    <path d="M24.8 39.8 L39.2 39.8 L39.4 42.4 L24.6 42.4 Z" fill="url(#va-belt)" />
+    <rect x="30.4" y="39.7" width="3.2" height="2.8" rx="0.5" fill="url(#va-silver)" />
+    <path d="M36.6 42.2 L38.4 46.4 L36.6 46.8 L35.4 42.6 Z" fill="#2e110a" />
+  </g>
+
+  <g id="f-torso">
+    <path d="M24.6 29.4 Q32 27 39.4 29.4 L38.4 35.4 Q37.6 38 38.6 40.4 L25.4 40.4 Q26.4 38 25.6 35.4 Z" fill="url(#va-leather)" />
+    <path d="M28 28.4 Q32 31 36 28.4 L35 33.4 Q32 35 29 33.4 Z" fill="#5e3522" />
+    <path d="M28.6 33.2 Q32 35.4 35.4 33.2" fill="none" stroke="#5a5a68" stroke-width="0.7" />
+    <path d="M32 34.6 L32 40" stroke="#0a0a0e" stroke-width="0.7" opacity="0.8" />
+    <circle cx="32" cy="36.4" r="0.7" fill="url(#va-silver)" />
+    <path d="M25.2 30.2 L27.2 29.4 M38.8 30.2 L36.8 29.4" stroke="#5a5a68" stroke-width="0.6" />
+    <path d="M27 29.2 L36.4 40.2" stroke="#4e1e12" stroke-width="1" stroke-linecap="round" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#va-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#va-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#va-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#va-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#va-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#va-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-crossbow"><use href="#va-crossbow" transform="translate(19.5 41.5)" /></g>
+  <g id="f-bolt"><use href="#va-bolt" transform="translate(19.5 41.5)" /></g>
+
+  <g id="f-hair-back">
+    <path d="M36.4 12.6 Q44.6 11.4 44.2 19.6 Q43.6 27 40.8 31.6 Q40.4 25.4 39.4 21 Q38.6 16.4 36.4 12.6 Z" fill="url(#va-hair-shade)" />
+  </g>
+  <g id="f-head">
+    <ellipse cx="32" cy="21.8" rx="6" ry="6.4" fill="url(#va-skin)" />
+    <path d="M28.4 20.6 L30.8 21.1 M35.6 20.6 L33.2 21.1" stroke="#1a0c06" stroke-width="0.8" stroke-linecap="round" />
+    <ellipse cx="29.9" cy="22.7" rx="1" ry="1.2" fill="#6fd3ff" />
+    <ellipse cx="34.1" cy="22.7" rx="1" ry="1.2" fill="#6fd3ff" />
+    <circle cx="29.9" cy="22.9" r="0.45" fill="#0c2a44" />
+    <circle cx="34.1" cy="22.9" r="0.45" fill="#0c2a44" />
+    <path d="M31 25.9 Q32 26.3 33 25.9" fill="none" stroke="#2a120a" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+  <g id="f-hair">
+    <path d="M25.8 21.6 Q24.8 14.4 31 13.4 Q32.6 9.4 35.8 7.4 Q35.2 10.6 36.6 12.4 Q39.6 14.6 38.2 21.6 Q37.4 18 35 17.6 Q33.2 16.6 31.2 17.8 Q29 17 27.6 18.6 Q26.4 19.6 25.8 21.6 Z" fill="url(#va-hair)" />
+    <path d="M31 13.6 Q33 11.4 35.4 9" fill="none" stroke="#9aa2b4" stroke-width="0.5" />
+    <path d="M28 16.4 Q30.4 14.6 33.6 15" fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.8" />
+  </g>
+</svg>

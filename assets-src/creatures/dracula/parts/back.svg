@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limbs and wings; the red cape covers the back of the coat down to a
+       jagged hem, the high collar stands behind the neck and the silver hair covers the whole head. -->
+  <g id="b-wing-l"><use href="#dr-f-wing" /></g>
+  <g id="b-wing-r"><use href="#dr-f-wing" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="b-foot-l"><use href="#dr-boot" /></g>
+  <g id="b-foot-r"><use href="#dr-boot" transform="translate(8 0)" /></g>
+  <g id="b-shin-l"><use href="#dr-f-shin" /></g>
+  <g id="b-shin-r"><use href="#dr-f-shin" transform="translate(8 0)" /></g>
+  <g id="b-thigh-l"><use href="#dr-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#dr-f-thigh" transform="translate(8 0)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M22.8 40.6 L41.2 40.6 L42.6 50 L37.6 49 L34.8 50.6 L32 49 L29.2 50.6 L26.4 49 L21.4 50 Z" fill="url(#dr-cape)" />
+    <path d="M42.6 50 L37.6 49 L34.8 50.6 L32 49 L29.2 50.6 L26.4 49 L21.4 50" fill="none" stroke="#400b1f" stroke-width="0.6" stroke-linejoin="round" />
+    <path d="M27.4 42 L26.2 48.4 M32 42 L32 48.4 M36.6 42 L37.8 48.4" fill="none" stroke="#551c22" stroke-width="0.5" stroke-linecap="round" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M22.6 31.4 Q32 29.4 41.4 31.4 L41 42 L23 42 Z" fill="url(#dr-coat)" />
+    <path d="M24.4 31.6 Q32 30 39.6 31.6 L40.2 42 L23.8 42 Z" fill="url(#dr-cape)" />
+    <path d="M28.6 32.6 L27.8 41.6 M32 32 L32 41.6 M35.4 32.6 L36.2 41.6" fill="none" stroke="#551c22" stroke-width="0.5" stroke-linecap="round" />
+    <path d="M25.6 31.4 L26.6 25.8 L32 28 L37.4 25.8 L38.4 31.4 Z" fill="url(#dr-coat)" />
+    <path d="M27 26.8 L32 28.8 L37 26.8" fill="none" stroke="#4a5057" stroke-width="0.5" stroke-linecap="round" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#dr-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#dr-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#dr-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#dr-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#dr-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#dr-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="b-head">
+    <path d="M25.6 22.4 L23.2 20.4 L25.9 25.4 Z M38.4 22.4 L40.8 20.4 L38.1 25.4 Z" fill="url(#dr-skin)" />
+    <path d="M24.4 25.4 L23 21 L22.2 16.2 L25.4 17.4 L24.8 12.8 L28.6 15 L29.4 10.6 L32.4 14 L35 10.4 L36 14.6 L39.6 12.4 L39 17 L41.8 16.2 L40.8 21 L39.6 25.4 L38.6 28.4 L35.6 27.4 L34 30 L32 28 L30 30 L28.4 27.4 L25.4 28.4 Z" fill="url(#dr-hair)" />
+    <path d="M28.6 15 L29.6 22 M32.4 14 L32 26 M36 14.6 L34.6 22 M25.4 17.4 L27 23.6 M39 17 L37.4 23.6" fill="none" stroke="#6e777c" stroke-width="0.5" stroke-linecap="round" />
+  </g>
+</svg>

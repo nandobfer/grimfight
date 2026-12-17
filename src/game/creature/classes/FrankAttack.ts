@@ -3,6 +3,12 @@
  * than the LPC default. Dependency-free: the class, the offline atlas exporter (timing reference),
  * the inventory and the asset preview read the same row.
  */
-import { LPC_SPRITESHEET_THRUST_ROW, type LpcAttackRow } from "../visual/LpcSpritesheetLayout.ts"
+import { lpcSpritesheetAnimation, type LpcAttackRow, type LpcAttackRows } from "../visual/LpcSpritesheetLayout.ts"
 
-export const FRANK_ATTACK_ROW: LpcAttackRow = { ...LPC_SPRITESHEET_THRUST_ROW, impactFrame: 6 }
+const THRUST = lpcSpritesheetAnimation("attacking1")
+
+/** The thrust row, landing on its sixth frame. */
+export const FRANK_ATTACK_ROW: LpcAttackRow = { startingFrame: THRUST.startingFrame, usedFramesPerRow: THRUST.usedFramesPerRow, impactFrame: 6 }
+
+/** Both of Frank's attacks play it (`attacking1` and `attacking2` only differ in the atlas). */
+export const FRANK_ATTACK_ROWS: LpcAttackRows = { attacking1: FRANK_ATTACK_ROW, attacking2: FRANK_ATTACK_ROW }

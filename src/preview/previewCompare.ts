@@ -9,7 +9,7 @@ import {
     LPC_SPRITESHEET_IMPACT_FRAMES,
     LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
     lpcSpritesheetFrameRate,
-    type LpcAttackRow,
+    type LpcAttackRows,
 } from "../game/creature/visual/LpcSpritesheetLayout"
 import {
     SVG_SPRITESHEET_ANIMATIONS,
@@ -17,6 +17,7 @@ import {
     SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
     svgSpritesheetFrameRate,
 } from "../game/creature/visual/SvgSpritesheetLayout"
+import { legacyAttackFrames, type LegacyAttackPreview } from "../game/creature/visual/LegacyAttackSheets"
 
 export const PREVIEW_ZOOM_LEVELS = [1, 2, 4] as const
 export type PreviewZoom = (typeof PREVIEW_ZOOM_LEVELS)[number]
@@ -27,6 +28,14 @@ export const PREVIEW_CREATURE_ORIGIN = { x: 0.5, y: 0.75 } as const
 
 /** Layout of the visual a rig atlas replaced. */
 export type PreviewLegacyLayout = "svg" | "lpc"
+export interface PreviewLegacyVisual {
+    path: string
+    layout: PreviewLegacyLayout
+    /** Larger attack sheet of its own the legacy class plays (Arthas, Lalatina: `LegacyAttackSheets`). */
+    attack?: LegacyAttackPreview
+    /** LPC rows the class plays as its attacks when they are not the default ones (Demonic: the shooting row). */
+    attacks?: LpcAttackRows
+}
 
 /** Frame range of one legacy animation in one direction (rows go up > left > down > right). */
 export interface LegacyAnimationFrames {
@@ -37,18 +46,30 @@ export interface LegacyAnimationFrames {
     /** Loop rate the game gives that row. */
     frameRate: number
     impactFrame?: number
+    attack?: LegacyAttackPreview
 }
 
 /**
  * Frames a legacy visual plays for an action and direction column, or `undefined` when the legacy
- * layout has no such animation (LPC sheets have no casting row). An LPC class that plays its own
- * attack row (`attackRow`, from the atlas `meta.legacy`) shows that row in both attack cells.
+ * layout has no such animation (LPC sheets have no casting row). `attack` is a larger attack sheet
+ * of the class's own; `attacks` are the LPC rows the class plays as its attacks when they are not
+ * the default ones (e.g. the shooting row).
  */
-export function legacyAnimationFrames(layout: PreviewLegacyLayout, action: string, column: number, attackRow?: LpcAttackRow): LegacyAnimationFrames | undefined {
-    const animations = layout === "svg" ? SVG_SPRITESHEET_ANIMATIONS : LPC_SPRITESHEET_ANIMATIONS
+export function legacyAnimationFrames(
+    layout: PreviewLegacyLayout,
+    action: string,
+    column: number,
+    attack?: LegacyAttackPreview,
+    attacks?: LpcAttackRows
+): LegacyAnimationFrames | undefined {
+    if (attack && (action === "attacking1" || action === "attacking2")) {
+        const frames = legacyAttackFrames(attack, column)
+        return { ...frames, frameRate: lpcSpritesheetFrameRate(frames.frameCount), attack }
+    }
     const perRow = layout === "svg" ? SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW : LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-    const ownRow = layout === "lpc" && attackRow && isAttackAction(action) ? attackRow : undefined
-    const animation = ownRow ?? animations.find((entry) => entry.key === action)
+    const row = layout === "lpc" && attacks && (action === "attacking1" || action === "attacking2") ? attacks[action] : undefined
+    const animations = layout === "svg" ? SVG_SPRITESHEET_ANIMATIONS : LPC_SPRITESHEET_ANIMATIONS
+    const animation = row ?? animations.find((entry) => entry.key === action)
     if (!animation) return undefined
     const start = animation.startingFrame + column * perRow
     return {
@@ -56,7 +77,7 @@ export function legacyAnimationFrames(layout: PreviewLegacyLayout, action: strin
         end: start + animation.usedFramesPerRow - 1,
         frameCount: animation.usedFramesPerRow,
         frameRate: layout === "svg" ? svgSpritesheetFrameRate(animation.usedFramesPerRow) : lpcSpritesheetFrameRate(animation.usedFramesPerRow),
-        impactFrame: legacyImpactFrame(action, layout, attackRow),
+        impactFrame: legacyImpactFrame(action, layout, attacks),
     }
 }
 
@@ -77,14 +98,20 @@ export function legacyLayoutLabel(layout: PreviewLegacyLayout): string {
 
 const LABEL_ROW = 22
 const COUNTER_ROW = 18
+const REAL_SCALE_COUNTER_ROW = 28
 const CELL_PADDING = 12
 const SPRITE_GAP = 16
 const HEADER_HEIGHT = 56
 const ROW_LABEL_WIDTH = 0
 
+function counterRowHeight(zoom: number): number {
+    return zoom === 1 ? REAL_SCALE_COUNTER_ROW : COUNTER_ROW
+}
+
 export interface CompareLayout {
     zoom: number
     spriteSize: number
+    inset: number
     /** Sprites shown in each cell (2 for legacy vs atlas, one per pilot in the pilots view). */
     sprites: number
     cellWidth: number
@@ -93,19 +120,35 @@ export interface CompareLayout {
     height: number
 }
 
-export function compareLayout(zoom: number, columns: number, rows: number, sprites = 2): CompareLayout {
-    const spriteSize = PREVIEW_FRAME_SIZE * zoom
+export function compareLayout(zoom: number, columns: number, rows: number, sprites = 2, drawMargin = 0): CompareLayout {
+    const spriteSize = (PREVIEW_FRAME_SIZE + drawMargin * 2) * zoom
     const cellWidth = spriteSize * sprites + SPRITE_GAP * (sprites - 1) + CELL_PADDING * 2
-    const cellHeight = LABEL_ROW + spriteSize + COUNTER_ROW + CELL_PADDING * 2
+    const cellHeight = LABEL_ROW + spriteSize + counterRowHeight(zoom) + CELL_PADDING * 2
     return {
         zoom,
         spriteSize,
+        inset: drawMargin * zoom,
         sprites,
         cellWidth,
         cellHeight,
         width: ROW_LABEL_WIDTH + columns * cellWidth,
         height: HEADER_HEIGHT + rows * cellHeight,
     }
+}
+
+/**
+ * Largest canvas side the comparison draws on. WebGL clamps `gl.viewport` to the device's
+ * MAX_VIEWPORT_DIMS, and 4096 is the smallest value common devices report.
+ */
+export const PREVIEW_MAX_CANVAS_SIZE = 4096
+
+/**
+ * Canvas of the comparison: only the visible part of the grid, never larger than the grid or than
+ * `PREVIEW_MAX_CANVAS_SIZE`. The page scrolls over the whole grid and the camera follows it.
+ */
+export function previewViewportSize(layout: Pick<CompareLayout, "width" | "height">, visible: { width: number; height: number }): { width: number; height: number } {
+    const side = (grid: number, shown: number) => Math.max(1, Math.min(grid, Math.floor(shown), PREVIEW_MAX_CANVAS_SIZE))
+    return { width: side(layout.width, visible.width), height: side(layout.height, visible.height) }
 }
 
 export interface CompareCell {
@@ -128,7 +171,7 @@ export function compareCell(layout: CompareLayout, row: number, column: number):
     const y = HEADER_HEIGHT + row * layout.cellHeight
     const frameTop = y + CELL_PADDING + LABEL_ROW
     const left = x + CELL_PADDING
-    const boxes = Array.from({ length: layout.sprites }, (_, index) => ({ x: left + index * (layout.spriteSize + SPRITE_GAP), y: frameTop }))
+    const boxes = Array.from({ length: layout.sprites }, (_, index) => ({ x: left + index * (layout.spriteSize + SPRITE_GAP) + layout.inset, y: frameTop + layout.inset }))
     return {
         x,
         y,
@@ -138,7 +181,7 @@ export function compareCell(layout: CompareLayout, row: number, column: number):
         boxes,
         current: boxes[0],
         atlas: boxes[Math.min(1, boxes.length - 1)],
-        counterY: frameTop + layout.spriteSize + COUNTER_ROW / 2 + 2,
+        counterY: frameTop + layout.spriteSize + counterRowHeight(layout.zoom) / 2 + 2,
     }
 }
 
@@ -181,14 +224,10 @@ export function stepFrameIndex(index: number, count: number, delta: number): num
 }
 
 /** Impact frame (1-based) of the legacy visual for an action, if it lands an attack. */
-export function legacyImpactFrame(action: string, layout: PreviewLegacyLayout = "svg", attackRow?: LpcAttackRow): number | undefined {
-    if (!isAttackAction(action)) return undefined
-    if (layout === "svg") return SVG_SPRITESHEET_IMPACT_FRAMES[action]
-    return attackRow?.impactFrame ?? LPC_SPRITESHEET_IMPACT_FRAMES[action]
-}
-
-function isAttackAction(action: string): action is "attacking1" | "attacking2" {
-    return action === "attacking1" || action === "attacking2"
+export function legacyImpactFrame(action: string, layout: PreviewLegacyLayout = "svg", attacks?: LpcAttackRows): number | undefined {
+    if (action !== "attacking1" && action !== "attacking2") return undefined
+    if (layout === "lpc" && attacks) return attacks[action].impactFrame
+    return layout === "svg" ? SVG_SPRITESHEET_IMPACT_FRAMES[action] : LPC_SPRITESHEET_IMPACT_FRAMES[action]
 }
 
 /**
@@ -240,6 +279,11 @@ export function isImpactFrame(frameNumber: number, impactFrame: number | undefin
 
 export function frameCounterLabel(frameNumber: number, frameCount: number, impactFrame: number | undefined): string {
     return `${frameNumber}/${frameCount}${isImpactFrame(frameNumber, impactFrame) ? " impacto" : ""}`
+}
+
+/** At real scale the source name and the impact counter need separate lines to fit the cell. */
+export function compareCounterLabel(label: string, counter: string, zoom: number): string {
+    return `${label}${zoom === 1 ? "\n" : " "}${counter}`
 }
 
 export type PreviewCommand =

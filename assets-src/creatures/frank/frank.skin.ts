@@ -9,7 +9,7 @@
  * Movement contrast with the zombie: upright and stiff instead of hunched, a heavy stomping gait
  * with locked knees, and two short brawler strikes (a reaching grab and a hook from the other fist)
  * that jolt the target with the drained life. Timing follows the row the legacy class plays
- * (`FRANK_ATTACK_ROW`, via `lpcAttackRowTimingReference`): both attacks land at its impact moment.
+ * (`FRANK_ATTACK_ROWS`, via `lpcTimingReference`): both attacks land at its impact moment.
  * LPC sheets have no casting row, so the new channel loop keeps the standard cycle.
  */
 import { proportionedHumanoidRig } from "../rig/humanoid.ts"

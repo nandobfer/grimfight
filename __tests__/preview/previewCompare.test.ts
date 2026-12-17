@@ -8,6 +8,7 @@ import {
     stepAnimationFrame,
     type SteppableAnimation,
     compareCell,
+    compareCounterLabel,
     compareLayout,
     frameCounterLabel,
     isImpactFrame,
@@ -58,20 +59,84 @@ function pair(action: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
         atlasSeconds: atlasFrames.length / previewFrameRate(action, atlasFrames.length, getJsonAtlasClipFrameRate(atlas, `${action}_down`, 12)),
     }
 }
-import { atlasLegacyVisual, characterGroupName, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
-import { FRANK_ATTACK_ROW } from "../../src/game/creature/classes/FrankAttack"
-import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS } from "../../src/preview/previewCompare"
+import { assetPreviewManifest, atlasLegacyVisual, groupCreatureFiles, groupRigAtlasFiles } from "../../vite/assetPreviewManifest.mjs"
+import { LEGACY_ATTACK_SHEETS } from "../../src/game/creature/visual/LegacyAttackSheets"
+import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS, PREVIEW_MAX_CANVAS_SIZE, PREVIEW_ZOOM_LEVELS, previewViewportSize } from "../../src/preview/previewCompare"
+
+import { LPC_SPELLCASTER_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout"
+
+function assetPreviewManifestCreatures() {
+    const plugin = assetPreviewManifest()
+    return JSON.parse(plugin.load(plugin.resolveId("virtual:asset-preview-manifest")!)!.replace(/^export default /, "")).creatures
+}
 import { compareSources, compareTitle, PILOTS_PREVIEW_NAME, pilotsPreviewAsset } from "../../src/preview/previewSources"
 import type { PreviewAsset } from "../../src/preview/previewAssets"
 import { parsePreviewRoute } from "../../src/preview/previewRoute"
 import {
+    LPC_SHOOT_ATTACK_ROWS,
     LPC_SPRITESHEET_ANIMATIONS,
     LPC_SPRITESHEET_IMPACT_FRAMES,
+    LPC_SPRITESHEET_SHOOT_ANIMATION,
     LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
     lpcSpritesheetFrameRate,
+    VANIA_ATTACK_ROW,
+    VANIA_ATTACK_ROWS,
 } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 
+it("compares both Demonic attacks to the real legacy shooting row in all directions", () => {
+    const directory = join(process.cwd(), "public/assets/spritesheets/monsters")
+    const groups = groupRigAtlasFiles(readdirSync(directory), (file: string) => JSON.parse(readFileSync(join(directory, file), "utf8")))
+    const demonic = groups.find((group: { name: string }) => group.name === "demonic")!
+    expect(demonic.legacy.attacks).toEqual(LPC_SHOOT_ATTACK_ROWS)
+    const row = LPC_SPRITESHEET_SHOOT_ANIMATION
+    for (const action of ["attacking1", "attacking2"]) {
+        for (let column = 0; column < 4; column++) {
+            const start = row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
+            expect(legacyAnimationFrames("lpc", action, column, undefined, demonic.legacy.attacks)).toMatchObject({
+                start,
+                end: start + row.usedFramesPerRow - 1,
+                frameCount: row.usedFramesPerRow,
+                impactFrame: row.impactFrame,
+            })
+        }
+    }
+    expect(legacyAnimationFrames("lpc", "casting", 0, undefined, demonic.legacy.attacks)).toBeUndefined()
+    const invalid = { ...demonic.legacy, attacks: { ...LPC_SHOOT_ATTACK_ROWS, attacking2: { ...row, impactFrame: row.usedFramesPerRow + 1 } } }
+    expect(atlasLegacyVisual({ meta: { legacy: invalid } })).not.toHaveProperty("attacks")
+})
+
+it("uses the bow row declared by Laherce's committed rig atlas in both legacy attacks", () => {
+    const directory = join(process.cwd(), "public/assets/spritesheets/characters")
+    const files = readdirSync(directory).filter((file) => file.startsWith("laherce"))
+    const groups = groupCreatureFiles(files, (file: string) => JSON.parse(readFileSync(join(directory, file), "utf8")))
+    expect(groups.map((group: { name: string }) => group.name)).toEqual(["laherce"])
+    const [laherce] = groups
+    expect(laherce.atlas).toEqual({ texture: "laherce-rig.png", json: "laherce-rig.json" })
+    expect(laherce.legacy).toMatchObject({ path: "spritesheets/characters/laherce.png", layout: "lpc", attacks: LPC_SHOOT_ATTACK_ROWS })
+    for (const action of ["attacking1", "attacking2"] as const) {
+        const row = LPC_SHOOT_ATTACK_ROWS[action]
+        for (let column = 0; column < 4; column++) {
+            const start = row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
+            expect(legacyAnimationFrames("lpc", action, column, undefined, laherce.legacy.attacks)).toMatchObject({
+                start,
+                end: start + row.usedFramesPerRow - 1,
+                frameCount: row.usedFramesPerRow,
+                impactFrame: row.impactFrame,
+            })
+        }
+    }
+    expect(legacyAnimationFrames("lpc", "casting", 0, undefined, laherce.legacy.attacks)).toBeUndefined()
+    const invalid = { ...laherce.legacy, attacks: { ...LPC_SHOOT_ATTACK_ROWS, attacking1: { ...LPC_SHOOT_ATTACK_ROWS.attacking1, impactFrame: 0 } } }
+    expect(atlasLegacyVisual({ meta: { legacy: invalid } })).not.toHaveProperty("attacks")
+})
+
 describe("preview comparison helpers", () => {
+    it("separates the Demonic name and the impact counter at real scale", () => {
+        const impact = frameCounterLabel(9, 13, 9)
+        expect(compareCounterLabel("demonic", impact, 1)).toBe("demonic\n9/13 impacto")
+        expect(compareCounterLabel("demonic", impact, 2)).toBe("demonic 9/13 impacto")
+    })
+
     it("steps frames forward and backward, wrapping around the animation", () => {
         expect(stepFrameIndex(0, 4, 1)).toBe(1)
         expect(stepFrameIndex(3, 4, 1)).toBe(0)
@@ -194,10 +259,92 @@ describe("preview comparison helpers", () => {
 })
 
 describe("preview manifest creature grouping", () => {
+    it.each(LEGACY_ATTACK_SHEETS.map((sheet) => [sheet.creature, sheet] as const))("serves %s by creature name with both legacy sheets and the atlas drawing margin", (creature, sheet) => {
+        const plugin = assetPreviewManifest()
+        const id = plugin.resolveId("virtual:asset-preview-manifest")!
+        const manifest = JSON.parse(plugin.load(id)!.replace(/^export default /, ""))
+        const asset = manifest.creatures.find(({ name }: { name: string }) => name === creature)
+        expect(asset.atlas.texture).toMatch(new RegExp(`/${creature}-rig\\.png\\?v=`))
+        expect(asset.atlas.drawMargin).toBe(64)
+        expect(asset.legacy.path).toMatch(new RegExp(`/${creature}\\.png\\?v=`))
+        expect(asset.legacy.attack.path).toMatch(new RegExp(`/${sheet.path.split("/").pop()!.replace(".", "\\.")}\\?v=`))
+        // Listed once, under the creature name (never as `<name>-rig`).
+        expect(manifest.creatures.filter(({ name }: { name: string }) => name === creature || name === `${creature}-rig`).map(({ name }: { name: string }) => name)).toEqual([creature])
+        expect(pilotsPreviewAsset(manifest.creatures)?.pilots?.map(({ name }) => name)).toContain(creature)
+
+        for (const action of ["attacking1", "attacking2"]) {
+            for (let column = 0; column < 4; column++) {
+                expect(legacyAnimationFrames("lpc", action, column, asset.legacy.attack)).toMatchObject({
+                    start: sheet.startingFrame + column * sheet.totalFramesPerRow,
+                    frameCount: sheet.usedFramesPerRow,
+                    impactFrame: sheet.impactFrame,
+                    attack: { frameSize: sheet.frameSize, origin: sheet.origin },
+                })
+            }
+        }
+        expect(legacyAnimationFrames("lpc", "casting", 0, asset.legacy.attack)).toBeUndefined()
+        const layout = compareLayout(2, 4, 5, 2, asset.atlas.drawMargin)
+        expect(compareCell(layout, 0, 0).atlas.x - compareCell(layout, 0, 0).current.x).toBeGreaterThan(192 * 2)
+    })
+
+    it("draws only the visible part of a grid wider than a WebGL viewport, in every zoom", () => {
+        const pilots = pilotsPreviewAsset(assetPreviewManifestCreatures())!
+        for (const zoom of PREVIEW_ZOOM_LEVELS) {
+            const layout = compareLayout(zoom, 4, 5, compareSources(pilots).length, 64)
+            for (const visible of [{ width: 1400, height: 900 }, { width: 9000, height: 9000 }]) {
+                const canvas = previewViewportSize(layout, visible)
+                expect(canvas.width).toBeLessThanOrEqual(Math.min(PREVIEW_MAX_CANVAS_SIZE, layout.width, visible.width))
+                expect(canvas.height).toBeLessThanOrEqual(Math.min(PREVIEW_MAX_CANVAS_SIZE, layout.height, visible.height))
+                expect(canvas.width).toBeGreaterThan(0)
+            }
+        }
+        expect(previewViewportSize({ width: 300, height: 200 }, { width: 1000, height: 1000 })).toEqual({ width: 300, height: 200 })
+        const source = readFileSync(join(process.cwd(), "src/preview/PreviewPhaserCanvas.tsx"), "utf8")
+        expect(source).toContain("previewViewportSize(layout")
+        expect(source).not.toMatch(/width: layout\.width,\s*height: layout\.height/)
+        // The scroll area is capped at the canvas limit, so the canvas covers it whole and the camera,
+        // which follows the scroll, reaches the far edge: grid - visible + canvas === grid.
+        expect(source).toContain("maxWidth: PREVIEW_MAX_CANVAS_SIZE")
+        // The canvas moves with the scroll so it stays over the visible area (the browser evidence
+        // measures the canvas rectangle on the page).
+        expect(source).toContain("viewport.style.transform = `translate(${scroll.x}px, ${scroll.y}px)`")
+        expect(source).toContain("maxHeight: `min(${PREVIEW_MAX_CANVAS_SIZE}px, 100vh)`")
+        const grid = compareLayout(4, 4, 5, 4, 64)
+        const visible = { width: PREVIEW_MAX_CANVAS_SIZE - 15, height: 2000 }
+        const canvas = previewViewportSize(grid, visible)
+        expect(grid.width - visible.width + canvas.width).toBe(grid.width)
+        expect(grid.height - visible.height + canvas.height).toBe(grid.height)
+    })
+
+    it("groups the committed Megumin atlas by creature and compares her spellcast attack", () => {
+        const directory = join(process.cwd(), "public/assets/spritesheets/characters")
+        const data = JSON.parse(readFileSync(join(directory, "megumin-rig.json"), "utf8"))
+        expect(groupCreatureFiles(["megumin.png", "megumin-rig.png", "megumin-rig.json"], (file: string) => (file === "megumin-rig.json" ? data : undefined))).toEqual([
+            {
+                name: "megumin",
+                atlas: { texture: "megumin-rig.png", json: "megumin-rig.json" },
+                legacy: { path: "spritesheets/characters/megumin.png", layout: "lpc", attacks: LPC_SPELLCASTER_ATTACK_ROWS },
+            },
+        ])
+        const legacy = atlasLegacyVisual(data)!
+        expect(legacy).toEqual({ path: "spritesheets/characters/megumin.png", layout: "lpc", attacks: LPC_SPELLCASTER_ATTACK_ROWS })
+        for (const action of ["attacking1", "attacking2"] as const) {
+            const row = LPC_SPELLCASTER_ATTACK_ROWS[action]
+            for (let column = 0; column < 4; column++) {
+                expect(legacyAnimationFrames(legacy.layout, action, column, undefined, legacy.attacks)).toMatchObject({
+                    start: row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
+                    frameCount: row.usedFramesPerRow,
+                    frameRate: lpcSpritesheetFrameRate(row.usedFramesPerRow),
+                    impactFrame: row.impactFrame,
+                })
+            }
+        }
+    })
+
     it("pairs an SVG with a rig atlas only when both PNG and JSON exist and the JSON is an atlas", () => {
         const groups = groupCreatureFiles(
             ["archer.json", "archer_original.png", "dranho.svg", "dranho.png", "dranho.json", "rogue.json", "nala.svg", "maximus.png", "lonely.png", "lonely.json"],
-            (jsonFile: string) => jsonFile !== "lonely.json"
+            (jsonFile: string) => jsonFile === "dranho.json" ? { frames: {}, animations: {} } : undefined
         )
 
         expect(groups).toEqual([
@@ -208,13 +355,61 @@ describe("preview manifest creature grouping", () => {
 
     it("finds the committed Dranho atlas next to its SVG", () => {
         const directory = join(process.cwd(), "public/assets/spritesheets/characters")
-        const isAtlas = (file: string) => {
+        const readAtlas = (file: string) => {
             const data = JSON.parse(readFileSync(join(directory, file), "utf8"))
-            return Boolean(data.frames && data.animations)
+            return data.frames && data.animations ? data : undefined
         }
-        const dranho = groupCreatureFiles(readdirSync(directory), isAtlas).find((group: { name: string }) => group.name === "dranho")
+        const dranho = groupCreatureFiles(readdirSync(directory), readAtlas).find((group: { name: string }) => group.name === "dranho")
 
-        expect(dranho).toEqual({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
+        expect(dranho).toMatchObject({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
+    })
+
+    it("publishes Jadis under her creature name and compares the spellcast attack rows her class plays", () => {
+        const plugin = assetPreviewManifest()
+        const manifest = JSON.parse(plugin.load(plugin.resolveId("virtual:asset-preview-manifest")).replace(/^export default /, ""))
+        const creatures: PreviewAsset[] = manifest.creatures.map((asset: Omit<PreviewAsset, "type">) => ({ ...asset, type: "creature" }))
+        expect(creatures.some((asset) => asset.name === "jadis-rig")).toBe(false)
+        const jadis = creatures.find((asset) => asset.name === "jadis")!
+        expect(jadis.path).toMatch(/\/jadis\.png\?v=/)
+        expect(jadis.atlas?.texture).toMatch(/\/jadis-rig\.png\?v=/)
+        const [legacy] = compareSources(jadis)
+        if (legacy.kind !== "legacy") throw new Error("Jadis is missing her LPC comparison")
+        expect(legacy.layout).toBe("lpc")
+        expect(legacy.attacks).toEqual(LPC_SPELLCASTER_ATTACK_ROWS)
+        for (const key of ["attacking1", "attacking2"] as const) {
+            const row = LPC_SPELLCASTER_ATTACK_ROWS[key]
+            for (let column = 0; column < 4; column++) {
+                expect(legacyAnimationFrames(legacy.layout, key, column, legacy.attack, legacy.attacks)).toMatchObject({
+                    start: row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
+                    frameCount: row.usedFramesPerRow,
+                    impactFrame: row.impactFrame,
+                })
+            }
+        }
+        expect(pilotsPreviewAsset(creatures)?.pilots?.map((asset) => asset.name)).toContain("jadis")
+    })
+
+    it("serves the LPC sheet and the separately named Maximus and Dracula atlases from the same preview entry", () => {
+        const plugin = assetPreviewManifest()
+        const module = plugin.load(plugin.resolveId("virtual:asset-preview-manifest"))!
+        const { creatures } = JSON.parse(module.replace("export default ", "")) as { creatures: PreviewAsset[] }
+        const byName = new Map(creatures.map((creature) => [creature.name, creature]))
+        const asset = (file: string) => expect.stringContaining(`/assets/spritesheets/characters/${file}?v=`)
+
+        for (const name of ["jadis", "maximus", "dracula", "lizwan"]) {
+            expect(byName.has(`${name}-rig`), name).toBe(false)
+            expect(byName.get(name), name).toMatchObject({
+                label: `${name} (LPC + atlas)`,
+                atlas: { texture: asset(`${name}-rig.png`), json: asset(`${name}-rig.json`) },
+                legacy: { path: asset(`${name}.png`), layout: "lpc" },
+            })
+        }
+        for (const name of ["dranho", "iago"]) {
+            expect(byName.get(name)).toMatchObject({
+                atlas: { texture: asset(`${name}.png`), json: asset(`${name}.json`) },
+                legacy: { path: asset(`${name}.svg`), layout: "svg" },
+            })
+        }
     })
 
     it("pairs monster rig atlases with the legacy sheet named in their meta, and ignores the legacy sheets alone", () => {
@@ -226,22 +421,6 @@ describe("preview manifest creature grouping", () => {
 
         expect(groups).toEqual([{ name: "zombie", atlas: { texture: "zombie-rig.png", json: "zombie-rig.json" }, legacy: { path: "spritesheets/monsters/zombie.png", layout: "lpc" } }])
         expect(atlasLegacyVisual({ meta: { legacy: { path: "x.svg", layout: "gif" } } })).toBeUndefined()
-    })
-
-    it("lists an LPC character's atlas (`<name>-rig`) under the creature its meta names, with the attack row its class plays (GRI-60)", () => {
-        const directory = join(process.cwd(), "public/assets/spritesheets/characters")
-        const isAtlas = (file: string) => {
-            const data = JSON.parse(readFileSync(join(directory, file), "utf8"))
-            return Boolean(data.frames && data.animations)
-        }
-        const group = groupCreatureFiles(readdirSync(directory), isAtlas).find((entry: { name: string }) => entry.name === "frank-rig")!
-        expect(group.atlas).toEqual({ texture: "frank-rig.png", json: "frank-rig.json" })
-        const data = JSON.parse(readFileSync(join(directory, group.atlas.json), "utf8"))
-
-        expect(characterGroupName(group, data)).toBe("frank")
-        expect(atlasLegacyVisual(data)).toEqual({ path: "spritesheets/characters/frank.png", layout: "lpc", attackRow: FRANK_ATTACK_ROW })
-        // A malformed row is dropped (the default LPC rows are shown), never passed on.
-        expect(atlasLegacyVisual({ meta: { legacy: { path: "x.png", layout: "lpc", attackRow: { startingFrame: 52, usedFramesPerRow: 8, impactFrame: 9 } } } })).toEqual({ path: "x.png", layout: "lpc" })
     })
 
     it("finds the committed zombie rig atlas and its LPC sheet", () => {
@@ -265,23 +444,6 @@ describe("legacy layouts and the pilots view (GRI-36)", () => {
         }
         expect(legacyImpactFrame("attacking2", "lpc")).toBe(LPC_SPRITESHEET_IMPACT_FRAMES.attacking2)
         expect(legacyAnimationFrames("lpc", "attacking2", 2)!.impactFrame).toBe(LPC_SPRITESHEET_IMPACT_FRAMES.attacking2)
-    })
-
-    it("shows the row an LPC class really plays in both attack cells, with its impact frame (GRI-60)", () => {
-        const row = FRANK_ATTACK_ROW
-        for (const action of ["attacking1", "attacking2"] as const) {
-            for (let column = 0; column < 4; column++) {
-                const frames = legacyAnimationFrames("lpc", action, column, row)!
-                expect(frames.start).toBe(row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW)
-                expect(frames.frameCount).toBe(row.usedFramesPerRow)
-                expect(frames.impactFrame).toBe(row.impactFrame)
-            }
-        }
-        // Loops keep the LPC rows, and casting is still missing.
-        expect(legacyAnimationFrames("lpc", "walking", 1, row)).toEqual(legacyAnimationFrames("lpc", "walking", 1))
-        expect(legacyAnimationFrames("lpc", "casting", 0, row)).toBeUndefined()
-        // Without a row, the default LPC attacks.
-        expect(legacyAnimationFrames("lpc", "attacking2", 0)!.start).toBe(LPC_SPRITESHEET_ANIMATIONS.find((entry) => entry.key === "attacking2")!.startingFrame)
     })
 
     it("writes the missing-animation notice in lines that fit one 64 px column at real scale", () => {
@@ -345,5 +507,58 @@ describe("legacy layouts and the pilots view (GRI-36)", () => {
         expect(view.pilots!.map((pilot) => pilot.name)).toEqual(["dranho", "iago", "zombie"])
         expect(pilotsPreviewAsset([creature("dranho", true), creature("nala", false)])).toBeUndefined()
         expect(parsePreviewRoute(`/preview/creature-${PILOTS_PREVIEW_NAME}`)).toEqual({ type: "creature", name: PILOTS_PREVIEW_NAME })
+    })
+})
+
+describe("an LPC class attacking on a row of its own (GRI-58, Vania)", () => {
+    it("shows the row the class plays for both attacks, with its impact, and keeps the default rows for the rest", () => {
+        for (const action of ["attacking1", "attacking2"] as const) {
+            for (let column = 0; column < 4; column++) {
+                const frames = legacyAnimationFrames("lpc", action, column, undefined, VANIA_ATTACK_ROWS)!
+                expect(frames.start).toBe(VANIA_ATTACK_ROW.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW)
+                expect(frames.frameCount).toBe(VANIA_ATTACK_ROW.usedFramesPerRow)
+                expect(frames.frameRate).toBe(lpcSpritesheetFrameRate(VANIA_ATTACK_ROW.usedFramesPerRow))
+                expect(frames.impactFrame).toBe(VANIA_ATTACK_ROW.impactFrame)
+            }
+            expect(legacyImpactFrame(action, "lpc", VANIA_ATTACK_ROWS)).toBe(VANIA_ATTACK_ROW.impactFrame)
+        }
+        expect(legacyAnimationFrames("lpc", "walking", 0, undefined, VANIA_ATTACK_ROWS)).toEqual(legacyAnimationFrames("lpc", "walking", 0))
+        expect(legacyAnimationFrames("lpc", "casting", 0, undefined, VANIA_ATTACK_ROWS)).toBeUndefined()
+        // An SVG visual never reads an LPC row.
+        expect(legacyImpactFrame("attacking1", "svg", VANIA_ATTACK_ROWS)).toBe(SVG_SPRITESHEET_IMPACT_FRAMES.attacking1)
+    })
+
+    it("steps both attacks in phase with the legacy row, from the start to the impact on the same click", () => {
+        const vania = JSON.parse(readFileSync(join(process.cwd(), "public/assets/spritesheets/characters/vania-rig.json"), "utf8")) as JsonAtlasData & { animations: Record<string, string[]> }
+        const atlasImpacts = getJsonAtlasImpactFrames(vania)
+        for (const action of ["attacking1", "attacking2"] as const) {
+            for (const [column, direction] of ["up", "left", "down", "right"].entries()) {
+                const legacyFrames = legacyAnimationFrames("lpc", action, column, undefined, VANIA_ATTACK_ROWS)!
+                const legacy = new FakeAnims(Array.from({ length: legacyFrames.frameCount }, (_, index) => `lpc-${legacyFrames.start + index}`))
+                const rig = new FakeAnims(vania.animations[`${action}_${direction}`])
+                for (const anims of [legacy, rig]) selectAnimationFrame(anims, alignedFrameNumber("start", undefined))
+                for (let step = 1; step < legacyFrames.impactFrame!; step++) {
+                    for (const anims of [legacy, rig]) stepAnimationFrame(anims, 1)
+                    // Same position on every click, not only once both reach the impact.
+                    expect(rig.currentFrame.index, `${action} ${direction} step ${step}`).toBe(legacy.currentFrame.index)
+                }
+                expect(legacy.currentFrame.index).toBe(legacyFrames.impactFrame)
+                expect(rig.currentFrame.index, `${action} ${direction}`).toBe(atlasImpacts.get(action))
+            }
+        }
+    })
+
+    it("lists an LPC character's `-rig` atlas under the creature it names, with the thrust row declared for the legacy side", () => {
+        const directory = join(process.cwd(), "public/assets/spritesheets/characters")
+        const read = (file: string) => JSON.parse(readFileSync(join(directory, file), "utf8"))
+        const vania = groupRigAtlasFiles(readdirSync(directory), read).find((group: { name: string }) => group.name === "vania")
+        expect(vania).toEqual({
+            name: "vania",
+            atlas: { texture: "vania-rig.png", json: "vania-rig.json" },
+            legacy: { path: "spritesheets/characters/vania.png", layout: "lpc", attacks: VANIA_ATTACK_ROWS },
+        })
+        // The same entry reaches the comparison scene: its legacy column plays the thrust row.
+        const [legacy] = compareSources({ type: "creature", name: "vania", label: "vania", path: "/vania.png", legacy: { ...vania.legacy, path: "/vania.png" }, atlas: { texture: "/vania-rig.png", json: "/vania-rig.json" } } as PreviewAsset)
+        expect(legacy).toMatchObject({ kind: "legacy", layout: "lpc", attacks: VANIA_ATTACK_ROWS })
     })
 })
