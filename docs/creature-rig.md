@@ -75,7 +75,10 @@ These rules are set for reading the creature at the real 64x64 scale of the game
   theirs. Iago has the navy haori, cream inner robe, red sash, dark hakama, high ponytail and
   katana of `iago.svg`. The zombie has the pale dead skin, red wounds and torn rags of
   `zombie.png`. Dracula keeps the silver spiky hair, pale skin, blue eyes, black coat over a red
-  vest, red cape and black bat wings of `dracula.png`. Jacrost keeps the spiky white hair, pale
+  vest, red cape and black bat wings of `dracula.png`. Rokmora (GRI-70) keeps the grey stone body
+  with dark cracks, big round head, long rust beard, brown-grey trousers and the gnarled staff with
+  a forked head and a violet crystal of `rokmora.svg`, plus the violet star ring of its casting.
+  Jacrost keeps the spiky white hair, pale
   skin, pearl-white tunic with blue-grey shading and open sleeves, gold belt, brown shoes and cyan
   frost magic of `jacrost.svg`, including the cyan casting shadow of his attacks and channel.
 - **Effects:** they belong to the creature only when they are part of the pose (hand glow,
@@ -169,7 +172,14 @@ skeleton or the poses other creatures were exported with.
 - **Weapons:** `armedRig(rig, hand)` adds a `weapon` bone whose joint is the grip (the hand
   joint). The weapon follows the arm and can still turn at the wrist. It is a separate rig, so
   creatures without a weapon keep their exact skeleton. Iago holds a katana. Reno (GRI-61) holds a
-  huge ice longbow, almost his height, in the near hand.
+  huge ice longbow, almost his height, in the near hand. Rokmora (GRI-70) holds his staff in the `R`
+  hand: screen-right in front and back, as in `rokmora.svg`. In profile that is the far hand, so the
+  staff arm is drawn over the body (as the legacy profile draws both arms) and the resting staff leans
+  back over the shoulder, clear of the face. A heavy build (`shoulder: 2`, `hip: 1`, `arm: 1.5`), a
+  slow walk with the staff as a walking stick, and a staff slam and a jab foreshortened along the
+  line of sight in the front and back views. Seen from behind, the slam comes down from overhead to
+  hit the ground just ahead, beside the hip. The slam dust stays on the ground (`root` bone), where
+  the staff head lands in each view; the jab flash is on the staff head.
 - **Bow (Reno):** `reno.skin.ts` builds every pose with `archer`:
   - the bow hand reaches a grip point (a two-bone reach);
   - the bow turns to a world angle whatever the arm does;
@@ -427,9 +437,8 @@ interchangeable. Only one of them is registered per page load.
    `migratedCreatureVisual("<name>")` in `CharacterRegistry` or `MonsterRegistry`, or with
    `rigAtlasVisualOrDefault("<name>")` when the legacy visual is the registry default (an LPC sheet),
    so that removing the entry reverts it for good. A character replacing an SVG sheet registers with
-   `rigAtlasVisualOrDefault("<name>") ?? SvgSpritesheetCreatureVisualDefinition.character("<name>")`
-   (Jacrost, GRI-73): `migratedCreatureVisual` throws once the entry is gone, which would stop the
-   whole registry.
+   `rigAtlasVisualOrSvg("<name>")` (Rokmora, GRI-70, and Jacrost, GRI-73): `migratedCreatureVisual`
+   throws once the entry is gone, which would stop the whole registry.
 6. Compare it in `/preview/creature-<name>` (legacy | atlas) and in `/preview/creature-pilotos`
    (every atlas side by side). Then run `pnpm test`.
 7. Characters only: export the portrait from the same rig and review it at the UI sizes (see
@@ -552,10 +561,11 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
-  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania, Chichi, Reno, Banguela, Frank and Rukia) falls
-  back to the default sheet on its own, so removing the entry is the whole reversal. Jacrost does the
-  same with his SVG sheet (`rigAtlasVisualOrDefault("jacrost") ?? SvgSpritesheetCreatureVisualDefinition.character("jacrost")`);
-  Dranho and Iago, registered with `migratedCreatureVisual`, still need that register call changed. An LPC character with
+  affected. A character that replaced an SVG sheet and is registered with `rigAtlasVisualOrSvg(name)`
+  (Rokmora, GRI-70, and Jacrost, GRI-73) registers its SVG sheet again on its own, so removing the entry is the whole
+  reversal and the registry never throws. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania, Chichi, Reno, Banguela, Frank and Rukia) falls
+  back to the default sheet on its own, so removing the entry is the whole reversal. Dranho and Iago,
+  registered with `migratedCreatureVisual`, still need that register call changed. An LPC character with
   a separate legacy attack sheet (Arthas, Lalatina) does the same: `migratedCreatureVisual` falls
   back to the LPC character definition, with its attack sheet, when the migration entry is removed,
   so the character register call can stay as is. A shapeshifting character (Helyna) is registered

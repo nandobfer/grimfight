@@ -20,19 +20,22 @@ The raw data comes from three sources:
 
 ## Owner decisions (plan v1)
 
-- **D1, registration:** `rigAtlasVisualOrDefault("jacrost") ?? SvgSpritesheetCreatureVisualDefinition.character("jacrost")`.
-  With the entry, it is the same as `migratedCreatureVisual` (atlas, or the SVG when the debug menu
-  chose it). Without it, the SVG comes back and the registry keeps loading: `migratedCreatureVisual`
-  would throw there and stop the whole catalog.
+- **D1, registration:** `rigAtlasVisualOrSvg("jacrost")`, the shared registry form that GRI-70 added
+  for a character that replaced an SVG sheet (Rokmora). It first held as `rigAtlasVisualOrDefault("jacrost")
+  ?? SvgSpritesheetCreatureVisualDefinition.character("jacrost")`; the merge with the base swapped it
+  for the shared helper, with the same behavior. With the entry, it is the same as
+  `migratedCreatureVisual` (atlas, or the SVG when the debug menu chose it). Without it, the SVG comes
+  back and the registry keeps loading: `migratedCreatureVisual` would throw there and stop the whole
+  catalog.
 - **D2, attack choice:** `Jacrost.getAttackingAnimation` alternates `attacking1`/`attacking2` per unit
   (`attackVariantAt`), with either visual, without drawing from the gameplay RNG. Compared with the
   previous version, a run with Jacrost draws one random number less per attack; saves do not store
   the generator, so nothing to migrate.
 - **D3, poses:** the generic humanoid clips (SVG timing) with Jacrost's own frost layered on them.
 
-The branch integrates `origin/main` up to GRI-56 (Helyna), GRI-63 (Rukia) and GRI-64 (Ymir): the
+The branch integrates `origin/main` up to GRI-56 (Helyna), GRI-63 (Rukia), GRI-64 (Ymir) and GRI-70 (Rokmora): the
 catalog, the migration list and the guide keep every entry of the base, Jacrost is added next to them,
-and the version goes from 1.42.0 (base) to 1.43.0. The atlas, the inventory and all the evidence
+and the version goes from 1.43.1 (base) to 1.44.0. The atlas, the inventory and all the evidence
 here were regenerated after that merge.
 
 ## Identity and timing
