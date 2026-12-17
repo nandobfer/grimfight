@@ -11,7 +11,9 @@ Os dados brutos vêm de duas fontes:
 
 | Criatura | Substitui | O que testa |
 | --- | --- | --- |
-| Freud | `characters/freud.png` (LPC, 837x3456) + `characters/freud_attacking.png` (128x128, 13 por linha) | Primeira folha de ataque com uma linha por ataque; atirador à distância com mana travada; Lâminas Psíquicas (`SoulKnife`, Mente Afiada) |
+| Freud | `characters/freud.png` (LPC, 837x3456) + `characters/freud_attacking.png` (128x128, 13 por linha) | Primeira folha de ataque com uma linha por ataque; atirador à distância com mana travada, que conjura e lança a adaga psíquica; Lâminas Psíquicas (`SoulKnife`, Mente Afiada) |
+
+**Revisão da prévia (plano v2):** o dono apontou que Freud ataca à distância e invoca as lâminas, então não faz sentido segurar uma arma nem desenhar cortes. O rig ficou de mãos vazias em todos os clipes, e os dois ataques passaram a conjurar e lançar a adaga psíquica, sem rastro de corte. Contrato de linhas, contagem de quadros, impacto, jogo, reversão e prévia não mudaram.
 
 ## Solução do golpe (folha de ataque maior que 64x64)
 
@@ -23,7 +25,7 @@ Os dados brutos vêm de duas fontes:
   | `attacking2` | quadro 1 (crescente em gancho) | 5 | 3 | 2/5 |
 
   Folhas sem `rows` (Arthas, Lalatina) continuam iguais. A referência de tempo, os quadros da prévia e o inventário dão o mesmo resultado de antes, e o JSON desses atlas não muda (`--check`). As funções puras `legacyAttackRow`, `legacyAttackFrames(sheet, column, action)`, `legacyAttackImpactFraction(sheet, action)` e `legacyAttackPlayedFrames` são usadas pelo jogo, pela prévia e pelo exportador.
-- **Atlas:** o quadro lógico continua 64x64, com origem 0.5/0.75, pivô dos pés, quadro inicial e corpo Arcade iguais. Os dois ataques usam `drawMargins` de 64 px, e os rastros magenta saem do quadro com `spriteSourceSize` negativo. Cada clipe do rig tem o **mesmo número de quadros e o mesmo quadro de impacto** da sua linha legada: `attacking1` tem 6 ticks com impacto no 3, e `attacking2` tem 5 ticks com impacto no 3. Há dois ticks de antecipação antes do impacto. Depois dele vêm três ticks de acompanhamento em `attacking1` e dois em `attacking2`.
+- **Atlas:** o quadro lógico continua 64x64, com origem 0.5/0.75, pivô dos pés, quadro inicial e corpo Arcade iguais. Os dois ataques mantêm os `drawMargins` de 64 px do padrão da GRI-57, mas o arremesso não tem rastro: o recorte mais largo fica em 39 px (`attacking1`) e 52 px (`attacking2`), dentro do quadro. Cada clipe do rig tem o **mesmo número de quadros e o mesmo quadro de impacto** da sua linha legada: `attacking1` tem 6 ticks com impacto no 3, e `attacking2` tem 5 ticks com impacto no 3. Há dois ticks conjurando a adaga antes da soltura. Depois dela vêm três ticks de acompanhamento em `attacking1` e dois em `attacking2`.
 - **Classe:** `Freud` só sobrescreve o getter `legacyAttackSheet`, e o `extractAttackingAnimation` próprio dele saiu. `Character` cuida do resto:
   - com o visual anterior, extrai `attacking1` e `attacking2` cada um da sua linha, com o impacto da linha, e troca a origem e o offset do corpo enquanto o ataque toca;
   - nos dois visuais, alterna a variante por unidade, sem usar `Phaser.Math.RND`. **Mudança de comportamento no legado:** antes o Freud legado sorteava a variante no gerador de jogo; agora ele alterna, como manda o padrão (`docs/creature-rig.md`, item 2) e como já fazem Arthas, Lalatina, Frank e Banguela. Assim, trocar de visual não desloca loot nem nenhum outro sorteio da run. O primeiro ataque de cada unidade é sempre `attacking1`, o de impacto mais cedo (2/6 contra 2/5), nos dois visuais.
@@ -52,27 +54,28 @@ Capturas:
 
 | | Freud |
 | --- | --- |
-| Identidade | Cabelo vinho espetado e bagunçado, pele clara, olhos ciano, terno preto com decote em V, calça e sapatos pretos, lâmina psíquica fina e magenta. Paleta tirada de `freud.png` e `freud_attacking.png` |
-| Kit | Corpo + lâmina em todos os clipes. A lâmina aparece na caminhada e nos ataques do legado, e o rig a mantém também em idle e casting, para que ela não apareça e suma de um clipe para outro (coberto em `FreudRigAtlas.test.ts`) |
-| Peso | Duelista leve: passo longo, um pouco de balanço, lâmina levada baixa e à frente |
-| Antecipação | `attacking1`: puxa a lâmina sobre o ombro e enrola o tronco (2 ticks). `attacking2`: ergue a lâmina alto e cruzada (2 ticks) |
-| Impacto | `attacking1`: rastro magenta horizontal e longo, que some em dois ticks. `attacking2`: crescente em gancho, que fica mais um tick |
+| Identidade | Cabelo vinho espetado e bagunçado, pele clara, olhos ciano, terno preto com decote em V, calça e sapatos pretos. Paleta tirada de `freud.png`. A adaga psíquica magenta, fina e sem cabo, só existe enquanto ele a conjura |
+| Kit | Só o corpo, igual em todos os clipes: mãos vazias em idle, walking e casting. A adaga é efeito do ataque (`dagger` antes da soltura, `release` no quadro de impacto), nunca equipamento (coberto em `FreudRigAtlas.test.ts`) |
+| Peso | Atirador leve: passo longo, um pouco de balanço, os dois braços soltos |
+| Antecipação | `attacking1` (arremesso por cima): a mão sobe ao lado do ombro e a adaga começa a se formar, depois vai atrás da cabeça já completa (2 ticks). `attacking2` (empurrão telecinético): dedos na têmpora com o brilho psíquico, depois a palma estendida com a adaga flutuando à frente (2 ticks) |
+| Impacto | Nos dois, a mão abre e a adaga sai dela com um lampejo e um rastro curto na direção do lançamento, no mesmo quadro em que o jogo cria o `SoulKnife`. Depois do impacto a mão fica vazia |
 | Casting | Novo loop (o LPC não tinha): mão livre na têmpora, brilho psíquico pulsando na cabeça, ciclo SVG |
 | Pés | Nada abaixo da linha dos pés em nenhum quadro (validação do exportador e `PilotAtlases.test.ts`) |
 
 **Limites conhecidos da arte:**
 
-- Na vista de frente, a lâmina fica na mão do lado esquerdo da tela; no LPC ela fica do lado direito. O rig usa a mesma mão da arma em todas as vistas, como Arthas e Lalatina.
-- O rig tem identidade vetorial própria: cabelo mais limpo e rastros com gradiente. Ele não copia pixel a pixel o LPC.
+- A adaga é conjurada na mão do lado esquerdo da tela em todas as vistas. Na vista de frente, o lançamento vem na direção de quem olha, com o braço encurtado; na de costas, o braço sobe acima da cabeça.
+- O `SoulKnife` continua saindo da posição do Freud (`this.x, this.y`), como antes, e não da mão: a habilidade ficou fora do escopo. A soltura no braço estendido acontece no mesmo quadro.
+- O rig tem identidade vetorial própria: cabelo mais limpo e efeitos com gradiente. Ele não copia pixel a pixel o LPC, cujos ataques legados continuam sendo golpes de corte.
 
 ## 2. Combate
 
-Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS. No time, dois Freud ao lado de Arthas (atlas com folha de ataque), Iago (atlas) e Fandral (SVG). Do outro lado, Zombie (atlas), Skeleton (atlas) e Slime (procedural). Capturas: `battle-freud.webp`; `swing-attacking1.webp`, `swing-attacking2.webp` e `swing-attacking1-glow.webp` (golpe pausado no impacto, com e sem o brilho da criatura).
+Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS. No time, dois Freud ao lado de Arthas (atlas com folha de ataque), Iago (atlas) e Fandral (SVG). Do outro lado, Zombie (atlas), Skeleton (atlas) e Slime (procedural). Capturas: `battle-freud.webp`; `throw-attacking1.webp`, `throw-attacking2.webp` e `throw-attacking1-glow.webp` (arremesso pausado no quadro de soltura, com e sem o brilho da criatura).
 
 - Um segundo Freud não criou textura nem animação nova: continuaram 1 textura e 20 animações.
-- Cada variante, pelo caminho de ataque do jogo, acertou uma única vez no quadro de impacto do atlas (3). O recorte mais largo do golpe tem 141 px em `attacking1` e 97 px em `attacking2`. A geometria (origem, offset e tamanho do corpo, profundidade) não mudou durante o ataque.
-- **Lâminas Psíquicas:** em cada impacto saiu exatamente um `SoulKnife`, com dono Freud e na posição dele naquele instante. Na luta mista, cada lâmina lançada foi seguida até o fim do voo: as quatro atingiram o inimigo (Skeleton e Slime) e tiraram vida dele (`fight.flights` no JSON).
-- Na luta mista, `attacking1` e `attacking2` completaram duas vezes cada, sem interrupção, com 1.100 ms para os 1.111 ms esperados na velocidade de ataque (tolerância de dois passos). Se a troca de alvo da Mente Ágil interromper um ataque antes do impacto, o script só aceita quando o alvo mudou ou saiu, e nenhuma lâmina sai. O corpo Arcade ficou na mesma posição relativa ao sprite em todos os passos (`0,0`, origem 0.5/0.75), sempre 64x64.
+- Cada variante, pelo caminho de ataque do jogo, acertou uma única vez no quadro de impacto do atlas (3). O recorte mais largo é de 39 px em `attacking1` e 52 px em `attacking2`. A geometria (origem, offset e tamanho do corpo, profundidade) não mudou durante o ataque.
+- **Lâminas Psíquicas:** em cada impacto saiu exatamente um `SoulKnife`, com dono Freud e na posição dele naquele instante. Na luta mista, cada lâmina lançada foi seguida até o fim do voo: as quatro atingiram o Skeleton e tiraram vida dele (`fight.flights` no JSON). O script só aceita uma lâmina sem perda de vida se aquele acerto dividiu um Slime (que refaz a própria vida), e uma lâmina sem acerto se o alvo dela sumiu no caminho.
+- Na luta mista, `attacking1` e `attacking2` completaram duas vezes cada, com 1.100 ms para os 1.111 ms esperados na velocidade de ataque (tolerância de dois passos). Um `attacking1` foi parado antes do impacto, sem lâmina, com o alvo trocado ou fora; o script só aceita essa interrupção nesses casos. O corpo Arcade ficou na mesma posição relativa ao sprite em todos os passos (`0,0`, origem 0.5/0.75), sempre 64x64.
 
 ## 3. Reversão
 
@@ -84,16 +87,16 @@ Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS. No t
 | | Página(s) | Memória RGBA | Download | Quadros tocados |
 | --- | --- | ---: | ---: | ---: |
 | Legado: LPC + folha de ataque | 837×3456 + 1664×1536 | 21.283,5 KiB | 336.617 B (244.693 + 91.924) | 88 (44 do LPC + 44 das duas linhas da folha) |
-| Rig: PNG + JSON | 783×383 | 1.171,4 KiB | 257.747 B (209.278 + 48.469) | 116 (100 únicos) |
+| Rig: PNG + JSON | 542×314 | 664,8 KiB | 212.446 B (163.962 + 48.484) | 116 (100 únicos) |
 
-- **Memória:** o atlas usa cerca de 94,5% menos memória de textura (razão 0,055).
-- **Download:** cabe no orçamento de ~300 KB e é cerca de 79 KB menor que o legado.
-- **Carga:** no Chromium do teste (WebGL por software, Vite em desenvolvimento, URLs distintas por amostra), a mediana de cinco cargas pelo loader do jogo foi de 1.021 ms no atlas e 1.679 ms no legado, que carrega duas texturas. Os arquivos medidos têm os mesmos hashes dos arquivos commitados (`freud-check.json#load`).
+- **Memória:** o atlas usa cerca de 96,9% menos memória de textura (razão 0,031).
+- **Download:** cabe no orçamento de ~300 KB e é cerca de 124 KB menor que o legado.
+- **Carga:** no Chromium do teste (WebGL por software, Vite em desenvolvimento, URLs distintas por amostra), a mediana de cinco cargas pelo loader do jogo foi de 282 ms no atlas e 678 ms no legado, que carrega duas texturas. Os arquivos medidos têm os mesmos hashes dos arquivos commitados (`freud-check.json#load`).
 - O custo de renderização em desktop com GPU física (critério 7 da GRI-36) continua em aberto.
 
 ## 5. Portrait
 
-`portraits/freud-rig.webp` foi exportado do mesmo rig: primeira pose de `idle`, vista de frente, recorte de 34 px em 15,6. O recorte é próprio (`portrait.crop`) porque o cabelo espetado sobe acima do topo padrão e a lâmina cruzava o canto inferior esquerdo. Tem contorno de 1 px, fundo transparente e é WebP sem perdas.
+`portraits/freud-rig.webp` foi exportado do mesmo rig: primeira pose de `idle`, vista de frente, de mãos vazias, recorte de 35 px em 14,5/4,5. O recorte é próprio (`portrait.crop`) porque o cabelo espetado sobe acima do topo padrão. Tem contorno de 1 px, fundo transparente e é WebP sem perdas.
 
 - `freud-portrait-sizes.png`: portrait antigo em cima e novo embaixo, a 64, 48, 35, 30 e 20 px e no avatar redondo. O rosto (cabelo vinho, olhos ciano, gola do terno) fica centrado, e nada importante cai nos cantos. `freud-portrait-4x.png` mostra o novo ampliado.
 - `atlas-history.webp` e `legacy-history.webp`: o avatar de 48 px do histórico de recordes mostra `freud-rig.webp` com o atlas e `freud.webp` com o visual anterior.
@@ -108,7 +111,7 @@ Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS. No t
     - as cinco ações nas quatro direções saem da textura do Freud;
     - contagem de quadros e impacto de cada ataque iguais aos da linha legada;
     - um segundo Freud não cria nada;
-    - kit com a lâmina em todos os clipes;
+    - mãos vazias: sem osso `weapon`, sem lâmina nem rastros de corte; a adaga conjurada só antes da soltura e o lampejo só no quadro de impacto, verificados pelo nome das partes e dos efeitos. Mutações: devolver uma lâmina ao kit, pôr a adaga no idle ou mantê-la na mão no impacto deixa o caso vermelho;
     - um `SoulKnife` no quadro de impacto, saindo da posição do Freud, com o atlas e com o legado;
     - a variante sem o gerador de jogo;
     - o legado com as duas linhas de 128x128, impacto, origem e corpo trocados e ouvinte removido no `destroy`.

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shared paint of Freud's parts (palette of freud.png and freud_attacking.png: black suit with a V neck, black trousers and shoes, pale skin, cyan eyes, messy spiky wine-red hair, and a thin magenta psychic blade). Light from the upper left. -->
+  <!-- Shared paint of Freud's parts (palette of freud.png and freud_attacking.png: black suit with a V neck, black trousers and shoes, pale skin, cyan eyes, messy spiky wine-red hair, and the thin magenta psychic dagger he conjures and throws). Light from the upper left. -->
   <linearGradient id="fr-suit" x1="0.15" y1="0" x2="0.85" y2="1">
     <stop offset="0" stop-color="#5a5866" />
     <stop offset="0.45" stop-color="#2c2b34" />
@@ -46,17 +46,21 @@
     <stop offset="1" stop-color="#c030f0" stop-opacity="0" />
   </radialGradient>
 
-  <!-- Thin psychic blade held at the grip (the hand joint), the blade hanging below the hand. Authored at the origin; each view places it on its hand. -->
-  <g id="fr-blade-shape">
-    <rect x="-0.8" y="-3" width="1.6" height="3.2" rx="0.5" fill="#3a1046" />
-    <path d="M-2.6 0.4 L2.6 0.4 L1.8 1.8 L-1.8 1.8 Z" fill="#c62cea" stroke="#6a0c86" stroke-width="0.3" />
-    <path d="M-0.9 1.8 L0.9 1.8 L0.8 14 L0 16.4 L-0.8 14 Z" fill="url(#fr-blade)" stroke="#7a10a0" stroke-width="0.35" />
-    <path d="M0 2.6 L0 14.2" stroke="#ffe8ff" stroke-width="0.4" opacity="0.9" />
+  <!-- Conjured psychic dagger: pure energy, no hilt, floating just past the open hand and pointing along the arm (down in the rest pose), like the Soul Knife it becomes. Authored at the origin (the hand joint); each view places it on its hand. -->
+  <g id="fr-dagger-shape">
+    <ellipse cx="0" cy="7" rx="4.2" ry="7.4" fill="url(#fr-glow)" opacity="0.75" />
+    <path d="M0 1.4 L1.6 4.2 L1.1 11 L0 14.2 L-1.1 11 L-1.6 4.2 Z" fill="url(#fr-blade)" stroke="#7a10a0" stroke-width="0.4" />
+    <path d="M0 3 L0 11.6" stroke="#ffffff" stroke-width="0.55" />
+    <path d="M-2.4 2.2 L0 3.4 L2.4 2.2" fill="none" stroke="#ffd0ff" stroke-width="0.45" />
+  </g>
+  <!-- Release of the dagger on the impact frame: a burst on the palm and a short streak where the dagger leaves along the arm. -->
+  <g id="fr-release-shape">
+    <circle cx="0" cy="1.5" r="4.6" fill="url(#fr-glow)" />
+    <path d="M-1.6 3 L0 16 L1.6 3 Z" fill="#e050f4" opacity="0.6" />
+    <path d="M0 4 L0 15" stroke="#ffe8ff" stroke-width="0.7" opacity="0.85" />
+    <use href="#fr-spark" transform="translate(0 1.5) scale(0.8)" />
   </g>
   <g id="fr-spark">
     <path d="M0 -3 L0.8 -0.8 L3 0 L0.8 0.8 L0 3 L-0.8 0.8 L-3 0 L-0.8 -0.8 Z" fill="#ffe8ff" />
-  </g>
-  <g id="fr-mote">
-    <path d="M0 -2.2 L0.9 0 L0 2.2 L-0.9 0 Z" fill="#f4a0ff" stroke="#b020e0" stroke-width="0.3" />
   </g>
 </svg>

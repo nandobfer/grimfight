@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Side view (facing left; the exporter mirrors it for the right direction). L = near limb (blade hand), R = far limb. Spiky wine-red hair sweeps back over the nape. -->
+  <!-- Side view (facing left; the exporter mirrors it for the right direction). L = near limb (the throwing hand), R = far limb. Spiky wine-red hair sweeps back over the nape. -->
   <g id="fr-s-shoe">
     <path d="M24.4 53.6 Q24.6 52 26.6 52 L27.8 52 L27.8 50.2 L31.2 50.2 L31.2 55.8 L25.2 55.8 Q24 55.2 24.4 53.6 Z" fill="url(#fr-shoe)" />
     <path d="M25.4 53.2 L27.4 52.8" stroke="#5a5866" stroke-width="0.5" stroke-linecap="round" />
@@ -46,7 +46,6 @@
     <path d="M26.9 40.4 Q29 41.4 31.7 40.6" fill="none" stroke="#08070b" stroke-width="0.6" />
   </g>
   <g id="s-hand-l"><circle cx="29" cy="42" r="1.8" fill="url(#fr-skin)" /></g>
-  <g id="s-blade"><use href="#fr-blade-shape" transform="translate(29 41.5) rotate(8)" /></g>
 
   <g id="s-hair-back">
     <path d="M33 13.6 Q40.6 13 41.4 20 L43.4 22.6 L40.6 23.2 L41.2 26 L38.4 25 Q36.8 28.4 35.4 29.4 Q35.6 22 33 13.6 Z" fill="url(#fr-hair)" />

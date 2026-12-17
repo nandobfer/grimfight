@@ -271,7 +271,7 @@ async function prepareBattle() {
 /**
  * Each variant through the game's attack path, stepped at 60 FPS: one impact on the configured frame,
  * a Soul Knife leaving Freud's position at that moment, and the same origin, size, depth and Arcade body
- * on every step of the swing (the overflowing trim never moves the creature).
+ * on every step of the throw (the overflowing trim never moves the creature).
  */
 async function checkAttacks() {
     return page.evaluate(() => {
@@ -354,6 +354,7 @@ async function checkMixedFight() {
         let knives = 0
         // Every Soul Knife thrown, followed until it lands: the health its hit took from the target.
         const flights = []
+        const flightTargets = new Map()
         const bodyRelative = new Set()
         const bodySizes = new Set()
         const land = unit.landAttack
@@ -407,15 +408,18 @@ async function checkMixedFight() {
                 for (const knife of added.filter((object) => object.owner === unit && object.constructor.name === "SoulKnife")) {
                     knives += 1
                     const flight = { target: unit.target?.name ?? null, landed: false, lost: 0 }
+                    flightTargets.set(flight, unit.target)
                     flights.push(flight)
                     const onHit = knife.onHit
                     knife.onHit = (target) => {
                         // The test keeps every unit at full health each step: read the loss of this hit alone.
-                        const before = target.health
+                        const before = { health: target.health, maxHealth: target.maxHealth, generation: target.splitGeneration }
                         const result = onHit(target)
                         flight.landed = true
-                        flight.lost = Math.round(before - target.health)
+                        flight.lost = Math.round(before.health - target.health)
                         flight.hitTarget = target.name
+                        // A Slime that splits on this hit resets its own health: the hit is real, the loss is not readable.
+                        flight.targetSplit = target.splitGeneration !== before.generation || target.maxHealth !== before.maxHealth
                         return result
                     }
                 }
@@ -445,6 +449,8 @@ async function checkMixedFight() {
                 elapsed += tick
                 game.headlessStep(time, tick)
             }
+            // A knife still in the air flew past a target that is gone (a Slime that split away or died).
+            for (const flight of flights.slice(0, counted)) if (!flight.landed) flight.targetGone = !flightTargets.get(flight)?.active
             finish("open")
             return {
                 state: scene.state,
@@ -467,7 +473,7 @@ async function checkMixedFight() {
     return result
 }
 
-async function captureSwing(action, glow) {
+async function captureThrow(action, glow) {
     const state = await page.evaluate(({ action, activeGlow }) => {
         const unit = window.gri68Freud
         const restore = unit.update
@@ -476,15 +482,15 @@ async function captureSwing(action, glow) {
         unit.play(`freud-${action}-left`)
         const impact = unit.getAttackAnimationImpactFrame(action)
         unit.anims.pause(unit.anims.currentAnim.frames[impact - 1])
-        window.gri68RestoreSwing = () => {
+        window.gri68RestoreThrow = () => {
             unit.update = restore
             unit.removeAuraGlow()
             unit.idle()
         }
         return { action, frame: unit.frame.name, glow: Boolean(unit.auraGlow), pipeline: unit.pipeline.name }
     }, { action, activeGlow: glow })
-    try { await shot(`swing-${action}${glow ? "-glow" : ""}`) }
-    finally { await page.evaluate(() => window.gri68RestoreSwing()) }
+    try { await shot(`throw-${action}${glow ? "-glow" : ""}`) }
+    finally { await page.evaluate(() => window.gri68RestoreThrow()) }
     return state
 }
 
@@ -533,14 +539,15 @@ try {
     evidence.attacks = await checkAttacks()
     for (const attack of evidence.attacks.results) {
         assert.deepEqual(attack.hits, [attack.expected])
-        assert(attack.widestTrim > 64, `${attack.variant}: widest trim ${attack.widestTrim}`)
+        // The throw (no slash trail) may stay inside the 64x64 frame; it never passes the 64 px draw margins.
+        assert(attack.widestTrim > 0 && attack.widestTrim <= 64 + 2 * 64, `${attack.variant}: widest trim ${attack.widestTrim}`)
         assert.equal(attack.knives.length, 1, `${attack.variant}: ${attack.knives.length} Soul Knives`)
         const [knife] = attack.knives
         assert.equal(knife.type, "SoulKnife")
         assert(knife.owner, "Soul Knife owner")
         assert.deepEqual({ x: knife.x, y: knife.y }, knife.unit, `${attack.variant}: Soul Knife left from ${knife.x},${knife.y}, Freud at ${knife.unit.x},${knife.unit.y}`)
     }
-    evidence.swings = [await captureSwing("attacking1", false), await captureSwing("attacking2", false), await captureSwing("attacking1", true)]
+    evidence.throws = [await captureThrow("attacking1", false), await captureThrow("attacking2", false), await captureThrow("attacking1", true)]
     evidence.fight = await checkMixedFight()
     const { fight } = evidence
     assert.equal(fight.state, "fighting")
@@ -562,9 +569,12 @@ try {
     }))
     const landed = fight.attacks.reduce((sum, attack) => sum + attack.impacts.length, 0)
     assert(fight.knives >= landed, `${fight.knives} Soul Knives for ${landed} impacts`)
-    // Every knife thrown during the counted attacks hit an enemy and took health from it.
+    // Every knife thrown during the counted attacks hit an enemy and took health from it, unless that hit
+    // split a Slime (which resets its health) or its target was already gone (a split or dead Slime).
     const thrown = fight.flights
-    assert(thrown.length > 0 && thrown.every((flight) => flight.landed && flight.lost > 0), `Soul Knives that did not land or deal damage: ${JSON.stringify(thrown.filter((flight) => !flight.landed || flight.lost <= 0))}`)
+    const fair = (flight) => (flight.landed ? flight.lost > 0 || flight.targetSplit : flight.targetGone)
+    assert(thrown.length > 0 && thrown.every(fair), `Soul Knives that did not land or deal damage: ${JSON.stringify(thrown.filter((flight) => !fair(flight)))}`)
+    assert(thrown.filter((flight) => flight.landed && flight.lost > 0).length >= thrown.length / 2, `too few Soul Knives dealt damage: ${JSON.stringify(thrown)}`)
     assert.equal(fight.bodyRelative.length, 1, `body moved relative to the sprite: ${JSON.stringify(fight.bodyRelative)}`)
     assert.deepEqual(fight.bodySizes, ["64x64"])
     // A separate prepared run for the reversal so combat rewards do not enter the comparison.

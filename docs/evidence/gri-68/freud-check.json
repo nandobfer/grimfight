@@ -106,36 +106,36 @@
       "creature": "freud",
       "visual": "atlas",
       "samples": [
-        991,
-        1021,
-        950,
-        1365,
-        1608
+        593,
+        480,
+        240,
+        282,
+        103
       ],
-      "medianMs": 1021,
+      "medianMs": 282,
       "pages": [
         {
           "key": "freud",
-          "width": 783,
-          "height": 383
+          "width": 542,
+          "height": 314
         }
       ],
       "files": {
-        "spritesheets/characters/freud-rig.json": "e8a9ac38969d28b7ed003569305f70339e30687176e01212e06f59c736fd4275",
-        "spritesheets/characters/freud-rig.png": "35ff3e55c9f920a62263805cea37f395b0080d4131bf2c90f3656ab72e6635c8"
+        "spritesheets/characters/freud-rig.json": "6c9589158720256226b81f4e583238fd36d31a269bb1056b7e855210bd0edf32",
+        "spritesheets/characters/freud-rig.png": "27aa4195e41cbd8a12a174ca6c801ee6f001d7f4fe314b02966c63113888ae92"
       }
     },
     {
       "creature": "freud",
       "visual": "legacy",
       "samples": [
-        1679,
-        1301,
-        1822,
-        1662,
-        2092
+        678,
+        999,
+        786,
+        506,
+        316
       ],
-      "medianMs": 1679,
+      "medianMs": 678,
       "pages": [
         {
           "key": "freud",
@@ -189,7 +189,7 @@
         ],
         "expected": 3,
         "frames": 6,
-        "widestTrim": 141,
+        "widestTrim": 39,
         "knives": [
           {
             "type": "SoulKnife",
@@ -217,7 +217,7 @@
         ],
         "expected": 3,
         "frames": 5,
-        "widestTrim": 97,
+        "widestTrim": 52,
         "knives": [
           {
             "type": "SoulKnife",
@@ -240,7 +240,7 @@
       }
     ]
   },
-  "swings": [
+  "throws": [
     {
       "action": "attacking1",
       "frame": "attacking1_left_2",
@@ -262,7 +262,7 @@
   ],
   "fight": {
     "state": "fighting",
-    "elapsedMs": 4483,
+    "elapsedMs": 4700,
     "attacks": [
       {
         "key": "freud-attacking1-up",
@@ -294,19 +294,20 @@
         "key": "freud-attacking1-up",
         "variant": "attacking1",
         "start": 2266.6666666666683,
-        "impacts": [
-          3
-        ],
+        "impacts": [],
         "configuredImpact": 3,
         "expectedMs": 1111,
-        "status": "completed",
-        "durationMs": 1100,
+        "status": "interrupted",
+        "durationMs": 200,
+        "legitimate": true,
+        "targetActive": false,
+        "by": "stop",
         "target": "slime"
       },
       {
-        "key": "freud-attacking2-right",
+        "key": "freud-attacking2-up",
         "variant": "attacking2",
-        "start": 3383.333333333325,
+        "start": 2483.333333333333,
         "impacts": [
           3
         ],
@@ -314,7 +315,20 @@
         "expectedMs": 1111,
         "status": "completed",
         "durationMs": 1100,
-        "target": "slime"
+        "target": "skeleton"
+      },
+      {
+        "key": "freud-attacking1-up",
+        "variant": "attacking1",
+        "start": 3599.9999999999895,
+        "impacts": [
+          3
+        ],
+        "configuredImpact": 3,
+        "expectedMs": 1111,
+        "status": "completed",
+        "durationMs": 1100,
+        "target": "skeleton"
       }
     ],
     "knives": 4,
@@ -322,26 +336,30 @@
       {
         "target": "skeleton",
         "landed": true,
-        "lost": 15,
-        "hitTarget": "skeleton"
+        "lost": 97,
+        "hitTarget": "skeleton",
+        "targetSplit": false
       },
       {
         "target": "skeleton",
         "landed": true,
-        "lost": 17,
-        "hitTarget": "skeleton"
+        "lost": 16,
+        "hitTarget": "skeleton",
+        "targetSplit": false
       },
       {
-        "target": "slime",
+        "target": "skeleton",
         "landed": true,
-        "lost": 14,
-        "hitTarget": "slime"
+        "lost": 18,
+        "hitTarget": "skeleton",
+        "targetSplit": false
       },
       {
-        "target": "slime",
+        "target": "skeleton",
         "landed": true,
-        "lost": 14,
-        "hitTarget": "slime"
+        "lost": 18,
+        "hitTarget": "skeleton",
+        "targetSplit": false
       }
     ],
     "bodyRelative": [
@@ -353,7 +371,7 @@
     "summary": {
       "attacking1": {
         "completed": 2,
-        "interrupted": 0
+        "interrupted": 1
       },
       "attacking2": {
         "completed": 2,

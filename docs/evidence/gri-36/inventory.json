@@ -675,25 +675,25 @@
       },
       "after": {
         "visual": "spritesheets/characters/freud-rig.png",
-        "page": "783x383x4",
-        "rgbaBytes": 1199556,
-        "rgbaKiB": 1171.4,
-        "fileBytes": 257747,
-        "pngBytes": 209278,
+        "page": "542x314x4",
+        "rgbaBytes": 680752,
+        "rgbaKiB": 664.8,
+        "fileBytes": 212446,
+        "pngBytes": 163962,
         "playedFrames": 116,
         "namedFrames": 116,
         "uniqueFrames": 100
       },
-      "rgbaRatio": 0.055,
+      "rgbaRatio": 0.031,
       "loadTime": {
-        "legacyMedianMs": 1679,
-        "atlasMedianMs": 1021,
+        "legacyMedianMs": 678,
+        "atlasMedianMs": 282,
         "runs": 5,
         "evidence": "docs/evidence/gri-68/freud-check.json#load",
-        "measuredAt": "2026-12-17T02:33:36.227Z",
+        "measuredAt": "2026-12-17T11:42:17.567Z",
         "atlasSha256": {
-          "png": "35ff3e55c9f920a62263805cea37f395b0080d4131bf2c90f3656ab72e6635c8",
-          "json": "e8a9ac38969d28b7ed003569305f70339e30687176e01212e06f59c736fd4275"
+          "png": "27aa4195e41cbd8a12a174ca6c801ee6f001d7f4fe314b02966c63113888ae92",
+          "json": "6c9589158720256226b81f4e583238fd36d31a269bb1056b7e855210bd0edf32"
         }
       }
     }

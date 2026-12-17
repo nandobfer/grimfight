@@ -1,37 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Pose effects: the shadow, the magenta psychic trails of both attacks (wide, past the frame, as on freud_attacking.png: a long sweeping cut and a hooked crescent), the glint on the blade and the psychic focus of the channel. -->
+  <!-- Pose effects: the shadow, the psychic dagger Freud conjures on his throwing hand (only before the release), the burst of its release on the impact frame (when the game spawns the Soul Knife) and the psychic focus around the head. No weapon and no slash trails: Freud fights at range. -->
   <g id="fr-shadow"><ellipse cx="32" cy="54" rx="11" ry="1.8" opacity=".27" /></g>
-  <g id="fr-sweep">
-    <path d="M-40 34 Q26 54 102 24 Q80 50 34 48 Q-6 48 -40 34Z" fill="url(#fr-psi)" />
-    <path d="M-16 38 Q48 50 94 30" fill="none" stroke="#ffe8ff" stroke-width="1" opacity=".85" />
-    <use href="#fr-mote" transform="translate(76 40) rotate(55)" />
-    <use href="#fr-mote" transform="translate(90 31) rotate(62)" />
-  </g>
-  <g id="fr-hook">
-    <path d="M-30 46 Q-36 24 -14 12 Q-26 28 -16 42 Q-2 50 20 46 Q-8 54 -30 46Z" fill="url(#fr-psi)" transform="translate(64 0) scale(-1 1)" />
-    <path d="M90 44 Q100 24 80 14" fill="none" stroke="#ffe8ff" stroke-width="1.1" opacity=".9" />
-    <use href="#fr-mote" transform="translate(80 14) rotate(30)" />
-  </g>
   <g id="f-shadow"><use href="#fr-shadow" /></g>
   <g id="b-shadow"><use href="#fr-shadow" /></g>
   <g id="s-shadow"><use href="#fr-shadow" /></g>
-  <g id="f-sweep"><use href="#fr-sweep" /></g>
-  <g id="b-sweep"><use href="#fr-sweep" transform="translate(0 36) scale(1 -1)" /></g>
-  <g id="s-sweep">
-    <path d="M36 37 Q-12 44 -42 20 Q-44 28 -34 35 Q-12 48 36 37Z" fill="url(#fr-psi)" />
-    <path d="M-41 21 Q-22 42 24 39" fill="none" stroke="#ffe8ff" stroke-width="1.1" />
-    <use href="#fr-mote" transform="translate(-32 37) rotate(-57)" />
-  </g>
-  <g id="f-hook"><use href="#fr-hook" /></g>
-  <g id="b-hook"><use href="#fr-hook" transform="translate(0 40) scale(1 -1)" /></g>
-  <g id="s-hook">
-    <path d="M30 44 Q-10 52 -34 36 Q-44 22 -28 10 Q-34 26 -22 36 Q-2 46 30 44Z" fill="url(#fr-psi)" />
-    <path d="M-28 11 Q-42 24 -30 38" fill="none" stroke="#ffe8ff" stroke-width="1.1" />
-    <use href="#fr-mote" transform="translate(-28 10) rotate(-30)" />
-  </g>
-  <g id="f-glint"><circle cx="19.5" cy="53" r="4" fill="url(#fr-glow)" /></g>
-  <g id="b-glint"><circle cx="19.5" cy="53" r="4" fill="url(#fr-glow)" /></g>
-  <g id="s-glint"><circle cx="27.3" cy="53" r="4" fill="url(#fr-glow)" /></g>
+  <g id="f-dagger"><use href="#fr-dagger-shape" transform="translate(19.5 41.5)" /></g>
+  <g id="b-dagger"><use href="#fr-dagger-shape" transform="translate(19.5 41.5)" /></g>
+  <g id="s-dagger"><use href="#fr-dagger-shape" transform="translate(29 41.5)" /></g>
+  <g id="f-release"><use href="#fr-release-shape" transform="translate(19.5 41.5)" /></g>
+  <g id="b-release"><use href="#fr-release-shape" transform="translate(19.5 41.5)" /></g>
+  <g id="s-release"><use href="#fr-release-shape" transform="translate(29 41.5)" /></g>
   <g id="f-psi">
     <circle cx="32" cy="20" r="9" fill="url(#fr-glow)" opacity=".3" />
     <use href="#fr-spark" transform="translate(32 9) scale(0.9)" />

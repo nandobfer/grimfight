@@ -143,23 +143,41 @@ describe("Freud plays his rig atlas (GRI-68)", () => {
         expect(CreatureVisualRegistry.get(name)?.textureKey).toBe(name)
     })
 
-    it("keeps the blade in every frame of every clip: the kit never changes between clips", () => {
-        const { skin, poses } = entry
-        const bladeParts = skin.parts.filter((part) => part.id.endsWith("-blade"))
-        expect(bladeParts.map((part) => part.view).sort()).toEqual(["back", "front", "side"])
-        for (const part of bladeParts) {
-            expect(part.bone).toBe("weapon")
-            expect(part.layer).toBe("body")
-            expect(part.effect).toBeUndefined()
-            expect(skin.drawOrder[part.view]).toContain(part.id)
-        }
-        for (const clip of skin.clips) {
-            for (const frame of clip.frames) {
-                const pose = poses[frame.pose]
-                expect(pose, `${clip.action} ${frame.pose}`).toBeDefined()
-                const scales = [pose.bones?.weapon?.scale, ...Object.values(pose.views ?? {}).map((view) => view?.weapon?.scale)]
-                for (const scale of scales) if (scale !== undefined) expect(scale, `${clip.action} ${frame.pose}`).not.toBe(0)
+    it("fights empty-handed: no weapon in any clip, the conjured dagger only before the release", () => {
+        const { rig, skin, poses } = entry
+        // No weapon bone, no blade, no slash trails: the kit is the body alone.
+        expect(rig.bones.map((bone) => bone.name)).not.toContain("weapon")
+        expect(skin.parts.filter((part) => /-(blade|sweep|hook|glint)$/.test(part.id))).toEqual([])
+        for (const effect of ["dagger", "release"]) {
+            const effectParts = skin.parts.filter((part) => part.id.endsWith(`-${effect}`))
+            expect(effectParts.map((part) => part.view).sort(), effect).toEqual(["back", "front", "side"])
+            for (const part of effectParts) {
+                expect(part.layer, part.id).toBe("fx")
+                expect(part.effect, part.id).toBe(effect)
+                expect(part.bone, part.id).toBe("handL")
+                expect(skin.drawOrder[part.view]).toContain(part.id)
             }
+        }
+        const effect = (pose: string, name: string) => poses[pose]?.effects?.[name] ?? 0
+        for (const clip of skin.clips) {
+            const frames = clip.frames
+            for (const frame of frames) expect(poses[frame.pose], `${clip.action} ${frame.pose}`).toBeDefined()
+            if (!(LEGACY_ATTACK_ACTIONS as readonly string[]).includes(clip.action)) {
+                // Idle, walking and casting: empty hands in every frame.
+                for (const frame of frames) {
+                    expect(effect(frame.pose, "dagger"), `${clip.action} ${frame.pose}`).toBe(0)
+                    expect(effect(frame.pose, "release"), `${clip.action} ${frame.pose}`).toBe(0)
+                }
+                continue
+            }
+            const impact = frames.findIndex((frame) => frame.impact)
+            expect(impact, clip.action).toBeGreaterThan(0)
+            // Conjured before the release...
+            expect(frames.slice(0, impact).some((frame) => effect(frame.pose, "dagger") > 0), clip.action).toBe(true)
+            frames.slice(0, impact).forEach((frame) => expect(effect(frame.pose, "release"), `${clip.action} ${frame.pose}`).toBe(0))
+            // ...released on the impact frame, when the game throws the Soul Knife, and gone from the hand after it.
+            expect(effect(frames[impact].pose, "release"), clip.action).toBeGreaterThan(0)
+            frames.slice(impact).forEach((frame) => expect(effect(frame.pose, "dagger"), `${clip.action} ${frame.pose}`).toBe(0))
         }
     })
 })

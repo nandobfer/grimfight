@@ -24,7 +24,6 @@
   <g id="b-upperarm-r"><use href="#fr-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
   <g id="b-forearm-r"><use href="#fr-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
   <g id="b-hand-r"><use href="#fr-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
-  <g id="b-blade"><use href="#fr-blade-shape" transform="translate(19.5 41.5)" /></g>
 
   <g id="b-hair">
     <path d="M24.4 25.4 Q22.6 19.6 24.4 15.8 L22.6 13.6 L26 13.6 L25.6 10.8 L29 12.4 L30.4 9.4 L32.4 12 L35 9.6 L35.8 12.6 L39.4 11 L38.6 14 L42 14.4 L39.6 16.4 Q41.6 21 39.6 25.4 L40.6 28.2 L37.4 27.4 L35.4 29.6 L32 28 L28.6 29.6 L26.6 27.4 L23.4 28.2 Z" fill="url(#fr-hair)" />

@@ -23,6 +23,7 @@ on its own rig, always in the air. Helyna (GRI-56)
 adds a human atlas and two quadruped form atlases (bear and jaguar).
 Freud (GRI-68) is the first legacy attack sheet with a row per attack: his class plays two rows of
 the 128x128 `freud_attacking.png`, and each rig attack keeps the frame count and impact of its row.
+He fights at range, so his rig is empty-handed and both attacks conjure and throw a psychic dagger.
 
 | Item | Path |
 | --- | --- |
@@ -385,7 +386,11 @@ variant.
    frame.
 5. **Art:** the five standard actions; the two attacks are variants of the legacy swing, with at
    least two ticks of anticipation, the impact and a follow-through, and nothing below the feet
-   line. With `rows`, each rig attack keeps the frame count and impact frame of its row.
+   line. With `rows`, each rig attack keeps the frame count and impact frame of its row. Follow
+   what the class does, not only what the old sheet painted: Freud fights at range, so his rig is
+   empty-handed and both attacks conjure a psychic dagger on the hand and release it on the impact
+   frame (when `SoulKnife` spawns), with no slash trail. His draw margins stay, by this standard,
+   but the throw fits inside the frame.
 6. **Comparison and inventory:** the atlas JSON declares the sheet under `meta.legacy.attack` (with
    its `rows` when present), so the preview shows the legacy attack each rig variant replaces, at
    its real scale and with its original anchor, and the inventory adds the sheet (every played row)
