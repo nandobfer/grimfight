@@ -112,7 +112,7 @@
       }
     },
     "pilotos": {
-      "atlas": 480,
+      "atlas": 500,
       "legacy": 0,
       "creatures": [
         "arthas",
@@ -137,6 +137,7 @@
         "rukia",
         "skeleton",
         "vania",
+        "ymir",
         "zairon",
         "zombie"
       ],

@@ -554,6 +554,31 @@
       "rgbaRatio": 0.072
     },
     {
+      "creature": "ymir",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/ymir.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 169690,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/ymir-rig.png",
+        "page": "734x361x4",
+        "rgbaBytes": 1059896,
+        "rgbaKiB": 1035.1,
+        "fileBytes": 312159,
+        "pngBytes": 264533,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.092
+    },
+    {
       "creature": "helyna",
       "kind": "character",
       "before": {

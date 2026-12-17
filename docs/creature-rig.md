@@ -252,6 +252,32 @@ A variant skin lives in `assets-src/creatures/<variant>/`. It composes the base 
 The Skeleton (`skeleton.skin.ts`) is the unarmed member: a jab (LPC thrust row) and an overhead
 claw swipe (LPC slash row), both landing on frame 5.
 
+## Ymir, the frost giant (GRI-64)
+
+`assets-src/creatures/ymir/` draws Ymir as the primordial frost giant. The identity diverges on
+purpose from the werewolf of `characters/ymir.png` (the user asked for a frost giant after the
+first version); the LPC sheet only gives the timing and stays for the reversal.
+
+- **Silhouette:** `proportionedHumanoidRig` with very wide, dropped shoulders, a small head sunk
+  between them and pushed forward in profile, long heavy arms and a wide stance (`YMIR_RIG`). The
+  crown reaches near the top of the frame and the body fills its width; no `weapon` bone.
+- **Look:** pale glacier-blue skin with deep-blue shading and ice cracks, faceted ice crystals on
+  the shoulders and down the spine, a crown of icicles, cyan glowing eyes, a long frost-white
+  beard and hair, a dark fur loincloth with an ice buckle, ice bracers and enormous fists.
+- **Movement:** a giant's stride (`YMIR_WALK_STYLE`, flat soles through `plantFeet`); a straight
+  punch that shatters ice on the fist (LPC thrust row); a double-fist hammer raised over the crown
+  and slammed down, raising ice spikes from the ground (LPC slash row); the Freezing Nova channel
+  with the arms flexed out inside a ring of frost, which `Ymir.castAbility` plays when the nova
+  starts (only when the animation exists: the LPC sheet has no casting row). When a full mana
+  bar starts the nova mid-attack, the clip waits for the attack to end, so its impact still lands;
+  it is decided at the end of his next frame update (after a retarget's idle, if any) and plays only
+  if he is alive and the wave is still expanding.
+- **Ground effects:** the ice spikes are bound to the `root` bone, so the hunched slam (which
+  rotates the torso) never sinks them below the feet line. Seen from behind, both strike effects
+  sit above the crown and are drawn over the head.
+- **Portrait:** `idle_0` in the front view, like every rig portrait. His arms reach the bottom
+  corners of any smaller square, so the skin sets a 44 px crop (`YMIR_SKIN.portrait.crop`).
+
 ## Timing reference per legacy layout
 
 The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` comes from
