@@ -209,16 +209,16 @@
       },
       "after": {
         "visual": "spritesheets/characters/arthas-rig.png",
-        "page": "692x372x4",
-        "rgbaBytes": 1029696,
-        "rgbaKiB": 1005.6,
-        "fileBytes": 247410,
-        "pngBytes": 196746,
+        "page": "559x401x4",
+        "rgbaBytes": 896636,
+        "rgbaKiB": 875.6,
+        "fileBytes": 277497,
+        "pngBytes": 226539,
         "playedFrames": 152,
         "namedFrames": 120,
         "uniqueFrames": 92
       },
-      "rgbaRatio": 0.068
+      "rgbaRatio": 0.06
     },
     {
       "creature": "lalatina",
