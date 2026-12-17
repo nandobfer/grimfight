@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Fandral's own effects, on the parts the quadruped skin declares: fire claws, a fire bite and the
+       ring of fire of his casting (the ring of fandral.svg). Same shadow as the other quadrupeds. -->
+  <linearGradient id="fd-fx-fire" x1=".5" y1="1" x2=".5" y2="0">
+    <stop stop-color="#ff6a14"/><stop offset=".6" stop-color="#ffb52e"/><stop offset="1" stop-color="#fff4b0"/>
+  </linearGradient>
+  <g id="fd-shadow"><ellipse cx="32" cy="56" rx="14" ry="2.8" fill="#000" opacity=".32"/></g>
+  <g id="fd-swipe"><path d="M-6-3Q0 1 6-3Q0 3-6-3ZM-7 0Q0 5 7 0Q0 7-7 0ZM-5 4Q0 7 5 4Q0 9-5 4Z" fill="url(#fd-fx-fire)"/><path d="M-4-2.2Q0 .6 4-2.2M-5 .8Q0 4 5 .8M-3.5 4.6Q0 6.4 3.5 4.6" fill="none" stroke="#fff6c6" stroke-width=".55"/></g>
+  <g id="fd-bite"><path d="M-4-2l2 1 2-3 2 3 2-1-1 3 1 2-2-1-2 2-2-2-2 1 1-2Z" fill="url(#fd-fx-fire)"/><path d="M-1.6-.4 0-1.6 1.6-.4 0 1.2Z" fill="#fff6c6"/></g>
+  <g id="fd-ring">
+    <ellipse cx="32" cy="40" rx="14" ry="10" fill="none" stroke="#e2531a" stroke-width="1.8"/>
+    <ellipse cx="32" cy="40" rx="14" ry="10" fill="none" stroke="#ffc23a" stroke-width=".9"/>
+    <ellipse cx="32" cy="40" rx="14" ry="10" fill="none" stroke="#fff3a6" stroke-width=".9" stroke-dasharray="3 6"/>
+  </g>
+  <use id="f-shadow" href="#fd-shadow"/><use id="b-shadow" href="#fd-shadow"/><use id="s-shadow" href="#fd-shadow"/>
+  <use id="f-roar" href="#fd-ring"/><use id="b-roar" href="#fd-ring"/><use id="s-roar" href="#fd-ring"/>
+  <!-- On the rest joint of `fxHand` of Fandral's proportioned rig. -->
+  <use id="f-swipe" href="#fd-swipe" transform="translate(32 49)"/><use id="b-swipe" href="#fd-swipe" transform="translate(32 21)"/><use id="s-swipe" href="#fd-swipe" transform="translate(12 42) rotate(70)"/>
+  <use id="f-bite" href="#fd-bite" transform="translate(32 49)"/><use id="b-bite" href="#fd-bite" transform="translate(32 21)"/><use id="s-bite" href="#fd-bite" transform="translate(12 42)"/>
+</svg>
