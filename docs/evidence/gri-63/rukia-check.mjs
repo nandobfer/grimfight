@@ -296,6 +296,17 @@ async function checkFrozenBlades() {
             creature.manaLocked = true
             restore.push(() => (creature.manaLocked = locked))
         }
+        // Nobody dies during the cast: health is refilled every frame, but several hits in one frame
+        // could still be lethal, and `Creature.die` lowers the depth by one row (a run once showed
+        // that as a depth off the grid row). A lethal hit is recorded and the unit is refilled.
+        record.preventedDeaths = []
+        for (const creature of units) {
+            creature.die = function () {
+                record.preventedDeaths.push({ unit: creature === unit ? "rukia" : creature.name, frame })
+                creature.health = creature.maxHealth
+            }
+            restore.push(() => delete creature.die)
+        }
         const onHitFx = scene.onHitFx
         scene.onHitFx = function (type, x, y, target) {
             const result = onHitFx.call(this, type, x, y, target)
@@ -445,11 +456,11 @@ async function checkFrozenBlades() {
                     }
                     striking = undefined
                     if (record.dashes.length === 2 && !record.captured) {
-                        // Freeze the frame rendered with this impact for the capture.
+                        // Copy the frame rendered with this impact, right after Phaser draws it (the
+                        // loop keeps running: no sleep, so the rest of the chain is untouched).
                         record.captured = true
                         game.events.once("postrender", () => {
-                            game.loop.sleep()
-                            record.paused = true
+                            record.capture = game.canvas.toDataURL("image/png").split(",")[1]
                         })
                     }
                 }
@@ -522,13 +533,15 @@ async function checkFrozenBlades() {
             })
         }
         unit.on("move", onMove)
-        // The row the creature's own update last gave as its depth (`Creature.updateDepth`).
-        let depthRow = null
+        // The depth her own update (`Creature.updateDepth`) left: the grid row she was on, except on
+        // row 0, which that method skips (`if (currentRow && ...)`), so the depth stays where it was.
+        // Starts with her depth before the cast. Nothing else may change her depth during the chain.
+        let depthRow = unit.depth
         const updateDepth = unit.updateDepth
         unit.updateDepth = function (...args) {
-            const row = scene.grid.worldToCell(this.x, this.y)?.row
-            if (row) depthRow = row
-            return updateDepth.apply(this, args)
+            const result = updateDepth.apply(this, args)
+            depthRow = this.depth
+            return result
         }
         restore.push(() => delete unit.updateDepth)
         const start = performance.now()
@@ -570,21 +583,21 @@ async function checkFrozenBlades() {
         scene.events.on("postupdate", onUpdate)
         unit.castAbility()
     }, process.env.GF_MUTATE ?? "")
-    // The frame rendered right after the second impact, then the rest of the chain.
-    await page.waitForFunction(() => window.gri63Blades.paused, null, { timeout: 30000 })
-    await shot("frozen-blades")
-    await page.evaluate(() => window.gri63Game.loop.wake())
+    // The frame rendered right after the second impact (copied in that frame), then the rest of the chain.
+    await page.waitForFunction(() => Boolean(window.gri63Blades.capture), null, { timeout: 30000 })
+    writeFileSync(join(out, "frozen-blades.png"), Buffer.from(await page.evaluate(() => window.gri63Blades.capture), "base64"))
     await page.waitForFunction(() => window.gri63Blades.done, null, { timeout: 30000 }).catch(async (error) => {
         const state = await page.evaluate(() => {
             const blades = window.gri63Blades
             const unit = window.gri63Rukia
-            return { dashes: blades.dashes.length, otherMoves: blades.otherMoves ?? 0, samples: blades.samples.length, progress: blades.progress, paused: blades.paused, casting: unit.casting, tweens: unit.scene.tweens.getTweensOf(unit).length, state: unit.scene.state, sleeping: window.gri63Game.loop.sleeping, running: window.gri63Game.loop.running }
+            return { dashes: blades.dashes.length, otherMoves: blades.otherMoves ?? 0, samples: blades.samples.length, progress: blades.progress, captured: Boolean(blades.capture), casting: unit.casting, tweens: unit.scene.tweens.getTweensOf(unit).length, state: unit.scene.state, sleeping: window.gri63Game.loop.sleeping, running: window.gri63Game.loop.running }
         })
         throw new Error(`${error.message}: ${JSON.stringify(state)}`)
     })
     // Live sprites and particles do not cross into Node: keep only what the checks read.
     const record = await page.evaluate(() => {
-        const blades = window.gri63Blades
+        const { capture, ...blades } = window.gri63Blades
+        void capture
         return {
             ...blades,
             dashes: blades.dashes.map((dash) => ({
@@ -639,6 +652,7 @@ async function checkFrozenBlades() {
     const summary = {
         dashes,
         strayHits: record.strayHits,
+        preventedDeaths: record.preventedDeaths,
         samples: record.samples.length,
         textures: [...new Set(record.samples.map(({ texture }) => texture))],
         sizes: [...new Set(record.samples.map(({ size }) => size))],
