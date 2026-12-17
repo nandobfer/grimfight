@@ -113,7 +113,7 @@ Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS. No t
     - a variante sem o gerador de jogo;
     - o legado com as duas linhas de 128x128, impacto, origem e corpo trocados e ouvinte removido no `destroy`.
   - `FreudMigrationRemoval.test.ts`: sem a entrada, Freud volta ao LPC com a folha de ataque e o portrait antigo, e o resto do catálogo fica no atlas.
-  - `FreudSoulKnifeHits.test.ts`: com o atlas e com o legado, cada lâmina segue o lançamento real e a sobreposição até o alvo, tira vida dele e mostra o número de dano na posição dele; a lâmina gasta não acerta de novo. Tirar o dano do `onHit` deixa os dois casos vermelhos.
+  - `FreudSoulKnifeHits.test.ts`: com o atlas e com o legado, contra um alvo fora dos eixos, cada lâmina sai com a velocidade do lançamento real (módulo igual à velocidade da lâmina, direção para o alvo) e o teste a desloca passo a passo por essa velocidade; o contato só é entregue quando ela alcança o alvo, no tempo de voo esperado. Aí ela tira vida, mostra o número de dano na posição do alvo e, gasta, não acerta de novo. Mutações: tirar o dano do `onHit` ou não aplicar velocidade no lançamento deixa os dois casos vermelhos. O `combatArena` de teste ganhou `velocityFromRotation`, como o Arcade.
   - `LegacyAttackSheets.test.ts`: linhas por ataque, referência de tempo por ataque, folhas de uma linha sem mudança, contagem do inventário e `meta.legacy.attack.rows` só no Freud.
   - `previewCompare.test.ts`: cada ataque do Freud mostra a sua linha, quadro a quadro, com o impacto certo.
   - `PilotsCombatFlow.test.ts` e `CreatureAnimationSharing.test.ts`: legado × atlas para folhas com `rows`.

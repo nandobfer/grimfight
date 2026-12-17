@@ -45,6 +45,8 @@ import { createCombatArena } from "../support/combatArena"
 void Game
 
 const name = "freud"
+/** Distance at which the arcade overlap of a small projectile touches the target's 64x64 body. */
+const CONTACT_RADIUS = 16
 const registered = CreatureVisualRegistry.get(name)!
 afterEach(() => {
     vi.restoreAllMocks()
@@ -59,7 +61,7 @@ describe("Psychic Blades land on the target (GRI-68)", () => {
         const arena = createCombatArena()
         const freud = arena.addPlayer(CharacterRegistry.create(name, arena.scene, `freud-${visual}`), 0, 0)
         // One target that neither splits nor dies, healed before each attack.
-        const target: Creature = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 120, 0)
+        const target: Creature = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 96, 72)
         freud.target = target
         vi.spyOn(freud, "updateFacingDirection").mockImplementation(() => undefined)
 
@@ -99,7 +101,24 @@ describe("Psychic Blades land on the target (GRI-68)", () => {
             expect(at).toBe(target)
             expect(hits).toHaveLength(hitsBefore)
 
-            // ...that lands through its overlap: the target loses health and shows that number.
+            // ...launched along the line to the target (off both axes) at its own speed...
+            const velocity = { x: knife.body.velocity.x, y: knife.body.velocity.y }
+            const toTarget = { x: target.x - from.x, y: target.y - from.y }
+            const distance = Math.hypot(toTarget.x, toTarget.y)
+            expect(Math.hypot(velocity.x, velocity.y), `${visual} ${action} speed`).toBeCloseTo(knife.speed, 6)
+            expect(velocity.x / knife.speed, `${visual} ${action} direction x`).toBeCloseTo(toTarget.x / distance, 6)
+            expect(velocity.y / knife.speed, `${visual} ${action} direction y`).toBeCloseTo(toTarget.y / distance, 6)
+
+            // ...that flies there: the overlap is delivered only once the knife reaches the target.
+            const STEP_MS = 16
+            let flown = 0
+            for (; flown < 600 && Math.hypot(target.x - knife.x, target.y - knife.y) > CONTACT_RADIUS; flown += STEP_MS) {
+                knife.setPosition(knife.x + (knife.body.velocity.x * STEP_MS) / 1000, knife.y + (knife.body.velocity.y * STEP_MS) / 1000)
+                expect(hits).toHaveLength(hitsBefore)
+            }
+            expect(Math.hypot(target.x - knife.x, target.y - knife.y), `${visual} ${action}: the knife never reached the target`).toBeLessThanOrEqual(CONTACT_RADIUS)
+            // Close to the straight-line flight time at the knife's speed.
+            expect(flown).toBeLessThanOrEqual(Math.ceil(((distance - CONTACT_RADIUS) / knife.speed) * 1000 / STEP_MS + 1) * STEP_MS)
             arena.resolveProjectiles()
             const landed = hits.slice(hitsBefore)
             expect(landed.length, `${visual} ${action}`).toBeGreaterThanOrEqual(1)

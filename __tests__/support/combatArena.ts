@@ -103,6 +103,13 @@ export function createCombatArena(options: ArenaOptions = {}) {
                 vector.x = Math.cos((degrees * Math.PI) / 180) * speed
                 vector.y = Math.sin((degrees * Math.PI) / 180) * speed
             },
+            // Same as Arcade: a projectile's launch writes its velocity, which tests can integrate.
+            velocityFromRotation: (angle: number, speed: number, vector?: { x: number; y: number }) => {
+                if (!vector) return vector
+                vector.x = Math.cos(angle) * speed
+                vector.y = Math.sin(angle) * speed
+                return vector
+            },
             add: permissive({
                 overlap: (projectile: RecordedOverlap["projectile"], group: RecordedOverlap["group"], callback: RecordedOverlap["callback"]) => {
                     const overlap: RecordedOverlap = { projectile, group, callback, destroyed: false }
