@@ -61,7 +61,8 @@ yellow feet line.
 | casting | 7 | 7 | — |
 
 Anticipation and follow-through: `attacking1` has ready, wind-up (2 ticks) and charge before the
-strike (held 2 ticks), then follow and recover; `attacking2` has ready, gather and raise (orb over
+strike, then the strike held one more tick without the beam (as in the legacy row, where the beam of
+frame 5 gives way to the ball alone on frame 6), follow and recover; `attacking2` has ready, gather and raise (orb over
 the head) before the release (held 2 ticks), then recover. Nothing goes below the feet line
 (`PilotAtlases.test.ts`, every frame).
 
@@ -96,10 +97,10 @@ Armored Skeleton (LPC) and Slime (procedural), stepped with `Game.headlessStep`.
 
 | Check | Result |
 | --- | --- |
-| Texture / initial frame | Jacrost: his own key `jacrost` on `idle_down_0`, page 846x280 |
+| Texture / initial frame | Jacrost: his own key `jacrost` on `idle_down_0`, page 724x336 |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | 64x64 @0,0 when created and in every frame of the fight |
-| Depth | drawn at the depth of his grid row in 88/88 samples |
+| Depth | drawn at the depth of his grid row in 66/66 samples |
 | Repeated units | 1 texture and 20 animation definitions per migrated creature; adding Jacrost, Iago, Dranho, Skeleton and Zombie adds nothing |
 | Errors | no missing-frame, texture or HTTP error |
 
@@ -110,20 +111,20 @@ tweens read the wall clock, which SwiftShader stretches by the render time.
 
 | Attack | Strike | Landed (state, frame/impact) | Snowball leaves from | Jacrost at | Hit |
 | --- | --- | --- | --- | --- | --- |
-| 1 | attacking1 | fighting, 5/5 | 383, 531 | 383, 531 | cold, −9 |
-| 2 | attacking2 | fighting, 4/4 | 383, 531 | 383, 531 | cold, −11 |
-| 3 | attacking1 | fighting, 5/5 | 383, 531 | 383, 531 | cold, −11 |
+| 1 | attacking1 | fighting, 5/5 | 383, 531 | 383, 531 | cold, −11 |
+| 2 | attacking2 | fighting, 4/4 | 383, 531 | 383, 531 | cold, −10 |
+| 3 | attacking1 | fighting, 5/5 | 383, 531 | 383, 531 | cold, −10 |
 | 4 | attacking2 | fighting, 4/4 | 383, 531 | 383, 531 | cold, −12 |
 
 Protective Frost (`battle.attacks.storms`):
 
 | Check | Result |
 | --- | --- |
-| Cast | in `fighting`, step 104 |
-| Storm lands | step 158, 900 ms after the cast, in `fighting` |
+| Cast | in `fighting`, step 107 |
+| Storm lands | step 161, 900 ms after the cast, in `fighting` |
 | Impact phase | the storm's own sweep tween (the counter tween `castAbility` added, told apart from the other units' tweens) stands at value 0.5 and progress 0.5 of its 1,800 ms: midway. The script fails outside a window around the middle, on the tween and on the elapsed time |
-| Shields | Jacrost 0 → 36 at (383, 531), Iago 0 → 22 at (419.3, 438) |
-| Shield FX | two `magic_shield` sprites built by the storm, at (383, 531) and (419.3, 438): one on each ally (the script requires one per ally, within 1 px) |
+| Shields | Jacrost 0 → 26 at (383, 531), Iago 0 → 20 at (422.8, 436.9) |
+| Shield FX | two `magic_shield` sprites built by the storm, at (383, 531) and (422.8, 436.9): one on each ally (the script requires one per ally, within 1 px) |
 | Freeze | skeleton and zombie frozen |
 
 The class
@@ -137,16 +138,17 @@ next to Dranho, Iago, the atlas skeletons and zombie, and the LPC Arthas, Fandra
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames (legacy / atlas played) | Unique frames | Load time, median of 7 (legacy → atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Jacrost | 576x1280 = 2,880 KiB | 846x280 = 925 KiB | 0.321 | 57,787 B | 275,027 B (PNG 227,412) | 128 / 136 | 112 | 775 ms → 587 ms |
+| Jacrost | 576x1280 = 2,880 KiB | 724x336 = 950 KiB | 0.330 | 57,787 B | 287,917 B (PNG 238,885) | 128 / 136 | 116 | 414 ms → 195 ms |
 
-- **Memory:** texture memory drops by 68% (the SVG is rasterized at the full 576x1280 page).
-- **Download:** it grows by about 217 KB (the SVG is vector text); the atlas stays under the ~300 KB
+- **Memory:** texture memory drops by 67% (the SVG is rasterized at the full 576x1280 page).
+- **Download:** it grows by about 230 KB (the SVG is vector text); the atlas stays under the ~300 KB
   budget of the migration criteria.
 - **Frames:** the SVG plays 128 frames (2 + 9 + 8 + 6 + 7 in 4 directions); the atlas plays 136 (idle
-  holds 2 poses for 2 ticks each, at the same loop length) from 112 unique rectangles.
+  holds 2 poses for 2 ticks each, at the same loop length) from 116 unique rectangles.
 - **Load time:** measured as in GRI-36, through the game's own definition in a probe scene with
-  cache-busting URLs. The samples are noisy on this machine (legacy 0.40 to 1.32 s, atlas 0.20 to
-  0.69 s); the atlas makes two requests (PNG and JSON), the SVG one, which the browser rasterizes.
+  cache-busting URLs. The samples are noisy on this machine (legacy 0.26 to 0.51 s, atlas 0.01 to
+  0.46 s; the fastest atlas sample is likely served from a browser cache despite the cache-busting
+  query); the atlas makes two requests (PNG and JSON), the SVG one, which the browser rasterizes.
 
 ### Cost in battle
 
@@ -156,13 +158,15 @@ roster alive count.
 
 | Scenario | Measured frames (one contiguous segment) | Step + render CPU median / p95 | Frame interval median / p95 |
 | --- | --- | --- | --- |
-| Jacrost x6, atlas | 144 | 2.5 / 55.1 ms | 600 / 1,286 ms |
-| Jacrost x6, legacy | 145 | 3.2 / 56.6 ms | 609 / 1,216 ms |
+| Jacrost x6, atlas | 311 | 1.4 / 9.6 ms | 308 / 479 ms |
+| Jacrost x6, legacy | 479 | 1.2 / 4.4 ms | 194 / 311 ms |
 
 Environment: headless Chromium 159 with WebGL on SwiftShader (software), AMD EPYC 9355P, 8 CPUs,
 viewport 1600x1000. The frame interval reflects software rasterization, not the creatures; the CPU
-medians differ by 0.7 ms, within the noise of this machine. Criterion 7 of GRI-36 stays **open**:
-measure the cost on a desktop browser with a GPU.
+medians differ by 0.2 ms. In this run the atlas frame interval and CPU p95 are higher than the
+legacy ones; the previous runs of this branch (the atlas before the beam split) measured them equal
+or lower, so this run does not show a stable difference on SwiftShader, and the p95 is not conclusive
+here. Criterion 7 of GRI-36 stays **open**: measure the cost on a desktop browser with a GPU.
 
 ## 4. Returning to the old visual and portrait without touching saves
 
@@ -171,7 +175,7 @@ switches Jacrost alone to his legacy visual, then back (`jacrost-check-cost.json
 
 | Step | Floor / gold / lives | Team | Textures (dranho, iago, zombie, skeleton, jacrost) | Jacrost portrait | Run keys |
 | --- | --- | --- | --- | --- | --- |
-| Before the switch | 1 / 1 / 10 | jacrost, iago, dranho | 1004x230, 842x273, 830x241, 1229x152, 846x280 | `portraits/jacrost-rig.webp` | — |
+| Before the switch | 1 / 1 / 10 | jacrost, iago, dranho | 1004x230, 842x273, 830x241, 1229x152, 724x336 | `portraits/jacrost-rig.webp` | — |
 | Legacy Jacrost (after reload) | 1 / 1 / 10 | same ids and levels | same, Jacrost **576x1280** | `portraits/jacrost.webp` | identical |
 | Back to atlas (after reload) | 1 / 1 / 10 | same | same as before | `portraits/jacrost-rig.webp` | identical; legacy key removed |
 
@@ -232,7 +236,21 @@ a smooth white cap instead of the spikes, which the sprite and the new portrait 
 pnpm atlas:creatures --check
 pnpm atlas:creatures --only jacrost --sheet /tmp/opencode/jacrost   # contact and portrait sheets
 pnpm test
-docker run --rm --ipc=host -v <checkout>:/work -v <dir with node_modules/playwright 1.65.1>:/pw -v <out>:/out \
-  -e GF_ONLY=preview,load,battle mcr.microsoft.com/playwright:v1.65.1-noble sh /work/docs/evidence/gri-73/run-in-docker.sh
-# -e GF_ONLY=cost -e GF_COST_SECONDS=100 for the cost and reversal run (saved as jacrost-check-cost.json)
+
+# One run per section, each with its own output directory: every run writes jacrost-check.json, and one
+# browser through preview, load and battle runs out of memory with the 26 atlases of main.
+for section in preview load battle cost; do
+  mkdir -p /tmp/opencode/gri73-$section
+  docker run --rm --ipc=host -v <checkout>:/work -v <dir with node_modules/playwright 1.65.1>:/pw \
+    -v /tmp/opencode/gri73-$section:/out -e GF_ONLY=$section $([ $section = cost ] && echo -e GF_COST_SECONDS=100) \
+    mcr.microsoft.com/playwright:v1.65.1-noble sh /work/docs/evidence/gri-73/run-in-docker.sh
+done
+
+# Published files: the three first runs joined into jacrost-check.json, the cost run as is.
+node docs/evidence/gri-73/merge-sections.mjs /tmp/opencode/gri73-preview /tmp/opencode/gri73-load /tmp/opencode/gri73-battle
+cp /tmp/opencode/gri73-cost/jacrost-check.json docs/evidence/gri-73/jacrost-check-cost.json
 ```
+
+After a new load run, copy its medians, time and atlas hashes (`load` → `files`) into the jacrost row
+of `docs/evidence/gri-36/load-times.json` and run `pnpm atlas:creatures`, which copies them into the
+inventory (`RigLoadTimes.test.ts` checks that both match the committed atlas).

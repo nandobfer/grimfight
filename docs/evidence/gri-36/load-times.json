@@ -13,14 +13,14 @@
       }
     },
     "jacrost": {
-      "legacyMedianMs": 775.3,
-      "atlasMedianMs": 586.6,
+      "legacyMedianMs": 413.7,
+      "atlasMedianMs": 194.9,
       "runs": 7,
       "evidence": "docs/evidence/gri-73/jacrost-check.json#load",
-      "measuredAt": "2026-12-17T03:15:34.536Z",
+      "measuredAt": "2026-12-17T03:30:19.151Z",
       "atlasSha256": {
-        "png": "17fac4c19c5668a6cc148ecb90a019b781b347c1885e211739f8f1d63623f90c",
-        "json": "57df03e2ad5c135a77c92e51f229030b5ba1890349ca88b226d48fd0afc536e6"
+        "png": "fc086690f1295b334e38df9c3a808c482a034b59d96008bc7900b4349635f8dd",
+        "json": "737b4c128665f7df05ef22ef98a181819ae2e495eeed02f9c6b9ed89438c137a"
       }
     }
   }

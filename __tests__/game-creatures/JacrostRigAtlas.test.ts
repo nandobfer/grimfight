@@ -214,10 +214,20 @@ describe("Jacrost's rig skin", () => {
             expect(beam, view).toBeDefined()
             expect(JACROST_SKIN.drawOrder[view]).toContain(beam!.id)
         }
-        for (const frame of clip.frames) {
-            const beam = JACROST_POSES[frame.pose].effects?.beam ?? 0
-            if (frame.impact) expect(beam, frame.pose).toBeGreaterThan(0)
-            else expect(beam, frame.pose).toBe(0)
+        // Holds expanded into ticks, as the game plays them: the beam is on the impact tick only.
+        const ticks = clip.frames.flatMap((frame) => Array.from({ length: frame.hold ?? 1 }, () => frame.pose))
+        expect(ticks).toHaveLength(svgRow("attacking1").usedFramesPerRow)
+        const impactTick = SVG_SPRITESHEET_IMPACT_FRAMES.attacking1 - 1
+        for (const [tick, pose] of ticks.entries()) {
+            const beam = JACROST_POSES[pose].effects?.beam ?? 0
+            if (tick === impactTick) expect(beam, `tick ${tick + 1} (${pose})`).toBeGreaterThan(0)
+            else expect(beam, `tick ${tick + 1} (${pose})`).toBe(0)
+        }
+        // The committed atlas plays another frame right after the impact one, in every direction.
+        const atlas = jacrostAtlas()
+        for (const direction of directions) {
+            const frames = atlas.animations![`attacking1_${direction}`]
+            expect(frames[impactTick + 1], direction).not.toBe(frames[impactTick])
         }
     })
 

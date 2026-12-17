@@ -112,11 +112,12 @@ const poses: Record<string, Pose> = { ...HUMANOID_POSES }
 for (let index = 0; index < WALK_FRAMES; index++) poses[`walk_${index}`] = plantFeet(walkPose(index, WALK_FRAMES, JACROST_WALK_STYLE))
 
 // First strike: the generic bolt thrust, over the cyan casting shadow of the legacy row. On the impact
-// the frost beam of `jacrost.svg` leaves toward the target (the impact frame only, as in the legacy row).
-const ATK1_BEAM: Readonly<Record<string, number>> = { atk1_strike: 1 }
+// tick the frost beam of `jacrost.svg` leaves toward the target; on the next tick the legacy row already
+// shows the ball alone, so the strike is held there without the beam (`atk1_strike_after`).
 for (const name of ["atk1_ready", "atk1_windup", "atk1_charge", "atk1_strike", "atk1_follow", "atk1_recover"]) {
-    poses[name] = layerPoses(HUMANOID_POSES[name], frost(name === "atk1_ready" || name === "atk1_recover" ? 0.6 : 1), { effects: { beam: ATK1_BEAM[name] ?? 0 } })
+    poses[name] = layerPoses(HUMANOID_POSES[name], frost(name === "atk1_ready" || name === "atk1_recover" ? 0.6 : 1), { effects: { beam: name === "atk1_strike" ? 1 : 0 } })
 }
+poses.atk1_strike_after = layerPoses(HUMANOID_POSES.atk1_strike, frost(1), { effects: { beam: 0 } })
 
 // Second strike: a large orb raised over the head, then brought down as an ice burst.
 poses.atk2_ready = { views: restArms, effects: { glow: 0.45, frost: 0.6 } }
@@ -150,8 +151,21 @@ for (let index = 0; index < CAST_FRAMES; index++) {
 
 export const JACROST_POSES: PoseLibrary = poses
 
-/** The generic clips: their holds and impacts keep the timing of the standard SVG creatures. */
-export const JACROST_CLIPS: readonly ClipDef[] = HUMANOID_CLIPS
+/**
+ * The generic clips (holds and impacts on the timing of the standard SVG creatures), except the first
+ * strike: its two-tick strike hold is split into the impact tick with the beam and a tick without it,
+ * so the impact frame and the eight ticks stay the same.
+ */
+export const JACROST_CLIPS: readonly ClipDef[] = HUMANOID_CLIPS.map((clip) =>
+    clip.action !== "attacking1"
+        ? clip
+        : {
+              ...clip,
+              frames: clip.frames.flatMap((frame) =>
+                  frame.pose === "atk1_strike" ? [{ pose: "atk1_strike", impact: true }, ...((frame.hold ?? 1) > 1 ? [{ pose: "atk1_strike_after", hold: (frame.hold ?? 1) - 1 }] : [])] : [frame]
+              ),
+          }
+)
 
 export const JACROST_SKIN: SkinDef = {
     name: "jacrost",

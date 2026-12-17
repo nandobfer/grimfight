@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-17T02:59:31.132Z",
+  "checkedAt": "2026-12-17T03:31:09.383Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -13,27 +13,27 @@
     "jacrost": {
       "atlas": {
         "condition": "state === \"fighting\" and the whole roster (jacrost, jacrost, jacrost, jacrost, jacrost, jacrost vs skeleton, skeleton, skeleton) alive, Jacrost's snowballs not fired; metrics over the longest contiguous segment",
-        "totalFrames": 144,
-        "referenceFrames": 144,
+        "totalFrames": 311,
+        "referenceFrames": 311,
         "segments": 1,
         "discardedSegments": 0,
-        "measuredFrames": 144,
-        "stepMedianMs": 2.5,
-        "stepP95Ms": 55.1,
-        "frameIntervalMedianMs": 599.8,
-        "frameIntervalP95Ms": 1286.4
+        "measuredFrames": 311,
+        "stepMedianMs": 1.4,
+        "stepP95Ms": 9.6,
+        "frameIntervalMedianMs": 308.3,
+        "frameIntervalP95Ms": 478.5
       },
       "legacy": {
         "condition": "state === \"fighting\" and the whole roster (jacrost, jacrost, jacrost, jacrost, jacrost, jacrost vs skeleton, skeleton, skeleton) alive, Jacrost's snowballs not fired; metrics over the longest contiguous segment",
-        "totalFrames": 145,
-        "referenceFrames": 145,
+        "totalFrames": 479,
+        "referenceFrames": 479,
         "segments": 1,
         "discardedSegments": 0,
-        "measuredFrames": 145,
-        "stepMedianMs": 3.2,
-        "stepP95Ms": 56.6,
-        "frameIntervalMedianMs": 608.8,
-        "frameIntervalP95Ms": 1216
+        "measuredFrames": 479,
+        "stepMedianMs": 1.2,
+        "stepP95Ms": 4.4,
+        "frameIntervalMedianMs": 194.4,
+        "frameIntervalP95Ms": 311.3
       }
     }
   },
@@ -55,7 +55,7 @@
         "iago": "842x273",
         "zombie": "830x241",
         "skeleton": "1229x152",
-        "jacrost": "846x280"
+        "jacrost": "724x336"
       },
       "jacrostPortrait": "portraits/jacrost-rig.webp",
       "legacyChoice": null
@@ -77,7 +77,7 @@
         "iago": "842x273",
         "zombie": "830x241",
         "skeleton": "1229x152",
-        "jacrost": "846x280"
+        "jacrost": "724x336"
       },
       "jacrostPortrait": "portraits/jacrost-rig.webp",
       "legacyChoice": null
@@ -143,7 +143,7 @@
         "iago": "842x273",
         "zombie": "830x241",
         "skeleton": "1229x152",
-        "jacrost": "846x280"
+        "jacrost": "724x336"
       },
       "jacrostPortrait": "portraits/jacrost-rig.webp",
       "legacyChoice": null
