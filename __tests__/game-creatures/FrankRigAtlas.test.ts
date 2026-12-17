@@ -37,6 +37,7 @@ import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/vis
 import { createCreatureScene } from "../support/creatureWorld"
 import { FRANK_POSES, FRANK_SKIN } from "../../assets-src/creatures/frank/frank.skin"
 import { extractSvgContent } from "../../scripts/creature-rig/compose"
+import { attackVariantAt } from "../../src/game/creature/AttackVariant"
 
 void Game
 
@@ -68,6 +69,24 @@ describe("Frank's attack contract (GRI-60)", () => {
         const { scene } = createCreatureScene()
         const frank = buildFrank(scene)
         for (let pick = 0; pick < 20; pick++) expect(attacks).toContain(frank.getAttackingAnimation())
+    })
+
+    it("chooses the strike without drawing from the gameplay RNG that rolls the loot", () => {
+        const rnd = (phaser.runtime as unknown as { Math: { RND: Record<string, unknown> } }).Math.RND
+        const draws = Object.keys(rnd)
+            .filter((key) => typeof rnd[key] === "function")
+            .map((key) => vi.spyOn(rnd as Record<string, (...args: unknown[]) => unknown>, key))
+        const { scene } = createCreatureScene()
+        const frank = buildFrank(scene)
+        const other = buildFrank(scene)
+        for (const draw of draws) draw.mockClear()
+
+        const played = Array.from({ length: 6 }, () => frank.getAttackingAnimation())
+        expect(new Set(played)).toEqual(new Set(attacks))
+        for (const [index, animation] of played.entries()) expect(animation).toBe(attackVariantAt(index))
+        // Per creature: another Frank starts its own alternation.
+        expect(other.getAttackingAnimation()).toBe(attackVariantAt(0))
+        for (const draw of draws) expect(draw).not.toHaveBeenCalled()
     })
 })
 
@@ -165,18 +184,57 @@ describe("Frank on his rig atlas", () => {
         }
     })
 
-    it("drains life on every third landed attack, whichever strike lands", () => {
-        const { scene } = createCreatureScene()
+    it("in a fight, drains life on the impact of every third attack only: the target loses health, Frank heals and the poison hit plays on the target", () => {
+        type Fx = { type: string; x: number; y: number; owner: unknown; frame: number }
+        const fx: Fx[] = []
+        let frame = 0
+        const { scene } = createCreatureScene({
+            state: "fighting",
+            onHitFx: (type: string, x: number, y: number, owner: unknown) => void fx.push({ type, x, y, owner, frame }),
+        })
         const frank = buildFrank(scene)
         const target = buildFrank(scene) as Creature
+        frank.refreshStats()
+        target.refreshStats()
+        target.setPosition(140, 90)
         frank.target = target
-        vi.spyOn(Object.getPrototypeOf(Frank.prototype) as { landAttack: () => void }, "landAttack").mockImplementation(() => undefined)
-        const drain = vi.spyOn(frank, "drainLife").mockImplementation(() => undefined)
+        frank.health = frank.maxHealth / 2
+        Object.assign(frank, { anims: { get: () => null }, play: () => frank })
 
-        for (let attack = 1; attack <= 7; attack++) frank.landAttack()
+        // The real attack path (CreatureCombat.startAttack -> onAnimationFrame -> landAttack); the spies only record.
+        let played = { key: "", impact: 0 }
+        const onAnimationFrame = frank.onAnimationFrame.bind(frank)
+        vi.spyOn(frank, "onAnimationFrame").mockImplementation((key, impact, ...rest) => {
+            played = { key, impact }
+            onAnimationFrame(key, impact, ...rest)
+        })
+        let landedOn: number[] = []
+        const landAttack = frank.landAttack.bind(frank)
+        vi.spyOn(frank, "landAttack").mockImplementation(() => {
+            landedOn.push(frame)
+            landAttack()
+        })
 
-        expect(drain).toHaveBeenCalledTimes(2)
-        expect(drain).toHaveBeenCalledWith(target)
+        for (let attack = 1; attack <= 6; attack++) {
+            landedOn = []
+            const before = { target: target.health, frank: frank.health, fx: fx.length }
+            frank.startAttack()
+            for (frame = 1; frame <= FRANK_ATTACK_ROW.usedFramesPerRow; frame++) frank.emit("animationupdate", { key: played.key }, { index: frame })
+            frank.emit("animationcomplete")
+
+            const drains = attack % 3 === 0
+            const hits = fx.slice(before.fx).filter((hit) => hit.owner === target)
+            expect(played.impact, `attack ${attack}`).toBeGreaterThan(1)
+            expect(landedOn, `attack ${attack} lands once, on its impact frame`).toEqual([played.impact])
+            expect(hits.every((hit) => hit.frame === played.impact), `attack ${attack} hits on the impact`).toBe(true)
+            expect(hits.filter((hit) => hit.type === "normal"), `attack ${attack} basic hit`).toHaveLength(1)
+            const poison = hits.filter((hit) => hit.type === "poison")
+            expect(poison, `attack ${attack} drain hit`).toHaveLength(drains ? 1 : 0)
+            for (const hit of poison) expect({ x: hit.x, y: hit.y }).toEqual({ x: target.x, y: target.y })
+            expect(target.health, `attack ${attack} target health`).toBeLessThan(before.target)
+            if (drains) expect(frank.health, `attack ${attack} heals Frank`).toBeGreaterThan(before.frank)
+            else expect(frank.health, `attack ${attack} does not heal Frank`).toBe(before.frank)
+        }
     })
 })
 

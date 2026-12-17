@@ -21,34 +21,25 @@ vi.mock("phaser", () => {
     )
 })
 
-/** The migration list without Frank; every lookup goes through the trimmed list. */
+/**
+ * Only the input data changes: Frank's entry is removed from the real `RIG_ATLAS_MIGRATIONS` before
+ * anything reads it, and every selector (`rigAtlasMigration`, `creatureVisualChoice`,
+ * `characterPortraitPath`, `rigAtlasVisualOrDefault`) runs as the game runs it.
+ */
 vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async (importOriginal) => {
     const actual = await importOriginal<typeof import("../../src/game/creature/visual/CreatureVisualMigration")>()
-    const list = actual.RIG_ATLAS_MIGRATIONS.filter((migration) => migration.name !== "frank")
-    const rigAtlasMigration = (name: string) => list.find((migration) => migration.name === name)
-    const creatureVisualChoice = (name: string, legacy: ReadonlySet<string> = new Set()) => {
-        if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
-        return legacy.has(name) ? "legacy" : "atlas"
-    }
-    return {
-        ...actual,
-        RIG_ATLAS_MIGRATIONS: list,
-        rigAtlasMigration,
-        loadLegacyCreatureVisuals: () => new Set<string>(),
-        pageLegacyCreatureVisuals: () => new Set<string>(),
-        creatureVisualChoice,
-        characterPortraitPath: (name: string) => {
-            const migration = rigAtlasMigration(name)
-            return migration?.kind === "character" && creatureVisualChoice(name) === "atlas" ? actual.rigPortraitPath(name) : actual.legacyPortraitPath(name)
-        },
-    }
+    const list = actual.RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
+    const index = list.findIndex((migration) => migration.name === "frank")
+    if (index < 0) throw new Error("Frank is not in RIG_ATLAS_MIGRATIONS")
+    list.splice(index, 1)
+    return actual
 })
 
 import { Game } from "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { FRANK_ATTACK_ROW } from "../../src/game/creature/classes/FrankAttack"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { characterPortraitPath, RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { characterPortraitPath, RIG_ATLAS_MIGRATIONS, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
@@ -63,7 +54,9 @@ describe("removing Frank from the migration list (GRI-60)", () => {
         expect(visual).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
         expect(visual).not.toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         expect(visual?.textureKey).toBe("frank")
-        expect(characterPortraitPath("frank")).toBe("portraits/frank.webp")
+        // The real selector, with an empty legacy choice: only the missing entry sends Frank back.
+        expect(characterPortraitPath("frank", new Set())).toBe("portraits/frank.webp")
+        expect(characterPortraitPath("dranho", new Set())).toBe("portraits/dranho-rig.webp")
 
         const { scene, anims } = createCreatureScene()
         const frank = CharacterRegistry.create("frank", scene, "frank-reverted")
