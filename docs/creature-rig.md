@@ -1,4 +1,4 @@
-# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-57, GRI-62, GRI-66)
+# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-57, GRI-62, GRI-65, GRI-66)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
@@ -15,6 +15,7 @@ and a low white ponytail on its own `ponytail` bone (local to his rig, so the hu
 the other creatures are unchanged); his legacy LPC sheet and portrait stay for the reversal.
 Vania (GRI-58) is the first crossbow shooter: both attacks play the LPC thrust row, and the atlas marks
 the crossbow firing with its own muzzle flash while the bolt keeps flying from her origin.
+Chichi (GRI-65) follows the same LPC path and fights barehanded, with a kung fu punch and kick.
 Banguela (GRI-59) reuses the spellcaster contract and is the first flying creature: a small dragon
 on its own rig, always in the air.
 
@@ -24,13 +25,13 @@ on its own rig, always in the air.
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
 | Flying dragon rig | `assets-src/creatures/rig/dragon.ts` (see "Flying creatures") |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, banguela) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, banguela) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
 | Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,banguela-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,banguela}-rig.webp` (GRI-87, GRI-58, GRI-59) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,banguela-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,banguela}-rig.webp` (GRI-87, GRI-58, GRI-59) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Banguela: `docs/evidence/gri-59/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Banguela: `docs/evidence/gri-59/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -112,7 +113,10 @@ These rules are set for reading the creature at the real 64x64 scale of the game
     - it fails if a visible pixel touches the drawing-area border (a cut drawing).
 3. It trims transparent borders, merges identical frames and packs one page. The trim and pack
    helpers are shared with the fire atlases in `scripts/fire-atlas/`.
-4. It writes the PNG, then the JSON (TexturePacker JSON Hash), then the inventory.
+4. It writes the PNG, then the JSON (TexturePacker JSON Hash), then the inventory. The browser
+   load times measured by each migration's evidence are kept in
+   `docs/evidence/gri-36/load-times.json`; the exporter copies them into the inventory rows
+   (`loadTime`), so a regeneration never drops them.
 
 ## Atlas JSON contract
 
@@ -165,7 +169,9 @@ skeleton or the poses other creatures were exported with.
   later effects win. A creature adds its posture on top of a generic pose. The zombie hunch and
   Iago's sword grip are built this way.
 - **Planted feet:** `plantFeet(pose)` turns each foot back by its leg's rotation in the side view.
-  Lunges then keep the soles on the ground.
+  Lunges then keep the soles on the ground. A kick plants only the standing foot, so the kicking
+  sole keeps its own angle toward the target: Chichi's side kick uses `plantSupportFoot(pose, side)`
+  from her skin, with the same rule on one leg.
 - **Wings (GRI-62):** `wingedRig(rig, roots?)` adds `wingL` and `wingR`, children of the `torso`,
   rooted on the shoulder blades (`HUMANOID_WING_ROOTS`: either side of the spine in the front and
   back views, behind the shoulders in the side view, where `L` is the near wing). The wings follow
@@ -438,7 +444,7 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
-  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania) falls
+  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania and Chichi) falls
   back to the default sheet on its own, so removing the entry is the whole reversal. An LPC character with
   a separate legacy attack sheet (Arthas, Lalatina) does the same: `migratedCreatureVisual` falls
   back to the LPC character definition, with its attack sheet, when the migration entry is removed,

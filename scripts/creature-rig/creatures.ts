@@ -13,13 +13,14 @@ import { LALATINA_POSES, LALATINA_RIG, LALATINA_SKIN } from "../../assets-src/cr
 import { MAXIMUS_POSES, MAXIMUS_RIG, MAXIMUS_SKIN } from "../../assets-src/creatures/maximus/maximus.skin.ts"
 import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
 import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin.ts"
+import { CHICHI_POSES, CHICHI_RIG, CHICHI_SKIN } from "../../assets-src/creatures/chichi/chichi.skin.ts"
 import { LIZWAN_POSES, LIZWAN_RIG, LIZWAN_SKIN } from "../../assets-src/creatures/lizwan/lizwan.skin.ts"
 import { LAHERCE_POSES, LAHERCE_RIG, LAHERCE_SKIN } from "../../assets-src/creatures/laherce/laherce.skin.ts"
 import { ZAIRON_POSES, ZAIRON_RIG, ZAIRON_SKIN } from "../../assets-src/creatures/zairon/zairon.skin.ts"
 import { VANIA_POSES, VANIA_RIG, VANIA_SKIN } from "../../assets-src/creatures/vania/vania.skin.ts"
 import { BANGUELA_HOVER, BANGUELA_POSES, BANGUELA_RIG, BANGUELA_SKIN } from "../../assets-src/creatures/banguela/banguela.skin.ts"
 import type { FlyingLocomotion } from "./airborne.ts"
-import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
+import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
@@ -137,6 +138,15 @@ function spellcasterCharacterPaths(name: string): EntryPaths {
  * `attacks` names the LPC rows the class plays as its attacks when they are not the default ones:
  * the clips then keep the impact of those rows and the preview shows them on the legacy side.
  */
+/**
+ * The migration an exported atlas was written for (name, kind and replaced layout), read from the
+ * entry itself. An atlas stays exported (and in the preview) when its creature is removed from
+ * `RIG_ATLAS_MIGRATIONS` to revert it in the game, so its paths never depend on that list.
+ */
+export function exportedRigMigration(entry: Pick<CreatureRigEntry, "name" | "kind" | "legacy">): RigAtlasMigration {
+    return { name: entry.name, kind: entry.kind, legacy: entry.legacy.layout }
+}
+
 function monsterPaths(name: string, options: { attacks?: LpcAttackRows } = {}): Omit<EntryPaths, "portraitPath"> {
     return migrationPaths(name, "monster", "lpc", options.attacks)
 }
@@ -343,6 +353,18 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("lizwan", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "chichi",
+        kind: "character",
+        rig: CHICHI_RIG,
+        skin: CHICHI_SKIN,
+        poses: CHICHI_POSES,
+        skinDir: "assets-src/creatures/chichi",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("chichi", "lpc"),
         initialFrame: INITIAL_FRAME,
     },
     {
