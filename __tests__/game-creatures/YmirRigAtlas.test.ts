@@ -210,6 +210,8 @@ describe("Freezing Nova started by mana during a basic attack (GRI-64)", () => {
         sprite.complete()
         expect(hits).toHaveBeenCalledTimes(1)
         expect(ymir.attacking).toBe(false)
+        // His next frame update decides the pending channel clip.
+        ymir.update(0, 0)
 
         const casting = creatureAnimationKey("ymir", "casting", ymir.facing)
         // The atlas then shows the channel while the wave still expands; the LPC sheet has no casting row.
@@ -220,6 +222,44 @@ describe("Freezing Nova started by mana during a basic attack (GRI-64)", () => {
         expect(target.frozen).toBe(true)
         counters[0].onComplete()
         expect(ymir.casting).toBe(false)
+    })
+
+    it("shows the channel clip when the punch kills its target and he turns to another one during the wave", () => {
+        const arena = createCombatArena()
+        const counters: { onComplete: () => void }[] = []
+        Object.assign(arena.scene.tweens, {
+            addCounter: (config: (typeof counters)[number]) => {
+                counters.push(config)
+                return { stop: () => undefined }
+            },
+        })
+        const ymir = arena.addPlayer(new Ymir(arena.scene, "ymir-retarget"), 100, 100)
+        const target = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 130, 100)
+        arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 400, 400)
+        ymir.target = target
+        const sprite = observeAnimation(ymir)
+        const hits = vi.spyOn(target, "takeDamage")
+
+        ymir.startAttack()
+        const attackKey = sprite.key
+        const impact = ymir.getAttackAnimationImpactFrame(attackKey.includes("attacking1") ? "attacking1" : "attacking2")
+        sprite.advanceTo(impact - 1)
+        ymir.gainMana(ymir.maxMana)
+        sprite.advanceTo(impact)
+        expect(hits).toHaveBeenCalledTimes(1)
+
+        // The punch killed it: on his next frame he picks another target, whose idle replaces the
+        // attack (stopping it, as Phaser does) inside the same update. The wave is still expanding.
+        target.active = false
+        ymir.update(0, 0)
+
+        expect(ymir.attacking).toBe(false)
+        expect(ymir.casting).toBe(true)
+        expect(sprite.plays.some((key) => key.startsWith("ymir-idle-"))).toBe(true)
+        // The swap is done before the clip is decided: the channel is what he shows, not the idle.
+        expect(sprite.key).toBe(creatureAnimationKey("ymir", "casting", ymir.facing))
+        expect(hits).toHaveBeenCalledTimes(1)
+        counters[0].onComplete()
     })
 
     it("skips the channel clip when the wave is over before the attack ends", () => {
@@ -241,6 +281,7 @@ describe("Freezing Nova started by mana during a basic attack (GRI-64)", () => {
         counters[0].onComplete()
         expect(ymir.casting).toBe(false)
         sprite.complete()
+        ymir.update(0, 0)
 
         expect(sprite.plays.filter((key) => key.includes("-casting-"))).toEqual([])
         expect(sprite.key).toBe(attackKey)
