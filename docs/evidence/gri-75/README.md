@@ -8,7 +8,9 @@ The raw data comes from three sources:
 - `robilton-check.json`, written by `robilton-check.mjs` (`run-in-docker.sh`), joined by
   `merge-sections.mjs` from three runs, one per section (`GF_ONLY=preview`, `GF_ONLY=load`,
   `GF_ONLY=battle`): one browser through all three sections runs out of memory with the 33 atlases of
-  the branch. The script is adapted from the GRI-73 one, which stays untouched;
+  the branch. The script is adapted from the GRI-73 one, which stays untouched; its preview captures
+  are taken in parts over the scrolled grid and joined by `stitch-captures.mjs` (both taken from the
+  GRI-69 check), which writes `preview.stitched` (also in `stitched.json`);
 - `robilton-check-cost.json`, from a dedicated run of the cost and reversal section
   (`GF_ONLY=cost GF_COST_SECONDS=100`);
 - the robilton row of `docs/evidence/gri-36/inventory.json`, written by `pnpm atlas:creatures` (its
@@ -41,7 +43,9 @@ and `pnpm atlas:creatures --check` green at the end.
 
 The branch integrates `origin/main` up to GRI-69 (Fandral): the catalog, the migration list, the load
 times and the guide keep every entry of the base, Robilton is added after Fandral, and the version goes
-from 1.50.2 (base) to 1.51.0. The inventory and all the evidence here were regenerated after that merge.
+from 1.50.2 (base) to 1.51.0. The inventory and all the evidence here were regenerated after that merge
+and again after the review of round 1 (back-view bow, captures of the pilots grid, Neutron Star FX
+and history avatar).
 
 ## Identity and timing
 
@@ -52,6 +56,10 @@ edged in violet and the diamond rune, dark legs and shoes, and the dark wood bow
 with a lavender string and the violet arrow rest. Head, beard, hair and coat paths are the legacy ones;
 the coat is split at the belt line into torso and skirt. The bow is carried where the legacy sheet
 carries it: on screen right facing the camera, on screen left from behind and ahead of him in profile.
+From behind, the shots and the channel keep the bow on his left and drawn over the coat (review round
+1): it is canted toward the target, beside his head, so its whole curve stays readable at 1x and 2x as
+the upright bow of the legacy `attack-up` and `cast-up` rows does, and the released arrow and the
+charges rise over his left shoulder.
 Magic of the legacy rows: the arcane arrow with its glowing tip, the medium charge at the arrow on the
 impact, the spark of the second idle frame, and the small, medium and large charges plus the wider
 casting shadow in the channel. `ROBILTON_KIT` (coat, head, hair, bow) is body art, never bound to an
@@ -81,7 +89,7 @@ with the soles kept flat (`plantFeet`).
 
 - `/preview/creature-robilton` shows the SVG and the atlas side by side in the five actions and four
   directions: 20 + 20 animations, all frames present; stepping moved the paused animations
-  (2/8 → 3/8 → …); realign put every sprite on frame 1; "Ir ao impacto" put 16/16 attack sprites on
+  (3/8 → 4/8 → …); realign put every sprite on frame 1; "Ir ao impacto" put 16/16 attack sprites on
   their impact frame.
 - `/preview/creature-pilotos` shows the 33 atlases of the preview manifest (660 animations, 264/264
   attack sprites on their impact frame), Robilton among them.
@@ -89,9 +97,21 @@ with the soles kept flat (`plantFeet`).
   and Robilton's sources (`preview-compare-legacy-robilton` and `preview-compare-atlas-robilton` in his
   view, the atlas among the pilots) must be among them by name.
 
-Captures: `preview-robilton-{1x,2x,4x}.webp`, `preview-robilton-stepped.webp`,
-`preview-robilton-impact.webp` and `preview-pilotos-{1x,2x,impact}.webp`. Headless SwiftShader draws
-only part of the wide pilots canvas, so the pilots view is proven by the per-source checks above.
+Captures (review round 1, taken as in the GRI-69 check): the grid is scrolled and captured in parts
+(`captureCanvas`), every sprite paused on the same frame, and `stitch-captures.mjs` joins the parts.
+Each capture records Robilton's 20 atlas cells in grid coordinates; the parts must cover every grid
+pixel and every one of his cells, and the stitched image must show each cell drawn (enough pixels
+different from its background). `stitched.json` (and `preview.stitched`) records 20/20 drawn cells in
+every capture, the pilots ones included:
+
+- `preview-robilton-{1x,2x,4x,stepped,impact}.webp`: his own view, whole;
+- `preview-pilotos-1x-{1,2}.webp`, `preview-pilotos-2x-{1..4}.webp` and
+  `preview-pilotos-impact-{1..4}.webp`: the whole pilots grid (27,488 px wide at 1x, 52,832 px at 2x)
+  in vertical slices that join edge to edge (WebP holds at most 16,383 px a side);
+- `*-robilton.webp`: Robilton's 20 cells cut from each stitched image and laid out as a mosaic (rows
+  idle, walking, attacking1, attacking2, casting; columns up, left, down, right), so his cells in the
+  pilots grid at 1x, at 2x and on the impact frame read at a glance.
+
 `contact-sheet-1x.webp` holds every frame of the atlas at 1x.
 
 ## 2. Fights with migrated and legacy creatures
@@ -102,17 +122,19 @@ Zombie, Armored Skeleton (LPC) and Slime (procedural), stepped with `Game.headle
 
 | Check | Result |
 | --- | --- |
-| Texture / initial frame | Robilton: his own key `robilton` on `idle_down_0`, page 511x443 |
+| Texture / initial frame | Robilton: his own key `robilton` on `idle_down_0`, page 1354x168 |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | 64x64 @0,0 when created and in every frame of the fight |
-| Depth | drawn at the depth of his grid row in 68/68 samples |
+| Depth | drawn at the depth of his grid row in 74/74 samples |
 | Repeated units | 1 texture and 20 animation definitions per migrated creature; adding Robilton, Iago, Dranho, Jacrost, Skeleton and Zombie adds nothing |
 | Errors | no missing-frame, texture or HTTP error |
 
 **Attacks and the Neutron Star in a real round** (`robilton-check.json` → `battle.attacks`): one atlas
 Robilton and Iago against a skeleton and a zombie with a large health pool. Nothing on Robilton is
 replaced; the script only watches, and fills his mana after the fourth attack so the cast comes without
-waiting for the regeneration. While stepping, `Date.now()` follows the stepped clock (Phaser's tweens
+waiting for the regeneration. At that moment it also sets the two monsters back to their starting row
+and holds them there: by then they stand next to Robilton, and at that range the star explodes on the
+step after it leaves, before its first draw, so the flight FX could not be observed. While stepping, `Date.now()` follows the stepped clock (Phaser's tweens
 read the wall clock, which SwiftShader stretches by the render time).
 
 | Attack | Shot | Landed (state, frame/impact) | Arrow hitbox leaves from | Robilton at |
@@ -125,18 +147,25 @@ read the wall clock, which SwiftShader stretches by the render time).
 The arrow leaves 16 px above his feet, as with the legacy visual, and every one of the four hits lowered
 the target's health.
 
-Neutron Star (`battle.attacks.casts`, `releases`, `detonations`, `blackHoles`):
+Neutron Star (`battle.attacks.casts`, `releases`, `detonations`, `blackHoles`, `channelDraws`,
+`starDraws`):
 
 | Check | Result |
 | --- | --- |
-| Cast | in `fighting`, step 205, facing up |
+| Cast | in `fighting`, step 209, facing up |
 | Clip | `robilton-casting-up`, played by name, `repeat: -1` |
 | Channel clip | 7 frames at 142.86 ms per frame: one loop = 1,000 ms |
 | Channel tween | one counter tween of 1,000 ms (`calculateRobiltonCastDuration` at his attack speed: 1,000 ms) |
 | Frames seen while channeling | 1 → 7, then back to 1 on the step the star leaves: exactly one loop |
-| Release | in `fighting`, 1,017 ms after the cast (one 60 fps step after the tween) |
+| Release | in `fighting`, step 270, 1,017 ms after the cast (one 60 fps step after the tween) |
 | Star hitbox leaves from | 383, 512, with Robilton at 383, 536: 24 px above his feet, as with the legacy visual |
-| Explosion and black hole | step 267, in `fighting`, the black hole at the explosion point (385.1, 472.6) |
+| Channel FX (drawn) | the channel star drawn on 60 steps, from step 211 to step 270 (the release step), centered on Robilton 24 px above his feet in every draw (383, 512 with him at 383, 536), at full size (progress 1) on its last draw, never after the release; its Graphics active, visible, opaque, on the scene and above Robilton |
+| Star FX (drawn) | the flying star first drawn on step 271, the step after it leaves, at 385.2, 501.9, one step of flight from its start (383, 512); then drawn on its hitbox in each of its 16 draws until step 286, the step before it explodes; same Graphics checks |
+| Explosion and black hole | step 287, in `fighting`, the black hole at the explosion point (384, 307.2) |
+
+The FX rows come from the draws themselves: the script wraps `drawChannelStar` and
+`drawNeutronProjectile` and records the circles each call puts on its Graphics, so a star drawn off its
+hitbox, missing, hidden or still drawn after the release fails the run, not only a misplaced hitbox.
 
 The same loop length holds with the legacy SVG: its casting row also has seven frames, and the
 `RobiltonRigAtlas.test.ts` cases cast through the real ability path with the atlas, with the SVG and with
@@ -150,17 +179,18 @@ Skeleton.
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames (legacy / atlas played) | Unique frames | Load time, median of 7 (legacy → atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Robilton | 576x1280 = 2,880 KiB | 511x443 = 884 KiB | 0.307 | 36,937 B | 262,585 B (PNG 213,644) | 128 / 136 | 108 | 297 ms → 236 ms |
+| Robilton | 576x1280 = 2,880 KiB | 1354x168 = 889 KiB | 0.309 | 36,937 B | 249,949 B (PNG 201,040) | 128 / 136 | 108 | 229 ms → 292 ms |
 
 - **Memory:** texture memory drops by 69% (the SVG is rasterized at the full 576x1280 page).
-- **Download:** it grows by about 226 KB (the SVG is vector text); the atlas stays under the ~300 KB
+- **Download:** it grows by about 213 KB (the SVG is vector text); the atlas stays under the ~300 KB
   budget of the migration criteria.
 - **Frames:** the SVG plays 128 frames (2 + 9 + 8 + 6 + 7 in 4 directions); the atlas plays 136 (idle
   holds 2 poses for 2 ticks each, at the same loop length) from 108 unique rectangles.
 - **Load time:** measured as in GRI-36, through the game's own definition in a probe scene with
   cache-busting URLs; the atlas makes two requests (PNG and JSON), the SVG one, which the browser
-  rasterizes. The samples are noisy on this machine (legacy 249 to 308 ms, atlas 196 to 292 ms; a run
-  before the merge measured 214 → 200 ms).
+  rasterizes. The samples are noisy on this machine and the order of the medians flips between runs:
+  this run measured legacy 180 to 368 ms and atlas 93 to 373 ms (median 229 → 292 ms); the two runs
+  before it measured 214 → 200 ms and 297 → 236 ms. No stable difference on SwiftShader.
 
 ### Cost in battle
 
@@ -170,14 +200,14 @@ whole roster alive count.
 
 | Scenario | Measured frames (one contiguous segment) | Step + render CPU median / p95 | Frame interval median / p95 |
 | --- | --- | --- | --- |
-| Robilton x6, atlas | 370 | 1.3 / 6.7 ms | 274 / 383 ms |
-| Robilton x6, legacy | 406 | 1.3 / 5.6 ms | 227 / 325 ms |
+| Robilton x6, atlas | 365 | 1.5 / 6.3 ms | 269 / 429 ms |
+| Robilton x6, legacy | 373 | 1.3 / 7.5 ms | 267 / 401 ms |
 
 Environment: headless Chromium 159 with WebGL on SwiftShader (software), AMD EPYC 9355P, 8 CPUs,
 viewport 1600x1000. The frame interval reflects software rasterization, not the creatures; the CPU
-medians are equal. In this run the atlas frame interval and CPU p95 are higher than the legacy ones;
-the run before the merge measured them equal (atlas 203 / 311 ms, legacy 199 / 303 ms), so the
-SwiftShader samples show no stable difference and the p95 is not conclusive. Criterion 7 of GRI-36 stays
+medians differ by 0.2 ms and the p95 goes either way between runs (earlier runs: atlas 203 / 311 ms vs
+legacy 199 / 303 ms, and 274 / 383 ms vs 227 / 325 ms), so the SwiftShader samples show no stable
+difference and the p95 is not conclusive. Criterion 7 of GRI-36 stays
 **open**: measure the cost on a desktop browser with a GPU.
 
 ## 4. Returning to the old visual and portrait without touching saves
@@ -187,12 +217,25 @@ switches Robilton alone to his legacy visual, then back (`robilton-check-cost.js
 
 | Step | Floor / gold / lives | Team | Textures (dranho, iago, jacrost, zombie, skeleton, robilton) | Robilton portrait | Run keys |
 | --- | --- | --- | --- | --- | --- |
-| Before the switch | 1 / 1 / 10 | robilton, iago, dranho | 1004x230, 842x273, 724x336, 830x241, 1229x152, 511x443 | `portraits/robilton-rig.webp` | — |
+| Before the switch | 1 / 1 / 10 | robilton, iago, dranho | 1004x230, 842x273, 724x336, 830x241, 1229x152, 1354x168 | `portraits/robilton-rig.webp` | — |
 | Legacy Robilton (after reload) | 1 / 1 / 10 | same ids and levels | same, Robilton **576x1280** | `portraits/robilton.webp` | identical |
 | Back to atlas (after reload) | 1 / 1 / 10 | same | same as before | `portraits/robilton-rig.webp` | identical; legacy key removed |
 
 Only Robilton changes visual; the other migrated creatures keep their atlas. Captures:
 `reversal-legacy.webp` and `reversal-atlas.webp`.
+
+**History avatar (review round 1):** a finished run with this team is added to the record history
+(`gamerecords`, outside the run keys), and after each reload the script opens "Histórico" from the
+main menu and reads Robilton's circular avatar as `RecordItem` renders it (`CharacterAvatar`): the file
+the `<img>` loaded, whether it decoded, and the hash of the served bytes against the committed file.
+
+| Moment | Avatar loads | Decoded | Shown at | Capture |
+| --- | --- | --- | --- | --- |
+| Atlas, before the switch (plain reload) | `/assets/portraits/robilton-rig.webp` | 64x64 | 48x48 | `history-avatar-atlas-before.webp` |
+| Legacy (after the switch) | `/assets/portraits/robilton.webp` | 64x64 | 48x48 | `history-avatar-legacy.webp` |
+| Back to atlas | `/assets/portraits/robilton-rig.webp` | 64x64 | 48x48 | `history-avatar-atlas.webp` |
+
+The served bytes match the committed portraits in the three moments (`reversal.historyAvatar`).
 
 **Reverting for good:** remove `{ name: "robilton", ... }` from `RIG_ATLAS_MIGRATIONS`, and nothing
 else (D2). `RobiltonMigrationRemoval.test.ts` loads the registry with the entry removed: Robilton is on
@@ -263,6 +306,9 @@ run_section load
 run_section battle
 run_section cost -e GF_COST_SECONDS=100
 
+# Join the preview parts (and check Robilton's cells are drawn) before merging the sections.
+node docs/evidence/gri-75/stitch-captures.mjs "$RUN/preview"
+cp "$RUN"/preview/*.webp "$RUN/preview/stitched.json" docs/evidence/gri-75/
 node docs/evidence/gri-75/merge-sections.mjs "$RUN/preview" "$RUN/load" "$RUN/battle"
 cp "$RUN/cost/robilton-check.json" docs/evidence/gri-75/robilton-check-cost.json
 ```

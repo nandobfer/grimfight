@@ -50,6 +50,8 @@ const MIGRATED = [
 /** The creature this change migrates. */
 const ROBILTON = MIGRATED.find((creature) => creature.name === "robilton")
 const PILOTS = [ROBILTON]
+/** Largest canvas side of the comparison (`PREVIEW_MAX_CANVAS_SIZE`, src/preview/previewCompare.ts). */
+const PREVIEW_MAX_CANVAS_SIZE = 4096
 const RUN_KEYS = ["progress", "characters", "bench", "store", "runjournal"]
 
 let stage = "start"
@@ -77,8 +79,8 @@ const evidence = {
     environment: { platform: `${os.type()} ${os.release()}`, cpus: os.cpus().length, cpu: os.cpus()[0]?.model, browser: `chromium ${browser.version()}`, viewport: "1600x1000", renderer: "WebGL (SwiftShader, headless)" },
 }
 
-/** The pilots view at 2x is wider than the game viewport: the preview gets a wider window. */
-const previewContext = await browser.newContext({ viewport: { width: 2200, height: 1100 } })
+/** The pilots view is wider than the game viewport: the preview gets a wider window (as in the GRI-69 check). */
+const previewContext = await browser.newContext({ viewport: { width: 4600, height: 1700 } })
 
 async function openPage(target = context) {
     const page = await target.newPage()
@@ -119,6 +121,189 @@ async function waitGame(page) {
 // ---------------------------------------------------------------------------------------------
 // 1. Preview
 // ---------------------------------------------------------------------------------------------
+/**
+ * Scrolls grid point (x, y) to the top-left of the visible area and returns the visible region
+ * (locator.evaluate callback on the grid spacer). The compare canvas only covers the visible part of
+ * the scroll container and its camera follows the scroll, so grid (spacer) coordinates are the
+ * world coordinates of the scene; the region is also clipped to the canvas, where the grid is drawn.
+ */
+function placeCanvasPoint(element, { x, y }) {
+    // Clipping ancestors (overflow other than visible) and the scrollers among them.
+    const clippers = []
+    for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
+        const style = getComputedStyle(node)
+        if (style.overflowX !== "visible" || style.overflowY !== "visible") clippers.push(node)
+    }
+    const page = document.scrollingElement
+    const scrollerX = clippers.find((node) => node.scrollWidth > node.clientWidth) ?? page
+    const scrollerY = clippers.find((node) => node.scrollHeight > node.clientHeight) ?? page
+    const origin = (node) => (node === page ? { left: 0, top: 0 } : node.getBoundingClientRect())
+    // Brings canvas point (x, y) to the top-left of the visible area of each scroller.
+    for (let pass = 0; pass < 2; pass++) {
+        const rect = element.getBoundingClientRect()
+        scrollerX.scrollLeft += rect.left + x - origin(scrollerX).left - (scrollerX === page ? 0 : scrollerX.clientLeft)
+        const after = element.getBoundingClientRect()
+        scrollerY.scrollTop += after.top + y - origin(scrollerY).top - (scrollerY === page ? 0 : scrollerY.clientTop)
+    }
+    // GRI-69 (kept from its check): the preview page itself can be taller than the window (its main area grows with the
+    // scroll container), so the last rows of a tall grid also need the page scrolled.
+    if (scrollerY !== page) {
+        const pointTop = element.getBoundingClientRect().top + y
+        if (pointTop < 0 || pointTop >= window.innerHeight) page.scrollTop += pointTop
+    }
+    const canvasRect = element.getBoundingClientRect()
+    let left = Math.max(canvasRect.left, 0)
+    let top = Math.max(canvasRect.top, 0)
+    let right = Math.min(canvasRect.right, window.innerWidth)
+    let bottom = Math.min(canvasRect.bottom, window.innerHeight)
+    const drawn = element.querySelector("canvas")?.getBoundingClientRect()
+    if (drawn) {
+        left = Math.max(left, drawn.left)
+        top = Math.max(top, drawn.top)
+        right = Math.min(right, drawn.right)
+        bottom = Math.min(bottom, drawn.bottom)
+    }
+    for (const node of clippers) {
+        const box = node.getBoundingClientRect()
+        left = Math.max(left, box.left + node.clientLeft)
+        top = Math.max(top, box.top + node.clientTop)
+        right = Math.min(right, box.left + node.clientLeft + node.clientWidth)
+        bottom = Math.min(bottom, box.top + node.clientTop + node.clientHeight)
+    }
+    // Whole canvas pixels: the offsets are integers and the clip starts on them.
+    const offsetX = Math.max(0, Math.round(left - canvasRect.left))
+    const offsetY = Math.max(0, Math.round(top - canvasRect.top))
+    const clipX = canvasRect.left + offsetX
+    const clipY = canvasRect.top + offsetY
+    return {
+        clip: { x: clipX, y: clipY, width: Math.floor(right - clipX), height: Math.floor(bottom - clipY) },
+        offset: { x: offsetX, y: offsetY },
+    }
+}
+
+/**
+ * Captures the whole compare grid. The grid (the spacer inside the scroll container) can be larger
+ * than the canvas, which only covers the visible region and moves its camera with the scroll
+ * (src/preview/PreviewPhaserCanvas.tsx). So it is captured in parts: the container (and the page) is
+ * scrolled over the grid and each visible region is saved as `<name>-part<n>.png` with its grid
+ * offset. The parts must cover every grid pixel, and every atlas cell of Robilton must lie inside the
+ * parts; `stitch-captures.mjs` joins them into `<name>.webp` and checks those cells are drawn.
+ */
+async function captureCanvas(page, name) {
+    // The grid spacer: the parent of the viewport the canvas lives in.
+    const canvas = page.getByTestId("preview-compare-viewport").locator("xpath=..")
+    // The parts are taken over several hundred ms: every sprite must stay paused on the same frame.
+    const frames = () =>
+        page.evaluate(() =>
+            window.__gri75Game.scene
+                .getScenes(true)[0]
+                .children.list.filter((object) => object.type === "Sprite")
+                .map((sprite) => `${sprite.anims.currentAnim?.key}:${sprite.anims.currentFrame?.index}:${sprite.anims.isPaused}`)
+                .join("|")
+        )
+    const framesBefore = await frames()
+    if (/:false(\||$)/.test(framesBefore)) problems.push(`capture ${name}: sprites still playing while the parts are captured`)
+    const size = await canvas.evaluate((element) => ({ width: element.offsetWidth, height: element.offsetHeight }))
+    // The canvas must cover the whole visible width of the container, or the last columns of the grid
+    // stay undrawn at the furthest scroll. The preview sizes it from the container on resize; the
+    // sizes are recorded, and a canvas narrower than the container is reported.
+    const measureFit = () =>
+        canvas.evaluate((element) => {
+            const container = element.parentElement
+            const drawn = element.querySelector("canvas")
+            return { container: { width: container.clientWidth, height: container.clientHeight }, canvas: { width: drawn.clientWidth, height: drawn.clientHeight } }
+        })
+    const expectedSide = (grid, shown) => Math.min(grid, shown, PREVIEW_MAX_CANVAS_SIZE)
+    const fits = (fit) => fit.canvas.width >= expectedSide(size.width, fit.container.width) && fit.canvas.height >= expectedSide(size.height, fit.container.height)
+    const viewportFit = { before: await measureFit() }
+    if (!fits(viewportFit.before)) {
+        // The canvas was sized while the page laid out (narrower than the container it ends up in),
+        // and the preview only resizes it when the container resizes. One pixel of container
+        // resize, undone at once, makes the preview size it again (its ResizeObserver).
+        await canvas.evaluate(async (element) => {
+            const container = element.parentElement
+            const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+            const width = container.style.width
+            container.style.width = `${container.clientWidth - 1}px`
+            await frame()
+            container.style.width = width
+            await frame()
+        })
+        await sleep(300)
+        viewportFit.afterResize = await measureFit()
+    }
+    const fit = viewportFit.afterResize ?? viewportFit.before
+    if (!fits(fit)) problems.push(`capture ${name}: canvas ${fit.canvas.width}x${fit.canvas.height} does not cover the visible ${fit.container.width}x${fit.container.height} of the grid`)
+    // Robilton's atlas sprites in grid coordinates (world = grid: the camera scrolls with the container).
+    const robiltonCells = await page.evaluate((creature) => {
+        const scene = window.__gri75Game.scene.getScenes(true)[0]
+        return scene.children.list
+            .filter((object) => object.type === "Sprite" && object.texture.key === `preview-compare-atlas-${creature}`)
+            .map((sprite) => {
+                const bounds = sprite.getBounds()
+                return { key: sprite.anims.currentAnim?.key, x: Math.round(bounds.x), y: Math.round(bounds.y), width: Math.round(bounds.width), height: Math.round(bounds.height) }
+            })
+    }, ROBILTON.name)
+    const parts = []
+    const covered = []
+    // GRI-69 (kept from its check): the preview may move its scroll back after it is placed, so the point is placed again
+    // right before the screenshot and the part records the region of that second placement.
+    const shoot = async (x, y) => {
+        await canvas.evaluate(placeCanvasPoint, { x, y })
+        await sleep(400)
+        const region = await canvas.evaluate(placeCanvasPoint, { x, y })
+        await sleep(100)
+        const file = `${name}-part${parts.length + 1}.png`
+        await page.screenshot({ path: join(OUT, file), clip: region.clip, timeout: 120000 })
+        const part = { file, x: region.offset.x, y: region.offset.y, width: Math.round(region.clip.width), height: Math.round(region.clip.height) }
+        parts.push(part)
+        covered.push(part)
+        if (part.width <= 0 || part.height <= 0) throw new Error(`capture ${name}: empty region at ${x},${y}`)
+        return part
+    }
+    const firstUncovered = () => {
+        for (let y = 0; y < size.height; y += 4) for (let x = 0; x < size.width; x += 4) if (!covered.some((part) => x >= part.x && x < part.x + part.width && y >= part.y && y < part.y + part.height)) return { x, y }
+        return undefined
+    }
+    for (let y = 0; y < size.height; ) {
+        for (let x = 0; x < size.width; ) {
+            const part = await shoot(x, y)
+            // The container cannot scroll further: the coverage check reports what was left out.
+            if (part.x + part.width <= x) break
+            x = part.x + part.width
+        }
+        const reached = Math.max(...parts.map((part) => part.y + part.height))
+        if (reached <= y) break
+        y = reached
+    }
+    // Fill pass: one more part on each region the grid walk left out, at most one per part of the walk.
+    // (A fixed bound of 12 left the last column of the bottom band out once the catalog reached
+    // 32 atlases: the 2x pilots grid is 13 viewports wide.)
+    const walked = parts.length
+    for (let attempt = 0; attempt < walked; attempt++) {
+        const missing = firstUncovered()
+        if (!missing) break
+        await shoot(missing.x, missing.y)
+    }
+    await canvas.evaluate((element) => {
+        for (let node = element.parentElement; node; node = node.parentElement) {
+            node.scrollLeft = 0
+            node.scrollTop = 0
+        }
+        window.scrollTo(0, 0)
+    })
+    if ((await frames()) !== framesBefore) problems.push(`capture ${name}: a sprite changed frame between the first and the last part`)
+    // Every canvas pixel lies in some part.
+    const uncovered = []
+    for (let y = 0; y < size.height; y += 4) for (let x = 0; x < size.width; x += 4) if (!covered.some((part) => x >= part.x && x < part.x + part.width && y >= part.y && y < part.y + part.height)) uncovered.push(`${x},${y}`)
+    if (uncovered.length) problems.push(`capture ${name}: ${uncovered.length} sampled grid points outside every part (first ${uncovered[0]})`)
+    const inside = (cell) => cell.x >= 0 && cell.y >= 0 && cell.x + cell.width <= size.width && cell.y + cell.height <= size.height
+    const outside = robiltonCells.filter((cell) => !inside(cell))
+    if (robiltonCells.length !== 20) problems.push(`capture ${name}: ${robiltonCells.length} of 20 Robilton atlas cells in the scene`)
+    if (outside.length) problems.push(`capture ${name}: ${outside.length} Robilton cells outside the captured grid (first ${outside[0].key})`)
+    return { name, canvas: size, viewportFit, parts, covered: uncovered.length === 0, robiltonCells }
+}
+
 async function previewChecks() {
     const page = await openPage(previewContext)
     const result = {}
@@ -156,9 +341,11 @@ async function previewChecks() {
             await page.getByRole("button", { name: zoom, exact: true }).click()
             await activeScene()
             await sleep(1000)
-            const file = `preview-${view}-${zoom.split(" ")[0]}.png`
-            await page.locator("canvas").first().screenshot({ path: join(OUT, file), timeout: 120000 })
-            shots.push(file)
+            // One frame across all parts: realign (which pauses every sprite on frame 1), capture, resume.
+            await page.getByRole("button", { name: "Alinhar no início" }).click()
+            await sleep(300)
+            shots.push(await captureCanvas(page, `preview-${view}-${zoom.split(" ")[0]}`))
+            await page.getByRole("button", { name: "Tocar" }).click()
         }
         await page.getByRole("button", { name: "2x", exact: true }).click()
         await activeScene()
@@ -177,8 +364,7 @@ async function previewChecks() {
         for (let step = 0; step < (view === "pilotos" ? 0 : 6); step++) {
             stepped.push((await sprites()).filter((sprite) => sprite.key?.endsWith("-attacking1-down")).map((sprite) => `${sprite.frame}/${sprite.total}`))
             if (step === 3) {
-                await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-stepped.png`), timeout: 120000 })
-                shots.push(`preview-${view}-stepped.png`)
+                shots.push(await captureCanvas(page, `preview-${view}-stepped`))
             }
             await page.getByRole("button", { name: "Próximo quadro" }).click()
             await sleep(120)
@@ -194,8 +380,7 @@ async function previewChecks() {
         const attackSprites = (await sprites()).filter((sprite) => /-attacking[12]-/.test(sprite.key ?? "")).length
         const onImpact = await impactLabels()
         if (onImpact !== attackSprites) problems.push(`preview ${view}: ${onImpact} of ${attackSprites} attack sprites on their impact frame`)
-        await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-impact.png`), timeout: 120000 })
-        shots.push(`preview-${view}-impact.png`)
+        shots.push(await captureCanvas(page, `preview-${view}-impact`))
 
         // Expected sources come from the preview's own manifest (`previewAssets` + `compareSources`), so the
         // base may add atlases without this script knowing them, and swapping Robilton for another atlas
@@ -465,6 +650,39 @@ async function battleChecks() {
             detonate: robilton.detonateNeutronStar,
             blackHole: robilton.createBlackHole,
             zone: scene.add.zone,
+            drawChannel: robilton.drawChannelStar,
+            drawStar: robilton.drawNeutronProjectile,
+        }
+        // What the Neutron Star FX actually draws: the circles each draw call puts on its Graphics (their
+        // centers and the largest radius), and the state of that Graphics (visible, alpha, on the scene).
+        const drawnCircles = (graphic, draw) => {
+            const circles = []
+            const fillCircle = graphic.fillCircle
+            graphic.fillCircle = function (x, y, radius) {
+                circles.push({ x, y, radius })
+                return fillCircle.call(this, x, y, radius)
+            }
+            try {
+                draw()
+            } finally {
+                graphic.fillCircle = fillCircle
+            }
+            return circles
+        }
+        const graphicState = (graphic) => ({ active: graphic.active, visible: graphic.visible, alpha: graphic.alpha, onScene: scene.children.exists(graphic), depthOverRobilton: graphic.depth > robilton.depth })
+        const channelDraws = []
+        const starDraws = []
+        robilton.drawChannelStar = function (graphic, progress, ...rest) {
+            const circles = drawnCircles(graphic, () => real.drawChannel.call(this, graphic, progress, ...rest))
+            // The first circle is the glow around the star's center.
+            channelDraws.push({ step, progress: Math.round(progress * 1000) / 1000, center: circles[0] ? point(circles[0]) : null, robiltonAt: point(this), circles: circles.length, graphic: graphicState(graphic) })
+        }
+        robilton.drawNeutronProjectile = function (graphic, x, y, ...rest) {
+            const circles = drawnCircles(graphic, () => real.drawStar.call(this, graphic, x, y, ...rest))
+            // The star's body is drawn last: three circles around its center, then a highlight off it (the
+            // trail comes before them).
+            const body = circles.slice(-4, -1)
+            starDraws.push({ step, hitboxAt: { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 }, center: body[0] ? point(body[0]) : null, sameCenter: body.every((circle) => Math.abs(circle.x - body[0].x) < 0.5 && Math.abs(circle.y - body[0].y) < 0.5), circles: circles.length, graphic: graphicState(graphic) })
         }
         // Zones built while one of Robilton's calls runs: the hitbox of his arrow or of the star.
         let zones = null
@@ -542,7 +760,16 @@ async function battleChecks() {
         let time = performance.now()
         try {
             while (step < 60 * 40 && scene.state === "fighting" && (hits.length < 4 || blackHoles.length < 1)) {
-                if (shots.length >= 4 && casts.length === 0 && !robilton.casting && robilton.mana < robilton.maxMana) robilton.gainMana(robilton.maxMana)
+                if (shots.length >= 4 && casts.length === 0 && !robilton.casting && robilton.mana < robilton.maxMana) {
+                    // The monsters walk up to Robilton while he shoots; at that range the star explodes on the
+                    // step after it leaves, before its first draw. For the cast they are set back to their
+                    // starting row and held there, so the flying star is drawn on its way.
+                    enemies.forEach((enemy, index) => {
+                        enemy.body.reset(scene.scale.width * (0.5 + 0.06 * index), scene.scale.height * 0.4)
+                        enemy.moveLocked = true
+                    })
+                    robilton.gainMana(robilton.maxMana)
+                }
                 time += 1000 / 60
                 clock += 1000 / 60
                 step += 1
@@ -557,10 +784,12 @@ async function battleChecks() {
             robilton.releaseNeutronStar = real.release
             robilton.detonateNeutronStar = real.detonate
             robilton.createBlackHole = real.blackHole
+            robilton.drawChannelStar = real.drawChannel
+            robilton.drawNeutronProjectile = real.drawStar
             scene.add.zone = real.zone
             enemies.forEach((enemy, index) => (enemy.takeDamage = realTakeDamage[index]))
         }
-        const result = { shots, hits, casts, releases, detonations, blackHoles, steps: step }
+        const result = { shots, hits, casts, releases, detonations, blackHoles, steps: step, channelDraws: { count: channelDraws.length, first: channelDraws[0], last: channelDraws.at(-1), all: channelDraws }, starDraws: { count: starDraws.length, first: starDraws[0], last: starDraws.at(-1), all: starDraws } }
         scene.resetFloor?.()
         return result
     })
@@ -601,6 +830,31 @@ async function battleChecks() {
         if (release.stars.length !== 1) problems.push(`neutron star: ${release.stars.length} star hitboxes, expected 1`)
         const star = release.stars[0]
         if (star && (Math.abs(star.x - release.robiltonAt.x) > 1 || Math.abs(star.y - (release.robiltonAt.y - 24)) > 1)) problems.push(`neutron star: left from ${JSON.stringify(star)}, Robilton at ${JSON.stringify(release.robiltonAt)}`)
+    }
+    // The FX themselves: the channel star is drawn on Robilton (24 px above his feet) through the whole
+    // channel and reaches its full size by the release; the flying star is drawn on its hitbox from the
+    // step it leaves until it explodes. A missing or misplaced drawing fails here, not only the hitboxes.
+    const near = (a, b, tolerance = 1) => a && b && Math.abs(a.x - b.x) <= tolerance && Math.abs(a.y - b.y) <= tolerance
+    const visibleFx = (draw) => draw.graphic.active && draw.graphic.visible && draw.graphic.alpha > 0 && draw.graphic.onScene && draw.graphic.depthOverRobilton
+    const channelDraws = attacks.channelDraws.all
+    if (cast && release) {
+        const during = channelDraws.filter((draw) => draw.step >= cast.step && draw.step <= release.step)
+        if (during.length < Math.floor(((release.step - cast.step) * 3) / 4)) problems.push(`neutron star FX: the channel star was drawn on ${during.length} of the ${release.step - cast.step} channel steps`)
+        const offCenter = during.filter((draw) => !near(draw.center, { x: draw.robiltonAt.x, y: draw.robiltonAt.y - 24 }))
+        if (offCenter.length) problems.push(`neutron star FX: channel star off Robilton (x, y - 24) in ${offCenter.length} draws, first ${JSON.stringify(offCenter[0])}`)
+        if (during.some((draw) => !visibleFx(draw))) problems.push(`neutron star FX: channel star not visible in some draws ${JSON.stringify(during.find((draw) => !visibleFx(draw)))}`)
+        const lastChannel = during.at(-1)
+        if (!lastChannel || lastChannel.progress < 0.97 || release.step - lastChannel.step > 1) problems.push(`neutron star FX: the channel star ends at ${JSON.stringify(lastChannel)}, the star leaves on step ${release.step}`)
+        if (channelDraws.some((draw) => draw.step > release.step)) problems.push("neutron star FX: the channel star is still drawn after the release")
+        const flight = attacks.starDraws.all.filter((draw) => draw.step >= release.step)
+        const firstFlight = flight[0]
+        if (!firstFlight || firstFlight.step - release.step > 1) problems.push(`neutron star FX: the flying star is first drawn on ${JSON.stringify(firstFlight)}, the star left on step ${release.step}`)
+        else if (!near(firstFlight.center, release.stars[0], 12)) problems.push(`neutron star FX: the flying star is first drawn at ${JSON.stringify(firstFlight.center)}, it left from ${JSON.stringify(release.stars[0])}`)
+        const offHitbox = flight.filter((draw) => !draw.sameCenter || !near(draw.center, draw.hitboxAt))
+        if (offHitbox.length) problems.push(`neutron star FX: flying star drawn off its hitbox in ${offHitbox.length} draws, first ${JSON.stringify(offHitbox[0])}`)
+        if (flight.some((draw) => !visibleFx(draw))) problems.push("neutron star FX: flying star not visible in some draws")
+        const detonationStep = attacks.detonations[0]?.step
+        if (detonationStep !== undefined && flight.at(-1)?.step < detonationStep - 1) problems.push(`neutron star FX: the flying star stops being drawn on step ${flight.at(-1)?.step}, it explodes on step ${detonationStep}`)
     }
     const detonation = attacks.detonations[0]
     const blackHole = attacks.blackHoles[0]
@@ -712,8 +966,46 @@ async function switchVisuals(page, legacyNames) {
         }
     }
     await Promise.all([page.waitForEvent("load", { timeout: 120000 }), page.getByRole("button", { name: "aplicar e recarregar" }).click()])
+    const avatar = await historyAvatar(page, legacyNames.includes("robilton") ? "legacy" : "atlas")
     await page.getByRole("button", { name: "Continuar" }).click({ timeout: 180000 })
     await waitGame(page)
+    return avatar
+}
+
+/** Reloads the page (no switch), reads Robilton's history avatar from the main menu, then continues the run. */
+async function reloadWithAvatar(page, label) {
+    await page.reload({ timeout: 300000 })
+    const avatar = await historyAvatar(page, label)
+    await page.getByRole("button", { name: "Continuar" }).click({ timeout: 180000 })
+    await waitGame(page)
+    return avatar
+}
+
+/** Committed portraits, hashed like the bytes the page loads for the history avatar. */
+const PORTRAIT_FILES = { rig: "portraits/robilton-rig.webp", legacy: "portraits/robilton.webp" }
+const PORTRAIT_HASHES = Object.fromEntries(Object.entries(PORTRAIT_FILES).map(([key, file]) => [key, existsSync(join(ASSETS, file)) ? sha256(readFileSync(join(ASSETS, file))) : null]))
+
+/**
+ * Robilton's avatar as the run history renders it (`RecordItem`: `CharacterAvatar` in a level badge),
+ * opened from the main menu of the reloaded page: the image file it loaded, whether it decoded, the
+ * hash of the served bytes, and a capture of the circular avatar (adapted from the GRI-69 check).
+ */
+async function historyAvatar(page, label) {
+    await page.getByRole("button", { name: "Histórico" }).click({ timeout: 180000 })
+    await page.getByRole("tab", { name: /^Runs/ }).click()
+    const avatar = page.locator("#history-runs-panel article").first().locator("div", { has: page.locator('[title="robilton"]') }).last()
+    const image = avatar.locator("img").first()
+    await image.waitFor({ timeout: 60000 })
+    await page.waitForFunction((element) => element.complete && element.naturalWidth > 0, await image.elementHandle(), { timeout: 60000 }).catch(() => undefined)
+    const shown = await image.evaluate((element) => ({ src: new URL(element.currentSrc || element.src).pathname, complete: element.complete, naturalWidth: element.naturalWidth, naturalHeight: element.naturalHeight, rendered: `${Math.round(element.getBoundingClientRect().width)}x${Math.round(element.getBoundingClientRect().height)}` }))
+    const bytes = await page.evaluate(async (src) => {
+        const digest = await crypto.subtle.digest("SHA-256", await (await fetch(src, { cache: "no-store" })).arrayBuffer())
+        return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("")
+    }, shown.src)
+    await avatar.screenshot({ path: join(OUT, `history-avatar-${label}.png`) })
+    await page.keyboard.press("Escape")
+    await page.getByRole("dialog").waitFor({ state: "hidden", timeout: 30000 }).catch(() => undefined)
+    return { ...shown, sha256: bytes }
 }
 
 const readRun = async () => {
@@ -840,8 +1132,18 @@ async function costAndReversalChecks() {
         scene.playerTeam.saveCurrentCharacters()
         scene.saveProgress()
     })
+    // A finished run in the history with this composition (outside the run keys): its avatars are
+    // rendered by the main menu after each reload, with the rig portrait first, then the legacy one
+    // after the switch, then the rig one again.
+    await page.evaluate(() => {
+        const comp = JSON.parse(localStorage.getItem("characters") ?? "[]")
+        const records = JSON.parse(localStorage.getItem("gamerecords") ?? "[]")
+        records.unshift({ finishedAt: Date.now(), floor: 1, comp, augments: [], traits: [], runId: "gri75-history-avatar" })
+        localStorage.setItem("gamerecords", JSON.stringify(records))
+    })
+    const atlasAvatarBefore = await reloadWithAvatar(page, "atlas-before")
     const beforeSwitch = await page.evaluate(readRun)
-    await switchVisuals(page, PILOTS.map((pilot) => pilot.name))
+    const legacyAvatar = await switchVisuals(page, PILOTS.map((pilot) => pilot.name))
     const asLegacy = await page.evaluate(readRun)
     await page.locator("canvas").first().screenshot({ path: join(OUT, "reversal-legacy.png"), timeout: 120000 })
     for (const pilot of PILOTS) cost[pilot.name].legacy = await measureCost(page, pilot, "legacy")
@@ -853,7 +1155,7 @@ async function costAndReversalChecks() {
         scene.saveProgress()
     })
     const beforeBack = await page.evaluate(readRun)
-    await switchVisuals(page, [])
+    const atlasAvatar = await switchVisuals(page, [])
     const backToAtlas = await page.evaluate(readRun)
     await page.locator("canvas").first().screenshot({ path: join(OUT, "reversal-atlas.png"), timeout: 120000 })
 
@@ -870,9 +1172,18 @@ async function costAndReversalChecks() {
     for (const name of ["dranho", "iago", "jacrost", "zombie", "skeleton"]) if (asLegacy.textures[name] !== start.textures[name]) problems.push(`reversal: ${name} changed visual with Robilton (${asLegacy.textures[name]} vs ${start.textures[name]})`)
     if (JSON.stringify(backToAtlas.textures) !== JSON.stringify(start.textures)) problems.push(`reversal: atlas textures not restored ${JSON.stringify(backToAtlas.textures)}`)
     if (backToAtlas.legacyChoice !== null) problems.push("reversal: the legacy choice was not cleared")
+    // The circular avatar of the record history: the image the page actually loaded and decoded.
+    const avatarProblems = (avatar, file, hash, label) => {
+        if (avatar.src !== `/assets/${file}`) problems.push(`history avatar ${label}: shows ${avatar.src}, expected /assets/${file}`)
+        if (!avatar.complete || !(avatar.naturalWidth > 0)) problems.push(`history avatar ${label}: image did not load (${JSON.stringify(avatar)})`)
+        if (avatar.sha256 !== hash) problems.push(`history avatar ${label}: served bytes differ from the committed ${file}`)
+    }
+    avatarProblems(atlasAvatarBefore, PORTRAIT_FILES.rig, PORTRAIT_HASHES.rig, "atlas (before the switch)")
+    avatarProblems(legacyAvatar, PORTRAIT_FILES.legacy, PORTRAIT_HASHES.legacy, "legacy")
+    avatarProblems(atlasAvatar, PORTRAIT_FILES.rig, PORTRAIT_HASHES.rig, "atlas (back)")
     await page.close()
     const summary = (run) => ({ hydrated: run.hydrated, textures: run.textures, robiltonPortrait: run.robiltonPortrait, legacyChoice: run.legacyChoice })
-    return { cost, reversal: { start: summary(start), beforeSwitch: summary(beforeSwitch), asLegacy: summary(asLegacy), beforeBack: summary(beforeBack), backToAtlas: summary(backToAtlas) } }
+    return { cost, reversal: { start: summary(start), beforeSwitch: summary(beforeSwitch), asLegacy: summary(asLegacy), beforeBack: summary(beforeBack), backToAtlas: summary(backToAtlas), historyAvatar: { atlasBefore: atlasAvatarBefore, legacy: legacyAvatar, atlas: atlasAvatar } } }
 }
 
 try {

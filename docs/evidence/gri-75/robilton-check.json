@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-17T18:33:17.527Z",
+  "checkedAt": "2026-12-17T18:49:54.852Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -10,18 +10,868 @@
     "renderer": "WebGL (SwiftShader, headless)"
   },
   "runs": {
-    "preview": "2026-12-17T18:33:17.527Z",
-    "load": "2026-12-17T18:34:41.458Z",
-    "battle": "2026-12-17T18:34:55.949Z"
+    "preview": "2026-12-17T18:49:54.852Z",
+    "load": "2026-12-17T19:02:40.985Z",
+    "battle": "2026-12-17T19:02:16.068Z"
   },
   "preview": {
     "robilton": {
       "shots": [
-        "preview-robilton-1x.png",
-        "preview-robilton-2x.png",
-        "preview-robilton-4x.png",
-        "preview-robilton-stepped.png",
-        "preview-robilton-impact.png"
+        {
+          "name": "preview-robilton-1x",
+          "canvas": {
+            "width": 672,
+            "height": 746
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 929,
+                "height": 1518
+              },
+              "canvas": {
+                "width": 672,
+                "height": 746
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-robilton-1x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 672,
+              "height": 746
+            }
+          ],
+          "covered": true,
+          "robiltonCells": [
+            {
+              "key": "preview-compare-atlas-robilton-idle-up",
+              "x": 92,
+              "y": 90,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-left",
+              "x": 260,
+              "y": 90,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-down",
+              "x": 428,
+              "y": 90,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-right",
+              "x": 596,
+              "y": 90,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-up",
+              "x": 92,
+              "y": 228,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-left",
+              "x": 260,
+              "y": 228,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-down",
+              "x": 428,
+              "y": 228,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-right",
+              "x": 596,
+              "y": 228,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-up",
+              "x": 92,
+              "y": 366,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-left",
+              "x": 260,
+              "y": 366,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-down",
+              "x": 428,
+              "y": 366,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-right",
+              "x": 596,
+              "y": 366,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-up",
+              "x": 92,
+              "y": 504,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-left",
+              "x": 260,
+              "y": 504,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-down",
+              "x": 428,
+              "y": 504,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-right",
+              "x": 596,
+              "y": 504,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-up",
+              "x": 92,
+              "y": 642,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-left",
+              "x": 260,
+              "y": 642,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-down",
+              "x": 428,
+              "y": 642,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-right",
+              "x": 596,
+              "y": 642,
+              "width": 64,
+              "height": 64
+            }
+          ]
+        },
+        {
+          "name": "preview-robilton-2x",
+          "canvas": {
+            "width": 1184,
+            "height": 1016
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 1184,
+                "height": 1518
+              },
+              "canvas": {
+                "width": 1184,
+                "height": 1016
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-robilton-2x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1184,
+              "height": 1016
+            }
+          ],
+          "covered": true,
+          "robiltonCells": [
+            {
+              "key": "preview-compare-atlas-robilton-idle-up",
+              "x": 156,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-left",
+              "x": 452,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-down",
+              "x": 748,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-right",
+              "x": 1044,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-up",
+              "x": 156,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-left",
+              "x": 452,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-down",
+              "x": 748,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-right",
+              "x": 1044,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-up",
+              "x": 156,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-left",
+              "x": 452,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-down",
+              "x": 748,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-right",
+              "x": 1044,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-up",
+              "x": 156,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-left",
+              "x": 452,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-down",
+              "x": 748,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-right",
+              "x": 1044,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-up",
+              "x": 156,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-left",
+              "x": 452,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-down",
+              "x": 748,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-right",
+              "x": 1044,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            }
+          ]
+        },
+        {
+          "name": "preview-robilton-4x",
+          "canvas": {
+            "width": 2208,
+            "height": 1656
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 2208,
+                "height": 1656
+              },
+              "canvas": {
+                "width": 2208,
+                "height": 1656
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-robilton-4x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 2208,
+              "height": 1656
+            }
+          ],
+          "covered": true,
+          "robiltonCells": [
+            {
+              "key": "preview-compare-atlas-robilton-idle-up",
+              "x": 284,
+              "y": 90,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-left",
+              "x": 836,
+              "y": 90,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-down",
+              "x": 1388,
+              "y": 90,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-right",
+              "x": 1940,
+              "y": 90,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-up",
+              "x": 284,
+              "y": 410,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-left",
+              "x": 836,
+              "y": 410,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-down",
+              "x": 1388,
+              "y": 410,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-right",
+              "x": 1940,
+              "y": 410,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-up",
+              "x": 284,
+              "y": 730,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-left",
+              "x": 836,
+              "y": 730,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-down",
+              "x": 1388,
+              "y": 730,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-right",
+              "x": 1940,
+              "y": 730,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-up",
+              "x": 284,
+              "y": 1050,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-left",
+              "x": 836,
+              "y": 1050,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-down",
+              "x": 1388,
+              "y": 1050,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-right",
+              "x": 1940,
+              "y": 1050,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-up",
+              "x": 284,
+              "y": 1370,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-left",
+              "x": 836,
+              "y": 1370,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-down",
+              "x": 1388,
+              "y": 1370,
+              "width": 256,
+              "height": 256
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-right",
+              "x": 1940,
+              "y": 1370,
+              "width": 256,
+              "height": 256
+            }
+          ]
+        },
+        {
+          "name": "preview-robilton-stepped",
+          "canvas": {
+            "width": 1184,
+            "height": 1016
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 1184,
+                "height": 1518
+              },
+              "canvas": {
+                "width": 1184,
+                "height": 1016
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-robilton-stepped-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1184,
+              "height": 1016
+            }
+          ],
+          "covered": true,
+          "robiltonCells": [
+            {
+              "key": "preview-compare-atlas-robilton-idle-up",
+              "x": 156,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-left",
+              "x": 452,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-down",
+              "x": 748,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-right",
+              "x": 1044,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-up",
+              "x": 156,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-left",
+              "x": 452,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-down",
+              "x": 748,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-right",
+              "x": 1044,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-up",
+              "x": 156,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-left",
+              "x": 452,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-down",
+              "x": 748,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-right",
+              "x": 1044,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-up",
+              "x": 156,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-left",
+              "x": 452,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-down",
+              "x": 748,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-right",
+              "x": 1044,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-up",
+              "x": 156,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-left",
+              "x": 452,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-down",
+              "x": 748,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-right",
+              "x": 1044,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            }
+          ]
+        },
+        {
+          "name": "preview-robilton-impact",
+          "canvas": {
+            "width": 1184,
+            "height": 1016
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 1184,
+                "height": 1518
+              },
+              "canvas": {
+                "width": 1184,
+                "height": 1016
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-robilton-impact-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1184,
+              "height": 1016
+            }
+          ],
+          "covered": true,
+          "robiltonCells": [
+            {
+              "key": "preview-compare-atlas-robilton-idle-up",
+              "x": 156,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-left",
+              "x": 452,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-down",
+              "x": 748,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-right",
+              "x": 1044,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-up",
+              "x": 156,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-left",
+              "x": 452,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-down",
+              "x": 748,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-right",
+              "x": 1044,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-up",
+              "x": 156,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-left",
+              "x": 452,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-down",
+              "x": 748,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-right",
+              "x": 1044,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-up",
+              "x": 156,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-left",
+              "x": 452,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-down",
+              "x": 748,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-right",
+              "x": 1044,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-up",
+              "x": 156,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-left",
+              "x": 452,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-down",
+              "x": 748,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-right",
+              "x": 1044,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            }
+          ]
+        }
       ],
       "animations": {
         "legacy": 20,
@@ -32,10 +882,6 @@
         "preview-compare-atlas-robilton"
       ],
       "stepped": [
-        [
-          "2/8",
-          "2/8"
-        ],
         [
           "3/8",
           "3/8"
@@ -55,15 +901,1285 @@
         [
           "7/8",
           "7/8"
+        ],
+        [
+          "8/8",
+          "8/8"
         ]
       ],
       "attackSpritesOnImpact": "16/16"
     },
     "pilotos": {
       "shots": [
-        "preview-pilotos-1x.png",
-        "preview-pilotos-2x.png",
-        "preview-pilotos-impact.png"
+        {
+          "name": "preview-pilotos-1x",
+          "canvas": {
+            "width": 27488,
+            "height": 1386
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 4096,
+                "height": 1518
+              },
+              "canvas": {
+                "width": 4096,
+                "height": 1386
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-pilotos-1x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part2.png",
+              "x": 4096,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part3.png",
+              "x": 8192,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part4.png",
+              "x": 12288,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part5.png",
+              "x": 16384,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part6.png",
+              "x": 20480,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part7.png",
+              "x": 23392,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            }
+          ],
+          "covered": true,
+          "robiltonCells": [
+            {
+              "key": "preview-compare-atlas-robilton-idle-up",
+              "x": 5068,
+              "y": 154,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-left",
+              "x": 11940,
+              "y": 154,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-down",
+              "x": 18812,
+              "y": 154,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-right",
+              "x": 25684,
+              "y": 154,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-up",
+              "x": 5068,
+              "y": 420,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-left",
+              "x": 11940,
+              "y": 420,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-down",
+              "x": 18812,
+              "y": 420,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-right",
+              "x": 25684,
+              "y": 420,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-up",
+              "x": 5068,
+              "y": 686,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-left",
+              "x": 11940,
+              "y": 686,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-down",
+              "x": 18812,
+              "y": 686,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-right",
+              "x": 25684,
+              "y": 686,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-up",
+              "x": 5068,
+              "y": 952,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-left",
+              "x": 11940,
+              "y": 952,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-down",
+              "x": 18812,
+              "y": 952,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-right",
+              "x": 25684,
+              "y": 952,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-up",
+              "x": 5068,
+              "y": 1218,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-left",
+              "x": 11940,
+              "y": 1218,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-down",
+              "x": 18812,
+              "y": 1218,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-right",
+              "x": 25684,
+              "y": 1218,
+              "width": 64,
+              "height": 64
+            }
+          ]
+        },
+        {
+          "name": "preview-pilotos-2x",
+          "canvas": {
+            "width": 52832,
+            "height": 2296
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 4096,
+                "height": 1700
+              },
+              "canvas": {
+                "width": 4096,
+                "height": 1700
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-pilotos-2x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part2.png",
+              "x": 4096,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part3.png",
+              "x": 8192,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part4.png",
+              "x": 12288,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part5.png",
+              "x": 16384,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part6.png",
+              "x": 20480,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part7.png",
+              "x": 24576,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part8.png",
+              "x": 28672,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part9.png",
+              "x": 32768,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part10.png",
+              "x": 36864,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part11.png",
+              "x": 40960,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part12.png",
+              "x": 45056,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part13.png",
+              "x": 48736,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part14.png",
+              "x": 0,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part15.png",
+              "x": 4096,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part16.png",
+              "x": 8192,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part17.png",
+              "x": 12288,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part18.png",
+              "x": 16384,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part19.png",
+              "x": 20480,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part20.png",
+              "x": 24576,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part21.png",
+              "x": 28672,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part22.png",
+              "x": 32768,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part23.png",
+              "x": 36864,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part24.png",
+              "x": 40960,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part25.png",
+              "x": 45056,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part26.png",
+              "x": 48736,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part27.png",
+              "x": 0,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part28.png",
+              "x": 4096,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part29.png",
+              "x": 8192,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part30.png",
+              "x": 12288,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part31.png",
+              "x": 16384,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part32.png",
+              "x": 20480,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part33.png",
+              "x": 24576,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part34.png",
+              "x": 28672,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part35.png",
+              "x": 32768,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part36.png",
+              "x": 36864,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part37.png",
+              "x": 40960,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part38.png",
+              "x": 45056,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part39.png",
+              "x": 48736,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part40.png",
+              "x": 0,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part41.png",
+              "x": 4096,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part42.png",
+              "x": 8192,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part43.png",
+              "x": 12288,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part44.png",
+              "x": 16384,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part45.png",
+              "x": 20480,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part46.png",
+              "x": 24576,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part47.png",
+              "x": 28672,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part48.png",
+              "x": 32768,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part49.png",
+              "x": 36864,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part50.png",
+              "x": 40960,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part51.png",
+              "x": 45056,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part52.png",
+              "x": 48736,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            }
+          ],
+          "covered": true,
+          "robiltonCells": [
+            {
+              "key": "preview-compare-atlas-robilton-idle-up",
+              "x": 9740,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-left",
+              "x": 22948,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-down",
+              "x": 36156,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-right",
+              "x": 49364,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-up",
+              "x": 9740,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-left",
+              "x": 22948,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-down",
+              "x": 36156,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-right",
+              "x": 49364,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-up",
+              "x": 9740,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-left",
+              "x": 22948,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-down",
+              "x": 36156,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-right",
+              "x": 49364,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-up",
+              "x": 9740,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-left",
+              "x": 22948,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-down",
+              "x": 36156,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-right",
+              "x": 49364,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-up",
+              "x": 9740,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-left",
+              "x": 22948,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-down",
+              "x": 36156,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-right",
+              "x": 49364,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            }
+          ]
+        },
+        {
+          "name": "preview-pilotos-impact",
+          "canvas": {
+            "width": 52832,
+            "height": 2296
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 4096,
+                "height": 1700
+              },
+              "canvas": {
+                "width": 4096,
+                "height": 1700
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-pilotos-impact-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part2.png",
+              "x": 4096,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part3.png",
+              "x": 8192,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part4.png",
+              "x": 12288,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part5.png",
+              "x": 16384,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part6.png",
+              "x": 20480,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part7.png",
+              "x": 24576,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part8.png",
+              "x": 28672,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part9.png",
+              "x": 32768,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part10.png",
+              "x": 36864,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part11.png",
+              "x": 40960,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part12.png",
+              "x": 45056,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part13.png",
+              "x": 48736,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part14.png",
+              "x": 0,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part15.png",
+              "x": 4096,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part16.png",
+              "x": 8192,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part17.png",
+              "x": 12288,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part18.png",
+              "x": 16384,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part19.png",
+              "x": 20480,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part20.png",
+              "x": 24576,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part21.png",
+              "x": 28672,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part22.png",
+              "x": 32768,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part23.png",
+              "x": 36864,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part24.png",
+              "x": 40960,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part25.png",
+              "x": 45056,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part26.png",
+              "x": 48736,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part27.png",
+              "x": 0,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part28.png",
+              "x": 4096,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part29.png",
+              "x": 8192,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part30.png",
+              "x": 12288,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part31.png",
+              "x": 16384,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part32.png",
+              "x": 20480,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part33.png",
+              "x": 24576,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part34.png",
+              "x": 28672,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part35.png",
+              "x": 32768,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part36.png",
+              "x": 36864,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part37.png",
+              "x": 40960,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part38.png",
+              "x": 45056,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part39.png",
+              "x": 48736,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part40.png",
+              "x": 0,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part41.png",
+              "x": 4096,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part42.png",
+              "x": 8192,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part43.png",
+              "x": 12288,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part44.png",
+              "x": 16384,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part45.png",
+              "x": 20480,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part46.png",
+              "x": 24576,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part47.png",
+              "x": 28672,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part48.png",
+              "x": 32768,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part49.png",
+              "x": 36864,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part50.png",
+              "x": 40960,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part51.png",
+              "x": 45056,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part52.png",
+              "x": 48736,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            }
+          ],
+          "covered": true,
+          "robiltonCells": [
+            {
+              "key": "preview-compare-atlas-robilton-idle-up",
+              "x": 9740,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-left",
+              "x": 22948,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-down",
+              "x": 36156,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-idle-right",
+              "x": 49364,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-up",
+              "x": 9740,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-left",
+              "x": 22948,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-down",
+              "x": 36156,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-walking-right",
+              "x": 49364,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-up",
+              "x": 9740,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-left",
+              "x": 22948,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-down",
+              "x": 36156,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking1-right",
+              "x": 49364,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-up",
+              "x": 9740,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-left",
+              "x": 22948,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-down",
+              "x": 36156,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-attacking2-right",
+              "x": 49364,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-up",
+              "x": 9740,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-left",
+              "x": 22948,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-down",
+              "x": 36156,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-robilton-casting-right",
+              "x": 49364,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            }
+          ]
+        }
       ],
       "animations": {
         "legacy": 0,
@@ -106,6 +2222,95 @@
       ],
       "stepped": [],
       "attackSpritesOnImpact": "264/264"
+    },
+    "stitched": {
+      "preview-robilton-1x": {
+        "canvas": "672x746",
+        "parts": 1,
+        "files": [
+          "preview-robilton-1x.webp",
+          "preview-robilton-1x-robilton.webp"
+        ],
+        "contentRightPx": 671,
+        "robiltonCellsDrawn": "20/20"
+      },
+      "preview-robilton-2x": {
+        "canvas": "1184x1016",
+        "parts": 1,
+        "files": [
+          "preview-robilton-2x.webp",
+          "preview-robilton-2x-robilton.webp"
+        ],
+        "contentRightPx": 1183,
+        "robiltonCellsDrawn": "20/20"
+      },
+      "preview-robilton-4x": {
+        "canvas": "2208x1656",
+        "parts": 1,
+        "files": [
+          "preview-robilton-4x.webp",
+          "preview-robilton-4x-robilton.webp"
+        ],
+        "contentRightPx": 2207,
+        "robiltonCellsDrawn": "20/20"
+      },
+      "preview-robilton-stepped": {
+        "canvas": "1184x1016",
+        "parts": 1,
+        "files": [
+          "preview-robilton-stepped.webp",
+          "preview-robilton-stepped-robilton.webp"
+        ],
+        "contentRightPx": 1183,
+        "robiltonCellsDrawn": "20/20"
+      },
+      "preview-robilton-impact": {
+        "canvas": "1184x1016",
+        "parts": 1,
+        "files": [
+          "preview-robilton-impact.webp",
+          "preview-robilton-impact-robilton.webp"
+        ],
+        "contentRightPx": 1183,
+        "robiltonCellsDrawn": "20/20"
+      },
+      "preview-pilotos-1x": {
+        "canvas": "27488x1386",
+        "parts": 7,
+        "files": [
+          "preview-pilotos-1x-1.webp",
+          "preview-pilotos-1x-2.webp",
+          "preview-pilotos-1x-robilton.webp"
+        ],
+        "contentRightPx": 27487,
+        "robiltonCellsDrawn": "20/20"
+      },
+      "preview-pilotos-2x": {
+        "canvas": "52832x2296",
+        "parts": 52,
+        "files": [
+          "preview-pilotos-2x-1.webp",
+          "preview-pilotos-2x-2.webp",
+          "preview-pilotos-2x-3.webp",
+          "preview-pilotos-2x-4.webp",
+          "preview-pilotos-2x-robilton.webp"
+        ],
+        "contentRightPx": 52831,
+        "robiltonCellsDrawn": "20/20"
+      },
+      "preview-pilotos-impact": {
+        "canvas": "52832x2296",
+        "parts": 52,
+        "files": [
+          "preview-pilotos-impact-1.webp",
+          "preview-pilotos-impact-2.webp",
+          "preview-pilotos-impact-3.webp",
+          "preview-pilotos-impact-4.webp",
+          "preview-pilotos-impact-robilton.webp"
+        ],
+        "contentRightPx": 52831,
+        "robiltonCellsDrawn": "20/20"
+      }
     }
   },
   "load": [
@@ -117,13 +2322,13 @@
         "spritesheet"
       ],
       "samples": [
-        307.9,
-        297,
-        301.3,
-        304.1,
-        249,
-        254.7,
-        253
+        200,
+        228.9,
+        179.9,
+        311.8,
+        281.1,
+        198.7,
+        368.1
       ],
       "notReady": 0,
       "page": {
@@ -133,7 +2338,7 @@
       "files": {
         "spritesheets/characters/robilton.svg": "f54fd3f16c435d46bb531b325842ceb407b15a69d83c2a1aa6476a6d9e2d7f6a"
       },
-      "medianMs": 297,
+      "medianMs": 228.9,
       "rgbaBytes": 2949120
     },
     {
@@ -145,25 +2350,25 @@
         "json"
       ],
       "samples": [
-        196.4,
-        231.9,
-        291.5,
-        278.2,
-        235.9,
-        258.5,
-        212.6
+        300.3,
+        157,
+        214.9,
+        324.7,
+        93.1,
+        372.6,
+        292
       ],
       "notReady": 0,
       "page": {
-        "width": 511,
-        "height": 443
+        "width": 1354,
+        "height": 168
       },
       "files": {
-        "spritesheets/characters/robilton.png": "0235408dd66053e6e49c16c35c870889e6f96544edfeee0523f98bb4daa436f8",
-        "spritesheets/characters/robilton.json": "c50bacdde6a62a2782e9a1d6198af36d102b55be3cc77b268827189432b2c95f"
+        "spritesheets/characters/robilton.png": "0cb2e0f67397c3e8e7b700cc953c08d58941c451ecab3d062f8e5d0a4533ec75",
+        "spritesheets/characters/robilton.json": "ffb0ceea04a2cd7bd2031d65e8c820236519bbb9f95543dcaf7aec20bc7c4e7b"
       },
-      "medianMs": 235.9,
-      "rgbaBytes": 905492
+      "medianMs": 292,
+      "rgbaBytes": 909888
     }
   ],
   "battle": {
@@ -219,7 +2424,7 @@
       {
         "name": "fandral",
         "texture": "fandral",
-        "frame": "idle_down_0",
+        "frame": "idle_down_1",
         "size": "64x64",
         "origin": "0.5,0.75",
         "body": "64x64@0,0"
@@ -293,7 +2498,7 @@
       },
       "robilton": {
         "textures": 1,
-        "page": "511x443",
+        "page": "1354x168",
         "animations": 20
       }
     },
@@ -326,7 +2531,7 @@
     "attacks": {
       "shots": [
         {
-          "step": 25,
+          "step": 29,
           "state": "fighting",
           "key": "robilton-attacking1-up",
           "action": "attacking1",
@@ -345,7 +2550,7 @@
           ]
         },
         {
-          "step": 85,
+          "step": 89,
           "state": "fighting",
           "key": "robilton-attacking2-up",
           "action": "attacking2",
@@ -364,7 +2569,7 @@
           ]
         },
         {
-          "step": 145,
+          "step": 149,
           "state": "fighting",
           "key": "robilton-attacking1-up",
           "action": "attacking1",
@@ -383,7 +2588,7 @@
           ]
         },
         {
-          "step": 205,
+          "step": 209,
           "state": "fighting",
           "key": "robilton-attacking2-up",
           "action": "attacking2",
@@ -404,72 +2609,72 @@
       ],
       "hits": [
         {
-          "step": 39,
+          "step": 43,
           "target": "zombie",
-          "damage": 16,
+          "damage": 20,
           "type": "normal",
           "healthBefore": 10000000,
-          "healthAfter": 9999984,
+          "healthAfter": 9999980,
           "shot": 1
         },
         {
-          "step": 94,
+          "step": 98,
           "target": "zombie",
-          "damage": 18,
+          "damage": 16,
           "type": "normal",
-          "healthBefore": 9999965,
-          "healthAfter": 9999947,
+          "healthBefore": 9999962,
+          "healthAfter": 9999946,
           "shot": 2
         },
         {
-          "step": 150,
-          "target": "zombie",
-          "damage": 17,
-          "type": "normal",
-          "healthBefore": 9999921,
-          "healthAfter": 9999904,
-          "shot": 3
-        },
-        {
-          "step": 207,
+          "step": 154,
           "target": "zombie",
           "damage": 18,
           "type": "normal",
-          "healthBefore": 9999781,
-          "healthAfter": 9999763,
+          "healthBefore": 9999919,
+          "healthAfter": 9999901,
+          "shot": 3
+        },
+        {
+          "step": 232,
+          "target": "zombie",
+          "damage": 21,
+          "type": "normal",
+          "healthBefore": 9999880,
+          "healthAfter": 9999859,
           "shot": 4
         },
         {
-          "step": 267,
+          "step": 287,
           "target": "skeleton",
-          "damage": 93,
+          "damage": 114,
           "type": "dark",
-          "healthBefore": 9999922,
-          "healthAfter": 9999829,
+          "healthBefore": 10000000,
+          "healthAfter": 9999886,
           "shot": 4
         },
         {
-          "step": 267,
+          "step": 287,
           "target": "zombie",
-          "damage": 100,
+          "damage": 89,
           "type": "dark",
-          "healthBefore": 9999666,
-          "healthAfter": 9999566,
+          "healthBefore": 9999859,
+          "healthAfter": 9999770,
           "shot": 4
         },
         {
-          "step": 267,
+          "step": 287,
           "target": "zombie",
-          "damage": 68,
+          "damage": 129,
           "type": "dark",
-          "healthBefore": 9999566,
-          "healthAfter": 9999498,
+          "healthBefore": 9999770,
+          "healthAfter": 9999641,
           "shot": 4
         }
       ],
       "casts": [
         {
-          "step": 205,
+          "step": 209,
           "state": "fighting",
           "facing": "up",
           "animation": "robilton-casting-up",
@@ -485,7 +2690,7 @@
       ],
       "releases": [
         {
-          "step": 266,
+          "step": 270,
           "state": "fighting",
           "afterCastMs": 1017,
           "robiltonAt": {
@@ -564,25 +2769,1635 @@
       ],
       "detonations": [
         {
-          "step": 267,
+          "step": 287,
           "state": "fighting",
           "at": {
-            "x": 385.1,
-            "y": 472.6
+            "x": 384,
+            "y": 307.2
           }
         }
       ],
       "blackHoles": [
         {
-          "step": 267,
+          "step": 287,
           "state": "fighting",
           "at": {
-            "x": 385.1,
-            "y": 472.6
+            "x": 384,
+            "y": 307.2
           }
         }
       ],
-      "steps": 267
+      "steps": 287,
+      "channelDraws": {
+        "count": 60,
+        "first": {
+          "step": 211,
+          "progress": 0.001,
+          "center": {
+            "x": 383,
+            "y": 512
+          },
+          "robiltonAt": {
+            "x": 383,
+            "y": 536
+          },
+          "circles": 9,
+          "graphic": {
+            "active": true,
+            "visible": true,
+            "alpha": 1,
+            "onScene": true,
+            "depthOverRobilton": true
+          }
+        },
+        "last": {
+          "step": 270,
+          "progress": 1,
+          "center": {
+            "x": 383,
+            "y": 512
+          },
+          "robiltonAt": {
+            "x": 383,
+            "y": 536
+          },
+          "circles": 9,
+          "graphic": {
+            "active": true,
+            "visible": true,
+            "alpha": 1,
+            "onScene": true,
+            "depthOverRobilton": true
+          }
+        },
+        "all": [
+          {
+            "step": 211,
+            "progress": 0.001,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 212,
+            "progress": 0.003,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 213,
+            "progress": 0.006,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 214,
+            "progress": 0.011,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 215,
+            "progress": 0.017,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 216,
+            "progress": 0.024,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 217,
+            "progress": 0.033,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 218,
+            "progress": 0.043,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 219,
+            "progress": 0.054,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 220,
+            "progress": 0.067,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 221,
+            "progress": 0.081,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 222,
+            "progress": 0.095,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 223,
+            "progress": 0.111,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 224,
+            "progress": 0.128,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 225,
+            "progress": 0.146,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 226,
+            "progress": 0.165,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 227,
+            "progress": 0.185,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 228,
+            "progress": 0.206,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 229,
+            "progress": 0.228,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 230,
+            "progress": 0.25,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 231,
+            "progress": 0.273,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 232,
+            "progress": 0.297,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 233,
+            "progress": 0.321,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 234,
+            "progress": 0.345,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 235,
+            "progress": 0.371,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 236,
+            "progress": 0.396,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 237,
+            "progress": 0.422,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 238,
+            "progress": 0.448,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 239,
+            "progress": 0.474,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 240,
+            "progress": 0.5,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 241,
+            "progress": 0.526,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 242,
+            "progress": 0.552,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 243,
+            "progress": 0.578,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 244,
+            "progress": 0.604,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 245,
+            "progress": 0.629,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 246,
+            "progress": 0.655,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 247,
+            "progress": 0.679,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 248,
+            "progress": 0.703,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 249,
+            "progress": 0.727,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 250,
+            "progress": 0.75,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 251,
+            "progress": 0.772,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 252,
+            "progress": 0.794,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 253,
+            "progress": 0.815,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 254,
+            "progress": 0.835,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 255,
+            "progress": 0.854,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 256,
+            "progress": 0.872,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 257,
+            "progress": 0.889,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 258,
+            "progress": 0.905,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 259,
+            "progress": 0.919,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 260,
+            "progress": 0.933,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 261,
+            "progress": 0.946,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 262,
+            "progress": 0.957,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 263,
+            "progress": 0.967,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 264,
+            "progress": 0.976,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 265,
+            "progress": 0.983,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 266,
+            "progress": 0.989,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 267,
+            "progress": 0.994,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 268,
+            "progress": 0.997,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 269,
+            "progress": 0.999,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 270,
+            "progress": 1,
+            "center": {
+              "x": 383,
+              "y": 512
+            },
+            "robiltonAt": {
+              "x": 383,
+              "y": 536
+            },
+            "circles": 9,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          }
+        ]
+      },
+      "starDraws": {
+        "count": 16,
+        "first": {
+          "step": 271,
+          "hitboxAt": {
+            "x": 385.2,
+            "y": 501.9
+          },
+          "center": {
+            "x": 385.2,
+            "y": 501.9
+          },
+          "sameCenter": true,
+          "circles": 6,
+          "graphic": {
+            "active": true,
+            "visible": true,
+            "alpha": 1,
+            "onScene": true,
+            "depthOverRobilton": true
+          }
+        },
+        "last": {
+          "step": 286,
+          "hitboxAt": {
+            "x": 418.1,
+            "y": 350.4
+          },
+          "center": {
+            "x": 418.1,
+            "y": 350.4
+          },
+          "sameCenter": true,
+          "circles": 28,
+          "graphic": {
+            "active": true,
+            "visible": true,
+            "alpha": 1,
+            "onScene": true,
+            "depthOverRobilton": true
+          }
+        },
+        "all": [
+          {
+            "step": 271,
+            "hitboxAt": {
+              "x": 385.2,
+              "y": 501.9
+            },
+            "center": {
+              "x": 385.2,
+              "y": 501.9
+            },
+            "sameCenter": true,
+            "circles": 6,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 272,
+            "hitboxAt": {
+              "x": 387.4,
+              "y": 491.8
+            },
+            "center": {
+              "x": 387.4,
+              "y": 491.8
+            },
+            "sameCenter": true,
+            "circles": 8,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 273,
+            "hitboxAt": {
+              "x": 389.6,
+              "y": 481.7
+            },
+            "center": {
+              "x": 389.6,
+              "y": 481.7
+            },
+            "sameCenter": true,
+            "circles": 10,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 274,
+            "hitboxAt": {
+              "x": 391.8,
+              "y": 471.6
+            },
+            "center": {
+              "x": 391.8,
+              "y": 471.6
+            },
+            "sameCenter": true,
+            "circles": 12,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 275,
+            "hitboxAt": {
+              "x": 394,
+              "y": 461.5
+            },
+            "center": {
+              "x": 394,
+              "y": 461.5
+            },
+            "sameCenter": true,
+            "circles": 14,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 276,
+            "hitboxAt": {
+              "x": 396.2,
+              "y": 451.4
+            },
+            "center": {
+              "x": 396.2,
+              "y": 451.4
+            },
+            "sameCenter": true,
+            "circles": 16,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 277,
+            "hitboxAt": {
+              "x": 398.4,
+              "y": 441.3
+            },
+            "center": {
+              "x": 398.4,
+              "y": 441.3
+            },
+            "sameCenter": true,
+            "circles": 18,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 278,
+            "hitboxAt": {
+              "x": 400.5,
+              "y": 431.2
+            },
+            "center": {
+              "x": 400.5,
+              "y": 431.2
+            },
+            "sameCenter": true,
+            "circles": 20,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 279,
+            "hitboxAt": {
+              "x": 402.7,
+              "y": 421.1
+            },
+            "center": {
+              "x": 402.7,
+              "y": 421.1
+            },
+            "sameCenter": true,
+            "circles": 22,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 280,
+            "hitboxAt": {
+              "x": 404.9,
+              "y": 411
+            },
+            "center": {
+              "x": 404.9,
+              "y": 411
+            },
+            "sameCenter": true,
+            "circles": 24,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 281,
+            "hitboxAt": {
+              "x": 407.1,
+              "y": 400.9
+            },
+            "center": {
+              "x": 407.1,
+              "y": 400.9
+            },
+            "sameCenter": true,
+            "circles": 26,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 282,
+            "hitboxAt": {
+              "x": 409.3,
+              "y": 390.8
+            },
+            "center": {
+              "x": 409.3,
+              "y": 390.8
+            },
+            "sameCenter": true,
+            "circles": 28,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 283,
+            "hitboxAt": {
+              "x": 411.5,
+              "y": 380.7
+            },
+            "center": {
+              "x": 411.5,
+              "y": 380.7
+            },
+            "sameCenter": true,
+            "circles": 28,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 284,
+            "hitboxAt": {
+              "x": 413.7,
+              "y": 370.6
+            },
+            "center": {
+              "x": 413.7,
+              "y": 370.6
+            },
+            "sameCenter": true,
+            "circles": 28,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 285,
+            "hitboxAt": {
+              "x": 415.9,
+              "y": 360.5
+            },
+            "center": {
+              "x": 415.9,
+              "y": 360.5
+            },
+            "sameCenter": true,
+            "circles": 28,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          },
+          {
+            "step": 286,
+            "hitboxAt": {
+              "x": 418.1,
+              "y": 350.4
+            },
+            "center": {
+              "x": 418.1,
+              "y": 350.4
+            },
+            "sameCenter": true,
+            "circles": 28,
+            "graphic": {
+              "active": true,
+              "visible": true,
+              "alpha": 1,
+              "onScene": true,
+              "depthOverRobilton": true
+            }
+          }
+        ]
+      }
     },
     "capture": {
       "state": "fighting",
@@ -596,61 +4411,63 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 1038,
-      "gameSeconds": 17.3,
+      "steps": 1116,
+      "gameSeconds": 18.6,
       "state": "idle",
       "played": {
-        "robilton-attacking1-up": 306,
-        "dranho-casting-up": 981,
-        "iago-walking-up": 40,
-        "jacrost-attacking1-up": 243,
-        "arthas-walking-up": 10,
-        "fandral-attacking1-up": 401,
-        "skeleton-walking-right": 181,
-        "skeleton-walking-down": 7,
-        "zombie-walking-down": 5,
-        "armored_skeleton-attacking1-down": 222,
-        "slime-walking-left": 304,
-        "arthas-attacking1-up": 310,
-        "zombie-attacking2-down": 308,
-        "iago-attacking2-up": 31,
-        "robilton-attacking2-up": 294,
-        "slime-attacking1-left": 293,
-        "skeleton-attacking1-right": 121,
-        "armored_skeleton-attacking2-down": 180,
-        "slime-idle-down": 186,
+        "robilton-attacking2-up": 140,
+        "dranho-casting-up": 1036,
+        "iago-attacking2-up": 18,
+        "jacrost-attacking2-right": 685,
+        "arthas-attacking2-up": 372,
+        "fandral-attacking1-up": 420,
+        "skeleton-walking-right": 82,
+        "zombie-attacking2-down": 88,
+        "armored_skeleton-attacking2-down": 715,
+        "slime-attacking1-left": 585,
+        "arthas-attacking1-up": 417,
+        "iago-attacking1-up": 25,
+        "slime-idle-down": 372,
         "iago-idle-up": 1,
-        "iago-walking-left": 58,
-        "arthas-attacking2-up": 240,
-        "slime-idle-left": 3,
-        "zombie-attacking1-down": 242,
-        "iago-attacking1-left": 550,
-        "skeleton-attacking2-right": 99,
-        "dranho-idle-up": 4,
-        "slime-attacking2-left": 333,
-        "iago-attacking2-left": 198,
-        "jacrost-idle-up": 755,
-        "robilton-casting-up": 955,
+        "iago-walking-up": 7,
+        "iago-walking-left": 41,
+        "robilton-attacking1-up": 120,
+        "dranho-idle-up": 2,
+        "jacrost-idle-right": 3,
+        "jacrost-walking-up": 13,
+        "zombie-attacking1-down": 363,
+        "armored_skeleton-attacking1-down": 120,
+        "iago-attacking2-left": 275,
+        "jacrost-attacking1-up": 235,
+        "slime-idle-left": 9,
+        "slime-walking-left": 183,
+        "robilton-casting-up": 1308,
+        "iago-attacking1-left": 300,
+        "slime-attacking2-left": 229,
+        "jacrost-attacking2-up": 120,
+        "slime-attacking2-up": 594,
+        "slime-idle-up": 6,
+        "slime-attacking1-up": 488,
         "armored_skeleton-idle-down": 1,
-        "armored_skeleton-attacking2-right": 160,
-        "slime-attacking1-up": 312,
-        "armored_skeleton-attacking1-right": 316,
-        "slime-idle-up": 2,
-        "slime-attacking1-right": 19,
+        "armored_skeleton-attacking2-right": 120,
+        "slime-walking-up": 76,
+        "slime-walking-down": 12,
+        "slime-attacking1-down": 57,
+        "robilton-idle-up": 196,
+        "jacrost-idle-up": 1,
         "arthas-idle-up": 1,
-        "robilton-idle-up": 91,
-        "dranho-casting-right": 52,
-        "arthas-walking-right": 30,
-        "robilton-idle-right": 430,
-        "dranho-idle-right": 1,
-        "arthas-attacking2-right": 273,
-        "slime-walking-up": 58,
-        "arthas-attacking1-right": 173,
-        "slime-attacking2-up": 60,
+        "dranho-casting-right": 76,
+        "jacrost-walking-right": 41,
+        "arthas-walking-right": 48,
+        "arthas-attacking1-right": 148,
+        "armored_skeleton-attacking1-right": 126,
+        "dranho-idle-right": 2,
+        "arthas-idle-right": 5,
+        "robilton-idle-right": 468,
+        "arthas-attacking2-right": 125,
+        "jacrost-attacking1-right": 18,
         "armored_skeleton-idle-right": 1,
-        "armored_skeleton-attacking1-left": 118,
-        "jacrost-idle-right": 40,
-        "arthas-idle-right": 1
+        "armored_skeleton-walking-down": 32
       },
       "bodies": {
         "robilton": [
@@ -683,68 +4500,70 @@
         "slime": [
           "64x64@0,0",
           "32x32@0,0",
+          "24x24@0,0",
+          "12x12@0,0",
           "16x16@0,0"
         ]
       },
       "depthChecks": {
         "robilton": {
-          "samples": 68,
-          "gridRow": 68,
+          "samples": 74,
+          "gridRow": 74,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "dranho": {
-          "samples": 34,
-          "gridRow": 34,
+          "samples": 37,
+          "gridRow": 37,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "iago": {
-          "samples": 29,
-          "gridRow": 29,
+          "samples": 22,
+          "gridRow": 22,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "jacrost": {
-          "samples": 34,
-          "gridRow": 34,
+          "samples": 37,
+          "gridRow": 37,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "arthas": {
-          "samples": 34,
-          "gridRow": 34,
+          "samples": 37,
+          "gridRow": 37,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "fandral": {
-          "samples": 13,
-          "gridRow": 13,
+          "samples": 14,
+          "gridRow": 14,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton": {
-          "samples": 13,
-          "gridRow": 13,
+          "samples": 2,
+          "gridRow": 2,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zombie": {
-          "samples": 18,
-          "gridRow": 18,
+          "samples": 15,
+          "gridRow": 15,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 33,
-          "gridRow": 33,
+          "samples": 37,
+          "gridRow": 37,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "slime": {
-          "samples": 41,
-          "gridRow": 41,
-          "notUpdatedByGame": 11,
+          "samples": 85,
+          "gridRow": 85,
+          "notUpdatedByGame": 2,
           "mismatches": []
         }
       }

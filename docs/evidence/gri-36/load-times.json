@@ -90,14 +90,14 @@
       }
     },
     "robilton": {
-      "legacyMedianMs": 297,
-      "atlasMedianMs": 235.9,
+      "legacyMedianMs": 228.9,
+      "atlasMedianMs": 292,
       "runs": 7,
       "evidence": "docs/evidence/gri-75/robilton-check.json#load",
-      "measuredAt": "2026-12-17T18:34:41.458Z",
+      "measuredAt": "2026-12-17T19:02:40.985Z",
       "atlasSha256": {
-        "png": "0235408dd66053e6e49c16c35c870889e6f96544edfeee0523f98bb4daa436f8",
-        "json": "c50bacdde6a62a2782e9a1d6198af36d102b55be3cc77b268827189432b2c95f"
+        "png": "0cb2e0f67397c3e8e7b700cc953c08d58941c451ecab3d062f8e5d0a4533ec75",
+        "json": "ffb0ceea04a2cd7bd2031d65e8c820236519bbb9f95543dcaf7aec20bc7c4e7b"
       }
     }
   }

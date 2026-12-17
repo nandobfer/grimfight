@@ -43,10 +43,10 @@
   <g id="b-arrow-rest" transform="translate(19.5 41.5) scale(0.85 1) translate(2 0) scale(0.6471 1)"><use href="#rb-arrow" /><use href="#rb-arrow-tip" transform="translate(-15 0) scale(1.8182 1)" /></g>
   <g id="b-arrow-half" transform="translate(19.5 41.5) scale(0.85 1) translate(6 0) scale(0.6471 1)"><use href="#rb-arrow" /><use href="#rb-arrow-tip" transform="translate(-15 0) scale(1.8182 1)" /></g>
   <g id="b-arrow-full" transform="translate(19.5 41.5) scale(0.85 1) translate(10 0) scale(0.6471 1)"><use href="#rb-arrow" /><use href="#rb-arrow-tip" transform="translate(-15 0) scale(1.8182 1)" /></g>
-  <g id="b-shot" transform="translate(19.5 41.5) scale(0.85 1) translate(-10 0) scale(0.6471 1)"><use href="#rb-arrow" /><use href="#rb-charge-medium" transform="translate(-15 0) scale(1.8182 1) scale(0.72)" /></g>
-  <g id="b-charge-small" transform="translate(19.5 41.5) scale(0.85 1) translate(10 0) scale(0.6471 1)"><use href="#rb-charge-small" transform="translate(-27 0) scale(1.8182 1)" /></g>
-  <g id="b-charge-medium" transform="translate(19.5 41.5) scale(0.85 1) translate(10 0) scale(0.6471 1)"><use href="#rb-charge-medium" transform="translate(-27 0) scale(1.8182 1)" /></g>
-  <g id="b-charge-large" transform="translate(19.5 41.5) scale(0.85 1) translate(10 0) scale(0.6471 1)"><use href="#rb-charge-large" transform="translate(-27 0) scale(1.8182 1)" /></g>
+  <g id="b-shot" transform="translate(19.5 41.5) scale(0.85 1) translate(-2 0) scale(0.6471 1)"><use href="#rb-arrow" /><use href="#rb-charge-medium" transform="translate(-15 0) scale(1.8182 1) scale(0.72)" /></g>
+  <g id="b-charge-small" transform="translate(19.5 41.5) scale(0.85 1) translate(10 0) scale(0.6471 1)"><use href="#rb-charge-small" transform="translate(-21 0) scale(1.8182 1)" /></g>
+  <g id="b-charge-medium" transform="translate(19.5 41.5) scale(0.85 1) translate(10 0) scale(0.6471 1)"><use href="#rb-charge-medium" transform="translate(-21 0) scale(1.8182 1)" /></g>
+  <g id="b-charge-large" transform="translate(19.5 41.5) scale(0.85 1) translate(10 0) scale(0.6471 1)"><use href="#rb-charge-large" transform="translate(-21 0) scale(1.8182 1)" /></g>
   <g id="b-spark" transform="translate(19.5 41.5) scale(0.85 1)"><use href="#rb-spark" transform="translate(-4 -8) scale(0.5294 0.45)" /></g>
 
   <!-- side: near hand, belly ahead (-x) -->

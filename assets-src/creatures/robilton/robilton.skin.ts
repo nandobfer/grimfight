@@ -89,7 +89,7 @@ export function robiltonShotTip(action: "attacking1" | "attacking2", direction: 
  * How far the released arrow has flown on the impact frame (bow-space x, as in bow.svg). From behind it
  * flies farther, so it clears his head as in robilton-attack-up-impact.
  */
-const SHOT_TRAVEL: Readonly<Record<RigView, number>> = { front: 4, back: 12, side: 4 }
+const SHOT_TRAVEL: Readonly<Record<RigView, number>> = { front: 4, back: 4, side: 4 }
 
 const VIEW_PREFIX: Record<RigView, string> = { front: "f", back: "b", side: "s" }
 
@@ -152,7 +152,7 @@ const drawOrder: SkinDef["drawOrder"] = {
     front: ["f-shadow", "f-boot-l", "f-boot-r", "f-skirt", "f-torso", "f-head", "f-hair", ...armR("f"), "f-bow", ...strings("f"), ...arrows("f"), ...armL("f"), ...magic("f")],
     // Facing away: the bow is beyond him, behind on screen (as in robilton-base-up); the released arrow and the
     // charges rise over his head (robilton-attack-up-impact and robilton-cast-up-*).
-    back: ["b-shadow", "b-bow", ...strings("b"), ...arrows("b"), "b-boot-l", "b-boot-r", "b-skirt", "b-torso", ...armL("b"), ...armR("b"), "b-head", "b-hair", "b-shot", "b-charge-small", "b-charge-medium", "b-charge-large", "b-spark"],
+    back: ["b-shadow", "b-boot-l", "b-boot-r", "b-skirt", "b-torso", ...armL("b"), ...armR("b"), "b-bow", ...strings("b"), ...arrows("b"), "b-head", "b-hair", "b-shot", "b-charge-small", "b-charge-medium", "b-charge-large", "b-spark"],
     // Profile: the far arm and boot behind the coat, the bow ahead in the near hand.
     side: ["s-shadow", ...armR("s"), "s-boot-r", "s-boot-l", "s-skirt", "s-torso", "s-head", "s-hair", "s-bow", ...strings("s"), ...arrows("s"), ...armL("s"), ...magic("s")],
 }
@@ -202,21 +202,21 @@ function carry(lift = 0, swing = 0): Readonly<Record<RigView, BowHold>> {
 /** Aimed shot: across the chest toward the camera, over the shoulders away from it, upright in profile. */
 const AIM: Readonly<Record<RigView, BowHold>> = {
     front: { grip: { x: 32, y: 34 }, angle: 90 },
-    back: { grip: { x: 32, y: 26 }, angle: 90 },
+    back: { grip: { x: 21, y: 29 }, angle: 55 },
     side: { grip: { x: 26.5, y: 33 }, angle: 0 },
 }
 
 /** Quick shot: the bow canted, as in instinctive shooting. */
 const CANT: Readonly<Record<RigView, BowHold>> = {
     front: { grip: { x: 33, y: 35 }, angle: 64 },
-    back: { grip: { x: 31, y: 27 }, angle: 116 },
+    back: { grip: { x: 20, y: 31 }, angle: 32 },
     side: { grip: { x: 27, y: 34 }, angle: -28 },
 }
 
 /** The channel: the bow tilted (robilton-cast-*), drawn by turns while the charge grows at the arrow tip. */
 const CHANNEL: Readonly<Record<RigView, BowHold>> = {
     front: { grip: { x: 32.5, y: 38 }, angle: 84 },
-    back: { grip: { x: 32, y: 26 }, angle: 96 },
+    back: { grip: { x: 21, y: 28 }, angle: 62 },
     side: { grip: { x: 26, y: 32.5 }, angle: -6 },
 }
 
