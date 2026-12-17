@@ -11,6 +11,7 @@ import {
     loadLegacyCreatureVisuals,
     saveLegacyCreatureVisuals,
 } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
 import {
     canSwitchCreatureVisuals,
     creatureVisualSwitchMessage,
@@ -74,6 +75,36 @@ function host(overrides: Partial<CreatureVisualSwitchHost> = {}) {
 }
 
 describe("creature visual migration list", () => {
+    it.each([true, false])("loads all three Helyna textures from the same variant (legacy: %s)", (legacy) => {
+        const storage = memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["druid_bear", "druid_cat", ...(legacy ? ["helyna"] : [])]) })
+        const choice = loadLegacyCreatureVisuals(storage)
+        expect(choice).toEqual(new Set(legacy ? ["helyna"] : []))
+        const atlas = vi.fn()
+        const spritesheet = vi.fn()
+        const json = vi.fn()
+        migratedCreatureVisual("helyna", choice).preload({ load: { atlas, spritesheet, json } } as unknown as Phaser.Scene)
+        for (const name of ["helyna", "druid_bear", "druid_cat"]) {
+            const paths = rigAtlasPaths({ name, kind: "character", legacy: "lpc" })
+            const old = paths.legacyPath
+            expect(paths.texturePath).not.toBe(old)
+            if (legacy) expect(spritesheet).toHaveBeenCalledWith(name, expect.stringContaining(old), expect.any(Object))
+            else {
+                expect(atlas).toHaveBeenCalledWith(name, expect.stringContaining(paths.texturePath), expect.stringContaining(paths.atlasPath))
+                expect(json).toHaveBeenCalledWith(`${name}-atlas-data`, expect.stringContaining(paths.atlasPath))
+            }
+        }
+        expect(atlas).toHaveBeenCalledTimes(legacy ? 0 : 3)
+        expect(spritesheet).toHaveBeenCalledTimes(legacy ? 3 : 0)
+        expect(characterPortraitPath("helyna", choice)).toBe(legacy ? "portraits/helyna.webp" : "portraits/helyna-rig.webp")
+    })
+
+    it("registers Helyna and her forms through one visual definition", () => {
+        const source = (file: string) => readFileSync(join(process.cwd(), `src/game/${file}`), "utf8")
+        expect(source("creature/CharacterRegistry.ts")).toContain('register("helyna", Helyna, shapeshiftCharacterVisual("helyna", HELYNA_FORM_TEXTURES))')
+        expect(source("creature/classes/Helyna.ts")).not.toMatch(/override extractAnimationsFromSpritesheet/)
+        expect(source("scenes/Preloader.ts")).not.toMatch(/druid_(bear|cat)/)
+    })
+
     it.each([
         ["dranho", "characters/dranho", "characters/dranho.svg"],
         ["iago", "characters/iago", "characters/iago.svg"],
@@ -87,6 +118,7 @@ describe("creature visual migration list", () => {
         ["zairon", "characters/zairon-rig", "characters/zairon.png"],
         ["megumin", "characters/megumin-rig", "characters/megumin.png"],
         ["vania", "characters/vania-rig", "characters/vania.png"],
+        ["helyna", "characters/helyna-rig", "characters/helyna.png"],
     ])("keeps %s's atlas paths separate from its legacy sheet", (name, base, legacy) => {
         const paths = rigAtlasPaths(rigAtlasMigration(name)!)
         expect(paths).toEqual({ texturePath: `spritesheets/${base}.png`, atlasPath: `spritesheets/${base}.json`, legacyPath: `spritesheets/${legacy}` })
@@ -98,6 +130,7 @@ describe("creature visual migration list", () => {
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "maximus")).toMatchObject({ kind: "character", legacy: "lpc" })
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "zombie")).toMatchObject({ kind: "monster", legacy: "lpc" })
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "skeleton")).toMatchObject({ kind: "monster", legacy: "lpc" })
+        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "ymir")).toEqual({ name: "ymir", kind: "character", legacy: "lpc" })
     })
 
     it("a character that replaced an LPC sheet shows its rig portrait on the atlas and its legacy portrait when chosen", () => {
@@ -236,6 +269,13 @@ describe("character portrait choice", () => {
         expect(characterPortraitPath("dracula", none)).toBe("portraits/dracula-rig.webp")
         expect(characterPortraitPath("zairon", none)).toBe("portraits/zairon-rig.webp")
         expect(characterPortraitPath("zairon", new Set(["zairon"]))).toBe("portraits/zairon.webp")
+        expect(characterPortraitPath("ymir", none)).toBe("portraits/ymir-rig.webp")
+    })
+
+    it("Ymir's legacy visual brings back his legacy portrait too (GRI-64)", () => {
+        const legacy = loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["ymir"]) }))
+        expect(characterPortraitPath("ymir", legacy)).toBe("portraits/ymir.webp")
+        expect(characterPortraitPath("dranho", legacy)).toBe("portraits/dranho-rig.webp")
     })
 
     it("Dracula's legacy visual also brings back his legacy portrait (GRI-62)", () => {

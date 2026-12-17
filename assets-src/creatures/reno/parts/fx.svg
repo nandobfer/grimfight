@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and effects of Reno: frost halo on fxAura (32, 32) for the channel loop and the ice glow
+       of each glove on its hand bone. The release flash and the shard volley of the bow shots live in
+       bow.svg, on the weapon bone (they use re-punch-burst and re-shard). -->
+  <g id="re-shadow"><ellipse cx="32" cy="56" rx="12" ry="3.4" fill="#000000" opacity="0.36" /></g>
+
+  <g id="re-frost-ring">
+    <circle cx="32" cy="32" r="19" fill="url(#re-aura)" />
+    <use href="#re-flake" transform="translate(15 31) rotate(20)" />
+    <use href="#re-flake" transform="translate(48 27) rotate(-30)" />
+    <use href="#re-flake" transform="translate(43 46) rotate(50) scale(0.9)" />
+    <use href="#re-flake" transform="translate(21 46) rotate(-10) scale(0.9)" />
+    <use href="#re-flake" transform="translate(32 13) rotate(80) scale(0.8)" />
+  </g>
+  <g id="re-punch-burst">
+    <circle r="5.2" fill="url(#re-frost)" />
+    <path d="M0 -5.6 L1 -1.2 L5.4 0 L1 1.2 L0 5.6 L-1 1.2 L-5.4 0 L-1 -1.2 Z" fill="#ffffff" stroke="#2f7fae" stroke-width="0.35" opacity="0.95" />
+    <path d="M-3.6 -3.6 L-1.2 -1.2 M3.6 -3.6 L1.2 -1.2 M3.6 3.6 L1.2 1.2 M-3.6 3.6 L-1.2 1.2" stroke="#c6eefd" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+  <g id="re-glove-glow"><circle r="3.6" fill="url(#re-frost)" /></g>
+
+  <g id="f-shadow"><use href="#re-shadow" /></g>
+  <g id="b-shadow"><use href="#re-shadow" /></g>
+  <g id="s-shadow"><use href="#re-shadow" /></g>
+
+  <g id="f-frost"><use href="#re-frost-ring" /></g>
+  <g id="b-frost"><use href="#re-frost-ring" /></g>
+  <g id="s-frost"><use href="#re-frost-ring" /></g>
+
+  <g id="f-glow-l"><use href="#re-glove-glow" transform="translate(17.8 44.4)" /></g>
+  <g id="f-glow-r"><use href="#re-glove-glow" transform="translate(46.2 44.4)" /></g>
+  <g id="b-glow-l"><use href="#re-glove-glow" transform="translate(17.8 44.4)" /></g>
+  <g id="b-glow-r"><use href="#re-glove-glow" transform="translate(46.2 44.4)" /></g>
+  <g id="s-glow-l"><use href="#re-glove-glow" transform="translate(28.8 44.4)" /></g>
+  <g id="s-glow-r"><use href="#re-glove-glow" transform="translate(35 44.4) scale(0.85)" /></g>
+</svg>

@@ -74,34 +74,40 @@ function readCreatureAtlas(file) {
 
 /**
  * Visual a rig atlas replaced, from its `meta.legacy` (path relative to public/assets), or undefined.
- * `attacks` (LPC rows the class plays as its attacks) is kept only when both rows are well formed;
- * `casting` (the LPC row the class extracts as casting) only when it is well formed. A malformed
- * field is dropped on its own: the creature stays listed.
+ * `attacks` (LPC rows the class plays as its attacks) is kept only when both rows are well formed,
+ * and `casting` (the LPC row the class extracts as its casting loop) only when it is well formed.
  *
  * @param {unknown} data
- * @returns {{ path: string, layout: "svg" | "lpc", attacks?: LegacyAttackRows, casting?: LegacyCastingRow } | undefined}
+ * @returns {{ path: string, layout: "svg" | "lpc", attacks?: LegacyAttackRows, casting?: LegacyLoopRow } | undefined}
  */
 export function atlasLegacyVisual(data) {
     const legacy = data && typeof data === "object" ? data.meta?.legacy : undefined
     if (!legacy || typeof legacy.path !== "string" || (legacy.layout !== "svg" && legacy.layout !== "lpc")) return undefined
     const attacks = legacy.layout === "lpc" ? legacyAttackRows(legacy.attacks) : undefined
-    const casting = legacy.layout === "lpc" ? legacyCastingRow(legacy.casting) : undefined
-    return { path: legacy.path, layout: legacy.layout, ...(legacy.attack ? { attack: legacy.attack } : {}), ...(attacks ? { attacks } : {}), ...(casting ? { casting } : {}) }
+    const casting = legacy.layout === "lpc" ? legacyLoopRow(legacy.casting) : undefined
+    return {
+        path: legacy.path,
+        layout: legacy.layout,
+        ...(legacy.attack ? { attack: legacy.attack } : {}),
+        ...(attacks ? { attacks } : {}),
+        ...(casting ? { casting } : {}),
+    }
 }
 
 /**
- * @typedef {{ startingFrame: number, usedFramesPerRow: number }} LegacyCastingRow
+ * @typedef {{ startingFrame: number, usedFramesPerRow: number }} LegacyLoopRow
  */
 
 /**
  * @param {unknown} row
- * @returns {LegacyCastingRow | undefined}
+ * @returns {LegacyLoopRow | undefined}
  */
-function legacyCastingRow(row) {
+function legacyLoopRow(row) {
     if (!row || typeof row !== "object") return undefined
     const { startingFrame, usedFramesPerRow } = /** @type {Record<string, unknown>} */ (row)
-    const valid = Number.isInteger(startingFrame) && Number(startingFrame) >= 0 && Number.isInteger(usedFramesPerRow) && Number(usedFramesPerRow) > 0
-    return valid ? { startingFrame: /** @type {number} */ (startingFrame), usedFramesPerRow: /** @type {number} */ (usedFramesPerRow) } : undefined
+    if (typeof startingFrame !== "number" || typeof usedFramesPerRow !== "number") return undefined
+    const valid = Number.isInteger(startingFrame) && startingFrame >= 0 && Number.isInteger(usedFramesPerRow) && usedFramesPerRow > 0
+    return valid ? { startingFrame, usedFramesPerRow } : undefined
 }
 
 /**
@@ -158,7 +164,7 @@ function atlasCreatureName(data) {
  *
  * @param {string[]} fileNames
  * @param {(jsonFileName: string) => unknown} readAtlas
- * @returns {{ name: string, atlas: { texture: string, json: string }, legacy: { path: string, layout: "svg" | "lpc", attacks?: LegacyAttackRows } }[]}
+ * @returns {{ name: string, atlas: { texture: string, json: string }, legacy: { path: string, layout: "svg" | "lpc", attacks?: LegacyAttackRows, casting?: LegacyLoopRow } }[]}
  */
 export function groupRigAtlasFiles(fileNames, readAtlas) {
     const files = new Set(fileNames)
@@ -197,6 +203,8 @@ function comparisonLabel(name, legacy) {
     return `${name} (${legacy.layout.toUpperCase()} + atlas)`
 }
 
+const helynaFormLabels = { druid_bear: "Urso de Helyna", druid_cat: "Onça de Helyna" }
+
 function collectCharacterCreatures() {
     const root = path.resolve(process.cwd(), assetRoots.creatures)
     if (!fs.existsSync(root)) return []
@@ -208,10 +216,11 @@ function collectCharacterCreatures() {
             ? { texture: toAssetUrl(path.join(root, group.atlas.texture)), json: toAssetUrl(path.join(root, group.atlas.json)), ...(drawMargin ? { drawMargin } : {}) }
             : undefined
         const declared = group.legacy
+        const name = (data?.meta?.formOf === "helyna" ? helynaFormLabels[group.name] : undefined) ?? group.name
         const legacy = declared ? legacyEntry(declared) : group.svg && atlas ? { path: toAssetUrl(path.join(root, group.svg)), layout: "svg" } : undefined
         return {
             name: group.name,
-            label: atlas && legacy ? comparisonLabel(group.name, legacy) : group.name,
+            label: atlas && legacy ? comparisonLabel(name, legacy) : name,
             path: group.svg ? toAssetUrl(path.join(root, group.svg)) : legacy?.path ?? atlas?.texture ?? "",
             ...(atlas ? { atlas } : {}),
             ...(legacy ? { legacy } : {}),

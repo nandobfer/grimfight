@@ -59,8 +59,9 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
     }
 
     /**
-     * Rig atlas of a creature in `RIG_ATLAS_MIGRATIONS`, at the paths the exporter wrote
-     * (`rigAtlasPaths`), keyed by the creature name like its legacy visual.
+     * Rig atlas of a creature in `RIG_ATLAS_MIGRATIONS` (or of one of its forms, as an entry from
+     * `rigAtlasTextures`), at the paths the exporter wrote (`rigAtlasPaths`), keyed by its name like
+     * its legacy visual.
      */
     static fromMigration(migration: RigAtlasMigration, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
         const paths = rigAtlasPaths(migration)
@@ -77,7 +78,12 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
         scene.load.json(this.jsonKey, this.atlasPath)
     }
 
-    override createAnimations(creature: Creature): void {
+    /**
+     * `identifier` prefixes the animation keys: the creature name for its own visual, the form key for
+     * a form texture (`druid_bear-idle-down`). A form's impact frames are scoped to its texture, so
+     * they never replace the ones of the creature's main visual.
+     */
+    override createAnimations(creature: Creature, identifier: string = creature.name): void {
         const data = creature.scene.cache.json.get(this.jsonKey) as JsonAtlasData | undefined
         if (!data?.animations) {
             throw new Error(`Atlas animation metadata not found for "${this.textureKey}"`)
@@ -90,7 +96,7 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
             assertJsonAtlasAnimationFrames(data, atlasAnimationName, frameNames)
 
             ensureCreatureAnimation(creature.scene.anims, {
-                key: creatureAnimationKey(creature.name, action, direction),
+                key: creatureAnimationKey(identifier, action, direction),
                 frames: frameNames.map((frame) => ({ key: this.textureKey, frame })),
                 frameRate: getJsonAtlasClipFrameRate(data, atlasAnimationName, this.fallbackFrameRate),
                 repeat: this.repeat,
@@ -98,7 +104,7 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
         }
 
         for (const [action, impactFrame] of getJsonAtlasImpactFrames(data)) {
-            creature.setAttackAnimationImpactFrame(action, impactFrame)
+            creature.setAttackAnimationImpactFrame(action, impactFrame, identifier === creature.name ? undefined : this.textureKey)
         }
         // Lets visual scale changes (the skeleton's Slam) keep the feet on the ground line.
         creature.setVisualFeetRow(data.meta?.feet?.y)

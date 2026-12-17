@@ -21,6 +21,12 @@ export interface RigAtlasMigration {
     kind: RigAtlasKind
     /** Layout of the visual the atlas replaced (the one the reversal plays again). */
     legacy: LegacyVisualLayout
+    /**
+     * Extra textures the creature switches to while it plays (GRI-56: Helyna's bear and jaguar forms).
+     * Each form has its own atlas and legacy sheet, always follows the creature's choice and never has
+     * a switch or a portrait of its own.
+     */
+    forms?: readonly string[]
 }
 
 export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
@@ -41,6 +47,12 @@ export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "zairon", kind: "character", legacy: "lpc" },
     { name: "vania", kind: "character", legacy: "lpc" },
     { name: "chichi", kind: "character", legacy: "lpc" },
+    { name: "frank", kind: "character", legacy: "lpc" },
+    { name: "reno", kind: "character", legacy: "lpc" },
+    { name: "banguela", kind: "character", legacy: "lpc" },
+    { name: "rukia", kind: "character", legacy: "lpc" },
+    { name: "ymir", kind: "character", legacy: "lpc" },
+    { name: "helyna", kind: "character", legacy: "lpc", forms: ["druid_bear", "druid_cat"] },
     { name: "melo", kind: "character", legacy: "lpc" },
 ]
 
@@ -117,6 +129,15 @@ export function saveLegacyCreatureVisuals(names: Iterable<string>, storage: Pick
 export function creatureVisualChoice(name: string, legacy: ReadonlySet<string> = pageLegacyCreatureVisuals()): CreatureVisualChoice {
     if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
     return legacy.has(name) ? "legacy" : "atlas"
+}
+
+/**
+ * One entry per texture of a migration: the creature's own, then each form's (same kind and legacy
+ * layout, so every form follows `rigAtlasPaths` like the creature does).
+ */
+export function rigAtlasTextures(migration: RigAtlasMigration): RigAtlasMigration[] {
+    const { name, kind, legacy } = migration
+    return [{ name, kind, legacy }, ...(migration.forms ?? []).map((form) => ({ name: form, kind, legacy }))]
 }
 
 /** Portrait exported from the rig (`pnpm atlas:creatures`), relative to public/assets. */

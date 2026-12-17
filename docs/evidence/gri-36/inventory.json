@@ -343,6 +343,31 @@
       "rgbaRatio": 0.072
     },
     {
+      "creature": "frank",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/frank.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 237613,
+        "frames": 76
+      },
+      "after": {
+        "visual": "spritesheets/characters/frank-rig.png",
+        "page": "1074x208x4",
+        "rgbaBytes": 893568,
+        "rgbaKiB": 872.6,
+        "fileBytes": 271178,
+        "pngBytes": 221626,
+        "playedFrames": 144,
+        "namedFrames": 120,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.078
+    },
+    {
       "creature": "megumin",
       "kind": "character",
       "before": {
@@ -452,6 +477,181 @@
           "json": "a59a789dfce1ca5a894f695e32850d53fb2b632ca9e748e57e8bb26a1f8407e4"
         }
       }
+    },
+    {
+      "creature": "reno",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/reno.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 268490,
+        "frames": 76
+      },
+      "after": {
+        "visual": "spritesheets/characters/reno-rig.png",
+        "page": "1236x172x4",
+        "rgbaBytes": 850368,
+        "rgbaKiB": 830.4,
+        "fileBytes": 291545,
+        "pngBytes": 245998,
+        "playedFrames": 208,
+        "namedFrames": 104,
+        "uniqueFrames": 92
+      },
+      "rgbaRatio": 0.074
+    },
+    {
+      "creature": "banguela",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/banguela.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 282162,
+        "frames": 68
+      },
+      "after": {
+        "visual": "spritesheets/characters/banguela-rig.png",
+        "page": "1402x202x4",
+        "rgbaBytes": 1132816,
+        "rgbaKiB": 1106.3,
+        "fileBytes": 252538,
+        "pngBytes": 200275,
+        "playedFrames": 248,
+        "namedFrames": 120,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.098
+    },
+    {
+      "creature": "rukia",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/rukia.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 235272,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/rukia-rig.png",
+        "page": "667x311x4",
+        "rgbaBytes": 829748,
+        "rgbaKiB": 810.3,
+        "fileBytes": 257442,
+        "pngBytes": 209806,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 108
+      },
+      "rgbaRatio": 0.072
+    },
+    {
+      "creature": "ymir",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/ymir.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 169690,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/ymir-rig.png",
+        "page": "734x361x4",
+        "rgbaBytes": 1059896,
+        "rgbaKiB": 1035.1,
+        "fileBytes": 312159,
+        "pngBytes": 264533,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.092
+    },
+    {
+      "creature": "helyna",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/helyna.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 262710,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/helyna-rig.png",
+        "page": "401x435x4",
+        "rgbaBytes": 697740,
+        "rgbaKiB": 681.4,
+        "fileBytes": 243774,
+        "pngBytes": 197521,
+        "playedFrames": 136,
+        "namedFrames": 112,
+        "uniqueFrames": 112
+      },
+      "rgbaRatio": 0.061
+    },
+    {
+      "creature": "druid_bear",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/druid_bear.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 224053,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/druid_bear-rig.png",
+        "page": "434x282x4",
+        "rgbaBytes": 489552,
+        "rgbaKiB": 478.1,
+        "fileBytes": 176223,
+        "pngBytes": 129980,
+        "playedFrames": 136,
+        "namedFrames": 112,
+        "uniqueFrames": 92
+      },
+      "rgbaRatio": 0.043
+    },
+    {
+      "creature": "druid_cat",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/druid_cat.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 220178,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/druid_cat-rig.png",
+        "page": "218x778x4",
+        "rgbaBytes": 678416,
+        "rgbaKiB": 662.5,
+        "fileBytes": 222601,
+        "pngBytes": 176401,
+        "playedFrames": 136,
+        "namedFrames": 112,
+        "uniqueFrames": 92
+      },
+      "rgbaRatio": 0.059
     },
     {
       "creature": "melo",

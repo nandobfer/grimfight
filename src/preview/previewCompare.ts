@@ -10,6 +10,7 @@ import {
     LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
     lpcSpritesheetFrameRate,
     type LpcAttackRows,
+    type LpcLoopRow,
 } from "../game/creature/visual/LpcSpritesheetLayout"
 import {
     SVG_SPRITESHEET_ANIMATIONS,
@@ -18,7 +19,6 @@ import {
     svgSpritesheetFrameRate,
 } from "../game/creature/visual/SvgSpritesheetLayout"
 import { legacyAttackFrames, type LegacyAttackPreview } from "../game/creature/visual/LegacyAttackSheets"
-import type { LpcCastingRow } from "../game/creature/visual/LpcSpellcasterLayout"
 
 export const PREVIEW_ZOOM_LEVELS = [1, 2, 4] as const
 export type PreviewZoom = (typeof PREVIEW_ZOOM_LEVELS)[number]
@@ -36,8 +36,8 @@ export interface PreviewLegacyVisual {
     attack?: LegacyAttackPreview
     /** LPC rows the class plays as its attacks when they are not the default ones (Demonic: the shooting row). */
     attacks?: LpcAttackRows
-    /** LPC row the class extracts as `casting` (the LPC layout has none; the spellcasters: the shoot row). */
-    casting?: LpcCastingRow
+    /** LPC row the class extracts as its casting loop (the spellcasters: the shoot row); LPC sheets have none by default. */
+    casting?: LpcLoopRow
 }
 
 /** Frame range of one legacy animation in one direction (rows go up > left > down > right). */
@@ -56,7 +56,8 @@ export interface LegacyAnimationFrames {
  * Frames a legacy visual plays for an action and direction column, or `undefined` when the legacy
  * layout has no such animation (LPC sheets have no casting row). `attack` is a larger attack sheet
  * of the class's own; `attacks` are the LPC rows the class plays as its attacks when they are not
- * the default ones (e.g. the shooting row); `casting` is the LPC row the class extracts as casting.
+ * the default ones (e.g. the shooting row); `casting` is the LPC row the class extracts as its casting
+ * loop (the spellcasters), which LPC sheets otherwise do not have.
  */
 export function legacyAnimationFrames(
     layout: PreviewLegacyLayout,
@@ -64,7 +65,7 @@ export function legacyAnimationFrames(
     column: number,
     attack?: LegacyAttackPreview,
     attacks?: LpcAttackRows,
-    casting?: LpcCastingRow
+    casting?: LpcLoopRow
 ): LegacyAnimationFrames | undefined {
     if (attack && (action === "attacking1" || action === "attacking2")) {
         const frames = legacyAttackFrames(attack, column)
@@ -72,7 +73,7 @@ export function legacyAnimationFrames(
     }
     const perRow = layout === "svg" ? SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW : LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
     const attackRow = layout === "lpc" && attacks && (action === "attacking1" || action === "attacking2") ? attacks[action] : undefined
-    const row = attackRow ?? (layout === "lpc" && casting && action === "casting" ? casting : undefined)
+    const row = attackRow ?? (layout === "lpc" && action === "casting" ? casting : undefined)
     const animations = layout === "svg" ? SVG_SPRITESHEET_ANIMATIONS : LPC_SPRITESHEET_ANIMATIONS
     const animation = row ?? animations.find((entry) => entry.key === action)
     if (!animation) return undefined
