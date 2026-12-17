@@ -29,7 +29,7 @@ import { BANGUELA_HOVER, BANGUELA_POSES, BANGUELA_RIG, BANGUELA_SKIN } from "../
 import type { FlyingLocomotion } from "./airborne.ts"
 import { RUKIA_POSES, RUKIA_RIG, RUKIA_SKIN } from "../../assets-src/creatures/rukia/rukia.skin.ts"
 import { YMIR_POSES, YMIR_RIG, YMIR_SKIN } from "../../assets-src/creatures/ymir/ymir.skin.ts"
-import { FANDRAL_FEET, FANDRAL_POSES, FANDRAL_RIG, FANDRAL_SKIN } from "../../assets-src/creatures/fandral/fandral.skin.ts"
+import { FANDRAL_POSES, FANDRAL_RIG, FANDRAL_SKIN } from "../../assets-src/creatures/fandral/fandral.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import { RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
@@ -476,14 +476,14 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         initialFrame: INITIAL_FRAME,
     })),
     {
-        // GRI-69: the fire cat, on a feline rig local to its skin (SVG legacy sheet kept for the reversal).
+        // GRI-69: the fire cat of the Druid of the Flame, on the quadruped rig (SVG legacy sheet kept for the reversal).
         name: "fandral",
         kind: "character",
         rig: FANDRAL_RIG,
         skin: FANDRAL_SKIN,
         poses: FANDRAL_POSES,
         skinDir: "assets-src/creatures/fandral",
-        feet: FANDRAL_FEET,
+        feet: QUADRUPED_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("fandral"),
         initialFrame: INITIAL_FRAME,

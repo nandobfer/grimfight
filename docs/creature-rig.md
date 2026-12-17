@@ -21,8 +21,8 @@ played a single attack row of its own 64x64 LPC sheet.
 Banguela (GRI-59) reuses the spellcaster contract and is the first flying creature: a small dragon
 on its own rig, always in the air. Helyna (GRI-56)
 adds a human atlas and two quadruped form atlases (bear and jaguar).
-Fandral (GRI-69) is the black fire cat of `fandral.svg`, replacing an SVG sheet: a quadruped on a
-feline rig local to his skin (see "Feline rig of Fandral").
+Fandral (GRI-69) replaces an SVG sheet with the fire cat of the Druid of the Flame, on the shared
+quadruped rig of Helyna's forms (see "Fandral on the quadruped rig").
 
 | Item | Path |
 | --- | --- |
@@ -224,33 +224,38 @@ ground:
 
 Banguela is the first flying creature: a dragonling that spits fireballs.
 
-## Feline rig of Fandral (GRI-69)
+## Fandral on the quadruped rig (GRI-69)
 
-Fandral is a cat on four paws, so the humanoid rig and its pose helpers (`walkPose`, `idlePose`,
-`plantFeet`, built on thighs, shins and feet) do not apply. `assets-src/creatures/fandral/fandral.skin.ts`
-declares its own `RigDef` (`FANDRAL_RIG`), local to the skin like Lizwan's ponytail bone, so no other
-creature changes:
+Fandral is the fire cat of the Druid of the Flame (the form Majordomo Staghelm takes in the
+Firelands). He stands on the shared quadruped rig of Helyna's forms, with the same pose library and
+the jaguar's anatomy as the model for his parts. His identity is new on purpose: `fandral.svg` (a
+sitting black cat with flaming paws) stays in `public/` for the side-by-side preview and the
+reversal.
 
-- **Bones:** `root` and `shadow` on the feet pivot (`HUMANOID_FEET`, the shadow center of
-  `fandral.svg`), the effect bones `fxAura` (fire ring), `fxClaw` (claw trail) and `fxTail` (tail
-  sweep), `pelvis` (hindquarters) with `tailBase` → `tailTip` and the hind legs, `torso` with the
-  front legs and `head`. Every leg is a `*Leg` bone with its `*Paw` child.
-- **Views:** `front` is the sitting cat facing the camera (front paws near, hind paws far behind the
-  body), `back` shows the hind paws as the near pair, `side` faces left with the `L` paws near.
-- **Art:** the parts are the legacy art of `fandral.svg` itself, inside `translate(0 2)` so the paws
-  stand on the feet line, with the toe flames kept above the soles.
-- **Ground:** `plantPaws(pose, support)` is the only ground compensation. Every derived pose goes
-  through it: each support paw is put back at its rest height in every view by moving the leg above
-  it (never the paw), and the paws left out (the striking paw, the stepping pair of the trot) keep
-  their own offset and angle. `FANDRAL_POSE_SUPPORT` names the support paws of every pose.
-- **Clips:** the same frame counts and impact frames as `fandral.svg` (idle 2, walking 9, attacking1
-  8 with the impact on 5, attacking2 6 with the impact on 4, casting 7), at the legacy row rates.
-- **Portrait:** the head bone is `head`, and the skin sets a crop so the ear tips stay inside.
-
-Fandral was migrated in parallel with Helyna (GRI-56), whose bear and jaguar forms brought the
-shared quadruped rig (`assets-src/creatures/rig/quadruped.ts`). Fandral keeps his own rig: its views
-reproduce the sitting cat of `fandral.svg` (front paws near and hind paws behind the body in the
-front view), which the shared rig does not draw. Moving him to the shared rig is a separate change.
+- **Rig:** `proportionedQuadrupedRig("quadruped-fandral", FANDRAL_PROPORTIONS)`, a lean big cat a
+  little longer and taller than the jaguar. The bones are those of `QUADRUPED_RIG`, so every pose of
+  the library applies, and the feet pivot is `QUADRUPED_FEET`.
+- **Poses:** `quadrupedActionPoses` (breath, trot, claw swipe, bite, raised roar, the shared planted
+  paws), drawn at `FANDRAL_SCALE` from the feet like the jaguar.
+- **Art** (`assets-src/creatures/fandral/parts/`): a body of fire, with these features:
+  - a pale core along the back, an orange body, and a deep red belly and paws;
+  - ember stripes;
+  - a crest of flames on the spine and a mane of flames;
+  - flame ears and white-hot eyes in dark ember sockets;
+  - glowing claws;
+  - a long tail ending in a flame. In the front view, where the rig draws no tail, the tail flame
+    licks up inside `f-rump`, so the kit never disappears.
+- **Effects:** `quadrupedSkin(name, outline, longTail, { fxSource })` takes the source of the shadow
+  and effect parts. Fandral passes `parts/fx.svg`, with fire claws, a fire bite and the ring of fire
+  of his casting. Helyna's forms keep the default `../rig/quadrupedFx.svg`.
+- **Clips:** his own, at the frame counts, impact frames and row rates of `fandral.svg`:
+  - idle 2;
+  - walking 9;
+  - attacking1 8, with the claw swipe landing on 5;
+  - attacking2 6, with the bite landing on 4;
+  - casting 7.
+- **Portrait:** the face from the front view. The rig has no `pelvis` bone for the default crop, so the
+  skin sets `portrait.crop`.
 
 ## Skeleton family (GRI-38)
 

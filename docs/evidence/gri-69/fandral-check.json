@@ -9,13 +9,13 @@
       "legacyPortrait": "portraits/fandral.webp"
     },
     "sha256": {
-      "texture": "a17d83ddbff3be21faebaa41b38e4a153b8e26c6c48c984e5cdbd06fbd781a14",
-      "json": "bb9379b8977c4fb2fa292f65b0d73a518b2521551effa30637cb0905a6f062eb",
+      "texture": "7527baa06ec6beec265b0e0e981ae4e2785b2e7c2ff4fc06a4c94cff0f96c33a",
+      "json": "af87ef2391c65adbfabb27a8577875f8937d53e3b905e6548812c8599335721a",
       "legacy": "765486d7e58c0044cc4d73faf1b1c86ce010b3f381a8a064b75c27882ba702ee",
-      "rigPortrait": "2b8c130e3e3b0cfbef2411583be49d12a96e291842bb384f389065a9551f9ad6",
+      "rigPortrait": "a1b763f4bbd6106bdb403dc6fa59d6cf5f02e1074e60c0b0b52a746905a68484",
       "legacyPortrait": "88380ea82444eec124d1f1f78555e1e256af5c6d7cf496eabf1909d242df2155"
     },
-    "atlasPage": "976x217"
+    "atlasPage": "410x497"
   },
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
@@ -27,24 +27,18 @@
   },
   "runs": {
     "previewLoadAndBattle": {
-      "only": "preview,load (its battle section was replaced by runs.battle)",
-      "checkedAt": "2026-12-17T03:05:57.157Z",
+      "only": "preview,load,battle",
+      "checkedAt": "2026-12-17T11:40:26.859Z",
       "ok": true,
-      "problems": []
+      "problems": [],
+      "note": "plan v2: fire cat on the quadruped rig"
     },
     "costAndReversal": {
       "only": "cost",
-      "checkedAt": "2026-12-17T03:13:31.829Z",
+      "checkedAt": "2026-12-17T11:46:05.637Z",
       "ok": true,
       "problems": [],
       "note": "GF_COST_SECONDS=120"
-    },
-    "battle": {
-      "only": "battle",
-      "checkedAt": "2026-12-17T03:32:18.358Z",
-      "ok": true,
-      "problems": [],
-      "note": "review round 2: battle section rerun with the hit feedback (damage number and hit effect) of the Flame Slash on its target"
     }
   },
   "preview": {
@@ -357,26 +351,138 @@
       },
       "stepped": [
         [
+          "4/10",
+          "6/18",
+          "3/8",
+          "5/13",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "6/18",
+          "5/13",
+          "4/10",
+          "3/8",
+          "3/8",
+          "4/12",
+          "3/8",
+          "5/16",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8",
+          "3/8"
+        ],
+        [
+          "5/10",
+          "7/18",
+          "4/8",
+          "6/13",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8",
+          "7/18",
+          "6/13",
+          "5/10",
+          "4/8",
+          "4/8",
+          "5/12",
+          "4/8",
+          "6/16",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8",
+          "4/8"
+        ],
+        [
+          "6/10",
+          "8/18",
+          "5/8",
+          "7/13",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8",
+          "8/18",
+          "7/13",
+          "6/10",
+          "5/8",
+          "5/8",
+          "6/12",
+          "5/8",
+          "7/16",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8",
+          "5/8"
+        ],
+        [
+          "7/10",
+          "9/18",
+          "6/8",
+          "8/13",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "9/18",
+          "8/13",
+          "7/10",
+          "6/8",
+          "6/8",
+          "7/12",
+          "6/8",
+          "8/16",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8",
+          "6/8"
+        ],
+        [
           "8/10",
-          "14/18",
+          "10/18",
           "7/8",
-          "10/13",
-          "7/8",
-          "7/8",
+          "9/13",
           "7/8",
           "7/8",
           "7/8",
           "7/8",
           "7/8",
           "7/8",
-          "14/18",
-          "10/13",
+          "7/8",
+          "7/8",
+          "10/18",
+          "9/13",
           "8/10",
           "7/8",
           "7/8",
-          "9/12",
+          "8/12",
           "7/8",
-          "13/16",
+          "9/16",
           "7/8",
           "7/8",
           "7/8",
@@ -386,143 +492,31 @@
         ],
         [
           "9/10",
-          "15/18",
+          "11/18",
           "8/8",
-          "11/13",
-          "8/8",
-          "8/8",
+          "10/13",
           "8/8",
           "8/8",
           "8/8",
           "8/8",
           "8/8",
           "8/8",
-          "15/18",
-          "11/13",
+          "8/8",
+          "8/8",
+          "11/18",
+          "10/13",
           "9/10",
           "8/8",
           "8/8",
-          "10/12",
+          "9/12",
           "8/8",
-          "14/16",
+          "10/16",
           "8/8",
           "8/8",
           "8/8",
           "8/8",
           "8/8",
           "8/8"
-        ],
-        [
-          "10/10",
-          "16/18",
-          "1/8",
-          "12/13",
-          "1/8",
-          "1/8",
-          "1/8",
-          "1/8",
-          "1/8",
-          "1/8",
-          "1/8",
-          "1/8",
-          "16/18",
-          "12/13",
-          "10/10",
-          "1/8",
-          "1/8",
-          "11/12",
-          "1/8",
-          "15/16",
-          "1/8",
-          "1/8",
-          "1/8",
-          "1/8",
-          "1/8",
-          "1/8"
-        ],
-        [
-          "1/10",
-          "17/18",
-          "2/8",
-          "13/13",
-          "2/8",
-          "2/8",
-          "2/8",
-          "2/8",
-          "2/8",
-          "2/8",
-          "2/8",
-          "2/8",
-          "17/18",
-          "13/13",
-          "1/10",
-          "2/8",
-          "2/8",
-          "12/12",
-          "2/8",
-          "16/16",
-          "2/8",
-          "2/8",
-          "2/8",
-          "2/8",
-          "2/8",
-          "2/8"
-        ],
-        [
-          "2/10",
-          "18/18",
-          "3/8",
-          "1/13",
-          "3/8",
-          "3/8",
-          "3/8",
-          "3/8",
-          "3/8",
-          "3/8",
-          "3/8",
-          "3/8",
-          "18/18",
-          "1/13",
-          "2/10",
-          "3/8",
-          "3/8",
-          "1/12",
-          "3/8",
-          "1/16",
-          "3/8",
-          "3/8",
-          "3/8",
-          "3/8",
-          "3/8",
-          "3/8"
-        ],
-        [
-          "3/10",
-          "1/18",
-          "4/8",
-          "2/13",
-          "4/8",
-          "4/8",
-          "4/8",
-          "4/8",
-          "4/8",
-          "4/8",
-          "4/8",
-          "4/8",
-          "1/18",
-          "2/13",
-          "3/10",
-          "4/8",
-          "4/8",
-          "2/12",
-          "4/8",
-          "2/16",
-          "4/8",
-          "4/8",
-          "4/8",
-          "4/8",
-          "4/8",
-          "4/8"
         ]
       ],
       "attackSpritesOnImpact": "208/208"
@@ -641,13 +635,13 @@
         "spritesheet"
       ],
       "samples": [
-        787.4,
-        592.7,
-        716.2,
-        898.7,
-        520.6,
-        675.9,
-        799.1
+        717.2,
+        478.9,
+        427.4,
+        462.3,
+        346.2,
+        374.3,
+        315.9
       ],
       "notReady": 0,
       "page": {
@@ -657,7 +651,7 @@
       "files": {
         "spritesheets/characters/fandral.svg": "765486d7e58c0044cc4d73faf1b1c86ce010b3f381a8a064b75c27882ba702ee"
       },
-      "medianMs": 716.2,
+      "medianMs": 427.4,
       "rgbaBytes": 2949120
     },
     {
@@ -669,25 +663,25 @@
         "json"
       ],
       "samples": [
-        431.1,
-        298,
-        380.6,
-        120.9,
-        684.3,
-        501.2,
-        323.2
+        340,
+        391.2,
+        395.9,
+        124.7,
+        84.8,
+        285.1,
+        308.5
       ],
       "notReady": 0,
       "page": {
-        "width": 976,
-        "height": 217
+        "width": 410,
+        "height": 497
       },
       "files": {
-        "spritesheets/characters/fandral.png": "a17d83ddbff3be21faebaa41b38e4a153b8e26c6c48c984e5cdbd06fbd781a14",
-        "spritesheets/characters/fandral.json": "bb9379b8977c4fb2fa292f65b0d73a518b2521551effa30637cb0905a6f062eb"
+        "spritesheets/characters/fandral.png": "7527baa06ec6beec265b0e0e981ae4e2785b2e7c2ff4fc06a4c94cff0f96c33a",
+        "spritesheets/characters/fandral.json": "af87ef2391c65adbfabb27a8577875f8937d53e3b905e6548812c8599335721a"
       },
-      "medianMs": 380.6,
-      "rgbaBytes": 847168
+      "medianMs": 308.5,
+      "rgbaBytes": 815080
     }
   ],
   "battle": {
@@ -817,7 +811,7 @@
       },
       "fandral": {
         "textures": 1,
-        "page": "976x217",
+        "page": "410x497",
         "animations": 20
       }
     },
@@ -934,37 +928,37 @@
           ],
           "target": "skeleton",
           "targetHealth": {
-            "before": 126,
-            "after": 79
+            "before": 98,
+            "after": 68
           },
           "targetAt": {
-            "x": 261.5,
-            "y": 356.5
+            "x": 255.4,
+            "y": 349.9
           },
           "hitFxOnTarget": [
             {
               "type": "fire",
-              "x": 261.5,
-              "y": 356.5
+              "x": 255.4,
+              "y": 349.9
             }
           ],
           "damageNumbersAtTarget": [
             {
-              "text": "47",
-              "x": 263.5,
-              "y": 338.5,
+              "text": "30",
+              "x": 255.4,
+              "y": 331.9,
               "alpha": 1
             }
           ],
           "damageNumbersShown": [
             {
-              "text": "47",
-              "x": 263.5,
-              "y": 338.5,
+              "text": "30",
+              "x": 255.4,
+              "y": 331.9,
               "alpha": 1
             }
           ],
-          "targetHealthLost": 47,
+          "targetHealthLost": 30,
           "strokesAtImpact": 216,
           "drawnCenterAtImpact": {
             "x": 237,
@@ -977,14 +971,14 @@
           "targetMovedDuringSweepPx": 0.8,
           "drawnOffsetFromTargetCellPx": {
             "x": 5,
-            "y": 19
+            "y": 18
           },
           "cell": {
             "w": 70.47999999999999,
             "h": 66.47999999999999
           },
-          "impactMsAfterDraw": 501,
-          "sweepMs": 501,
+          "impactMsAfterDraw": 411,
+          "sweepMs": 776,
           "impactDuringSweep": true,
           "graphicsCreated": 1,
           "graphicsCleaned": true,
@@ -997,7 +991,7 @@
           "hits": 1,
           "cells": 2,
           "facing": "down",
-          "pounceDistancePx": 358.6,
+          "pounceDistancePx": 374.9,
           "targetInsideSlash": true,
           "hitTargets": [
             "skeleton",
@@ -1006,40 +1000,40 @@
           ],
           "target": "skeleton",
           "targetHealth": {
-            "before": 127,
-            "after": 97
+            "before": 130,
+            "after": 100
           },
           "targetAt": {
-            "x": 262.8,
-            "y": 359.3
+            "x": 256.7,
+            "y": 353.6
           },
           "hitFxOnTarget": [
             {
               "type": "fire",
-              "x": 262.8,
-              "y": 359.3
+              "x": 256.7,
+              "y": 353.6
             }
           ],
           "damageNumbersAtTarget": [
             {
-              "text": "30",
-              "x": 260.8,
-              "y": 341.3,
+              "text": "29",
+              "x": 254.7,
+              "y": 335.6,
               "alpha": 1
             }
           ],
           "damageNumbersShown": [
             {
-              "text": "30",
-              "x": 260.8,
-              "y": 341.3,
+              "text": "29",
+              "x": 254.7,
+              "y": 335.6,
               "alpha": 1
             }
           ],
-          "targetHealthLost": 30,
+          "targetHealthLost": 29,
           "strokesAtImpact": 216,
           "drawnCenterAtImpact": {
-            "x": 258,
+            "x": 260,
             "y": 341
           },
           "targetCellCenter": {
@@ -1048,15 +1042,15 @@
           },
           "targetMovedDuringSweepPx": 0.8,
           "drawnOffsetFromTargetCellPx": {
-            "x": 16,
+            "x": 18,
             "y": 5
           },
           "cell": {
             "w": 70.47999999999999,
             "h": 66.47999999999999
           },
-          "impactMsAfterDraw": 412,
-          "sweepMs": 412,
+          "impactMsAfterDraw": 299,
+          "sweepMs": 698,
           "impactDuringSweep": true,
           "graphicsCreated": 1,
           "graphicsCleaned": true,
@@ -1076,69 +1070,67 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 1068,
-      "gameSeconds": 17.8,
+      "steps": 918,
+      "gameSeconds": 15.3,
       "state": "idle",
       "played": {
-        "fandral-attacking1-left": 46,
-        "dranho-casting-up": 1066,
-        "iago-walking-up": 40,
-        "chichi-walking-up": 82,
-        "yue-attacking1-up": 553,
-        "helyna-attacking1-up": 138,
-        "skeleton-walking-right": 112,
-        "skeleton-walking-down": 136,
-        "zombie-walking-down": 61,
-        "armored_skeleton-walking-left": 163,
-        "skeleton_necromancer-walking-down": 47,
-        "helyna-attacking2-up": 60,
-        "chichi-attacking1-up": 60,
-        "iago-attacking2-up": 357,
-        "fandral-walking-down": 49,
-        "skeleton_necromancer-attacking-down": 505,
-        "skeleton-attacking1-down": 193,
-        "zombie-walking-left": 20,
-        "iago-attacking2-right": 77,
-        "chichi-attacking2-left": 300,
-        "zombie-attacking2-left": 120,
-        "fandral-attacking1-down": 51,
+        "fandral-attacking2-left": 44,
+        "dranho-casting-up": 916,
+        "iago-walking-up": 28,
+        "chichi-walking-up": 40,
+        "yue-attacking1-up": 155,
+        "helyna-attacking2-up": 191,
+        "skeleton-walking-right": 111,
+        "skeleton-walking-down": 154,
+        "zombie-walking-down": 67,
+        "armored_skeleton-walking-left": 178,
+        "skeleton_necromancer-walking-down": 55,
+        "iago-attacking2-up": 51,
+        "chichi-attacking2-up": 60,
+        "fandral-walking-down": 50,
+        "skeleton_necromancer-attacking-down": 706,
+        "skeleton-attacking1-down": 185,
+        "zombie-walking-left": 24,
+        "iago-walking-right": 45,
+        "iago-attacking1-right": 175,
+        "chichi-attacking1-left": 325,
+        "fandral-attacking1-down": 42,
+        "zombie-attacking1-left": 242,
         "fandral-idle-down": 2,
-        "fandral-walking-right": 39,
-        "skeleton-attacking2-down": 60,
-        "iago-attacking1-right": 249,
-        "chichi-walking-left": 30,
-        "fandral-attacking1-right": 35,
-        "armored_skeleton-attacking2-left": 60,
-        "chichi-attacking1-left": 595,
+        "fandral-walking-right": 40,
+        "fandral-attacking1-right": 13,
+        "chichi-walking-left": 102,
+        "skeleton-attacking2-down": 5,
         "fandral-idle-right": 1,
         "iago-idle-right": 3,
-        "iago-walking-right": 41,
-        "druid_cat-attacking2-up": 20,
-        "zombie-attacking2-down": 120,
+        "yue-idle-right": 256,
+        "armored_skeleton-attacking1-left": 447,
+        "iago-attacking2-right": 93,
         "druid_cat-idle-up": 1,
-        "fandral-walking-up": 14,
-        "druid_cat-attacking1-up": 48,
-        "armored_skeleton-attacking1-up": 600,
-        "fandral-attacking1-up": 320,
-        "druid_cat-attacking1-left": 96,
-        "armored_skeleton-attacking2-up": 100,
-        "zombie-attacking2-right": 121,
-        "druid_cat-attacking2-left": 80,
+        "fandral-walking-up": 12,
+        "druid_cat-attacking1-right": 373,
+        "fandral-attacking1-up": 505,
+        "chichi-attacking2-left": 360,
+        "druid_cat-attacking2-right": 240,
+        "fandral-attacking2-up": 53,
+        "armored_skeleton-attacking2-left": 180,
+        "zombie-attacking2-left": 60,
         "dranho-idle-up": 2,
-        "druid_cat-idle-left": 1,
-        "druid_cat-attacking2-down": 192,
-        "iago-attacking1-up": 301,
-        "fandral-idle-up": 511,
-        "yue-idle-up": 1,
-        "yue-attacking1-right": 435,
-        "druid_cat-attacking1-down": 144,
-        "helyna-attacking1-down": 82,
-        "helyna-attacking2-down": 60,
-        "armored_skeleton-idle-up": 1,
-        "armored_skeleton-attacking1-down": 65,
+        "druid_cat-idle-right": 1,
+        "iago-walking-down": 31,
+        "yue-attacking2-right": 351,
+        "iago-attacking1-down": 150,
+        "iago-attacking2-down": 230,
+        "fandral-idle-up": 156,
+        "yue-idle-up": 156,
+        "iago-idle-down": 1,
         "chichi-idle-left": 1,
-        "yue-idle-right": 75,
-        "yue-attacking2-up": 4
+        "helyna-idle-right": 1,
+        "iago-walking-left": 3,
+        "helyna-attacking1-up": 35,
+        "iago-attacking1-left": 57,
+        "iago-attacking2-left": 51,
+        "chichi-attacking1-up": 30
       },
       "bodies": {
         "fandral": [
@@ -1174,63 +1166,63 @@
       },
       "depthChecks": {
         "fandral": {
-          "samples": 34,
-          "gridRow": 34,
+          "samples": 29,
+          "gridRow": 29,
           "notUpdatedByGame": 1,
           "mismatches": []
         },
         "dranho": {
-          "samples": 35,
-          "gridRow": 35,
-          "notUpdatedByGame": 0,
-          "mismatches": []
-        },
-        "iago": {
-          "samples": 35,
-          "gridRow": 35,
-          "notUpdatedByGame": 0,
-          "mismatches": []
-        },
-        "chichi": {
-          "samples": 35,
-          "gridRow": 35,
-          "notUpdatedByGame": 0,
-          "mismatches": []
-        },
-        "yue": {
-          "samples": 35,
-          "gridRow": 35,
-          "notUpdatedByGame": 0,
-          "mismatches": []
-        },
-        "helyna": {
           "samples": 30,
           "gridRow": 30,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
-        "skeleton": {
-          "samples": 15,
-          "gridRow": 15,
+        "iago": {
+          "samples": 30,
+          "gridRow": 30,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
-        "zombie": {
+        "chichi": {
+          "samples": 30,
+          "gridRow": 30,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "yue": {
+          "samples": 30,
+          "gridRow": 30,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "helyna": {
+          "samples": 28,
+          "gridRow": 28,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton": {
           "samples": 14,
           "gridRow": 14,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
+        "zombie": {
+          "samples": 13,
+          "gridRow": 13,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
         "armored_skeleton": {
-          "samples": 32,
-          "gridRow": 32,
+          "samples": 26,
+          "gridRow": 26,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton_necromancer": {
           "samples": 0,
           "gridRow": 0,
-          "notUpdatedByGame": 18,
+          "notUpdatedByGame": 25,
           "mismatches": []
         }
       }
@@ -1240,27 +1232,27 @@
     "fandral": {
       "atlas": {
         "condition": "state === \"fighting\" and the whole roster (fandral, fandral, fandral, fandral, fandral, fandral vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
-        "totalFrames": 267,
-        "referenceFrames": 267,
+        "totalFrames": 341,
+        "referenceFrames": 341,
         "segments": 1,
         "discardedSegments": 0,
-        "measuredFrames": 267,
-        "stepMedianMs": 2.1,
-        "stepP95Ms": 50.4,
-        "frameIntervalMedianMs": 400.8,
-        "frameIntervalP95Ms": 790.8
+        "measuredFrames": 341,
+        "stepMedianMs": 1.4,
+        "stepP95Ms": 16.2,
+        "frameIntervalMedianMs": 329.2,
+        "frameIntervalP95Ms": 520.8
       },
       "legacy": {
         "condition": "state === \"fighting\" and the whole roster (fandral, fandral, fandral, fandral, fandral, fandral vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
-        "totalFrames": 289,
-        "referenceFrames": 289,
+        "totalFrames": 269,
+        "referenceFrames": 269,
         "segments": 1,
         "discardedSegments": 0,
-        "measuredFrames": 289,
-        "stepMedianMs": 1.6,
-        "stepP95Ms": 51.4,
-        "frameIntervalMedianMs": 392.1,
-        "frameIntervalP95Ms": 604.8
+        "measuredFrames": 269,
+        "stepMedianMs": 2,
+        "stepP95Ms": 49.4,
+        "frameIntervalMedianMs": 405.1,
+        "frameIntervalP95Ms": 709.4
       }
     }
   },
@@ -1285,7 +1277,7 @@
         "maximus": "716x253",
         "mordred": "418x469",
         "chichi": "547x312",
-        "fandral": "976x217"
+        "fandral": "410x497"
       },
       "portrait": "portraits/fandral-rig.webp",
       "legacyChoice": null
@@ -1310,7 +1302,7 @@
         "maximus": "716x253",
         "mordred": "418x469",
         "chichi": "547x312",
-        "fandral": "976x217"
+        "fandral": "410x497"
       },
       "portrait": "portraits/fandral-rig.webp",
       "legacyChoice": null
@@ -1385,7 +1377,7 @@
         "maximus": "716x253",
         "mordred": "418x469",
         "chichi": "547x312",
-        "fandral": "976x217"
+        "fandral": "410x497"
       },
       "portrait": "portraits/fandral-rig.webp",
       "legacyChoice": null
@@ -1405,7 +1397,7 @@
         "naturalWidth": 64,
         "naturalHeight": 64,
         "rendered": "48x48",
-        "sha256": "2b8c130e3e3b0cfbef2411583be49d12a96e291842bb384f389065a9551f9ad6"
+        "sha256": "a1b763f4bbd6106bdb403dc6fa59d6cf5f02e1074e60c0b0b52a746905a68484"
       }
     }
   },

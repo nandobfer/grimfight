@@ -667,25 +667,25 @@
       },
       "after": {
         "visual": "spritesheets/characters/fandral.png",
-        "page": "976x217x4",
-        "rgbaBytes": 847168,
-        "rgbaKiB": 827.3,
-        "fileBytes": 187096,
-        "pngBytes": 138297,
+        "page": "410x497x4",
+        "rgbaBytes": 815080,
+        "rgbaKiB": 796,
+        "fileBytes": 259565,
+        "pngBytes": 212147,
         "playedFrames": 128,
-        "namedFrames": 120,
-        "uniqueFrames": 82
+        "namedFrames": 116,
+        "uniqueFrames": 92
       },
-      "rgbaRatio": 0.287,
+      "rgbaRatio": 0.276,
       "loadTime": {
-        "legacyMedianMs": 716.2,
-        "atlasMedianMs": 380.6,
+        "legacyMedianMs": 427.4,
+        "atlasMedianMs": 308.5,
         "runs": 7,
         "evidence": "docs/evidence/gri-69/fandral-check.json#load",
-        "measuredAt": "2026-12-17T03:05:57.157Z",
+        "measuredAt": "2026-12-17T11:40:26.859Z",
         "atlasSha256": {
-          "png": "a17d83ddbff3be21faebaa41b38e4a153b8e26c6c48c984e5cdbd06fbd781a14",
-          "json": "bb9379b8977c4fb2fa292f65b0d73a518b2521551effa30637cb0905a6f062eb"
+          "png": "7527baa06ec6beec265b0e0e981ae4e2785b2e7c2ff4fc06a4c94cff0f96c33a",
+          "json": "af87ef2391c65adbfabb27a8577875f8937d53e3b905e6548812c8599335721a"
         }
       }
     }

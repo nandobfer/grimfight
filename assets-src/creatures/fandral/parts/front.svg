@@ -1,37 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Front view (facing down): the sitting fire cat of fandral.svg, two pixels lower so the front paws stand on the feet line (y 56). The legacy art is kept inside translate(0 2). -->
-  <g id="f-shadow"><ellipse cx="32" cy="56" rx="17" ry="4.5" fill="#000000" opacity="0.28" /></g>
+  <!-- Facing the camera, on the jaguar's front anatomy one pixel taller. The tail is not a part of this
+       view on the quadruped rig: its flame licks up behind the back, inside f-rump. -->
+  <g id="fd-front-leg"><path d="M24.6 44Q26.3 42 29.7 43.6L29 51.2H25Z" fill="url(#fd-body)"/><path d="M25.8 45.8l1.3.3m-.4 2.4 1.5-.3" stroke="#5c1608" stroke-width=".85"/></g>
+  <g id="fd-front-shin"><path d="M25 49.4H29L28.8 54.1H25.4Z" fill="url(#fd-ember)"/></g>
+  <g id="fd-front-paw"><path d="M24.6 55.6Q24.6 52.4 27 52.4Q29.5 52.4 29.5 55.6Z" fill="#8a200c"/><path d="M25.7 55.3v.5m1.3-.5v.5m1.3-.5v.5" stroke="#ffd86a" stroke-width=".55" stroke-linecap="round"/><use href="#fd-tongue" transform="translate(27 53.4) scale(.45)"/></g>
+  <g id="fd-front-far-upper"><use href="#fd-front-leg" transform="translate(-1.5 -3)" opacity=".8"/></g>
+  <g id="fd-front-far-lower"><use href="#fd-front-shin" transform="translate(-1.5 -4)" opacity=".8"/></g>
+  <g id="fd-front-far-paw"><use href="#fd-front-paw" transform="translate(-1.5 -4.5)" opacity=".8"/></g>
 
-  <g id="f-tail"><g transform="translate(0 2)"><path d="M43 36 C55 30 54 20 45 17" fill="none" stroke="#0d1019" stroke-width="6" stroke-linecap="round" /></g></g>
-  <g id="f-tail-flame"><g transform="translate(0 2)"><use href="#fd-tail-flame-shape" transform="translate(45 17) rotate(22) scale(0.75)" /></g></g>
+  <g id="f-front-upper-l" transform="translate(0 -1)"><use href="#fd-front-leg"/></g><g id="f-front-upper-r" transform="translate(64 -1) scale(-1 1)"><use href="#fd-front-leg"/></g>
+  <g id="f-front-lower-l" transform="translate(0 -.5)"><use href="#fd-front-shin"/></g><g id="f-front-lower-r" transform="translate(64 -.5) scale(-1 1)"><use href="#fd-front-shin"/></g>
+  <use id="f-front-paw-l" href="#fd-front-paw"/><use id="f-front-paw-r" href="#fd-front-paw" transform="translate(64) scale(-1 1)"/>
+  <g id="f-hind-upper-l" transform="translate(0 -1)"><use href="#fd-front-far-upper"/></g><g id="f-hind-upper-r" transform="translate(64 -1) scale(-1 1)"><use href="#fd-front-far-upper"/></g>
+  <g id="f-hind-lower-l" transform="translate(0 -.5)"><use href="#fd-front-far-lower"/></g><g id="f-hind-lower-r" transform="translate(64 -.5) scale(-1 1)"><use href="#fd-front-far-lower"/></g>
+  <use id="f-hind-paw-l" href="#fd-front-far-paw"/><use id="f-hind-paw-r" href="#fd-front-far-paw" transform="translate(64) scale(-1 1)"/>
 
-  <g id="f-hindpaw-l"><g transform="translate(0 2)"><use href="#fd-paw-far" transform="translate(25 37)" /></g></g>
-  <g id="f-hindpaw-r"><g transform="translate(0 2)"><use href="#fd-paw-far" transform="translate(39 37)" /></g></g>
-  <g id="f-hindpaw-l-flame"><g transform="translate(0 2)"><use href="#fd-paw-flame" transform="translate(25 41) scale(0.42)" /></g></g>
-  <g id="f-hindpaw-r-flame"><g transform="translate(0 2)"><use href="#fd-paw-flame" transform="translate(39 41) scale(0.42)" /></g></g>
-  <g id="f-forepaw-l"><g transform="translate(0 2)"><use href="#fd-paw-near" transform="translate(23 48)" /></g></g>
-  <g id="f-forepaw-r"><g transform="translate(0 2)"><use href="#fd-paw-near" transform="translate(41 48)" /></g></g>
-  <!-- The toe flames sit on the paw (their tips stop at the sole) so nothing burns below the feet line. -->
-  <g id="f-forepaw-l-flame"><g transform="translate(0 2)"><use href="#fd-paw-flame" transform="translate(23 49.5) scale(0.55)" /></g></g>
-  <g id="f-forepaw-r-flame"><g transform="translate(0 2)"><use href="#fd-paw-flame" transform="translate(41 49.5) scale(0.55)" /></g></g>
-  <g id="f-step-a"><g transform="translate(0 2)"><use href="#fd-paw-flame" transform="translate(20 47.5) rotate(-14) scale(0.75)" /></g></g>
-  <g id="f-step-b"><g transform="translate(0 2)"><use href="#fd-paw-flame" transform="translate(44 47.5) rotate(14) scale(0.75)" /></g></g>
-
-  <g id="f-body"><g transform="translate(0 2)">
-    <path d="M18 34 Q20 24 32 22 Q44 24 46 34 Q47 45 39 50 L25 50 Q17 45 18 34 Z" fill="url(#fd-fur)" stroke="#05060a" stroke-width="1.5" />
-    <path d="M23 31 Q32 26 41 31" fill="none" stroke="#566079" stroke-width="1.3" opacity="0.7" />
-  </g></g>
-  <g id="f-rune"><g transform="translate(0 2)"><use href="#fd-ember-rune" transform="translate(22 35) rotate(-18) scale(0.85)" /></g></g>
-
-  <g id="f-head"><g transform="translate(0 2)">
-    <path d="M22 24 Q24 13 32 12 Q40 13 42 24 Q40 32 32 34 Q24 32 22 24 Z" fill="#151927" stroke="#05060a" stroke-width="1.5" />
-    <path d="M24 17 L20 10 L28 14 Z" fill="#10131f" stroke="#05060a" stroke-width="1" />
-    <path d="M40 17 L45 12 L39 15 Z" fill="#0f121c" stroke="#05060a" stroke-width="1" />
-    <path d="M29 28 Q32 30 35 28" fill="none" stroke="#555f78" stroke-width="1.2" stroke-linecap="round" opacity="0.7" />
-  </g></g>
-  <g id="f-eyes"><g transform="translate(0 2)"><use href="#fd-eye-pair" transform="translate(32 23)" /></g></g>
-
-  <g id="f-ring"><g transform="translate(0 2)"><use href="#fd-fire-ring" /></g></g>
-  <g id="f-slash"><g transform="translate(0 2)"><use href="#fd-slash-trail" transform="translate(0 7)" /></g></g>
-  <g id="f-tail-arc"><g transform="translate(0 2)"><use href="#fd-tail-sweep" transform="rotate(180 32 32)" /></g></g>
+  <g id="f-rump" transform="translate(0 -1)">
+    <use href="#fd-tongue" transform="translate(37.6 34.6) rotate(18) scale(1.45)"/>
+    <use href="#fd-tongue" transform="translate(29.4 33.6) rotate(-10) scale(.85)"/><use href="#fd-tongue" transform="translate(33.4 33.4) rotate(6) scale(.95)"/>
+    <ellipse cx="32" cy="37.1" rx="8.6" ry="5.6" fill="url(#fd-body)"/>
+    <ellipse cx="32" cy="34.6" rx="5.4" ry="2" fill="url(#fd-core)"/>
+    <use href="#fd-stripe" transform="translate(27.6 36.4) rotate(-60) scale(.75)"/><use href="#fd-stripe" transform="translate(36.4 36.4) rotate(60) scale(.75)"/>
+  </g>
+  <g id="f-chest" transform="translate(0 -1)">
+    <path d="M23.3 42Q22.6 35.8 32 35.5Q41.4 35.8 40.7 42L36 49.6H28Z" fill="url(#fd-body)"/>
+    <path d="M27 44.7Q32 47 37 44.7L35.6 49.1H28.4Z" fill="url(#fd-ember)"/>
+    <use href="#fd-stripe" transform="translate(25.3 42) rotate(-70) scale(.7)"/><use href="#fd-stripe" transform="translate(38.7 42) rotate(70) scale(.7)"/>
+  </g>
+  <g id="f-collar" transform="translate(0 -1)">
+    <use href="#fd-tongue" transform="translate(25 41.6) rotate(-34) scale(1.1)"/><use href="#fd-tongue" transform="translate(39 41.6) rotate(34) scale(1.1)"/>
+    <use href="#fd-tongue" transform="translate(29.6 46.6) rotate(-160) scale(.8)"/><use href="#fd-tongue" transform="translate(34.4 46.6) rotate(160) scale(.8)"/>
+  </g>
+  <g id="f-jaw" transform="translate(0 -1)"><path d="M28 44.2H36L35 47.6Q32 49 29 47.6Z" fill="url(#fd-ember)"/><path d="M29 45h6l-1 1.8h-4Z" fill="#4a0f06"/></g>
+  <g id="f-head" transform="translate(0 -1)">
+    <use href="#fd-tongue" transform="translate(26.6 37.4) rotate(-14) scale(1.25)"/><use href="#fd-tongue" transform="translate(37.4 37.4) rotate(14) scale(1.25)"/>
+    <path d="M25.6 39Q26.6 34.9 32 35Q37.4 34.9 38.4 39L38.8 42.1 36 45.6H28L25.2 42.1Z" fill="url(#fd-body)"/>
+    <path d="M28 37Q32 35.4 36 37Q32 36.8 28.6 38.2Z" fill="url(#fd-core)"/>
+    <path d="M27.1 43Q28.2 41.2 32 42Q35.8 41.2 36.9 43L35.3 45.7H28.7Z" fill="url(#fd-core)"/>
+    <path d="M30.4 42.4Q32 41.7 33.6 42.4L32 43.8Z" fill="#4a0f06"/>
+    <use href="#fd-eye" transform="translate(28.6 40.2) rotate(8)"/><use href="#fd-eye" transform="translate(35.4 40.2) rotate(-8) scale(-1 1)"/>
+    <path d="M30 37.3l.5.7m1.5-.9v1.2m2-.9-.5.7" stroke="#5c1608" stroke-width=".65" stroke-linecap="round"/>
+  </g>
 </svg>
