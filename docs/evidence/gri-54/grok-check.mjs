@@ -486,11 +486,15 @@ async function checkMixedFight() {
             const units = [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()]
             // Depth against the grid row at every step, as GRI-36 checks the pilots: the row at the
             // end of the step, or the one Grok started it on while crossing a row boundary
-            // (`updateDepth` runs during the step). Row 0 and off-grid points keep the last depth
-            // and are counted apart. The fight runs until Grok has changed rows at least once.
-            const depth = { samples: 0, gridRow: 0, notUpdatedByGame: 0, rows: new Set(), rowChanges: 0, mismatches: [] }
+            // (`updateDepth` runs during the step). Row 0 is a real row, as in `Creature.updateDepth`:
+            // only a point off the grid (`row === undefined`) keeps the last depth and is counted
+            // apart. The crossing step alone cannot prove the new depth (it also accepts the row he
+            // left), so the fight runs until a later step starts and ends on the new row with the
+            // depth of that row (`confirmedAfterChange`).
+            const depth = { samples: 0, gridRow: 0, notUpdatedByGame: 0, rows: new Set(), rowChanges: 0, confirmedAfterChange: [], mismatches: [] }
             let lastRow
-            for (let step = 0; step < 60 * 60 && (completedVariants().size < 2 || depth.rowChanges < 1) && scene.state === "fighting"; step++) {
+            let leftRow
+            for (let step = 0; step < 60 * 60 && (completedVariants().size < 2 || depth.confirmedAfterChange.length < 1) && scene.state === "fighting"; step++) {
                 for (const creature of units) if (creature.active) creature.health = creature.maxHealth
                 const rowBefore = scene.grid.worldToCell(unit.x, unit.y)?.row
                 time += tick
@@ -498,14 +502,22 @@ async function checkMixedFight() {
                 game.headlessStep(time, tick)
                 if (!unit.active || !unit.body) break
                 const row = scene.grid.worldToCell(unit.x, unit.y)?.row
-                if (!row) depth.notUpdatedByGame += 1
+                if (row === undefined) depth.notUpdatedByGame += 1
                 else {
                     depth.samples += 1
                     depth.rows.add(row)
-                    if (lastRow !== undefined && row !== lastRow) depth.rowChanges += 1
+                    if (lastRow !== undefined && row !== lastRow) {
+                        depth.rowChanges += 1
+                        leftRow = lastRow
+                    }
                     lastRow = row
-                    if (unit.depth === row || (rowBefore && rowBefore !== row && unit.depth === rowBefore)) depth.gridRow += 1
+                    const crossing = rowBefore !== undefined && rowBefore !== row
+                    if (unit.depth === row || (crossing && unit.depth === rowBefore)) depth.gridRow += 1
                     else depth.mismatches.push({ step, row, rowBefore, depth: unit.depth, y: Math.round(unit.y) })
+                    // A whole step on the new row, after the crossing: only its own depth passes.
+                    if (leftRow !== undefined && rowBefore === row && row !== leftRow && unit.depth === row && depth.confirmedAfterChange.length < 5) {
+                        depth.confirmedAfterChange.push({ step, from: leftRow, row, depth: unit.depth })
+                    }
                 }
                 const scale = unit.scaleX
                 bodyRelative.add(`${(Math.round((unit.body.x - (unit.x - unit.displayOriginX * scale)) * 100) / 100 + 0).toFixed(2)},${(Math.round((unit.body.y - (unit.y - unit.displayOriginY * scale)) * 100) / 100 + 0).toFixed(2)},${unit.originX},${unit.originY}`)
@@ -651,6 +663,9 @@ try {
     // Every step on the grid: drawn at the depth of his grid row, across at least one row change.
     assert(fight.depth.samples > 0, "no depth sample in the fight")
     assert(fight.depth.rowChanges >= 1 && fight.depth.rows.length >= 2, `Grok never changed rows: ${JSON.stringify(fight.depth.rows)}`)
+    // After the crossing, a whole step on the new row drawn at that row's depth (not the row he left).
+    assert(fight.depth.confirmedAfterChange.length >= 1, "no step after the row change confirms the depth of the new row")
+    for (const sample of fight.depth.confirmedAfterChange) assert(sample.depth === sample.row && sample.row !== sample.from, `bad confirmation: ${JSON.stringify(sample)}`)
     assert.equal(fight.depth.gridRow, fight.depth.samples, `drawn off his grid row: ${JSON.stringify(fight.depth.mismatches)}`)
 
     console.log("Reversal")

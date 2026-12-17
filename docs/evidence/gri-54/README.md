@@ -137,7 +137,7 @@ Each strike was then played again in a running round with the real `landAttack` 
 - the other units keep updating, but their running attacks were ended and they could not attack or
   cast, so every damage the zombie took came from Grok (`taken`);
 - the zombie's health was recorded on every frame: it dropped once per strike, on frame 5, by the
-  damage dealt (28 and 26 in this run);
+  damage dealt (28 and 36 in this run);
 - the damage text appeared over the zombie with that number (2 px to the side, 18 px above, where
   `showDamageText` places it);
 - the hit FX were on the zombie: `Game.onHitFx` with the zombie as target (normal hit), and exactly
@@ -160,8 +160,12 @@ The team is two Groks, Iago (migrated) and Statikk (legacy), against the zombie 
 - at every step the body stayed at 0,0 from the sprite, with origin 0.5, 0.75 and the 64x64 body;
 - at every step on the grid, Grok was drawn at the depth of his grid row, as GRI-36 checks the
   pilots (the row at the end of the step, or the one he started it on while crossing a boundary).
-  The fight runs until he has changed rows at least once: 220 samples on rows 3 and 4, one row
-  change, no mismatch (`fight.depth`, review round 1 of plan v2, F3);
+  Row 0 counts as a grid row, as in `Creature.updateDepth`; only a point off the grid is set apart.
+  The crossing step also accepts the row he left, so the fight runs until a later step starts and
+  ends on the new row with that row's depth (`fight.depth.confirmedAfterChange`). This run: 167
+  samples on rows 3 and 4, one change (4 to 3), steps 21 to 25 drawn at depth 3, no mismatch
+  (review rounds 1 and 2 of plan v2, F3). Break test: with `updateDepth` frozen on Grok's first
+  row, the run fails with "no step after the row change confirms the depth of the new row";
 - the console showed no missing texture, frame or animation.
 
 `casts` counts the calls to `castAbility` during that fight. It is recorded but not asserted:
@@ -206,12 +210,12 @@ Removing the entry from `RIG_ATLAS_MIGRATIONS` reverts him for good.
 | RGBA memory | 11232 KiB | 863.3 KiB (7.7%) |
 | Download | 253199 B (PNG) | 263083 B (PNG 215597 + JSON 47486), within the ~300 KB budget |
 | Frames | 100 used of the LPC rows | 136 played, 116 named, 96 unique |
-| Load (median of 7, `load-times.json`) | 589 ms | 409 ms |
+| Load (median of 7, `load-times.json`) | 310 ms | 294 ms |
 
 The load row records the SHA-256 of the measured PNG and JSON, the same bytes as the committed
 files (`RigLoadTimes.test.ts`). The absolute times depend on the host load at measurement time:
-the samples of this run (a loaded host) spread from 137 to 558 ms for the atlas and from 188 to
-788 ms for the legacy sheet. The hatchets made every frame wider, so the download grew from 231635 B
+the samples of this run spread from 198 to 354 ms for the atlas and from 87 to 365 ms for the
+legacy sheet. The hatchets made every frame wider, so the download grew from 231635 B
 (knife version) to 263083 B and the atlas is a little larger than the legacy PNG; it stays within the budget, and its
 RGBA memory is still under a tenth of the legacy page.
 
