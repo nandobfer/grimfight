@@ -1,12 +1,9 @@
 import React, { useEffect, useState } from "react"
-import { Box, IconButton, SwipeableDrawer, useMediaQuery } from "@mui/material"
+import { Box, SwipeableDrawer, useMediaQuery } from "@mui/material"
 import { Game, GameState } from "../../game/scenes/Game"
 import { StoreList } from "./StoreList"
-import { Refresh } from "@mui/icons-material"
 import { EventBus } from "../../game/tools/EventBus"
 import { usePlayerProgress } from "../hooks/usePlayerProgress"
-import { GoldCoin } from "../components/GoldCoin"
-import { useGameState } from "../hooks/useGameState"
 
 interface CharacterStoreDrawerProps {
     game: Game
@@ -19,15 +16,10 @@ export const CharacterStoreDrawer: React.FC<CharacterStoreDrawerProps> = ({ game
     const isMobile = useMediaQuery("(orientation: portrait)")
 
     const [open, setOpen] = useState(true)
-    const rerollDisabled = useGameState(game.state) === "fighting" || playerGold < 2
 
     const closeStore = () => {
         EventBus.emit("store-open-change", false)
         setOpen(false)
-    }
-
-    const shuffle = () => {
-        game.playerTeam.store.shuffle(false)
     }
 
     const openStore = () => {
@@ -114,24 +106,6 @@ export const CharacterStoreDrawer: React.FC<CharacterStoreDrawerProps> = ({ game
                 <Divider /> */}
                 <Box sx={{ width: 1 }}>
                     <StoreList game={game} playerGold={playerGold} />
-                    <Box sx={{ flexDirection: "column", alignItems: "center" }}>
-                        {/* <IconButton color="primary" onClick={closeStore}>
-                            <Close />
-                        </IconButton> */}
-                        <Box
-                            sx={{
-                                flexDirection: "column",
-                                alignItems: "center",
-                                filter: rerollDisabled ? "grayscale(100%)" : undefined,
-                                flex: 1,
-                            }}
-                        >
-                            <IconButton color="primary" onClick={shuffle} disabled={rerollDisabled} sx={{}}>
-                                <Refresh />
-                            </IconButton>
-                            <GoldCoin quantity={2} fontSize={10} size={6} />
-                        </Box>
-                    </Box>
                 </Box>
             </SwipeableDrawer>
         </Box>
