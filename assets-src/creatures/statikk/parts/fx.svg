@@ -16,7 +16,7 @@
   <g id="b-shadow"><use href="#st-shadow" /></g>
   <g id="s-shadow"><use href="#st-shadow" /></g>
   <g id="f-sweep"><use href="#st-sweep" /></g>
-  <g id="b-sweep"><use href="#st-sweep" transform="translate(0 38) scale(1 -1)" /></g>
+  <g id="b-sweep"><use href="#st-sweep" /></g>
   <g id="s-sweep">
     <path d="M37 39 Q-16 46 -47 20 Q-49 28 -38 37 Q-15 51 37 39Z" fill="url(#st-slash)" />
     <path d="M-46 21 Q-26 44 24 41" fill="none" stroke="#fff6b8" stroke-width="1.2" />

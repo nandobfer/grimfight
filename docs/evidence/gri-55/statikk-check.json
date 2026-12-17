@@ -106,36 +106,36 @@
       "creature": "statikk",
       "visual": "atlas",
       "samples": [
-        488,
-        319,
-        414,
-        506,
-        501
+        106,
+        196,
+        199,
+        212,
+        219
       ],
-      "medianMs": 488,
+      "medianMs": 199,
       "pages": [
         {
           "key": "statikk",
-          "width": 723,
-          "height": 417
+          "width": 1009,
+          "height": 291
         }
       ],
       "files": {
-        "spritesheets/characters/statikk-rig.json": "7a58e97035e4d3d73cba30704d9763e39beeb1e9aa2a551636dd8a8c5cf73fda",
-        "spritesheets/characters/statikk-rig.png": "1cfce26324648a450c35425114b55cfe9c5339b61a81ab3abff6ed1dfb5b5962"
+        "spritesheets/characters/statikk-rig.json": "3db72b02ee05e625a395ebbd481f03c58de82b77400db89517f878ab8417edb0",
+        "spritesheets/characters/statikk-rig.png": "e14cc195ce07150e0d5bd6b38481443c86e42469cc864d7b3a5222eb8b260cb9"
       }
     },
     {
       "creature": "statikk",
       "visual": "legacy",
       "samples": [
-        212,
-        574,
-        402,
-        330,
-        507
+        198,
+        268,
+        290,
+        251,
+        247
       ],
-      "medianMs": 402,
+      "medianMs": 251,
       "pages": [
         {
           "key": "statikk",
@@ -301,12 +301,12 @@
   ],
   "fight": {
     "state": "fighting",
-    "elapsedMs": 6283,
+    "elapsedMs": 6317,
     "attacks": [
       {
         "key": "statikk-attacking1-up",
         "variant": "attacking1",
-        "start": 1250,
+        "start": 1283.3333333333335,
         "impacts": [
           3
         ],
@@ -319,7 +319,7 @@
       {
         "key": "statikk-attacking2-up",
         "variant": "attacking2",
-        "start": 2100.000000000003,
+        "start": 2133.333333333336,
         "impacts": [
           3
         ],
@@ -332,7 +332,7 @@
       {
         "key": "statikk-attacking1-up",
         "variant": "attacking1",
-        "start": 2933.333333333329,
+        "start": 2966.666666666662,
         "impacts": [
           3
         ],
@@ -345,7 +345,7 @@
       {
         "key": "statikk-attacking2-up",
         "variant": "attacking2",
-        "start": 3783.333333333321,
+        "start": 3816.6666666666542,
         "impacts": [
           3
         ],
@@ -358,7 +358,7 @@
       {
         "key": "statikk-attacking1-up",
         "variant": "attacking1",
-        "start": 4616.6666666666615,
+        "start": 4649.999999999995,
         "impacts": [
           3
         ],
@@ -371,7 +371,7 @@
       {
         "key": "statikk-attacking2-up",
         "variant": "attacking2",
-        "start": 5466.666666666677,
+        "start": 5500.000000000011,
         "impacts": [
           3
         ],
@@ -389,41 +389,46 @@
         "impact": 3,
         "from": {
           "x": 359,
-          "y": 449
+          "y": 448
         },
         "unit": {
           "x": 359,
-          "y": 449
+          "y": 448
         },
         "hits": [
           {
             "target": "skeleton",
             "source": "Guinsoo's Rage",
-            "dealt": 49,
-            "lost": 49,
+            "dealt": 51,
+            "lost": 51,
             "fx": {
               "type": "lightning",
-              "x": 396,
-              "y": 407,
+              "x": 393,
+              "y": 406,
+              "atTarget": true
+            }
+          },
+          {
+            "target": "zombie",
+            "source": "Guinsoo's Rage",
+            "dealt": 26,
+            "lost": 26,
+            "fx": {
+              "type": "lightning",
+              "x": 333,
+              "y": 429,
               "atTarget": true
             }
           },
           {
             "target": "slime",
             "source": "Guinsoo's Rage",
-            "dealt": 0,
-            "lost": 0,
-            "fx": null
-          },
-          {
-            "target": "zombie",
-            "source": "Guinsoo's Rage",
-            "dealt": 6,
-            "lost": 6,
+            "dealt": 13,
+            "lost": 13,
             "fx": {
               "type": "lightning",
-              "x": 332,
-              "y": 431,
+              "x": 429,
+              "y": 426,
               "atTarget": true
             }
           }
@@ -435,36 +440,43 @@
         "impact": 3,
         "from": {
           "x": 359,
-          "y": 449
+          "y": 448
         },
         "unit": {
           "x": 359,
-          "y": 449
+          "y": 448
         },
         "hits": [
           {
             "target": "skeleton",
             "source": "Guinsoo's Rage",
-            "dealt": 47,
-            "lost": 47,
+            "dealt": 56,
+            "lost": 56,
             "fx": {
               "type": "lightning",
-              "x": 396,
-              "y": 407,
+              "x": 393,
+              "y": 406,
               "atTarget": true
             }
           },
           {
             "target": "zombie",
             "source": "Guinsoo's Rage",
-            "dealt": 14,
-            "lost": 14,
+            "dealt": 26,
+            "lost": 26,
             "fx": {
               "type": "lightning",
-              "x": 332,
-              "y": 431,
+              "x": 333,
+              "y": 429,
               "atTarget": true
             }
+          },
+          {
+            "target": "slime",
+            "source": "Guinsoo's Rage",
+            "dealt": 0,
+            "lost": 0,
+            "fx": null
           }
         ],
         "firstHitAimed": true
@@ -584,38 +596,12 @@
         "target": "skeleton",
         "impact": 3,
         "from": {
-          "x": 377,
-          "y": 444
+          "x": 382,
+          "y": 445
         },
         "unit": {
-          "x": 377,
-          "y": 444
-        },
-        "hits": [
-          {
-            "target": "skeleton",
-            "source": "Guinsoo's Rage",
-            "dealt": 41,
-            "lost": 41,
-            "fx": {
-              "type": "lightning",
-              "x": 385,
-              "y": 382,
-              "atTarget": true
-            }
-          }
-        ]
-      },
-      {
-        "target": "skeleton",
-        "impact": 3,
-        "from": {
-          "x": 377,
-          "y": 444
-        },
-        "unit": {
-          "x": 377,
-          "y": 444
+          "x": 382,
+          "y": 445
         },
         "hits": [
           {
@@ -625,8 +611,34 @@
             "lost": 52,
             "fx": {
               "type": "lightning",
-              "x": 385,
-              "y": 382,
+              "x": 393,
+              "y": 383,
+              "atTarget": true
+            }
+          }
+        ]
+      },
+      {
+        "target": "skeleton",
+        "impact": 3,
+        "from": {
+          "x": 382,
+          "y": 445
+        },
+        "unit": {
+          "x": 382,
+          "y": 445
+        },
+        "hits": [
+          {
+            "target": "skeleton",
+            "source": "Guinsoo's Rage",
+            "dealt": 52,
+            "lost": 52,
+            "fx": {
+              "type": "lightning",
+              "x": 393,
+              "y": 383,
               "atTarget": true
             }
           }
@@ -749,8 +761,8 @@
           {
             "target": "skeleton",
             "source": "Guinsoo's Rage",
-            "dealt": 43,
-            "lost": 43,
+            "dealt": 85,
+            "lost": 85,
             "fx": {
               "type": "lightning",
               "x": 318,
@@ -787,8 +799,8 @@
           {
             "target": "skeleton",
             "source": "Guinsoo's Rage",
-            "dealt": 51,
-            "lost": 51,
+            "dealt": 56,
+            "lost": 56,
             "fx": {
               "type": "lightning",
               "x": 318,

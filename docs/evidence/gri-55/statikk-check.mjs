@@ -200,17 +200,23 @@ async function probeLoad() {
                 await new Promise((resolve, reject) => {
                     const start = performance.now()
                     scene.load.once("complete", () => {
-                        samples.push(Math.round(performance.now() - start))
-                        pages = [...textures].map((key) => {
-                            if (!game.textures.exists(key)) throw new Error(`Missing probe texture ${key}`)
-                            const { width, height } = game.textures.get(key).source[0]
-                            return { key: key.split(":")[1], width, height }
-                        })
-                        if (mode === "atlas" && Object.keys(scene.cache.json.get(`${prefix}:statikk-atlas-data`).animations).length !== 20) {
-                            reject(new Error("Unexpected atlas metadata"))
-                            return
+                        // Any failure inside the listener rejects the probe, so the run never hangs and still writes its report.
+                        try {
+                            samples.push(Math.round(performance.now() - start))
+                            pages = [...textures].map((key) => {
+                                if (!game.textures.exists(key)) throw new Error(`Missing probe texture ${key}`)
+                                const { width, height } = game.textures.get(key).source[0]
+                                return { key: key.split(":")[1], width, height }
+                            })
+                            if (mode === "atlas") {
+                                const data = scene.cache.json.get(`${prefix}:statikk-atlas-data`)
+                                if (!data || typeof data.animations !== "object" || data.animations === null) throw new Error(`Missing probe atlas metadata ${prefix}:statikk-atlas-data`)
+                                if (Object.keys(data.animations).length !== 20) throw new Error("Unexpected atlas metadata")
+                            }
+                            resolve()
+                        } catch (error) {
+                            reject(error)
                         }
-                        resolve()
                     })
                     scene.load.once("loaderror", (file) => reject(new Error(`Probe could not load ${file.key}`)))
                     scene.load.start()
