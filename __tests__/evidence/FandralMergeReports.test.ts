@@ -52,6 +52,17 @@ describe("merging the partial evidence reports of Fandral (GRI-69)", () => {
         expect(Object.keys(merged.runs).sort()).toEqual(["cost", "load,battle", "preview"])
     })
 
+    it("fails the merge (exit code 1) when a section failed, and keeps the report for the diagnosis", () => {
+        const failedBattle = { ...partial(["load", "battle"], { load: [], battle: {} }), ok: false, problems: ["flame slash in range: impact timing inconclusive"] }
+        const dir = outputDir({ ...previewAndBattle, "fandral-check.load-battle.json": failedBattle, "fandral-check.cost.json": partial(["cost"], { cost: {}, reversal: {} }) })
+        const result = merge(dir)
+        expect(result.status).toBe(1)
+        expect(result.stderr).toMatch(/impact timing inconclusive/)
+        const merged = JSON.parse(readFileSync(join(dir, "fandral-check.json"), "utf8"))
+        expect(merged.ok).toBe(false)
+        expect(merged.problems).toEqual(["flame slash in range: impact timing inconclusive"])
+    })
+
     it("refuses reports that measured other files", () => {
         const other = partial(["cost"], { cost: {}, reversal: {}, assets: { ...ASSETS, sha256: { texture: "other-bytes" } } })
         const dir = outputDir({ ...previewAndBattle, "fandral-check.cost.json": other })

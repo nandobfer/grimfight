@@ -3,6 +3,8 @@
 // drawn content reaches, so a cut grid shows up as a content edge short of the canvas width.
 //
 //   node docs/evidence/gri-69/stitch-captures.mjs <dir with fandral-check.json and the parts> [<out dir>]
+//
+// The results also go into <dir>/fandral-check.json -> preview.stitched (and stitched.json).
 import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import sharp from "sharp"
@@ -74,6 +76,12 @@ for (const view of Object.values(evidence.preview ?? {})) {
 }
 
 writeFileSync(join(source, "stitched.json"), `${JSON.stringify(report, null, 2)}\n`)
+// The published report carries these results in `preview.stitched`: written into the report the
+// captures came from, so the reproduction produces the committed format.
+if (evidence.preview) {
+    evidence.preview.stitched = report
+    writeFileSync(join(source, "fandral-check.json"), `${JSON.stringify(evidence, null, 2)}\n`)
+}
 console.log(JSON.stringify(report, null, 2))
 if (failures.length) {
     console.error(failures.join("\n"))

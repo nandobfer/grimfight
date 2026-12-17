@@ -183,19 +183,19 @@ creatures are built through the game registries:
 
 - Fandral, Dranho, Iago, Chichi and Helyna (atlases) and Yue (legacy sheet), against Skeleton x3,
   Zombie, Armored Skeleton (LPC) and Skeleton Necromancer (LPC);
-- the fight runs with `Game.headlessStep` (23.8 s of game time until the round ended).
+- the fight runs with `Game.headlessStep` (18.9 s of game time until the round ended).
 
 | Check | Result |
 | --- | --- |
 | Texture / initial frame | Fandral: his own key `fandral` on `idle_down_0` at creation (page 706x410). The frame is read right when the unit is created: the idle loop now plays at 9 fps, so a later read already found it on `idle_down_1` |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | Fandral: exactly 64x64 @0,0 when created and in every frame of the fight, the geometry of the legacy creatures |
-| Depth | Fandral is drawn at the depth of his grid row in 40/40 samples |
+| Depth | Fandral is drawn at the depth of his grid row in 37/37 samples |
 | Animations played | Fandral: idle, walking, attacking1 and attacking2. No missing-frame or texture warning |
 | Repeated units | 1 texture and 20 animation definitions for each migrated creature checked (Dranho, Iago, Zombie, Skeleton, Chichi, Fandral). More copies add nothing |
 | Fandral attacking1 / attacking2 (controlled) | 883 ms / 883 ms (expected 870 ms, within the 2-step tolerance). `landAttack` fires once each, on frame 5/8 and on frame 4/6, the same frames as `fandral.svg` |
-| Flame Slash, in range | Through the normal combat flow: Fandral fills his mana and the game casts. One slash is drawn on 3 cells, with the target inside them. **At the impact, the claws on screen are centered 5 px / 19 px (x / y) from the centre of the slashed cells, here the target's own cell (cells of 70x66 px)**. One impact, during the sweep (the host was slow: the first update of the sweep came 1112 ms after the drawing, already past the impact progress, at the end of the sweep), hits the target and its neighbour. **The target takes the real damage: 100 -> 78 health.** The same impact shows **one fire damage number "22" at the target** and asks the scene for **one fire hit effect on the target, at its exact position**. The graphic is drawn above Fandral and destroyed at the end of the sweep, and Fandral stops casting |
-| Flame Slash, pounce | Cast about 360 px from the target: Fandral pounces 327 px, then draws one slash on 2 cells (the target stands at the grid edge) with the target inside them. The claws are 20 px / 5 px from their centre at the impact (under half a cell). One impact (at the end of a 401 ms sweep on the slow host) takes the target from 127 to 101 health, shows one fire damage number "26" at the target and plays one fire hit effect at the target's position. The graphic is cleaned and the cast ends |
+| Flame Slash, in range | Through the normal combat flow: Fandral fills his mana and the game casts. One slash is drawn on 3 cells, with the target inside them. **At the impact, the claws on screen are centered 5 px / 11 px (x / y) from the centre of the slashed cells, here the target's own cell (cells of 70x66 px)**. **Timing on the real sweep tween:** 2 updates before the impact progress (0.48) with the target unhurt, the last at 0.398; the impact fired by the update at 0.797, 1280 ms into a 2019 ms sweep (tweens at a fifth of their speed), before completion. It hits the target and its neighbour. **The target takes the real damage: 130 -> 107 health.** The same impact shows **one fire damage number "23" at the target** and asks the scene for **one fire hit effect on the target, at its exact position**. The graphic is drawn above Fandral and destroyed at the end of the sweep, and Fandral stops casting |
+| Flame Slash, pounce | Cast about 360 px from the target: Fandral pounces 432 px, then draws one slash on 2 cells (the target stands at the grid edge) with the target inside them. The claws are 8 px / 5 px from their centre at the impact. Timing: 2 updates before the impact progress with the target unhurt, the last at 0.415; the impact fired by the update at 0.696, 1133 ms into a 1903 ms sweep, before completion. It takes the target from 150 to 118 health, shows one fire damage number "32" at the target and plays one fire hit effect at the target's position. The graphic is cleaned and the cast ends |
 | Resources | The two casts add no texture and no animation definition (1 / 20 before and after) |
 
 The Flame Slash check runs on the real game loop, because the slash and the pounce are tweens and
@@ -214,6 +214,25 @@ slow sweep. The script also records three things around the hit:
 - every damage number the hit makes visible. These are read right after the hit, before their float
   tween moves them.
 
+**Impact timing (review round 1 of plan v3).** The game fires the impact in two ways: from the update
+of the sweep tween once its progress passes `FANDRAL_FLAME_SLASH_IMPACT_PROGRESS`, or from the
+completion of the tween if no update got there (a fallback). The earlier samples could not tell them
+apart: on the slow host the first update came at the end of the sweep. The script now wraps the real
+sweep tween (`tweens.addCounter` during the cast) and records:
+
+- every update, with its progress and the target's health when it starts;
+- the callback that fired the impact (`update` or `complete`) and its progress.
+
+During these checks the tweens run at a fifth of their speed, so a sweep spans enough rendered
+frames. Progress, not time, decides the impact, so the outcome does not change. A case is
+**conclusive** when it shows, on the real tween, at least one update before the impact progress with
+the target not yet hurt by the slash, then the impact fired by an update at or past that progress,
+before the sweep completes. A sample that jumps straight to the end is inconclusive: the cast is
+tried again, up to three times, and the case fails if it stays inconclusive. Both cases were
+conclusive at the first cast (table above). The previous case's burn may still tick on the target,
+so each slash starts with the target at full health, and the creatures the impact finds are read
+before it lands.
+
 During the check every other unit ignores damage, so nobody dies, and the target takes only
 Fandral's hits. That is also why the neighbours in the slash show no number. The script fails if
 any of these holds:
@@ -223,7 +242,8 @@ any of these holds:
   one, or shows a number other than the health the target lost;
 - the impact does not play exactly one fire hit effect on the target at its position;
 - the target is outside the slashed cells, or the claws are half a cell or more from their centre;
-- the impact does not land exactly once during the sweep.
+- the impact does not land exactly once during the sweep;
+- the impact timing stays inconclusive after three casts.
 
 Capture: `battle-fandral.webp`. It was taken 2.5 s into the round, while the scene was still in
 `fighting` (checked before and after). On screen: Fandral, the atlas pilots, Chichi and Helyna, next
@@ -276,7 +296,7 @@ Vitest repeats these checks on the Phaser stub:
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames played (atlas) | Unique frames | Load time, median of 7 (legacy -> atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Fandral | 576x1280 = 2,880 KiB | 706x410 = 1,131 KiB | 0.393 | 41,959 B | 351,544 B (PNG 293,996) | 144 (legacy 128) | 132 | 433 ms -> 382 ms |
+| Fandral | 576x1280 = 2,880 KiB | 706x410 = 1,131 KiB | 0.393 | 41,959 B | 351,544 B (PNG 293,996) | 144 (legacy 128) | 132 | 394 ms -> 441 ms |
 
 **Measured files.** `fandral-check.json` → `assets.sha256` holds the SHA-256 of the committed atlas
 PNG and JSON, of `fandral.svg` and of both portraits. Both runs measured the same files. Each load
@@ -300,8 +320,8 @@ the committed files.
 - **Frames:** the legacy sheet plays 128 frames (2 + 9 + 8 + 6 + 7 per direction), the atlas 144
   (6 + 9 + 8 + 6 + 7: the finer idle loop). The atlas packs them into 132 unique rectangles.
 - **Load time:** measured as in GRI-65 (7 cache-busted loads through the game's own visual
-  definition). The medians are 433 ms (SVG, which the browser rasterizes) and 382 ms (atlas, two
-  requests); the samples go from 285 to 696 ms with the host load. They are in
+  definition). The medians are 394 ms (SVG, which the browser rasterizes) and 441 ms (atlas, two
+  requests); the samples go from 15 to 586 ms with the host load, so both medians fall in the same range. They are in
   `fandral-check.json` → `load`. They are copied to `docs/evidence/gri-36/load-times.json` and,
   through `pnpm atlas:creatures`, to the inventory row. `RigLoadTimes.test.ts` checks the medians and
   hashes.
@@ -332,9 +352,9 @@ Fandral alone to `fandral.svg` and then back, with Fandral, Iago and Dranho on t
 
 | Step | Floor / gold / lives | Team | Textures (dranho, iago, zombie, skeleton, maximus, mordred, chichi, fandral) | Fandral portrait | Run keys |
 | --- | --- | --- | --- | --- | --- |
-| Before the switch | 1 / 1 / 10 | dranho, fandral, iago | 1004x230, 842x273, 830x241, 1229x152, 716x253, 418x469, 547x312, 410x497 | `portraits/fandral-rig.webp` | — |
+| Before the switch | 1 / 1 / 10 | dranho, fandral, iago | 1004x230, 842x273, 830x241, 1229x152, 716x253, 418x469, 547x312, 706x410 | `portraits/fandral-rig.webp` | — |
 | Legacy Fandral (after reload) | 1 / 1 / 10 | same ids and levels | same, Fandral **576x1280** | **`portraits/fandral.webp`** | identical |
-| Back to atlas (after reload) | 1 / 1 / 10 | same | 1004x230, 842x273, 830x241, 1229x152, 716x253, 418x469, 547x312, 410x497 | `portraits/fandral-rig.webp` | identical; legacy key removed |
+| Back to atlas (after reload) | 1 / 1 / 10 | same | 1004x230, 842x273, 830x241, 1229x152, 716x253, 418x469, 547x312, 706x410 | `portraits/fandral-rig.webp` | identical; legacy key removed |
 
 Only Fandral changes visual, and his portrait follows the sprite. The other migrated creatures keep
 their atlas. Captures: `reversal-legacy.webp` and `reversal-atlas.webp`.
@@ -349,8 +369,8 @@ their atlas. Captures: `reversal-legacy.webp` and `reversal-atlas.webp`.
 Captures of the circular avatar: `history-avatar-legacy.webp` and `history-avatar-atlas.webp`.
 
 **Reverting for good:** remove `{ name: "fandral", ... }` from `RIG_ATLAS_MIGRATIONS`, and nothing
-else. The registry registers Fandral with
-`rigAtlasVisualOrDefault("fandral") ?? SvgSpritesheetCreatureVisualDefinition.character("fandral")`.
+else. The registry registers Fandral with `rigAtlasVisualOrSvg("fandral")`, the shared helper of the
+characters that replaced a standard SVG sheet (Rokmora, Yue, Jacrost).
 Without the entry, that call returns the SVG sheet instead of throwing, so the rest of the catalog
 keeps loading. `FandralMigrationRemoval.test.ts` covers this path. The Fandral cases of
 `CreatureVisualMigration.test.ts` pass in both states. `characters/fandral.svg` and
@@ -410,6 +430,7 @@ directory, on the same committed files:
 
 ## How to reproduce
 
+```sh
 pnpm atlas:creatures --check
 pnpm test
 # A full run writes fandral-check.json directly. A partial run (GF_ONLY=preview|load|battle|cost,
@@ -418,6 +439,7 @@ docker run --rm --ipc=host -e GF_ONLY=preview,load,battle -v <checkout>:/work -v
   mcr.microsoft.com/playwright:v1.65.1-noble sh /work/docs/evidence/gri-69/run-in-docker.sh
 docker run --rm --ipc=host -e GF_ONLY=cost -e GF_COST_SECONDS=120 -v <checkout>:/work -v <dir with node_modules/playwright 1.65.1>:/pw -v <out>:/out \
   mcr.microsoft.com/playwright:v1.65.1-noble sh /work/docs/evidence/gri-69/run-in-docker.sh
-node docs/evidence/gri-69/merge-reports.mjs <out>                         # partial reports -> fandral-check.json
-node docs/evidence/gri-69/stitch-captures.mjs <out> docs/evidence/gri-69  # preview captures in parts -> .webp
+node docs/evidence/gri-69/merge-reports.mjs <out>                         # partial reports -> <out>/fandral-check.json (exit 1 if a section is missing or failed)
+node docs/evidence/gri-69/stitch-captures.mjs <out> docs/evidence/gri-69  # preview parts -> .webp; results -> <out>/fandral-check.json -> preview.stitched
+cp <out>/fandral-check.json docs/evidence/gri-69/fandral-check.json       # the published report, in the same format
 ```

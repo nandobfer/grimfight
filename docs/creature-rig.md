@@ -662,11 +662,9 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
   affected. A character that replaced an SVG sheet and is registered with `rigAtlasVisualOrSvg(name)`
-  (Rokmora, GRI-70, Yue, GRI-72, and Jacrost, GRI-73) registers its SVG sheet again on its own, so removing the entry is the whole
+  (Rokmora, GRI-70, Yue, GRI-72, Jacrost, GRI-73, and Fandral, GRI-69) registers its SVG sheet again on its own, so removing the entry is the whole
   reversal and the registry never throws. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania, Chichi, Reno, Banguela, Frank, Rukia and Melo) falls
-  back to the default sheet on its own, so removing the entry is the whole reversal. Fandral, an SVG character registered with
-  `rigAtlasVisualOrDefault("fandral") ?? SvgSpritesheetCreatureVisualDefinition.character("fandral")`,
-  brings back `fandral.svg` the same way. Dranho and Iago,
+  back to the default sheet on its own, so removing the entry is the whole reversal. Dranho and Iago,
   registered with `migratedCreatureVisual`, still need that register call changed. An LPC character with
   a separate legacy attack sheet (Arthas, Lalatina) does the same: `migratedCreatureVisual` falls
   back to the LPC character definition, with its attack sheet, when the migration entry is removed,

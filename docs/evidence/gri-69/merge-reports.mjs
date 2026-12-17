@@ -2,7 +2,8 @@
 // run) into fandral-check.json. A later partial run never overwrites an earlier one, and the merge
 // refuses reports that measured different committed files (different `assets.sha256`), that ran
 // the same section twice, or that leave a required section (preview, load, battle, cost, reversal)
-// out: then it writes nothing and exits with 1.
+// out: then it writes nothing and exits with 1. With every section there, it writes the report and
+// still exits with 1 when any run recorded a problem (`ok: false`).
 //
 //   node docs/evidence/gri-69/merge-reports.mjs <dir with the partial reports>
 import { readdirSync, readFileSync, writeFileSync } from "node:fs"
@@ -49,3 +50,8 @@ merged.problems = reports.flatMap(({ report }) => report.problems)
 merged.ok = merged.problems.length === 0
 writeFileSync(join(dir, "fandral-check.json"), `${JSON.stringify(merged, null, 2)}\n`)
 console.log(`merged ${files.join(", ")} -> fandral-check.json (ok ${merged.ok})`)
+// A failed section fails the merge too (the report stays written, for the diagnosis).
+if (!merged.ok) {
+    console.error(`failed evidence: ${merged.problems.length} problem(s)\n${merged.problems.join("\n")}`)
+    process.exit(1)
+}
