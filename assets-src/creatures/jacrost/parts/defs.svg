@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Jacrost's parts (jacrost.svg palette). Light comes from the upper left. -->
+  <linearGradient id="jc-tunic" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.6" stop-color="#e6f0fa" />
+    <stop offset="1" stop-color="#b8d0e6" />
+  </linearGradient>
+  <linearGradient id="jc-tunic-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#f2f7fc" />
+    <stop offset="0.55" stop-color="#d6e4f2" />
+    <stop offset="1" stop-color="#a9c2db" />
+  </linearGradient>
+  <linearGradient id="jc-tunic-far" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#d6e4f2" />
+    <stop offset="1" stop-color="#9fb8d1" />
+  </linearGradient>
+  <linearGradient id="jc-hair" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.65" stop-color="#f2f7fc" />
+    <stop offset="1" stop-color="#cbd9e8" />
+  </linearGradient>
+  <linearGradient id="jc-leg" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#a3bdd6" />
+    <stop offset="1" stop-color="#7491b0" />
+  </linearGradient>
+  <radialGradient id="jc-skin" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#fff0e4" />
+    <stop offset="0.6" stop-color="#ffe0cc" />
+    <stop offset="1" stop-color="#d9a58a" />
+  </radialGradient>
+  <radialGradient id="jc-gold" cx="35%" cy="30%" r="75%">
+    <stop offset="0" stop-color="#fff3c4" />
+    <stop offset="0.55" stop-color="#f0ca75" />
+    <stop offset="1" stop-color="#b8862f" />
+  </radialGradient>
+  <radialGradient id="jc-frost" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.4" stop-color="#00ffff" stop-opacity="0.8" />
+    <stop offset="1" stop-color="#0066ff" stop-opacity="0" />
+  </radialGradient>
+  <radialGradient id="jc-halo" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#e0ffff" stop-opacity="0.8" />
+    <stop offset="0.45" stop-color="#67e8f9" stop-opacity="0.4" />
+    <stop offset="1" stop-color="#0066ff" stop-opacity="0" />
+  </radialGradient>
+
+  <!-- Six-pointed ice star (the magic-burst of jacrost.svg, with a snowflake core). -->
+  <g id="jc-star">
+    <path d="M0 -3.4 L0.8 -0.8 L3.4 0 L0.8 0.8 L0 3.4 L-0.8 0.8 L-3.4 0 L-0.8 -0.8 Z" fill="#00ffff" opacity="0.85" />
+    <path d="M0 -2 L0 2 M-1.75 -1 L1.75 1 M-1.75 1 L1.75 -1" stroke="#ffffff" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+  <g id="jc-spark">
+    <path d="M0 -3 L0.9 -0.9 L3 0 L0.9 0.9 L0 3 L-0.9 0.9 L-3 0 L-0.9 -0.9 Z" fill="#e0ffff" />
+  </g>
+</svg>

@@ -152,7 +152,9 @@ CharacterRegistry.register("fandral", Fandral, SvgSpritesheetCreatureVisualDefin
 CharacterRegistry.register("rokmora", Rokmora, SvgSpritesheetCreatureVisualDefinition.character("rokmora"))
 CharacterRegistry.register("ragnaros", Ragnaros, SvgSpritesheetCreatureVisualDefinition.character("ragnaros"))
 CharacterRegistry.register("yue", Yue, SvgSpritesheetCreatureVisualDefinition.character("yue"))
-CharacterRegistry.register("jacrost", Jacrost, SvgSpritesheetCreatureVisualDefinition.character("jacrost"))
+// Rig atlas (GRI-73), the first SVG character reverted for good by removing its `RIG_ATLAS_MIGRATIONS`
+// entry alone: without it `rigAtlasVisualOrDefault` returns undefined and the legacy SVG sheet is registered.
+CharacterRegistry.register("jacrost", Jacrost, rigAtlasVisualOrDefault("jacrost") ?? SvgSpritesheetCreatureVisualDefinition.character("jacrost"))
 CharacterRegistry.register("melisandre", Melisandre, SvgSpritesheetCreatureVisualDefinition.character("melisandre"))
 // Rig atlas pilots (GRI-35/GRI-36): atlas or legacy visual per `RIG_ATLAS_MIGRATIONS` and the debug menu choice.
 CharacterRegistry.register("dranho", Dranho, migratedCreatureVisual("dranho"))

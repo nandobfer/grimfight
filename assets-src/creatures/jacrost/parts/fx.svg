@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and frost effects. Halo art is centered on the fxAura joint (32, 32); orb and burst art on the origin. -->
+  <g id="jc-shadow"><ellipse cx="32" cy="56" rx="12.5" ry="3.5" fill="#000000" opacity="0.3" /></g>
+  <!-- Cyan casting shadow of jacrost.svg (shadow-cast): drawn while he gathers frost. Over the ground
+       shadow it stays translucent (below the body alpha), so it never reads as a body pixel. -->
+  <g id="jc-frost-ring"><ellipse cx="32" cy="56" rx="15" ry="3.8" fill="#00ccff" opacity="0.18" /></g>
+
+  <g id="jc-aura-disc">
+    <circle cx="32" cy="32" r="19" fill="url(#jc-halo)" />
+    <circle cx="32" cy="32" r="16" fill="none" stroke="#a5f3fc" stroke-width="1.1" opacity="0.55" />
+    <path d="M32 15 L32 49 M17.3 23.5 L46.7 40.5 M17.3 40.5 L46.7 23.5" stroke="#e0ffff" stroke-width="1" opacity="0.35" stroke-linecap="round" />
+    <use href="#jc-star" transform="translate(32 16) scale(0.7)" />
+    <use href="#jc-star" transform="translate(46 40) scale(0.7)" />
+    <use href="#jc-star" transform="translate(18 40) scale(0.7)" />
+  </g>
+  <g id="jc-aura-sparks">
+    <use href="#jc-spark" transform="translate(19 24) scale(0.6)" />
+    <use href="#jc-spark" transform="translate(45 37) rotate(20) scale(0.5)" />
+    <use href="#jc-spark" transform="translate(41 16) scale(0.45)" />
+    <use href="#jc-spark" transform="translate(22 44) scale(0.4)" />
+  </g>
+
+  <!-- Frost bolt (magic-ball): a cyan glow around an ice crystal. -->
+  <g id="jc-orb">
+    <circle r="5.4" fill="url(#jc-frost)" />
+    <path d="M0 -3 L2.6 -1.5 L2.6 1.5 L0 3 L-2.6 1.5 L-2.6 -1.5 Z" fill="#cffafe" stroke="#22d3ee" stroke-width="0.6" />
+    <circle r="1.3" fill="#ffffff" />
+  </g>
+  <!-- Frost burst (magic-burst): an eight-point ice star over a halo. -->
+  <g id="jc-burst">
+    <circle r="7" fill="url(#jc-halo)" />
+    <path d="M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6 Z" fill="#00ffff" opacity="0.85" />
+    <path d="M-3.6 -3.6 L0 -1 L3.6 -3.6 L1 0 L3.6 3.6 L0 1 L-3.6 3.6 L-1 0 Z" fill="#cffafe" opacity="0.8" />
+    <circle r="1.8" fill="#ffffff" />
+  </g>
+
+  <g id="f-shadow" transform="translate(0 2)"><use href="#jc-shadow" /></g>
+  <g id="b-shadow" transform="translate(0 2)"><use href="#jc-shadow" /></g>
+  <g id="s-shadow" transform="translate(0 2)"><use href="#jc-shadow" /></g>
+  <g id="f-frost-ring" transform="translate(0 2)"><use href="#jc-frost-ring" /></g>
+  <g id="b-frost-ring" transform="translate(0 2)"><use href="#jc-frost-ring" /></g>
+  <g id="s-frost-ring" transform="translate(0 2)"><use href="#jc-frost-ring" /></g>
+  <g id="f-aura-back" transform="translate(0 2)"><use href="#jc-aura-disc" /></g>
+  <g id="b-aura-back" transform="translate(0 2)"><use href="#jc-aura-disc" /></g>
+  <g id="s-aura-back" transform="translate(0 2)"><use href="#jc-aura-disc" /></g>
+  <g id="f-aura-front" transform="translate(0 2)"><use href="#jc-aura-sparks" /></g>
+  <g id="b-aura-front" transform="translate(0 2)"><use href="#jc-aura-sparks" /></g>
+  <g id="s-aura-front" transform="translate(0 2)"><use href="#jc-aura-sparks" /></g>
+  <g id="f-orb" transform="translate(0 2)"><use href="#jc-orb" transform="translate(32 45)" /></g>
+  <g id="b-orb" transform="translate(0 2)"><use href="#jc-orb" transform="translate(32 17)" /></g>
+  <g id="s-orb" transform="translate(0 2)"><use href="#jc-orb" transform="translate(20 35)" /></g>
+  <!-- The same bolt raised over the head (second strike and channel): drawn over the hair in every view. -->
+  <g id="f-crown" transform="translate(0 2)"><use href="#jc-orb" transform="translate(32 45)" /></g>
+  <g id="b-crown" transform="translate(0 2)"><use href="#jc-orb" transform="translate(32 17)" /></g>
+  <g id="s-crown" transform="translate(0 2)"><use href="#jc-orb" transform="translate(20 35)" /></g>
+  <g id="f-burst" transform="translate(0 2)"><use href="#jc-burst" transform="translate(32 45)" /></g>
+  <g id="b-burst" transform="translate(0 2)"><use href="#jc-burst" transform="translate(32 17)" /></g>
+  <g id="s-burst" transform="translate(0 2)"><use href="#jc-burst" transform="translate(20 35)" /></g>
+</svg>

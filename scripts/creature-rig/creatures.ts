@@ -5,6 +5,7 @@ import { HUMANOID_FEET, HUMANOID_RIG } from "../../assets-src/creatures/rig/huma
 import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
 import { JADIS_POSES, JADIS_RIG, JADIS_SKIN } from "../../assets-src/creatures/jadis/jadis.skin.ts"
+import { JACROST_FEET, JACROST_POSES, JACROST_RIG, JACROST_SKIN } from "../../assets-src/creatures/jacrost/jacrost.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { MEGUMIN_POSES, MEGUMIN_RIG, MEGUMIN_SKIN } from "../../assets-src/creatures/megumin/megumin.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
@@ -181,6 +182,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("iago"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "jacrost",
+        kind: "character",
+        rig: JACROST_RIG,
+        skin: JACROST_SKIN,
+        poses: JACROST_POSES,
+        skinDir: "assets-src/creatures/jacrost",
+        // Two pixels lower than the other humanoids: the shadow center of `jacrost.svg`.
+        feet: JACROST_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("jacrost"),
         initialFrame: INITIAL_FRAME,
     },
     {

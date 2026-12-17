@@ -26,6 +26,7 @@ export interface RigAtlasMigration {
 export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "dranho", kind: "character", legacy: "svg" },
     { name: "iago", kind: "character", legacy: "svg" },
+    { name: "jacrost", kind: "character", legacy: "svg" },
     { name: "jadis", kind: "character", legacy: "lpc" },
     { name: "zombie", kind: "monster", legacy: "lpc" },
     { name: "demonic", kind: "monster", legacy: "lpc" },
