@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-17T21:12:21.679Z",
+  "checkedAt": "2026-12-17T21:53:20.329Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -10,9 +10,9 @@
     "renderer": "WebGL (SwiftShader, headless)"
   },
   "runs": {
-    "preview": "2026-12-17T21:12:21.679Z",
-    "load": "2026-12-17T21:23:37.065Z",
-    "battle": "2026-12-17T21:23:58.443Z"
+    "preview": "2026-12-17T21:53:20.329Z",
+    "load": "2026-12-17T21:59:09.678Z",
+    "battle": "2026-12-17T21:52:56.043Z"
   },
   "preview": {
     "melisandre": {
@@ -33,10 +33,6 @@
       ],
       "stepped": [
         [
-          "3/8",
-          "3/8"
-        ],
-        [
           "4/8",
           "4/8"
         ],
@@ -55,6 +51,10 @@
         [
           "8/8",
           "8/8"
+        ],
+        [
+          "1/8",
+          "1/8"
         ]
       ],
       "attackSpritesOnImpact": "16/16"
@@ -68,7 +68,7 @@
       "melisandreCells": [
         {
           "file": "preview-pilotos-melisandre-1x.png",
-          "grid": "28320x1386",
+          "grid": "29152x1386",
           "tile": "88x120",
           "layout": "rows idle, walking, attacking1, attacking2, casting; columns up, left, down, right",
           "cellsDrawn": "20/20",
@@ -88,7 +88,7 @@
               "direction": "left",
               "frame": 4,
               "grid": {
-                "x": 11304,
+                "x": 11512,
                 "y": 142
               },
               "drawn": true
@@ -98,7 +98,7 @@
               "direction": "down",
               "frame": 4,
               "grid": {
-                "x": 18384,
+                "x": 18800,
                 "y": 142
               },
               "drawn": true
@@ -108,7 +108,7 @@
               "direction": "right",
               "frame": 4,
               "grid": {
-                "x": 25464,
+                "x": 26088,
                 "y": 142
               },
               "drawn": true
@@ -128,7 +128,7 @@
               "direction": "left",
               "frame": 6,
               "grid": {
-                "x": 11304,
+                "x": 11512,
                 "y": 408
               },
               "drawn": true
@@ -138,7 +138,7 @@
               "direction": "down",
               "frame": 6,
               "grid": {
-                "x": 18384,
+                "x": 18800,
                 "y": 408
               },
               "drawn": true
@@ -148,7 +148,7 @@
               "direction": "right",
               "frame": 6,
               "grid": {
-                "x": 25464,
+                "x": 26088,
                 "y": 408
               },
               "drawn": true
@@ -168,7 +168,7 @@
               "direction": "left",
               "frame": 5,
               "grid": {
-                "x": 11304,
+                "x": 11512,
                 "y": 674
               },
               "drawn": true
@@ -178,7 +178,7 @@
               "direction": "down",
               "frame": 5,
               "grid": {
-                "x": 18384,
+                "x": 18800,
                 "y": 674
               },
               "drawn": true
@@ -188,7 +188,7 @@
               "direction": "right",
               "frame": 5,
               "grid": {
-                "x": 25464,
+                "x": 26088,
                 "y": 674
               },
               "drawn": true
@@ -208,7 +208,7 @@
               "direction": "left",
               "frame": 4,
               "grid": {
-                "x": 11304,
+                "x": 11512,
                 "y": 940
               },
               "drawn": true
@@ -218,7 +218,7 @@
               "direction": "down",
               "frame": 4,
               "grid": {
-                "x": 18384,
+                "x": 18800,
                 "y": 940
               },
               "drawn": true
@@ -228,7 +228,7 @@
               "direction": "right",
               "frame": 4,
               "grid": {
-                "x": 25464,
+                "x": 26088,
                 "y": 940
               },
               "drawn": true
@@ -248,7 +248,7 @@
               "direction": "left",
               "frame": 5,
               "grid": {
-                "x": 11304,
+                "x": 11512,
                 "y": 1206
               },
               "drawn": true
@@ -258,7 +258,7 @@
               "direction": "down",
               "frame": 5,
               "grid": {
-                "x": 18384,
+                "x": 18800,
                 "y": 1206
               },
               "drawn": true
@@ -268,7 +268,7 @@
               "direction": "right",
               "frame": 5,
               "grid": {
-                "x": 25464,
+                "x": 26088,
                 "y": 1206
               },
               "drawn": true
@@ -277,7 +277,7 @@
         },
         {
           "file": "preview-pilotos-melisandre-2x.png",
-          "grid": "54432x2296",
+          "grid": "56032x2296",
           "tile": "152x184",
           "layout": "rows idle, walking, attacking1, attacking2, casting; columns up, left, down, right",
           "cellsDrawn": "20/20",
@@ -285,7 +285,7 @@
             {
               "action": "idle",
               "direction": "up",
-              "frame": 3,
+              "frame": 4,
               "grid": {
                 "x": 8128,
                 "y": 206
@@ -295,9 +295,9 @@
             {
               "action": "idle",
               "direction": "left",
-              "frame": 3,
+              "frame": 4,
               "grid": {
-                "x": 21736,
+                "x": 22136,
                 "y": 206
               },
               "drawn": true
@@ -305,9 +305,9 @@
             {
               "action": "idle",
               "direction": "down",
-              "frame": 3,
+              "frame": 4,
               "grid": {
-                "x": 35344,
+                "x": 36144,
                 "y": 206
               },
               "drawn": true
@@ -315,9 +315,9 @@
             {
               "action": "idle",
               "direction": "right",
-              "frame": 3,
+              "frame": 4,
               "grid": {
-                "x": 48952,
+                "x": 50152,
                 "y": 206
               },
               "drawn": true
@@ -325,7 +325,7 @@
             {
               "action": "walking",
               "direction": "up",
-              "frame": 5,
+              "frame": 6,
               "grid": {
                 "x": 8128,
                 "y": 654
@@ -335,9 +335,9 @@
             {
               "action": "walking",
               "direction": "left",
-              "frame": 5,
+              "frame": 6,
               "grid": {
-                "x": 21736,
+                "x": 22136,
                 "y": 654
               },
               "drawn": true
@@ -345,9 +345,9 @@
             {
               "action": "walking",
               "direction": "down",
-              "frame": 5,
+              "frame": 6,
               "grid": {
-                "x": 35344,
+                "x": 36144,
                 "y": 654
               },
               "drawn": true
@@ -355,9 +355,9 @@
             {
               "action": "walking",
               "direction": "right",
-              "frame": 5,
+              "frame": 6,
               "grid": {
-                "x": 48952,
+                "x": 50152,
                 "y": 654
               },
               "drawn": true
@@ -365,7 +365,7 @@
             {
               "action": "attacking1",
               "direction": "up",
-              "frame": 4,
+              "frame": 5,
               "grid": {
                 "x": 8128,
                 "y": 1102
@@ -375,9 +375,9 @@
             {
               "action": "attacking1",
               "direction": "left",
-              "frame": 4,
+              "frame": 5,
               "grid": {
-                "x": 21736,
+                "x": 22136,
                 "y": 1102
               },
               "drawn": true
@@ -385,9 +385,9 @@
             {
               "action": "attacking1",
               "direction": "down",
-              "frame": 4,
+              "frame": 5,
               "grid": {
-                "x": 35344,
+                "x": 36144,
                 "y": 1102
               },
               "drawn": true
@@ -395,9 +395,9 @@
             {
               "action": "attacking1",
               "direction": "right",
-              "frame": 4,
+              "frame": 5,
               "grid": {
-                "x": 48952,
+                "x": 50152,
                 "y": 1102
               },
               "drawn": true
@@ -405,7 +405,7 @@
             {
               "action": "attacking2",
               "direction": "up",
-              "frame": 3,
+              "frame": 4,
               "grid": {
                 "x": 8128,
                 "y": 1550
@@ -415,9 +415,9 @@
             {
               "action": "attacking2",
               "direction": "left",
-              "frame": 3,
+              "frame": 4,
               "grid": {
-                "x": 21736,
+                "x": 22136,
                 "y": 1550
               },
               "drawn": true
@@ -425,9 +425,9 @@
             {
               "action": "attacking2",
               "direction": "down",
-              "frame": 3,
+              "frame": 4,
               "grid": {
-                "x": 35344,
+                "x": 36144,
                 "y": 1550
               },
               "drawn": true
@@ -435,9 +435,9 @@
             {
               "action": "attacking2",
               "direction": "right",
-              "frame": 3,
+              "frame": 4,
               "grid": {
-                "x": 48952,
+                "x": 50152,
                 "y": 1550
               },
               "drawn": true
@@ -445,7 +445,7 @@
             {
               "action": "casting",
               "direction": "up",
-              "frame": 4,
+              "frame": 5,
               "grid": {
                 "x": 8128,
                 "y": 1998
@@ -455,9 +455,9 @@
             {
               "action": "casting",
               "direction": "left",
-              "frame": 4,
+              "frame": 5,
               "grid": {
-                "x": 21736,
+                "x": 22136,
                 "y": 1998
               },
               "drawn": true
@@ -465,9 +465,9 @@
             {
               "action": "casting",
               "direction": "down",
-              "frame": 4,
+              "frame": 5,
               "grid": {
-                "x": 35344,
+                "x": 36144,
                 "y": 1998
               },
               "drawn": true
@@ -475,9 +475,9 @@
             {
               "action": "casting",
               "direction": "right",
-              "frame": 4,
+              "frame": 5,
               "grid": {
-                "x": 48952,
+                "x": 50152,
                 "y": 1998
               },
               "drawn": true
@@ -486,7 +486,7 @@
         },
         {
           "file": "preview-pilotos-melisandre-impact.png",
-          "grid": "54432x2296",
+          "grid": "56032x2296",
           "tile": "152x184",
           "layout": "rows idle, walking, attacking1, attacking2, casting; columns up, left, down, right",
           "cellsDrawn": "20/20",
@@ -506,7 +506,7 @@
               "direction": "left",
               "frame": 1,
               "grid": {
-                "x": 21736,
+                "x": 22136,
                 "y": 206
               },
               "drawn": true
@@ -516,7 +516,7 @@
               "direction": "down",
               "frame": 1,
               "grid": {
-                "x": 35344,
+                "x": 36144,
                 "y": 206
               },
               "drawn": true
@@ -526,7 +526,7 @@
               "direction": "right",
               "frame": 1,
               "grid": {
-                "x": 48952,
+                "x": 50152,
                 "y": 206
               },
               "drawn": true
@@ -546,7 +546,7 @@
               "direction": "left",
               "frame": 1,
               "grid": {
-                "x": 21736,
+                "x": 22136,
                 "y": 654
               },
               "drawn": true
@@ -556,7 +556,7 @@
               "direction": "down",
               "frame": 1,
               "grid": {
-                "x": 35344,
+                "x": 36144,
                 "y": 654
               },
               "drawn": true
@@ -566,7 +566,7 @@
               "direction": "right",
               "frame": 1,
               "grid": {
-                "x": 48952,
+                "x": 50152,
                 "y": 654
               },
               "drawn": true
@@ -586,7 +586,7 @@
               "direction": "left",
               "frame": 5,
               "grid": {
-                "x": 21736,
+                "x": 22136,
                 "y": 1102
               },
               "drawn": true
@@ -596,7 +596,7 @@
               "direction": "down",
               "frame": 5,
               "grid": {
-                "x": 35344,
+                "x": 36144,
                 "y": 1102
               },
               "drawn": true
@@ -606,7 +606,7 @@
               "direction": "right",
               "frame": 5,
               "grid": {
-                "x": 48952,
+                "x": 50152,
                 "y": 1102
               },
               "drawn": true
@@ -626,7 +626,7 @@
               "direction": "left",
               "frame": 4,
               "grid": {
-                "x": 21736,
+                "x": 22136,
                 "y": 1550
               },
               "drawn": true
@@ -636,7 +636,7 @@
               "direction": "down",
               "frame": 4,
               "grid": {
-                "x": 35344,
+                "x": 36144,
                 "y": 1550
               },
               "drawn": true
@@ -646,7 +646,7 @@
               "direction": "right",
               "frame": 4,
               "grid": {
-                "x": 48952,
+                "x": 50152,
                 "y": 1550
               },
               "drawn": true
@@ -666,7 +666,7 @@
               "direction": "left",
               "frame": 1,
               "grid": {
-                "x": 21736,
+                "x": 22136,
                 "y": 1998
               },
               "drawn": true
@@ -676,7 +676,7 @@
               "direction": "down",
               "frame": 1,
               "grid": {
-                "x": 35344,
+                "x": 36144,
                 "y": 1998
               },
               "drawn": true
@@ -686,7 +686,7 @@
               "direction": "right",
               "frame": 1,
               "grid": {
-                "x": 48952,
+                "x": 50152,
                 "y": 1998
               },
               "drawn": true
@@ -696,7 +696,7 @@
       ],
       "animations": {
         "legacy": 0,
-        "atlas": 680
+        "atlas": 700
       },
       "sources": [
         "preview-compare-atlas-arthas",
@@ -724,6 +724,7 @@
         "preview-compare-atlas-mordred",
         "preview-compare-atlas-ragnaros",
         "preview-compare-atlas-reno",
+        "preview-compare-atlas-robilton",
         "preview-compare-atlas-rokmora",
         "preview-compare-atlas-rukia",
         "preview-compare-atlas-skeleton",
@@ -735,7 +736,7 @@
         "preview-compare-atlas-zombie"
       ],
       "stepped": [],
-      "attackSpritesOnImpact": "272/272"
+      "attackSpritesOnImpact": "280/280"
     }
   },
   "load": [
@@ -747,13 +748,13 @@
         "spritesheet"
       ],
       "samples": [
-        782.7,
-        435.4,
-        402.6,
-        494.3,
-        382.2,
-        203.1,
-        306.8
+        55.3,
+        192,
+        275.9,
+        299.9,
+        291.9,
+        208,
+        281.7
       ],
       "notReady": 0,
       "page": {
@@ -763,7 +764,7 @@
       "files": {
         "spritesheets/characters/melisandre.svg": "0d89440d08ee3bd1b6671c92775546cf959896320f0f81009028354abb48c14a"
       },
-      "medianMs": 402.6,
+      "medianMs": 275.9,
       "rgbaBytes": 2949120
     },
     {
@@ -775,13 +776,13 @@
         "json"
       ],
       "samples": [
-        183.1,
-        217.3,
-        8.5,
-        196.9,
-        293.3,
-        9,
-        241.5
+        298.1,
+        327.2,
+        276.7,
+        293.8,
+        241.5,
+        196.7,
+        162.1
       ],
       "notReady": 0,
       "page": {
@@ -789,10 +790,10 @@
         "height": 321
       },
       "files": {
-        "spritesheets/characters/melisandre.png": "dc83f816d24b48e208cf033b1b1e9562a8ee9230de3acc4663d21c86df0f292f",
-        "spritesheets/characters/melisandre.json": "be5dd4ea3cf6167b26f4f4d7e515f4124f6a9660b1de17e84005bad5fbfb1dbf"
+        "spritesheets/characters/melisandre.png": "cfd83528c5ba2d24ec00a090143a2ee0b3a024e9a3fb799214faa46ebcc4f928",
+        "spritesheets/characters/melisandre.json": "1ec19986be39bf49cee70e72de95943650c07a7bf7efbe2883831e4f971371c8"
       },
-      "medianMs": 196.9,
+      "medianMs": 276.7,
       "rgbaBytes": 965568
     }
   ],
@@ -940,7 +941,7 @@
       "shots": [
         {
           "index": 0,
-          "step": 58,
+          "step": 60,
           "state": "fighting",
           "key": "melisandre-attacking1-up",
           "action": "attacking1",
@@ -951,6 +952,9 @@
             "x": 383,
             "y": 531
           },
+          "aimedName": "skeleton",
+          "aimedIndex": 0,
+          "empoweredAtShot": false,
           "balls": [
             {
               "type": "Fireball",
@@ -958,13 +962,20 @@
                 "x": 383,
                 "y": 531
               },
-              "flewPx": 113
+              "flewPx": 107,
+              "collidedWith": [
+                {
+                  "step": 76,
+                  "target": "skeleton",
+                  "isAimed": true
+                }
+              ]
             }
           ]
         },
         {
           "index": 1,
-          "step": 178,
+          "step": 180,
           "state": "fighting",
           "key": "melisandre-attacking2-up",
           "action": "attacking2",
@@ -975,6 +986,9 @@
             "x": 383,
             "y": 531
           },
+          "aimedName": "skeleton",
+          "aimedIndex": 0,
+          "empoweredAtShot": false,
           "balls": [
             {
               "type": "Fireball",
@@ -982,13 +996,20 @@
                 "x": 383,
                 "y": 531
               },
-              "flewPx": 40
+              "flewPx": 40,
+              "collidedWith": [
+                {
+                  "step": 186,
+                  "target": "skeleton",
+                  "isAimed": true
+                }
+              ]
             }
           ]
         },
         {
           "index": 2,
-          "step": 278,
+          "step": 280,
           "state": "fighting",
           "key": "melisandre-attacking1-up",
           "action": "attacking1",
@@ -999,6 +1020,9 @@
             "x": 383,
             "y": 531
           },
+          "aimedName": "skeleton",
+          "aimedIndex": 0,
+          "empoweredAtShot": true,
           "balls": [
             {
               "type": "Fireball",
@@ -1006,13 +1030,20 @@
                 "x": 383,
                 "y": 531
               },
-              "flewPx": 40
+              "flewPx": 40,
+              "collidedWith": [
+                {
+                  "step": 286,
+                  "target": "skeleton",
+                  "isAimed": true
+                }
+              ]
             }
           ]
         },
         {
           "index": 3,
-          "step": 359,
+          "step": 361,
           "state": "fighting",
           "key": "melisandre-attacking2-up",
           "action": "attacking2",
@@ -1023,6 +1054,9 @@
             "x": 383,
             "y": 531
           },
+          "aimedName": "skeleton",
+          "aimedIndex": 0,
+          "empoweredAtShot": true,
           "balls": [
             {
               "type": "Fireball",
@@ -1030,99 +1064,251 @@
                 "x": 383,
                 "y": 531
               },
-              "flewPx": 40
+              "flewPx": 33,
+              "collidedWith": [
+                {
+                  "step": 366,
+                  "target": "skeleton",
+                  "isAimed": true
+                }
+              ]
             }
           ]
         }
       ],
+      "enemies": [
+        "skeleton"
+      ],
       "hits": [
         {
-          "step": 75,
-          "target": "zombie",
-          "damage": 10,
+          "step": 76,
+          "target": "skeleton",
+          "victimIndex": 0,
+          "victimAt": {
+            "x": 373.3,
+            "y": 398.5
+          },
+          "damage": 9,
           "type": "fire",
           "label": null,
           "healthBefore": 10000000,
-          "healthAfter": 9999990,
+          "healthAfter": 9999991,
+          "texts": [
+            {
+              "text": "9",
+              "x": 374.3,
+              "y": 380.5
+            }
+          ],
+          "fx": [
+            {
+              "type": "fire",
+              "x": 373.3,
+              "y": 398.5,
+              "owner": "skeleton",
+              "onVictim": true
+            }
+          ],
+          "empowered": false,
           "shot": 0,
           "ball": 0,
           "ballAt": {
-            "x": 378.9,
-            "y": 417.7
-          }
+            "x": 382.6,
+            "y": 424.3
+          },
+          "onAimed": true,
+          "aimedName": "skeleton"
         },
         {
-          "step": 184,
-          "target": "zombie",
-          "damage": 22,
+          "step": 186,
+          "target": "skeleton",
+          "victimIndex": 0,
+          "victimAt": {
+            "x": 354.7,
+            "y": 474
+          },
+          "damage": 11,
           "type": "fire",
           "label": null,
-          "healthBefore": 9999948,
-          "healthAfter": 9999926,
+          "healthBefore": 9999925,
+          "healthAfter": 9999914,
+          "texts": [
+            {
+              "text": "11",
+              "x": 352.7,
+              "y": 456
+            }
+          ],
+          "fx": [
+            {
+              "type": "fire",
+              "x": 354.7,
+              "y": 474,
+              "owner": "skeleton",
+              "onVictim": true
+            }
+          ],
+          "empowered": false,
           "shot": 1,
           "ball": 0,
           "ballAt": {
-            "x": 379.9,
-            "y": 491.1
-          }
+            "x": 365.2,
+            "y": 495.2
+          },
+          "onAimed": true,
+          "aimedName": "skeleton"
         },
         {
-          "step": 284,
-          "target": "zombie",
-          "damage": 10,
+          "step": 286,
+          "target": "skeleton",
+          "victimIndex": 0,
+          "victimAt": {
+            "x": 354.7,
+            "y": 474
+          },
+          "damage": 9,
           "type": "fire",
           "label": null,
-          "healthBefore": 9999863,
-          "healthAfter": 9999853,
+          "healthBefore": 9999880,
+          "healthAfter": 9999870,
+          "texts": [
+            {
+              "text": "9",
+              "x": 356.7,
+              "y": 456
+            }
+          ],
+          "fx": [
+            {
+              "type": "fire",
+              "x": 354.7,
+              "y": 474,
+              "owner": "skeleton",
+              "onVictim": true
+            }
+          ],
+          "empowered": true,
           "shot": 2,
           "ball": 0,
           "ballAt": {
-            "x": 379.9,
-            "y": 491.1
-          }
+            "x": 365.2,
+            "y": 495.2
+          },
+          "onAimed": true,
+          "aimedName": "skeleton"
         },
         {
-          "step": 365,
-          "target": "zombie",
+          "step": 366,
+          "target": "skeleton",
+          "victimIndex": 0,
+          "victimAt": {
+            "x": 354.7,
+            "y": 474
+          },
           "damage": 10,
           "type": "fire",
           "label": null,
-          "healthBefore": 9999781,
-          "healthAfter": 9999770,
+          "healthBefore": 9999776,
+          "healthAfter": 9999766,
+          "texts": [
+            {
+              "text": "10",
+              "x": 356.7,
+              "y": 456
+            }
+          ],
+          "fx": [
+            {
+              "type": "fire",
+              "x": 354.7,
+              "y": 474,
+              "owner": "skeleton",
+              "onVictim": true
+            }
+          ],
+          "empowered": true,
           "shot": 3,
           "ball": 0,
           "ballAt": {
-            "x": 379.9,
-            "y": 491.1
-          }
+            "x": 368.1,
+            "y": 501.1
+          },
+          "onAimed": true,
+          "aimedName": "skeleton"
         }
       ],
       "bonuses": [
         {
-          "step": 284,
-          "target": "zombie",
-          "damage": 10,
+          "step": 286,
+          "target": "skeleton",
+          "victimIndex": 0,
+          "victimAt": {
+            "x": 354.7,
+            "y": 474
+          },
+          "damage": 8,
           "type": "fire",
           "label": "Fire Empowerment",
-          "healthBefore": 9999853,
-          "healthAfter": 9999842,
-          "duringShot": 2
+          "healthBefore": 9999870,
+          "healthAfter": 9999862,
+          "texts": [
+            {
+              "text": "8",
+              "x": 354.7,
+              "y": 456
+            }
+          ],
+          "fx": [
+            {
+              "type": "fire",
+              "x": 354.7,
+              "y": 474,
+              "owner": "skeleton",
+              "onVictim": true
+            }
+          ],
+          "empowered": true,
+          "duringShot": 2,
+          "onAimed": true
         },
         {
-          "step": 365,
-          "target": "zombie",
-          "damage": 10,
+          "step": 366,
+          "target": "skeleton",
+          "victimIndex": 0,
+          "victimAt": {
+            "x": 354.7,
+            "y": 474
+          },
+          "damage": 19,
           "type": "fire",
           "label": "Fire Empowerment",
-          "healthBefore": 9999770,
-          "healthAfter": 9999761,
-          "duringShot": 3
+          "healthBefore": 9999766,
+          "healthAfter": 9999747,
+          "texts": [
+            {
+              "text": "19",
+              "x": 352.7,
+              "y": 456
+            }
+          ],
+          "fx": [
+            {
+              "type": "fire",
+              "x": 354.7,
+              "y": 474,
+              "owner": "skeleton",
+              "onVictim": true
+            }
+          ],
+          "empowered": true,
+          "duringShot": 3,
+          "onAimed": true
         }
       ],
       "other": [],
       "casts": [
         {
-          "step": 233,
+          "step": 223,
           "state": "fighting",
           "melisandreAt": {
             "x": 383,
@@ -1149,8 +1335,8 @@
               "empoweredAfter": true,
               "attackSpeedAfter": 1.8,
               "at": {
-                "x": 412.2,
-                "y": 441.6
+                "x": 408.8,
+                "y": 440.8
               }
             }
           ],
@@ -1175,7 +1361,7 @@
           "auraTarget": true,
           "samples": [
             {
-              "step": 233,
+              "step": 223,
               "drawn": {
                 "x": 383,
                 "y": 513
@@ -1193,7 +1379,7 @@
               "afterMove": false
             },
             {
-              "step": 234,
+              "step": 224,
               "drawn": {
                 "x": 383,
                 "y": 513
@@ -1211,7 +1397,7 @@
               "afterMove": false
             },
             {
-              "step": 235,
+              "step": 225,
               "drawn": {
                 "x": 383,
                 "y": 513
@@ -1229,7 +1415,7 @@
               "afterMove": false
             },
             {
-              "step": 236,
+              "step": 226,
               "drawn": {
                 "x": 383,
                 "y": 513
@@ -1247,7 +1433,7 @@
               "afterMove": false
             },
             {
-              "step": 237,
+              "step": 227,
               "drawn": {
                 "x": 383,
                 "y": 513
@@ -1265,7 +1451,7 @@
               "afterMove": false
             },
             {
-              "step": 238,
+              "step": 228,
               "drawn": {
                 "x": 383,
                 "y": 513
@@ -1291,108 +1477,108 @@
           "auraTarget": true,
           "samples": [
             {
-              "step": 233,
+              "step": 223,
               "drawn": {
-                "x": 412.2,
-                "y": 423.6
+                "x": 408.8,
+                "y": 422.8
               },
               "allyBefore": {
-                "x": 412.2,
-                "y": 441.6
+                "x": 408.8,
+                "y": 440.8
               },
               "allyAfter": {
-                "x": 412.2,
-                "y": 441.6
+                "x": 408.8,
+                "y": 440.8
               },
               "depth": 5,
               "allyDepth": 3,
               "afterMove": false
             },
             {
-              "step": 234,
+              "step": 224,
               "drawn": {
-                "x": 412.2,
-                "y": 423.6
+                "x": 408.8,
+                "y": 422.8
               },
               "allyBefore": {
-                "x": 412.2,
-                "y": 441.6
+                "x": 408.8,
+                "y": 440.8
               },
               "allyAfter": {
-                "x": 412.2,
-                "y": 441.6
+                "x": 408.8,
+                "y": 440.8
               },
               "depth": 5,
               "allyDepth": 3,
               "afterMove": false
             },
             {
-              "step": 235,
+              "step": 225,
               "drawn": {
-                "x": 412.2,
-                "y": 423.6
+                "x": 408.8,
+                "y": 422.8
               },
               "allyBefore": {
-                "x": 412.2,
-                "y": 441.6
+                "x": 408.8,
+                "y": 440.8
               },
               "allyAfter": {
-                "x": 412.2,
-                "y": 441.6
+                "x": 408.8,
+                "y": 440.8
               },
               "depth": 5,
               "allyDepth": 3,
               "afterMove": false
             },
             {
-              "step": 236,
+              "step": 226,
               "drawn": {
-                "x": 316.2,
-                "y": 375.6
+                "x": 312.8,
+                "y": 374.8
               },
               "allyBefore": {
-                "x": 316.2,
-                "y": 393.6
+                "x": 312.8,
+                "y": 392.8
               },
               "allyAfter": {
-                "x": 316.2,
-                "y": 393.6
+                "x": 312.8,
+                "y": 392.8
               },
               "depth": 4,
               "allyDepth": 2,
               "afterMove": true
             },
             {
-              "step": 237,
+              "step": 227,
               "drawn": {
-                "x": 316.2,
-                "y": 375.6
+                "x": 312.8,
+                "y": 374.8
               },
               "allyBefore": {
-                "x": 316.2,
-                "y": 393.6
+                "x": 312.8,
+                "y": 392.8
               },
               "allyAfter": {
-                "x": 316.2,
-                "y": 393.6
+                "x": 312.8,
+                "y": 392.8
               },
               "depth": 4,
               "allyDepth": 2,
               "afterMove": true
             },
             {
-              "step": 238,
+              "step": 228,
               "drawn": {
-                "x": 316.2,
-                "y": 375.6
+                "x": 312.8,
+                "y": 374.8
               },
               "allyBefore": {
-                "x": 316.2,
-                "y": 393.6
+                "x": 312.8,
+                "y": 392.8
               },
               "allyAfter": {
-                "x": 316.2,
-                "y": 393.6
+                "x": 312.8,
+                "y": 392.8
               },
               "depth": 4,
               "allyDepth": 2,
@@ -1404,19 +1590,19 @@
       ],
       "moved": {
         "ally": "iago",
-        "step": 235,
+        "step": 225,
         "from": {
-          "x": 412.2,
-          "y": 441.6
+          "x": 408.8,
+          "y": 440.8
         },
         "to": {
-          "x": 316.2,
-          "y": 393.6
+          "x": 312.8,
+          "y": 392.8
         },
         "sampled": true
       },
       "castingKeys": [],
-      "steps": 365
+      "steps": 366
     },
     "capture": {
       "state": "fighting",
@@ -1424,61 +1610,61 @@
         {
           "name": "melisandre",
           "visual": "atlas",
-          "frame": "attacking1_up_0",
+          "frame": "attacking1_up_1",
           "consistent": true
         },
         {
           "name": "melisandre",
           "visual": "atlas",
-          "frame": "attacking1_up_0",
+          "frame": "attacking1_up_1",
           "consistent": true
         },
         {
           "name": "dranho",
           "visual": "atlas",
-          "frame": "casting_up_1",
+          "frame": "casting_up_2",
           "consistent": true
         },
         {
           "name": "iago",
           "visual": "atlas",
-          "frame": "walking_up_1",
+          "frame": "walking_up_3",
           "consistent": true
         },
         {
           "name": "arthas",
           "visual": "atlas",
-          "frame": "walking_up_1",
+          "frame": "walking_up_3",
           "consistent": true
         },
         {
           "name": "silvia",
           "visual": "legacy",
-          "frame": 37,
+          "frame": 39,
           "consistent": true
         },
         {
           "name": "skeleton",
           "visual": "atlas",
-          "frame": "walking_right_1",
+          "frame": "walking_right_3",
           "consistent": true
         },
         {
           "name": "skeleton",
           "visual": "atlas",
-          "frame": "walking_down_1",
+          "frame": "walking_down_3",
           "consistent": true
         },
         {
           "name": "zombie",
           "visual": "atlas",
-          "frame": "walking_down_1",
+          "frame": "walking_down_3",
           "consistent": true
         },
         {
           "name": "armored_skeleton",
           "visual": "legacy",
-          "frame": 131,
+          "frame": 133,
           "consistent": true
         },
         {
@@ -1491,57 +1677,59 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 818,
-      "gameSeconds": 13.6,
+      "steps": 852,
+      "gameSeconds": 14.2,
       "state": "idle",
       "played": {
-        "melisandre-attacking1-up": 831,
-        "dranho-casting-up": 815,
-        "iago-walking-up": 29,
-        "arthas-walking-up": 29,
-        "silvia-attacking1-up": 244,
-        "skeleton-walking-right": 152,
-        "skeleton-walking-down": 11,
-        "zombie-attacking1-down": 154,
-        "armored_skeleton-walking-down": 2,
-        "slime-walking-left": 254,
-        "armored_skeleton-walking-left": 42,
-        "iago-attacking2-up": 51,
+        "melisandre-attacking1-up": 789,
+        "dranho-casting-up": 804,
+        "iago-walking-up": 47,
+        "arthas-walking-up": 17,
+        "silvia-attacking1-up": 382,
+        "skeleton-walking-right": 147,
+        "zombie-attacking1-down": 173,
+        "armored_skeleton-walking-left": 23,
+        "slime-walking-left": 201,
+        "iago-attacking1-up": 463,
         "arthas-attacking1-up": 80,
-        "skeleton-attacking2-right": 106,
-        "armored_skeleton-attacking2-left": 206,
-        "iago-attacking2-left": 341,
-        "silvia-attacking2-up": 117,
-        "melisandre-attacking2-up": 804,
-        "skeleton-attacking1-right": 170,
-        "arthas-walking-right": 122,
+        "armored_skeleton-attacking2-left": 240,
+        "skeleton-attacking2-right": 60,
+        "iago-attacking2-left": 77,
+        "melisandre-attacking2-up": 897,
+        "skeleton-attacking1-right": 135,
+        "arthas-walking-right": 132,
         "zombie-attacking2-down": 240,
-        "arthas-attacking2-right": 321,
-        "iago-walking-left": 52,
-        "slime-attacking2-left": 96,
-        "silvia-casting-up": 12,
-        "iago-attacking1-left": 344,
-        "armored_skeleton-attacking1-left": 240,
-        "dranho-idle-up": 3,
-        "slime-attacking1-left": 211,
-        "arthas-attacking1-right": 264,
-        "slime-idle-down": 124,
+        "arthas-attacking2-right": 305,
+        "iago-walking-left": 26,
+        "slime-attacking2-left": 289,
+        "iago-attacking1-left": 50,
+        "armored_skeleton-attacking1-left": 150,
+        "silvia-casting-left": 3,
+        "arthas-idle-right": 3,
+        "silvia-idle-left": 1,
+        "arthas-attacking1-right": 315,
+        "dranho-idle-up": 2,
+        "dranho-casting-right": 44,
+        "slime-idle-down": 185,
+        "dranho-idle-right": 2,
         "iago-idle-left": 1,
-        "arthas-idle-right": 2,
-        "slime-idle-left": 3,
-        "silvia-casting-right": 21,
+        "iago-attacking2-up": 188,
+        "slime-idle-left": 18,
+        "silvia-casting-right": 25,
         "silvia-idle-right": 1,
-        "melisandre-idle-up": 1,
-        "silvia-idle-up": 1,
-        "silvia-attacking2-right": 93,
-        "slime-walking-up": 59,
-        "slime-attacking1-up": 30,
+        "zombie-idle-down": 1,
         "armored_skeleton-idle-left": 1,
-        "slime-idle-up": 1,
-        "armored_skeleton-attacking1-right": 206,
-        "slime-attacking1-right": 15,
-        "slime-attacking1-down": 15,
-        "armored_skeleton-attacking2-right": 120
+        "zombie-attacking1-left": 112,
+        "armored_skeleton-attacking1-down": 257,
+        "slime-idle-right": 2,
+        "slime-attacking2-right": 128,
+        "slime-attacking1-left": 113,
+        "slime-attacking1-right": 242,
+        "melisandre-idle-up": 1,
+        "melisandre-attacking1-right": 16,
+        "melisandre-idle-right": 1,
+        "armored_skeleton-attacking2-down": 180,
+        "slime-walking-right": 30
       },
       "bodies": {
         "melisandre": [
@@ -1571,61 +1759,62 @@
         "slime": [
           "64x64@0,0",
           "32x32@0,0",
-          "16x16@0,0"
+          "24x24@0,0",
+          "12x12@0,0"
         ]
       },
       "depthChecks": {
         "melisandre": {
-          "samples": 54,
-          "gridRow": 54,
+          "samples": 56,
+          "gridRow": 56,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "dranho": {
-          "samples": 27,
-          "gridRow": 27,
+          "samples": 28,
+          "gridRow": 28,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "iago": {
-          "samples": 27,
-          "gridRow": 27,
+          "samples": 28,
+          "gridRow": 28,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "arthas": {
-          "samples": 27,
-          "gridRow": 27,
+          "samples": 28,
+          "gridRow": 28,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "silvia": {
-          "samples": 16,
-          "gridRow": 16,
+          "samples": 13,
+          "gridRow": 13,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton": {
-          "samples": 13,
-          "gridRow": 13,
+          "samples": 11,
+          "gridRow": 11,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zombie": {
-          "samples": 13,
-          "gridRow": 13,
+          "samples": 17,
+          "gridRow": 17,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 27,
-          "gridRow": 27,
+          "samples": 28,
+          "gridRow": 28,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "slime": {
-          "samples": 26,
-          "gridRow": 26,
+          "samples": 39,
+          "gridRow": 39,
           "notUpdatedByGame": 0,
           "mismatches": []
         }

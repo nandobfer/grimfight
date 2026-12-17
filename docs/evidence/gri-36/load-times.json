@@ -112,14 +112,14 @@
       }
     },
     "melisandre": {
-      "legacyMedianMs": 402.6,
-      "atlasMedianMs": 196.9,
+      "legacyMedianMs": 275.9,
+      "atlasMedianMs": 276.7,
       "runs": 7,
       "evidence": "docs/evidence/gri-74/melisandre-check.json#load",
-      "measuredAt": "2026-12-17T21:23:37.065Z",
+      "measuredAt": "2026-12-17T21:59:09.678Z",
       "atlasSha256": {
-        "png": "dc83f816d24b48e208cf033b1b1e9562a8ee9230de3acc4663d21c86df0f292f",
-        "json": "be5dd4ea3cf6167b26f4f4d7e515f4124f6a9660b1de17e84005bad5fbfb1dbf"
+        "png": "cfd83528c5ba2d24ec00a090143a2ee0b3a024e9a3fb799214faa46ebcc4f928",
+        "json": "1ec19986be39bf49cee70e72de95943650c07a7bf7efbe2883831e4f971371c8"
       }
     }
   }

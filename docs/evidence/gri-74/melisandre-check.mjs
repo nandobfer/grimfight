@@ -58,6 +58,29 @@ const log = (...args) => {
     console.log(new Date().toISOString(), ...args)
 }
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** `showDamageText` places the number at the victim's x (±2 px jitter) and 18 px above it. */
+const DAMAGE_TEXT_JITTER = 2
+const DAMAGE_TEXT_LIFT = 18
+const MARK_TOLERANCE = 0.5
+
+/**
+ * Problems of the marks of one damage row: exactly one damage text with the health it took (rounded) on
+ * the creature that took it, and exactly one hit FX on that same creature, at its position.
+ */
+function damageMarkProblems(label, row) {
+    const problems = []
+    const lost = row.healthBefore - row.healthAfter
+    if (row.texts.length !== 1) problems.push(`${label}: ${row.texts.length} damage texts ${JSON.stringify(row.texts)}`)
+    for (const text of row.texts) {
+        if (!(Math.abs(Number(text.text) - lost) <= 1)) problems.push(`${label}: damage text "${text.text}", ${row.target} lost ${lost}`)
+        if (Math.abs(text.x - row.victimAt.x) > DAMAGE_TEXT_JITTER + MARK_TOLERANCE || Math.abs(text.y - (row.victimAt.y - DAMAGE_TEXT_LIFT)) > MARK_TOLERANCE) problems.push(`${label}: damage text at ${JSON.stringify(text)}, ${row.target} at ${JSON.stringify(row.victimAt)}`)
+    }
+    const fx = row.fx.filter((entry) => entry.onVictim)
+    if (fx.length !== 1 || row.fx.length !== 1) problems.push(`${label}: hit FX ${JSON.stringify(row.fx)}, expected one on ${row.target}`)
+    for (const entry of fx) if (Math.abs(entry.x - row.victimAt.x) > MARK_TOLERANCE || Math.abs(entry.y - row.victimAt.y) > MARK_TOLERANCE) problems.push(`${label}: hit FX at ${JSON.stringify(entry)}, ${row.target} at ${JSON.stringify(row.victimAt)}`)
+    return problems
+}
 const median = (values) => {
     const sorted = [...values].sort((a, b) => a - b)
     return sorted.length ? sorted[Math.floor(sorted.length / 2)] : null
@@ -567,19 +590,19 @@ async function battleChecks() {
         if (JSON.stringify(resourcesAfterRepeats[pilot.name]) !== JSON.stringify({ textures: resources[pilot.name].textures, animations: resources[pilot.name].animations })) problems.push(`battle: repeating ${pilot.name} added resources`)
     }
     // Attacks and Fire Empowerment in a real round (state "fighting"): one atlas Melisandre and a wounded
-    // ally against two controlled monsters. Nothing on Melisandre is stubbed (attack choice, landAttack,
+    // ally against one isolated monster, the only target any Fireball can hit (review round 1 of plan v2:
+    // each hit is also tied to the target Melisandre aimed at when she fired). Nothing on Melisandre is stubbed (attack choice, landAttack,
     // Fireball, its hit, castAbility and FireEmpowerment): the script only watches. The team is kept alive
     // and the monsters get a large health pool, so the round lasts through four hits and two casts.
     log("battle", "attacks")
-    await page.evaluate(() => window.__gri74Roster(["melisandre", "iago"], ["skeleton", "zombie"]))
+    await page.evaluate(() => window.__gri74Roster(["melisandre", "iago"], ["skeleton"]))
     await page.evaluate(() => {
         const scene = window.__gri74Game.scene.getScene("Game")
         const [melisandre, ally] = scene.playerTeam.getChildren()
-        const [target, other] = scene.enemyTeam.getChildren()
+        const [target] = scene.enemyTeam.getChildren()
         melisandre.body.reset(scene.scale.width * 0.5, scene.scale.height * 0.7)
         ally.body.reset(scene.scale.width * 0.35, scene.scale.height * 0.7)
         target.body.reset(scene.scale.width * 0.5, scene.scale.height * 0.4)
-        other.body.reset(scene.scale.width * 0.65, scene.scale.height * 0.4)
     })
     await startFight(page)
     const attacks = await page.evaluate(async () => {
@@ -622,14 +645,17 @@ async function battleChecks() {
         melisandre.landAttack = function (...args) {
             const key = this.anims.currentAnim?.key
             const action = key?.split("-")[1]
-            pending = { index: shots.length, step, state: scene.state, key, action, frame: this.anims.currentFrame?.index, configuredImpact: this.getAttackAnimationImpactFrame(action), facing: this.facing, melisandreAt: { x: this.x, y: this.y }, balls: [] }
+            // The target she aims at when she fires (`this.target`, the one `Projectile.fire` flies toward).
+            const aimed = this.target
+            pending = { index: shots.length, step, state: scene.state, key, action, frame: this.anims.currentFrame?.index, configuredImpact: this.getAttackAnimationImpactFrame(action), facing: this.facing, melisandreAt: { x: this.x, y: this.y }, aimed, aimedName: aimed?.name ?? null, aimedIndex: enemies.indexOf(aimed), empoweredAtShot: Boolean(empowerment(this)), balls: [] }
             realLand.apply(this, args)
             const record = pending
             pending = null
             record.balls = record.balls.map((ball, ballIndex) => {
-                const tracked = { object: ball, type: ball.constructor?.name, from: { x: ball.x, y: ball.y }, path: [], shot: record.index, ball: ballIndex }
+                const tracked = { object: ball, type: ball.constructor?.name, from: { x: ball.x, y: ball.y }, path: [], shot: record.index, ball: ballIndex, aimed: record.aimed, collidedWith: [] }
                 const realOnHit = ball.onHit
                 ball.onHit = function (target, ...rest) {
+                    tracked.collidedWith.push({ step, target: target?.name ?? null, isAimed: target === tracked.aimed })
                     hitting = tracked
                     try {
                         return realOnHit.call(this, target, ...rest)
@@ -674,15 +700,56 @@ async function battleChecks() {
             })
             return result
         }
+        // The damage text and the hit FX each damage row produces: damage numbers are pooled containers placed
+        // with `setPosition` (`showDamageText`), the hit FX goes through `scene.onHitFx`. Both are recorded
+        // while a damage row runs, so they can be compared with the creature that took the damage.
+        const probe = scene.add.container(0, 0)
+        const containerProto = Object.getPrototypeOf(probe)
+        probe.destroy()
+        const realSetPosition = containerProto.setPosition
+        const realOnHitFx = scene.onHitFx
+        let capturing = null
+        containerProto.setPosition = function (x, y, ...rest) {
+            const result = realSetPosition.call(this, x, y, ...rest)
+            const front = this.list?.at?.(-1)
+            if (capturing && front && typeof front.text === "string") capturing.texts.push({ text: front.text, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 })
+            return result
+        }
+        scene.onHitFx = function (type, x, y, owner, ...rest) {
+            if (capturing) capturing.fx.push({ type, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, owner: owner?.name ?? null, onVictim: owner === capturing.victim })
+            return realOnHitFx.call(this, type, x, y, owner, ...rest)
+        }
         const realTakeDamage = enemies.map((enemy) => enemy.takeDamage)
         enemies.forEach((enemy, index) => {
             enemy.takeDamage = function (damage, source, type, crit, emit, label, ...rest) {
                 const before = this.health
-                const result = realTakeDamage[index].call(this, damage, source, type, crit, emit, label, ...rest)
+                const outer = capturing
+                capturing = { victim: this, texts: [], fx: [] }
+                const at = round({ x: this.x, y: this.y })
+                const seen = capturing
+                let result
+                try {
+                    result = realTakeDamage[index].call(this, damage, source, type, crit, emit, label, ...rest)
+                } finally {
+                    capturing = outer
+                }
                 if (source !== melisandre) return result
-                const row = { step, target: this.name, damage: Math.round(damage), type, label: label ?? null, healthBefore: Math.round(before), healthAfter: Math.round(this.health) }
-                if (label === melisandre.abilityName) bonuses.push({ ...row, duringShot: hitting?.shot ?? null })
-                else if (hitting) hits.push({ ...row, shot: hitting.shot, ball: hitting.ball, ballAt: round(hitting.object) })
+                const row = {
+                    step,
+                    target: this.name,
+                    victimIndex: index,
+                    victimAt: at,
+                    damage: Math.round(damage),
+                    type,
+                    label: label ?? null,
+                    healthBefore: Math.round(before),
+                    healthAfter: Math.round(this.health),
+                    texts: seen.texts,
+                    fx: seen.fx,
+                    empowered: Boolean(empowerment(melisandre)),
+                }
+                if (label === melisandre.abilityName) bonuses.push({ ...row, duringShot: hitting?.shot ?? null, onAimed: hitting ? this === hitting.aimed : null })
+                else if (hitting) hits.push({ ...row, shot: hitting.shot, ball: hitting.ball, ballAt: round(hitting.object), onAimed: this === hitting.aimed, aimedName: hitting.aimed?.name ?? null })
                 else other.push(row)
                 return result
             }
@@ -698,7 +765,7 @@ async function battleChecks() {
         game.loop.sleep()
         let time = performance.now()
         try {
-            while (step < 60 * 40 && scene.state === "fighting" && (shots.length < 4 || ![0, 1, 2, 3].every(hitShot) || casts.length < 1 || !moved?.sampled)) {
+            while (step < 60 * 40 && scene.state === "fighting" && (shots.length < 4 || ![0, 1, 2, 3].every(hitShot) || casts.length < 1 || !moved?.sampled || !hits.some((hit) => hit.empowered))) {
                 time += 1000 / 60
                 clock += 1000 / 60
                 step += 1
@@ -725,20 +792,23 @@ async function battleChecks() {
         } finally {
             Date.now = realDateNow
             game.loop.wake()
+            containerProto.setPosition = realSetPosition
+            scene.onHitFx = realOnHitFx
             melisandre.landAttack = realLand
             melisandre.castAbility = realCast
             scene.projectiles.add = realAdd
             enemies.forEach((enemy, index) => (enemy.takeDamage = realTakeDamage[index]))
         }
         const result = {
-            shots: shots.map((shot) => ({
+            shots: shots.map(({ aimed, ...shot }) => ({
                 ...shot,
                 melisandreAt: round(shot.melisandreAt),
                 balls: shot.balls.map((ball) => {
                     const last = ball.path.at(-1) ?? ball.from
-                    return { type: ball.type, from: round(ball.from), flewPx: Math.round(Math.hypot(last.x - ball.from.x, last.y - ball.from.y)) }
+                    return { type: ball.type, from: round(ball.from), flewPx: Math.round(Math.hypot(last.x - ball.from.x, last.y - ball.from.y)), collidedWith: ball.collidedWith }
                 }),
             })),
+            enemies: enemies.map((enemy) => enemy.name),
             hits,
             bonuses,
             other,
@@ -764,12 +834,45 @@ async function battleChecks() {
         // The damage of this shot is the one its own Fireball dealt when it hit, after it was fired.
         const own = attacks.hits.filter((hit) => hit.shot === index)
         if (own.length !== 1) problems.push(`${label}: its Fireball dealt ${own.length} hits, expected 1`)
+        // The aimed target: the creature Melisandre aimed at when she fired, the one its Fireball collides
+        // with, the one losing health, with the damage text and the hit FX on it.
+        if (!shot.aimedName || shot.aimedIndex < 0) problems.push(`${label}: fired with no enemy aimed (${shot.aimedName})`)
+        const collisions = ball?.collidedWith ?? []
+        if (collisions.length !== 1 || !collisions[0].isAimed) problems.push(`${label}: its Fireball collided with ${JSON.stringify(collisions)}, expected the aimed ${shot.aimedName} only`)
         for (const hit of own) {
             if (!(hit.healthAfter < hit.healthBefore)) problems.push(`${label}: target health ${hit.healthBefore} -> ${hit.healthAfter}`)
             if (!(hit.step >= shot.step)) problems.push(`${label}: hit on step ${hit.step}, before the shot on step ${shot.step}`)
             if (hit.label === "Fire Empowerment") problems.push(`${label}: its hit carries the empowerment label`)
+            if (!hit.onAimed || hit.victimIndex !== shot.aimedIndex) problems.push(`${label}: its Fireball damaged ${hit.target} (#${hit.victimIndex}), aimed at ${shot.aimedName} (#${shot.aimedIndex})`)
+            problems.push(...damageMarkProblems(`${label} hit`, hit))
         }
     }
+    // Fire Empowerment bonus fire: every Fireball hit while Melisandre is empowered carries exactly one bonus
+    // row of Fire Empowerment, on the same victim and the same shot, with its own health loss, damage text
+    // and hit FX; no hit before the cast (or after the buff ends) carries any.
+    const empoweredHits = attacks.hits.filter((hit) => hit.empowered)
+    if (!empoweredHits.length) problems.push("empowerment: no Fireball hit landed while Melisandre was empowered")
+    if (!attacks.bonuses.length) problems.push("empowerment: no bonus fire from Fire Empowerment was dealt")
+    for (const hit of attacks.hits) {
+        const label = `attack ${hit.shot + 1}`
+        const bonus = attacks.bonuses.filter((row) => row.duringShot === hit.shot)
+        if (!hit.empowered) {
+            if (bonus.length) problems.push(`${label}: bonus fire before the empowerment ${JSON.stringify(bonus)}`)
+            continue
+        }
+        if (bonus.length !== 1) {
+            problems.push(`${label}: ${bonus.length} bonus fire rows while empowered, expected 1`)
+            continue
+        }
+        const [row] = bonus
+        if (row.victimIndex !== hit.victimIndex || !row.onAimed) problems.push(`${label}: bonus fire on ${row.target} (#${row.victimIndex}), the hit on ${hit.target} (#${hit.victimIndex})`)
+        if (!(row.healthAfter < row.healthBefore)) problems.push(`${label}: bonus fire health ${row.healthBefore} -> ${row.healthAfter}`)
+        if (row.step !== hit.step) problems.push(`${label}: bonus fire on step ${row.step}, the hit on step ${hit.step}`)
+        problems.push(...damageMarkProblems(`${label} bonus`, row))
+    }
+    for (const row of attacks.bonuses) if (row.duringShot === null) problems.push(`empowerment: bonus fire tied to no Fireball hit ${JSON.stringify(row)}`)
+    const firstCastStep = attacks.casts[0]?.step ?? Infinity
+    for (const hit of attacks.hits) if (hit.step < firstCastStep && hit.empowered) problems.push(`attack ${hit.shot + 1}: empowered before the first cast`)
     // Attacks alternate per unit (AttackVariant), with no draw from the gameplay RNG.
     const variants = attacks.shots.slice(0, 4).map((shot) => shot.action)
     if (variants.join() !== "attacking1,attacking2,attacking1,attacking2") problems.push(`attacks: ${variants.join()}, expected attacking1 and attacking2 alternating`)

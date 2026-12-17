@@ -57,6 +57,7 @@ import {
     svgSpritesheetImpactFraction,
 } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { FLAME_PHASES, haloPhaseEffect, MELISANDRE_CLIPS, MELISANDRE_POSES, MELISANDRE_RIG, MELISANDRE_SKIN, palmPhaseEffect } from "../../assets-src/creatures/melisandre/melisandre.skin"
+import { flamePhaseIndex } from "../../assets-src/creatures/rig/flamePhases"
 import { HUMANOID_FEET, HUMANOID_RIG } from "../../assets-src/creatures/rig/humanoid"
 import type { ClipDef, Pose } from "../../scripts/creature-rig/types"
 import { createCreatureScene } from "../support/creatureWorld"
@@ -344,24 +345,25 @@ function litPhases(pose: Pose, effect: (phase: (typeof FLAME_PHASES)[number]) =>
 
 /**
  * Problems of the flicker of a clip: on every tick with flames exactly one phase is lit per group, the
- * phase follows the tick (`FLAME_PHASES[tick % 3]`), so two consecutive ticks with flames never show
- * the same phase.
+ * phase follows the tick through the shared `flamePhaseIndex`, two consecutive ticks with flames never
+ * show the same phase, and neither do the last and the first tick, where a looping clip wraps.
  */
 function flickerProblems(clips: readonly ClipDef[], poses: Record<string, Pose>, action: string): string[] {
     const problems: string[] = []
-    let lastPhase: string | undefined
-    for (const [tick, name] of ticksOf(clips, action).entries()) {
+    const ticks = ticksOf(clips, action)
+    const phases = ticks.map((name) => {
         const pose = poses[name]
-        const lit = [...new Set([...litPhases(pose, palmPhaseEffect), ...litPhases(pose, haloPhaseEffect)])]
-        if (lit.length === 0) {
-            lastPhase = undefined
-            continue
-        }
+        return [...new Set([...litPhases(pose, palmPhaseEffect), ...litPhases(pose, haloPhaseEffect)])]
+    })
+    for (const [tick, lit] of phases.entries()) {
+        if (lit.length === 0) continue
         if (lit.length !== 1) problems.push(`${action} tick ${tick + 1}: phases ${lit}`)
-        else if (lit[0] !== FLAME_PHASES[tick % FLAME_PHASES.length]) problems.push(`${action} tick ${tick + 1}: phase ${lit[0]}`)
-        if (lastPhase !== undefined && lastPhase === lit[0]) problems.push(`${action} tick ${tick + 1}: same phase as the tick before`)
-        lastPhase = lit[0]
+        else if (lit[0] !== FLAME_PHASES[flamePhaseIndex(tick, ticks.length)]) problems.push(`${action} tick ${tick + 1}: phase ${lit[0]}`)
+        const before = phases[tick - 1]
+        if (before?.length && before[0] === lit[0]) problems.push(`${action} tick ${tick + 1}: same phase as the tick before`)
     }
+    const [first, last] = [phases[0], phases.at(-1)]
+    if (ticks.length > 1 && first?.length && last?.length && first[0] === last[0]) problems.push(`${action}: the last tick and the first share phase ${first[0]} across the loop`)
     return problems
 }
 
@@ -412,6 +414,15 @@ describe("Melisandre's build and flames (GRI-74, plan v2)", () => {
             const phase = name.split("@")[1]
             for (const lit of [litPhases(pose, palmPhaseEffect), litPhases(pose, haloPhaseEffect)]) expect(lit.every((entry) => entry === phase), name).toBe(true)
         }
+    })
+
+    it("the channel loop wraps from its last tick to its first with a different flame phase", () => {
+        const ticks = ticksOf(MELISANDRE_CLIPS, "casting")
+        expect(ticks).toHaveLength(svgRow("casting").usedFramesPerRow)
+        const phaseOf = (name: string) => litPhases((MELISANDRE_POSES as Record<string, Pose>)[name], haloPhaseEffect)
+        expect(phaseOf(ticks[0])).toHaveLength(1)
+        expect(phaseOf(ticks.at(-1)!)).toHaveLength(1)
+        expect(phaseOf(ticks.at(-1)!)[0]).not.toBe(phaseOf(ticks[0])[0])
     })
 
     it("the flicker check fails when the same phase is repeated on every tick (mutation)", () => {

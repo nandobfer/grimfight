@@ -11,6 +11,7 @@
  * fire-flame); the channel grows a fireball over her head while the halo of flames turns. The palm
  * flames and the halo flames flicker in three phases, frame by frame (`withFlamePhases`).
  */
+import { flamePhaseIndex } from "../rig/flamePhases.ts"
 import { proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, castPose, frontArms, HUMANOID_CLIPS, HUMANOID_POSES, idlePose, layerPoses, plantFeet, sideArms, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
 import type { BonePoseMap, ClipDef, ClipFrame, PartDef, Pose, PoseLibrary, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
@@ -164,8 +165,9 @@ const BASE_CLIPS: readonly ClipDef[] = HUMANOID_CLIPS.map((clip) =>
 /**
  * Splits her flames into flicker phases. Every tick of a clip whose pose lights the palm flames
  * (`burst`) or the halo (`aura`) plays a variant of that pose, `<pose>@a`, `@b` or `@c`, with only that
- * phase's palm and halo parts lit (at the pose's intensity). The phase follows the tick index, so the
- * flicker is deterministic and never draws a random number. Holds are split into single ticks where the
+ * phase's palm and halo parts lit (at the pose's intensity). The phase follows the tick index through
+ * the rig's shared `flamePhaseIndex` (the one of Fandral), so consecutive ticks never share a phase, the
+ * loop's wrap included, and the flicker is deterministic and never draws a random number. Holds are split into single ticks where the
  * phase changes; every clip keeps its tick count and the impact stays on the same tick.
  */
 export function withFlamePhases(clips: readonly ClipDef[], library: PoseLibrary): { clips: ClipDef[]; poses: Record<string, Pose> } {
@@ -177,7 +179,7 @@ export function withFlamePhases(clips: readonly ClipDef[], library: PoseLibrary)
             const palm = base?.effects?.burst ?? 0
             const ring = base?.effects?.aura ?? 0
             if (!base || (palm <= 0 && ring <= 0)) return tick
-            const phase = FLAME_PHASES[index % FLAME_PHASES.length]
+            const phase = FLAME_PHASES[flamePhaseIndex(index, ticks.length)]
             const name = `${tick.pose}@${phase}`
             if (!result[name]) {
                 const effects: Record<string, number> = {}
