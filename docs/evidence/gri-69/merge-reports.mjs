@@ -1,13 +1,16 @@
 // Joins the partial reports of fandral-check.mjs (`fandral-check.<sections>.json`, one per GF_ONLY
 // run) into fandral-check.json. A later partial run never overwrites an earlier one, and the merge
-// refuses reports that measured different committed files (different `assets.sha256`) or that ran
-// the same section twice.
+// refuses reports that measured different committed files (different `assets.sha256`), that ran
+// the same section twice, or that leave a required section (preview, load, battle, cost, reversal)
+// out: then it writes nothing and exits with 1.
 //
 //   node docs/evidence/gri-69/merge-reports.mjs <dir with the partial reports>
 import { readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 const SECTIONS = { preview: ["preview"], load: ["load"], battle: ["battle"], cost: ["cost", "reversal"] }
+/** Every section the evidence needs: a merge that lacks any of them is incomplete and fails. */
+const REQUIRED = Object.values(SECTIONS).flat()
 
 const dir = process.argv[2]
 if (!dir) throw new Error("usage: node merge-reports.mjs <dir with fandral-check.<sections>.json>")
@@ -36,6 +39,11 @@ for (const { file, report } of reports) {
         }
     }
     merged.runs[report.only.join(",")] = { file, checkedAt: report.checkedAt, ok: report.ok, problems: report.problems }
+}
+const missing = REQUIRED.filter((key) => merged[key] === undefined)
+if (missing.length) {
+    console.error(`incomplete evidence: no report has the section(s) ${missing.join(", ")} (read ${files.join(", ")}); fandral-check.json not written`)
+    process.exit(1)
 }
 merged.problems = reports.flatMap(({ report }) => report.problems)
 merged.ok = merged.problems.length === 0

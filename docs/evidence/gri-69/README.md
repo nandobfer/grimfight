@@ -355,8 +355,12 @@ directory, on the same committed files:
 
 - each partial run (`GF_ONLY`) writes its own report, `fandral-check.<sections>.json`, so a later one
   never overwrites an earlier one;
-- `merge-reports.mjs` joins them into `fandral-check.json`. It refuses reports that measured other
-  files (different `assets.sha256`) or that ran a section twice, and lists each run under `runs`.
+- `merge-reports.mjs` joins them into `fandral-check.json` and lists each run under `runs`. It
+  writes nothing and exits with 1 in three cases:
+  - the reports measured other files (different `assets.sha256`);
+  - a report ran a section twice;
+  - any of the required sections (`preview`, `load`, `battle`, `cost`, `reversal`) is missing, for
+    example when a run was killed before writing its report. It lists the missing sections.
 
 | Section | Run (report) | Result |
 | --- | --- | --- |
