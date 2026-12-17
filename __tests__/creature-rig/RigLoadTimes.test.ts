@@ -19,8 +19,8 @@ const inventory = JSON.parse(readFileSync(join(root, "docs/evidence/gri-36/inven
 describe("measured load times in the inventory", () => {
     const table = readLoadTimes(TABLE)
 
-    // GRI-69 added Fandral's medians, measured by his own evidence.
-    it.each(["chichi", "fandral"])("records %s's legacy and atlas medians from the samples of the evidence", (creature) => {
+    // Chichi (GRI-65), Melo (GRI-67) and Fandral (GRI-69) were measured by their own evidence.
+    it.each(["chichi", "melo", "fandral"])("records %s's legacy and atlas medians from the samples of the evidence", (creature) => {
         const measured = table.creatures[creature]
         expect(measured).toBeDefined()
         const [file, section] = measured.evidence.split("#")

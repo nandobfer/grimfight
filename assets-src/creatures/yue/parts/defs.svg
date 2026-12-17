@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Yue's parts (GRI-72), from yue.svg: brown skin, pink hair with a fringe and two
+       curly side buns, green robe with a light green collar, brown belt pouches, brown boots and a
+       wooden staff with a pink orb. Light comes from the upper left. -->
+  <linearGradient id="yu-robe" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#34c46a" />
+    <stop offset="0.5" stop-color="#16a34a" />
+    <stop offset="1" stop-color="#14532d" />
+  </linearGradient>
+  <linearGradient id="yu-robe-back" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#22a454" />
+    <stop offset="0.55" stop-color="#15803d" />
+    <stop offset="1" stop-color="#0f3f22" />
+  </linearGradient>
+  <linearGradient id="yu-sleeve" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#1fa652" />
+    <stop offset="1" stop-color="#11602e" />
+  </linearGradient>
+  <linearGradient id="yu-hair" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#f9a8d4" />
+    <stop offset="0.45" stop-color="#ec4899" />
+    <stop offset="1" stop-color="#be185d" />
+  </linearGradient>
+  <linearGradient id="yu-hair-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#f06aa9" />
+    <stop offset="0.55" stop-color="#db2777" />
+    <stop offset="1" stop-color="#9d174d" />
+  </linearGradient>
+  <radialGradient id="yu-bun" cx="35%" cy="30%" r="75%">
+    <stop offset="0" stop-color="#fbcfe8" />
+    <stop offset="0.45" stop-color="#ec4899" />
+    <stop offset="1" stop-color="#be185d" />
+  </radialGradient>
+  <radialGradient id="yu-bun-back" cx="35%" cy="30%" r="75%">
+    <stop offset="0" stop-color="#f472b6" />
+    <stop offset="0.5" stop-color="#db2777" />
+    <stop offset="1" stop-color="#9d174d" />
+  </radialGradient>
+  <linearGradient id="yu-leather" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#8a5634" />
+    <stop offset="1" stop-color="#4a2a17" />
+  </linearGradient>
+  <linearGradient id="yu-wood" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#c58a3a" />
+    <stop offset="0.5" stop-color="#7c3f14" />
+    <stop offset="1" stop-color="#4f270c" />
+  </linearGradient>
+  <radialGradient id="yu-skin" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#a8704a" />
+    <stop offset="1" stop-color="#6b3f25" />
+  </radialGradient>
+  <radialGradient id="yu-orb" cx="35%" cy="30%" r="70%">
+    <stop offset="0" stop-color="#fdf2f8" />
+    <stop offset="0.45" stop-color="#ec4899" />
+    <stop offset="1" stop-color="#9d174d" />
+  </radialGradient>
+  <radialGradient id="yu-glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.95" />
+    <stop offset="0.35" stop-color="#fbcfe8" stop-opacity="0.8" />
+    <stop offset="0.7" stop-color="#f472b6" stop-opacity="0.45" />
+    <stop offset="1" stop-color="#db2777" stop-opacity="0" />
+  </radialGradient>
+  <radialGradient id="yu-halo" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#fce7f3" stop-opacity="0.55" />
+    <stop offset="0.5" stop-color="#f472b6" stop-opacity="0.25" />
+    <stop offset="1" stop-color="#be185d" stop-opacity="0" />
+  </radialGradient>
+
+  <g id="yu-sparkle">
+    <path d="M0 -2.6 L0.75 -0.75 L2.6 0 L0.75 0.75 L0 2.6 L-0.75 0.75 L-2.6 0 L-0.75 -0.75 Z" fill="#fce7f3" />
+  </g>
+
+  <!-- Staff over the rest pose of the front view: grip in the right hand (43.5, 41.5), pink orb on top. -->
+  <g id="yu-staff">
+    <path d="M43.3 54 C44.4 48 42.6 41 43.7 27.4" fill="none" stroke="url(#yu-wood)" stroke-width="2.4" stroke-linecap="round" />
+    <path d="M43.3 54 C44.4 48 42.6 41 43.7 27.4" fill="none" stroke="#a16207" stroke-width="0.8" stroke-linecap="round" opacity="0.75" />
+    <path d="M41.4 26.6 Q43.6 27.8 45.8 26.6" fill="none" stroke="#4f270c" stroke-width="1" stroke-linecap="round" />
+    <circle cx="43.6" cy="23.6" r="3" fill="url(#yu-orb)" />
+    <circle cx="42.8" cy="22.7" r="0.8" fill="#fbcfe8" />
+  </g>
+
+  <!-- Front limbs (left arm; the right arm mirrors it). -->
+  <g id="yu-f-upperarm">
+    <path d="M26 29.4 Q22.6 29.4 21.6 31.6 L19.6 37.6 L23.8 38.4 L25.6 33 Z" fill="url(#yu-sleeve)" />
+  </g>
+  <g id="yu-f-forearm">
+    <path d="M19.6 37.1 L23.8 37.8 L23.6 41.6 Q21.4 42.6 19.2 41.6 Z" fill="#15803d" />
+    <path d="M19.3 41.4 Q21.4 42.5 23.6 41.5" fill="none" stroke="#14532d" stroke-width="0.9" />
+  </g>
+  <g id="yu-f-hand"><circle cx="20.6" cy="43.2" r="1.8" fill="url(#yu-skin)" /></g>
+  <g id="yu-boot">
+    <path d="M25.6 51.4 Q25.6 49.8 27.2 49.8 L29.8 49.8 Q31.4 49.8 31.4 51.4 L31.4 55.2 Q28.5 56.4 25.6 55.2 Z" fill="url(#yu-leather)" />
+    <path d="M26.6 51.2 L30.4 51.2" stroke="#a0673d" stroke-width="0.8" stroke-linecap="round" />
+  </g>
+  <g id="yu-pouch">
+    <rect x="0" y="0" width="4.8" height="4.6" rx="1.3" fill="#92400e" />
+    <rect x="0" y="0" width="4.8" height="1.8" rx="0.8" fill="#78350f" />
+    <circle cx="2.4" cy="1.9" r="0.5" fill="#d4a24c" />
+  </g>
+</svg>

@@ -52,6 +52,42 @@
       "rgbaRatio": 0.312
     },
     {
+      "creature": "jacrost",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/jacrost.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 57787,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/jacrost.png",
+        "page": "724x336x4",
+        "rgbaBytes": 973056,
+        "rgbaKiB": 950.3,
+        "fileBytes": 287917,
+        "pngBytes": 238885,
+        "playedFrames": 136,
+        "namedFrames": 120,
+        "uniqueFrames": 116
+      },
+      "rgbaRatio": 0.33,
+      "loadTime": {
+        "legacyMedianMs": 413.7,
+        "atlasMedianMs": 194.9,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-73/jacrost-check.json#load",
+        "measuredAt": "2026-12-17T03:30:19.151Z",
+        "atlasSha256": {
+          "png": "fc086690f1295b334e38df9c3a808c482a034b59d96008bc7900b4349635f8dd",
+          "json": "737b4c128665f7df05ef22ef98a181819ae2e495eeed02f9c6b9ed89438c137a"
+        }
+      }
+    },
+    {
       "creature": "jadis",
       "kind": "character",
       "before": {
@@ -652,6 +688,194 @@
         "uniqueFrames": 92
       },
       "rgbaRatio": 0.059
+    },
+    {
+      "creature": "rokmora",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/rokmora.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 45072,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/rokmora.png",
+        "page": "533x491x4",
+        "rgbaBytes": 1046812,
+        "rgbaKiB": 1022.3,
+        "fileBytes": 317522,
+        "pngBytes": 269876,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 108
+      },
+      "rgbaRatio": 0.355,
+      "loadTime": {
+        "legacyMedianMs": 1577.1,
+        "atlasMedianMs": 1397.7,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-70/rokmora-check.json#load",
+        "measuredAt": "2026-12-17T02:24:26.076Z",
+        "atlasSha256": {
+          "png": "fb4a6ef04886956e25816d2541afe504cb1904160d84c4f0fdcb1436f39417dc",
+          "json": "adb3cf868e5e6e76aaf148286f1d27c4300646b6dc2cb3ad6c53db567d71a736"
+        }
+      }
+    },
+    {
+      "creature": "yue",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/yue.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 40938,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/yue.png",
+        "page": "851x265x4",
+        "rgbaBytes": 902060,
+        "rgbaKiB": 880.9,
+        "fileBytes": 290928,
+        "pngBytes": 243328,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 108
+      },
+      "rgbaRatio": 0.306,
+      "loadTime": {
+        "legacyMedianMs": 1314.9,
+        "atlasMedianMs": 987.4,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-72/yue-check.json#load",
+        "measuredAt": "2026-12-17T02:39:31.836Z",
+        "atlasSha256": {
+          "png": "bab553cb648f2671e20f24b5762eadac7e10e227bdc4d37df59b5b4257171c89",
+          "json": "ad2b5af10123c14a582543a59176db55d9ea267c339ae8e2334961b846e7d6f3"
+        }
+      }
+    },
+    {
+      "creature": "melo",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/melo.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 218124,
+        "frames": 68
+      },
+      "after": {
+        "visual": "spritesheets/characters/melo-rig.png",
+        "page": "533x422x4",
+        "rgbaBytes": 899704,
+        "rgbaKiB": 878.6,
+        "fileBytes": 266788,
+        "pngBytes": 216235,
+        "playedFrames": 176,
+        "namedFrames": 120,
+        "uniqueFrames": 116
+      },
+      "rgbaRatio": 0.078,
+      "loadTime": {
+        "legacyMedianMs": 317.4,
+        "atlasMedianMs": 101.2,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-67/melo-check.json#load",
+        "measuredAt": "2026-12-17T03:08:48.173Z",
+        "atlasSha256": {
+          "png": "52f3a85153f6d52e8e6964fb6dbe85a60429f98cb77ade81ba5c4eb9e52793d3",
+          "json": "d81e890b6c2598a1c6771925cf8edd6f7bbe54141f84d12933773f08ffdb29e4"
+        }
+      }
+    },
+    {
+      "creature": "ragnaros",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/ragnaros.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 48228,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/ragnaros.png",
+        "page": "644x336x4",
+        "rgbaBytes": 865536,
+        "rgbaKiB": 845.3,
+        "fileBytes": 305375,
+        "pngBytes": 256628,
+        "playedFrames": 128,
+        "namedFrames": 120,
+        "uniqueFrames": 76
+      },
+      "rgbaRatio": 0.293,
+      "loadTime": {
+        "legacyMedianMs": 1280,
+        "atlasMedianMs": 781,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-71/ragnaros-check.json#loadRows",
+        "measuredAt": "2026-12-17T03:13:29.865Z",
+        "atlasSha256": {
+          "png": "3648807d5c7ddc6076aee7802828dcf783f7788be05a76937bf58669f72610d7",
+          "json": "e237a63f5b91d606c3648d0ab61049a32bec8a03a0da5fee9670eb8da397a4a0"
+        }
+      }
+    },
+    {
+      "creature": "freud",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/freud.png",
+        "layout": "lpc",
+        "page": "837x3456x4",
+        "rgbaBytes": 21794304,
+        "rgbaKiB": 21283.5,
+        "fileBytes": 336617,
+        "frames": 88,
+        "attackSheet": {
+          "visual": "spritesheets/characters/freud_attacking.png",
+          "page": "1664x1536x4",
+          "rgbaBytes": 10223616,
+          "rgbaKiB": 9984,
+          "fileBytes": 91924,
+          "frames": 44
+        }
+      },
+      "after": {
+        "visual": "spritesheets/characters/freud-rig.png",
+        "page": "542x314x4",
+        "rgbaBytes": 680752,
+        "rgbaKiB": 664.8,
+        "fileBytes": 212446,
+        "pngBytes": 163962,
+        "playedFrames": 116,
+        "namedFrames": 116,
+        "uniqueFrames": 100
+      },
+      "rgbaRatio": 0.031,
+      "loadTime": {
+        "legacyMedianMs": 678,
+        "atlasMedianMs": 282,
+        "runs": 5,
+        "evidence": "docs/evidence/gri-68/freud-check.json#load",
+        "measuredAt": "2026-12-17T11:42:17.567Z",
+        "atlasSha256": {
+          "png": "27aa4195e41cbd8a12a174ca6c801ee6f001d7f4fe314b02966c63113888ae92",
+          "json": "6c9589158720256226b81f4e583238fd36d31a269bb1056b7e855210bd0edf32"
+        }
+      }
     },
     {
       "creature": "fandral",

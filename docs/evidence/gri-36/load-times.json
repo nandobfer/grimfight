@@ -12,6 +12,72 @@
         "json": "a59a789dfce1ca5a894f695e32850d53fb2b632ca9e748e57e8bb26a1f8407e4"
       }
     },
+    "rokmora": {
+      "legacyMedianMs": 1577.1,
+      "atlasMedianMs": 1397.7,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-70/rokmora-check.json#load",
+      "measuredAt": "2026-12-17T02:24:26.076Z",
+      "atlasSha256": {
+        "png": "fb4a6ef04886956e25816d2541afe504cb1904160d84c4f0fdcb1436f39417dc",
+        "json": "adb3cf868e5e6e76aaf148286f1d27c4300646b6dc2cb3ad6c53db567d71a736"
+      }
+    },
+    "yue": {
+      "legacyMedianMs": 1314.9,
+      "atlasMedianMs": 987.4,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-72/yue-check.json#load",
+      "measuredAt": "2026-12-17T02:39:31.836Z",
+      "atlasSha256": {
+        "png": "bab553cb648f2671e20f24b5762eadac7e10e227bdc4d37df59b5b4257171c89",
+        "json": "ad2b5af10123c14a582543a59176db55d9ea267c339ae8e2334961b846e7d6f3"
+      }
+    },
+    "jacrost": {
+      "legacyMedianMs": 413.7,
+      "atlasMedianMs": 194.9,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-73/jacrost-check.json#load",
+      "measuredAt": "2026-12-17T03:30:19.151Z",
+      "atlasSha256": {
+        "png": "fc086690f1295b334e38df9c3a808c482a034b59d96008bc7900b4349635f8dd",
+        "json": "737b4c128665f7df05ef22ef98a181819ae2e495eeed02f9c6b9ed89438c137a"
+      }
+    },
+    "melo": {
+      "legacyMedianMs": 317.4,
+      "atlasMedianMs": 101.2,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-67/melo-check.json#load",
+      "measuredAt": "2026-12-17T03:08:48.173Z",
+      "atlasSha256": {
+        "png": "52f3a85153f6d52e8e6964fb6dbe85a60429f98cb77ade81ba5c4eb9e52793d3",
+        "json": "d81e890b6c2598a1c6771925cf8edd6f7bbe54141f84d12933773f08ffdb29e4"
+      }
+    },
+    "ragnaros": {
+      "legacyMedianMs": 1280,
+      "atlasMedianMs": 781,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-71/ragnaros-check.json#loadRows",
+      "measuredAt": "2026-12-17T03:13:29.865Z",
+      "atlasSha256": {
+        "png": "3648807d5c7ddc6076aee7802828dcf783f7788be05a76937bf58669f72610d7",
+        "json": "e237a63f5b91d606c3648d0ab61049a32bec8a03a0da5fee9670eb8da397a4a0"
+      }
+    },
+    "freud": {
+      "legacyMedianMs": 678,
+      "atlasMedianMs": 282,
+      "runs": 5,
+      "evidence": "docs/evidence/gri-68/freud-check.json#load",
+      "measuredAt": "2026-12-17T11:42:17.567Z",
+      "atlasSha256": {
+        "png": "27aa4195e41cbd8a12a174ca6c801ee6f001d7f4fe314b02966c63113888ae92",
+        "json": "6c9589158720256226b81f4e583238fd36d31a269bb1056b7e855210bd0edf32"
+      }
+    },
     "fandral": {
       "legacyMedianMs": 666.1,
       "atlasMedianMs": 685.6,

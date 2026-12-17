@@ -93,6 +93,8 @@ Freud é um personagem jogável registrado como `freud`. Ele não usa mana para 
 
 Ao entrar em combate, Freud observa movimento dos inimigos para tentar retarget imediato. Ao sair de combate, fazer refresh ou destruir o personagem, remove todos os observers registrados. Em críticos, `SoulKnife` aplica o dano normal e, se o alvo continuar ativo, aplica dano sombrio adicional e concede escudo baseado no dano efetivamente causado.
 
+Visual: Freud usa o atlas do rig de criaturas (`characters/freud-rig`, portrait `freud-rig.webp`). O visual LPC anterior continua disponível pelo menu de debug e pela remoção da entrada em `RIG_ATLAS_MIGRATIONS`: a classe só sobrescreve o getter `legacyAttackSheet` (`FREUD_ATTACK_SHEET`, com uma linha por ataque em `rows`), e `Character` extrai as duas variantes de ataque das linhas próprias da folha de ataque grande, com o impacto de cada linha e a troca de origem e corpo Arcade. Nos dois visuais a variante de ataque alterna por unidade, sem consumir o gerador de gameplay, e o `SoulKnife` nasce na posição de Freud no quadro de impacto. No atlas, Freud fica de mãos vazias: os dois ataques conjuram a adaga psíquica na mão e a soltam no quadro de impacto, sem arma nem rastro de corte.
+
 ### Lalatina
 Lalatina é uma personagem jogável registrada como `lalatina`. Ela arremessa `HolyShield` no alvo atual e aplica um voto adicional conforme sua posição inicial.
 
@@ -135,7 +137,7 @@ Um recast concedido por trait de feitiçaria usa o mesmo fluxo com um multiplica
 ### Mage
 Mage é uma personagem jogável registrada como `megumin`. Ela usa `Fireball` no ataque básico e sua habilidade causa explosão de fogo no alvo atual.
 
-`castAbility` calcula dano pelo fluxo padrão do `Creature`, aplica dano fire ao alvo e cria `Explosion` para afetar inimigos adjacentes conforme a implementação do FX/sistema. `refreshStats` inicializa mana conforme a regra atual da personagem.
+`castAbility` calcula dano pelo fluxo padrão do `Creature`, aplica dano fire ao alvo e cria `Explosion` para afetar inimigos adjacentes conforme a implementação do FX/sistema. `refreshStats` inicializa mana conforme a regra atual da personagem. A escolha da animação de ataque vem de `LpcSpellcasterCharacter`, compartilhada com Melo.
 
 ### Knight
 Knight é um personagem jogável registrado como `maximus`. Sua habilidade cria um escudo mágico em si mesmo e trava mana enquanto o escudo existir.
@@ -145,7 +147,7 @@ Knight é um personagem jogável registrado como `maximus`. Sua habilidade cria 
 ### Melo
 Melo é um personagem jogável registrado como `melo`. Ele usa `Holybolt` no ataque básico e sua habilidade cura aliados priorizando os que têm menor proporção de vida.
 
-`castAbility` ordena aliados pela fração de vida, cura os alvos selecionados com o cálculo padrão e cria `HolyHeal` para feedback visual. `refreshStats` inicializa mana conforme a regra atual do personagem.
+`castAbility` ordena aliados pela fração de vida, cura os alvos selecionados com o cálculo padrão e cria `HolyHeal` na posição de cada aliado curado para feedback visual. `refreshStats` inicializa mana conforme a regra atual do personagem. Estende `LpcSpellcasterCharacter`: com a folha LPC toca o único ataque da linha de spellcast; com o atlas do rig alterna as duas variantes de ataque sem consumir o gerador aleatório de gameplay.
 
 ### Melisandre
 Melisandre é uma personagem jogável registrada como `melisandre`, ligada às identidades de suporte, cleric e incendiary. Ela usa `Fireball` no ataque básico à distância e começa o combate com mana inicial pelo fluxo padrão de ganho de mana.
@@ -156,6 +158,8 @@ Sua habilidade escolhe aliados ativos priorizando menor proporção de vida e re
 Jacrost é um personagem jogável registrado como `jacrost`, ligado às identidades de suporte, neve e controle. Ele usa `Snowball` no ataque básico à distância e participa das traits `Cleric` e `Winter`.
 
 Sua habilidade `Geada Protetora` cria uma rajada visual de névoa, neve e vento atravessando o board. No meio da animação, aliados ativos recebem escudo calculado pelo fluxo padrão de dano do caster para preservar AP atual, variação e crítico, enquanto inimigos ativos recebem `Freeze` temporário. O FX deve limpar graphic, tween e listeners ao completar, ao ser interrompido por mudança de estado ou quando Jacrost deixa o combate.
+
+O visual de Jacrost vem do atlas do rig de criaturas, escrito ao lado do SVG legado, que continua em `public/` com o portrait antigo para a reversão. O menu de debug volta o sprite e o portrait ao SVG; remover a entrada de `RIG_ATLAS_MIGRATIONS` reverte de vez, porque o registro cai no SVG sem lançar erro. A troca de visual não altera saves. Ele alterna os dois ataques padrão do atlas por unidade (`attackVariantAt`) com qualquer visual, sem consumir o gerador de gameplay; a `Snowball` sai no quadro de impacto que o visual ativo declara.
 
 ### Rogue
 Rogue é um personagem jogável registrado como `mordred`. Sua habilidade remove temporariamente o personagem da lista de alvos inimigos, escolhe o inimigo mais distante, teleporta para uma posição em torno dele e aplica dano normal imediato.
@@ -226,6 +230,8 @@ Ao receber dano em combate, Ragnaros pode retaliar com um cone de lava na direç
 O cone e o efeito constante de lava derretendo são desenhados com `Graphics`. O cone é temporário e limpa tween e gráfico ao terminar ou mudar o estado da rodada. A lava constante acompanha o personagem em `update`, reutiliza gotículas internas em vez de criar objetos por quadro e destrói o gráfico junto com Ragnaros.
 
 As fórmulas e a geometria pura da passiva ficam em `src/game/creature/classes/RagnarosLavaRetaliation.ts` para manter a regra testável sem instanciar Phaser.
+
+O visual de Ragnaros é o atlas exportado do rig de criaturas, com reversão pelo menu de debug para `ragnaros.svg`. Com qualquer um dos dois visuais, ele alterna as duas animações de ataque por unidade (`AttackVariant`), sem sortear pelo gerador de gameplay, que também sorteia o loot. Os FX da passiva continuam desenhados pela classe, com a mesma origem no peito nos dois visuais.
 
 ### Rukia
 Rukia é uma personagem jogável registrada como `rukia`. Ela aplica dano frio passivo após ataques e sua habilidade executa uma cadeia de dashes atacando inimigos escolhidos pelo sistema de RNG.

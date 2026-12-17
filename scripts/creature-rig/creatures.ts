@@ -8,7 +8,9 @@ import { DRUID_BEAR_POSES, DRUID_BEAR_RIG, DRUID_BEAR_SKIN } from "../../assets-
 import { DRUID_CAT_POSES, DRUID_CAT_RIG, DRUID_CAT_SKIN } from "../../assets-src/creatures/druid_cat/druid_cat.skin.ts"
 import { QUADRUPED_FEET } from "../../assets-src/creatures/rig/quadruped.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
+import { ROKMORA_POSES, ROKMORA_RIG, ROKMORA_SKIN } from "../../assets-src/creatures/rokmora/rokmora.skin.ts"
 import { JADIS_POSES, JADIS_RIG, JADIS_SKIN } from "../../assets-src/creatures/jadis/jadis.skin.ts"
+import { JACROST_FEET, JACROST_POSES, JACROST_RIG, JACROST_SKIN } from "../../assets-src/creatures/jacrost/jacrost.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { MEGUMIN_POSES, MEGUMIN_RIG, MEGUMIN_SKIN } from "../../assets-src/creatures/megumin/megumin.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
@@ -18,6 +20,7 @@ import { MAXIMUS_POSES, MAXIMUS_RIG, MAXIMUS_SKIN } from "../../assets-src/creat
 import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
 import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin.ts"
 import { CHICHI_POSES, CHICHI_RIG, CHICHI_SKIN } from "../../assets-src/creatures/chichi/chichi.skin.ts"
+import { FREUD_POSES, FREUD_RIG, FREUD_SKIN } from "../../assets-src/creatures/freud/freud.skin.ts"
 import { LIZWAN_POSES, LIZWAN_RIG, LIZWAN_SKIN } from "../../assets-src/creatures/lizwan/lizwan.skin.ts"
 import { LAHERCE_POSES, LAHERCE_RIG, LAHERCE_SKIN } from "../../assets-src/creatures/laherce/laherce.skin.ts"
 import { ZAIRON_POSES, ZAIRON_RIG, ZAIRON_SKIN } from "../../assets-src/creatures/zairon/zairon.skin.ts"
@@ -26,12 +29,15 @@ import { FRANK_POSES, FRANK_RIG, FRANK_SKIN } from "../../assets-src/creatures/f
 import { FRANK_ATTACK_ROWS } from "../../src/game/creature/classes/FrankAttack.ts"
 import { RENO_POSES, RENO_RIG, RENO_SKIN } from "../../assets-src/creatures/reno/reno.skin.ts"
 import { BANGUELA_HOVER, BANGUELA_POSES, BANGUELA_RIG, BANGUELA_SKIN } from "../../assets-src/creatures/banguela/banguela.skin.ts"
+import { YUE_POSES, YUE_RIG, YUE_SKIN } from "../../assets-src/creatures/yue/yue.skin.ts"
 import type { FlyingLocomotion } from "./airborne.ts"
 import { RUKIA_POSES, RUKIA_RIG, RUKIA_SKIN } from "../../assets-src/creatures/rukia/rukia.skin.ts"
 import { YMIR_POSES, YMIR_RIG, YMIR_SKIN } from "../../assets-src/creatures/ymir/ymir.skin.ts"
 import { FANDRAL_POSES, FANDRAL_RIG, FANDRAL_SKIN } from "../../assets-src/creatures/fandral/fandral.skin.ts"
+import { MELO_POSES, MELO_RIG, MELO_SKIN } from "../../assets-src/creatures/melo/melo.skin.ts"
+import { RAGNAROS_POSES, RAGNAROS_RIG, RAGNAROS_SKIN } from "../../assets-src/creatures/ragnaros/ragnaros.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
-import { ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
+import { ARTHAS_ATTACK_SHEET, FREUD_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import { RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
@@ -113,8 +119,12 @@ function characterPaths(name: string, layout: LegacyLayout = "svg", options: { a
 
 /** Legacy attack sheet as the atlas JSON names it (`meta.legacy.attack`), for the preview. */
 function atlasLegacyAttack(sheet: LegacyAttackSheet): NonNullable<AtlasLegacyVisual["attack"]> {
-    const { path, frameSize, action, startingFrame, usedFramesPerRow, totalFramesPerRow, impactFrame, origin } = sheet
-    return { path, frameSize, action, startingFrame, usedFramesPerRow, totalFramesPerRow, impactFrame, origin: { ...origin } }
+    const { path, frameSize, action, startingFrame, usedFramesPerRow, totalFramesPerRow, impactFrame, origin, rows } = sheet
+    return {
+        path, frameSize, action, startingFrame, usedFramesPerRow, totalFramesPerRow, impactFrame, origin: { ...origin },
+        // Only a sheet with a row per attack names them, so the single-row atlases keep their JSON.
+        ...(rows ? { rows: { attacking1: { ...rows.attacking1 }, attacking2: { ...rows.attacking2 } } } : {}),
+    }
 }
 
 /**
@@ -192,6 +202,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("iago"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "jacrost",
+        kind: "character",
+        rig: JACROST_RIG,
+        skin: JACROST_SKIN,
+        poses: JACROST_POSES,
+        skinDir: "assets-src/creatures/jacrost",
+        // Two pixels lower than the other humanoids: the shadow center of `jacrost.svg`.
+        feet: JACROST_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("jacrost"),
         initialFrame: INITIAL_FRAME,
     },
     {
@@ -475,6 +498,73 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         ...migrationPaths(form.name, "character", "lpc"),
         initialFrame: INITIAL_FRAME,
     })),
+    {
+        name: "rokmora",
+        kind: "character",
+        rig: ROKMORA_RIG,
+        skin: ROKMORA_SKIN,
+        poses: ROKMORA_POSES,
+        skinDir: "assets-src/creatures/rokmora",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Standard SVG sheet: the atlas sits next to rokmora.svg and keeps its timing (GRI-70).
+        ...characterPaths("rokmora"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "yue",
+        kind: "character",
+        rig: YUE_RIG,
+        skin: YUE_SKIN,
+        poses: YUE_POSES,
+        skinDir: "assets-src/creatures/yue",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Replaces the standard SVG: `characters/yue.{png,json}` next to `yue.svg` (GRI-72).
+        ...characterPaths("yue"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "melo",
+        kind: "character",
+        rig: MELO_RIG,
+        skin: MELO_SKIN,
+        poses: MELO_POSES,
+        skinDir: "assets-src/creatures/melo",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // The class plays one spellcast attack and the shoot row as casting, like Megumin (GRI-67).
+        ...spellcasterCharacterPaths("melo"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "ragnaros",
+        kind: "character",
+        rig: RAGNAROS_RIG,
+        skin: RAGNAROS_SKIN,
+        poses: RAGNAROS_POSES,
+        skinDir: "assets-src/creatures/ragnaros",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // A legless lava colossus replacing ragnaros.svg: the atlas is `characters/ragnaros.*` next to it.
+        ...characterPaths("ragnaros"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "freud",
+        kind: "character",
+        rig: FREUD_RIG,
+        skin: FREUD_SKIN,
+        poses: FREUD_POSES,
+        skinDir: "assets-src/creatures/freud",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Two rows of the 128x128 legacy sheet, each attack with its own row and impact (GRI-68).
+        ...lpcCharacterPaths("freud", FREUD_ATTACK_SHEET),
+        initialFrame: INITIAL_FRAME,
+        // Margins of the GRI-57 standard for large legacy attack sheets; the dagger throw fits inside the frame.
+        drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW },
+    },
     {
         // GRI-69: the fire cat of the Druid of the Flame, on the quadruped rig (SVG legacy sheet kept for the reversal).
         name: "fandral",

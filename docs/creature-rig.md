@@ -1,4 +1,4 @@
-# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-56, GRI-57, GRI-62, GRI-63, GRI-65, GRI-66, GRI-61, GRI-69)
+# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-56, GRI-57, GRI-62, GRI-63, GRI-65, GRI-66, GRI-61, GRI-67, GRI-73, GRI-68, GRI-69)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
@@ -21,6 +21,14 @@ played a single attack row of its own 64x64 LPC sheet.
 Banguela (GRI-59) reuses the spellcaster contract and is the first flying creature: a small dragon
 on its own rig, always in the air. Helyna (GRI-56)
 adds a human atlas and two quadruped form atlases (bear and jaguar).
+Melo (GRI-67), an unarmed monk healer, reuses Megumin's spellcaster contract through the shared
+`LpcSpellcasterCharacter` class: a two-handed blessing and a one-palm thrust of holy light, and a
+prayer loop with a turning halo.
+Jacrost (GRI-73), a frost caster, is the third character to replace a standard SVG sheet (after
+Dranho and Iago) and the first whose `RIG_ATLAS_MIGRATIONS` entry alone reverts him for good.
+Freud (GRI-68) is the first legacy attack sheet with a row per attack: his class plays two rows of
+the 128x128 `freud_attacking.png`, and each rig attack keeps the frame count and impact of its row.
+He fights at range, so his rig is empty-handed and both attacks conjure and throw a psychic dagger.
 Fandral (GRI-69) replaces an SVG sheet with the fire cat of the Druid of the Flame, on the shared
 quadruped rig of Helyna's forms (see "Fandral on the quadruped rig").
 
@@ -31,13 +39,13 @@ quadruped rig of Helyna's forms (see "Fandral on the quadruped rig").
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
 | Flying dragon rig | `assets-src/creatures/rig/dragon.ts` (see "Flying creatures") |
 | Quadruped rig and pose library | `assets-src/creatures/rig/quadruped.ts`, `assets-src/creatures/rig/quadrupedPoses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, fandral) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, jacrost, melo, freud, fandral) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
 | Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig,fandral}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna,fandral}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56, GRI-69) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig,jacrost,melo-rig,freud-rig,fandral}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna,jacrost,melo,freud,fandral}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56, GRI-73, GRI-67, GRI-68, GRI-69) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`; Fandral: `docs/evidence/gri-69/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`; Jacrost: `docs/evidence/gri-73/`; Melo: `docs/evidence/gri-67/`; Freud: `docs/evidence/gri-68/`; Fandral: `docs/evidence/gri-69/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -62,7 +70,9 @@ These rules are set for reading the creature at the real 64x64 scale of the game
 - **Perspective:** stylized 3/4 top-down. `down` shows the front, `up` the back and `left` the
   profile. `right` is always the pixel mirror of `left`.
 - **Proportion:** about 3 heads tall, with a large head or hood so the face reads at 1x. The
-  feet touch the ground on the shadow center of the standard SVG creatures (32, 56).
+  feet touch the ground on the shadow center of the standard SVG creatures (32, 56). A sheet with
+  another shadow center keeps it: `jacrost.svg` stands at (32, 58), so `JACROST_RIG` is the humanoid
+  rig lowered by 2 px, its part art moves with it and its entry declares `JACROST_FEET`.
 - **Silhouette:** one strong shape per creature (Dranho: pointed hood, robe flaring toward the
   hem, flared sleeves). Limbs stay readable against the body in every action.
 - **Contour:** the exporter adds a 1 px contour in the palette's outline color around the
@@ -73,7 +83,19 @@ These rules are set for reading the creature at the real 64x64 scale of the game
   theirs. Iago has the navy haori, cream inner robe, red sash, dark hakama, high ponytail and
   katana of `iago.svg`. The zombie has the pale dead skin, red wounds and torn rags of
   `zombie.png`. Dracula keeps the silver spiky hair, pale skin, blue eyes, black coat over a red
-  vest, red cape and black bat wings of `dracula.png`.
+  vest, red cape and black bat wings of `dracula.png`. Rokmora (GRI-70) keeps the grey stone body
+  with dark cracks, big round head, long rust beard, brown-grey trousers and the gnarled staff with
+  a forked head and a violet crystal of `rokmora.svg`, plus the violet star ring of its casting.
+  Yue (GRI-72) keeps the brown skin, pink
+  fringe and curly side buns, green robe with a light green collar, brown belt pouches, brown boots
+  and wooden staff with a pink orb of `yue.svg`; her pose magic is pink (spark on the strikes, ring
+  and star while channeling).
+  Jacrost keeps the spiky white hair, pale
+  skin, pearl-white tunic with blue-grey shading and open sleeves, gold belt, brown shoes and cyan
+  frost magic of `jacrost.svg`, including the cyan casting shadow of his attacks and channel.
+  Ragnaros (GRI-71) keeps the angular basalt head with a crown of flame horns, the basalt torso
+  cracked with lava around a magma core, the shoulder flames, the magma fists and the lava hammer
+  Sulfuras of `ragnaros.svg`.
 - **Effects:** they belong to the creature only when they are part of the pose (hand glow,
   channel halo, gathered bolt). Gameplay FX stay in the game (`src/game/fx`, `Projectile`).
 
@@ -148,7 +170,9 @@ The JSON also names its creature and the visual it replaced, for the preview and
 `meta.creature` and `meta.legacy` (`{ path, layout, attack?, attacks? }`, path relative to
 `public/assets`, layout `svg` or `lpc`). `meta.legacy.attack` optionally describes the separate
 sheet actually used by the legacy attack (relative path, frame size and rows, origin, impact
-frame). The optional `attacks` field declares the LPC rows the class plays, with `startingFrame`,
+frame), plus `rows` when the class plays each attack from its own row of that sheet (Freud:
+`attacking1` and `attacking2`, each with `startingFrame`, `usedFramesPerRow` and `impactFrame`). The
+optional `attacks` field declares the LPC rows the class plays, with `startingFrame`,
 `usedFramesPerRow` and the 1-based `impactFrame` for each attack. The preview uses either one for
 the legacy side of the comparison.
 
@@ -165,7 +189,20 @@ skeleton or the poses other creatures were exported with.
 - **Weapons:** `armedRig(rig, hand)` adds a `weapon` bone whose joint is the grip (the hand
   joint). The weapon follows the arm and can still turn at the wrist. It is a separate rig, so
   creatures without a weapon keep their exact skeleton. Iago holds a katana. Reno (GRI-61) holds a
-  huge ice longbow, almost his height, in the near hand.
+  huge ice longbow, almost his height, in the near hand. Rokmora (GRI-70) holds his staff in the `R`
+  hand: screen-right in front and back, as in `rokmora.svg`. In profile that is the far hand, so the
+  staff arm is drawn over the body (as the legacy profile draws both arms) and the resting staff leans
+  back over the shoulder, clear of the face. A heavy build (`shoulder: 2`, `hip: 1`, `arm: 1.5`), a
+  slow walk with the staff as a walking stick, and a staff slam and a jab foreshortened along the
+  line of sight in the front and back views. Seen from behind, the slam comes down from overhead to
+  hit the ground just ahead, beside the hip. The slam dust stays on the ground (`root` bone), where
+  the staff head lands in each view; the jab flash is on the staff head.
+- **Staff (Megumin, Yue):** `staffAt(pose, tilt, hand)` (`assets-src/creatures/rig/staff.ts`) turns
+  the `weapon` bone so the staff stands at a fixed screen angle per view whatever the arm does. It is
+  the one copy of that chain math: Megumin holds her staff in the near hand (`handL`), Yue (GRI-72) in
+  the right hand (`handR`: screen-right in the front and back views as in `yue.svg`, the far hand in
+  profile, with the staff drawn over the robe). In profile Yue carries it low and trailing behind
+  while idle and walking, as `yue.svg` does.
 - **Bow (Reno):** `reno.skin.ts` builds every pose with `archer`:
   - the bow hand reaches a grip point (a two-bone reach);
   - the bow turns to a world angle whatever the arm does;
@@ -200,6 +237,14 @@ skeleton or the poses other creatures were exported with.
   back views, behind the shoulders in the side view, where `L` is the near wing). The wings follow
   the body and flap on their own (rotation and scale around the root). Like `armedRig`, it is a
   separate rig: creatures without wings keep their exact skeleton. Dracula uses it.
+- **No legs (GRI-71):** Ragnaros keeps the humanoid rig (so the feet pivot, origin and Arcade body
+  are the shared ones) but binds no part to the leg bones. His lower body is a column of lava bound
+  to the `pelvis`, in three flows switched by pose effects (`tailA`, `tailB`, `tailC`, exactly one
+  per pose), like the alternating lava rows of `ragnaros.svg`. The column ends on the feet line; the
+  lava pool under it is a `shadow` part, translucent, so the ground rule does not count it. No
+  `plantFeet`: there are no soles. His walk and channel loops follow the legacy rows tick by tick
+  with few distinct poses (the rest ticks reuse the idle poses, as the SVG rows do), which keeps the
+  atlas within the download budget.
 
 ## Flying creatures (GRI-59)
 
@@ -335,6 +380,11 @@ The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` 
   the LPC visual is active. Jadis and Banguela (GRI-59) use the same contract
   (`spellcasterCharacterPaths`); `Banguela` alternates his atlas attacks the same way, without
   drawing gameplay random numbers.
+- **`LpcSpellcasterCharacter` (GRI-67):** Melo (`spellcasterCharacterPaths("melo")`) has the same contract
+  and uses the same reference. `Mage` and `Melo` extend `LpcSpellcasterCharacter`
+  (`src/game/creature/character/`), which owns the attack choice and the legacy row extraction;
+  the next LPC spellcaster extends it instead of overriding `getAttackingAnimation` and
+  `extractAttackingAnimation` again.
 - The spellcasters' atlas JSON also names the row the class extracts as casting
   (`meta.legacy.casting`, the shoot row), so the preview's legacy column shows it in the casting
   row instead of an empty frame.
@@ -387,33 +437,44 @@ game, including creature glow, and verify that nothing visible drops below the f
 
 The GRI-57 solution is **the** pattern for every creature whose legacy class plays its attack
 from a separate sheet with frames larger than 64x64 (it overrides `extractAttackingAnimation` with
-its own texture, origin and body offset). Arthas (GRI-57) and Lalatina (GRI-66) follow it; the next
-ones (for example Statikk and Freud, with 128x128 sheets) must follow it too. Do not shrink the
-swing into 64x64, do not export a single `attacking` action and do not invent another variant.
+its own texture, origin and body offset). Arthas (GRI-57), Lalatina (GRI-66) and Freud (GRI-68)
+follow it; the next ones (for example Statikk, with a 128x128 sheet) must follow it too. Do not
+shrink the swing into 64x64, do not export a single `attacking` action and do not invent another
+variant.
 
 1. **Sheet:** describe it in `src/game/creature/visual/LegacyAttackSheets.ts` (texture key, path,
    frame size, action, frames, impact frame, origin and body offset) and add it to
-   `LEGACY_ATTACK_SHEETS`. The game, the preview and the exporter read this one description.
+   `LEGACY_ATTACK_SHEETS`. The game, the preview and the exporter read this one description. When
+   the class plays each attack from its own row of the sheet (Freud: `attacking1` from frame 52,
+   `attacking2` from frame 1), declare them in `rows`, each with its frames and impact frame; read a
+   row through `legacyAttackRow(sheet, action)`, never from the top-level fields.
 2. **Class:** override only `protected get legacyAttackSheet()` to return that sheet. `Character`
    does the rest: with the legacy visual it extracts the sheet, uses its impact frame and swaps
    origin and body offset while it plays (the listener leaves with the sprite); with the atlas it
-   alternates `attacking1` and `attacking2` per unit and the atlas sets their impact frames. The
-   variant is chosen without the gameplay generator (`Phaser.Math.RND`): the legacy sheet needs no
-   draw, so switching visuals never shifts loot or any other roll of the run. Remove the old
-   `getAttackingAnimation`/`extractAttackingAnimation` overrides.
+   alternates `attacking1` and `attacking2` per unit and the atlas sets their impact frames. A sheet
+   with `rows` extracts both attacks from their rows, each with its own impact frame, and alternates
+   them per unit in the legacy visual too. The variant is chosen without the gameplay generator
+   (`Phaser.Math.RND`), so switching visuals never shifts loot or any other roll of the run. Remove
+   the old `getAttackingAnimation`/`extractAttackingAnimation` overrides.
 3. **Loading:** remove the sheet from `Preloader`. `SpritesheetCreatureVisualDefinition.character`
    preloads it for the legacy visual only, so the atlas page never downloads it.
 4. **Exporter entry:** `lpcCharacterPaths(name, SHEET)` (atlas in
    `characters/<name>-rig.{png,json}`, legacy LPC sheet kept, timing from
-   `legacyAttackTimingReference`, so both rig attacks land at the sheet's impact fraction; the
-   loops keep the LPC timing and the new casting loop the SVG cycle) and
-   `drawMargins: { attacking1: 64, attacking2: 64 }` when the swing reaches past the frame.
+   `legacyAttackTimingReference`, so both rig attacks land at the sheet's impact fraction, or each
+   at its own row's fraction with `rows`; the loops keep the LPC timing and the new casting loop the
+   SVG cycle) and `drawMargins: { attacking1: 64, attacking2: 64 }` when the swing reaches past the
+   frame.
 5. **Art:** the five standard actions; the two attacks are variants of the legacy swing, with at
    least two ticks of anticipation, the impact and a follow-through, and nothing below the feet
-   line.
-6. **Comparison and inventory:** the atlas JSON declares the sheet under `meta.legacy.attack`, so the
-   preview shows the single legacy attack, at its real scale and with its original anchor, beside
-   each rig variant, and the inventory adds the sheet to the legacy texture memory and download.
+   line. With `rows`, each rig attack keeps the frame count and impact frame of its row. Follow
+   what the class does, not only what the old sheet painted: Freud fights at range, so his rig is
+   empty-handed and both attacks conjure a psychic dagger on the hand and release it on the impact
+   frame (when `SoulKnife` spawns), with no slash trail. His draw margins stay, by this standard,
+   but the throw fits inside the frame.
+6. **Comparison and inventory:** the atlas JSON declares the sheet under `meta.legacy.attack` (with
+   its `rows` when present), so the preview shows the legacy attack each rig variant replaces, at
+   its real scale and with its original anchor, and the inventory adds the sheet (every played row)
+   to the legacy texture memory, download and frames.
 7. **Reversal:** both legacy textures stay in `public/`. Removing the entry from
    `RIG_ATLAS_MIGRATIONS` brings back the LPC visual with its sheet (`migratedCreatureVisual`), with
    no other edit.
@@ -455,7 +516,9 @@ interchangeable. Only one of them is registered per page load.
    `src/game/creature/visual/CreatureVisualMigration.ts`. Register the creature with
    `migratedCreatureVisual("<name>")` in `CharacterRegistry` or `MonsterRegistry`, or with
    `rigAtlasVisualOrDefault("<name>")` when the legacy visual is the registry default (an LPC sheet),
-   so that removing the entry reverts it for good.
+   so that removing the entry reverts it for good. A character replacing an SVG sheet registers with
+   `rigAtlasVisualOrSvg("<name>")` (Rokmora, GRI-70, and Jacrost, GRI-73): `migratedCreatureVisual`
+   throws once the entry is gone, which would stop the whole registry.
 6. Compare it in `/preview/creature-<name>` (legacy | atlas) and in `/preview/creature-pilotos`
    (every atlas side by side). Then run `pnpm test`.
 7. Characters only: export the portrait from the same rig and review it at the UI sizes (see
@@ -578,15 +641,20 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
-  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania, Chichi, Reno, Banguela, Frank and Rukia) falls
-  back to the default sheet on its own, so removing the entry is the whole reversal. Fandral, an SVG
-  character, is registered with `rigAtlasVisualOrDefault("fandral") ?? SvgSpritesheetCreatureVisualDefinition.character("fandral")`:
-  removing his entry brings back `fandral.svg` with no other edit. An LPC character with
+  affected. A character that replaced an SVG sheet and is registered with `rigAtlasVisualOrSvg(name)`
+  (Rokmora, GRI-70, Yue, GRI-72, and Jacrost, GRI-73) registers its SVG sheet again on its own, so removing the entry is the whole
+  reversal and the registry never throws. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania, Chichi, Reno, Banguela, Frank, Rukia and Melo) falls
+  back to the default sheet on its own, so removing the entry is the whole reversal. Fandral, an SVG character registered with
+  `rigAtlasVisualOrDefault("fandral") ?? SvgSpritesheetCreatureVisualDefinition.character("fandral")`,
+  brings back `fandral.svg` the same way. Dranho and Iago,
+  registered with `migratedCreatureVisual`, still need that register call changed. An LPC character with
   a separate legacy attack sheet (Arthas, Lalatina) does the same: `migratedCreatureVisual` falls
   back to the LPC character definition, with its attack sheet, when the migration entry is removed,
   so the character register call can stay as is. A shapeshifting character (Helyna) is registered
   through `shapeshiftCharacterVisual(name, forms)`, which plays the full LPC visual (the character
-  and every form sheet) when the entry is gone, with the legacy portrait.
+  and every form sheet) when the entry is gone, with the legacy portrait. Characters whose legacy
+  visual is an SVG sheet (Rokmora, Ragnaros) are registered through `rigAtlasVisualOrSvg(name)`:
+  removing the entry is the whole reversal.
 
 ## Scale changes on the feet line
 
