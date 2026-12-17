@@ -131,6 +131,122 @@ describe("Ymir plays his rig atlas (GRI-64)", () => {
     })
 })
 
+/**
+ * The sprite's animation state, as Phaser keeps it: `play` replaces the animation (stopping the one
+ * before with `animationstop`, like Phaser does) and frames advance through `animationupdate`.
+ */
+function observeAnimation(creature: Ymir) {
+    const sprite = {
+        key: "",
+        frame: 0,
+        playing: false,
+        plays: [] as string[],
+        advanceTo(index: number) {
+            for (let next = sprite.frame + 1; next <= index; next++) {
+                sprite.frame = next
+                creature.emit("animationupdate", { key: sprite.key }, { index: next })
+            }
+        },
+        complete() {
+            sprite.playing = false
+            creature.emit("animationcomplete", { key: sprite.key })
+        },
+    }
+    Object.assign(creature, {
+        play: (config: string | Phaser.Types.Animations.PlayAnimationConfig, ignoreIfPlaying = false) => {
+            const play = typeof config === "string" ? { key: config } : config
+            if (ignoreIfPlaying && sprite.playing && sprite.key === play.key) return creature
+            if (sprite.playing) {
+                sprite.playing = false
+                creature.emit("animationstop", { key: sprite.key })
+            }
+            sprite.plays.push(play.key!)
+            sprite.key = play.key!
+            sprite.frame = (play.startFrame ?? 0) + 1
+            sprite.playing = true
+            return creature
+        },
+    })
+    return sprite
+}
+
+describe("Freezing Nova started by mana during a basic attack (GRI-64)", () => {
+    const registered = CreatureVisualRegistry.get("ymir")!
+    afterEach(() => CreatureVisualRegistry.register("ymir", registered))
+
+    it.each(["atlas", "legacy"] as const)("with the %s visual, the attack still lands once and the nova still freezes", (visual) => {
+        if (visual === "legacy") CreatureVisualRegistry.register("ymir", migratedCreatureVisual("ymir", new Set(["ymir"])))
+        const arena = createCombatArena()
+        const counters: { onUpdate: (tween: { getValue: () => number }) => void; onComplete: () => void }[] = []
+        Object.assign(arena.scene.tweens, {
+            addCounter: (config: (typeof counters)[number]) => {
+                counters.push(config)
+                return { stop: () => undefined }
+            },
+        })
+        const ymir = arena.addPlayer(new Ymir(arena.scene, `ymir-${visual}-mid-attack`), 100, 100)
+        const target = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 130, 100)
+        ymir.target = target
+        const sprite = observeAnimation(ymir)
+        const hits = vi.spyOn(target, "takeDamage")
+        const health = target.health
+
+        ymir.startAttack()
+        const attackKey = sprite.key
+        expect(attackKey).toMatch(/^ymir-attacking[12]-/)
+        const impact = ymir.getAttackAnimationImpactFrame(attackKey.includes("attacking1") ? "attacking1" : "attacking2")
+        sprite.advanceTo(impact - 1)
+
+        // Mana regeneration fills the bar before the impact frame: the nova starts mid-attack.
+        ymir.gainMana(ymir.maxMana)
+        expect(ymir.casting).toBe(true)
+        expect(counters).toHaveLength(1)
+        // The attack keeps playing until its impact.
+        expect(sprite.key).toBe(attackKey)
+
+        sprite.advanceTo(impact)
+        expect(hits).toHaveBeenCalledTimes(1)
+        expect(target.health).toBeLessThan(health)
+        sprite.complete()
+        expect(hits).toHaveBeenCalledTimes(1)
+        expect(ymir.attacking).toBe(false)
+
+        const casting = creatureAnimationKey("ymir", "casting", ymir.facing)
+        // The atlas then shows the channel while the wave still expands; the LPC sheet has no casting row.
+        if (visual === "atlas") expect(sprite.key).toBe(casting)
+        else expect(sprite.plays.filter((key) => key.includes("-casting-"))).toEqual([])
+
+        counters[0].onUpdate({ getValue: () => Phaser.Math.Distance.Between(ymir.x, ymir.y, target.x, target.y) })
+        expect(target.frozen).toBe(true)
+        counters[0].onComplete()
+        expect(ymir.casting).toBe(false)
+    })
+
+    it("skips the channel clip when the wave is over before the attack ends", () => {
+        const arena = createCombatArena()
+        const counters: { onComplete: () => void }[] = []
+        Object.assign(arena.scene.tweens, {
+            addCounter: (config: (typeof counters)[number]) => {
+                counters.push(config)
+                return { stop: () => undefined }
+            },
+        })
+        const ymir = arena.addPlayer(new Ymir(arena.scene, "ymir-short-nova"), 100, 100)
+        ymir.target = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 130, 100)
+        const sprite = observeAnimation(ymir)
+
+        ymir.startAttack()
+        const attackKey = sprite.key
+        ymir.gainMana(ymir.maxMana)
+        counters[0].onComplete()
+        expect(ymir.casting).toBe(false)
+        sprite.complete()
+
+        expect(sprite.plays.filter((key) => key.includes("-casting-"))).toEqual([])
+        expect(sprite.key).toBe(attackKey)
+    })
+})
+
 describe("returning Ymir to his LPC sheet (GRI-64)", () => {
     const registered = CreatureVisualRegistry.get("ymir")!
     afterEach(() => CreatureVisualRegistry.register("ymir", registered))

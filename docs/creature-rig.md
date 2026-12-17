@@ -210,7 +210,9 @@ first version); the LPC sheet only gives the timing and stays for the reversal.
   punch that shatters ice on the fist (LPC thrust row); a double-fist hammer raised over the crown
   and slammed down, raising ice spikes from the ground (LPC slash row); the Freezing Nova channel
   with the arms flexed out inside a ring of frost, which `Ymir.castAbility` plays when the nova
-  starts (only when the animation exists: the LPC sheet has no casting row).
+  starts (only when the animation exists: the LPC sheet has no casting row). When a full mana
+  bar starts the nova mid-attack, the clip waits for the attack to end, so its impact still lands,
+  and plays only if the wave is still expanding.
 - **Ground effects:** the ice spikes are bound to the `root` bone, so the hunched slam (which
   rotates the torso) never sinks them below the feet line. Seen from behind, both strike effects
   sit above the crown and are drawn over the head.
