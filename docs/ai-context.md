@@ -604,7 +604,8 @@ Arquivo:
 - loja guarda ate `5` ofertas.
 - cada oferta tem `character`, `cost`, `sold`.
 - `shuffle()` gera nova loja baseada no maior nivel ja alcancado em board/bench.
-- custo de reroll pago: `2` gold quando `free = false`.
+- custo de reroll pago: `PAID_REROLL_COST` (`src/game/creature/character/StoreReroll.ts`) quando `free = false`.
+- o botao de reroll pago fica em `GameStateButtons`, ao lado de "fight", e so aparece em `idle` com a loja aberta (regras puras em `src/ui/GameStateButtons/storeRerollButton.ts`); a gaveta da loja mostra apenas as ofertas.
 - custo de compra cresce por nivel com `3^(level - 1)`, minimo `1`.
 
 ### Compra

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down), over the rest pose of the humanoid rig. Head, beard, hair and coat are the
+       robilton-*-down parts of robilton.svg; the coat is split at the belt line into torso and skirt. -->
+  <g id="rb-f-boot">
+    <rect x="25" y="46" width="5" height="9" rx="2" fill="#1a1321" />
+    <path d="M23 54 L30 54" stroke="#100914" stroke-width="2" stroke-linecap="round" />
+  </g>
+  <g id="rb-f-upperarm">
+    <path d="M24.4 28.6 Q21 29 20.2 31.6 L18.8 37.6 L22.4 38.4 L24.6 33.4 Z" fill="#4c1d5f" />
+  </g>
+  <g id="rb-f-forearm">
+    <path d="M19 36.6 L22.6 37.4 L21.4 41.6 L18 40.8 Z" fill="#4c1d5f" />
+  </g>
+  <g id="rb-f-hand"><circle cx="19.8" cy="42" r="2" fill="#d9a989" /></g>
+
+  <g id="f-boot-l"><use href="#rb-f-boot" /></g>
+  <g id="f-boot-r"><use href="#rb-f-boot" transform="translate(9 0)" /></g>
+
+  <g id="f-skirt">
+    <path d="M20.8 40 L43.2 40 L45 48 Q32 53.6 19 48 Z" fill="url(#rb-skirt)" />
+    <path d="M21.4 44.4 Q32 49.4 42.8 44.4" fill="none" stroke="#8b5cf6" stroke-width="1.1" opacity="0.45" />
+  </g>
+
+  <g id="f-torso">
+    <path d="M22 26.4 Q32 20.6 42 26.4 L43.4 42 L20.6 42 Z" fill="url(#rb-leather)" />
+    <path d="M25 29 Q32 33 39 29 L38 39 Q32 42 26 39 Z" fill="#2a1238" stroke="#8b5cf6" stroke-width="0.8" opacity="0.9" />
+    <use href="#rb-rune" transform="translate(32 36) scale(0.7)" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#rb-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#rb-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#rb-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#rb-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#rb-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#rb-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <!-- Face, grey beard and dark eyes (robilton-head-down). -->
+  <g id="f-head">
+    <path d="M24 20 Q24 12 32 10 Q40 12 40 20 Q39 28 32 30 Q25 28 24 20 Z" fill="#d9a989" stroke="#70452f" stroke-width="1" />
+    <path d="M26 24 Q32 29 38 24 Q36 31 32 32 Q28 31 26 24 Z" fill="#c7c7c7" stroke="#6b6b6b" stroke-width="0.6" />
+    <circle cx="29" cy="21" r="1" fill="#1c120d" />
+    <circle cx="35" cy="21" r="1" fill="#1c120d" />
+  </g>
+  <!-- Grey hair and brows. -->
+  <g id="f-hair">
+    <path d="M24 18 Q27 10 32 9 Q38 10 41 18 Q36 16 32 16 Q28 16 24 18 Z" fill="#b7b7b7" />
+    <path d="M28 18 Q32 17 36 18" stroke="#7a7a7a" stroke-width="0.8" stroke-linecap="round" />
+  </g>
+</svg>
