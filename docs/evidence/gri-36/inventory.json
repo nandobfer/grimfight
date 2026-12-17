@@ -529,6 +529,31 @@
       "rgbaRatio": 0.098
     },
     {
+      "creature": "rukia",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/rukia.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 235272,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/rukia-rig.png",
+        "page": "667x311x4",
+        "rgbaBytes": 829748,
+        "rgbaKiB": 810.3,
+        "fileBytes": 257442,
+        "pngBytes": 209806,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 108
+      },
+      "rgbaRatio": 0.072
+    },
+    {
       "creature": "helyna",
       "kind": "character",
       "before": {

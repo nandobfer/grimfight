@@ -112,7 +112,7 @@
       }
     },
     "pilotos": {
-      "atlas": 460,
+      "atlas": 480,
       "legacy": 0,
       "creatures": [
         "arthas",
@@ -134,6 +134,7 @@
         "megumin",
         "mordred",
         "reno",
+        "rukia",
         "skeleton",
         "vania",
         "zairon",
