@@ -17,7 +17,7 @@ import {
     SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
     svgSpritesheetFrameRate,
 } from "../game/creature/visual/SvgSpritesheetLayout"
-import { legacyAttackFrames, type LegacyAttackPreview } from "../game/creature/visual/LegacyAttackSheets"
+import { isLegacyAttackAction, legacyAttackFrames, type LegacyAttackPreview } from "../game/creature/visual/LegacyAttackSheets"
 
 export const PREVIEW_ZOOM_LEVELS = [1, 2, 4] as const
 export type PreviewZoom = (typeof PREVIEW_ZOOM_LEVELS)[number]
@@ -62,8 +62,9 @@ export function legacyAnimationFrames(
     attack?: LegacyAttackPreview,
     attacks?: LpcAttackRows
 ): LegacyAnimationFrames | undefined {
-    if (attack && (action === "attacking1" || action === "attacking2")) {
-        const frames = legacyAttackFrames(attack, column)
+    if (attack && isLegacyAttackAction(action)) {
+        // A sheet with a row per attack (`rows`) shows each attack's own row.
+        const frames = legacyAttackFrames(attack, column, action)
         return { ...frames, frameRate: lpcSpritesheetFrameRate(frames.frameCount), attack }
     }
     const perRow = layout === "svg" ? SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW : LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW

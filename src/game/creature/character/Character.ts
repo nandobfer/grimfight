@@ -11,7 +11,7 @@ import { OnDemandGlow } from "../../fx/OnDemandGlow"
 import type { GraphicsProfile } from "../../systems/Graphics/GraphicsQuality"
 import { graphicsProfileOf } from "../../systems/Graphics/SceneGraphics"
 import { Creature } from "../Creature"
-import type { LegacyAttackSheet } from "../visual/LegacyAttackSheets"
+import { LEGACY_ATTACK_ACTIONS, legacyAttackRow, type LegacyAttackAction, type LegacyAttackSheet } from "../visual/LegacyAttackSheets"
 import { applyCharacterLevelUp, type CreatureProfileOverrides } from "../CreatureProfile"
 import { characterSheetFrom, DEFAULT_DESTINY_ROLLS, type CharacterSheet } from "./CharacterSheet"
 import { DragEndPayload, isCancelEventType, isCancelledDragEvent } from "./DragEnd"
@@ -456,8 +456,9 @@ export class Character extends Creature {
 
     /**
      * Separate attack sheet, larger than the 64x64 frame, that the legacy visual of this character
-     * plays instead of the LPC attack rows (`LegacyAttackSheets`, GRI-57/GRI-66). Classes migrated
-     * to a rig atlas with such a sheet (Arthas, Lalatina) return it; every other character has none.
+     * plays instead of the LPC attack rows (`LegacyAttackSheets`, GRI-57/GRI-66/GRI-68). Classes
+     * migrated to a rig atlas with such a sheet (Arthas, Lalatina, Freud) return it; every other
+     * character has none.
      */
     protected get legacyAttackSheet(): LegacyAttackSheet | undefined {
         return undefined
@@ -470,18 +471,19 @@ export class Character extends Creature {
      * initializers would run.
      */
     private declare usesLegacyAttackSheet?: boolean
-    /** Rig attack variant played last (atlas of a character with a legacy attack sheet). */
-    private declare lastRigAttackVariant?: "attacking1" | "attacking2"
+    /** Attack variant played last (atlas, or a legacy sheet with a row per attack). */
+    private declare lastRigAttackVariant?: LegacyAttackAction
 
     /**
      * A character with a legacy attack sheet picks its attack without the gameplay generator
-     * (`Phaser.Math.RND`): the legacy sheet needs no draw, so the atlas alternates its two variants
-     * per unit instead of drawing one. Switching visuals then never shifts loot or any other roll.
+     * (`Phaser.Math.RND`): a single-row legacy sheet needs no draw, and the atlas (or a legacy sheet
+     * with a row per attack, like Freud's) alternates its two variants per unit instead of drawing
+     * one. Switching visuals then never shifts loot or any other roll.
      */
     override getAttackingAnimation(): string {
         const sheet = this.legacyAttackSheet
         if (!sheet) return super.getAttackingAnimation()
-        if (this.usesLegacyAttackSheet === true) return sheet.action
+        if (this.usesLegacyAttackSheet === true && !sheet.rows) return sheet.action
         this.lastRigAttackVariant = this.lastRigAttackVariant === "attacking1" ? "attacking2" : "attacking1"
         return this.lastRigAttackVariant
     }
@@ -489,7 +491,8 @@ export class Character extends Creature {
     /**
      * Legacy visual only (`JsonAtlasCreatureVisualDefinition` never calls it): a character with a
      * legacy attack sheet plays it with the sheet's impact frame, origin and body offset, and goes
-     * back to the creature origin and body for every other animation.
+     * back to the creature origin and body for every other animation. A sheet with a row per attack
+     * extracts `attacking1` and `attacking2` from their own rows, each with its own impact frame.
      */
     override extractAttackingAnimation() {
         const sheet = this.legacyAttackSheet
@@ -500,7 +503,13 @@ export class Character extends Creature {
 
         this.usesLegacyAttackSheet = true
         this.attackAnimationImpactFrame = sheet.impactFrame
-        const attacking = this.extractAnimationsFromSpritesheet(sheet.action, sheet.startingFrame, sheet.usedFramesPerRow, sheet.totalFramesPerRow, sheet.textureKey)
+        const attacking = sheet.rows
+            ? LEGACY_ATTACK_ACTIONS.flatMap((action) => {
+                  const row = legacyAttackRow(sheet, action)
+                  this.setAttackAnimationImpactFrame(action, row.impactFrame)
+                  return this.extractAnimationsFromSpritesheet(action, row.startingFrame, row.usedFramesPerRow, sheet.totalFramesPerRow, sheet.textureKey)
+              })
+            : this.extractAnimationsFromSpritesheet(sheet.action, sheet.startingFrame, sheet.usedFramesPerRow, sheet.totalFramesPerRow, sheet.textureKey)
 
         const onAnimationStart = (animation: Phaser.Animations.Animation) => {
             if (attacking.some((anim) => anim.key === animation.key)) {

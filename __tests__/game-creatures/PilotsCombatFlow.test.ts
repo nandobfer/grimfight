@@ -34,7 +34,7 @@ import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAni
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { Dot } from "../../src/game/objects/StatusEffect/Dot"
-import { LEGACY_ATTACK_SHEETS, type LegacyAttackPreview } from "../../src/game/creature/visual/LegacyAttackSheets"
+import { isLegacyAttackAction, LEGACY_ATTACK_ACTIONS, LEGACY_ATTACK_SHEETS, legacyAttackRow, type LegacyAttackPreview } from "../../src/game/creature/visual/LegacyAttackSheets"
 import { legacyAnimationFrames } from "../../src/preview/previewCompare"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
@@ -274,7 +274,11 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
         const variants = Array.from({ length: 4 }, () => rig.getAttackingAnimation())
         expect(new Set(variants)).toEqual(new Set(["attacking1", "attacking2"]))
         expect(weightedPick).not.toHaveBeenCalled()
-        expect(rigged.anims.exists(creatureAnimationKey(name, sheet.action, "down"))).toBe(false)
+        if (sheet.rows) {
+            for (const action of LEGACY_ATTACK_ACTIONS) expect(rigged.anims.get(creatureAnimationKey(name, action, "down")).frames[0].textureKey).toBe(name)
+        } else {
+            expect(rigged.anims.exists(creatureAnimationKey(name, sheet.action, "down"))).toBe(false)
+        }
         // The atlas path keeps the creature origin and body: no listener swaps them during attacks.
         expect(rig.listenerCount("animationstart")).toBe(0)
 
@@ -284,27 +288,37 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
         CreatureVisualRegistry.register(name, legacy)
         const { scene, anims } = createCreatureScene()
         const old = build(name, scene)
-        expect(old.getAttackingAnimation()).toBe(sheet.action)
+        // A single-row sheet plays as its own action; a sheet with a row per attack (Freud) plays
+        // `attacking1` and `attacking2`, alternated without the gameplay generator.
+        const legacyActions: string[] = sheet.rows ? [...LEGACY_ATTACK_ACTIONS] : [sheet.action]
+        const legacyPlayed = Array.from({ length: 4 }, () => old.getAttackingAnimation())
+        expect(new Set(legacyPlayed)).toEqual(new Set(legacyActions))
         expect(weightedPick).not.toHaveBeenCalled()
-        expect(old.getAttackAnimationImpactFrame(sheet.action)).toBe(sheet.impactFrame)
-        const attackKey = creatureAnimationKey(name, sheet.action, "down")
-        expect(anims.get(attackKey).frames).toHaveLength(sheet.usedFramesPerRow)
         // The preview reads the sheet from the atlas `meta.legacy.attack`: it must show the frames the game plays.
         const previewAttack = (atlasOf(name).meta as { legacy: { attack: LegacyAttackPreview } }).legacy.attack
-        for (const [column, direction] of directions.entries()) {
-            const played = anims.get(creatureAnimationKey(name, sheet.action, direction)).frames
-            const shown = legacyAnimationFrames("lpc", "attacking1", column, previewAttack)!
-            expect(new Set(played.map((frame) => frame.textureKey))).toEqual(new Set([sheet.textureKey]))
-            expect(played.map((frame) => frame.textureFrame)).toEqual(Array.from({ length: shown.end - shown.start + 1 }, (_, index) => shown.start + index))
-            expect(shown.impactFrame).toBe(old.getAttackAnimationImpactFrame(sheet.action))
+        for (const action of legacyActions) {
+            const row = legacyAttackRow(sheet, isLegacyAttackAction(action) ? action : undefined)
+            expect(old.getAttackAnimationImpactFrame(action)).toBe(row.impactFrame)
+            expect(anims.get(creatureAnimationKey(name, action, "down")).frames).toHaveLength(row.usedFramesPerRow)
+            for (const [column, direction] of directions.entries()) {
+                const played = anims.get(creatureAnimationKey(name, action, direction)).frames
+                const shown = legacyAnimationFrames("lpc", isLegacyAttackAction(action) ? action : "attacking1", column, previewAttack)!
+                expect(new Set(played.map((frame) => frame.textureKey))).toEqual(new Set([sheet.textureKey]))
+                expect(played.map((frame) => frame.textureFrame)).toEqual(Array.from({ length: shown.end - shown.start + 1 }, (_, index) => shown.start + index))
+                expect(shown.frameCount).toBe(row.usedFramesPerRow)
+                expect(shown.impactFrame).toBe(old.getAttackAnimationImpactFrame(action))
+            }
         }
-        expect(anims.exists(creatureAnimationKey(name, "attacking1", "down"))).toBe(false)
+        if (!sheet.rows) expect(anims.exists(creatureAnimationKey(name, "attacking1", "down"))).toBe(false)
         const setOrigin = vi.fn()
         const setOffset = vi.fn()
         Object.assign(old, { setOrigin, body: { setOffset } })
-        old.emit("animationstart", { key: attackKey })
-        expect(setOrigin).toHaveBeenLastCalledWith(sheet.origin.x, sheet.origin.y)
-        expect(setOffset).toHaveBeenLastCalledWith(sheet.bodyOffset.x, sheet.bodyOffset.y)
+        for (const action of legacyActions) {
+            old.emit("animationstart", { key: creatureAnimationKey(name, "idle", "down") })
+            old.emit("animationstart", { key: creatureAnimationKey(name, action, "down") })
+            expect(setOrigin).toHaveBeenLastCalledWith(sheet.origin.x, sheet.origin.y)
+            expect(setOffset).toHaveBeenLastCalledWith(sheet.bodyOffset.x, sheet.bodyOffset.y)
+        }
         old.emit("animationstart", { key: creatureAnimationKey(name, "idle", "down") })
         expect(setOrigin).toHaveBeenLastCalledWith(0.5, 0.75)
         expect(setOffset).toHaveBeenLastCalledWith(0, 0)
@@ -320,6 +334,7 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
                 path: sheet.path,
                 frameSize: sheet.frameSize,
                 impactFrame: sheet.impactFrame,
+                ...(sheet.rows ? { rows: sheet.rows } : {}),
             })
         }
     })

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Freud's parts (palette of freud.png and freud_attacking.png: black suit with a V neck, black trousers and shoes, pale skin, cyan eyes, messy spiky wine-red hair, and a thin magenta psychic blade). Light from the upper left. -->
+  <linearGradient id="fr-suit" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#5a5866" />
+    <stop offset="0.45" stop-color="#2c2b34" />
+    <stop offset="1" stop-color="#121117" />
+  </linearGradient>
+  <linearGradient id="fr-suit-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#46444f" />
+    <stop offset="1" stop-color="#0f0e13" />
+  </linearGradient>
+  <linearGradient id="fr-sleeve" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#4c4a57" />
+    <stop offset="1" stop-color="#16151b" />
+  </linearGradient>
+  <linearGradient id="fr-legs" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#3e3c47" />
+    <stop offset="1" stop-color="#121117" />
+  </linearGradient>
+  <linearGradient id="fr-shoe" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3a3840" />
+    <stop offset="1" stop-color="#0c0b10" />
+  </linearGradient>
+  <linearGradient id="fr-hair" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#a84470" />
+    <stop offset="0.5" stop-color="#6c1c3e" />
+    <stop offset="1" stop-color="#360a20" />
+  </linearGradient>
+  <radialGradient id="fr-skin" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#ffe9d6" />
+    <stop offset="1" stop-color="#e2b090" />
+  </radialGradient>
+  <linearGradient id="fr-blade" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#ffd0ff" />
+    <stop offset="0.45" stop-color="#e050f4" />
+    <stop offset="1" stop-color="#9a18c4" />
+  </linearGradient>
+  <linearGradient id="fr-psi" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#e060ff" stop-opacity="0" />
+    <stop offset="0.5" stop-color="#d040f4" stop-opacity="0.8" />
+    <stop offset="1" stop-color="#ffd6ff" />
+  </linearGradient>
+  <radialGradient id="fr-glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.45" stop-color="#f4a0ff" stop-opacity="0.85" />
+    <stop offset="1" stop-color="#c030f0" stop-opacity="0" />
+  </radialGradient>
+
+  <!-- Thin psychic blade held at the grip (the hand joint), the blade hanging below the hand. Authored at the origin; each view places it on its hand. -->
+  <g id="fr-blade-shape">
+    <rect x="-0.8" y="-3" width="1.6" height="3.2" rx="0.5" fill="#3a1046" />
+    <path d="M-2.6 0.4 L2.6 0.4 L1.8 1.8 L-1.8 1.8 Z" fill="#c62cea" stroke="#6a0c86" stroke-width="0.3" />
+    <path d="M-0.9 1.8 L0.9 1.8 L0.8 14 L0 16.4 L-0.8 14 Z" fill="url(#fr-blade)" stroke="#7a10a0" stroke-width="0.35" />
+    <path d="M0 2.6 L0 14.2" stroke="#ffe8ff" stroke-width="0.4" opacity="0.9" />
+  </g>
+  <g id="fr-spark">
+    <path d="M0 -3 L0.8 -0.8 L3 0 L0.8 0.8 L0 3 L-0.8 0.8 L-3 0 L-0.8 -0.8 Z" fill="#ffe8ff" />
+  </g>
+  <g id="fr-mote">
+    <path d="M0 -2.2 L0.9 0 L0 2.2 L-0.9 0 Z" fill="#f4a0ff" stroke="#b020e0" stroke-width="0.3" />
+  </g>
+</svg>

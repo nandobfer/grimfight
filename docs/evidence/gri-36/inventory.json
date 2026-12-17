@@ -452,6 +452,50 @@
           "json": "a59a789dfce1ca5a894f695e32850d53fb2b632ca9e748e57e8bb26a1f8407e4"
         }
       }
+    },
+    {
+      "creature": "freud",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/freud.png",
+        "layout": "lpc",
+        "page": "837x3456x4",
+        "rgbaBytes": 21794304,
+        "rgbaKiB": 21283.5,
+        "fileBytes": 336617,
+        "frames": 88,
+        "attackSheet": {
+          "visual": "spritesheets/characters/freud_attacking.png",
+          "page": "1664x1536x4",
+          "rgbaBytes": 10223616,
+          "rgbaKiB": 9984,
+          "fileBytes": 91924,
+          "frames": 44
+        }
+      },
+      "after": {
+        "visual": "spritesheets/characters/freud-rig.png",
+        "page": "783x383x4",
+        "rgbaBytes": 1199556,
+        "rgbaKiB": 1171.4,
+        "fileBytes": 257747,
+        "pngBytes": 209278,
+        "playedFrames": 116,
+        "namedFrames": 116,
+        "uniqueFrames": 100
+      },
+      "rgbaRatio": 0.055,
+      "loadTime": {
+        "legacyMedianMs": 1286,
+        "atlasMedianMs": 600,
+        "runs": 5,
+        "evidence": "docs/evidence/gri-68/freud-check.json#load",
+        "measuredAt": "2026-12-17T01:31:16.048Z",
+        "atlasSha256": {
+          "png": "35ff3e55c9f920a62263805cea37f395b0080d4131bf2c90f3656ab72e6635c8",
+          "json": "e8a9ac38969d28b7ed003569305f70339e30687176e01212e06f59c736fd4275"
+        }
+      }
     }
   ]
 }

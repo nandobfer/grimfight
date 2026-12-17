@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down). Drawn over the rest pose of Freud's rig. Slim black suit with a V neck, black trousers and shoes, messy spiky wine-red hair over the brow and the psychic blade in the screen-left hand. -->
+  <g id="fr-f-shoe">
+    <path d="M25.4 51.8 Q25.4 50.4 27.2 50.4 L29 50.4 Q30.8 50.4 30.8 51.8 L31 55.4 Q28 56.4 25.2 55.4 Z" fill="url(#fr-shoe)" />
+    <path d="M26.2 52 L30 52" stroke="#5a5866" stroke-width="0.5" stroke-linecap="round" />
+  </g>
+  <g id="fr-f-thigh">
+    <path d="M25.8 42.6 L31 42.6 L31 49.6 L25.6 49.6 Z" fill="url(#fr-legs)" />
+  </g>
+  <g id="fr-f-shin">
+    <path d="M25.6 48.4 L31 48.4 L30.8 52.4 L25.8 52.4 Z" fill="url(#fr-legs)" />
+    <path d="M28.3 48.6 L28.3 52" stroke="#4c4a57" stroke-width="0.4" opacity="0.8" />
+  </g>
+  <g id="fr-f-upperarm">
+    <path d="M25 30.2 Q22 29.8 20.6 31.6 L19.2 38.2 L23 38.8 L24.4 33.6 Z" fill="url(#fr-sleeve)" />
+    <path d="M21 31.6 Q22.4 30.4 24.2 30.6" fill="none" stroke="#6e6c7a" stroke-width="0.5" opacity="0.9" />
+  </g>
+  <g id="fr-f-forearm">
+    <path d="M18.8 36.6 L23 37.2 L22.4 40.6 Q19.8 41.4 17.8 40.4 Z" fill="url(#fr-sleeve)" />
+    <path d="M17.9 40.2 Q19.8 41.2 22.3 40.4" fill="none" stroke="#08070b" stroke-width="0.6" />
+  </g>
+  <g id="fr-f-hand">
+    <circle cx="19.5" cy="42" r="1.8" fill="url(#fr-skin)" />
+  </g>
+
+  <g id="f-shoe-l"><use href="#fr-f-shoe" /></g>
+  <g id="f-shoe-r"><use href="#fr-f-shoe" transform="translate(7.6 0)" /></g>
+  <g id="f-shin-l"><use href="#fr-f-shin" /></g>
+  <g id="f-shin-r"><use href="#fr-f-shin" transform="translate(7.6 0)" /></g>
+  <g id="f-thigh-l"><use href="#fr-f-thigh" /></g>
+  <g id="f-thigh-r"><use href="#fr-f-thigh" transform="translate(7.6 0)" /></g>
+
+  <g id="f-pelvis">
+    <path d="M25 40.4 L39 40.4 L39.6 45.6 L32.6 45.6 L32 44.4 L31.4 45.6 L24.4 45.6 Z" fill="url(#fr-legs)" />
+    <rect x="24.8" y="39.2" width="14.4" height="1.8" rx="0.6" fill="#0c0b10" />
+    <rect x="31" y="39.1" width="2" height="2" rx="0.4" fill="#8a8894" />
+  </g>
+
+  <g id="f-torso">
+    <path d="M25 29.8 Q32 27.4 39 29.8 L39.8 40.4 L24.2 40.4 Z" fill="url(#fr-suit)" />
+    <path d="M28.2 29 L32 35.4 L35.8 29 Q32 28.2 28.2 29 Z" fill="url(#fr-skin)" />
+    <path d="M27.4 29.2 L32 36.6 L36.6 29.2" fill="none" stroke="#0c0b10" stroke-width="0.8" stroke-linejoin="round" />
+    <path d="M26.2 30.6 Q27.2 30 28 30.2" fill="none" stroke="#6e6c7a" stroke-width="0.5" opacity="0.9" />
+    <path d="M32 36.8 L32 40" stroke="#0c0b10" stroke-width="0.5" opacity="0.8" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#fr-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#fr-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#fr-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#fr-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#fr-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#fr-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-blade"><use href="#fr-blade-shape" transform="translate(19.5 41.5)" /></g>
+
+  <g id="f-hair-back">
+    <path d="M25 18 Q24 22.6 25.2 26 L27.4 24.6 L36.6 24.6 L38.8 26 Q40 22.6 39 18 Z" fill="url(#fr-hair)" />
+  </g>
+  <g id="f-head">
+    <ellipse cx="32" cy="21.8" rx="6" ry="6.4" fill="url(#fr-skin)" />
+    <path d="M28.6 20.6 L30.9 21 M35.4 20.6 L33.1 21" stroke="#5a1430" stroke-width="0.7" stroke-linecap="round" />
+    <ellipse cx="29.9" cy="22.8" rx="0.95" ry="1.25" fill="#2aa6cc" />
+    <ellipse cx="34.1" cy="22.8" rx="0.95" ry="1.25" fill="#2aa6cc" />
+    <circle cx="30.2" cy="22.4" r="0.35" fill="#ffffff" />
+    <circle cx="34.4" cy="22.4" r="0.35" fill="#ffffff" />
+    <path d="M31.2 25.9 L32.8 25.9" stroke="#b0605a" stroke-width="0.55" stroke-linecap="round" />
+  </g>
+  <g id="f-hair">
+    <path d="M24.6 23.4 Q22 18.6 24 15.6 L22.4 13.4 L25.8 13.6 L25.4 10.8 L28.8 12.4 L30.2 9.4 L32.4 12 L35 9.6 L35.8 12.6 L39.4 11 L38.6 14 L42 14.4 L39.6 16.6 Q41.6 19.8 39.4 23.4 L38.2 19.4 L36.4 20.6 L35.6 17.8 L33.4 19.6 L32.2 17.2 L30 19.6 L29 17.6 L27.2 20.4 L26.2 18.8 Z" fill="url(#fr-hair)" />
+    <path d="M26.6 14.6 Q29.6 13 33 13.6 M29 16 Q31.4 14.8 34 15.6" fill="none" stroke="#d27aa0" stroke-width="0.5" opacity="0.85" />
+  </g>
+</svg>

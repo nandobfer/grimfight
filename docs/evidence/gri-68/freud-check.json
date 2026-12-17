@@ -1,0 +1,357 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "renderer": "headless WebGL / SwiftShader",
+  "problems": [],
+  "preview": {
+    "legacy": 16,
+    "atlas": 20,
+    "pilots": 360,
+    "rows": {
+      "attacking1": {
+        "legacyRow": {
+          "startingFrame": 52,
+          "usedFramesPerRow": 6,
+          "impactFrame": 3
+        },
+        "atlasFrames": 6
+      },
+      "attacking2": {
+        "legacyRow": {
+          "startingFrame": 1,
+          "usedFramesPerRow": 5,
+          "impactFrame": 3
+        },
+        "atlasFrames": 5
+      }
+    },
+    "viewports": {
+      "2x": {
+        "canvasOnPage": {
+          "left": 0,
+          "top": 0,
+          "width": 4096,
+          "height": 1800
+        },
+        "visibleArea": {
+          "width": 4096,
+          "height": 1800
+        },
+        "grid": {
+          "width": 28832,
+          "height": 2296
+        },
+        "canvas": {
+          "width": 4096,
+          "height": 1800
+        },
+        "window": {
+          "width": 5200,
+          "height": 1800
+        },
+        "deviceMaxViewport": [
+          8192,
+          8192
+        ],
+        "scroll": {
+          "x": 24736,
+          "y": 496
+        },
+        "camera": {
+          "x": 24736,
+          "y": 496
+        },
+        "lastPilotInView": true
+      },
+      "4x": {
+        "canvasOnPage": {
+          "left": 0,
+          "top": 0,
+          "width": 4096,
+          "height": 1800
+        },
+        "visibleArea": {
+          "width": 4096,
+          "height": 1800
+        },
+        "grid": {
+          "width": 56480,
+          "height": 4216
+        },
+        "canvas": {
+          "width": 4096,
+          "height": 1800
+        },
+        "window": {
+          "width": 5200,
+          "height": 1800
+        },
+        "deviceMaxViewport": [
+          8192,
+          8192
+        ],
+        "scroll": {
+          "x": 52384,
+          "y": 2416
+        },
+        "camera": {
+          "x": 52384,
+          "y": 2416
+        },
+        "lastPilotInView": true
+      }
+    }
+  },
+  "load": [
+    {
+      "creature": "freud",
+      "visual": "atlas",
+      "samples": [
+        491,
+        1011,
+        600,
+        557,
+        1118
+      ],
+      "medianMs": 600,
+      "pages": [
+        {
+          "key": "freud",
+          "width": 783,
+          "height": 383
+        }
+      ],
+      "files": {
+        "spritesheets/characters/freud-rig.json": "e8a9ac38969d28b7ed003569305f70339e30687176e01212e06f59c736fd4275",
+        "spritesheets/characters/freud-rig.png": "35ff3e55c9f920a62263805cea37f395b0080d4131bf2c90f3656ab72e6635c8"
+      }
+    },
+    {
+      "creature": "freud",
+      "visual": "legacy",
+      "samples": [
+        1079,
+        1602,
+        1286,
+        1210,
+        1886
+      ],
+      "medianMs": 1286,
+      "pages": [
+        {
+          "key": "freud",
+          "width": 837,
+          "height": 3456
+        },
+        {
+          "key": "freud_attacking",
+          "width": 1664,
+          "height": 1536
+        }
+      ],
+      "files": {
+        "spritesheets/characters/freud.png": "a01971b6c16c560dc3c00283e406d743a6d8a54eba4e6f7921298368d7c61461",
+        "spritesheets/characters/freud_attacking.png": "fb5a33044c7eebc230d41d24f62e799b09e90c3ea6302016ee4e167b53d6c4ff"
+      }
+    }
+  ],
+  "battle": {
+    "resources": [
+      1,
+      20
+    ],
+    "frame": "idle_down_0",
+    "roster": [
+      "freud",
+      "freud",
+      "arthas",
+      "iago",
+      "fandral"
+    ],
+    "enemies": [
+      "zombie",
+      "skeleton",
+      "slime"
+    ]
+  },
+  "attacks": {
+    "before": {
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "depth": 4,
+    "results": [
+      {
+        "variant": "attacking1",
+        "hits": [
+          3
+        ],
+        "expected": 3,
+        "frames": 6,
+        "widestTrim": 141,
+        "knives": [
+          {
+            "type": "SoulKnife",
+            "owner": true,
+            "x": 383,
+            "y": 536,
+            "unit": {
+              "x": 383,
+              "y": 536
+            }
+          }
+        ],
+        "targets": [
+          {
+            "target": "zombie",
+            "active": true,
+            "self": true
+          }
+        ]
+      },
+      {
+        "variant": "attacking2",
+        "hits": [
+          3
+        ],
+        "expected": 3,
+        "frames": 5,
+        "widestTrim": 97,
+        "knives": [
+          {
+            "type": "SoulKnife",
+            "owner": true,
+            "x": 383,
+            "y": 536,
+            "unit": {
+              "x": 383,
+              "y": 536
+            }
+          }
+        ],
+        "targets": [
+          {
+            "target": "zombie",
+            "active": true,
+            "self": true
+          }
+        ]
+      }
+    ]
+  },
+  "swings": [
+    {
+      "action": "attacking1",
+      "frame": "attacking1_left_2",
+      "glow": false,
+      "pipeline": "Light2D"
+    },
+    {
+      "action": "attacking2",
+      "frame": "attacking2_left_2",
+      "glow": false,
+      "pipeline": "Light2D"
+    },
+    {
+      "action": "attacking1",
+      "frame": "attacking1_left_2",
+      "glow": true,
+      "pipeline": "Light2D"
+    }
+  ],
+  "fight": {
+    "state": "fighting",
+    "elapsedMs": 4483,
+    "attacks": [
+      {
+        "key": "freud-attacking1-up",
+        "variant": "attacking1",
+        "start": 33.333333333333336,
+        "impacts": [
+          3
+        ],
+        "configuredImpact": 3,
+        "expectedMs": 1111,
+        "status": "completed",
+        "durationMs": 1100,
+        "target": "skeleton"
+      },
+      {
+        "key": "freud-attacking2-up",
+        "variant": "attacking2",
+        "start": 1149.9999999999995,
+        "impacts": [
+          3
+        ],
+        "configuredImpact": 3,
+        "expectedMs": 1111,
+        "status": "completed",
+        "durationMs": 1100,
+        "target": "skeleton"
+      },
+      {
+        "key": "freud-attacking1-up",
+        "variant": "attacking1",
+        "start": 2266.6666666666683,
+        "impacts": [
+          3
+        ],
+        "configuredImpact": 3,
+        "expectedMs": 1111,
+        "status": "completed",
+        "durationMs": 1100,
+        "target": "slime"
+      },
+      {
+        "key": "freud-attacking2-right",
+        "variant": "attacking2",
+        "start": 3383.333333333325,
+        "impacts": [
+          3
+        ],
+        "configuredImpact": 3,
+        "expectedMs": 1111,
+        "status": "completed",
+        "durationMs": 1100,
+        "target": "slime"
+      }
+    ],
+    "knives": 4,
+    "bodyRelative": [
+      "0.00,0.00,0.5,0.75"
+    ],
+    "bodySizes": [
+      "64x64"
+    ],
+    "summary": {
+      "attacking1": {
+        "completed": 2,
+        "interrupted": 0
+      },
+      "attacking2": {
+        "completed": 2,
+        "interrupted": 0
+      }
+    }
+  },
+  "portrait": {
+    "atlas": {
+      "src": "assets/portraits/freud-rig.webp",
+      "width": 48
+    },
+    "legacy": {
+      "src": "assets/portraits/freud.webp",
+      "width": 48
+    }
+  },
+  "reversal": {
+    "sameTeam": true,
+    "sameFloor": true,
+    "sameGold": true,
+    "sameLives": true,
+    "sameBench": true,
+    "sameStore": true,
+    "legacyAttackTexture": true
+  }
+}
