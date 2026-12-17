@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-17T00:08:23.026Z",
+  "checkedAt": "2026-12-17T00:33:03.546Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -25,27 +25,27 @@
       "stepped": [
         [
           "2/8",
-          "3/16"
-        ],
-        [
-          "3/8",
           "4/16"
         ],
         [
-          "4/8",
+          "3/8",
           "5/16"
         ],
         [
-          "5/8",
+          "4/8",
           "6/16"
         ],
         [
-          "6/8",
+          "5/8",
           "7/16"
         ],
         [
-          "7/8",
+          "6/8",
           "8/16"
+        ],
+        [
+          "7/8",
+          "9/16"
         ]
       ],
       "attackSpritesOnImpact": "16/16"
@@ -58,10 +58,10 @@
       ],
       "animations": {
         "legacy": 0,
-        "atlas": 320
+        "atlas": 360
       },
       "stepped": [],
-      "attackSpritesOnImpact": "128/128"
+      "attackSpritesOnImpact": "144/144"
     }
   },
   "load": [
@@ -73,20 +73,20 @@
         "spritesheet"
       ],
       "samples": [
-        714.3,
-        982.8,
-        1582.4,
-        1343.1,
-        743.1,
-        974.8,
-        1291.1
+        288.7,
+        299.7,
+        523,
+        264.2,
+        543.1,
+        466.1,
+        594.4
       ],
       "notReady": 0,
       "page": {
         "width": 832,
         "height": 3456
       },
-      "medianMs": 982.8,
+      "medianMs": 466.1,
       "rgbaBytes": 11501568
     },
     {
@@ -98,20 +98,20 @@
         "json"
       ],
       "samples": [
-        911.2,
-        815.8,
-        1183.3,
-        386.2,
-        415,
-        1090.9,
-        1427.1
+        506.8,
+        516.2,
+        311.7,
+        679.7,
+        612.1,
+        704.8,
+        591.4
       ],
       "notReady": 0,
       "page": {
         "width": 1236,
         "height": 172
       },
-      "medianMs": 911.2,
+      "medianMs": 591.4,
       "rgbaBytes": 850368
     }
   ],
@@ -258,7 +258,7 @@
     "attacks": {
       "shots": [
         {
-          "step": 45,
+          "step": 44,
           "state": "fighting",
           "key": "reno-attacking1-up",
           "frame": 11,
@@ -287,7 +287,7 @@
           ]
         },
         {
-          "step": 125,
+          "step": 124,
           "state": "fighting",
           "key": "reno-attacking2-up",
           "frame": 11,
@@ -311,12 +311,12 @@
               "scale": 0.15,
               "flewPx": 50,
               "startDistanceToTarget": 54,
-              "endDistanceToTarget": 14
+              "endDistanceToTarget": 15
             }
           ]
         },
         {
-          "step": 205,
+          "step": 204,
           "state": "fighting",
           "key": "reno-attacking1-up",
           "frame": 11,
@@ -345,7 +345,7 @@
           ]
         },
         {
-          "step": 285,
+          "step": 284,
           "state": "fighting",
           "key": "reno-attacking2-up",
           "frame": 11,
@@ -374,7 +374,7 @@
           ]
         },
         {
-          "step": 365,
+          "step": 364,
           "state": "fighting",
           "key": "reno-attacking1-up",
           "frame": 11,
@@ -398,19 +398,19 @@
               "scale": 0.75,
               "flewPx": 13,
               "startDistanceToTarget": 51,
-              "endDistanceToTarget": 37
+              "endDistanceToTarget": 38
             }
           ]
         }
       ],
       "hits": [
         {
-          "step": 57,
-          "damage": 50,
+          "step": 56,
+          "damage": 45,
           "type": "normal",
           "crit": false,
           "healthBefore": 10000000,
-          "healthAfter": 9999950,
+          "healthAfter": 9999955,
           "shot": 1,
           "at": {
             "x": 383,
@@ -418,19 +418,19 @@
           },
           "texts": [
             {
-              "text": "50",
-              "x": 381,
+              "text": "45",
+              "x": 382,
               "y": 369.35333333333216
             }
           ]
         },
         {
-          "step": 131,
-          "damage": 58,
+          "step": 130,
+          "damage": 52,
           "type": "normal",
           "crit": false,
-          "healthBefore": 9999950,
-          "healthAfter": 9999892,
+          "healthBefore": 9999955,
+          "healthAfter": 9999902,
           "shot": 2,
           "at": {
             "x": 388.7213986577326,
@@ -438,104 +438,104 @@
           },
           "texts": [
             {
-              "text": "58",
-              "x": 386.7213986577326,
+              "text": "52",
+              "x": 388.7213986577326,
               "y": 428.7436215115147
             }
           ]
         },
         {
-          "step": 207,
-          "damage": 58,
+          "step": 206,
+          "damage": 45,
           "type": "normal",
           "crit": false,
-          "healthBefore": 9999892,
-          "healthAfter": 9999833,
+          "healthBefore": 9999902,
+          "healthAfter": 9999858,
           "shot": 3,
           "at": {
-            "x": 393.891310777042,
-            "y": 473.326251471572
+            "x": 395.05047744214994,
+            "y": 473.53890501937104
           },
           "texts": [
             {
-              "text": "58",
-              "x": 386.7213986577326,
-              "y": 428.7436215115147
+              "text": "52",
+              "x": 388.5145060189178,
+              "y": 428.7195644723167
             },
             {
-              "text": "58",
-              "x": 395.891310777042,
-              "y": 455.326251471572
+              "text": "45",
+              "x": 395.05047744214994,
+              "y": 455.53890501937104
             }
           ]
         },
         {
-          "step": 288,
-          "damage": 42,
+          "step": 287,
+          "damage": 96,
           "type": "normal",
-          "crit": false,
-          "healthBefore": 9999833,
-          "healthAfter": 9999791,
+          "crit": true,
+          "healthBefore": 9999858,
+          "healthAfter": 9999762,
           "shot": 4,
           "at": {
-            "x": 393.891310777042,
-            "y": 473.326251471572
+            "x": 395.05047744214994,
+            "y": 473.53890501937104
           },
           "texts": [
             {
-              "text": "58",
-              "x": 388.79116558365854,
-              "y": 428.73414869681113
+              "text": "52",
+              "x": 388.3863195285474,
+              "y": 428.68093823292634
             },
             {
-              "text": "58",
-              "x": 395.891310777042,
-              "y": 455.326251471572
+              "text": "45",
+              "x": 395.05047744214994,
+              "y": 455.53890501937104
             },
             {
-              "text": "42",
-              "x": 394.891310777042,
-              "y": 455.326251471572
+              "text": "96",
+              "x": 394.05047744214994,
+              "y": 455.53890501937104
             }
           ]
         },
         {
-          "step": 365,
-          "damage": 89,
+          "step": 364,
+          "damage": 118,
           "type": "cold",
           "crit": false,
-          "healthBefore": 9999791,
-          "healthAfter": 9999701,
+          "healthBefore": 9999762,
+          "healthAfter": 9999644,
           "shot": 5,
           "at": {
-            "x": 393.891310777042,
-            "y": 473.326251471572
+            "x": 395.05047744214994,
+            "y": 473.53890501937104
           },
           "texts": [
             {
-              "text": "58",
-              "x": 388.8466441697326,
-              "y": 428.71325548079164
+              "text": "52",
+              "x": 388.3863195285474,
+              "y": 428.68093823292634
             },
             {
-              "text": "58",
-              "x": 393.96311894770867,
-              "y": 455.32017267361806
+              "text": "45",
+              "x": 395.05047744214994,
+              "y": 455.53890501937104
             },
             {
-              "text": "42",
-              "x": 394.891310777042,
-              "y": 455.326251471572
+              "text": "96",
+              "x": 394.05047744214994,
+              "y": 455.53890501937104
             },
             {
-              "text": "89",
-              "x": 393.891310777042,
-              "y": 455.326251471572
+              "text": "118",
+              "x": 397.05047744214994,
+              "y": 455.53890501937104
             }
           ]
         }
       ],
-      "steps": 365
+      "steps": 364
     },
     "capture": {
       "state": "fighting",
@@ -549,52 +549,67 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 640,
-      "gameSeconds": 10.7,
+      "steps": 827,
+      "gameSeconds": 13.8,
       "state": "idle",
       "played": {
-        "reno-attacking1-up": 659,
-        "dranho-casting-up": 559,
-        "iago-walking-up": 42,
-        "arthas-walking-up": 42,
-        "fandral-walking-up": 5,
-        "skeleton-walking-right": 205,
-        "skeleton-walking-down": 4,
-        "zombie-walking-down": 5,
-        "armored_skeleton-walking-down": 15,
-        "slime-walking-left": 326,
-        "fandral-attacking1-up": 213,
-        "zombie-attacking2-down": 373,
-        "armored_skeleton-walking-left": 23,
-        "armored_skeleton-attacking2-left": 340,
-        "iago-attacking1-up": 50,
+        "reno-attacking1-up": 877,
+        "dranho-casting-up": 774,
+        "iago-walking-up": 72,
+        "arthas-walking-up": 39,
+        "fandral-walking-up": 2,
+        "skeleton-walking-right": 172,
+        "skeleton-walking-down": 6,
+        "zombie-walking-down": 2,
+        "armored_skeleton-walking-down": 1,
+        "slime-walking-left": 360,
+        "armored_skeleton-walking-left": 45,
+        "fandral-attacking2-up": 53,
+        "zombie-attacking1-down": 374,
+        "iago-attacking1-up": 400,
         "arthas-attacking1-up": 80,
-        "skeleton-attacking1-right": 162,
-        "fandral-attacking2-up": 159,
-        "reno-attacking2-up": 619,
-        "iago-attacking2-left": 269,
-        "skeleton-attacking2-right": 120,
-        "slime-idle-down": 124,
+        "skeleton-attacking2-right": 164,
+        "armored_skeleton-attacking1-left": 270,
+        "fandral-attacking1-up": 320,
+        "reno-attacking2-up": 772,
+        "iago-attacking2-left": 26,
+        "slime-idle-down": 311,
         "iago-idle-left": 1,
-        "iago-walking-left": 28,
-        "arthas-walking-right": 131,
-        "arthas-attacking2-right": 209,
-        "slime-idle-left": 2,
-        "iago-attacking1-left": 250,
+        "iago-walking-left": 26,
+        "arthas-walking-right": 126,
         "dranho-idle-up": 3,
-        "arthas-attacking1-right": 176,
-        "arthas-idle-right": 2,
-        "dranho-casting-right": 76,
-        "slime-attacking1-left": 68,
-        "dranho-idle-right": 2,
+        "arthas-attacking2-right": 240,
+        "armored_skeleton-attacking2-left": 67,
+        "slime-idle-left": 7,
+        "arthas-idle-right": 3,
+        "slime-walking-up": 2,
+        "slime-attacking1-left": 17,
+        "slime-attacking1-up": 60,
+        "arthas-attacking1-right": 288,
+        "iago-attacking2-up": 240,
+        "slime-attacking2-left": 95,
+        "slime-attacking2-up": 59,
         "zombie-idle-down": 1,
-        "armored_skeleton-idle-left": 1,
-        "zombie-attacking1-left": 10,
-        "armored_skeleton-attacking1-right": 180,
-        "slime-walking-down": 25,
-        "reno-idle-up": 2,
-        "slime-attacking1-down": 24,
-        "armored_skeleton-attacking2-right": 80
+        "armored_skeleton-idle-left": 38,
+        "slime-idle-up": 1,
+        "zombie-attacking2-left": 120,
+        "slime-attacking2-down": 490,
+        "slime-idle-right": 2,
+        "slime-attacking2-right": 210,
+        "slime-walking-down": 247,
+        "armored_skeleton-attacking1-down": 210,
+        "slime-attacking1-down": 242,
+        "zombie-attacking1-left": 25,
+        "slime-attacking1-right": 158,
+        "reno-idle-up": 5,
+        "armored_skeleton-attacking2-down": 142,
+        "armored_skeleton-idle-down": 1,
+        "dranho-casting-right": 49,
+        "arthas-walking-down": 28,
+        "arthas-attacking2-down": 19,
+        "dranho-idle-right": 1,
+        "arthas-idle-down": 1,
+        "arthas-attacking1-down": 3
       },
       "bodies": {
         "reno": [
@@ -629,26 +644,26 @@
       },
       "depthChecks": {
         "reno": {
-          "samples": 42,
-          "gridRow": 42,
+          "samples": 54,
+          "gridRow": 54,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "dranho": {
-          "samples": 21,
-          "gridRow": 21,
+          "samples": 27,
+          "gridRow": 27,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "iago": {
-          "samples": 21,
-          "gridRow": 21,
+          "samples": 25,
+          "gridRow": 25,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "arthas": {
-          "samples": 21,
-          "gridRow": 21,
+          "samples": 27,
+          "gridRow": 27,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
@@ -659,26 +674,26 @@
           "mismatches": []
         },
         "skeleton": {
-          "samples": 16,
-          "gridRow": 16,
+          "samples": 11,
+          "gridRow": 11,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zombie": {
-          "samples": 12,
-          "gridRow": 12,
+          "samples": 17,
+          "gridRow": 17,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 21,
-          "gridRow": 21,
+          "samples": 25,
+          "gridRow": 25,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "slime": {
-          "samples": 19,
-          "gridRow": 19,
+          "samples": 77,
+          "gridRow": 77,
           "notUpdatedByGame": 0,
           "mismatches": []
         }

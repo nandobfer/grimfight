@@ -11,9 +11,11 @@ The raw data comes from three sources:
 - `reno-check-cost.json`, from a dedicated run of the cost and reversal section
   (`GF_ONLY=cost GF_COST_SECONDS=100`). On this software renderer, 20 s samples are too short to
   reach the 60 contiguous frames the script requires;
-- both runs were redone after the integration of `origin/main` up to GRI-52 (Lizwan) and the
-  review fixes (portrait from the first idle pose, attack choice without the gameplay RNG, shard
-  launched from the bow's release point); every capture comes from them;
+- both runs were redone after the review fixes (portrait from the first idle pose, attack choice
+  without the gameplay RNG, shard launched from the bow's release point). `reno-check.json` comes
+  from the branch with `origin/main` integrated up to GRI-65 (Chichi). `reno-check-cost.json`
+  comes from the same code with `origin/main` up to GRI-52 (Lizwan). Vania and Chichi, merged
+  afterwards, change neither Reno nor his cost scenario. Every capture comes from these two runs;
 - the reno row of `docs/evidence/gri-36/inventory.json`, written by `pnpm atlas:creatures`.
 
 | Creature | Replaces | What it tests |
@@ -45,17 +47,17 @@ The raw data comes from three sources:
   rows, the legacy side plays what the class really played: the thrust row (52), 8 frames,
   "impacto" on 6/8. This comes from `meta.legacy.attacks` through the manifest and `compareSources`.
   The legacy casting cell shows "sem animação", as on the zombie.
-- `/preview/creature-pilotos` now shows the sixteen atlases on main plus Reno's.
+- `/preview/creature-pilotos` now shows the seventeen atlases on main plus Reno's.
 
 | View | Compared animations (legacy + atlas) | Attack sprites on their impact frame after "Ir ao impacto" |
 | --- | --- | --- |
 | reno | 16 + 20 (no casting on LPC) | 16/16 (legacy 6/8, atlas 11/16) |
-| pilotos | 0 + 320 | 128/128 |
+| pilotos | 0 + 360 | 144/144 |
 
 The script also checks three more things:
 
 - every compared animation has all of its frames;
-- stepping moves the paused animations. It is checked on the reno view: with sixteen atlases, each
+- stepping moves the paused animations. It is checked on the reno view: with eighteen atlases, each
   SwiftShader frame of the pilots view takes seconds and its stepping never ends in this run;
 - realigning puts every sprite back on frame 1.
 
@@ -98,14 +100,14 @@ creatures are built through the game registries:
 
 - Reno x2, Dranho, Iago, Arthas (LPC) and Fandral (LPC) against Skeleton x2, Zombie, Armored
   Skeleton (LPC) and Slime (procedural);
-- the fight runs with `Game.headlessStep` (10.7 s of game time, until the round ended).
+- the fight runs with `Game.headlessStep` (13.8 s of game time, until the round ended).
 
 | Check | Result |
 | --- | --- |
 | Texture / initial frame | Reno: his own key `reno` on `idle_down_0`, page 1236x172 |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | Reno: exactly 64x64 @0,0 when created and in every frame of the fight, the geometry of the legacy creatures |
-| Depth | Reno is drawn at the depth of his grid row in 42/42 samples |
+| Depth | Reno is drawn at the depth of his grid row in 54/54 samples |
 | Animations played | Reno: idle, attacking1 and attacking2. No missing-frame or texture warning |
 | Repeated units | 1 texture and 20 animation definitions for each migrated creature. Adding Reno, Iago, Dranho, Skeleton and Zombie adds nothing |
 | Attack choice | 5 attacks in a row play attacking1, attacking2, attacking1, attacking2, attacking1: the shots take turns, with no draw from the gameplay RNG |
@@ -122,11 +124,11 @@ takes all five hits. The skeleton walks toward Reno (he shoots up, toward it):
 
 | Attack | Shot | Released (state, frame) | Shard after launch (Reno at 383, 536) | Bow release point | Flight | Hit on the skeleton | Damage text next to it |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | attacking1 | fighting, 11/16 | 368.9, 517.3 | 368.9, 517.3 | 100 px, through the target | normal, health 10,000,000 → 9,999,950 | 50 |
-| 2 | attacking2 | fighting, 11/16 | 372.1, 522.9 | 372.1, 522.9 | 50 px, 54 → 14 px from the target | normal, −58 | 58 |
-| 3 | attacking1 | fighting, 11/16 | 368.9, 517.3 | 368.9, 517.3 | 17 px | normal, −59 | 58 |
-| 4 | attacking2 | fighting, 11/16 | 372.1, 522.9 | 372.1, 522.9 | 25 px | normal, −42 | 42 |
-| 5 | attacking1 | fighting, 11/16 | 368.9, 517.3 | 368.9, 517.3 | 13 px | **cold** (the big shot's own hit), −90 | 89 |
+| 1 | attacking1 | fighting, 11/16 | 368.9, 517.3 | 368.9, 517.3 | 100 px, through the target | normal, health 10,000,000 → 9,999,955 | 45 |
+| 2 | attacking2 | fighting, 11/16 | 372.1, 522.9 | 372.1, 522.9 | 50 px, 54 → 15 px from the target | normal, −53 | 52 |
+| 3 | attacking1 | fighting, 11/16 | 368.9, 517.3 | 368.9, 517.3 | 17 px | normal, −44 | 45 |
+| 4 | attacking2 | fighting, 11/16 | 372.1, 522.9 | 372.1, 522.9 | 25 px | normal, −96 | 96 |
+| 5 | attacking1 | fighting, 11/16 | 368.9, 517.3 | 368.9, 517.3 | 13 px | **cold** (the big shot's own hit), −118 | 118 |
 
 Reading:
 
@@ -193,7 +195,7 @@ Armored Skeleton.
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames (legacy played / atlas played) | Unique frames | Load time, median of 7 (legacy -> atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Reno | 832x3456 = 11,232 KiB | 1236x172 = 830 KiB | 0.074 | 268,490 B | 291,545 B (PNG 245,998) | 76 / 208 | 92 | 983 ms -> 911 ms |
+| Reno | 832x3456 = 11,232 KiB | 1236x172 = 830 KiB | 0.074 | 268,490 B | 291,545 B (PNG 245,998) | 76 / 208 | 92 | 466 ms -> 591 ms |
 
 **Reading:**
 
@@ -210,8 +212,8 @@ Armored Skeleton.
   long, and the atlas adds a second attack and casting.
 - **Load time:** it is measured as in GRI-36 and GRI-38: the game's own definition runs in a probe
   scene, with cache-busting URLs, and a sample counts only once the creature can animate. The run is
-  noisy on this machine: legacy samples range from 0.7 s to 1.6 s and atlas samples from 0.4 s to
-  1.4 s. The atlas makes two requests (PNG and JSON); the legacy visual makes one. The samples are in
+  noisy on this machine: legacy samples range from 0.26 s to 0.59 s and atlas samples from 0.31 s
+  to 0.70 s. The atlas makes two requests (PNG and JSON); the legacy visual makes one. The samples are in
   `reno-check.json` → `load`. The comparison has to be repeated on the desktop target.
 
 ### Cost in battle
@@ -238,7 +240,7 @@ debug menu:
 
 The frame interval reflects software rasterization on a loaded machine, not the creatures. The
 CPU medians of the two formats differ by about 1.4 ms, and the p95 of the atlas is lower. Both are
-within the noise of this machine, which now also serves the sixteen atlases of main; no format is
+within the noise of this machine, which now also serves the seventeen other atlases of main; no format is
 slower in a way this run can show. Criterion 7 of GRI-36 stays **open**: measure the cost on a desktop browser with a GPU.
 
 ## 4. Returning to the old visual and portrait without touching saves
