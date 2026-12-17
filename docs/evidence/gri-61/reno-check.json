@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7156/",
-  "checkedAt": "2026-12-16T22:09:20.563Z",
+  "checkedAt": "2026-12-17T00:08:23.026Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -25,27 +25,27 @@
       "stepped": [
         [
           "2/8",
-          "4/16"
+          "3/16"
         ],
         [
           "3/8",
-          "5/16"
+          "4/16"
         ],
         [
           "4/8",
-          "6/16"
+          "5/16"
         ],
         [
           "5/8",
-          "7/16"
+          "6/16"
         ],
         [
           "6/8",
-          "8/16"
+          "7/16"
         ],
         [
           "7/8",
-          "9/16"
+          "8/16"
         ]
       ],
       "attackSpritesOnImpact": "16/16"
@@ -54,59 +54,14 @@
       "shots": [
         "preview-pilotos-1x.png",
         "preview-pilotos-2x.png",
-        "preview-pilotos-4x.png",
-        "preview-pilotos-stepped.png",
         "preview-pilotos-impact.png"
       ],
       "animations": {
         "legacy": 0,
-        "atlas": 100
+        "atlas": 320
       },
-      "stepped": [
-        [
-          "2/8",
-          "2/8",
-          "3/16",
-          "2/8",
-          "2/8"
-        ],
-        [
-          "3/8",
-          "3/8",
-          "4/16",
-          "3/8",
-          "3/8"
-        ],
-        [
-          "4/8",
-          "4/8",
-          "5/16",
-          "4/8",
-          "4/8"
-        ],
-        [
-          "5/8",
-          "5/8",
-          "6/16",
-          "5/8",
-          "5/8"
-        ],
-        [
-          "6/8",
-          "6/8",
-          "7/16",
-          "6/8",
-          "6/8"
-        ],
-        [
-          "7/8",
-          "7/8",
-          "8/16",
-          "7/8",
-          "7/8"
-        ]
-      ],
-      "attackSpritesOnImpact": "40/40"
+      "stepped": [],
+      "attackSpritesOnImpact": "128/128"
     }
   },
   "load": [
@@ -118,20 +73,20 @@
         "spritesheet"
       ],
       "samples": [
-        423.6,
-        881.4,
-        783.3,
-        1321.1,
-        2109.3,
-        377.3,
-        923.7
+        714.3,
+        982.8,
+        1582.4,
+        1343.1,
+        743.1,
+        974.8,
+        1291.1
       ],
       "notReady": 0,
       "page": {
         "width": 832,
         "height": 3456
       },
-      "medianMs": 881.4,
+      "medianMs": 982.8,
       "rgbaBytes": 11501568
     },
     {
@@ -143,21 +98,21 @@
         "json"
       ],
       "samples": [
-        1101,
-        547.4,
-        1722.4,
-        1687.7,
-        1099.7,
-        834.2,
-        1098.3
+        911.2,
+        815.8,
+        1183.3,
+        386.2,
+        415,
+        1090.9,
+        1427.1
       ],
       "notReady": 0,
       "page": {
-        "width": 1246,
+        "width": 1236,
         "height": 172
       },
-      "medianMs": 1099.7,
-      "rgbaBytes": 857248
+      "medianMs": 911.2,
+      "rgbaBytes": 850368
     }
   ],
   "battle": {
@@ -197,7 +152,7 @@
       {
         "name": "arthas",
         "texture": "arthas",
-        "frame": 312,
+        "frame": "idle_down_0",
         "size": "64x64",
         "origin": "0.5,0.75",
         "body": "64x64@0,0"
@@ -274,7 +229,7 @@
       },
       "reno": {
         "textures": 1,
-        "page": "1246x172",
+        "page": "1236x172",
         "animations": 20
       }
     },
@@ -300,168 +255,288 @@
         "animations": 20
       }
     },
-    "attacks": [
-      {
-        "creature": "reno",
-        "attack": 1,
-        "variant": "attacking1",
-        "started": true,
-        "configuredImpact": 11,
-        "landed": {
-          "ms": 833,
-          "frame": 11,
-          "frames": 16,
+    "attacks": {
+      "shots": [
+        {
+          "step": 45,
+          "state": "fighting",
           "key": "reno-attacking1-up",
+          "frame": 11,
+          "configuredImpact": 11,
+          "facing": "up",
           "renoAt": {
             "x": 383,
             "y": 536
           },
+          "expectedFrom": {
+            "x": 368.9,
+            "y": 517.3
+          },
+          "attacksCount": 1,
           "shards": [
             {
-              "type": "IceShard",
-              "texture": "ice1",
               "from": {
-                "x": 383,
-                "y": 536
+                "x": 368.9,
+                "y": 517.3
               },
-              "createdScale": 1,
-              "scale": 0.15
+              "scale": 0.15,
+              "flewPx": 100,
+              "startDistanceToTarget": 51,
+              "endDistanceToTarget": 58
             }
           ]
         },
-        "lands": 1,
-        "durationMs": 1333,
-        "expectedMs": 1333
-      },
-      {
-        "creature": "reno",
-        "attack": 2,
-        "variant": "attacking2",
-        "started": true,
-        "configuredImpact": 11,
-        "landed": {
-          "ms": 833,
-          "frame": 11,
-          "frames": 16,
+        {
+          "step": 125,
+          "state": "fighting",
           "key": "reno-attacking2-up",
+          "frame": 11,
+          "configuredImpact": 11,
+          "facing": "up",
           "renoAt": {
             "x": 383,
             "y": 536
           },
+          "expectedFrom": {
+            "x": 372.1,
+            "y": 522.9
+          },
+          "attacksCount": 2,
           "shards": [
             {
-              "type": "IceShard",
-              "texture": "ice1",
               "from": {
-                "x": 383,
-                "y": 536
+                "x": 372.1,
+                "y": 522.9
               },
-              "createdScale": 1,
-              "scale": 0.15
+              "scale": 0.15,
+              "flewPx": 50,
+              "startDistanceToTarget": 54,
+              "endDistanceToTarget": 14
             }
           ]
         },
-        "lands": 1,
-        "durationMs": 1333,
-        "expectedMs": 1333
-      },
-      {
-        "creature": "reno",
-        "attack": 3,
-        "variant": "attacking1",
-        "started": true,
-        "configuredImpact": 11,
-        "landed": {
-          "ms": 833,
-          "frame": 11,
-          "frames": 16,
+        {
+          "step": 205,
+          "state": "fighting",
           "key": "reno-attacking1-up",
+          "frame": 11,
+          "configuredImpact": 11,
+          "facing": "up",
           "renoAt": {
             "x": 383,
             "y": 536
           },
+          "expectedFrom": {
+            "x": 368.9,
+            "y": 517.3
+          },
+          "attacksCount": 3,
           "shards": [
             {
-              "type": "IceShard",
-              "texture": "ice1",
               "from": {
-                "x": 383,
-                "y": 536
+                "x": 368.9,
+                "y": 517.3
               },
-              "createdScale": 1,
-              "scale": 0.15
+              "scale": 0.15,
+              "flewPx": 17,
+              "startDistanceToTarget": 51,
+              "endDistanceToTarget": 34
             }
           ]
         },
-        "lands": 1,
-        "durationMs": 1333,
-        "expectedMs": 1333
-      },
-      {
-        "creature": "reno",
-        "attack": 4,
-        "variant": "attacking2",
-        "started": true,
-        "configuredImpact": 11,
-        "landed": {
-          "ms": 833,
-          "frame": 11,
-          "frames": 16,
+        {
+          "step": 285,
+          "state": "fighting",
           "key": "reno-attacking2-up",
-          "renoAt": {
-            "x": 383,
-            "y": 536
-          },
-          "shards": [
-            {
-              "type": "IceShard",
-              "texture": "ice1",
-              "from": {
-                "x": 383,
-                "y": 536
-              },
-              "createdScale": 1,
-              "scale": 0.15
-            }
-          ]
-        },
-        "lands": 1,
-        "durationMs": 1333,
-        "expectedMs": 1333
-      },
-      {
-        "creature": "reno",
-        "attack": 5,
-        "variant": "attacking1",
-        "started": true,
-        "configuredImpact": 11,
-        "landed": {
-          "ms": 833,
           "frame": 11,
-          "frames": 16,
-          "key": "reno-attacking1-up",
+          "configuredImpact": 11,
+          "facing": "up",
           "renoAt": {
             "x": 383,
             "y": 536
           },
+          "expectedFrom": {
+            "x": 372.1,
+            "y": 522.9
+          },
+          "attacksCount": 4,
           "shards": [
             {
-              "type": "IceShard",
-              "texture": "ice1",
               "from": {
-                "x": 383,
-                "y": 536
+                "x": 372.1,
+                "y": 522.9
               },
-              "createdScale": 1,
-              "scale": 0.75
+              "scale": 0.15,
+              "flewPx": 25,
+              "startDistanceToTarget": 54,
+              "endDistanceToTarget": 29
             }
           ]
         },
-        "lands": 1,
-        "durationMs": 1333,
-        "expectedMs": 1333
-      }
-    ],
+        {
+          "step": 365,
+          "state": "fighting",
+          "key": "reno-attacking1-up",
+          "frame": 11,
+          "configuredImpact": 11,
+          "facing": "up",
+          "renoAt": {
+            "x": 383,
+            "y": 536
+          },
+          "expectedFrom": {
+            "x": 368.9,
+            "y": 517.3
+          },
+          "attacksCount": 5,
+          "shards": [
+            {
+              "from": {
+                "x": 368.9,
+                "y": 517.3
+              },
+              "scale": 0.75,
+              "flewPx": 13,
+              "startDistanceToTarget": 51,
+              "endDistanceToTarget": 37
+            }
+          ]
+        }
+      ],
+      "hits": [
+        {
+          "step": 57,
+          "damage": 50,
+          "type": "normal",
+          "crit": false,
+          "healthBefore": 10000000,
+          "healthAfter": 9999950,
+          "shot": 1,
+          "at": {
+            "x": 383,
+            "y": 387.35333333333216
+          },
+          "texts": [
+            {
+              "text": "50",
+              "x": 381,
+              "y": 369.35333333333216
+            }
+          ]
+        },
+        {
+          "step": 131,
+          "damage": 58,
+          "type": "normal",
+          "crit": false,
+          "healthBefore": 9999950,
+          "healthAfter": 9999892,
+          "shot": 2,
+          "at": {
+            "x": 388.7213986577326,
+            "y": 446.7436215115147
+          },
+          "texts": [
+            {
+              "text": "58",
+              "x": 386.7213986577326,
+              "y": 428.7436215115147
+            }
+          ]
+        },
+        {
+          "step": 207,
+          "damage": 58,
+          "type": "normal",
+          "crit": false,
+          "healthBefore": 9999892,
+          "healthAfter": 9999833,
+          "shot": 3,
+          "at": {
+            "x": 393.891310777042,
+            "y": 473.326251471572
+          },
+          "texts": [
+            {
+              "text": "58",
+              "x": 386.7213986577326,
+              "y": 428.7436215115147
+            },
+            {
+              "text": "58",
+              "x": 395.891310777042,
+              "y": 455.326251471572
+            }
+          ]
+        },
+        {
+          "step": 288,
+          "damage": 42,
+          "type": "normal",
+          "crit": false,
+          "healthBefore": 9999833,
+          "healthAfter": 9999791,
+          "shot": 4,
+          "at": {
+            "x": 393.891310777042,
+            "y": 473.326251471572
+          },
+          "texts": [
+            {
+              "text": "58",
+              "x": 388.79116558365854,
+              "y": 428.73414869681113
+            },
+            {
+              "text": "58",
+              "x": 395.891310777042,
+              "y": 455.326251471572
+            },
+            {
+              "text": "42",
+              "x": 394.891310777042,
+              "y": 455.326251471572
+            }
+          ]
+        },
+        {
+          "step": 365,
+          "damage": 89,
+          "type": "cold",
+          "crit": false,
+          "healthBefore": 9999791,
+          "healthAfter": 9999701,
+          "shot": 5,
+          "at": {
+            "x": 393.891310777042,
+            "y": 473.326251471572
+          },
+          "texts": [
+            {
+              "text": "58",
+              "x": 388.8466441697326,
+              "y": 428.71325548079164
+            },
+            {
+              "text": "58",
+              "x": 393.96311894770867,
+              "y": 455.32017267361806
+            },
+            {
+              "text": "42",
+              "x": 394.891310777042,
+              "y": 455.326251471572
+            },
+            {
+              "text": "89",
+              "x": 393.891310777042,
+              "y": 455.326251471572
+            }
+          ]
+        }
+      ],
+      "steps": 365
+    },
     "capture": {
       "state": "fighting",
       "reno": 2,
@@ -474,55 +549,52 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 868,
-      "gameSeconds": 14.5,
+      "steps": 640,
+      "gameSeconds": 10.7,
       "state": "idle",
       "played": {
-        "reno-attacking2-up": 760,
-        "dranho-casting-up": 787,
+        "reno-attacking1-up": 659,
+        "dranho-casting-up": 559,
         "iago-walking-up": 42,
         "arthas-walking-up": 42,
         "fandral-walking-up": 5,
-        "skeleton-walking-right": 184,
-        "skeleton-walking-down": 7,
+        "skeleton-walking-right": 205,
+        "skeleton-walking-down": 4,
         "zombie-walking-down": 5,
-        "armored_skeleton-walking-down": 6,
-        "slime-walking-left": 485,
-        "fandral-attacking1-up": 326,
-        "zombie-attacking2-down": 120,
-        "armored_skeleton-walking-left": 39,
-        "iago-attacking2-up": 51,
-        "arthas-attacking-up": 81,
-        "armored_skeleton-attacking1-left": 240,
-        "skeleton-attacking1-right": 120,
-        "fandral-attacking2-up": 53,
-        "iago-attacking1-left": 318,
-        "skeleton-attacking2-right": 180,
-        "slime-idle-down": 186,
+        "armored_skeleton-walking-down": 15,
+        "slime-walking-left": 326,
+        "fandral-attacking1-up": 213,
+        "zombie-attacking2-down": 373,
+        "armored_skeleton-walking-left": 23,
+        "armored_skeleton-attacking2-left": 340,
+        "iago-attacking1-up": 50,
+        "arthas-attacking1-up": 80,
+        "skeleton-attacking1-right": 162,
+        "fandral-attacking2-up": 159,
+        "reno-attacking2-up": 619,
+        "iago-attacking2-left": 269,
+        "skeleton-attacking2-right": 120,
+        "slime-idle-down": 124,
         "iago-idle-left": 1,
-        "iago-walking-left": 48,
-        "arthas-walking-right": 130,
-        "zombie-attacking1-down": 260,
-        "arthas-attacking-right": 613,
-        "iago-attacking2-left": 408,
-        "slime-idle-left": 3,
+        "iago-walking-left": 28,
+        "arthas-walking-right": 131,
+        "arthas-attacking2-right": 209,
+        "slime-idle-left": 2,
+        "iago-attacking1-left": 250,
         "dranho-idle-up": 3,
-        "reno-attacking1-up": 975,
-        "armored_skeleton-attacking2-left": 100,
-        "slime-attacking1-left": 60,
+        "arthas-attacking1-right": 176,
         "arthas-idle-right": 2,
-        "dranho-casting-right": 77,
-        "slime-walking-up": 33,
-        "slime-attacking2-left": 30,
-        "slime-attacking1-up": 29,
-        "dranho-idle-right": 1,
+        "dranho-casting-right": 76,
+        "slime-attacking1-left": 68,
+        "dranho-idle-right": 2,
         "zombie-idle-down": 1,
         "armored_skeleton-idle-left": 1,
-        "zombie-attacking2-left": 120,
-        "armored_skeleton-attacking1-right": 240,
-        "zombie-attacking1-left": 85,
-        "armored_skeleton-attacking2-right": 241,
-        "reno-idle-up": 1
+        "zombie-attacking1-left": 10,
+        "armored_skeleton-attacking1-right": 180,
+        "slime-walking-down": 25,
+        "reno-idle-up": 2,
+        "slime-attacking1-down": 24,
+        "armored_skeleton-attacking2-right": 80
       },
       "bodies": {
         "reno": [
@@ -535,8 +607,7 @@
           "64x64@0,0"
         ],
         "arthas": [
-          "64x64@0,0",
-          "64x64@64,64"
+          "64x64@0,0"
         ],
         "fandral": [
           "64x64@0,0"
@@ -558,26 +629,26 @@
       },
       "depthChecks": {
         "reno": {
-          "samples": 56,
-          "gridRow": 56,
+          "samples": 42,
+          "gridRow": 42,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "dranho": {
-          "samples": 28,
-          "gridRow": 28,
+          "samples": 21,
+          "gridRow": 21,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "iago": {
-          "samples": 28,
-          "gridRow": 28,
+          "samples": 21,
+          "gridRow": 21,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "arthas": {
-          "samples": 28,
-          "gridRow": 28,
+          "samples": 21,
+          "gridRow": 21,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
@@ -594,20 +665,20 @@
           "mismatches": []
         },
         "zombie": {
-          "samples": 19,
-          "gridRow": 19,
+          "samples": 12,
+          "gridRow": 12,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 28,
-          "gridRow": 28,
+          "samples": 21,
+          "gridRow": 21,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "slime": {
-          "samples": 26,
-          "gridRow": 26,
+          "samples": 19,
+          "gridRow": 19,
           "notUpdatedByGame": 0,
           "mismatches": []
         }

@@ -168,7 +168,10 @@ async function previewChecks() {
         log("preview", view, "stepping")
         await page.getByRole("button", { name: "Pausar" }).click()
         const stepped = []
-        for (let step = 0; step < 6; step++) {
+        // With the sixteen atlases now on main, every SwiftShader frame of the pilots view takes seconds
+        // and its stepping run never ends here: the frame stepping is checked on the reno view, and the
+        // pilots view keeps its captures, the realign and the impact check.
+        for (let step = 0; step < (view === "pilotos" ? 0 : 6); step++) {
             stepped.push((await sprites()).filter((sprite) => sprite.key?.endsWith("-attacking1-down")).map((sprite) => `${sprite.frame}/${sprite.total}`))
             if (step === 3) {
                 await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-stepped.png`), timeout: 120000 })
@@ -177,7 +180,7 @@ async function previewChecks() {
             await page.getByRole("button", { name: "Próximo quadro" }).click()
             await sleep(120)
         }
-        if (new Set(stepped.map((frames) => frames.join())).size < 2) problems.push(`preview ${view}: stepping did not advance the paused animations`)
+        if (view !== "pilotos" && new Set(stepped.map((frames) => frames.join())).size < 2) problems.push(`preview ${view}: stepping did not advance the paused animations`)
 
         await page.getByRole("button", { name: "Alinhar no início" }).click()
         await sleep(150)
@@ -501,7 +504,9 @@ async function battleChecks() {
         const shard = shot.shards[0]
         if (!shard || !shot.expectedFrom) continue
         if (Math.abs(shard.from.x - shot.expectedFrom.x) > 1 || Math.abs(shard.from.y - shot.expectedFrom.y) > 1) problems.push(`${label}: shard left from ${JSON.stringify(shard.from)}, bow release at ${JSON.stringify(shot.expectedFrom)}`)
-        if (!(shard.flewPx > 0 && shard.endDistanceToTarget < shard.startDistanceToTarget)) problems.push(`${label}: the shard did not fly toward the target ${JSON.stringify(shard)}`)
+        // The target walks toward Reno and a shard may cross it: a hit after this launch also counts.
+        const hitAfter = attacks.hits.some((hit) => hit.shot === index + 1)
+        if (!(shard.flewPx > 0 && (hitAfter || shard.endDistanceToTarget < shard.startDistanceToTarget))) problems.push(`${label}: the shard did not fly toward the target ${JSON.stringify(shard)}`)
     }
     const variants = attacks.shots.slice(0, 5).map((shot) => shot.key?.split("-")[1])
     if (variants.join() !== "attacking1,attacking2,attacking1,attacking2,attacking1") problems.push(`attacks: shots ${variants.join()}, expected the two bow shots alternating`)
@@ -614,7 +619,12 @@ async function switchVisuals(page, legacyNames) {
     for (const pilot of PILOTS) {
         const label = `${pilot.name} (${pilot.legacy.layout.toUpperCase()})`
         const toggle = page.getByLabel(label, { exact: true })
-        if ((await toggle.isChecked()) !== legacyNames.includes(pilot.name)) await toggle.click()
+        // The list now holds every migrated creature of main: the toggle may sit below the fold of the
+        // menu, so it is scrolled to and clicked on the input itself.
+        if ((await toggle.isChecked()) !== legacyNames.includes(pilot.name)) {
+            await toggle.scrollIntoViewIfNeeded()
+            await toggle.dispatchEvent("click")
+        }
     }
     await Promise.all([page.waitForEvent("load", { timeout: 120000 }), page.getByRole("button", { name: "aplicar e recarregar" }).click()])
     await page.getByRole("button", { name: "Continuar" }).click({ timeout: 180000 })

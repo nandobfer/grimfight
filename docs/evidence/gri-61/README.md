@@ -11,7 +11,9 @@ The raw data comes from three sources:
 - `reno-check-cost.json`, from a dedicated run of the cost and reversal section
   (`GF_ONLY=cost GF_COST_SECONDS=100`). On this software renderer, 20 s samples are too short to
   reach the 60 contiguous frames the script requires;
-- both runs were redone after the bow was added (plan v2), and every capture comes from them;
+- both runs were redone after the integration of `origin/main` up to GRI-52 (Lizwan) and the
+  review fixes (portrait from the first idle pose, attack choice without the gameplay RNG, shard
+  launched from the bow's release point); every capture comes from them;
 - the reno row of `docs/evidence/gri-36/inventory.json`, written by `pnpm atlas:creatures`.
 
 | Creature | Replaces | What it tests |
@@ -20,10 +22,13 @@ The raw data comes from three sources:
 
 ## Owner decisions
 
-- **D1, attacks:** the atlas has the five standard actions. With the atlas, Reno alternates
-  `attacking1` and `attacking2` like the other creatures, and both are bow shots (plan v2). Both
-  release at the moment of the legacy punch (5/8 of the attack). With the legacy visual, the class
-  plays the single `attacking` again (`LegacyClassAttacks.ts`).
+- **D1, attacks:** the atlas has the five standard actions. With the atlas, Reno plays
+  `attacking1` and `attacking2` in turn, one per attack, and both are bow shots (plan v2). The
+  choice never draws from the gameplay RNG, so switching the visual does not shift the run's
+  random draws (loot). Both release at the moment of the legacy punch (5/8 of the attack). With
+  the legacy visual, the class plays the single `attacking` again (`LegacyClassAttacks.ts`, passed
+  to the exporter and the preview as both LPC attack rows, the contract Demonic's shooting row
+  uses).
 - **D2, identity (revised in plan v2):** after testing the preview, the owner asked for a weapon:
   "reno está sem arma. Desenhe um arco longo de gelo, bem grande mesmo". Reno now carries a
   **huge ice longbow**, about 47 px from crystal tip to crystal tip, almost his own height. He holds
@@ -38,26 +43,27 @@ The raw data comes from three sources:
 
 - `/preview/creature-reno` shows the legacy LPC sheet and the atlas side by side. In both attack
   rows, the legacy side plays what the class really played: the thrust row (52), 8 frames,
-  "impacto" on 6/8. This comes from `meta.legacy.attack` through the manifest and `compareSources`.
+  "impacto" on 6/8. This comes from `meta.legacy.attacks` through the manifest and `compareSources`.
   The legacy casting cell shows "sem animação", as on the zombie.
-- `/preview/creature-pilotos` now shows the five atlases: Dranho, Iago, Zombie, Skeleton and Reno.
+- `/preview/creature-pilotos` now shows the sixteen atlases on main plus Reno's.
 
 | View | Compared animations (legacy + atlas) | Attack sprites on their impact frame after "Ir ao impacto" |
 | --- | --- | --- |
 | reno | 16 + 20 (no casting on LPC) | 16/16 (legacy 6/8, atlas 11/16) |
-| pilotos | 0 + 100 | 40/40 |
+| pilotos | 0 + 320 | 128/128 |
 
 The script also checks three more things:
 
 - every compared animation has all of its frames;
-- stepping moves the paused animations;
+- stepping moves the paused animations. It is checked on the reno view: with sixteen atlases, each
+  SwiftShader frame of the pilots view takes seconds and its stepping never ends in this run;
 - realigning puts every sprite back on frame 1.
 
 **Captures:**
 
 - `preview-reno-1x.webp` (real scale), `preview-reno-2x.webp`, `preview-reno-stepped.webp` and
   `preview-reno-impact.webp` (2x, on the release);
-- `preview-pilotos-{1x,2x}.webp`, `preview-pilotos-stepped.webp` and
+- `preview-pilotos-{1x,2x}.webp` (4x needs a framebuffer larger than SwiftShader allocates) and
   `preview-pilotos-impact.webp`;
 - `contact-sheet-1x.webp`: every pose of the atlas at 1x (rows: action and direction).
 
@@ -92,25 +98,63 @@ creatures are built through the game registries:
 
 - Reno x2, Dranho, Iago, Arthas (LPC) and Fandral (LPC) against Skeleton x2, Zombie, Armored
   Skeleton (LPC) and Slime (procedural);
-- the fight runs with `Game.headlessStep` (14.5 s of game time, until the round ended).
+- the fight runs with `Game.headlessStep` (10.7 s of game time, until the round ended).
 
 | Check | Result |
 | --- | --- |
-| Texture / initial frame | Reno: his own key `reno` on `idle_down_0`, page 1246x172 |
+| Texture / initial frame | Reno: his own key `reno` on `idle_down_0`, page 1236x172 |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | Reno: exactly 64x64 @0,0 when created and in every frame of the fight, the geometry of the legacy creatures |
-| Depth | Reno is drawn at the depth of his grid row in 56/56 samples |
+| Depth | Reno is drawn at the depth of his grid row in 42/42 samples |
 | Animations played | Reno: idle, attacking1 and attacking2. No missing-frame or texture warning |
 | Repeated units | 1 texture and 20 animation definitions for each migrated creature. Adding Reno, Iago, Dranho, Skeleton and Zombie adds nothing |
-| Attacks through the game's attack path (attack speed locked at the base) | 5 attacks in a row, alternating attacking1/attacking2: each lasts 1333 ms (expected 1333 ms). landAttack fires once each, on frame 11/16 at 833 ms (5/8 of the attack, the moment of the legacy punch): the release frame of both shots |
-| Frozen Fingers | The real `landAttack` runs (no stub): each attack fires one `IceShard` (`ice1`) from Reno's exact position (383, 536), at that impact frame. The fifth attack fires the big shard (scale 0.75, against 0.15) |
+| Attack choice | 5 attacks in a row play attacking1, attacking2, attacking1, attacking2, attacking1: the shots take turns, with no draw from the gameplay RNG |
+| Release frame | Each shot releases on frame 11 of 16, the impact frame the atlas declares (5/8 of the attack, the moment of the legacy punch) |
+| Frozen Fingers in a real round | See the table below |
+
+**Frozen Fingers in a real round (`reno-check.json` → `battle.attacks`).** Previous versions of
+this evidence ran five attacks between rounds. A shard launched outside `fighting` is discarded
+before it flies, so they only proved that the shard was built and scaled. This run puts one atlas
+Reno against one skeleton in a round started like the player does. Nothing on Reno is replaced:
+the attack choice, `landAttack`, `IceShard`, its flight and its hit all run for real. The script
+only watches. It keeps Reno alive and gives the skeleton a large health pool, so the same target
+takes all five hits. The skeleton walks toward Reno (he shoots up, toward it):
+
+| Attack | Shot | Released (state, frame) | Shard after launch (Reno at 383, 536) | Bow release point | Flight | Hit on the skeleton | Damage text next to it |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | attacking1 | fighting, 11/16 | 368.9, 517.3 | 368.9, 517.3 | 100 px, through the target | normal, health 10,000,000 → 9,999,950 | 50 |
+| 2 | attacking2 | fighting, 11/16 | 372.1, 522.9 | 372.1, 522.9 | 50 px, 54 → 14 px from the target | normal, −58 | 58 |
+| 3 | attacking1 | fighting, 11/16 | 368.9, 517.3 | 368.9, 517.3 | 17 px | normal, −59 | 58 |
+| 4 | attacking2 | fighting, 11/16 | 372.1, 522.9 | 372.1, 522.9 | 25 px | normal, −42 | 42 |
+| 5 | attacking1 | fighting, 11/16 | 368.9, 517.3 | 368.9, 517.3 | 13 px | **cold** (the big shot's own hit), −90 | 89 |
+
+Reading:
+
+- **Launch:** the shard leaves from the bow's release point for that shot and direction
+  (`RenoBowShot.ts`). The position is read after `fire` set it, not where the shard was built.
+- **Big shard:** the fifth shard is the big one (scale 0.75, against 0.15). Its hit is the cold
+  damage of Frozen Fingers (attack damage plus ability power), not a normal hit.
+- **Hits and text:** every hit lowers the skeleton's health. The damage text appears next to the
+  target in the same step. It shows the damage before rounding, so it can differ from the health
+  lost by one point.
+- **Flight distance:** it is short when the skeleton has already closed in.
+- **Directions:** this round only covers shots to the top of the screen. For every shot and all
+  four directions, `RenoBow.test.ts` checks the table against the release point the skin draws.
+  `RenoRigAtlas.test.ts` checks the shard's position after `fire` in each direction.
 
 Vitest repeats these checks on the Phaser stub:
 
 - `__tests__/game-creatures/RenoRigAtlas.test.ts`:
-  - with the atlas, each random draw reaches its own attack (`attacking1`, `attacking2`) through
-    `startAttack`, which listens on that attack's impact frame. landAttack fires once, on the
-    impact frame declared by the atlas;
+  - with the atlas, the two shots take turns without calling the gameplay RNG (`weightedPick` is
+    never called). `startAttack` listens on the impact frame of the shot it chose, and landAttack
+    fires once, on the impact frame declared by the atlas;
+  - Frozen Fingers runs the real `landAttack` with a recording `IceShard`:
+    - each attack launches one shard;
+    - the shard sits at the bow's release point after `fire`, for left, right, down and up;
+    - the fifth shard is bigger and has its own hit;
+    - with the legacy visual, the shard still leaves from the sprite origin;
+  - mutation proofs: if `fire` is called without the release point, or the choice goes back to
+    `super.getAttackingAnimation()`, cases turn red;
   - the legacy `attacking` is never created with the atlas;
   - repeated units add nothing;
   - the legacy visual plays the single punch again (row, frames and impact of the contract, with
@@ -132,7 +176,11 @@ Vitest repeats these checks on the Phaser stub:
   - both tips stay 2 px above the feet line and inside the frame in every frame and direction. The
     test measures them with the exporter's chain (`solveSkeleton` + `partMatrix`, mirrored for
     `right`);
-  - the bow is half again as long as his height from the ground to the head joint.
+  - the bow is half again as long as his height from the ground to the head joint;
+  - the release point the game uses (`RenoBowShot.ts`) matches the one the skin draws
+    (`renoReleasePoint`), for both shots and all four directions. Moving one release offset turns
+    the case red;
+  - the portrait comes from the first idle pose (`idle_0`), with no dedicated pose.
   - Mutation proofs: lowering the walking bow 2 px turns the tips case red; binding the bow part
     to an effect turns the kit case red.
 
@@ -145,12 +193,12 @@ Armored Skeleton.
 
 | Creature | Legacy page (RGBA) | Atlas page (RGBA) | Ratio | Legacy download | Atlas download (PNG + JSON) | Frames (legacy played / atlas played) | Unique frames | Load time, median of 7 (legacy -> atlas) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Reno | 832x3456 = 11,232 KiB | 1246x172 = 837 KiB | 0.075 | 268,490 B | 292,019 B (PNG 246,606) | 76 / 208 | 92 | 881 ms -> 1,100 ms |
+| Reno | 832x3456 = 11,232 KiB | 1236x172 = 830 KiB | 0.074 | 268,490 B | 291,545 B (PNG 245,998) | 76 / 208 | 92 | 983 ms -> 911 ms |
 
 **Reading:**
 
 - **Memory:** texture memory drops by 92.5% (11.2 MiB to 0.8 MiB).
-- **Download:** it grows by 24 KB (+8.8%), and the atlas stays under the ~300 KB budget of the
+- **Download:** it grows by 23 KB (+8.6%), and the atlas stays under the ~300 KB budget of the
   migration criteria.
   - The long bow makes every frame larger. The first export with the bow, still with 128 distinct
     frames, came to 381 KB.
@@ -162,8 +210,8 @@ Armored Skeleton.
   long, and the atlas adds a second attack and casting.
 - **Load time:** it is measured as in GRI-36 and GRI-38: the game's own definition runs in a probe
   scene, with cache-busting URLs, and a sample counts only once the creature can animate. The run is
-  noisy on this machine: legacy samples range from 0.4 s to 2.1 s and atlas samples from 0.5 s to
-  1.7 s. The atlas makes two requests (PNG and JSON); the legacy visual makes one. The samples are in
+  noisy on this machine: legacy samples range from 0.7 s to 1.6 s and atlas samples from 0.4 s to
+  1.4 s. The atlas makes two requests (PNG and JSON); the legacy visual makes one. The samples are in
   `reno-check.json` → `load`. The comparison has to be repeated on the desktop target.
 
 ### Cost in battle
@@ -179,8 +227,8 @@ debug menu:
 
 | Scenario | Measured frames (one contiguous segment) | Step + render CPU median / p95 | Frame interval median / p95 |
 | --- | --- | --- | --- |
-| Reno x6, atlas | 107 | 3.8 / 62.9 ms | 891 / 1,598 ms |
-| Reno x6, legacy | 91 | 4.6 / 86.3 ms | 1,015 / 1,867 ms |
+| Reno x6, atlas | 83 | 5.6 / 77.9 ms | 1,179 / 1,928 ms |
+| Reno x6, legacy | 83 | 4.2 / 93.0 ms | 1,086 / 2,087 ms |
 
 **Environment:**
 
@@ -189,8 +237,9 @@ debug menu:
 - viewport 1600x1000.
 
 The frame interval reflects software rasterization on a loaded machine, not the creatures. The
-CPU medians of the two formats differ by under 1 ms, within the noise of this run; the atlas with
-the bow is not slower. Criterion 7 of GRI-36 stays **open**: measure the cost on a desktop browser with a GPU.
+CPU medians of the two formats differ by about 1.4 ms, and the p95 of the atlas is lower. Both are
+within the noise of this machine, which now also serves the sixteen atlases of main; no format is
+slower in a way this run can show. Criterion 7 of GRI-36 stays **open**: measure the cost on a desktop browser with a GPU.
 
 ## 4. Returning to the old visual and portrait without touching saves
 
@@ -199,7 +248,7 @@ switches Reno alone to his legacy visual, then back (`reno-check-cost.json` → 
 
 | Step | Floor / gold / lives | Team | Textures (dranho, iago, zombie, skeleton, reno) | Reno portrait | Run keys |
 | --- | --- | --- | --- | --- | --- |
-| Before the switch | 1 / 1 / 10 | reno, iago, dranho | 1004x230, 842x273, 830x241, 1229x152, 1246x172 | `portraits/reno-rig.webp` | — |
+| Before the switch | 1 / 1 / 10 | reno, iago, dranho | 1004x230, 842x273, 830x241, 1229x152, 1236x172 | `portraits/reno-rig.webp` | — |
 | Legacy Reno (after reload) | 1 / 1 / 10 | same ids and levels | same, Reno **832x3456** | `portraits/reno.webp` | identical |
 | Back to atlas (after reload) | 1 / 1 / 10 | same | same as before | `portraits/reno-rig.webp` | identical; legacy key removed |
 
