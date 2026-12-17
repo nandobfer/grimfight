@@ -1,0 +1,154 @@
+{
+  "url": "http://127.0.0.1:7156/",
+  "checkedAt": "2026-12-17T03:31:09.383Z",
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "cost": {
+    "jacrost": {
+      "atlas": {
+        "condition": "state === \"fighting\" and the whole roster (jacrost, jacrost, jacrost, jacrost, jacrost, jacrost vs skeleton, skeleton, skeleton) alive, Jacrost's snowballs not fired; metrics over the longest contiguous segment",
+        "totalFrames": 311,
+        "referenceFrames": 311,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 311,
+        "stepMedianMs": 1.4,
+        "stepP95Ms": 9.6,
+        "frameIntervalMedianMs": 308.3,
+        "frameIntervalP95Ms": 478.5
+      },
+      "legacy": {
+        "condition": "state === \"fighting\" and the whole roster (jacrost, jacrost, jacrost, jacrost, jacrost, jacrost vs skeleton, skeleton, skeleton) alive, Jacrost's snowballs not fired; metrics over the longest contiguous segment",
+        "totalFrames": 479,
+        "referenceFrames": 479,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 479,
+        "stepMedianMs": 1.2,
+        "stepP95Ms": 4.4,
+        "frameIntervalMedianMs": 194.4,
+        "frameIntervalP95Ms": 311.3
+      }
+    }
+  },
+  "reversal": {
+    "start": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri73-dranho-2@1",
+          "iago#gri73-iago-1@1",
+          "jacrost#gri73-jacrost-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "jacrost": "724x336"
+      },
+      "jacrostPortrait": "portraits/jacrost-rig.webp",
+      "legacyChoice": null
+    },
+    "beforeSwitch": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri73-dranho-2@1",
+          "iago#gri73-iago-1@1",
+          "jacrost#gri73-jacrost-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "jacrost": "724x336"
+      },
+      "jacrostPortrait": "portraits/jacrost-rig.webp",
+      "legacyChoice": null
+    },
+    "asLegacy": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri73-dranho-2@1",
+          "iago#gri73-iago-1@1",
+          "jacrost#gri73-jacrost-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "jacrost": "576x1280"
+      },
+      "jacrostPortrait": "portraits/jacrost.webp",
+      "legacyChoice": "[\"jacrost\"]"
+    },
+    "beforeBack": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri73-dranho-2@1",
+          "iago#gri73-iago-1@1",
+          "jacrost#gri73-jacrost-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "jacrost": "576x1280"
+      },
+      "jacrostPortrait": "portraits/jacrost.webp",
+      "legacyChoice": "[\"jacrost\"]"
+    },
+    "backToAtlas": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri73-dranho-2@1",
+          "iago#gri73-iago-1@1",
+          "jacrost#gri73-jacrost-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "jacrost": "724x336"
+      },
+      "jacrostPortrait": "portraits/jacrost-rig.webp",
+      "legacyChoice": null
+    }
+  },
+  "problems": [],
+  "ok": true
+}
