@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limb art; the white-silver ponytail falls down the leather vest. -->
+  <g id="b-boot-l"><use href="#va-boot" /></g>
+  <g id="b-boot-r"><use href="#va-boot" transform="translate(8 0)" /></g>
+  <g id="b-shin-l"><use href="#va-f-shin" /></g>
+  <g id="b-shin-r"><use href="#va-f-shin" transform="translate(8 0)" /></g>
+  <g id="b-thigh-l"><use href="#va-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#va-f-thigh" transform="translate(8.6 0)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M25 41.6 L39 41.6 L39.6 45.4 L24.4 45.4 Z" fill="url(#va-legging)" />
+    <path d="M24.8 39.8 L39.2 39.8 L39.4 42.4 L24.6 42.4 Z" fill="url(#va-belt)" />
+    <path d="M27.4 42.2 L25.6 46.4 L27.4 46.8 L28.6 42.6 Z" fill="#2e110a" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M24.6 29.4 Q32 27.6 39.4 29.4 L38.4 35.4 Q37.6 38 38.6 40.4 L25.4 40.4 Q26.4 38 25.6 35.4 Z" fill="url(#va-leather-back)" />
+    <path d="M27.4 29.4 L36.6 40" stroke="#4e1e12" stroke-width="1" stroke-linecap="round" />
+    <path d="M32 29 L32 40" stroke="#0a0a0e" stroke-width="0.6" opacity="0.6" />
+    <path d="M26 31.6 Q32 33.2 38 31.6" fill="none" stroke="#5a5a68" stroke-width="0.5" opacity="0.8" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#va-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#va-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#va-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#va-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#va-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#va-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-crossbow"><use href="#va-crossbow" transform="translate(19.5 41.5)" /></g>
+  <g id="b-bolt"><use href="#va-bolt" transform="translate(19.5 41.5)" /></g>
+
+  <g id="b-hair">
+    <ellipse cx="32" cy="20.8" rx="6.4" ry="7" fill="url(#va-hair)" />
+    <path d="M28.6 15 Q31 9.6 35.8 7.4 Q35 11 36.4 13.6 Q34 13.4 28.6 15 Z" fill="url(#va-hair)" />
+    <path d="M28.8 15.4 Q32 13.6 35.4 15.4" fill="none" stroke="#9aa2b4" stroke-width="0.5" />
+    <rect x="30.7" y="14.4" width="2.6" height="1.2" rx="0.5" fill="#9a4630" />
+    <path d="M30.2 15.4 Q32 14.8 33.8 15.4 Q35.2 23.8 33.4 31.6 Q32 33.4 30.6 31.6 Q28.8 23.8 30.2 15.4 Z" fill="url(#va-hair-shade)" stroke="#6a7286" stroke-width="0.4" />
+  </g>
+</svg>

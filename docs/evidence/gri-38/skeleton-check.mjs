@@ -34,7 +34,12 @@ const MIN_COST_FRAMES = Number(process.env.GF_MIN_COST_FRAMES ?? 60)
 const EXPECTED_BODY = "64x64@0,0"
 mkdirSync(OUT, { recursive: true })
 
-/** Every creature that plays a rig atlas after GRI-38 (the pilots view and the shared-resource checks use them all). */
+/**
+ * The creatures that played a rig atlas after GRI-38 (the Skeleton battle and the shared-resource
+ * checks use them). The pilots view shows every migrated creature of the running checkout instead:
+ * its expected size comes from `RIG_ATLAS_MIGRATIONS` (`migratedCatalog`), so later migrations do not
+ * break this reproduction.
+ */
 const MIGRATED = [
     { name: "dranho", kind: "character", legacy: { path: "spritesheets/characters/dranho.svg", layout: "svg" } },
     { name: "iago", kind: "character", legacy: { path: "spritesheets/characters/iago.svg", layout: "svg" } },
@@ -189,7 +194,7 @@ async function previewChecks() {
         await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-impact.png`), timeout: 120000 })
         shots.push(`preview-${view}-impact.png`)
 
-        const expectedAtlas = view === "pilotos" ? MIGRATED.length * 20 : 20
+        const expectedAtlas = view === "pilotos" ? (await migratedCatalog(page)).length * 20 : 20
         // LPC sheets have no casting row: 4 actions x 4 directions on the legacy side.
         const expectedLegacy = view === "pilotos" ? 0 : 16
         if (atlas.length !== expectedAtlas || legacy.length !== expectedLegacy) problems.push(`preview ${view}: expected ${expectedLegacy} legacy + ${expectedAtlas} atlas animations, got ${legacy.length} + ${atlas.length}`)
@@ -197,6 +202,11 @@ async function previewChecks() {
     }
     await page.close()
     return result
+}
+
+/** Names in `RIG_ATLAS_MIGRATIONS` of the checkout the dev server runs: each one has an atlas in the pilots view. */
+async function migratedCatalog(page) {
+    return page.evaluate(async () => (await import("/src/game/creature/visual/CreatureVisualMigration.ts")).RIG_ATLAS_MIGRATIONS.map(({ name }) => name))
 }
 
 // ---------------------------------------------------------------------------------------------

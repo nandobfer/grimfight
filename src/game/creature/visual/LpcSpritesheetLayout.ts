@@ -78,3 +78,9 @@ export function lpcSpritesheetImpactFraction(key: "attacking1" | "attacking2"): 
     const animation = lpcSpritesheetAnimation(key)
     return (LPC_SPRITESHEET_IMPACT_FRAMES[key] - 1) / animation.usedFramesPerRow
 }
+
+/** Vania fires her crossbow on the thrust row and the bolt leaves on its sixth frame. */
+export const VANIA_ATTACK_ROW: LpcAttackRow = { startingFrame: 52, usedFramesPerRow: 8, impactFrame: 6 }
+
+/** Both of Vania's attacks play the thrust row (`attacking1` and `attacking2` only differ in the atlas). */
+export const VANIA_ATTACK_ROWS: LpcAttackRows = { attacking1: VANIA_ATTACK_ROW, attacking2: VANIA_ATTACK_ROW }
