@@ -13,7 +13,7 @@ import { rigCatalogProblems } from "../support/rigCatalog"
 import { legacyPage, lpcTimingReference, LPC_TIMING_REFERENCE, TIMING_REFERENCES } from "../../scripts/creature-rig/reference"
 import { legacyAttackPlayedFrames } from "../../src/game/creature/visual/LegacyAttackSheets"
 import { clipProblems } from "../../scripts/creature-rig/clips"
-import { airborneProblems } from "../../scripts/creature-rig/airborne"
+import { airborneProblems, GROUND_TOLERANCE } from "../../scripts/creature-rig/airborne"
 import { LPC_SHOOT_ATTACK_ROWS, LPC_SPRITESHEET_SHOOT_ANIMATION, lpcSpritesheetAnimation } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
@@ -233,7 +233,11 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             const svg = readFileSync(publicFile(entry.legacy.path), "utf8")
             // The shadow is `<name>-shadow` on Dranho and Iago, plain `shadow` on yue.svg and jacrost.svg.
             const shadow = new RegExp(`<ellipse id="(?:${entry.name}-)?shadow" cx="([\\d.]+)" cy="([\\d.]+)"`).exec(svg)!
-            expect(atlas.meta.feet).toEqual({ x: Number(shadow[1]), y: Number(shadow[2]) })
+            // The feet pivot sits on the legacy shadow center. ragnaros.svg draws his shadow one row
+            // lower than the standard SVG creatures; the atlas keeps the shared pivot (GRI-71), within
+            // the ground tolerance of that shadow.
+            expect(atlas.meta.feet.x).toBe(Number(shadow[1]))
+            expect(Math.abs(atlas.meta.feet.y - Number(shadow[2]))).toBeLessThanOrEqual(GROUND_TOLERANCE)
         }
     })
 

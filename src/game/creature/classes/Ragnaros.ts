@@ -2,6 +2,7 @@ import { Game } from "../../scenes/Game"
 import { combatNow } from "../../systems/CombatClock"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
+import { attackVariantAt } from "../AttackVariant"
 import {
     calculateRagnarosLavaRetaliationDamage,
     getRagnarosLavaConePoints,
@@ -37,6 +38,8 @@ export class Ragnaros extends Character {
     private lavaGraphic?: Phaser.GameObjects.Graphics
     private lavaElapsed = 0
     private readonly lavaDrips: LavaDrip[] = []
+    /** Attacks Ragnaros played (`getAttackingAnimation`); visual only, never reset by stats. */
+    private attacksPlayed = 0
 
     constructor(scene: Game, id: string) {
         super(scene, "ragnaros", id)
@@ -61,6 +64,14 @@ Cada erupção conta como uma conjuração contra o atacante, ativando Incendiar
         }
 
         return damageTaken
+    }
+
+    /**
+     * Alternates the two strikes (`AttackVariant`) instead of drawing them, with the atlas and with
+     * ragnaros.svg alike: the choice is visual, and the gameplay RNG (`Phaser.Math.RND`) also rolls the loot.
+     */
+    override getAttackingAnimation(): string {
+        return attackVariantAt(this.attacksPlayed++)
     }
 
     override refreshStats(): void {

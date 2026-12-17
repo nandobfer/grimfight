@@ -33,6 +33,7 @@ import type { FlyingLocomotion } from "./airborne.ts"
 import { RUKIA_POSES, RUKIA_RIG, RUKIA_SKIN } from "../../assets-src/creatures/rukia/rukia.skin.ts"
 import { YMIR_POSES, YMIR_RIG, YMIR_SKIN } from "../../assets-src/creatures/ymir/ymir.skin.ts"
 import { MELO_POSES, MELO_RIG, MELO_SKIN } from "../../assets-src/creatures/melo/melo.skin.ts"
+import { RAGNAROS_POSES, RAGNAROS_RIG, RAGNAROS_SKIN } from "../../assets-src/creatures/ragnaros/ragnaros.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import { RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
@@ -528,6 +529,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         // The class plays one spellcast attack and the shoot row as casting, like Megumin (GRI-67).
         ...spellcasterCharacterPaths("melo"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "ragnaros",
+        kind: "character",
+        rig: RAGNAROS_RIG,
+        skin: RAGNAROS_SKIN,
+        poses: RAGNAROS_POSES,
+        skinDir: "assets-src/creatures/ragnaros",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // A legless lava colossus replacing ragnaros.svg: the atlas is `characters/ragnaros.*` next to it.
+        ...characterPaths("ragnaros"),
         initialFrame: INITIAL_FRAME,
     },
 ]

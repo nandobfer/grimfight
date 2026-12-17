@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Side view (facing left). `L` is the near arm, `R` the far one, which holds the hammer in front of the body. -->
+  <g id="rg-s-upperarm">
+    <path d="M30.6 29.4 Q29.6 33 29.5 36.6" fill="none" stroke="#20110e" stroke-width="5.2" stroke-linecap="round" />
+    <path d="M30.4 29.6 Q29.8 33 29.9 36.4" fill="none" stroke="url(#rg-basalt-arm)" stroke-width="3.2" stroke-linecap="round" />
+    <path d="M30 31.6 L29.8 34.4" stroke="#ff7a14" stroke-width="1" stroke-linecap="round" />
+  </g>
+  <g id="rg-s-forearm">
+    <path d="M29.5 36.6 Q29 39 29 41.4" fill="none" stroke="#20110e" stroke-width="4.8" stroke-linecap="round" />
+    <path d="M29.7 36.8 Q29.4 39 29.4 41" fill="none" stroke="url(#rg-basalt-arm)" stroke-width="2.8" stroke-linecap="round" />
+  </g>
+
+  <g id="s-pool"><use href="#rg-pool" /></g>
+  <g id="s-tail-a"><use href="#rg-tail-a" /></g>
+  <g id="s-tail-b"><use href="#rg-tail-b" /></g>
+  <g id="s-tail-c"><use href="#rg-tail-c" /></g>
+
+  <g id="s-flames">
+    <g transform="translate(32 34) scale(0.8) translate(-34 -33)"><use href="#rg-shoulder-flames" transform="translate(-2 1)" /></g>
+  </g>
+  <g id="s-torso">
+    <g transform="translate(32 34) scale(0.8) translate(-34 -33)">
+      <path d="M21 25 Q26 17 36 17 Q44 20 45 29 L42 43 Q32 49 21 42 Z" fill="url(#rg-basalt)" stroke="#080403" stroke-width="1.2" />
+      <path d="M27 21 L35 30 L31 42 M23 34 L31 35" fill="none" stroke="#ff7a14" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="31" cy="33" r="2.8" fill="url(#rg-magma)" stroke="#2b0704" stroke-width="0.7" />
+    </g>
+  </g>
+
+  <g id="s-head">
+    <g transform="translate(31.5 27.6) scale(0.76) translate(-32.5 -28)">
+      <path d="M19 18 Q10 10 15 4 Q20 12 27 14 Q28 6 35 2 Q33 12 40 15 Q44 8 51 7 Q45 14 42 21 Z" fill="url(#rg-horn)" />
+      <path d="M22 16 L31 9 L40 13 L43 21 L38 28 L27 28 L21 23 Z" fill="url(#rg-basalt)" stroke="#080403" stroke-width="1.2" />
+      <path d="M27 15 L33 21 L28 27 M23 22 L29 24" fill="none" stroke="#ff7a14" stroke-width="1.5" stroke-linecap="round" />
+      <circle cx="28" cy="19.6" r="2" fill="#ffe66d" />
+      <path d="M21.5 24.5 L26 25.4" stroke="#ffb21f" stroke-width="1.4" stroke-linecap="round" />
+    </g>
+  </g>
+
+  <g id="s-upperarm-l"><use href="#rg-s-upperarm" /></g>
+  <g id="s-forearm-l"><use href="#rg-s-forearm" /></g>
+  <g id="s-fist-l"><use href="#rg-fist" transform="translate(28.9 42.2)" /></g>
+  <g id="s-upperarm-r"><use href="#rg-s-upperarm" transform="translate(4 0)" /></g>
+  <g id="s-forearm-r"><use href="#rg-s-forearm" transform="translate(5.6 0)" /></g>
+  <g id="s-fist-r"><use href="#rg-fist" transform="translate(35 42.2)" /></g>
+  <g id="s-hammer"><use href="#rg-hammer" transform="translate(35 41.5)" /></g>
+
+  <g id="s-impact"><use href="#rg-impact" transform="translate(20 35)" /></g>
+  <g id="s-flare"><use href="#rg-flare" transform="translate(28 32)" /></g>
+</svg>
