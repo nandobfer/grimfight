@@ -231,7 +231,7 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
 
         if (entry.legacy.layout === "svg") {
             const svg = readFileSync(publicFile(entry.legacy.path), "utf8")
-            // The shadow is `<name>-shadow` on Dranho and Iago, plain `shadow` on yue.svg.
+            // The shadow is `<name>-shadow` on Dranho and Iago, plain `shadow` on yue.svg and jacrost.svg.
             const shadow = new RegExp(`<ellipse id="(?:${entry.name}-)?shadow" cx="([\\d.]+)" cy="([\\d.]+)"`).exec(svg)!
             // The feet pivot sits on the legacy shadow center. ragnaros.svg draws his shadow one row
             // lower than the standard SVG creatures; the atlas keeps the shared pivot (GRI-71), within

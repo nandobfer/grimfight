@@ -155,6 +155,8 @@ Jacrost é um personagem jogável registrado como `jacrost`, ligado às identida
 
 Sua habilidade `Geada Protetora` cria uma rajada visual de névoa, neve e vento atravessando o board. No meio da animação, aliados ativos recebem escudo calculado pelo fluxo padrão de dano do caster para preservar AP atual, variação e crítico, enquanto inimigos ativos recebem `Freeze` temporário. O FX deve limpar graphic, tween e listeners ao completar, ao ser interrompido por mudança de estado ou quando Jacrost deixa o combate.
 
+O visual de Jacrost vem do atlas do rig de criaturas, escrito ao lado do SVG legado, que continua em `public/` com o portrait antigo para a reversão. O menu de debug volta o sprite e o portrait ao SVG; remover a entrada de `RIG_ATLAS_MIGRATIONS` reverte de vez, porque o registro cai no SVG sem lançar erro. A troca de visual não altera saves. Ele alterna os dois ataques padrão do atlas por unidade (`attackVariantAt`) com qualquer visual, sem consumir o gerador de gameplay; a `Snowball` sai no quadro de impacto que o visual ativo declara.
+
 ### Rogue
 Rogue é um personagem jogável registrado como `mordred`. Sua habilidade remove temporariamente o personagem da lista de alvos inimigos, escolhe o inimigo mais distante, teleporta para uma posição em torno dele e aplica dano normal imediato.
 
