@@ -6,7 +6,7 @@ import { EventBus } from "../../game/tools/EventBus"
 import { PAID_REROLL_COST } from "../../game/creature/character/StoreReroll"
 import { usePlayerProgress } from "../hooks/usePlayerProgress"
 import { GoldCoin } from "../components/GoldCoin"
-import { isStoreRerollDisabled, shouldShowStoreReroll } from "./storeRerollButton"
+import { isStoreRerollDisabled, shouldShowStoreReroll, subscribeStoreOpen } from "./storeRerollButton"
 
 interface GameStateButtonsProps {
     game: Game
@@ -36,14 +36,7 @@ export const GameStateButtons: React.FC<GameStateButtonsProps> = (props) => {
         }
     }, [])
 
-    useEffect(() => {
-        const handler = (open: boolean) => setStoreOpen(open)
-        EventBus.on("store-open-change", handler)
-
-        return () => {
-            EventBus.off("store-open-change", handler)
-        }
-    }, [])
+    useEffect(() => subscribeStoreOpen(EventBus, setStoreOpen), [])
 
     return (
         <Box
