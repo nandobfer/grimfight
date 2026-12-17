@@ -11,7 +11,7 @@ criteria in `docs/evidence/gri-36/README.md`.
 | Staff pose (shared with Megumin) | `assets-src/creatures/rig/staff.ts` (`staffAt`, `STAFF_CHAINS`, `chainRotation`) |
 | Atlas (generated) | `public/assets/spritesheets/characters/yue.{png,json}` (the legacy `yue.svg` stays untouched) |
 | Portrait (generated) | `public/assets/portraits/yue-rig.webp` (legacy `yue.webp` stays) |
-| Migration and registry | `{ name: "yue", kind: "character", legacy: "svg" }` in `RIG_ATLAS_MIGRATIONS`; `rigAtlasVisualOrDefault("yue") ?? SvgSpritesheetCreatureVisualDefinition.character("yue")` in `CharacterRegistry` |
+| Migration and registry | `{ name: "yue", kind: "character", legacy: "svg" }` in `RIG_ATLAS_MIGRATIONS`; `rigAtlasVisualOrSvg("yue")` (the shared helper of GRI-70) in `CharacterRegistry` |
 | Inventory and load times | `docs/evidence/gri-36/inventory.json` (row `yue`, with `loadTime`), `docs/evidence/gri-36/load-times.json` (entry `yue`) |
 | Evidence scripts | `yue-check.mjs` (`yue-check.json`), `portraits-check.mjs` (`portraits-check.json`), `run-in-docker.sh` |
 

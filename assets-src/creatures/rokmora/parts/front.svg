@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down). Drawn over the rest pose of Rokmora's rig: shoulders 2 px and hips 1 px wider than the base humanoid, arms 1.5 px longer. The staff is in the R (screen-right) hand, as in rokmora.svg. -->
+  <g id="f-foot-l"><use href="#rk-f-foot" /></g>
+  <g id="f-foot-r"><use href="#rk-f-foot" transform="translate(10 0)" /></g>
+  <g id="f-shin-l"><use href="#rk-f-shin" /></g>
+  <g id="f-shin-r"><use href="#rk-f-shin" transform="translate(10 0)" /></g>
+  <g id="f-thigh-l"><use href="#rk-f-thigh" /></g>
+  <g id="f-thigh-r"><use href="#rk-f-thigh" transform="translate(10 0)" /></g>
+
+  <g id="f-pelvis">
+    <path d="M21.4 40.2 L42.6 40.2 L43.4 45.6 L33.6 46.4 L32 45 L30.4 46.4 L20.6 45.6 Z" fill="url(#rk-cloth)" />
+    <path d="M25 43.4 L29.6 42.4 M37.6 42.6 L41.4 41.8" stroke="#2f2a24" stroke-width="0.6" stroke-linecap="round" opacity="0.75" />
+    <path d="M21 39.6 Q32 42.2 43 39.6 L43 41.4 Q32 44 21 41.4 Z" fill="#5b371f" />
+    <path d="M22 40.4 Q32 42.8 42 40.4" fill="none" stroke="#9a6a3a" stroke-width="0.5" opacity="0.8" />
+  </g>
+
+  <g id="f-torso">
+    <path d="M21.6 27.4 Q32 22.6 42.4 27.4 L43.6 36.4 Q42.6 41.8 32 42.2 Q21.4 41.8 20.4 36.4 Z" fill="url(#rk-stone)" />
+    <path d="M25 27.6 L29.4 32 L27.8 38 M38.6 28.6 L35.2 33 L39.4 37.4 M24.2 35.6 L21.4 36.8" fill="none" stroke="#5f6663" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M24.6 28.4 Q28 26.4 31.4 26.6" fill="none" stroke="#e2e6e1" stroke-width="0.7" opacity="0.75" stroke-linecap="round" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#rk-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#rk-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#rk-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#rk-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#rk-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#rk-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-staff"><use href="#rk-staff" transform="translate(46.5 43)" /></g>
+
+  <g id="f-head">
+    <circle cx="32" cy="19.6" r="8" fill="url(#rk-head)" />
+    <path d="M28.4 13.6 L32.6 16.8 L31 21 M35.6 14.6 L38.4 17.6 M25.4 19.8 L27.6 21.6" fill="none" stroke="#59615d" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M26.6 17.4 Q29 16.4 30.8 17.4 M33.2 17.4 Q35 16.4 37.4 17.4" fill="none" stroke="#454c49" stroke-width="0.9" stroke-linecap="round" />
+    <circle cx="29" cy="19" r="1" fill="#1d2220" />
+    <circle cx="35" cy="19" r="1" fill="#1d2220" />
+    <path d="M26.4 13.4 Q28.6 12 31 11.8" fill="none" stroke="#eef0ec" stroke-width="0.8" opacity="0.8" stroke-linecap="round" />
+  </g>
+  <g id="f-beard">
+    <path d="M25.4 21.8 Q32 25.6 38.6 21.8 L37.4 33 Q35.6 39.4 32 41.6 Q28.4 39.4 26.6 33 Z" fill="url(#rk-beard)" />
+    <path d="M29.2 25 L28.4 35 M32 25.6 L32 40 M34.8 25 L35.6 34.6" stroke="#6f2d12" stroke-width="0.8" stroke-linecap="round" opacity="0.85" />
+    <path d="M27.2 23.4 Q29 24.4 30.6 24.6" fill="none" stroke="#e8875a" stroke-width="0.6" opacity="0.8" stroke-linecap="round" />
+    <path d="M28.6 31 L30.6 30 M33.6 34.6 L36 33.2" stroke="#31241d" stroke-width="0.6" stroke-linecap="round" opacity="0.6" />
+  </g>
+</svg>

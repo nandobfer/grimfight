@@ -68,7 +68,7 @@ describe("creature atlas exporter: portraits", () => {
         expect(readFileSync(inventory, "utf8")).toBe(inventoryBefore)
         expect(written.output).toContain("inventory skipped")
 
-        for (const character of CREATURE_RIGS.filter((rig) => rig.kind === "character")) {
+        for (const character of CREATURE_RIGS.filter((rig) => rig.portraitPath)) {
             const file = join(publicDir, character.portraitPath!)
             expect(existsSync(file), character.portraitPath).toBe(true)
             const portrait = await decodePortrait(file)

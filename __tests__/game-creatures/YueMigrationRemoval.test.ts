@@ -41,7 +41,7 @@ import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAni
 import { characterPortraitPath, RIG_ATLAS_MIGRATIONS, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
+import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { createCreatureScene } from "../support/creatureWorld"
 
@@ -68,8 +68,14 @@ describe("removing Yue from the migration list (GRI-72)", () => {
     })
 
     it("every other migrated character keeps its atlas", () => {
-        for (const migration of RIG_ATLAS_MIGRATIONS.filter((entry) => entry.kind === "character")) {
-            expect(CreatureVisualRegistry.get(migration.name)).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+        expect(RIG_ATLAS_MIGRATIONS.length).toBeGreaterThan(0)
+        for (const { name } of RIG_ATLAS_MIGRATIONS) {
+            const visual = CreatureVisualRegistry.get(name)
+            // Their atlas (Helyna's wraps it with her forms), never a legacy sheet.
+            expect(visual, name).toBeDefined()
+            expect(visual, name).not.toBeInstanceOf(SpritesheetCreatureVisualDefinition)
+            expect(visual, name).not.toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
         }
+        expect(CreatureVisualRegistry.get("dranho")).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
     })
 })

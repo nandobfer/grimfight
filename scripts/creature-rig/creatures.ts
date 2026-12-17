@@ -3,7 +3,12 @@ import { DEMONIC_POSES, DEMONIC_RIG, DEMONIC_SKIN } from "../../assets-src/creat
 import { DRANHO_SKIN } from "../../assets-src/creatures/dranho/dranho.skin.ts"
 import { HUMANOID_FEET, HUMANOID_RIG } from "../../assets-src/creatures/rig/humanoid.ts"
 import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
+import { HELYNA_POSES, HELYNA_RIG, HELYNA_SKIN } from "../../assets-src/creatures/helyna/helyna.skin.ts"
+import { DRUID_BEAR_POSES, DRUID_BEAR_RIG, DRUID_BEAR_SKIN } from "../../assets-src/creatures/druid_bear/druid_bear.skin.ts"
+import { DRUID_CAT_POSES, DRUID_CAT_RIG, DRUID_CAT_SKIN } from "../../assets-src/creatures/druid_cat/druid_cat.skin.ts"
+import { QUADRUPED_FEET } from "../../assets-src/creatures/rig/quadruped.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
+import { ROKMORA_POSES, ROKMORA_RIG, ROKMORA_SKIN } from "../../assets-src/creatures/rokmora/rokmora.skin.ts"
 import { JADIS_POSES, JADIS_RIG, JADIS_SKIN } from "../../assets-src/creatures/jadis/jadis.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { MEGUMIN_POSES, MEGUMIN_RIG, MEGUMIN_SKIN } from "../../assets-src/creatures/megumin/megumin.skin.ts"
@@ -25,6 +30,7 @@ import { BANGUELA_HOVER, BANGUELA_POSES, BANGUELA_RIG, BANGUELA_SKIN } from "../
 import { YUE_POSES, YUE_RIG, YUE_SKIN } from "../../assets-src/creatures/yue/yue.skin.ts"
 import type { FlyingLocomotion } from "./airborne.ts"
 import { RUKIA_POSES, RUKIA_RIG, RUKIA_SKIN } from "../../assets-src/creatures/rukia/rukia.skin.ts"
+import { YMIR_POSES, YMIR_RIG, YMIR_SKIN } from "../../assets-src/creatures/ymir/ymir.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import { RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
@@ -60,6 +66,10 @@ export interface CreatureRigEntry {
     /** Timing the clips must keep (loop lengths and impact moments of the legacy visual). */
     timing: ClipTimingReference
     initialFrame: string
+    /** A form texture of this migrated creature (GRI-56): it follows the creature's choice and has no portrait. */
+    formOf?: string
+    /** Form textures exported for this creature (GRI-56: Helyna's bear and jaguar), each an entry with `formOf`. */
+    forms?: readonly string[]
     /**
      * Pixels an action may paint past the 64x64 frame on every side (overflow, GRI-57): a swing
      * wider than the creature. The logical frame (origin, feet, Arcade body) does not change.
@@ -149,8 +159,8 @@ function spellcasterCharacterPaths(name: string): EntryPaths {
  * entry itself. An atlas stays exported (and in the preview) when its creature is removed from
  * `RIG_ATLAS_MIGRATIONS` to revert it in the game, so its paths never depend on that list.
  */
-export function exportedRigMigration(entry: Pick<CreatureRigEntry, "name" | "kind" | "legacy">): RigAtlasMigration {
-    return { name: entry.name, kind: entry.kind, legacy: entry.legacy.layout }
+export function exportedRigMigration(entry: Pick<CreatureRigEntry, "name" | "kind" | "legacy" | "forms">): RigAtlasMigration {
+    return { name: entry.name, kind: entry.kind, legacy: entry.legacy.layout, ...(entry.forms ? { forms: entry.forms } : {}) }
 }
 
 function monsterPaths(name: string, options: { attacks?: LpcAttackRows } = {}): Omit<EntryPaths, "portraitPath"> {
@@ -425,6 +435,58 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         // The atlas is `characters/rukia-rig.*`; the LPC `characters/rukia.png` stays for the reversal.
         ...characterPaths("rukia", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "ymir",
+        kind: "character",
+        rig: YMIR_RIG,
+        skin: YMIR_SKIN,
+        poses: YMIR_POSES,
+        skinDir: "assets-src/creatures/ymir",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("ymir", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "helyna",
+        kind: "character",
+        rig: HELYNA_RIG,
+        skin: HELYNA_SKIN,
+        poses: HELYNA_POSES,
+        skinDir: "assets-src/creatures/helyna",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("helyna", "lpc"),
+        initialFrame: INITIAL_FRAME,
+        forms: ["druid_bear", "druid_cat"],
+    },
+    ...[
+        { name: "druid_bear", rig: DRUID_BEAR_RIG, skin: DRUID_BEAR_SKIN, poses: DRUID_BEAR_POSES },
+        { name: "druid_cat", rig: DRUID_CAT_RIG, skin: DRUID_CAT_SKIN, poses: DRUID_CAT_POSES },
+    ].map((form): CreatureRigEntry => ({
+        ...form,
+        kind: "character",
+        formOf: "helyna",
+        skinDir: `assets-src/creatures/${form.name}`,
+        feet: QUADRUPED_FEET,
+        origin: CREATURE_ORIGIN,
+        // Forms follow the creature: same LPC paths rule, no portrait of their own.
+        ...migrationPaths(form.name, "character", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    })),
+    {
+        name: "rokmora",
+        kind: "character",
+        rig: ROKMORA_RIG,
+        skin: ROKMORA_SKIN,
+        poses: ROKMORA_POSES,
+        skinDir: "assets-src/creatures/rokmora",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Standard SVG sheet: the atlas sits next to rokmora.svg and keeps its timing (GRI-70).
+        ...characterPaths("rokmora"),
         initialFrame: INITIAL_FRAME,
     },
     {

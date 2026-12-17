@@ -37,6 +37,7 @@ type CommittedAtlas = JsonAtlasData & {
         origin: { x: number; y: number }
         creature: string
         legacy: { path: string; layout: "svg" | "lpc" }
+        formOf?: string
     }
 }
 
@@ -147,7 +148,15 @@ it("plays only exported atlases through the migration list, with the same kind a
     for (const migration of RIG_ATLAS_MIGRATIONS) {
         const entry = CREATURE_RIGS.find(({ name }) => name === migration.name)
         expect(entry, migration.name).toBeDefined()
-        expect(migration).toEqual({ name: entry!.name, kind: entry!.kind, legacy: entry!.legacy.layout })
+        expect(migration).toEqual({ name: entry!.name, kind: entry!.kind, legacy: entry!.legacy.layout, ...(migration.forms ? { forms: migration.forms } : {}) })
+        expect(entry!.formOf, migration.name).toBeUndefined()
+        // A creature's forms (GRI-56) are exported too, with its kind and legacy layout.
+        for (const form of migration.forms ?? []) {
+            expect(CREATURE_RIGS.find(({ name }) => name === form), form).toMatchObject({ kind: migration.kind, legacy: { layout: migration.legacy }, formOf: migration.name })
+        }
+    }
+    for (const entry of CREATURE_RIGS.filter(({ formOf }) => formOf)) {
+        expect(RIG_ATLAS_MIGRATIONS.find(({ name }) => name === entry.formOf)?.forms, entry.name).toContain(entry.name)
     }
 })
 
@@ -208,6 +217,7 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
 
     it("names its creature and the legacy visual it replaced, which stays in public/ for the reversal", () => {
         expect(atlas.meta.creature).toBe(entry.name)
+        expect(atlas.meta.formOf).toBe(entry.formOf)
         expect(atlas.meta.legacy).toEqual(entry.legacy)
         expect(existsSync(publicFile(entry.legacy.path))).toBe(true)
         expect(entry.texturePath).not.toBe(entry.legacy.path)

@@ -47,7 +47,8 @@ import { Edno } from "./classes/Edno"
 import type { CreatureVisualDefinition } from "./visual/CreatureVisualDefinition"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./visual/SpritesheetCreatureVisualDefinition"
-import { migratedCreatureVisual, rigAtlasVisualOrDefault } from "./visual/migratedCreatureVisual"
+import { migratedCreatureVisual, rigAtlasVisualOrDefault, rigAtlasVisualOrSvg, shapeshiftCharacterVisual } from "./visual/migratedCreatureVisual"
+import { HELYNA_FORM_TEXTURES } from "./classes/HelynaForms"
 
 // Create a character registry
 export class CharacterRegistry {
@@ -126,7 +127,8 @@ CharacterRegistry.register("lizwan", Lizwan, rigAtlasVisualOrDefault("lizwan"))
 CharacterRegistry.register("zairon", Necromancer, rigAtlasVisualOrDefault("zairon"))
 CharacterRegistry.register("grok", Barbarian)
 CharacterRegistry.register("statikk", Statikk)
-CharacterRegistry.register("helyna", Helyna)
+// Rig atlas (GRI-56): Helyna and her two forms from one choice; without the entry, the full LPC visual.
+CharacterRegistry.register("helyna", Helyna, shapeshiftCharacterVisual("helyna", HELYNA_FORM_TEXTURES))
 CharacterRegistry.register("arthas", Arthas, migratedCreatureVisual("arthas"))
 // Rig atlas (GRI-58), or the legacy LPC sheet per the debug menu choice; without its entry in
 // `RIG_ATLAS_MIGRATIONS` Vania is back on the LPC sheet for good.
@@ -144,18 +146,21 @@ CharacterRegistry.register("dracula", Dracula, rigAtlasVisualOrDefault("dracula"
 // Rig atlas (GRI-63): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice; without
 // the entry the registry installs the default LPC sheet again, so removing it reverts Rukia for good.
 CharacterRegistry.register("rukia", Rukia, rigAtlasVisualOrDefault("rukia"))
-CharacterRegistry.register("ymir", Ymir)
+// Rig atlas (GRI-64); removing its `RIG_ATLAS_MIGRATIONS` entry falls back to the default LPC sheet.
+CharacterRegistry.register("ymir", Ymir, rigAtlasVisualOrDefault("ymir"))
 // Rig atlas (GRI-65); removing its `RIG_ATLAS_MIGRATIONS` entry falls back to the default LPC sheet.
 CharacterRegistry.register("chichi", Chichi, rigAtlasVisualOrDefault("chichi"))
 CharacterRegistry.register("lalatina", Lalatina, migratedCreatureVisual("lalatina"))
 CharacterRegistry.register("melo", Melo)
 CharacterRegistry.register("freud", Freud)
 CharacterRegistry.register("fandral", Fandral, SvgSpritesheetCreatureVisualDefinition.character("fandral"))
-CharacterRegistry.register("rokmora", Rokmora, SvgSpritesheetCreatureVisualDefinition.character("rokmora"))
+// Rig atlas (GRI-70), or its SVG sheet per the debug menu choice; without its `RIG_ATLAS_MIGRATIONS`
+// entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
+CharacterRegistry.register("rokmora", Rokmora, rigAtlasVisualOrSvg("rokmora"))
 CharacterRegistry.register("ragnaros", Ragnaros, SvgSpritesheetCreatureVisualDefinition.character("ragnaros"))
-// Rig atlas (GRI-72): atlas or legacy SVG per `RIG_ATLAS_MIGRATIONS` and the debug menu choice; without
-// the entry she falls back to her standard SVG sheet (the registry default is an LPC sheet, not hers).
-CharacterRegistry.register("yue", Yue, rigAtlasVisualOrDefault("yue") ?? SvgSpritesheetCreatureVisualDefinition.character("yue"))
+// Rig atlas (GRI-72), or her SVG sheet per the debug menu choice; without her `RIG_ATLAS_MIGRATIONS`
+// entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
+CharacterRegistry.register("yue", Yue, rigAtlasVisualOrSvg("yue"))
 CharacterRegistry.register("jacrost", Jacrost, SvgSpritesheetCreatureVisualDefinition.character("jacrost"))
 CharacterRegistry.register("melisandre", Melisandre, SvgSpritesheetCreatureVisualDefinition.character("melisandre"))
 // Rig atlas pilots (GRI-35/GRI-36): atlas or legacy visual per `RIG_ATLAS_MIGRATIONS` and the debug menu choice.

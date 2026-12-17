@@ -33,6 +33,7 @@ Emits a freezing wave that expands around you. For each enemy hit and frozen, ga
 
     castAbility(): void {
         this.casting = true
+        this.playCastingAnimation()
 
         const enemiesFrozen = new Set<Creature>()
 
@@ -91,6 +92,39 @@ Emits a freezing wave that expands around you. For each enemy hit and frozen, ga
         this.scene.events.once("gamestate", () => {
             tween.stop()
         })
+    }
+
+    /**
+     * The rig atlas has a channel clip for the nova (arms out inside a ring of frost). The LPC sheet
+     * has no casting row: without the animation he keeps playing what he was playing, as before.
+     *
+     * A full mana bar can start the nova in the middle of a basic attack. Replacing that animation
+     * would stop it before its impact frame and drop the hit, so the clip is left pending until the
+     * attack has ended (impact landed, or another animation replaced it) and is decided at the end of
+     * his frame update, after any animation swap of that frame (a new target plays idle) is done.
+     */
+    private playCastingAnimation(): void {
+        if (!this.scene.anims.exists(this.castingAnimationKey())) return
+        if (this.attacking) {
+            this.castingClipPending = true
+            return
+        }
+        this.play({ key: this.castingAnimationKey(), repeat: 0 }, true)
+    }
+
+    private castingClipPending = false
+
+    private castingAnimationKey(): string {
+        return `${this.getAnimationTextureName()}-casting-${this.facing}`
+    }
+
+    override update(time: number, delta: number): void {
+        super.update(time, delta)
+        if (!this.castingClipPending || this.attacking) return
+
+        this.castingClipPending = false
+        // Only while he is still alive and the wave is still expanding.
+        if (this.active && this.casting && this.scene.anims.exists(this.castingAnimationKey())) this.play({ key: this.castingAnimationKey(), repeat: 0 }, true)
     }
 
     tryFreezeAttacker(damage: number, attacker: Creature) {

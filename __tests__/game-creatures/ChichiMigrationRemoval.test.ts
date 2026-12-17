@@ -49,6 +49,7 @@ import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefini
 import { createCreatureScene } from "../support/creatureWorld"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
 import { rigCatalogProblems } from "../support/rigCatalog"
+import { textureVisuals } from "../support/textureVisuals"
 
 void Game
 
@@ -76,6 +77,8 @@ describe("removing Chichi from the migration list (GRI-65)", () => {
         expect(CharacterRegistry.getAllRegistered()).toContain("chichi")
         const characters = RIG_ATLAS_MIGRATIONS.filter((entry) => entry.kind === "character")
         expect(characters.length).toBeGreaterThan(0)
-        for (const migration of characters) expect(CreatureVisualRegistry.get(migration.name), migration.name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+        for (const migration of characters) {
+            for (const visual of textureVisuals(CreatureVisualRegistry.get(migration.name))) expect(visual, migration.name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+        }
     })
 })

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down) over the rest pose of Helyna's rig: slim shoulders, bare arms and legs, long hair behind the shoulders. -->
+  <g id="he-foot">
+    <path d="M26.2 53.2 Q26.4 51.8 28.4 51.8 Q30.4 51.8 30.6 53.4 L30.8 55.6 Q28.4 56.4 26 55.6 Z" fill="url(#he-limb)" />
+    <path d="M26.2 54.4 L30.6 54.4" stroke="#6b4a2c" stroke-width="0.9" />
+  </g>
+  <g id="he-f-shin">
+    <path d="M26.8 49.4 L30.2 49.4 L29.9 53 L27.1 53 Z" fill="url(#he-limb)" />
+  </g>
+  <g id="he-f-thigh">
+    <path d="M26.4 43.6 L30.6 43.6 L30.3 50.2 L26.7 50.2 Z" fill="url(#he-limb)" />
+  </g>
+  <g id="he-f-upperarm">
+    <path d="M25.4 30.6 Q22.4 30.4 22 33 L20.6 37.6 L23.2 38.2 L25.2 34.2 Z" fill="url(#he-limb)" />
+  </g>
+  <g id="he-f-forearm">
+    <path d="M20.2 36.8 L23 37.4 L22 42 L19.6 41.6 Z" fill="url(#he-limb)" />
+    <path d="M20 39.4 L22.6 39.9" stroke="#5c3d22" stroke-width="0.8" />
+  </g>
+  <g id="he-f-hand">
+    <ellipse cx="20.6" cy="43" rx="1.6" ry="1.8" fill="url(#he-limb-far)" />
+  </g>
+
+  <g id="f-foot-l"><use href="#he-foot" /></g>
+  <g id="f-foot-r"><use href="#he-foot" transform="translate(7 0)" /></g>
+  <g id="f-shin-l"><use href="#he-f-shin" /></g>
+  <g id="f-shin-r"><use href="#he-f-shin" transform="translate(7 0)" /></g>
+  <g id="f-thigh-l"><use href="#he-f-thigh" /></g>
+  <g id="f-thigh-r"><use href="#he-f-thigh" transform="translate(7 0)" /></g>
+
+  <g id="f-hair-back">
+    <path d="M23.4 24 Q22 34 22.6 42 L24.6 40.6 L25.4 43.4 L27.2 41.4 L28.4 43.6 L32 42 L35.6 43.6 L36.8 41.4 L38.6 43.4 L39.4 40.6 L41.4 42 Q42 34 40.6 24 Z" fill="url(#he-hair-dark)" />
+  </g>
+
+  <g id="f-skirt">
+    <path d="M26 40.2 L38 40.2 L39.6 47 L37.8 46.2 L36.4 47.6 L34.6 46.4 L32.8 47.8 L31 46.4 L29.2 47.6 L27.6 46.2 L24.4 47 Z" fill="url(#he-tunic)" />
+    <path d="M26 40.6 L38 40.6" stroke="#3f2a17" stroke-width="1.2" />
+    <rect x="30.9" y="39.9" width="2.2" height="1.6" rx="0.3" fill="#d4b483" />
+    <path d="M29 42.6 L28.2 46.4 M35 42.6 L35.8 46.4" stroke="#4e341f" stroke-width="0.5" opacity="0.7" />
+  </g>
+  <g id="f-sash"><use href="#he-sash" transform="translate(38.4 40.8) rotate(-10)" /></g>
+
+  <g id="f-torso">
+    <path d="M30.8 30.4 L33.2 30.4 L33.2 32.4 L30.8 32.4 Z" fill="url(#he-limb)" />
+    <path d="M26 31.4 Q32 30 38 31.4 L38.4 41 L25.6 41 Z" fill="url(#he-tunic)" />
+    <path d="M27.6 31.2 L30.6 35.2 L33.4 35.2 L36.4 31.2" fill="none" stroke="#3f2a17" stroke-width="0.6" />
+    <path d="M30.6 35.2 Q32 33.6 33.4 35.2" fill="url(#he-limb)" />
+    <path d="M29.4 37.6 Q32 38.6 34.6 37.6" fill="none" stroke="#5c3d22" stroke-width="0.5" opacity="0.7" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#he-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#he-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#he-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#he-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#he-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#he-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="f-head">
+    <path d="M26.6 24.6 Q26.4 18.2 32 18 Q37.6 18.2 37.4 24.6 Q37.4 29.4 32 31 Q26.6 29.4 26.6 24.6 Z" fill="url(#he-skin)" />
+    <ellipse cx="29.6" cy="25.8" rx="1.2" ry="1.4" fill="#ffffff" />
+    <ellipse cx="34.4" cy="25.8" rx="1.2" ry="1.4" fill="#ffffff" />
+    <ellipse cx="29.8" cy="26" rx="0.85" ry="1.1" fill="url(#he-eye)" />
+    <ellipse cx="34.2" cy="26" rx="0.85" ry="1.1" fill="url(#he-eye)" />
+    <circle cx="29.9" cy="26.2" r="0.35" fill="#0b2b4a" />
+    <circle cx="34.1" cy="26.2" r="0.35" fill="#0b2b4a" />
+    <path d="M28.4 24.2 Q29.6 23.6 30.8 24.2 M33.2 24.2 Q34.4 23.6 35.6 24.2" fill="none" stroke="#3a2618" stroke-width="0.5" />
+    <path d="M31 28.8 Q32 29.4 33 28.8" fill="none" stroke="#a8573f" stroke-width="0.6" stroke-linecap="round" />
+    <ellipse cx="28.4" cy="27.8" rx="0.9" ry="0.5" fill="#f3a5a0" opacity="0.5" />
+    <ellipse cx="35.6" cy="27.8" rx="0.9" ry="0.5" fill="#f3a5a0" opacity="0.5" />
+  </g>
+  <g id="f-hair">
+    <path d="M25.2 25.6 Q24.4 17 32 16 Q39.6 17 38.8 25.6 L38.6 31.4 L37.2 29.6 L36.8 32.2 L35.8 28 Q36.6 23.4 35.4 21.4 Q33.8 23.4 30.6 23 Q31.6 21.6 31 20.6 Q29.4 23.6 27.8 23 Q27.2 25 28.2 28 L27.2 32.2 L26.8 29.6 L25.4 31.4 Z" fill="url(#he-hair)" />
+    <path d="M28 18.8 Q31 17.6 34.4 18.4 M26.6 22 Q27.6 19.6 29.6 19 M36.8 21.6 Q36.4 19.8 34.8 19" fill="none" stroke="#bbf7d0" stroke-width="0.6" opacity="0.7" stroke-linecap="round" />
+    <use href="#he-leaflet" transform="translate(36.2 18.6) rotate(40) scale(0.9)" />
+  </g>
+</svg>

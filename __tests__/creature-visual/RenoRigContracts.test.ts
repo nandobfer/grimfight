@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
+import { CREATURE_RIGS, exportedRigMigration } from "../../scripts/creature-rig/creatures"
 import { legacyPage, lpcTimingReference, TIMING_REFERENCES } from "../../scripts/creature-rig/reference"
 import { RIG_ATLAS_MIGRATIONS, rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { RENO_LEGACY_ATTACK, RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks"
@@ -20,7 +20,8 @@ const publicFile = (path: string) => join(process.cwd(), "public/assets", path)
 describe("rig atlas paths: one rule for the exporter and the game", () => {
     it("every exported creature is written where the game loads it from, and its legacy visual stays apart", () => {
         for (const entry of CREATURE_RIGS) {
-            const paths = rigAtlasPaths(rigAtlasMigration(entry.name)!)
+            // From the entry itself: a form texture (Helyna's bear and jaguar) has no migration entry of its own.
+            const paths = rigAtlasPaths(exportedRigMigration(entry))
             expect(entry.texturePath, entry.name).toBe(paths.texturePath)
             expect(entry.atlasPath, entry.name).toBe(paths.atlasPath)
             expect(entry.legacy.path, entry.name).toBe(paths.legacyPath)
