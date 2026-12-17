@@ -144,7 +144,8 @@ CharacterRegistry.register("dracula", Dracula, rigAtlasVisualOrDefault("dracula"
 // Rig atlas (GRI-63): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice; without
 // the entry the registry installs the default LPC sheet again, so removing it reverts Rukia for good.
 CharacterRegistry.register("rukia", Rukia, rigAtlasVisualOrDefault("rukia"))
-CharacterRegistry.register("ymir", Ymir)
+// Rig atlas (GRI-64); removing its `RIG_ATLAS_MIGRATIONS` entry falls back to the default LPC sheet.
+CharacterRegistry.register("ymir", Ymir, rigAtlasVisualOrDefault("ymir"))
 // Rig atlas (GRI-65); removing its `RIG_ATLAS_MIGRATIONS` entry falls back to the default LPC sheet.
 CharacterRegistry.register("chichi", Chichi, rigAtlasVisualOrDefault("chichi"))
 CharacterRegistry.register("lalatina", Lalatina, migratedCreatureVisual("lalatina"))

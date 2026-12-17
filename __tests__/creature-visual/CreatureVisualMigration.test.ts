@@ -98,6 +98,7 @@ describe("creature visual migration list", () => {
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "maximus")).toMatchObject({ kind: "character", legacy: "lpc" })
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "zombie")).toMatchObject({ kind: "monster", legacy: "lpc" })
         expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "skeleton")).toMatchObject({ kind: "monster", legacy: "lpc" })
+        expect(RIG_ATLAS_MIGRATIONS.find((migration) => migration.name === "ymir")).toEqual({ name: "ymir", kind: "character", legacy: "lpc" })
     })
 
     it("a character that replaced an LPC sheet shows its rig portrait on the atlas and its legacy portrait when chosen", () => {
@@ -236,6 +237,13 @@ describe("character portrait choice", () => {
         expect(characterPortraitPath("dracula", none)).toBe("portraits/dracula-rig.webp")
         expect(characterPortraitPath("zairon", none)).toBe("portraits/zairon-rig.webp")
         expect(characterPortraitPath("zairon", new Set(["zairon"]))).toBe("portraits/zairon.webp")
+        expect(characterPortraitPath("ymir", none)).toBe("portraits/ymir-rig.webp")
+    })
+
+    it("Ymir's legacy visual brings back his legacy portrait too (GRI-64)", () => {
+        const legacy = loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["ymir"]) }))
+        expect(characterPortraitPath("ymir", legacy)).toBe("portraits/ymir.webp")
+        expect(characterPortraitPath("dranho", legacy)).toBe("portraits/dranho-rig.webp")
     })
 
     it("Dracula's legacy visual also brings back his legacy portrait (GRI-62)", () => {
