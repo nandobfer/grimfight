@@ -477,6 +477,31 @@
           "json": "a59a789dfce1ca5a894f695e32850d53fb2b632ca9e748e57e8bb26a1f8407e4"
         }
       }
+    },
+    {
+      "creature": "reno",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/reno.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 268490,
+        "frames": 76
+      },
+      "after": {
+        "visual": "spritesheets/characters/reno-rig.png",
+        "page": "1236x172x4",
+        "rgbaBytes": 850368,
+        "rgbaKiB": 830.4,
+        "fileBytes": 291545,
+        "pngBytes": 245998,
+        "playedFrames": 208,
+        "namedFrames": 104,
+        "uniqueFrames": 92
+      },
+      "rgbaRatio": 0.074
     }
   ]
 }

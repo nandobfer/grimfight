@@ -20,8 +20,10 @@ import { ZAIRON_POSES, ZAIRON_RIG, ZAIRON_SKIN } from "../../assets-src/creature
 import { VANIA_POSES, VANIA_RIG, VANIA_SKIN } from "../../assets-src/creatures/vania/vania.skin.ts"
 import { FRANK_POSES, FRANK_RIG, FRANK_SKIN } from "../../assets-src/creatures/frank/frank.skin.ts"
 import { FRANK_ATTACK_ROWS } from "../../src/game/creature/classes/FrankAttack.ts"
+import { RENO_POSES, RENO_RIG, RENO_SKIN } from "../../assets-src/creatures/reno/reno.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
+import { RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
 import { legacyAttackTimingReference, LPC_SPELLCASTER_TIMING_REFERENCE, lpcTimingReference, TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
@@ -373,6 +375,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("chichi", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "reno",
+        kind: "character",
+        rig: RENO_RIG,
+        skin: RENO_SKIN,
+        poses: RENO_POSES,
+        skinDir: "assets-src/creatures/reno",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // The class plays a single punch row on its LPC sheet: both rig shots keep its impact (GRI-61).
+        ...characterPaths("reno", "lpc", { attacks: RENO_LEGACY_ATTACK_ROWS }),
         initialFrame: INITIAL_FRAME,
     },
 ]

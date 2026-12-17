@@ -135,7 +135,8 @@ CharacterRegistry.register("banguela", Banguela)
 // Rig atlas (GRI-60): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice; without
 // its entry it falls back to the default LPC sheet.
 CharacterRegistry.register("frank", Frank, rigAtlasVisualOrDefault("frank"))
-CharacterRegistry.register("reno", Reno)
+// Rig atlas (GRI-61), same fallback as Dracula: without the entry the default LPC sheet is registered.
+CharacterRegistry.register("reno", Reno, rigAtlasVisualOrDefault("reno"))
 // Rig atlas (GRI-62): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice; without
 // the entry, `rigAtlasVisualOrDefault` returns undefined and the default LPC sheet is registered.
 CharacterRegistry.register("dracula", Dracula, rigAtlasVisualOrDefault("dracula"))
