@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and Vania's pose effects: the string snap flashes on the crossbow nut when the bolt leaves; a glint runs along the silver bolt while she aims. Gameplay FX (the arrow and the Silver Bolt light) stay in the game. -->
+  <g id="va-shadow"><ellipse cx="32" cy="56" rx="12" ry="3.4" fill="#000000" opacity="0.32" /></g>
+
+  <g id="va-snap-burst">
+    <circle cx="0" cy="0" r="4.2" fill="url(#va-snap)" />
+    <path d="M-5.4 -1.2 L-2.4 -0.4 M-5.4 1.2 L-2.4 0.4 M5.4 -1.2 L2.4 -0.4 M5.4 1.2 L2.4 0.4" stroke="#ffffff" stroke-width="0.6" stroke-linecap="round" opacity="0.9" />
+  </g>
+
+  <g id="f-shadow"><use href="#va-shadow" /></g>
+  <g id="b-shadow"><use href="#va-shadow" /></g>
+  <g id="s-shadow"><use href="#va-shadow" /></g>
+
+  <!-- On the crossbow (weapon bone): the prod sits 9 px down the stock from the grip. -->
+  <g id="f-snap"><use href="#va-snap-burst" transform="translate(19.5 50.5)" /></g>
+  <g id="b-snap"><use href="#va-snap-burst" transform="translate(19.5 50.5)" /></g>
+  <g id="s-snap"><use href="#va-snap-burst" transform="translate(29 50.5)" /></g>
+
+  <g id="f-glint"><use href="#va-spark" transform="translate(19.5 54.5) scale(0.6)" /></g>
+  <g id="b-glint"><use href="#va-spark" transform="translate(19.5 54.5) scale(0.6)" /></g>
+  <g id="s-glint"><use href="#va-spark" transform="translate(29 54.5) scale(0.6)" /></g>
+</svg>

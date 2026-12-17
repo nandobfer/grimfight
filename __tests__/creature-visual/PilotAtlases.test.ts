@@ -8,13 +8,14 @@ import { getJsonAtlasImpactFrames, parseJsonAtlasAnimationName, type JsonAtlasDa
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_FRAME_SIZE, impactFraction } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { packingProblems } from "../../scripts/fire-atlas/pack"
-import { CREATURE_RIGS, type CreatureRigEntry } from "../../scripts/creature-rig/creatures"
+import { CREATURE_RIGS, exportedRigMigration, type CreatureRigEntry } from "../../scripts/creature-rig/creatures"
+import { rigCatalogProblems } from "../support/rigCatalog"
 import { legacyPage, lpcTimingReference, LPC_TIMING_REFERENCE, TIMING_REFERENCES } from "../../scripts/creature-rig/reference"
 import { legacyAttackPlayedFrames } from "../../src/game/creature/visual/LegacyAttackSheets"
 import { clipProblems } from "../../scripts/creature-rig/clips"
 import { LPC_SHOOT_ATTACK_ROWS, LPC_SPRITESHEET_SHOOT_ANIMATION, lpcSpritesheetAnimation } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
-import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 
 // GRI-35/GRI-36/GRI-47: every rigged creature (Dranho, Iago, Zombie, Mordred) against its committed PNG + JSON
 // and the timing of the legacy visual it replaced (SVG or LPC).
@@ -78,6 +79,43 @@ it("exports Maximus (GRI-48), the first character replacing an LPC sheet, next t
     expect([maximus.texturePath, maximus.atlasPath]).toEqual(["spritesheets/characters/maximus-rig.png", "spritesheets/characters/maximus-rig.json"])
     expect(maximus.portraitPath).toBe("portraits/maximus-rig.webp")
     expect(existsSync(publicFile("portraits/maximus.webp"))).toBe(true)
+})
+
+it("plays every migrated creature from an exported atlas of the same kind and legacy layout, written where the game loads it", () => {
+    expect(RIG_ATLAS_MIGRATIONS.length).toBeGreaterThan(0)
+    expect(rigCatalogProblems(CREATURE_RIGS, RIG_ATLAS_MIGRATIONS)).toEqual([])
+})
+
+it("keeps an atlas valid after its creature is reverted for good (entry removed from the migration list)", () => {
+    for (const entry of CREATURE_RIGS) {
+        const reverted = RIG_ATLAS_MIGRATIONS.filter((migration) => migration.name !== entry.name)
+        expect(rigCatalogProblems(CREATURE_RIGS, reverted), entry.name).toEqual([])
+    }
+    // A migration without its exported atlas, or with another layout, is still caught.
+    expect(rigCatalogProblems(CREATURE_RIGS, [...RIG_ATLAS_MIGRATIONS, { name: "ghost", kind: "monster", legacy: "lpc" }])).toHaveLength(1)
+    expect(rigCatalogProblems(CREATURE_RIGS, [{ name: "chichi", kind: "character", legacy: "svg" }])).toHaveLength(1)
+})
+
+it("catches an atlas written over the legacy visual it replaced", () => {
+    const chichi = CREATURE_RIGS.find((entry) => entry.name === "chichi")!
+    const overwriting = { ...chichi, texturePath: chichi.legacy.path }
+    expect(rigCatalogProblems([overwriting], []).length).toBeGreaterThan(0)
+})
+
+it("keeps a character that replaced an LPC sheet apart from it: `<name>-rig` next to the legacy `<name>.png`", () => {
+    const lpcCharacters = CREATURE_RIGS.filter((entry) => entry.kind === "character" && entry.legacy.layout === "lpc")
+    expect(lpcCharacters.map((entry) => entry.name)).toContain("chichi")
+    for (const entry of lpcCharacters) {
+        expect(entry.legacy.path).toBe(`spritesheets/characters/${entry.name}.png`)
+        expect(entry.texturePath).toBe(`spritesheets/characters/${entry.name}-rig.png`)
+        expect(entry.atlasPath).toBe(`spritesheets/characters/${entry.name}-rig.json`)
+    }
+    // Characters that replaced an SVG sheet keep their atlas next to it.
+    expect(rigAtlasPaths({ name: "dranho", kind: "character", legacy: "svg" })).toEqual({
+        texturePath: "spritesheets/characters/dranho.png",
+        atlasPath: "spritesheets/characters/dranho.json",
+        legacyPath: "spritesheets/characters/dranho.svg",
+    })
 })
 
 it("exports Lizwan (GRI-52) next to the LPC sheet and never over it", () => {
@@ -240,8 +278,9 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
             setVisualFeetRow: (row: number | undefined) => (feetRow = row),
         } as unknown as Creature
-        // The factory the game registers migrated creatures with (`migratedCreatureVisual`).
-        const visual = JsonAtlasCreatureVisualDefinition.fromMigration(migrationOf(entry), entry.initialFrame)
+        // The factory the game registers migrated creatures with (`migratedCreatureVisual`), for the
+        // migration the atlas was exported for (valid even after a creature is reverted for good).
+        const visual = JsonAtlasCreatureVisualDefinition.fromMigration(exportedRigMigration(entry), entry.initialFrame)
 
         visual.preload({ load: {
             atlas: (_key: string, texture: string, data: string) => {
