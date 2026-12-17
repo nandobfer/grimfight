@@ -362,6 +362,10 @@ directory, on the same committed files:
   - any of the required sections (`preview`, `load`, `battle`, `cost`, `reversal`) is missing, for
     example when a run was killed before writing its report. It lists the missing sections.
 
+  `__tests__/evidence/FandralMergeReports.test.ts` runs the script on temporary directories. It
+  covers a merge without the cost report (exit code 1, `cost` and `reversal` named, no
+  `fandral-check.json`), a complete merge, and reports of other files.
+
 | Section | Run (report) | Result |
 | --- | --- | --- |
 | `cost`, `reversal` | `GF_ONLY=cost`, `GF_COST_SECONDS=120` (`fandral-check.cost.json`) | no problem |
