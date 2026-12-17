@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down). Every part is drawn over the rest pose in frame pixels. -->
+  <g id="f-staff"><use href="#yu-staff" /></g>
+  <g id="f-boot-l"><use href="#yu-boot" /></g>
+  <g id="f-boot-r"><use href="#yu-boot" transform="translate(7 0)" /></g>
+
+  <g id="f-skirt">
+    <path d="M23.8 40 L40.2 40 Q42.2 45.4 44.6 50.6 Q32 52.6 19.4 50.6 Q21.8 45.4 23.8 40 Z" fill="url(#yu-robe)" />
+    <path d="M37.8 41 Q40.6 46 43.2 50.4 L40.4 51.6 Q38.6 46 36.8 41 Z" fill="#0f3f22" opacity="0.35" />
+    <path d="M32 40.4 L32 51.8" stroke="#14532d" stroke-width="1.4" stroke-linecap="round" />
+    <path d="M19.8 50.6 Q32 52.6 44.2 50.6" fill="none" stroke="#14532d" stroke-width="1.1" />
+    <use href="#yu-pouch" transform="translate(22.8 40.2)" />
+    <use href="#yu-pouch" transform="translate(36.4 40.2)" />
+  </g>
+
+  <g id="f-torso">
+    <path d="M25.2 29.6 Q32 27 38.8 29.6 L40.2 41.4 L23.8 41.4 Z" fill="url(#yu-robe)" />
+    <path d="M29.6 28 L32 31.4 L34.4 28 Z" fill="url(#yu-skin)" />
+    <path d="M27 28.8 Q32 34.6 37 28.8" fill="none" stroke="#86efac" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M32 32.6 L32 38.8" stroke="#14532d" stroke-width="1.4" stroke-linecap="round" />
+    <rect x="23.8" y="38.8" width="16.4" height="2.4" rx="1" fill="#78350f" />
+    <rect x="30.9" y="38.9" width="2.2" height="2.2" rx="0.5" fill="#d4a24c" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#yu-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#yu-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#yu-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#yu-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#yu-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#yu-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="f-head">
+    <ellipse cx="32" cy="21.8" rx="6" ry="6.3" fill="url(#yu-skin)" />
+    <ellipse cx="29.6" cy="22.7" rx="1.05" ry="1.35" fill="#1c120b" />
+    <ellipse cx="34.4" cy="22.7" rx="1.05" ry="1.35" fill="#1c120b" />
+    <circle cx="29.95" cy="22.25" r="0.4" fill="#ffffff" />
+    <circle cx="34.75" cy="22.25" r="0.4" fill="#ffffff" />
+    <path d="M30.8 25.7 Q32 26.6 33.2 25.7" fill="none" stroke="#3b2114" stroke-width="0.8" stroke-linecap="round" />
+  </g>
+
+  <g id="f-hair">
+    <circle cx="22.4" cy="18.4" r="3.9" fill="url(#yu-bun)" />
+    <circle cx="19.8" cy="15.8" r="2.5" fill="url(#yu-bun)" />
+    <circle cx="24.6" cy="14.8" r="2.5" fill="url(#yu-bun)" />
+    <circle cx="41.6" cy="18.4" r="3.9" fill="url(#yu-bun)" />
+    <circle cx="44.2" cy="15.8" r="2.5" fill="url(#yu-bun)" />
+    <circle cx="39.4" cy="14.8" r="2.5" fill="url(#yu-bun)" />
+    <path d="M25.8 21.2 Q25.8 14.6 32 14.2 Q38.2 14.6 38.2 21.2 Q36.6 17.8 34.6 18.4 L33.2 16.8 L32 18.6 L30.8 16.8 L29.4 18.4 Q27.4 17.8 25.8 21.2 Z" fill="url(#yu-hair)" />
+    <path d="M29 15.4 Q31 14.8 33 15.2" fill="none" stroke="#fbcfe8" stroke-width="0.7" stroke-linecap="round" opacity="0.8" />
+  </g>
+</svg>

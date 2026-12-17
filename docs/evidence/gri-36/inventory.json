@@ -552,6 +552,42 @@
         "uniqueFrames": 108
       },
       "rgbaRatio": 0.072
+    },
+    {
+      "creature": "yue",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/yue.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 40938,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/yue.png",
+        "page": "851x265x4",
+        "rgbaBytes": 902060,
+        "rgbaKiB": 880.9,
+        "fileBytes": 290928,
+        "pngBytes": 243328,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 108
+      },
+      "rgbaRatio": 0.306,
+      "loadTime": {
+        "legacyMedianMs": 1314.9,
+        "atlasMedianMs": 987.4,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-72/yue-check.json#load",
+        "measuredAt": "2026-12-17T02:39:31.836Z",
+        "atlasSha256": {
+          "png": "bab553cb648f2671e20f24b5762eadac7e10e227bdc4d37df59b5b4257171c89",
+          "json": "ad2b5af10123c14a582543a59176db55d9ea267c339ae8e2334961b846e7d6f3"
+        }
+      }
     }
   ]
 }

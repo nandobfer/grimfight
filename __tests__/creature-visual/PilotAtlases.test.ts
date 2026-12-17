@@ -221,7 +221,8 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
 
         if (entry.legacy.layout === "svg") {
             const svg = readFileSync(publicFile(entry.legacy.path), "utf8")
-            const shadow = new RegExp(`<ellipse id="${entry.name}-shadow" cx="([\\d.]+)" cy="([\\d.]+)"`).exec(svg)!
+            // The shadow is `<name>-shadow` on Dranho and Iago, plain `shadow` on yue.svg.
+            const shadow = new RegExp(`<ellipse id="(?:${entry.name}-)?shadow" cx="([\\d.]+)" cy="([\\d.]+)"`).exec(svg)!
             expect(atlas.meta.feet).toEqual({ x: Number(shadow[1]), y: Number(shadow[2]) })
         }
     })

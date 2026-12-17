@@ -11,6 +11,17 @@
         "png": "0753b6c9684b96b78e2a340fbac2198273e51e932ac4ae7d8133ccd806131b52",
         "json": "a59a789dfce1ca5a894f695e32850d53fb2b632ca9e748e57e8bb26a1f8407e4"
       }
+    },
+    "yue": {
+      "legacyMedianMs": 1314.9,
+      "atlasMedianMs": 987.4,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-72/yue-check.json#load",
+      "measuredAt": "2026-12-17T02:39:31.836Z",
+      "atlasSha256": {
+        "png": "bab553cb648f2671e20f24b5762eadac7e10e227bdc4d37df59b5b4257171c89",
+        "json": "ad2b5af10123c14a582543a59176db55d9ea267c339ae8e2334961b846e7d6f3"
+      }
     }
   }
 }
