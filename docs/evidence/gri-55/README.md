@@ -45,7 +45,8 @@ Os dados brutos vêm de duas fontes:
 Capturas:
 
 - `preview-statikk-1x.webp` (escala real) e `preview-statikk-impact-2x.webp`;
-- `preview-pilotos-impact.webp`;
+- `preview-pilotos-impact.webp`: as primeiras colunas da grade. A grade é mais larga que o canvas, e o Statikk fica fora dessa captura;
+- `preview-pilotos-impact-statikk.webp`: a grade rolada até a coluna do Statikk (bloco `up`), com os dois ataques parados no impacto. O script confere que as cinco animações dele estão na vista e que os dois ataques estão no quadro 3;
 - `preview-pilotos-{2x,4x}-scrolled.webp`: a grade continua alcançável até a última coluna.
 
 **Leitura artística no tamanho do jogo (1x e 2x):**
@@ -56,7 +57,7 @@ Capturas:
 | Kit | Corpo + espada longa dourada (osso `weapon`) em todos os clipes. A lâmina tem cerca de 20,5 px de comprimento e a guarda cerca de 8 px de largura, cerca de 30% maior que na primeira versão, que lia pequena na prévia (plano v2). O walk legado já carrega a espada, e o idle e o casting a recebem do walk, baixa ao lado do corpo. Os arcos, o brilho da lâmina e as faíscas são efeitos, nunca equipamento (coberto em `StatikkRigAtlas.test.ts`) |
 | Peso | Duelista leve e rápido (Swift): passo longo, pouco balanço, golpes com o corpo inteiro e pés plantados |
 | Antecipação | `attacking1`: a espada sobe ao lado do ombro e depois vai atrás do corpo, com o peso no pé de trás (2 ticks). `attacking2`: a lâmina desce baixa e depois engatilha atrás do quadril (2 ticks) |
-| Impacto | `attacking1`: a lâmina varre a frente e deixa um arco dourado largo. Visto de costas (`up`), o arco segue a mesma trajetória da lâmina, na altura dela e atrás do corpo, junto ao personagem como no corte legado, e não espelhado sobre o cabelo. `attacking2`: a lâmina sobe num golpe em gancho e enrola um crescente dourado. Acompanhamento com o arco se apagando (0,4) e a espada voltando à guarda |
+| Impacto | `attacking1`: a lâmina varre a frente e deixa um arco dourado largo. Visto de costas (`up`), o arco tem desenho próprio, calculado sobre a trajetória da lâmina: a faixa passa atrás do corpo, termina na ponta da espada no impacto (cerca de 50,33 no quadro) e sobe até onde a ponta vai no acompanhamento (cerca de 49,24). O rastro fica preso à lâmina nos dois quadros, como no corte legado, e não espelhado sobre o cabelo. `attacking2`: a lâmina sobe num golpe em gancho e enrola um crescente dourado. Acompanhamento com o arco se apagando (0,4) e a espada voltando à guarda |
 | Casting | Novo loop (o LPC não tinha): espada atravessada no corpo, à altura do ombro, com faíscas de estática douradas e ciano na lâmina, no ciclo SVG. Só aparece na prévia: o Guinsoo's Rage é passivo e a classe não toca casting (decisão D2) |
 | Pés | Nada abaixo da linha dos pés em nenhum quadro de nenhum clipe (walk incluído) nem vista, contando botas, espada e arcos (`StatikkRig.test.ts`). O walk usa solas planas (`plantFeet`) e ergue a pelve em meio *bob*, como a Laherce. Sem isso, a bota que dá o passo descia de 0,5 a 1,5 px. A cadência do walk (9 ticks, mesma taxa) não mudou |
 
@@ -106,12 +107,12 @@ Resultados:
 | | Página(s) | Memória RGBA | Download | Quadros tocados |
 | --- | --- | ---: | ---: | ---: |
 | Legado: LPC + folha de ataque | 837×3464 + 1664×1536 | 21.309,7 KiB (11.325,7 + 9.984) | 396.899 B (280.497 + 116.402) | 88 (44 de idle e walk do LPC + 44 das duas linhas da folha) |
-| Rig: PNG + JSON | 1009×291 | 1.146,9 KiB | 322.013 B (273.505 + 48.508) | 116 (100 únicos) |
+| Rig: PNG + JSON | 981×291 | 1.115,1 KiB | 322.090 B (273.585 + 48.505) | 116 (100 únicos) |
 
-- **Memória:** o atlas usa cerca de 94,6% menos memória de textura que as duas páginas do legado. A razão do inventário (0,054) já compara com as duas páginas somadas: os 21.309,7 KiB do inventário são a página LPC (11.325,7 KiB) mais a folha de ataque (9.984 KiB, também listada à parte em `before.attackSheet`).
+- **Memória:** o atlas usa cerca de 94,8% menos memória de textura que as duas páginas do legado. A razão do inventário (0,052) já compara com as duas páginas somadas: os 21.309,7 KiB do inventário são a página LPC (11.325,7 KiB) mais a folha de ataque (9.984 KiB, também listada à parte em `before.attackSheet`).
 - **Download:** cerca de 75 KB menor que o legado.
 - **Orçamento de ~300 KB (justificativa):** o par fica em cerca de 322 KB, uns 7% acima do orçamento. A espada maior pedida na prévia (plano v2) entra nesse total, e o arco de costas redesenhado ocupa menos área. A sobra vem dos arcos dourados semitransparentes, que passam do quadro em 8 dos 11 quadros de ataque de cada direção: é a parte da identidade que o legado já tinha (`statikk_attacking.png`). O PNG já foi reduzido simplificando detalhes de alta frequência (listras da cota de malha nas coxas e mangas e as faixas do peitoral em cor sólida), sem mudar a leitura no tamanho do jogo. Encolher ou cortar os arcos contrariaria o padrão da GRI-57 ("do not shrink the swing"). A Ymir (GRI-64) já tem um par de tamanho parecido (~311 KB).
-- **Carga:** no Chromium do teste (WebGL por software, Vite em desenvolvimento, URLs distintas por amostra), a mediana de cinco cargas pelo loader do jogo foi de 199 ms no atlas e 251 ms no legado. A medida oscila muito entre rodadas na mesma máquina (WebGL por software, servidor de desenvolvimento): as rodadas anteriores deram 238/301, 92/109, 92/93 e 488/402 ms (atlas/legado). Na de 488/402, o atlas ficou acima do legado. Não há diferença estável a favor de nenhum dos dois, que carrega duas texturas. Os arquivos medidos têm os mesmos hashes dos arquivos commitados (`statikk-check.json#load`).
+- **Carga:** no Chromium do teste (WebGL por software, Vite em desenvolvimento, URLs distintas por amostra), a mediana de cinco cargas pelo loader do jogo foi de 299 ms no atlas e 419 ms no legado. A medida oscila muito entre rodadas na mesma máquina (WebGL por software, servidor de desenvolvimento): as rodadas anteriores deram 238/301, 92/109, 92/93, 488/402 e 199/251 ms (atlas/legado). Na de 488/402, o atlas ficou acima do legado. Não há diferença estável a favor de nenhum dos dois, que carrega duas texturas. Os arquivos medidos têm os mesmos hashes dos arquivos commitados (`statikk-check.json#load`).
 - O custo de renderização em desktop com GPU física (critério 7 da GRI-36) continua em aberto.
 
 ## 5. Portrait

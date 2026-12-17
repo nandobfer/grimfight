@@ -157,6 +157,35 @@ async function checkPreview() {
     assert(pilots.length >= 120, `${pilots.length} pilot sprites`)
     assert.equal(pilots.filter(({ texture }) => texture.endsWith("-statikk")).length, 20)
     await canvasShot("preview-pilotos-impact")
+    // The pilot grid is wider than the canvas: the capture above stops before Statikk's column. Scroll the
+    // grid so his up column is in view and capture his impact cells (attacking1 and attacking2 seen from behind).
+    const statikkColumn = await page.evaluate(async () => {
+        const scroller = document.querySelector('[data-testid="preview-compare-scroll"]')
+        const scene = window.gri55Game.scene.getScenes(true)[0]
+        const sprites = scene.children.list.filter((object) => object.anims?.currentAnim && object.texture.key.endsWith("-statikk"))
+        const left = Math.min(...sprites.map(({ x }) => x))
+        scroller.scrollTo(Math.max(0, left - 400), 0)
+        for (let frame = 0; frame < 6; frame++) await new Promise((resolve) => requestAnimationFrame(resolve))
+        const camera = scene.cameras.main
+        const view = { x: camera.scrollX, right: camera.scrollX + camera.width, y: camera.scrollY, bottom: camera.scrollY + camera.height }
+        // Each direction is a block of the grid laid side by side: the first block (up) holds his leftmost column.
+        const column = sprites.filter(({ x }) => x - left < 100)
+        const attacks = column.filter((sprite) => /-attacking[12]-/.test(sprite.anims.currentAnim.key))
+        return {
+            scroll: scroller.scrollLeft,
+            view,
+            column: column.map((sprite) => sprite.anims.currentAnim.key),
+            inView: column.every(({ x }) => x >= view.x && x <= view.right),
+            attacks: attacks.length,
+            atImpact: attacks.every((sprite) => sprite.anims.isPaused && sprite.anims.currentFrame.index === 3),
+        }
+    })
+    assert(statikkColumn.inView, `Statikk's pilot column is not in view: ${JSON.stringify(statikkColumn)}`)
+    assert.equal(statikkColumn.column.length, 5, JSON.stringify(statikkColumn.column))
+    assert(statikkColumn.column.every((key) => key.endsWith("-up")), JSON.stringify(statikkColumn.column))
+    assert.equal(statikkColumn.attacks, 2)
+    assert(statikkColumn.atImpact, "Statikk's pilot attacks are not paused on the impact frame")
+    await canvasShot("preview-pilotos-impact-statikk")
     await page.setViewportSize({ width: 5200, height: 1800 })
     const viewports = {}
     for (const zoom of [2, 4]) {

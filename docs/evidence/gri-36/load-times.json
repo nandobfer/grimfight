@@ -90,14 +90,14 @@
       }
     },
     "statikk": {
-      "legacyMedianMs": 251,
-      "atlasMedianMs": 199,
+      "legacyMedianMs": 419,
+      "atlasMedianMs": 299,
       "runs": 5,
       "evidence": "docs/evidence/gri-55/statikk-check.json#load",
-      "measuredAt": "2026-12-17T18:44:58.094Z",
+      "measuredAt": "2026-12-17T19:07:39.995Z",
       "atlasSha256": {
-        "png": "e14cc195ce07150e0d5bd6b38481443c86e42469cc864d7b3a5222eb8b260cb9",
-        "json": "3db72b02ee05e625a395ebbd481f03c58de82b77400db89517f878ab8417edb0"
+        "png": "91fc028f836fa067cb4227246d1eeef7f29ca2ad9896ff8c94ec7e1c5be49ed6",
+        "json": "ffeac2e15eb3c377014d0732f2e74d5f34889f5fe9b50de02877533a86853510"
       }
     }
   }
