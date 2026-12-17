@@ -207,7 +207,6 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
     makeClone() {
         const clone = new Chichi(this.scene, this.id + "_clone")
         clone.master = this
-        clone.setAlpha(0.4)
         clone.levelUpTo(this.level)
         const { x, y } = this.randomPointAround()
         clone.boardX = this.boardX
@@ -215,6 +214,8 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
         clone.teleportTo(x, y)
         this.team.minions.add(clone)
         clone.reset()
+        // After `reset`, which restores full opacity: the ki clone stays translucent for its whole life.
+        clone.setAlpha(0.4)
 
         clone.addStatPercent("maxHealth", -50)
         clone.addStatPercent("health", -50)

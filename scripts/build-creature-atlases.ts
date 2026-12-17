@@ -28,6 +28,7 @@ import { borderContact, flipHorizontal, parseHexColor } from "./creature-rig/out
 import { colors } from "../src/style/colors.ts"
 import { decodePortrait, decodeRgba, encodePortraitWebp, PORTRAIT_SIZE, renderRigPortrait, type RenderedPortrait } from "./creature-rig/portrait.ts"
 import { legacyPage } from "./creature-rig/reference.ts"
+import { inventoryLoadTime, readLoadTimes } from "./creature-rig/loadTimes.ts"
 import { legacyAttackPlayedFrames } from "../src/game/creature/visual/LegacyAttackSheets.ts"
 import { rootContact, viewForDirection } from "./creature-rig/skeleton.ts"
 import type { RigDirection } from "./creature-rig/types.ts"
@@ -37,6 +38,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const REDIRECTED = Boolean(process.env.CREATURE_ATLAS_PUBLIC_DIR)
 const PUBLIC_ASSETS = REDIRECTED ? resolve(process.env.CREATURE_ATLAS_PUBLIC_DIR!) : join(ROOT, "public/assets")
 const INVENTORY_PATH = join(ROOT, "docs/evidence/gri-36/inventory.json")
+/** Load times measured in the browser by each migration's evidence; the inventory carries them on every regeneration. */
+const LOAD_TIMES_PATH = join(ROOT, "docs/evidence/gri-36/load-times.json")
 const PADDING = 2
 const MAX_PAGE_SIZE = 2048
 
@@ -211,6 +214,7 @@ async function measuredLegacyAttackSheet(entry: CreatureRigEntry) {
 }
 
 async function inventory(atlases: BuiltCreatureAtlas[], pngSizes: Map<string, number>) {
+    const loadTimes = readLoadTimes(LOAD_TIMES_PATH)
     const creatures = []
     for (const { entry, json, width, height } of atlases) {
         const legacyFile = join(PUBLIC_ASSETS, entry.legacy.path)
@@ -246,11 +250,12 @@ async function inventory(atlases: BuiltCreatureAtlas[], pngSizes: Map<string, nu
                 uniqueFrames: json.meta.uniqueFrames,
             },
             rgbaRatio: Math.round((after / before) * 1000) / 1000,
+            ...inventoryLoadTime(loadTimes, entry.name),
         })
     }
 
     return {
-        method: "width x height x 4 per loaded texture page (RGBA, empty space included); an SVG spritesheet is rasterized by Phaser at its full 576x1280 size and an LPC PNG is loaded whole. A legacy class attack sheet (before.attackSheet) is a second legacy texture, summed into before.rgbaBytes, fileBytes and frames. fileBytes = bytes downloaded (SVG or PNG, or atlas PNG + JSON).",
+        method: "width x height x 4 per loaded texture page (RGBA, empty space included); an SVG spritesheet is rasterized by Phaser at its full 576x1280 size and an LPC PNG is loaded whole. A legacy class attack sheet (before.attackSheet) is a second legacy texture, summed into before.rgbaBytes, fileBytes and frames. fileBytes = bytes downloaded (SVG or PNG, or atlas PNG + JSON). loadTime (when measured) = median browser load of the legacy visual and of the atlas through the game's own definition, copied from load-times.json.",
         creatures,
     }
 }
