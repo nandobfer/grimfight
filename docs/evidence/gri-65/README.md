@@ -69,6 +69,10 @@ only painted where it is visible: a plain screenshot of the 1x pilots canvas (32
 at about x = 1845, before the `down` and `right` directions. `chichi-check.mjs` (`captureCanvas`)
 now scrolls the preview over the canvas and captures each visible region as a part, with its
 canvas offset, and fails if any canvas pixel is left out of every part.
+The parts take several hundred milliseconds, so every capture is taken with the preview paused
+on one frame: the zoom captures press "Alinhar no início" first (every sprite paused on frame 1)
+and resume afterwards; the stepped and impact captures are already paused. The script fails if a
+sprite is still playing, or changes frame, between the first and the last part.
 `stitch-captures.mjs` joins the parts into the committed images and measures where the drawn
 content ends (`chichi-check.json` → `preview.stitched`): the last column of the canvas in every
 capture (1x pilots: 3231 of 3232 px; 2x pilots: 5791 of 5792 px).

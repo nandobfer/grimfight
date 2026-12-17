@@ -141,6 +141,17 @@ async function waitGame(page) {
  */
 async function captureCanvas(page, name) {
     const canvas = page.locator("canvas").first()
+    // The parts are taken over several hundred ms: every sprite must stay paused on the same frame.
+    const frames = () =>
+        page.evaluate(() =>
+            window.__gri65Game.scene
+                .getScenes(true)[0]
+                .children.list.filter((object) => object.type === "Sprite")
+                .map((sprite) => `${sprite.anims.currentAnim?.key}:${sprite.anims.currentFrame?.index}:${sprite.anims.isPaused}`)
+                .join("|")
+        )
+    const framesBefore = await frames()
+    if (/:false(\||$)/.test(framesBefore)) problems.push(`capture ${name}: sprites still playing while the parts are captured`)
     const size = await canvas.evaluate((element) => ({ width: element.width, height: element.height }))
     const parts = []
     const covered = []
@@ -208,6 +219,7 @@ async function captureCanvas(page, name) {
         }
         window.scrollTo(0, 0)
     })
+    if ((await frames()) !== framesBefore) problems.push(`capture ${name}: a sprite changed frame between the first and the last part`)
     // Every canvas pixel lies in some part.
     const uncovered = []
     for (let y = 0; y < size.height; y += 4) for (let x = 0; x < size.width; x += 4) if (!covered.some((part) => x >= part.x && x < part.x + part.width && y >= part.y && y < part.y + part.height)) uncovered.push(`${x},${y}`)
@@ -253,7 +265,11 @@ async function previewChecks() {
             await page.getByRole("button", { name: zoom, exact: true }).click()
             await activeScene()
             await sleep(1000)
+            // One frame across all parts: realign (which pauses every sprite on frame 1), capture, resume.
+            await page.getByRole("button", { name: "Alinhar no início" }).click()
+            await sleep(300)
             shots.push(await captureCanvas(page, `preview-${view}-${zoom.split(" ")[0]}`))
+            await page.getByRole("button", { name: "Tocar" }).click()
         }
         await page.getByRole("button", { name: "2x", exact: true }).click()
         await activeScene()
