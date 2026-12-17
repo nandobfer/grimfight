@@ -1,5 +1,5 @@
 {
-  "method": "width x height x 4 per loaded texture page (RGBA, empty space included); an SVG spritesheet is rasterized by Phaser at its full 576x1280 size and an LPC PNG is loaded whole. A legacy class attack sheet (before.attackSheet) is a second legacy texture, summed into before.rgbaBytes, fileBytes and frames. fileBytes = bytes downloaded (SVG or PNG, or atlas PNG + JSON).",
+  "method": "width x height x 4 per loaded texture page (RGBA, empty space included); an SVG spritesheet is rasterized by Phaser at its full 576x1280 size and an LPC PNG is loaded whole. A legacy class attack sheet (before.attackSheet) is a second legacy texture, summed into before.rgbaBytes, fileBytes and frames. fileBytes = bytes downloaded (SVG or PNG, or atlas PNG + JSON). loadTime (when measured) = median browser load of the legacy visual and of the atlas through the game's own definition, copied from load-times.json.",
   "creatures": [
     {
       "creature": "dranho",
@@ -416,6 +416,42 @@
         "uniqueFrames": 110
       },
       "rgbaRatio": 0.066
+    },
+    {
+      "creature": "chichi",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/chichi.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 229629,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/characters/chichi-rig.png",
+        "page": "547x312x4",
+        "rgbaBytes": 682656,
+        "rgbaKiB": 666.7,
+        "fileBytes": 235876,
+        "pngBytes": 188212,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 108
+      },
+      "rgbaRatio": 0.059,
+      "loadTime": {
+        "legacyMedianMs": 1198.8,
+        "atlasMedianMs": 1000.4,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-65/chichi-check.json#load",
+        "measuredAt": "2026-12-16T22:09:32.644Z",
+        "atlasSha256": {
+          "png": "0753b6c9684b96b78e2a340fbac2198273e51e932ac4ae7d8133ccd806131b52",
+          "json": "a59a789dfce1ca5a894f695e32850d53fb2b632ca9e748e57e8bb26a1f8407e4"
+        }
+      }
     },
     {
       "creature": "reno",
