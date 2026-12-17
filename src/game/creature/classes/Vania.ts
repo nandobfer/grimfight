@@ -1,7 +1,12 @@
+import { CrossbowMuzzleFlash } from "../../fx/CrossbowMuzzleFlash"
 import { Arrow } from "../../objects/Projectile/Arrow"
 import { Game } from "../../scenes/Game"
 import { acquireDynamicLight } from "../../systems/Graphics/SceneGraphics"
 import { Character } from "../character/Character"
+import { CreatureVisualRegistry } from "../visual/CreatureVisualRegistry"
+import { JsonAtlasCreatureVisualDefinition } from "../visual/JsonAtlasCreatureVisualDefinition"
+import { VANIA_ATTACK_ROW } from "../visual/LpcSpritesheetLayout"
+import { vaniaMuzzle, vaniaShotFrame } from "./VaniaCrossbow"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
@@ -17,6 +22,8 @@ export class Vania extends Character {
 
     manaLocked: boolean = true
     attacksCount = 0
+    /** Last attack variant drawn: the two shots alternate (a visual choice, never from the run RNG). */
+    private attackVariant: 1 | 2 = 2
 
     constructor(scene: Game, id: string) {
         super(scene, "vania", id)
@@ -28,13 +35,32 @@ export class Vania extends Character {
         )}][error.main: (100% AD)][info.main: (70% AP)] true damage.`
     }
 
+    /**
+     * Legacy LPC sheet only (the rig atlas brings its own attacks and impact frames, GRI-58): both
+     * attacks play the crossbow row, so Vania picks `attacking1`/`attacking2` like the others with
+     * either visual and the bolt leaves on the same moment.
+     */
     override extractAttackingAnimation() {
-        this.attackAnimationImpactFrame = 6
-        this.extractAnimationsFromSpritesheet("attacking", 52, 8)
+        const row = VANIA_ATTACK_ROW
+        for (const key of ["attacking1", "attacking2"] as const) {
+            this.extractAnimationsFromSpritesheet(key, row.startingFrame, row.usedFramesPerRow)
+            this.setAttackAnimationImpactFrame(key, row.impactFrame)
+        }
     }
 
+    /**
+     * The two shots only differ in how they look, so they alternate instead of drawing from
+     * `Phaser.Math.RND`, the generator the run also uses for loot: attacking never moves its state.
+     */
     override getAttackingAnimation(): string {
-        return `attacking`
+        this.attackVariant = this.attackVariant === 1 ? 2 : 1
+        return `attacking${this.attackVariant}`
+    }
+
+    /** Where the shot flash sits: the drawn crossbow with the rig atlas, the sprite origin with the LPC sheet. */
+    muzzle(): { x: number; y: number } {
+        const atlas = CreatureVisualRegistry.get(this.name) instanceof JsonAtlasCreatureVisualDefinition
+        return vaniaMuzzle(this, vaniaShotFrame(this.anims?.currentAnim?.key), atlas)
     }
 
     // levelUp(): void {
@@ -48,20 +74,31 @@ export class Vania extends Character {
 
         this.attacksCount += 1
 
+        // The arrow flies, visible from the first frame, from her origin on the same line as with the
+        // LPC sheet: what is seen is where it can hit, and the visual never changes who it hits.
         const arrow = new Arrow(this.scene, this.x, this.y, this)
+        const silver = this.attacksCount === 3
 
-        if (this.attacksCount === 3) {
+        if (silver) {
             this.attacksCount = 0
 
             this.makeSilverBolt(arrow)
         }
 
         arrow.fire(this.target)
+        this.flashCrossbow(arrow.rotation, silver)
     }
 
-    makeSilverBolt(arrow: Arrow) {
+    /** With the rig atlas, a short flash marks the drawn crossbow firing; the LPC sheet has none. */
+    flashCrossbow(angle: number, silver: boolean): CrossbowMuzzleFlash | undefined {
+        const muzzle = this.muzzle()
+        if (muzzle.x === this.x && muzzle.y === this.y) return undefined
+        return new CrossbowMuzzleFlash(this.scene, muzzle.x, muzzle.y, angle, this.depth + 1, silver)
+    }
+
+    makeSilverBolt(arrow: Arrow, from: { x: number; y: number } = this) {
         arrow.setPipeline("Light2D")
-        const light = acquireDynamicLight(this.scene, this.x, this.y, 45, 0xffffff, 10, () => {
+        const light = acquireDynamicLight(this.scene, from.x, from.y, 45, 0xffffff, 10, () => {
             // taken back by a preset switch: the bolt keeps flying unlit
             if (arrow.light === light) arrow.light = undefined
         })

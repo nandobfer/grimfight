@@ -121,15 +121,18 @@ CharacterRegistry.register("laherce", Archer, rigAtlasVisualOrDefault("laherce")
 // Rig atlas (GRI-50): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu
 // choice; without its entry, the default LPC sheet.
 CharacterRegistry.register("megumin", Mage, rigAtlasVisualOrDefault("megumin"))
-CharacterRegistry.register("jadis", Sorcerer)
-CharacterRegistry.register("lizwan", Lizwan)
+// Without her RIG_ATLAS_MIGRATIONS entry she falls back to the default LPC sheet.
+CharacterRegistry.register("jadis", Sorcerer, rigAtlasVisualOrDefault("jadis"))
+CharacterRegistry.register("lizwan", Lizwan, rigAtlasVisualOrDefault("lizwan"))
 CharacterRegistry.register("zairon", Necromancer, rigAtlasVisualOrDefault("zairon"))
 CharacterRegistry.register("grok", Barbarian)
 CharacterRegistry.register("statikk", Statikk)
 // Rig atlas (GRI-56): Helyna and her two forms from one choice; without the entry, the full LPC visual.
 CharacterRegistry.register("helyna", Helyna, shapeshiftCharacterVisual("helyna", HELYNA_FORM_TEXTURES))
 CharacterRegistry.register("arthas", Arthas, migratedCreatureVisual("arthas"))
-CharacterRegistry.register("vania", Vania)
+// Rig atlas (GRI-58), or the legacy LPC sheet per the debug menu choice; without its entry in
+// `RIG_ATLAS_MIGRATIONS` Vania is back on the LPC sheet for good.
+CharacterRegistry.register("vania", Vania, rigAtlasVisualOrDefault("vania"))
 CharacterRegistry.register("banguela", Banguela)
 CharacterRegistry.register("frank", Frank)
 CharacterRegistry.register("reno", Reno)

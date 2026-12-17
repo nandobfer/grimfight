@@ -33,6 +33,7 @@ import type { Monster } from "../../src/game/creature/monsters/Monster"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths, rigAtlasTextures, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { Dot } from "../../src/game/objects/StatusEffect/Dot"
 import { LEGACY_ATTACK_SHEETS, type LegacyAttackPreview } from "../../src/game/creature/visual/LegacyAttackSheets"
 import { legacyAnimationFrames } from "../../src/preview/previewCompare"
 import type { Helyna } from "../../src/game/creature/classes/Helyna"
@@ -112,6 +113,7 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
             build("mordred", scene)
             build("skeleton", scene)
             build("maximus", scene)
+            build("vania", scene)
         }
 
         expect(anims.createCalls).toBe(afterFirst)
@@ -167,6 +169,28 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
             expect(CreatureVisualRegistry.get(name)?.textureKey).toBe(name)
         }
     )
+
+    it.each(["attacking1", "attacking2"] as const)("Lizwan applies poison only at the %s impact", (action) => {
+        const { scene } = createCreatureScene()
+        const lizwan = build("lizwan", scene)
+        const target = build("zombie", scene)
+        const plays = observePlays(lizwan)
+        lizwan.target = target
+        vi.spyOn(lizwan, "getAttackingAnimation").mockReturnValue(action)
+        vi.spyOn(target, "takeDamage").mockImplementation(() => 0)
+
+        lizwan.startAttack()
+        const { key } = plays[0]
+        const impact = getJsonAtlasImpactFrames(atlasOf("lizwan")).get(action)!
+        const poisons = () => [...target.statusEffects].filter((effect) => effect instanceof Dot && effect.damageType === "poison")
+        lizwan.emit("animationupdate", { key }, { index: impact - 1 })
+        expect(poisons()).toHaveLength(0)
+        lizwan.emit("animationupdate", { key }, { index: impact })
+        expect(poisons()).toHaveLength(1)
+        lizwan.emit("animationupdate", { key }, { index: impact + 1 })
+        lizwan.emit("animationcomplete")
+        expect(poisons()).toHaveLength(1)
+    })
 
     /** A fighting Maximus whose Raise Shield FX are collected and whose mana is read as each cast starts. */
     function fightingMaximus(id: string) {
@@ -515,6 +539,45 @@ describe("returning a pilot to its legacy visual (GRI-36)", () => {
             for (const name of fresh.RIG_ATLAS_MIGRATIONS.filter((entry) => entry.kind === "character").map((entry) => entry.name)) {
                 for (const visual of textureVisuals(Visuals.get(name))) expect(visual, name).toBeInstanceOf(atlases.JsonAtlasCreatureVisualDefinition)
             }
+        } finally {
+            vi.resetModules()
+        }
+    })
+
+    it("preloads the Lizwan atlas and restores the original LPC texture on reversal", () => {
+        const load = { atlas: vi.fn(), json: vi.fn(), spritesheet: vi.fn() }
+        const scene = { load } as unknown as Phaser.Scene
+        migratedCreatureVisual("lizwan", new Set()).preload(scene)
+        expect(load.atlas).toHaveBeenCalledWith("lizwan", expect.stringMatching(/characters\/lizwan-rig\.png(?:\?|$)/), expect.stringMatching(/characters\/lizwan-rig\.json(?:\?|$)/))
+        expect(load.json).toHaveBeenCalledWith("lizwan-atlas-data", expect.stringMatching(/characters\/lizwan-rig\.json(?:\?|$)/))
+        migratedCreatureVisual("lizwan", new Set(["lizwan"])).preload(scene)
+        expect(load.spritesheet).toHaveBeenCalledWith("lizwan", expect.stringMatching(/characters\/lizwan\.png(?:\?|$)/), expect.objectContaining({ frameWidth: 64 }))
+    })
+
+    it("Lizwan falls back to the default LPC visual and legacy portrait when its migration entry is removed", async () => {
+        vi.resetModules()
+        try {
+            const fresh = await import("../../src/game/creature/visual/CreatureVisualMigration")
+            const migrations = fresh.RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
+            migrations.splice(
+                migrations.findIndex((entry) => entry.name === "lizwan"),
+                1
+            )
+            expect(fresh.rigAtlasMigration("lizwan")).toBeUndefined()
+
+            const { CharacterRegistry: reloaded } = await import("../../src/game/creature/CharacterRegistry")
+            const { CreatureVisualRegistry: visuals } = await import("../../src/game/creature/visual/CreatureVisualRegistry")
+            const sheets = await import("../../src/game/creature/visual/SpritesheetCreatureVisualDefinition")
+            expect(reloaded.has("lizwan")).toBe(true)
+
+            const visual = visuals.get("lizwan")
+            expect(visual).toBeInstanceOf(sheets.SpritesheetCreatureVisualDefinition)
+            expect(visual).not.toBeInstanceOf(sheets.SvgSpritesheetCreatureVisualDefinition)
+            const load = { atlas: vi.fn(), json: vi.fn(), spritesheet: vi.fn() }
+            visual!.preload({ load } as unknown as Phaser.Scene)
+            expect(load.atlas).not.toHaveBeenCalled()
+            expect(load.spritesheet).toHaveBeenCalledWith("lizwan", expect.stringMatching(/characters\/lizwan\.png(?:\?|$)/), expect.objectContaining({ frameWidth: 64 }))
+            expect(fresh.characterPortraitPath("lizwan", new Set())).toBe("portraits/lizwan.webp")
         } finally {
             vi.resetModules()
         }

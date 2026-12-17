@@ -68,7 +68,7 @@ function migrationOf(entry: CreatureRigEntry) {
 }
 
 it("exports the pilots of the rig pipeline (a light caster, a melee fighter and a monster) and the migrated characters", () => {
-    expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "mordred", "megumin"]))
+    expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "jadis", "zombie", "mordred", "megumin"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.kind))).toEqual(new Set(["character", "monster"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.legacy.layout))).toEqual(new Set(["svg", "lpc"]))
 })
@@ -79,6 +79,14 @@ it("exports Maximus (GRI-48), the first character replacing an LPC sheet, next t
     expect([maximus.texturePath, maximus.atlasPath]).toEqual(["spritesheets/characters/maximus-rig.png", "spritesheets/characters/maximus-rig.json"])
     expect(maximus.portraitPath).toBe("portraits/maximus-rig.webp")
     expect(existsSync(publicFile("portraits/maximus.webp"))).toBe(true)
+})
+
+it("exports Lizwan (GRI-52) next to the LPC sheet and never over it", () => {
+    const lizwan = CREATURE_RIGS.find((entry) => entry.name === "lizwan")!
+    expect(lizwan).toMatchObject({ kind: "character", legacy: { path: "spritesheets/characters/lizwan.png", layout: "lpc" }, timing: TIMING_REFERENCES.lpc })
+    expect([lizwan.texturePath, lizwan.atlasPath]).toEqual(["spritesheets/characters/lizwan-rig.png", "spritesheets/characters/lizwan-rig.json"])
+    expect(lizwan.portraitPath).toBe("portraits/lizwan-rig.webp")
+    expect(existsSync(publicFile("portraits/lizwan.webp"))).toBe(true)
 })
 
 it("plays only exported atlases through the migration list, with the same kind and legacy layout", () => {

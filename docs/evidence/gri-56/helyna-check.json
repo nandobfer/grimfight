@@ -112,7 +112,7 @@
       }
     },
     "pilotos": {
-      "atlas": 320,
+      "atlas": 380,
       "legacy": 0,
       "creatures": [
         "arthas",
@@ -123,12 +123,15 @@
         "druid_cat",
         "helyna",
         "iago",
+        "jadis",
         "laherce",
         "lalatina",
+        "lizwan",
         "maximus",
         "megumin",
         "mordred",
         "skeleton",
+        "vania",
         "zairon",
         "zombie"
       ],

@@ -35,7 +35,19 @@ const MIN_COST_FRAMES = Number(process.env.GF_MIN_COST_FRAMES ?? 60)
 /** Arcade body of every creature at base scale: the full 64x64 frame, no offset. */
 const EXPECTED_BODY = "64x64@0,0"
 const LPC_FRAMES_PER_ROW = 13
-const CHECK_LAHERCE = process.env.GF_CREATURE === "laherce"
+/**
+ * GF_CREATURE=<name> checks one migrated creature on top of the GRI-36 pilots (battle, reversal,
+ * history portrait). Its LPC page is what the legacy visual loads. Laherce (GRI-49) is checked on
+ * her Volley, Vania (GRI-58) on her bolts and crossbow flash.
+ */
+const FEATURED_CREATURES = {
+    laherce: { legacyPage: "832x3968", players: ["laherce", "laherce", "dranho", "iago", "fandral"] },
+    vania: { legacyPage: "832x3456", players: ["vania", "vania", "dranho", "iago", "fandral"] },
+}
+const FEATURED = FEATURED_CREATURES[process.env.GF_CREATURE] ? process.env.GF_CREATURE : undefined
+const CHECK_FEATURED = Boolean(FEATURED)
+const CHECK_LAHERCE = FEATURED === "laherce"
+const CHECK_VANIA = FEATURED === "vania"
 mkdirSync(OUT, { recursive: true })
 
 /** Every rig atlas the manifest lists: /preview/creature-pilotos shows all of them in any mode. */
@@ -44,10 +56,11 @@ const RIG_ATLASES = [
     { name: "iago", kind: "character", legacy: { path: "spritesheets/characters/iago.svg", layout: "svg" }, atlas: { png: "spritesheets/characters/iago.png", json: "spritesheets/characters/iago.json" } },
     { name: "zombie", kind: "monster", legacy: { path: "spritesheets/monsters/zombie.png", layout: "lpc" }, atlas: { png: "spritesheets/monsters/zombie-rig.png", json: "spritesheets/monsters/zombie-rig.json" } },
     { name: "laherce", kind: "character", legacy: { path: "spritesheets/characters/laherce.png", layout: "lpc" }, atlas: { png: "spritesheets/characters/laherce-rig.png", json: "spritesheets/characters/laherce-rig.json" } },
+    { name: "vania", kind: "character", legacy: { path: "spritesheets/characters/vania.png", layout: "lpc" }, atlas: { png: "spritesheets/characters/vania-rig.png", json: "spritesheets/characters/vania-rig.json" } },
 ]
-/** Creatures this run checks in battle and reversal: the GRI-36 pilots, plus Laherce in her mode. */
-const PILOTS = RIG_ATLASES.filter(({ name }) => CHECK_LAHERCE || name !== "laherce")
-const measuredPilots = CHECK_LAHERCE ? PILOTS.filter(({ name }) => name === "laherce") : PILOTS
+/** Creatures this run checks in battle and reversal: the GRI-36 pilots, plus the featured creature in its mode. */
+const PILOTS = RIG_ATLASES.filter(({ name }) => name === FEATURED || !FEATURED_CREATURES[name])
+const measuredPilots = CHECK_FEATURED ? PILOTS.filter(({ name }) => name === FEATURED) : PILOTS
 /** Atlases that must be in the collective route: the pilots, plus GF_REQUIRED_ATLASES (e.g. `megumin` for GRI-50). */
 const REQUIRED_ATLASES = [...new Set([...PILOTS.map((pilot) => pilot.name), ...(process.env.GF_REQUIRED_ATLASES?.split(",").filter(Boolean) ?? [])])]
 const LEGACY_KEY = "legacy-creature-visuals"
@@ -84,7 +97,7 @@ const previewContext = await browser.newContext({ viewport: { width: 2200, heigh
 async function openPage(target = context) {
     const page = await target.newPage()
     page.setDefaultNavigationTimeout(120000)
-    if (CHECK_LAHERCE) page.setDefaultTimeout(120000)
+    if (CHECK_FEATURED) page.setDefaultTimeout(120000)
     page.on("pageerror", (error) => problems.push(`pageerror (${stage}): ${error}${process.env.GF_STACK ? `\n${error.stack}` : ""}`))
     page.on("console", (message) => {
         const severe = message.type() === "error" || message.type() === "warning"
@@ -154,7 +167,7 @@ async function previewChecks() {
         await activeScene()
         await sleep(1200)
         const shots = []
-        const captureZooms = CHECK_LAHERCE ? ["1x (escala real)"] : ["1x (escala real)", "2x", "4x"]
+        const captureZooms = CHECK_FEATURED ? ["1x (escala real)"] : ["1x (escala real)", "2x", "4x"]
         for (const zoom of captureZooms) {
             log("preview", view, zoom)
             await page.getByRole("button", { name: zoom, exact: true }).click()
@@ -175,10 +188,10 @@ async function previewChecks() {
         log("preview", view, "stepping")
         await page.getByRole("button", { name: "Pausar" }).click()
         const stepped = []
-        const stepCount = CHECK_LAHERCE ? 2 : 6
+        const stepCount = CHECK_FEATURED ? 2 : 6
         for (let step = 0; step < stepCount; step++) {
             stepped.push((await sprites()).filter((sprite) => sprite.key?.endsWith("-attacking1-down")).map((sprite) => `${sprite.frame}/${sprite.total}`))
-            if (step === 3 && !CHECK_LAHERCE) {
+            if (step === 3 && !CHECK_FEATURED) {
                 await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-stepped.png`), timeout: 120000 })
                 shots.push(`preview-${view}-stepped.png`)
             }
@@ -191,6 +204,23 @@ async function previewChecks() {
         await sleep(150)
         const aligned = await sprites()
         if (aligned.some((sprite) => sprite.frame !== 1 || !sprite.paused)) problems.push(`preview ${view}: not every sprite realigned (paused) on frame 1`)
+        // A class attacking on a row of its own: stepping from the start reaches the impact of both
+        // attacks, on both sides, on the same click (the atlas has as many ticks as the row).
+        const ownRows = view === "pilotos" ? undefined : await legacyAttackRows(page, view)
+        const ownRow = ownRows?.attacking1
+        let steppedToImpact
+        if (ownRow) {
+            for (let step = 1; step < ownRow.impactFrame; step++) {
+                await page.getByRole("button", { name: "Próximo quadro" }).click()
+                await sleep(120)
+            }
+            const attackSprites = (await sprites()).filter((sprite) => /-attacking[12]-/.test(sprite.key ?? ""))
+            const onImpact = await impactLabels()
+            steppedToImpact = { steps: ownRow.impactFrame - 1, attackSprites: attackSprites.length, onImpact, frames: [...new Set(attackSprites.map((sprite) => `${sprite.frame}/${sprite.total}`))] }
+            if (onImpact !== attackSprites.length) problems.push(`preview ${view}: after ${ownRow.impactFrame - 1} steps from the start, ${onImpact} of ${attackSprites.length} attack sprites on their impact (${steppedToImpact.frames.join(" ")})`)
+            await page.getByRole("button", { name: "Alinhar no início" }).click()
+            await sleep(150)
+        }
         await page.getByRole("button", { name: "Ir ao impacto" }).click()
         await sleep(150)
         const atImpact = await sprites()
@@ -235,7 +265,7 @@ async function previewChecks() {
             const expectedLegacy = RIG_ATLASES.find(({ name }) => name === view)?.legacy.layout === "lpc" ? 16 : 20
             if (atlas.length !== 20 || legacy.length !== expectedLegacy) problems.push(`preview ${view}: expected ${expectedLegacy} legacy + 20 atlas animations, got ${legacy.length} + ${atlas.length}`)
         }
-        result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}`, ...(attacks ? { legacyAttacks: attacks } : {}) }
+        result[view] = { shots, animations: { legacy: legacy.length, atlas: atlas.length }, stepped, attackSpritesOnImpact: `${onImpact}/${attackSprites}`, ...(attacks ? { legacyAttacks: attacks } : {}), ...(steppedToImpact ? { steppedToImpact } : {}) }
     }
     await page.close()
     return result
@@ -415,11 +445,12 @@ async function startFight(page) {
 }
 
 async function battleChecks() {
+    let shotCapture = null
     log("battle")
     const page = await openPage()
     await startNewRun(page)
     await installRoster(page)
-    const players = CHECK_LAHERCE ? ["laherce", "laherce", "dranho", "iago", "fandral"] : ["dranho", "iago", "iago", "arthas", "fandral"]
+    const players = CHECK_FEATURED ? FEATURED_CREATURES[FEATURED].players : ["dranho", "iago", "iago", "arthas", "fandral"]
     const enemies = ["zombie", "zombie", "zombie", "skeleton", "skeleton", "slime"]
     await page.evaluate(({ players, enemies }) => window.__gri36Roster(players, enemies), { players, enemies })
     await sleep(500)
@@ -453,17 +484,17 @@ async function battleChecks() {
 
     // Controlled attacks: both variants of Iago and the zombie through the game's own attack path.
     log("battle", "attacks")
-    const attacks = await page.evaluate(() => {
+    const attacks = await page.evaluate((featured) => {
         const game = window.__gri36Game
         const scene = game.scene.getScene("Game")
         const iago = scene.playerTeam.getChildren().find((creature) => creature.name === "iago")
         const zombie = scene.enemyTeam.getChildren().find((creature) => creature.name === "zombie")
-        const laherce = scene.playerTeam.getChildren().find((creature) => creature.name === "laherce")
+        const featuredUnit = featured ? scene.playerTeam.getChildren().find((creature) => creature.name === featured) : undefined
         const results = []
         game.loop.sleep()
         let time = performance.now()
         try {
-            const pairs = laherce ? [[laherce, zombie]] : [[iago, zombie], [zombie, iago]]
+            const pairs = featuredUnit ? [[featuredUnit, zombie]] : [[iago, zombie], [zombie, iago]]
             for (const [attacker, target] of pairs) {
                 const original = { getAttackingAnimation: attacker.getAttackingAnimation, landAttack: attacker.landAttack, target: attacker.target }
                 for (const variant of ["attacking1", "attacking2"]) {
@@ -503,7 +534,7 @@ async function battleChecks() {
             game.loop.wake()
         }
         return results
-    })
+    }, FEATURED ?? null)
     for (const attack of attacks) {
         if (!attack.started || attack.lands !== 1) problems.push(`attack ${attack.creature} ${attack.variant}: impact callback did not fire exactly once`)
         else if (attack.landed.frame !== attack.configuredImpact) problems.push(`attack ${attack.creature} ${attack.variant}: landed on frame ${attack.landed.frame}, configured ${attack.configuredImpact}`)
@@ -511,18 +542,20 @@ async function battleChecks() {
     }
 
     log("battle", "fight")
+    if (CHECK_VANIA) await page.evaluate(watchBolts, FEATURED)
     if (CHECK_LAHERCE) await page.evaluate(watchVolleys)
     await startFight(page)
 
-    if (CHECK_LAHERCE) {
-        await page.waitForFunction(() => {
+    if (CHECK_FEATURED) {
+        await page.waitForFunction((featured) => {
             const game = window.__gri36Game
             const scene = game.scene.getScene("Game")
-            if (scene.state !== "fighting" || !scene.playerTeam.getChildren().some(({ name, attacking }) => name === "laherce" && attacking)) return false
+            if (scene.state !== "fighting" || !scene.playerTeam.getChildren().some(({ name, attacking }) => name === featured && attacking)) return false
             game.loop.sleep()
             return true
-        })
+        }, FEATURED)
         await page.locator("canvas").first().screenshot({ path: join(OUT, "battle-pilots.png"), timeout: 120000 })
+        if (CHECK_VANIA) shotCapture = await captureSilverBolt(page)
     }
 
     // The fight itself, stepped deterministically.
@@ -580,10 +613,11 @@ async function battleChecks() {
             depthChecks,
         }
     })
-    if (!CHECK_LAHERCE) {
+    if (!CHECK_FEATURED) {
         await sleep(600)
         await page.locator("canvas").first().screenshot({ path: join(OUT, "battle-pilots.png"), timeout: 120000 })
     }
+    const bolts = CHECK_VANIA ? await readBolts(page, "atlas") : undefined
     const volley = CHECK_LAHERCE ? await readVolleys(page, "atlas") : undefined
     for (const pilot of PILOTS) {
         if (!Object.keys(combat.played).some((key) => key.startsWith(`${pilot.name}-`))) problems.push(`battle: ${pilot.name} played no animation`)
@@ -600,8 +634,118 @@ async function battleChecks() {
         if (PILOTS.some((pilot) => pilot.name === unit.name) && unit.frame !== "idle_down_0") problems.push(`battle: ${unit.name} created with frame ${unit.frame}`)
     }
     await page.close()
+    const legacyBolts = CHECK_VANIA ? await legacyBoltChecks() : undefined
+    if (bolts && legacyBolts) {
+        if (bolts.bodyFromOrigin.length !== 1 || JSON.stringify(bolts.bodyFromOrigin) !== JSON.stringify(legacyBolts.bodyFromOrigin)) {
+            problems.push(`Silver Bolt: hit body differs between visuals or shots (atlas ${bolts.bodyFromOrigin.join(" ")}, legacy ${legacyBolts.bodyFromOrigin.join(" ")})`)
+        }
+    }
     const legacyVolley = CHECK_LAHERCE ? await legacyVolleyChecks() : undefined
-    return { units, resources, resourcesAfterRepeats, attacks, volley, legacyVolley, combat }
+    return { units, resources, resourcesAfterRepeats, attacks, bolts, legacyBolts, shotCapture, volley, legacyVolley, combat }
+}
+
+/**
+ * Records every shot the featured crossbow creature (Vania) fires in the fight, without calling it:
+ * the game runs `landAttack` on the impact frame of the attack animation, which must create one arrow,
+ * seen from that frame on, at her origin (its hit line, the same with both visuals). With the rig
+ * atlas a shot flash marks the drawn crossbow (the table of `VaniaCrossbow.ts`, applied here
+ * independently of the class); the LPC sheet has none. Every third shot is the Silver Bolt, a lit
+ * arrow whose light rides it. Arrows are recorded as the projectile group receives them.
+ */
+async function watchBolts(featured) {
+    const game = window.__gri36Game
+    const scene = game.scene.getScene("Game")
+    const { VANIA_ATLAS_MUZZLE } = await import("/src/game/creature/classes/VaniaCrossbow.ts")
+    // The rig atlas names its frames (`idle_down_0`); the LPC sheet only has numbered frames.
+    const atlas = game.textures.get(featured).has("idle_down_0")
+    const record = (window.__gri58Bolts = { shots: [], atlas })
+    let current
+    const add = scene.projectiles.add
+    scene.projectiles.add = function (child, ...rest) {
+        current?.arrows.push(child)
+        return add.call(this, child, ...rest)
+    }
+    for (const shooter of scene.playerTeam.getChildren().filter(({ name }) => name === featured)) {
+        const land = shooter.landAttack
+        shooter.landAttack = function (...args) {
+            const key = this.anims.currentAnim?.key ?? ""
+            const [, action, direction] = key.split("-")
+            const offset = atlas ? VANIA_ATLAS_MUZZLE[action]?.[direction] : { x: 0, y: 0 }
+            const flash = this.flashCrossbow
+            this.flashCrossbow = function (...flashArgs) {
+                const created = flash.apply(this, flashArgs)
+                entry.flash = created ? { x: created.graphic.x, y: created.graphic.y, silver: flashArgs[1] } : null
+                return created
+            }
+            const entry = {
+                shooter: this.id,
+                state: scene.state,
+                animation: key,
+                frame: this.anims.currentFrame?.index,
+                impactFrame: action ? this.getAttackAnimationImpactFrame(action) : undefined,
+                attackNumber: this.attacksCount + 1,
+                at: { x: this.x, y: this.y },
+                expected: offset ? { x: this.x + offset.x * this.scaleX, y: this.y + offset.y * this.scaleY } : null,
+                arrows: [],
+            }
+            current = entry
+            try {
+                return land.apply(this, args)
+            } finally {
+                this.flashCrossbow = flash
+                current = undefined
+                for (const arrow of entry.arrows) {
+                    // Every frame of the flight: the arrow must be seen (visible, alpha > 0) on its body.
+                    entry.frames = { seen: 0, hidden: 0 }
+                    const update = arrow.preUpdate
+                    arrow.preUpdate = function (...args) {
+                        const result = update.apply(this, args)
+                        if (this.active) entry.frames[this.visible && this.alpha > 0 ? "seen" : "hidden"] += 1
+                        return result
+                    }
+                    // A real contact: the overlap callback ran `onHit` with a creature (walls, expiry
+                    // and the round cleanup destroy the arrow without it). Records whether the
+                    // creature took the shot and whether the arrow was seen up to that moment.
+                    const hit = arrow.onHit
+                    arrow.onHit = function (creature, ...rest) {
+                        const takeDamage = creature.takeDamage
+                        let damaged = 0
+                        creature.takeDamage = function (...damageArgs) {
+                            damaged += 1
+                            return takeDamage.apply(this, damageArgs)
+                        }
+                        const seen = this.visible && this.alpha > 0
+                        try {
+                            return hit.call(this, creature, ...rest)
+                        } finally {
+                            creature.takeDamage = takeDamage
+                            entry.hit = {
+                                creature: creature.id ?? creature.name,
+                                traveled: Math.round(Math.hypot(this.x - this.startX, this.y - this.startY)),
+                                damaged,
+                                seen,
+                                seenEveryFrame: seen && entry.frames.hidden === 0,
+                            }
+                        }
+                    }
+                }
+                entry.arrows = entry.arrows.map((arrow) => {
+                    // Where Phaser places the hit body for the current transform (read only).
+                    arrow.body?.updateFromGameObject()
+                    return {
+                        x: arrow.x,
+                        y: arrow.y,
+                        seen: arrow.visible && arrow.alpha > 0,
+                        bodyFromOrigin: arrow.body ? { x: Math.round((arrow.body.center.x - this.x) * 100) / 100, y: Math.round((arrow.body.center.y - this.y) * 100) / 100 } : null,
+                        texture: arrow.texture.key,
+                        silver: arrow.pipeline?.name === "Light2D",
+                        light: arrow.light ? { x: arrow.light.x, y: arrow.light.y } : null,
+                    }
+                })
+                record.shots.push(entry)
+            }
+        }
+    }
 }
 
 /**
@@ -640,6 +784,96 @@ function watchVolleys() {
     }
 }
 
+/**
+ * Steps the fight until the next Silver Bolt leaves, renders that very frame (the sprite on its
+ * impact frame and the arrow just created) and captures the area around the shooter at 4x.
+ */
+async function captureSilverBolt(page) {
+    const shot = await page.evaluate(() => {
+        const game = window.__gri36Game
+        const scene = game.scene.getScene("Game")
+        const record = window.__gri58Bolts
+        const before = record.shots.length
+        let time = performance.now()
+        for (let steps = 0; steps < 60 * 20 && scene.state === "fighting"; steps++) {
+            time += 1000 / 60
+            game.headlessStep(time, 1000 / 60)
+            const found = record.shots.slice(before).find((entry) => entry.arrows[0]?.silver)
+            if (!found) continue
+            game.renderer.preRender()
+            game.scene.render(game.renderer)
+            game.renderer.postRender()
+            const canvas = game.canvas.getBoundingClientRect()
+            return { ...found, screen: { left: canvas.left, top: canvas.top, scale: canvas.width / game.scale.width } }
+        }
+        return null
+    })
+    if (!shot) {
+        problems.push("battle: no Silver Bolt to capture")
+        return null
+    }
+    const size = 96
+    const { left, top, scale } = shot.screen
+    const clip = { x: left + (shot.at.x - size / 2) * scale, y: top + (shot.at.y - size * 0.6) * scale, width: size * scale, height: size * scale }
+    await page.screenshot({ path: join(OUT, "battle-silver-bolt.png"), clip, scale: "css", timeout: 120000 })
+    const { screen: _screen, ...data } = shot
+    return data
+}
+
+/** Flight distance under which a hit counts as point blank: the stretch F8 of GRI-58 was about. */
+const SHORT_HIT_PX = 40
+
+async function readBolts(page, visual) {
+    const result = await page.evaluate((featured) => {
+        const texture = window.__gri36Game.textures.get(featured)?.source?.[0]
+        return { page: texture ? `${texture.width}x${texture.height}` : null, ...window.__gri58Bolts }
+    }, FEATURED)
+    const label = `Silver Bolt (${visual})`
+    const shots = result.shots ?? []
+    if (shots.length < 3) problems.push(`${label}: only ${shots.length} shots in the fight, no Silver Bolt to check`)
+    for (const shot of shots) {
+        if (shot.state !== "fighting") problems.push(`${label}: shot outside the fight ${JSON.stringify(shot)}`)
+        if (shot.frame !== shot.impactFrame) problems.push(`${label}: shot on frame ${shot.frame}, impact frame ${shot.impactFrame} (${shot.animation})`)
+        if (shot.arrows.length !== 1) problems.push(`${label}: ${shot.arrows.length} arrows for one shot`)
+        const [arrow] = shot.arrows
+        const near = (point, to) => point && to && Math.abs(point.x - to.x) < 0.01 && Math.abs(point.y - to.y) < 0.01
+        if (arrow && (!near(arrow, shot.at) || arrow.texture !== "arrow")) problems.push(`${label}: arrow away from her origin ${JSON.stringify(shot)}`)
+        if (arrow && !arrow.seen) problems.push(`${label}: arrow not seen on its impact frame ${JSON.stringify(shot)}`)
+        if (arrow?.light && !near(arrow.light, shot.at)) problems.push(`${label}: Silver Bolt light away from the arrow ${JSON.stringify(shot)}`)
+        if (arrow && arrow.silver !== (shot.attackNumber === 3)) problems.push(`${label}: attack ${shot.attackNumber} silver=${arrow.silver}`)
+        if (result.atlas && (!near(shot.flash, shot.expected) || shot.flash.silver !== (shot.attackNumber === 3))) problems.push(`${label}: no crossbow flash where the crossbow fires ${JSON.stringify(shot)}`)
+        if (!result.atlas && shot.flash) problems.push(`${label}: crossbow flash with the LPC sheet ${JSON.stringify(shot)}`)
+        if (shot.frames?.hidden) problems.push(`${label}: arrow hidden on ${shot.frames.hidden} frames of its flight`)
+        if (shot.hit && (!shot.hit.damaged || !shot.hit.seenEveryFrame)) problems.push(`${label}: hit without damage or not seen up to the impact ${JSON.stringify(shot.hit)}`)
+    }
+    // F8 of GRI-58: an enemy right in front of her is hit by an arrow seen before the impact.
+    const shortHits = shots.filter((shot) => shot.hit && shot.hit.traveled <= SHORT_HIT_PX)
+    if (!shortHits.some((shot) => shot.hit.damaged && shot.hit.seenEveryFrame)) problems.push(`${label}: no hit within ${SHORT_HIT_PX}px of flight, seen up to the impact, among ${shots.filter((shot) => shot.hit).length} hits`)
+    const silver = shots.filter((shot) => shot.arrows[0]?.silver)
+    if (shots.length >= 3 && silver.length === 0) problems.push(`${label}: no Silver Bolt in ${shots.length} shots`)
+    return {
+        page: result.page,
+        shots: shots.length,
+        silverBolts: silver.length,
+        litSilverBolts: silver.filter((shot) => shot.arrows[0].light).length,
+        onImpactFrame: shots.filter((shot) => shot.frame === shot.impactFrame).length,
+        seenOnImpactFrame: shots.filter((shot) => shot.arrows[0]?.seen).length,
+        crossbowFlashes: shots.filter((shot) => shot.flash && shot.expected && Math.abs(shot.flash.x - shot.expected.x) < 0.01 && Math.abs(shot.flash.y - shot.expected.y) < 0.01).length,
+        // Seen on every frame of the flight; shortest flights show arrows that hit close to her.
+        flightFrames: shots.reduce((sum, shot) => ({ seen: sum.seen + (shot.frames?.seen ?? 0), hidden: sum.hidden + (shot.frames?.hidden ?? 0) }), { seen: 0, hidden: 0 }),
+        // Only real contacts with a creature (walls, expiry and the round cleanup are left out).
+        hits: shots.filter((shot) => shot.hit).length,
+        shortHits: `${shortHits.filter((shot) => shot.hit.damaged && shot.hit.seenEveryFrame).length}/${shortHits.length} within ${SHORT_HIT_PX}px dealt damage and were seen up to the impact`,
+        shortestHits: shots.filter((shot) => shot.hit).map((shot) => shot.hit.traveled).sort((a, b) => a - b).slice(0, 5),
+        // The hit body must sit at the same place relative to her origin in every shot and with both visuals.
+        bodyFromOrigin: [...new Set(shots.map((shot) => JSON.stringify(shot.arrows[0]?.bodyFromOrigin)))],
+        flashOffsets: [...new Set(shots.filter((shot) => shot.flash).map((shot) => `${shot.animation.split("-").slice(1).join("-")}: ${Math.round(shot.flash.x - shot.at.x)},${Math.round(shot.flash.y - shot.at.y)}`))].sort(),
+        atlas: result.atlas,
+        animations: [...new Set(shots.map((shot) => shot.animation.replace(/-(up|down|left|right)$/, "")))].sort(),
+        sample: shots.slice(0, 6).map(({ arrows, ...shot }) => ({ ...shot, arrow: arrows[0] })),
+    }
+}
+
 async function readVolleys(page, visual) {
     const result = await page.evaluate(async () => {
         const { LAHERCE_VOLLEY_ARROWS } = await import("/src/game/creature/classes/LaherceVolley.ts")
@@ -656,6 +890,40 @@ async function readVolleys(page, visual) {
         if (!cast.arrows.every(({ x, y, texture }) => x === cast.at.x && y === cast.at.y && texture === "arrow")) problems.push(`${label}: arrows away from the archer ${JSON.stringify(cast)}`)
     }
     return { ...result, casts: result.casts.map(({ arrows, ...cast }) => ({ ...cast, arrows: arrows.length })) }
+}
+
+/** The same shots on the legacy LPC sheet, chosen like the debug menu does (saved choice, then load). */
+async function legacyBoltChecks() {
+    log("battle", "legacy bolts")
+    const page = await openPage()
+    await page.goto(URL)
+    await page.evaluate(([key, featured]) => localStorage.setItem(key, JSON.stringify([featured])), [LEGACY_KEY, FEATURED])
+    await startNewRun(page)
+    await installRoster(page)
+    await page.evaluate((players) => window.__gri36Roster(players, ["zombie", "zombie", "zombie", "skeleton", "skeleton", "slime"]), FEATURED_CREATURES[FEATURED].players)
+    await sleep(500)
+    await page.evaluate(watchBolts, FEATURED)
+    await startFight(page)
+    await page.evaluate(() => {
+        const game = window.__gri36Game
+        const scene = game.scene.getScene("Game")
+        game.loop.sleep()
+        let time = performance.now()
+        try {
+            for (let steps = 0; steps < 60 * 25 && scene.state === "fighting"; steps++) {
+                time += 1000 / 60
+                game.headlessStep(time, 1000 / 60)
+            }
+        } finally {
+            game.loop.wake()
+        }
+    })
+    const result = await readBolts(page, "legacy")
+    const expected = FEATURED_CREATURES[FEATURED].legacyPage
+    if (result.page !== expected) problems.push(`Silver Bolt (legacy): ${FEATURED} texture ${result.page}, expected the LPC sheet ${expected}`)
+    await page.evaluate(([key]) => localStorage.removeItem(key), [LEGACY_KEY])
+    await page.close()
+    return result
 }
 
 /** The same Volley observation on the legacy LPC sheet, chosen like the debug menu does (saved choice, then load). */
@@ -809,9 +1077,9 @@ async function costAndReversalChecks() {
         window.__gri36Roster(players, ["zombie"])
         scene.playerTeam.saveCurrentCharacters()
         scene.saveProgress()
-    }, CHECK_LAHERCE ? ["laherce", "iago", "dranho"] : ["iago", "dranho"])
+    }, CHECK_FEATURED ? [FEATURED, "iago", "dranho"] : ["iago", "dranho"])
     const history = async (variant, portrait) => {
-        if (!CHECK_LAHERCE) return
+        if (!CHECK_FEATURED) return
         await page.evaluate(() => {
             const scene = window.__gri36Game.scene.getScene("Game")
             const comp = scene.playerTeam.getChildren().map(({ name, id, level }) => ({ name, id, level, items: [] }))
@@ -836,25 +1104,25 @@ async function costAndReversalChecks() {
     }
     await prepare()
     const start = await snapshot()
-    const atlasPortrait = await history("atlas", "laherce-rig.webp")
+    const atlasPortrait = await history("atlas", `${FEATURED}-rig.webp`)
 
     const cost = {}
-    if (!CHECK_LAHERCE) for (const pilot of PILOTS) cost[pilot.name] = { atlas: await measureCost(page, pilot, "atlas") }
+    if (!CHECK_FEATURED) for (const pilot of PILOTS) cost[pilot.name] = { atlas: await measureCost(page, pilot, "atlas") }
 
     // Reversal: every pilot back to its legacy visual.
-    if (!CHECK_LAHERCE) await prepare()
+    if (!CHECK_FEATURED) await prepare()
     const beforeSwitch = await snapshot()
     await switchVisuals(page, measuredPilots.map((pilot) => pilot.name))
     const asLegacy = await snapshot()
-    const legacyPortrait = await history("legacy", "laherce.webp")
+    const legacyPortrait = await history("legacy", `${FEATURED}.webp`)
     await page.locator("canvas").first().screenshot({ path: join(OUT, "reversal-legacy.png"), timeout: 120000 })
-    if (!CHECK_LAHERCE) for (const pilot of PILOTS) cost[pilot.name].legacy = await measureCost(page, pilot, "legacy")
+    if (!CHECK_FEATURED) for (const pilot of PILOTS) cost[pilot.name].legacy = await measureCost(page, pilot, "legacy")
 
-    if (!CHECK_LAHERCE) await prepare()
+    if (!CHECK_FEATURED) await prepare()
     const beforeBack = await snapshot()
     await switchVisuals(page, [])
     const backToAtlas = await snapshot()
-    const restoredPortrait = await history("restored", "laherce-rig.webp")
+    const restoredPortrait = await history("restored", `${FEATURED}-rig.webp`)
     await page.locator("canvas").first().screenshot({ path: join(OUT, "reversal-atlas.png"), timeout: 120000 })
 
     const sameRun = (left, right, label) => {
@@ -863,7 +1131,7 @@ async function costAndReversalChecks() {
     }
     sameRun(beforeSwitch, asLegacy, "to legacy")
     sameRun(beforeBack, backToAtlas, "back to atlas")
-    const legacyTextures = CHECK_LAHERCE ? { ...start.textures, laherce: "832x3968" } : { dranho: "576x1280", iago: "576x1280", zombie: "832x3456" }
+    const legacyTextures = CHECK_FEATURED ? { ...start.textures, [FEATURED]: FEATURED_CREATURES[FEATURED].legacyPage } : { dranho: "576x1280", iago: "576x1280", zombie: "832x3456" }
     if (JSON.stringify(asLegacy.textures) !== JSON.stringify(legacyTextures)) problems.push(`reversal: legacy textures not loaded ${JSON.stringify(asLegacy.textures)}`)
     if (JSON.stringify(backToAtlas.textures) !== JSON.stringify(start.textures)) problems.push(`reversal: atlas textures not restored ${JSON.stringify(backToAtlas.textures)}`)
     if (backToAtlas.legacyChoice !== null) problems.push("reversal: the legacy choice was not cleared")
