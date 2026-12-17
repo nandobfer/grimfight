@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limb art; the head is all long dark hair. -->
+  <g id="b-cloak">
+    <path d="M24.2 28 Q17.6 36 15.4 52 Q21.4 50.4 26 51.8 L38 51.8 Q42.6 50.4 48.6 52 Q46.4 36 39.8 28 Q32 26 24.2 28 Z" fill="url(#ml-cloak)" />
+    <path d="M20.2 38 Q18.6 45 17.6 51.2 M43.8 38 Q45.4 45 46.4 51.2" fill="none" stroke="#3a3a46" stroke-width="0.6" opacity="0.8" />
+  </g>
+
+  <g id="b-boot-l"><use href="#ml-shoe" /></g>
+  <g id="b-boot-r"><use href="#ml-shoe" transform="translate(8 0)" /></g>
+
+  <g id="b-skirt">
+    <path d="M23.6 40.6 L40.4 40.6 Q42.4 46.4 43.4 52.2 Q37.8 53.8 32 53.1 Q26.2 53.8 20.6 52.2 Q21.6 46.4 23.6 40.6 Z" fill="url(#ml-dress-back)" />
+    <path d="M28 42 Q27 47 26 52.6 M36 42 Q37 47 38 52.6" fill="none" stroke="#500000" stroke-width="0.6" opacity="0.7" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M24.8 29.4 Q32 27.8 39.2 29.4 L40.4 41.6 L23.6 41.6 Z" fill="url(#ml-dress-back)" />
+    <path d="M32 30 L32 40.6" stroke="#500000" stroke-width="0.8" />
+    <!-- The collar band seen from behind. -->
+    <path d="M27 28.6 Q32 27.2 37 28.6 L37 29.8 Q32 28.6 27 29.8 Z" fill="#cc0000" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#ml-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#ml-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#ml-f-hand" /></g>
+  <g id="b-glow-l"><use href="#ml-f-glow" /></g>
+  <g id="b-fire-l"><use href="#ml-f-fire" /></g>
+  <g id="b-upperarm-r"><use href="#ml-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#ml-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#ml-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-glow-r"><use href="#ml-f-glow" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-fire-r"><use href="#ml-f-fire" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="b-head">
+    <ellipse cx="32" cy="21.6" rx="6.2" ry="6.6" fill="url(#ml-skin)" />
+  </g>
+  <!-- Long hair covering the head and falling down the back (head-up of melisandre.svg). -->
+  <g id="b-hair">
+    <path d="M24.4 21 Q24 13.4 32 12.6 Q40 13.4 39.6 21 Q41 28 39.4 35 Q35.6 37 32 36.4 Q28.4 37 24.6 35 Q23 28 24.4 21 Z" fill="url(#ml-hair)" />
+    <path d="M29 14.4 Q28.2 24 28.6 35 M35 14.4 Q35.8 24 35.4 35 M32 13 L32 36" fill="none" stroke="#3a3a46" stroke-width="0.6" stroke-linecap="round" opacity="0.8" />
+  </g>
+</svg>

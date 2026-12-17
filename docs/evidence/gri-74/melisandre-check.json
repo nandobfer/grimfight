@@ -1,0 +1,747 @@
+{
+  "url": "http://127.0.0.1:7156/",
+  "checkedAt": "2026-12-17T17:53:42.970Z",
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "runs": {
+    "preview": "2026-12-17T17:53:42.970Z",
+    "load": "2026-12-17T17:54:42.774Z",
+    "battle": "2026-12-17T17:55:38.665Z"
+  },
+  "preview": {
+    "melisandre": {
+      "shots": [
+        "preview-melisandre-1x.png",
+        "preview-melisandre-2x.png",
+        "preview-melisandre-4x.png",
+        "preview-melisandre-stepped.png",
+        "preview-melisandre-impact.png"
+      ],
+      "animations": {
+        "legacy": 20,
+        "atlas": 20
+      },
+      "sources": [
+        "preview-compare-legacy-melisandre",
+        "preview-compare-atlas-melisandre"
+      ],
+      "stepped": [
+        [
+          "3/8",
+          "3/8"
+        ],
+        [
+          "4/8",
+          "4/8"
+        ],
+        [
+          "5/8",
+          "5/8"
+        ],
+        [
+          "6/8",
+          "6/8"
+        ],
+        [
+          "7/8",
+          "7/8"
+        ],
+        [
+          "8/8",
+          "8/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "16/16"
+    },
+    "pilotos": {
+      "shots": [
+        "preview-pilotos-1x.png",
+        "preview-pilotos-2x.png",
+        "preview-pilotos-impact.png"
+      ],
+      "animations": {
+        "legacy": 0,
+        "atlas": 640
+      },
+      "sources": [
+        "preview-compare-atlas-arthas",
+        "preview-compare-atlas-banguela",
+        "preview-compare-atlas-chichi",
+        "preview-compare-atlas-demonic",
+        "preview-compare-atlas-dracula",
+        "preview-compare-atlas-dranho",
+        "preview-compare-atlas-druid_bear",
+        "preview-compare-atlas-druid_cat",
+        "preview-compare-atlas-frank",
+        "preview-compare-atlas-freud",
+        "preview-compare-atlas-helyna",
+        "preview-compare-atlas-iago",
+        "preview-compare-atlas-jacrost",
+        "preview-compare-atlas-jadis",
+        "preview-compare-atlas-laherce",
+        "preview-compare-atlas-lalatina",
+        "preview-compare-atlas-lizwan",
+        "preview-compare-atlas-maximus",
+        "preview-compare-atlas-megumin",
+        "preview-compare-atlas-melisandre",
+        "preview-compare-atlas-melo",
+        "preview-compare-atlas-mordred",
+        "preview-compare-atlas-ragnaros",
+        "preview-compare-atlas-reno",
+        "preview-compare-atlas-rokmora",
+        "preview-compare-atlas-rukia",
+        "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-vania",
+        "preview-compare-atlas-ymir",
+        "preview-compare-atlas-yue",
+        "preview-compare-atlas-zairon",
+        "preview-compare-atlas-zombie"
+      ],
+      "stepped": [],
+      "attackSpritesOnImpact": "256/256"
+    }
+  },
+  "load": [
+    {
+      "creature": "melisandre",
+      "visual": "legacy",
+      "layout": "svg",
+      "loaderCalls": [
+        "spritesheet"
+      ],
+      "samples": [
+        310.4,
+        127.6,
+        260.1,
+        280.9,
+        218.3,
+        226.2,
+        211.6
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 576,
+        "height": 1280
+      },
+      "files": {
+        "spritesheets/characters/melisandre.svg": "0d89440d08ee3bd1b6671c92775546cf959896320f0f81009028354abb48c14a"
+      },
+      "medianMs": 226.2,
+      "rgbaBytes": 2949120
+    },
+    {
+      "creature": "melisandre",
+      "visual": "atlas",
+      "layout": "atlas",
+      "loaderCalls": [
+        "atlas",
+        "json"
+      ],
+      "samples": [
+        219.2,
+        216.4,
+        254.3,
+        229.3,
+        291.6,
+        403.1,
+        210.2
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 680,
+        "height": 376
+      },
+      "files": {
+        "spritesheets/characters/melisandre.png": "bcda86688652cfb6a551acb9234a2f692dae9c0a78640c147bdec8613d81bfee",
+        "spritesheets/characters/melisandre.json": "2454c3c99a11a558efeb64977a55d3c538e65fc162a22aaa1b263247573b8a61"
+      },
+      "medianMs": 229.3,
+      "rgbaBytes": 1022720
+    }
+  ],
+  "battle": {
+    "units": [
+      {
+        "name": "melisandre",
+        "texture": "melisandre",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "melisandre",
+        "texture": "melisandre",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "arthas",
+        "texture": "arthas",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "fandral",
+        "texture": "fandral",
+        "frame": 18,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "slime",
+        "texture": "slime-idle-down-0",
+        "frame": "__BASE",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      }
+    ],
+    "resources": {
+      "dranho": {
+        "textures": 1,
+        "page": "1004x230",
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "page": "842x273",
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "page": "830x241",
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "page": "1229x152",
+        "animations": 20
+      },
+      "melisandre": {
+        "textures": 1,
+        "page": "680x376",
+        "animations": 20
+      }
+    },
+    "resourcesAfterRepeats": {
+      "dranho": {
+        "textures": 1,
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "animations": 20
+      },
+      "melisandre": {
+        "textures": 1,
+        "animations": 20
+      }
+    },
+    "attacks": {
+      "shots": [
+        {
+          "step": 62,
+          "state": "fighting",
+          "key": "melisandre-attacking1-up",
+          "action": "attacking1",
+          "frame": 5,
+          "configuredImpact": 5,
+          "facing": "up",
+          "melisandreAt": {
+            "x": 383,
+            "y": 531
+          },
+          "balls": [
+            {
+              "type": "Fireball",
+              "from": {
+                "x": 383,
+                "y": 531
+              },
+              "flewPx": 107
+            }
+          ]
+        },
+        {
+          "step": 182,
+          "state": "fighting",
+          "key": "melisandre-attacking2-up",
+          "action": "attacking2",
+          "frame": 4,
+          "configuredImpact": 4,
+          "facing": "up",
+          "melisandreAt": {
+            "x": 383,
+            "y": 531
+          },
+          "balls": [
+            {
+              "type": "Fireball",
+              "from": {
+                "x": 383,
+                "y": 531
+              },
+              "flewPx": 40
+            }
+          ]
+        },
+        {
+          "step": 282,
+          "state": "fighting",
+          "key": "melisandre-attacking1-up",
+          "action": "attacking1",
+          "frame": 5,
+          "configuredImpact": 5,
+          "facing": "up",
+          "melisandreAt": {
+            "x": 383,
+            "y": 531
+          },
+          "balls": [
+            {
+              "type": "Fireball",
+              "from": {
+                "x": 383,
+                "y": 531
+              },
+              "flewPx": 40
+            }
+          ]
+        },
+        {
+          "step": 363,
+          "state": "fighting",
+          "key": "melisandre-attacking2-up",
+          "action": "attacking2",
+          "frame": 4,
+          "configuredImpact": 4,
+          "facing": "up",
+          "melisandreAt": {
+            "x": 383,
+            "y": 531
+          },
+          "balls": [
+            {
+              "type": "Fireball",
+              "from": {
+                "x": 383,
+                "y": 531
+              },
+              "flewPx": 7
+            }
+          ]
+        }
+      ],
+      "hits": [
+        {
+          "step": 78,
+          "target": "zombie",
+          "damage": 17,
+          "type": "fire",
+          "healthBefore": 10000000,
+          "healthAfter": 9999983,
+          "shot": 1,
+          "at": {
+            "x": 373.9887162593711,
+            "y": 398.73475050930887
+          }
+        },
+        {
+          "step": 188,
+          "target": "zombie",
+          "damage": 11,
+          "type": "fire",
+          "healthBefore": 9999907,
+          "healthAfter": 9999896,
+          "shot": 2,
+          "at": {
+            "x": 388.2468208924008,
+            "y": 467.59871565130686
+          }
+        },
+        {
+          "step": 288,
+          "target": "zombie",
+          "damage": 19,
+          "type": "fire",
+          "healthBefore": 9999770,
+          "healthAfter": 9999751,
+          "shot": 3,
+          "at": {
+            "x": 388.2468208924008,
+            "y": 467.59871565130686
+          }
+        },
+        {
+          "step": 288,
+          "target": "zombie",
+          "damage": 9,
+          "type": "fire",
+          "healthBefore": 9999751,
+          "healthAfter": 9999742,
+          "shot": 3,
+          "at": {
+            "x": 388.2468208924008,
+            "y": 467.59871565130686
+          }
+        }
+      ],
+      "casts": [
+        {
+          "step": 234,
+          "state": "fighting",
+          "melisandreAt": {
+            "x": 383,
+            "y": 531
+          },
+          "allies": [
+            {
+              "name": "melisandre",
+              "empowered": false,
+              "attackSpeed": 0.5,
+              "healthRatio": 1,
+              "empoweredAfter": true,
+              "attackSpeedAfter": 0.75,
+              "at": {
+                "x": 383,
+                "y": 531
+              }
+            },
+            {
+              "name": "iago",
+              "empowered": false,
+              "attackSpeed": 1.2,
+              "healthRatio": 0.4,
+              "empoweredAfter": true,
+              "attackSpeedAfter": 1.8,
+              "at": {
+                "x": 417.2,
+                "y": 441.3
+              }
+            }
+          ],
+          "aurasBuilt": 2,
+          "castingAfter": false
+        }
+      ],
+      "auraDepths": [
+        {
+          "step": 240,
+          "depth": 5,
+          "allyDepths": [
+            4,
+            3
+          ]
+        },
+        {
+          "step": 240,
+          "depth": 6,
+          "allyDepths": [
+            4,
+            3
+          ]
+        },
+        {
+          "step": 250,
+          "depth": 5,
+          "allyDepths": [
+            4,
+            3
+          ]
+        },
+        {
+          "step": 250,
+          "depth": 6,
+          "allyDepths": [
+            4,
+            3
+          ]
+        },
+        {
+          "step": 260,
+          "depth": 5,
+          "allyDepths": [
+            4,
+            3
+          ]
+        },
+        {
+          "step": 260,
+          "depth": 6,
+          "allyDepths": [
+            4,
+            3
+          ]
+        },
+        {
+          "step": 270,
+          "depth": 5,
+          "allyDepths": [
+            4,
+            3
+          ]
+        },
+        {
+          "step": 270,
+          "depth": 6,
+          "allyDepths": [
+            4,
+            3
+          ]
+        },
+        {
+          "step": 280,
+          "depth": 5,
+          "allyDepths": [
+            4,
+            3
+          ]
+        },
+        {
+          "step": 280,
+          "depth": 6,
+          "allyDepths": [
+            4,
+            3
+          ]
+        },
+        {
+          "step": 290,
+          "depth": 5,
+          "allyDepths": [
+            4,
+            3
+          ]
+        },
+        {
+          "step": 290,
+          "depth": 6,
+          "allyDepths": [
+            4,
+            3
+          ]
+        }
+      ],
+      "castingKeys": [],
+      "steps": 363
+    },
+    "capture": {
+      "state": "fighting",
+      "melisandre": 2,
+      "skeleton": 2,
+      "zombie": 1,
+      "iago": 1,
+      "armored_skeleton": 1,
+      "arthas": 1,
+      "fandral": 1,
+      "stillFightingAfterCapture": true
+    },
+    "combat": {
+      "steps": 770,
+      "gameSeconds": 12.8,
+      "state": "idle",
+      "played": {
+        "melisandre-attacking1-up": 761,
+        "dranho-casting-up": 767,
+        "iago-walking-up": 36,
+        "arthas-walking-up": 28,
+        "fandral-attacking1-up": 311,
+        "skeleton-walking-right": 163,
+        "zombie-attacking1-down": 112,
+        "armored_skeleton-walking-left": 31,
+        "slime-walking-left": 130,
+        "iago-attacking1-up": 50,
+        "arthas-attacking1-up": 80,
+        "armored_skeleton-attacking2-left": 180,
+        "skeleton-attacking1-right": 279,
+        "iago-attacking1-left": 537,
+        "melisandre-attacking2-up": 778,
+        "arthas-walking-right": 130,
+        "zombie-attacking2-down": 200,
+        "iago-walking-left": 44,
+        "slime-attacking2-left": 116,
+        "arthas-attacking2-right": 312,
+        "armored_skeleton-attacking1-left": 101,
+        "iago-attacking2-left": 102,
+        "slime-idle-down": 187,
+        "iago-idle-left": 1,
+        "dranho-idle-up": 3,
+        "arthas-attacking1-right": 218,
+        "arthas-idle-right": 2,
+        "slime-idle-left": 3,
+        "slime-attacking1-left": 64,
+        "slime-attacking1-up": 67,
+        "slime-walking-up": 2,
+        "zombie-idle-down": 1,
+        "armored_skeleton-idle-left": 1,
+        "slime-idle-up": 2,
+        "zombie-attacking1-left": 121,
+        "armored_skeleton-attacking2-right": 156,
+        "slime-attacking1-right": 98,
+        "slime-walking-down": 94,
+        "slime-attacking2-down": 48,
+        "slime-attacking1-down": 181,
+        "armored_skeleton-attacking1-right": 300,
+        "zombie-attacking2-left": 2,
+        "melisandre-idle-up": 1
+      },
+      "bodies": {
+        "melisandre": [
+          "64x64@0,0"
+        ],
+        "dranho": [
+          "64x64@0,0"
+        ],
+        "iago": [
+          "64x64@0,0"
+        ],
+        "arthas": [
+          "64x64@0,0"
+        ],
+        "fandral": [
+          "64x64@0,0"
+        ],
+        "skeleton": [
+          "64x64@0,0"
+        ],
+        "zombie": [
+          "64x64@0,0"
+        ],
+        "armored_skeleton": [
+          "64x64@0,0"
+        ],
+        "slime": [
+          "64x64@0,0",
+          "32x32@0,0",
+          "16x16@0,0"
+        ]
+      },
+      "depthChecks": {
+        "melisandre": {
+          "samples": 50,
+          "gridRow": 50,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "dranho": {
+          "samples": 25,
+          "gridRow": 25,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "iago": {
+          "samples": 25,
+          "gridRow": 25,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "arthas": {
+          "samples": 25,
+          "gridRow": 25,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "fandral": {
+          "samples": 10,
+          "gridRow": 10,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton": {
+          "samples": 14,
+          "gridRow": 14,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "zombie": {
+          "samples": 14,
+          "gridRow": 14,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "armored_skeleton": {
+          "samples": 25,
+          "gridRow": 25,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "slime": {
+          "samples": 31,
+          "gridRow": 31,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        }
+      }
+    }
+  },
+  "problems": [],
+  "ok": true
+}

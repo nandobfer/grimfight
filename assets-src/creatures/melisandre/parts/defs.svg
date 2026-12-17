@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Melisandre's parts (melisandre.svg palette). Light comes from the upper left. -->
+  <linearGradient id="ml-cloak" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#34343f" />
+    <stop offset="0.45" stop-color="#16161c" />
+    <stop offset="1" stop-color="#08080b" />
+  </linearGradient>
+  <linearGradient id="ml-cloak-far" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#1c1c23" />
+    <stop offset="1" stop-color="#060608" />
+  </linearGradient>
+  <linearGradient id="ml-dress" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#e01a1a" />
+    <stop offset="0.5" stop-color="#a00000" />
+    <stop offset="1" stop-color="#5c0000" />
+  </linearGradient>
+  <linearGradient id="ml-dress-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#c41212" />
+    <stop offset="0.55" stop-color="#8c0000" />
+    <stop offset="1" stop-color="#500000" />
+  </linearGradient>
+  <linearGradient id="ml-sleeve" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#ff3a2a" />
+    <stop offset="0.55" stop-color="#cc0000" />
+    <stop offset="1" stop-color="#7a0000" />
+  </linearGradient>
+  <linearGradient id="ml-hair" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#3a3a46" />
+    <stop offset="0.45" stop-color="#1a1a20" />
+    <stop offset="1" stop-color="#0b0b0f" />
+  </linearGradient>
+  <radialGradient id="ml-skin" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#fff0e6" />
+    <stop offset="0.6" stop-color="#ffddcc" />
+    <stop offset="1" stop-color="#d9a990" />
+  </radialGradient>
+  <!-- Ruby of the choker (ruby-glow of melisandre.svg). -->
+  <radialGradient id="ml-ruby" cx="40%" cy="35%" r="60%">
+    <stop offset="0" stop-color="#ffcccc" />
+    <stop offset="0.5" stop-color="#ff0000" />
+    <stop offset="1" stop-color="#550000" />
+  </radialGradient>
+  <radialGradient id="ml-ruby-flare" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffdede" stop-opacity="0.9" />
+    <stop offset="0.45" stop-color="#ff1a1a" stop-opacity="0.55" />
+    <stop offset="1" stop-color="#550000" stop-opacity="0" />
+  </radialGradient>
+  <!-- Fire (fire-glow of melisandre.svg). -->
+  <radialGradient id="ml-fire" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.3" stop-color="#ffed4a" />
+    <stop offset="0.7" stop-color="#ff5722" />
+    <stop offset="1" stop-color="#ff0000" stop-opacity="0" />
+  </radialGradient>
+  <radialGradient id="ml-halo" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffe9a8" stop-opacity="0.7" />
+    <stop offset="0.45" stop-color="#ff7a1a" stop-opacity="0.35" />
+    <stop offset="1" stop-color="#ff0000" stop-opacity="0" />
+  </radialGradient>
+  <linearGradient id="ml-flame-paint" x1="0.5" y1="1" x2="0.5" y2="0">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.3" stop-color="#ffed4a" />
+    <stop offset="0.7" stop-color="#ff5722" />
+    <stop offset="1" stop-color="#ff0000" stop-opacity="0.2" />
+  </linearGradient>
+  <linearGradient id="ml-trail-paint" x1="0" y1="0.5" x2="1" y2="0.5">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.3" stop-color="#ffed4a" stop-opacity="0.9" />
+    <stop offset="0.7" stop-color="#ff5722" stop-opacity="0.6" />
+    <stop offset="1" stop-color="#ff0000" stop-opacity="0" />
+  </linearGradient>
+
+  <!-- Fire-flame of melisandre.svg: a teardrop flame, drawn upright around the origin. -->
+  <g id="ml-flame">
+    <path d="M0 -8 Q4.2 -1.6 3.4 3 Q2.4 7 0 8 Q-2.4 7 -3.4 3 Q-4.2 -1.6 0 -8 Z" fill="url(#ml-flame-paint)" />
+    <path d="M0 -3 Q2 0.6 1.4 3.4 Q0.8 5.4 0 5.8 Q-0.8 5.4 -1.4 3.4 Q-2 0.6 0 -3 Z" fill="#fff7c2" opacity="0.85" />
+  </g>
+  <!-- Fireball streak toward the target on the impact of the first strike, drawn pointing right. -->
+  <g id="ml-trail">
+    <path d="M0 -3.4 Q7 -2.2 13 0 Q7 2.2 0 3.4 Z" fill="url(#ml-trail-paint)" />
+    <path d="M0 -1.2 Q5 -0.6 10 0 Q5 0.6 0 1.2 Z" fill="#ffffff" opacity="0.75" />
+  </g>
+  <g id="ml-ember">
+    <path d="M0 -2.4 Q1.4 -0.4 1 0.8 Q0.6 1.8 0 2 Q-0.6 1.8 -1 0.8 Q-1.4 -0.4 0 -2.4 Z" fill="#ffb347" />
+  </g>
+</svg>

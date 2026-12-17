@@ -876,6 +876,42 @@
           "json": "6c9589158720256226b81f4e583238fd36d31a269bb1056b7e855210bd0edf32"
         }
       }
+    },
+    {
+      "creature": "melisandre",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/melisandre.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 50120,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/melisandre.png",
+        "page": "680x376x4",
+        "rgbaBytes": 1022720,
+        "rgbaKiB": 998.8,
+        "fileBytes": 261437,
+        "pngBytes": 212392,
+        "playedFrames": 136,
+        "namedFrames": 120,
+        "uniqueFrames": 120
+      },
+      "rgbaRatio": 0.347,
+      "loadTime": {
+        "legacyMedianMs": 226.2,
+        "atlasMedianMs": 229.3,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-74/melisandre-check.json#load",
+        "measuredAt": "2026-12-17T17:54:42.774Z",
+        "atlasSha256": {
+          "png": "bcda86688652cfb6a551acb9234a2f692dae9c0a78640c147bdec8613d81bfee",
+          "json": "2454c3c99a11a558efeb64977a55d3c538e65fc162a22aaa1b263247573b8a61"
+        }
+      }
     }
   ]
 }

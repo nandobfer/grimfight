@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down). Every part is drawn over the rest pose in frame pixels. -->
+  <g id="ml-shoe">
+    <ellipse cx="28" cy="54.6" rx="2.6" ry="1.4" fill="#1a1012" />
+    <path d="M26.4 54 Q28 53.4 29.6 54" fill="none" stroke="#4a2a2e" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+  <!-- Puffed red sleeve over the shoulder (arm-*-idle of melisandre.svg). -->
+  <g id="ml-f-upperarm">
+    <path d="M25.2 29.2 Q21.2 29 20 31.6 L18.4 37.6 Q20.6 38.8 22.8 38 L24.6 33 Z" fill="url(#ml-sleeve)" stroke="#7a0000" stroke-width="0.5" />
+  </g>
+  <!-- Bare forearm below the sleeve. -->
+  <g id="ml-f-forearm">
+    <path d="M18.6 36.8 L22.6 37.4 L21.4 42 L18.2 41.8 Z" fill="url(#ml-skin)" />
+    <path d="M18.4 37.4 Q20.4 38.6 22.6 37.8" fill="none" stroke="#cc0000" stroke-width="0.9" />
+  </g>
+  <g id="ml-f-hand"><circle cx="19.7" cy="43" r="1.8" fill="url(#ml-skin)" /></g>
+  <g id="ml-f-glow"><circle cx="19.7" cy="43.2" r="4.2" fill="url(#ml-fire)" opacity="0.85" /></g>
+  <!-- Flame jet leaving the palm along the arm (second strike). -->
+  <g id="ml-f-fire"><use href="#ml-flame" transform="translate(19.7 47.6) rotate(180) scale(0.55 0.7)" /></g>
+
+  <!-- The black cloak, open over the red dress and flaring toward the hem (behind the dress). -->
+  <g id="f-cloak">
+    <path d="M24.2 28 Q17.6 36 15.4 52 Q21.4 50.4 26 51.8 L38 51.8 Q42.6 50.4 48.6 52 Q46.4 36 39.8 28 Q32 26 24.2 28 Z" fill="url(#ml-cloak)" />
+    <path d="M20.2 38 Q18.6 45 17.6 51.2 M43.8 38 Q45.4 45 46.4 51.2" fill="none" stroke="#3a3a46" stroke-width="0.6" opacity="0.8" />
+  </g>
+
+  <g id="f-boot-l"><use href="#ml-shoe" /></g>
+  <g id="f-boot-r"><use href="#ml-shoe" transform="translate(8 0)" /></g>
+
+  <g id="f-skirt">
+    <path d="M23.6 40.6 L40.4 40.6 Q42.4 46.4 43.4 52.2 Q37.8 53.8 32 53.1 Q26.2 53.8 20.6 52.2 Q21.6 46.4 23.6 40.6 Z" fill="url(#ml-dress)" />
+    <path d="M28 42 Q27 47 26 52.6 M36 42 Q37 47 38 52.6" fill="none" stroke="#5c0000" stroke-width="0.6" opacity="0.7" />
+    <path d="M38.2 41.4 Q40.6 46.6 42 52.2 L39.8 52.8 Q38.8 47 37 41.4 Z" fill="#500000" opacity="0.5" />
+  </g>
+
+  <g id="f-torso">
+    <path d="M24.8 29.4 Q32 27.4 39.2 29.4 L40.4 41.6 L23.6 41.6 Z" fill="url(#ml-dress)" />
+    <!-- Deep V neckline of the dress. -->
+    <path d="M28.2 28.8 L32 36 L35.8 28.8 Q32 30 28.2 28.8 Z" fill="url(#ml-skin)" />
+    <path d="M37.4 30 L39.6 41 L37.2 41 Z" fill="#500000" opacity="0.5" />
+    <!-- High red collar with the ruby. -->
+    <path d="M27 28.4 Q32 31.4 37 28.4 Q32 26.6 27 28.4 Z" fill="url(#ml-sleeve)" stroke="#500000" stroke-width="0.4" />
+    <circle cx="32" cy="29.4" r="1.7" fill="url(#ml-ruby)" />
+    <circle cx="31.5" cy="28.9" r="0.45" fill="#ffffff" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#ml-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#ml-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#ml-f-hand" /></g>
+  <g id="f-glow-l"><use href="#ml-f-glow" /></g>
+  <g id="f-fire-l"><use href="#ml-f-fire" /></g>
+  <g id="f-upperarm-r"><use href="#ml-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#ml-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#ml-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-glow-r"><use href="#ml-f-glow" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-fire-r"><use href="#ml-f-fire" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="f-head">
+    <ellipse cx="32" cy="21.6" rx="6.2" ry="6.6" fill="url(#ml-skin)" />
+    <ellipse cx="29.4" cy="22.4" rx="1" ry="1.35" fill="#331111" />
+    <ellipse cx="34.6" cy="22.4" rx="1" ry="1.35" fill="#331111" />
+    <circle cx="29.7" cy="21.9" r="0.38" fill="#ffffff" />
+    <circle cx="34.9" cy="21.9" r="0.38" fill="#ffffff" />
+    <path d="M30.6 25.6 Q32 26.6 33.4 25.6" fill="none" stroke="#cc3333" stroke-width="0.9" stroke-linecap="round" />
+  </g>
+
+  <!-- Long dark hair parted in the middle, falling past the shoulders on both sides of the face. -->
+  <g id="f-hair">
+    <path d="M25.2 23 Q24.4 15.6 29 13.8 Q32 12.6 35 13.8 Q39.6 15.6 38.8 23 Q39.8 27 39.6 31.6 Q38.4 32.4 37.4 31.4 Q37.6 25 36.8 21.2 Q35.6 17.2 32 16.6 Q28.4 17.2 27.2 21.2 Q26.4 25 26.6 31.4 Q25.6 32.4 24.4 31.6 Q24.2 27 25.2 23 Z" fill="url(#ml-hair)" />
+    <path d="M32 13.2 Q31.4 15 32 16.6 M25.6 24 Q25.4 28 25.4 31 M38.4 24 Q38.6 28 38.6 31" fill="none" stroke="#3a3a46" stroke-width="0.6" stroke-linecap="round" />
+  </g>
+</svg>
