@@ -147,7 +147,10 @@ async function previewChecks() {
         await activeScene()
         await sleep(1200)
         const shots = []
-        for (const zoom of ["1x (escala real)", "2x", "4x"]) {
+        // The pilots view holds every rig atlas of the game: at 4x its canvas screenshot exhausts the
+        // container memory, so it is captured at 1x and 2x only.
+        const zooms = view === "pilotos" ? ["1x (escala real)", "2x"] : ["1x (escala real)", "2x", "4x"]
+        for (const zoom of zooms) {
             log("preview", view, zoom)
             await page.getByRole("button", { name: zoom, exact: true }).click()
             await activeScene()
@@ -190,9 +193,12 @@ async function previewChecks() {
         await page.locator("canvas").first().screenshot({ path: join(OUT, `preview-${view}-impact.png`), timeout: 120000 })
         shots.push(`preview-${view}-impact.png`)
 
-        const expectedAtlas = view === "pilotos" ? MIGRATED.length * 20 : 20
-        // The class plays its own rows (lpc-spellcaster): the spellcast attack in both attack rows and
-        // the shooting row as casting, so the legacy side has 5 actions x 4 directions.
+        // The pilots view holds every creature of the migration list (5 actions x 4 directions each).
+        const migrations = await page.evaluate(async () => (await import("/src/game/creature/visual/CreatureVisualMigration.ts")).RIG_ATLAS_MIGRATIONS.length)
+        const expectedAtlas = view === "pilotos" ? migrations * 20 : 20
+        // The class plays the spellcaster rows (`meta.legacy.attacks` and `meta.legacy.casting`): the
+        // spellcast attack in both attack rows and the shoot row as casting, so the legacy side has 5
+        // actions x 4 directions.
         const expectedLegacy = view === "pilotos" ? 0 : 20
         if (view === "banguela") {
             const rows = await sprites()
@@ -392,172 +398,6 @@ async function battleChecks() {
     }
     await page.evaluate(({ players, enemies }) => window.__gri59Roster(players, enemies), { players, enemies })
 
-    // Controlled attacks through the game's own attack path: the class draws the attack, the impact
-    // lands once on the atlas frame, the attack lasts 1 / attack speed and the Fireball leaves Banguela.
-    log("battle", "attacks")
-    const attacks = await page.evaluate(async () => {
-        const { Fireball } = await import("/src/game/objects/Projectile/Fireball.ts")
-        const game = window.__gri59Game
-        const scene = game.scene.getScene("Game")
-        const banguela = scene.playerTeam.getChildren().find((creature) => creature.name === "banguela")
-        const target = scene.enemyTeam.getChildren().find((creature) => creature.name === "zombie")
-        const fired = []
-        const fire = Fireball.prototype.fire
-        Fireball.prototype.fire = function (to, x, y) {
-            fired.push({ owner: this.owner?.name, x: x ?? this.x, y: y ?? this.y, target: to?.name })
-            return fire.call(this, to, x, y)
-        }
-        const results = []
-        const drawn = new Set(Array.from({ length: 60 }, () => banguela.getAttackingAnimation()))
-        game.loop.sleep()
-        let time = performance.now()
-        try {
-            for (let attempt = 0; attempt < 6; attempt++) {
-                let elapsed = 0
-                let landed = null
-                let lands = 0
-                const original = banguela.landAttack
-                const from = { x: Math.round(banguela.x), y: Math.round(banguela.y) }
-                banguela.landAttack = function () {
-                    lands += 1
-                    landed ??= { ms: Math.round(elapsed), frame: this.anims.currentFrame?.index, frames: this.anims.getTotalFrames(), key: this.anims.currentAnim?.key }
-                    const before = fired.length
-                    original.call(this)
-                    landed.fireballs = fired.slice(before).map((shot) => ({ ...shot, x: Math.round(shot.x), y: Math.round(shot.y) }))
-                }
-                banguela.target = target
-                banguela.attacking = false
-                banguela.startAttack()
-                const started = banguela.attacking
-                while (banguela.attacking && elapsed < 10000) {
-                    time += 1000 / 60
-                    elapsed += 1000 / 60
-                    game.headlessStep(time, 1000 / 60)
-                }
-                banguela.landAttack = original
-                const variant = landed?.key?.split("-")[1]
-                results.push({
-                    variant,
-                    started,
-                    configuredImpact: variant ? banguela.getAttackAnimationImpactFrame(variant) : null,
-                    landed,
-                    lands,
-                    from,
-                    durationMs: Math.round(elapsed),
-                    expectedMs: Math.round(1000 / banguela.getAttackingSpeed()),
-                })
-                banguela.attacking = false
-                banguela.idle?.()
-            }
-        } finally {
-            Fireball.prototype.fire = fire
-            game.loop.wake()
-        }
-        return { drawn: [...drawn].sort(), results }
-    })
-    if (JSON.stringify(attacks.drawn) !== JSON.stringify(["attacking1", "attacking2"])) problems.push(`attack banguela: drew ${attacks.drawn} (expected attacking1 and attacking2)`)
-    for (const attack of attacks.results) {
-        if (!attack.started || attack.lands !== 1) problems.push(`attack banguela ${attack.variant}: impact callback did not fire exactly once`)
-        else if (attack.landed.frame !== attack.configuredImpact) problems.push(`attack banguela ${attack.variant}: landed on frame ${attack.landed.frame}, configured ${attack.configuredImpact}`)
-        if (Math.abs(attack.durationMs - attack.expectedMs) > 2 * (1000 / 60)) problems.push(`attack banguela ${attack.variant}: lasted ${attack.durationMs} ms, expected ${attack.expectedMs}`)
-        const shot = attack.landed?.fireballs?.[0]
-        if (attack.landed?.fireballs?.length !== 1 || shot.owner !== "banguela" || Math.abs(shot.x - attack.from.x) > 1 || Math.abs(shot.y - attack.from.y) > 1) problems.push(`attack banguela ${attack.variant}: fireball ${JSON.stringify(attack.landed?.fireballs)} not fired from ${JSON.stringify(attack.from)}`)
-    }
-
-    // Flaming Orbs: orbs around Banguela, fireballs launched later from those orbs, nothing new loaded.
-    log("battle", "flaming orbs")
-    const orbs = await page.evaluate(async () => {
-        const { Fireball } = await import("/src/game/objects/Projectile/Fireball.ts")
-        const game = window.__gri59Game
-        const scene = game.scene.getScene("Game")
-        const resources = () => ({
-            textures: game.textures.getTextureKeys().filter((key) => key === "banguela" || key.startsWith("banguela-")).length,
-            animations: game.anims.anims.keys().filter((key) => key.startsWith("banguela-")).length,
-        })
-        const banguela = scene.playerTeam.getChildren().find((creature) => creature.name === "banguela")
-        const target = scene.enemyTeam.getChildren().find((creature) => creature.name === "zombie")
-        const before = resources()
-        const fxBefore = new Set(scene.perRoundFx.getChildren())
-        const fired = []
-        // Game time elapsed since the cast, advanced by the deterministic steps below.
-        let gameMs = 0
-        // Orb whose launch timer is running: each launch is tied to the timer (and orb) that made it,
-        // never matched by position, so close orbs cannot be confused.
-        let launchingOrb
-        const fire = Fireball.prototype.fire
-        Fireball.prototype.fire = function (to, x, y) {
-            fired.push({ orb: launchingOrb, owner: this.owner?.name, x: x ?? this.x, y: y ?? this.y, target: to?.name, targetIsCurrent: to === target, gameMs: Math.round(gameMs * 10) / 10 })
-            return fire.call(this, to, x, y)
-        }
-        // One launch timer per orb. `prepareFlamingOrb` adds the orb to perRoundFx right before it
-        // programs the timer, so the orb is captured with its own timer when the timer is created.
-        const prepared = []
-        const delayedCall = scene.time.delayedCall
-        scene.time.delayedCall = function (delay, callback, ...rest) {
-            const index = prepared.length
-            const orb = scene.perRoundFx.getChildren().at(-1)
-            prepared.push({ index, x: orb?.x, y: orb?.y, texture: orb?.texture?.key, isNewOrb: Boolean(orb) && !fxBefore.has(orb), delayMs: Math.round(delay * 10) / 10 })
-            return delayedCall.call(
-                this,
-                delay,
-                function (...args) {
-                    launchingOrb = index
-                    try {
-                        return callback.apply(this, args)
-                    } finally {
-                        launchingOrb = undefined
-                    }
-                },
-                ...rest
-            )
-        }
-        banguela.target = target
-        try {
-            banguela.castAbility()
-        } finally {
-            scene.time.delayedCall = delayedCall
-        }
-        const newOrbs = scene.perRoundFx.getChildren().filter((object) => !fxBefore.has(object)).length
-        const firedAtCast = fired.length
-        const clock = { paused: scene.time.paused, timeScale: scene.time.timeScale, events: scene.time.getAllEvents?.().length }
-        // The launch delays run on the scene clock: step the game deterministically past the longest delay.
-        game.loop.sleep()
-        let time = performance.now()
-        try {
-            while (gameMs < 1600) {
-                time += 1000 / 60
-                gameMs += 1000 / 60
-                game.headlessStep(time, 1000 / 60)
-            }
-        } finally {
-            game.loop.wake()
-        }
-        const gameMsWaited = Math.round(gameMs)
-        Fireball.prototype.fire = fire
-        const leftover = scene.perRoundFx.getChildren().filter((object) => !fxBefore.has(object)).length
-        return { caster: { x: Math.round(banguela.x), y: Math.round(banguela.y) }, target: target.name, frameMs: Math.round((1000 / 60) * 10) / 10, prepared, newOrbs, firedAtCast, fired, leftover, gameMsWaited, clock, before, after: resources() }
-    })
-    if (!orbs.prepared.length) problems.push("flaming orbs: no orb prepared")
-    if (orbs.newOrbs !== orbs.prepared.length || orbs.prepared.some((orb) => !orb.isNewOrb)) problems.push(`flaming orbs: ${orbs.prepared.length} launch timers for ${orbs.newOrbs} new orbs`)
-    if (orbs.firedAtCast !== 0) problems.push("flaming orbs: fireballs launched at the cast instead of after the delay")
-    if (orbs.fired.length !== orbs.prepared.length) problems.push(`flaming orbs: ${orbs.fired.length} fireballs for ${orbs.prepared.length} orbs`)
-    const launchesPerOrb = orbs.prepared.map((orb) => orbs.fired.filter((shot) => shot.orb === orb.index).length)
-    if (launchesPerOrb.some((count) => count !== 1)) problems.push(`flaming orbs: launches per orb ${launchesPerOrb}`)
-    for (const shot of orbs.fired) {
-        const orb = orbs.prepared[shot.orb]
-        if (shot.owner !== "banguela" || !orb) {
-            problems.push(`flaming orbs: fireball ${JSON.stringify(shot)} not launched by an orb timer`)
-            continue
-        }
-        // From the position of the orb that programmed this timer.
-        if (shot.x !== orb.x || shot.y !== orb.y) problems.push(`flaming orbs: orb ${orb.index} at ${orb.x},${orb.y} launched from ${shot.x},${shot.y}`)
-        // On the step that crosses that orb's own delay: not before it, at most one frame after.
-        if (!(shot.gameMs >= orb.delayMs - 0.01 && shot.gameMs <= orb.delayMs + orbs.frameMs + 0.01)) problems.push(`flaming orbs: orb ${orb.index} programmed for ${orb.delayMs} ms launched at ${shot.gameMs} ms of game time`)
-        if (shot.target !== orbs.target || !shot.targetIsCurrent) problems.push(`flaming orbs: fireball aimed at ${shot.target}, not at Banguela's target ${orbs.target}`)
-    }
-    if (orbs.leftover !== 0) problems.push(`flaming orbs: ${orbs.leftover} orbs left after launching`)
-    if (JSON.stringify(orbs.before) !== JSON.stringify(orbs.after)) problems.push(`flaming orbs: resources changed ${JSON.stringify(orbs.before)} -> ${JSON.stringify(orbs.after)}`)
-
     // The fight itself, stepped deterministically.
     log("battle", "fight")
     await startFight(page)
@@ -641,7 +481,292 @@ async function battleChecks() {
         if (MIGRATED.some((pilot) => pilot.name === unit.name) && unit.frame !== "idle_down_0") problems.push(`battle: ${unit.name} created with frame ${unit.frame}`)
     }
     await page.close()
+    const { attacks, orbs } = await controlledCombatChecks()
     return { units, resources, resourcesAfterRepeats, attacks, orbs, capture: { ...captureState, stillFightingAfterCapture: stillFighting }, combat }
+}
+
+/**
+ * Banguela's attacks and Flaming Orbs inside a real round (`fighting`: a projectile launched in any
+ * other state is discarded by `Projectile.fireAtAngle`). One Banguela against one zombie that cannot
+ * die, the game stepped frame by frame. Every Fireball is followed from its launch: it must leave
+ * the expected point toward the target, the target must lose health to Banguela, and the damage
+ * text and the hit FX must appear at the target.
+ */
+async function controlledCombatChecks() {
+    log("battle", "controlled combat")
+    const page = await openPage()
+    await startNewRun(page)
+    await installRoster(page)
+    await page.evaluate(() => {
+        const scene = window.__gri59Game.scene.getScene("Game")
+        window.__gri59Roster(["banguela"], ["zombie"])
+        const [banguela] = scene.playerTeam.getChildren()
+        const [zombie] = scene.enemyTeam.getChildren()
+        // Close enough for Banguela's range, so the fight starts with his attacks.
+        zombie.body.reset(banguela.x, banguela.y - 140)
+    })
+    await startFight(page)
+
+    const result = await page.evaluate(async () => {
+        const { Fireball } = await import("/src/game/objects/Projectile/Fireball.ts")
+        const game = window.__gri59Game
+        const scene = game.scene.getScene("Game")
+        const banguela = scene.playerTeam.getChildren().find((creature) => creature.name === "banguela")
+        const target = scene.enemyTeam.getChildren().find((creature) => creature.name === "zombie")
+        const fightingAtStart = scene.state
+        game.loop.sleep()
+        // Neither side may die, and Banguela must not channel during the attack section.
+        for (const creature of [banguela, target]) {
+            creature.maxHealth = 1e9
+            creature.health = 1e9
+        }
+        banguela.maxMana = 1e9
+        banguela.mana = 0
+        banguela.target = target
+
+        let gameMs = 0
+        let time = performance.now()
+        const step = () => {
+            time += 1000 / 60
+            gameMs += 1000 / 60
+            game.headlessStep(time, 1000 / 60)
+        }
+        const near = (a, b, distance) => Math.hypot(a.x - b.x, a.y - b.y) <= distance
+
+        // --- instrumentation -----------------------------------------------------------------
+        let launchingOrb
+        const shots = []
+        const fire = Fireball.prototype.fire
+        Fireball.prototype.fire = function (to, x, y) {
+            const from = { x: x ?? this.owner.x, y: y ?? this.owner.y }
+            const result = fire.call(this, to, x, y)
+            shots.push({ projectile: this, owner: this.owner?.name, orb: launchingOrb, from, target: to?.name, targetIsCurrent: to === target, gameMs, state: scene.state, positions: [] })
+            return result
+        }
+        const hits = []
+        const takeDamage = target.takeDamage
+        target.takeDamage = function (damage, attacker, ...rest) {
+            const before = this.health
+            const dealt = takeDamage.call(this, damage, attacker, ...rest)
+            // The damage number the game shows is the rounded damage taken (no shield on the target).
+            const texts = scene.children.list
+                .filter((object) => object.front && object.visible && near(object, { x: this.x, y: this.y - 18 }, 30))
+                .map((object) => object.front.text)
+            hits.push({ attacker: attacker?.name, before, after: this.health, gameMs, texts, damage: Math.round(before - this.health) })
+            return dealt
+        }
+        // Hit FX of every damage type go through `Game.onHitFx`: new FX objects, or a burst of the
+        // shared particle pool (normal hits: the target's blood).
+        const fx = []
+        const bursts = []
+        const pool = scene.particleBursts
+        const burst = pool?.burst
+        if (pool) pool.burst = function (style, x, y, ...rest) {
+            bursts.push({ style, x, y })
+            return burst.call(this, style, x, y, ...rest)
+        }
+        const onHitFx = scene.onHitFx
+        scene.onHitFx = function (type, x, y, victim) {
+            const before = new Set(this.children.list)
+            const burstsBefore = bursts.length
+            const result = onHitFx.call(this, type, x, y, victim)
+            const added = this.children.list.filter((object) => !before.has(object)).map((object) => ({ x: object.x, y: object.y }))
+            const spawned = [...added, ...bursts.slice(burstsBefore)]
+            if (victim === target) fx.push({ gameMs, type, spawned: spawned.length, atTarget: spawned.filter((object) => near(object, target, 40)).length })
+            return result
+        }
+        const attacks = []
+        const landAttack = banguela.landAttack
+        banguela.landAttack = function () {
+            const anim = this.anims.currentAnim
+            attacks.push({ key: anim?.key, frame: this.anims.currentFrame?.index, frames: this.anims.getTotalFrames(), landMs: gameMs, from: { x: this.x, y: this.y } })
+            return landAttack.call(this)
+        }
+        const starts = []
+        const ends = []
+        const onStart = (anim) => anim.key.includes("-attacking") && starts.push({ key: anim.key, gameMs })
+        const onEnd = (anim) => anim.key.includes("-attacking") && ends.push({ key: anim.key, gameMs })
+        banguela.on("animationstart", onStart)
+        banguela.on("animationcomplete", onEnd)
+        const follow = () => {
+            for (const shot of shots) {
+                if (shot.positions.length < 6 && shot.projectile.active) shot.positions.push({ x: shot.projectile.x, y: shot.projectile.y })
+            }
+        }
+
+        // --- attacks ----------------------------------------------------------------------------
+        try {
+            while (attacks.length < 6 && gameMs < 15000 && scene.state === "fighting") {
+                step()
+                follow()
+            }
+            // Let the last fireball reach the target.
+            for (let index = 0; index < 60 && scene.state === "fighting"; index++) {
+                step()
+                follow()
+            }
+            const attackShots = shots.filter((shot) => shot.orb === undefined)
+            const attackHits = hits.filter((hit) => hit.attacker === "banguela")
+            const attackSummary = attacks.slice(0, 6).map((attack, index) => {
+                const variant = attack.key?.split("-")[1]
+                const start = starts.filter((entry) => entry.key === attack.key && entry.gameMs <= attack.landMs).at(-1)
+                const end = ends.find((entry) => entry.key === attack.key && entry.gameMs >= attack.landMs)
+                const shot = attackShots[index]
+                return {
+                    variant,
+                    landed: { frame: attack.frame, frames: attack.frames, key: attack.key },
+                    configuredImpact: variant ? banguela.getAttackAnimationImpactFrame(variant) : null,
+                    durationMs: start && end ? Math.round(end.gameMs - start.gameMs) : null,
+                    expectedMs: Math.round(1000 / banguela.getAttackingSpeed()),
+                    from: { x: Math.round(attack.from.x), y: Math.round(attack.from.y) },
+                    shot: shot && {
+                        owner: shot.owner,
+                        state: shot.state,
+                        from: { x: Math.round(shot.from.x), y: Math.round(shot.from.y) },
+                        target: shot.target,
+                        positions: shot.positions.map((point) => ({ x: Math.round(point.x), y: Math.round(point.y) })),
+                    },
+                }
+            })
+            const attackResult = { fightingAtStart, variants: attacks.map((attack) => attack.key?.split("-")[1]), results: attackSummary, hits: attackHits, fx: fx.slice(), targetAt: { x: Math.round(target.x), y: Math.round(target.y) } }
+
+            // --- Flaming Orbs ---------------------------------------------------------------------
+            const perRoundBefore = new Set(scene.perRoundFx.getChildren())
+            const prepared = []
+            const delayedCall = scene.time.delayedCall
+            scene.time.delayedCall = function (delay, callback, ...rest) {
+                const index = prepared.length
+                const orb = scene.perRoundFx.getChildren().at(-1)
+                // Only the timers that come with a new orb are orb launches.
+                if (!orb || perRoundBefore.has(orb) || prepared.some((entry) => entry.orb === orb)) return delayedCall.call(this, delay, callback, ...rest)
+                prepared.push({ index, orb, x: orb.x, y: orb.y, delayMs: Math.round(delay * 10) / 10, castMs: gameMs })
+                return delayedCall.call(
+                    this,
+                    delay,
+                    function (...args) {
+                        launchingOrb = index
+                        try {
+                            return callback.apply(this, args)
+                        } finally {
+                            launchingOrb = undefined
+                        }
+                    },
+                    ...rest
+                )
+            }
+            // No basic attack while the orbs fly (only their fireballs hit the target): the current
+            // attack ends first, then no new one starts.
+            while (banguela.attacking && scene.state === "fighting") {
+                step()
+                follow()
+            }
+            for (let index = 0; index < 60 && scene.state === "fighting"; index++) {
+                step()
+                follow()
+            }
+            const startAttack = banguela.startAttack
+            banguela.startAttack = () => {}
+            const hitsBeforeOrbs = hits.length
+            const fxBeforeOrbs = fx.length
+            const castMs = gameMs
+            try {
+                banguela.castAbility()
+            } finally {
+                scene.time.delayedCall = delayedCall
+            }
+            const shotsAtCast = shots.filter((shot) => shot.orb !== undefined).length
+            while (gameMs - castMs < 2500 && scene.state === "fighting") {
+                step()
+                follow()
+            }
+            const orbShots = shots.filter((shot) => shot.orb !== undefined)
+            const orbResult = {
+                state: scene.state,
+                frameMs: Math.round((1000 / 60) * 10) / 10,
+                prepared: prepared.map(({ orb, ...entry }) => entry),
+                shotsAtCast,
+                fired: orbShots.map((shot) => ({
+                    orb: shot.orb,
+                    owner: shot.owner,
+                    state: shot.state,
+                    afterCastMs: Math.round((shot.gameMs - castMs) * 10) / 10,
+                    from: shot.from,
+                    target: shot.target,
+                    targetIsCurrent: shot.targetIsCurrent,
+                    positions: shot.positions.map((point) => ({ x: Math.round(point.x), y: Math.round(point.y) })),
+                })),
+                hits: hits.slice(hitsBeforeOrbs),
+                fx: fx.slice(fxBeforeOrbs),
+                leftover: scene.perRoundFx.getChildren().filter((object) => !perRoundBefore.has(object) && object.active).length,
+                targetAt: { x: Math.round(target.x), y: Math.round(target.y) },
+            }
+            banguela.startAttack = startAttack
+            return { attacks: attackResult, orbs: orbResult }
+        } finally {
+            Fireball.prototype.fire = fire
+            target.takeDamage = takeDamage
+            scene.onHitFx = onHitFx
+            if (pool) pool.burst = burst
+            banguela.landAttack = landAttack
+            banguela.off("animationstart", onStart)
+            banguela.off("animationcomplete", onEnd)
+            game.loop.wake()
+        }
+    })
+    await page.close()
+
+    const { attacks, orbs } = result
+    /** The projectile left `from` and moved toward the target (closer after a few steps). */
+    const leftToward = (shot, targetAt) => {
+        if (!shot?.positions?.length) return false
+        const first = shot.positions[0]
+        const last = shot.positions.at(-1)
+        const startDistance = Math.hypot(shot.from.x - targetAt.x, shot.from.y - targetAt.y)
+        return Math.hypot(first.x - shot.from.x, first.y - shot.from.y) <= 12 && Math.hypot(last.x - targetAt.x, last.y - targetAt.y) < startDistance
+    }
+    if (attacks.fightingAtStart !== "fighting") problems.push(`controlled combat: started in state ${attacks.fightingAtStart}`)
+    if (attacks.results.length < 6) problems.push(`attack banguela: only ${attacks.results.length} attacks landed in the round`)
+    if (!attacks.variants.includes("attacking1") || !attacks.variants.includes("attacking2")) problems.push(`attack banguela: played ${attacks.variants} (expected attacking1 and attacking2)`)
+    for (const attack of attacks.results) {
+        if (attack.landed.frame !== attack.configuredImpact) problems.push(`attack banguela ${attack.variant}: landed on frame ${attack.landed.frame}, configured ${attack.configuredImpact}`)
+        if (attack.durationMs !== null && Math.abs(attack.durationMs - attack.expectedMs) > 2 * (1000 / 60)) problems.push(`attack banguela ${attack.variant}: lasted ${attack.durationMs} ms, expected ${attack.expectedMs}`)
+        const shot = attack.shot
+        if (!shot || shot.owner !== "banguela" || shot.state !== "fighting" || Math.abs(shot.from.x - attack.from.x) > 1 || Math.abs(shot.from.y - attack.from.y) > 1) problems.push(`attack banguela ${attack.variant}: fireball ${JSON.stringify(shot)} not launched in combat from ${JSON.stringify(attack.from)}`)
+        else if (!leftToward(shot, attacks.targetAt)) problems.push(`attack banguela ${attack.variant}: the fireball did not leave ${JSON.stringify(shot.from)} toward the target`)
+    }
+    const attackHits = attacks.hits
+    if (attackHits.length < attacks.results.length) problems.push(`attack banguela: ${attackHits.length} hits for ${attacks.results.length} fireballs`)
+    for (const hit of attackHits) {
+        if (!(hit.after < hit.before)) problems.push(`attack banguela: the target did not lose health (${hit.before} -> ${hit.after})`)
+        if (!hit.texts.includes(String(hit.damage))) problems.push(`attack banguela: no damage text "${hit.damage}" at the target (${JSON.stringify(hit.texts)})`)
+    }
+    if (attacks.fx.length < attackHits.length || attacks.fx.some((entry) => entry.atTarget === 0)) problems.push(`attack banguela: hit FX ${JSON.stringify(attacks.fx)} not at the target for every hit`)
+
+    if (orbs.state !== "fighting") problems.push(`flaming orbs: the round ended (${orbs.state}) before the orbs fired`)
+    if (!orbs.prepared.length) problems.push("flaming orbs: no orb prepared")
+    if (orbs.prepared.length !== orbs.fired.length) problems.push(`flaming orbs: ${orbs.fired.length} fireballs for ${orbs.prepared.length} orbs`)
+    if (orbs.shotsAtCast !== 0) problems.push("flaming orbs: fireballs launched at the cast instead of after the delay")
+    const launchesPerOrb = orbs.prepared.map((orb) => orbs.fired.filter((shot) => shot.orb === orb.index).length)
+    if (launchesPerOrb.some((count) => count !== 1)) problems.push(`flaming orbs: launches per orb ${launchesPerOrb}`)
+    for (const shot of orbs.fired) {
+        const orb = orbs.prepared[shot.orb]
+        if (!orb || shot.owner !== "banguela" || shot.state !== "fighting") {
+            problems.push(`flaming orbs: fireball ${JSON.stringify(shot)} not launched in combat by an orb timer`)
+            continue
+        }
+        if (shot.from.x !== orb.x || shot.from.y !== orb.y) problems.push(`flaming orbs: orb ${orb.index} at ${orb.x},${orb.y} launched from ${shot.from.x},${shot.from.y}`)
+        if (!(shot.afterCastMs >= orb.delayMs - 0.01 && shot.afterCastMs <= orb.delayMs + orbs.frameMs + 0.01)) problems.push(`flaming orbs: orb ${orb.index} programmed for ${orb.delayMs} ms launched at ${shot.afterCastMs} ms of game time`)
+        if (!shot.targetIsCurrent) problems.push(`flaming orbs: fireball aimed at ${shot.target}, not at Banguela's target`)
+        if (!leftToward(shot, orbs.targetAt)) problems.push(`flaming orbs: orb ${orb.index} fireball did not leave its orb toward the target`)
+    }
+    if (orbs.hits.length !== orbs.fired.length) problems.push(`flaming orbs: ${orbs.hits.length} hits for ${orbs.fired.length} fireballs`)
+    for (const hit of orbs.hits) {
+        if (hit.attacker !== "banguela" || !(hit.after < hit.before)) problems.push(`flaming orbs: hit ${JSON.stringify(hit)} took no health from the target`)
+        if (!hit.texts.includes(String(hit.damage))) problems.push(`flaming orbs: no damage text "${hit.damage}" at the target`)
+    }
+    if (orbs.fx.length < orbs.hits.length || orbs.fx.some((entry) => entry.atTarget === 0)) problems.push(`flaming orbs: hit FX ${JSON.stringify(orbs.fx)} not at the target for every hit`)
+    if (orbs.leftover !== 0) problems.push(`flaming orbs: ${orbs.leftover} orbs left after launching`)
+    return { attacks, orbs }
 }
 
 // ---------------------------------------------------------------------------------------------

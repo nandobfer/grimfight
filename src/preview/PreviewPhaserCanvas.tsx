@@ -8,12 +8,15 @@ import { getJsonAtlasClipFrameRate, type CreatureJsonAtlasAnimationName, type Js
 import {
     alignedFrameNumber,
     compareCell,
+    compareCounterLabel,
     compareLayout,
     frameCounterLabel,
     isImpactFrame,
     legacyAnimationFrames,
     missingAnimationNotice,
     overlayGeometry,
+    previewViewportSize,
+    PREVIEW_MAX_CANVAS_SIZE,
     previewFrameRate,
     PREVIEW_CREATURE_ORIGIN,
     selectAnimationFrame,
@@ -28,6 +31,18 @@ interface PreviewPhaserCanvasProps {
     asset: PreviewAsset
     /** Present for creatures with a rig atlas (or the pilots view): side-by-side comparison at this zoom. */
     compare?: { zoom: PreviewZoom; controller: PreviewPlaybackController }
+}
+
+function comparisonLayout(asset: PreviewAsset, zoom: PreviewZoom) {
+    const sources = asset.pilots ?? [asset]
+    const margin = Math.max(0, ...sources.map(({ atlas, legacy }) => {
+        const attack = asset.pilots ? undefined : legacy?.attack
+        if (!attack) return atlas?.drawMargin ?? 0
+        const offsetX = attack.frameSize * attack.origin.x - 64 * PREVIEW_CREATURE_ORIGIN.x
+        const offsetY = attack.frameSize * attack.origin.y - 64 * PREVIEW_CREATURE_ORIGIN.y
+        return Math.ceil(Math.max(atlas?.drawMargin ?? 0, offsetX, offsetY, attack.frameSize - 64 - offsetX, attack.frameSize - 64 - offsetY))
+    }))
+    return compareLayout(zoom, creaturePreviewDirections.length, creaturePreviewAnimations.length, Math.max(1, compareSources(asset).length), margin)
 }
 
 interface ComparedSprite {
@@ -58,7 +73,9 @@ class CreatureCompareScene extends Phaser.Scene {
     constructor(
         private readonly asset: PreviewAsset,
         private readonly zoom: PreviewZoom,
-        private readonly controller: PreviewPlaybackController
+        private readonly controller: PreviewPlaybackController,
+        /** Scroll of the page over the grid: the camera shows the same region. */
+        private readonly scroll: { x: number; y: number }
     ) {
         super(`CreatureCompareScene-${asset.name}-${zoom}`)
         this.sources = compareSources(asset)
@@ -68,6 +85,7 @@ class CreatureCompareScene extends Phaser.Scene {
         for (const source of this.sources) {
             if (source.kind === "legacy") {
                 this.load.spritesheet(source.key, source.path, { frameWidth: 64, frameHeight: 64 })
+                if (source.attack) this.load.spritesheet(`${source.key}-attack`, source.attack.path, { frameWidth: source.attack.frameSize })
             } else {
                 this.load.atlas(source.key, source.texture, source.json)
                 this.load.json(`${source.key}-data`, source.json)
@@ -77,11 +95,12 @@ class CreatureCompareScene extends Phaser.Scene {
 
     create(): void {
         this.cameras.main.setBackgroundColor("#10131c")
+        this.cameras.main.setScroll(this.scroll.x, this.scroll.y)
         const atlasData = new Map<string, JsonAtlasData | undefined>(
             this.sources.filter((source) => source.kind === "atlas").map((source) => [source.key, this.cache.json.get(`${source.key}-data`) as JsonAtlasData | undefined])
         )
         const pairFeet = [...atlasData.values()].find((data) => data?.meta?.feet)?.meta?.feet
-        const layout = compareLayout(this.zoom, creaturePreviewDirections.length, creaturePreviewAnimations.length, Math.max(1, this.sources.length))
+        const layout = comparisonLayout(this.asset, this.zoom)
 
         this.add.text(16, 14, compareTitle(this.asset, this.zoom), { color: "#f8fafc", fontFamily: "monospace", fontSize: "16px" }).setDepth(3)
         this.add
@@ -100,21 +119,22 @@ class CreatureCompareScene extends Phaser.Scene {
                 for (const [index, source] of this.sources.entries()) {
                     const box = cell.boxes[index]
                     if (source.kind === "legacy") {
-                        const frames = legacyAnimationFrames(source.layout, animation.key, column, source.animationSet)
+                        const frames = legacyAnimationFrames(source.layout, animation.key, column, source.attack, source.attacks, source.casting)
                         if (!frames) {
                             this.missing(box, cell.counterY, source.label)
                             continue
                         }
                         const key = `${source.key}-${animation.key}-${direction}`
+                        const texture = frames.attack ? `${source.key}-attack` : source.key
                         if (!this.anims.exists(key)) {
                             this.anims.create({
                                 key,
-                                frames: this.anims.generateFrameNumbers(source.key, { start: frames.start, end: frames.end }),
+                                frames: this.anims.generateFrameNumbers(texture, { start: frames.start, end: frames.end }),
                                 frameRate: previewFrameRate(animation.key, frames.frameCount, frames.frameRate),
                                 repeat: -1,
                             })
                         }
-                        this.track(box, cell.counterY, source.key, key, { impactFrame: frames.impactFrame, label: source.label, atlas: false, feet: pairFeet })
+                        this.track(box, cell.counterY, texture, key, { impactFrame: frames.impactFrame, label: source.label, atlas: false, feet: pairFeet }, frames.attack?.origin)
                         continue
                     }
 
@@ -169,12 +189,13 @@ class CreatureCompareScene extends Phaser.Scene {
         counterY: number,
         texture: string,
         animationKey: string,
-        options: { impactFrame?: number; label: string; atlas: boolean; feet?: { x: number; y: number } }
+        options: { impactFrame?: number; label: string; atlas: boolean; feet?: { x: number; y: number } },
+        origin: { x: number; y: number } = PREVIEW_CREATURE_ORIGIN
     ): void {
         const anchor = spriteAnchor(box, this.zoom)
-        const sprite = this.add.sprite(anchor.x, anchor.y, texture).setOrigin(PREVIEW_CREATURE_ORIGIN.x, PREVIEW_CREATURE_ORIGIN.y).setScale(this.zoom).setDepth(1)
+        const sprite = this.add.sprite(anchor.x, anchor.y, texture).setOrigin(origin.x, origin.y).setScale(this.zoom).setDepth(1)
         const counter = this.add
-            .text(box.x + (64 * this.zoom) / 2, counterY, "", { color: "#94a3b8", fontFamily: "monospace", fontSize: "11px" })
+            .text(box.x + (64 * this.zoom) / 2, counterY, "", { color: "#94a3b8", fontFamily: "monospace", fontSize: this.zoom === 1 ? "10px" : "11px", align: "center" })
             .setOrigin(0.5)
             .setDepth(3)
         const overlay = this.add.graphics().setDepth(2).setVisible(this.controller.overlays)
@@ -192,7 +213,7 @@ class CreatureCompareScene extends Phaser.Scene {
         const frameNumber = current.index
         const total = entry.sprite.anims.getTotalFrames()
         const impact = isImpactFrame(frameNumber, entry.impactFrame)
-        entry.counter.setText(`${entry.label} ${frameCounterLabel(frameNumber, total, entry.impactFrame)}`)
+        entry.counter.setText(compareCounterLabel(entry.label, frameCounterLabel(frameNumber, total, entry.impactFrame), this.zoom))
         entry.counter.setColor(impact ? "#f87171" : "#94a3b8")
 
         const trim = entry.atlas ? (entry.sprite.frame as unknown as { data?: FrameData }).data?.spriteSourceSize : undefined
@@ -345,6 +366,8 @@ class AssetPreviewScene extends Phaser.Scene {
 
 export function PreviewPhaserCanvas({ asset, compare }: PreviewPhaserCanvasProps) {
     const containerRef = useRef<HTMLDivElement | null>(null)
+    const viewportRef = useRef<HTMLDivElement | null>(null)
+    const spacerRef = useRef<HTMLDivElement | null>(null)
     const zoom = compare?.zoom
     const controller = compare?.controller
 
@@ -354,19 +377,47 @@ export function PreviewPhaserCanvas({ asset, compare }: PreviewPhaserCanvasProps
 
         if (zoom && controller) {
             // Real scale: one canvas pixel per CSS pixel and no smoothing, so 1x is the in-game size.
-            const layout = compareLayout(zoom, creaturePreviewDirections.length, creaturePreviewAnimations.length, Math.max(1, compareSources(asset).length))
+            // The grid can be wider than a WebGL viewport: the canvas only covers the visible region,
+            // stays over it while the page scrolls, and its camera scrolls by the same amount.
+            const viewport = viewportRef.current
+            const spacer = spacerRef.current
+            if (!viewport || !spacer) return undefined
+            const layout = comparisonLayout(asset, zoom)
+            spacer.style.width = `${layout.width}px`
+            spacer.style.height = `${layout.height}px`
+            const scroll = { x: container.scrollLeft, y: container.scrollTop }
+            const size = previewViewportSize(layout, { width: container.clientWidth, height: container.clientHeight })
+            const scene = new CreatureCompareScene(asset, zoom, controller, scroll)
             const compareGame = new Phaser.Game({
                 type: Phaser.AUTO,
-                parent: container,
-                width: layout.width,
-                height: layout.height,
+                parent: viewport,
+                width: size.width,
+                height: size.height,
                 transparent: false,
                 pixelArt: true,
-                scene: new CreatureCompareScene(asset, zoom, controller),
+                scene,
                 scale: { mode: Phaser.Scale.NONE },
                 fps: gameFpsConfig(),
             })
+            const follow = () => {
+                scroll.x = container.scrollLeft
+                scroll.y = container.scrollTop
+                viewport.style.transform = `translate(${scroll.x}px, ${scroll.y}px)`
+                scene.cameras?.main?.setScroll(scroll.x, scroll.y)
+            }
+            const resize = () => {
+                const next = previewViewportSize(layout, { width: container.clientWidth, height: container.clientHeight })
+                compareGame.scale.resize(next.width, next.height)
+                scene.cameras?.main?.setSize(next.width, next.height)
+                follow()
+            }
+            const observer = new ResizeObserver(resize)
+            observer.observe(container)
+            container.addEventListener("scroll", follow, { passive: true })
+            follow()
             return () => {
+                observer.disconnect()
+                container.removeEventListener("scroll", follow)
                 compareGame.destroy(true)
             }
         }
@@ -392,5 +443,27 @@ export function PreviewPhaserCanvas({ asset, compare }: PreviewPhaserCanvasProps
         }
     }, [asset, zoom, controller])
 
-    return <div ref={containerRef} style={{ width: "100%", height: "100%", minHeight: 360, overflow: zoom ? "auto" : undefined }} />
+    if (!zoom) return <div ref={containerRef} style={{ width: "100%", height: "100%", minHeight: 360 }} />
+    return (
+        // The scroll area never exceeds the largest canvas: the canvas always covers it whole, so the
+        // camera (which follows the scroll) reaches every edge of the grid. It never grows with the
+        // grid either, so the canvas stays inside the window.
+        <div
+            ref={containerRef}
+            data-testid="preview-compare-scroll"
+            style={{
+                position: "relative",
+                width: "100%",
+                height: "100%",
+                minHeight: 360,
+                maxWidth: PREVIEW_MAX_CANVAS_SIZE,
+                maxHeight: `min(${PREVIEW_MAX_CANVAS_SIZE}px, 100vh)`,
+                overflow: "auto",
+            }}
+        >
+            <div ref={spacerRef} style={{ position: "relative" }}>
+                <div ref={viewportRef} data-testid="preview-compare-viewport" style={{ position: "absolute", left: 0, top: 0, lineHeight: 0 }} />
+            </div>
+        </div>
+    )
 }

@@ -1,0 +1,361 @@
+{
+  "checkedAt": "2026-12-16T19:07:16.942Z",
+  "browser": "159.0.8154.6",
+  "renderer": "Chromium headless / SwiftShader",
+  "preview": {
+    "atlasAnimations": 20,
+    "legacyAnimations": 16,
+    "missingCasting": 4,
+    "impact": [
+      {
+        "texture": "preview-compare-legacy-maximus",
+        "key": "preview-compare-legacy-maximus-attacking1-up",
+        "frame": 5,
+        "paused": true,
+        "framesExist": true
+      },
+      {
+        "texture": "preview-compare-atlas-maximus",
+        "key": "preview-compare-atlas-maximus-attacking1-up",
+        "frame": 5,
+        "paused": true,
+        "framesExist": true
+      },
+      {
+        "texture": "preview-compare-legacy-maximus",
+        "key": "preview-compare-legacy-maximus-attacking1-left",
+        "frame": 5,
+        "paused": true,
+        "framesExist": true
+      },
+      {
+        "texture": "preview-compare-atlas-maximus",
+        "key": "preview-compare-atlas-maximus-attacking1-left",
+        "frame": 5,
+        "paused": true,
+        "framesExist": true
+      },
+      {
+        "texture": "preview-compare-legacy-maximus",
+        "key": "preview-compare-legacy-maximus-attacking1-down",
+        "frame": 5,
+        "paused": true,
+        "framesExist": true
+      },
+      {
+        "texture": "preview-compare-atlas-maximus",
+        "key": "preview-compare-atlas-maximus-attacking1-down",
+        "frame": 5,
+        "paused": true,
+        "framesExist": true
+      },
+      {
+        "texture": "preview-compare-legacy-maximus",
+        "key": "preview-compare-legacy-maximus-attacking1-right",
+        "frame": 5,
+        "paused": true,
+        "framesExist": true
+      },
+      {
+        "texture": "preview-compare-atlas-maximus",
+        "key": "preview-compare-atlas-maximus-attacking1-right",
+        "frame": 5,
+        "paused": true,
+        "framesExist": true
+      },
+      {
+        "texture": "preview-compare-legacy-maximus",
+        "key": "preview-compare-legacy-maximus-attacking2-up",
+        "frame": 5,
+        "paused": true,
+        "framesExist": true
+      },
+      {
+        "texture": "preview-compare-atlas-maximus",
+        "key": "preview-compare-atlas-maximus-attacking2-up",
+        "frame": 5,
+        "paused": true,
+        "framesExist": true
+      },
+      {
+        "texture": "preview-compare-legacy-maximus",
+        "key": "preview-compare-legacy-maximus-attacking2-left",
+        "frame": 5,
+        "paused": true,
+        "framesExist": true
+      },
+      {
+        "texture": "preview-compare-atlas-maximus",
+        "key": "preview-compare-atlas-maximus-attacking2-left",
+        "frame": 5,
+        "paused": true,
+        "framesExist": true
+      },
+      {
+        "texture": "preview-compare-legacy-maximus",
+        "key": "preview-compare-legacy-maximus-attacking2-down",
+        "frame": 5,
+        "paused": true,
+        "framesExist": true
+      },
+      {
+        "texture": "preview-compare-atlas-maximus",
+        "key": "preview-compare-atlas-maximus-attacking2-down",
+        "frame": 5,
+        "paused": true,
+        "framesExist": true
+      },
+      {
+        "texture": "preview-compare-legacy-maximus",
+        "key": "preview-compare-legacy-maximus-attacking2-right",
+        "frame": 5,
+        "paused": true,
+        "framesExist": true
+      },
+      {
+        "texture": "preview-compare-atlas-maximus",
+        "key": "preview-compare-atlas-maximus-attacking2-right",
+        "frame": 5,
+        "paused": true,
+        "framesExist": true
+      }
+    ]
+  },
+  "load": [
+    {
+      "visual": "LPC",
+      "width": 832,
+      "height": 3456,
+      "rgbaBytes": 11501568,
+      "medianMs": 722.2999999523163,
+      "samples": [
+        {
+          "ms": 529,
+          "width": 832,
+          "height": 3456
+        },
+        {
+          "ms": 507.2000000476837,
+          "width": 832,
+          "height": 3456
+        },
+        {
+          "ms": 722.2999999523163,
+          "width": 832,
+          "height": 3456
+        },
+        {
+          "ms": 781.7000000476837,
+          "width": 832,
+          "height": 3456
+        },
+        {
+          "ms": 231.09999990463257,
+          "width": 832,
+          "height": 3456
+        },
+        {
+          "ms": 1452.7999999523163,
+          "width": 832,
+          "height": 3456
+        },
+        {
+          "ms": 1246.1000001430511,
+          "width": 832,
+          "height": 3456
+        }
+      ]
+    },
+    {
+      "visual": "atlas",
+      "width": 716,
+      "height": 253,
+      "rgbaBytes": 724592,
+      "medianMs": 824.7000000476837,
+      "samples": [
+        {
+          "ms": 897.5999999046326,
+          "width": 716,
+          "height": 253
+        },
+        {
+          "ms": 1479.0999999046326,
+          "width": 716,
+          "height": 253
+        },
+        {
+          "ms": 1712.6000001430511,
+          "width": 716,
+          "height": 253
+        },
+        {
+          "ms": 281.5,
+          "width": 716,
+          "height": 253
+        },
+        {
+          "ms": 779,
+          "width": 716,
+          "height": 253
+        },
+        {
+          "ms": 824.7000000476837,
+          "width": 716,
+          "height": 253
+        },
+        {
+          "ms": 777.4000000953674,
+          "width": 716,
+          "height": 253
+        }
+      ]
+    }
+  ],
+  "battle": {
+    "initial": {
+      "frame": "idle_down_0",
+      "texture": "maximus",
+      "origin": [
+        0.5,
+        0.75
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "body": [
+        64,
+        64,
+        0,
+        0
+      ]
+    },
+    "before": {
+      "textures": 1,
+      "animations": 20
+    },
+    "after": {
+      "textures": 1,
+      "animations": 20
+    },
+    "attacks": [
+      {
+        "action": "attacking1",
+        "hits": [
+          5
+        ],
+        "configured": 5
+      },
+      {
+        "action": "attacking2",
+        "hits": [
+          5
+        ],
+        "configured": 5
+      }
+    ],
+    "cast": {
+      "at": [
+        381.5288164263997,
+        445.0986721205138
+      ],
+      "effectsAt": [
+        [
+          456.37428711189403,
+          444.2323726236346
+        ],
+        [
+          381.5288164263997,
+          445.0986721205138
+        ]
+      ],
+      "shieldBefore": 0,
+      "shieldAfter": 92.5,
+      "manaAtCastStart": [
+        120
+      ],
+      "manaAfter": 0,
+      "maxMana": 120,
+      "state": "fighting",
+      "row": 3,
+      "rowBefore": 3,
+      "depth": 3,
+      "afterSeconds": 6.4
+    }
+  },
+  "reversal": [
+    {
+      "label": "atlas",
+      "dto": {
+        "level": 1,
+        "boardX": 453.47999999999996,
+        "boardY": 535.96,
+        "id": "gri48-saved",
+        "name": "maximus",
+        "abilityDescription": "Gains a shield that absorbs [success.main:93][info.main: (100% AP)] + [success.main:(10% HP)] damage.",
+        "baseCritDamageMultiplier": 2,
+        "items": []
+      },
+      "texture": [
+        716,
+        253
+      ],
+      "choice": null,
+      "portrait": {
+        "src": "assets/portraits/maximus-rig.webp",
+        "width": 48,
+        "radius": "50%"
+      },
+      "runKeysIdentical": true
+    },
+    {
+      "label": "legacy",
+      "dto": {
+        "level": 1,
+        "boardX": 453.47999999999996,
+        "boardY": 535.96,
+        "id": "gri48-saved",
+        "name": "maximus",
+        "abilityDescription": "Gains a shield that absorbs [success.main:93][info.main: (100% AP)] + [success.main:(10% HP)] damage.",
+        "baseCritDamageMultiplier": 2,
+        "items": []
+      },
+      "texture": [
+        832,
+        3456
+      ],
+      "choice": "[\"maximus\"]",
+      "portrait": {
+        "src": "assets/portraits/maximus.webp",
+        "width": 48,
+        "radius": "50%"
+      },
+      "runKeysIdentical": true
+    },
+    {
+      "label": "restored",
+      "dto": {
+        "level": 1,
+        "boardX": 453.47999999999996,
+        "boardY": 535.96,
+        "id": "gri48-saved",
+        "name": "maximus",
+        "abilityDescription": "Gains a shield that absorbs [success.main:93][info.main: (100% AP)] + [success.main:(10% HP)] damage.",
+        "baseCritDamageMultiplier": 2,
+        "items": []
+      },
+      "texture": [
+        716,
+        253
+      ],
+      "choice": null,
+      "portrait": {
+        "src": "assets/portraits/maximus-rig.webp",
+        "width": 48,
+        "radius": "50%"
+      },
+      "runKeysIdentical": true
+    }
+  ],
+  "problems": []
+}

@@ -5,10 +5,10 @@ import { EventBus } from "../../tools/EventBus"
 import { Lifetime } from "../../tools/Lifetime"
 import { resolveBanguelaOrbTarget } from "./BanguelaOrbs"
 import { Character } from "../character/Character"
-import { LPC_SHOOT_CAST, LPC_SPELLCAST_ATTACK } from "../visual/LpcSpritesheetLayout"
-import { creatureAnimationKey } from "../visual/CreatureAnimationLibrary"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
+import { creatureAnimationKey } from "../visual/CreatureAnimationLibrary"
+import { LPC_SPELLCASTER_ANIMATIONS } from "../visual/LpcSpellcasterLayout"
 
 export class Banguela extends Character {
     static override readonly profile: CreatureProfileOverrides = {
@@ -21,6 +21,9 @@ export class Banguela extends Character {
         abilityName: "Flaming Orbs",
     }
 
+    /** Atlas attack played next: the two clips alternate, so no gameplay random number is drawn. */
+    private nextAttackVariant: 1 | 2 = 1
+
     constructor(scene: Game, id: string) {
         super(scene, "banguela", id)
     }
@@ -32,21 +35,24 @@ export class Banguela extends Character {
     }
 
     /**
-     * The legacy LPC sheet attacks from its spellcast row (created by `extractAttackingAnimation`);
-     * the rig atlas plays the two standard attacks. Read from the shared animations of the visual, not
-     * from a field: the visual creates them inside the `Creature` constructor, before subclass fields exist.
+     * The legacy LPC sheet has one spellcast attack (`attacking`); the rig atlas has the two standard
+     * attacks. Only one of the two visuals is registered per page load, so the animation that exists
+     * decides which contract plays. The atlas attacks alternate per instance instead of drawing from
+     * the shared `Phaser.Math.RND` (which also rolls loot), so the visual choice never shifts it.
      */
     override getAttackingAnimation(): string {
-        const spellcast = LPC_SPELLCAST_ATTACK.key
-        if (this.scene.anims.exists(creatureAnimationKey(this.getAnimationTextureName(), spellcast, this.facing))) return spellcast
-        return super.getAttackingAnimation()
+        if (this.scene.anims.exists(creatureAnimationKey(this.getAnimationTextureName(), "attacking", this.facing))) return "attacking"
+        const variant = this.nextAttackVariant
+        this.nextAttackVariant = variant === 1 ? 2 : 1
+        return `attacking${variant}`
     }
 
-    /** Only the legacy LPC sheet calls this; the rig atlas carries its own impact frames. */
+    /** Legacy LPC visual only (the spellcaster rows, as Megumin): the atlas brings its own attacks and impact frames. */
     override extractAttackingAnimation() {
-        this.attackAnimationImpactFrame = LPC_SPELLCAST_ATTACK.impactFrame
-        this.extractAnimationsFromSpritesheet(LPC_SPELLCAST_ATTACK.key, LPC_SPELLCAST_ATTACK.startingFrame, LPC_SPELLCAST_ATTACK.usedFramesPerRow)
-        this.extractAnimationsFromSpritesheet(LPC_SHOOT_CAST.key, LPC_SHOOT_CAST.startingFrame, LPC_SHOOT_CAST.usedFramesPerRow)
+        const { attacking, casting } = LPC_SPELLCASTER_ANIMATIONS
+        this.attackAnimationImpactFrame = attacking.impactFrame
+        this.extractAnimationsFromSpritesheet("attacking", attacking.startingFrame, attacking.usedFramesPerRow)
+        this.extractAnimationsFromSpritesheet("casting", casting.startingFrame, casting.usedFramesPerRow)
     }
 
     override landAttack() {

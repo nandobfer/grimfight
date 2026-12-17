@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and necrotic effects. The summoning ring is centered on the fxAura joint (32, 32); the
+       dark bolt and the slash arc on the fxHand joint of each view. -->
+  <g id="za-shadow"><ellipse cx="32" cy="56" rx="13" ry="3.6" fill="#000000" opacity="0.34" /></g>
+
+  <g id="za-aura-disc">
+    <circle cx="32" cy="32" r="19" fill="url(#za-halo)" />
+    <circle cx="32" cy="32" r="16" fill="none" stroke="#c084fc" stroke-width="1.1" opacity="0.7" />
+    <circle cx="32" cy="32" r="12.6" fill="none" stroke="#7e22ce" stroke-width="0.7" stroke-dasharray="2 1.6" opacity="0.8" />
+    <use href="#za-skull" transform="translate(32 16) scale(0.75)" />
+    <use href="#za-skull" transform="translate(48 32) scale(0.75)" />
+    <use href="#za-skull" transform="translate(32 48) scale(0.75)" />
+    <use href="#za-skull" transform="translate(16 32) scale(0.75)" />
+  </g>
+  <g id="za-aura-wisps">
+    <use href="#za-wisp" transform="translate(19 24)" />
+    <use href="#za-wisp" transform="translate(45 37) scale(0.8)" />
+    <use href="#za-wisp" transform="translate(41 17) scale(0.7)" />
+  </g>
+
+  <g id="za-orb">
+    <circle r="4.8" fill="url(#za-necro)" />
+    <circle r="2.6" fill="#2e1065" />
+    <circle r="3.4" fill="none" stroke="#c084fc" stroke-width="0.7" opacity="0.9" />
+    <circle cx="-0.7" cy="-0.7" r="0.8" fill="#ead7ff" />
+  </g>
+  <!-- Dark slash arc of the dagger, drawn horizontally (front view); other views rotate it. -->
+  <g id="za-burst">
+    <path d="M-12 -4 Q0 8 12 -4 Q0 3.2 -12 -4 Z" fill="url(#za-slash)" />
+    <path d="M-9 -1.4 Q0 5 9 -1.4" fill="none" stroke="#f5edff" stroke-width="0.6" opacity="0.8" />
+    <use href="#za-wisp" transform="translate(9 -2) scale(0.8)" />
+  </g>
+
+  <g id="f-shadow"><use href="#za-shadow" /></g>
+  <g id="b-shadow"><use href="#za-shadow" /></g>
+  <g id="s-shadow"><use href="#za-shadow" /></g>
+  <g id="f-aura-back"><use href="#za-aura-disc" /></g>
+  <g id="b-aura-back"><use href="#za-aura-disc" /></g>
+  <g id="s-aura-back"><use href="#za-aura-disc" /></g>
+  <g id="f-aura-front"><use href="#za-aura-wisps" /></g>
+  <g id="b-aura-front"><use href="#za-aura-wisps" /></g>
+  <g id="s-aura-front"><use href="#za-aura-wisps" /></g>
+  <g id="f-orb"><use href="#za-orb" transform="translate(32 45)" /></g>
+  <g id="b-orb"><use href="#za-orb" transform="translate(32 17)" /></g>
+  <g id="s-orb"><use href="#za-orb" transform="translate(20 35)" /></g>
+  <g id="f-burst"><use href="#za-burst" transform="translate(32 45)" /></g>
+  <g id="b-burst"><use href="#za-burst" transform="translate(32 17) scale(1 -1)" /></g>
+  <g id="s-burst"><use href="#za-burst" transform="translate(20 35) rotate(90) scale(0.9)" /></g>
+</svg>

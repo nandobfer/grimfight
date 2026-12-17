@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Side view (facing left; the exporter mirrors it for the right direction). L = near limb, R = far limb. -->
+  <g id="s-staff"><use href="#mg-staff" transform="translate(8.5 0)" /></g>
+
+  <g id="s-thigh-l"><rect x="28.1" y="43.2" width="3.8" height="7.4" rx="1.7" fill="url(#mg-skin)" /></g>
+  <g id="s-thigh-r"><rect x="32.1" y="43.2" width="3.8" height="7.4" rx="1.7" fill="#d29c82" /></g>
+  <g id="s-boot-l">
+    <path d="M27.6 50.2 Q27.6 49.4 28.4 49.4 L30.6 49.4 Q31.4 49.4 31.4 50.2 L31.4 54.2 L27.6 54.2 Z" fill="url(#mg-leather)" />
+    <rect x="27.4" y="49.2" width="4.2" height="1.4" rx="0.6" fill="#8f6438" />
+  </g>
+  <g id="s-boot-r">
+    <path d="M32.1 50.2 Q32.1 49.4 32.9 49.4 L35.1 49.4 Q35.9 49.4 35.9 50.2 L35.9 54.2 L32.1 54.2 Z" fill="#4a3019" />
+  </g>
+  <g id="s-foot-l"><path d="M25.4 54.6 Q25.6 53.4 27.2 53.4 L31.4 53.4 L31.4 55.4 L26 55.4 Q25.2 55.2 25.4 54.6 Z" fill="#3e2614" /></g>
+  <g id="s-foot-r"><path d="M29.9 54.6 Q30.1 53.4 31.7 53.4 L35.9 53.4 L35.9 55.4 L30.5 55.4 Q29.7 55.2 29.9 54.6 Z" fill="#2e1c0e" /></g>
+
+  <g id="s-skirt">
+    <path d="M25.8 40 L38 40 Q40 43.6 41.2 46.8 Q33 48.4 22.8 46.6 Q24.2 43.4 25.8 40 Z" fill="url(#mg-skirt)" />
+    <path d="M36.2 41 Q38.4 44 39.6 47 L37.2 47.6 Q36.4 44.2 35 41 Z" fill="#3b2613" opacity="0.4" />
+    <path d="M23.2 46.6 Q33 48.4 40.8 46.8" fill="none" stroke="#3a2412" stroke-width="1" />
+  </g>
+
+  <g id="s-torso">
+    <path d="M26.6 29.4 Q31.6 27 37.2 29.6 L38.4 41.4 L25.6 41.4 Z" fill="url(#mg-tunic)" />
+    <path d="M26.4 31.6 Q25.2 33.6 26 35.2" fill="none" stroke="#a07750" stroke-width="0.8" opacity="0.8" />
+    <path d="M27.2 28.6 L29.6 31.6" stroke="#4a3019" stroke-width="0.8" />
+    <rect x="25.6" y="38.6" width="12.8" height="2.6" rx="1" fill="#3a2412" />
+    <rect x="25.8" y="38.8" width="1.8" height="2.2" rx="0.5" fill="url(#mg-gold)" />
+  </g>
+
+  <g id="s-upperarm-r">
+    <path d="M36.4 29.6 Q33.6 29.2 33 31.6 L33 37.8 L37 38.2 L37.2 33 Z" fill="#553820" />
+  </g>
+  <g id="s-forearm-r"><path d="M33.2 37.2 L37 37.6 L36.8 41.6 Q35 42.6 33 41.4 Z" fill="#d29c82" /></g>
+  <g id="s-hand-r"><circle cx="34.8" cy="43.1" r="1.7" fill="#d29c82" /></g>
+
+  <g id="s-upperarm-l">
+    <path d="M32.6 29.6 Q29 29.2 28.4 31.6 L27.6 37.8 L31.6 38.2 L32.4 33 Z" fill="url(#mg-sleeve)" />
+    <path d="M27.7 37.1 L31.6 37.6" stroke="#4a3019" stroke-width="0.9" stroke-linecap="round" />
+  </g>
+  <g id="s-forearm-l"><path d="M27.7 37.3 L31.6 37.8 L31.2 41.6 Q29.2 42.6 27.4 41.4 Z" fill="url(#mg-skin)" /></g>
+  <g id="s-hand-l"><circle cx="28.8" cy="43.2" r="1.8" fill="url(#mg-skin)" /></g>
+
+  <g id="s-hair-back">
+    <path d="M27 15 Q36 13 38.4 19 Q40.4 27 39.2 36.6 Q36.6 37.6 35 36 Q35.4 30 34.6 25 Z" fill="url(#mg-hair-back)" />
+  </g>
+
+  <g id="s-head">
+    <path d="M27 16.6 Q25.4 19 25.6 21.4 L24.2 23.4 L25.8 24 Q26 26.8 29 28 Q33.6 28.6 35.6 24.6 Q37 20 34.6 16.6 Q31 14.2 27 16.6 Z" fill="url(#mg-skin)" />
+    <ellipse cx="27.6" cy="22.6" rx="1" ry="1.45" fill="#1f6aa8" />
+    <ellipse cx="27.6" cy="23.1" rx="0.6" ry="0.75" fill="#5ab4ea" />
+    <circle cx="27.85" cy="22.1" r="0.38" fill="#ffffff" />
+    <ellipse cx="28.6" cy="25.2" rx="0.8" ry="0.4" fill="#f08a8a" opacity="0.55" />
+    <path d="M25.9 26 L27.3 26.1" stroke="#9a4f3a" stroke-width="0.75" stroke-linecap="round" />
+  </g>
+
+  <g id="s-hair">
+    <path d="M25.6 20.8 Q26.4 16.4 31.8 16 Q36 16.6 36.6 21 Q34 19.4 32 19.8 L30.6 18.4 L29.2 20.2 L27.8 18.6 Q26.6 19.6 25.6 20.8 Z" fill="url(#mg-hair)" />
+    <path d="M33.2 19.6 Q34.8 24.4 34 29.4 L35.8 28.4 Q36.6 23.6 35.4 19.4 Z" fill="url(#mg-hair)" />
+  </g>
+
+  <g id="s-hat">
+    <ellipse cx="31.4" cy="16.4" rx="15" ry="3" fill="url(#mg-brim)" />
+    <path d="M17 17.2 Q31.4 20.6 45.8 17.2 Q31.4 18.8 17 17.2 Z" fill="#33220f" opacity="0.55" />
+    <path d="M24.6 15.8 Q25.4 9.6 29.4 6.8 Q33.2 4.6 37.2 6.2 Q40.4 7 43 8.8 Q39.4 8.6 37.4 9.8 Q38.4 12.6 38.6 15.8 Q31.6 14.8 24.6 15.8 Z" fill="url(#mg-hat)" />
+    <path d="M24.8 13.6 Q31.6 12.4 38.4 13.6 L38.6 15.8 Q31.6 14.8 24.6 15.8 Z" fill="#3a2412" />
+    <use href="#mg-star" transform="translate(43 8.8) scale(0.8)" />
+    <use href="#mg-star" transform="translate(26.6 14.6) scale(0.6)" />
+  </g>
+</svg>

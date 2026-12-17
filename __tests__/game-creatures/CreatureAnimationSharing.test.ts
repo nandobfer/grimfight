@@ -27,6 +27,8 @@ import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistr
 import { EvilFanatic } from "../../src/game/creature/monsters/EvilFanatic"
 import { Mantis } from "../../src/game/creature/monsters/Mantis"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
+import { rigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { LEGACY_ATTACK_SHEETS } from "../../src/game/creature/visual/LegacyAttackSheets"
 import { createCreatureScene } from "../support/creatureWorld"
 import type { FakeAnimationManager } from "../support/fakeAnimationManager"
 
@@ -86,7 +88,7 @@ describe("copies of a visual share its animation definitions", () => {
         expect(anims.createCalls).toBe(afterFirstWave)
     })
 
-    it("special variants keep their own keys (Helyna forms, Statikk/Freud/Arthas/Lalatina attacks, slime, monster attack alias)", () => {
+    it("special variants keep their own keys (Helyna forms, large legacy attacks, Arthas and Lalatina atlases, slime, monster attack alias)", () => {
         const { scene, anims } = createCreatureScene()
         for (const name of ["helyna", "statikk", "freud", "arthas", "lalatina"]) CharacterRegistry.create(name, scene, name)
         for (const name of ["slime", "demonic", "skeleton_pyromancer"]) MonsterRegistry.create(name, scene)
@@ -99,8 +101,19 @@ describe("copies of a visual share its animation definitions", () => {
         }
         expect(anims.get(creatureAnimationKey("statikk", "attacking2", "down")).frames[0].textureKey).toBe("statikk_attacking")
         expect(anims.get(creatureAnimationKey("freud", "attacking1", "down")).frames[0].textureKey).toBe("freud_attacking")
-        expect(anims.get(creatureAnimationKey("arthas", "attacking", "down")).frames[0].textureKey).toBe("arthas_attacking")
-        expect(anims.get(creatureAnimationKey("lalatina", "attacking", "down")).frames[0].textureKey).toBe("lalatina_attacking")
+        // Atlas characters that replaced a large legacy attack sheet play both rig attacks, never the sheet.
+        // A reverted one (entry removed from RIG_ATLAS_MIGRATIONS) plays its legacy sheet again.
+        for (const sheet of LEGACY_ATTACK_SHEETS) {
+            const name = sheet.creature
+            if (rigAtlasMigration(name)) {
+                for (const action of ["attacking1", "attacking2"]) {
+                    expect(anims.get(creatureAnimationKey(name, action, "down")).frames[0].textureKey).toBe(name)
+                }
+                expect(anims.exists(creatureAnimationKey(name, sheet.action, "down"))).toBe(false)
+            } else {
+                expect(anims.get(creatureAnimationKey(name, sheet.action, "down")).frames[0].textureKey).toBe(sheet.textureKey)
+            }
+        }
         expect(anims.exists(creatureAnimationKey("skeleton_pyromancer", "attacking", "down"))).toBe(true)
     })
 

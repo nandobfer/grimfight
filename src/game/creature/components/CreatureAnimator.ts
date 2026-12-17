@@ -3,6 +3,7 @@ import { creatureAnimationKey, ensureCreatureAnimation } from "../visual/Creatur
 import type { Creature } from "../Creature"
 import type { Direction } from "./CreatureFacing"
 import { lpcSpritesheetAnimation } from "../visual/LpcSpritesheetLayout"
+import { spritesheetDirectionFrames } from "../visual/LegacyAttackSheets"
 
 const DIRECTIONS: Direction[] = ["up", "left", "down", "right"]
 
@@ -20,8 +21,20 @@ export function extractLpcLoopAnimations(owner: Creature): void {
  * impact frame configured per attack animation. Overridable choices (texture name, attack
  * variant, attack speed) are always read from the creature.
  */
+/** The one-shot play in progress: what `faceCurrentDirection` needs to carry it to another direction. */
+interface OneShotPlay {
+    key: string
+    executeOnFrame: number
+    callback: Function
+    onCleanup?: Function
+    frameRate: number
+    /** Removes the play's listeners without running its cleanup. */
+    detach: () => void
+}
+
 export class CreatureAnimator {
     private readonly impactFrames = new Map<string, number>()
+    private oneShot?: OneShotPlay
 
     constructor(private readonly owner: Creature) {}
 
@@ -40,19 +53,16 @@ export class CreatureAnimator {
 
     /** Four directions of one action (up > left > down > right), shared by every copy of the visual. */
     extractFromSpritesheet(key: string, startingFrame: number, usedFramesPerRow: number, totalFramesPerRow: number, texture: string, identifier: string) {
-        let currentFrameCount = startingFrame
-        const offsetFrames = totalFramesPerRow - usedFramesPerRow
         const animations: Phaser.Animations.Animation[] = []
         const manager = this.owner.scene.anims
 
-        for (const direction of DIRECTIONS) {
+        for (const [column, direction] of DIRECTIONS.entries()) {
             const animation = ensureCreatureAnimation(manager, {
                 key: creatureAnimationKey(identifier, key, direction),
-                frames: manager.generateFrameNumbers(texture, { start: currentFrameCount, end: currentFrameCount + usedFramesPerRow - 1 }),
+                frames: manager.generateFrameNumbers(texture, spritesheetDirectionFrames(startingFrame, usedFramesPerRow, totalFramesPerRow, column)),
                 frameRate: usedFramesPerRow + 1,
                 repeat: -1,
             })
-            currentFrameCount += usedFramesPerRow + offsetFrames
             animations.push(animation)
         }
 
@@ -98,6 +108,11 @@ export class CreatureAnimator {
             return
         }
 
+        this.startOneShot(key, executeOnFrame, callback, onCleanup, { key, frameRate: anim.frames.length * owner.getAttackingSpeed(), repeat: 0 }, !override)
+    }
+
+    private startOneShot(key: string, executeOnFrame: number, callback: Function, onCleanup: Function | undefined, config: Phaser.Types.Animations.PlayAnimationConfig & { frameRate: number }, ignoreIfPlaying: boolean) {
+        const owner = this.owner
         const onUpdate = (animation: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) => {
             if (animation.key !== key) return
 
@@ -106,19 +121,61 @@ export class CreatureAnimator {
             }
         }
 
-        const cleanup = () => {
+        const detach = () => {
             owner.off("animationupdate", onUpdate)
             owner.off("animationcomplete", cleanup)
             owner.off("animationstop", cleanup)
+            if (this.oneShot === play) this.oneShot = undefined
+        }
+        const cleanup = () => {
+            detach()
             onCleanup?.()
         }
+        const play: OneShotPlay = { key, executeOnFrame, callback, onCleanup, frameRate: config.frameRate, detach }
 
         owner.on("animationupdate", onUpdate)
 
-        owner.play({ key: key, frameRate: anim.frames.length * owner.getAttackingSpeed(), repeat: 0 }, !override)
+        owner.play(config, ignoreIfPlaying)
 
         owner.once("animationcomplete", cleanup)
         owner.once("animationstop", cleanup)
+        this.oneShot = play
+    }
+
+    /**
+     * Turns the animation playing now toward the creature's current facing, on the same frame (for
+     * an instant change of facing such as a teleport). A one-shot play keeps its speed, its pending
+     * impact (fired at most once) and its cleanup; nothing is cut short or played again. The frame
+     * clock carries over too: `play` restarts Phaser's per-frame accumulator, so the time already spent
+     * on the frame is put back, also when the turn happens inside an `animationupdate` (where Phaser
+     * still subtracts the tick that brought the frame once the listeners return).
+     */
+    faceCurrentDirection() {
+        const owner = this.owner
+        const current = owner.anims?.currentAnim
+        const frame = owner.anims?.currentFrame
+        if (!current || !frame || !owner.anims.isPlaying) return
+
+        const prefix = `${owner.getAnimationTextureName()}-`
+        const separator = current.key.lastIndexOf("-")
+        if (!current.key.startsWith(prefix) || separator <= prefix.length) return
+        const key = this.keyFor(current.key.slice(prefix.length, separator))
+        const turned = this.get(key)
+        if (key === current.key || !turned) return
+
+        const startFrame = Math.min(frame.index, turned.frames.length) - 1
+        const clock = { accumulator: owner.anims.accumulator, nextTick: owner.anims.nextTick }
+        const play = this.oneShot
+        if (play?.key === current.key) {
+            play.detach()
+            this.startOneShot(key, play.executeOnFrame, play.callback, play.onCleanup, { key, frameRate: play.frameRate, repeat: 0, startFrame }, false)
+        } else {
+            owner.play({ key, startFrame })
+        }
+        if (typeof clock.accumulator === "number" && typeof clock.nextTick === "number") {
+            owner.anims.accumulator = clock.accumulator
+            owner.anims.nextTick = clock.nextTick
+        }
     }
 
     setImpactFrame(animation: string, frame: number) {

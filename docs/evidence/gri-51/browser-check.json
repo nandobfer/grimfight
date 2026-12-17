@@ -1,0 +1,267 @@
+{
+  "browser": "159.0.8154.6",
+  "preview": {
+    "jadis-1x": {
+      "animations": 40,
+      "impacts": 16
+    },
+    "jadis-2x": {
+      "animations": 40,
+      "impacts": 16
+    },
+    "pilotos-1x": {
+      "animations": 80,
+      "impacts": 32
+    },
+    "pilotos-2x": {
+      "animations": 80,
+      "impacts": 32
+    }
+  },
+  "load": {
+    "legacy": {
+      "samples": [
+        3585.8,
+        3891.7,
+        7680.1,
+        3816.8,
+        3196.6
+      ],
+      "medianMs": 3816.8
+    },
+    "atlas": {
+      "samples": [
+        3995.2,
+        3206.5,
+        2197.4,
+        1396.1,
+        2870
+      ],
+      "medianMs": 2870
+    }
+  },
+  "battle": {
+    "before": [
+      1,
+      20
+    ],
+    "after": [
+      1,
+      20
+    ],
+    "units": [
+      {
+        "name": "jadis",
+        "texture": "jadis",
+        "frame": "idle_down_0",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "frame": "idle_down_0",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "frame": "idle_down_0",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "melo",
+        "texture": "melo",
+        "frame": 312,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "arthas",
+        "texture": "arthas",
+        "frame": 312,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": 312,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      }
+    ],
+    "target": "zombie",
+    "impacts": [
+      {
+        "key": "jadis-attacking1-up",
+        "frame": 16,
+        "depth": 4,
+        "row": 4,
+        "shardFromCaster": true
+      },
+      {
+        "key": "jadis-attacking2-up",
+        "frame": 16,
+        "depth": 4,
+        "row": 4,
+        "shardFromCaster": true
+      }
+    ],
+    "castMidAttack": {
+      "attack": "jadis-attacking1-up",
+      "frameAtCast": 1,
+      "storms": 1,
+      "keyAfterCast": "jadis-attacking1-up",
+      "landed": [
+        {
+          "key": "jadis-attacking1-up",
+          "frame": 16,
+          "depth": 4,
+          "row": 4,
+          "shardFromCaster": true
+        }
+      ],
+      "channel": "jadis-casting-up",
+      "loops": -1
+    },
+    "effects": {
+      "state": "fighting",
+      "stormOnTarget": true,
+      "channel": {
+        "key": "jadis-casting-up",
+        "facing": "up",
+        "playing": true,
+        "loops": -1
+      }
+    },
+    "afterStorm": {
+      "whileSecond": {
+        "key": "jadis-casting-up",
+        "attackLocked": true
+      },
+      "key": "jadis-idle-up",
+      "attackLocked": false
+    }
+  },
+  "reversal": {
+    "atlas": {
+      "src": "assets/portraits/jadis-rig.webp",
+      "size": 48,
+      "round": true
+    },
+    "legacy": {
+      "src": "assets/portraits/jadis.webp",
+      "size": 48,
+      "round": true
+    },
+    "pages": {
+      "atlas": [
+        879,
+        282
+      ],
+      "legacy": [
+        832,
+        3456
+      ],
+      "restored": [
+        879,
+        282
+      ]
+    },
+    "runKeysUnchanged": true
+  }
+}

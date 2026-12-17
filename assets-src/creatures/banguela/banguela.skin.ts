@@ -192,7 +192,9 @@ const poses: Record<string, Pose> = {
 }
 
 const IDLE_POSES = 4
-for (let index = 0; index < IDLE_POSES; index++) poses[`idle_${index}`] = idle(index / IDLE_POSES)
+// The loop starts at the bottom of the beat (wings down, away from the head): the first idle pose is
+// also the portrait pose.
+for (let index = 0; index < IDLE_POSES; index++) poses[`idle_${index}`] = idle((index / IDLE_POSES + 0.5) % 1)
 for (let index = 0; index < FLIGHT_FRAMES; index++) poses[`fly_${index}`] = flight(index)
 for (let index = 0; index < CHANNEL_POSES; index++) poses[`cast_${index}`] = channel(index)
 
@@ -298,7 +300,7 @@ export const BANGUELA_SKIN: SkinDef = {
         fire: "#f97316",
     },
     clips: BANGUELA_CLIPS,
-    // Wings at the bottom of the beat, away from the head, and a crop that frames horns, face and chest
-    // with the wing tips outside the corners of the round avatar.
-    portrait: { pose: "idle_2", crop: { x: 16, y: 13, size: 32 } },
+    // The first idle pose (wings at the bottom of the beat), cropped to horns, face and chest with the
+    // wing tips outside the corners of the round avatar.
+    portrait: { crop: { x: 16, y: 13, size: 32 } },
 }

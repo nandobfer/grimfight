@@ -28,7 +28,7 @@ Cada fireball da habilidade define seu próprio `onHit`, aplica dano de fogo via
 
 Cada orbe preparado tem um `Lifetime` próprio (`src/game/tools/Lifetime.ts`) que reúne o sprite do orbe com sua luz, o tween de rotação, o fireball ainda oculto e o timer de disparo. No momento do disparo, `resolveBanguelaOrbTarget` (`BanguelaOrbs.ts`, sem Phaser) exige Banguela ativo e alvo atual ativo: sem isso o orbe é liberado inteiro sem disparar. Com alvo válido, o fireball sai do `Lifetime` e passa a seguir o ciclo de `Projectile`, enquanto orbe, rotação e timer são liberados. A morte ou destruição de Banguela e qualquer mudança de estado da rodada (vitória, derrota, volta a `idle`) também liberam os orbes ainda não disparados; fireballs já disparados seguem normalmente.
 
-O visual do Banguela é o atlas exportado do rig de criaturas, com o visual LPC antigo disponível pela reversão do menu de debug. No atlas ele é um dragãozinho sempre voando: paira no repouso, voa ao se deslocar e ataca e canaliza no ar, com a sombra no chão sob ele. Com o atlas ele sorteia entre os dois ataques padrão (uma cuspida rápida de bola de fogo e uma cuspida mais forte depois de bater as asas), como os personagens padrão; com a folha LPC ele volta a extrair e tocar o ataque único da linha do spellcast e o canal da linha de tiro (`LPC_SPELLCAST_ATTACK` e `LPC_SHOOT_CAST`). Nos dois visuais o ataque dura o mesmo tempo, acerta no mesmo momento da animação e o `Fireball` sai da posição do Banguela.
+O visual do Banguela é o atlas exportado do rig de criaturas, com o visual LPC antigo disponível pela reversão do menu de debug. No atlas ele é um dragãozinho sempre voando: paira no repouso, voa ao se deslocar e ataca e canaliza no ar, com a sombra no chão sob ele. Com o atlas ele alterna, por unidade e sem usar o gerador aleatório do jogo, entre os dois ataques padrão (uma cuspida rápida de bola de fogo e uma cuspida mais forte depois de bater as asas); com a folha LPC ele volta a tocar o ataque único e o canal do contrato de conjurador compartilhado com Megumin e Jadis (`LpcSpellcasterLayout`). Nos dois visuais o ataque dura o mesmo tempo, acerta no mesmo momento da animação e o `Fireball` sai da posição do Banguela.
 
 ### Barbarian
 Barbarian é um personagem jogável registrado como `grok`. Ele não usa mana para conjurar e opera com uma passiva de berserker que escala velocidade e attack speed conforme sua vida muda.
@@ -162,6 +162,8 @@ A habilidade cria fumaça de teleporte antes e depois do deslocamento, agenda cl
 
 ### Necromancer
 Necromancer é um personagem jogável registrado como `zairon`. Ele usa ataque básico sombrio à distância e sua habilidade invoca um esqueleto aliado via `Summon`.
+
+Zairon usa um atlas e um portrait gerados do mesmo rig; a reversão no menu de debug recupera o sprite LPC e o retrato anterior. Os dois visuais usam as variantes padrão de ataque: no atlas, o impacto vem dos metadados do clipe; no LPC, das animações padrão da criatura.
 
 O summon recebe atributos derivados do estado atual do necromancer e é integrado ao time como minion. Se houver trait `Deatheater` ativa, a trait é aplicada ao esqueleto recém-invocado. A função de mapeamento de escala deve retornar valores finitos para entradas válidas.
 

@@ -1,6 +1,7 @@
 import type { Creature } from "../Creature"
 import { CreatureVisualDefinition } from "./CreatureVisualDefinition"
 import { versionRuntimeAsset } from "./runtimeAssetUrl"
+import { legacyAttackSheet, type LegacyAttackSheet } from "./LegacyAttackSheets"
 import { extractLpcLoopAnimations } from "../components/CreatureAnimator"
 import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES, SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from "./SvgSpritesheetLayout"
 
@@ -12,6 +13,8 @@ export interface SpritesheetCreatureVisualConfig {
     startFrame?: number
     endFrame?: number
     initialFrame?: number
+    /** Larger attack sheet the creature class plays on top of the LPC rows (`LegacyAttackSheets`). */
+    attackSheet?: LegacyAttackSheet
 }
 
 export class SpritesheetCreatureVisualDefinition extends CreatureVisualDefinition {
@@ -20,6 +23,7 @@ export class SpritesheetCreatureVisualDefinition extends CreatureVisualDefinitio
 
     private readonly path: string
     private readonly frameConfig: Phaser.Types.Loader.FileTypes.ImageFrameConfig
+    private readonly attackSheet?: { key: string; path: string; frameSize: number }
 
     constructor(config: SpritesheetCreatureVisualConfig) {
         super()
@@ -32,6 +36,9 @@ export class SpritesheetCreatureVisualDefinition extends CreatureVisualDefinitio
             startFrame: config.startFrame,
             endFrame: config.endFrame,
         }
+        if (config.attackSheet) {
+            this.attackSheet = { key: config.attackSheet.textureKey, path: versionRuntimeAsset(config.attackSheet.path), frameSize: config.attackSheet.frameSize }
+        }
     }
 
     static character(name: string): SpritesheetCreatureVisualDefinition {
@@ -39,6 +46,7 @@ export class SpritesheetCreatureVisualDefinition extends CreatureVisualDefinitio
             textureKey: name,
             path: `spritesheets/characters/${name}.png`,
             frameWidth: 64,
+            attackSheet: legacyAttackSheet(name),
         })
     }
 
@@ -52,6 +60,7 @@ export class SpritesheetCreatureVisualDefinition extends CreatureVisualDefinitio
 
     override preload(scene: Phaser.Scene): void {
         scene.load.spritesheet(this.textureKey, this.path, this.frameConfig)
+        if (this.attackSheet) scene.load.spritesheet(this.attackSheet.key, this.attackSheet.path, { frameWidth: this.attackSheet.frameSize })
     }
 
     override createAnimations(creature: Creature): void {

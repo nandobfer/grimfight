@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Mordred's parts (palette of mordred.png: deep black hood and cloak, charcoal tunic, brown leather straps, bronze clasp, pale face with blue eyes, short steel dagger). Light from the upper left. -->
+  <linearGradient id="mo-hood" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#555a68" />
+    <stop offset="0.45" stop-color="#2c2f38" />
+    <stop offset="1" stop-color="#121419" />
+  </linearGradient>
+  <linearGradient id="mo-hood-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#4a4f5c" />
+    <stop offset="0.55" stop-color="#25272f" />
+    <stop offset="1" stop-color="#0f1015" />
+  </linearGradient>
+  <linearGradient id="mo-cloth" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#454955" />
+    <stop offset="0.5" stop-color="#2a2d35" />
+    <stop offset="1" stop-color="#15171c" />
+  </linearGradient>
+  <linearGradient id="mo-cloak-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#3f434e" />
+    <stop offset="0.5" stop-color="#1f2128" />
+    <stop offset="1" stop-color="#0d0e12" />
+  </linearGradient>
+  <linearGradient id="mo-sleeve" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#4a4e5a" />
+    <stop offset="1" stop-color="#1c1e24" />
+  </linearGradient>
+  <linearGradient id="mo-pants" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#3a3d47" />
+    <stop offset="1" stop-color="#121318" />
+  </linearGradient>
+  <linearGradient id="mo-boot" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#3b3e48" />
+    <stop offset="1" stop-color="#101116" />
+  </linearGradient>
+  <linearGradient id="mo-leather" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#9a7046" />
+    <stop offset="1" stop-color="#5a3d24" />
+  </linearGradient>
+  <radialGradient id="mo-bronze" cx="35%" cy="30%" r="70%">
+    <stop offset="0" stop-color="#f2d38c" />
+    <stop offset="0.6" stop-color="#c99a4a" />
+    <stop offset="1" stop-color="#7a5522" />
+  </radialGradient>
+  <radialGradient id="mo-skin" cx="38%" cy="34%" r="75%">
+    <stop offset="0" stop-color="#fbe8dc" />
+    <stop offset="0.7" stop-color="#e8c6b2" />
+    <stop offset="1" stop-color="#b8917e" />
+  </radialGradient>
+  <radialGradient id="mo-glove" cx="35%" cy="30%" r="75%">
+    <stop offset="0" stop-color="#5a5f6c" />
+    <stop offset="1" stop-color="#16181d" />
+  </radialGradient>
+  <linearGradient id="mo-steel" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#f4f8ff" />
+    <stop offset="0.6" stop-color="#c8d1e2" />
+    <stop offset="1" stop-color="#7f8aa2" />
+  </linearGradient>
+  <linearGradient id="mo-slash" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#c9d4e6" stop-opacity="0" />
+    <stop offset="0.45" stop-color="#eef2fa" stop-opacity="0.9" />
+    <stop offset="1" stop-color="#ffffff" />
+  </linearGradient>
+  <radialGradient id="mo-smoke" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#2a2433" stop-opacity="0" />
+    <stop offset="0.6" stop-color="#3a3148" stop-opacity="0.3" />
+    <stop offset="0.85" stop-color="#5c4f72" stop-opacity="0.7" />
+    <stop offset="1" stop-color="#1a1622" stop-opacity="0" />
+  </radialGradient>
+
+  <!-- Dagger held at the grip (the hand joint), blade hanging below the hand. Authored at the origin; each view places it on its hand. -->
+  <g id="mo-dagger">
+    <circle cx="0" cy="-3.1" r="0.75" fill="url(#mo-bronze)" />
+    <rect x="-0.65" y="-2.8" width="1.3" height="2.6" rx="0.4" fill="url(#mo-leather)" />
+    <rect x="-1.9" y="-0.35" width="3.8" height="0.95" rx="0.45" fill="url(#mo-bronze)" stroke="#5a3d16" stroke-width="0.3" />
+    <path d="M-0.8 0.6 L0.8 0.6 L0.6 6.4 L0 8.4 L-0.6 6.4 Z" fill="url(#mo-steel)" stroke="#5b667e" stroke-width="0.35" />
+    <path d="M0.1 1.2 L0.05 6.6" stroke="#ffffff" stroke-width="0.35" opacity="0.8" />
+  </g>
+  <g id="mo-spark">
+    <path d="M0 -3 L0.8 -0.8 L3 0 L0.8 0.8 L0 3 L-0.8 0.8 L-3 0 L-0.8 -0.8 Z" fill="#ffffff" />
+  </g>
+</svg>
