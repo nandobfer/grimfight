@@ -2,6 +2,7 @@ import { MagicShieldFx } from "../../fx/MagicShieldFx"
 import { Snowball } from "../../objects/Projectile/Snowball"
 import { Freeze } from "../../objects/StatusEffect/Freeze"
 import { Game } from "../../scenes/Game"
+import { attackVariantAt } from "../AttackVariant"
 import { Character } from "../character/Character"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
@@ -21,6 +22,9 @@ export class Jacrost extends Character {
         abilityName: "Geada Protetora",
     }
 
+    /** Strikes Jacrost played (`getAttackingAnimation`); visual only, never reset by stats. */
+    private strikesPlayed = 0
+
     constructor(scene: Game, id: string) {
         super(scene, "jacrost", id)
     }
@@ -34,6 +38,15 @@ export class Jacrost extends Character {
         return `Sends protective frost across the board. Midway through the storm, allies gain a shield for [success.main:${Math.round(
             sheet.abilityPower * protectiveFrostShieldApRatio
         )} (45% AP)] that can critically shield, and enemies are frozen for [info.main:2 seconds].`
+    }
+
+    /**
+     * Alternates the two standard strikes (`AttackVariant`) instead of drawing them, with the rig
+     * atlas and the legacy SVG alike: the choice is visual, and the gameplay RNG (`Phaser.Math.RND`)
+     * also rolls the loot.
+     */
+    override getAttackingAnimation(): string {
+        return attackVariantAt(this.strikesPlayed++)
     }
 
     override landAttack(): void {

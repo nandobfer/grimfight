@@ -52,6 +52,42 @@
       "rgbaRatio": 0.312
     },
     {
+      "creature": "jacrost",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/jacrost.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 57787,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/jacrost.png",
+        "page": "724x336x4",
+        "rgbaBytes": 973056,
+        "rgbaKiB": 950.3,
+        "fileBytes": 287917,
+        "pngBytes": 238885,
+        "playedFrames": 136,
+        "namedFrames": 120,
+        "uniqueFrames": 116
+      },
+      "rgbaRatio": 0.33,
+      "loadTime": {
+        "legacyMedianMs": 413.7,
+        "atlasMedianMs": 194.9,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-73/jacrost-check.json#load",
+        "measuredAt": "2026-12-17T03:30:19.151Z",
+        "atlasSha256": {
+          "png": "fc086690f1295b334e38df9c3a808c482a034b59d96008bc7900b4349635f8dd",
+          "json": "737b4c128665f7df05ef22ef98a181819ae2e495eeed02f9c6b9ed89438c137a"
+        }
+      }
+    },
+    {
       "creature": "jadis",
       "kind": "character",
       "before": {

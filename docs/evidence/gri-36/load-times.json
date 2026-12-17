@@ -34,6 +34,17 @@
         "json": "ad2b5af10123c14a582543a59176db55d9ea267c339ae8e2334961b846e7d6f3"
       }
     },
+    "jacrost": {
+      "legacyMedianMs": 413.7,
+      "atlasMedianMs": 194.9,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-73/jacrost-check.json#load",
+      "measuredAt": "2026-12-17T03:30:19.151Z",
+      "atlasSha256": {
+        "png": "fc086690f1295b334e38df9c3a808c482a034b59d96008bc7900b4349635f8dd",
+        "json": "737b4c128665f7df05ef22ef98a181819ae2e495eeed02f9c6b9ed89438c137a"
+      }
+    },
     "freud": {
       "legacyMedianMs": 678,
       "atlasMedianMs": 282,
