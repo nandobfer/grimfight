@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Robilton's bow (robilton.svg: dark wood limbs, lavender string, violet arrow rest), authored once in
+       bow space: grip on the origin, belly toward -x (the target), string toward +x, tips at
+       (ROBILTON_BOW.tipX, ±ROBILTON_BOW.halfLength). Each view places it on the rest joint of its bow
+       hand (bowR in front, bowL in back and side), squeezed across its depth (ROBILTON_BOW.viewScale);
+       the arcane arrow is squeezed further where it points toward or away from the camera
+       (ROBILTON_BOW.arrowScale). Keep the numbers in sync with robilton.skin.ts. -->
+  <g id="rb-bow">
+    <path d="M 2 -15.5 Q -10 0 2 15.5" fill="none" stroke="url(#rb-wood)" stroke-width="3" stroke-linecap="round" />
+    <path d="M -1.4 -9.6 Q -3.6 -5 -3.9 -1.6" fill="none" stroke="#8a5a36" stroke-width="0.7" stroke-linecap="round" />
+    <path d="M -6.4 0 L 3.4 0" stroke="#c084fc" stroke-width="1.5" stroke-linecap="round" opacity="0.8" />
+  </g>
+  <g id="rb-string-rest"><path d="M 2 -15.3 L 2 15.3" fill="none" stroke="#e9d5ff" stroke-width="0.9" opacity="0.85" /></g>
+  <g id="rb-string-half"><path d="M 2 -15.3 L 6 0 L 2 15.3" fill="none" stroke="#e9d5ff" stroke-width="0.9" stroke-linejoin="round" opacity="0.85" /></g>
+  <g id="rb-string-full"><path d="M 2 -15.3 L 10 0 L 2 15.3" fill="none" stroke="#e9d5ff" stroke-width="0.9" stroke-linejoin="round" opacity="0.85" /></g>
+  <!-- Arcane arrow nocked at x = 0, pointing at -x (robilton-arrow-right of robilton.svg, mirrored). -->
+  <g id="rb-arrow">
+    <path d="M 0 0 L -15 0" stroke="#e9d5ff" stroke-width="1.4" stroke-linecap="round" />
+    <path d="M -15 0 L -10 -3 L -11 0 L -10 3 Z" fill="#d8b4fe" />
+    <path d="M 0.4 0 L 2.2 -1.6 M 0.4 0 L 2.2 1.6" stroke="#c084fc" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+  <g id="rb-arrow-tip"><circle r="3.5" fill="url(#rb-arcane)" opacity="0.85" /></g>
+
+  <!-- front: right hand (screen right), belly outward (+x) -->
+  <g id="f-bow"><use href="#rb-bow" transform="translate(44.5 41.5) scale(-0.85 1)" /></g>
+  <g id="f-string-rest"><use href="#rb-string-rest" transform="translate(44.5 41.5) scale(-0.85 1)" /></g>
+  <g id="f-string-half"><use href="#rb-string-half" transform="translate(44.5 41.5) scale(-0.85 1)" /></g>
+  <g id="f-string-full"><use href="#rb-string-full" transform="translate(44.5 41.5) scale(-0.85 1)" /></g>
+  <g id="f-arrow-rest" transform="translate(44.5 41.5) scale(-0.85 1) translate(2 0) scale(0.6471 1)"><use href="#rb-arrow" /><use href="#rb-arrow-tip" transform="translate(-15 0) scale(-1.8182 1)" /></g>
+  <g id="f-arrow-half" transform="translate(44.5 41.5) scale(-0.85 1) translate(6 0) scale(0.6471 1)"><use href="#rb-arrow" /><use href="#rb-arrow-tip" transform="translate(-15 0) scale(-1.8182 1)" /></g>
+  <g id="f-arrow-full" transform="translate(44.5 41.5) scale(-0.85 1) translate(10 0) scale(0.6471 1)"><use href="#rb-arrow" /><use href="#rb-arrow-tip" transform="translate(-15 0) scale(-1.8182 1)" /></g>
+  <g id="f-shot" transform="translate(44.5 41.5) scale(-0.85 1) translate(-2 0) scale(0.6471 1)"><use href="#rb-arrow" /><use href="#rb-charge-medium" transform="translate(-15 0) scale(-1.8182 1) scale(0.72)" /></g>
+  <g id="f-charge-small" transform="translate(44.5 41.5) scale(-0.85 1) translate(10 0) scale(0.6471 1)"><use href="#rb-charge-small" transform="translate(-21 0) scale(-1.8182 1)" /></g>
+  <g id="f-charge-medium" transform="translate(44.5 41.5) scale(-0.85 1) translate(10 0) scale(0.6471 1)"><use href="#rb-charge-medium" transform="translate(-21 0) scale(-1.8182 1)" /></g>
+  <g id="f-charge-large" transform="translate(44.5 41.5) scale(-0.85 1) translate(10 0) scale(0.6471 1)"><use href="#rb-charge-large" transform="translate(-21 0) scale(-1.8182 1)" /></g>
+  <g id="f-spark" transform="translate(44.5 41.5) scale(-0.85 1)"><use href="#rb-spark" transform="translate(-4 -8) scale(-0.5294 0.45)" /></g>
+
+  <!-- back: left hand (screen left), belly outward (-x) -->
+  <g id="b-bow"><use href="#rb-bow" transform="translate(19.5 41.5) scale(0.85 1)" /></g>
+  <g id="b-string-rest"><use href="#rb-string-rest" transform="translate(19.5 41.5) scale(0.85 1)" /></g>
+  <g id="b-string-half"><use href="#rb-string-half" transform="translate(19.5 41.5) scale(0.85 1)" /></g>
+  <g id="b-string-full"><use href="#rb-string-full" transform="translate(19.5 41.5) scale(0.85 1)" /></g>
+  <g id="b-arrow-rest" transform="translate(19.5 41.5) scale(0.85 1) translate(2 0) scale(0.6471 1)"><use href="#rb-arrow" /><use href="#rb-arrow-tip" transform="translate(-15 0) scale(1.8182 1)" /></g>
+  <g id="b-arrow-half" transform="translate(19.5 41.5) scale(0.85 1) translate(6 0) scale(0.6471 1)"><use href="#rb-arrow" /><use href="#rb-arrow-tip" transform="translate(-15 0) scale(1.8182 1)" /></g>
+  <g id="b-arrow-full" transform="translate(19.5 41.5) scale(0.85 1) translate(10 0) scale(0.6471 1)"><use href="#rb-arrow" /><use href="#rb-arrow-tip" transform="translate(-15 0) scale(1.8182 1)" /></g>
+  <g id="b-shot" transform="translate(19.5 41.5) scale(0.85 1) translate(-10 0) scale(0.6471 1)"><use href="#rb-arrow" /><use href="#rb-charge-medium" transform="translate(-15 0) scale(1.8182 1) scale(0.72)" /></g>
+  <g id="b-charge-small" transform="translate(19.5 41.5) scale(0.85 1) translate(10 0) scale(0.6471 1)"><use href="#rb-charge-small" transform="translate(-27 0) scale(1.8182 1)" /></g>
+  <g id="b-charge-medium" transform="translate(19.5 41.5) scale(0.85 1) translate(10 0) scale(0.6471 1)"><use href="#rb-charge-medium" transform="translate(-27 0) scale(1.8182 1)" /></g>
+  <g id="b-charge-large" transform="translate(19.5 41.5) scale(0.85 1) translate(10 0) scale(0.6471 1)"><use href="#rb-charge-large" transform="translate(-27 0) scale(1.8182 1)" /></g>
+  <g id="b-spark" transform="translate(19.5 41.5) scale(0.85 1)"><use href="#rb-spark" transform="translate(-4 -8) scale(0.5294 0.45)" /></g>
+
+  <!-- side: near hand, belly ahead (-x) -->
+  <g id="s-bow"><use href="#rb-bow" transform="translate(29 41.5) scale(1 1)" /></g>
+  <g id="s-string-rest"><use href="#rb-string-rest" transform="translate(29 41.5) scale(1 1)" /></g>
+  <g id="s-string-half"><use href="#rb-string-half" transform="translate(29 41.5) scale(1 1)" /></g>
+  <g id="s-string-full"><use href="#rb-string-full" transform="translate(29 41.5) scale(1 1)" /></g>
+  <g id="s-arrow-rest" transform="translate(29 41.5) scale(1 1) translate(2 0) scale(1 1)"><use href="#rb-arrow" /><use href="#rb-arrow-tip" transform="translate(-15 0) scale(1 1)" /></g>
+  <g id="s-arrow-half" transform="translate(29 41.5) scale(1 1) translate(6 0) scale(1 1)"><use href="#rb-arrow" /><use href="#rb-arrow-tip" transform="translate(-15 0) scale(1 1)" /></g>
+  <g id="s-arrow-full" transform="translate(29 41.5) scale(1 1) translate(10 0) scale(1 1)"><use href="#rb-arrow" /><use href="#rb-arrow-tip" transform="translate(-15 0) scale(1 1)" /></g>
+  <g id="s-shot" transform="translate(29 41.5) scale(1 1) translate(-2 0) scale(1 1)"><use href="#rb-arrow" /><use href="#rb-charge-medium" transform="translate(-15 0) scale(1 1) scale(0.72)" /></g>
+  <g id="s-charge-small" transform="translate(29 41.5) scale(1 1) translate(10 0) scale(1 1)"><use href="#rb-charge-small" transform="translate(-21 0) scale(1 1)" /></g>
+  <g id="s-charge-medium" transform="translate(29 41.5) scale(1 1) translate(10 0) scale(1 1)"><use href="#rb-charge-medium" transform="translate(-21 0) scale(1 1)" /></g>
+  <g id="s-charge-large" transform="translate(29 41.5) scale(1 1) translate(10 0) scale(1 1)"><use href="#rb-charge-large" transform="translate(-21 0) scale(1 1)" /></g>
+  <g id="s-spark" transform="translate(29 41.5) scale(1 1)"><use href="#rb-spark" transform="translate(-4 -8) scale(0.45 0.45)" /></g>
+</svg>

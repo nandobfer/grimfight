@@ -35,6 +35,7 @@ import { RUKIA_POSES, RUKIA_RIG, RUKIA_SKIN } from "../../assets-src/creatures/r
 import { YMIR_POSES, YMIR_RIG, YMIR_SKIN } from "../../assets-src/creatures/ymir/ymir.skin.ts"
 import { MELO_POSES, MELO_RIG, MELO_SKIN } from "../../assets-src/creatures/melo/melo.skin.ts"
 import { RAGNAROS_POSES, RAGNAROS_RIG, RAGNAROS_SKIN } from "../../assets-src/creatures/ragnaros/ragnaros.skin.ts"
+import { ROBILTON_POSES, ROBILTON_RIG, ROBILTON_SKIN } from "../../assets-src/creatures/robilton/robilton.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, FREUD_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import { RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
@@ -563,5 +564,18 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         initialFrame: INITIAL_FRAME,
         // Margins of the GRI-57 standard for large legacy attack sheets; the dagger throw fits inside the frame.
         drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW },
+    },
+    {
+        name: "robilton",
+        kind: "character",
+        rig: ROBILTON_RIG,
+        skin: ROBILTON_SKIN,
+        poses: ROBILTON_POSES,
+        skinDir: "assets-src/creatures/robilton",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Standard SVG sheet: the atlas is `characters/robilton.{png,json}` next to robilton.svg (GRI-75).
+        ...characterPaths("robilton"),
+        initialFrame: INITIAL_FRAME,
     },
 ]

@@ -876,6 +876,42 @@
           "json": "6c9589158720256226b81f4e583238fd36d31a269bb1056b7e855210bd0edf32"
         }
       }
+    },
+    {
+      "creature": "robilton",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/robilton.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 36937,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/robilton.png",
+        "page": "511x443x4",
+        "rgbaBytes": 905492,
+        "rgbaKiB": 884.3,
+        "fileBytes": 262585,
+        "pngBytes": 213644,
+        "playedFrames": 136,
+        "namedFrames": 120,
+        "uniqueFrames": 108
+      },
+      "rgbaRatio": 0.307,
+      "loadTime": {
+        "legacyMedianMs": 214.3,
+        "atlasMedianMs": 199.9,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-75/robilton-check.json#load",
+        "measuredAt": "2026-12-17T18:10:37.156Z",
+        "atlasSha256": {
+          "png": "0235408dd66053e6e49c16c35c870889e6f96544edfeee0523f98bb4daa436f8",
+          "json": "c50bacdde6a62a2782e9a1d6198af36d102b55be3cc77b268827189432b2c95f"
+        }
+      }
     }
   ]
 }

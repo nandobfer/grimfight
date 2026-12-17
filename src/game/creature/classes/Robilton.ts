@@ -1,6 +1,7 @@
 import { Game } from "../../scenes/Game"
 import { combatDelta, combatNow } from "../../systems/CombatClock"
 import { Projectile } from "../../objects/Projectile/Projectile"
+import { attackVariantAt } from "../AttackVariant"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import {
@@ -14,6 +15,7 @@ import {
     ROBILTON_ATTACK_PROJECTILE_SPEED,
     ROBILTON_BLACK_HOLE_DURATION_MS,
     ROBILTON_NEUTRON_STAR_SPEED,
+    robiltonCastingFrameRate,
 } from "./RobiltonNeutronStar"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
@@ -57,6 +59,8 @@ export class Robilton extends Character {
     private gravityOrbGraphic?: Phaser.GameObjects.Graphics
     private readonly activeFxCleanups = new Set<() => void>()
     private gravityOrbElapsed = 0
+    /** Attacks Robilton played (`getAttackingAnimation`); visual only, never reset by stats. */
+    private attacksPlayed = 0
 
     constructor(scene: Game, id: string) {
         super(scene, "robilton", id)
@@ -71,6 +75,14 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         )} (200% AP)] de dano sombrio em área, detona Orbes de Gravidade dos inimigos atingidos causando [info.main:${Math.round(
             calculateRobiltonGravityOrbDamage(sheet.abilityPower, 1)
         )} (12% AP)] de dano sombrio por stack, e cria um buraco negro por [primary.main:1 segundo] que puxa inimigos para o centro.`
+    }
+
+    /**
+     * Alternates his two shots per unit, with the rig atlas and with the legacy SVG alike, without drawing
+     * from the shared gameplay generator (GRI-75).
+     */
+    override getAttackingAnimation(): string {
+        return attackVariantAt(this.attacksPlayed++)
     }
 
     override landAttack(): void {
@@ -288,8 +300,9 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
 
     private playCastingAnimation(): void {
         const key = `${this.getAnimationTextureName()}-casting-${this.facing}`
-        const durationSeconds = calculateRobiltonCastDuration(this.getAttackingSpeed()) / 1000
-        this.play({ key, frameRate: 7 / Math.max(0.1, durationSeconds), repeat: -1 }, true)
+        // One loop per channel, whatever the frame count of the visual playing (rig atlas or legacy SVG).
+        const frameCount = this.scene.anims.get(key)?.frames.length ?? 0
+        this.play({ key, frameRate: robiltonCastingFrameRate(frameCount, calculateRobiltonCastDuration(this.getAttackingSpeed())), repeat: -1 }, true)
     }
 
     private channelNeutronStar(multiplier: number): void {
