@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from "react"
-import { Box, Button } from "@mui/material"
+import { Box, Button, IconButton } from "@mui/material"
+import { Refresh } from "@mui/icons-material"
 import { Game, GameState } from "../../game/scenes/Game"
 import { EventBus } from "../../game/tools/EventBus"
+import { PAID_REROLL_COST } from "../../game/creature/character/StoreReroll"
+import { usePlayerProgress } from "../hooks/usePlayerProgress"
+import { GoldCoin } from "../components/GoldCoin"
+import { isStoreRerollDisabled, shouldShowStoreReroll, subscribeStoreOpen } from "./storeRerollButton"
 
 interface GameStateButtonsProps {
     game: Game
@@ -10,10 +15,16 @@ interface GameStateButtonsProps {
 export const GameStateButtons: React.FC<GameStateButtonsProps> = (props) => {
     const [gameState, setGameState] = useState(props.game.state)
     const [storeOpen, setStoreOpen] = useState(true)
+    const { playerGold } = usePlayerProgress()
+    const rerollDisabled = isStoreRerollDisabled(gameState, playerGold)
 
     const onPlayClick = () => {
         // same gate as Space: debug sessions (soak, crowd scenario) start their own rounds
         props.game.requestStartRound()
+    }
+
+    const onRerollClick = () => {
+        props.game.playerTeam.store.shuffle(false)
     }
 
     useEffect(() => {
@@ -25,14 +36,7 @@ export const GameStateButtons: React.FC<GameStateButtonsProps> = (props) => {
         }
     }, [])
 
-    useEffect(() => {
-        const handler = (open: boolean) => setStoreOpen(open)
-        EventBus.on("store-open-change", handler)
-
-        return () => {
-            EventBus.off("store-open-change", handler)
-        }
-    }, [])
+    useEffect(() => subscribeStoreOpen(EventBus, setStoreOpen), [])
 
     return (
         <Box
@@ -44,7 +48,8 @@ export const GameStateButtons: React.FC<GameStateButtonsProps> = (props) => {
                 zIndex: 2,
                 pointerEvents: "auto",
                 display: "flex",
-                flexDirection: "column",
+                flexDirection: "row",
+                alignItems: "center",
                 gap: 1,
                 height: "min-content",
                 transition: "bottom 180ms ease",
@@ -54,6 +59,21 @@ export const GameStateButtons: React.FC<GameStateButtonsProps> = (props) => {
                 <Button variant="outlined" onClick={onPlayClick} color="error" sx={{ alignSelf: "center" }}>
                     fight
                 </Button>
+            )}
+            {shouldShowStoreReroll(gameState, storeOpen) && (
+                <Box
+                    sx={{
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        filter: rerollDisabled ? "grayscale(100%)" : undefined,
+                    }}
+                >
+                    <IconButton color="primary" onClick={onRerollClick} disabled={rerollDisabled} aria-label="Atualizar loja">
+                        <Refresh />
+                    </IconButton>
+                    <GoldCoin quantity={PAID_REROLL_COST} fontSize={10} size={6} />
+                </Box>
             )}
         </Box>
     )
