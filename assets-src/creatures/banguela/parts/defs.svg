@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Banguela (identity of the LPC sheet: blue-black scales with teal markings, black bat wings, amber eyes, grey fangs). Light from the upper left. -->
+  <radialGradient id="bg-scale" cx="35%" cy="28%" r="85%">
+    <stop offset="0" stop-color="#2a4656" />
+    <stop offset="0.5" stop-color="#1b2c36" />
+    <stop offset="1" stop-color="#0d1621" />
+  </radialGradient>
+  <linearGradient id="bg-limb" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#22394a" />
+    <stop offset="1" stop-color="#101b26" />
+  </linearGradient>
+  <linearGradient id="bg-limb-far" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#14212c" />
+    <stop offset="1" stop-color="#0a0e1b" />
+  </linearGradient>
+  <linearGradient id="bg-belly" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2b4a5c" />
+    <stop offset="1" stop-color="#1b2c36" />
+  </linearGradient>
+  <linearGradient id="bg-wing" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#252f33" />
+    <stop offset="0.5" stop-color="#151b1d" />
+    <stop offset="1" stop-color="#080a0a" />
+  </linearGradient>
+  <linearGradient id="bg-wing-far" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#171d20" />
+    <stop offset="1" stop-color="#050707" />
+  </linearGradient>
+  <radialGradient id="bg-eye" cx="45%" cy="45%" r="60%">
+    <stop offset="0" stop-color="#fff1a8" />
+    <stop offset="0.5" stop-color="#ffbf17" />
+    <stop offset="1" stop-color="#b8740a" />
+  </radialGradient>
+  <radialGradient id="bg-fire" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#fffbe6" stop-opacity="1" />
+    <stop offset="0.35" stop-color="#fde047" stop-opacity="0.95" />
+    <stop offset="0.7" stop-color="#f97316" stop-opacity="0.8" />
+    <stop offset="1" stop-color="#b91c1c" stop-opacity="0" />
+  </radialGradient>
+  <radialGradient id="bg-flash" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#fffbe6" stop-opacity="0.95" />
+    <stop offset="0.45" stop-color="#fdba74" stop-opacity="0.6" />
+    <stop offset="1" stop-color="#ea580c" stop-opacity="0" />
+  </radialGradient>
+
+  <!-- Teal scale marking (the stripes of the LPC sheet), centered on its origin. -->
+  <g id="bg-mark"><path d="M-1.2 -1.4 Q0.4 -0.2 0 1.4" fill="none" stroke="#265c78" stroke-width="0.7" stroke-linecap="round" /></g>
+  <g id="bg-ember">
+    <path d="M0 -2.6 Q1.6 -0.6 1.1 0.8 Q0.6 2 0 2 Q-0.6 2 -1.1 0.8 Q-1.6 -0.6 0 -2.6 Z" fill="#f97316" />
+    <path d="M0 -1 Q0.7 0.1 0.4 0.9 Q0 1.3 -0.4 0.9 Q-0.7 0.1 0 -1 Z" fill="#fde68a" />
+  </g>
+</svg>

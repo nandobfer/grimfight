@@ -63,7 +63,7 @@ import { assetPreviewManifest, atlasLegacyVisual, groupCreatureFiles, groupRigAt
 import { LEGACY_ATTACK_SHEETS } from "../../src/game/creature/visual/LegacyAttackSheets"
 import { legacyAnimationFrames, missingAnimationNotice, PREVIEW_COLUMN_CHARACTERS, PREVIEW_MAX_CANVAS_SIZE, PREVIEW_ZOOM_LEVELS, previewViewportSize } from "../../src/preview/previewCompare"
 
-import { LPC_SPELLCASTER_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout"
+import { LPC_SPELLCASTER_ATTACK_ROWS, LPC_SPELLCASTER_CASTING } from "../../src/game/creature/visual/LpcSpellcasterLayout"
 
 function assetPreviewManifestCreatures() {
     const plugin = assetPreviewManifest()
@@ -323,11 +323,19 @@ describe("preview manifest creature grouping", () => {
             {
                 name: "megumin",
                 atlas: { texture: "megumin-rig.png", json: "megumin-rig.json" },
-                legacy: { path: "spritesheets/characters/megumin.png", layout: "lpc", attacks: LPC_SPELLCASTER_ATTACK_ROWS },
+                legacy: { path: "spritesheets/characters/megumin.png", layout: "lpc", attacks: LPC_SPELLCASTER_ATTACK_ROWS, casting: LPC_SPELLCASTER_CASTING },
             },
         ])
         const legacy = atlasLegacyVisual(data)!
-        expect(legacy).toEqual({ path: "spritesheets/characters/megumin.png", layout: "lpc", attacks: LPC_SPELLCASTER_ATTACK_ROWS })
+        expect(legacy).toEqual({ path: "spritesheets/characters/megumin.png", layout: "lpc", attacks: LPC_SPELLCASTER_ATTACK_ROWS, casting: LPC_SPELLCASTER_CASTING })
+        // Her casting column shows the shoot row her class extracts (GRI-59).
+        expect(legacyAnimationFrames(legacy.layout, "casting", 2, undefined, legacy.attacks, legacy.casting)).toMatchObject({
+            start: LPC_SPELLCASTER_CASTING.startingFrame + 2 * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
+            frameCount: LPC_SPELLCASTER_CASTING.usedFramesPerRow,
+        })
+        // A malformed casting row is dropped, the attack rows stay.
+        const broken = { ...data, meta: { ...data.meta, legacy: { ...data.meta.legacy, casting: { startingFrame: -1, usedFramesPerRow: 13 } } } }
+        expect(atlasLegacyVisual(broken)).toEqual({ path: "spritesheets/characters/megumin.png", layout: "lpc", attacks: LPC_SPELLCASTER_ATTACK_ROWS })
         for (const action of ["attacking1", "attacking2"] as const) {
             const row = LPC_SPELLCASTER_ATTACK_ROWS[action]
             for (let column = 0; column < 4; column++) {
