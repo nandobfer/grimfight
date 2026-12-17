@@ -13,8 +13,10 @@ import { LALATINA_POSES, LALATINA_RIG, LALATINA_SKIN } from "../../assets-src/cr
 import { MAXIMUS_POSES, MAXIMUS_RIG, MAXIMUS_SKIN } from "../../assets-src/creatures/maximus/maximus.skin.ts"
 import { MORDRED_POSES, MORDRED_RIG, MORDRED_SKIN } from "../../assets-src/creatures/mordred/mordred.skin.ts"
 import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin.ts"
+import { LIZWAN_POSES, LIZWAN_RIG, LIZWAN_SKIN } from "../../assets-src/creatures/lizwan/lizwan.skin.ts"
 import { LAHERCE_POSES, LAHERCE_RIG, LAHERCE_SKIN } from "../../assets-src/creatures/laherce/laherce.skin.ts"
 import { ZAIRON_POSES, ZAIRON_RIG, ZAIRON_SKIN } from "../../assets-src/creatures/zairon/zairon.skin.ts"
+import { VANIA_POSES, VANIA_RIG, VANIA_SKIN } from "../../assets-src/creatures/vania/vania.skin.ts"
 import { BANGUELA_HOVER, BANGUELA_POSES, BANGUELA_RIG, BANGUELA_SKIN } from "../../assets-src/creatures/banguela/banguela.skin.ts"
 import type { FlyingLocomotion } from "./airborne.ts"
 import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
@@ -22,7 +24,7 @@ import { ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } fr
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
 import { legacyAttackTimingReference, LPC_SPELLCASTER_TIMING_REFERENCE, lpcTimingReference, TIMING_REFERENCES, type LegacyLayout } from "./reference.ts"
-import { LPC_SHOOT_ATTACK_ROWS, type LpcAttackRows } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
+import { LPC_SHOOT_ATTACK_ROWS, VANIA_ATTACK_ROWS, type LpcAttackRows } from "../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import { LPC_SPELLCASTER_ATTACK_ROWS, LPC_SPELLCASTER_CASTING } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
 import type { Point, PoseLibrary, RigAction, RigDef, SkinDef } from "./types.ts"
 
@@ -294,6 +296,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         initialFrame: INITIAL_FRAME,
     },
     {
+        name: "vania",
+        kind: "character",
+        rig: VANIA_RIG,
+        skin: VANIA_SKIN,
+        poses: VANIA_POSES,
+        skinDir: "assets-src/creatures/vania",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Both attacks play the LPC thrust row (the crossbow): the atlas keeps that impact (GRI-58).
+        ...characterPaths("vania", "lpc", { attacks: VANIA_ATTACK_ROWS }),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
         name: "megumin",
         kind: "character",
         rig: MEGUMIN_RIG,
@@ -316,6 +331,18 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("zairon", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "lizwan",
+        kind: "character",
+        rig: LIZWAN_RIG,
+        skin: LIZWAN_SKIN,
+        poses: LIZWAN_POSES,
+        skinDir: "assets-src/creatures/lizwan",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("lizwan", "lpc"),
         initialFrame: INITIAL_FRAME,
     },
     {

@@ -66,7 +66,9 @@ pilots view now holds every migrated creature and is captured at 1x and 2x).
 - Stepping advances every pair (`2/6 · 4/18`, `3/6 · 5/18`, ...); "Ir ao impacto" puts the 16 attack
   sprites on their impact frames (16/16). The feet line passes through the shadow and the dragon flies
   above it in every cell.
-- `/preview/creature-pilotos`: 300 atlas animations (15 creatures), 120/120 attack sprites on their impact.
+- `/preview/creature-pilotos`: 300 atlas animations (the 15 creatures migrated when the evidence ran,
+  before Lizwan and Vania reached `main`), 120/120 attack sprites on their impact. The script derives
+  the expected count from `RIG_ATLAS_MIGRATIONS`.
 
 ## 3. In combat
 
@@ -141,7 +143,8 @@ and chest, with the wings outside the corners. 64x64 lossless WebP, transparent 
 - `__tests__/preview/previewCompare.test.ts`: Megumin's casting row and a malformed casting row dropped.
 - Mutations checked (red, then restored green): exporter without the flight check; a clearance larger
   than the art; `getAttackingAnimation` drawing from `super` (the shared random generator).
-- `pnpm test`: 195 files, 2,774 tests passed (17 skipped). `pnpm atlas:creatures --check` green.
+- `pnpm test` (after integrating `main` with Lizwan and Vania): 198 files, 2,841 tests passed (19
+  skipped). `pnpm atlas:creatures --check` green.
 
 ## How to reproduce
 

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limb art; the capelet falls to a point down the back and the low white ponytail hangs over it. -->
+  <g id="b-boot-l"><use href="#lz-f-boot" /></g>
+  <g id="b-boot-r"><use href="#lz-f-boot" transform="translate(7 0)" /></g>
+  <g id="b-shin-l"><use href="#lz-f-shin" /></g>
+  <g id="b-shin-r"><use href="#lz-f-shin" transform="translate(7 0)" /></g>
+  <g id="b-thigh-l"><use href="#lz-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#lz-f-thigh" transform="translate(7 0)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M23.8 40.6 L40.2 40.6 L41 46 Q32 47 23 46 Z" fill="url(#lz-tunic)" />
+    <rect x="23.6" y="41.2" width="16.8" height="2.6" rx="0.8" fill="#281820" />
+  </g>
+
+  <g id="b-torso">
+    <rect x="29.8" y="28" width="4.4" height="3.2" rx="1" fill="#cc8665" />
+    <path d="M24.4 29.6 Q32 28 39.6 29.6 L40.8 41.2 L23.2 41.2 Z" fill="url(#lz-tunic)" />
+  </g>
+
+  <g id="b-cape">
+    <path d="M23.4 29 Q32 26.6 40.6 29 L47.4 37.4 Q45 39.6 41.6 38.4 Q36.8 39.6 32 41.6 Q27.2 39.6 22.4 38.4 Q19 39.6 16.6 37.4 Z" fill="url(#lz-cape)" />
+    <path d="M27.2 28.6 Q32 30.4 36.8 28.6 L36.4 30.2 Q32 32 27.6 30.2 Z" fill="#1d131e" />
+    <path d="M32 32.6 L32 40.6 M26.6 33 Q27.6 35.6 26.2 38.8 M37.4 33 Q36.4 35.6 37.8 38.8 M20.6 34.4 Q22 36 21.6 38.2 M43.4 34.4 Q42 36 42.4 38.2" fill="none" stroke="#0b4a28" stroke-width="0.8" stroke-linecap="round" />
+    <path d="M17.6 37 L23.2 30.2" fill="none" stroke="#84c04a" stroke-width="0.7" stroke-linecap="round" opacity="0.75" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#lz-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#lz-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#lz-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#lz-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#lz-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#lz-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-dagger"><use href="#lz-dagger" transform="translate(20 41.5)" /></g>
+
+  <g id="b-head">
+    <ellipse cx="25.9" cy="27" rx="0.9" ry="1.4" fill="#e4a47c" />
+    <ellipse cx="38.1" cy="27" rx="0.9" ry="1.4" fill="#e4a47c" />
+    <ellipse cx="32" cy="26.6" rx="5.9" ry="6" fill="#e4a47c" />
+  </g>
+  <!-- Back of the head: every strand gathers toward the nape, where the ribbon ties the ponytail. -->
+  <g id="b-hair">
+    <path d="M25.4 27.6 Q24.4 18.4 32 18 Q39.6 18.4 38.6 27.6 Q35.6 30 32 29.6 Q28.4 30 25.4 27.6 Z" fill="url(#lz-hair)" stroke="#6b7486" stroke-width="0.45" stroke-linejoin="round" />
+    <path d="M27.4 21 Q29.4 25.4 31.2 28.4 M36.6 21 Q34.6 25.4 32.8 28.4 M32 19.2 L32 28 M25.8 24.8 Q28 27.4 30.4 28.8 M38.2 24.8 Q36 27.4 33.6 28.8" fill="none" stroke="#8d97a8" stroke-width="0.5" stroke-linecap="round" />
+    <path d="M26.4 20.6 Q28 18.8 30.8 18.6" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" />
+  </g>
+  <g id="b-ponytail">
+    <path d="M30.2 29.4 Q32 28.8 33.8 29.4 Q35.4 34.4 34 39 Q33 41.4 32 42 Q31 41.4 30 39 Q28.6 34.4 30.2 29.4 Z" fill="url(#lz-hair-tail)" stroke="#6b7486" stroke-width="0.45" stroke-linejoin="round" />
+    <path d="M31.2 30.6 Q30.6 35 31.4 40 M32.8 30.6 Q33.4 35 32.6 40" fill="none" stroke="#8d97a8" stroke-width="0.45" stroke-linecap="round" />
+    <rect x="30" y="27.6" width="4" height="2" rx="0.7" fill="url(#lz-ribbon)" stroke="#0b4a28" stroke-width="0.35" />
+    <path d="M30.4 29.2 L29 31.8 L30.4 31.2 Z M33.6 29.2 L35 31.8 L33.6 31.2 Z" fill="#2f8136" />
+  </g>
+</svg>

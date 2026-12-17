@@ -10,8 +10,13 @@ Arthas (GRI-57) is the first rig with an attack that paints beyond its logical f
 (GRI-66) follows the same pattern. Dracula (GRI-62) is the first winged rig. Megumin (GRI-50) is
 the first spellcaster with her own animation contract (one spellcast attack and a shoot-row
 casting loop). Jadis (GRI-51), a frost caster in the look of the White Witch, reuses that contract
-(both attacks play the spellcast row). Banguela (GRI-59) reuses it too and is the first flying
-creature: a small dragon on its own rig, always in the air.
+(both attacks play the spellcast row). Lizwan (GRI-52) replaces his LPC hood with an uncovered head
+and a low white ponytail on its own `ponytail` bone (local to his rig, so the humanoid skeleton and
+the other creatures are unchanged); his legacy LPC sheet and portrait stay for the reversal.
+Vania (GRI-58) is the first crossbow shooter: both attacks play the LPC thrust row, and the atlas marks
+the crossbow firing with its own muzzle flash while the bolt keeps flying from her origin.
+Banguela (GRI-59) reuses the spellcaster contract and is the first flying creature: a small dragon
+on its own rig, always in the air.
 
 | Item | Path |
 | --- | --- |
@@ -19,13 +24,13 @@ creature: a small dragon on its own rig, always in the air.
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
 | Flying dragon rig | `assets-src/creatures/rig/dragon.ts` (see "Flying creatures") |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, banguela) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, banguela) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
 | Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,banguela-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,banguela}-rig.webp` (GRI-87) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,banguela-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,banguela}-rig.webp` (GRI-87, GRI-58, GRI-59) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Banguela: `docs/evidence/gri-59/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Banguela: `docs/evidence/gri-59/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -233,7 +238,8 @@ The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` 
 - **`lpcTimingReference(attacks)`:** keeps the LPC loop lengths and takes the attack timing from
   the rows the class actually plays. Demonic uses the LPC shooting row for both legacy attacks.
   Its atlas plays two distinct throws at that row's impact moment; the added casting clip is for
-  the preview, and the monster's ability still runs on its own timing.
+  the preview, and the monster's ability still runs on its own timing. Vania (`VANIA_ATTACK_ROWS`)
+  plays the thrust row for both legacy attacks, so her atlas attacks land on that row's sixth frame.
 - **`LPC_SPELLCASTER_TIMING_REFERENCE`:** `lpcTimingReference` over the spellcast row Megumin plays
   for both attacks (`LpcSpellcasterLayout.ts`), with a casting loop that keeps the shoot-row cycle
   of her sheet. `Mage` alternates the two atlas attacks and plays the original single attack when
@@ -432,7 +438,7 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
-  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin) falls
+  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania) falls
   back to the default sheet on its own, so removing the entry is the whole reversal. An LPC character with
   a separate legacy attack sheet (Arthas, Lalatina) does the same: `migratedCreatureVisual` falls
   back to the LPC character definition, with its attack sheet, when the migration entry is removed,

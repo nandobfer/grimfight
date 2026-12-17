@@ -95,6 +95,14 @@ it("exports Maximus (GRI-48), the first character replacing an LPC sheet, next t
     expect(existsSync(publicFile("portraits/maximus.webp"))).toBe(true)
 })
 
+it("exports Lizwan (GRI-52) next to the LPC sheet and never over it", () => {
+    const lizwan = CREATURE_RIGS.find((entry) => entry.name === "lizwan")!
+    expect(lizwan).toMatchObject({ kind: "character", legacy: { path: "spritesheets/characters/lizwan.png", layout: "lpc" }, timing: TIMING_REFERENCES.lpc })
+    expect([lizwan.texturePath, lizwan.atlasPath]).toEqual(["spritesheets/characters/lizwan-rig.png", "spritesheets/characters/lizwan-rig.json"])
+    expect(lizwan.portraitPath).toBe("portraits/lizwan-rig.webp")
+    expect(existsSync(publicFile("portraits/lizwan.webp"))).toBe(true)
+})
+
 it("plays only exported atlases through the migration list, with the same kind and legacy layout", () => {
     // An exported atlas may be out of the list: removing its entry reverts that creature for good
     // (its atlas stays exported and committed until the files are dropped).
