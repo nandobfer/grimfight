@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow on the ground contact (the dragon flies above it) and the fire of his poses: the glow inside the mouth, the fireball he spits and its burst (fxMouth), the embers circling him while channeling (fxAura, 32, 34). -->
+  <g id="bg-shadow"><ellipse cx="32" cy="56" rx="11" ry="3" fill="#000000" opacity="0.32" /></g>
+
+  <g id="bg-glow"><circle r="3.2" fill="url(#bg-flash)" /></g>
+  <g id="bg-fireball">
+    <circle r="3.6" fill="url(#bg-fire)" />
+    <circle r="1.5" fill="#fffbe6" opacity="0.9" />
+  </g>
+  <g id="bg-burst">
+    <circle r="6" fill="url(#bg-flash)" />
+    <path d="M0 -5.6 L1 -1.6 L4.6 -3.4 L2 0 L5.4 1.8 L1.2 1.6 L0.8 5.4 L-1 1.8 L-4.8 3.2 L-2 0 L-5.2 -2.6 L-1.2 -1.4 Z" fill="#fde68a" opacity="0.85" />
+  </g>
+  <g id="bg-embers">
+    <circle cx="32" cy="34" r="14" fill="none" stroke="#f97316" stroke-width="0.8" opacity="0.4" />
+    <use href="#bg-ember" transform="translate(32 20)" />
+    <use href="#bg-ember" transform="translate(44.1 27) scale(0.85)" />
+    <use href="#bg-ember" transform="translate(44.1 41) scale(0.8)" />
+    <use href="#bg-ember" transform="translate(32 47.6) scale(0.9)" />
+    <use href="#bg-ember" transform="translate(19.9 41) scale(0.8)" />
+    <use href="#bg-ember" transform="translate(19.9 27) scale(0.85)" />
+  </g>
+
+  <g id="f-shadow"><use href="#bg-shadow" /></g>
+  <g id="b-shadow"><use href="#bg-shadow" /></g>
+  <g id="s-shadow"><use href="#bg-shadow" /></g>
+
+  <g id="f-embers"><use href="#bg-embers" /></g>
+  <g id="b-embers"><use href="#bg-embers" /></g>
+  <g id="s-embers"><use href="#bg-embers" /></g>
+
+  <g id="f-glow"><use href="#bg-glow" transform="translate(32 32)" /></g>
+  <g id="b-glow"><use href="#bg-glow" transform="translate(32 18.4)" /></g>
+  <g id="s-glow"><use href="#bg-glow" transform="translate(18.2 29.8)" /></g>
+
+  <g id="f-fireball"><use href="#bg-fireball" transform="translate(32 33.4)" /></g>
+  <g id="b-fireball"><use href="#bg-fireball" transform="translate(32 17)" /></g>
+  <g id="s-fireball"><use href="#bg-fireball" transform="translate(15.6 29.4)" /></g>
+
+  <g id="f-burst"><use href="#bg-burst" transform="translate(32 33.4)" /></g>
+  <g id="b-burst"><use href="#bg-burst" transform="translate(32 17)" /></g>
+  <g id="s-burst"><use href="#bg-burst" transform="translate(15.6 29.4)" /></g>
+</svg>

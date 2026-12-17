@@ -18,19 +18,22 @@ the crossbow firing with its own muzzle flash while the bolt keeps flying from h
 Chichi (GRI-65) follows the same LPC path and fights barehanded, with a kung fu punch and kick.
 Reno (GRI-61) is the first archer: a huge ice longbow on the `weapon` bone, and a class that
 played a single attack row of its own 64x64 LPC sheet.
+Banguela (GRI-59) reuses the spellcaster contract and is the first flying creature: a small dragon
+on its own rig, always in the air.
 
 | Item | Path |
 | --- | --- |
-| Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`) |
+| Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`, `airborne`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, rukia) |
+| Flying dragon rig | `assets-src/creatures/rig/dragon.ts` (see "Flying creatures") |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, rukia) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
 | Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,rukia-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,rukia}-rig.webp` (GRI-87, GRI-58) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,rukia-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,rukia}-rig.webp` (GRI-87, GRI-58, GRI-59) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Rukia: `docs/evidence/gri-63/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Rukia: `docs/evidence/gri-63/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -194,6 +197,29 @@ skeleton or the poses other creatures were exported with.
   the body and flap on their own (rotation and scale around the root). Like `armedRig`, it is a
   separate rig: creatures without wings keep their exact skeleton. Dracula uses it.
 
+## Flying creatures (GRI-59)
+
+A creature that is always in the air keeps the ground contact every creature shares, so the game
+places it, sorts its depth and sizes its body exactly like the others. Only its body leaves the
+ground:
+
+- **Rig:** `DRAGON_RIG` (`assets-src/creatures/rig/dragon.ts`), a small winged dragon. `root` and
+  `shadow` stay on `HUMANOID_FEET`; every body bone hangs from `hover`, whose rest joints are already
+  in the air. Wings have two segments (`wingL`/`wingTipL`, `wingR`/`wingTipR`), the tail three; the
+  fire leaves the mouth at `fxMouth` (child of `head`, the bone the portrait follows).
+- **Poses:** a wing beat lifts the body on the downstroke and lowers it on the upstroke, and the
+  shadow shrinks as the body rises. Idle is hovering, walking is flying forward; attacks and the
+  channel happen in the air. No `plantFeet`: the hind legs hang.
+- **Locomotion:** the exporter entry declares `locomotion: { kind: "flying", minClearance }` (the
+  clearance comes from the skin). Without it, a creature walks.
+- **Ground rule of every frame** (`scripts/creature-rig/airborne.ts`, used by the exporter and the
+  atlas tests): a flying creature keeps its lowest body pixel (alpha at least `OPAQUE_ALPHA`; the
+  translucent shadow is not body) `minClearance` above the feet line and its shadow centered on the
+  feet pivot. A frame that breaks the rule stops the export with the frame name and the missing
+  pixels, and nothing is written.
+
+Banguela is the first flying creature: a dragonling that spits fireballs.
+
 ## Skeleton family (GRI-38)
 
 Skeleton, Armored Skeleton, Skeleton Archer, Assassin, Necromancer, Drainer, Pyromancer and
@@ -242,7 +268,12 @@ The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` 
 - **`LPC_SPELLCASTER_TIMING_REFERENCE`:** `lpcTimingReference` over the spellcast row Megumin plays
   for both attacks (`LpcSpellcasterLayout.ts`), with a casting loop that keeps the shoot-row cycle
   of her sheet. `Mage` alternates the two atlas attacks and plays the original single attack when
-  the LPC visual is active.
+  the LPC visual is active. Jadis and Banguela (GRI-59) use the same contract
+  (`spellcasterCharacterPaths`); `Banguela` alternates his atlas attacks the same way, without
+  drawing gameplay random numbers.
+- The spellcasters' atlas JSON also names the row the class extracts as casting
+  (`meta.legacy.casting`, the shoot row), so the preview's legacy column shows it in the casting
+  row instead of an empty frame.
 - **Reno's own attack row (GRI-61):** Reno's class played a single `attacking` on its own 64x64
   LPC sheet: the thrust row, with a later impact than the default. `LegacyClassAttacks.ts` declares
   that row once and passes it as both attack rows (`RENO_LEGACY_ATTACK_ROWS`), the same contract as
@@ -438,7 +469,7 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
 - **For good:** remove the creature from `RIG_ATLAS_MIGRATIONS` and register it with its legacy
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
-  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania, Chichi, Reno and Rukia) falls
+  affected. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania, Chichi, Reno, Banguela and Rukia) falls
   back to the default sheet on its own, so removing the entry is the whole reversal. An LPC character with
   a separate legacy attack sheet (Arthas, Lalatina) does the same: `migratedCreatureVisual` falls
   back to the LPC character definition, with its attack sheet, when the migration entry is removed,

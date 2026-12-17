@@ -74,16 +74,40 @@ function readCreatureAtlas(file) {
 
 /**
  * Visual a rig atlas replaced, from its `meta.legacy` (path relative to public/assets), or undefined.
- * `attacks` (LPC rows the class plays as its attacks) is kept only when both rows are well formed.
+ * `attacks` (LPC rows the class plays as its attacks) is kept only when both rows are well formed,
+ * and `casting` (the LPC row the class extracts as its casting loop) only when it is well formed.
  *
  * @param {unknown} data
- * @returns {{ path: string, layout: "svg" | "lpc", attacks?: LegacyAttackRows } | undefined}
+ * @returns {{ path: string, layout: "svg" | "lpc", attacks?: LegacyAttackRows, casting?: LegacyLoopRow } | undefined}
  */
 export function atlasLegacyVisual(data) {
     const legacy = data && typeof data === "object" ? data.meta?.legacy : undefined
     if (!legacy || typeof legacy.path !== "string" || (legacy.layout !== "svg" && legacy.layout !== "lpc")) return undefined
     const attacks = legacy.layout === "lpc" ? legacyAttackRows(legacy.attacks) : undefined
-    return { path: legacy.path, layout: legacy.layout, ...(legacy.attack ? { attack: legacy.attack } : {}), ...(attacks ? { attacks } : {}) }
+    const casting = legacy.layout === "lpc" ? legacyLoopRow(legacy.casting) : undefined
+    return {
+        path: legacy.path,
+        layout: legacy.layout,
+        ...(legacy.attack ? { attack: legacy.attack } : {}),
+        ...(attacks ? { attacks } : {}),
+        ...(casting ? { casting } : {}),
+    }
+}
+
+/**
+ * @typedef {{ startingFrame: number, usedFramesPerRow: number }} LegacyLoopRow
+ */
+
+/**
+ * @param {unknown} row
+ * @returns {LegacyLoopRow | undefined}
+ */
+function legacyLoopRow(row) {
+    if (!row || typeof row !== "object") return undefined
+    const { startingFrame, usedFramesPerRow } = /** @type {Record<string, unknown>} */ (row)
+    if (typeof startingFrame !== "number" || typeof usedFramesPerRow !== "number") return undefined
+    const valid = Number.isInteger(startingFrame) && startingFrame >= 0 && Number.isInteger(usedFramesPerRow) && usedFramesPerRow > 0
+    return valid ? { startingFrame, usedFramesPerRow } : undefined
 }
 
 /**
@@ -140,7 +164,7 @@ function atlasCreatureName(data) {
  *
  * @param {string[]} fileNames
  * @param {(jsonFileName: string) => unknown} readAtlas
- * @returns {{ name: string, atlas: { texture: string, json: string }, legacy: { path: string, layout: "svg" | "lpc", attacks?: LegacyAttackRows } }[]}
+ * @returns {{ name: string, atlas: { texture: string, json: string }, legacy: { path: string, layout: "svg" | "lpc", attacks?: LegacyAttackRows, casting?: LegacyLoopRow } }[]}
  */
 export function groupRigAtlasFiles(fileNames, readAtlas) {
     const files = new Set(fileNames)
@@ -168,7 +192,7 @@ function fileNamesIn(root) {
 function legacyEntry(legacy) {
     const file = path.resolve(process.cwd(), "public/assets", legacy.path)
     if (!fs.existsSync(file)) return undefined
-    const entry = { path: toAssetUrl(file), layout: legacy.layout, ...(legacy.attacks ? { attacks: legacy.attacks } : {}) }
+    const entry = { path: toAssetUrl(file), layout: legacy.layout, ...(legacy.attacks ? { attacks: legacy.attacks } : {}), ...(legacy.casting ? { casting: legacy.casting } : {}) }
     const attack = legacy.attack
     if (!attack) return entry
     const attackFile = path.resolve(process.cwd(), "public/assets", attack.path)

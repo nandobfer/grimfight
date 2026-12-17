@@ -28,6 +28,8 @@ Cada fireball da habilidade define seu próprio `onHit`, aplica dano de fogo via
 
 Cada orbe preparado tem um `Lifetime` próprio (`src/game/tools/Lifetime.ts`) que reúne o sprite do orbe com sua luz, o tween de rotação, o fireball ainda oculto e o timer de disparo. No momento do disparo, `resolveBanguelaOrbTarget` (`BanguelaOrbs.ts`, sem Phaser) exige Banguela ativo e alvo atual ativo: sem isso o orbe é liberado inteiro sem disparar. Com alvo válido, o fireball sai do `Lifetime` e passa a seguir o ciclo de `Projectile`, enquanto orbe, rotação e timer são liberados. A morte ou destruição de Banguela e qualquer mudança de estado da rodada (vitória, derrota, volta a `idle`) também liberam os orbes ainda não disparados; fireballs já disparados seguem normalmente.
 
+O visual do Banguela é o atlas exportado do rig de criaturas, com o visual LPC antigo disponível pela reversão do menu de debug. No atlas ele é um dragãozinho sempre voando: paira no repouso, voa ao se deslocar e ataca e canaliza no ar, com a sombra no chão sob ele. Com o atlas ele alterna, por unidade e sem usar o gerador aleatório do jogo, entre os dois ataques padrão (uma cuspida rápida de bola de fogo e uma cuspida mais forte depois de bater as asas); com a folha LPC ele volta a tocar o ataque único e o canal do contrato de conjurador compartilhado com Megumin e Jadis (`LpcSpellcasterLayout`). Nos dois visuais o ataque dura o mesmo tempo, acerta no mesmo momento da animação e o `Fireball` sai da posição do Banguela.
+
 ### Barbarian
 Barbarian é um personagem jogável registrado como `grok`. Ele não usa mana para conjurar e opera com uma passiva de berserker que escala velocidade e attack speed conforme sua vida muda.
 
