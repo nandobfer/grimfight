@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { Game } from "../../src/game/scenes/Game"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths, rigAtlasTextures } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { FakeAnimationManager } from "./fakeAnimationManager"
 import { permissive } from "./phaserRuntimeStub"
 
@@ -26,6 +26,20 @@ function committedAtlasCache() {
         const url = urls.get(String(key))
         return url ? JSON.parse(readFileSync(publicFile(url), "utf8")) : undefined
     }
+}
+
+/**
+ * JSON cache double for scenes that do not go through the registry: a migrated texture's atlas (a
+ * creature or one of its forms) from the path the game loads it from (`rigAtlasPaths`), any other
+ * atlas from `characters/<name>.json`.
+ */
+export function committedAtlasJson(key: unknown): unknown {
+    const match = /^(.+)-atlas-data$/.exec(String(key))
+    if (!match) return undefined
+    const texture = RIG_ATLAS_MIGRATIONS.flatMap(rigAtlasTextures).find(({ name }) => name === match[1])
+    const atlasPath = texture ? rigAtlasPaths(texture).atlasPath : `spritesheets/characters/${match[1]}.json`
+    const file = join(process.cwd(), "public/assets", atlasPath)
+    return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined
 }
 
 /**

@@ -158,9 +158,9 @@ describe("animations follow the creature state", () => {
         arena.frame()
         expect(skeleton.facing).toBe("left")
         expect(arena.lastPlay(skeleton)).toMatch(/^skeleton-attacking[12]-left$/)
-        // Archer overrides its attack animation
+        // Both bow shots use the shared attack selection.
         expect(archer.facing).toBe("right")
-        expect(arena.lastPlay(archer)).toBe("laherce-attacking-right")
+        expect(arena.lastPlay(archer)).toMatch(/^laherce-attacking[12]-right$/)
     })
 
     it("facing follows the angle to the target", () => {

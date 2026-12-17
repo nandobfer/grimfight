@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down) over the rest pose of the demonic rig: broad shoulders, bat wings spread behind the body, horned bald head. -->
+  <g id="dm-f-wing">
+    <path d="M28.4 31.4 L24 27 Q18.4 21.6 12.8 19.4 Q13.8 24 13.2 28.4 Q14.8 31.6 13.8 35.6 Q16.6 37.8 16.2 41.6 Q19.4 42.4 20.6 45.2 Q23.4 43 26.6 43 Z" fill="url(#dm-wing)" />
+    <path d="M28.4 31.4 L24 27 Q18.4 21.6 12.8 19.4" fill="none" stroke="#1d4d18" stroke-width="1.2" stroke-linecap="round" />
+    <path d="M24 27 L13.6 28.4 M24 27 L14.2 35.4 M24.4 27.6 L16.6 41.4 M25.2 28.4 L20.8 44.8" fill="none" stroke="#02280e" stroke-width="0.6" />
+  </g>
+  <g id="dm-foot">
+    <path d="M24.2 53 Q24.4 51.4 26.4 51.4 L28.8 51.4 Q30.8 51.6 30.8 53.4 L31 55 L29.8 55.6 L29 55 L28 55.6 L27.2 55 L26.2 55.6 L25.4 55 L24.2 55.4 Z" />
+    <path d="M25 54.8 L25.4 55.3 M26.8 54.9 L27.2 55.3 M28.6 54.9 L29 55.3" stroke="#101414" stroke-width="0.6" />
+  </g>
+  <g id="dm-f-shin"><path d="M24.8 48.4 L30.4 48.4 L29.8 52.8 L25.4 52.8 Z" /></g>
+  <g id="dm-f-thigh">
+    <path d="M24.4 42.6 Q27.6 41.8 30.8 42.6 L30.4 49.6 L24.8 49.6 Z" />
+    <path d="M25.8 44 Q27.6 46 27.4 48.4" fill="none" stroke="#255e1d" stroke-width="0.5" />
+  </g>
+  <g id="dm-f-upperarm">
+    <path d="M24.2 30.4 Q19.6 29.8 18.4 33 L17.2 37.6 L21.2 38.4 L23.2 34.6 Z" fill="url(#dm-limb)" />
+    <path d="M19.4 33.2 Q20.6 34.8 22.4 34.6" fill="none" stroke="#255e1d" stroke-width="0.5" />
+  </g>
+  <g id="dm-f-forearm"><path d="M16.8 36.8 L21 37.4 L20.2 42.8 L16.4 42.4 Z" fill="url(#dm-limb)" /></g>
+  <g id="dm-f-hand">
+    <path d="M15.6 41.6 Q18 40.8 20.6 41.8 L20.6 44.4 L19.9 46 L19.2 44.6 L18.4 46.2 L17.6 44.6 L16.8 46 L16 44.4 Z" fill="url(#dm-limb-far)" />
+    <path d="M16.8 45.4 L16.8 46.4 M18.4 45.6 L18.4 46.6 M19.9 45.4 L19.9 46.4" stroke="#101414" stroke-width="0.5" />
+  </g>
+
+  <g id="f-wing-l"><use href="#dm-f-wing" /></g>
+  <g id="f-wing-r"><use href="#dm-f-wing" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="f-foot-l"><use href="#dm-foot" fill="url(#dm-limb-far)" /></g>
+  <g id="f-foot-r"><use href="#dm-foot" transform="translate(9 0)" fill="url(#dm-limb-far)" /></g>
+  <g id="f-shin-l"><use href="#dm-f-shin" fill="url(#dm-limb)" /></g>
+  <g id="f-shin-r"><use href="#dm-f-shin" transform="translate(9 0)" fill="url(#dm-limb)" /></g>
+  <g id="f-thigh-l"><use href="#dm-f-thigh" fill="url(#dm-limb)" /></g>
+  <g id="f-thigh-r"><use href="#dm-f-thigh" transform="translate(9 0)" fill="url(#dm-limb)" /></g>
+
+  <g id="f-pelvis">
+    <path d="M24.4 40.6 L39.6 40.6 L40 45.4 L33.6 45.4 L32 43.6 L30.4 45.4 L24 45.4 Z" fill="url(#dm-hips)" />
+    <path d="M24.4 41.4 Q32 42.4 39.6 41.4" fill="none" stroke="#02280e" stroke-width="0.6" />
+  </g>
+
+  <g id="f-torso">
+    <path d="M22.6 31.4 Q32 28.2 41.4 31.4 L40.6 36.4 Q39 40.6 36.6 42.2 L27.4 42.2 Q25 40.6 23.4 36.4 Z" fill="url(#dm-skin)" />
+    <path d="M25.6 33.4 Q28.8 35.8 31.6 34 M38.4 33.4 Q35.2 35.8 32.4 34" fill="none" stroke="#255e1d" stroke-width="0.7" />
+    <path d="M32 35 L32 41.4 M29.8 37.4 L34.2 37.4 M30.2 39.6 L33.8 39.6" fill="none" stroke="#255e1d" stroke-width="0.55" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#dm-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#dm-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#dm-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#dm-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#dm-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#dm-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="f-head">
+    <path d="M25.6 21.6 L22.8 19.8 L25.4 24.4 Z M38.4 21.6 L41.2 19.8 L38.6 24.4 Z" fill="#2f6a26" />
+    <path d="M25.4 22.4 Q25.2 15.4 32 15.2 Q38.8 15.4 38.6 22.4 Q38.6 27.2 35.8 29.6 L28.2 29.6 Q25.4 27.2 25.4 22.4 Z" fill="url(#dm-skin)" />
+    <path d="M27 18.6 Q24.6 16.6 24.4 12.8 Q24.2 11 22.8 9.8 Q26.6 10.2 27.4 13.2 Q28 15.4 29.6 16.4 Z M37 18.6 Q39.4 16.6 39.6 12.8 Q39.8 11 41.2 9.8 Q37.4 10.2 36.6 13.2 Q36 15.4 34.4 16.4 Z" fill="url(#dm-horn)" />
+    <path d="M27.4 20.4 L31 21.8 M36.6 20.4 L33 21.8" fill="none" stroke="#02280e" stroke-width="1" stroke-linecap="round" />
+    <ellipse cx="29.6" cy="22.9" rx="1.5" ry="1.1" fill="#f2f7f8" />
+    <ellipse cx="34.4" cy="22.9" rx="1.5" ry="1.1" fill="#f2f7f8" />
+    <circle cx="29.8" cy="23" r="0.75" fill="#57cee4" />
+    <circle cx="34.2" cy="23" r="0.75" fill="#57cee4" />
+    <path d="M29.4 26.6 Q32 27.8 34.6 26.6" fill="none" stroke="#02280e" stroke-width="0.7" stroke-linecap="round" />
+    <path d="M30.4 26.9 L30.8 28 L31.2 27.1 Z M33.6 26.9 L33.2 28 L32.8 27.1 Z" fill="#f2f7f8" />
+  </g>
+</svg>

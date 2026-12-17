@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { existsSync, readFileSync } from "node:fs"
-import { join } from "node:path"
+import { basename, join } from "node:path"
 import sharp from "sharp"
 import type { Creature } from "../../src/game/creature/Creature"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
@@ -9,11 +9,14 @@ import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visua
 import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_FRAME_SIZE, impactFraction } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { packingProblems } from "../../scripts/fire-atlas/pack"
 import { CREATURE_RIGS, type CreatureRigEntry } from "../../scripts/creature-rig/creatures"
-import { legacyPage } from "../../scripts/creature-rig/reference"
+import { legacyPage, lpcTimingReference, LPC_TIMING_REFERENCE, TIMING_REFERENCES } from "../../scripts/creature-rig/reference"
+import { legacyAttackPlayedFrames } from "../../src/game/creature/visual/LegacyAttackSheets"
+import { clipProblems } from "../../scripts/creature-rig/clips"
+import { LPC_SHOOT_ATTACK_ROWS, LPC_SPRITESHEET_SHOOT_ANIMATION, lpcSpritesheetAnimation } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
 
-// GRI-35/GRI-36: every rigged creature (Dranho, Iago, Zombie) against its committed PNG + JSON
+// GRI-35/GRI-36/GRI-47: every rigged creature (Dranho, Iago, Zombie, Mordred) against its committed PNG + JSON
 // and the timing of the legacy visual it replaced (SVG or LPC).
 
 const root = process.cwd()
@@ -27,6 +30,7 @@ type CommittedAtlas = JsonAtlasData & {
     animations: Record<string, string[]>
     meta: {
         size: { w: number; h: number }
+        image: string
         feet: { x: number; y: number }
         origin: { x: number; y: number }
         creature: string
@@ -58,20 +62,41 @@ const inventory = JSON.parse(readFileSync(join(root, "docs/evidence/gri-36/inven
     creatures: { creature: string; before: { rgbaBytes: number; layout: string; visual: string }; after: { rgbaBytes: number } }[]
 }
 
-it("exports the three pilots of the rig pipeline: a light caster, a melee fighter and a monster", () => {
-    expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie"]))
+/** The migration an exported atlas is played through (built from the export entry, listed or not). */
+function migrationOf(entry: CreatureRigEntry) {
+    return { name: entry.name, kind: entry.kind, legacy: entry.legacy.layout }
+}
+
+it("exports the pilots of the rig pipeline (a light caster, a melee fighter and a monster) and the migrated characters", () => {
+    expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "zombie", "mordred", "megumin"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.kind))).toEqual(new Set(["character", "monster"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.legacy.layout))).toEqual(new Set(["svg", "lpc"]))
 })
 
-it("plays every exported atlas in the game through the migration list, with the same kind and legacy layout", () => {
-    const expected = RIG_ATLAS_MIGRATIONS.flatMap(({ name, kind, legacy, forms }) => [
-        { name, kind, legacy, formOf: undefined },
-        ...(forms ?? []).map((form) => ({ name: form, kind, legacy, formOf: name })),
-    ])
-    const actual = CREATURE_RIGS.map((entry) => ({ name: entry.name, kind: entry.kind, legacy: entry.legacy.layout, formOf: entry.formOf }))
-    expect(actual).toHaveLength(expected.length)
-    expect(actual).toEqual(expect.arrayContaining(expected))
+it("exports Maximus (GRI-48), the first character replacing an LPC sheet, next to the sheet and never over it", () => {
+    const maximus = CREATURE_RIGS.find((entry) => entry.name === "maximus")!
+    expect(maximus).toMatchObject({ kind: "character", legacy: { path: "spritesheets/characters/maximus.png", layout: "lpc" }, timing: TIMING_REFERENCES.lpc })
+    expect([maximus.texturePath, maximus.atlasPath]).toEqual(["spritesheets/characters/maximus-rig.png", "spritesheets/characters/maximus-rig.json"])
+    expect(maximus.portraitPath).toBe("portraits/maximus-rig.webp")
+    expect(existsSync(publicFile("portraits/maximus.webp"))).toBe(true)
+})
+
+it("plays only exported atlases through the migration list, with the same kind and legacy layout", () => {
+    // An exported atlas may be out of the list: removing its entry reverts that creature for good
+    // (its atlas stays exported and committed until the files are dropped).
+    for (const migration of RIG_ATLAS_MIGRATIONS) {
+        const entry = CREATURE_RIGS.find(({ name }) => name === migration.name)
+        expect(entry, migration.name).toBeDefined()
+        expect(migration).toEqual({ name: entry!.name, kind: entry!.kind, legacy: entry!.legacy.layout, ...(migration.forms ? { forms: migration.forms } : {}) })
+        expect(entry!.formOf, migration.name).toBeUndefined()
+        // A creature's forms (GRI-56) are exported too, with its kind and legacy layout.
+        for (const form of migration.forms ?? []) {
+            expect(CREATURE_RIGS.find(({ name }) => name === form), form).toMatchObject({ kind: migration.kind, legacy: { layout: migration.legacy }, formOf: migration.name })
+        }
+    }
+    for (const entry of CREATURE_RIGS.filter(({ formOf }) => formOf)) {
+        expect(RIG_ATLAS_MIGRATIONS.find(({ name }) => name === entry.formOf)?.forms, entry.name).toContain(entry.name)
+    }
 })
 
 describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s rig atlas (committed PNG + JSON)", (_name, entry) => {
@@ -91,14 +116,19 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         expect(Object.keys(atlas.frames)[0]).toBe(entry.initialFrame)
     })
 
-    it("keeps every frame at the full 64x64 source size, trimmed inside it and away from its border", () => {
+    it("keeps every frame at the full 64x64 source size, trimmed inside its drawing area", () => {
         for (const [name, frame] of Object.entries(atlas.frames)) {
             expect(frame.sourceSize, name).toEqual({ w: SVG_SPRITESHEET_FRAME_SIZE, h: SVG_SPRITESHEET_FRAME_SIZE })
             const trim = frame.spriteSourceSize!
-            expect(trim.x, name).toBeGreaterThan(0)
-            expect(trim.y, name).toBeGreaterThan(0)
-            expect(trim.x + trim.w, name).toBeLessThan(SVG_SPRITESHEET_FRAME_SIZE)
-            expect(trim.y + trim.h, name).toBeLessThan(SVG_SPRITESHEET_FRAME_SIZE)
+            const animation = name.replace(/_\d+$/, "") as keyof typeof atlas.clips
+            const { action } = parseJsonAtlasAnimationName(animation)
+            const margin = entry.drawMargins?.[action as keyof NonNullable<CreatureRigEntry["drawMargins"]>] ?? 0
+            const size = SVG_SPRITESHEET_FRAME_SIZE + margin * 2
+            expect(atlas.clips[animation]?.drawArea).toEqual(margin ? { x: -margin, y: -margin, w: size, h: size } : undefined)
+            expect(trim.x, name).toBeGreaterThan(-margin)
+            expect(trim.y, name).toBeGreaterThan(-margin)
+            expect(trim.x + trim.w, name).toBeLessThan(size - margin)
+            expect(trim.y + trim.h, name).toBeLessThan(size - margin)
         }
     })
 
@@ -189,30 +219,46 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
 
     it("uses less RGBA texture memory than the legacy page, as recorded in the inventory", async () => {
         const measured = entry.legacy.layout === "lpc" ? await sharp(publicFile(entry.legacy.path)).metadata() : undefined
-        const page = legacyPage(entry.legacy.layout, measured ? { width: measured.width!, height: measured.height! } : undefined)
-        const legacyBytes = page.width * page.height * 4
+        const page = legacyPage(entry.legacy.layout, measured ? { width: measured.width!, height: measured.height! } : undefined, entry.legacy.attacks, entry.legacyAttack)
+        const extra = entry.legacyAttack ? await sharp(publicFile(entry.legacyAttack.path)).metadata() : undefined
+        const legacyBytes = (page.width * page.height + (extra ? extra.width! * extra.height! : 0)) * 4
         const atlasBytes = atlas.meta.size.w * atlas.meta.size.h * 4
         expect(atlasBytes).toBeLessThan(legacyBytes)
 
         const row = inventory.creatures.find((creature) => creature.creature === entry.name)!
-        expect(row.before).toMatchObject({ rgbaBytes: legacyBytes, layout: entry.legacy.layout, visual: entry.legacy.path })
+        expect(row.before).toMatchObject({ rgbaBytes: legacyBytes, layout: entry.legacy.layout, visual: entry.legacy.path, frames: page.playedFrames + (entry.legacyAttack ? legacyAttackPlayedFrames(entry.legacyAttack) : 0) })
         expect(row.after.rgbaBytes).toBe(atlasBytes)
     })
 
-    it("loads through its JsonAtlasCreatureVisualDefinition factory without manual changes", () => {
+    it("loads through its JsonAtlasCreatureVisualDefinition factory without manual changes", async () => {
         const anims = new FakeAnimationManager()
         const impacts = new Map<string, number>()
-        const preloaded: string[] = []
+        const files: { texture?: string; atlas?: string; metadata?: string } = {}
+        const cache = new Map<string, unknown>()
+        let feetRow: number | undefined
         const host = {
             name: entry.name,
-            scene: { anims, cache: { json: { get: () => atlas } } },
+            scene: { anims, cache: { json: cache } },
             setAttackAnimationImpactFrame: (action: string, frame: number) => impacts.set(action, frame),
+            setVisualFeetRow: (row: number | undefined) => (feetRow = row),
         } as unknown as Creature
-        const visual =
-            entry.kind === "monster" ? JsonAtlasCreatureVisualDefinition.monster(entry.name, entry.initialFrame) : JsonAtlasCreatureVisualDefinition.character(entry.name, entry.initialFrame, entry.legacy.layout)
+        // The factory the game registers migrated creatures with (`migratedCreatureVisual`).
+        const visual = JsonAtlasCreatureVisualDefinition.fromMigration(migrationOf(entry), entry.initialFrame)
 
-        visual.preload({ load: { atlas: (_key: string, texture: string) => preloaded.push(texture), json: () => undefined } } as unknown as Phaser.Scene)
-        expect(preloaded[0].split("?")[0]).toBe(entry.texturePath)
+        visual.preload({ load: {
+            atlas: (_key: string, texture: string, data: string) => {
+                files.texture = texture.split("?")[0]
+                files.atlas = data.split("?")[0]
+            },
+            json: (key: string, data: string) => {
+                files.metadata = data.split("?")[0]
+                cache.set(key, JSON.parse(readFileSync(publicFile(files.metadata), "utf8")))
+            },
+        } } as unknown as Phaser.Scene)
+        expect(files).toEqual({ texture: entry.texturePath, atlas: entry.atlasPath, metadata: entry.atlasPath })
+        expect(basename(files.texture!)).toBe(atlas.meta.image)
+        const image = await sharp(publicFile(files.texture!)).metadata()
+        expect([image.width, image.height]).toEqual([atlas.meta.size.w, atlas.meta.size.h])
         visual.createAnimations(host)
 
         for (const action of actions) {
@@ -223,5 +269,52 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
             }
         }
         expect(Object.fromEntries(impacts)).toEqual(Object.fromEntries(getJsonAtlasImpactFrames(atlas)))
+        // The creature learns where its feet are, so visual scale changes can keep them on the ground.
+        expect(feetRow).toBe(entry.feet.y)
+
+        for (const key of cache.keys()) cache.set(key, { frames: atlas.frames })
+        expect(() => visual.createAnimations(host)).toThrow(`Atlas animation metadata not found for "${entry.name}"`)
+        cache.clear()
+        expect(() => visual.createAnimations(host)).toThrow(`Atlas animation metadata not found for "${entry.name}"`)
     })
+
+    it("reports missing metadata or an animation frame missing from the atlas", () => {
+        const visual = JsonAtlasCreatureVisualDefinition.fromMigration(migrationOf(entry), entry.initialFrame)
+        const creatureWith = (data: unknown) => ({
+            name: entry.name,
+            scene: { anims: new FakeAnimationManager(), cache: { json: { get: () => data } } },
+            setAttackAnimationImpactFrame() {},
+        }) as unknown as Creature
+        expect(() => visual.createAnimations(creatureWith(undefined))).toThrow(/metadata not found/)
+        const frames = { ...atlas.frames }
+        delete frames[entry.initialFrame]
+        expect(() => visual.createAnimations(creatureWith({ ...atlas, frames }))).toThrow(/references missing frame/)
+    })
+})
+
+it("keeps every Demonic body frame above the ground line (the shadow is translucent and not counted)", async () => {
+    const demonic = CREATURE_RIGS.find(({ name }) => name === "demonic")!
+    const atlas = readAtlas(demonic)
+    const png = await decodePng(demonic)
+    for (const [name, frame] of Object.entries(atlas.frames)) expect(lowestOpaqueRow(png, frame), name).toBeLessThan(atlas.meta.feet.y)
+})
+
+it("validates both Demonic throws against the shooting row and counts its legacy frames once", () => {
+    const demonic = CREATURE_RIGS.find(({ name }) => name === "demonic")!
+    const zombie = CREATURE_RIGS.find(({ name }) => name === "zombie")!
+    const row = LPC_SPRITESHEET_SHOOT_ANIMATION
+    const fraction = (row.impactFrame - 1) / row.usedFramesPerRow
+    const atlas = readAtlas(demonic)
+    expect(atlas.meta.legacy).toMatchObject({ attacks: LPC_SHOOT_ATTACK_ROWS })
+    expect(demonic.timing.impactFractions).toEqual({ attacking1: fraction, attacking2: fraction })
+    expect(zombie.timing).toEqual(LPC_TIMING_REFERENCE)
+    expect(lpcTimingReference().impactFractions).not.toEqual(demonic.timing.impactFractions)
+    expect(clipProblems(demonic.skin.clips, demonic.poses, demonic.timing)).toEqual([])
+    expect(clipProblems(demonic.skin.clips, demonic.poses, zombie.timing)).toHaveLength(2)
+    expect(clipProblems(zombie.skin.clips, zombie.poses, demonic.timing)).toHaveLength(2)
+    for (const action of ["attacking1", "attacking2"] as const) {
+        for (const direction of directions) expect(atlas.animations[`${action}_${direction}`]).toHaveLength(row.usedFramesPerRow)
+    }
+    const expectedFrames = directions.length * (lpcSpritesheetAnimation("idle").usedFramesPerRow + lpcSpritesheetAnimation("walking").usedFramesPerRow + row.usedFramesPerRow)
+    expect(inventory.creatures.find(({ creature }) => creature === demonic.name)?.before).toMatchObject({ frames: expectedFrames })
 })

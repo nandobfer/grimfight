@@ -1,5 +1,13 @@
 import type { CreatureVisualDefinition } from "./CreatureVisualDefinition"
-import { creatureVisualChoice, pageLegacyCreatureVisuals, rigAtlasMigration, type CreatureVisualChoice, type RigAtlasMigration } from "./CreatureVisualMigration"
+import { legacyAttackSheet } from "./LegacyAttackSheets"
+import {
+    creatureVisualChoice,
+    pageLegacyCreatureVisuals,
+    rigAtlasMigration,
+    rigAtlasTextures,
+    type CreatureVisualChoice,
+    type RigAtlasMigration,
+} from "./CreatureVisualMigration"
 import { JsonAtlasCreatureVisualDefinition } from "./JsonAtlasCreatureVisualDefinition"
 import { ShapeshiftCreatureVisualDefinition } from "./ShapeshiftCreatureVisualDefinition"
 import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./SpritesheetCreatureVisualDefinition"
@@ -14,15 +22,14 @@ export const RIG_ATLAS_INITIAL_FRAME = "idle_down_0"
  */
 export function migratedCreatureVisual(name: string, legacy: ReadonlySet<string> = pageLegacyCreatureVisuals()): CreatureVisualDefinition {
     const migration = rigAtlasMigration(name)
+    if (!migration && legacyAttackSheet(name)) return SpritesheetCreatureVisualDefinition.character(name)
     if (!migration) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
 
+    // One choice for the creature and all its forms: a Helyna never mixes atlas and LPC textures.
     const choice = creatureVisualChoice(name, legacy)
-    const main = textureVisual(name, migration, choice)
-    if (!migration.forms?.length) return main
-    return new ShapeshiftCreatureVisualDefinition(
-        main,
-        migration.forms.map((form) => textureVisual(form, migration, choice))
-    )
+    const [main, ...forms] = rigAtlasTextures(migration).map((texture) => textureVisual(texture, choice))
+    if (!forms.length) return main
+    return new ShapeshiftCreatureVisualDefinition(main, forms)
 }
 
 /**
@@ -51,16 +58,27 @@ export function lpcShapeshiftCharacterVisual(name: string, forms: readonly strin
     )
 }
 
-/** One texture (the creature's own or a form's) in the chosen visual. */
-function textureVisual(texture: string, migration: RigAtlasMigration, choice: CreatureVisualChoice): CreatureVisualDefinition {
-    if (choice === "atlas") {
-        return migration.kind === "monster"
-            ? JsonAtlasCreatureVisualDefinition.monster(texture, RIG_ATLAS_INITIAL_FRAME)
-            : JsonAtlasCreatureVisualDefinition.character(texture, RIG_ATLAS_INITIAL_FRAME, migration.legacy)
-    }
+/**
+ * One texture (the creature's own or a form's, as an entry from `rigAtlasTextures`) in the chosen
+ * visual: the rig atlas through the shared `fromMigration` paths, or its legacy sheet.
+ */
+function textureVisual(texture: RigAtlasMigration, choice: CreatureVisualChoice): CreatureVisualDefinition {
+    if (choice === "atlas") return JsonAtlasCreatureVisualDefinition.fromMigration(texture, RIG_ATLAS_INITIAL_FRAME)
 
-    if (migration.legacy === "lpc") {
-        return migration.kind === "monster" ? SpritesheetCreatureVisualDefinition.monster(texture) : SpritesheetCreatureVisualDefinition.character(texture)
+    const { name, kind } = texture
+    if (texture.legacy === "lpc") {
+        return kind === "monster" ? SpritesheetCreatureVisualDefinition.monster(name) : SpritesheetCreatureVisualDefinition.character(name)
     }
-    return migration.kind === "monster" ? SvgSpritesheetCreatureVisualDefinition.monster(texture) : SvgSpritesheetCreatureVisualDefinition.character(texture)
+    return kind === "monster" ? SvgSpritesheetCreatureVisualDefinition.monster(name) : SvgSpritesheetCreatureVisualDefinition.character(name)
+}
+
+/**
+ * Registry form of `migratedCreatureVisual`: the migrated visual while the creature is listed in
+ * `RIG_ATLAS_MIGRATIONS`, otherwise `undefined`, so the registry installs its default legacy sheet.
+ * Removing the entry then reverts the creature for good with no other edit, and the registry keeps
+ * loading (and registering the rest of the catalog).
+ */
+export function rigAtlasVisualOrDefault(name: string, legacy?: ReadonlySet<string>): CreatureVisualDefinition | undefined {
+    if (!rigAtlasMigration(name)) return undefined
+    return migratedCreatureVisual(name, legacy)
 }

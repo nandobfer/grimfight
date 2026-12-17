@@ -34,21 +34,33 @@ const snapshotRun = () => page.evaluate(() => Object.fromEntries(
 ))
 const waitGame = () => page.waitForFunction(() => window.__gri56Game?.scene?.getScene("Game")?.sys?.isActive(), null, { timeout: 60000 })
 
+/** Creatures the preview manifest pairs with a rig atlas: the set the `pilotos` view shows. */
+const manifestAtlases = () => page.evaluate(async () => {
+    const { default: manifest } = await import("/@id/__x00__virtual:asset-preview-manifest")
+    return manifest.creatures.filter((creature) => creature.atlas).map((creature) => creature.name)
+})
+
 async function preview(name) {
     await page.goto(new URL(`/preview/creature-${name}`, url).href, { waitUntil: "domcontentloaded" })
     await page.getByRole("button", { name: "1x (escala real)", exact: true }).click()
     const group = name === "pilotos"
-    const counts = await page.waitForFunction(({ group }) => {
+    // The pilots view shows every atlas of the manifest (20 cells each), whatever the catalog holds;
+    // Helyna and her two forms must be among them.
+    const atlases = group ? await manifestAtlases() : [name]
+    if (group) for (const form of forms) assert(atlases.includes(form), `${form} missing from the preview manifest: ${atlases.join(", ")}`)
+    const counts = await page.waitForFunction(({ group, atlases }) => {
         const scene = window.__gri56Game?.scene.getScenes(true)[0]
         const sprites = scene?.children.list.filter((object) => object.type === "Sprite" && object.anims.currentAnim)
         if (!sprites) return false
         const atlas = sprites.filter((sprite) => sprite.texture.key.startsWith("preview-compare-atlas-"))
         const legacy = sprites.filter((sprite) => sprite.texture.key.startsWith("preview-compare-legacy-"))
-        if (atlas.length !== (group ? 120 : 20) || legacy.length !== (group ? 0 : 16)) return false
+        if (atlas.length !== atlases.length * 20 || legacy.length !== (group ? 0 : 16)) return false
+        const shown = [...new Set(atlas.map((sprite) => sprite.texture.key.slice("preview-compare-atlas-".length)))].sort()
         const valid = [...atlas, ...legacy].every((sprite) => sprite.anims.currentAnim.frames.every((frame) => sprite.texture.has(frame.textureFrame)))
-        return { atlas: atlas.length, legacy: legacy.length, valid }
-    }, { group }, { timeout: 45000 }).then((handle) => handle.jsonValue())
+        return { atlas: atlas.length, legacy: legacy.length, creatures: shown, valid }
+    }, { group, atlases }, { timeout: 45000 }).then((handle) => handle.jsonValue())
     assert.equal(counts.valid, true)
+    assert.deepEqual(counts.creatures, [...atlases].sort(), `${name}: atlases shown differ from the manifest`)
     await capture(`preview-${name}-1x`)
     await page.getByRole("button", { name: "Ir ao impacto" }).click()
     await capture(`preview-${name}-impact`)
@@ -59,8 +71,17 @@ async function preview(name) {
     await page.getByRole("button", { name: "2x", exact: true }).click()
     await page.waitForTimeout(800)
     await capture(`preview-${name}-2x`)
-    const { clips } = await (await fetch(new URL(`/assets/spritesheets/characters/${name}-rig.json`, url))).json()
+    const { clips, animations, frames: atlasFrames } = await (await fetch(new URL(`/assets/spritesheets/characters/${name}-rig.json`, url))).json()
     const impact = clips.attacking1_down.impactFrame
+    // Follow-through: the first frame after the impact that shows another pose in every direction
+    // (a held strike, like Helyna's, repeats the impact pose on the next frame).
+    const directions = ["up", "left", "down", "right"]
+    const pose = (direction, frame) => animations[`attacking1_${direction}`][frame - 1]
+    // Compared by the pixels each name points to (deduplicated frames share a region).
+    const region = (direction, frame) => JSON.stringify([atlasFrames[pose(direction, frame)].frame, atlasFrames[pose(direction, frame)].spriteSourceSize])
+    let follow = impact + 1
+    while (directions.some((direction) => region(direction, follow) === region(direction, impact))) follow++
+    assert(follow <= animations.attacking1_down.length, `${name}: no pose after the impact differs from it`)
     const frames = () => page.evaluate(() => window.__gri56Game.scene.getScenes(true)[0].children.list
         .filter((object) => object.type === "Sprite" && /-attacking1-/.test(object.anims.currentAnim?.key ?? ""))
         .map((sprite) => ({ key: sprite.anims.currentAnim.key, frame: sprite.anims.currentFrame.index, paused: sprite.anims.isPaused })))
@@ -71,13 +92,18 @@ async function preview(name) {
         await page.waitForTimeout(120)
     }
     const stages = {}
-    for (const [stage, frame] of [["anticipation", impact - 1], ["impact", impact], ["follow", impact + 1]]) {
+    for (const [stage, frame] of [["anticipation", impact - 1], ["impact", impact], ["follow", follow]]) {
         if (stage === "impact") await page.getByRole("button", { name: "Ir ao impacto" }).click()
-        if (stage === "follow") await page.getByRole("button", { name: "Próximo quadro" }).click()
+        if (stage === "follow") {
+            for (let step = impact; step < follow; step++) {
+                await page.getByRole("button", { name: "Próximo quadro" }).click()
+                await page.waitForTimeout(120)
+            }
+        }
         await page.waitForTimeout(200)
         const sprites = await frames()
         assert(sprites.length === 8 && sprites.every((sprite) => sprite.paused && sprite.frame === frame), `${name} ${stage}: ${JSON.stringify(sprites)}`)
-        stages[stage] = frame
+        stages[stage] = { frame, atlasFrames: Object.fromEntries(directions.map((direction) => [direction, pose(direction, frame)])) }
         await capture(`preview-${name}-2x-${stage}`)
     }
     return { ...counts, attacking1At2x: stages }
@@ -190,9 +216,35 @@ async function combat(legacy) {
                 },
             })
             wrap(role, unit, "hitBearCleave", { before: (bounds) => ({ bounds, target: unit.target && { x: unit.target.x, y: unit.target.y } }) })
-            wrap(role, unit, "drawRakeBite", { before: (target) => ({ target: { x: target.x, y: target.y }, ...body(unit) }) })
+            wrap(role, unit, "drawRakeBite", {
+                before: (target) => ({ target: { x: target.x, y: target.y, enemy: target === enemy }, ...body(unit) }),
+                // The bite graphic just added: its two fang circles must be drawn on the target.
+                after: (target) => {
+                    const graphic = scene.perRoundFx.getChildren().filter((object) => object.type === "Graphics").at(-1)
+                    const buffer = graphic?.commandBuffer ?? []
+                    const at = (x, y) => buffer.some((value, index) => value === x && buffer[index + 1] === y)
+                    return { fangsOnTarget: at(target.x - 7, target.y - 9) && at(target.x + 7, target.y - 9) }
+                },
+            })
             wrap(role, unit, "shapeshift", { after: () => (afterNextStep(role, unit, "shapeshift"), { formAfter: unit.druidForm, frameAfter: unit.frame.name, ...body(unit) }) })
             wrap(role, unit, "returnToHuman", { after: () => (afterNextStep(role, unit, "returnToHuman"), { formAfter: unit.druidForm, textureAfter: unit.texture.key, frameAfter: unit.frame.name, ...body(unit) }) })
+        }
+        // Every hit the zombie takes from a Helyna: the source, the health it lost, the damage text the
+        // game showed on it and, for the cleave, whether the swept area covered its body.
+        const roleOf = new Map(Object.entries(units).map(([role, unit]) => [unit, role]))
+        const takeDamage = enemy.takeDamage
+        enemy.takeDamage = function (damage, attacker, type, crit, emit, source) {
+            const role = roleOf.get(attacker)
+            const healthBefore = enemy.health
+            const result = takeDamage.apply(this, [damage, attacker, type, crit, emit, source])
+            if (role) {
+                const lost = healthBefore - enemy.health
+                const text = scene.children.list.find((object) => object.type === "Container" && object.visible && object.front?.text === String(Math.round(lost))
+                    && Math.abs(object.x - enemy.x) <= 2 && object.y === enemy.y - 18)
+                const hitBounds = { minX: enemy.body.x, maxX: enemy.body.x + enemy.body.width, minY: enemy.body.y, maxY: enemy.body.y + enemy.body.height }
+                log.push({ role, event: "damage", source, t: clock.nowMs, dt: clock.frameDeltaMs, form: attacker.druidForm, lost, textOnTarget: Boolean(text), hitBounds, enemy: { x: enemy.x, y: enemy.y } })
+            }
+            return result
         }
         window.__gri56Combat = { scene, units, enemy, log, body, tweenSteps, stopTracking: () => scene.events.off("postupdate", trackTween) }
         const helynaForms = await import("/src/game/creature/classes/HelynaForms.ts")
@@ -233,7 +285,8 @@ async function combat(legacy) {
         const shiftedAt = Math.max(...log.filter((entry) => entry.event === "shapeshift").map((entry) => entry.t))
         return {
             done: done("human", "human") && done("bear", "bear") && done("jaguar", "cat") && back("bear") && back("jaguar")
-                && log.some((entry) => entry.event === "hitBearCleave") && log.some((entry) => entry.event === "drawRakeBite"),
+                && log.some((entry) => entry.event === "damage" && entry.source === "Bear Cleave" && entry.role === "bear")
+                && log.some((entry) => entry.event === "damage" && entry.source === "Rake" && entry.role === "jaguar"),
             nowMs: scene.combatClock.nowMs,
             shiftedAt,
         }
@@ -312,10 +365,27 @@ async function combat(legacy) {
     const bearAttacks = attacks.filter((entry) => entry.form === "bear")
     assert(bearAttacks.length > 0 && bearAttacks.every((entry) => entry.texture === "druid_bear" && entry.scale / report.final.bear.scale === 1.5))
     assert(attacks.some((entry) => entry.form === "cat" && entry.texture === "druid_cat"))
-    for (const cleave of report.log.filter((entry) => entry.event === "hitBearCleave")) {
-        const { bounds } = cleave
-        assert(bounds.minX < bounds.maxX && bounds.minY < bounds.maxY)
+    // The cleave and the Rake really hit the zombie (the only enemy, so each blow has one target):
+    // it loses health from that source, the game shows the damage on it and the effect is drawn there.
+    const damage = (source, role) => report.log.filter((entry) => entry.event === "damage" && entry.source === source && entry.role === role)
+    const intersects = (a, b) => a.minX < b.maxX && b.minX < a.maxX && a.minY < b.maxY && b.minY < a.maxY
+    const cleaveHits = damage("Bear Cleave", "bear")
+    assert(cleaveHits.length > 0, "no cleave hit the zombie")
+    for (const hit of cleaveHits) {
+        assert(hit.lost > 0 && hit.textOnTarget, `cleave without damage on the zombie: ${JSON.stringify(hit)}`)
+        // `hitBearCleave` is logged once it returns, right after the damage it dealt.
+        const cleave = report.log.slice(report.log.indexOf(hit)).find((entry) => entry.event === "hitBearCleave" && entry.role === "bear")
+        assert(cleave && cleave.t === hit.t && intersects(cleave.bounds, hit.hitBounds), `cleave area missed the zombie it damaged: ${JSON.stringify({ hit, cleave })}`)
     }
+    const bites = report.log.filter((entry) => entry.event === "drawRakeBite")
+    assert(bites.length > 0 && bites.every((bite) => bite.role === "jaguar" && bite.target.enemy && bite.fangsOnTarget), `Rake bite not drawn on the zombie: ${JSON.stringify(bites)}`)
+    const rakeTicks = damage("Rake", "jaguar")
+    assert(rakeTicks.length > 0, "Rake never made the zombie bleed")
+    for (const tick of rakeTicks) {
+        assert(tick.lost > 0 && tick.textOnTarget, `Rake tick without damage on the zombie: ${JSON.stringify(tick)}`)
+        assert(bites.some((bite) => bite.t <= tick.t), "Rake damage before any bite")
+    }
+    report.hits = { cleave: cleaveHits.length, rakeBites: bites.length, rakeTicks: rakeTicks.length }
     for (const shift of report.log.filter((entry) => entry.event === "shapeshift")) {
         assert.equal(shift.state, "fighting")
         assert.equal(shift.frameAfter, legacy ? 0 : "idle_down_0")
@@ -407,7 +477,10 @@ try {
             console.log(`preview: ${name}`)
             previews[name] = await preview(name)
         }
+        // Kept on its own as well: the fight can be rerun alone (GF_ONLY=combat) on a loaded host.
+        writeFileSync(join(out, "helyna-previews.json"), JSON.stringify(previews, null, 2) + "\n")
     }
+    if (process.env.GF_ONLY === "previews") process.exit(0)
     console.log("debug menu and saved run")
     await page.setViewportSize({ width: 1350, height: 930 })
     await page.goto(url)

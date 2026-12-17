@@ -31,6 +31,7 @@ export interface JsonAtlasClipData {
     holds?: number[]
     direction?: Direction
     mirroredFrom?: Direction
+    drawArea?: JsonAtlasFrameRect
 }
 
 export interface JsonAtlasData {
