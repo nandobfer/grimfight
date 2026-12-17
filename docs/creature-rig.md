@@ -1,4 +1,4 @@
-# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-57, GRI-62, GRI-63, GRI-65, GRI-66, GRI-61)
+# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-56, GRI-57, GRI-62, GRI-63, GRI-65, GRI-66, GRI-61)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
@@ -19,7 +19,8 @@ Chichi (GRI-65) follows the same LPC path and fights barehanded, with a kung fu 
 Reno (GRI-61) is the first archer: a huge ice longbow on the `weapon` bone, and a class that
 played a single attack row of its own 64x64 LPC sheet.
 Banguela (GRI-59) reuses the spellcaster contract and is the first flying creature: a small dragon
-on its own rig, always in the air.
+on its own rig, always in the air. Helyna (GRI-56)
+adds a human atlas and two quadruped form atlases (bear and jaguar).
 
 | Item | Path |
 | --- | --- |
@@ -27,13 +28,14 @@ on its own rig, always in the air.
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
 | Flying dragon rig | `assets-src/creatures/rig/dragon.ts` (see "Flying creatures") |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia) |
+| Quadruped rig and pose library | `assets-src/creatures/rig/quadruped.ts`, `assets-src/creatures/rig/quadrupedPoses.ts` |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
 | Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -395,7 +397,7 @@ swing into 64x64, do not export a single `attacking` action and do not invent an
 | Kind and legacy layout | Atlas (written by the exporter) | Legacy visual (kept for the reversal) |
 | --- | --- | --- |
 | Character, SVG | `spritesheets/characters/<name>.{png,json}` | `spritesheets/characters/<name>.svg` |
-| Character, LPC | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` (+ separate attack sheet when used) |
+| Character or form, LPC | `spritesheets/characters/<name>-rig.{png,json}` | `spritesheets/characters/<name>.png` (+ separate attack sheet when used) |
 | Monster, LPC | `spritesheets/monsters/<name>-rig.{png,json}` | `spritesheets/monsters/<name>.png` |
 
 The exporter and `JsonAtlasCreatureVisualDefinition.fromMigration` resolve the paths through
@@ -418,6 +420,8 @@ interchangeable. Only one of them is registered per page load.
    If the legacy class attacks from its own sheet larger than 64x64, follow
    "Standard for legacy attack sheets larger than the frame" (`LegacyAttackSheets`,
    `lpcCharacterPaths(name, sheet)`, `drawMargins` and the `legacyAttackSheet` getter on the class).
+   A character's forms (Helyna's bear and jaguar) are entries with `formOf` and
+   `migrationPaths(form, "character", "lpc")` (no portrait), listed in the migration's `forms`.
 4. Run `pnpm atlas:creatures --sheet /tmp/opencode/<name>` and inspect the sheets. Then run
    `pnpm atlas:creatures` and commit the PNG, the JSON and the inventory. Finish with
    `pnpm atlas:creatures --check`.
@@ -433,6 +437,29 @@ interchangeable. Only one of them is registered per page load.
 
 Migrate one creature per change, so each one can be reviewed and reverted on its own. The
 migration criteria and the measurements of the pilots are in `docs/evidence/gri-36/README.md`.
+
+### Shapeshifting and quadrupeds
+
+Helyna has three atlas pages: `helyna-rig`, `druid_bear-rig` and `druid_cat-rig` (the jaguar).
+`rigAtlasPaths` is shared by the exporter and the game so the original LPC PNGs stay available.
+The two animals declare `formOf: "helyna"` in the exporter and atlas metadata. The preview shows
+each page beside its own LPC sheet. Only Helyna exports a portrait.
+
+`ShapeshiftCreatureVisualDefinition` loads the main visual and its form textures together. Each
+form keeps its own animation keys and impact frames. The debug menu's Helyna switch selects a
+single visual family for all three textures and her portrait on reload. Form names are never
+saved as separate choices, and the run save format is unchanged.
+
+The reusable quadruped rig has two spine sections, a neck and jaw, articulated forelegs and hind
+legs, and a segmented tail. Author the side view facing left, the front view with the head and
+forelegs closest to the camera, and the back view with the rump and tail closest. The ground pivot
+is shared with the humanoids. `quadrupedPoses.ts` supplies the diagonal gait, paw alignment and
+layered attack and roar poses; each animal tunes its own gait and the amount of lift and reach.
+`quadrupedActionPoses` also takes a figure `scale` (applied to the `root` bone of every pose, so the
+animal grows from the feet and paws, shadow and ground line stay put) and an `fxInset` that pulls the
+claw and bite effects toward the body. Use the scale for an animal shown at 1x in the game that must
+read larger without changing its in-game scale or hitbox (the jaguar, `DRUID_CAT_SCALE`); the bear
+is drawn smaller instead and scaled by the game.
 
 ## Portraits
 
@@ -531,7 +558,9 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
   back to the default sheet on its own, so removing the entry is the whole reversal. An LPC character with
   a separate legacy attack sheet (Arthas, Lalatina) does the same: `migratedCreatureVisual` falls
   back to the LPC character definition, with its attack sheet, when the migration entry is removed,
-  so the character register call can stay as is.
+  so the character register call can stay as is. A shapeshifting character (Helyna) is registered
+  through `shapeshiftCharacterVisual(name, forms)`, which plays the full LPC visual (the character
+  and every form sheet) when the entry is gone, with the legacy portrait.
 
 ## Scale changes on the feet line
 

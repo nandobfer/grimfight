@@ -819,8 +819,9 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         return `attacking${spriteVariant}`
     }
 
-    setAttackAnimationImpactFrame(animation: string, frame: number): void {
-        this.animator.setImpactFrame(animation, frame)
+    /** `texture` scopes the frame to an extra texture the creature switches to (a form). */
+    setAttackAnimationImpactFrame(animation: string, frame: number, texture?: string): void {
+        this.animator.setImpactFrame(animation, frame, texture)
     }
 
     getAttackAnimationImpactFrame(animation: string): number {

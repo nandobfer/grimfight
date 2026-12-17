@@ -40,7 +40,7 @@ import { characterPortraitPath, RIG_ATLAS_MIGRATIONS, rigAtlasMigration, type Ri
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { rigAtlasVisualOrSvg } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
+import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 
 void Game
 
@@ -58,6 +58,13 @@ describe("reverting Rokmora for good (GRI-70)", () => {
 
     it("every creature still listed keeps its rig atlas", () => {
         expect(RIG_ATLAS_MIGRATIONS.length).toBeGreaterThan(0)
-        for (const { name } of RIG_ATLAS_MIGRATIONS) expect(CreatureVisualRegistry.get(name), name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+        for (const { name } of RIG_ATLAS_MIGRATIONS) {
+            const visual = CreatureVisualRegistry.get(name)
+            // Their atlas (Helyna's wraps it with her forms), never a legacy sheet.
+            expect(visual, name).toBeDefined()
+            expect(visual, name).not.toBeInstanceOf(SpritesheetCreatureVisualDefinition)
+            expect(visual, name).not.toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
+        }
+        expect(CreatureVisualRegistry.get("dranho")).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
     })
 })

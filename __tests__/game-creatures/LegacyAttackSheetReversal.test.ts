@@ -23,6 +23,7 @@ vi.mock("phaser", () => {
 
 import { characterPortraitPath, RIG_ATLAS_MIGRATIONS, rigAtlasMigration, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { LALATINA_ATTACK_SHEET } from "../../src/game/creature/visual/LegacyAttackSheets"
+import { textureVisuals } from "../support/textureVisuals"
 
 const removed = "lalatina"
 const entries = RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
@@ -68,7 +69,7 @@ describe("removing Lalatina from RIG_ATLAS_MIGRATIONS reverts her for good", () 
         expect(others.length).toBeGreaterThan(0)
         expect(RIG_ATLAS_MIGRATIONS.map(({ name }) => name)).toEqual(others)
         for (const name of others) {
-            expect(CreatureVisualRegistry.get(name), name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+            for (const visual of textureVisuals(CreatureVisualRegistry.get(name))) expect(visual, name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         }
     })
 })

@@ -40,7 +40,7 @@ Os dados brutos vêm de duas fontes:
 - `/preview/creature-rokmora` mostra o SVG ao lado do atlas nas cinco ações e quatro direções: 20 animações do legado e 20 do atlas.
   - "Pausar" e "Próximo quadro" avançam juntos os dois lados (`stepped` em `rokmora-check.json`).
   - "Alinhar no início" e "Ir ao impacto" deixam os 16 sprites de ataque no quadro de impacto (16/16).
-- `/preview/creature-pilotos` mostra os 19 atlas, Rokmora incluído: 380 animações, com 152/152 sprites de ataque no impacto.
+- `/preview/creature-pilotos` mostra os 23 atlas da base no momento da medição, Rokmora incluído: 460 animações, com 184/184 sprites de ataque no impacto. A Helyna e suas formas entraram na base depois dessa rodada.
 
 Capturas:
 
@@ -60,7 +60,7 @@ Capturas:
 
 **Limites conhecidos da arte:**
 
-- Na vista de frente e de costas, a batida e a estocada vêm em direção à câmera, então o cajado aparece encurtado.
+- Na vista de frente e de costas, a batida e a estocada seguem a linha da câmera, então o cajado aparece encurtado. De costas, a batida desce do alto até o chão ao lado do quadril, onde fica a poeira (revisão 1).
 - No perfil, o corpo do atlas é mais estreito que o do SVG, que desenha os braços de frente também no perfil.
 - Na linha `up` do SVG, a barba aparece por baixo da cabeça. No atlas, de costas, só as pontas da barba aparecem dos lados do pescoço.
 
@@ -68,18 +68,18 @@ Capturas:
 
 Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS (`battle` em `rokmora-check.json`). Rokmora x2 lutou ao lado de Dranho e Iago (atlas), Arthas (LPC) e Fandral (SVG), contra Skeleton x2 e Zombie (atlas), Armored Skeleton (LPC) e Slime (procedural). Captura: `battle-rokmora.webp`.
 
-- Rokmora: 1 textura (940x278) e 20 animações. Mais cópias de Rokmora, Iago e Dranho não criaram textura nem animação nova.
-- Criado no quadro `idle_down_0`, com sprite 64x64, origem 0,5/0,75 e corpo Arcade 64x64 sem offset em todos os passos. Ficou na profundidade da linha da grade nas 54 amostras.
+- Rokmora: 1 textura (533x491) e 20 animações. Mais cópias de Rokmora, Iago e Dranho não criaram textura nem animação nova.
+- Criado no quadro `idle_down_0`, com sprite 64x64, origem 0,5/0,75 e corpo Arcade 64x64 sem offset em todos os passos. Ficou na profundidade da linha da grade nas 56 amostras.
 - **Círculo das Estrelas:** em um round real contra um esqueleto, sem nada substituído em Rokmora:
-  - os 8 ataques caíram no quadro de impacto do atlas (5 em `attacking1`, 4 em `attacking2`), alternando `attacking1` e `attacking2`;
+  - os 8 ataques caíram no quadro de impacto do atlas (5 em `attacking1`, 4 em `attacking2`), com a escolha padrão do jogo entre os dois golpes;
   - sob a Constelação do Arqueiro, cada ataque acrescentou uma estrela à constelação, no quadro de impacto. Sob o Dragão e a Taça, nenhuma estrela foi acrescentada;
-  - as 3 estrelas lançadas saíram da constelação em volta de Rokmora (cerca de 25 a 27 px ao lado e 13 px acima dele) contra o alvo do ataque, e o dano radiante (`holy`, "Círculo das Estrelas") chegou ao alvo.
+  - as 3 estrelas lançadas saíram da constelação em volta de Rokmora (cerca de 34 a 36 px ao lado e 16 a 17 px acima dele) contra o alvo do ataque, e o dano radiante (`holy`, "Círculo das Estrelas") chegou ao alvo.
 
 ## 3. Reversão
 
 - **Menu de debug:** "rokmora (SVG)" em "visual anterior" aplica a troca, recarrega e "Continuar" retoma a mesma run, com o mesmo time, andar, ouro, vidas e itens. As chaves salvas da run não mudam.
   - Com o visual anterior, a textura de Rokmora volta a ser a folha SVG de 576x1280 e o avatar mostra `portraits/rokmora.webp`. Dranho, Iago, Zombie e Skeleton continuam no atlas.
-  - Ao desfazer, voltam o atlas (940x278) e `portraits/rokmora-rig.webp`, e a escolha salva é apagada.
+  - Ao desfazer, voltam o atlas (533x491) e `portraits/rokmora-rig.webp`, e a escolha salva é apagada.
   - Capturas: `reversal-legacy.webp` e `reversal-atlas.webp`.
 - **De vez:** basta remover a entrada de `RIG_ATLAS_MIGRATIONS`. `rigAtlasVisualOrSvg` registra o SVG de novo e o registro carrega normalmente (`RokmoraRigAtlasReverted.test.ts`). `rokmora.svg` e `portraits/rokmora.webp` continuam em `public/`.
 
@@ -88,14 +88,14 @@ Feito no jogo real, pelo fluxo normal da rodada, em passos fixos de 60 FPS (`bat
 | | Página | Memória RGBA | Download | Quadros tocados |
 | --- | --- | ---: | ---: | ---: |
 | Legado: SVG | 576×1280 | 2.880 KiB | 45.072 B | 128 |
-| Rig: PNG + JSON | 940×278 | 1.020,8 KiB | 309.176 B (261.547 + 47.629) | 136 (108 únicos) |
+| Rig: PNG + JSON | 533×491 | 1.022,3 KiB | 317.522 B (269.876 + 47.646) | 136 (108 únicos) |
 
 - **Memória:** o atlas usa cerca de 65% menos memória de textura.
-- **Download:** 309.176 B (302 KiB) fica no limite do orçamento de ~300 KB e é bem maior que o SVG vetorial. O PNG tem 261.547 B. O restante são os 47.629 B do JSON (nomes, recortes e clipes de 116 quadros). Fica registrado como justificativa: os pilotos SVG, Dranho e Iago, ficaram em 252 e 275 KB, e Rokmora tem mais quadros únicos, porque o golias largo e o cajado longo mudam de silhueta em cada pose.
-- **Carga:** no Chromium do teste (WebGL por software, Vite em desenvolvimento, URLs distintas por amostra), a mediana de 7 cargas pelo loader do jogo foi de 718,4 ms no atlas e 1.518,2 ms no SVG, que precisa ser rasterizado. A seção `load` vem de uma rodada só de carga (`loadRun`), que também guarda o hash dos bytes servidos, iguais aos commitados. O valor está em `load-times.json` e no inventário.
-- **Custo de quadro:** com 6 Rokmoras contra 3 esqueletos, sem disparar as estrelas (as luzes dominam o quadro no SwiftShader do mesmo jeito nos dois visuais), a mediana do passo foi de 9,1 ms no atlas e 12,5 ms no SVG, em 132 e 89 quadros contínuos.
-  - Rodada com `GF_COST_SECONDS=100`, porque com 20 s o SwiftShader deste host renderizou menos de 60 quadros (registrado em `firstRunProblems`).
-  - Outras execuções de Playwright rodavam no host ao mesmo tempo, então os números absolutos valem só como comparação entre os dois visuais.
+- **Download:** 317.522 B (310 KiB) passa um pouco do orçamento de ~300 KB e é bem maior que o SVG vetorial. O PNG tem 269.876 B. O restante são os 47.646 B do JSON (nomes, recortes e clipes de 116 quadros). Fica registrado como justificativa: os pilotos SVG, Dranho e Iago, ficaram em 252 e 275 KB, e Rokmora tem mais quadros únicos, porque o golias largo e o cajado longo mudam de silhueta em cada pose.
+- **Carga:** no Chromium do teste (WebGL por software, Vite em desenvolvimento, URLs distintas por amostra), a mediana de 7 cargas pelo loader do jogo foi de 1.397,7 ms no atlas e 1.577,1 ms no SVG, que precisa ser rasterizado. A seção `load` vem de uma rodada só de carga (`runs.load`), que também guarda o hash dos bytes servidos, iguais aos commitados. O valor está em `load-times.json` e no inventário.
+- **Custo de quadro:** com 6 Rokmoras contra 3 esqueletos, sem disparar as estrelas (as luzes dominam o quadro no SwiftShader do mesmo jeito nos dois visuais), a mediana do passo foi de 23,7 ms no atlas e 21,4 ms no SVG, em 75 e 64 quadros contínuos, ou seja, equivalente.
+  - Rodada com `GF_COST_SECONDS=100`, porque com 20 s o SwiftShader deste host renderiza menos de 60 quadros.
+  - Durante a revisão 1, até quatro outras execuções de Playwright rodavam no host ao mesmo tempo, então os números absolutos valem só como comparação entre os dois visuais (`note` em `rokmora-check.json`).
 - O custo de renderização em desktop com GPU física (critério 7 da GRI-36) continua em aberto.
 
 ## 5. Portrait

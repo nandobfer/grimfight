@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <linearGradient id="ja-gold" x2=".3" y2="1">
+    <stop stop-color="#f8cb69"/><stop offset=".58" stop-color="#d59836"/><stop offset="1" stop-color="#9d5c24"/>
+  </linearGradient>
+  <linearGradient id="ja-belly" x2=".4" y2="1">
+    <stop stop-color="#fff3c8"/><stop offset="1" stop-color="#d5a869"/>
+  </linearGradient>
+  <g id="ja-rosette">
+    <path d="M-2.4-.2Q-2.1-1.8-.5-1.7L-.7-1Q-1.8-.8-1.7.1L-2.1.9ZM.5-1.7Q2.3-1.5 2.4-.2L1.7.6Q1.7-.6.6-.9ZM-1.7 1Q0 1.6 1.7.9L1.4 1.7Q0 2.4-1.6 1.7Z" fill="#332016"/>
+    <circle r=".55" fill="#714124"/>
+  </g>
+  <g id="ja-leaf">
+    <path d="M0 2.2Q-2 .4 0-2.3Q2 .4 0 2.2Z" fill="#339255"/><path d="M0-1.6v3" stroke="#adec95" stroke-width=".35"/>
+  </g>
+</svg>

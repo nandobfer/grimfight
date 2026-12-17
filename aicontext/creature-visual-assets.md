@@ -3,11 +3,21 @@
 ## Features
 
 ### JSON Atlas Character Visuals
+
+Character atlases replacing LPC sheets use the `-rig` suffix through `rigAtlasPaths`, preserving
+the legacy PNG. Shapeshifting creatures register one `ShapeshiftCreatureVisualDefinition` with a
+main visual and one visual per form texture. All forms follow the owner's cached atlas/legacy
+choice. The visual sets a valid source frame as soon as a form changes and registers animations
+under that form's texture key. The animator uses the current texture's scoped impact before the
+action-wide value or the creature default. Helyna is the only migration entry and portrait owner
+for her three textures; bear and jaguar are listed as her forms and have independent preview pages.
 Playable characters can use either the existing fixed-grid spritesheet format or a JSON atlas visual definition. The default character registration still loads `spritesheets/characters/<name>.png` as a 64px-wide spritesheet, so existing characters do not need migration.
 
 Atlas characters register an explicit visual definition that loads a PNG and its matching JSON. The atlas JSON must expose `frames`, optional `meta.framerate`, and an `animations` object whose keys follow `<action>_<direction>`, such as `idle_down`, `walking_left`, `attacking_right`, `attacking1_up`, `attacking2_down`, or `casting_left`.
 
 For a rig migration from an LPC character sheet, `rigAtlasPaths` resolves `characters/<name>-rig.{png,json}` alongside the original sheet, like the monster atlases. Laherce has two rig bow shots; both legacy slots play the same LPC shoot row. The exporter validates their impact against that row and records it in `meta.legacy.attacks` for the preview and inventory. The registry falls back to the default LPC visual if Laherce leaves the migration list; the shared portrait resolver follows that choice.
+
+Helyna (GRI-56) uses the same LPC rule for her three textures (`helyna-rig`, `druid_bear-rig`, `druid_cat-rig`): `rigAtlasTextures` lists the creature and its forms, and every texture resolves through `rigAtlasPaths` and `JsonAtlasCreatureVisualDefinition.fromMigration`.
 
 The atlas animation metadata is converted to the same Phaser animation keys used by the combat code: `<character>-<action>-<direction>`. This keeps movement, idle, attack, drag ghosts, and ability code compatible with both asset formats.
 

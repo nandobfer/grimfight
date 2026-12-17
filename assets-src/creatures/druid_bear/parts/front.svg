@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="bb-front-leg"><path d="M24 44 Q25 41 30 43 L30 51 L24 51Z" fill="url(#bb-limb)"/></g>
+  <g id="bb-front-shin"><path d="M24 49H30L29.6 54H24.4Z" fill="url(#bb-limb)"/></g>
+  <g id="bb-front-paw"><path d="M23.8 55.6Q23.5 51.6 27 51.8Q30.6 51.8 30.3 55.6Z" fill="url(#bb-limb)"/><use href="#bb-claws" transform="translate(27 54) scale(.8)"/></g>
+  <g id="bb-front-far-upper"><use href="#bb-front-leg" transform="translate(-1.5 -3)" opacity=".8"/></g>
+  <g id="bb-front-far-lower"><use href="#bb-front-shin" transform="translate(-1.5 -4)" opacity=".8"/></g>
+  <g id="bb-front-far-paw"><use href="#bb-front-paw" transform="translate(-1.5 -4.5)" opacity=".8"/></g>
+  <use id="f-front-upper-l" href="#bb-front-leg"/><use id="f-front-upper-r" href="#bb-front-leg" transform="translate(64) scale(-1 1)"/>
+  <use id="f-front-lower-l" href="#bb-front-shin"/><use id="f-front-lower-r" href="#bb-front-shin" transform="translate(64) scale(-1 1)"/>
+  <use id="f-front-paw-l" href="#bb-front-paw"/><use id="f-front-paw-r" href="#bb-front-paw" transform="translate(64) scale(-1 1)"/>
+  <use id="f-hind-upper-l" href="#bb-front-far-upper"/><use id="f-hind-upper-r" href="#bb-front-far-upper" transform="translate(64) scale(-1 1)"/>
+  <use id="f-hind-lower-l" href="#bb-front-far-lower"/><use id="f-hind-lower-r" href="#bb-front-far-lower" transform="translate(64) scale(-1 1)"/>
+  <use id="f-hind-paw-l" href="#bb-front-far-paw"/><use id="f-hind-paw-r" href="#bb-front-far-paw" transform="translate(64) scale(-1 1)"/>
+  <g id="f-rump"><ellipse cx="32" cy="38" rx="9.5" ry="6.5" fill="url(#bb-fur)"/></g>
+  <g id="f-chest"><path d="M22 44Q20 36 27 34Q32 32 37 34Q44 36 42 44Q41 50 32 50Q23 50 22 44Z" fill="url(#bb-fur)"/></g>
+  <g id="f-collar"><use href="#bb-leaflet" transform="translate(29.4 47) rotate(24)"/><use href="#bb-leaflet" transform="translate(32 47.6)"/><use href="#bb-leaflet" transform="translate(34.6 47) rotate(-24)"/></g>
+  <g id="f-jaw"><ellipse cx="32" cy="46" rx="4.2" ry="2.7" fill="url(#bb-muzzle)"/><path d="M28.7 45Q32 43.8 35.3 45L34.4 46.8H29.6Z" fill="#531b1a"/></g>
+  <g id="f-head">
+    <circle cx="26.4" cy="36" r="2.7" fill="url(#bb-limb)"/><circle cx="37.6" cy="36" r="2.7" fill="url(#bb-limb)"/>
+    <circle cx="26.2" cy="35.8" r="1.4" fill="#513023"/><circle cx="37.8" cy="35.8" r="1.4" fill="#513023"/>
+    <path d="M24.6 41Q24.8 34.8 32 34.8Q39.2 34.8 39.4 41Q39.3 46.2 32 46.7Q24.7 46.2 24.6 41Z" fill="url(#bb-fur)"/>
+    <ellipse cx="32" cy="44" rx="4.6" ry="3" fill="url(#bb-muzzle)"/>
+    <path d="M29.9 42.6Q32 41.5 34.1 42.6L32 44.4Z" fill="#22130f"/>
+    <path d="M32 44v1.1m-1.8.2 1.8-.2 1.8.2" fill="none" stroke="#522c1e" stroke-width=".55"/>
+    <circle cx="28" cy="40.7" r=".85" fill="url(#bb-eye)"/><circle cx="36" cy="40.7" r=".85" fill="url(#bb-eye)"/>
+    <path d="M27 39.7l2.2.4m5.6 0 2.2-.4" stroke="#352015" stroke-width=".65"/>
+  </g>
+</svg>
