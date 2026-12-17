@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="st-shadow"><ellipse cx="32" cy="54" rx="13" ry="1.8" opacity=".27" /></g>
+  <!-- attacking1: the long sweeping cut of the legacy sheet, a wide golden arc across the front. -->
+  <g id="st-sweep">
+    <path d="M-47 41 Q28 68 111 21 Q86 58 35 54 Q-12 54 -47 41Z" fill="url(#st-slash)" />
+    <path d="M-20 45 Q50 59 101 30" fill="none" stroke="#fff6b8" stroke-width="1" opacity=".9" />
+    <use href="#st-spark" transform="translate(84 40) rotate(20)" />
+  </g>
+  <!-- attacking2: the short hooked crescent of the legacy sheet, curling up beside the sword hand. -->
+  <g id="st-crescent">
+    <path d="M58 46 Q20 60 -14 30 Q-18 8 6 -2 Q-8 18 4 34 Q26 52 58 46Z" fill="url(#st-slash)" />
+    <path d="M52 47 Q16 54 -6 28 Q-10 12 4 2" fill="none" stroke="#fff6b8" stroke-width="1.1" opacity=".9" />
+    <use href="#st-spark" transform="translate(-6 10) rotate(-30)" />
+  </g>
+  <g id="f-shadow"><use href="#st-shadow" /></g>
+  <g id="b-shadow"><use href="#st-shadow" /></g>
+  <g id="s-shadow"><use href="#st-shadow" /></g>
+  <g id="f-sweep"><use href="#st-sweep" /></g>
+  <g id="b-sweep"><use href="#st-sweep" transform="translate(0 38) scale(1 -1)" /></g>
+  <g id="s-sweep">
+    <path d="M37 39 Q-16 46 -47 20 Q-49 28 -38 37 Q-15 51 37 39Z" fill="url(#st-slash)" />
+    <path d="M-46 21 Q-26 44 24 41" fill="none" stroke="#fff6b8" stroke-width="1.2" />
+    <use href="#st-spark" transform="translate(-38 36) rotate(-40)" />
+  </g>
+  <g id="f-crescent"><use href="#st-crescent" /></g>
+  <g id="b-crescent"><use href="#st-crescent" transform="translate(0 44) scale(1 -1)" /></g>
+  <g id="s-crescent">
+    <path d="M34 14 Q-14 8 -26 34 Q-20 48 18 46 Q-12 40 -14 30 Q-6 16 34 14Z" fill="url(#st-slash)" />
+    <path d="M30 13 Q-10 12 -20 32 Q-18 44 10 46" fill="none" stroke="#fff6b8" stroke-width="1.1" />
+    <use href="#st-spark" transform="translate(-22 22) rotate(-20)" />
+  </g>
+  <!-- Blade shine (follows the weapon bone). -->
+  <g id="f-glint"><circle cx="18.5" cy="54" r="4" fill="url(#st-glow)" /></g>
+  <g id="b-glint"><circle cx="18.5" cy="54" r="4" fill="url(#st-glow)" /></g>
+  <g id="s-glint"><circle cx="27.3" cy="54" r="4" fill="url(#st-glow)" /></g>
+  <!-- Static charge crackling along the blade (casting loop, follows the weapon bone). -->
+  <g id="f-static">
+    <use href="#st-spark" transform="translate(15.6 47)" />
+    <use href="#st-spark" transform="translate(21.4 52) rotate(90)" />
+    <use href="#st-spark" transform="translate(16.2 58) rotate(40)" />
+  </g>
+  <g id="b-static">
+    <use href="#st-spark" transform="translate(15.6 47)" />
+    <use href="#st-spark" transform="translate(21.4 52) rotate(90)" />
+    <use href="#st-spark" transform="translate(16.2 58) rotate(40)" />
+  </g>
+  <g id="s-static">
+    <use href="#st-spark" transform="translate(24.6 47)" />
+    <use href="#st-spark" transform="translate(30.4 52) rotate(90)" />
+    <use href="#st-spark" transform="translate(25.4 58) rotate(40)" />
+  </g>
+</svg>

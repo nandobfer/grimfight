@@ -126,7 +126,7 @@ CharacterRegistry.register("jadis", Sorcerer, rigAtlasVisualOrDefault("jadis"))
 CharacterRegistry.register("lizwan", Lizwan, rigAtlasVisualOrDefault("lizwan"))
 CharacterRegistry.register("zairon", Necromancer, rigAtlasVisualOrDefault("zairon"))
 CharacterRegistry.register("grok", Barbarian)
-CharacterRegistry.register("statikk", Statikk)
+CharacterRegistry.register("statikk", Statikk, migratedCreatureVisual("statikk"))
 // Rig atlas (GRI-56): Helyna and her two forms from one choice; without the entry, the full LPC visual.
 CharacterRegistry.register("helyna", Helyna, shapeshiftCharacterVisual("helyna", HELYNA_FORM_TEXTURES))
 CharacterRegistry.register("arthas", Arthas, migratedCreatureVisual("arthas"))

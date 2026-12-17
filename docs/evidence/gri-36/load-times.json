@@ -77,6 +77,17 @@
         "png": "27aa4195e41cbd8a12a174ca6c801ee6f001d7f4fe314b02966c63113888ae92",
         "json": "6c9589158720256226b81f4e583238fd36d31a269bb1056b7e855210bd0edf32"
       }
+    },
+    "statikk": {
+      "legacyMedianMs": 246,
+      "atlasMedianMs": 212,
+      "runs": 5,
+      "evidence": "docs/evidence/gri-55/statikk-check.json#load",
+      "measuredAt": "2026-12-17T16:55:58.519Z",
+      "atlasSha256": {
+        "png": "230249aa344388cb13a3fa50ac67113532adb611096ea69561dfe34ceb15b173",
+        "json": "ed200b03b9a8b6af9a1c2c9e85cf9a11f8c7d053f5e0d8c034c7f0bce41baecb"
+      }
     }
   }
 }
