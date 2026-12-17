@@ -33,9 +33,9 @@ The raw data comes from three sources:
   the generator, so nothing to migrate.
 - **D3, poses:** the generic humanoid clips (SVG timing) with Jacrost's own frost layered on them.
 
-The branch integrates `origin/main` up to GRI-56 (Helyna), GRI-63 (Rukia), GRI-64 (Ymir) and GRI-70 (Rokmora): the
+The branch integrates `origin/main` up to GRI-56 (Helyna), GRI-63 (Rukia), GRI-64 (Ymir), GRI-70 (Rokmora) and GRI-72 (Yue): the
 catalog, the migration list and the guide keep every entry of the base, Jacrost is added next to them,
-and the version goes from 1.43.1 (base) to 1.44.0. The atlas, the inventory and all the evidence
+and the version goes from 1.44.0 (base) to 1.45.0. The atlas, the inventory and all the evidence
 here were regenerated after that merge.
 
 ## Identity and timing

@@ -78,6 +78,10 @@ These rules are set for reading the creature at the real 64x64 scale of the game
   vest, red cape and black bat wings of `dracula.png`. Rokmora (GRI-70) keeps the grey stone body
   with dark cracks, big round head, long rust beard, brown-grey trousers and the gnarled staff with
   a forked head and a violet crystal of `rokmora.svg`, plus the violet star ring of its casting.
+  Yue (GRI-72) keeps the brown skin, pink
+  fringe and curly side buns, green robe with a light green collar, brown belt pouches, brown boots
+  and wooden staff with a pink orb of `yue.svg`; her pose magic is pink (spark on the strikes, ring
+  and star while channeling).
   Jacrost keeps the spiky white hair, pale
   skin, pearl-white tunic with blue-grey shading and open sleeves, gold belt, brown shoes and cyan
   frost magic of `jacrost.svg`, including the cyan casting shadow of his attacks and channel.
@@ -180,6 +184,12 @@ skeleton or the poses other creatures were exported with.
   line of sight in the front and back views. Seen from behind, the slam comes down from overhead to
   hit the ground just ahead, beside the hip. The slam dust stays on the ground (`root` bone), where
   the staff head lands in each view; the jab flash is on the staff head.
+- **Staff (Megumin, Yue):** `staffAt(pose, tilt, hand)` (`assets-src/creatures/rig/staff.ts`) turns
+  the `weapon` bone so the staff stands at a fixed screen angle per view whatever the arm does. It is
+  the one copy of that chain math: Megumin holds her staff in the near hand (`handL`), Yue (GRI-72) in
+  the right hand (`handR`: screen-right in the front and back views as in `yue.svg`, the far hand in
+  profile, with the staff drawn over the robe). In profile Yue carries it low and trailing behind
+  while idle and walking, as `yue.svg` does.
 - **Bow (Reno):** `reno.skin.ts` builds every pose with `archer`:
   - the bow hand reaches a grip point (a two-bone reach);
   - the bow turns to a world angle whatever the arm does;
@@ -562,7 +572,7 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
   affected. A character that replaced an SVG sheet and is registered with `rigAtlasVisualOrSvg(name)`
-  (Rokmora, GRI-70, and Jacrost, GRI-73) registers its SVG sheet again on its own, so removing the entry is the whole
+  (Rokmora, GRI-70, Yue, GRI-72, and Jacrost, GRI-73) registers its SVG sheet again on its own, so removing the entry is the whole
   reversal and the registry never throws. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania, Chichi, Reno, Banguela, Frank and Rukia) falls
   back to the default sheet on its own, so removing the entry is the whole reversal. Dranho and Iago,
   registered with `migratedCreatureVisual`, still need that register call changed. An LPC character with

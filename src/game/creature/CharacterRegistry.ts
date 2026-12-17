@@ -158,7 +158,9 @@ CharacterRegistry.register("fandral", Fandral, SvgSpritesheetCreatureVisualDefin
 // entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
 CharacterRegistry.register("rokmora", Rokmora, rigAtlasVisualOrSvg("rokmora"))
 CharacterRegistry.register("ragnaros", Ragnaros, SvgSpritesheetCreatureVisualDefinition.character("ragnaros"))
-CharacterRegistry.register("yue", Yue, SvgSpritesheetCreatureVisualDefinition.character("yue"))
+// Rig atlas (GRI-72), or her SVG sheet per the debug menu choice; without her `RIG_ATLAS_MIGRATIONS`
+// entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
+CharacterRegistry.register("yue", Yue, rigAtlasVisualOrSvg("yue"))
 // Rig atlas (GRI-73), or its SVG sheet per the debug menu choice; without its `RIG_ATLAS_MIGRATIONS`
 // entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
 CharacterRegistry.register("jacrost", Jacrost, rigAtlasVisualOrSvg("jacrost"))
