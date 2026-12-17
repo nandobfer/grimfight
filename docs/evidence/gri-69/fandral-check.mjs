@@ -705,6 +705,9 @@ async function battleChecks() {
                 facing,
                 casterAt: { x: this.x, y: this.y },
                 target: this.target ? { name: this.target.name, x: this.target.x, y: this.target.y } : null,
+                // The slash is drawn on the cells of the target when it is cast (the target may walk on
+                // during the sweep; the claws stay on those cells and the hit uses their bounds).
+                targetCellCenter: this.target ? (({ col, row }) => scene.grid.cellToCenter(col, row))(scene.grid.worldToCell(this.target.x, this.target.y)) : null,
                 depthAboveCaster: created.every((graphic) => graphic.depth > this.depth),
             })
             return result
@@ -714,20 +717,40 @@ async function battleChecks() {
             const healthBefore = target?.health
             // The claws on screen when the impact lands, against the grid cell the target stands on.
             const drawn = strokes.length ? { x: strokes.reduce((sum, point) => sum + point.x, 0) / strokes.length, y: strokes.reduce((sum, point) => sum + point.y, 0) / strokes.length } : null
-            const cell = target ? scene.grid.worldToCell(target.x, target.y) : null
-            const cellCenter = cell ? scene.grid.cellToCenter(cell.col, cell.row) : null
-            const result = originals.hit.call(this, bounds, multiplier)
+            // The feedback of this impact on the target: the hit effects the scene is asked to play
+            // (`onHitFx`) and the damage numbers shown (the pooled number containers made visible, read
+            // right after the hit, before their float tween moves them).
+            const hitFx = []
+            const onHitFx = scene.onHitFx
+            scene.onHitFx = function (type, x, y, owner) {
+                hitFx.push({ type, x, y, owner: owner?.id, onTarget: owner === target })
+                return onHitFx.call(this, type, x, y, owner)
+            }
+            const visibleNumbers = () => new Set(scene.children.list.filter((object) => object.type === "Container" && object.front && object.visible))
+            const numbersBefore = visibleNumbers()
+            let result
+            try {
+                result = originals.hit.call(this, bounds, multiplier)
+            } finally {
+                scene.onHitFx = onHitFx
+            }
+            const damageNumbers = [...visibleNumbers()]
+                .filter((entry) => !numbersBefore.has(entry))
+                .map((entry) => ({ text: entry.front.text, x: Math.round(entry.x * 10) / 10, y: Math.round(entry.y * 10) / 10, alpha: entry.alpha }))
             events.push({
                 kind: "hit",
                 at: performance.now(),
                 caster: this,
                 targets: this.getTargetsInFlameSlashBounds(bounds).map((creature) => creature.name),
                 target: target?.name,
+                targetAt: target ? { x: target.x, y: target.y } : null,
+                targetId: target?.id,
                 healthBefore,
                 healthAfter: target?.health,
+                hitFx,
+                damageNumbers,
                 strokes: strokes.length,
                 drawnCenter: drawn,
-                targetCellCenter: cellCenter,
                 cell: { w: scene.grid.cellW, h: scene.grid.cellH },
             })
             return result
@@ -778,10 +801,20 @@ async function battleChecks() {
                     hitTargets: hit?.targets ?? [],
                     target: hit?.target ?? null,
                     targetHealth: hit ? { before: Math.round(hit.healthBefore), after: Math.round(hit.healthAfter) } : null,
+                    targetAt: hit?.targetAt ? { x: Math.round(hit.targetAt.x * 10) / 10, y: Math.round(hit.targetAt.y * 10) / 10 } : null,
+                    // Hit effects on the target and damage numbers shown by the impact, at the target.
+                    hitFxOnTarget: hit ? hit.hitFx.filter((fx) => fx.onTarget).map((fx) => ({ type: fx.type, x: Math.round(fx.x * 10) / 10, y: Math.round(fx.y * 10) / 10 })) : [],
+                    damageNumbersAtTarget: hit
+                        ? hit.damageNumbers.filter((number) => Math.abs(number.x - hit.targetAt.x) <= 2.5 && Math.abs(number.y - (hit.targetAt.y - 18)) <= 1)
+                        : [],
+                    // Every damage number the impact showed (the jitter of a number is +-2 px around its unit).
+                    damageNumbersShown: hit?.damageNumbers ?? [],
+                    targetHealthLost: hit ? Math.round(hit.healthBefore - hit.healthAfter) : null,
                     strokesAtImpact: hit?.strokes ?? 0,
                     drawnCenterAtImpact: hit?.drawnCenter ? { x: Math.round(hit.drawnCenter.x), y: Math.round(hit.drawnCenter.y) } : null,
-                    targetCellCenter: hit?.targetCellCenter ?? null,
-                    drawnOffsetFromTargetCellPx: hit?.drawnCenter && hit.targetCellCenter ? { x: Math.round(Math.abs(hit.drawnCenter.x - hit.targetCellCenter.x)), y: Math.round(Math.abs(hit.drawnCenter.y - hit.targetCellCenter.y)) } : null,
+                    targetCellCenter: draw?.targetCellCenter ?? null,
+                    targetMovedDuringSweepPx: draw?.target && hit?.targetAt ? distance(draw.target, hit.targetAt) : null,
+                    drawnOffsetFromTargetCellPx: hit?.drawnCenter && draw?.targetCellCenter ? { x: Math.round(Math.abs(hit.drawnCenter.x - draw.targetCellCenter.x)), y: Math.round(Math.abs(hit.drawnCenter.y - draw.targetCellCenter.y)) } : null,
                     cell: hit?.cell ?? null,
                     impactMsAfterDraw: draw && hit ? Math.round(hit.at - draw.at) : null,
                     // The sweep ends when its graphic is destroyed: the impact must land during the sweep.
@@ -808,6 +841,8 @@ async function battleChecks() {
         if (!(row.cells > 0) || !row.targetInsideSlash) problems.push(`flame slash ${row.mode}: target outside the slashed cells (${row.cells} cells)`)
         if (!row.hitTargets.includes(row.target)) problems.push(`flame slash ${row.mode}: the impact did not find its target in the slash (${row.hitTargets})`)
         if (!row.targetHealth || !(row.targetHealth.after < row.targetHealth.before)) problems.push(`flame slash ${row.mode}: the target took no damage from the impact ${JSON.stringify(row.targetHealth)}`)
+        if (row.hitFxOnTarget.length !== 1 || row.hitFxOnTarget[0].type !== "fire" || row.hitFxOnTarget[0].x !== row.targetAt?.x || row.hitFxOnTarget[0].y !== row.targetAt?.y) problems.push(`flame slash ${row.mode}: hit effects on the target ${JSON.stringify(row.hitFxOnTarget)}, expected one fire effect at ${JSON.stringify(row.targetAt)}`)
+        if (row.damageNumbersAtTarget.length !== 1 || row.damageNumbersAtTarget[0].text !== String(row.targetHealthLost)) problems.push(`flame slash ${row.mode}: damage numbers at the target ${JSON.stringify(row.damageNumbersAtTarget)}, expected one showing ${row.targetHealthLost}`)
         const offset = row.drawnOffsetFromTargetCellPx
         if (!(row.strokesAtImpact > 0) || !offset || offset.x >= row.cell.w / 2 || offset.y >= row.cell.h / 2) problems.push(`flame slash ${row.mode}: claws drawn ${JSON.stringify(offset)} px from the target's cell center at the impact (${row.strokesAtImpact} stroke points)`)
         if (!row.impactDuringSweep) problems.push(`flame slash ${row.mode}: impact ${row.impactMsAfterDraw} ms after the slash was drawn, outside the sweep (${row.sweepMs} ms)`)

@@ -45,6 +45,12 @@ vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async (importO
     }
 })
 
+// The damage numbers stay real; the spy only lets the test see each one the player is shown.
+vi.mock("../../src/game/ui/DamageNumbers", async (importOriginal) => {
+    const actual = (await importOriginal()) as typeof import("../../src/game/ui/DamageNumbers")
+    return { ...actual, showDamageText: vi.fn(actual.showDamageText) }
+})
+
 import { Game } from "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { Fandral } from "../../src/game/creature/classes/Fandral"
@@ -57,6 +63,8 @@ import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visua
 import { migratedCreatureVisual, RIG_ATLAS_INITIAL_FRAME } from "../../src/game/creature/visual/migratedCreatureVisual"
 import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { SVG_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/SvgSpritesheetLayout"
+import { showDamageText } from "../../src/game/ui/DamageNumbers"
+import type { Creature } from "../../src/game/creature/Creature"
 import { createCombatArena } from "../support/combatArena"
 import { createCreatureScene } from "../support/creatureWorld"
 import { permissive } from "../support/phaserRuntimeStub"
@@ -114,8 +122,11 @@ function flameSlashArena() {
     const fandral = arena.addPlayer(CharacterRegistry.create("fandral", arena.scene, "fandral-slash") as Fandral, targetAt.x - CELL, targetAt.y)
     // The stub body has no position: give the zombie the body the arcade world would (centered on it).
     Object.assign(zombie.body!, { x: zombie.x - zombie.body!.width / 2, y: zombie.y - zombie.body!.height / 2 })
+    // Every hit effect the scene is asked to play, with where it was asked for.
+    const hitFx: { type: string; x: number; y: number; owner: Creature }[] = []
     // Created after the combatants, whose HUD builds on the permissive `add`.
     Object.assign(arena.scene, {
+        onHitFx: (type: string, x: number, y: number, owner: Creature) => void hitFx.push({ type, x, y, owner }),
         events,
         perRoundFx: { add() {} },
         add: permissive({ graphics: () => graphic }),
@@ -140,7 +151,8 @@ function flameSlashArena() {
     vi.spyOn(fandral, "isInAttackRange").mockReturnValue(true)
     // Spied through: the real hit runs.
     const hits = vi.spyOn(fandral as unknown as { hitFlameSlashBounds: (bounds: unknown, multiplier: number) => void }, "hitFlameSlashBounds")
-    return { arena, events, graphic, drawn, counters, fandral, zombie, targetAt, hits }
+    vi.mocked(showDamageText).mockClear()
+    return { arena, events, graphic, drawn, counters, fandral, zombie, targetAt, hits, hitFx }
 }
 
 afterEach(() => vi.restoreAllMocks())
@@ -181,7 +193,8 @@ describe("Fandral plays his rig atlas (GRI-69)", () => {
 
 describe("the Flame Slash on the atlas (GRI-69)", () => {
     it("draws its claws over the target's cell and damages the target once, when the sweep reaches its impact", () => {
-        const { arena, graphic, drawn, counters, fandral, zombie, targetAt, hits } = flameSlashArena()
+        const { arena, graphic, drawn, counters, fandral, zombie, targetAt, hits, hitFx } = flameSlashArena()
+        const damageTexts = vi.mocked(showDamageText)
         expect(arena.scene.state).toBe("fighting")
         const healthBefore = zombie.health
         expect(fandral.castAbility()).toBe(true)
@@ -194,6 +207,8 @@ describe("the Flame Slash on the atlas (GRI-69)", () => {
         slash.onUpdate({ getValue: () => midSweep })
         expect(hits).not.toHaveBeenCalled()
         expect(zombie.health).toBe(healthBefore)
+        expect(damageTexts).not.toHaveBeenCalled()
+        expect(hitFx).toEqual([])
         expect(drawn.length).toBeGreaterThan(0)
         const centroid = { x: drawn.reduce((sum, point) => sum + point.x, 0) / drawn.length, y: drawn.reduce((sum, point) => sum + point.y, 0) / drawn.length }
         expect(Math.abs(centroid.x - targetAt.x)).toBeLessThan(CELL / 2)
@@ -203,12 +218,25 @@ describe("the Flame Slash on the atlas (GRI-69)", () => {
         expect(hits).toHaveBeenCalledTimes(1)
         const healthAfterImpact = zombie.health
         expect(healthAfterImpact).toBeLessThan(healthBefore)
+        // The same impact shows the player its feedback on the target: one fire damage number at the
+        // target with the health it lost, and one fire hit effect played on the target where it stands.
+        expect(damageTexts).toHaveBeenCalledTimes(1)
+        const [textScene, textX, textY, textValue, textOptions] = damageTexts.mock.calls[0]
+        expect(textScene).toBe(arena.scene)
+        expect({ x: textX, y: textY }).toEqual({ x: zombie.x, y: zombie.y })
+        expect(textValue).toBe(Math.round(healthBefore - healthAfterImpact))
+        expect(textOptions).toMatchObject({ type: "fire" })
+        expect(hitFx).toHaveLength(1)
+        expect(hitFx[0]).toEqual({ type: "fire", x: zombie.x, y: zombie.y, owner: zombie })
+        expect({ x: zombie.x, y: zombie.y }).toEqual(targetAt)
 
         // The rest of the sweep and its end land nothing more.
         slash.onUpdate({ getValue: () => 1 })
         slash.onComplete()
         expect(hits).toHaveBeenCalledTimes(1)
         expect(zombie.health).toBe(healthAfterImpact)
+        expect(damageTexts).toHaveBeenCalledTimes(1)
+        expect(hitFx).toHaveLength(1)
         expect(graphic.destroyed).toBe(true)
         expect(fandral.casting).toBe(false)
     })

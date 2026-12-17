@@ -142,29 +142,40 @@ creatures are built through the game registries:
 
 - Fandral, Dranho, Iago, Chichi and Helyna (atlases) and Yue (legacy sheet), against Skeleton x3,
   Zombie, Armored Skeleton (LPC) and Skeleton Necromancer (LPC);
-- the fight runs with `Game.headlessStep` (18 s of game time until the round ended).
+- the fight runs with `Game.headlessStep` (17.8 s of game time until the round ended).
 
 | Check | Result |
 | --- | --- |
 | Texture / initial frame | Fandral: his own key `fandral` on `idle_down_0` (page 976x217) |
 | Sprite size and origin | 64x64, origin 0.5, 0.75 for every unit |
 | Arcade body | Fandral: exactly 64x64 @0,0 when created and in every frame of the fight, the geometry of the legacy creatures |
-| Depth | Fandral is drawn at the depth of his grid row in 36/36 samples |
+| Depth | Fandral is drawn at the depth of his grid row in 34/34 samples |
 | Animations played | Fandral: idle, walking, attacking1 and attacking2. No missing-frame or texture warning |
 | Repeated units | 1 texture and 20 animation definitions for each migrated creature checked (Dranho, Iago, Zombie, Skeleton, Chichi, Fandral). More copies add nothing |
 | Fandral attacking1 / attacking2 (controlled) | 883 ms / 883 ms (expected 870 ms, within the 2-step tolerance). `landAttack` fires once each, on frame 5/8 and on frame 4/6, the same frames as `fandral.svg` |
-| Flame Slash, in range | Through the normal combat flow: Fandral fills his mana and the game casts. One slash is drawn on 3 cells, with the target inside them. **At the impact, the 216 stroke points of the claws on screen are centered 5 px / 19 px (x / y) from the center of the target's grid cell (cells of 70x66 px)**. One impact, during the sweep (513 ms after the drawing, sweep 514 ms), hits the target and its neighbour. **The target takes the real damage: 101 → 72 health** (only Fandral's hits reach it during the check). The graphic is drawn above Fandral and destroyed at the end of the sweep, and Fandral stops casting |
-| Flame Slash, pounce | Cast about 360 px from the target: Fandral pounces 310 px, then draws one slash with the target inside it. The claws are 5 px / 18 px from the target's cell center at the impact. One impact (335 ms into a 908 ms sweep) takes the target from 125 to 97 health. The graphic is cleaned and the cast ends |
+| Flame Slash, in range | Through the normal combat flow: Fandral fills his mana and the game casts. One slash is drawn on 3 cells, with the target inside them. **At the impact, the claws on screen (216 stroke points) are centered 5 px / 19 px (x / y) from the center of the target's grid cell (cells of 70x66 px)**. One impact, during the sweep (501 ms after the drawing, sweep 501 ms), hits the target and its neighbour. **The target takes the real damage: 126 -> 79 health.** The same impact shows **one fire damage number "47" at the target** (263.5, 338.5 for a target at 261.5, 356.5: the jitter of the number, 18 px above) and asks the scene for **one fire hit effect on the target, at its exact position**. The graphic is drawn above Fandral and destroyed at the end of the sweep, and Fandral stops casting |
+| Flame Slash, pounce | Cast about 360 px from the target: Fandral pounces 359 px, then draws one slash with the target inside it. The claws are 16 px / 5 px from the target's cell center at the impact. One impact (412 ms after the drawing, sweep 412 ms) takes the target from 127 to 97 health, shows one fire damage number "30" at the target and plays one fire hit effect at the target's position. The graphic is cleaned and the cast ends |
 | Resources | The two casts add no texture and no animation definition (1 / 20 before and after) |
 
 The Flame Slash check runs on the real game loop, because the slash and the pounce are tweens and
 headless steps do not advance tweens. It records the strokes the slash graphic actually draws
-(`lineBetween`, reset by each `clear`). At the impact it compares their centre with the grid cell the
-target stands on, and the target's health right before and after the hit. During the check every
-other unit ignores damage, so nobody dies, and the target takes only Fandral's hits. The script
-fails if any of these holds:
+(`lineBetween`, reset by each `clear`). At the impact, it compares the centre of the strokes with the
+grid cell the target stood on when the slash was cast. The claws stay on those cells, even if the
+target walks on during a slow sweep. The script also records three things around the hit:
+
+- the target's health right before and after;
+- every hit effect the scene is asked to play (`onHitFx`) during the hit;
+- every damage number the hit makes visible. These are read right after the hit, before their float
+  tween moves them.
+
+During the check every other unit ignores damage, so nobody dies, and the target takes only
+Fandral's hits. That is also why the neighbours in the slash show no number. The script fails if
+any of these holds:
 
 - the target takes no damage;
+- the impact shows no damage number at the target (within 2.5 px, 18 px above it), shows more than
+  one, or shows a number other than the health the target lost;
+- the impact does not play exactly one fire hit effect on the target at its position;
 - the claws are half a cell or more from the target's cell;
 - the impact does not land exactly once during the sweep.
 
@@ -188,9 +199,13 @@ Vitest repeats these checks on the Phaser stub:
   - repeated Fandrals share one texture and one set of definitions;
   - the Flame Slash runs for real in a fighting arena with a real grid geometry. At mid-sweep the
     recorded claw strokes are centered on the target's cell. At the impact progress the zombie
-    target loses health, exactly once, and the rest of the sweep and its end do nothing more. Two
-    mutations turn it red (checked): removing the damage call in `Fandral.hitFlameSlashBounds`, and
-    drawing the claws shifted away from the target;
+    target loses health, exactly once. The same impact shows one fire damage number at the target,
+    with the health it lost, and plays one fire hit effect on the target at its position. The rest
+    of the sweep and its end do nothing more. Four mutations turn it red (checked):
+    - removing the damage call in `Fandral.hitFlameSlashBounds`;
+    - drawing the claws shifted away from the target;
+    - removing the damage number in `CreatureCombat.takeDamage`;
+    - shifting the hit effect away from the target;
   - the slash cleans its graphic, tween and listeners when the round changes;
   - the legacy choice plays the SVG rows again under the same keys;
 - in `__tests__/game-creatures/FandralMigrationRemoval.test.ts`: with the Fandral entry removed from
@@ -303,12 +318,14 @@ view over a checkerboard.
 ## Runs
 
 The host also runs the evidence of other tasks, and a long single run was killed from outside
-(exit 137) in the first round. The evidence therefore runs in two parts on the same committed files
-(identical `assets.sha256`):
+(exit 137) in the first round. The evidence therefore runs in parts on the same committed files
+(identical `assets.sha256`). In review round 2, the `battle` section was run again with the hit
+feedback checks, and it replaces the battle section of the first run:
 
 | Section | Run | Result |
 | --- | --- | --- |
-| `preview`, `load`, `battle` | `GF_ONLY=preview,load,battle` | no problem |
+| `preview`, `load` | `GF_ONLY=preview,load,battle` (battle section replaced) | no problem |
+| `battle` | `GF_ONLY=battle` | no problem |
 | `cost`, `reversal` | `GF_ONLY=cost`, `GF_COST_SECONDS=120` | no problem |
 
 ## Open items
