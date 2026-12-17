@@ -100,29 +100,29 @@
   "load": {
     "atlas": {
       "samples": [
-        500,
-        1017,
-        620,
-        600,
-        859
+        278,
+        230,
+        94,
+        249,
+        44
       ],
-      "medianMs": 620,
+      "medianMs": 230,
       "pages": [
         {
-          "width": 559,
-          "height": 401
+          "width": 794,
+          "height": 300
         }
       ]
     },
     "legacy": {
       "samples": [
-        1422,
-        1392,
-        873,
-        1040,
-        998
+        210,
+        339,
+        131,
+        183,
+        359
       ],
-      "medianMs": 1040,
+      "medianMs": 210,
       "pages": [
         {
           "width": 832,
@@ -265,13 +265,13 @@
     {
       "key": "ice1",
       "atEnemy": true,
-      "atTarget": true,
+      "atTarget": false,
       "elapsed": 0
     },
     {
       "key": "ice1",
       "atEnemy": true,
-      "atTarget": true,
+      "atTarget": false,
       "elapsed": 0
     },
     {
@@ -281,6 +281,60 @@
       "elapsed": 0
     }
   ],
+  "frostStrikeArea": {
+    "area": {
+      "x": 134.4,
+      "y": 172.8,
+      "w": 268.79999999999995,
+      "h": 268.79999999999995
+    },
+    "drawn": {
+      "width": 269,
+      "height": 269,
+      "rotationDeg": 81,
+      "scale": 1.4,
+      "reachFromCenter": 190
+    },
+    "enemies": [
+      {
+        "role": "target",
+        "name": "zombie",
+        "body": {
+          "x": 236.8,
+          "y": 259.2,
+          "w": 64,
+          "h": 64
+        },
+        "overlapsArea": true,
+        "hits": 1
+      },
+      {
+        "role": "inside",
+        "name": "skeleton",
+        "body": {
+          "x": 399.2,
+          "y": 275.2,
+          "w": 64,
+          "h": 64
+        },
+        "overlapsArea": true,
+        "hits": 1
+      },
+      {
+        "role": "outside",
+        "name": "slime",
+        "body": {
+          "x": 66.4,
+          "y": 275.2,
+          "w": 64,
+          "h": 64
+        },
+        "overlapsArea": false,
+        "hits": 0
+      }
+    ],
+    "effectEnded": true
+  },
   "fight": {
     "state": "fighting",
     "elapsedMs": 3683,

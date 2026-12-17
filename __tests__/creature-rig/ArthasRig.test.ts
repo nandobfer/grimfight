@@ -109,20 +109,28 @@ describe("Arthas rig: Frostmourne (GRI-90)", () => {
         expect(leaves).toBe(true)
     })
 
-    it("each strike's frost trail reaches the point of the blade on its impact frame and never outgrows the blade's reach", async () => {
+    it("each strike's frost trail starts where the point was on the last anticipation frame, reaches it on the impact frame and never outgrows the swing", async () => {
         const cache = createPartBoundsCache()
+        const fx = readFileSync(join(process.cwd(), "assets-src/creatures/arthas/parts/fx.svg"), "utf8")
         for (const action of ["attacking1", "attacking2"] as const) {
-            const hit = ARTHAS_SKIN.clips.find((clip) => clip.action === action)!.frames.find((frame) => frame.impact)!.pose
+            const frames = ARTHAS_SKIN.clips.find((clip) => clip.action === action)!.frames
+            const impactIndex = frames.findIndex((frame) => frame.impact)
+            const hit = frames[impactIndex].pose
+            const anticipation = ARTHAS_POSES[frames[impactIndex - 1].pose]
             const pose = ARTHAS_POSES[hit]
             const effect = Object.entries(pose.effects ?? {}).find(([name, value]) => (name === "sweep" || name === "cleave") && value === 1)![0]
             for (const view of views) {
                 const trail = await partRestBounds(ARTHAS_RIG, defs, `${view[0]}-${effect}`, 2, cache)
                 const tip = arthasSwordPoint(pose, view, ARTHAS_SWORD.point)
                 const hand = jointAt(pose, view, "handL")
-                const reach = distance(hand, tip)
+                const before = arthasSwordPoint(anticipation, view, ARTHAS_SWORD.point)
+                const reach = Math.max(distance(hand, tip), distance(hand, before))
                 const label = `${action} ${view}`
                 // The bright edge and the ice shard at the end of the trail.
                 const slack = 4
+                // The trail's first point is where the point of the blade was on the frame before the impact.
+                const start = fx.match(new RegExp(`<g id="${view[0]}-${effect}"><path d="M(-?[\\d.]+) (-?[\\d.]+)`))!
+                expect(distance({ x: Number(start[1]), y: Number(start[2]) }, before), `${label} trail start`).toBeLessThanOrEqual(1)
                 expect(tip.x, label).toBeGreaterThanOrEqual(trail.minX - slack)
                 expect(tip.x, label).toBeLessThanOrEqual(trail.maxX + slack)
                 expect(tip.y, label).toBeGreaterThanOrEqual(trail.minY - slack)

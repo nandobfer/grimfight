@@ -29,7 +29,7 @@ A identidade nova vale só para o visual do atlas. A folha LPC legada (`arthas.p
   - nos ataques, ela é erguida (`lift`) e armada atrás da cabeça (`coil`) antes do corte baixo (`attacking1`) ou do golpe nivelado (`attacking2`);
   - na conjuração, fica erguida com as runas pulsando.
 - **Vista de frente:** a lâmina é desenhada atrás da cabeça. Erguida, ela sobe por trás, sem cobrir o rosto, e as mãos ficam por cima.
-- **Rastros de gelo** (`*-sweep` e `*-cleave`): passaram a seguir o caminho da ponta, da última pose de antecipação até logo depois do impacto, com o alcance da lâmina como raio, e ficam acima da linha dos pés. Os rastros da GRI-57 eram arcos fixos mais largos que o alcance da espada.
+- **Rastros de gelo** (`*-sweep` e `*-cleave`): passaram a seguir o caminho da ponta. Cada rastro começa onde a ponta estava no quadro anterior ao impacto (`coil` em `attacking1`, `lift` em `attacking2`), gira em volta da mão principal do impacto, com o raio fechando até o alcance da lâmina, e termina logo depois do impacto, acima da linha dos pés. Os rastros da GRI-57 eram arcos fixos mais largos que o alcance da espada. Revisão 1 (F1): o rastro de `attacking2` partia de `coil`, a pose de duas batidas antes, e começava cerca de 24 px longe da ponta no perfil; agora parte de `lift`, e o teste confere o início de cada rastro.
 
 ## Quadro, impacto e alcance
 
@@ -46,7 +46,12 @@ A identidade nova vale só para o visual do atlas. A folha LPC legada (`arthas.p
   - o ataque básico do Arthas é corpo a corpo, com o alcance padrão da classe, e o dano entra no quadro de impacto;
   - o Frost Strike nasce sobre o alvo, com raio próprio (`FrostStrike`), e os pilares de gelo (`IceSpike`) nascem sobre os inimigos.
 
-  Por isso a lâmina maior não muda nem o alcance nem a hitbox. A coerência visual fica nos rastros, que agora têm o raio da lâmina no impacto, e `ArthasRig.test.ts` garante isso.
+  Por isso a lâmina maior não muda nem o alcance nem a hitbox. A coerência visual fica nos rastros, que agora seguem a ponta da lâmina, e `ArthasRig.test.ts` garante isso.
+- **Área de acerto do Frost Strike** (revisão 1, F2; `frostStrikeArea` em [arthas-check.json](arthas-check.json)): a segunda conjuração (o golpe largo) foi disparada no alvo com um inimigo parado logo dentro da borda do efeito e outro logo fora, e o jogo avançou no relógio fixo até o efeito acabar.
+  - A área de acerto é o corpo Arcade do `ice_slash`: um quadrado alinhado aos eixos, do tamanho do quadro do efeito na escala do golpe (268,8 px de lado, centrado no alvo).
+  - Foram atingidos exatamente os inimigos cujo corpo encosta nessa área: o alvo e o inimigo de dentro, uma vez cada. O de fora não foi atingido.
+  - O desenho é o mesmo quadro girado ao acaso, então nos cantos ele alcança um pouco além do quadrado de acerto; o miolo do efeito fica dentro dele.
+  - **Decisão:** manter o alcance atual. A área não depende da espada, do comprimento da lâmina nem do visual do Arthas (atlas ou legado); mudar esse contrato seria uma alteração de balanceamento fora do escopo da GRI-90.
 
 ## Prévia e jogo
 
@@ -84,11 +89,11 @@ Valores do [inventário gerado](../gri-36/inventory.json), sem contar os portrai
 | Atlas do Arthas | Dimensões | RGBA | Download (PNG + JSON) | Quadros tocados (únicos) |
 | --- | --- | ---: | ---: | ---: |
 | GRI-57 (espada pequena) | 692×372 | 1.005,6 KiB | 247.410 B | 152 (92) |
-| GRI-90 (Frostmourne) | 559×401 | 875,6 KiB | 277.497 B | 152 (92) |
+| GRI-90 (Frostmourne) | 794×300 | 930,5 KiB | 271.298 B | 152 (92) |
 
-- A memória de textura caiu um pouco, porque os rastros menores deixam os recortes mais estreitos. O download cresceu 30 KB, com a espada nos quadros de idle e caminhada, e continua abaixo do orçamento de ~300 KB da GRI-36.
+- A memória de textura caiu um pouco, porque os rastros acompanham a lâmina e deixam os recortes mais estreitos. O download cresceu 24 KB, com a espada nos quadros de idle e caminhada, e continua abaixo do orçamento de ~300 KB da GRI-36.
 - O legado (LPC mais a folha de ataque) segue com 832×3456 + 1152×768, ou 14.688 KiB.
-- **Carga:** a mediana de cinco cargas pelo loader do jogo foi de 620 ms no atlas e 1.040 ms no legado (servidor de desenvolvimento do Vite, URLs distintas).
+- **Carga:** a mediana de cinco cargas pelo loader do jogo foi de 230 ms no atlas e 210 ms no legado (servidor de desenvolvimento do Vite, URLs distintas). As medianas variam bastante entre execuções no WebGL por software (na rodada anterior: 620 ms e 1.040 ms).
 
 ## Verificações automatizadas
 
@@ -100,7 +105,7 @@ Valores do [inventário gerado](../gri-36/inventory.json), sem contar os portrai
   - contato dos pés no pivô e espada acima da linha dos pés;
   - espada dentro do quadro em idle e caminhada;
   - margem nos ataques e na conjuração, e a lâmina sai do quadro ao conjurar;
-  - cada rastro alcança a ponta da lâmina no impacto sem passar do alcance dela;
+  - cada rastro começa onde a ponta estava no quadro anterior ao impacto, alcança a ponta no impacto e não passa do alcance do golpe (prova por mutação: com o rastro de `attacking2` partindo de `coil`, o teste fica vermelho);
   - de frente, a lâmina é desenhada atrás da cabeça e as mãos por cima.
 - **`__tests__/creature-rig/RigReach.test.ts`:**
   - o `reach` leva a mão ao alvo com o corpo inclinado e estica sem quebrar fora do alcance;

@@ -545,6 +545,102 @@ async function checkFrostStrike() {
     return fx
 }
 
+/**
+ * GRI-90 (review F2): the Frost Strike hit area. The second cast (the wide strike) is fired at the target with one
+ * enemy just inside the edge of the effect's Arcade body and one just outside it; the enemies hold still and the
+ * game steps on its fixed clock until the effect ends. Records the hit area (the body), the drawn extent of the
+ * rotated ice slash, every enemy's body and which ones took Frost Strike damage, and checks that exactly the enemies
+ * whose body overlaps the effect's body were hit. The blade's length plays no part in it.
+ */
+async function checkFrostStrikeArea() {
+    const result = await page.evaluate(() => {
+        const unit = window.gri90Arthas
+        const scene = unit.scene
+        const game = window.gri90Game
+        const enemies = scene.enemyTeam.getChildren().filter((enemy) => enemy.active).slice(0, 3)
+        if (enemies.length < 3) throw new Error("Frost Strike area check needs three enemies")
+        const [target, inside, outside] = enemies
+        unit.target = target
+        const original = scene.add.existing
+        let effect
+        scene.add.existing = function (object) {
+            if (object.texture?.key === "ice_slash") effect = object
+            return original.call(this, object)
+        }
+        const frozen = enemies.map((enemy) => ({ enemy, update: enemy.update, moves: enemy.body.moves }))
+        const hits = new Map()
+        const takeDamage = enemies.map((enemy) => enemy.takeDamage)
+        enemies.forEach((enemy, index) => {
+            enemy.update = () => undefined
+            enemy.body.moves = false
+            enemy.takeDamage = function (damage, attacker, type, crit, ability, source, ...rest) {
+                if (attacker === unit && source === unit.abilityName) hits.set(enemy, (hits.get(enemy) ?? 0) + 1)
+                return takeDamage[index].call(this, damage, attacker, type, crit, ability, source, ...rest)
+            }
+        })
+        const bodyRect = (body) => ({ x: Math.round(body.x * 10) / 10, y: Math.round(body.y * 10) / 10, w: body.width, h: body.height })
+        const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+        game.loop.sleep()
+        let time = scene.time.now
+        const tick = 1000 / 60
+        try {
+            for (const enemy of enemies) enemy.health = enemy.maxHealth
+            // Out of the way until the effect's body is known, so the first step cannot reach them.
+            for (const enemy of [inside, outside]) enemy.body.reset(enemy.x + 600, enemy.y)
+            unit.castsCount = 1
+            unit.castAbility()
+            if (!effect) throw new Error("Frost Strike spawned no ice slash")
+            // One step so the effect's body takes the scaled frame size, then place the enemies around its edge.
+            time += tick
+            game.headlessStep(time, tick)
+            const area = bodyRect(effect.body)
+            const enemyBody = bodyRect(inside.body)
+            const center = { x: area.x + area.w / 2, y: area.y + area.h / 2 }
+            const margin = 4
+            // The enemy body's center sits `margin` px inside (or outside) the area's right (left) edge.
+            inside.body.reset(inside.x + (area.x + area.w - margin + enemyBody.w / 2) - (enemyBody.x + enemyBody.w / 2), inside.y + center.y - (enemyBody.y + enemyBody.h / 2))
+            const outsideBody = bodyRect(outside.body)
+            outside.body.reset(outside.x + (area.x - margin - outsideBody.w / 2) - (outsideBody.x + outsideBody.w / 2), outside.y + center.y - (outsideBody.y + outsideBody.h / 2))
+            const placed = enemies.map((enemy) => ({ name: enemy.name, body: bodyRect(enemy.body) }))
+            const drawn = { width: Math.round(effect.displayWidth), height: Math.round(effect.displayHeight), rotationDeg: Math.round((effect.rotation * 180) / Math.PI), scale: effect.scaleX }
+            const halfDiagonal = Math.hypot(drawn.width, drawn.height) / 2
+            for (let step = 0; step < 240 && effect.active; step++) {
+                time += tick
+                game.headlessStep(time, tick)
+            }
+            const roles = ["target", "inside", "outside"]
+            return {
+                area,
+                drawn: { ...drawn, reachFromCenter: Math.round(halfDiagonal) },
+                enemies: placed.map((entry, index) => ({
+                    role: roles[index],
+                    ...entry,
+                    overlapsArea: overlaps(entry.body, area),
+                    hits: hits.get(enemies[index]) ?? 0,
+                })),
+                effectEnded: !effect.active,
+            }
+        } finally {
+            scene.add.existing = original
+            frozen.forEach(({ enemy, update, moves }, index) => {
+                enemy.update = update
+                enemy.takeDamage = takeDamage[index]
+                if (enemy.body) enemy.body.moves = moves
+                enemy.health = enemy.maxHealth
+            })
+            unit.castsCount = 0
+            game.loop.wake()
+        }
+    })
+    assert(result.effectEnded, "the Frost Strike effect did not end")
+    for (const enemy of result.enemies) {
+        assert.equal(enemy.hits > 0, enemy.overlapsArea, `${enemy.role}: hit ${enemy.hits} time(s), overlaps the hit area: ${enemy.overlapsArea}`)
+        assert(enemy.hits <= 1, `${enemy.role} was hit ${enemy.hits} times by one strike`)
+    }
+    assert.deepEqual(result.enemies.map(({ role, hits }) => [role, hits > 0]), [["target", true], ["inside", true], ["outside", false]])
+    return result
+}
+
 async function captureHistory(mode) {
     await button("Open menu").click()
     await button("Histórico").click()
@@ -594,6 +690,7 @@ try {
     for (const [direction, cast] of Object.entries(evidence.casting.directions)) assert(cast.frames > 1, `casting ${direction} did not play`)
     assert(Object.values(evidence.casting.directions).some(({ topOffset }) => topOffset < 0), "Frostmourne never rises past the frame while casting")
     evidence.frostStrike = await checkFrostStrike()
+    evidence.frostStrikeArea = await checkFrostStrikeArea()
     evidence.fight = await checkMixedFight()
     const { fight } = evidence
     assert.equal(fight.state, "fighting")
