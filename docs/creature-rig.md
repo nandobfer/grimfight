@@ -32,6 +32,8 @@ He fights at range, so his rig is empty-handed and both attacks conjure and thro
 Fandral (GRI-69) replaces an SVG sheet with the black cat of the Druid of the Flame, on the shared
 quadruped rig of Helyna's forms, and is the first rig with animated flames (see "Fandral on the
 quadruped rig").
+Statikk (GRI-55) has the same two-row contract on his 128x128 `statikk_attacking.png`; he is a
+swordsman, so his two rig attacks swing a golden longsword and paint golden slash arcs past the frame.
 Melisandre (GRI-74), a fire sorceress, replaces a standard SVG sheet like Jacrost: the black cloak
 open over a long red dress, a fireball gathered and thrown in her first attack, the ruby at her throat
 flaring while flames leave her palms in the second.
@@ -43,13 +45,13 @@ flaring while flames leave her palms in the second.
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts` |
 | Flying dragon rig | `assets-src/creatures/rig/dragon.ts` (see "Flying creatures") |
 | Quadruped rig and pose library | `assets-src/creatures/rig/quadruped.ts`, `assets-src/creatures/rig/quadrupedPoses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, jacrost, melo, freud, fandral, melisandre) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, jacrost, melo, freud, fandral, statikk, melisandre) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
 | Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig,jacrost,melo-rig,freud-rig,fandral,melisandre}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna,jacrost,melo,freud,fandral,melisandre}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56, GRI-73, GRI-67, GRI-68, GRI-69, GRI-74) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig,jacrost,melo-rig,freud-rig,fandral,statikk-rig,melisandre}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna,jacrost,melo,freud,fandral,statikk,melisandre}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56, GRI-73, GRI-67, GRI-68, GRI-69, GRI-55, GRI-74) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`; Jacrost: `docs/evidence/gri-73/`; Melo: `docs/evidence/gri-67/`; Freud: `docs/evidence/gri-68/`; Fandral: `docs/evidence/gri-69/`; Melisandre: `docs/evidence/gri-74/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`; Jacrost: `docs/evidence/gri-73/`; Melo: `docs/evidence/gri-67/`; Freud: `docs/evidence/gri-68/`; Fandral: `docs/evidence/gri-69/`; Statikk: `docs/evidence/gri-55/`; Melisandre: `docs/evidence/gri-74/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -385,6 +387,29 @@ first version); the LPC sheet only gives the timing and stays for the reversal.
 - **Portrait:** `idle_0` in the front view, like every rig portrait. His arms reach the bottom
   corners of any smaller square, so the skin sets a 44 px crop (`YMIR_SKIN.portrait.crop`).
 
+## Statikk, the golden swordsman (GRI-55)
+
+`assets-src/creatures/statikk/` keeps the identity of `characters/statikk.png` and
+`statikk_attacking.png`, which stay for the reversal.
+
+- **Silhouette and look:** the armed humanoid rig of Arthas (`armedRig`, shoulders one pixel wider).
+  A huge spiky golden hair rising well above the head, dark brown skin, cyan eyes, a golden
+  breastplate banded in bronze, golden pauldrons, grey chainmail sleeves and skirt, and golden
+  gauntlets, greaves and boots.
+- **Kit:** the golden longsword (`weapon` bone) in every clip: a blade of about 20 frame pixels with an 8 px guard, long enough to read at 1x. The legacy walk already carries it, and
+  idle and casting take it from there, held low at the side.
+- **Movement:** a light duelist's step (`walkStyle`). The walk keeps flat soles through `plantFeet`
+  and lifts the pelvis by half the bob, as Laherce does, so the stepping boot never crosses the feet
+  line; the attack poses are planted too. Each
+  rig attack keeps the frame count and impact of its row (`STATIKK_ATTACK_SHEET.rows`). `attacking1`
+  (6 ticks) is the long sweeping cut: the sword rises, winds back and sweeps across the front, leaving
+  a wide golden arc. `attacking2` (5 ticks) is the short hooked crescent: the blade is pulled low,
+  cocked behind the hip and whipped up in a curling golden crescent. Both arcs are `fx` parts on the
+  `root` bone, inside the 64 px draw margins and above the feet line.
+- **Casting:** the legacy sheet has none. The atlas loop (preview only, since Guinsoo's Rage is a
+  passive) holds the sword across the body while static sparks crackle along the blade.
+- **Portrait:** `idle0` in the front view with the default crop, which already takes in the hair.
+
 ## Timing reference per legacy layout
 
 The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` comes from
@@ -464,8 +489,9 @@ game, including creature glow, and verify that nothing visible drops below the f
 
 The GRI-57 solution is **the** pattern for every creature whose legacy class plays its attack
 from a separate sheet with frames larger than 64x64 (it overrides `extractAttackingAnimation` with
-its own texture, origin and body offset). Arthas (GRI-57), Lalatina (GRI-66) and Freud (GRI-68)
-follow it; the next ones (for example Statikk, with a 128x128 sheet) must follow it too. Do not
+its own texture, origin and body offset). Arthas (GRI-57), Lalatina (GRI-66), Freud (GRI-68) and
+Statikk (GRI-55, `STATIKK_ATTACK_SHEET`, a row per attack like Freud's) follow it; the next ones must
+follow it too. Do not
 shrink the swing into 64x64, do not export a single `attacking` action and do not invent another
 variant.
 

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limb art; the golden back plate keeps the bronze bands and the spiky hair covers the whole head. -->
+  <g id="b-boot-l"><use href="#st-f-boot" /></g>
+  <g id="b-boot-r"><use href="#st-f-boot" transform="translate(8 0)" /></g>
+  <g id="b-shin-l"><use href="#st-f-shin" /></g>
+  <g id="b-shin-r"><use href="#st-f-shin" transform="translate(8 0)" /></g>
+  <g id="b-thigh-l"><use href="#st-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#st-f-thigh" transform="translate(8 0)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M23.4 41.2 L40.6 41.2 L41.6 47 L36 47.6 L32 46.6 L28 47.6 L22.4 47 Z" fill="url(#st-mail)" />
+    <path d="M23.4 43.4 L40.8 43.4 M23 45.4 L41.2 45.4 M26 41.4 L25.4 47.2 M32 41.4 L32 46.6 M38 41.4 L38.6 47.2" stroke="#3e3e46" stroke-width="0.4" opacity="0.75" />
+    <rect x="23.2" y="39.2" width="17.6" height="2.8" rx="0.8" fill="#c8651a" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M23.8 29.6 Q32 27.4 40.2 29.6 L41.4 40.4 L22.6 40.4 Z" fill="url(#st-gold-back)" />
+    <path d="M23.6 31.8 Q32 30.4 40.4 31.8 L40.6 33.4 Q32 32 23.4 33.4 Z" fill="#c8651a" />
+    <path d="M23.2 34.8 Q32 33.4 40.8 34.8 L41 36.4 Q32 35 23 36.4 Z" fill="#c8651a" />
+    <path d="M22.9 37.8 Q32 36.4 41.1 37.8 L41.2 39.2 Q32 38 22.8 39.2 Z" fill="#c8651a" />
+    <path d="M32 29 L32 40" stroke="#7a400c" stroke-width="0.6" opacity="0.7" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#st-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#st-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#st-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#st-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#st-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#st-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-sword"><use href="#st-sword" transform="translate(18.5 41.5)" /></g>
+
+  <g id="b-hair">
+    <path d="M23.4 27.4 Q20.6 21.4 21.4 15.4 L18.6 13.2 L22.4 12.8 L20.6 8.6 L25 10.4 L25.2 5.6 L28.6 9 L30.4 3.8 L32.6 8.4 L35.2 4 L36.2 9 L39.6 5.8 L39.4 10.6 L43.6 8.8 L41.6 12.8 L45.4 13.2 L42.6 15.4 Q43.4 21.4 40.6 27.4 L38 26 L36 28.4 L34 26.4 L32 28.8 L30 26.4 L28 28.4 L26 26 Z" fill="url(#st-hair)" stroke="#9a5410" stroke-width="0.35" stroke-linejoin="round" />
+    <path d="M24.4 13.6 Q28.4 10.6 32.2 11.8 M27.6 15.4 Q31.4 13.2 36.6 14.4 M25.6 20 Q32 17.6 38.4 20" fill="none" stroke="#fff6c4" stroke-width="0.5" opacity="0.85" />
+    <path d="M27 24.6 L27.6 21.8 M31 25 L31.4 22 M35.2 24.8 L35 22 M38.6 24.4 L38 21.8" stroke="#b8620e" stroke-width="0.5" opacity="0.8" />
+  </g>
+</svg>
