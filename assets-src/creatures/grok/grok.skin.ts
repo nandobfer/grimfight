@@ -172,7 +172,9 @@ const poses: Record<string, Pose> = {
         bones: { pelvis: { y: 0.5 } },
         views: {
             front: { torso: { y: 1, rot: -3 }, upperArmR: { rot: 46 }, lowerArmR: { rot: -24 }, weapon: { rot: -60 } },
-            back: { torso: { y: -1, rot: 3 }, upperArmR: { rot: 140 }, lowerArmR: { rot: -20 }, weapon: { rot: 20 } },
+            // Seen from behind the hook swings out past the right shoulder, the hatchet head clear of
+            // the head, and its spark is drawn over him.
+            back: { torso: { y: -1, rot: 3 }, upperArmR: { rot: -104 }, lowerArmR: { rot: -34 }, weapon: { rot: 24 } },
             side: {
                 pelvis: { x: -1.4 },
                 torso: { rot: -10 },
@@ -191,7 +193,7 @@ const poses: Record<string, Pose> = {
         bones: { pelvis: { y: 0.4 } },
         views: {
             front: { torso: { y: 0.6, rot: -2 }, upperArmR: { rot: 38 }, lowerArmR: { rot: -16 }, weapon: { rot: -40 } },
-            back: { torso: { y: -0.6, rot: 2 }, upperArmR: { rot: 124 }, lowerArmR: { rot: -14 }, weapon: { rot: 20 } },
+            back: { torso: { y: -0.6, rot: 2 }, upperArmR: { rot: -124 }, lowerArmR: { rot: -24 }, weapon: { rot: 16 } },
             side: { pelvis: { x: -1.2 }, torso: { rot: -8 }, thighL: { rot: 18 }, thighR: { rot: -16 }, shinR: { rot: -8 }, upperArmR: { rot: 66 }, lowerArmR: { rot: -18 }, weapon: { rot: 30 } },
         },
         effects: { chop: 0.4 },
@@ -289,7 +291,9 @@ function groundLegs(pose: Pose): Pose {
 
 // Attacks shift the weight with wide stances: the soles stay flat on the ground.
 for (const name of Object.keys(poses)) if (name.startsWith("atk")) poses[name] = groundLegs(plantFeet(poses[name]))
-for (let index = 0; index < WALK_FRAMES; index++) poses[`walk_${index}`] = walk(index)
+// The walk bobs the pelvis down on each contact and swings the legs: the soles stay flat and are
+// lifted back to the ground line, so no heel or toe dips under it.
+for (let index = 0; index < WALK_FRAMES; index++) poses[`walk_${index}`] = groundLegs(plantFeet(walk(index)))
 for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = fury(index)
 
 export const GROK_POSES: PoseLibrary = poses
@@ -350,11 +354,10 @@ export const GROK_SKIN: SkinDef = {
     drawOrder: {
         front: ["f-shadow", "f-rage", ...legs("f"), "f-pelvis", "f-torso", ...armL("f"), ...armR("f"), "f-head", "f-mohawk", "f-slash", "f-chop"],
         // Facing away: what happens in front of him is behind him on screen, so the hatchets go
-        // behind the body. The overhead chop sweeps beside his head, so its arc is drawn over him.
+        // behind the body. Both strikes land beside his head, so the arc and the spark are drawn over him.
         back: [
             "b-shadow",
             "b-rage",
-            "b-chop",
             "b-hatchet-l",
             "b-hatchet-r",
             ...legs("b"),
@@ -369,6 +372,7 @@ export const GROK_SKIN: SkinDef = {
             "b-head",
             "b-mohawk",
             "b-slash",
+            "b-chop",
         ],
         // The far arm (R) and far leg behind the body; the near arm (L) and its hatchet in front.
         side: [

@@ -484,18 +484,43 @@ async function checkMixedFight() {
             scene.requestStartRound()
             const completedVariants = () => new Set(attacks.filter((attack) => attack.status === "completed").map((attack) => attack.variant))
             const units = [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()]
-            for (let step = 0; step < 60 * 60 && completedVariants().size < 2 && scene.state === "fighting"; step++) {
+            // Depth against the grid row at every step, as GRI-36 checks the pilots: the row at the
+            // end of the step, or the one Grok started it on while crossing a row boundary
+            // (`updateDepth` runs during the step). Row 0 and off-grid points keep the last depth
+            // and are counted apart. The fight runs until Grok has changed rows at least once.
+            const depth = { samples: 0, gridRow: 0, notUpdatedByGame: 0, rows: new Set(), rowChanges: 0, mismatches: [] }
+            let lastRow
+            for (let step = 0; step < 60 * 60 && (completedVariants().size < 2 || depth.rowChanges < 1) && scene.state === "fighting"; step++) {
                 for (const creature of units) if (creature.active) creature.health = creature.maxHealth
+                const rowBefore = scene.grid.worldToCell(unit.x, unit.y)?.row
                 time += tick
                 elapsed += tick
                 game.headlessStep(time, tick)
                 if (!unit.active || !unit.body) break
+                const row = scene.grid.worldToCell(unit.x, unit.y)?.row
+                if (!row) depth.notUpdatedByGame += 1
+                else {
+                    depth.samples += 1
+                    depth.rows.add(row)
+                    if (lastRow !== undefined && row !== lastRow) depth.rowChanges += 1
+                    lastRow = row
+                    if (unit.depth === row || (rowBefore && rowBefore !== row && unit.depth === rowBefore)) depth.gridRow += 1
+                    else depth.mismatches.push({ step, row, rowBefore, depth: unit.depth, y: Math.round(unit.y) })
+                }
                 const scale = unit.scaleX
                 bodyRelative.add(`${(Math.round((unit.body.x - (unit.x - unit.displayOriginX * scale)) * 100) / 100 + 0).toFixed(2)},${(Math.round((unit.body.y - (unit.y - unit.displayOriginY * scale)) * 100) / 100 + 0).toFixed(2)},${unit.originX},${unit.originY}`)
                 bodySizes.add(`${unit.body.sourceWidth}x${unit.body.sourceHeight}`)
             }
             finish("open")
-            return { state: scene.state, elapsedMs: Math.round(elapsed), attacks: attacks.map(({ target, ...attack }) => ({ ...attack, target: target?.name })), casts, bodyRelative: [...bodyRelative], bodySizes: [...bodySizes] }
+            return {
+                state: scene.state,
+                elapsedMs: Math.round(elapsed),
+                attacks: attacks.map(({ target, ...attack }) => ({ ...attack, target: target?.name })),
+                casts,
+                bodyRelative: [...bodyRelative],
+                bodySizes: [...bodySizes],
+                depth: { ...depth, rows: [...depth.rows].sort((a, b) => a - b), mismatches: depth.mismatches.slice(0, 10) },
+            }
         } finally {
             unit.off("animationstart", onStart)
             unit.off("animationcomplete", onComplete)
@@ -623,6 +648,10 @@ try {
     // Every step of the fight: no body offset against the sprite, origin on the feet and the 64x64 body.
     assert.deepEqual(fight.bodyRelative, ["0.00,0.00,0.5,0.75"], `body moved relative to the sprite: ${JSON.stringify(fight.bodyRelative)}`)
     assert.deepEqual(fight.bodySizes, [EXPECTED_GROK_BODY.split(",")[2]])
+    // Every step on the grid: drawn at the depth of his grid row, across at least one row change.
+    assert(fight.depth.samples > 0, "no depth sample in the fight")
+    assert(fight.depth.rowChanges >= 1 && fight.depth.rows.length >= 2, `Grok never changed rows: ${JSON.stringify(fight.depth.rows)}`)
+    assert.equal(fight.depth.gridRow, fight.depth.samples, `drawn off his grid row: ${JSON.stringify(fight.depth.mismatches)}`)
 
     console.log("Reversal")
     await page.reload()

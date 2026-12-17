@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+import sharp from "sharp"
 import { GROK_CLIPS, GROK_POSES, GROK_RIG, GROK_SKIN } from "../../assets-src/creatures/grok/grok.skin"
 import { expandClip } from "../../scripts/creature-rig/clips"
 import { visibleParts } from "../../scripts/creature-rig/compose"
+import { lowestOpaqueRow, OPAQUE_ALPHA } from "../../scripts/creature-rig/airborne"
 import { apply, partMatrix, solveSkeleton } from "../../scripts/creature-rig/skeleton"
+import { rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import type { RigView } from "../../scripts/creature-rig/types"
 import { LPC_SPRITESHEET_ANIMATIONS, LPC_SPRITESHEET_DEFAULT_IMPACT_FRAME } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 
@@ -92,5 +97,63 @@ describe("Grok's rig holds a hatchet in each hand (GRI-54)", () => {
         for (const view of VIEWS) expect(drawn(impactPose, view), `${impactPose} ${view}`).toContain(effect)
         // The wind-up before the impact does not show it yet.
         expect(drawn(sequence[0], "front")).not.toContain(effect)
+    })
+})
+
+// The committed atlas, measured frame by frame on its 64x64 logical frame (review round 1 of plan v2).
+const paths = rigAtlasPaths({ name: "grok", kind: "character", legacy: "lpc" })
+const atlas = JSON.parse(readFileSync(join(process.cwd(), "public/assets", paths.atlasPath), "utf8")) as {
+    frames: Record<string, { frame: { x: number; y: number; w: number; h: number }; spriteSourceSize: { x: number; y: number } }>
+    animations: Record<string, string[]>
+    clips: Record<string, { impactFrame?: number }>
+    meta: { feet: { x: number; y: number } }
+}
+
+async function atlasFrames(): Promise<Map<string, Uint8Array>> {
+    const { data, info } = await sharp(join(process.cwd(), "public/assets", paths.texturePath)).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+    const frames = new Map<string, Uint8Array>()
+    for (const [name, { frame, spriteSourceSize }] of Object.entries(atlas.frames)) {
+        const pixels = new Uint8Array(FRAME * FRAME * 4)
+        for (let y = 0; y < frame.h; y++) {
+            for (let x = 0; x < frame.w; x++) {
+                const tx = x + spriteSourceSize.x
+                const ty = y + spriteSourceSize.y
+                if (tx < 0 || ty < 0 || tx >= FRAME || ty >= FRAME) continue
+                const from = ((frame.y + y) * info.width + frame.x + x) * 4
+                pixels.set(data.subarray(from, from + 4), (ty * FRAME + tx) * 4)
+            }
+        }
+        frames.set(name, pixels)
+    }
+    return frames
+}
+
+/** Near-white opaque pixels: the chop spark (the haft, skin and steel are darker). */
+function sparkPixels(pixels: Uint8Array): number {
+    let count = 0
+    for (let index = 0; index < pixels.length; index += 4) {
+        if (pixels[index + 3] >= OPAQUE_ALPHA && pixels[index] >= 240 && pixels[index + 1] >= 235 && pixels[index + 2] >= 215) count++
+    }
+    return count
+}
+
+describe("Grok's committed atlas frames (GRI-54)", () => {
+    it("never paints a body or contour pixel below the feet line, walking included (the shadow aside)", async () => {
+        const frames = await atlasFrames()
+        const below = [...frames].filter(([, pixels]) => (lowestOpaqueRow(pixels, FRAME) ?? 0) > atlas.meta.feet.y).map(([name]) => name)
+        expect(below).toEqual([])
+    })
+
+    it("shows the chop spark on the impact frame of the hooking cut in every direction, the back included", async () => {
+        const frames = await atlasFrames()
+        for (const direction of ["up", "left", "down", "right"]) {
+            const key = `attacking1_${direction}`
+            const played = atlas.animations[key]
+            const impact = atlas.clips[key].impactFrame!
+            const atImpact = sparkPixels(frames.get(played[impact - 1])!)
+            const beforeImpact = Math.max(...played.slice(0, impact - 1).map((name) => sparkPixels(frames.get(name)!)))
+            // The spark stays visible in the composed frame: clearly brighter than any wind-up frame.
+            expect(atImpact, key).toBeGreaterThan(beforeImpact + 4)
+        }
     })
 })

@@ -71,10 +71,20 @@ creatures after the change: only Grok's PNG, JSON and portrait changed.
 **The kit.** Both hatchets and the mohawk are in every frame of every clip, idle included
 (`GrokRig.test.ts`).
 
+**Feet line.** The walk bobs the pelvis down on each contact and swings the legs. Its poses go through
+the same `plantFeet` and `groundLegs` as the attacks, so no sole, heel or contour pixel goes below
+the feet line (row 56) in any frame; the stride is unchanged (review round 1 of plan v2, F1).
+`GrokRig.test.ts` measures every committed atlas frame with the exporter's own `lowestOpaqueRow`
+(the translucent shadow aside) and also checks that the hooking cut's impact frame shows its spark
+in the four directions, on the composed pixels. Both cases fail on the previous atlas.
+
 **Strikes** (plan decision D5):
 
 - `attacking1` (thrust timing) is a hooking cut with the right hatchet: the arm cocks back and up, then
   swings across in front of him with a spark on the hatchet head. The left hatchet stays on guard.
+  Seen from behind, the hook swings out past the right shoulder and the spark is drawn over him, so
+  the hatchet head and its spark stay clear of the head on the impact frame (review round 1 of plan
+  v2, F2).
 - `attacking2` (slash timing) is a double overhead chop: both hatchets rise over his head and come
   down together in the pale sweep.
 
@@ -127,7 +137,7 @@ Each strike was then played again in a running round with the real `landAttack` 
 - the other units keep updating, but their running attacks were ended and they could not attack or
   cast, so every damage the zombie took came from Grok (`taken`);
 - the zombie's health was recorded on every frame: it dropped once per strike, on frame 5, by the
-  damage dealt (36 and 26 in this run);
+  damage dealt (28 and 26 in this run);
 - the damage text appeared over the zombie with that number (2 px to the side, 18 px above, where
   `showDamageText` places it);
 - the hit FX were on the zombie: `Game.onHitFx` with the zombie as target (normal hit), and exactly
@@ -145,9 +155,13 @@ The team is two Groks, Iago (migrated) and Statikk (legacy), against the zombie 
 (migrated) and a slime (legacy). In a real round:
 
 - the second Grok added no texture and no animation: 1 texture, 20 animations before and after;
-- the initial frame is `idle_down_0` on the 988x223 page;
+- the initial frame is `idle_down_0` on the 991x223 page;
 - both variants completed with their impact on the configured frame, with no interrupted attack;
 - at every step the body stayed at 0,0 from the sprite, with origin 0.5, 0.75 and the 64x64 body;
+- at every step on the grid, Grok was drawn at the depth of his grid row, as GRI-36 checks the
+  pilots (the row at the end of the step, or the one he started it on while crossing a boundary).
+  The fight runs until he has changed rows at least once: 220 samples on rows 3 and 4, one row
+  change, no mismatch (`fight.depth`, review round 1 of plan v2, F3);
 - the console showed no missing texture, frame or animation.
 
 `casts` counts the calls to `castAbility` during that fight. It is recorded but not asserted:
@@ -169,7 +183,7 @@ every color, so the whole silhouette turns red, as before.
 
 The script used the debug menu switch "grok (LPC)", then "aplicar e recarregar" and "Continuar":
 
-- the Grok texture went from 988x223 to 832x3456 and back;
+- the Grok texture went from 991x223 to 832x3456 and back;
 - the stored choice was `["grok"]` and then empty;
 - team DTOs, floor, gold, lives, bench and store were identical before, with the legacy visual and
   back.
@@ -188,17 +202,17 @@ Removing the entry from `RIG_ATLAS_MIGRATIONS` reverts him for good.
 
 | | Legacy LPC | Atlas |
 | --- | --- | --- |
-| Page | 832x3456 | 988x223 |
-| RGBA memory | 11232 KiB | 860.6 KiB (7.7%) |
-| Download | 253199 B (PNG) | 265710 B (PNG 218226 + JSON 47484), within the ~300 KB budget |
+| Page | 832x3456 | 991x223 |
+| RGBA memory | 11232 KiB | 863.3 KiB (7.7%) |
+| Download | 253199 B (PNG) | 263083 B (PNG 215597 + JSON 47486), within the ~300 KB budget |
 | Frames | 100 used of the LPC rows | 136 played, 116 named, 96 unique |
-| Load (median of 7, `load-times.json`) | 330 ms | 199 ms |
+| Load (median of 7, `load-times.json`) | 589 ms | 409 ms |
 
 The load row records the SHA-256 of the measured PNG and JSON, the same bytes as the committed
 files (`RigLoadTimes.test.ts`). The absolute times depend on the host load at measurement time:
-the samples of this run spread from 11 to 385 ms for the atlas and from 97 to 500 ms for the legacy
-sheet. The hatchets made every frame wider, so the download grew from 231635 B (knife version) to
-265710 B and the atlas is a little larger than the legacy PNG; it stays within the budget, and its
+the samples of this run (a loaded host) spread from 137 to 558 ms for the atlas and from 188 to
+788 ms for the legacy sheet. The hatchets made every frame wider, so the download grew from 231635 B
+(knife version) to 263083 B and the atlas is a little larger than the legacy PNG; it stays within the budget, and its
 RGBA memory is still under a tenth of the legacy page.
 
 ## 7. Portrait (`grok-portrait-4x.png`, `grok-portrait-sizes.png`)
@@ -230,7 +244,9 @@ Mutation checks of the Vitest cases, each red and then restored green:
 - a `Barbarian` override returning a fixed `attacking1` fails "draws the attack variant the same way
   with either visual";
 - removing the `setTint` call fails the Berserker case;
-- removing `b-hatchet-l` from the back draw order fails the kit cases of `GrokRig.test.ts` (6 of 9).
+- removing `b-hatchet-l` from the back draw order fails the kit cases of `GrokRig.test.ts` (6 of 9);
+- the atlas exported before the walk and back-hook fixes fails the feet-line and spark cases of
+  `GrokRig.test.ts`.
 
 ## Open items
 
