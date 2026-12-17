@@ -135,7 +135,8 @@ CharacterRegistry.register("arthas", Arthas, migratedCreatureVisual("arthas"))
 CharacterRegistry.register("vania", Vania, rigAtlasVisualOrDefault("vania"))
 CharacterRegistry.register("banguela", Banguela)
 CharacterRegistry.register("frank", Frank)
-CharacterRegistry.register("reno", Reno)
+// Rig atlas (GRI-61), same fallback as Dracula: without the entry the default LPC sheet is registered.
+CharacterRegistry.register("reno", Reno, rigAtlasVisualOrDefault("reno"))
 // Rig atlas (GRI-62): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice; without
 // the entry, `rigAtlasVisualOrDefault` returns undefined and the default LPC sheet is registered.
 CharacterRegistry.register("dracula", Dracula, rigAtlasVisualOrDefault("dracula"))

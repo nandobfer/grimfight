@@ -47,6 +47,7 @@ export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "zairon", kind: "character", legacy: "lpc" },
     { name: "vania", kind: "character", legacy: "lpc" },
     { name: "chichi", kind: "character", legacy: "lpc" },
+    { name: "reno", kind: "character", legacy: "lpc" },
     { name: "helyna", kind: "character", legacy: "lpc", forms: ["druid_bear", "druid_cat"] },
 ]
 
