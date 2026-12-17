@@ -64,40 +64,40 @@
       "creature": "grok",
       "visual": "atlas",
       "samples": [
-        97,
-        6,
-        111,
-        6,
-        184,
-        189,
-        6
+        11,
+        385,
+        113,
+        199,
+        295,
+        203,
+        196
       ],
-      "medianMs": 97,
+      "medianMs": 199,
       "pages": [
         {
           "key": "grok",
-          "width": 676,
-          "height": 257
+          "width": 988,
+          "height": 223
         }
       ],
       "files": {
-        "spritesheets/characters/grok-rig.json": "939fe8405768ba7a697f3d4ca97ade203f20d826325c1e7e7509bcaa4f015c60",
-        "spritesheets/characters/grok-rig.png": "192af7553fe6192a86f7bce2a0b7891b5e0e21f48f201afb1d8f50c95944c5e5"
+        "spritesheets/characters/grok-rig.json": "71f1923d56786d9cc9da301e3dec1508289dbd28f42de74636bcfe2077146ff9",
+        "spritesheets/characters/grok-rig.png": "85182618490f7e53f4a3f018c3dd447ae83d51c8ca0c532e882dc720235c0e08"
       }
     },
     {
       "creature": "grok",
       "visual": "legacy",
       "samples": [
-        96,
-        204,
+        380,
+        500,
+        330,
         97,
-        98,
-        219,
-        91,
-        98
+        292,
+        367,
+        229
       ],
-      "medianMs": 98,
+      "medianMs": 330,
       "pages": [
         {
           "key": "grok",
@@ -117,8 +117,8 @@
     ],
     "frame": "idle_down_0",
     "texture": {
-      "width": 676,
-      "height": 257
+      "width": 988,
+      "height": 223
     }
   },
   "attacks": {
@@ -187,20 +187,20 @@
       "taken": [
         {
           "by": "grok",
-          "damage": 33,
-          "dealt": 33,
+          "damage": 36,
+          "dealt": 36,
           "state": "fighting"
         }
       ],
       "startHealth": 750,
-      "endHealth": 717,
+      "endHealth": 714,
       "drops": [
         {
           "frame": 5,
-          "damage": 33.18,
+          "damage": 35.81,
           "texts": [
             {
-              "text": "33",
+              "text": "36",
               "dx": -2,
               "dy": -18
             }
@@ -239,21 +239,21 @@
       "taken": [
         {
           "by": "grok",
-          "damage": 28,
-          "dealt": 28,
+          "damage": 26,
+          "dealt": 26,
           "state": "fighting"
         }
       ],
       "startHealth": 750,
-      "endHealth": 722,
+      "endHealth": 724,
       "drops": [
         {
           "frame": 5,
-          "damage": 27.9,
+          "damage": 26.17,
           "texts": [
             {
-              "text": "28",
-              "dx": 2,
+              "text": "26",
+              "dx": -2,
               "dy": -18
             }
           ],
@@ -314,9 +314,9 @@
   },
   "reversal": {
     "textures": {
-      "before": "676x257",
+      "before": "988x223",
       "legacy": "832x3456",
-      "back": "676x257"
+      "back": "988x223"
     },
     "legacyChoice": {
       "legacy": "[\"grok\"]",

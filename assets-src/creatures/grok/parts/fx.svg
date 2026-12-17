@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shadow and Grok's pose effects. The slash arc (the pale sweep of grok.png) sits on the fxHand joint of each view; the thrust flash on the knife tip; the rage glow of the casting loop around the body (fxAura). -->
+  <!-- Shadow and Grok's pose effects. The slash arc (the pale sweep of grok.png) sits on the fxHand joint of each view; the chop spark on the head of the right hatchet; the rage glow of the casting loop around the body (fxAura). -->
   <g id="gk-shadow"><ellipse cx="32" cy="56" rx="12.5" ry="3.6" fill="#000000" opacity="0.34" /></g>
 
   <g id="gk-slash-arc">
     <path d="M-13 -5 Q0 9 13 -5 Q0 3.2 -13 -5 Z" fill="url(#gk-slash)" opacity="0.95" />
     <path d="M-10.4 -2 Q0 6.2 10.4 -2" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.9" />
   </g>
-  <g id="gk-thrust-flash">
+  <g id="gk-chop-spark">
     <circle cx="0" cy="0" r="3" fill="#fffbe6" opacity="0.45" />
     <use href="#gk-spark" transform="scale(1.1)" />
     <path d="M-4 -1.4 L-2.2 -0.7 M4 -1.4 L2.2 -0.7 M0 4.2 L0 2.4" stroke="#ffffff" stroke-width="0.6" stroke-linecap="round" opacity="0.85" />
@@ -25,9 +25,9 @@
   <g id="b-slash"><use href="#gk-slash-arc" transform="translate(47 17) rotate(-62) scale(0.8)" /></g>
   <g id="s-slash"><use href="#gk-slash-arc" transform="translate(18 35) rotate(90) scale(0.85)" /></g>
 
-  <g id="f-thrust"><use href="#gk-thrust-flash" transform="translate(46 49.6)" /></g>
-  <g id="b-thrust"><use href="#gk-thrust-flash" transform="translate(46 49.6)" /></g>
-  <g id="s-thrust"><use href="#gk-thrust-flash" transform="translate(35 49.6)" /></g>
+  <g id="f-chop"><use href="#gk-chop-spark" transform="translate(50.6 49.4)" /></g>
+  <g id="b-chop"><use href="#gk-chop-spark" transform="translate(50.6 49.4)" /></g>
+  <g id="s-chop"><use href="#gk-chop-spark" transform="translate(30.4 49.4)" /></g>
 
   <g id="f-rage"><use href="#gk-rage-glow" transform="translate(32 32)" /></g>
   <g id="b-rage"><use href="#gk-rage-glow" transform="translate(32 32)" /></g>

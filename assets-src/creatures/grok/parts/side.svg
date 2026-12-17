@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Side view (facing left; the exporter mirrors it for the right direction). L = near leg, R = far leg. The knife hand (R) is drawn over the body, as the left rows of grok.png show the knife held in front; the empty L arm stays behind it. -->
+  <!-- Side view (facing left; the exporter mirrors it for the right direction). L = near limb, R = far limb (behind the body). A hatchet in each hand, the blades facing forward. -->
   <g id="gk-s-foot">
     <path d="M24.6 54.4 Q24.8 52.6 26.8 52.4 L28 52.2 L28 50.8 L31.4 50.8 L31.6 55.8 L25.2 55.8 Q24.2 55.4 24.6 54.4 Z" fill="url(#gk-skin-limb)" />
     <path d="M25.4 55.4 L25.8 54.6 M26.8 55.6 L27 54.8" stroke="#cc8665" stroke-width="0.4" stroke-linecap="round" />
@@ -33,25 +33,26 @@
     <path d="M26.2 37.2 Q27.6 38.6 29.6 38.4" fill="none" stroke="#d99272" stroke-width="0.45" />
   </g>
 
-  <g id="s-upperarm-l">
-    <path d="M28.6 31.2 L32.6 31.2 L31.8 37.6 L28.2 37.4 Z" fill="url(#gk-skin-far)" />
-    <circle cx="30.6" cy="31.2" r="2.8" fill="url(#gk-skin-far)" />
-  </g>
-  <g id="s-forearm-l">
-    <path d="M27.4 36.6 L31.6 37 L31.2 41.4 L27.4 41 Z" fill="url(#gk-skin-far)" />
-  </g>
-  <g id="s-hand-l"><circle cx="29" cy="42.2" r="1.9" fill="#cc8665" /></g>
-
   <g id="s-upperarm-r">
-    <path d="M32.6 31.2 L36.8 31.2 L36.4 37.8 L32.8 37.6 Z" fill="url(#gk-skin-limb)" />
-    <ellipse cx="34.6" cy="31.4" rx="3.3" ry="3.1" fill="url(#gk-skin)" />
-    <path d="M32.2 30.6 Q33 28.8 35.2 28.6" fill="none" stroke="#fff1e4" stroke-width="0.5" opacity="0.8" />
+    <path d="M32.6 31.2 L36.6 31.2 L36.2 37.6 L32.8 37.4 Z" fill="url(#gk-skin-far)" />
+    <circle cx="34.6" cy="31.2" r="2.8" fill="url(#gk-skin-far)" />
   </g>
   <g id="s-forearm-r">
-    <path d="M32.8 36.6 L37.2 37 L36.8 41.4 L33.2 41 Z" fill="url(#gk-skin-limb)" />
+    <path d="M32.8 36.6 L37 37 L36.6 41.4 L33 41 Z" fill="url(#gk-skin-far)" />
   </g>
-  <g id="s-hand-r"><circle cx="35" cy="42.2" r="2" fill="url(#gk-skin-limb)" /></g>
-  <g id="s-knife"><use href="#gk-knife" transform="translate(35 41.5)" /></g>
+  <g id="s-hand-r"><circle cx="35" cy="42.2" r="1.9" fill="#cc8665" /></g>
+  <g id="s-hatchet-r"><use href="#gk-hatchet-mirror" transform="translate(35 41.5)" opacity="0.9" /></g>
+
+  <g id="s-upperarm-l">
+    <path d="M28.4 31.2 L32.6 31.2 L32.2 37.8 L28.6 37.6 Z" fill="url(#gk-skin-limb)" />
+    <ellipse cx="30.6" cy="31.4" rx="3.3" ry="3.1" fill="url(#gk-skin)" />
+    <path d="M28.2 30.6 Q29 28.8 31.2 28.6" fill="none" stroke="#fff1e4" stroke-width="0.5" opacity="0.8" />
+  </g>
+  <g id="s-forearm-l">
+    <path d="M27.2 36.6 L31.6 37 L31.2 41.4 L27.6 41 Z" fill="url(#gk-skin-limb)" />
+  </g>
+  <g id="s-hand-l"><circle cx="29" cy="42.2" r="2" fill="url(#gk-skin-limb)" /></g>
+  <g id="s-hatchet-l"><use href="#gk-hatchet-mirror" transform="translate(29 41.5)" /></g>
 
   <g id="s-head">
     <path d="M28.6 25.4 L35 25.4 L35.4 29.8 Q32 30.8 28.4 29.8 Z" fill="url(#gk-skin-limb)" />
@@ -63,8 +64,12 @@
     <rect x="25.4" y="22.2" width="1.3" height="2" rx="0.4" fill="#57cee4" />
     <rect x="25.6" y="22.6" width="0.6" height="1.2" fill="#2a3c49" />
     <path d="M24.8 26.6 Q26 27 27.2 26.6" fill="none" stroke="#99423c" stroke-width="0.55" stroke-linecap="round" />
-    <path d="M26 15.8 Q27.6 14 30 13.6" fill="none" stroke="#ffffff" stroke-width="0.8" opacity="0.8" stroke-linecap="round" />
-    <path d="M29.4 13.6 Q35.4 12.2 38.2 16.8 Q39.2 20 38.2 23.8 Q36.8 20.8 35 19.8 Q33.4 16.4 29.4 13.6 Z" fill="url(#gk-hair)" stroke="#ac5d1f" stroke-width="0.35" />
-    <path d="M32 13.8 Q35.6 14.6 37.2 18.4" fill="none" stroke="#ffe67d" stroke-width="0.45" opacity="0.9" />
+    <path d="M25.4 17.6 Q27.6 14.6 31.6 14.2 Q35.6 14.8 37.8 18.6 Q34.6 18.2 31.6 18.4 Q28.2 18.4 25.4 17.6 Z" fill="#d9967a" opacity="0.45" />
+    <path d="M25.6 16.4 Q26.8 14.8 28.6 14.4" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.7" stroke-linecap="round" />
+  </g>
+  <!-- Mohawk in profile: the crest is a fan of spikes from the brow to the nape, the strongest shape of the head. -->
+  <g id="s-mohawk">
+    <path d="M26.6 15.6 L25.4 12.2 L28 13.2 L28.2 9.4 L30.2 11.8 L31.4 8 L32.8 11.4 L35.2 9.2 L35.2 12.8 L38 12 L37.2 15.6 L39.6 16.6 L37.8 19 L38.8 21.8 Q36.4 18.2 33.2 15.8 Q30 14.6 26.6 15.6 Z" fill="url(#gk-hair)" stroke="#ac5d1f" stroke-width="0.4" stroke-linejoin="round" />
+    <path d="M28.6 14.2 L29.8 11.8 M31.4 13.6 L31.8 10 M34 14 L35 11 M36 15.8 L37.6 13.6" stroke="#ffe67d" stroke-width="0.45" opacity="0.9" />
   </g>
 </svg>

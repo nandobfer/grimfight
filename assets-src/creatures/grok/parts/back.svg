@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Back view (facing up). Reuses the front limb art; the bare back shows the spine and shoulder blades, and the golden lock falls over the screen-left side of the head (his left, as in the up rows of grok.png). -->
+  <!-- Back view (facing up). Reuses the front limb art; the bare back shows the spine and shoulder blades, the mohawk crest runs from the crown down to the nape and both hatchets hang at his sides. -->
   <g id="b-foot-l"><use href="#gk-foot" /></g>
   <g id="b-foot-r"><use href="#gk-foot" transform="translate(9 0)" /></g>
   <g id="b-shin-l"><use href="#gk-f-shin" /></g>
@@ -26,7 +26,8 @@
   <g id="b-upperarm-r"><use href="#gk-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
   <g id="b-forearm-r"><use href="#gk-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
   <g id="b-hand-r"><use href="#gk-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
-  <g id="b-knife"><use href="#gk-knife" transform="translate(46 41.5)" /></g>
+  <g id="b-hatchet-l"><use href="#gk-hatchet-mirror" transform="translate(18 41.5)" /></g>
+  <g id="b-hatchet-r"><use href="#gk-hatchet" transform="translate(46 41.5)" /></g>
 
   <g id="b-head">
     <path d="M28.2 25.6 L35.8 25.6 L36.2 29.8 Q32 30.8 27.8 29.8 Z" fill="url(#gk-skin-back)" />
@@ -34,7 +35,12 @@
     <ellipse cx="40.2" cy="22.6" rx="1.4" ry="2" fill="#cc8665" />
     <ellipse cx="32" cy="21" rx="8.2" ry="7.8" fill="url(#gk-head-back)" />
     <path d="M28.4 27.6 Q32 28.6 35.6 27.6" fill="none" stroke="#cc8665" stroke-width="0.5" />
-    <path d="M34 13.8 Q28.2 11.8 24.6 16 Q23 19.2 24 23.4 Q25.2 20.6 27 19.8 Q28 17.6 30.6 16.8 Q33.2 16.2 34 13.8 Z" fill="url(#gk-hair)" stroke="#ac5d1f" stroke-width="0.35" />
-    <path d="M31.4 14.2 Q27.4 14.6 25.6 18.6 M29.4 13.8 Q25.4 15.2 24.4 19.6" fill="none" stroke="#ffe67d" stroke-width="0.45" opacity="0.9" />
+    <path d="M24.8 21 Q25.4 15.4 29.6 13.6 L29.8 26 Q26.4 24.4 24.8 21 Z M39.2 21 Q38.6 15.4 34.4 13.6 L34.2 26 Q37.6 24.4 39.2 21 Z" fill="#d9967a" opacity="0.4" />
+  </g>
+  <!-- Mohawk seen from behind: the crest runs from the crown down to the nape, spikes on top. -->
+  <g id="b-mohawk">
+    <path d="M29.8 27 L29.6 15 L28.8 11.8 L30.4 12.8 L30.8 8.8 L32 11 L32.4 7.4 L33.2 11 L34.4 9.4 L34 13 L35.2 12.6 L34.4 15.4 L34.2 27 Q32 28 29.8 27 Z" fill="url(#gk-hair)" stroke="#ac5d1f" stroke-width="0.4" stroke-linejoin="round" />
+    <path d="M31.4 25.6 L31.2 12.4 M32.8 25.6 L32.8 12" stroke="#ffe67d" stroke-width="0.45" opacity="0.85" />
+    <path d="M30.4 18 L33.6 18 M30.4 22 L33.6 22" stroke="#ac5d1f" stroke-width="0.4" opacity="0.6" />
   </g>
 </svg>

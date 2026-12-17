@@ -33,8 +33,9 @@ Fandral (GRI-69) replaces an SVG sheet with the black cat of the Druid of the Fl
 quadruped rig of Helyna's forms, and is the first rig with animated flames (see "Fandral on the
 quadruped rig").
 Grok (GRI-54), the berserker, replaces a standard LPC sheet like Maximus and Rukia: a stocky bare-chested
-rig with a short knife on the `weapon` bone, a jab and an overhead chop on the LPC thrust and slash
-timing, and a fury flex as the added casting loop; the Berserker tint applies to the atlas sprite.
+rig with a mohawk and a hatchet in each hand (owner decision: the legacy sheet's knife and swept lock
+were dropped), a hooking cut and a double overhead chop on the LPC thrust and slash timing, and a
+fury flex as the added casting loop; the Berserker tint applies to the atlas sprite.
 
 | Item | Path |
 | --- | --- |
@@ -100,9 +101,11 @@ These rules are set for reading the creature at the real 64x64 scale of the game
   Ragnaros (GRI-71) keeps the angular basalt head with a crown of flame horns, the basalt torso
   cracked with lava around a magma core, the shoulder flames, the magma fists and the lava hammer
   Sulfuras of `ragnaros.svg`.
-  Grok (GRI-54) keeps the pale bare skin and stocky bare torso, the big shaved head with a golden
-  lock swept over one side, the blue eyes, the baggy brown shorts with a dark rope belt, the bare
-  feet, the short steel knife and the pale slash sweep of `grok.png`.
+  Grok (GRI-54) keeps the pale bare skin and stocky bare torso, the blue eyes, the golden hair
+  colour, the baggy brown shorts with a dark rope belt, the bare feet and the pale slash sweep of
+  `grok.png`. On the owner's request his rig has its own weapon and hair: a hatchet in each hand and
+  a barbarian mohawk (shaved sides, spiked crest from brow to nape) instead of the knife and the
+  swept lock of the sheet.
 - **Effects:** they belong to the creature only when they are part of the pose (hand glow,
   channel halo, gathered bolt). Gameplay FX stay in the game (`src/game/fx`, `Projectile`).
 
@@ -204,6 +207,12 @@ skeleton or the poses other creatures were exported with.
   line of sight in the front and back views. Seen from behind, the slam comes down from overhead to
   hit the ground just ahead, beside the hip. The slam dust stays on the ground (`root` bone), where
   the staff head lands in each view; the jab flash is on the staff head.
+- **A weapon in each hand (Grok, GRI-54):** `armedRig` adds one `weapon` bone only. A creature that
+  wields two weapons adds a second bone in its own skin, without touching `armedRig`:
+  `dualArmedRig` (`grok.skin.ts`) takes `armedRig(rig, "handR")` and adds `weaponL`, a child of
+  `handL` jointed at its grip in every view. Each weapon turns at its own wrist. Every other creature
+  keeps its exact skeleton (`--check` stays green), and `GrokRig.test.ts` checks that both hatchets
+  are in every frame of every clip, gripped by their fists.
 - **Staff (Megumin, Yue):** `staffAt(pose, tilt, hand)` (`assets-src/creatures/rig/staff.ts`) turns
   the `weapon` bone so the staff stands at a fixed screen angle per view whatever the arm does. It is
   the one copy of that chain math: Megumin holds her staff in the near hand (`handL`), Yue (GRI-72) in

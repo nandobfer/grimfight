@@ -1,26 +1,45 @@
 /**
  * Grok skin, rig and clips (GRI-54): the berserker barbarian, replacing the LPC sheet grok.png.
- * Keeps its identity: pale bare skin and a stocky bare torso, a big shaved head with a golden lock
- * swept over one side, blue eyes, baggy brown shorts tied with a dark rope belt, bare feet and a
- * short steel knife, with the pale sweep of the legacy slash.
  *
- * The knife is a `weapon` bone in the `R` hand: screen-right in the front and back views, as in the
- * down rows of the legacy sheet. In profile that is the far hand, so the knife arm is drawn over the
- * body (the left rows of grok.png hold the knife in front of him) and the empty arm stays behind.
+ * Owner decision (17/12/2026, after the first preview): the rig has an identity of its own on two
+ * points. Grok fights with two hatchets, one in each hand, instead of the legacy short knife, and
+ * wears a barbarian mohawk (shaved sides, a tall spiked crest from brow to nape) instead of the
+ * legacy swept lock. The rest keeps grok.png: pale bare skin and a stocky bare torso, blue eyes,
+ * baggy brown shorts tied with a dark rope belt, bare feet, the golden hair colour and the pale sweep
+ * of the slash. The legacy sheet stays untouched for the reversal.
  *
- * Movement: a heavy, swaggering walk with wide arm swing; a knife jab driven by the whole body
- * (LPC thrust row) and an overhead chop that cuts down across the body (LPC slash row). Timing
- * follows the LPC sheet it replaces (`LPC_TIMING_REFERENCE`). The LPC layout has no casting row and
- * Grok never casts (Berserker is passive), so the new casting loop is a fury flex with a red glow,
- * on the standard loop, for the preview only.
+ * Two weapons: `dualArmedRig` adds a `weaponL` bone on the `L` hand next to the shared `weapon`
+ * bone on the `R` hand. It is local to Grok (like Lizwan's ponytail), so the shared humanoid rig and
+ * every creature exported with it are unchanged.
+ *
+ * Movement: a heavy, swaggering walk with the hatchets swinging at his sides; a hooking cut with the
+ * right hatchet while the left stays on guard (LPC thrust timing) and a double overhead chop with
+ * both hatchets (LPC slash timing). Timing follows the LPC sheet it replaces (`LPC_TIMING_REFERENCE`).
+ * The LPC layout has no casting row and Grok never casts (Berserker is passive), so the new casting
+ * loop is a fury flex with both hatchets raised and a red glow, for the preview only.
  */
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, DEFAULT_WALK_STYLE, idlePose, layerPoses, loopPulse, plantFeet, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
 import { apply, solveSkeleton } from "../../../scripts/creature-rig/skeleton.ts"
-import type { BonePoseMap, ClipDef, PartDef, Pose, PoseLibrary, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
+import type { BonePoseMap, ClipDef, PartDef, Pose, PoseLibrary, RigDef, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
 
-/** Broad shoulders and hips, the big head a little lower; the knife is held in the `R` hand. */
-export const GROK_RIG = armedRig(proportionedHumanoidRig("humanoid-grok", { shoulder: 1.5, hip: 0.5, headDrop: 0.5 }), "handR")
+/**
+ * The rig with a weapon in each hand: the shared `weapon` bone on `handR` (`armedRig`) and a
+ * `weaponL` bone on `handL`, jointed at its grip (the hand joint) in every view. Local to Grok.
+ */
+export function dualArmedRig(rig: RigDef): RigDef {
+    const armed = armedRig(rig, "handR")
+    const withLeftGrip = (view: RigView) => ({ ...armed.joints[view], weaponL: armed.joints[view].handL })
+    return {
+        ...armed,
+        name: `${armed.name}-dual`,
+        bones: [...armed.bones, { name: "weaponL", parent: "handL" }],
+        joints: { front: withLeftGrip("front"), back: withLeftGrip("back"), side: withLeftGrip("side") },
+    }
+}
+
+/** Broad shoulders and hips, the big head a little lower; a hatchet in each hand. */
+export const GROK_RIG = dualArmedRig(proportionedHumanoidRig("humanoid-grok", { shoulder: 1.5, hip: 0.5, headDrop: 0.5 }))
 
 const VIEW_PREFIX: Record<RigView, string> = { front: "f", back: "b", side: "s" }
 
@@ -30,7 +49,7 @@ function commonParts(view: RigView): PartDef[] {
         { id: `${p}-shadow`, bone: "shadow", view, layer: "shadow" },
         { id: `${p}-rage`, bone: "fxAura", view, layer: "fx", effect: "rage" },
         { id: `${p}-slash`, bone: "fxHand", view, layer: "fx", effect: "slash" },
-        { id: `${p}-thrust`, bone: "weapon", view, layer: "fx", effect: "thrust" },
+        { id: `${p}-chop`, bone: "weapon", view, layer: "fx", effect: "chop" },
         { id: `${p}-foot-l`, bone: "footL", view, layer: "body" },
         { id: `${p}-foot-r`, bone: "footR", view, layer: "body" },
         { id: `${p}-shin-l`, bone: "shinL", view, layer: "body" },
@@ -40,21 +59,24 @@ function commonParts(view: RigView): PartDef[] {
         { id: `${p}-pelvis`, bone: "pelvis", view, layer: "body" },
         { id: `${p}-torso`, bone: "torso", view, layer: "body" },
         { id: `${p}-head`, bone: "head", view, layer: "body" },
+        { id: `${p}-mohawk`, bone: "head", view, layer: "body" },
         { id: `${p}-upperarm-l`, bone: "upperArmL", view, layer: "body" },
         { id: `${p}-forearm-l`, bone: "lowerArmL", view, layer: "body" },
         { id: `${p}-hand-l`, bone: "handL", view, layer: "body" },
+        { id: `${p}-hatchet-l`, bone: "weaponL", view, layer: "body" },
         { id: `${p}-upperarm-r`, bone: "upperArmR", view, layer: "body" },
         { id: `${p}-forearm-r`, bone: "lowerArmR", view, layer: "body" },
         { id: `${p}-hand-r`, bone: "handR", view, layer: "body" },
-        { id: `${p}-knife`, bone: "weapon", view, layer: "body" },
+        { id: `${p}-hatchet-r`, bone: "weapon", view, layer: "body" },
     ]
 }
 
 const parts: PartDef[] = [...commonParts("front"), ...commonParts("back"), ...commonParts("side")]
 
 const legs = (p: string) => [`${p}-foot-l`, `${p}-foot-r`, `${p}-shin-l`, `${p}-shin-r`, `${p}-thigh-l`, `${p}-thigh-r`]
-const freeArm = (p: string) => [`${p}-upperarm-l`, `${p}-forearm-l`, `${p}-hand-l`]
-const knifeArm = (p: string) => [`${p}-upperarm-r`, `${p}-forearm-r`, `${p}-knife`, `${p}-hand-r`]
+/** An arm with its hatchet: the handle runs under the fist that grips it. */
+const armL = (p: string) => [`${p}-upperarm-l`, `${p}-forearm-l`, `${p}-hatchet-l`, `${p}-hand-l`]
+const armR = (p: string) => [`${p}-upperarm-r`, `${p}-forearm-r`, `${p}-hatchet-r`, `${p}-hand-r`]
 
 // --- Poses -------------------------------------------------------------------------------------
 
@@ -62,23 +84,13 @@ function frontBack(map: BonePoseMap): { front: BonePoseMap; back: BonePoseMap } 
     return { front: map, back: map }
 }
 
-/** Empty hand hanging in a loose fist, slightly away from the bulky torso. */
-const fistLoose: Pose = {
+/** Both hatchets held low at his sides, the heads turned out; in profile they point forward. */
+const guard: Pose = {
     views: {
-        ...frontBack({ upperArmL: { rot: 6 }, lowerArmL: { rot: -10 } }),
-        side: { upperArmL: { rot: -6 }, lowerArmL: { rot: 10 } },
+        ...frontBack({ upperArmL: { rot: 6 }, lowerArmL: { rot: -10 }, weaponL: { rot: 12 }, upperArmR: { rot: -6 }, lowerArmR: { rot: 10 }, weapon: { rot: -12 } }),
+        side: { upperArmL: { rot: 8 }, lowerArmL: { rot: 22 }, weaponL: { rot: 40 }, upperArmR: { rot: -8 }, lowerArmR: { rot: 18 }, weapon: { rot: 30 } },
     },
 }
-
-/** Knife held low at his side; in profile it points forward, as in the left rows of the sheet. */
-const knifeLow: Pose = {
-    views: {
-        ...frontBack({ upperArmR: { rot: -6 }, lowerArmR: { rot: 12 }, weapon: { rot: -30 } }),
-        side: { upperArmR: { rot: 12 }, lowerArmR: { rot: 34 }, weapon: { rot: 58 } },
-    },
-}
-
-const guard = layerPoses(fistLoose, knifeLow)
 
 function grok(...layers: Pose[]): Pose {
     return layerPoses(guard, ...layers)
@@ -98,19 +110,11 @@ export const GROK_WALK_STYLE: WalkStyle = {
     glow: 0,
 }
 
-/** The generic walk bends the forearms from rest: keep the knife low and forward while walking. */
-const walkKnife: Pose = {
-    views: {
-        ...frontBack({ lowerArmR: { rot: -4 } }),
-        side: { lowerArmR: { rot: 6 }, weapon: { rot: 6 } },
-    },
-}
-
 function walk(index: number): Pose {
-    return layerPoses(walkPose(index, WALK_FRAMES, GROK_WALK_STYLE), knifeLow, walkKnife)
+    return layerPoses(walkPose(index, WALK_FRAMES, GROK_WALK_STYLE), guard)
 }
 
-/** Fury (casting loop, preview only): chest out, both arms flexed, a red glow pulsing around him. */
+/** Fury (casting loop, preview only): chest out, both arms flexed with the hatchets up, a red glow pulsing. */
 function fury(index: number): Pose {
     const pulse = loopPulse(index, CAST_FRAMES)
     return {
@@ -119,19 +123,22 @@ function fury(index: number): Pose {
             ...frontBack({
                 upperArmL: { rot: 70 + 6 * pulse },
                 lowerArmL: { rot: 104 + 8 * pulse },
+                weaponL: { rot: -14 },
                 upperArmR: { rot: -70 - 6 * pulse },
                 lowerArmR: { rot: -104 - 8 * pulse },
-                weapon: { rot: 0 },
+                weapon: { rot: 14 },
                 head: { y: 0.4 * pulse },
             }),
             side: {
                 torso: { rot: 3 },
                 head: { rot: -4 },
-                upperArmL: { rot: -24 - 4 * pulse },
-                lowerArmL: { rot: 104 },
-                upperArmR: { rot: 22 + 4 * pulse },
-                lowerArmR: { rot: 104 + 6 * pulse },
-                weapon: { rot: 54 },
+                // The near hatchet is raised ahead of him, clear of the face.
+                upperArmL: { rot: 58 + 4 * pulse },
+                lowerArmL: { rot: 62 + 6 * pulse },
+                weaponL: { rot: -50 },
+                upperArmR: { rot: -18 - 4 * pulse },
+                lowerArmR: { rot: 110 },
+                weapon: { rot: 10 },
             },
         },
         effects: { rage: 0.45 + 0.55 * pulse },
@@ -144,28 +151,28 @@ const poses: Record<string, Pose> = {
     idle_0: REST_POSE,
     idle_1: layerPoses(idlePose(0.7, 0, guard.views), { views: { side: { head: { rot: 2 } } } }),
 
-    // First strike: a jab. The knife is drawn back to the hip while the weight sinks, then the whole
-    // body drives forward and the blade punches out.
+    // First strike: a hooking cut with the right hatchet. The arm cocks back and up with the hatchet
+    // raised while the weight sinks, then swings across in front of him; the left hatchet stays on guard.
     atk1_ready: guard,
     atk1_draw: grok({
         bones: { pelvis: { y: 0.4 } },
         views: {
-            ...frontBack({ torso: { y: -0.5 }, upperArmR: { rot: -30 }, lowerArmR: { rot: -84 }, weapon: { rot: 4 } }),
-            side: { pelvis: { x: 1.4 }, torso: { rot: 7 }, thighL: { rot: 8 }, thighR: { rot: -10 }, upperArmR: { rot: -34 }, lowerArmR: { rot: 70 }, weapon: { rot: -50 } },
+            ...frontBack({ torso: { y: -0.5, rot: 2 }, upperArmR: { rot: -44 }, lowerArmR: { rot: -92 }, weapon: { rot: 12 } }),
+            side: { pelvis: { x: 1.4 }, torso: { rot: 7 }, thighL: { rot: 8 }, thighR: { rot: -10 }, upperArmR: { rot: -46 }, lowerArmR: { rot: 82 }, weapon: { rot: -30 } },
         },
     }),
     atk1_coil: grok({
         bones: { pelvis: { y: 0.5 } },
         views: {
-            ...frontBack({ torso: { y: -0.8 }, upperArmR: { rot: -36 }, lowerArmR: { rot: -92 }, weapon: { rot: 6 } }),
-            side: { pelvis: { x: 1.8 }, torso: { rot: 9 }, thighL: { rot: 14 }, shinL: { rot: -6 }, thighR: { rot: -12 }, shinR: { rot: -6 }, upperArmR: { rot: -42 }, lowerArmR: { rot: 78 }, weapon: { rot: -50 } },
+            ...frontBack({ torso: { y: -0.8, rot: 3 }, upperArmR: { rot: -54 }, lowerArmR: { rot: -100 }, weapon: { rot: 12 } }),
+            side: { pelvis: { x: 1.8 }, torso: { rot: 9 }, thighL: { rot: 14 }, shinL: { rot: -6 }, thighR: { rot: -12 }, shinR: { rot: -6 }, upperArmR: { rot: -56 }, lowerArmR: { rot: 92 }, weapon: { rot: -30 } },
         },
     }),
-    atk1_stab: grok({
+    atk1_hook: grok({
         bones: { pelvis: { y: 0.5 } },
         views: {
-            front: { torso: { y: 1 }, upperArmR: { rot: 34 }, lowerArmR: { rot: -8 }, weapon: { rot: 4, sy: 0.75 } },
-            back: { torso: { y: -1 }, upperArmR: { rot: 156 }, lowerArmR: { rot: -18 }, weapon: { rot: 54, sy: 0.75 } },
+            front: { torso: { y: 1, rot: -3 }, upperArmR: { rot: 46 }, lowerArmR: { rot: -24 }, weapon: { rot: -60 } },
+            back: { torso: { y: -1, rot: 3 }, upperArmR: { rot: 140 }, lowerArmR: { rot: -20 }, weapon: { rot: 20 } },
             side: {
                 pelvis: { x: -1.4 },
                 torso: { rot: -10 },
@@ -173,53 +180,53 @@ const poses: Record<string, Pose> = {
                 shinL: { rot: -4 },
                 thighR: { rot: -20 },
                 shinR: { rot: -12 },
-                upperArmR: { rot: 62 },
-                lowerArmR: { rot: -34 },
-                weapon: { rot: -40 },
+                upperArmR: { rot: 86 },
+                lowerArmR: { rot: -24 },
+                weapon: { rot: 40 },
             },
         },
-        effects: { thrust: 1 },
+        effects: { chop: 1 },
     }),
     atk1_follow: grok({
         bones: { pelvis: { y: 0.4 } },
         views: {
-            front: { torso: { y: 0.6 }, upperArmR: { rot: 26 }, lowerArmR: { rot: -6 }, weapon: { rot: 10, sy: 0.85 } },
-            back: { torso: { y: -0.6 }, upperArmR: { rot: 140 }, lowerArmR: { rot: -14 }, weapon: { rot: 50, sy: 0.85 } },
-            side: { pelvis: { x: -1.2 }, torso: { rot: -8 }, thighL: { rot: 18 }, thighR: { rot: -16 }, shinR: { rot: -8 }, upperArmR: { rot: 46 }, lowerArmR: { rot: -30 }, weapon: { rot: -30 } },
+            front: { torso: { y: 0.6, rot: -2 }, upperArmR: { rot: 38 }, lowerArmR: { rot: -16 }, weapon: { rot: -40 } },
+            back: { torso: { y: -0.6, rot: 2 }, upperArmR: { rot: 124 }, lowerArmR: { rot: -14 }, weapon: { rot: 20 } },
+            side: { pelvis: { x: -1.2 }, torso: { rot: -8 }, thighL: { rot: 18 }, thighR: { rot: -16 }, shinR: { rot: -8 }, upperArmR: { rot: 66 }, lowerArmR: { rot: -18 }, weapon: { rot: 30 } },
         },
-        effects: { thrust: 0.4 },
+        effects: { chop: 0.4 },
     }),
     atk1_recover: grok({
         views: {
-            ...frontBack({ upperArmR: { rot: 6 } }),
-            side: { pelvis: { x: -0.5 }, torso: { rot: -3 }, thighL: { rot: 8 }, thighR: { rot: -8 }, upperArmR: { rot: 12 }, weapon: { rot: -20 } },
+            ...frontBack({ upperArmR: { rot: 8 } }),
+            side: { pelvis: { x: -0.5 }, torso: { rot: -3 }, thighL: { rot: 8 }, thighR: { rot: -8 }, upperArmR: { rot: 20 } },
         },
     }),
 
-    // Second strike: the knife rises over the shoulder, then chops down across the body in the pale
-    // sweep of the legacy slash, the free fist pulled back for balance.
+    // Second strike: both hatchets rise over his head, then chop down together in front of him in the
+    // pale sweep of the legacy slash.
     atk2_ready: guard,
     atk2_raise: grok({
         bones: { pelvis: { y: 0.4 } },
         views: {
-            ...frontBack({ torso: { y: -0.6, rot: 2 }, upperArmR: { rot: -146 }, lowerArmR: { rot: -40 }, weapon: { rot: 58 }, upperArmL: { rot: 10 } }),
-            side: { pelvis: { x: 1.2 }, torso: { rot: 7 }, thighL: { rot: 6 }, thighR: { rot: -8 }, upperArmR: { rot: 150 }, lowerArmR: { rot: 6 }, weapon: { rot: -40 } },
+            ...frontBack({ torso: { y: -0.6 }, upperArmL: { rot: 144 }, lowerArmL: { rot: 30 }, weaponL: { rot: -30 }, upperArmR: { rot: -144 }, lowerArmR: { rot: -30 }, weapon: { rot: 30 } }),
+            side: { pelvis: { x: 1.2 }, torso: { rot: 7 }, thighL: { rot: 6 }, thighR: { rot: -8 }, upperArmL: { rot: 150 }, lowerArmL: { rot: 10 }, weaponL: { rot: -40 }, upperArmR: { rot: 158 }, lowerArmR: { rot: 10 }, weapon: { rot: -30 } },
         },
     }),
     atk2_wind: grok({
         bones: { pelvis: { y: 0.5 } },
         views: {
-            ...frontBack({ torso: { y: -0.8, rot: 3 }, upperArmR: { rot: -160 }, lowerArmR: { rot: -44 }, weapon: { rot: 62 }, upperArmL: { rot: 14 } }),
-            side: { pelvis: { x: 1.6 }, torso: { rot: 9 }, thighL: { rot: 10 }, shinL: { rot: -4 }, thighR: { rot: -10 }, upperArmR: { rot: 166 }, lowerArmR: { rot: 10 }, weapon: { rot: -44 } },
+            ...frontBack({ torso: { y: -0.8 }, upperArmL: { rot: 158 }, lowerArmL: { rot: 36 }, weaponL: { rot: -36 }, upperArmR: { rot: -158 }, lowerArmR: { rot: -36 }, weapon: { rot: 36 } }),
+            side: { pelvis: { x: 1.6 }, torso: { rot: 9 }, thighL: { rot: 10 }, shinL: { rot: -4 }, thighR: { rot: -10 }, upperArmL: { rot: 162 }, lowerArmL: { rot: 14 }, weaponL: { rot: -44 }, upperArmR: { rot: 170 }, lowerArmR: { rot: 14 }, weapon: { rot: -34 } },
         },
     }),
     atk2_slash: grok({
         bones: { pelvis: { y: 0.5 } },
         views: {
-            front: { torso: { y: 1, rot: -3 }, upperArmR: { rot: 34 }, lowerArmR: { rot: 30 }, weapon: { rot: 20 } },
-            // Seen from behind the chop lands away from the camera: the arm swings out past the
-            // shoulder, the knife up beside the head, as in the up row of grok.png.
-            back: { torso: { y: -1, rot: 3 }, upperArmR: { rot: -112 }, lowerArmR: { rot: -26 }, weapon: { rot: -10 } },
+            front: { torso: { y: 1 }, upperArmL: { rot: -40 }, lowerArmL: { rot: -20 }, weaponL: { rot: 40 }, upperArmR: { rot: 40 }, lowerArmR: { rot: 20 }, weapon: { rot: -40 } },
+            // Seen from behind the chop lands away from the camera: both arms swing out past the
+            // shoulders with the hatchets up beside the head, and the sweep is drawn over him.
+            back: { torso: { y: -1 }, upperArmL: { rot: 116 }, lowerArmL: { rot: 24 }, weaponL: { rot: -20 }, upperArmR: { rot: -116 }, lowerArmR: { rot: -24 }, weapon: { rot: 20 } },
             side: {
                 pelvis: { x: -1.8 },
                 torso: { rot: -13 },
@@ -227,9 +234,12 @@ const poses: Record<string, Pose> = {
                 shinL: { rot: -6 },
                 thighR: { rot: -18 },
                 shinR: { rot: -10 },
-                upperArmR: { rot: 56 },
-                lowerArmR: { rot: -4 },
-                weapon: { rot: -76 },
+                upperArmL: { rot: 62 },
+                lowerArmL: { rot: -6 },
+                weaponL: { rot: 0 },
+                upperArmR: { rot: 74 },
+                lowerArmR: { rot: -6 },
+                weapon: { rot: -10 },
             },
         },
         effects: { slash: 1 },
@@ -237,9 +247,9 @@ const poses: Record<string, Pose> = {
     atk2_follow: grok({
         bones: { pelvis: { y: 0.4 } },
         views: {
-            front: { torso: { y: 0.6, rot: -2 }, upperArmR: { rot: 44 }, lowerArmR: { rot: 30 }, weapon: { rot: 26 } },
-            back: { torso: { y: -0.6, rot: 2 }, upperArmR: { rot: -92 }, lowerArmR: { rot: -18 }, weapon: { rot: -16 } },
-            side: { pelvis: { x: -1.4 }, torso: { rot: -10 }, thighL: { rot: 18 }, thighR: { rot: -14 }, shinR: { rot: -8 }, upperArmR: { rot: 30 }, lowerArmR: { rot: -6 }, weapon: { rot: -88 } },
+            front: { torso: { y: 0.6 }, upperArmL: { rot: -30 }, lowerArmL: { rot: -14 }, weaponL: { rot: 30 }, upperArmR: { rot: 30 }, lowerArmR: { rot: 14 }, weapon: { rot: -30 } },
+            back: { torso: { y: -0.6 }, upperArmL: { rot: 96 }, lowerArmL: { rot: 18 }, weaponL: { rot: -10 }, upperArmR: { rot: -96 }, lowerArmR: { rot: -18 }, weapon: { rot: 10 } },
+            side: { pelvis: { x: -1.4 }, torso: { rot: -10 }, thighL: { rot: 18 }, thighR: { rot: -14 }, shinR: { rot: -8 }, upperArmL: { rot: 42 }, lowerArmL: { rot: -6 }, weaponL: { rot: -10 }, upperArmR: { rot: 50 }, lowerArmR: { rot: -6 }, weapon: { rot: -14 } },
         },
         effects: { slash: 0.4 },
     }),
@@ -310,7 +320,7 @@ export const GROK_CLIPS: readonly ClipDef[] = [
             { pose: "atk1_ready" },
             { pose: "atk1_draw", hold: 2 },
             { pose: "atk1_coil" },
-            { pose: "atk1_stab", hold: 2, impact: true },
+            { pose: "atk1_hook", hold: 2, impact: true },
             { pose: "atk1_follow" },
             { pose: "atk1_recover" },
         ],
@@ -338,15 +348,33 @@ export const GROK_SKIN: SkinDef = {
     sources: ["parts/defs.svg", "parts/fx.svg", "parts/front.svg", "parts/back.svg", "parts/side.svg"],
     parts,
     drawOrder: {
-        front: ["f-shadow", "f-rage", ...legs("f"), "f-pelvis", "f-torso", ...freeArm("f"), ...knifeArm("f"), "f-head", "f-slash", "f-thrust"],
-        // Facing away: what happens in front of him is behind him on screen.
-        // The overhead chop sweeps beside his head, so its arc is drawn over him.
-        back: ["b-shadow", "b-rage", "b-thrust", "b-knife", ...legs("b"), "b-pelvis", "b-torso", "b-upperarm-l", "b-forearm-l", "b-hand-l", "b-upperarm-r", "b-forearm-r", "b-hand-r", "b-head", "b-slash"],
-        // Empty arm and far leg behind the body; the knife arm in front of everything.
+        front: ["f-shadow", "f-rage", ...legs("f"), "f-pelvis", "f-torso", ...armL("f"), ...armR("f"), "f-head", "f-mohawk", "f-slash", "f-chop"],
+        // Facing away: what happens in front of him is behind him on screen, so the hatchets go
+        // behind the body. The overhead chop sweeps beside his head, so its arc is drawn over him.
+        back: [
+            "b-shadow",
+            "b-rage",
+            "b-chop",
+            "b-hatchet-l",
+            "b-hatchet-r",
+            ...legs("b"),
+            "b-pelvis",
+            "b-torso",
+            "b-upperarm-l",
+            "b-forearm-l",
+            "b-hand-l",
+            "b-upperarm-r",
+            "b-forearm-r",
+            "b-hand-r",
+            "b-head",
+            "b-mohawk",
+            "b-slash",
+        ],
+        // The far arm (R) and far leg behind the body; the near arm (L) and its hatchet in front.
         side: [
             "s-shadow",
             "s-rage",
-            ...freeArm("s"),
+            ...armR("s"),
             "s-foot-r",
             "s-shin-r",
             "s-thigh-r",
@@ -356,9 +384,10 @@ export const GROK_SKIN: SkinDef = {
             "s-pelvis",
             "s-torso",
             "s-head",
-            ...knifeArm("s"),
+            "s-mohawk",
+            ...armL("s"),
             "s-slash",
-            "s-thrust",
+            "s-chop",
         ],
     },
     outline: { color: "#271920", alphaThreshold: 150 },
@@ -374,10 +403,11 @@ export const GROK_SKIN: SkinDef = {
         shortsDark: "#4b2b13",
         rope: "#331313",
         eyes: "#57cee4",
-        blade: "#c4c8d4",
+        wood: "#8a5a32",
+        steel: "#c4c8d4",
         rage: "#ff3b22",
     },
     clips: GROK_CLIPS,
-    // The broad bare shoulders and the knife reach the bottom corners of the default crop.
-    portrait: { crop: { x: 13, y: 9, size: 38 } },
+    // The mohawk raises the top of the head and the hatchets hang beside the hands: a crop that keeps the crest whole and the corners clear.
+    portrait: { crop: { x: 15, y: 5, size: 34 } },
 }
