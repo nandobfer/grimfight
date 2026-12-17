@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limb art; the bare back shows the spine and shoulder blades, and the golden lock falls over the screen-left side of the head (his left, as in the up rows of grok.png). -->
+  <g id="b-foot-l"><use href="#gk-foot" /></g>
+  <g id="b-foot-r"><use href="#gk-foot" transform="translate(9 0)" /></g>
+  <g id="b-shin-l"><use href="#gk-f-shin" /></g>
+  <g id="b-shin-r"><use href="#gk-f-shin" transform="translate(9 0)" /></g>
+  <g id="b-thigh-l"><use href="#gk-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#gk-f-thigh" transform="translate(9 0)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M24 40.6 L40 40.6 L41 46.8 L23 46.8 Z" fill="url(#gk-shorts)" />
+    <path d="M32 41.4 L32 46.4" stroke="#4b2b13" stroke-width="0.6" />
+    <rect x="23.8" y="39.4" width="16.4" height="1.8" rx="0.8" fill="url(#gk-rope)" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M23.2 29.4 Q32 27.4 40.8 29.4 L41.2 35.2 Q40.2 40.6 32 41 Q23.8 40.6 22.8 35.2 Z" fill="url(#gk-skin-back)" />
+    <path d="M32 29.4 L32 40" stroke="#cc8665" stroke-width="0.7" />
+    <path d="M26 31.6 Q28.4 34.6 30.6 32.4 M38 31.6 Q35.6 34.6 33.4 32.4" fill="none" stroke="#cc8665" stroke-width="0.55" />
+    <path d="M25.2 30.4 Q27.6 29.2 30 29.4" fill="none" stroke="#fbe2cc" stroke-width="0.6" opacity="0.8" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#gk-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#gk-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#gk-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#gk-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#gk-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#gk-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-knife"><use href="#gk-knife" transform="translate(46 41.5)" /></g>
+
+  <g id="b-head">
+    <path d="M28.2 25.6 L35.8 25.6 L36.2 29.8 Q32 30.8 27.8 29.8 Z" fill="url(#gk-skin-back)" />
+    <ellipse cx="23.8" cy="22.6" rx="1.4" ry="2" fill="#cc8665" />
+    <ellipse cx="40.2" cy="22.6" rx="1.4" ry="2" fill="#cc8665" />
+    <ellipse cx="32" cy="21" rx="8.2" ry="7.8" fill="url(#gk-head-back)" />
+    <path d="M28.4 27.6 Q32 28.6 35.6 27.6" fill="none" stroke="#cc8665" stroke-width="0.5" />
+    <path d="M34 13.8 Q28.2 11.8 24.6 16 Q23 19.2 24 23.4 Q25.2 20.6 27 19.8 Q28 17.6 30.6 16.8 Q33.2 16.2 34 13.8 Z" fill="url(#gk-hair)" stroke="#ac5d1f" stroke-width="0.35" />
+    <path d="M31.4 14.2 Q27.4 14.6 25.6 18.6 M29.4 13.8 Q25.4 15.2 24.4 19.6" fill="none" stroke="#ffe67d" stroke-width="0.45" opacity="0.9" />
+  </g>
+</svg>

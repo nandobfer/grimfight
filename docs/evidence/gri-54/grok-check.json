@@ -1,0 +1,226 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "renderer": "headless WebGL / SwiftShader",
+  "problems": [],
+  "preview": {
+    "grok": {
+      "legacy": 16,
+      "atlas": 20,
+      "legacyOnImpact": 8,
+      "atlasOnImpact": 8,
+      "atlasImpact": {
+        "attacking1_up": 5,
+        "attacking1_left": 5,
+        "attacking1_down": 5,
+        "attacking1_right": 5,
+        "attacking2_up": 5,
+        "attacking2_left": 5,
+        "attacking2_down": 5,
+        "attacking2_right": 5
+      }
+    },
+    "pilots": {
+      "sprites": 640,
+      "grok": 20,
+      "textures": [
+        "preview-compare-atlas-arthas",
+        "preview-compare-atlas-banguela",
+        "preview-compare-atlas-chichi",
+        "preview-compare-atlas-demonic",
+        "preview-compare-atlas-dracula",
+        "preview-compare-atlas-dranho",
+        "preview-compare-atlas-druid_bear",
+        "preview-compare-atlas-druid_cat",
+        "preview-compare-atlas-frank",
+        "preview-compare-atlas-freud",
+        "preview-compare-atlas-grok",
+        "preview-compare-atlas-helyna",
+        "preview-compare-atlas-iago",
+        "preview-compare-atlas-jacrost",
+        "preview-compare-atlas-jadis",
+        "preview-compare-atlas-laherce",
+        "preview-compare-atlas-lalatina",
+        "preview-compare-atlas-lizwan",
+        "preview-compare-atlas-maximus",
+        "preview-compare-atlas-megumin",
+        "preview-compare-atlas-melo",
+        "preview-compare-atlas-mordred",
+        "preview-compare-atlas-ragnaros",
+        "preview-compare-atlas-reno",
+        "preview-compare-atlas-rokmora",
+        "preview-compare-atlas-rukia",
+        "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-vania",
+        "preview-compare-atlas-ymir",
+        "preview-compare-atlas-yue",
+        "preview-compare-atlas-zairon",
+        "preview-compare-atlas-zombie"
+      ]
+    }
+  },
+  "load": [
+    {
+      "creature": "grok",
+      "visual": "atlas",
+      "samples": [
+        130,
+        271,
+        89,
+        86,
+        118,
+        95,
+        174
+      ],
+      "medianMs": 118,
+      "pages": [
+        {
+          "key": "grok",
+          "width": 835,
+          "height": 202
+        }
+      ],
+      "files": {
+        "spritesheets/characters/grok-rig.json": "8712b25292bfe7cc1c279d75588f1f5b3157dd26e63014ce9572604e50b62677",
+        "spritesheets/characters/grok-rig.png": "cb609da441878d7c2b996d1cfecf32d9e76623253d098fa7ed9568752466aafb"
+      }
+    },
+    {
+      "creature": "grok",
+      "visual": "legacy",
+      "samples": [
+        250,
+        250,
+        137,
+        213,
+        252,
+        280,
+        255
+      ],
+      "medianMs": 250,
+      "pages": [
+        {
+          "key": "grok",
+          "width": 832,
+          "height": 3456
+        }
+      ],
+      "files": {
+        "spritesheets/characters/grok.png": "76212d99bd8fd659ef77b6d341d98c6a00a1604d68fd5bda0ae64941e8520a40"
+      }
+    }
+  ],
+  "battle": {
+    "resources": [
+      1,
+      20
+    ],
+    "frame": "idle_down_0",
+    "texture": {
+      "width": 835,
+      "height": 202
+    }
+  },
+  "attacks": {
+    "before": {
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "depth": 4,
+    "results": [
+      {
+        "variant": "attacking1",
+        "hits": [
+          5
+        ],
+        "expected": 5,
+        "durationMs": 883,
+        "expectedMs": 870
+      },
+      {
+        "variant": "attacking2",
+        "hits": [
+          5
+        ],
+        "expected": 5,
+        "durationMs": 883,
+        "expectedMs": 870
+      }
+    ]
+  },
+  "fight": {
+    "state": "fighting",
+    "elapsedMs": 2783,
+    "casts": 171,
+    "bodyRelative": [
+      "0.00,0.00,0.5,0.75"
+    ],
+    "bodySizes": [
+      "64x64"
+    ],
+    "summary": {
+      "attacking1": {
+        "completed": 1,
+        "interrupted": 0
+      },
+      "attacking2": {
+        "completed": 1,
+        "interrupted": 0
+      }
+    }
+  },
+  "berserker": {
+    "healthy": {
+      "tinted": false,
+      "tint": 16777215,
+      "texture": "grok",
+      "frame": "64x64",
+      "origin": [
+        0.5,
+        0.75
+      ],
+      "body": "64x64"
+    },
+    "berserk": {
+      "tinted": true,
+      "tint": 16711680,
+      "texture": "grok",
+      "frame": "64x64",
+      "origin": [
+        0.5,
+        0.75
+      ],
+      "body": "64x64"
+    },
+    "attackSpeedMultiplier": 1.9
+  },
+  "portrait": {
+    "atlas": {
+      "src": "assets/portraits/grok-rig.webp",
+      "width": 48
+    },
+    "legacy": {
+      "src": "assets/portraits/grok.webp",
+      "width": 48
+    }
+  },
+  "reversal": {
+    "textures": {
+      "before": "835x202",
+      "legacy": "832x3456",
+      "back": "835x202"
+    },
+    "legacyChoice": {
+      "legacy": "[\"grok\"]",
+      "back": null
+    },
+    "sameTeam": true,
+    "sameFloorGoldLives": [
+      1,
+      1,
+      10
+    ],
+    "sameBenchAndStore": true
+  }
+}

@@ -35,6 +35,8 @@ Barbarian é um personagem jogável registrado como `grok`. Ele não usa mana pa
 
 `refreshStats` guarda os valores base usados pela passiva e `update` recalcula os atributos enquanto o personagem está ativo. O efeito visual de tint indica o estado de vida conforme a regra atual da classe.
 
+Visual: Grok usa o atlas exportado do rig (`characters/grok-rig.{png,json}`, portrait `grok-rig.webp`), registrado por `rigAtlasVisualOrDefault("grok")`; a folha LPC `characters/grok.png` e o retrato `portraits/grok.webp` continuam para a reversão pelo menu de debug ou pela remoção da entrada em `RIG_ATLAS_MIGRATIONS`. A classe não muda com o visual: a escolha entre `attacking1` e `attacking2` continua a herdada (o mesmo sorteio com os dois visuais) e o tint do Berserker é aplicado ao sprite do atlas como era ao da folha LPC.
+
 ### Chichi
 Chichi é um personagem jogável registrado como `chichi`. Sua habilidade cria um clone temporário que herda estado de combate do mestre, é adicionado aos minions do time e muda o comportamento de ataque conforme a posição inicial do personagem.
 
