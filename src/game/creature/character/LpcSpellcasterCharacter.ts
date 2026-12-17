@@ -1,11 +1,11 @@
 import { creatureAnimationKey } from "../visual/CreatureAnimationLibrary"
-import { LPC_SPELLCASTER_ANIMATIONS } from "../visual/LpcSpellcasterLayout"
 import { Character } from "./Character"
 
 /**
  * Character whose legacy LPC sheet plays a single spellcast attack (`attacking`) and the shoot row
  * as `casting` (`LpcSpellcasterLayout`), while its rig atlas brings the two standard attacks
- * (Megumin, GRI-50; Melo, GRI-67). Only one of the two visuals is registered per page load, so the
+ * (Megumin, GRI-50; Banguela, GRI-59; Melo, GRI-67). The legacy rows are applied by the shared
+ * `Character.extractLpcSpellcasterAnimations`. Only one of the two visuals is registered per page load, so the
  * animation that exists decides which contract plays.
  */
 export abstract class LpcSpellcasterCharacter extends Character {
@@ -26,9 +26,6 @@ export abstract class LpcSpellcasterCharacter extends Character {
 
     /** Legacy LPC visual only: the atlas brings its own attacks and impact frames. */
     override extractAttackingAnimation() {
-        const { attacking, casting } = LPC_SPELLCASTER_ANIMATIONS
-        this.attackAnimationImpactFrame = attacking.impactFrame
-        this.extractAnimationsFromSpritesheet("attacking", attacking.startingFrame, attacking.usedFramesPerRow)
-        this.extractAnimationsFromSpritesheet("casting", casting.startingFrame, casting.usedFramesPerRow)
+        this.extractLpcSpellcasterAnimations()
     }
 }

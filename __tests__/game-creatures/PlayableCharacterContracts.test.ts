@@ -52,7 +52,7 @@ const characterContracts: CharacterContract[] = [
     { file: "Antonio.ts", className: "Antonio", registryName: "antonio" },
     { file: "Archer.ts", className: "Archer", registryName: "laherce" },
     { file: "Arthas.ts", className: "Arthas", registryName: "arthas" },
-    { file: "Banguela.ts", className: "Banguela", registryName: "banguela" },
+    { file: "Banguela.ts", className: "Banguela", registryName: "banguela", baseClass: "LpcSpellcasterCharacter" },
     { file: "Barbarian.ts", className: "Barbarian", registryName: "grok" },
     { file: "Chichi.ts", className: "Chichi", registryName: "chichi" },
     { file: "Clover.ts", className: "Clover", registryName: "clover" },

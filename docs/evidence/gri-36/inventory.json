@@ -654,6 +654,42 @@
       "rgbaRatio": 0.059
     },
     {
+      "creature": "rokmora",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/rokmora.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 45072,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/rokmora.png",
+        "page": "533x491x4",
+        "rgbaBytes": 1046812,
+        "rgbaKiB": 1022.3,
+        "fileBytes": 317522,
+        "pngBytes": 269876,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 108
+      },
+      "rgbaRatio": 0.355,
+      "loadTime": {
+        "legacyMedianMs": 1577.1,
+        "atlasMedianMs": 1397.7,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-70/rokmora-check.json#load",
+        "measuredAt": "2026-12-17T02:24:26.076Z",
+        "atlasSha256": {
+          "png": "fb4a6ef04886956e25816d2541afe504cb1904160d84c4f0fdcb1436f39417dc",
+          "json": "adb3cf868e5e6e76aaf148286f1d27c4300646b6dc2cb3ad6c53db567d71a736"
+        }
+      }
+    },
+    {
       "creature": "melo",
       "kind": "character",
       "before": {

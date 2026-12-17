@@ -8,6 +8,7 @@ import { DRUID_BEAR_POSES, DRUID_BEAR_RIG, DRUID_BEAR_SKIN } from "../../assets-
 import { DRUID_CAT_POSES, DRUID_CAT_RIG, DRUID_CAT_SKIN } from "../../assets-src/creatures/druid_cat/druid_cat.skin.ts"
 import { QUADRUPED_FEET } from "../../assets-src/creatures/rig/quadruped.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
+import { ROKMORA_POSES, ROKMORA_RIG, ROKMORA_SKIN } from "../../assets-src/creatures/rokmora/rokmora.skin.ts"
 import { JADIS_POSES, JADIS_RIG, JADIS_SKIN } from "../../assets-src/creatures/jadis/jadis.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
 import { MEGUMIN_POSES, MEGUMIN_RIG, MEGUMIN_SKIN } from "../../assets-src/creatures/megumin/megumin.skin.ts"
@@ -475,6 +476,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         ...migrationPaths(form.name, "character", "lpc"),
         initialFrame: INITIAL_FRAME,
     })),
+    {
+        name: "rokmora",
+        kind: "character",
+        rig: ROKMORA_RIG,
+        skin: ROKMORA_SKIN,
+        poses: ROKMORA_POSES,
+        skinDir: "assets-src/creatures/rokmora",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Standard SVG sheet: the atlas sits next to rokmora.svg and keeps its timing (GRI-70).
+        ...characterPaths("rokmora"),
+        initialFrame: INITIAL_FRAME,
+    },
     {
         name: "melo",
         kind: "character",
