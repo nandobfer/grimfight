@@ -1,65 +1,72 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Side view (facing left; the exporter mirrors it for the right direction). L = near limb, R = far limb. -->
-  <!-- The cloak hangs from the shoulders and flares behind her. -->
+  <!-- Side view (facing left; the exporter mirrors it for the right direction). L = near limb, R = far
+       limb. Over the rest pose of MELISANDRE_RIG. -->
+  <!-- The cloak hangs from the shoulders behind her. -->
   <g id="s-cloak">
-    <path d="M29.6 28 Q36.4 28.6 38.8 36 Q40.8 44 41.4 52.2 Q37 51.2 33.6 52 L27.8 52 Q27 40 28.4 30 Z" fill="url(#ml-cloak-far)" />
-    <path d="M36.4 36 Q38.4 44 39 51.4" fill="none" stroke="#2a2a33" stroke-width="0.6" />
+    <path d="M32.6 27.8 Q36.6 27.8 37.8 31 Q40.4 40 41.6 52.2 Q38.6 51.6 35.6 51.8 L33.6 51.8 Q33.8 40 32.6 27.8 Z" fill="url(#ml-cloak-far)" />
+    <path d="M36.6 34 Q38.6 43 39.4 51.4" fill="none" stroke="#5c121a" stroke-width="0.55" />
   </g>
 
   <g id="s-boot-l">
-    <path d="M25.6 54.8 Q25.8 53 27.8 53 L31 53 L31 56 L26.4 56 Q25.6 55.8 25.6 54.8 Z" fill="#1a1012" />
-    <path d="M26.6 53.8 L30.4 53.8" stroke="#4a2a2e" stroke-width="0.6" stroke-linecap="round" />
+    <path d="M26.8 55 Q27 53.8 28.6 53.8 L30.6 53.8 L30.6 56 L27.4 56 Q26.8 55.8 26.8 55 Z" fill="#1a0a0c" />
   </g>
   <g id="s-boot-r">
-    <path d="M30.6 54.8 Q30.8 53 32.8 53 L36 53 L36 56 L31.4 56 Q30.6 55.8 30.6 54.8 Z" fill="#0d0809" />
+    <path d="M31.8 55 Q32 53.8 33.6 53.8 L35.6 53.8 L35.6 56 L32.4 56 Q31.8 55.8 31.8 55 Z" fill="#0d0507" />
   </g>
 
   <g id="s-skirt">
-    <path d="M26 40.6 L37.4 40.6 Q40 46.4 41.2 52.4 Q34.6 53.8 29 53.2 Q25.4 53.4 23.8 52.4 Q24.4 46.4 26 40.6 Z" fill="url(#ml-dress)" />
-    <!-- The slit of the dress over the near leg. -->
-    <path d="M27.4 44.4 Q26.4 48.6 26 53 L27.6 53.1 Q27.8 48.6 28.6 44.6 Z" fill="url(#ml-skin)" />
-    <path d="M36 41.4 Q38.4 46.8 39.6 52.6" fill="none" stroke="#500000" stroke-width="0.7" opacity="0.7" />
+    <path d="M29.4 40.4 L34.8 40.4 Q37.4 45 39.4 49.6 Q40.4 51.8 40 53 Q35 53.9 30 53.4 Q26.6 53.6 25 52.8 Q25.2 51.2 26.4 49.2 Q28.2 45 29.4 40.4 Z" fill="url(#ml-dress)" />
+    <path d="M31.4 42 Q30.6 47 29.4 53.2 M34 42 Q35.6 47 37.2 53" fill="none" stroke="#4e070d" stroke-width="0.6" opacity="0.75" />
+    <path d="M30.2 43 Q28.8 47.6 27 52.6" fill="none" stroke="#e04048" stroke-width="0.5" opacity="0.6" />
   </g>
 
   <g id="s-torso">
-    <path d="M27 29.4 Q31.6 27.2 36.6 29.4 L37.6 41.6 L26 41.6 Z" fill="url(#ml-dress)" />
-    <path d="M27 29.2 L28.6 33.4 L30.4 28.8 Z" fill="url(#ml-skin)" />
-    <path d="M34.6 30.4 L36.8 41 L34.6 41 Z" fill="#500000" opacity="0.5" />
-    <path d="M26.8 28.6 Q31 30.4 35.6 28.4 Q31 27 26.8 28.6 Z" fill="url(#ml-sleeve)" stroke="#500000" stroke-width="0.4" />
-    <circle cx="28.4" cy="29.4" r="1.4" fill="url(#ml-ruby)" />
+    <path d="M30.4 24 L32.6 24 L32.8 29 L30.4 29 Z" fill="url(#ml-skin)" />
+    <path d="M30.6 25 Q31.6 26 32.6 25.4" fill="none" stroke="#c9a08e" stroke-width="0.6" opacity="0.7" />
+    <path d="M29.6 29 Q32.4 27.8 35.2 29 L34.6 35 Q34.2 38.6 34.6 41.6 L29.4 41.6 Q29.6 38.6 29 35.4 Q28.6 33 29.6 29 Z" fill="url(#ml-dress)" />
+    <path d="M29.8 28.8 L30.6 32 L31.4 28.6 Z" fill="url(#ml-skin)" />
+    <path d="M33.6 30 L34.4 35 Q34 38 34.2 41 L33.4 41 Q33.4 36 33.6 30 Z" fill="#4e070d" opacity="0.55" />
+    <path d="M30.2 26.9 Q31.6 27.5 32.8 26.9 L32.8 27.9 Q31.6 28.5 30.2 27.9 Z" fill="#6a4614" />
+    <ellipse cx="30.4" cy="28.4" rx="0.7" ry="1.1" fill="url(#ml-ruby)" stroke="#b8862f" stroke-width="0.3" />
   </g>
 
   <g id="s-upperarm-r">
-    <path d="M36.4 29.6 Q33.6 29.2 33 31.6 L33 37.6 L36.6 38 L37 33 Z" fill="#8a0000" />
+    <path d="M35.8 29.6 Q34 29.4 33.6 31 L33.8 37.4 L36 37.6 L36.4 32.6 Z" fill="url(#ml-dress-far)" />
   </g>
   <g id="s-forearm-r">
-    <path d="M33 36.8 L36.6 37.2 L36 41.8 L33.2 41.6 Z" fill="#d9a990" />
+    <path d="M33.8 37 L36 37.4 L37 42 Q35 43.4 32.6 42.8 L33.2 40 Z" fill="url(#ml-dress-far)" />
   </g>
-  <g id="s-hand-r"><circle cx="35" cy="43" r="1.7" fill="#d9a990" /></g>
-  <g id="s-glow-r"><circle cx="35" cy="43.2" r="4" fill="url(#ml-fire)" opacity="0.85" /></g>
-  <g id="s-fire-r"><use href="#ml-flame" transform="translate(35 47.6) rotate(180) scale(0.55 0.7)" /></g>
+  <g id="s-hand-r"><ellipse cx="35.2" cy="44.2" rx="0.85" ry="1.3" fill="url(#ml-skin-far)" /></g>
+  <g id="s-glow-r"><circle cx="35.2" cy="44.4" r="3.6" fill="url(#ml-fire)" opacity="0.85" /></g>
+  <g id="s-fire-r-a"><use href="#ml-flame" transform="translate(35.2 48.6) rotate(180) scale(0.5 0.7)" /></g>
+  <g id="s-fire-r-b"><use href="#ml-flame-b" transform="translate(35.2 48.6) rotate(180) scale(0.5 0.7)" /></g>
+  <g id="s-fire-r-c"><use href="#ml-flame-c" transform="translate(35.2 48.6) rotate(180) scale(0.5 0.7)" /></g>
 
+  <!-- Profile facing left: high forehead, thin straight nose, narrow eye, straight mouth. -->
   <g id="s-head">
-    <path d="M26.6 16.4 Q24.8 18.8 25 21.4 L23.6 23.4 L25.2 24.2 Q25.4 27 28.6 28.2 Q33.8 28.8 36 24.6 Q37.6 19.8 35 16.4 Q31 13.8 26.6 16.4 Z" fill="url(#ml-skin)" />
-    <ellipse cx="27.3" cy="22.3" rx="0.95" ry="1.3" fill="#331111" />
-    <circle cx="27.55" cy="21.85" r="0.36" fill="#ffffff" />
-    <path d="M25.2 25.8 L26.9 25.9" stroke="#cc3333" stroke-width="0.9" stroke-linecap="round" />
+    <path d="M28.4 14.6 Q32.4 12.6 35.6 14.8 Q37.2 17.6 36.4 21 Q35.6 24 33 25.2 Q30.6 26 29.2 24.8 Q28.4 24.2 28.4 23.6 L28.8 23.2 L28.5 22.4 Q27.8 21.8 27.2 21 L27.9 20.4 Q27.9 18.6 28 17.4 Q27.9 15.8 28.4 14.6 Z" fill="url(#ml-skin)" />
+    <path d="M28.4 18.2 L30.4 18.6" stroke="#4a1009" stroke-width="0.6" stroke-linecap="round" />
+    <path d="M28.6 19.6 Q29.4 19.1 30.2 19.5 Q29.4 20 28.6 19.6 Z" fill="#2a0b0a" />
+    <path d="M28.3 23 L29.5 23.15" stroke="#7a1018" stroke-width="0.7" stroke-linecap="round" />
+    <path d="M33.6 21 Q33.2 23.4 31.4 24.6" fill="none" stroke="#c9a08e" stroke-width="0.5" opacity="0.7" />
   </g>
 
-  <!-- Long dark hair swept back from the brow and falling down her back. -->
+  <!-- Auburn hair from the brow over the crown, falling down her back to the waist. -->
   <g id="s-hair">
-    <path d="M25.4 19.6 Q25 14.6 30 13.2 Q35.6 12.4 37.8 17 Q39.4 21 38.8 27 Q39.6 32 38.6 36.6 Q36.2 37.4 34.6 35.6 Q35 31 34.4 27.4 Q33.4 24.6 33.6 21.6 Q31.4 18.2 27.6 18.6 Q26.2 18.8 25.4 19.6 Z" fill="url(#ml-hair)" />
-    <path d="M36.6 18 Q37.6 26 36.8 35 M30 14 Q33 15 34.8 18.4" fill="none" stroke="#3a3a46" stroke-width="0.6" stroke-linecap="round" />
+    <path d="M27.8 17.6 Q27.6 13.4 31.6 12.6 Q36.4 12.4 37.6 16.6 Q38.4 20.6 37.6 25 Q38.6 31 38.4 36 Q38.2 39.4 37 41.6 L34.6 41 Q35.4 36 34.8 31 Q34.2 27 34.4 23 Q34.6 19.4 33 17.6 Q30.4 15.8 27.8 17.6 Z" fill="url(#ml-hair)" />
+    <path d="M30.4 13.4 Q34.4 14 36 18 M36.6 20 Q37.2 28 36.6 38" fill="none" stroke="#c8553a" stroke-width="0.45" opacity="0.8" />
   </g>
 
   <g id="s-upperarm-l">
-    <path d="M32.4 29.4 Q29 29 28.4 31.4 L27.8 37.6 Q29.8 38.6 31.6 37.8 L32.2 33 Z" fill="url(#ml-sleeve)" stroke="#7a0000" stroke-width="0.5" />
+    <path d="M31.8 29.6 Q29.8 29.2 29.2 30.8 L28.6 37.4 Q29.8 38.2 31 37.6 L31.6 32.6 Z" fill="url(#ml-dress)" />
   </g>
   <g id="s-forearm-l">
-    <path d="M27.8 36.8 L31.4 37.2 L30.6 41.8 L27.6 41.6 Z" fill="url(#ml-skin)" />
-    <path d="M27.6 37.4 Q29.6 38.6 31.6 37.8" fill="none" stroke="#cc0000" stroke-width="0.9" />
+    <path d="M28.4 37 L30.8 37.4 L31.8 42 Q29.6 43.6 26.8 42.8 L27.6 40 Z" fill="url(#ml-dress)" />
+    <path d="M27 42.6 Q29.4 43.4 31.6 42" fill="none" stroke="#3a050a" stroke-width="0.7" />
   </g>
-  <g id="s-hand-l"><circle cx="29" cy="43" r="1.8" fill="url(#ml-skin)" /></g>
-  <g id="s-glow-l"><circle cx="29" cy="43.2" r="4.2" fill="url(#ml-fire)" opacity="0.85" /></g>
-  <g id="s-fire-l"><use href="#ml-flame" transform="translate(29 47.6) rotate(180) scale(0.55 0.7)" /></g>
+  <g id="s-hand-l"><ellipse cx="29.2" cy="44.2" rx="0.9" ry="1.4" fill="url(#ml-skin)" /></g>
+  <g id="s-glow-l"><circle cx="29.2" cy="44.4" r="3.8" fill="url(#ml-fire)" opacity="0.85" /></g>
+  <g id="s-fire-l-a"><use href="#ml-flame" transform="translate(29.2 48.6) rotate(180) scale(0.5 0.7)" /></g>
+  <g id="s-fire-l-b"><use href="#ml-flame-b" transform="translate(29.2 48.6) rotate(180) scale(0.5 0.7)" /></g>
+  <g id="s-fire-l-c"><use href="#ml-flame-c" transform="translate(29.2 48.6) rotate(180) scale(0.5 0.7)" /></g>
 </svg>

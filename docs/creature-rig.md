@@ -34,9 +34,11 @@ quadruped rig of Helyna's forms, and is the first rig with animated flames (see 
 quadruped rig").
 Statikk (GRI-55) has the same two-row contract on his 128x128 `statikk_attacking.png`; he is a
 swordsman, so his two rig attacks swing a golden longsword and paint golden slash arcs past the frame.
-Melisandre (GRI-74), a fire sorceress, replaces a standard SVG sheet like Jacrost: the black cloak
-open over a long red dress, a fireball gathered and thrown in her first attack, the ruby at her throat
-flaring while flames leave her palms in the second.
+Melisandre (GRI-74), a fire sorceress, replaces a standard SVG sheet like Jacrost, with the look of
+the red priestess of Game of Thrones (owner decision, plan v2): slender adult build, stern face, auburn
+hair, crimson gown, ruby choker and wine-dark cloak; a fireball gathered and thrown in her first
+attack, the ruby flaring while flames leave her palms in the second, and flames that flicker in three
+phases (`withFlamePhases` in her skin).
 
 | Item | Path |
 | --- | --- |
@@ -102,10 +104,19 @@ These rules are set for reading the creature at the real 64x64 scale of the game
   Ragnaros (GRI-71) keeps the angular basalt head with a crown of flame horns, the basalt torso
   cracked with lava around a magma core, the shoulder flames, the magma fists and the lava hammer
   Sulfuras of `ragnaros.svg`.
-  Melisandre (GRI-74) keeps the black cloak open over the long red dress with its deep neckline, the
-  high red collar with the ruby at the throat, the red sleeves over bare forearms, the long dark hair
-  parted in the middle, the pale skin and red lips of `melisandre.svg`, and her fire: the casting
-  shadow, the fireball, the ruby flare and the flames.
+  Melisandre (GRI-74) does not copy `melisandre.svg`: she follows her inspiration, the red priestess
+  of Game of Thrones (owner decision, plan v2). Slender adult build (`MELISANDRE_RIG`: narrower
+  shoulders and hips, longer neck and arms), porcelain skin, a stern face, long straight auburn hair
+  parted in the middle, a crimson gown with a narrow deep neckline, bell sleeves and a long flowing
+  skirt, a ruby choker and a wine-dark cloak; her fire keeps the poses of the legacy rows (casting
+  shadow, fireball, ruby flare, flames).
+- **Face and maturity (owner feedback, GRI-74):** do not default to a cute face. A big round head,
+  big eyes with white highlights, a smiling mouth or blushed cheeks make every character look like a
+  child. Before drawing, name the character's inspiration (when it has one) and match its age, build
+  and expression to it: adults get adult proportions (a variant of the rig through
+  `proportionedHumanoidRig` when the generic one reads childish) and an expression that fits the
+  personality (a stern priestess has level brows slanting to the center, narrow eyes and a straight
+  mouth). Review the face at 4x in every view and the portrait at the UI sizes before exporting.
 - **Effects:** they belong to the creature only when they are part of the pose (hand glow,
   channel halo, gathered bolt). Gameplay FX stay in the game (`src/game/fx`, `Projectile`).
 

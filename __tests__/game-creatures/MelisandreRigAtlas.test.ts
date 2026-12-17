@@ -56,7 +56,9 @@ import {
     svgSpritesheetCycleSeconds,
     svgSpritesheetImpactFraction,
 } from "../../src/game/creature/visual/SvgSpritesheetLayout"
-import { MELISANDRE_POSES, MELISANDRE_SKIN } from "../../assets-src/creatures/melisandre/melisandre.skin"
+import { FLAME_PHASES, haloPhaseEffect, MELISANDRE_CLIPS, MELISANDRE_POSES, MELISANDRE_RIG, MELISANDRE_SKIN, palmPhaseEffect } from "../../assets-src/creatures/melisandre/melisandre.skin"
+import { HUMANOID_FEET, HUMANOID_RIG } from "../../assets-src/creatures/rig/humanoid"
+import type { ClipDef, Pose } from "../../scripts/creature-rig/types"
 import { createCreatureScene } from "../support/creatureWorld"
 
 void Game
@@ -311,24 +313,131 @@ describe("Melisandre's rig skin", () => {
 
     it("flares the ruby and lights her palms on the impact of her second attack, after an anticipation", () => {
         for (const view of views) {
-            for (const effect of ["ruby", "burst"]) {
-                const part = MELISANDRE_SKIN.parts.find((entry) => entry.view === view && entry.effect === effect)
-                expect(part, `${view} ${effect}`).toBeDefined()
-                expect(MELISANDRE_SKIN.drawOrder[view]).toContain(part!.id)
-            }
+            const ruby = MELISANDRE_SKIN.parts.find((entry) => entry.view === view && entry.effect === "ruby")
+            expect(ruby, `${view} ruby`).toBeDefined()
+            expect(MELISANDRE_SKIN.drawOrder[view]).toContain(ruby!.id)
         }
         const ticks = clipTicks("attacking2")
         expect(ticks).toHaveLength(svgRow("attacking2").usedFramesPerRow)
         const impactTick = SVG_SPRITESHEET_IMPACT_FRAMES.attacking2 - 1
         const impact = MELISANDRE_POSES[ticks[impactTick]].effects ?? {}
         expect(impact.ruby).toBeGreaterThan(0)
-        expect(impact.burst).toBeGreaterThan(0)
+        expect(FLAME_PHASES.some((phase) => (impact[palmPhaseEffect(phase)] ?? 0) > 0)).toBe(true)
         expect(new Set(ticks.slice(0, impactTick)).size).toBeGreaterThanOrEqual(2)
     })
 
     it("exports her portrait from the first idle pose in the front view", () => {
         const firstIdle = MELISANDRE_SKIN.clips.find((clip) => clip.action === "idle")!.frames[0].pose
         expect(MELISANDRE_SKIN.portrait?.pose ?? firstIdle).toBe(firstIdle)
+    })
+})
+
+/** Every tick of an action's clip (holds expanded), with the pose it plays. */
+function ticksOf(clips: readonly ClipDef[], action: string): string[] {
+    return clips.find((clip) => clip.action === action)!.frames.flatMap((frame) => Array.from({ length: frame.hold ?? 1 }, () => frame.pose))
+}
+
+/** The phases lit in a pose, for one flame group (palms or halo). */
+function litPhases(pose: Pose, effect: (phase: (typeof FLAME_PHASES)[number]) => string): string[] {
+    return FLAME_PHASES.filter((phase) => (pose.effects?.[effect(phase)] ?? 0) > 0)
+}
+
+/**
+ * Problems of the flicker of a clip: on every tick with flames exactly one phase is lit per group, the
+ * phase follows the tick (`FLAME_PHASES[tick % 3]`), so two consecutive ticks with flames never show
+ * the same phase.
+ */
+function flickerProblems(clips: readonly ClipDef[], poses: Record<string, Pose>, action: string): string[] {
+    const problems: string[] = []
+    let lastPhase: string | undefined
+    for (const [tick, name] of ticksOf(clips, action).entries()) {
+        const pose = poses[name]
+        const lit = [...new Set([...litPhases(pose, palmPhaseEffect), ...litPhases(pose, haloPhaseEffect)])]
+        if (lit.length === 0) {
+            lastPhase = undefined
+            continue
+        }
+        if (lit.length !== 1) problems.push(`${action} tick ${tick + 1}: phases ${lit}`)
+        else if (lit[0] !== FLAME_PHASES[tick % FLAME_PHASES.length]) problems.push(`${action} tick ${tick + 1}: phase ${lit[0]}`)
+        if (lastPhase !== undefined && lastPhase === lit[0]) problems.push(`${action} tick ${tick + 1}: same phase as the tick before`)
+        lastPhase = lit[0]
+    }
+    return problems
+}
+
+describe("Melisandre's build and flames (GRI-74, plan v2)", () => {
+    it("is slender but stands on the humanoid ground: same feet pivot, ground contact, pelvis and torso", () => {
+        for (const view of views) {
+            for (const bone of ["root", "shadow", "pelvis", "torso"]) expect(MELISANDRE_RIG.joints[view][bone], `${view} ${bone}`).toEqual(HUMANOID_RIG.joints[view][bone])
+            expect(MELISANDRE_RIG.joints[view].root).toEqual(HUMANOID_FEET)
+            // A longer neck: the head sits higher than on the generic humanoid.
+            expect(MELISANDRE_RIG.joints[view].head.y, view).toBeLessThan(HUMANOID_RIG.joints[view].head.y)
+        }
+        // Narrower shoulders in the front view.
+        const width = (rig: typeof HUMANOID_RIG) => rig.joints.front.upperArmR.x - rig.joints.front.upperArmL.x
+        expect(width(MELISANDRE_RIG)).toBeLessThan(width(HUMANOID_RIG))
+    })
+
+    it("has every palm and halo flame phase as its own effect part, drawn in every view", () => {
+        for (const view of views) {
+            for (const phase of FLAME_PHASES) {
+                for (const effect of [palmPhaseEffect(phase), haloPhaseEffect(phase)]) {
+                    const phaseParts = MELISANDRE_SKIN.parts.filter((part) => part.view === view && part.effect === effect)
+                    expect(phaseParts.length, `${view} ${effect}`).toBeGreaterThan(0)
+                    for (const part of phaseParts) {
+                        expect(part.layer, part.id).toBe("fx")
+                        expect(MELISANDRE_SKIN.drawOrder[view]).toContain(part.id)
+                    }
+                }
+            }
+        }
+    })
+
+    it("flickers her flames one phase per tick, keeping the legacy frame count and impact of every clip", () => {
+        const poses = MELISANDRE_POSES as Record<string, Pose>
+        for (const action of ["attacking2", "casting"]) {
+            expect(ticksOf(MELISANDRE_CLIPS, action).some((name) => name.includes("@")), action).toBe(true)
+            expect(flickerProblems(MELISANDRE_CLIPS, poses, action), action).toEqual([])
+        }
+        for (const action of ["idle", "walking", "attacking1", "attacking2", "casting"] as const) {
+            expect(ticksOf(MELISANDRE_CLIPS, action), action).toHaveLength(svgRow(action).usedFramesPerRow * (action === "idle" ? 2 : 1))
+        }
+        for (const action of attacks) {
+            const clip = MELISANDRE_CLIPS.find((entry) => entry.action === action)!
+            const impacts = clip.frames.flatMap((frame, index) => (frame.impact ? [clip.frames.slice(0, index).reduce((total, previous) => total + (previous.hold ?? 1), 0) + 1] : []))
+            expect(impacts, action).toEqual([SVG_SPRITESHEET_IMPACT_FRAMES[action]])
+        }
+        // Each phase variant lights only its own phase, at the intensity of the pose it varies.
+        for (const [name, pose] of Object.entries(poses).filter(([name]) => name.includes("@"))) {
+            const phase = name.split("@")[1]
+            for (const lit of [litPhases(pose, palmPhaseEffect), litPhases(pose, haloPhaseEffect)]) expect(lit.every((entry) => entry === phase), name).toBe(true)
+        }
+    })
+
+    it("the flicker check fails when the same phase is repeated on every tick (mutation)", () => {
+        // Every phase variant replaced by one that always lights phase "a" (the flicker frozen).
+        const poses = { ...(MELISANDRE_POSES as Record<string, Pose>) }
+        const freeze = (pose: Pose): Pose => {
+            const effects: Record<string, number> = { ...pose.effects }
+            for (const effect of [palmPhaseEffect, haloPhaseEffect]) {
+                const lit = Math.max(...FLAME_PHASES.map((phase) => effects[effect(phase)] ?? 0))
+                for (const phase of FLAME_PHASES) effects[effect(phase)] = phase === "a" ? lit : 0
+            }
+            return { ...pose, effects }
+        }
+        for (const [name, pose] of Object.entries(MELISANDRE_POSES)) if (name.includes("@")) poses[`${name.split("@")[0]}@frozen`] = freeze(pose)
+        const frozen = MELISANDRE_CLIPS.map((clip) => ({ ...clip, frames: clip.frames.map((frame) => ({ ...frame, pose: frame.pose.replace(/@[abc]$/, "@frozen") })) }))
+        expect(flickerProblems(frozen, poses, "casting").length).toBeGreaterThan(0)
+        expect(flickerProblems(frozen, poses, "attacking2").length).toBeGreaterThan(0)
+    })
+
+    it("draws a stern adult face: no white highlights in the eyes, in front, profile or portrait", () => {
+        for (const [file, id] of [["front.svg", "f-head"], ["side.svg", "s-head"]] as const) {
+            const source = readFileSync(join(process.cwd(), "assets-src/creatures/melisandre/parts", file), "utf8")
+            const head = source.slice(source.indexOf(`<g id="${id}">`), source.indexOf("</g>", source.indexOf(`<g id="${id}">`)))
+            expect(head.length, id).toBeGreaterThan(0)
+            expect(head, id).not.toMatch(/#fff(fff)?\b/i)
+        }
     })
 })
 
