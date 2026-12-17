@@ -1,0 +1,154 @@
+{
+  "url": "http://127.0.0.1:7156/",
+  "checkedAt": "2026-12-17T00:00:47.475Z",
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "cost": {
+    "reno": {
+      "atlas": {
+        "condition": "state === \"fighting\" and the whole roster (reno, reno, reno, reno, reno, reno vs skeleton, skeleton, skeleton) alive, Reno's shards not fired; metrics over the longest contiguous segment",
+        "totalFrames": 83,
+        "referenceFrames": 83,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 83,
+        "stepMedianMs": 5.6,
+        "stepP95Ms": 77.9,
+        "frameIntervalMedianMs": 1179.3,
+        "frameIntervalP95Ms": 1928.4
+      },
+      "legacy": {
+        "condition": "state === \"fighting\" and the whole roster (reno, reno, reno, reno, reno, reno vs skeleton, skeleton, skeleton) alive, Reno's shards not fired; metrics over the longest contiguous segment",
+        "totalFrames": 83,
+        "referenceFrames": 83,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 83,
+        "stepMedianMs": 4.2,
+        "stepP95Ms": 93,
+        "frameIntervalMedianMs": 1085.8,
+        "frameIntervalP95Ms": 2086.8
+      }
+    }
+  },
+  "reversal": {
+    "start": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri61-dranho-2@1",
+          "iago#gri61-iago-1@1",
+          "reno#gri61-reno-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "reno": "1236x172"
+      },
+      "renoPortrait": "portraits/reno-rig.webp",
+      "legacyChoice": null
+    },
+    "beforeSwitch": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri61-dranho-2@1",
+          "iago#gri61-iago-1@1",
+          "reno#gri61-reno-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "reno": "1236x172"
+      },
+      "renoPortrait": "portraits/reno-rig.webp",
+      "legacyChoice": null
+    },
+    "asLegacy": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri61-dranho-2@1",
+          "iago#gri61-iago-1@1",
+          "reno#gri61-reno-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "reno": "832x3456"
+      },
+      "renoPortrait": "portraits/reno.webp",
+      "legacyChoice": "[\"reno\"]"
+    },
+    "beforeBack": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri61-dranho-2@1",
+          "iago#gri61-iago-1@1",
+          "reno#gri61-reno-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "reno": "832x3456"
+      },
+      "renoPortrait": "portraits/reno.webp",
+      "legacyChoice": "[\"reno\"]"
+    },
+    "backToAtlas": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri61-dranho-2@1",
+          "iago#gri61-iago-1@1",
+          "reno#gri61-reno-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "reno": "1236x172"
+      },
+      "renoPortrait": "portraits/reno-rig.webp",
+      "legacyChoice": null
+    }
+  },
+  "problems": [],
+  "ok": true
+}
