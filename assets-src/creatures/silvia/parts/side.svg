@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Side view (facing left; the exporter mirrors it for the right direction). L = near limb, R = far
+       limb. Over the rest pose of SILVIA_RIG. -->
+  <g id="s-ponytail">
+    <path d="M36 18.6 Q40.6 19.6 40.8 25 Q40.8 29.4 39 32.8 Q38.2 28.6 37.4 25.6 Q36.8 22.6 35.4 20.6 Z" fill="url(#sv-hair)" />
+    <path d="M37.8 21 Q39.6 25 38.8 30.6" fill="none" stroke="#6a35a0" stroke-width="0.4" />
+    <ellipse cx="36.2" cy="19.8" rx="0.8" ry="1.5" fill="#4c1d72" stroke="#8b5cf6" stroke-width="0.35" transform="rotate(-20 36.2 19.8)" />
+  </g>
+
+  <!-- Far arm, in shade. -->
+  <g id="s-upperarm-r">
+    <path d="M32.8 30.4 Q35.2 29.4 36.6 30.8 L36.8 38.2 Q35 38.8 33.4 37.8 Z" fill="url(#sv-skin-far)" />
+    <path d="M32.4 30.2 Q35.2 28.8 37 30.6 L36.6 33.4 Q34.6 34.2 32.2 33 Z" fill="url(#sv-tunic-far)" />
+  </g>
+  <g id="s-forearm-r"><path d="M33.4 37.4 L36.8 37.8 L36.6 42.8 L33.6 42.4 Z" fill="url(#sv-skin-far)" /></g>
+  <g id="s-bracer-r"><use href="#sv-bracer" transform="translate(14.5 0)" /></g>
+  <g id="s-hand-r"><ellipse cx="34.8" cy="44.2" rx="1.5" ry="1.7" fill="url(#sv-skin-far)" /></g>
+  <g id="s-chain-r"><use href="#sv-chain-drop" transform="translate(34.8 46.1)" /></g>
+  <g id="s-glow-r"><circle cx="34.8" cy="44.2" r="3.6" fill="url(#sv-glow)" /></g>
+
+  <g id="s-thigh-r"><path d="M32 43 L36.2 43 L35.9 50.2 L32.3 50.2 Z" fill="url(#sv-pants-far)" /></g>
+  <g id="s-shin-r"><path d="M32.3 49.4 L36.1 49.4 L35.8 52.4 L32.5 52.4 Z" fill="url(#sv-pants-far)" /></g>
+  <g id="s-boot-r"><path d="M32.8 51.3 L36.4 51.3 L36.6 55.2 L30.4 55.2 Q29.8 55.1 30 54.3 Q30.4 53.3 32.6 52.9 Z" fill="url(#sv-boot-far)" /></g>
+
+  <g id="s-thigh-l">
+    <path d="M28 43 L32.2 43 L31.9 50.2 L28.3 50.2 Z" fill="url(#sv-pants)" />
+    <path d="M28.8 44 L28.9 49.4" stroke="#44444f" stroke-width="0.5" />
+  </g>
+  <g id="s-shin-l"><path d="M27.8 49.4 L31.6 49.4 L31.3 52.4 L28 52.4 Z" fill="url(#sv-pants)" /></g>
+  <g id="s-boot-l">
+    <path d="M27.8 51.3 L31.4 51.3 L31.6 55.2 L25.4 55.2 Q24.8 55.1 25 54.3 Q25.4 53.3 27.6 52.9 Z" fill="url(#sv-boot)" />
+    <path d="M27.8 51.9 L31.4 51.9" stroke="#6e4c5e" stroke-width="0.6" />
+  </g>
+
+  <g id="s-skirt">
+    <path d="M28.8 41.4 L35.2 41.4 Q37 44.2 37.8 47.6 Q33.4 48.6 29.2 47.8 Q27.2 48 26.2 47.4 Q27.4 44.2 28.8 41.4 Z" fill="url(#sv-tunic)" />
+    <path d="M26.4 47.4 Q27.4 47.9 29.2 47.7 Q33.4 48.5 37.6 47.5" fill="none" stroke="#8b5cf6" stroke-width="0.7" />
+    <path d="M33.6 42.6 Q34.8 45 35.6 47.4" fill="none" stroke="#0e0516" stroke-width="0.5" opacity="0.8" />
+  </g>
+
+  <g id="s-torso">
+    <path d="M30.4 24.4 L32.6 24.4 L32.8 29.4 L30.4 29.4 Z" fill="url(#sv-skin)" />
+    <path d="M30.6 25.4 Q31.6 26.4 32.6 25.8" fill="none" stroke="#8e563a" stroke-width="0.6" opacity="0.7" />
+    <path d="M28.6 29.4 Q32 27.8 35.8 29.4 Q36.6 33 35.6 36 Q35 38.6 35.2 41.8 L28.8 41.8 Q29 38.4 28.4 35.4 Q27.8 32 28.6 29.4 Z" fill="url(#sv-tunic)" />
+    <path d="M29.4 28.8 L30.4 31.4" stroke="#8b5cf6" stroke-width="0.7" stroke-linecap="round" />
+    <path d="M28.8 33 Q29.6 36 29.4 39.2" fill="none" stroke="#8b5cf6" stroke-width="0.4" opacity="0.8" />
+    <path d="M34.4 30.4 Q35.6 33.4 34.6 36.4 Q34.2 38.8 34.4 41.4 L33.6 41.4 Q33.4 37.6 34.4 30.4 Z" fill="#0e0516" opacity="0.5" />
+    <rect x="28.6" y="39.4" width="6.8" height="2.4" rx="0.6" fill="#2a1a24" />
+    <rect x="28.3" y="39.3" width="1.8" height="2.6" rx="0.4" fill="none" stroke="#a8a4b4" stroke-width="0.6" />
+  </g>
+
+  <!-- Profile facing left: firm jaw, straight nose, level brow, narrow eye and a straight mouth. -->
+  <g id="s-head">
+    <path d="M28.4 14.6 Q32.4 12.6 35.6 14.8 Q37.2 17.6 36.4 21 Q35.6 24 33 25.2 Q30.6 26 29.2 24.8 Q28.4 24.2 28.4 23.6 L28.8 23.2 L28.5 22.4 Q27.8 21.8 27.2 21 L27.9 20.4 Q27.9 18.6 28 17.4 Q27.9 15.8 28.4 14.6 Z" fill="url(#sv-skin)" />
+    <path d="M28.3 18.3 L30.5 18.8" stroke="#1e0a26" stroke-width="0.65" stroke-linecap="round" />
+    <path d="M28.6 19.8 Q29.4 19.3 30.3 19.7 Q29.4 20.2 28.6 19.8 Z" fill="#1a0a12" />
+    <path d="M28.3 23.1 L29.6 23.2" stroke="#5c2a22" stroke-width="0.7" stroke-linecap="round" />
+    <path d="M33.6 21 Q33.2 23.4 31.4 24.6" fill="none" stroke="#8e563a" stroke-width="0.5" opacity="0.75" />
+  </g>
+  <!-- Hair from the brow over the crown, pulled back to the tie at the back of the head. -->
+  <g id="s-hair">
+    <path d="M27.8 17.6 Q27.6 13.2 31.8 12.6 Q36.4 12.6 37.2 16.6 Q37.8 20 36.6 23.6 Q35.6 25.6 34 25.8 Q34.6 22 34 19.4 Q32.6 16.8 30 16.8 Q28.6 17 27.8 17.6 Z" fill="url(#sv-hair)" />
+    <path d="M30 13.4 Q34 13.8 35.8 17.6 M35.8 19 Q36 22 35 24.6" fill="none" stroke="#6a35a0" stroke-width="0.45" />
+  </g>
+
+  <!-- Near arm. -->
+  <g id="s-upperarm-l">
+    <path d="M28.6 30.4 Q31 29.4 32.6 30.8 L31.4 38.2 Q29.6 38.8 28 37.8 Z" fill="url(#sv-skin-arm)" />
+    <path d="M28.2 30.2 Q31 28.8 33 30.6 L32.4 33.4 Q30.4 34.2 28 33 Z" fill="url(#sv-tunic)" />
+    <path d="M28.1 33 Q30.4 34.2 32.4 33.4" fill="none" stroke="#8b5cf6" stroke-width="0.6" />
+  </g>
+  <g id="s-forearm-l"><path d="M28 37.4 L31.4 37.8 L30.8 42.8 L27.8 42.4 Z" fill="url(#sv-skin-arm)" /></g>
+  <g id="s-bracer-l"><use href="#sv-bracer" transform="translate(9 0)" /></g>
+  <g id="s-hand-l">
+    <ellipse cx="28.8" cy="44.2" rx="1.6" ry="1.7" fill="url(#sv-skin)" />
+    <path d="M27.7 44.6 L29.9 44.6" stroke="#8e563a" stroke-width="0.35" />
+  </g>
+  <g id="s-chain-l"><use href="#sv-chain-drop" transform="translate(28.8 46.1)" /></g>
+  <g id="s-glow-l"><circle cx="28.8" cy="44.2" r="3.8" fill="url(#sv-glow)" /></g>
+</svg>

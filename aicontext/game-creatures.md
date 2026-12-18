@@ -123,11 +123,13 @@ Cada bolha venenosa é um projétil desenhado com `Graphics`, usando um hitbox f
 Ao conjurar `Poison Nova`, Lucio dispara bolhas venenosas simultâneas ao redor de si. As bolhas da habilidade usam a mesma regra de dano das bolhas de ataque básico, mas creditam o `Dot` no damage chart como fonte da habilidade para manter a leitura separada.
 
 ### Nala
-Nala é uma personagem jogável registrada como `nala`, ligada a veneno e ataque. Ela usa ataque básico à distância com `Arrow`, participa das traits `Poisoner` e `Attacker`, e usa spritesheet SVG e portrait WebP próprios.
+Nala é uma personagem jogável registrada como `nala`, ligada a veneno e ataque. Ela usa ataque básico à distância com `Arrow` e participa das traits `Poisoner` e `Attacker`.
 
 Ao conjurar `Serpent Volley`, Nala cria cobras venenosas desenhadas com `Graphics` e hitboxes próprios. As cobras saem em direções aleatórias, ignoram paredes e colidem apenas com inimigos e minions inimigos. Depois de uma curta janela inicial, cada cobra passa a perseguir sempre o alvo atual de Nala; se ela trocar de alvo, as cobras ajustam o homing para o novo alvo válido. Se não houver alvo válido, o efeito encerra com cleanup.
 
 Ao colidir, cada cobra causa dano venenoso direto e aplica um `Dot` poison. Tanto o impacto quanto o dano ao longo do tempo escalam com AD e AP atuais de Nala para preservar sua identidade híbrida. Cobras, gráficos, hitboxes, overlaps, timers e listeners de update/gamestate limpam ao acertar, expirar, sair de combate, resetar stats ou destruir Nala. As fórmulas puras da habilidade ficam em `src/game/creature/classes/NalaSerpents.ts` para permitir testes sem carregar Phaser.
+
+O visual de Nala vem do atlas do rig de criaturas (`characters/nala.{png,json}`, portrait `portraits/nala-rig.webp`), escrito ao lado do SVG legado, que continua em `public/` com o portrait antigo para a reversão. O menu de debug volta o sprite e o portrait ao SVG; remover a entrada de `RIG_ATLAS_MIGRATIONS` reverte de vez, porque o registro (`rigAtlasVisualOrSvg`) cai no SVG sem lançar erro. A troca de visual não altera saves. Ela alterna os dois tiros do atlas (carregado e inclinado) por unidade (`attackVariantAt`) com qualquer visual, sem consumir o gerador de gameplay; a `Arrow` sai no quadro de impacto do visual ativo e as cobras do Serpent Volley saem da posição dela. A conjuração toca o clipe `casting` uma vez, com a taxa própria da classe: o clipe do atlas mantém a mesma quantidade de quadros da linha do SVG, então a conjuração dura o mesmo nos dois visuais.
 
 ### Maricuri
 Maricuri é uma personagem jogável registrada como `maricuri`, ligada às identidades de veneno e feitiçaria. Ela usa spritesheet SVG e portrait WebP próprios, participa das traits `Poisoner` e `Sorcerer` e atua como caster venenosa à distância: seu ataque básico não causa dano direto.
@@ -227,6 +229,8 @@ Sua passiva converte AP atual em vida máxima e vida máxima atual em AP usando 
 Ao conjurar, Silvia lança duas correntes roxas desenhadas com `Graphics` em trajetórias curvas e perseguidoras. As correntes colidem somente com o alvo escolhido, causam dano sombrio, puxam esse alvo para a frente de Silvia e usam o contrato reutilizável de taunt da criatura para forçar o alvo a atacá-la. Hitboxes, gráficos, listeners, timers e tweens criados pela habilidade devem limpar ao atingir, ao mudar de estado, ao resetar stats ou ao destruir Silvia.
 
 As fórmulas puras da passiva, dano e geometria ficam em `src/game/creature/classes/SilviaChains.ts` para manter a regra testável sem instanciar Phaser.
+
+O visual de Silvia é o atlas exportado do rig de criaturas, com reversão pelo menu de debug para `silvia.svg`. Com qualquer um dos dois visuais, ela alterna as duas animações de ataque por unidade (`AttackVariant`), sem sortear pelo gerador de gameplay, que também sorteia o loot. As correntes saem dos pontos de mão declarados em `SilviaChains.ts`, os mesmos nos dois visuais; no atlas, as poses de conjuração põem os punhos sobre esses pontos. A conjuração toca o laço de `casting` na taxa da própria classe, e o clipe do atlas tem o mesmo número de quadros da linha do SVG, mantendo a cadência.
 
 ### Ragnaros
 Ragnaros é um personagem jogável registrado como `ragnaros`, ligado a fogo, arcano e resistência colossal. Ele usa habilidade passiva, mantém mana travada para não conjurar pelo fluxo padrão e preserva mana máxima apenas como integração com efeitos que leem esse atributo.

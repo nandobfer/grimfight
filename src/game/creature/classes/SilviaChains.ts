@@ -13,6 +13,19 @@ export const SILVIA_CHAIN_MAX_DURATION_MS = 1100
 export const SILVIA_CHAIN_HIT_DISTANCE = 18
 export const SILVIA_PULL_FRONT_DISTANCE = 44
 export const SILVIA_PULL_DURATION_MS = 260
+/** Playback rate of the casting loop while the chains act (the loop keeps the clip's frame count). */
+export const SILVIA_CASTING_FRAME_RATE = 12
+
+/**
+ * Where each chain leaves from, relative to Silvia's position, per facing and side (-1, 1). The
+ * casting poses of her rig atlas put her fists on these points (GRI-76).
+ */
+export const SILVIA_HAND_OFFSETS: Readonly<Record<SilviaFacing, Readonly<Record<-1 | 1, SilviaPoint>>>> = {
+    down: { [-1]: { x: -15, y: -18 }, 1: { x: 15, y: -18 } },
+    up: { [-1]: { x: 15, y: -22 }, 1: { x: -15, y: -22 } },
+    left: { [-1]: { x: -17, y: -24 }, 1: { x: -17, y: -14 } },
+    right: { [-1]: { x: 17, y: -14 }, 1: { x: 17, y: -24 } },
+}
 
 function safeNonNegative(value: number): number {
     return Number.isFinite(value) ? Math.max(0, value) : 0
