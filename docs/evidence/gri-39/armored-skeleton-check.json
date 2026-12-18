@@ -1,0 +1,5612 @@
+{
+  "browser": "159.0.8154.6",
+  "errors": [],
+  "preview": {
+    "armored_skeleton": {
+      "count": 36,
+      "hits": [
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking1-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking1-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking1-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking1-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking1-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking1-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking1-right",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking1-right",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking2-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking2-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking2-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking2-right",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-right",
+          "index": 5,
+          "paused": true
+        }
+      ],
+      "follow": [
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking2-up",
+          "index": 6,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-up",
+          "index": 6,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking2-left",
+          "index": 6,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-left",
+          "index": 6,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking2-down",
+          "index": 6,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-down",
+          "index": 6,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking2-right",
+          "index": 6,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-right",
+          "index": 6,
+          "paused": true
+        }
+      ]
+    },
+    "pilotos": {
+      "count": 20,
+      "hits": [
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking1-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking1-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking1-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking1-right",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-right",
+          "index": 5,
+          "paused": true
+        }
+      ]
+    }
+  },
+  "load": [
+    {
+      "creature": "armored_skeleton",
+      "visual": "legacy",
+      "samples": [
+        214.8,
+        731.9,
+        1099,
+        1386.7,
+        779.3,
+        610.7,
+        1402
+      ],
+      "medianMs": 779.3,
+      "files": {
+        "spritesheets/monsters/armored_skeleton.png": "3224f4502558ea568f2bb46724dde56898322d8fce976e2a737c980d18ef723f"
+      }
+    },
+    {
+      "creature": "armored_skeleton",
+      "visual": "atlas",
+      "samples": [
+        359.2,
+        878.7,
+        1214.3,
+        1096.4,
+        629.9,
+        1269.8,
+        625
+      ],
+      "medianMs": 878.7,
+      "files": {
+        "spritesheets/monsters/armored_skeleton-rig.png": "c239f01f9d3ee0f42dd03dd525862755b7049418b3e7fa24d6ed215f87076342",
+        "spritesheets/monsters/armored_skeleton-rig.json": "62484ee13031b0fb37ba97d7e702c48f35126a329486a38b9b03398b96fcc092"
+      }
+    }
+  ],
+  "inventory": {
+    "legacyMedianMs": 779.3,
+    "atlasMedianMs": 878.7,
+    "runs": 7,
+    "evidence": "docs/evidence/gri-39/armored-skeleton-check.json#load",
+    "measuredAt": "2026-12-18T16:18:04.257Z",
+    "atlasSha256": {
+      "png": "c239f01f9d3ee0f42dd03dd525862755b7049418b3e7fa24d6ed215f87076342",
+      "json": "62484ee13031b0fb37ba97d7e702c48f35126a329486a38b9b03398b96fcc092"
+    }
+  },
+  "before": {
+    "stored": {
+      "progress": "{\"floor\":1,\"playerGold\":1,\"playerLives\":10,\"version\":\"v1.1.0\",\"playerAugments\":[],\"enemyAugments\":[],\"availableItems\":[\"tear\"],\"claimedItemChoiceFloors\":[],\"runId\":\"877f12ad-e1d1-47ca-91f3-7b73d8114f0b\",\"record\":{\"augments\":[],\"comp\":[{\"id\":\"55788eb6-2980-447e-b526-c42eb8588635\",\"name\":\"fandral\",\"level\":1,\"boardX\":383,\"boardY\":535.96,\"items\":[\"sword\"],\"baseCritDamageMultiplier\":2,\"abilityDescription\":\"Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds.\"}],\"finishedAt\":0,\"floor\":1}}",
+      "characters": "[{\"level\":1,\"boardX\":383,\"boardY\":535.96,\"id\":\"55788eb6-2980-447e-b526-c42eb8588635\",\"name\":\"fandral\",\"abilityDescription\":\"Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds.\",\"baseCritDamageMultiplier\":2,\"items\":[\"sword\"]}]",
+      "bench": "[{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"gri39-bench\",\"name\":\"iago\",\"abilityDescription\":\"Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.\",\"baseCritDamageMultiplier\":2,\"items\":[]}]",
+      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"6c4183e4-f623-42c6-affd-4f24a84c764a\",\"name\":\"lizwan\",\"abilityDescription\":\"Attacks apply a stack of deadly poison. The poison deals [info.main:3 (5% AP)] damage per second. Lasts 10 seconds and [primary.main:stacks indefinitely]. On cast, catalyzes poison on the target, dealing [info.main:30%] of the remaining poison damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"2e6cae0e-d2ae-42bb-9bdd-56d278783f12\",\"name\":\"vania\",\"abilityDescription\":\"Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:50][error.main: (100% AD)][info.main: (70% AP)] true damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"fb8d618d-7fea-49b1-94d0-e9ff68304b3d\",\"name\":\"grok\",\"abilityDescription\":\"Gains [warning.main:1%] attack speed for each percentage of health missing.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"23e23428-8c6d-4080-a6ef-83745a9734a7\",\"name\":\"sorita\",\"abilityDescription\":\"Tosses a loaded die at the current target and strikes the moment it lands, dealing physical damage set by the face rolled: [error.main:26] at the lowest face up to [error.main:56] at the highest, built from a [error.main:100% AD] base plus [error.main:30% AD] per pip. A [primary.main:6] guarantees a [primary.main:critical hit] that ignores armor for true damage.\\n\\nPassive: whenever an enemy dies, she rolls a hundred-sided die and keeps the best of [primary.main:1]. A [primary.main:100] drops a random artifact; [primary.main:70], [primary.main:80] or [primary.main:90] drop a completed item; [primary.main:multiples of ten up to 60] drop a component.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"d0963951-f02c-4c68-9582-fe03a820ec5e\",\"name\":\"vania\",\"abilityDescription\":\"Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:50][error.main: (100% AD)][info.main: (70% AP)] true damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]",
+      "runjournal": null
+    },
+    "hydrated": {
+      "progress": {
+        "floor": 1,
+        "playerGold": 1,
+        "playerLives": 10,
+        "version": "v1.1.0",
+        "playerAugments": [],
+        "enemyAugments": [],
+        "availableItems": [
+          "tear"
+        ],
+        "claimedItemChoiceFloors": [],
+        "runId": "877f12ad-e1d1-47ca-91f3-7b73d8114f0b",
+        "record": {
+          "augments": [],
+          "comp": [
+            {
+              "id": "55788eb6-2980-447e-b526-c42eb8588635",
+              "name": "fandral",
+              "level": 1,
+              "boardX": 383,
+              "boardY": 535.96,
+              "items": [
+                "sword"
+              ],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds."
+            }
+          ],
+          "finishedAt": 0,
+          "floor": 1
+        }
+      },
+      "characters": [
+        {
+          "level": 1,
+          "boardX": 383,
+          "boardY": 535.96,
+          "id": "55788eb6-2980-447e-b526-c42eb8588635",
+          "name": "fandral",
+          "abilityDescription": "Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds.",
+          "baseCritDamageMultiplier": 2,
+          "items": [
+            "sword"
+          ]
+        }
+      ],
+      "bench": [
+        {
+          "level": 1,
+          "boardX": 0,
+          "boardY": 0,
+          "id": "gri39-bench",
+          "name": "iago",
+          "abilityDescription": "Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        }
+      ],
+      "store": [
+        {
+          "character": {
+            "level": 1,
+            "boardX": 0,
+            "boardY": 0,
+            "id": "6c4183e4-f623-42c6-affd-4f24a84c764a",
+            "name": "lizwan",
+            "abilityDescription": "Attacks apply a stack of deadly poison. The poison deals [info.main:3 (5% AP)] damage per second. Lasts 10 seconds and [primary.main:stacks indefinitely]. On cast, catalyzes poison on the target, dealing [info.main:30%] of the remaining poison damage.",
+            "baseCritDamageMultiplier": 2,
+            "items": []
+          },
+          "cost": 1,
+          "sold": false
+        },
+        {
+          "character": {
+            "level": 1,
+            "boardX": 0,
+            "boardY": 0,
+            "id": "2e6cae0e-d2ae-42bb-9bdd-56d278783f12",
+            "name": "vania",
+            "abilityDescription": "Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:50][error.main: (100% AD)][info.main: (70% AP)] true damage.",
+            "baseCritDamageMultiplier": 2,
+            "items": []
+          },
+          "cost": 1,
+          "sold": false
+        },
+        {
+          "character": {
+            "level": 1,
+            "boardX": 0,
+            "boardY": 0,
+            "id": "fb8d618d-7fea-49b1-94d0-e9ff68304b3d",
+            "name": "grok",
+            "abilityDescription": "Gains [warning.main:1%] attack speed for each percentage of health missing.",
+            "baseCritDamageMultiplier": 2,
+            "items": []
+          },
+          "cost": 1,
+          "sold": false
+        },
+        {
+          "character": {
+            "level": 1,
+            "boardX": 0,
+            "boardY": 0,
+            "id": "23e23428-8c6d-4080-a6ef-83745a9734a7",
+            "name": "sorita",
+            "abilityDescription": "Tosses a loaded die at the current target and strikes the moment it lands, dealing physical damage set by the face rolled: [error.main:26] at the lowest face up to [error.main:56] at the highest, built from a [error.main:100% AD] base plus [error.main:30% AD] per pip. A [primary.main:6] guarantees a [primary.main:critical hit] that ignores armor for true damage.\n\nPassive: whenever an enemy dies, she rolls a hundred-sided die and keeps the best of [primary.main:1]. A [primary.main:100] drops a random artifact; [primary.main:70], [primary.main:80] or [primary.main:90] drop a completed item; [primary.main:multiples of ten up to 60] drop a component.",
+            "baseCritDamageMultiplier": 2,
+            "items": []
+          },
+          "cost": 1,
+          "sold": false
+        },
+        {
+          "character": {
+            "level": 1,
+            "boardX": 0,
+            "boardY": 0,
+            "id": "d0963951-f02c-4c68-9582-fe03a820ec5e",
+            "name": "vania",
+            "abilityDescription": "Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:50][error.main: (100% AD)][info.main: (70% AP)] true damage.",
+            "baseCritDamageMultiplier": 2,
+            "items": []
+          },
+          "cost": 1,
+          "sold": false
+        }
+      ]
+    }
+  },
+  "reloaded": {
+    "legacy": {
+      "stored": {
+        "progress": "{\"floor\":1,\"playerGold\":1,\"playerLives\":10,\"version\":\"v1.1.0\",\"playerAugments\":[],\"enemyAugments\":[],\"availableItems\":[\"tear\"],\"claimedItemChoiceFloors\":[],\"runId\":\"877f12ad-e1d1-47ca-91f3-7b73d8114f0b\",\"record\":{\"augments\":[],\"comp\":[{\"id\":\"55788eb6-2980-447e-b526-c42eb8588635\",\"name\":\"fandral\",\"level\":1,\"boardX\":383,\"boardY\":535.96,\"items\":[\"sword\"],\"baseCritDamageMultiplier\":2,\"abilityDescription\":\"Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds.\"}],\"finishedAt\":0,\"floor\":1}}",
+        "characters": "[{\"level\":1,\"boardX\":383,\"boardY\":535.96,\"id\":\"55788eb6-2980-447e-b526-c42eb8588635\",\"name\":\"fandral\",\"abilityDescription\":\"Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds.\",\"baseCritDamageMultiplier\":2,\"items\":[\"sword\"]}]",
+        "bench": "[{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"gri39-bench\",\"name\":\"iago\",\"abilityDescription\":\"Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.\",\"baseCritDamageMultiplier\":2,\"items\":[]}]",
+        "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"6c4183e4-f623-42c6-affd-4f24a84c764a\",\"name\":\"lizwan\",\"abilityDescription\":\"Attacks apply a stack of deadly poison. The poison deals [info.main:3 (5% AP)] damage per second. Lasts 10 seconds and [primary.main:stacks indefinitely]. On cast, catalyzes poison on the target, dealing [info.main:30%] of the remaining poison damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"2e6cae0e-d2ae-42bb-9bdd-56d278783f12\",\"name\":\"vania\",\"abilityDescription\":\"Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:50][error.main: (100% AD)][info.main: (70% AP)] true damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"fb8d618d-7fea-49b1-94d0-e9ff68304b3d\",\"name\":\"grok\",\"abilityDescription\":\"Gains [warning.main:1%] attack speed for each percentage of health missing.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"23e23428-8c6d-4080-a6ef-83745a9734a7\",\"name\":\"sorita\",\"abilityDescription\":\"Tosses a loaded die at the current target and strikes the moment it lands, dealing physical damage set by the face rolled: [error.main:26] at the lowest face up to [error.main:56] at the highest, built from a [error.main:100% AD] base plus [error.main:30% AD] per pip. A [primary.main:6] guarantees a [primary.main:critical hit] that ignores armor for true damage.\\n\\nPassive: whenever an enemy dies, she rolls a hundred-sided die and keeps the best of [primary.main:1]. A [primary.main:100] drops a random artifact; [primary.main:70], [primary.main:80] or [primary.main:90] drop a completed item; [primary.main:multiples of ten up to 60] drop a component.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"d0963951-f02c-4c68-9582-fe03a820ec5e\",\"name\":\"vania\",\"abilityDescription\":\"Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:50][error.main: (100% AD)][info.main: (70% AP)] true damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]",
+        "runjournal": null
+      },
+      "hydrated": {
+        "progress": {
+          "floor": 1,
+          "playerGold": 1,
+          "playerLives": 10,
+          "version": "v1.1.0",
+          "playerAugments": [],
+          "enemyAugments": [],
+          "availableItems": [
+            "tear"
+          ],
+          "claimedItemChoiceFloors": [],
+          "runId": "877f12ad-e1d1-47ca-91f3-7b73d8114f0b",
+          "record": {
+            "augments": [],
+            "comp": [
+              {
+                "id": "55788eb6-2980-447e-b526-c42eb8588635",
+                "name": "fandral",
+                "level": 1,
+                "boardX": 383,
+                "boardY": 535.96,
+                "items": [
+                  "sword"
+                ],
+                "baseCritDamageMultiplier": 2,
+                "abilityDescription": "Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds."
+              }
+            ],
+            "finishedAt": 0,
+            "floor": 1
+          }
+        },
+        "characters": [
+          {
+            "level": 1,
+            "boardX": 383,
+            "boardY": 535.96,
+            "id": "55788eb6-2980-447e-b526-c42eb8588635",
+            "name": "fandral",
+            "abilityDescription": "Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds.",
+            "baseCritDamageMultiplier": 2,
+            "items": [
+              "sword"
+            ]
+          }
+        ],
+        "bench": [
+          {
+            "level": 1,
+            "boardX": 0,
+            "boardY": 0,
+            "id": "gri39-bench",
+            "name": "iago",
+            "abilityDescription": "Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.",
+            "baseCritDamageMultiplier": 2,
+            "items": []
+          }
+        ],
+        "store": [
+          {
+            "character": {
+              "id": "6c4183e4-f623-42c6-affd-4f24a84c764a",
+              "name": "lizwan",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Attacks apply a stack of deadly poison. The poison deals [info.main:3 (5% AP)] damage per second. Lasts 10 seconds and [primary.main:stacks indefinitely]. On cast, catalyzes poison on the target, dealing [info.main:30%] of the remaining poison damage."
+            },
+            "cost": 1,
+            "sold": false
+          },
+          {
+            "character": {
+              "id": "2e6cae0e-d2ae-42bb-9bdd-56d278783f12",
+              "name": "vania",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:50][error.main: (100% AD)][info.main: (70% AP)] true damage."
+            },
+            "cost": 1,
+            "sold": false
+          },
+          {
+            "character": {
+              "id": "fb8d618d-7fea-49b1-94d0-e9ff68304b3d",
+              "name": "grok",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Gains [warning.main:1%] attack speed for each percentage of health missing."
+            },
+            "cost": 1,
+            "sold": false
+          },
+          {
+            "character": {
+              "id": "23e23428-8c6d-4080-a6ef-83745a9734a7",
+              "name": "sorita",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Tosses a loaded die at the current target and strikes the moment it lands, dealing physical damage set by the face rolled: [error.main:26] at the lowest face up to [error.main:56] at the highest, built from a [error.main:100% AD] base plus [error.main:30% AD] per pip. A [primary.main:6] guarantees a [primary.main:critical hit] that ignores armor for true damage.\n\nPassive: whenever an enemy dies, she rolls a hundred-sided die and keeps the best of [primary.main:1]. A [primary.main:100] drops a random artifact; [primary.main:70], [primary.main:80] or [primary.main:90] drop a completed item; [primary.main:multiples of ten up to 60] drop a component."
+            },
+            "cost": 1,
+            "sold": false
+          },
+          {
+            "character": {
+              "id": "d0963951-f02c-4c68-9582-fe03a820ec5e",
+              "name": "vania",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:50][error.main: (100% AD)][info.main: (70% AP)] true damage."
+            },
+            "cost": 1,
+            "sold": false
+          }
+        ]
+      }
+    },
+    "restored": {
+      "stored": {
+        "progress": "{\"floor\":1,\"playerGold\":1,\"playerLives\":10,\"version\":\"v1.1.0\",\"playerAugments\":[],\"enemyAugments\":[],\"availableItems\":[\"tear\"],\"claimedItemChoiceFloors\":[],\"runId\":\"877f12ad-e1d1-47ca-91f3-7b73d8114f0b\",\"record\":{\"augments\":[],\"comp\":[{\"id\":\"55788eb6-2980-447e-b526-c42eb8588635\",\"name\":\"fandral\",\"level\":1,\"boardX\":383,\"boardY\":535.96,\"items\":[\"sword\"],\"baseCritDamageMultiplier\":2,\"abilityDescription\":\"Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds.\"}],\"finishedAt\":0,\"floor\":1}}",
+        "characters": "[{\"level\":1,\"boardX\":383,\"boardY\":535.96,\"id\":\"55788eb6-2980-447e-b526-c42eb8588635\",\"name\":\"fandral\",\"abilityDescription\":\"Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds.\",\"baseCritDamageMultiplier\":2,\"items\":[\"sword\"]}]",
+        "bench": "[{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"gri39-bench\",\"name\":\"iago\",\"abilityDescription\":\"Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.\",\"baseCritDamageMultiplier\":2,\"items\":[]}]",
+        "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"6c4183e4-f623-42c6-affd-4f24a84c764a\",\"name\":\"lizwan\",\"abilityDescription\":\"Attacks apply a stack of deadly poison. The poison deals [info.main:3 (5% AP)] damage per second. Lasts 10 seconds and [primary.main:stacks indefinitely]. On cast, catalyzes poison on the target, dealing [info.main:30%] of the remaining poison damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"2e6cae0e-d2ae-42bb-9bdd-56d278783f12\",\"name\":\"vania\",\"abilityDescription\":\"Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:50][error.main: (100% AD)][info.main: (70% AP)] true damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"fb8d618d-7fea-49b1-94d0-e9ff68304b3d\",\"name\":\"grok\",\"abilityDescription\":\"Gains [warning.main:1%] attack speed for each percentage of health missing.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"23e23428-8c6d-4080-a6ef-83745a9734a7\",\"name\":\"sorita\",\"abilityDescription\":\"Tosses a loaded die at the current target and strikes the moment it lands, dealing physical damage set by the face rolled: [error.main:26] at the lowest face up to [error.main:56] at the highest, built from a [error.main:100% AD] base plus [error.main:30% AD] per pip. A [primary.main:6] guarantees a [primary.main:critical hit] that ignores armor for true damage.\\n\\nPassive: whenever an enemy dies, she rolls a hundred-sided die and keeps the best of [primary.main:1]. A [primary.main:100] drops a random artifact; [primary.main:70], [primary.main:80] or [primary.main:90] drop a completed item; [primary.main:multiples of ten up to 60] drop a component.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"d0963951-f02c-4c68-9582-fe03a820ec5e\",\"name\":\"vania\",\"abilityDescription\":\"Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:50][error.main: (100% AD)][info.main: (70% AP)] true damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]",
+        "runjournal": null
+      },
+      "hydrated": {
+        "progress": {
+          "floor": 1,
+          "playerGold": 1,
+          "playerLives": 10,
+          "version": "v1.1.0",
+          "playerAugments": [],
+          "enemyAugments": [],
+          "availableItems": [
+            "tear"
+          ],
+          "claimedItemChoiceFloors": [],
+          "runId": "877f12ad-e1d1-47ca-91f3-7b73d8114f0b",
+          "record": {
+            "augments": [],
+            "comp": [
+              {
+                "id": "55788eb6-2980-447e-b526-c42eb8588635",
+                "name": "fandral",
+                "level": 1,
+                "boardX": 383,
+                "boardY": 535.96,
+                "items": [
+                  "sword"
+                ],
+                "baseCritDamageMultiplier": 2,
+                "abilityDescription": "Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds."
+              }
+            ],
+            "finishedAt": 0,
+            "floor": 1
+          }
+        },
+        "characters": [
+          {
+            "level": 1,
+            "boardX": 383,
+            "boardY": 535.96,
+            "id": "55788eb6-2980-447e-b526-c42eb8588635",
+            "name": "fandral",
+            "abilityDescription": "Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds.",
+            "baseCritDamageMultiplier": 2,
+            "items": [
+              "sword"
+            ]
+          }
+        ],
+        "bench": [
+          {
+            "level": 1,
+            "boardX": 0,
+            "boardY": 0,
+            "id": "gri39-bench",
+            "name": "iago",
+            "abilityDescription": "Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.",
+            "baseCritDamageMultiplier": 2,
+            "items": []
+          }
+        ],
+        "store": [
+          {
+            "character": {
+              "id": "6c4183e4-f623-42c6-affd-4f24a84c764a",
+              "name": "lizwan",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Attacks apply a stack of deadly poison. The poison deals [info.main:3 (5% AP)] damage per second. Lasts 10 seconds and [primary.main:stacks indefinitely]. On cast, catalyzes poison on the target, dealing [info.main:30%] of the remaining poison damage."
+            },
+            "cost": 1,
+            "sold": false
+          },
+          {
+            "character": {
+              "id": "2e6cae0e-d2ae-42bb-9bdd-56d278783f12",
+              "name": "vania",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:50][error.main: (100% AD)][info.main: (70% AP)] true damage."
+            },
+            "cost": 1,
+            "sold": false
+          },
+          {
+            "character": {
+              "id": "fb8d618d-7fea-49b1-94d0-e9ff68304b3d",
+              "name": "grok",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Gains [warning.main:1%] attack speed for each percentage of health missing."
+            },
+            "cost": 1,
+            "sold": false
+          },
+          {
+            "character": {
+              "id": "23e23428-8c6d-4080-a6ef-83745a9734a7",
+              "name": "sorita",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Tosses a loaded die at the current target and strikes the moment it lands, dealing physical damage set by the face rolled: [error.main:26] at the lowest face up to [error.main:56] at the highest, built from a [error.main:100% AD] base plus [error.main:30% AD] per pip. A [primary.main:6] guarantees a [primary.main:critical hit] that ignores armor for true damage.\n\nPassive: whenever an enemy dies, she rolls a hundred-sided die and keeps the best of [primary.main:1]. A [primary.main:100] drops a random artifact; [primary.main:70], [primary.main:80] or [primary.main:90] drop a completed item; [primary.main:multiples of ten up to 60] drop a component."
+            },
+            "cost": 1,
+            "sold": false
+          },
+          {
+            "character": {
+              "id": "d0963951-f02c-4c68-9582-fe03a820ec5e",
+              "name": "vania",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:50][error.main: (100% AD)][info.main: (70% AP)] true damage."
+            },
+            "cost": 1,
+            "sold": false
+          }
+        ]
+      }
+    }
+  },
+  "atlas": {
+    "page": 619,
+    "casting": true,
+    "skeleton": 1229,
+    "origin": [
+      0.5,
+      0.75
+    ],
+    "size": [
+      64,
+      64
+    ],
+    "body": [
+      64,
+      64
+    ],
+    "offset": [
+      0,
+      0
+    ]
+  },
+  "legacy": {
+    "page": 832,
+    "casting": false,
+    "skeleton": 1229,
+    "origin": [
+      0.5,
+      0.75
+    ],
+    "size": [
+      64,
+      64
+    ],
+    "body": [
+      64,
+      64
+    ],
+    "offset": [
+      0,
+      0
+    ]
+  },
+  "restored": {
+    "page": 619,
+    "casting": true,
+    "skeleton": 1229,
+    "origin": [
+      0.5,
+      0.75
+    ],
+    "size": [
+      64,
+      64
+    ],
+    "body": [
+      64,
+      64
+    ],
+    "offset": [
+      0,
+      0
+    ]
+  },
+  "lpcGeometry": [
+    {
+      "boss": false,
+      "scale": 1,
+      "rows": [
+        1,
+        2,
+        3
+      ],
+      "frames": {
+        "walking": {
+          "1": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 130,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 242.87298991475814,
+            "y": 338.8771439926129,
+            "position": [
+              210.87298991475814,
+              290.8771439926129
+            ],
+            "center": [
+              242.87298991475814,
+              322.8771439926129
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "2": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 131,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 243.70597982951625,
+            "y": 341.2342879852258,
+            "position": [
+              211.70597982951625,
+              293.2342879852258
+            ],
+            "center": [
+              243.70597982951625,
+              325.2342879852258
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "3": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 132,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 245.37195965903248,
+            "y": 345.94857597045166,
+            "position": [
+              213.37195965903248,
+              297.94857597045166
+            ],
+            "center": [
+              245.37195965903248,
+              329.94857597045166
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "4": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 133,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 247.03793948854872,
+            "y": 350.6628639556775,
+            "position": [
+              215.03793948854872,
+              302.6628639556775
+            ],
+            "center": [
+              247.03793948854872,
+              334.6628639556775
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "5": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 134,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 248.70391931806495,
+            "y": 355.37715194090333,
+            "position": [
+              216.70391931806495,
+              307.37715194090333
+            ],
+            "center": [
+              248.70391931806495,
+              339.37715194090333
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "6": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 135,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 250.36989914758118,
+            "y": 360.09143992612917,
+            "position": [
+              218.36989914758118,
+              312.09143992612917
+            ],
+            "center": [
+              250.36989914758118,
+              344.09143992612917
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "7": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 136,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 252.0358789770974,
+            "y": 364.805727911355,
+            "position": [
+              220.0358789770974,
+              316.805727911355
+            ],
+            "center": [
+              252.0358789770974,
+              348.805727911355
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "8": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 137,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 253.70185880661364,
+            "y": 369.52001589658084,
+            "position": [
+              221.70185880661364,
+              321.52001589658084
+            ],
+            "center": [
+              253.70185880661364,
+              353.52001589658084
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "9": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 138,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 2,
+            "previous": 2,
+            "depth": 2,
+            "x": 255.36783863612987,
+            "y": 374.2343038818067,
+            "position": [
+              223.36783863612987,
+              326.2343038818067
+            ],
+            "center": [
+              255.36783863612987,
+              358.2343038818067
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          }
+        },
+        "attacking1": {
+          "1": {
+            "key": "armored_skeleton-attacking1-right",
+            "frame": 91,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 260.3520129013793,
+            "y": 499.19906950173294,
+            "position": [
+              228.35201290137928,
+              451.19906950173294
+            ],
+            "center": [
+              260.3520129013793,
+              483.19906950173294
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "2": {
+            "key": "armored_skeleton-attacking1-right",
+            "frame": 92,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 260.3520129013793,
+            "y": 499.19906950173294,
+            "position": [
+              228.35201290137928,
+              451.19906950173294
+            ],
+            "center": [
+              260.3520129013793,
+              483.19906950173294
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "3": {
+            "key": "armored_skeleton-attacking1-right",
+            "frame": 93,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 260.3520129013793,
+            "y": 499.19906950173294,
+            "position": [
+              228.35201290137928,
+              451.19906950173294
+            ],
+            "center": [
+              260.3520129013793,
+              483.19906950173294
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "4": {
+            "key": "armored_skeleton-attacking1-right",
+            "frame": 94,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 260.3520129013793,
+            "y": 499.19906950173294,
+            "position": [
+              228.35201290137928,
+              451.19906950173294
+            ],
+            "center": [
+              260.3520129013793,
+              483.19906950173294
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "5": {
+            "key": "armored_skeleton-attacking1-right",
+            "frame": 95,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 260.3520129013793,
+            "y": 499.19906950173294,
+            "position": [
+              228.35201290137928,
+              451.19906950173294
+            ],
+            "center": [
+              260.3520129013793,
+              483.19906950173294
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "6": {
+            "key": "armored_skeleton-attacking1-right",
+            "frame": 96,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 260.3520129013793,
+            "y": 499.19906950173294,
+            "position": [
+              228.35201290137928,
+              451.19906950173294
+            ],
+            "center": [
+              260.3520129013793,
+              483.19906950173294
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "7": {
+            "key": "armored_skeleton-attacking1-right",
+            "frame": 97,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 260.3520129013793,
+            "y": 499.19906950173294,
+            "position": [
+              228.35201290137928,
+              451.19906950173294
+            ],
+            "center": [
+              260.3520129013793,
+              483.19906950173294
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "8": {
+            "key": "armored_skeleton-attacking1-right",
+            "frame": 98,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 260.3520129013793,
+            "y": 499.19906950173294,
+            "position": [
+              228.35201290137928,
+              451.19906950173294
+            ],
+            "center": [
+              260.3520129013793,
+              483.19906950173294
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          }
+        },
+        "attacking2": {
+          "1": {
+            "key": "armored_skeleton-attacking2-right",
+            "frame": 195,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 260.3520129013793,
+            "y": 499.19906950173294,
+            "position": [
+              228.35201290137928,
+              451.19906950173294
+            ],
+            "center": [
+              260.3520129013793,
+              483.19906950173294
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "2": {
+            "key": "armored_skeleton-attacking2-right",
+            "frame": 196,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 260.3520129013793,
+            "y": 499.19906950173294,
+            "position": [
+              228.35201290137928,
+              451.19906950173294
+            ],
+            "center": [
+              260.3520129013793,
+              483.19906950173294
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "3": {
+            "key": "armored_skeleton-attacking2-right",
+            "frame": 197,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 260.3520129013793,
+            "y": 499.19906950173294,
+            "position": [
+              228.35201290137928,
+              451.19906950173294
+            ],
+            "center": [
+              260.3520129013793,
+              483.19906950173294
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "4": {
+            "key": "armored_skeleton-attacking2-right",
+            "frame": 198,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 260.3520129013793,
+            "y": 499.19906950173294,
+            "position": [
+              228.35201290137928,
+              451.19906950173294
+            ],
+            "center": [
+              260.3520129013793,
+              483.19906950173294
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "5": {
+            "key": "armored_skeleton-attacking2-right",
+            "frame": 199,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 260.3520129013793,
+            "y": 499.19906950173294,
+            "position": [
+              228.35201290137928,
+              451.19906950173294
+            ],
+            "center": [
+              260.3520129013793,
+              483.19906950173294
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "6": {
+            "key": "armored_skeleton-attacking2-right",
+            "frame": 200,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 260.3520129013793,
+            "y": 499.19906950173294,
+            "position": [
+              228.35201290137928,
+              451.19906950173294
+            ],
+            "center": [
+              260.3520129013793,
+              483.19906950173294
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          }
+        }
+      },
+      "checked": 313,
+      "crossings": 2,
+      "relative": [
+        -32,
+        -48,
+        0,
+        -16
+      ]
+    },
+    {
+      "boss": true,
+      "scale": 1.6804820237218405,
+      "rows": [
+        1,
+        2,
+        3
+      ],
+      "frames": {
+        "walking": {
+          "1": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 130,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 383,
+            "y": 339.02,
+            "position": [
+              329.2245752409011,
+              258.35686286135166
+            ],
+            "center": [
+              382.2245752409011,
+              311.35686286135166
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864832,
+              -0.7754247590988825,
+              -27.663137138648324
+            ]
+          },
+          "2": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 131,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 383,
+            "y": 341.5199999999999,
+            "position": [
+              329.2245752409011,
+              260.85686286135154
+            ],
+            "center": [
+              382.2245752409011,
+              313.85686286135154
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864838,
+              -0.7754247590988825,
+              -27.66313713864838
+            ]
+          },
+          "3": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 132,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 383,
+            "y": 346.5199999999998,
+            "position": [
+              329.2245752409011,
+              265.85686286135143
+            ],
+            "center": [
+              382.2245752409011,
+              318.85686286135143
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864838,
+              -0.7754247590988825,
+              -27.66313713864838
+            ]
+          },
+          "4": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 133,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 383,
+            "y": 351.5199999999997,
+            "position": [
+              329.2245752409011,
+              270.8568628613513
+            ],
+            "center": [
+              382.2245752409011,
+              323.8568628613513
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864838,
+              -0.7754247590988825,
+              -27.66313713864838
+            ]
+          },
+          "5": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 134,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 383,
+            "y": 356.5199999999996,
+            "position": [
+              329.2245752409011,
+              275.8568628613512
+            ],
+            "center": [
+              382.2245752409011,
+              328.8568628613512
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864838,
+              -0.7754247590988825,
+              -27.66313713864838
+            ]
+          },
+          "6": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 135,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 383,
+            "y": 361.51999999999947,
+            "position": [
+              329.2245752409011,
+              280.8568628613511
+            ],
+            "center": [
+              382.2245752409011,
+              333.8568628613511
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864838,
+              -0.7754247590988825,
+              -27.66313713864838
+            ]
+          },
+          "7": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 136,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 383,
+            "y": 366.51999999999936,
+            "position": [
+              329.2245752409011,
+              285.856862861351
+            ],
+            "center": [
+              382.2245752409011,
+              338.856862861351
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864838,
+              -0.7754247590988825,
+              -27.66313713864838
+            ]
+          },
+          "8": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 137,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 2,
+            "previous": 2,
+            "depth": 2,
+            "x": 383,
+            "y": 371.51999999999924,
+            "position": [
+              329.2245752409011,
+              290.85686286135086
+            ],
+            "center": [
+              382.2245752409011,
+              343.85686286135086
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864838,
+              -0.7754247590988825,
+              -27.66313713864838
+            ]
+          },
+          "9": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 138,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 2,
+            "previous": 2,
+            "depth": 2,
+            "x": 383,
+            "y": 376.51999999999913,
+            "position": [
+              329.2245752409011,
+              295.85686286135075
+            ],
+            "center": [
+              382.2245752409011,
+              348.85686286135075
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864838,
+              -0.7754247590988825,
+              -27.66313713864838
+            ]
+          }
+        },
+        "attacking1": {
+          "1": {
+            "key": "armored_skeleton-attacking1-down",
+            "frame": 78,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 403.87149198123274,
+            "y": 470.91012133532826,
+            "position": [
+              350.09606722213385,
+              390.24698419667993
+            ],
+            "center": [
+              403.09606722213385,
+              443.24698419667993
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864832,
+              -0.7754247590988825,
+              -27.663137138648324
+            ]
+          },
+          "2": {
+            "key": "armored_skeleton-attacking1-down",
+            "frame": 79,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 403.87149198123274,
+            "y": 470.91012133532826,
+            "position": [
+              350.09606722213385,
+              390.24698419667993
+            ],
+            "center": [
+              403.09606722213385,
+              443.24698419667993
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864832,
+              -0.7754247590988825,
+              -27.663137138648324
+            ]
+          },
+          "3": {
+            "key": "armored_skeleton-attacking1-down",
+            "frame": 80,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 403.87149198123274,
+            "y": 470.91012133532826,
+            "position": [
+              350.09606722213385,
+              390.24698419667993
+            ],
+            "center": [
+              403.09606722213385,
+              443.24698419667993
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864832,
+              -0.7754247590988825,
+              -27.663137138648324
+            ]
+          },
+          "4": {
+            "key": "armored_skeleton-attacking1-down",
+            "frame": 81,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 403.87149198123274,
+            "y": 470.91012133532826,
+            "position": [
+              350.09606722213385,
+              390.24698419667993
+            ],
+            "center": [
+              403.09606722213385,
+              443.24698419667993
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864832,
+              -0.7754247590988825,
+              -27.663137138648324
+            ]
+          },
+          "5": {
+            "key": "armored_skeleton-attacking1-down",
+            "frame": 82,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 403.87149198123274,
+            "y": 470.91012133532826,
+            "position": [
+              350.09606722213385,
+              390.24698419667993
+            ],
+            "center": [
+              403.09606722213385,
+              443.24698419667993
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864832,
+              -0.7754247590988825,
+              -27.663137138648324
+            ]
+          },
+          "6": {
+            "key": "armored_skeleton-attacking1-down",
+            "frame": 83,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 403.87149198123274,
+            "y": 470.91012133532826,
+            "position": [
+              350.09606722213385,
+              390.24698419667993
+            ],
+            "center": [
+              403.09606722213385,
+              443.24698419667993
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864832,
+              -0.7754247590988825,
+              -27.663137138648324
+            ]
+          },
+          "7": {
+            "key": "armored_skeleton-attacking1-down",
+            "frame": 84,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 403.87149198123274,
+            "y": 470.91012133532826,
+            "position": [
+              350.09606722213385,
+              390.24698419667993
+            ],
+            "center": [
+              403.09606722213385,
+              443.24698419667993
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864832,
+              -0.7754247590988825,
+              -27.663137138648324
+            ]
+          },
+          "8": {
+            "key": "armored_skeleton-attacking1-down",
+            "frame": 85,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 403.87149198123274,
+            "y": 470.91012133532826,
+            "position": [
+              350.09606722213385,
+              390.24698419667993
+            ],
+            "center": [
+              403.09606722213385,
+              443.24698419667993
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864832,
+              -0.7754247590988825,
+              -27.663137138648324
+            ]
+          }
+        },
+        "attacking2": {
+          "1": {
+            "key": "armored_skeleton-attacking2-down",
+            "frame": 182,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 403.87149198123274,
+            "y": 470.91012133532826,
+            "position": [
+              350.09606722213385,
+              390.24698419667993
+            ],
+            "center": [
+              403.09606722213385,
+              443.24698419667993
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864832,
+              -0.7754247590988825,
+              -27.663137138648324
+            ]
+          },
+          "2": {
+            "key": "armored_skeleton-attacking2-down",
+            "frame": 183,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 403.87149198123274,
+            "y": 470.91012133532826,
+            "position": [
+              350.09606722213385,
+              390.24698419667993
+            ],
+            "center": [
+              403.09606722213385,
+              443.24698419667993
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864832,
+              -0.7754247590988825,
+              -27.663137138648324
+            ]
+          },
+          "3": {
+            "key": "armored_skeleton-attacking2-down",
+            "frame": 184,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 403.87149198123274,
+            "y": 470.91012133532826,
+            "position": [
+              350.09606722213385,
+              390.24698419667993
+            ],
+            "center": [
+              403.09606722213385,
+              443.24698419667993
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864832,
+              -0.7754247590988825,
+              -27.663137138648324
+            ]
+          },
+          "4": {
+            "key": "armored_skeleton-attacking2-down",
+            "frame": 185,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 403.87149198123274,
+            "y": 470.91012133532826,
+            "position": [
+              350.09606722213385,
+              390.24698419667993
+            ],
+            "center": [
+              403.09606722213385,
+              443.24698419667993
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864832,
+              -0.7754247590988825,
+              -27.663137138648324
+            ]
+          },
+          "5": {
+            "key": "armored_skeleton-attacking2-down",
+            "frame": 186,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 403.87149198123274,
+            "y": 470.91012133532826,
+            "position": [
+              350.09606722213385,
+              390.24698419667993
+            ],
+            "center": [
+              403.09606722213385,
+              443.24698419667993
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864832,
+              -0.7754247590988825,
+              -27.663137138648324
+            ]
+          },
+          "6": {
+            "key": "armored_skeleton-attacking2-down",
+            "frame": 187,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              107.5508495181978,
+              107.5508495181978,
+              0,
+              0
+            ],
+            "row": 3,
+            "previous": 3,
+            "depth": 3,
+            "x": 403.87149198123274,
+            "y": 470.91012133532826,
+            "position": [
+              350.09606722213385,
+              390.24698419667993
+            ],
+            "center": [
+              403.09606722213385,
+              443.24698419667993
+            ],
+            "relative": [
+              -53.77542475909888,
+              -80.66313713864832,
+              -0.7754247590988825,
+              -27.663137138648324
+            ]
+          }
+        }
+      },
+      "checked": 313,
+      "crossings": 2,
+      "relative": [
+        -53.77542475909888,
+        -80.66313713864832,
+        -0.7754247590988825,
+        -27.663137138648324
+      ]
+    },
+    {
+      "boss": false,
+      "scale": 1,
+      "rows": [
+        1,
+        2
+      ],
+      "frames": {
+        "walking": {
+          "1": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 130,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 523.1207155716863,
+            "y": 338.87490375557337,
+            "position": [
+              491.1207155716863,
+              290.87490375557337
+            ],
+            "center": [
+              523.1207155716863,
+              322.87490375557337
+            ],
+            "relative": [
+              -32.00000000000006,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "2": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 131,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 522.2619602892138,
+            "y": 341.22277635148714,
+            "position": [
+              490.2619602892138,
+              293.22277635148714
+            ],
+            "center": [
+              522.2619602892138,
+              325.22277635148714
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "3": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 132,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 520.4814552116056,
+            "y": 345.8949380558136,
+            "position": [
+              488.4814552116056,
+              297.8949380558136
+            ],
+            "center": [
+              520.4814552116056,
+              329.8949380558136
+            ],
+            "relative": [
+              -32.00000000000006,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "4": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 133,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 518.6082180105884,
+            "y": 350.5306761874537,
+            "position": [
+              486.6082180105884,
+              302.5306761874537
+            ],
+            "center": [
+              518.6082180105884,
+              334.5306761874537
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "5": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 134,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 516.6298845171204,
+            "y": 355.1225156605545,
+            "position": [
+              484.6298845171204,
+              307.1225156605545
+            ],
+            "center": [
+              516.6298845171204,
+              339.1225156605545
+            ],
+            "relative": [
+              -32.00000000000006,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "6": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 135,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 514.5313957120687,
+            "y": 359.6606556870484,
+            "position": [
+              482.53139571206873,
+              311.6606556870484
+            ],
+            "center": [
+              514.5313957120687,
+              343.6606556870484
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "7": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 136,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 512.294187815185,
+            "y": 364.1319687199082,
+            "position": [
+              480.29418781518496,
+              316.1319687199082
+            ],
+            "center": [
+              512.294187815185,
+              348.1319687199082
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "8": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 137,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 1,
+            "previous": 1,
+            "depth": 1,
+            "x": 509.89508866812486,
+            "y": 368.51843521134526,
+            "position": [
+              477.89508866812486,
+              320.51843521134526
+            ],
+            "center": [
+              509.89508866812486,
+              352.51843521134526
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "9": {
+            "key": "armored_skeleton-walking-down",
+            "frame": 138,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 2,
+            "previous": 2,
+            "depth": 2,
+            "x": 507.4329678748039,
+            "y": 372.87007766084514,
+            "position": [
+              475.4329678748039,
+              324.87007766084514
+            ],
+            "center": [
+              507.4329678748039,
+              356.87007766084514
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          }
+        },
+        "attacking1": {
+          "1": {
+            "key": "armored_skeleton-attacking1-left",
+            "frame": 65,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 2,
+            "previous": 2,
+            "depth": 2,
+            "x": 511.00437185174974,
+            "y": 399.84911954114114,
+            "position": [
+              479.00437185174974,
+              351.84911954114114
+            ],
+            "center": [
+              511.00437185174974,
+              383.84911954114114
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "2": {
+            "key": "armored_skeleton-attacking1-left",
+            "frame": 66,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 2,
+            "previous": 2,
+            "depth": 2,
+            "x": 511.00437185174974,
+            "y": 399.84911954114114,
+            "position": [
+              479.00437185174974,
+              351.84911954114114
+            ],
+            "center": [
+              511.00437185174974,
+              383.84911954114114
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "3": {
+            "key": "armored_skeleton-attacking1-left",
+            "frame": 67,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 2,
+            "previous": 2,
+            "depth": 2,
+            "x": 511.00437185174974,
+            "y": 399.84911954114114,
+            "position": [
+              479.00437185174974,
+              351.84911954114114
+            ],
+            "center": [
+              511.00437185174974,
+              383.84911954114114
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "4": {
+            "key": "armored_skeleton-attacking1-left",
+            "frame": 68,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 2,
+            "previous": 2,
+            "depth": 2,
+            "x": 511.00437185174974,
+            "y": 399.84911954114114,
+            "position": [
+              479.00437185174974,
+              351.84911954114114
+            ],
+            "center": [
+              511.00437185174974,
+              383.84911954114114
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "5": {
+            "key": "armored_skeleton-attacking1-left",
+            "frame": 69,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 2,
+            "previous": 2,
+            "depth": 2,
+            "x": 511.00437185174974,
+            "y": 399.84911954114114,
+            "position": [
+              479.00437185174974,
+              351.84911954114114
+            ],
+            "center": [
+              511.00437185174974,
+              383.84911954114114
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "6": {
+            "key": "armored_skeleton-attacking1-left",
+            "frame": 70,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 2,
+            "previous": 2,
+            "depth": 2,
+            "x": 511.00437185174974,
+            "y": 399.84911954114114,
+            "position": [
+              479.00437185174974,
+              351.84911954114114
+            ],
+            "center": [
+              511.00437185174974,
+              383.84911954114114
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "7": {
+            "key": "armored_skeleton-attacking1-left",
+            "frame": 71,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 2,
+            "previous": 2,
+            "depth": 2,
+            "x": 511.00437185174974,
+            "y": 399.84911954114114,
+            "position": [
+              479.00437185174974,
+              351.84911954114114
+            ],
+            "center": [
+              511.00437185174974,
+              383.84911954114114
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "8": {
+            "key": "armored_skeleton-attacking1-left",
+            "frame": 72,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 2,
+            "previous": 2,
+            "depth": 2,
+            "x": 511.00437185174974,
+            "y": 399.84911954114114,
+            "position": [
+              479.00437185174974,
+              351.84911954114114
+            ],
+            "center": [
+              511.00437185174974,
+              383.84911954114114
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          }
+        },
+        "attacking2": {
+          "1": {
+            "key": "armored_skeleton-attacking2-left",
+            "frame": 169,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 2,
+            "previous": 2,
+            "depth": 2,
+            "x": 511.00437185174974,
+            "y": 399.84911954114114,
+            "position": [
+              479.00437185174974,
+              351.84911954114114
+            ],
+            "center": [
+              511.00437185174974,
+              383.84911954114114
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "2": {
+            "key": "armored_skeleton-attacking2-left",
+            "frame": 170,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 2,
+            "previous": 2,
+            "depth": 2,
+            "x": 511.00437185174974,
+            "y": 399.84911954114114,
+            "position": [
+              479.00437185174974,
+              351.84911954114114
+            ],
+            "center": [
+              511.00437185174974,
+              383.84911954114114
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "3": {
+            "key": "armored_skeleton-attacking2-left",
+            "frame": 171,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 2,
+            "previous": 2,
+            "depth": 2,
+            "x": 511.00437185174974,
+            "y": 399.84911954114114,
+            "position": [
+              479.00437185174974,
+              351.84911954114114
+            ],
+            "center": [
+              511.00437185174974,
+              383.84911954114114
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "4": {
+            "key": "armored_skeleton-attacking2-left",
+            "frame": 172,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 2,
+            "previous": 2,
+            "depth": 2,
+            "x": 511.00437185174974,
+            "y": 399.84911954114114,
+            "position": [
+              479.00437185174974,
+              351.84911954114114
+            ],
+            "center": [
+              511.00437185174974,
+              383.84911954114114
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "5": {
+            "key": "armored_skeleton-attacking2-left",
+            "frame": 173,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 2,
+            "previous": 2,
+            "depth": 2,
+            "x": 511.00437185174974,
+            "y": 399.84911954114114,
+            "position": [
+              479.00437185174974,
+              351.84911954114114
+            ],
+            "center": [
+              511.00437185174974,
+              383.84911954114114
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          },
+          "6": {
+            "key": "armored_skeleton-attacking2-left",
+            "frame": 174,
+            "geometry": [
+              0.5,
+              0.75,
+              64,
+              64,
+              64,
+              64,
+              0,
+              0
+            ],
+            "row": 2,
+            "previous": 2,
+            "depth": 2,
+            "x": 511.00437185174974,
+            "y": 399.84911954114114,
+            "position": [
+              479.00437185174974,
+              351.84911954114114
+            ],
+            "center": [
+              511.00437185174974,
+              383.84911954114114
+            ],
+            "relative": [
+              -32,
+              -48,
+              0,
+              -16
+            ]
+          }
+        }
+      },
+      "checked": 313,
+      "crossings": 1,
+      "relative": [
+        -32.00000000000006,
+        -48,
+        0,
+        -16
+      ]
+    }
+  ],
+  "battle": {
+    "units": [
+      {
+        "name": "zairon",
+        "texture": "zairon",
+        "page": 832,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "page": 842,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "page": 1004,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "skeleton_necromancer",
+        "texture": "skeleton_necromancer",
+        "page": 832,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "page": 619,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "page": 830,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "page": 619,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          107.5508495181978,
+          107.5508495181978
+        ],
+        "scale": 1.6804820237218405
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "page": 1229,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "page": 619,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      }
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "before": {
+      "textures": [
+        "armored_skeleton"
+      ],
+      "animations": 20
+    },
+    "after": {
+      "textures": [
+        "armored_skeleton"
+      ],
+      "animations": 20
+    },
+    "geometry": [
+      {
+        "boss": false,
+        "scale": 1,
+        "rows": [
+          1,
+          2,
+          3
+        ],
+        "frames": {
+          "walking": {
+            "1": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_0",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 243.70597982951625,
+              "y": 341.2342879852258,
+              "position": [
+                211.70597982951625,
+                293.2342879852258
+              ],
+              "center": [
+                243.70597982951625,
+                325.2342879852258
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "2": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_1",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 243.98364313443562,
+              "y": 342.0200026494301,
+              "position": [
+                211.98364313443562,
+                294.0200026494301
+              ],
+              "center": [
+                243.98364313443562,
+                326.0200026494301
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "3": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_2",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 245.37195965903248,
+              "y": 345.94857597045166,
+              "position": [
+                213.37195965903248,
+                297.94857597045166
+              ],
+              "center": [
+                245.37195965903248,
+                329.94857597045166
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "4": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_3",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 247.03793948854872,
+              "y": 350.6628639556775,
+              "position": [
+                215.03793948854872,
+                302.6628639556775
+              ],
+              "center": [
+                247.03793948854872,
+                334.6628639556775
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "5": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_4",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 248.70391931806495,
+              "y": 355.37715194090333,
+              "position": [
+                216.70391931806495,
+                307.37715194090333
+              ],
+              "center": [
+                248.70391931806495,
+                339.37715194090333
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "6": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_5",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 250.36989914758118,
+              "y": 360.09143992612917,
+              "position": [
+                218.36989914758118,
+                312.09143992612917
+              ],
+              "center": [
+                250.36989914758118,
+                344.09143992612917
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "7": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_6",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 252.0358789770974,
+              "y": 364.805727911355,
+              "position": [
+                220.0358789770974,
+                316.805727911355
+              ],
+              "center": [
+                252.0358789770974,
+                348.805727911355
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "8": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_7",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 253.70185880661364,
+              "y": 369.52001589658084,
+              "position": [
+                221.70185880661364,
+                321.52001589658084
+              ],
+              "center": [
+                253.70185880661364,
+                353.52001589658084
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "9": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_8",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 2,
+              "previous": 2,
+              "depth": 2,
+              "x": 255.36783863612987,
+              "y": 374.2343038818067,
+              "position": [
+                223.36783863612987,
+                326.2343038818067
+              ],
+              "center": [
+                255.36783863612987,
+                358.2343038818067
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            }
+          },
+          "attacking1": {
+            "1": {
+              "key": "armored_skeleton-attacking1-right",
+              "frame": "attacking1_right_0",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 259.7837088368757,
+              "y": 500.189558723423,
+              "position": [
+                227.7837088368757,
+                452.189558723423
+              ],
+              "center": [
+                259.7837088368757,
+                484.189558723423
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "2": {
+              "key": "armored_skeleton-attacking1-right",
+              "frame": "attacking1_right_1",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 259.7837088368757,
+              "y": 500.189558723423,
+              "position": [
+                227.7837088368757,
+                452.189558723423
+              ],
+              "center": [
+                259.7837088368757,
+                484.189558723423
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "3": {
+              "key": "armored_skeleton-attacking1-right",
+              "frame": "attacking1_right_1",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 259.7837088368757,
+              "y": 500.189558723423,
+              "position": [
+                227.7837088368757,
+                452.189558723423
+              ],
+              "center": [
+                259.7837088368757,
+                484.189558723423
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "4": {
+              "key": "armored_skeleton-attacking1-right",
+              "frame": "attacking1_right_2",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 259.7837088368757,
+              "y": 500.189558723423,
+              "position": [
+                227.7837088368757,
+                452.189558723423
+              ],
+              "center": [
+                259.7837088368757,
+                484.189558723423
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "5": {
+              "key": "armored_skeleton-attacking1-right",
+              "frame": "attacking1_right_3",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 259.7837088368757,
+              "y": 500.189558723423,
+              "position": [
+                227.7837088368757,
+                452.189558723423
+              ],
+              "center": [
+                259.7837088368757,
+                484.189558723423
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "6": {
+              "key": "armored_skeleton-attacking1-right",
+              "frame": "attacking1_right_3",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 259.7837088368757,
+              "y": 500.189558723423,
+              "position": [
+                227.7837088368757,
+                452.189558723423
+              ],
+              "center": [
+                259.7837088368757,
+                484.189558723423
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "7": {
+              "key": "armored_skeleton-attacking1-right",
+              "frame": "attacking1_right_4",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 259.7837088368757,
+              "y": 500.189558723423,
+              "position": [
+                227.7837088368757,
+                452.189558723423
+              ],
+              "center": [
+                259.7837088368757,
+                484.189558723423
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "8": {
+              "key": "armored_skeleton-attacking1-right",
+              "frame": "attacking1_right_5",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 259.7837088368757,
+              "y": 500.189558723423,
+              "position": [
+                227.7837088368757,
+                452.189558723423
+              ],
+              "center": [
+                259.7837088368757,
+                484.189558723423
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            }
+          },
+          "attacking2": {
+            "1": {
+              "key": "armored_skeleton-attacking2-right",
+              "frame": "attacking2_right_0",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 259.7837088368757,
+              "y": 500.189558723423,
+              "position": [
+                227.7837088368757,
+                452.189558723423
+              ],
+              "center": [
+                259.7837088368757,
+                484.189558723423
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "2": {
+              "key": "armored_skeleton-attacking2-right",
+              "frame": "attacking2_right_1",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 259.7837088368757,
+              "y": 500.189558723423,
+              "position": [
+                227.7837088368757,
+                452.189558723423
+              ],
+              "center": [
+                259.7837088368757,
+                484.189558723423
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "3": {
+              "key": "armored_skeleton-attacking2-right",
+              "frame": "attacking2_right_1",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 259.7837088368757,
+              "y": 500.189558723423,
+              "position": [
+                227.7837088368757,
+                452.189558723423
+              ],
+              "center": [
+                259.7837088368757,
+                484.189558723423
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "4": {
+              "key": "armored_skeleton-attacking2-right",
+              "frame": "attacking2_right_2",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 259.7837088368757,
+              "y": 500.189558723423,
+              "position": [
+                227.7837088368757,
+                452.189558723423
+              ],
+              "center": [
+                259.7837088368757,
+                484.189558723423
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "5": {
+              "key": "armored_skeleton-attacking2-right",
+              "frame": "attacking2_right_3",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 259.7837088368757,
+              "y": 500.189558723423,
+              "position": [
+                227.7837088368757,
+                452.189558723423
+              ],
+              "center": [
+                259.7837088368757,
+                484.189558723423
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "6": {
+              "key": "armored_skeleton-attacking2-right",
+              "frame": "attacking2_right_4",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 259.7837088368757,
+              "y": 500.189558723423,
+              "position": [
+                227.7837088368757,
+                452.189558723423
+              ],
+              "center": [
+                259.7837088368757,
+                484.189558723423
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            }
+          }
+        },
+        "checked": 311,
+        "crossings": 2
+      },
+      {
+        "boss": true,
+        "scale": 1.6804820237218405,
+        "rows": [
+          1,
+          2,
+          3
+        ],
+        "frames": {
+          "walking": {
+            "1": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_0",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 383,
+              "y": 341.5199999999999,
+              "position": [
+                329.2245752409011,
+                260.85686286135154
+              ],
+              "center": [
+                382.2245752409011,
+                313.85686286135154
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864838,
+                -0.7754247590988825,
+                -27.66313713864838
+              ]
+            },
+            "2": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_1",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 383,
+              "y": 342.35333333333324,
+              "position": [
+                329.2245752409011,
+                261.6901961946849
+              ],
+              "center": [
+                382.2245752409011,
+                314.6901961946849
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864832,
+                -0.7754247590988825,
+                -27.663137138648324
+              ]
+            },
+            "3": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_2",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 383,
+              "y": 346.5199999999998,
+              "position": [
+                329.2245752409011,
+                265.85686286135143
+              ],
+              "center": [
+                382.2245752409011,
+                318.85686286135143
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864838,
+                -0.7754247590988825,
+                -27.66313713864838
+              ]
+            },
+            "4": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_3",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 383,
+              "y": 351.5199999999997,
+              "position": [
+                329.2245752409011,
+                270.8568628613513
+              ],
+              "center": [
+                382.2245752409011,
+                323.8568628613513
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864838,
+                -0.7754247590988825,
+                -27.66313713864838
+              ]
+            },
+            "5": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_4",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 383,
+              "y": 356.5199999999996,
+              "position": [
+                329.2245752409011,
+                275.8568628613512
+              ],
+              "center": [
+                382.2245752409011,
+                328.8568628613512
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864838,
+                -0.7754247590988825,
+                -27.66313713864838
+              ]
+            },
+            "6": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_5",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 383,
+              "y": 361.51999999999947,
+              "position": [
+                329.2245752409011,
+                280.8568628613511
+              ],
+              "center": [
+                382.2245752409011,
+                333.8568628613511
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864838,
+                -0.7754247590988825,
+                -27.66313713864838
+              ]
+            },
+            "7": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_6",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 383,
+              "y": 366.51999999999936,
+              "position": [
+                329.2245752409011,
+                285.856862861351
+              ],
+              "center": [
+                382.2245752409011,
+                338.856862861351
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864838,
+                -0.7754247590988825,
+                -27.66313713864838
+              ]
+            },
+            "8": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_7",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 2,
+              "previous": 2,
+              "depth": 2,
+              "x": 383,
+              "y": 371.51999999999924,
+              "position": [
+                329.2245752409011,
+                290.85686286135086
+              ],
+              "center": [
+                382.2245752409011,
+                343.85686286135086
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864838,
+                -0.7754247590988825,
+                -27.66313713864838
+              ]
+            },
+            "9": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_8",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 2,
+              "previous": 2,
+              "depth": 2,
+              "x": 383,
+              "y": 376.51999999999913,
+              "position": [
+                329.2245752409011,
+                295.85686286135075
+              ],
+              "center": [
+                382.2245752409011,
+                348.85686286135075
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864838,
+                -0.7754247590988825,
+                -27.66313713864838
+              ]
+            }
+          },
+          "attacking1": {
+            "1": {
+              "key": "armored_skeleton-attacking1-down",
+              "frame": "attacking1_down_0",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 407.1180336215992,
+              "y": 472.1388510874544,
+              "position": [
+                353.3426088625003,
+                391.47571394880606
+              ],
+              "center": [
+                406.3426088625003,
+                444.47571394880606
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864832,
+                -0.7754247590988825,
+                -27.663137138648324
+              ]
+            },
+            "2": {
+              "key": "armored_skeleton-attacking1-down",
+              "frame": "attacking1_down_1",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 407.1180336215992,
+              "y": 472.1388510874544,
+              "position": [
+                353.3426088625003,
+                391.47571394880606
+              ],
+              "center": [
+                406.3426088625003,
+                444.47571394880606
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864832,
+                -0.7754247590988825,
+                -27.663137138648324
+              ]
+            },
+            "3": {
+              "key": "armored_skeleton-attacking1-down",
+              "frame": "attacking1_down_1",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 407.1180336215992,
+              "y": 472.1388510874544,
+              "position": [
+                353.3426088625003,
+                391.47571394880606
+              ],
+              "center": [
+                406.3426088625003,
+                444.47571394880606
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864832,
+                -0.7754247590988825,
+                -27.663137138648324
+              ]
+            },
+            "4": {
+              "key": "armored_skeleton-attacking1-down",
+              "frame": "attacking1_down_2",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 407.1180336215992,
+              "y": 472.1388510874544,
+              "position": [
+                353.3426088625003,
+                391.47571394880606
+              ],
+              "center": [
+                406.3426088625003,
+                444.47571394880606
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864832,
+                -0.7754247590988825,
+                -27.663137138648324
+              ]
+            },
+            "5": {
+              "key": "armored_skeleton-attacking1-down",
+              "frame": "attacking1_down_3",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 407.1180336215992,
+              "y": 472.1388510874544,
+              "position": [
+                353.3426088625003,
+                391.47571394880606
+              ],
+              "center": [
+                406.3426088625003,
+                444.47571394880606
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864832,
+                -0.7754247590988825,
+                -27.663137138648324
+              ]
+            },
+            "6": {
+              "key": "armored_skeleton-attacking1-down",
+              "frame": "attacking1_down_3",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 407.1180336215992,
+              "y": 472.1388510874544,
+              "position": [
+                353.3426088625003,
+                391.47571394880606
+              ],
+              "center": [
+                406.3426088625003,
+                444.47571394880606
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864832,
+                -0.7754247590988825,
+                -27.663137138648324
+              ]
+            },
+            "7": {
+              "key": "armored_skeleton-attacking1-down",
+              "frame": "attacking1_down_4",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 407.1180336215992,
+              "y": 472.1388510874544,
+              "position": [
+                353.3426088625003,
+                391.47571394880606
+              ],
+              "center": [
+                406.3426088625003,
+                444.47571394880606
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864832,
+                -0.7754247590988825,
+                -27.663137138648324
+              ]
+            },
+            "8": {
+              "key": "armored_skeleton-attacking1-down",
+              "frame": "attacking1_down_5",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 407.1180336215992,
+              "y": 472.1388510874544,
+              "position": [
+                353.3426088625003,
+                391.47571394880606
+              ],
+              "center": [
+                406.3426088625003,
+                444.47571394880606
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864832,
+                -0.7754247590988825,
+                -27.663137138648324
+              ]
+            }
+          },
+          "attacking2": {
+            "1": {
+              "key": "armored_skeleton-attacking2-down",
+              "frame": "attacking2_down_0",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 407.1180336215992,
+              "y": 472.1388510874544,
+              "position": [
+                353.3426088625003,
+                391.47571394880606
+              ],
+              "center": [
+                406.3426088625003,
+                444.47571394880606
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864832,
+                -0.7754247590988825,
+                -27.663137138648324
+              ]
+            },
+            "2": {
+              "key": "armored_skeleton-attacking2-down",
+              "frame": "attacking2_down_1",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 407.1180336215992,
+              "y": 472.1388510874544,
+              "position": [
+                353.3426088625003,
+                391.47571394880606
+              ],
+              "center": [
+                406.3426088625003,
+                444.47571394880606
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864832,
+                -0.7754247590988825,
+                -27.663137138648324
+              ]
+            },
+            "3": {
+              "key": "armored_skeleton-attacking2-down",
+              "frame": "attacking2_down_1",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 407.1180336215992,
+              "y": 472.1388510874544,
+              "position": [
+                353.3426088625003,
+                391.47571394880606
+              ],
+              "center": [
+                406.3426088625003,
+                444.47571394880606
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864832,
+                -0.7754247590988825,
+                -27.663137138648324
+              ]
+            },
+            "4": {
+              "key": "armored_skeleton-attacking2-down",
+              "frame": "attacking2_down_2",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 407.1180336215992,
+              "y": 472.1388510874544,
+              "position": [
+                353.3426088625003,
+                391.47571394880606
+              ],
+              "center": [
+                406.3426088625003,
+                444.47571394880606
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864832,
+                -0.7754247590988825,
+                -27.663137138648324
+              ]
+            },
+            "5": {
+              "key": "armored_skeleton-attacking2-down",
+              "frame": "attacking2_down_3",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 407.1180336215992,
+              "y": 472.1388510874544,
+              "position": [
+                353.3426088625003,
+                391.47571394880606
+              ],
+              "center": [
+                406.3426088625003,
+                444.47571394880606
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864832,
+                -0.7754247590988825,
+                -27.663137138648324
+              ]
+            },
+            "6": {
+              "key": "armored_skeleton-attacking2-down",
+              "frame": "attacking2_down_4",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                107.5508495181978,
+                107.5508495181978,
+                0,
+                0
+              ],
+              "row": 3,
+              "previous": 3,
+              "depth": 3,
+              "x": 407.1180336215992,
+              "y": 472.1388510874544,
+              "position": [
+                353.3426088625003,
+                391.47571394880606
+              ],
+              "center": [
+                406.3426088625003,
+                444.47571394880606
+              ],
+              "relative": [
+                -53.77542475909888,
+                -80.66313713864832,
+                -0.7754247590988825,
+                -27.663137138648324
+              ]
+            }
+          }
+        },
+        "checked": 311,
+        "crossings": 2
+      },
+      {
+        "boss": false,
+        "scale": 1,
+        "rows": [
+          1,
+          2
+        ],
+        "frames": {
+          "walking": {
+            "1": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_0",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 522.2619602892138,
+              "y": 341.22277635148714,
+              "position": [
+                490.2619602892138,
+                293.22277635148714
+              ],
+              "center": [
+                522.2619602892138,
+                325.22277635148714
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "2": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_1",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 521.9711909488021,
+              "y": 342.0037357839297,
+              "position": [
+                489.9711909488022,
+                294.0037357839297
+              ],
+              "center": [
+                521.9711909488021,
+                326.0037357839297
+              ],
+              "relative": [
+                -31.999999999999943,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "3": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_2",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 520.4814552116056,
+              "y": 345.8949380558136,
+              "position": [
+                488.4814552116056,
+                297.8949380558136
+              ],
+              "center": [
+                520.4814552116056,
+                329.8949380558136
+              ],
+              "relative": [
+                -32.00000000000006,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "4": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_3",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 518.6082180105884,
+              "y": 350.5306761874537,
+              "position": [
+                486.6082180105884,
+                302.5306761874537
+              ],
+              "center": [
+                518.6082180105884,
+                334.5306761874537
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "5": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_4",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 516.6298845171204,
+              "y": 355.1225156605545,
+              "position": [
+                484.6298845171204,
+                307.1225156605545
+              ],
+              "center": [
+                516.6298845171204,
+                339.1225156605545
+              ],
+              "relative": [
+                -32.00000000000006,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "6": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_5",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 514.5313957120687,
+              "y": 359.6606556870484,
+              "position": [
+                482.53139571206873,
+                311.6606556870484
+              ],
+              "center": [
+                514.5313957120687,
+                343.6606556870484
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "7": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_6",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 512.294187815185,
+              "y": 364.1319687199082,
+              "position": [
+                480.29418781518496,
+                316.1319687199082
+              ],
+              "center": [
+                512.294187815185,
+                348.1319687199082
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "8": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_7",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 1,
+              "previous": 1,
+              "depth": 1,
+              "x": 509.89508866812486,
+              "y": 368.51843521134526,
+              "position": [
+                477.89508866812486,
+                320.51843521134526
+              ],
+              "center": [
+                509.89508866812486,
+                352.51843521134526
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "9": {
+              "key": "armored_skeleton-walking-down",
+              "frame": "walking_down_8",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 2,
+              "previous": 2,
+              "depth": 2,
+              "x": 507.4329678748039,
+              "y": 372.87007766084514,
+              "position": [
+                475.4329678748039,
+                324.87007766084514
+              ],
+              "center": [
+                507.4329678748039,
+                356.87007766084514
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            }
+          },
+          "attacking1": {
+            "1": {
+              "key": "armored_skeleton-attacking1-down",
+              "frame": "attacking1_down_0",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 2,
+              "previous": 2,
+              "depth": 2,
+              "x": 511.47153825891115,
+              "y": 394.7628769627176,
+              "position": [
+                479.47153825891115,
+                346.7628769627176
+              ],
+              "center": [
+                511.47153825891115,
+                378.7628769627176
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "2": {
+              "key": "armored_skeleton-attacking1-down",
+              "frame": "attacking1_down_1",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 2,
+              "previous": 2,
+              "depth": 2,
+              "x": 511.47153825891115,
+              "y": 394.7628769627176,
+              "position": [
+                479.47153825891115,
+                346.7628769627176
+              ],
+              "center": [
+                511.47153825891115,
+                378.7628769627176
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "3": {
+              "key": "armored_skeleton-attacking1-down",
+              "frame": "attacking1_down_1",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 2,
+              "previous": 2,
+              "depth": 2,
+              "x": 511.47153825891115,
+              "y": 394.7628769627176,
+              "position": [
+                479.47153825891115,
+                346.7628769627176
+              ],
+              "center": [
+                511.47153825891115,
+                378.7628769627176
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "4": {
+              "key": "armored_skeleton-attacking1-down",
+              "frame": "attacking1_down_2",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 2,
+              "previous": 2,
+              "depth": 2,
+              "x": 511.47153825891115,
+              "y": 394.7628769627176,
+              "position": [
+                479.47153825891115,
+                346.7628769627176
+              ],
+              "center": [
+                511.47153825891115,
+                378.7628769627176
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "5": {
+              "key": "armored_skeleton-attacking1-down",
+              "frame": "attacking1_down_3",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 2,
+              "previous": 2,
+              "depth": 2,
+              "x": 511.47153825891115,
+              "y": 394.7628769627176,
+              "position": [
+                479.47153825891115,
+                346.7628769627176
+              ],
+              "center": [
+                511.47153825891115,
+                378.7628769627176
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "6": {
+              "key": "armored_skeleton-attacking1-down",
+              "frame": "attacking1_down_3",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 2,
+              "previous": 2,
+              "depth": 2,
+              "x": 511.47153825891115,
+              "y": 394.7628769627176,
+              "position": [
+                479.47153825891115,
+                346.7628769627176
+              ],
+              "center": [
+                511.47153825891115,
+                378.7628769627176
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "7": {
+              "key": "armored_skeleton-attacking1-down",
+              "frame": "attacking1_down_4",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 2,
+              "previous": 2,
+              "depth": 2,
+              "x": 511.47153825891115,
+              "y": 394.7628769627176,
+              "position": [
+                479.47153825891115,
+                346.7628769627176
+              ],
+              "center": [
+                511.47153825891115,
+                378.7628769627176
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "8": {
+              "key": "armored_skeleton-attacking1-down",
+              "frame": "attacking1_down_5",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 2,
+              "previous": 2,
+              "depth": 2,
+              "x": 511.47153825891115,
+              "y": 394.7628769627176,
+              "position": [
+                479.47153825891115,
+                346.7628769627176
+              ],
+              "center": [
+                511.47153825891115,
+                378.7628769627176
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            }
+          },
+          "attacking2": {
+            "1": {
+              "key": "armored_skeleton-attacking2-down",
+              "frame": "attacking2_down_0",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 2,
+              "previous": 2,
+              "depth": 2,
+              "x": 511.47153825891115,
+              "y": 394.7628769627176,
+              "position": [
+                479.47153825891115,
+                346.7628769627176
+              ],
+              "center": [
+                511.47153825891115,
+                378.7628769627176
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "2": {
+              "key": "armored_skeleton-attacking2-down",
+              "frame": "attacking2_down_1",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 2,
+              "previous": 2,
+              "depth": 2,
+              "x": 511.47153825891115,
+              "y": 394.7628769627176,
+              "position": [
+                479.47153825891115,
+                346.7628769627176
+              ],
+              "center": [
+                511.47153825891115,
+                378.7628769627176
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "3": {
+              "key": "armored_skeleton-attacking2-down",
+              "frame": "attacking2_down_1",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 2,
+              "previous": 2,
+              "depth": 2,
+              "x": 511.47153825891115,
+              "y": 394.7628769627176,
+              "position": [
+                479.47153825891115,
+                346.7628769627176
+              ],
+              "center": [
+                511.47153825891115,
+                378.7628769627176
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "4": {
+              "key": "armored_skeleton-attacking2-down",
+              "frame": "attacking2_down_2",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 2,
+              "previous": 2,
+              "depth": 2,
+              "x": 511.47153825891115,
+              "y": 394.7628769627176,
+              "position": [
+                479.47153825891115,
+                346.7628769627176
+              ],
+              "center": [
+                511.47153825891115,
+                378.7628769627176
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "5": {
+              "key": "armored_skeleton-attacking2-down",
+              "frame": "attacking2_down_3",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 2,
+              "previous": 2,
+              "depth": 2,
+              "x": 511.47153825891115,
+              "y": 394.7628769627176,
+              "position": [
+                479.47153825891115,
+                346.7628769627176
+              ],
+              "center": [
+                511.47153825891115,
+                378.7628769627176
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            },
+            "6": {
+              "key": "armored_skeleton-attacking2-down",
+              "frame": "attacking2_down_4",
+              "geometry": [
+                0.5,
+                0.75,
+                64,
+                64,
+                64,
+                64,
+                0,
+                0
+              ],
+              "row": 2,
+              "previous": 2,
+              "depth": 2,
+              "x": 511.47153825891115,
+              "y": 394.7628769627176,
+              "position": [
+                479.47153825891115,
+                346.7628769627176
+              ],
+              "center": [
+                511.47153825891115,
+                378.7628769627176
+              ],
+              "relative": [
+                -32,
+                -48,
+                0,
+                -16
+              ]
+            }
+          }
+        },
+        "checked": 311,
+        "crossings": 1
+      }
+    ],
+    "zairon": {
+      "texture": "armored_skeleton",
+      "tint": 6702506,
+      "textures": [
+        "armored_skeleton"
+      ],
+      "animations": 20
+    },
+    "skeleton_necromancer": {
+      "texture": "armored_skeleton",
+      "tint": 16777215,
+      "textures": [
+        "armored_skeleton"
+      ],
+      "animations": 20
+    }
+  },
+  "shield": {
+    "unit": [
+      407.1180336215992,
+      472.1388510874544
+    ],
+    "effect": [
+      407.1180336215992,
+      472.1388510874544
+    ],
+    "scale": 1.6804820237218405,
+    "fxScale": 0.6721928094887363,
+    "depth": 3,
+    "shield": 650,
+    "locked": true
+  }
+}

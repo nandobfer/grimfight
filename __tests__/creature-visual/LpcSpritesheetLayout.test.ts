@@ -22,6 +22,8 @@ vi.mock("phaser", () => {
 
 import { Game } from "../../src/game/scenes/Game"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
+import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
+import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import {
     LPC_SPRITESHEET_ANIMATIONS,
@@ -38,8 +40,10 @@ void Game
 const directions = ["up", "left", "down", "right"] as const
 
 describe("LPC spritesheet layout", () => {
-    // Armored Skeleton keeps the default LPC sheet (the skeleton itself moved to a rig atlas in GRI-38).
-    it("drives the rows a default LPC monster plays, direction after direction", () => {
+    it("drives the rows a default LPC monster plays, direction after direction", ({ onTestFinished }) => {
+        const original = CreatureVisualRegistry.get("armored_skeleton")!
+        onTestFinished(() => CreatureVisualRegistry.register("armored_skeleton", original))
+        CreatureVisualRegistry.register("armored_skeleton", SpritesheetCreatureVisualDefinition.monster("armored_skeleton"))
         const { scene, anims } = createCreatureScene()
         const skeleton = MonsterRegistry.create("armored_skeleton", scene)
 
