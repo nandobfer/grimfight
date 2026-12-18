@@ -162,7 +162,8 @@ async function reversal() {
 
 // Capture actual post-render frames of a single one-shot, not the looping preview.
 async function singleShot() {
-    const { poses, shots, damage } = await page.evaluate(async () => {
+    const crossing = !!process.env.CROSSING
+    const { poses, shots, damage } = await page.evaluate(async crossing => {
         const [caster] = scene43.enemyTeam.getChildren(), [target] = scene43.playerTeam.getChildren()
         caster.body.reset(300,390); target.body.reset(480,390)
         caster.target = target
@@ -170,6 +171,16 @@ async function singleShot() {
         caster.startAttack()
         const attack = caster.anims.currentAnim
         caster.startCastingAbility()
+        if (crossing) {
+            // Drive only this sprite's delta. Phaser handles all frame changes and completion.
+            const advance = caster.preUpdate.bind(caster)
+            const tick = caster.anims.nextTick
+            const steps = [1, 1, 1, 1, 1.75, 0.30, 0.10]
+            caster.preUpdate = (time, delta) => {
+                if (steps.length) advance(time, tick * steps.shift())
+                else advance(time, delta)
+            }
+        }
         const drain = [...target.statusEffects].find(effect => effect.user === caster)
         const before = target.health
         drain.update(1)
@@ -186,22 +197,23 @@ async function singleShot() {
                 }
                 resolve()
             }))
-            if (caster.anims.currentAnim !== attack) break
+            if (caster.anims.currentAnim !== attack && caster.frame === caster.anims.currentFrame.frame) break
         }
         return { poses, shots:shots.size, damage }
-    })
+    }, crossing)
     const sequence = poses.map(({clip,index,drawn}) => ({clip,index,drawn}))
     console.log({sequence,shots,damage})
     assert.deepEqual(sequence, [
         {clip:`${name}-attacking1-right`,index:6,drawn:'attacking1_right_4'},
-        {clip:`${name}-attacking1-right`,index:6,drawn:'attacking1_right_0'},
+        {clip:crossing ? `${name}-casting-right` : `${name}-attacking1-right`,index:crossing ? 1 : 6,drawn:'attacking1_right_0'},
         {clip:`${name}-casting-right`,index:1,drawn:'casting_right_0'},
     ])
     assert.equal(shots,1); assert.ok(damage>0); assert.deepEqual(result.errors,[])
+    const file = crossing ? 'single-shot-crossing' : 'single-shot'
     await sharp({create:{width:288,height:96,channels:4,background:'#101018'}})
         .composite(poses.map(({image},i)=>({input:Buffer.from(image.split(',')[1],'base64'),left:96*i,top:0})))
-        .png().toFile(out('single-shot.png').pathname)
-    writeFileSync(out('single-shot.json'),JSON.stringify({browser:result.browser,sequence,shots,damage},null,2)+'\n')
+        .png().toFile(out(`${file}.png`).pathname)
+    writeFileSync(out(`${file}.json`),JSON.stringify({browser:result.browser,sequence,shots,damage},null,2)+'\n')
 }
 
 // No damage overrides: hold only the AI, let the Arcade overlap deliver the shot.

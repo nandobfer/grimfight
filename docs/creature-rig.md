@@ -531,7 +531,8 @@ The Drainer wears the full spellcast outfit even in the incomplete LPC idle view
 The two-handed release and one-handed sweep alternate per unit. Both launch Deathbolt from
 the sprite origin on the last tick. `SkeletonDrainer.preUpdate` preserves the release on entry,
 even after a long update. A later update in the second half of that same tick draws the opening
-recovery pose without advancing or extending the animation. This also works for a single
+recovery pose without advancing or extending the animation. If that update crosses directly
+into Life Drain, recovery covers just the first draw of the running casting loop. This also works for a single
 shot followed by casting. Life Drain starts immediately; only the pose
 waits for a pending shot. Reacquiring a target does not interrupt that shot or turn the
 channel away from its original victim. The atlas loops `casting`; the LPC falls back to idle. Removing

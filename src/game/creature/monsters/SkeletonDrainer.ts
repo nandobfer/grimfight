@@ -40,18 +40,27 @@ export class SkeletonDrainer extends Skeleton {
         this.extractSkeletonSpellcast()
     }
 
-    override preUpdate(time: number, delta: number) {
-        const previousFrame = this.anims.currentFrame
-        super.preUpdate(time, delta)
-        if (!this.attacking || this.visualFeetRow === undefined) return
+    private coveredCastingFrame?: Phaser.Animations.AnimationFrame
 
-        // Always draw release on entry, even if a long update consumed most of the final tick.
-        if (this.anims.currentFrame !== previousFrame) return
-        // Keep Phaser on the impact index so neither the shot nor completion is rescheduled.
+    override preUpdate(time: number, delta: number) {
         const state = this.anims
-        if (state.isPlaying && state.currentFrame?.isLast && this.frame === state.currentFrame.frame &&
-            state.accumulator >= state.nextTick / 2 && state.currentAnim) {
-            this.setFrame(state.currentAnim.frames[0].textureFrame, false, false)
+        const previous = state.currentFrame
+        // Only a release already drawn on the previous update can need recovery.
+        const recovery = this.attacking && this.visualFeetRow !== undefined && previous?.isLast && this.frame === previous.frame
+            ? state.currentAnim?.frames[0].textureFrame : undefined
+        super.preUpdate(time, delta)
+
+        if (this.coveredCastingFrame) {
+            if (state.currentFrame === this.coveredCastingFrame) this.setFrame(state.currentFrame.textureFrame, false, false)
+            this.coveredCastingFrame = undefined
+        }
+        if (recovery === undefined || !state.isPlaying || !state.currentFrame) return
+        if (state.currentFrame === previous) {
+            if (state.accumulator >= state.nextTick / 2) this.setFrame(recovery, false, false)
+        } else if (this.drains && state.currentAnim?.key === creatureAnimationKey(this.getAnimationTextureName(), "casting", this.facing)) {
+            // The attack ended before recovery could render. Let casting run underneath for one draw.
+            this.coveredCastingFrame = state.currentFrame
+            this.setFrame(recovery, false, false)
         }
     }
 

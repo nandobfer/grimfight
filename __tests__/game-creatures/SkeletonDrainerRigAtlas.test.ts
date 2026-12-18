@@ -55,7 +55,7 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Life 
         expect(sequence).toEqual([1, 2, 1, 1, 2].map(n => [legacy ? "attacking" : `attacking${n}`, control.pick(pool)]))
     })
 
-    it.each([0, 0.75])("shows release before recovery and fires once when entering impact at %s of the tick", elapsed => {
+    it.each([[0, 0.875], [0.75, 0.125], [0.75, 0.30]])("shows release before recovery and fires once at %s + %s ticks", (elapsed, step) => {
         const { caster, target, lastPlay, anims } = setup()
         const fire = vi.spyOn(Deathbolt.prototype, "fire").mockImplementation(function (this: Deathbolt) { return this })
         Object.assign(caster, { anims: { get: () => undefined, stop: vi.fn() } })
@@ -81,7 +81,9 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Life 
                 currentAnim: clip, currentFrame: { frame: previous, index: row.impactFrame - 1, isLast: false },
                 accumulator: 0, nextTick: tick, isPlaying: true,
             })
-            const sprite = Object.assign(caster as SkeletonDrainer, { frame: previous, setFrame: vi.fn() })
+            const sprite = Object.assign(caster as SkeletonDrainer, { frame: previous, setFrame: vi.fn((name: string | number) => {
+                Object.assign(caster, { frame: { name } })
+            }) })
             // Advance from the preceding pose inside super.preUpdate, before the Drainer decides what to draw.
             const parent: Pick<SkeletonDrainer, "preUpdate"> = Object.getPrototypeOf(SkeletonDrainer.prototype)
             vi.spyOn(parent, "preUpdate").mockImplementationOnce(() => {
@@ -94,14 +96,26 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Life 
             sprite.preUpdate(0, tick * (1 + elapsed))
             expect(fire).toHaveBeenCalledOnce()
             expect(sprite.setFrame).not.toHaveBeenCalled()
-            caster.anims.accumulator = tick * 0.875
-            sprite.preUpdate(0, tick * (0.875 - elapsed))
+            expect(sprite.frame.name).toBe(release.name)
+            const next = anims.get(loop)
+            const channel = { name: next.frames[0].textureFrame }
+            const complete = () => {
+                caster.emit("animationcomplete", { key })
+                Object.assign(caster.anims, { currentAnim: next, currentFrame: { frame: channel, index: 1, ...next.frames[0] } })
+                Object.assign(sprite, { frame: channel })
+            }
+            const crosses = elapsed + step >= 1
+            if (crosses) vi.spyOn(parent, "preUpdate").mockImplementationOnce(complete)
+            else caster.anims.accumulator = tick * (elapsed + step)
+            sprite.preUpdate(0, tick * step)
+            expect(lastPlay(caster)).toBe(crosses ? loop : key)
+            expect(caster.attacking).toBe(!crosses)
             if (legacy) expect(sprite.setFrame).not.toHaveBeenCalled()
-            else expect(sprite.setFrame).toHaveBeenCalledWith(clip.frames[0].textureFrame, false, false)
-            expect(lastPlay(caster)).toBe(key)
-            expect(caster.attacking).toBe(true)
+            else expect(sprite.frame.name).toBe(clip.frames[0].textureFrame)
+            if (!crosses) vi.spyOn(parent, "preUpdate").mockImplementationOnce(complete)
+            sprite.preUpdate(0, tick * 0.2)
+            expect(sprite.frame.name).toBe(channel.name)
             expect(fire).toHaveBeenCalledOnce()
-            caster.emit("animationcomplete", { key })
             expect(lastPlay(caster)).toBe(loop)
             expect(fire).toHaveBeenCalledWith(target)
             expect(fire.mock.contexts[0]).toMatchObject({ x: caster.x, y: caster.y })
