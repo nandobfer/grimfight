@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { FakeGroup, FakeScene, FakeSprite } from "../support/fakePhaser"
+import { installChainScene } from "../support/chainScene"
 
 vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaserModule)
 // Floor generation is outside this flow; the next floor is built empty so the round resolution runs for real.
@@ -18,6 +19,7 @@ const { ConditionLedger } = await import("../../src/game/objects/StatusEffect/Co
 const { Dot } = await import("../../src/game/objects/StatusEffect/Dot")
 const { Hot } = await import("../../src/game/objects/StatusEffect/Hot")
 const { BattleTimer } = await import("../../src/game/systems/BattleTimer")
+const { ChainLightningFx } = await import("../../src/game/fx/ChainLightningFx")
 
 const FRAME_MS = 16
 /** Scenario timings (fixtures, not game balance), derived from the frame step. */
@@ -183,8 +185,10 @@ function armBattle(scenario: ReturnType<typeof createScenario>) {
         units.player.gainShield(1)
     })
     game.scheduleRoundCall(EFFECT_MS / 2, timerCallback)
-    scene.perRoundFx.add(new FakeSprite(scene))
-    scene.projectiles.add(new FakeSprite(scene))
+    Object.assign(scene, { onHitFx: Game.prototype.onHitFx })
+    installChainScene(scene)
+    new ChainLightningFx(scene as never, { x: 0, y: 0 }, [{ x: 40, y: 40 }])
+    Game.prototype.onHitFx.call(scene as never, "lightning", 40, 40)
 
     return { fxs, timerCallback }
 }

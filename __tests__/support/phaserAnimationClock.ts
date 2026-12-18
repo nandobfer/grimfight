@@ -1,5 +1,4 @@
 import { createRequire } from "node:module"
-import type { Creature } from "../../src/game/creature/Creature"
 
 // Phaser's own AnimationState and Animation (plain CommonJS, no DOM), loaded past the runtime stub:
 // they keep the frame clock (accumulator, next tick, skipped frames) exactly as the game does.
@@ -19,7 +18,7 @@ export interface AnimationClock {
  * Gives `creature` a real Phaser animation state over the listed animations (key and frame count),
  * so its `play` and `animationupdate`/`animationcomplete` events follow Phaser's frame timing.
  */
-export function installAnimationClock(creature: Creature, animations: readonly { key: string; frames: number }[]): AnimationClock {
+export function installAnimationClock(creature: Pick<Phaser.GameObjects.Sprite, "emit">, animations: readonly { key: string; frames: number; frameRate?: number; repeat?: number }[]): AnimationClock {
     const textureManager = {
         exists: () => true,
         get: () => ({}),
@@ -27,8 +26,8 @@ export function installAnimationClock(creature: Creature, animations: readonly {
     }
     const registered = new Map<string, Phaser.Animations.Animation>()
     const manager = { textureManager, globalTimeScale: 1, get: (key: string) => registered.get(key), exists: (key: string) => registered.has(key), remove() {}, on() {}, off() {}, once() {}, getMix: () => 0 }
-    for (const { key, frames } of animations) {
-        registered.set(key, new Animation(manager, key, { frames: Array.from({ length: frames }, (_, index) => ({ key: "clock", frame: `${key}_${index}` })), frameRate: 10, repeat: 0 }))
+    for (const { key, frames, frameRate = 10, repeat = 0 } of animations) {
+        registered.set(key, new Animation(manager, key, { frames: Array.from({ length: frames }, (_, index) => ({ key: "clock", frame: `${key}_${index}` })), frameRate, repeat }))
     }
 
     const sprite: Record<string, unknown> = {

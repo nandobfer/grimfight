@@ -3,6 +3,7 @@ import { Scene } from "phaser"
 import { EventBus } from "../tools/EventBus"
 import { CharacterRegistry } from "../creature/CharacterRegistry"
 import { ItemRegistry } from "../systems/Items/ItemRegistry"
+import { itemPath } from "../systems/Items/ItemIconLayout"
 import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 import { EffectVisualRegistry } from "../fx/visual/EffectVisualRegistry"
 import { DarkCleave } from "../objects/Projectile/DarkCleave"
@@ -57,7 +58,7 @@ export class Preloader extends Scene {
 
     loadItems() {
         for (const entry of ItemRegistry.entries()) {
-            this.load.image(`item-${entry}`, `items/${entry}.png`)
+            this.load.image(`item-${entry}`, itemPath(entry))
         }
     }
 
@@ -65,14 +66,7 @@ export class Preloader extends Scene {
         this.load.image("blood", "particles/blood.png")
         this.load.image("arrow", "particles/arrow.webp")
         this.load.spritesheet("ice1", "particles/ice1.png", { frameWidth: 192 })
-        this.load.spritesheet("ice2", "particles/ice2.png", { frameWidth: 192 })
-        this.load.spritesheet("blizzard", "particles/blizzard.png", { frameWidth: 192 })
-        this.load.spritesheet("frozen", "particles/frozen.png", { frameWidth: 192, endFrame: 8 })
-        this.load.spritesheet("poison", "particles/poison.png", { frameWidth: 192 })
-        this.load.spritesheet("poison_attack", "particles/poison_attack.png", { frameWidth: 64 })
         this.load.spritesheet("poison_magic", "particles/poison_magic.png", { frameWidth: 64 })
-        this.load.spritesheet("lightning_bolt", "particles/lightning_bolt.png", { frameWidth: 256, frameHeight: 128 })
-        this.load.spritesheet("lightning", "particles/lightning_hit.png", { frameWidth: 128 })
         this.load.spritesheet("magic_circle", "particles/magic_circle.png", { frameWidth: 192, endFrame: 16 })
         this.load.spritesheet("magic_circle2", "particles/magic_circle2.png", { frameWidth: 192, endFrame: 16 })
         this.load.spritesheet("fog", "particles/fog.png", { frameWidth: 192 })

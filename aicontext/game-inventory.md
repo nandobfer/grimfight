@@ -27,7 +27,7 @@ As categorias são identificadas por uma legenda compacta no cabeçalho, uma cor
 
 O grid visível cresce com o conteúdo até o limite de colunas e de linhas; quando o conteúdo passa desse limite, a bolsa passa a ter rolagem vertical, acionada pela roda do mouse sobre a área do painel, pela scrollbar ou por arrastar o fundo do painel (toque). A área de conteúdo é recortada por máscara, e itens fora da janela ficam escondidos, sem hover e sem servirem de destino de drop.
 
-Com a bolsa aberta, cada item guardado fica visível no seu slot usando a escala do slot. O painel tem prioridade sobre o board: enquanto o ponteiro está sobre a área do painel, criaturas e itens atrás dele não são considerados. Soltar um item sobre um slot da mesma categoria reordena; soltar sobre qualquer outro lugar devolve o item para a bolsa. Itens nunca ficam soltos no mapa.
+Com a bolsa aberta, o PNG nativo fica centrado no slot. A área de interação ocupa o slot e é limitada à janela visível. O voo de depósito também usa tamanho nativo. O painel tem prioridade sobre o board: enquanto o ponteiro está sobre a área do painel, criaturas e itens atrás dele não são considerados. Soltar um item sobre um slot da mesma categoria reordena; soltar sobre qualquer outro lugar devolve o item para a bolsa. Itens nunca ficam soltos no mapa.
 
 `slotAt` resolve o item do slot visível sob um ponto do mundo: só com o painel aberto, só dentro da janela de rolagem (linhas roladas para fora nunca respondem, nem sob o cabeçalho), só em células ocupadas e nunca o item em arraste ou em voo para a bolsa. A reordenação usa a mesma leitura da janela.
 

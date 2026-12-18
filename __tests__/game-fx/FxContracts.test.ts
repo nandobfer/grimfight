@@ -1,9 +1,27 @@
 import { it, expect, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
-import { EffectVisualRegistry, fireVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { EffectVisualRegistry, fireVisuals, lightningVisuals, poisonVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { ExplosionDamageWindow, EXPLOSION_WINDOW_MS } from "../../src/game/fx/ExplosionDamageWindow"
 import { applyFireBounds, explosionBounds, fireballBounds } from "../../src/game/fx/FireCombatGeometry"
+import { Preloader } from "../../src/game/scenes/Preloader"
+
+vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaserModule)
+vi.mock("../../src/game/creature/CharacterRegistry", () => ({ CharacterRegistry: { preloadVisuals() {} } }))
+vi.mock("../../src/game/creature/monsters/MonsterRegistry", () => ({ MonsterRegistry: { preloadVisuals() {} } }))
+vi.mock("../../src/game/systems/Items/ItemRegistry", () => ({ ItemRegistry: { entries: () => [] } }))
+vi.mock("../../src/game/objects/Projectile/DarkCleave", () => ({ DarkCleave: { preload() {} } }))
+
+it("loads each electric atlas once and skips resident textures", () => {
+    const resident = new Set<string>()
+    const atlas = vi.fn((key: string) => resident.add(key))
+    const scene = { textures: { exists: (key: string) => resident.has(key) }, load: { atlas } }
+    EffectVisualRegistry.preload(scene as never)
+    EffectVisualRegistry.preload(scene as never)
+    for (const { textureKey } of Object.values(lightningVisuals)) {
+        expect(atlas.mock.calls.filter(([key]) => key === textureKey)).toHaveLength(1)
+    }
+})
 
 it("matches the nine legacy frames at 15 FPS regardless of the new smoke duration", () => {
     const legacy = JSON.parse(readFileSync("docs/evidence/gri-107/combat-before.json", "utf8")).bounds.explosion
@@ -56,7 +74,27 @@ it.each([
     }
 })
 
-it.each(Object.values(fireVisuals))("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
+it("preloads each poison atlas once through the scene, never the retired sheets", () => {
+    const scene = new Preloader()
+    const cached = new Set<string>()
+    const load = { setPath: vi.fn(), atlas: vi.fn(), image: vi.fn(), svg: vi.fn(), spritesheet: vi.fn() }
+    Object.assign(scene, { load, textures: { exists: (key: string) => key === "parry" || cached.has(key) } })
+    const requests = () => Object.entries(load).flatMap(([method, spy]) =>
+        spy.mock.calls.map(args => [method, ...args]))
+    scene.preload()
+    expect(load.setPath).toHaveBeenCalledWith("assets")
+    for (const [key, id] of [["poison_attack", "poison-attack"], ["poison", "poison-hit"]]) {
+        expect(requests().filter(([, name]) => name === key)).toEqual([
+            ["atlas", key, `particles/rig/${id}.png`, `particles/rig/${id}.json`],
+        ])
+        cached.add(key)
+    }
+    scene.preload()
+    expect(requests().filter(([, key]) => cached.has(key))).toHaveLength(2)
+    for (const path of ["particles/poison.png", "particles/poison_attack.png"]) expect(requests().flat()).not.toContain(path)
+})
+
+it.each([fireVisuals, poisonVisuals, lightningVisuals].flatMap(family => Object.values(family)))("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
     const customData = JSON.parse(readFileSync(`public/assets/particles/rig/${visual.id}.json`, "utf8"))
     const anims = new FakeAnimationManager(),
         texture = { customData, has: (name: string) => name in customData.frames }
@@ -67,9 +105,11 @@ it.each(Object.values(fireVisuals))("shares compatible $id clips and rejects mis
     } as unknown as Phaser.GameObjects.Sprite
     expect(EffectVisualRegistry.get(visual.textureKey)).toBe(visual)
     const key = visual.createAnimation(sprite)
+    expect(sprite.setOrigin).toHaveBeenCalledWith(customData.meta.anchor.x, customData.meta.anchor.y)
+    expect(sprite.setScale).toHaveBeenCalledWith(1 / customData.meta.resolution)
     expect(visual.createAnimation(sprite)).toBe(key)
     expect(anims.createCalls).toBe(1)
-    expect(anims.get(key).repeat).toBe(visual === fireVisuals.fireball ? -1 : 0)
+    expect(anims.get(key).repeat).toBe(visual.purpose === "flight" ? -1 : 0)
     expect(anims.get(key).frameRate).toBe(customData.clips.play.fps)
     expect(anims.get(key).frames.map((f) => f.textureFrame)).toEqual(customData.animations.play)
     expect(() => visual.createAnimation(sprite, { yoyo: true })).toThrow(/Conflicting/)

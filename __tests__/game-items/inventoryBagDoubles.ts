@@ -278,7 +278,7 @@ export interface FakeItem {
     sprite: FakeGameObject
     border: FakeGameObject
     stored: boolean
-    slotPosition?: { x: number; y: number; maxSize: number; depth: number }
+    slotPosition?: { x: number; y: number; depth: number }
     refreshDragFeedback: ReturnType<typeof vi.fn>
     dropMergePreview: ReturnType<typeof vi.fn>
     moveToWorldLayer: ReturnType<typeof vi.fn>
@@ -305,9 +305,9 @@ export function fakeItem(key: string, index: number, category: InventoryCategory
             item.stored = true
             item.slotPosition = undefined
         },
-        showInSlot: (x: number, y: number, maxSize: number, depth: number) => {
+        showInSlot: (x: number, y: number, depth: number) => {
             item.stored = false
-            item.slotPosition = { x, y, maxSize, depth }
+            item.slotPosition = { x, y, depth }
         },
     })
 }

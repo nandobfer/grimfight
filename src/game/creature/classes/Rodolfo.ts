@@ -1,4 +1,4 @@
-import { RodolfoChainLightningFx } from "../../fx/RodolfoChainLightningFx"
+import { ChainLightning } from "../../systems/ChainLightning/ChainLightning"
 import { RodolfoNukeFx } from "../../fx/RodolfoNukeFx"
 import { EarthDrill } from "../../objects/Projectile/EarthDrill"
 import { WaterOrb } from "../../objects/Projectile/WaterOrb"
@@ -6,9 +6,8 @@ import { Game } from "../../scenes/Game"
 import { Creature } from "../Creature"
 import { Character } from "../character/Character"
 import {
-    orderRodolfoChainTargets,
+    RODOLFO_CHAIN_JUMP_RATIO,
     resolveRodolfoOutcome,
-    rodolfoChainDamage,
     rodolfoOutcomeChance,
     rodolfoOutcomeDamage,
     RODOLFO_CHAIN_TARGETS,
@@ -121,15 +120,9 @@ ${rows.join("\n")}
             }
             case "chain": {
                 const damage = rodolfoOutcomeDamage(this.abilityPower, "chain", multiplier)
-                const others = this.getEnemyTeam()
-                    .getChildren(true, true)
-                    .filter((enemy) => enemy.active && enemy.canBeTargeted && enemy !== target)
-                const candidates = others.map((enemy) => ({ target: enemy, x: enemy.x, y: enemy.y }))
-                const ordered = orderRodolfoChainTargets({ x: target.x, y: target.y }, candidates, RODOLFO_CHAIN_TARGETS - 1)
-
-                new RodolfoChainLightningFx(this, [target, ...ordered], RODOLFO_OUTCOME_NAME.chain, (jump) =>
-                    rodolfoChainDamage(damage, jump)
-                )
+                ChainLightning.strike(this, target, {
+                    source: RODOLFO_OUTCOME_NAME.chain, damage, limit: RODOLFO_CHAIN_TARGETS, ratio: RODOLFO_CHAIN_JUMP_RATIO,
+                })
                 break
             }
             case "nuke": {

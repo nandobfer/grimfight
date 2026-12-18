@@ -1,4 +1,6 @@
 import { EventEmitter } from "node:events"
+import { FakeAnimationManager } from "../support/fakeAnimationManager"
+import { fxTextures } from "../support/fxTextures"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("phaser", async () => {
@@ -107,7 +109,7 @@ vi.mock("phaser", async () => {
         },
         Scenes: { Events: { SHUTDOWN: "shutdown", POST_UPDATE: "postupdate" } },
     }
-    // HolyShield and LightningBolt rely on the global Phaser namespace.
+    // HolyShield relies on the global Phaser namespace.
     ;(globalThis as unknown as { Phaser: typeof Phaser }).Phaser = Phaser
     return { default: Phaser, Events: Phaser.Events, Math: Phaser.Math }
 })
@@ -115,7 +117,6 @@ vi.mock("../../src/game/scenes/Game", () => ({ Game: class {} }))
 vi.mock("../../src/game/creature/Creature", () => ({ Creature: class {} }))
 vi.mock("../../src/game/ui/DamageNumbers", () => ({}))
 vi.mock("../../src/game/fx/FxSprite", () => ({}))
-vi.mock("../../src/game/fx/visual/EffectVisualRegistry", () => ({ EffectVisualRegistry: { get: () => undefined } }))
 vi.mock("../../src/game/objects/StatusEffect/Dot", () => ({ Dot: class {} }))
 vi.mock("../../src/game/creature/character/Character", async () => {
     const { EventEmitter: NodeEmitter } = await import("node:events")
@@ -158,7 +159,6 @@ import { Arrow } from "../../src/game/objects/Projectile/Arrow"
 import { EarthDrill } from "../../src/game/objects/Projectile/EarthDrill"
 import { HolyShield } from "../../src/game/objects/Projectile/HolyShield"
 import { IceShard } from "../../src/game/objects/Projectile/IceShard"
-import { LightningBolt } from "../../src/game/objects/Projectile/Lightningbolt"
 import type { Projectile } from "../../src/game/objects/Projectile/Projectile"
 import { PROJECTILE_WALL_LINGER_MS, projectileFlightLimitMs } from "../../src/game/objects/Projectile/ProjectileLifecycle"
 import { SoulKnife } from "../../src/game/objects/Projectile/SoulKnife"
@@ -256,7 +256,7 @@ function makeScene() {
         },
         projectiles,
         perRoundFx,
-        textures: { exists: () => true },
+        textures: { ...fxTextures, exists: () => true },
         /** Same cleanup as `Game.clearFloor`, used by floor change and game reset. */
         clearFloor() {
             perRoundFx.clear(true, true)
@@ -284,7 +284,7 @@ function makeScene() {
             on: (_event: string, handler: () => void) => updateHandlers.add(handler),
             off: (_event: string, handler: () => void) => updateHandlers.delete(handler),
         },
-        anims: { exists: () => true, create: () => undefined },
+        anims: new FakeAnimationManager(),
         onHitFx: vi.fn(),
     }
 
@@ -522,38 +522,6 @@ describe("Projectile hits and trajectory", () => {
         }
         expect(struck).toHaveLength(bounces)
         expect(shield.scene).toBeUndefined()
-        expect(live()).toEqual(clean)
-    })
-
-    it("LightningBolt does not relaunch once its bounces are spent", () => {
-        const { scene, hit, live } = makeScene()
-        const enemies = [makeEnemy(50), makeEnemy(100)]
-        const owner = makeOwner(scene, enemies)
-        const bolt = new LightningBolt(scene as unknown as Game, 0, 0, owner as unknown as Creature, 10, 1)
-        bolt.fire(enemies[0] as unknown as Creature)
-        const relaunch = vi.spyOn(bolt, "fireAtAngle")
-
-        hit(bolt, enemies[0])
-
-        expect(enemies[0].takeDamage).toHaveBeenCalledOnce()
-        expect(relaunch).not.toHaveBeenCalled()
-        expect(live()).toEqual(clean)
-    })
-
-    it("LightningBolt chains from the struck enemy toward the next one while bounces remain", () => {
-        const { scene, hit, live } = makeScene()
-        const enemies = [makeEnemy(50, 10), makeEnemy(-30, 120)]
-        const owner = makeOwner(scene, enemies)
-        const bolt = new LightningBolt(scene as unknown as Game, 0, 0, owner as unknown as Creature, 10, 2)
-        bolt.fire(enemies[0] as unknown as Creature)
-
-        hit(bolt, enemies[0])
-        expect(bolt.active).toBe(true)
-        expect(live().timers).toBe(1)
-        expectHeading(bolt, enemies[0], enemies[1])
-
-        hit(bolt, enemies[1])
-        expect(enemies[1].takeDamage).toHaveBeenCalledOnce()
         expect(live()).toEqual(clean)
     })
 

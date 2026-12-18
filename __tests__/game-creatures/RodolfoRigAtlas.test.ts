@@ -31,7 +31,7 @@ const fx = vi.hoisted(() => {
 })
 vi.mock("../../src/game/objects/Projectile/WaterOrb", () => ({ WaterOrb: fx.water }))
 vi.mock("../../src/game/objects/Projectile/EarthDrill", () => ({ EarthDrill: fx.drill }))
-vi.mock("../../src/game/fx/RodolfoChainLightningFx", () => ({ RodolfoChainLightningFx: fx.chain }))
+vi.mock("../../src/game/fx/ChainLightningFx", () => ({ ChainLightningFx: fx.chain }))
 vi.mock("../../src/game/fx/RodolfoNukeFx", () => ({ RodolfoNukeFx: fx.nuke }))
 
 import "../../src/game/scenes/Game"
@@ -99,6 +99,9 @@ describe("Rodolfo", () => {
     it.each(RODOLFO_OUTCOMES)("starts the seven-frame cast and immediately executes %s", (outcome) => {
         const { unit, target, anims, scene, arena } = setup()
         const next = arena.addEnemy(MonsterRegistry.create("skeleton", scene), 76, 48)
+        target.health = next.health = 1e6
+        const first = vi.spyOn(target, "takeDamage")
+        const second = vi.spyOn(next, "takeDamage")
         const play = vi.spyOn(unit, "play")
         const roll = vi.spyOn(unit, "rollDestiny").mockReturnValue(RODOLFO_OUTCOME_BANDS[outcome].min)
         expect(unit.castAbility()).not.toBe(false)
@@ -116,13 +119,22 @@ describe("Rodolfo", () => {
             expect(args.slice(1, 3)).toEqual([unit.x, unit.y - 12])
             expect(args[3]).toBe(unit)
             expect(fx.fire.mock.lastCall?.[0]).toBe(target)
+        } else if (outcome === "chain") {
+            expect(args).toEqual([
+                scene,
+                { x: unit.x, y: unit.y },
+                [
+                    { x: target.x, y: target.y },
+                    { x: next.x, y: next.y },
+                ],
+            ])
+            expect(first).toHaveBeenCalledOnce()
+            expect(second).toHaveBeenCalledOnce()
+            expect(first.mock.calls[0][5]).toBe("Chain Lightning")
+            expect(first.mock.invocationCallOrder[0]).toBeLessThan(second.mock.invocationCallOrder[0])
         } else {
             expect(args[0]).toBe(unit)
-            if (outcome === "chain") {
-                const targets = args[1] as unknown[]
-                expect(targets[0]).toBe(target)
-                expect(targets[1]).toBe(next)
-            } else expect(args.slice(1, 3)).toEqual([target.x, target.y])
+            expect(args.slice(1, 3)).toEqual([target.x, target.y])
         }
     })
     it("does not start a spell without a valid target", () => {

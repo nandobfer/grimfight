@@ -1,0 +1,32 @@
+# Item Rig 2D — GRI-111
+
+`pnpm atlas:items` gera um PNG por chave em `public/assets/items/`. `pnpm atlas:items --check` refaz a geração em memória e verifica hashes de origem, formato, dimensões e bytes de cada saída. Use Node 24+ e as versões do lockfile. O jogo e o Docker consomem os PNGs versionados. O comando não cria uma folha ou JSON para carregar em runtime.
+
+## Catálogo e originais
+
+`scripts/item-rig/catalog.ts` lê as chamadas estáticas `ItemRegistry.registerComponent`, `registerCompleted` e `registerArtifact` com a árvore sintática do TypeScript. A chave literal é única mesmo que haja várias receitas. `ItemRigCatalog.test.ts` compara o resultado com o registry em execução. Na base c483aaca são 60 chaves, incluindo `giantslayer`. `table.png` e `dragonsclaw.png` são auxiliares.
+
+`assets-src/items/legacy/` preserva os arquivos de `public/assets/items/` dessa base antes da redução. `inventory.json` registra dimensões e SHA-256. Não substituir pelo resultado de uma exportação. Para uma chave nova sem rig, adicionar o original e seu registro de integridade. Para uma migração, preservar o original: retirar apenas a entrada do rig e gerar novamente restaura a versão normalizada.
+
+## Autoria
+
+Cada `ItemRig` em `assets-src/items/pilots/` declara categoria e peças em ordem de pintura. O espaço é 100×100, origem superior esquerda. Cada peça recebe escala local uniforme, rotação em graus ao redor da própria origem e deslocamento `x,y`. Lâminas avançam para cima a partir da guarda. O cabo segue para baixo. `compose.ts` aplica a sombra da silhueta sobre o fundo antes de pintar o equipamento e a moldura. `render.ts` rasteriza a 8×; `normalize.ts` reduz com Lanczos e aplica nitidez leve uma única vez.
+
+Exemplo de migração futura em `assets-src/items/pilots/rod.ts`, sem alterar o exportador:
+
+```ts
+import { core } from '../rig/cores.ts'
+import { handle } from '../rig/handles.ts'
+import { gleam } from '../rig/lighting.ts'
+import type { ItemRig } from '../rig/types.ts'
+
+export const rod: ItemRig = { category: 'component', parts: [
+    { x: 61, y: 39, angle: 45, scale: 1.8, svg: handle('steel') },
+    { x: 66, y: 34, svg: core('#944aff', 20) },
+    { x: 60, y: 28, svg: gleam(0, 0, 7) },
+] }
+```
+
+Importar `rod` em `assets-src/items/index.ts` e adicioná-lo a `itemRigs`. Para novas famílias criar funções de peça em `rig/` que devolvem fragmentos SVG locais. Usar os gradientes de `materials.ts`, luz principal superior esquerda, planos de sombra e reflexos vindos das gemas. `backgrounds.ts` e `frames.ts` identificam componentes com aço discreto, completos com prata e fundo temático e artefatos com ouro ornamentado. Reservar os maiores contrastes para a silhueta, não para a moldura.
+
+Revisar no [jogo e na folha de contato](evidence/gri-111/README.md). Verificar volume e separação de peças a 32 px e reconhecimento a 16 px. Só a fileira equipada usa a meia escala. Nenhuma miniatura é exportada. Os tamanhos lógicos e o caminho são definidos em `src/game/systems/Items/ItemIconLayout.ts`.

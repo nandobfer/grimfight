@@ -1,7 +1,7 @@
+import { orderChainTargets, chainDamage } from "../../src/game/systems/ChainLightning/ChainLightningRules"
 import { describe, expect, it } from "vitest"
 import {
-    orderRodolfoChainTargets,
-    rodolfoChainDamage,
+    RODOLFO_CHAIN_JUMP_RATIO,
     rodolfoOutcomeChance,
     rodolfoOutcomeDamage,
     RODOLFO_CHAIN_TARGETS,
@@ -79,9 +79,9 @@ describe("Rodolfo outcome damage", () => {
     it("decays each chain jump from the previous hit", () => {
         const base = rodolfoOutcomeDamage(50, "chain")
 
-        expect(rodolfoChainDamage(base, 0)).toBeCloseTo(base)
-        expect(rodolfoChainDamage(base, 1)).toBeLessThan(rodolfoChainDamage(base, 0))
-        expect(rodolfoChainDamage(base, 2)).toBeLessThan(rodolfoChainDamage(base, 1))
+        expect(chainDamage(base, 0, RODOLFO_CHAIN_JUMP_RATIO)).toBeCloseTo(base)
+        expect(chainDamage(base, 1, RODOLFO_CHAIN_JUMP_RATIO)).toBeLessThan(chainDamage(base, 0, RODOLFO_CHAIN_JUMP_RATIO))
+        expect(chainDamage(base, 2, RODOLFO_CHAIN_JUMP_RATIO)).toBeLessThan(chainDamage(base, 1, RODOLFO_CHAIN_JUMP_RATIO))
     })
 })
 
@@ -94,7 +94,7 @@ describe("Rodolfo chain targeting", () => {
             { target: "d", x: 30, y: 0 },
         ]
 
-        const ordered = orderRodolfoChainTargets({ x: 0, y: 0 }, candidates, 3)
+        const ordered = orderChainTargets({ x: 0, y: 0 }, candidates, 3)
 
         expect(ordered).toEqual(["a", "c", "d"])
         expect(new Set(ordered).size).toBe(ordered.length)
@@ -102,7 +102,7 @@ describe("Rodolfo chain targeting", () => {
 
     it("never exceeds the chain target limit", () => {
         const candidates = Array.from({ length: 10 }, (_, index) => ({ target: index, x: index, y: 0 }))
-        const ordered = orderRodolfoChainTargets({ x: 0, y: 0 }, candidates, RODOLFO_CHAIN_TARGETS)
+        const ordered = orderChainTargets({ x: 0, y: 0 }, candidates, RODOLFO_CHAIN_TARGETS)
 
         expect(ordered.length).toBe(RODOLFO_CHAIN_TARGETS)
     })
@@ -113,7 +113,7 @@ describe("Rodolfo chain targeting", () => {
             { target: "b", x: 15, y: 0 },
         ]
 
-        expect(orderRodolfoChainTargets({ x: 0, y: 0 }, candidates, RODOLFO_CHAIN_TARGETS)).toEqual(["a", "b"])
+        expect(orderChainTargets({ x: 0, y: 0 }, candidates, RODOLFO_CHAIN_TARGETS)).toEqual(["a", "b"])
     })
 })
 

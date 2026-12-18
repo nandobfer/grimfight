@@ -36,10 +36,15 @@ function fakeObject() {
         },
         x: 0,
         y: 0,
-        width: 64,
-        height: 64,
-        displayWidth: 16,
-        displayHeight: 16,
+        width: 32,
+        height: 32,
+        displayWidth: 32,
+        displayHeight: 32,
+        input: { hitArea: { setTo: vi.fn() } },
+        setScale: (scale: number) => {
+            object.displayWidth = object.displayHeight = 32 * scale
+            return proxy
+        },
         originX: 0.5,
         originY: 0.5,
         rotation: 0,
@@ -131,6 +136,19 @@ describe("Item drag over the backpack", () => {
     afterEach(() => {
         EventBus.off("item-tooltip", record)
         vi.unstubAllGlobals()
+    })
+
+    it("clips the slot hit area at either edge and resets it during drag", () => {
+        const { scene } = createWorld()
+        const item = ItemRegistry.create("sword", scene)
+        const hitArea = item.sprite.input!.hitArea
+        item.showInSlot(40, 100, 20, 95, 200)
+        expect(hitArea.setTo).toHaveBeenLastCalledWith(-7, 11, 46, 28)
+        item.showInSlot(40, 200, 20, 95, 200)
+        expect(hitArea.setTo).toHaveBeenLastCalledWith(-7, -7, 46, 23)
+        sprite(item).emit("dragstart", pointer())
+        expect(hitArea.setTo).toHaveBeenLastCalledWith(expect.closeTo(0), 0, 32, 32)
+        sprite(item).emit("dragend", pointer({ wasCanceled: true }))
     })
 
     it.each([
@@ -261,10 +279,14 @@ describe("Item drag over the backpack", () => {
         const { scene } = createWorld()
         const dragged = ItemRegistry.create("sword", scene)
         const creature = { items: new Set([dragged]), boardX: 0, boardY: 0, equipItem: vi.fn(), unequipItem: vi.fn() }
-        dragged.user = creature as unknown as Creature
+            dragged.user = creature as unknown as Creature
+            dragged.snapToCreature(dragged.user)
+            expect(dragged.sprite.displayWidth).toBe(16)
 
-        sprite(dragged).emit("dragstart", pointer())
-        sprite(dragged).emit("dragend", pointer({ wasCanceled: true }))
+            sprite(dragged).emit("dragstart", pointer())
+            expect(dragged.sprite.displayWidth).toBe(32)
+            sprite(dragged).emit("dragend", pointer({ wasCanceled: true }))
+            expect(dragged.sprite.displayWidth).toBe(16)
 
         expect(creature.equipItem).not.toHaveBeenCalled()
         expect(creature.unequipItem).not.toHaveBeenCalled()

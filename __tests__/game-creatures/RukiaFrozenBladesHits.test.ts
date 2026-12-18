@@ -34,6 +34,7 @@ import type { Creature } from "../../src/game/creature/Creature"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { showDamageText } from "../../src/game/ui/DamageNumbers"
 import { createCombatArena } from "../support/combatArena"
+import { observeColdContacts } from "../support/coldContacts"
 import { permissive } from "../support/phaserRuntimeStub"
 
 void Game
@@ -52,12 +53,23 @@ interface Hit {
 }
 
 describe("Frozen Blades hits (GRI-63)", () => {
+    it("shows one cold impact for the passive on a basic attack", () => {
+        const arena = createCombatArena()
+        const rukia = arena.addPlayer(CharacterRegistry.create("rukia", arena.scene, "rukia-basic"), 0, 0)
+        const target = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 60, 75)
+        const expectContacts = observeColdContacts(arena.scene)
+        rukia.target = target
+        rukia.landAttack()
+        expectContacts(target, 1)
+    })
+
     it("every dash lands its physical and its cold hit on a controlled target: health drops and a damage number shows for each", () => {
         const arena = createCombatArena()
         const rukia = arena.addPlayer(CharacterRegistry.create("rukia", arena.scene, "rukia-hits") as Rukia, 0, 0)
         // One target that neither splits nor dies: the only enemy, healed before each dash.
-        const target: Creature = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 160, 0)
+        const target: Creature = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 160, 70)
         rukia.target = target
+        const expectContacts = observeColdContacts(arena.scene)
         expect(rukia.attackDamage).toBeGreaterThan(0)
         expect(rukia.abilityPower).toBeGreaterThan(0)
 
@@ -74,6 +86,8 @@ describe("Frozen Blades hits (GRI-63)", () => {
             const before = target.health
             const shownBefore = shownCalls.length
             const result = takeDamage(...args)
+            // onHit also triggers the separate cold passive after each pair.
+            if (attacker === rukia) expectContacts(target, type === "cold" ? 1 : 0)
             if (attacker === rukia && source === rukia.abilityName) {
                 const shown = shownCalls.slice(shownBefore).map(([, x, y, value, opts]) => ({ x, y, value, type: opts?.type }))
                 hits.push({ type, before, after: target.health, shown })
@@ -89,6 +103,7 @@ describe("Frozen Blades hits (GRI-63)", () => {
             target.health = target.maxHealth
             rukia.setPosition(dash.x, dash.y)
             dash.onComplete()
+            expectContacts(target, 0)
 
             // Consecutive dashes on the same target: this dash added exactly its two hits.
             const dashHits = hits.slice(index * 2)

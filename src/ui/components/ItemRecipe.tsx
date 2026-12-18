@@ -2,7 +2,7 @@ import React from "react"
 import { Box } from "@mui/material"
 import { ItemRegistry, Recipe } from "../../game/systems/Items/ItemRegistry"
 import { ItemIcon } from "./ItemIcon"
-import { Add, ArrowRightAlt, HorizontalRule } from "@mui/icons-material"
+import { Add, ArrowRightAlt } from "@mui/icons-material"
 import { Game } from "../../game/scenes/Game"
 
 interface ItemRecipeProps {
@@ -30,12 +30,12 @@ export const ItemRecipe: React.FC<ItemRecipeProps> = ({ recipe, game }) => {
     }
 
     return (
-        <Box sx={{ gap: 1 }}>
-            <ItemIcon itemKey={recipe.components[0]} size={20} highlight={isAvailable(recipe.components[0])} />
+        <Box sx={{ gap: 0.5, alignItems: "center", p: "2px" }}>
+            <ItemIcon itemKey={recipe.components[0]} highlight={isAvailable(recipe.components[0])} />
             <Add fontSize="small" />
-            <ItemIcon itemKey={recipe.components[1]} size={20} highlight={isAvailable(recipe.components[1])} />
+            <ItemIcon itemKey={recipe.components[1]} highlight={isAvailable(recipe.components[1])} />
             <ArrowRightAlt />
-            <ItemIcon itemKey={recipe.result} size={20} highlight={isPossible()} />
+            <ItemIcon itemKey={recipe.result} highlight={isPossible()} />
         </Box>
     )
 }

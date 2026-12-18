@@ -300,12 +300,21 @@ export class Character extends Creature {
             this.emit("move", this)
         })
 
-        this.inputListeners.on(this, "pointerup", () => {
+        // A release over the character can also be the end of an item drag.
+        let selectionPress: Phaser.Input.Pointer | undefined
+        let pressTime = 0
+        this.inputListeners.on(this, "pointerdown", (pointer: Phaser.Input.Pointer) => {
+            selectionPress = pointer
+            pressTime = pointer.downTime
+        })
+        this.inputListeners.on(this, "pointerup", (pointer: Phaser.Input.Pointer) => {
+            const pressedHere = selectionPress === pointer && pressTime === pointer.downTime && !pointer.wasCanceled
+            selectionPress = undefined
             if (this.preDrag) {
                 this.preDrag = undefined
                 return
             }
-            EventBus.emit("select-char", this)
+            if (pressedHere) EventBus.emit("select-char", this)
         })
 
         if (!this.destroyCleanupRegistered) {
