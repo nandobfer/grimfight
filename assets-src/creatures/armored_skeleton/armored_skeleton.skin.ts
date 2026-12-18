@@ -93,7 +93,8 @@ export const ARMORED_POSES: PoseLibrary = {
     atk2_windup: strike(-73, 277, -61, 151, -8),
     atk2_swing: strike(-62, 234, -32, 123, 2),
     atk2_swipe: strike(46, 155, 2, 76, 11, { cut: 1 }),
-    atk2_recover: loops.idle_0,
+    // Keep the weight on the lead foot while the blade continues down past contact.
+    atk2_recover: strike(82, 131, 17, 63, 11),
 }
 
 export const ARMORED_SKIN: SkinDef = {

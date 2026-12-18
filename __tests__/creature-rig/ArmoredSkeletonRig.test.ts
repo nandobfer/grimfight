@@ -4,6 +4,8 @@ import { expect, it } from "vitest"
 import { ARMORED_POSES, ARMORED_RIG, ARMORED_SKIN } from "../../assets-src/creatures/armored_skeleton/armored_skeleton.skin"
 import { VIEW_PREFIX } from "../../assets-src/creatures/skeleton/skeletonFamily"
 import { visibleParts } from "../../scripts/creature-rig/compose"
+import { solveSkeleton } from "../../scripts/creature-rig/skeleton"
+import { matrixAngle } from "../../assets-src/creatures/rig/bowHold"
 import { clipCycleSeconds, expandClip } from "../../scripts/creature-rig/clips"
 import { LPC_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
 import { OPAQUE_ALPHA } from "../../scripts/creature-rig/airborne"
@@ -37,6 +39,17 @@ it("keeps the family cycles, anticipation, LPC impacts and follow-through", () =
             const poses = expanded.sequence.map(i => ARMORED_POSES[expanded.poses[i]])
             expect(poses.slice(1, impact - 1).filter(pose => pose !== poses[0]).length).toBeGreaterThanOrEqual(2)
             expect(poses.at(-1)).not.toEqual(poses[impact - 1])
+            if (action === "attacking2") {
+                for (const view of ["front", "back", "side"] as const) {
+                    const angles = poses.map(pose => matrixAngle(solveSkeleton(ARMORED_RIG, pose, view).get("weapon")!))
+                    const turn = (tick: number) => (angles[tick] - angles[tick - 1] + 540) % 360 - 180
+                    // Continue the swing past contact, without snapping back to either idle guard.
+                    expect(turn(impact) * turn(impact - 1), view).toBeGreaterThan(0)
+                    for (const idle of [ARMORED_POSES.idle_0, ARMORED_POSES.idle_1]) {
+                        expect(angles[impact]).not.toBeCloseTo(matrixAngle(solveSkeleton(ARMORED_RIG, idle, view).get("weapon")!))
+                    }
+                }
+            }
         } else expect(clipCycleSeconds(expanded)).toBe(LPC_TIMING_REFERENCE.cycles[action])
     }
 })

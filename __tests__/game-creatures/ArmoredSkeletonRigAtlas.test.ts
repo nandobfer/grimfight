@@ -15,6 +15,7 @@ import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/vis
 import { MagicShieldFx } from "../../src/game/fx/MagicShieldFx"
 import { Summon } from "../../src/game/systems/Summon"
 import { RNG } from "../../src/game/tools/RNG"
+import * as damageNumbers from "../../src/game/ui/DamageNumbers"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { createCombatArena } from "../support/combatArena"
 import type { FakeAnimationManager } from "../support/fakeAnimationManager"
@@ -61,6 +62,32 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Armor
             caster.manaLocked = false
             add.mockClear()
         }
+    })
+
+    it.each(["attacking1", "attacking2"] as const)("%s damages the target and shows its loss only on impact", action => {
+        const { caster, target, scene, lastPlay, anims } = setup()
+        expect(scene.state).toBe("fighting")
+        vi.spyOn(caster, "getAttackingAnimation").mockReturnValue(action)
+        const text = vi.spyOn(damageNumbers, "showDamageText")
+        const before = target.health
+        const impact = LPC_SPRITESHEET_IMPACT_FRAMES[action]
+        Object.assign(caster, { anims: { get: () => undefined, stop: vi.fn() } })
+        caster.startAttack()
+        const key = lastPlay(caster)!
+        let remaining = before
+        for (let index = 1; index <= anims.get(key).frames.length; index++) {
+            caster.emit("animationupdate", { key }, { index })
+            if (index === impact) {
+                remaining = target.health
+                expect(remaining).toBeLessThan(before)
+                expect(text).toHaveBeenCalledWith(scene, target.x, target.y, Math.round(before - remaining), expect.any(Object))
+            }
+            expect(target.health).toBe(remaining)
+            expect(text).toHaveBeenCalledTimes(index < impact ? 0 : 1)
+        }
+        caster.emit("animationcomplete", { key })
+        expect(target.health).toBe(remaining)
+        expect(text).toHaveBeenCalledTimes(1)
     })
 
     it("preserves the seeded weighted picks, subsequent loot rolls and single damage tick", () => {

@@ -68,6 +68,14 @@ async function preview(view) {
     assert.ok(hits.every(s => s.index === 5))
     result.preview[view] = { count: initial.length, hits }
     await capture(`${prefix}-impact`,crop)
+    if (!group) {
+        await button('Próximo quadro')
+        const follow = (await frames()).filter(s => s.key.includes('attacking2'))
+        assert.equal(follow.length, 8)
+        assert.ok(follow.every(s => s.paused && s.index === 6))
+        result.preview[view].follow = follow
+        await capture(`${prefix}-follow`)
+    }
 }
 
 async function loads() {
@@ -107,23 +115,47 @@ async function loads() {
 }
 
 async function reversal() {
-    const snapshot = () => page.evaluate(() => {
+    await page.evaluate(async () => {
+        const { ItemRegistry } = await import('/src/game/systems/Items/ItemRegistry.ts')
+        const { CharacterRegistry } = await import('/src/game/creature/CharacterRegistry.ts')
         const s = window.scene39
-        return { floor: s.floor, gold: s.playerGold, lives: s.playerLives, team: s.playerTeam.getChildren().map(c => [c.id,c.level,c.boardX,c.boardY]), store: JSON.parse(localStorage.store).map(slot => slot?.character?.id), bench: localStorage.bench }
+        s.playerTeam.getChildren()[0].equipItem(ItemRegistry.create('sword', s))
+        s.playerTeam.bench.add(CharacterRegistry.definition('iago').offerDto('gri39-bench', 1))
+        s.spawnItem('tear')
+        if (!s.saveRunBeforeReload()) throw Error('Could not persist reversal fixture')
+    })
+    const snapshot = () => page.evaluate(async () => {
+        const { RUN_STORAGE_KEYS } = await import('/src/game/tools/RunStorage.ts')
+        const s = window.scene39
+        return {
+            stored: Object.fromEntries(RUN_STORAGE_KEYS.map(key => [key, localStorage.getItem(key)])),
+            hydrated: JSON.parse(JSON.stringify({
+                progress: s.getProgress(), characters: s.playerTeam.getChildren().map(c => c.getDto()),
+                bench: s.playerTeam.bench.characters, store: s.playerTeam.store.items,
+            })),
+        }
     })
     result.before = await snapshot()
+    assert.equal(result.before.stored.runjournal, null)
+    assert.ok(result.before.hydrated.characters[0].items.includes('sword'))
+    assert.ok(result.before.hydrated.bench.some(c => c.id === 'gri39-bench'))
+    assert.ok(result.before.hydrated.progress.availableItems.length && result.before.hydrated.store.length)
+    for (const [key, value] of Object.entries(result.before.hydrated)) assert.deepEqual(JSON.parse(result.before.stored[key]), value)
+    result.reloaded = {}
     for (const mode of ['atlas','legacy','restored']) {
         if (mode !== 'atlas') {
             await button('Open debug menu'); await page.getByLabel(`${name} (LPC)`, { exact: true }).click()
             await Promise.all([page.waitForEvent('load'), button('aplicar e recarregar')])
             await button('Continuar'); await ready()
-            assert.deepEqual(await snapshot(), result.before)
+            result.reloaded[mode] = await snapshot()
+            assert.deepEqual(result.reloaded[mode], result.before)
         }
         result[mode] = await page.evaluate(async name => {
             const { MonsterRegistry } = await import('/src/game/creature/monsters/MonsterRegistry.ts')
             const s = window.scene39, m = MonsterRegistry.create(name, s)
             s.enemyTeam.add(m); m.refreshStats(); m.body.reset(s.scale.width * .5, s.scale.height * .4)
-            return { page: m.texture.source[0].width, casting: s.anims.exists(`${name}-casting-down`), skeleton: s.textures.get('skeleton').source[0].width }
+            return { page: m.texture.source[0].width, casting: s.anims.exists(`${name}-casting-down`), skeleton: s.textures.get('skeleton').source[0].width,
+                origin: [m.originX, m.originY], size: [m.width, m.height], body: [m.body.width, m.body.height], offset: [m.body.offset.x, m.body.offset.y] }
         }, name)
         assert.equal(result[mode].casting,mode !== 'legacy')
         await capture(`reversal-${mode}`)
@@ -131,6 +163,59 @@ async function reversal() {
     assert.equal(result.legacy.page, 832)
     assert.equal(result.legacy.skeleton, result.atlas.skeleton)
     assert.deepEqual(result.atlas, result.restored)
+}
+
+async function sampleBattle() {
+    const samples = await page.evaluate(({ name, reference }) => {
+        const game = window.game39, s = window.scene39
+        const units = s.enemyTeam.getChildren().filter(m => m.name === name)
+        const actions = ['walking', 'attacking1', 'attacking2']
+        const records = units.map(m => ({ boss: m.boss, scale: m.scale, rows: [], frames: {}, checked: 0, crossings: 0 }))
+        const rowOf = m => s.grid.worldToCell(m.x, m.y)?.row
+        let time = performance.now()
+        game.loop.sleep()
+        try {
+            // Exercise both variants on each copy, independently of the random sequence of this run.
+            for (const m of units) {
+                let next = 0
+                m.getAttackingAnimation = () => actions[1 + next++ % 2]
+            }
+            for (let step = 0; step < 900 && s.state === 'fighting'; step++) {
+                const previous = units.map(rowOf)
+                game.headlessStep(time += 1000 / 60, 1000 / 60)
+                units.forEach((m, i) => {
+                    const r = records[i], b = m.body, row = rowOf(m)
+                    const key = m.anims.currentAnim?.key
+                    const action = actions.find(a => key?.startsWith(`${name}-${a}-`))
+                    if (row === undefined || !action) return
+                    const geometry = [m.originX, m.originY, m.width, m.height, b.width, b.height, b.offset.x, b.offset.y]
+                    const expected = [...reference.origin, ...reference.size, ...reference.body.map(n => n * r.scale), ...reference.offset]
+                    if (!geometry.every((n,j) => Math.abs(n - expected[j]) < 1e-6)) throw Error(`Geometry ${i} ${key} ${geometry} vs ${expected}`)
+                    if (m.depth !== row && m.depth !== previous[i]) throw Error(`Depth ${i} ${key}: ${m.depth}, row ${previous[i]} -> ${row}`)
+                    if (previous[i] !== undefined && previous[i] !== row) r.crossings++
+                    if (!r.rows.includes(row)) r.rows.push(row)
+                    r.checked++
+                    const frame = m.anims.currentFrame.index
+                    const frames = r.frames[action] ??= {}
+                    frames[frame] ??= { key, frame: m.frame.name, geometry, row, previous: previous[i], depth: m.depth, x: m.x, y: m.y }
+                })
+                if (records.every(r => r.frames.walking && r.frames.attacking1?.[8] && r.frames.attacking2?.[6])) break
+            }
+        } finally {
+            for (const m of units) delete m.getAttackingAnimation
+            game.loop.wake()
+        }
+        return records
+    }, { name, reference: result.legacy })
+    assert.equal(samples.length, 3)
+    assert.equal(samples.filter(r => r.boss).length, 1)
+    for (const r of samples) {
+        assert.ok(r.rows.length > 1 && r.frames.walking && r.crossings, JSON.stringify(r))
+        for (const [attack, ticks] of [['attacking1', 8], ['attacking2', 6]]) {
+            assert.equal(Object.keys(r.frames[attack] ?? {}).length, ticks, JSON.stringify(r))
+        }
+    }
+    return samples
 }
 
 async function battle() {
@@ -166,6 +251,7 @@ async function battle() {
     assert.equal(result.battle.before.animations,20)
     await page.waitForFunction(() => window.scene39.state === 'fighting')
     await capture('combat-mixed')
+    result.battle.geometry = await sampleBattle()
     result.shield = await page.evaluate(name => {
         const s = window.scene39
         const m = s.enemyTeam.getChildren().filter(u => u.name === name).sort((a,b) => b.scale-a.scale)[0]
@@ -191,7 +277,17 @@ async function battle() {
         const {texture,tint,...resources} = result.battle[key]
         assert.equal(texture,name); assert.deepEqual(resources,result.battle.before)
         assert.equal(tint,key === 'zairon' ? 0x6645aa : 0xffffff)
-        await page.waitForFunction(() => !window.scene39.children.list.some(c => c.active && c.texture?.key === 'magic_circle2'))
+        // Keep the same fixed combat step for the summon FX, even on software WebGL.
+        await page.evaluate(() => {
+            const game = window.game39
+            const circle = () => window.scene39.children.list.some(c => c.active && c.texture?.key === 'magic_circle2')
+            game.loop.sleep()
+            try {
+                let time = performance.now()
+                for (let step = 0; step < 300 && circle(); step++) game.headlessStep(time += 1000 / 60, 1000 / 60)
+                if (circle()) throw Error('Summon FX still active after five seconds')
+            } finally { game.loop.wake() }
+        })
         await capture(key === 'zairon' ? 'summon-zairon' : 'summon-skeleton-necromancer')
     }
     await capture('combat-boss')

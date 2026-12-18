@@ -1512,25 +1512,25 @@
       },
       "after": {
         "visual": "spritesheets/monsters/armored_skeleton-rig.png",
-        "page": "464x449x4",
-        "rgbaBytes": 833344,
-        "rgbaKiB": 813.8,
-        "fileBytes": 296485,
-        "pngBytes": 248838,
+        "page": "619x350x4",
+        "rgbaBytes": 866600,
+        "rgbaKiB": 846.3,
+        "fileBytes": 297400,
+        "pngBytes": 249755,
         "playedFrames": 136,
         "namedFrames": 116,
-        "uniqueFrames": 96
+        "uniqueFrames": 100
       },
-      "rgbaRatio": 0.072,
+      "rgbaRatio": 0.075,
       "loadTime": {
-        "legacyMedianMs": 1753.7,
-        "atlasMedianMs": 2763.5,
+        "legacyMedianMs": 1578.7,
+        "atlasMedianMs": 1594.9,
         "runs": 7,
         "evidence": "docs/evidence/gri-39/armored-skeleton-check.json#load",
-        "measuredAt": "2026-12-18T15:11:49.775Z",
+        "measuredAt": "2026-12-18T16:02:00.737Z",
         "atlasSha256": {
-          "png": "878ef2f709e400d52756424ba221fdd1390a713dc153ae814278ba5db6d28911",
-          "json": "a8a011862118b9ef11fe90bf090f4fd2a19ebaf7442a8e87473e12c7d29afc18"
+          "png": "c239f01f9d3ee0f42dd03dd525862755b7049418b3e7fa24d6ed215f87076342",
+          "json": "62484ee13031b0fb37ba97d7e702c48f35126a329486a38b9b03398b96fcc092"
         }
       }
     }
