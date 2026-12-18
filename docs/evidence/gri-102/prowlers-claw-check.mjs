@@ -49,7 +49,8 @@ try {
             const [holder] = s.playerTeam.getChildren()
             const [victim, current, distant, near] = s.enemyTeam.getChildren()
             const target = moving ? distant : near
-            const y = s.scale.height * 0.4
+            // Leave enough headroom for the full vertical offset of the larger body.
+            const y = scenario === 'smaller target' ? s.arenaBounds.top + 170 : s.scale.height * 0.4
             for (const [unit, x, hp, max] of [[victim, 220, 1, 500], [current, 400, 100, 200], [distant, 650, 200, 1000], [near, 140, 160, 400]]) {
                 unit.body.reset(x, y)
                 unit.health = hp
@@ -100,6 +101,14 @@ try {
                 distant.randomPointAround = () => ({ x: distant.x - 85, y: distant.y })
             }
             const startX = distant.x
+            let landingShift
+            if (scenario === 'smaller target') {
+                const reset = holder.body.reset.bind(holder.body)
+                holder.body.reset = (x, y) => {
+                    landingShift ??= Math.hypot(holder.x - x, holder.y - y)
+                    return reset(x, y)
+                }
+            }
             victim.takeDamage(10000, holder, 'true')
             const first = jump().data[0].duration
             if (moving) {
@@ -119,7 +128,7 @@ try {
             else distant.takeDamage(10000, holder, 'true')
             const second = jump().data[0].duration
             await new Promise(resolve => s.time.delayedCall(first + second + 500, resolve))
-            return { first, second, initial, moves, hits, visual, finalDistance: distance(), currentHP: current.health, dx: distant.x - startX, dy: distant.y - y }
+            return { first, second, initial, moves, hits, visual, landingShift, finalDistance: distance(), currentHP: current.health, dx: distant.x - startX, dy: distant.y - y }
         }, scenario)
         console.log(scenario, JSON.stringify(result))
         const { moves, hits, initial, visual } = result
@@ -127,6 +136,7 @@ try {
         if (scenario === 'double kill') assert.ok(result.first > result.second)
         if (scenario === 'smaller target') {
             assert.equal(result.dy, 24)
+            assert.ok(result.landingShift < 0.001)
             assert.ok(Math.abs(moves[0].wallGap) < 0.001 && Math.abs(moves[0].distance - 16) < 0.001)
         }
         if (scenario === 'right wall') {

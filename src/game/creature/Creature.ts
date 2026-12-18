@@ -528,13 +528,32 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     pounceToTarget(target: Creature, onComplete?: () => void, followRange?: number) {
         const followTarget = followRange !== undefined
         const position = target.randomPointAround()
-        const startX = target.x
-        const startY = target.y
         // Project the arena corners once so tracking does not allocate per tween update.
         const bounds = followTarget && this.scene.arenaBounds
         const extents = bounds && bodyExtentsOf(this)
         const min = bounds && extents && clampBodyInsideArena(bounds.left, bounds.top, extents, bounds)
         const max = bounds && extents && clampBodyInsideArena(bounds.right, bounds.bottom, extents, bounds)
+        // Aim at the reachable contact point from the first frame, not just on reset.
+        if (bounds && extents && followRange !== undefined) {
+            const point = clampBodyInsideArena(position.x, position.y, extents, bounds)
+            const contact = Math.hypot(point.x - target.x, point.y - target.y) > followRange
+                ? clampBodyInsideArena(target.x, target.y, extents, bounds)
+                : point
+            position.x = contact.x
+            position.y = contact.y
+        }
+        const offsetX = position.x - target.x
+        const offsetY = position.y - target.y
+        const contactAxis = (key: "x" | "y") => {
+            const offset = key === "x" ? offsetX : offsetY
+            if (!min || !max || followRange === undefined) return target[key] + offset
+            // If the target approaches a wall in flight, shorten only the parallel
+            // offset as the gap on the other axis grows, without snapping to zero.
+            const other = key === "x" ? "y" : "x"
+            const gap = target[other] - Phaser.Math.Clamp(target[other], min[other], max[other])
+            const reach = Math.sqrt(Math.max(0, followRange * followRange - gap * gap))
+            return Phaser.Math.Clamp(target[key] + Phaser.Math.Clamp(offset, -reach, reach), min[key], max[key])
+        }
         const distance = Phaser.Math.Distance.Between(this.x, this.y, position.x, position.y)
         const duration = Phaser.Math.Clamp((distance / 1500) * 1000, 90, 220)
         let cleaned = false
@@ -567,29 +586,21 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             x: position.x,
             y: position.y,
             duration,
-            ease: "Expo.easeOut",
-            // Keep the sampled offset in the target's moving frame of reference.
+            // Phaser's Expo.Out ends at 1 - 2^-10. Normalize the tracked arc so
+            // its last update and the physics reset use exactly the same point.
+            ease: followTarget ? (t: number) => (1 - 2 ** (-10 * t)) / (1 - 2 ** -10) : "Expo.easeOut",
+            // Keep the contact offset in the target's moving frame of reference.
             onUpdate: (_tween, _unit, key, current) => {
                 if (!followTarget || cleaned) return
                 if (key !== "x" && key !== "y") return
-                const value = current + (target[key] - (key === "x" ? startX : startY))
+                const value = current + (contactAxis(key) - position[key])
                 this[key] = min && max ? Phaser.Math.Clamp(value, min[key], max[key]) : value
             },
             onComplete: () => {
                 if (cleaned) return
                 cleanup()
-                const trackedX = position.x + (followTarget ? target.x - startX : 0)
-                const trackedY = position.y + (followTarget ? target.y - startY : 0)
-                let landing = { x: trackedX, y: trackedY }
-                if (bounds && followRange !== undefined) {
-                    const body = bodyExtentsOf(this)
-                    landing = clampBodyInsideArena(trackedX, trackedY, body, bounds)
-                    // A smaller target can stand closer to the wall than the attacker.
-                    if (Math.hypot(landing.x - target.x, landing.y - target.y) > followRange) {
-                        landing = clampBodyInsideArena(target.x, target.y, body, bounds)
-                    }
-                }
-                const { x, y } = landing
+                const x = followTarget ? contactAxis("x") : position.x
+                const y = followTarget ? contactAxis("y") : position.y
                 this.body?.reset(x, y)
                 this.markMovedOutsidePhysics()
                 this.emit("move", this, x, y)

@@ -143,10 +143,15 @@ describe("Prowler's Claw", () => {
     it("lands in contact when a smaller target walks parallel to the right wall", () => {
         const { wounded, holder, scene, kill } = fight()
         const arenaBounds = { left: 0, top: 0, right: 900, bottom: 600 }
-        let land: () => void
+        type Jump = {
+            x: number; y: number
+            onUpdate: (tween: unknown, unit: unknown, key: string, value: number) => void
+            onComplete: () => void
+        }
+        const jumps: Jump[] = []
         Object.assign(scene, { arenaBounds, tweens: {
-            add({ onComplete }: { onComplete: () => void }) {
-                land = onComplete
+            add(config: Jump) {
+                jumps.push(config)
                 return { stop: vi.fn() }
             },
             remove: vi.fn(),
@@ -160,9 +165,24 @@ describe("Prowler's Claw", () => {
         wounded.x = arenaBounds.right - 32
         wounded.y = 300
         wounded.randomPointAround = () => ({ x: wounded.x, y: wounded.y - 90 })
+        holder.x = 100
+        holder.y = 200
         kill()
-        wounded.y += 24
-        land!()
+        const jump = jumps[0]
+        const start = { x: holder.x, y: holder.y }
+        for (const progress of [0.25, 0.5, 0.75, 0.99, 1]) {
+            wounded.y = 300 + 24 * progress
+            for (const key of ["x", "y"] as const) {
+                holder[key] = start[key] + (jump[key] - start[key]) * progress
+                jump.onUpdate(jump, holder, key, holder[key])
+            }
+            expect(wounded.takeDamage).not.toHaveBeenCalled()
+            if (progress === 0.99) expect(Math.hypot(holder.x - 852, holder.y - wounded.y)).toBeLessThan(10)
+        }
+        const last = { x: holder.x, y: holder.y }
+        jump.onComplete()
+        expect(holder.x).toBeCloseTo(last.x)
+        expect(holder.y).toBeCloseTo(last.y)
         expect(holder.x + 48).toBe(arenaBounds.right)
         expect(holder.y).toBe(wounded.y)
         expect(wounded.takeDamage).toHaveBeenCalledOnce()
