@@ -1,4 +1,6 @@
 import { EventEmitter } from "node:events"
+import { FakeAnimationManager } from "../support/fakeAnimationManager"
+import { fxTextures } from "../support/fxTextures"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("phaser", async () => {
@@ -115,7 +117,6 @@ vi.mock("../../src/game/scenes/Game", () => ({ Game: class {} }))
 vi.mock("../../src/game/creature/Creature", () => ({ Creature: class {} }))
 vi.mock("../../src/game/ui/DamageNumbers", () => ({}))
 vi.mock("../../src/game/fx/FxSprite", () => ({}))
-vi.mock("../../src/game/fx/visual/EffectVisualRegistry", () => ({ EffectVisualRegistry: { get: () => undefined } }))
 vi.mock("../../src/game/objects/StatusEffect/Dot", () => ({ Dot: class {} }))
 vi.mock("../../src/game/creature/character/Character", async () => {
     const { EventEmitter: NodeEmitter } = await import("node:events")
@@ -255,7 +256,7 @@ function makeScene() {
         },
         projectiles,
         perRoundFx,
-        textures: { exists: () => true },
+        textures: { ...fxTextures, exists: () => true },
         /** Same cleanup as `Game.clearFloor`, used by floor change and game reset. */
         clearFloor() {
             perRoundFx.clear(true, true)
@@ -283,7 +284,7 @@ function makeScene() {
             on: (_event: string, handler: () => void) => updateHandlers.add(handler),
             off: (_event: string, handler: () => void) => updateHandlers.delete(handler),
         },
-        anims: { exists: () => true, create: () => undefined },
+        anims: new FakeAnimationManager(),
         onHitFx: vi.fn(),
     }
 

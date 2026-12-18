@@ -85,8 +85,7 @@ Passive: Your attack speed is locked at [warning.main:${
 
     // criar um tipo de lamina giratoria? glaive? pegar sprite?
     makeBigShot(projectile: IceShard) {
-        projectile.setScale(projectile.scale * 5)
-        projectile.setSize(projectile.width * 0.25, projectile.height * 0.25, true)
+        projectile.enlarge()
         projectile.destroyOnWallHit = true
         projectile.speed += 300
         // this.scene.tweens.add({ targets: projectile, duration: 30, angle: 360, repeat: -1, yoyo: false })

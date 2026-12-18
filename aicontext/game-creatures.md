@@ -111,7 +111,7 @@ Na ativação, a aura antiga é removida (FX e registro no time), a aura da file
 ### Lizwan
 Lizwan é um personagem jogável registrado como `lizwan`. Ele aplica veneno a cada ataque e usa mana para catalisar venenos ativos no alvo atual.
 
-`landAttack` preserva o ataque base, cria feedback visual de veneno e aplica um `Dot` do tipo poison no alvo atual. O status carrega usuário, alvo e nome da habilidade para integração com damage chart e cleanup do sistema de status.
+`landAttack` preserva o ataque base, cria `PoisonAttack` e aplica um `Dot` do tipo poison no alvo atual. O status carrega usuário, alvo e nome da habilidade para integração com damage chart e cleanup do sistema de status. O primeiro pulso já está disponível na primeira atualização. A catálise consulta o potencial restante sem gastar as cargas; seu contato vem do mesmo caminho de dano dos pulsos, sem FX extra no cast.
 
 Ao conjurar, Lizwan soma o dano bruto restante dos `Dot` poison ativos no alvo atual e aplica uma parcela desse potencial como dano poison imediato creditado a uma fonte separada da passiva no damage chart. Se o alvo estiver inválido ou não houver veneno restante, o cast aborta sem emitir gatilhos de conjuração.
 

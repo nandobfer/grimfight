@@ -89,6 +89,10 @@ it.each(effects)("round trips every $id crop, with deterministic variation and a
         return energy
     })
     if (!rig.clip.loop) {
+        if (rig.id === "frozen") {
+            expect(energies.at(-1)!).toBeGreaterThan(energies[0])
+            return
+        }
         expect(energies[0]).toBeGreaterThan(energies.at(-1)!)
         expect(Math.max(...energies)).toBeGreaterThan(energies[0])
         return

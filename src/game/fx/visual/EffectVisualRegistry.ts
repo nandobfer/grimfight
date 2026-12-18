@@ -24,8 +24,20 @@ export const fireVisuals = {
     firehit: new JsonAtlasEffectVisualDefinition("firehit", "fx-firehit", "contact"),
     explosion: new JsonAtlasEffectVisualDefinition("explosion", "explosion", "burst"),
 }
+export const iceVisuals = {
+    iceshard: new JsonAtlasEffectVisualDefinition("iceshard", "fx-iceshard", "flight"),
+    coldhit: new JsonAtlasEffectVisualDefinition("coldhit", "fx-coldhit", "contact"),
+    blizzard: new JsonAtlasEffectVisualDefinition("blizzard", "fx-blizzard", "storm"),
+    frozen: new JsonAtlasEffectVisualDefinition("frozen", "fx-frozen", "prison"),
+}
+export const poisonVisuals = {
+    attack: new JsonAtlasEffectVisualDefinition("poison-attack", "poison_attack", "application"),
+    hit: new JsonAtlasEffectVisualDefinition("poison-hit", "poison", "contact"),
+}
 export const lightningVisuals = {
     chainlightning: new JsonAtlasEffectVisualDefinition("chainlightning", "fx-chainlightning", "connection"),
     lightninghit: new JsonAtlasEffectVisualDefinition("lightninghit", "fx-lightninghit", "contact"),
 }
-for (const visual of [...Object.values(fireVisuals), ...Object.values(lightningVisuals)]) EffectVisualRegistry.register(visual.textureKey, visual)
+for (const family of [fireVisuals, iceVisuals, poisonVisuals, lightningVisuals]) {
+    for (const visual of Object.values(family)) EffectVisualRegistry.register(visual.textureKey, visual)
+}
