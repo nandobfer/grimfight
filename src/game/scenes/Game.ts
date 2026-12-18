@@ -967,9 +967,8 @@ export class Game extends Scene {
     saveRunBeforeReload(): boolean {
         if (!this.canPrepare()) return false
         return this.runPersistence.persist(() => {
-            // The queued board isn't readable from storage until this batch commits.
-            const characters = this.playerTeam.saveCurrentCharacters()
-            this.saveProgress(characters)
+            this.playerTeam.saveCurrentCharacters()
+            this.saveProgress()
         })
     }
 
@@ -1362,8 +1361,11 @@ export class Game extends Scene {
     }
 
     /** Persists the run progress (once per batch, never while a saved run is loading). */
-    saveProgress(characters?: CharacterDto[]) {
-        this.runPersistence.request("progress", () => JSON.stringify(this.getProgress(characters)))
+    saveProgress() {
+        this.runPersistence.request("progress", (charactersJson) => {
+            const characters: CharacterDto[] | undefined = charactersJson === undefined ? undefined : JSON.parse(charactersJson)
+            return JSON.stringify(this.getProgress(characters))
+        })
     }
 
     getProgress(characters?: CharacterDto[]) {

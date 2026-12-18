@@ -472,6 +472,24 @@ describe("reloading after each preparation action keeps the run", () => {
         expect(reload().team.getById(unit.id)?.level).toBe(unit.level)
     })
 
+    it("retries a failed visual switch with the board from the next placement", () => {
+        const { game, team } = loaded()
+        const unit = team.getById("unit-nala")!
+        const stored = storedRun()
+        failingKeys.add(RUN_JOURNAL_KEY)
+        expect(game.saveRunBeforeReload()).toBe(false)
+        expect(storedRun()).toEqual(stored)
+
+        failingKeys.clear()
+        unit.boardX += 64
+        team.saveCurrentCharacters()
+
+        const expected = team.getChildren().map(c => c.getDto())
+        expect(JSON.parse(localData.get("characters")!)).toEqual(expected)
+        expect(JSON.parse(localData.get("progress")!).record.comp).toEqual(expected)
+        expect(localData.has(RUN_JOURNAL_KEY)).toBe(false)
+    })
+
     it("after a purchase", () => {
         const { game } = loaded()
         const offer = game.playerTeam.store.items.find((item) => !item.sold)!

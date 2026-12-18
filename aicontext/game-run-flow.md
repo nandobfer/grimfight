@@ -28,7 +28,7 @@ Três controladores sem Phaser em `src/game/systems/Run/` guardam as regras da r
 ### RunPersistence
 `RunPersistence` é o único escritor das chaves da run (`progress`, `characters`, `bench`, `store`), sempre por `writeRunStorage`, que respeita a suspensão das sessões de debug.
 
-Na troca de visual pelo debug, `saveRunBeforeReload` usa os mesmos DTOs da equipe para `characters` e `progress.record.comp`: durante a gravação em lote, o armazenamento ainda contém a composição anterior.
+Quando `characters` e `progress` são gravados juntos, `RunPersistence` entrega a `saveProgress` o tabuleiro serializado na tentativa atual. Assim, se a troca de visual falhar e uma movimentação provocar nova tentativa, `progress.record.comp` acompanha a posição mais recente de `characters`.
 
 - `request(chave, produtor)`: fora de lote grava na hora; dentro de `batch` guarda o último produtor de cada chave e grava cada chave uma vez no fim do lote mais externo, já com o estado final (o board antes do progresso, porque o registro da run lê o board).
 - Se o lote lança erro, nada do que ele pediu é gravado e o erro segue adiante: o armazenamento fica no último estado completo.

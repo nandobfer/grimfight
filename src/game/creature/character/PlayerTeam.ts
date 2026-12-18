@@ -261,9 +261,8 @@ export class PlayerTeam extends CreatureGroup {
     saveCurrentCharacters() {
         if (this.scene.isHydratingSavedRun) return
 
-        const characters = this.getChildren().map((char) => char.getDto())
-        this.scene.savePlayerCharacters(characters)
-        return characters
+        const characters = this.getChildren()
+        this.scene.savePlayerCharacters(characters.map((char) => char.getDto()))
     }
 
     /**
