@@ -1,0 +1,393 @@
+{
+  "browser": "Chromium 160.0.8195.19",
+  "renderer": "headless WebGL / SwiftShader",
+  "problems": [],
+  "atlas": {
+    "setup": {
+      "resources": [
+        1,
+        20
+      ],
+      "frame": "idle_down_0",
+      "texture": {
+        "width": 417,
+        "height": 497
+      }
+    },
+    "uninterrupted": {
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "tick": 30,
+      "duration": 500
+    },
+    "attacks": {
+      "before": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "depth": 4,
+      "results": [
+        {
+          "variant": "attacking1",
+          "hits": [
+            {
+              "frame": 5,
+              "key": "antonio-attacking1-up",
+              "tick": 30,
+              "target": "zombie",
+              "x": 383,
+              "y": 487.96000000000004,
+              "damage": 24.523197615850698,
+              "lost": 24.523197615850677,
+              "text": [
+                {
+                  "x": 382,
+                  "y": 469.96000000000004,
+                  "value": "25"
+                }
+              ],
+              "fx": [
+                {
+                  "frame": 5,
+                  "births": [
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "expected": 5,
+          "durationMs": 1000,
+          "expectedMs": 1000
+        },
+        {
+          "variant": "attacking2",
+          "hits": [
+            {
+              "frame": 4,
+              "key": "antonio-attacking2-up",
+              "tick": 30,
+              "target": "zombie",
+              "x": 383,
+              "y": 487.96000000000004,
+              "damage": 21.92740680927927,
+              "lost": 21.92740680927932,
+              "text": [
+                {
+                  "x": 384,
+                  "y": 469.96000000000004,
+                  "value": "22"
+                }
+              ],
+              "fx": [
+                {
+                  "frame": 4,
+                  "births": [
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "expected": 4,
+          "durationMs": 1000,
+          "expectedMs": 1000
+        }
+      ]
+    },
+    "fight": {
+      "cast": {
+        "key": "antonio-casting-up",
+        "facing": "up",
+        "frames": 7,
+        "rate": 14,
+        "repeat": 0,
+        "eggs": 2,
+        "consumed": true,
+        "healed": true,
+        "ants": [
+          {
+            "dx": -3.571793422912947,
+            "dy": 3.7859327172194526,
+            "depth": 10,
+            "aimed": true
+          },
+          {
+            "dx": 4.917458928119743,
+            "dy": 1.8731086238302623,
+            "depth": 10,
+            "aimed": true
+          },
+          {
+            "dx": 2.9029998808779283,
+            "dy": 4.9756841100479505,
+            "depth": 10,
+            "aimed": true
+          }
+        ]
+      },
+      "timing": {
+        "visible": [
+          1
+        ],
+        "ticks": 1,
+        "next": "antonio-attacking1-up",
+        "effects": {
+          "heal": 0,
+          "cast": 0,
+          "ants": 0,
+          "consumed": 0
+        }
+      }
+    }
+  },
+  "legacy": {
+    "setup": {
+      "resources": [
+        1,
+        20
+      ],
+      "frame": 18,
+      "texture": {
+        "width": 576,
+        "height": 1280
+      }
+    },
+    "uninterrupted": {
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "tick": 30,
+      "duration": 500
+    },
+    "attacks": {
+      "before": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "depth": 4,
+      "results": [
+        {
+          "variant": "attacking1",
+          "hits": [
+            {
+              "frame": 5,
+              "key": "antonio-attacking1-up",
+              "tick": 30,
+              "target": "zombie",
+              "x": 383,
+              "y": 487.96000000000004,
+              "damage": 19.476806899587544,
+              "lost": 19.476806899587586,
+              "text": [
+                {
+                  "x": 384,
+                  "y": 469.96000000000004,
+                  "value": "19"
+                }
+              ],
+              "fx": [
+                {
+                  "frame": 5,
+                  "births": [
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "expected": 5,
+          "durationMs": 1000,
+          "expectedMs": 1000
+        },
+        {
+          "variant": "attacking2",
+          "hits": [
+            {
+              "frame": 4,
+              "key": "antonio-attacking2-up",
+              "tick": 30,
+              "target": "zombie",
+              "x": 383,
+              "y": 487.96000000000004,
+              "damage": 25.898953502292848,
+              "lost": 25.898953502292898,
+              "text": [
+                {
+                  "x": 383,
+                  "y": 469.96000000000004,
+                  "value": "26"
+                }
+              ],
+              "fx": [
+                {
+                  "frame": 4,
+                  "births": [
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    },
+                    {
+                      "x": 383,
+                      "y": 487.96000000000004
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "expected": 4,
+          "durationMs": 1000,
+          "expectedMs": 1000
+        }
+      ]
+    },
+    "fight": {
+      "cast": {
+        "key": "antonio-casting-up",
+        "facing": "up",
+        "frames": 7,
+        "rate": 14,
+        "repeat": 0,
+        "eggs": 2,
+        "consumed": true,
+        "healed": true,
+        "ants": [
+          {
+            "dx": 7.620329504394249,
+            "dy": 1.2547086812243151,
+            "depth": 10,
+            "aimed": true
+          },
+          {
+            "dx": 1.4846462184448228,
+            "dy": 3.3525458363797043,
+            "depth": 10,
+            "aimed": true
+          },
+          {
+            "dx": -1.0620097989258852,
+            "dy": -3.103170170550243,
+            "depth": 10,
+            "aimed": true
+          }
+        ]
+      },
+      "timing": {
+        "visible": [
+          1
+        ],
+        "ticks": 1,
+        "next": "antonio-attacking1-up",
+        "effects": {
+          "heal": 0,
+          "cast": 0,
+          "ants": 0,
+          "consumed": 0
+        }
+      }
+    }
+  }
+}

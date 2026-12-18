@@ -1318,6 +1318,42 @@
       }
     },
     {
+      "creature": "antonio",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/antonio.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 43070,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/antonio.png",
+        "page": "417x497x4",
+        "rgbaBytes": 828996,
+        "rgbaKiB": 809.6,
+        "fileBytes": 251925,
+        "pngBytes": 204554,
+        "playedFrames": 128,
+        "namedFrames": 116,
+        "uniqueFrames": 84
+      },
+      "rgbaRatio": 0.281,
+      "loadTime": {
+        "legacyMedianMs": 1617,
+        "atlasMedianMs": 915,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-81/antonio-check.json#loadRows",
+        "measuredAt": "2026-12-18T03:17:06Z",
+        "atlasSha256": {
+          "png": "648ccafd96663bba4e8cf157e507ce5ce23d457cb7c8076282c3306af1a4c208",
+          "json": "ed3f5bb8f42a0cb15fd23995bb2de0bc808c66b39c931e76de9cd048afcefbd6"
+        }
+      }
+    },
+    {
       "creature": "sorita",
       "kind": "character",
       "before": {

@@ -210,6 +210,17 @@
         "json": "8ef6536e31b0511c03a6ec9f31f5031098d4b55639a8042a82bc700ad63802ce"
       }
     },
+    "antonio": {
+      "legacyMedianMs": 1617,
+      "atlasMedianMs": 915,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-81/antonio-check.json#loadRows",
+      "measuredAt": "2026-12-18T03:17:06Z",
+      "atlasSha256": {
+        "png": "648ccafd96663bba4e8cf157e507ce5ce23d457cb7c8076282c3306af1a4c208",
+        "json": "ed3f5bb8f42a0cb15fd23995bb2de0bc808c66b39c931e76de9cd048afcefbd6"
+      }
+    },
     "sorita": {
       "legacyMedianMs": 2399.8,
       "atlasMedianMs": 1638.1,
