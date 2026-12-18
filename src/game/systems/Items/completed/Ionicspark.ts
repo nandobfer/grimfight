@@ -26,7 +26,7 @@ export class Ionicspark extends Item {
 
     override applyModifier(creature: Creature): void {
         const scope = this.modifierScope(creature)
-        creature.abilityPower += creature.baseAbilityPower * 0.25
+        creature.addStatValue("abilityPower", creature.baseAbilityPower * 0.25)
         creature.armor += 10
 
         scope.on(creature.scene.events, "capture-cast-positions", (positions: CastPositions) => {

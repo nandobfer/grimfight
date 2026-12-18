@@ -18,7 +18,7 @@ Itens desta categoria apenas aumentam atributos vitais de forma direta.
 *   **Jeweledgauntlet:** Permite que habilidades causem acerto crítico e aumenta poder mágico.
 *   **Lastwhisper:** Reduz armadura de inimigos ao aplicar dano físico.
 *   **Quicksilver:** Fornece imunidade a controles de grupo no começo do combate.
-*   **Rabadon:** Fornece um multiplicador maciço de poder de habilidade.
+*   **Rabadon:** Cada cópia concede AP baseado no AP base e amplifica o AP total, incluindo o próprio bônus, os demais equipamentos e ganhos temporários como os do Archangel. As amplificações são somadas antes de aplicar o fator final. A remoção libera apenas a contribuição da cópia retirada.
 *   **Shojin:** Restaura mana adicional a cada ataque básico.
 *   **Strikersflail:** Aumenta os stats brutos ofensivos.
 *   **Warmog:** Concede um ganho maciço de vida máxima.

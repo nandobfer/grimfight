@@ -20,6 +20,9 @@ function timedCharacter(state: "fighting" | "idle" = "fighting") {
     const character = {
         baseAbilityPower: 100,
         abilityPower: 100,
+        addStatValue(this: { abilityPower: number }, stat: "abilityPower", value: number) {
+            this[stat] += value
+        },
         resourceScopes: new ResourceScopes(),
         scene: {
             state,

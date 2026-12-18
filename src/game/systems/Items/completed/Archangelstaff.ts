@@ -7,8 +7,8 @@ import type { ItemMetadata } from "../ItemMetadata"
 
 const AP_PERCENT = 20
 const MANA_REGEN_PERCENT = 20
-const STACK_PERCENT = 3
-const INTERVAL_MS = 2000
+export const STACK_PERCENT = 3
+export const INTERVAL_MS = 2000
 
 export class Archangelstaff extends Item {
     static override readonly metadata: ItemMetadata = {
@@ -29,7 +29,7 @@ export class Archangelstaff extends Item {
 
     override applyModifier(creature: Creature): void {
         const scope = this.modifierScope(creature)
-        creature.abilityPower += (AP_PERCENT * creature.baseAbilityPower) / 100
+        creature.addStatValue("abilityPower", (AP_PERCENT * creature.baseAbilityPower) / 100)
         creature.manaPerSecond += (MANA_REGEN_PERCENT * creature.baseManaPerSecond) / 100
 
         let applied = 0
@@ -38,7 +38,7 @@ export class Archangelstaff extends Item {
         scope.add(() => {
             // A refresh already reset AP. Only combat progress survives that rebuild.
             if (creature.isRefreshing && this.user === creature) return
-            creature.abilityPower -= applied
+            creature.addStatValue("abilityPower", -applied)
             this.progress = undefined
         })
 
@@ -57,7 +57,7 @@ export class Archangelstaff extends Item {
             const progress = this.progress
             // Revive reactivates the holder without reapplying equipment.
             scope.on(creature, "died", () => {
-                creature.abilityPower -= applied
+                creature.addStatValue("abilityPower", -applied)
                 applied = 0
             })
             const update = () => {
@@ -71,7 +71,7 @@ export class Archangelstaff extends Item {
                 const { ticks } = consumePeriodicTicks(0, progress.aliveMs, INTERVAL_MS)
                 const bonus = (ticks * STACK_PERCENT * creature.baseAbilityPower) / 100
                 if (bonus === applied) return
-                creature.abilityPower += bonus - applied
+                creature.addStatValue("abilityPower", bonus - applied)
                 applied = bonus
             }
             // A revive timer can run before physics in the same frame. Restore earned stacks now.

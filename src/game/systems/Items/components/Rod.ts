@@ -15,6 +15,6 @@ export class Rod extends Item {
     }
 
     override applyModifier(creature: Creature): void {
-        creature.abilityPower += creature.baseAbilityPower * 0.1
+        creature.addStatValue("abilityPower", creature.baseAbilityPower * 0.1)
     }
 }

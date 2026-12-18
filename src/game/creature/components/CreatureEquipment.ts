@@ -113,6 +113,16 @@ export class CreatureEquipment {
     /** Re-applies every equipped item; each one removes its previous application first. */
     reapplyAll() {
         for (const item of this.items) {
+            if (item.amplifiesAbilityPower) {
+                this.owner.attributes.withFlatPowerFirst(() => this.applyLayers())
+                return
+            }
+        }
+        this.applyLayers()
+    }
+
+    private applyLayers() {
+        for (const item of this.items) {
             if (!item.applyAfterOtherItems) item.reapply(this.owner)
         }
         for (const item of this.items) {

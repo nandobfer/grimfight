@@ -221,7 +221,7 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
         clone.addStatPercent("health", -50)
 
         clone.attackDamage = this.attackDamage
-        clone.abilityPower = this.abilityPower
+        clone.attributes.power.reset(this.abilityPower)
         clone.armor = this.armor
         clone.attackSpeed = this.attackSpeed
         clone.speed = this.speed

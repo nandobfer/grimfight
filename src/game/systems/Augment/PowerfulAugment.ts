@@ -12,6 +12,6 @@ export class PowerfulAugment extends Augment {
     }
 
     override applyModifier(creature: Creature): void {
-        creature.abilityPower += creature.baseAbilityPower * this.values.boost
+        creature.addStatValue("abilityPower", creature.baseAbilityPower * this.values.boost)
     }
 }
