@@ -17,14 +17,14 @@
   <g id="b-arc"><use href="#sv-arc-up" /></g>
   <g id="s-arc"><use href="#sv-arc-left" /></g>
 
-  <!-- Violet impact on the tip of the whip (attack-*-impact). -->
+  <!-- Violet impact on the tip of the whip (attack-*-impact). Back view: on the tip raised over her head. -->
   <g id="f-flash"><circle cx="34" cy="46.5" r="8" fill="url(#sv-violet)" opacity="0.8" /></g>
-  <g id="b-flash"><circle cx="34" cy="15" r="9" fill="url(#sv-violet)" opacity="0.8" /></g>
+  <g id="b-flash"><circle cx="34" cy="14" r="8" fill="url(#sv-violet)" opacity="0.8" /></g>
   <g id="s-flash"><circle cx="10" cy="41" r="8.5" fill="url(#sv-violet)" opacity="0.8" /></g>
 
-  <!-- Sparks of the double strike (double-*-impact). -->
+  <!-- Sparks of the double strike (double-*-impact). Back view: on both ends of the raised whip, beside her head. -->
   <g id="f-twin"><use href="#sv-spark" transform="translate(23 43)" /><use href="#sv-spark" transform="translate(45 43)" /></g>
-  <g id="b-twin"><use href="#sv-spark" transform="translate(23 21)" /><use href="#sv-spark" transform="translate(45 21)" /></g>
+  <g id="b-twin"><use href="#sv-spark" transform="translate(22 25)" /><use href="#sv-spark" transform="translate(46 24)" /></g>
   <g id="s-twin"><use href="#sv-spark" transform="translate(10 35)" /><use href="#sv-spark" transform="translate(17 45)" /></g>
 
   <!-- Violet orb of the channel (cast-*-b/c), growing in place. -->

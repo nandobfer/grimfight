@@ -1082,22 +1082,22 @@
         "page": "881x281x4",
         "rgbaBytes": 990244,
         "rgbaKiB": 967,
-        "fileBytes": 284281,
-        "pngBytes": 232731,
+        "fileBytes": 289390,
+        "pngBytes": 237840,
         "playedFrames": 128,
         "namedFrames": 128,
         "uniqueFrames": 100
       },
       "rgbaRatio": 0.336,
       "loadTime": {
-        "legacyMedianMs": 274,
-        "atlasMedianMs": 99,
+        "legacyMedianMs": 268,
+        "atlasMedianMs": 66,
         "runs": 7,
         "evidence": "docs/evidence/gri-76/silvia-check.json#loadRows",
-        "measuredAt": "2026-12-18T00:36:38.682Z",
+        "measuredAt": "2026-12-18T00:51:45.595Z",
         "atlasSha256": {
-          "png": "12ec07b746830368d4260471a14e13ca8304ed1ab84737ab8aef5fbfbd06a017",
-          "json": "71929a325a2b3d51708a3037e2febe0b86686a4a32a4c7165c8b9c2a3c0c5804"
+          "png": "dea27b6125971c724091d352c6be41de87a109f1971b17cd767cb064148013b9",
+          "json": "8f723ae2605e4acb295925009d44455b4e49a4fbe03032b435642db2c14ff59f"
         }
       }
     }

@@ -52,6 +52,12 @@ The raw data comes from:
 - **Casting cadence:** the class plays `silvia-casting-<direction>` at `SILVIA_CASTING_FRAME_RATE`
   (12, unchanged) with `repeat: -1`. The atlas clip has the 7 frames of the legacy row, so the loop
   lasts as long as before.
+- **Impact facing away (review round 1):** the back view draws the whip, its flash and the sparks
+  of the double strike after the body, the head and the ponytail. Her arms reach up past her head
+  there, and `silvia.svg` also draws the up impact over the head. The flash sits on the whip tip
+  above her head and the sparks on both ends of the whip. `SilviaRig.test.ts` checks the draw order
+  and, on the committed atlas, that the impact frame facing away shows at least half as many bright
+  violet pixels as the other directions. Both cases fail with the old order (checked by mutation).
 - **Registration:** `rigAtlasVisualOrSvg("silvia")`, the shared resolver of the SVG characters, so
   removing the `RIG_ATLAS_MIGRATIONS` entry is the whole reversal (`SilviaMigrationRemoval.test.ts`).
 
@@ -98,6 +104,14 @@ skeleton (atlases) and a slime (legacy).
   shows `casting_right_0` when the chains leave. Both chain hitboxes start exactly on the class
   points, (17, -14) and (17, -24) from the sprite, where the casting pose holds her fists. The first
   cast hit and pulled its target; the check stops right after the second cast starts.
+- **Chains against an isolated target (review round 1):** `chains-isolated.webp`. One Silvia and
+  one skeleton in an active round (`fighting`), the ability cast through the class. Both chains
+  start on the class points for her facing. Every stroke the FX hands to the graphic (144 in 25
+  steps) starts on a launch point and is continuous, with no gap over 16 px between its points. The
+  head of each chain closes from 190 px to 47 px from the target before the hit. The chains hit once
+  with the ability's dark damage, and the target loses 101 health. A single damage text reading 101
+  appears over the target. The pull then brings the target from 200 px to 113 px from Silvia. The
+  check fails if the damage, the damage text, the strokes or the pull are missing.
 
 ## 3. Memory, frames, download and load time
 
@@ -105,8 +119,8 @@ skeleton (atlases) and a slime (legacy).
 | --- | --- | --- |
 | Texture (RGBA) | 576x1280 = 2,880 KiB | 881x281 = 967 KiB (0.34x) |
 | Frames | 128 played | 128 played, 128 named, 100 unique |
-| Download | 39 KB (SVG) | 284 KB (PNG 233 KB + JSON 51 KB), within the ~300 KB budget |
-| Load (median of 7, probe scene) | 274 ms | 99 ms |
+| Download | 39 KB (SVG) | 289 KB (PNG 238 KB + JSON 51 KB), within the ~300 KB budget |
+| Load (median of 7, probe scene) | 268 ms | 66 ms |
 
 The load time is measured on a software renderer against the dev server, so only the comparison
 between the two visuals is meaningful. The download is larger than the SVG's, but the texture
@@ -126,9 +140,11 @@ keeps its atlas (`SilviaMigrationRemoval.test.ts`).
 and in the round 48 px avatar), `history-atlas.webp` and `history-legacy.webp` (record history,
 `portraits/silvia-rig.webp` with the atlas, `portraits/silvia.webp` with the legacy visual).
 
-The default crop put the arms of her broad shoulders in the bottom corners, which the round avatar
-cuts. The skin sets a portrait pose (`skin.portrait.pose = "portrait"`) with both arms drawn in,
-with the same parts and palette as the atlas. The crop is the computed one (32 px at 16, 8).
+The portrait is the first `idle` pose in the front view, the frame the atlas shows (review round 1:
+no dedicated pose). The default crop put the arms of her broad shoulders in the bottom corners,
+which the round avatar cuts. The skin therefore sets only the crop (`skin.portrait.crop`, 32 px at
+16, 2). It starts a little above the hair and ends at the shoulders and the top of the chest, above
+the arms.
 
 ## Pending
 

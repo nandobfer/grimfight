@@ -222,9 +222,6 @@ poses.atk2_follow = {
 function castPose(orb: number, scale: number, extra: Pose = {}): Pose {
     return layerPoses({ views: castArms, bones: { fxAura: { sx: scale, sy: scale } }, effects: { cast: 1, glow: 0.6 + 0.4 * orb, orb } }, extra)
 }
-// Portrait (GRI-87): the idle pose with the arms closer to the body, clear of the round avatar's corners.
-poses.portrait = { views: { front: frontArms(-6, -2) } }
-
 poses.cast_rise = castPose(0.3, 0.6, { effects: { cast: 0.6 } })
 poses.cast_a = castPose(0.55, 0.75)
 poses.cast_b = castPose(0.8, 0.9, { bones: { torso: { y: -0.5 } } })
@@ -275,8 +272,9 @@ export const SILVIA_SKIN: SkinDef = {
     drawOrder: {
         // Ponytail behind the head, the whip over the legs and under the body, arms over the shirt.
         front: ["f-shadow", "f-cast", "f-ponytail", ...legs("f"), "f-arc", "f-torso", ...armL("f"), ...armR("f"), "f-head", "f-hair", "f-orb", "f-flash", "f-twin", "f-sparkle"],
-        // Facing away: the whip and its flash go beyond her, the ponytail hangs over her back.
-        back: ["b-shadow", "b-cast", "b-arc", "b-flash", "b-twin", ...legs("b"), "b-torso", ...armL("b"), ...armR("b"), "b-head", "b-hair", "b-ponytail", "b-orb", "b-sparkle"],
+        // Facing away: the ponytail hangs over her back, and the whip is raised over her head (her arms
+        // reach up past it), so the whip, its flash and the sparks of the double strike are drawn over her.
+        back: ["b-shadow", "b-cast", ...legs("b"), "b-torso", ...armL("b"), ...armR("b"), "b-head", "b-hair", "b-ponytail", "b-arc", "b-flash", "b-twin", "b-orb", "b-sparkle"],
         // Far arm and far leg behind the body, near arm over it, the whip ahead of her.
         side: [
             "s-shadow",
@@ -316,6 +314,8 @@ export const SILVIA_SKIN: SkinDef = {
         violetLight: "#f0c8ff",
     },
     clips: SILVIA_CLIPS,
-    // The broad shoulders put the arms in the bottom corners of the default crop.
-    portrait: { pose: "portrait" },
+    // The portrait is the first idle pose (front), as the atlas shows it. Her broad shoulders put the
+    // arms in the bottom corners of the default crop (which the round avatar cuts): the square ends
+    // above them, at the shoulders and the top of the chest, and starts a little above the hair.
+    portrait: { crop: { x: 16, y: 2, size: 32 } },
 }

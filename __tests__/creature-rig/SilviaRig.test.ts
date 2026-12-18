@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+import sharp from "sharp"
 import { SILVIA_CLIPS, SILVIA_FIST_OFFSET, SILVIA_KIT, SILVIA_POSES, SILVIA_RIG, SILVIA_SKIN } from "../../assets-src/creatures/silvia/silvia.skin"
 import { expandClip, RIG_DIRECTIONS } from "../../scripts/creature-rig/clips"
 import { visibleParts } from "../../scripts/creature-rig/compose"
@@ -117,6 +120,12 @@ describe("the Chains of the Matriarch leave from her fists", () => {
         expect(castPoses.some((pose) => (SILVIA_POSES[pose].effects?.sparkle ?? 0) > 0)).toBe(true)
     })
 
+    it("facing away, the whip, its flash and the double-strike sparks are drawn over her head and body", () => {
+        const back = SILVIA_SKIN.drawOrder.back
+        const lastBody = Math.max(...["b-torso", "b-head", "b-hair", "b-ponytail", "b-upperarm-l", "b-upperarm-r"].map((id) => back.indexOf(id)))
+        for (const effect of ["b-arc", "b-flash", "b-twin"]) expect(back.indexOf(effect), effect).toBeGreaterThan(lastBody)
+    })
+
     it("the strikes show the chain whip, with the violet flash on the impact frame", () => {
         for (const action of ["attacking1", "attacking2"] as const) {
             const expanded = expandClip(clip(action))
@@ -124,5 +133,38 @@ describe("the Chains of the Matriarch leave from her fists", () => {
             expect(SILVIA_POSES[impactPose].effects?.arc, action).toBe(1)
             expect(SILVIA_POSES[impactPose].effects?.flash ?? 0, action).toBeGreaterThan(0)
         }
+    })
+})
+
+describe("the impact reads in every direction of the committed atlas", () => {
+    const atlas = JSON.parse(readFileSync(join(process.cwd(), "public/assets", entry.atlasPath), "utf8")) as {
+        frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>
+        animations: Record<string, string[]>
+    }
+    const page = sharp(join(process.cwd(), "public/assets", entry.texturePath)).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+
+    /** Bright violet pixels of a frame as composed in the atlas (flash, sparks and glows; the shirt is far darker). */
+    async function violet(frameName: string): Promise<number> {
+        const { data, info } = await page
+        const { x, y, w, h } = atlas.frames[frameName].frame
+        let count = 0
+        for (let row = y; row < y + h; row++) {
+            for (let column = x; column < x + w; column++) {
+                const at = (row * info.width + column) * info.channels
+                const [r, g, b, a] = [data[at], data[at + 1], data[at + 2], data[at + 3]]
+                if (a >= 128 && b >= 200 && r >= 140 && g < r) count++
+            }
+        }
+        return count
+    }
+
+    it.each(Object.entries(SVG_SPRITESHEET_IMPACT_FRAMES))("%s: the impact frame facing away shows its flash as much as the others", async (action, impact) => {
+        const counts = Object.fromEntries(
+            await Promise.all(RIG_DIRECTIONS.map(async (direction) => [direction, await violet(atlas.animations[`${action}_${direction}`][impact - 1])] as const))
+        )
+        const idleUp = await violet(atlas.animations.idle_up[0])
+        const others = RIG_DIRECTIONS.filter((direction) => direction !== "up").map((direction) => counts[direction])
+        expect(counts.up - idleUp, JSON.stringify(counts)).toBeGreaterThan(0)
+        expect(counts.up, JSON.stringify(counts)).toBeGreaterThanOrEqual(Math.min(...others) / 2)
     })
 })

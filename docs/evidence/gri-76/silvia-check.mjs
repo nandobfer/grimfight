@@ -412,6 +412,187 @@ async function checkMixedFight() {
     return result
 }
 
+/**
+ * The Chains of the Matriarch against one isolated enemy, in an active round on a fixed 60 FPS clock,
+ * through the class's own ability path. Records where the chains start, every stroke the FX draws
+ * (the points handed to the graphic, per step), the hit on the target (health before and after, the
+ * label and the damage text placed over it) and where the pull leaves the target.
+ */
+async function checkChainsIsolated() {
+    const result = await page.evaluate(async () => {
+        const { CharacterRegistry } = await import("/src/game/creature/CharacterRegistry.ts")
+        const { MonsterRegistry } = await import("/src/game/creature/monsters/MonsterRegistry.ts")
+        const { SILVIA_HAND_OFFSETS } = await import("/src/game/creature/classes/SilviaChains.ts")
+        const game = window.gri76Game
+        const scene = game.scene.getScene("Game")
+        const players = scene.playerTeam
+        const enemies = scene.enemyTeam
+        for (const team of [players, enemies]) for (const unit of [...team.getChildren()]) team.remove(unit, true, true)
+        const { width, height } = scene.scale
+        const unit = CharacterRegistry.create("silvia", scene, "gri76-isolated")
+        players.add(unit)
+        unit.refreshStats()
+        unit.body.reset(width * 0.4, height * 0.6)
+        unit.updateDepth()
+        const target = MonsterRegistry.create("skeleton", scene)
+        enemies.add(target)
+        target.refreshStats()
+        target.body.reset(width * 0.4 + 150, height * 0.6)
+        target.updateDepth()
+        const round = (value) => Math.round(value * 10) / 10
+
+        // Damage texts are pooled containers placed with `setPosition` (`showDamageText`): recorded while
+        // the target takes damage, as in the GRI-74 evidence.
+        const probe = scene.add.container(0, 0)
+        const containerProto = Object.getPrototypeOf(probe)
+        probe.destroy()
+        const realSetPosition = containerProto.setPosition
+        let capturing = null
+        containerProto.setPosition = function (x, y, ...rest) {
+            const value = realSetPosition.call(this, x, y, ...rest)
+            const front = this.list?.at?.(-1)
+            if (capturing && front && typeof front.text === "string") capturing.texts.push({ text: front.text, x: round(x), y: round(y) })
+            return value
+        }
+        const hits = []
+        const takeDamage = target.takeDamage
+        target.takeDamage = function (damage, source, type, crit, emit, label, ...rest) {
+            const before = this.health
+            const at = { x: round(this.x), y: round(this.y) }
+            capturing = { texts: [] }
+            const seen = capturing
+            try {
+                return takeDamage.call(this, damage, source, type, crit, emit, label, ...rest)
+            } finally {
+                capturing = null
+                if (source === unit) hits.push({ label: label ?? null, type, healthBefore: Math.round(before), healthAfter: Math.round(this.health), at, texts: seen.texts })
+            }
+        }
+        const strokes = []
+        let step = 0
+        const stroke = unit.strokeChainPath
+        unit.strokeChainPath = function (graphic, points) {
+            strokes.push({ step, anchor: { x: round(target.x), y: round(target.y - 18) }, points: points.map((point) => ({ x: round(point.x), y: round(point.y) })) })
+            return stroke.call(this, graphic, points)
+        }
+        const add = scene.add
+        const zone = add.zone
+        const starts = []
+        add.zone = function (x, y, ...rest) {
+            if (unit.casting) starts.push({ x: round(x), y: round(y) })
+            return zone.call(this, x, y, ...rest)
+        }
+        const tick = 1000 / 60
+        game.loop.sleep()
+        let time = scene.time.now
+        const advance = () => {
+            unit.health = unit.maxHealth
+            target.health = target.maxHealth
+            time += tick
+            step++
+            game.headlessStep(time, tick)
+        }
+        try {
+            scene.requestStartRound()
+            for (let wait = 0; wait < 120 && scene.state !== "fighting"; wait++) advance()
+            const state = scene.state
+            const before = { x: round(target.x), y: round(target.y) }
+            const castAt = step
+            const cast = unit.castAbility()
+            const facing = unit.facing
+            const castFrom = { x: round(unit.x), y: round(unit.y) }
+            let hitStep
+            for (let wait = 0; wait < 180; wait++) {
+                advance()
+                if (hitStep === undefined && hits.some((hit) => hit.label === unit.abilityName)) hitStep = step
+                // The pull lasts a few hundred ms after the hit: then the check stops.
+                if (hitStep !== undefined && step - hitStep > 30) break
+            }
+            return {
+                state,
+                cast: cast !== false,
+                abilityName: unit.abilityName,
+                facing,
+                castFrom,
+                expectedStarts: [-1, 1].map((side) => ({ x: round(castFrom.x + SILVIA_HAND_OFFSETS[facing][side].x), y: round(castFrom.y + SILVIA_HAND_OFFSETS[facing][side].y) })),
+                starts,
+                castAt,
+                hitStep: hitStep ?? null,
+                hits,
+                strokes,
+                targetBefore: before,
+                targetAfter: { x: round(target.x), y: round(target.y) },
+                silviaAt: { x: round(unit.x), y: round(unit.y) },
+            }
+        } finally {
+            containerProto.setPosition = realSetPosition
+            target.takeDamage = takeDamage
+            unit.strokeChainPath = stroke
+            add.zone = zone
+            game.loop.wake()
+        }
+    })
+    await shot("chains-isolated")
+    return result
+}
+
+/**
+ * Asserts the isolated chains: the cast in an active round, both chains from the class points, a
+ * continuous stroke from each launch point growing toward the target, one hit of the ability with
+ * its damage text over the target, and the pull bringing the target closer. Returns the summary
+ * kept in the evidence (the raw strokes are long).
+ */
+function summarizeChains(chains) {
+    const label = (text) => `${text}: ${JSON.stringify({ ...chains, strokes: chains.strokes.length })}`
+    assert.equal(chains.state, "fighting", label("not in an active round"))
+    assert(chains.cast, label("the ability did not cast"))
+    assert.deepEqual(chains.starts, chains.expectedStarts, label("chains not launched from the class points"))
+    // Strokes: every one starts on a launch point and is continuous (no jump between its points).
+    assert(chains.strokes.length >= 6, label("too few strokes drawn"))
+    const heads = new Map()
+    for (const stroke of chains.strokes) {
+        const [first] = stroke.points
+        const start = chains.starts.find((point) => Math.hypot(point.x - first.x, point.y - first.y) <= 0.5)
+        assert(start, label(`stroke at step ${stroke.step} does not start on a launch point: ${JSON.stringify(first)}`))
+        for (let index = 1; index < stroke.points.length; index++) {
+            const [a, b] = [stroke.points[index - 1], stroke.points[index]]
+            assert(Math.hypot(b.x - a.x, b.y - a.y) <= 16, label(`stroke at step ${stroke.step} jumps between ${JSON.stringify(a)} and ${JSON.stringify(b)}`))
+        }
+        const head = stroke.points.at(-1)
+        const key = `${start.x},${start.y}`
+        const distances = heads.get(key) ?? []
+        distances.push(Math.hypot(head.x - stroke.anchor.x, head.y - stroke.anchor.y))
+        heads.set(key, distances)
+    }
+    assert.equal(heads.size, 2, label("not both chains were drawn"))
+    const reach = [...heads.entries()].map(([start, distances]) => ({ start, first: Math.round(distances[0]), last: Math.round(distances.at(-1)), strokes: distances.length }))
+    for (const chain of reach) assert(chain.last < chain.first / 2, label(`chain from ${chain.start} did not grow toward the target: ${JSON.stringify(chain)}`))
+    // The hit: one hit of the ability, the target loses health and its damage text appears over it.
+    const abilityHits = chains.hits.filter((hit) => hit.label === chains.abilityName)
+    assert.equal(abilityHits.length, 1, label("the chains did not hit exactly once"))
+    const [hit] = abilityHits
+    assert.equal(hit.type, "dark", label("the chains did not deal dark damage"))
+    const lost = hit.healthBefore - hit.healthAfter
+    assert(lost > 0, label("the target lost no health"))
+    assert.equal(hit.texts.length, 1, label("no single damage text on the hit"))
+    assert(Math.abs(Number(hit.texts[0].text) - lost) <= 1, label("the damage text does not match the health lost"))
+    assert(Math.abs(hit.texts[0].x - hit.at.x) <= 4 && hit.texts[0].y < hit.at.y, label("the damage text is not over the target"))
+    // The pull: the target ends closer to Silvia than it started.
+    const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
+    assert(distance(chains.targetAfter, chains.silviaAt) < distance(chains.targetBefore, chains.castFrom), label("the target was not pulled"))
+    return {
+        state: chains.state,
+        facing: chains.facing,
+        starts: chains.starts,
+        expectedStarts: chains.expectedStarts,
+        strokes: chains.strokes.length,
+        reach,
+        hitAfterSteps: chains.hitStep - chains.castAt,
+        hit: { ...hit, lost },
+        pull: { before: Math.round(distance(chains.targetBefore, chains.castFrom)), after: Math.round(distance(chains.targetAfter, chains.silviaAt)) },
+    }
+}
+
 async function captureHistory(mode) {
     await button("Open menu").click()
     await button("Histórico").click()
@@ -509,6 +690,12 @@ try {
     // Every step of the fight: no body offset against the sprite, origin on the feet and the 64x64 body.
     assert.deepEqual(fight.bodyRelative, ["0.00,0.00,0.5,0.75"], `body moved relative to the sprite: ${JSON.stringify(fight.bodyRelative)}`)
     assert.deepEqual(fight.bodySizes, [EXPECTED_SILVIA_BODY.split(",")[2]])
+
+    console.log("Chains against an isolated target")
+    await page.reload()
+    await button("Continuar").click()
+    await waitGame()
+    evidence.chains = summarizeChains(await checkChainsIsolated())
 
     console.log("Reversal")
     await page.reload()

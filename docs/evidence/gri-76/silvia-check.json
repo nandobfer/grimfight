@@ -20,7 +20,7 @@
       }
     },
     "pilots": {
-      "sprites": 640,
+      "sprites": 740,
       "silvia": 20,
       "textures": [
         "preview-compare-atlas-arthas",
@@ -31,8 +31,10 @@
         "preview-compare-atlas-dranho",
         "preview-compare-atlas-druid_bear",
         "preview-compare-atlas-druid_cat",
+        "preview-compare-atlas-fandral",
         "preview-compare-atlas-frank",
         "preview-compare-atlas-freud",
+        "preview-compare-atlas-grok",
         "preview-compare-atlas-helyna",
         "preview-compare-atlas-iago",
         "preview-compare-atlas-jacrost",
@@ -42,14 +44,17 @@
         "preview-compare-atlas-lizwan",
         "preview-compare-atlas-maximus",
         "preview-compare-atlas-megumin",
+        "preview-compare-atlas-melisandre",
         "preview-compare-atlas-melo",
         "preview-compare-atlas-mordred",
         "preview-compare-atlas-ragnaros",
         "preview-compare-atlas-reno",
+        "preview-compare-atlas-robilton",
         "preview-compare-atlas-rokmora",
         "preview-compare-atlas-rukia",
         "preview-compare-atlas-silvia",
         "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-statikk",
         "preview-compare-atlas-vania",
         "preview-compare-atlas-ymir",
         "preview-compare-atlas-yue",
@@ -61,15 +66,15 @@
   "load": {
     "atlas": {
       "samples": [
-        102,
-        130,
-        71,
-        100,
-        99,
+        36,
+        66,
+        33,
+        67,
         98,
-        95
+        7,
+        94
       ],
-      "medianMs": 99,
+      "medianMs": 66,
       "pages": [
         {
           "width": 881,
@@ -79,15 +84,15 @@
     },
     "legacy": {
       "samples": [
-        130,
-        274,
-        212,
-        324,
-        288,
-        193,
-        315
+        203,
+        284,
+        279,
+        128,
+        298,
+        268,
+        123
       ],
-      "medianMs": 274,
+      "medianMs": 268,
       "pages": [
         {
           "width": 576,
@@ -100,15 +105,15 @@
     {
       "creature": "silvia",
       "visual": "legacy",
-      "medianMs": 274,
+      "medianMs": 268,
       "samples": [
-        130,
-        274,
-        212,
-        324,
-        288,
-        193,
-        315
+        203,
+        284,
+        279,
+        128,
+        298,
+        268,
+        123
       ],
       "files": {
         "spritesheets/characters/silvia.svg": "8db8fb6e1d97e713c900187ccb75907667b06a419be32c504fdcdeff460142c6"
@@ -117,19 +122,19 @@
     {
       "creature": "silvia",
       "visual": "atlas",
-      "medianMs": 99,
+      "medianMs": 66,
       "samples": [
-        102,
-        130,
-        71,
-        100,
-        99,
+        36,
+        66,
+        33,
+        67,
         98,
-        95
+        7,
+        94
       ],
       "files": {
-        "spritesheets/characters/silvia.png": "12ec07b746830368d4260471a14e13ca8304ed1ab84737ab8aef5fbfbd06a017",
-        "spritesheets/characters/silvia.json": "71929a325a2b3d51708a3037e2febe0b86686a4a32a4c7165c8b9c2a3c0c5804"
+        "spritesheets/characters/silvia.png": "dea27b6125971c724091d352c6be41de87a109f1971b17cd767cb064148013b9",
+        "spritesheets/characters/silvia.json": "8f723ae2605e4acb295925009d44455b4e49a4fbe03032b435642db2c14ff59f"
       }
     }
   ],
@@ -253,6 +258,68 @@
         "completed": 1,
         "interrupted": 1
       }
+    }
+  },
+  "chains": {
+    "state": "fighting",
+    "facing": "up",
+    "starts": [
+      {
+        "x": 398,
+        "y": 514
+      },
+      {
+        "x": 368,
+        "y": 514
+      }
+    ],
+    "expectedStarts": [
+      {
+        "x": 398,
+        "y": 514
+      },
+      {
+        "x": 368,
+        "y": 514
+      }
+    ],
+    "strokes": 144,
+    "reach": [
+      {
+        "start": "398,514",
+        "first": 190,
+        "last": 47,
+        "strokes": 72
+      },
+      {
+        "start": "368,514",
+        "first": 190,
+        "last": 47,
+        "strokes": 72
+      }
+    ],
+    "hitAfterSteps": 25,
+    "hit": {
+      "label": "Correntes da Matriarca",
+      "type": "dark",
+      "healthBefore": 150,
+      "healthAfter": 49,
+      "at": {
+        "x": 383,
+        "y": 355.7
+      },
+      "texts": [
+        {
+          "text": "101",
+          "x": 382,
+          "y": 337.7
+        }
+      ],
+      "lost": 101
+    },
+    "pull": {
+      "before": 200,
+      "after": 113
     }
   },
   "portrait": {
