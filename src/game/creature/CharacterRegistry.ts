@@ -177,7 +177,9 @@ CharacterRegistry.register("robilton", Robilton, rigAtlasVisualOrSvg("robilton")
 // Rig atlas (GRI-76), or her SVG sheet per the debug menu choice; without her `RIG_ATLAS_MIGRATIONS`
 // entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
 CharacterRegistry.register("silvia", Silvia, rigAtlasVisualOrSvg("silvia"))
-CharacterRegistry.register("clover", Clover, SvgSpritesheetCreatureVisualDefinition.character("clover"))
+// Rig atlas (GRI-77), or his SVG sheet per the debug menu choice; without his `RIG_ATLAS_MIGRATIONS`
+// entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
+CharacterRegistry.register("clover", Clover, rigAtlasVisualOrSvg("clover"))
 CharacterRegistry.register("saulo", Saulo, SvgSpritesheetCreatureVisualDefinition.character("saulo"))
 CharacterRegistry.register("lucio", Lucio, SvgSpritesheetCreatureVisualDefinition.character("lucio"))
 CharacterRegistry.register("nala", Nala, SvgSpritesheetCreatureVisualDefinition.character("nala"))

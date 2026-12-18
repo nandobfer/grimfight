@@ -133,6 +133,17 @@
         "json": "fbe475a9b540499db0541b5d5b725a41c440fa701950b155ee33f6a20fee8b28"
       }
     },
+    "clover": {
+      "legacyMedianMs": 251,
+      "atlasMedianMs": 178,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-77/clover-check.json#loadRows",
+      "measuredAt": "2026-12-18T01:07:56.000Z",
+      "atlasSha256": {
+        "png": "aa02f0187f13f5d5ee997f0b7093512aad0e3a75ec434467a6d0ca134b997685",
+        "json": "098fe7b68f5b74b8af4e3a4e642e42ac1402df7642b9d865c73320daca361640"
+      }
+    },
     "silvia": {
       "legacyMedianMs": 703,
       "atlasMedianMs": 409,

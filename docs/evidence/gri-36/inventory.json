@@ -209,16 +209,16 @@
       },
       "after": {
         "visual": "spritesheets/characters/arthas-rig.png",
-        "page": "692x372x4",
-        "rgbaBytes": 1029696,
-        "rgbaKiB": 1005.6,
-        "fileBytes": 247410,
-        "pngBytes": 196746,
+        "page": "794x300x4",
+        "rgbaBytes": 952800,
+        "rgbaKiB": 930.5,
+        "fileBytes": 271298,
+        "pngBytes": 220309,
         "playedFrames": 152,
         "namedFrames": 120,
         "uniqueFrames": 92
       },
-      "rgbaRatio": 0.068
+      "rgbaRatio": 0.063
     },
     {
       "creature": "lalatina",
@@ -1062,6 +1062,42 @@
         "atlasSha256": {
           "png": "fa5b831a0dcfbcc670c4175b93e741e953d83c6983cf07851e3dd6f109dc1ff7",
           "json": "fbe475a9b540499db0541b5d5b725a41c440fa701950b155ee33f6a20fee8b28"
+        }
+      }
+    },
+    {
+      "creature": "clover",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/clover.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 44791,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/clover.png",
+        "page": "928x221x4",
+        "rgbaBytes": 820352,
+        "rgbaKiB": 801.1,
+        "fileBytes": 227892,
+        "pngBytes": 176271,
+        "playedFrames": 128,
+        "namedFrames": 128,
+        "uniqueFrames": 84
+      },
+      "rgbaRatio": 0.278,
+      "loadTime": {
+        "legacyMedianMs": 251,
+        "atlasMedianMs": 178,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-77/clover-check.json#loadRows",
+        "measuredAt": "2026-12-18T01:07:56.000Z",
+        "atlasSha256": {
+          "png": "aa02f0187f13f5d5ee997f0b7093512aad0e3a75ec434467a6d0ca134b997685",
+          "json": "098fe7b68f5b74b8af4e3a4e642e42ac1402df7642b9d865c73320daca361640"
         }
       }
     },

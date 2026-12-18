@@ -7,6 +7,8 @@ export const CLOVER_DARK_CLEAVE_AD_RATIO = 2
 export const CLOVER_DARK_CLEAVE_SPEED = 620
 export const CLOVER_DARK_CLEAVE_HIT_RADIUS = 26
 export const CLOVER_DARK_CLEAVE_MAX_ANGLE_OFFSET = 0.28
+/** Pixels above Clover's position (his feet) where the blade leaves: his chest, where the cast holds the greatsword. */
+export const CLOVER_DARK_CLEAVE_ORIGIN_LIFT = 18
 
 export interface CloverWallBounds {
     left: number
