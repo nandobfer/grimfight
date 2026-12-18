@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="b-plate">
+    <path d="M22 31Q32 28 42 31L40 41L32 45L24 41Z" fill="url(#iron)" stroke="#271f30"/>
+    <path d="M24 32L31 36V43L29 37Z M40 32L33 36V43L35 37Z" fill="#433b50"/>
+    <path d="M25 34L28 36M39 34L36 36" stroke="#e9daba" stroke-width="1.4"/>
+  </g>
+  <g id="b-shoulder"><use href="#f-shoulder"/></g>
+  <g id="b-guard-l"><use href="#f-guard-l"/></g>
+  <g id="b-guard-r"><use href="#f-guard-r"/></g>
+  <g id="b-shield">
+    <use href="#f-shield"/>
+    <path d="M15 36H24V49H15Z" fill="#4a261b"/>
+    <path d="M14 39H24M14 46H24" stroke="#221c28" stroke-width="2"/>
+  </g>
+  <g id="b-sword"><use href="#f-sword"/></g>
+</svg>

@@ -1571,6 +1571,42 @@
       }
     },
     {
+      "creature": "armored_skeleton",
+      "kind": "monster",
+      "before": {
+        "visual": "spritesheets/monsters/armored_skeleton.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 254850,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/monsters/armored_skeleton-rig.png",
+        "page": "619x350x4",
+        "rgbaBytes": 866600,
+        "rgbaKiB": 846.3,
+        "fileBytes": 297400,
+        "pngBytes": 249755,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 100
+      },
+      "rgbaRatio": 0.075,
+      "loadTime": {
+        "legacyMedianMs": 779.3,
+        "atlasMedianMs": 878.7,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-39/armored-skeleton-check.json#load",
+        "measuredAt": "2026-12-18T16:18:04.257Z",
+        "atlasSha256": {
+          "png": "c239f01f9d3ee0f42dd03dd525862755b7049418b3e7fa24d6ed215f87076342",
+          "json": "62484ee13031b0fb37ba97d7e702c48f35126a329486a38b9b03398b96fcc092"
+        }
+      }
+    },
+    {
       "creature": "skeleton_drainer",
       "kind": "monster",
       "before": {

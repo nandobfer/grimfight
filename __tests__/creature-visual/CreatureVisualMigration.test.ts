@@ -220,13 +220,13 @@ describe("creature visual migration list", () => {
         const legacy = loadLegacyCreatureVisuals(storage)
         expect(creatureVisualChoice("iago", legacy)).toBe("legacy")
         expect(creatureVisualChoice("dranho", legacy)).toBe("atlas")
-        expect(() => creatureVisualChoice("armored_skeleton", legacy)).toThrow(/not a creature migrated/)
+        expect(() => creatureVisualChoice("unknown_monster", legacy)).toThrow(/not a creature migrated/)
     })
 
     it("drops unknown names and invalid data instead of failing", () => {
         expect(loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: "not json" }))).toEqual(new Set())
         expect(loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify({ zombie: true }) }))).toEqual(new Set())
-        expect(loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["zombie", "armored_skeleton", 3]) }))).toEqual(new Set(["zombie"]))
+        expect(loadLegacyCreatureVisuals(memoryStorage({ [LEGACY_CREATURE_VISUALS_STORAGE_KEY]: JSON.stringify(["zombie", "unknown_monster", 3]) }))).toEqual(new Set(["zombie"]))
         expect(loadLegacyCreatureVisuals(undefined)).toEqual(new Set())
         const throwing = { getItem: () => { throw new Error("blocked") } }
         expect(loadLegacyCreatureVisuals(throwing)).toEqual(new Set())

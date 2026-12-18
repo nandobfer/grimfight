@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <linearGradient id="iron" x2=".88" y2=".6">
+    <stop stop-color="#3b3446"/><stop offset=".24" stop-color="#a39ba4"/><stop offset=".44" stop-color="#786f80"/><stop offset=".78" stop-color="#544d64"/><stop offset="1" stop-color="#312938"/>
+  </linearGradient>
+  <radialGradient id="oak" cx=".34" cy=".34" r=".65">
+    <stop stop-color="#ac6938"/><stop offset=".72" stop-color="#66371e"/><stop offset="1" stop-color="#381d18"/>
+  </radialGradient>
+  <g id="buckler">
+    <circle r="10.8" fill="url(#iron)" stroke="#28222d"/>
+    <circle r="8.9" fill="url(#oak)" stroke="#382432"/>
+    <path d="M-5-7V7 M0-8.7V8.7 M5-7V7" stroke="#482619" stroke-width=".8"/>
+    <path d="M-9-4Q-6-11 2-10 M5 8L7 7" stroke="#efdfbf" fill="none"/>
+    <circle r="3.9" fill="url(#iron)" stroke="#2e2330"/>
+    <path d="M-2.5-.6Q-2-3 .6-2.5" fill="none" stroke="#fff7cf" stroke-width="1.4"/>
+    <path d="M-7 7h1M6-7h1M-7-7h1M6 7h1" stroke="#dbc6a0" stroke-width="1.4"/>
+  </g>
+  <g id="shortsword">
+    <path d="M-3 0H5" stroke="#613421" stroke-width="2.2"/>
+    <path d="M3-1.8L12-1.3L15 0L12 1.3L3 1.8Z" fill="#8b8292" stroke="#282233" stroke-width=".6"/>
+    <path d="M3-1.6L12-1.1L15 0H3Z" fill="#fff7da"/>
+    <path d="M3-3.5V3.5 M-3-1V1" stroke="#3b2020" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M3-3V3 M-3-1V1" stroke="#d59756" stroke-width="1.3"/>
+  </g>
+  <g id="pauldron">
+    <path d="M-4 2Q-4-4 1-3Q4-2 4 3L1 5L-3 4Z" fill="url(#iron)" stroke="#292335"/>
+    <path d="M-3 1Q-1-3 2-1M-2 3L2 3" fill="none" stroke="#d7cbb2"/>
+  </g>
+  <g id="greave">
+    <path d="M-2.3-.4Q0-2 2.3-.4L2 4H-2Z" fill="url(#iron)" stroke="#30293b" stroke-width=".7"/>
+    <path d="M-1 0V2" stroke="#e2daca"/>
+  </g>
+</svg>
