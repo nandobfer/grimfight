@@ -106,12 +106,15 @@ skeleton (atlases) and a slime (legacy).
   cast hit and pulled its target; the check stops right after the second cast starts.
 - **Chains against an isolated target (review round 1):** `chains-isolated.webp`. One Silvia and
   one skeleton in an active round (`fighting`), the ability cast through the class. Both chains
-  start on the class points for her facing. Every stroke the FX hands to the graphic (144 in 25
-  steps) starts on a launch point and is continuous, with no gap over 16 px between its points. The
-  head of each chain closes from 190 px to 47 px from the target before the hit. The chains hit once
-  with the ability's dark damage, and the target loses 101 health. A single damage text reading 101
-  appears over the target. The pull then brings the target from 200 px to 113 px from Silvia. The
-  check fails if the damage, the damage text, the strokes or the pull are missing.
+  start on the class points for her facing. The check records the strokes the chain Graphics really
+  emits (review round 2): the path built with `moveTo`/`lineTo` counts only once `strokePath` runs on
+  it. There are 144 such strokes before the hit. Each starts on a launch point and is continuous, with
+  no gap over 16 px between its points. The head of each chain closes from 190 px to 47 px from the
+  target before the hit. The chains hit once with the ability's dark damage, and the target loses 99
+  health. A single damage text with that value appears over the target. The pull then brings the
+  target from 200 px to 125 px from Silvia. The check fails if the damage, the damage text, the
+  emitted strokes or the pull are missing. Without the `strokePath()` call in
+  `Silvia.strokeChainPath`, it stops at "too few strokes drawn" (checked by mutation, then restored).
 
 ## 3. Memory, frames, download and load time
 
@@ -120,7 +123,7 @@ skeleton (atlases) and a slime (legacy).
 | Texture (RGBA) | 576x1280 = 2,880 KiB | 881x281 = 967 KiB (0.34x) |
 | Frames | 128 played | 128 played, 128 named, 100 unique |
 | Download | 39 KB (SVG) | 289 KB (PNG 238 KB + JSON 51 KB), within the ~300 KB budget |
-| Load (median of 7, probe scene) | 268 ms | 66 ms |
+| Load (median of 7, probe scene) | 159 ms | 100 ms |
 
 The load time is measured on a software renderer against the dev server, so only the comparison
 between the two visuals is meaningful. The download is larger than the SVG's, but the texture

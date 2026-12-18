@@ -468,14 +468,39 @@ async function checkChainsIsolated() {
                 if (source === unit) hits.push({ label: label ?? null, type, healthBefore: Math.round(before), healthAfter: Math.round(this.health), at, texts: seen.texts })
             }
         }
+        // The strokes the Graphics of the chains really emits: the path built with beginPath/moveTo/lineTo
+        // counts only when `strokePath` runs on it. The Graphics is the one the cast creates.
         const strokes = []
         let step = 0
-        const stroke = unit.strokeChainPath
-        unit.strokeChainPath = function (graphic, points) {
-            strokes.push({ step, anchor: { x: round(target.x), y: round(target.y - 18) }, points: points.map((point) => ({ x: round(point.x), y: round(point.y) })) })
-            return stroke.call(this, graphic, points)
-        }
         const add = scene.add
+        const graphics = add.graphics
+        let chainGraphic = null
+        add.graphics = function (...args) {
+            const graphic = graphics.apply(this, args)
+            if (unit.casting && !chainGraphic) {
+                chainGraphic = graphic
+                let path = []
+                const { beginPath, moveTo, lineTo, strokePath } = graphic
+                graphic.beginPath = function (...rest) {
+                    path = []
+                    return beginPath.apply(this, rest)
+                }
+                graphic.moveTo = function (x, y, ...rest) {
+                    path = [{ x: round(x), y: round(y) }]
+                    return moveTo.call(this, x, y, ...rest)
+                }
+                graphic.lineTo = function (x, y, ...rest) {
+                    path.push({ x: round(x), y: round(y) })
+                    return lineTo.call(this, x, y, ...rest)
+                }
+                graphic.strokePath = function (...rest) {
+                    const value = strokePath.apply(this, rest)
+                    if (path.length > 1) strokes.push({ step, anchor: { x: round(target.x), y: round(target.y - 18) }, points: path })
+                    return value
+                }
+            }
+            return graphic
+        }
         const zone = add.zone
         const starts = []
         add.zone = function (x, y, ...rest) {
@@ -527,7 +552,7 @@ async function checkChainsIsolated() {
         } finally {
             containerProto.setPosition = realSetPosition
             target.takeDamage = takeDamage
-            unit.strokeChainPath = stroke
+            add.graphics = graphics
             add.zone = zone
             game.loop.wake()
         }

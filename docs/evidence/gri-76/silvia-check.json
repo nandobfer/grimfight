@@ -66,15 +66,15 @@
   "load": {
     "atlas": {
       "samples": [
-        36,
-        66,
-        33,
-        67,
-        98,
-        7,
-        94
+        178,
+        9,
+        187,
+        91,
+        221,
+        93,
+        100
       ],
-      "medianMs": 66,
+      "medianMs": 100,
       "pages": [
         {
           "width": 881,
@@ -84,15 +84,15 @@
     },
     "legacy": {
       "samples": [
-        203,
-        284,
-        279,
-        128,
-        298,
-        268,
-        123
+        149,
+        228,
+        144,
+        156,
+        233,
+        159,
+        207
       ],
-      "medianMs": 268,
+      "medianMs": 159,
       "pages": [
         {
           "width": 576,
@@ -105,15 +105,15 @@
     {
       "creature": "silvia",
       "visual": "legacy",
-      "medianMs": 268,
+      "medianMs": 159,
       "samples": [
-        203,
-        284,
-        279,
-        128,
-        298,
-        268,
-        123
+        149,
+        228,
+        144,
+        156,
+        233,
+        159,
+        207
       ],
       "files": {
         "spritesheets/characters/silvia.svg": "8db8fb6e1d97e713c900187ccb75907667b06a419be32c504fdcdeff460142c6"
@@ -122,15 +122,15 @@
     {
       "creature": "silvia",
       "visual": "atlas",
-      "medianMs": 66,
+      "medianMs": 100,
       "samples": [
-        36,
-        66,
-        33,
-        67,
-        98,
-        7,
-        94
+        178,
+        9,
+        187,
+        91,
+        221,
+        93,
+        100
       ],
       "files": {
         "spritesheets/characters/silvia.png": "dea27b6125971c724091d352c6be41de87a109f1971b17cd767cb064148013b9",
@@ -214,30 +214,30 @@
       },
       {
         "at": 8000,
-        "facing": "right",
-        "animation": "silvia-casting-right",
+        "facing": "up",
+        "animation": "silvia-casting-up",
         "frameRate": 12,
         "frames": 7,
         "repeat": -1,
-        "frame": "casting_right_0",
+        "frame": "casting_up_0",
         "starts": [
           {
-            "dx": 17,
-            "dy": -14
+            "dx": 15,
+            "dy": -22
           },
           {
-            "dx": 17,
-            "dy": -24
+            "dx": -15,
+            "dy": -22
           }
         ],
         "expected": [
           {
-            "dx": 17,
-            "dy": -14
+            "dx": 15,
+            "dy": -22
           },
           {
-            "dx": 17,
-            "dy": -24
+            "dx": -15,
+            "dy": -22
           }
         ],
         "pulled": 0
@@ -303,23 +303,23 @@
       "label": "Correntes da Matriarca",
       "type": "dark",
       "healthBefore": 150,
-      "healthAfter": 49,
+      "healthAfter": 51,
       "at": {
         "x": 383,
         "y": 355.7
       },
       "texts": [
         {
-          "text": "101",
-          "x": 382,
+          "text": "99",
+          "x": 381,
           "y": 337.7
         }
       ],
-      "lost": 101
+      "lost": 99
     },
     "pull": {
       "before": 200,
-      "after": 113
+      "after": 125
     }
   },
   "portrait": {
