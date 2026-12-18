@@ -67,7 +67,7 @@ margins), and his channel plants the blade on a red ground crack.
 | Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig,jacrost,melo-rig,freud-rig,fandral,statikk-rig,robilton,melisandre,grok-rig,clover}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
 | Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna,jacrost,melo,freud,fandral,statikk,robilton,melisandre,grok,clover}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56, GRI-73, GRI-67, GRI-68, GRI-69, GRI-55, GRI-75, GRI-74, GRI-54, GRI-77) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`; Jacrost: `docs/evidence/gri-73/`; Melo: `docs/evidence/gri-67/`; Freud: `docs/evidence/gri-68/`; Fandral: `docs/evidence/gri-69/`; Statikk: `docs/evidence/gri-55/`; Robilton: `docs/evidence/gri-75/`; Melisandre: `docs/evidence/gri-74/`; Grok: `docs/evidence/gri-54/`; Clover: `docs/evidence/gri-77/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/` (Frostmourne: `docs/evidence/gri-90/`); Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`; Jacrost: `docs/evidence/gri-73/`; Melo: `docs/evidence/gri-67/`; Freud: `docs/evidence/gri-68/`; Fandral: `docs/evidence/gri-69/`; Statikk: `docs/evidence/gri-55/`; Robilton: `docs/evidence/gri-75/`; Melisandre: `docs/evidence/gri-74/`; Grok: `docs/evidence/gri-54/`; Clover: `docs/evidence/gri-77/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -256,8 +256,19 @@ skeleton or the poses other creatures were exported with.
   the right hand (`handR`: screen-right in the front and back views as in `yue.svg`, the far hand in
   profile, with the staff drawn over the robe). In profile Yue carries it low and trailing behind
   while idle and walking, as `yue.svg` does.
+- **Two-bone reach:** `reachArm(rig, pose, view, side, target)` and
+  `aimWeapon(rig, pose, view, weapon, hand, angle)` (`assets-src/creatures/rig/bowHold.ts`, shared by
+  the archers and Arthas) land a hand on a frame point and turn a weapon bone to a world angle. They
+  are the one copy of that math: Arthas (GRI-90) uses them as they are, with no copy of his own.
+- **Two-handed sword (Arthas, GRI-90):** `arthas.skin.ts` builds every pose with `frostmourne`: the
+  main hand (`handL`, the grip by the guard) reaches its grip point, the blade turns to its world
+  angle, and the second hand (`handR`) reaches the grip toward the pommel. Grip points and angles
+  are given over the torso's rest frame, so the hold follows the breath, the walk and the lean.
+  `ARTHAS_SWORD` holds the grip, the point and the outline of the art. Facing the camera the blade is
+  drawn behind the head (raised, it rises behind it) and the hands over it. The frost trails of the
+  strikes follow the path of the point, with the blade's reach as their radius.
 - **Bow (Reno):** `reno.skin.ts` builds every pose with `archer`:
-  - the bow hand reaches a grip point (a two-bone reach);
+  - the bow hand reaches a grip point (a two-bone reach, `rig/bowHold.ts`);
   - the bow turns to a world angle whatever the arm does;
   - the draw hand reaches the nock point of the string state.
 
@@ -517,7 +528,10 @@ clips keep its impact moment and `meta.legacy.attacks` names it for the preview 
 Use the same 64×64 rig and feet pivot. For an attack whose art extends farther, declare a
 `drawMargins` entry for that action in `CREATURE_RIGS`. Arthas uses a margin of 64 px on every
 side for `attacking1` and `attacking2`: a 192×192 drawing area centered on the logical frame.
-Idle, walking and casting keep the ordinary drawing area.
+Idle and walking keep the ordinary drawing area. Casting does too, with one exception decided by
+the owner (GRI-90, D2): Arthas raises Frostmourne over his head in his casting loop, so his
+`casting` has the same 64 px margin. Lalatina, Freud and the next large-sheet creatures keep casting
+inside the frame.
 
 Author parts and poses in logical frame coordinates. The exporter checks the composed raster
 including its outline and the transformed visible parts against the extended area, and mirrors

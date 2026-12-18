@@ -283,8 +283,9 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         ...lpcCharacterPaths("arthas", ARTHAS_ATTACK_SHEET),
         initialFrame: INITIAL_FRAME,
-        // The frost swing reaches well past the creature, as the legacy 192x192 attack sheet did.
-        drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW },
+        // The frost swing reaches well past the creature, as the legacy 192x192 attack sheet did. Owner decision
+        // (GRI-90, D2): Frostmourne raised over his head in the casting loop paints past the frame too.
+        drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW, casting: ATTACK_OVERFLOW },
     },
     {
         name: "lalatina",

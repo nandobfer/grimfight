@@ -60,7 +60,10 @@ describe.each(LEGACY_ATTACK_SHEETS.map((sheet) => [sheet.creature, sheet] as con
             expect(entry.timing.impactFractions[action]).toBeCloseTo(legacyAttackImpactFraction(sheet, action), 9)
             expect(entry.drawMargins?.[action]).toBeGreaterThan(0)
         }
-        for (const action of ["idle", "walking", "casting"] as const) expect(entry.drawMargins?.[action] ?? 0).toBe(0)
+        for (const action of ["idle", "walking"] as const) expect(entry.drawMargins?.[action] ?? 0).toBe(0)
+        // Owner decision (GRI-90, D2): only Arthas raises Frostmourne past the frame in his casting loop.
+        if (creature === "arthas") expect(entry.drawMargins?.casting).toBeGreaterThan(0)
+        else expect(entry.drawMargins?.casting ?? 0).toBe(0)
     })
 })
 
