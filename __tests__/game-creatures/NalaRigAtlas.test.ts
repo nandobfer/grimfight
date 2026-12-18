@@ -23,7 +23,8 @@ import "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { attackVariantAt } from "../../src/game/creature/AttackVariant"
 import { Nala } from "../../src/game/creature/classes/Nala"
-import { NALA_SERPENT_COUNT } from "../../src/game/creature/classes/NalaSerpents"
+import { NALA_SERPENT_COUNT, NALA_SERPENT_SPAWN_RISE } from "../../src/game/creature/classes/NalaSerpents"
+import { Arrow } from "../../src/game/objects/Projectile/Arrow"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { characterPortraitPath, legacyPortraitPath, RIG_ATLAS_MIGRATIONS, rigAtlasMigration, rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
@@ -108,7 +109,7 @@ describe("Nala on the rig atlas (GRI-80)", () => {
         for (const draw of draws) expect(draw).not.toHaveBeenCalled()
     })
 
-    it.each([false, true])("legacy %s: each shot fires its arrow once, on the impact frame of its visual; repeated units add no animation", (legacy) => {
+    it.each([false, true])("legacy %s: each shot fires exactly one arrow, on the impact frame of its visual, which hits the target; repeated units add no animation", (legacy) => {
         useVisual(legacy)
         const arena = createCombatArena()
         const { scene } = arena
@@ -120,17 +121,13 @@ describe("Nala on the rig atlas (GRI-80)", () => {
 
         const target = arena.addEnemy(MonsterRegistry.create("skeleton", scene), 120, 0)
         nala.target = target
-        let frame = 0
-        const landed: number[] = []
-        const landAttack = nala.landAttack.bind(nala)
-        vi.spyOn(nala, "landAttack").mockImplementation(() => {
-            landed.push(frame)
-            landAttack()
-        })
+        // Every Arrow Nala creates registers its overlaps: one per projectile, whatever the frame.
+        const arrows = () => new Set(arena.overlaps.map((overlap) => overlap.projectile).filter((projectile) => projectile instanceof Arrow && projectile.owner === nala))
 
         for (const [attack, action] of ["attacking1", "attacking2", "attacking1"].entries()) {
-            landed.length = 0
             nala.attacking = false
+            const before = arrows().size
+            const fired: number[] = []
             nala.startAttack()
             const key = arena.lastPlay(nala)!
             expect(key, `attack ${attack}`).toBe(`nala-${action}-${nala.facing}`)
@@ -138,9 +135,21 @@ describe("Nala on the rig atlas (GRI-80)", () => {
             expect(nala.getAttackAnimationImpactFrame(action)).toBe(impact)
             const frames = anims.get(key).frames.length
             expect(frames).toBe(SVG_SPRITESHEET_ANIMATIONS.find((animation) => animation.key === action)!.usedFramesPerRow)
-            for (frame = 1; frame <= frames; frame++) nala.emit("animationupdate", { key }, { index: frame })
+            for (let frame = 1; frame <= frames; frame++) {
+                const count = arrows().size
+                nala.emit("animationupdate", { key }, { index: frame })
+                for (let added = arrows().size - count; added > 0; added--) fired.push(frame)
+            }
             nala.emit("animationcomplete", { key })
-            expect(landed, `attack ${attack} fires once on its impact`).toEqual([impact])
+            // No arrow before the impact frame, exactly one on it, none after it.
+            expect(fired, `attack ${attack} fires one arrow on its impact`).toEqual([impact])
+            expect(arrows().size).toBe(before + 1)
+
+            // In active combat the arrow reaches the isolated target and wounds it.
+            const health = target.health
+            arena.resolveProjectiles()
+            expect(target.health, `attack ${attack} arrow hits`).toBeLessThan(health)
+            target.health = target.maxHealth
         }
     })
 
@@ -184,11 +193,10 @@ describe("Nala on the rig atlas (GRI-80)", () => {
         nala.castAbility()
 
         expect(zones).toHaveLength(NALA_SERPENT_COUNT)
-        for (const spawn of zones) {
-            expect(spawn.x).toBe(nala.x)
-            expect(spawn.y).toBeLessThan(nala.y)
-            expect(Math.abs(spawn.y - nala.y)).toBeLessThan(nala.height * nala.originY)
-        }
+        // Every serpent leaves from her chest: her position, the configured rise above it, inside her frame.
+        for (const spawn of zones) expect(spawn).toEqual({ x: nala.x, y: nala.y - NALA_SERPENT_SPAWN_RISE })
+        expect(NALA_SERPENT_SPAWN_RISE).toBeGreaterThan(0)
+        expect(NALA_SERPENT_SPAWN_RISE).toBeLessThan(nala.height * nala.originY)
     })
 
     it("shows the rig portrait with the atlas and the old portrait with the legacy visual", () => {

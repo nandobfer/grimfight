@@ -20,12 +20,13 @@
       }
     },
     "pilots": {
-      "sprites": 740,
+      "sprites": 760,
       "nala": 20,
       "textures": [
         "preview-compare-atlas-arthas",
         "preview-compare-atlas-banguela",
         "preview-compare-atlas-chichi",
+        "preview-compare-atlas-clover",
         "preview-compare-atlas-demonic",
         "preview-compare-atlas-dracula",
         "preview-compare-atlas-dranho",
@@ -66,15 +67,15 @@
   "load": {
     "atlas": {
       "samples": [
-        406,
-        607,
-        392,
-        986,
-        401,
-        606,
-        593
+        220,
+        80,
+        122,
+        298,
+        116,
+        88,
+        282
       ],
-      "medianMs": 593,
+      "medianMs": 122,
       "pages": [
         {
           "width": 1090,
@@ -84,15 +85,15 @@
     },
     "legacy": {
       "samples": [
-        616,
-        972,
-        1126,
-        1171,
-        721,
-        506,
-        869
+        304,
+        317,
+        392,
+        334,
+        355,
+        243,
+        310
       ],
-      "medianMs": 869,
+      "medianMs": 317,
       "pages": [
         {
           "width": 576,
@@ -105,15 +106,15 @@
     {
       "creature": "nala",
       "visual": "legacy",
-      "medianMs": 869,
+      "medianMs": 317,
       "samples": [
-        616,
-        972,
-        1126,
-        1171,
-        721,
-        506,
-        869
+        304,
+        317,
+        392,
+        334,
+        355,
+        243,
+        310
       ],
       "files": {
         "spritesheets/characters/nala.svg": "f07883018ae4fa7465ac775cbd7f8dd5d7d89a41669e152827fb9bb8882d044d"
@@ -122,15 +123,15 @@
     {
       "creature": "nala",
       "visual": "atlas",
-      "medianMs": 593,
+      "medianMs": 122,
       "samples": [
-        406,
-        607,
-        392,
-        986,
-        401,
-        606,
-        593
+        220,
+        80,
+        122,
+        298,
+        116,
+        88,
+        282
       ],
       "files": {
         "spritesheets/characters/nala.png": "55c7b7374154d0863efb19b1f528797ced19278afe98113b2397ac02ca2e51b2",
@@ -200,7 +201,7 @@
   },
   "fight": {
     "state": "fighting",
-    "elapsedMs": 7933,
+    "elapsedMs": 7900,
     "volleys": [
       {
         "at": 3467,
@@ -247,13 +248,13 @@
         }
       },
       {
-        "at": 7933,
+        "at": 7900,
         "target": "skeleton",
         "from": {
           "x": 383,
           "y": 535.96
         },
-        "frame": "attacking1_up_5",
+        "frame": "attacking1_up_4",
         "serpents": [
           {
             "dx": 0,
@@ -282,7 +283,7 @@
         },
         "casting": {
           "key": "nala-casting-up",
-          "start": 7933.3333333333885,
+          "start": 7900.000000000055,
           "frames": 7,
           "expectedMs": 500,
           "open": true
@@ -295,6 +296,13 @@
     "bodySizes": [
       "64x64"
     ],
+    "strayArrows": [],
+    "arrowHits": 9,
+    "arrowDamage": 193,
+    "rows": [
+      4
+    ],
+    "depthMismatches": [],
     "summary": {
       "attacking1": {
         "completed": 4,
@@ -306,6 +314,90 @@
       }
     },
     "volleyCount": 2
+  },
+  "isolated": {
+    "crossing": {
+      "from": {
+        "col": 2,
+        "row": 4
+      },
+      "target": {
+        "col": 4,
+        "row": 0
+      },
+      "steps": [
+        {
+          "row": 4,
+          "enteredAt": 0,
+          "depthOnEntry": 4,
+          "depth": 4
+        },
+        {
+          "row": 3,
+          "enteredAt": 22,
+          "depthOnEntry": 4,
+          "depth": 3
+        },
+        {
+          "row": 2,
+          "enteredAt": 67,
+          "depthOnEntry": 3,
+          "depth": 2
+        },
+        {
+          "row": 1,
+          "enteredAt": 112,
+          "depthOnEntry": 2,
+          "depth": 1
+        }
+      ],
+      "mismatches": [],
+      "rows": [
+        4,
+        3,
+        2,
+        1
+      ]
+    },
+    "volley": {
+      "serpents": [
+        {
+          "dx": 0,
+          "dy": -12
+        },
+        {
+          "dx": 0,
+          "dy": -12
+        },
+        {
+          "dx": 0,
+          "dy": -12
+        },
+        {
+          "dx": 0,
+          "dy": -12
+        },
+        {
+          "dx": 0,
+          "dy": -12
+        }
+      ],
+      "expectedSerpents": 5,
+      "expectedRise": 12,
+      "healthBefore": 750,
+      "healthAfter": 705,
+      "dealt": 14,
+      "type": "poison",
+      "damageNumbers": 4,
+      "venomDot": true,
+      "splashes": 3,
+      "splashOffset": {
+        "dx": -39,
+        "dy": 20,
+        "outsideBody": 8.6
+      },
+      "graphicsAfterCast": 3
+    }
   },
   "portrait": {
     "atlas": {

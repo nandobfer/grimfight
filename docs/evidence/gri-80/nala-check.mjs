@@ -348,6 +348,39 @@ async function checkMixedFight() {
         const land = unit.landAttack
         const cast = unit.castAbility
         const play = unit.play
+        // Every arrow Nala releases registers in the scene's projectile group: on which frame of which attack.
+        const projectiles = scene.projectiles
+        const addProjectile = projectiles.add
+        const strayArrows = []
+        // A projectile joins the group before its owner is set: note the moment, sort them after the step.
+        let added = []
+        projectiles.add = function (projectile, ...rest) {
+            added.push({ projectile, attack: current, frame: unit.anims.currentFrame?.index, animation: unit.anims.currentAnim?.key })
+            return addProjectile.call(this, projectile, ...rest)
+        }
+        const sortArrows = () => {
+            for (const { projectile, attack, frame, animation } of added) {
+                if (projectile.owner !== unit) continue
+                if (attack) attack.arrows.push(frame)
+                else strayArrows.push({ at: Math.round(elapsed), animation, frame })
+            }
+            added = []
+        }
+        // Damage her basic attacks deal to the enemies (the arrows land through the attack source).
+        const arrowHits = []
+        const enemies = [...scene.enemyTeam.getChildren()]
+        const takeDamage = new Map(enemies.map((enemy) => [enemy, enemy.takeDamage]))
+        for (const enemy of enemies) {
+            enemy.takeDamage = function (damage, attacker, type, crit, emit, source = "Attack") {
+                const dealt = takeDamage.get(enemy).call(this, damage, attacker, type, crit, emit, source)
+                if (attacker === unit && source === "Attack") arrowHits.push({ target: enemy.name, dealt: Math.round(dealt ?? 0) })
+                return dealt
+            }
+        }
+        // Depth against the grid row she stands on, every step.
+        const rows = new Set()
+        const depthMismatches = []
+        let previousRow
         const finish = (status, extra = {}) => {
             if (!current) return
             attacks.push({
@@ -375,7 +408,7 @@ async function checkMixedFight() {
             }
             if (!/-attacking/.test(animation.key)) return
             const variant = animation.key.split("-")[1]
-            current = { key: animation.key, variant, start: elapsed, impacts: [], configuredImpact: unit.getAttackAnimationImpactFrame(variant), expectedMs: Math.round(1000 / unit.getAttackingSpeed()), target: unit.target }
+            current = { key: animation.key, variant, start: elapsed, impacts: [], arrows: [], configuredImpact: unit.getAttackAnimationImpactFrame(variant), expectedMs: Math.round(1000 / unit.getAttackingSpeed()), target: unit.target }
         }
         const onComplete = (animation) => {
             if (current && animation.key === current.key) finish("completed")
@@ -433,10 +466,18 @@ async function checkMixedFight() {
                 time += tick
                 elapsed += tick
                 game.headlessStep(time, tick)
+                sortArrows()
                 if (!unit.active || !unit.body) break
                 const scale = unit.scaleX
                 bodyRelative.add(`${(Math.round((unit.body.x - (unit.x - unit.displayOriginX * scale)) * 100) / 100 + 0).toFixed(2)},${(Math.round((unit.body.y - (unit.y - unit.displayOriginY * scale)) * 100) / 100 + 0).toFixed(2)},${unit.originX},${unit.originY}`)
                 bodySizes.add(`${unit.body.sourceWidth}x${unit.body.sourceHeight}`)
+                const row = scene.grid.worldToCell(unit.x, unit.y)?.row
+                if (row !== undefined) {
+                    rows.add(row)
+                    // One step of lag on entering a row (see `checkCrossingAndVolley`), never more.
+                    if (unit.depth !== row && row === previousRow) depthMismatches.push({ at: Math.round(elapsed), row, depth: unit.depth })
+                    previousRow = row
+                }
             }
             finish("open")
             return {
@@ -446,8 +487,15 @@ async function checkMixedFight() {
                 volleys,
                 bodyRelative: [...bodyRelative],
                 bodySizes: [...bodySizes],
+                strayArrows,
+                arrowHits: arrowHits.length,
+                arrowDamage: arrowHits.reduce((sum, hit) => sum + hit.dealt, 0),
+                rows: [...rows].sort((a, b) => a - b),
+                depthMismatches,
             }
         } finally {
+            projectiles.add = addProjectile
+            for (const [enemy, method] of takeDamage) enemy.takeDamage = method
             unit.off("animationstart", onStart)
             unit.off("animationcomplete", onComplete)
             unit.off("animationstop", onStop)
@@ -459,6 +507,150 @@ async function checkMixedFight() {
     })
     await shot("battle-nala")
     return result
+}
+
+/**
+ * Still in the fight, Nala against one isolated skeleton (every other unit leaves the board):
+ * 1. the skeleton stands a few rows away, so she glides across rows to reach her range; every step
+ *    her depth must be the grid row she stands on;
+ * 2. then she casts Serpent Volley at it, and the steps run until the first serpent bites: the
+ *    skeleton loses health, the damage number shows over it, the venom Dot of the ability is on it and
+ *    the venom splash is drawn where the serpent hit it.
+ */
+async function checkCrossingAndVolley() {
+    return page.evaluate(async () => {
+        const { NALA_SERPENT_COUNT, NALA_SERPENT_SPAWN_RISE } = await import("/src/game/creature/classes/NalaSerpents.ts")
+        const game = window.gri80Game
+        const scene = game.scene.getScene("Game")
+        const unit = window.gri80Nala
+        if (scene.state !== "fighting") throw new Error(`not fighting: ${scene.state}`)
+        const tick = 1000 / 60
+        const target = scene.enemyTeam.getChildren().find((enemy) => enemy.active)
+        for (const team of [scene.playerTeam, scene.enemyTeam]) {
+            for (const other of [...team.getChildren(), ...team.minions.getChildren()]) if (other !== unit && other !== target) team.remove(other, true, true)
+        }
+        const grid = scene.grid
+        const { cols, rows } = grid.geometry()
+        const start = grid.worldToCell(unit.x, unit.y)
+        const far = { col: start.col < cols / 2 ? cols - 1 : 0, row: start.row < rows / 2 ? rows - 1 : 0 }
+        const spot = grid.cellToCenter(far.col, far.row)
+        target.body.reset(spot.x, spot.y)
+        target.updateDepth()
+        unit.target = target
+        // Only Nala acts: the skeleton holds still, so she is the one crossing rows.
+        const targetUpdate = target.update
+        target.update = function () {}
+        game.loop.sleep()
+        let time = scene.time.now
+        const crossing = { from: start, target: far, steps: [], mismatches: [] }
+        const volley = {}
+        try {
+            // Let her current attack finish, then shorten her reach for the crossing only, so she has to
+            // glide up to the skeleton instead of shooting from where she stands.
+            for (let step = 0; step < 120 && unit.attacking; step++) {
+                time += tick
+                game.headlessStep(time, tick)
+            }
+            const range = unit.attackRange
+            unit.attackRange = 1
+            let lastRow
+            for (let step = 0; step < 60 * 20 && !unit.attacking; step++) {
+                unit.health = unit.maxHealth
+                time += tick
+                game.headlessStep(time, tick)
+                const row = grid.worldToCell(unit.x, unit.y)?.row
+                if (row === undefined) continue
+                // `updateDepth` runs in her update, before that step's movement: on the step she enters a
+                // row the depth is still the previous row's, and from the next step on it must be the row.
+                if (row !== lastRow) {
+                    crossing.steps.push({ row, enteredAt: step, depthOnEntry: unit.depth })
+                    lastRow = row
+                } else if (unit.depth !== row) crossing.mismatches.push({ step, row, depth: unit.depth })
+                else if (crossing.steps.at(-1).depth === undefined) crossing.steps.at(-1).depth = unit.depth
+            }
+            crossing.rows = [...new Set(crossing.steps.map(({ row }) => row))]
+            unit.attackRange = range
+
+            // The volley at the isolated skeleton, the arrows held back so only the serpents can hit it.
+            const land = unit.landAttack
+            unit.landAttack = function () {}
+            target.health = target.maxHealth
+            const before = target.health
+            let hit
+            const takeDamage = target.takeDamage
+            target.takeDamage = function (damage, attacker, type, crit, emit, source = "Attack") {
+                const dealt = takeDamage.call(this, damage, attacker, type, crit, emit, source)
+                if (!hit && attacker === unit && source === unit.abilityName) hit = { dealt, type, at: { x: this.x, y: this.y }, body: { left: this.body.x, top: this.body.y, right: this.body.x + this.body.width, bottom: this.body.y + this.body.height } }
+                return dealt
+            }
+            const add = scene.add
+            const graphics = add.graphics
+            const drawn = []
+            add.graphics = function (...args) {
+                const graphic = graphics.apply(this, args)
+                const fillCircle = graphic.fillCircle
+                const entry = { graphic, circles: [] }
+                drawn.push(entry)
+                graphic.fillCircle = function (x, y, radius) {
+                    entry.circles.push({ x, y, radius })
+                    return fillCircle.call(this, x, y, radius)
+                }
+                return graphic
+            }
+            const zone = add.zone
+            const serpents = []
+            add.zone = function (x, y, ...rest) {
+                serpents.push({ dx: Math.round((x - unit.x) * 10) / 10, dy: Math.round((y - unit.y) * 10) / 10 })
+                return zone.call(this, x, y, ...rest)
+            }
+            try {
+                unit.castAbility()
+                add.zone = zone
+                const afterCast = drawn.length
+                for (let step = 0; step < 60 * 5 && !hit; step++) {
+                    unit.health = unit.maxHealth
+                    time += tick
+                    game.headlessStep(time, tick)
+                }
+                if (!hit) throw new Error("no serpent reached the isolated skeleton")
+                // The damage number for that bite, over the skeleton.
+                const shown = String(Math.round(hit.dealt))
+                const numbers = scene.children.list.filter(
+                    (object) => object.type === "Container" && object.visible && object.list?.some((child) => child.text === shown) && Math.abs(object.x - hit.at.x) <= 48 && Math.abs(object.y - hit.at.y) <= 96
+                )
+                // The splash is centered on the serpent where it overlapped the skeleton: within the
+                // serpent's hitbox radius (7 px, `serpentHitboxSize / 2` in Nala.ts) of its Arcade body, plus
+                // the most a homing serpent travels in one 60 FPS step (340 px/s), since the overlap is
+                // resolved on the physics step.
+                const reach = 7 + 340 / 60
+                const outside = ({ x, y }) => Math.hypot(Math.max(hit.body.left - x, 0, x - hit.body.right), Math.max(hit.body.top - y, 0, y - hit.body.bottom))
+                const splashes = drawn.slice(afterCast).filter(({ graphic, circles }) => graphic.active && circles.length && outside(circles[0]) <= reach)
+                Object.assign(volley, {
+                    serpents,
+                    expectedSerpents: NALA_SERPENT_COUNT,
+                    expectedRise: NALA_SERPENT_SPAWN_RISE,
+                    healthBefore: Math.round(before),
+                    healthAfter: Math.round(target.health),
+                    dealt: Math.round(hit.dealt),
+                    type: hit.type,
+                    damageNumbers: numbers.length,
+                    venomDot: [...target.statusEffects].some((effect) => effect.user === unit && effect.abilityName === unit.abilityName && effect.damageType === "poison"),
+                    splashes: splashes.length,
+                    splashOffset: splashes[0] ? { dx: Math.round(splashes[0].circles[0].x - hit.at.x), dy: Math.round(splashes[0].circles[0].y - hit.at.y), outsideBody: Math.round(outside(splashes[0].circles[0]) * 10) / 10 } : undefined,
+                    graphicsAfterCast: drawn.length - afterCast,
+                })
+            } finally {
+                add.graphics = graphics
+                add.zone = zone
+                target.takeDamage = takeDamage
+                unit.landAttack = land
+            }
+        } finally {
+            target.update = targetUpdate
+            game.loop.wake()
+        }
+        return { crossing, volley }
+    })
 }
 
 /**
@@ -547,6 +739,7 @@ try {
     evidence.attacks = await checkAttacks()
     for (const attack of evidence.attacks.results) assert.deepEqual(attack.hits, [attack.expected], `${attack.variant} hits ${attack.hits}`)
     evidence.fight = await checkMixedFight()
+    evidence.isolated = await checkCrossingAndVolley()
     const { fight } = evidence
     for (const variant of ["attacking1", "attacking2"]) {
         assert(fight.attacks.some((attack) => attack.variant === variant && attack.status === "completed"), `no completed ${variant} in the fight`)
@@ -554,11 +747,35 @@ try {
     for (const attack of fight.attacks) {
         if (attack.status === "completed") {
             assert.deepEqual(attack.impacts, [attack.configuredImpact], `${attack.key}: impacts ${attack.impacts}`)
+            // No arrow before the impact frame, exactly one on it.
+            assert.deepEqual(attack.arrows, [attack.configuredImpact], `${attack.key}: arrows released on frames ${attack.arrows}`)
         } else if (attack.status === "interrupted") {
             assert(attack.impacts.length <= 1, `${attack.key}: impacts ${attack.impacts}`)
+            assert.deepEqual(attack.arrows, attack.impacts, `${attack.key}: arrows ${attack.arrows}, impacts ${attack.impacts}`)
             if (attack.impacts.length === 0) assert(attack.legitimate, `${attack.key} interrupted before its impact by ${attack.by}`)
         }
     }
+    // Her arrows never leave outside an attack, and they wound the enemies they reach.
+    assert.deepEqual(fight.strayArrows, [], `arrows outside an attack: ${JSON.stringify(fight.strayArrows)}`)
+    assert(fight.arrowHits >= 1 && fight.arrowDamage > 0, `arrow hits ${fight.arrowHits}, damage ${fight.arrowDamage}`)
+    // Depth follows the grid row she stands on, in the whole fight and across rows.
+    assert.deepEqual(fight.depthMismatches, [], `depth off its row: ${JSON.stringify(fight.depthMismatches)}`)
+    const { crossing, volley: bite } = evidence.isolated
+    assert(crossing.rows.length >= 2, `Nala did not cross rows: ${JSON.stringify(crossing)}`)
+    assert.deepEqual(crossing.mismatches, [], `depth off its row while crossing: ${JSON.stringify(crossing.mismatches)}`)
+    for (const { row, depth } of crossing.steps) assert.equal(depth, row, JSON.stringify(crossing.steps))
+    for (const [index, entry] of crossing.steps.entries()) if (index > 0) assert.equal(entry.depthOnEntry, crossing.steps[index - 1].row, JSON.stringify(crossing.steps))
+    // The isolated volley: every serpent from her chest, the first bite wounds the skeleton, shows its
+    // number over it, leaves the venom Dot of the ability and splashes venom where it hit.
+    const SERPENT_COUNT = bite.expectedSerpents
+    const SERPENT_RISE = bite.expectedRise
+    assert.equal(bite.serpents.length, SERPENT_COUNT, JSON.stringify(bite))
+    for (const serpent of bite.serpents) assert.deepEqual(serpent, { dx: 0, dy: -SERPENT_RISE }, JSON.stringify(bite))
+    assert(bite.healthAfter < bite.healthBefore && bite.dealt > 0, JSON.stringify(bite))
+    assert.equal(bite.type, "poison", JSON.stringify(bite))
+    assert(bite.damageNumbers >= 1, `no damage number over the skeleton: ${JSON.stringify(bite)}`)
+    assert(bite.venomDot, `no venom Dot on the skeleton: ${JSON.stringify(bite)}`)
+    assert(bite.splashes >= 1, `no venom splash where the serpent hit: ${JSON.stringify(bite)}`)
     fight.summary = Object.fromEntries(
         ["attacking1", "attacking2"].map((variant) => {
             const of = fight.attacks.filter((attack) => attack.variant === variant)
@@ -572,8 +789,8 @@ try {
     const LEGACY_CASTING_FRAMES = 7
     for (const volley of fight.volleys) {
         const label = `volley at ${volley.at} ms: ${JSON.stringify(volley)}`
-        assert(volley.serpents.length >= 1, label)
-        for (const serpent of volley.serpents) assert(serpent.dx === 0 && serpent.dy < 0 && serpent.dy >= -48, label)
+        assert.equal(volley.serpents.length, SERPENT_COUNT, label)
+        for (const serpent of volley.serpents) assert.deepEqual(serpent, { dx: 0, dy: -SERPENT_RISE }, label)
         assert.equal(volley.casting?.frames, LEGACY_CASTING_FRAMES, label)
         assert.equal(volley.playConfig?.repeat, 0, label)
         assert.equal(volley.playConfig?.frameRate, evidence.cast.atlas.frameRate, label)

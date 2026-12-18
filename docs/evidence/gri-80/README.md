@@ -100,11 +100,28 @@ visuals.
 - Mixed fight through the normal round flow (AI targeting): both shots complete, each firing once on
   its configured impact (`attacking1` 4 completed, `attacking2` 3 completed; the interrupted ones were
   cut by her cast or by the end of the check, never before a legitimate reason).
-- **Serpent Volley:** every serpent leaves from Nala herself, at (0, -12) from the sprite position,
-  in every volley of the fight. The cast plays `nala-casting-<direction>` with 7 frames, once, at the
-  class rate. In combat the class releases the cast at once, so her next attack can cut the casting
-  animation (the first volley's was cut after one frame by `attacking1`); this is the existing
-  behavior of the class and the same with `nala.svg`.
+- **Arrows (review round 1, F2):** the script records every projectile Nala adds to the scene's
+  projectile group and the frame of the attack she is playing. Every completed attack releases exactly
+  one arrow, on its impact frame, and none before it; no arrow leaves outside an attack. Her arrows
+  landed 9 times in the fight (193 damage, through the basic attack source).
+  `NalaRigAtlas.test.ts` checks the same in both visuals in active combat: no arrow before the
+  impact frame, exactly one on it, and it wounds the isolated target (checked by mutation: with two
+  arrows or none the case fails).
+- **Depth (review round 1, F3):** every step of the fight and of a row crossing, the depth is the
+  grid row she stands on. In the crossing, still in the fight, the skeleton waits in a far corner and
+  Nala's reach is shortened for that walk only, so she glides from row 4 to row 1. On the step she
+  enters a row, the depth is still the previous row (`updateDepth` runs in her update, before that
+  step's movement, as for every creature); from the next step on it is the new row.
+- **Serpent Volley (review round 1, F1):** every serpent leaves from Nala's chest, exactly
+  `NALA_SERPENT_SPAWN_RISE` pixels above her position (now a constant of `NalaSerpents.ts`, used by
+  the class), and each volley creates exactly `NALA_SERPENT_COUNT` serpents (5), in the fight and in
+  the isolated volley. In the isolated volley (one skeleton left on the board, her arrows held back) the
+  first bite wounds it (750 to 705 health, a poison bite of 14), its damage number shows over it, the
+  venom Dot of the ability is on it and the venom splash is drawn where the serpent overlapped its
+  body (within the serpent's hitbox radius plus one step of travel). The cast plays
+  `nala-casting-<direction>` with 7 frames, once, at the class rate. In combat the class releases the
+  cast at once, so her next attack can cut the casting animation (the first volley's was cut after one
+  frame by an attack); this is the existing behavior of the class and the same with `nala.svg`.
 
 ## 3. Memory, frames, download and load time
 
@@ -113,7 +130,7 @@ visuals.
 | Texture (RGBA) | 576x1280 = 2,880 KiB | 1090x160 = 681 KiB (0.24x) |
 | Frames | 128 played | 128 played, 128 named, 76 unique |
 | Download | 35 KB (SVG) | 181 KB (PNG 129 KB + JSON 52 KB) |
-| Load (median of 7, probe scene) | 869 ms | 593 ms |
+| Load (median of 7, probe scene) | 317 ms | 122 ms |
 
 The atlas is within the ~300 KB budget. The load time is measured on a software renderer against the
 dev server, so only the comparison between the two visuals is meaningful.

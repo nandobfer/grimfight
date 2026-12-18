@@ -6,7 +6,7 @@ import { EventBus } from "../../tools/EventBus"
 import { attackVariantAt } from "../AttackVariant"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
-import { NALA_SERPENT_COUNT, NALA_SERPENT_DOT_AD_RATIO_PER_TICK, NALA_SERPENT_DOT_AP_RATIO_PER_TICK, NALA_SERPENT_DOT_DURATION_MS, NALA_SERPENT_DOT_TICK_RATE_MS, NALA_SERPENT_DURATION_MS, NALA_SERPENT_HOMING_DELAY_MS, NALA_SERPENT_IMPACT_AD_RATIO, NALA_SERPENT_IMPACT_AP_RATIO, calculateNalaSerpentDotTickDamage, calculateNalaSerpentDotTotalRawDamage, calculateNalaSerpentImpactDamage } from './NalaSerpents';
+import { NALA_SERPENT_COUNT, NALA_SERPENT_SPAWN_RISE, NALA_SERPENT_DOT_AD_RATIO_PER_TICK, NALA_SERPENT_DOT_AP_RATIO_PER_TICK, NALA_SERPENT_DOT_DURATION_MS, NALA_SERPENT_DOT_TICK_RATE_MS, NALA_SERPENT_DURATION_MS, NALA_SERPENT_HOMING_DELAY_MS, NALA_SERPENT_IMPACT_AD_RATIO, NALA_SERPENT_IMPACT_AP_RATIO, calculateNalaSerpentDotTickDamage, calculateNalaSerpentDotTotalRawDamage, calculateNalaSerpentImpactDamage } from './NalaSerpents';
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
@@ -311,7 +311,7 @@ export class Nala extends Character {
         for (let index = 0; index < NALA_SERPENT_COUNT; index++) {
             const angle = baseAngle + Phaser.Math.FloatBetween(-0.9, 0.9)
             let cleanup = () => {}
-            const serpent = new NalaHomingSerpent(this.scene, this, this.x, this.y - 12, angle, multiplier, () => {
+            const serpent = new NalaHomingSerpent(this.scene, this, this.x, this.y - NALA_SERPENT_SPAWN_RISE, angle, multiplier, () => {
                 this.serpentCleanups.delete(cleanup)
             })
             cleanup = () => {
