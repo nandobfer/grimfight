@@ -18,6 +18,8 @@ export class CreatureAttributes {
         owner.isRefreshing = true
         try {
             pass()
+            // Restore delayed bonuses only after all layers have seen their normal inputs.
+            owner.emit("stats-rebuilt")
         } finally {
             owner.isRefreshing = false
         }
