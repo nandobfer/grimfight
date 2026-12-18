@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="f-horns">
+    <use href="#horns"/>
+    <path fill="#87554c" d="M25 20L31 22L30 23ZM39 20L33 22L34 23Z"/>
+    <path stroke="#ff6416" stroke-width="1.4" d="M28 23L30 23.5M34 23.5L36 23"/>
+  </g>
+  <g id="f-mantle"><use href="#mantle"/></g>
+  <g id="f-robe"><use href="#robe"/></g>
+  <g id="f-boot-l"><use href="#shoe"/></g>
+  <g id="f-boot-r"><use href="#shoe" transform="translate(64 0) scale(-1 1)"/></g>
+  <g id="f-sleeve-l"><path fill="url(#coal)" d="M17 38Q18 29 24 29Q27 31 23 40Z"/></g>
+  <g id="f-sleeve-r"><use href="#f-sleeve-l" transform="translate(64 0) scale(-1 1)"/></g>
+  <g id="f-cuff-l"><path fill="url(#coal)" d="M18 36L23 37L22 43L16 42Z"/><path stroke="#735051" d="M17 41L22 42"/></g>
+  <g id="f-cuff-r"><use href="#f-cuff-l" transform="translate(64 0) scale(-1 1)"/></g>
+</svg>

@@ -1,5 +1,4 @@
-// src/game/characters/monsters/Skeleton.ts
-
+import { attackVariantAt } from "../AttackVariant"
 import { ExplosivePumpkinFx } from "../../fx/ExplosivePumpkinFx"
 import { Fireball } from "../../objects/Projectile/Fireball"
 import { Game } from "../../scenes/Game"
@@ -20,18 +19,23 @@ export class SkeletonPyromancer extends Skeleton {
         this.preferredPosition = "middle"
     }
 
+    // The base constructor extracts the LPC row before subclass fields initialize.
+    private declare usesLegacyAttack?: boolean
+    private attacksPlayed = 0
+
     override getAttackingAnimation(): string {
-        return "attacking"
+        return this.usesLegacyAttack === true ? "attacking" : attackVariantAt(this.attacksPlayed++)
     }
 
     override extractAttackingAnimation() {
+        this.usesLegacyAttack = true
         this.extractSkeletonSpellcast()
     }
 
     override landAttack(target = this.target) {
         if (!target || !this.active) return
 
-        const projectile = new Fireball(this.scene, this.x, this.y, this).fire(target)
+        new Fireball(this.scene, this.x, this.y, this).fire(target)
     }
 
     override castAbility(): void {

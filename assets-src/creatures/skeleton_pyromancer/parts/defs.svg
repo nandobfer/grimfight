@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="coal" x2=".85" y2=".4">
+      <stop stop-color="#111018"/><stop offset=".38" stop-color="#434149"/><stop offset=".67" stop-color="#25232c"/><stop offset="1" stop-color="#110f19"/>
+    </linearGradient>
+    <linearGradient id="red" x2=".3" y2="1">
+      <stop stop-color="#58091d"/><stop offset=".35" stop-color="#d52027"/><stop offset=".72" stop-color="#a90919"/><stop offset="1" stop-color="#52091c"/>
+    </linearGradient>
+    <linearGradient id="horn" x2=".2" y2="1">
+      <stop stop-color="#481024"/><stop offset=".45" stop-color="#ff741c"/><stop offset=".7" stop-color="#bd2b0a"/><stop offset="1" stop-color="#591322"/>
+    </linearGradient>
+    <radialGradient id="heat"><stop stop-color="#fff196"/><stop offset=".46" stop-color="#ff7b12"/><stop offset="1" stop-color="#ff3000" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g id="spire">
+    <path fill="url(#horn)" stroke="#41111b" stroke-width=".7" d="M27 17Q22 17 20 11Q19 20 25 21Q27 20 27 17Z"/>
+    <path fill="#ffb138" d="M21 15Q23 17 26 18L24 19Z"/><path fill="#601720" d="M24 16L23 20L22 19Z"/>
+  </g>
+  <g id="horns"><use href="#spire"/><use href="#spire" transform="translate(64 0) scale(-1 1)"/></g>
+  <g id="mantle">
+    <path fill="url(#coal)" d="M21 31Q31 27 43 31L40 44H24Z"/>
+    <path fill="url(#red)" d="M23 30Q32 35 41 30L40 44Q36 45 32 48L24 44Z"/>
+    <path fill="#71091b" d="M24 32Q31 40 40 33Q33 42 24 32M26 38Q33 43 39 38L32 45Z"/>
+    <path fill="#fb4b30" d="M24 31Q31 35 39 32Q33 37 24 31M24 35L28 40L25 39Z"/>
+  </g>
+  <g id="robe">
+    <path fill="url(#coal)" d="M24 39H40L42 52Q33 55 22 52Z"/>
+    <path fill="#121119" d="M24 52L27 46L27 52L32 48L31 53L36 45L38 52Z"/>
+    <path fill="#59515a" d="M25 46L24 51L26 49ZM34 52L36 49L36 52Z"/>
+  </g>
+  <g id="shoe"><path fill="#191620" d="M26 51H30L31 56H24Q23 54 26 53Z"/><path fill="#47404a" d="M24 55L27 53L30 54Z"/></g>
+</svg>

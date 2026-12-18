@@ -265,6 +265,28 @@
         "json": "21152e9aa426e26a45c85fb74de05bc053503b250a85a162d3640bfb2b280f5b"
       }
     },
+    "skeleton_assassin": {
+      "legacyMedianMs": 163.2,
+      "atlasMedianMs": 226.7,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-41/skeleton-assassin-check.json#load",
+      "measuredAt": "2026-12-18T13:53:07.896Z",
+      "atlasSha256": {
+        "png": "2d29d270de6ef7d37af9dab15767cb96a48eb50378821df27f1a2d5b311432c3",
+        "json": "748c00968b36df2e9c20cea3eacee118a4bc247b11063a9071e9246d386e9706"
+      }
+    },
+    "skeleton_pyromancer": {
+      "legacyMedianMs": 2000,
+      "atlasMedianMs": 1786.4,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-44/skeleton-pyromancer-check.json#load",
+      "measuredAt": "2026-12-18T15:20:19.648Z",
+      "atlasSha256": {
+        "png": "8e3814b60c15311c595ca5cb48dddccb65caf92a87138cff4ceece9ac817d646",
+        "json": "a281b41cf8356bfb34c30a0eea4291404a85869fa8914edc66baeb6da4c47bd5"
+      }
+    },
     "armored_skeleton": {
       "legacyMedianMs": 779.3,
       "atlasMedianMs": 878.7,

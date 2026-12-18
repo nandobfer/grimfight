@@ -29,6 +29,14 @@ export class CreatureHud {
         return this.destroyed
     }
 
+    /** Move both bars above a scaled sprite without stretching the bars themselves. */
+    placeAbove(height: number) {
+        if (this.destroyed) return
+        this.resourceBar.setOffset(this.resourceBar.offsetX, -height - 6)
+        this.healthBar.setOffset(this.healthBar.offsetX, this.resourceBar.offsetY - 5)
+        this.updatePosition()
+    }
+
     /** Fresh bars for a new round: full health, current shield and resource. */
     reset(resource: { type: CreatureResourceType; value: number; max: number }) {
         if (this.destroyed) return
