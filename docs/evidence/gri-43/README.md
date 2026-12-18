@@ -8,6 +8,12 @@ O Drainer usa o corpo, o crânio, os loops e o contorno da família Skeleton. O 
 2. `pnpm dev-nolog --host 127.0.0.1 --port 7143 --strictPort`. Em `/preview/creature-skeleton_drainer`, alinhe no início, alterne [1x](preview-1x.png) e [2x](preview-2x.png), avance quatro quadros e volte um ([canalização](preview-casting.png)). Em [Ir ao impacto](preview-impact.png), ambas as variantes chegam a 6/6 em todas as direções. O LPC repete a mesma linha e indica “sem animação” na conjuração. Em `/preview/creature-pilotos`, confira a [coluna única entre Cryomancer e Slime](preview-pilotos.png).
 3. Execute `pnpm exec node docs/evidence/gri-43/check.mjs` na raiz, com Chromium e Playwright 1.65.1 acessíveis via `NODE_PATH` (nesta coleta, imagem `mcr.microsoft.com/playwright:v1.65.1-noble`, rede do host). `GF_URL` permite mudar a porta. `REUSE_LOAD=1` reaproveita somente a medição do mesmo navegador e arquivos com SHA-256 idêntico. Para atualizar as medições, copie `check.json#inventory` para `creatures.skeleton_drainer` em `../gri-36/load-times.json`, regenere o inventário completo e extraia a linha do Drainer com `jsonBytes = fileBytes - pngBytes`.
 
+## Revisão 2 — disparo único
+
+Execute o passo 3 com `SINGLE_SHOT=1`. Em combate, o script inicia um único ataque e conjura Life Drain antes do disparo. Avança o primeiro pulso do efeito e verifica perda de vida imediata. A animação e a física avançam pelo Phaser. A [captura após renderização](single-shot.png) mostra da esquerda para a direita: soltura, recuperação e canalização. O [registro](single-shot.json) confirma um só Deathbolt e os dois desenhos no índice 6 do mesmo ataque, seguidos do índice 1 de `casting`. A prévia cíclica abaixo serve apenas para comparar poses.
+
+`SkeletonDrainerRigAtlas.test.ts` falhou antes da correção por faltar a recuperação. Passou nas duas velocidades, com as duas variantes no atlas e com a folha LPC.
+
 ## Revisão 1
 
 - **Perda de mira:** `removeFromEnemyTarget` mantém a vítima viva. No próximo `update`, o Drainer seleciona o novo alvo sem reproduzir `idle` nem virar a canalização. Os quatro casos (atlas e LPC, com e sem disparo pendente) falharam antes da correção e passaram depois. A mesma instância do efeito continua na vítima original.

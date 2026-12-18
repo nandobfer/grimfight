@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import "../../src/game/scenes/Game"
 import { Necromancer } from "../../src/game/creature/classes/Necromancer"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
+import type { SkeletonDrainer } from "../../src/game/creature/monsters/SkeletonDrainer"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { rigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { LPC_SPELLCASTER_ATTACK } from "../../src/game/creature/visual/LpcSpellcasterLayout"
@@ -72,6 +73,25 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Life 
                 caster.emit("animationupdate", { key }, { index })
                 expect(fire).toHaveBeenCalledTimes(index < row.impactFrame ? 0 : 1)
             }
+            const clip = anims.get(key)
+            const tick = 1000 / (row.usedFramesPerRow * speed)
+            const release = { name: clip.frames[row.impactFrame - 1].textureFrame }
+            const state = Object.assign(caster.anims, {
+                currentAnim: clip, currentFrame: { frame: release, index: row.impactFrame, isLast: true },
+                accumulator: 0, nextTick: tick, isPlaying: true,
+            })
+            const sprite = Object.assign(caster as SkeletonDrainer, { frame: release, setFrame: vi.fn() })
+            // Transport only: the Phaser stub's preUpdate does not advance its animation clock.
+            const advance = () => sprite.preUpdate(0, 0)
+            advance()
+            expect(sprite.setFrame).not.toHaveBeenCalled()
+            state.accumulator = tick * 0.75
+            advance()
+            if (legacy) expect(sprite.setFrame).not.toHaveBeenCalled()
+            else expect(sprite.setFrame).toHaveBeenCalledWith(clip.frames[0].textureFrame, false, false)
+            expect(lastPlay(caster)).toBe(key)
+            expect(caster.attacking).toBe(true)
+            expect(fire).toHaveBeenCalledOnce()
             caster.emit("animationcomplete", { key })
             expect(lastPlay(caster)).toBe(loop)
             expect(fire).toHaveBeenCalledWith(target)

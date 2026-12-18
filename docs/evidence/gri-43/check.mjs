@@ -160,6 +160,50 @@ async function reversal() {
     assert.equal(result.legacy.skeleton, result.atlas.skeleton)
 }
 
+// Capture actual post-render frames of a single one-shot, not the looping preview.
+async function singleShot() {
+    const { poses, shots, damage } = await page.evaluate(async () => {
+        const [caster] = scene43.enemyTeam.getChildren(), [target] = scene43.playerTeam.getChildren()
+        caster.body.reset(300,390); target.body.reset(480,390)
+        caster.target = target
+        const poses = [], shots = new Set()
+        caster.startAttack()
+        const attack = caster.anims.currentAnim
+        caster.startCastingAbility()
+        const drain = [...target.statusEffects].find(effect => effect.user === caster)
+        const before = target.health
+        drain.update(1)
+        const damage = before - target.health
+        for (let i=0; i<300; i++) {
+            await new Promise(resolve => game43.events.once('postrender', () => {
+                for (const p of scene43.projectiles.getChildren()) if (p.owner === caster && p.texture.key === 'deathbolt') shots.add(p)
+                const { currentAnim, currentFrame } = caster.anims
+                if ((currentAnim !== attack || currentFrame.isLast) && poses.at(-1)?.drawn !== caster.frame.name) {
+                    const canvas = document.createElement('canvas')
+                    canvas.width = canvas.height = 96
+                    canvas.getContext('2d').drawImage(game43.canvas,caster.x-48,caster.y-64,96,96,0,0,96,96)
+                    poses.push({ clip:currentAnim.key, index:currentFrame.index, drawn:caster.frame.name, image:canvas.toDataURL() })
+                }
+                resolve()
+            }))
+            if (caster.anims.currentAnim !== attack) break
+        }
+        return { poses, shots:shots.size, damage }
+    })
+    const sequence = poses.map(({clip,index,drawn}) => ({clip,index,drawn}))
+    console.log({sequence,shots,damage})
+    assert.deepEqual(sequence, [
+        {clip:`${name}-attacking1-right`,index:6,drawn:'attacking1_right_4'},
+        {clip:`${name}-attacking1-right`,index:6,drawn:'attacking1_right_0'},
+        {clip:`${name}-casting-right`,index:1,drawn:'casting_right_0'},
+    ])
+    assert.equal(shots,1); assert.ok(damage>0); assert.deepEqual(result.errors,[])
+    await sharp({create:{width:288,height:96,channels:4,background:'#101018'}})
+        .composite(poses.map(({image},i)=>({input:Buffer.from(image.split(',')[1],'base64'),left:96*i,top:0})))
+        .png().toFile(out('single-shot.png').pathname)
+    writeFileSync(out('single-shot.json'),JSON.stringify({browser:result.browser,sequence,shots,damage},null,2)+'\n')
+}
+
 // No damage overrides: hold only the AI, let the Arcade overlap deliver the shot.
 async function isolated() {
     await page.evaluate(async name => {
@@ -173,6 +217,7 @@ async function isolated() {
         s.requestStartRound()
     },name)
     await page.waitForFunction(() => scene43.state === 'fighting')
+    if (process.env.SINGLE_SHOT) return singleShot()
     result.damage = await page.evaluate(async () => {
         const { VitalDrainChannel } = await import('/src/game/fx/VitalDrainChannel.ts')
         const s = scene43, [caster,ally] = s.enemyTeam.getChildren(), [target] = s.playerTeam.getChildren()
@@ -307,6 +352,13 @@ async function battle() {
 
 try {
     await page.goto('/'); await button('Nova Masmorra'); await ready()
+    if (process.env.SINGLE_SHOT) await isolated()
+    else await fullCheck()
+} finally {
+    await browser.close()
+}
+
+async function fullCheck() {
     if (process.env.REUSE_LOAD) {
         const previous = JSON.parse(readFileSync(out('check.json')))
         assert.equal(previous.browser, result.browser)
@@ -320,6 +372,4 @@ try {
     await reversal(); await battle(); await preview()
     assert.deepEqual(result.errors, [])
     writeFileSync(out('check.json'), JSON.stringify(result,null,2) + '\n')
-} finally {
-    await browser.close()
 }

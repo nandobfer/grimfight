@@ -40,6 +40,19 @@ export class SkeletonDrainer extends Skeleton {
         this.extractSkeletonSpellcast()
     }
 
+    override preUpdate(time: number, delta: number) {
+        super.preUpdate(time, delta)
+        if (!this.attacking || this.visualFeetRow === undefined) return
+
+        // Split the final tick visually: release, then the atlas's opening recovery pose.
+        // Keep Phaser on the impact index so neither the shot nor completion is rescheduled.
+        const state = this.anims
+        if (state.isPlaying && state.currentFrame?.isLast && this.frame === state.currentFrame.frame &&
+            state.accumulator >= state.nextTick / 2 && state.currentAnim) {
+            this.setFrame(state.currentAnim.frames[0].textureFrame, false, false)
+        }
+    }
+
     override landAttack(target = this.target) {
         if (!target || !this.active) return
 
