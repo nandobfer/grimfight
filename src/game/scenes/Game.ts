@@ -3,12 +3,11 @@
 import { EventBus } from "../tools/EventBus"
 import { Scene } from "phaser"
 import {ArenaDefinition} from '../systems/Arena/ArenaDefinition'
-import {renderArena} from '../systems/Arena/ArenaRenderer'
+import { ArenaRig } from '../systems/Arena/ArenaRig'
+import type { ArenaAppearance } from '../systems/Arena/ArenaThemeRegistry'
 import {frameArena} from '../systems/Arena/ArenaProjection'
 import { Grid } from "../tools/Grid"
 import { CharacterRegistry } from "../creature/CharacterRegistry"
-import { FireEffect } from "../fx/FireEffect"
-import { TorchLighting } from "../fx/TorchLighting"
 import { PARTICLE_BURST_STYLES, ParticleBurstPool } from "../fx/ParticleBurstPool"
 import { GraphicsQualityController } from "../systems/Graphics/GraphicsQualityController"
 import { generateEncounter } from "../tools/Encounter"
@@ -112,8 +111,17 @@ export class Game extends Scene {
     readonly arenaDebug = new ArenaDebugSession()
     get arena(){return this.arenaDebug?.geometry}
     encounterReplay?:EncounterReplay
-    applyArena(definition:ArenaDefinition|null,demo=false){
-        this.arenaDebug.apply(this,definition,this.manualGameSpeed,demo)
+    applyArenaTheme(appearance: ArenaAppearance) {
+        this.arenaDebug.assertReady(this)
+        this.background = this.arenaRig.apply(appearance)
+        this.arenaDebug.appearance = { ...appearance }
+        this.battleTimerHud.reframe(this.camera, this.arenaRig.timerOffset)
+    }
+
+    applyArena(definition: ArenaDefinition | null, demo = false, appearance = this.arenaDebug.appearance) {
+        if (definition === this.arena.definition && !demo) return this.applyArenaTheme(appearance)
+        if (definition) this.arenaRig.validate(appearance)
+        this.arenaDebug.apply(this, definition, this.manualGameSpeed, demo, appearance)
     }
 
     private reframe = ()=>{
@@ -121,7 +129,7 @@ export class Game extends Scene {
         const drawer=document.getElementById('arena-store')?.getBoundingClientRect()
         const covered=drawer && rect.height && drawer.top>rect.top?Math.max(0,rect.bottom-drawer.top)*this.camera.height/rect.height:0
         frameArena(this.camera,this.arena,Math.max(this.camera.height/2,this.camera.height-Math.max(0,covered-24)))
-        this.battleTimerHud.reframe(this.camera)
+        this.battleTimerHud.reframe(this.camera, this.arenaRig?.timerOffset ?? 0)
         this.inventoryBag?.reframe()
     }
 
@@ -134,12 +142,11 @@ export class Game extends Scene {
     walls: Phaser.GameObjects.Group
     projectiles: Phaser.GameObjects.Group
     grid: Grid
-    private fireEffects: Phaser.GameObjects.Group
+    private arenaRig: ArenaRig
     /** Graphics preset (Econômico/Normal/Alto): lights, glow, particles and decorative detail. */
     graphicsQuality?: GraphicsQualityController<Phaser.GameObjects.Light>
     /** Shared, capped emitters for frequent bursts (hits, teleports). */
     particleBursts?: ParticleBurstPool
-    private torchLighting?: TorchLighting
     goldCoinFx: GoldCoinFx
     shopkeeper: Shopkeeper
     tavern: Tavern
@@ -403,7 +410,7 @@ export class Game extends Scene {
             this.scale.on('resize',this.reframe)
             EventBus.on('arena-reframe',this.reframe)
         }
-        this.createArenaTorches()
+        this.arenaRig?.light()
         this.connectGraphicsQuality()
         this.buildFloor(this.arenaDebug?.replay)
         if (this.arenaDebug?.zones) this.grid.showZones(true)
@@ -482,8 +489,7 @@ export class Game extends Scene {
         this.inventoryBag?.dispose()
         this.inventoryBag = undefined
 
-        this.torchLighting?.dispose()
-        this.torchLighting = undefined
+        this.arenaRig?.dispose()
         this.particleBursts?.dispose()
         this.particleBursts = undefined
         this.graphicsQuality?.dispose()
@@ -645,7 +651,7 @@ export class Game extends Scene {
         const quality = this.graphicsQuality
         if (!quality) return
         if (this.particleBursts) quality.register(this.particleBursts)
-        if (this.torchLighting) quality.register(this.torchLighting)
+        if (this.arenaRig) quality.register(this.arenaRig)
         quality.register(this.shopkeeper.npcGlow)
         quality.register(this.tavern.npcGlow)
         quality.emitState()
@@ -662,7 +668,8 @@ export class Game extends Scene {
     }
 
     createBackground() {
-        this.background=renderArena(this,this.arena)
+        this.arenaRig = new ArenaRig(this, this.arena)
+        this.background = this.arenaRig.apply(this.arenaDebug.appearance)
         this.physics.world.setBounds(0, 0, this.arena.x * 2, this.arena.y * 2)
         this.walls = this.physics.add.staticGroup()
         for (const { x, y, width, height } of this.arena.walls) {
@@ -1516,39 +1523,6 @@ export class Game extends Scene {
         }
     }
 
-    createArenaTorches() {
-        const {width:arenaWidth,height:arenaHeight,x:centerX,y:centerY}=this.arena
-        const offset = 83
-
-        // Calculate corner positions
-        const topLeft = {
-            x: centerX - arenaWidth / 2 + offset, // Adjust offset as needed
-            y: centerY - arenaHeight / 2 + offset + 17,
-        }
-
-        const topRight = {
-            x: centerX + arenaWidth / 2 - offset,
-            y: centerY - arenaHeight / 2 + offset + 17,
-        }
-
-        const bottomLeft = {
-            x: centerX - arenaWidth / 2 + offset,
-            y: centerY + arenaHeight / 2 - offset - 7,
-        }
-
-        const bottomRight = {
-            x: centerX + arenaWidth / 2 - offset,
-            y: centerY + arenaHeight / 2 - offset - 7,
-        }
-
-        this.fireEffects = this.add.group()
-
-        // Add fire effects to corners
-        const torches = [topLeft, topRight, bottomLeft, bottomRight].map((corner) => new FireEffect(this, corner.x, corner.y))
-        for (const torch of torches) this.fireEffects.add(torch)
-        // Flicker follows the graphics profile (applied when registered in connectGraphicsQuality).
-        this.torchLighting = new TorchLighting(this.time, torches)
-    }
 
     /**
      * Schedules the end of the current battle once (see RoundFlow): the state flips to idle at

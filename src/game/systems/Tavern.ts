@@ -1,3 +1,4 @@
+import { perimeter } from './Arena/ArenaAnchors'
 import { Bench } from "../creature/character/Bench"
 import { Character } from "../creature/character/Character"
 import { Game } from "../scenes/Game"
@@ -13,8 +14,7 @@ export class Tavern extends Phaser.GameObjects.Image {
 
 
     constructor(scene: Game) {
-        const x = scene.arena.x - (scene.arena.width / 2 - 30.44)
-        const y = scene.arena.y + scene.arena.height / 2 - 102.4
+        const { x, y } = perimeter(scene.arena).tavern
         super(scene, x, y, "shopkeeper")
         this.scene = scene
         this.setPipeline("Light2D")

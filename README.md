@@ -10,6 +10,8 @@ Merge components into powerful items, pick augments every few floors, and climb 
 
 Lightweight 2D action built with Phaser + React, shipped as a static web build.
 
+Try **Masmorra** or **Trono Infernal** in Debug → Arena during preparation. See [board sizes](docs/arenas.md), [Arena Rig authoring](docs/arena-rig.md) and [in-game comparisons](docs/evidence/gri-109/README.md).
+
 ## Features
 
 * Tactical Auto-Battles: Your squad fights automatically; you set the stage with placement, items, and synergies.

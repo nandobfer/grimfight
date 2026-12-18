@@ -23,6 +23,8 @@ The `LightsManager` is never disabled by a preset: in WebGL, objects using the `
 FX, projectiles and creatures never call `lights.addLight` directly. They use `acquireDynamicLight` / `releaseDynamicLight` / `shouldAnimateDynamicLights` from `SceneGraphics.ts`. The budget hands out a light only while there is room; without a slot the effect runs unlit and works normally. Lowering the cap removes the oldest lights at once and calls each owner's revoke hook (passed to `acquireDynamicLight`), so the owner stops its light tween and update listener and forgets the light while the effect or projectile keeps running unlit. When the profile does not animate lights, no light tween is created. Scenes without a real controller (tests, other scenes) keep the unlimited Alto behaviour. `FxSprite` moves its light in `preUpdate` instead of a scene `update` listener. Long-lived character lights (Arthas, Fandral) use `FollowingLight`, which re-acquires its slot on a preset switch and releases light, tween and listener on destroy. The fixed arena torches are outside the budget.
 
 ### Arena Torches
+`ArenaRig` is the registered consumer for `TorchLighting` and `ArenaAtmosphere`. The arena profile controls playback and the number of visible dust or ember loops. Switching themes retains the torches and their registration. Static lava remains visible at low quality. Environmental animation draws from the arena's visual seed only.
+
 `FireEffect` places its light once (torches do not move) and switches its flicker in place: a tween per torch (Alto), a single shared low-rate timer for every torch (`TorchLighting`, Normal) or a fixed intensity (Econômico and Canvas). There is always one light per torch.
 
 ### Post FX On Demand

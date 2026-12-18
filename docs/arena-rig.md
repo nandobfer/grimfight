@@ -1,0 +1,32 @@
+# Arena Rig — autoria e integração
+
+Em preparação, no console com a instância `game` da cena Game:
+
+```ts
+game.applyArenaTheme({ theme: 'infernal-throne', seed: 42 })
+```
+
+A API é síncrona. A seed é um inteiro sem sinal de 32 bits. Uma configuração inválida lança um erro; a composição anterior continua ativa. Reaplicar a mesma seleção reutiliza a imagem. Para mudar tamanho e tema juntos use `game.applyArena(arenas[1], false, { theme: 'dark-dungeon', seed: 9 })`. A geometria nova só entra após validar a formação. A seleção vive na sessão e não altera o save. A progressão por andar poderá chamar a primeira API na preparação.
+
+## Produção
+
+- `assets-src/arenas/dark-dungeon/stone.ts` corta a pintura de referência intacta em lajes e cursos de alvenaria e compensa a queda de luz. `infernal-throne/palace.ts` trabalha sobre o material, acrescenta relevos, pilares, trono, correntes e canais. `shared/art.ts` fornece desenho vetorial em resolução dupla, pó, brasas e fissuras.
+- `pnpm atlas:arenas` rasteriza com Sharp, usa o empacotador e o verificador de `scripts/fire-atlas` e escreve uma página por tema em `public/assets/arenas/`. Versione PNG, JSON e [inventário](evidence/gri-109/inventory.json). `pnpm atlas:arenas --check` compara os arquivos sem regravá-los.
+- O ID do tema é a chave da textura e o nome dos dois arquivos. `stone0…` são lajes opacas com as juntas pintadas; `n`, `s`, `e`, `w` levam índice de segmento e os cantos combinam duas letras (ex.: `nw`). `wear` e `crack0…3` são camadas transparentes. `dust` e o canal opcional recebem sufixos de 0 a 15, sem repetir a ponta do ciclo. O padding fica fora do recorte.
+- `ArenaComposition` emite `Piece` em pixels do mundo: pivô superior esquerdo `(x,y)`, ocupação `w × h`. Cada laje ocupa uma casa. As margens continuam a mesma malha sob as paredes. O eixo do trono passa pelo centro da base, convertido para o pivô do recorte. As tochas usam o centro inferior. Respeite `bounds` para os volumes, a área dos NPCs e a reserva do relógio. Nenhuma peça tem corpo ou interação.
+- A sequência da seed é dividida entre material, desgaste, fissuras, ornamentos e atmosfera. Não use aleatoriedade da partida. Bordas cumulativas são arredondadas na textura local. A composição é opaca, com luz incorporada para Canvas. `ArenaRig` descarta a textura gerada e os sprites da atmosfera após substituição, mantendo os atlas globais. Qualidade altera as fases animadas e a oscilação das luzes sem redesenhar o piso. Na saída da cena, o rig também libera as tochas e seu temporizador.
+
+## Exercício: uma laje lascada
+
+Em `stones()`, depois do laço de lajes, antes da extração das paredes, acrescente:
+
+```ts
+pieces.stone20 = await sharp(pieces.stone3).flop().composite([{
+    input: Buffer.from('<svg width="32" height="22" xmlns="http://www.w3.org/2000/svg"><path d="M0 0H27L16 4 12 12 0 14Z" fill="#121116" stroke="#383036"/></svg>'),
+    left: 0, top: 0,
+}]).png().toBuffer()
+```
+
+Em `src/game/systems/Arena/themes/DarkDungeon.ts`, passe `stones` para `21`. Execute `pnpm atlas:arenas`, `pnpm atlas:arenas --check` e `pnpm test game-arena`. Recarregue o jogo para atualizar o atlas e alterne seeds no painel. O tema infernal só sorteia a nova peça se também aumentar sua contagem.
+
+Para outro tema siga `themes/InfernalThrone.ts`: exporte a definição tipada, declare as chaves opcionais `crown`, `column`, `garland`, `river`, adicione a definição à lista de `ArenaThemeRegistry.ts` e a fonte ao mapa de `scripts/build-arena-atlases.ts`. Preloader e painel percorrem a mesma lista. Confira todos os tamanhos com e sem efeitos, em preparação e combate, como nas [evidências](evidence/gri-109/README.md).

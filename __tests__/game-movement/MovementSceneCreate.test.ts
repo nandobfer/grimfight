@@ -130,7 +130,6 @@ function startScene() {
         createLight: () => undefined,
         loadProgress: () => undefined,
         loadPlayerCharacters: () => undefined,
-        createArenaTorches: () => undefined,
         buildFloor: () => undefined,
         installUiDragBridge: () => undefined,
         installBenchHoverBridge: () => undefined,

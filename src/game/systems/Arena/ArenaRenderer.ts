@@ -1,37 +1,51 @@
 import type { Game } from "../../scenes/Game"
 import type { ArenaGeometry } from "./ArenaGeometry"
+import type { compose } from "./ArenaComposition"
 
-/** Keep the painted border. Sample individual flagstones instead of stretching five across nine cells. */
-export function renderArena(scene: Game, arena: ArenaGeometry) {
-    const { appearance } = arena.definition
-    let key = appearance.texture
-    if (appearance.tileFloor) {
-        const g = arena.grid
-        const left = g.left - arena.x + arena.width / 2
-        const top = g.top - arena.y + arena.height / 2
-        key = [key, arena.width, arena.height, g.cols, g.rows, left, top, g.cellW, g.cellH].join("-")
-        if (!scene.textures.exists(key)) {
-            const texture = scene.textures.createCanvas(key, arena.width, arena.height)!
-            const ctx = texture.context
-            const image = scene.textures.get(appearance.texture).getSourceImage() as HTMLImageElement
-            const dx = [0, 97, arena.width - 97, arena.width],
-                dy = [0, 93, arena.height - 115, arena.height]
-            const sx = [0, 162, 862, 1024],
-                sy = [0, 155, 832, 1024]
-            for (let j = 0; j < 3; j++)
-                for (let i = 0; i < 3; i++) {
-                    ctx.drawImage(image, sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j], dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j])
-                }
-            ctx.strokeStyle = "rgba(0,0,0,.58)"
-            for (let j = 0; j < g.rows; j++)
-                for (let i = 0; i < g.cols; i++) {
-                    const x = left + i * g.cellW,
-                        y = top + j * g.cellH
-                    ctx.drawImage(image, 220 + (i % 5) * 117, 272 + (j % 4) * 111, 107, 100, x, y, g.cellW, g.cellH)
-                    ctx.strokeRect(x, y, g.cellW, g.cellH)
-                }
-            texture.refresh()
+export function renderArena(scene: Game, a: ArenaGeometry, key: string, plan: ReturnType<typeof compose>) {
+    const { theme, pieces, anchors, floorEnd } = plan
+    const atlas = scene.textures.get(theme.id)
+    const image = atlas.getSourceImage() as HTMLImageElement
+    const width = Math.round(a.width * 1.5),
+        height = Math.round(a.height * 1.5)
+    const texture = scene.textures.createCanvas(key, width, height)
+    if (!texture) throw Error("Falha ao criar cenário.")
+    try {
+        const ctx = texture.context
+        const X = (x: number) => Math.round(((x - anchors.left) * width) / a.width),
+            Y = (y: number) => Math.round(((y - anchors.top) * height) / a.height)
+        ctx.fillStyle = "#09070b"
+        ctx.fillRect(0, 0, width, height)
+        const glow = (x: number, y: number, r: number, color: string) => {
+            const gradient = ctx.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), r * 1.5)
+            gradient.addColorStop(0, color)
+            gradient.addColorStop(1, "transparent")
+            ctx.fillStyle = gradient
+            const radius = Math.ceil(r * 1.5)
+            ctx.fillRect(X(x) - radius, Y(y) - radius, 2 * radius, 2 * radius)
         }
+        for (const [i, p] of pieces.entries()) {
+            const f = atlas.get(p.frame)
+            if (i === floorEnd) {
+                const shade = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.min(width, height) * 0.52)
+                shade.addColorStop(0, "#00000000")
+                shade.addColorStop(0.58, "#00000440")
+                shade.addColorStop(1, "#000007ec")
+                ctx.fillStyle = shade
+                ctx.fillRect(0, 0, width, height)
+                ctx.shadowColor = "#040207"
+                ctx.shadowBlur = 22
+            }
+            if (i === plan.decorStart && theme.river)
+                for (const p of plan.effects) if (p.frame === theme.river) glow(p.x + 12, p.y + p.h / 2, 115, "#ff290029")
+            ctx.drawImage(image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, X(p.x), Y(p.y), X(p.x + p.w) - X(p.x), Y(p.y + p.h) - Y(p.y))
+        }
+        ctx.shadowBlur = 0
+        for (const t of anchors.torches) glow(t.x, t.y, 97, theme.halo)
+        texture.refresh()
+        return scene.add.image(a.x, a.y, key).setDisplaySize(a.width, a.height).setDepth(-2).setPipeline("Light2D")
+    } catch (e) {
+        scene.textures.remove(key)
+        throw e
     }
-    return scene.add.image(arena.x, arena.y, key).setDisplaySize(arena.width, arena.height).setDepth(-2).setPipeline("Light2D")
 }

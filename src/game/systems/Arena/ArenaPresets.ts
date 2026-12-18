@@ -12,9 +12,9 @@ export const classic: ArenaDefinition = {
     cellH: 66.48,
     margins,
     capacity: { policy: "level", allies: maximum_characters_in_board, enemies: ENCOUNTER_MAX_MONSTERS },
-    appearance: { texture: "arena", tileFloor: false },
+    counter: "center",
 }
-const expanded = { cellW: 64, cellH: 64, margins, appearance: { texture: "arena", tileFloor: true } }
+const expanded = { cellW: 64, cellH: 64, margins, counter: "above" as const }
 export const arenas: ArenaDefinition[] = [
     classic,
     { ...expanded, name: "Ampliado", cols: 7, rows: 7, enemyRows: 3, capacity: { policy: "fixed", allies: 12, enemies: 9 } },

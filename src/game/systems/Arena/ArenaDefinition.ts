@@ -4,11 +4,6 @@ export interface ArenaCapacity {
     enemies: number
 }
 
-export interface ArenaAppearance {
-    texture: string
-    tileFloor: boolean
-}
-
 export interface ArenaDefinition {
     name: string
     cols: number
@@ -18,7 +13,7 @@ export interface ArenaDefinition {
     cellH: number
     margins: { left: number; right: number; top: number; bottom: number }
     capacity: ArenaCapacity
-    appearance: ArenaAppearance
+    counter: "center" | "above"
 }
 
 export function validateArena(d: ArenaDefinition) {

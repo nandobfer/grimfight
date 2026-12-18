@@ -109,7 +109,6 @@ function createGame(systems: SceneSystems) {
         createBackground: () => {},
         configurePhysics: () => {},
         createLight: () => {},
-        createArenaTorches: () => {},
         // the saved run itself (RunPersistence, RunProgression) is covered in game-run/ and RunFlowScene
         loadRun: () => {},
         buildFloor: () => {},

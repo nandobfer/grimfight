@@ -1,0 +1,16 @@
+import { dungeon } from "./themes/DarkDungeon"
+import { palace } from "./themes/InfernalThrone"
+import type { ArenaTheme } from "./ArenaTheme"
+export const themes = [dungeon, palace]
+export type ArenaThemeId = (typeof themes)[number]["id"]
+export interface ArenaAppearance {
+    readonly theme: ArenaThemeId
+    readonly seed: number
+}
+export const initialAppearance: ArenaAppearance = { theme: dungeon.id, seed: 42 }
+export function resolveTheme({ theme, seed }: ArenaAppearance): ArenaTheme {
+    const entry = themes.find((t) => t.id === theme)
+    if (!entry) throw Error("Tema desconhecido.")
+    if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw Error("Use uma seed inteira de 0 a 4294967295.")
+    return entry
+}
