@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="nc-cloth" x2=".93" y2=".36">
+      <stop stop-color="#14191e"/><stop offset=".27" stop-color="#414d54"/><stop offset=".63" stop-color="#242c32"/><stop offset="1" stop-color="#101116"/>
+    </linearGradient>
+    <radialGradient id="nc-cowl" cx=".34" cy=".22" r=".78">
+      <stop stop-color="#455157"/><stop offset=".52" stop-color="#262f34"/><stop offset="1" stop-color="#0e1016"/>
+    </radialGradient>
+    <radialGradient id="nc-haze">
+      <stop stop-color="#ffeaff"/><stop offset=".35" stop-color="#db85ff"/><stop offset=".65" stop-color="#9333ec" stop-opacity=".8"/><stop offset="1" stop-color="#520086" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g id="nc-robe">
+    <path fill="url(#nc-cloth)" d="M24 40Q32 42 40 40Q40 48 43 52L36 54L34 52L31 54L22 52Q24 46 24 40"/>
+    <path fill="#11161c" d="M25 43Q30 47 39 43L31 49L36 47L32 52L25 46L28 51L24 50Z"/>
+    <path fill="#526067" d="M25 46Q27 49 32 51L29 51ZM38 44Q37 47 33 48Z"/>
+  </g>
+  <g id="nc-boot">
+    <path fill="#1c151f" d="M25 50H31V56H23Q22 54 25 53Z"/>
+    <path fill="url(#nc-cloth)" d="M25 50L31 51L30 55H23Q24 53 26 53Z"/>
+    <path fill="#687078" d="M24 54L27 53L28 54Z"/>
+  </g>
+  <g id="nc-sleeve">
+    <path fill="url(#nc-cloth)" d="M17 38Q18 28 24 30Q28 31 23 40Z"/>
+    <path fill="#59636b" d="M19 35Q20 30 24 31L21 32Z"/>
+  </g>
+  <g id="nc-cuff">
+    <path fill="url(#nc-cloth)" d="M18 36L24 37L23 44L15 42Z"/>
+    <path fill="#101318" d="M16 40L22 43L16 42ZM18 38L23 40L22 41Z"/>
+  </g>
+</svg>

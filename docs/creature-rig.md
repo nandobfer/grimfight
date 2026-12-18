@@ -515,8 +515,23 @@ Both empty hands carry separate ice effects. The two gestures share the opening 
 hold the charge before releasing on the last tick. `monsterPaths` receives `LPC_SPELLCASTER_ATTACK_ROWS`:
 both `meta.legacy.attacks` point to the same row; there is no `meta.legacy.casting`.
 Only the atlas has the family's channel loop. Frost Barrage does not wait for it.
-`Skeleton.extractSkeletonSpellcast` applies the single LPC attack for the four skeleton casters.
+`Skeleton.extractSkeletonSpellcast` applies the shared LPC row for the four skeleton casters.
 Remove only the Cryomancer migration to restore its sheet through `rigAtlasVisualOrDefault`.
+
+### Skeleton Necromancer (GRI-42)
+
+| Source | Path |
+|---|---|
+| Skin, poses and clothing | `assets-src/creatures/skeleton_necromancer/skeleton_necromancer.skin.ts`, `parts/*.svg` |
+| Atlas | `public/assets/spritesheets/monsters/skeleton_necromancer-rig.{png,json}` |
+| Browser evidence | [GRI-42](evidence/gri-42/README.md) |
+
+The hood, mantle, sleeves, robe and boots stay on the family bones throughout the loops.
+`extractSkeletonSpellcast("variants")` maps both standard attack keys to the same spellcast row
+as `monsterPaths` via `LPC_SPELLCASTER_ATTACK_ROWS`. The other skeleton casters keep one LPC key.
+The Necromancer alternates locally on both visuals. Its hand wisps build up to the Deathbolt
+release at the sprite origin. Summoning is immediate; the casting loop is only for atlas preview.
+Removing its migration alone restores the original LPC through `rigAtlasVisualOrDefault`.
 
 ## Ymir, the frost giant (GRI-64)
 

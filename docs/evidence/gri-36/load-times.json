@@ -264,6 +264,17 @@
         "png": "1648096670e06585d5f87fbe6df6a9399707076d115a3005d3ae58d4baada3cd",
         "json": "21152e9aa426e26a45c85fb74de05bc053503b250a85a162d3640bfb2b280f5b"
       }
+    },
+    "skeleton_necromancer": {
+      "legacyMedianMs": 1656.8,
+      "atlasMedianMs": 1816,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-42/skeleton-necromancer-check.json#load",
+      "measuredAt": "2026-12-18T15:04:51.075Z",
+      "atlasSha256": {
+        "png": "4fee52aa103daa3ab05f7056df42057d88af1ab5f96576e36967a5e78b391a85",
+        "json": "a946937b7d8ba90f423ba59f26eb90212a5bb683bd695728138552f1b461d97f"
+      }
     }
   }
 }

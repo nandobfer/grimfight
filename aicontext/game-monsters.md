@@ -66,6 +66,8 @@ Ao conjurar, o monstro atualiza seu alvo para o inimigo escolhido e libera o est
 
 O summon recebe atributos derivados do estado atual do caster e é integrado ao fluxo normal de minions do time.
 
+O Necromancer alterna os gestos de ataque por instância nos dois visuais, sem consumir sorteios de gameplay. `Skeleton.extractSkeletonSpellcast("variants")` associa as duas ações à mesma linha LPC; no atlas o impacto de `Deathbolt` vem do JSON. O casting do rig serve à prévia e não atrasa a invocação nem o círculo mágico de `Summon`.
+
 ### SkeletonDrainer
 `SkeletonDrainer` é uma variante canalizadora da família de esqueletos. Seu ataque básico usa `Deathbolt`, e sua habilidade cria `LifeDrain` junto de um `Dot` sombrio no alvo atual.
 

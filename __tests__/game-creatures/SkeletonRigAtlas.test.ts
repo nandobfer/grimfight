@@ -144,8 +144,7 @@ describe("the skeleton plays its rig atlas (GRI-38)", () => {
         expect(summoned.map((minion) => minion.name)).toEqual(["skeleton", "skeleton"])
         expect(anims.createCalls).toBe(created)
         expectSkeletonAtlasAnimations(anims)
-        // The summoner keeps its own LPC sheet next to its atlas summons.
-        expect(anims.exists(creatureAnimationKey("skeleton_necromancer", "attacking", "down"))).toBe(true)
+        for (const attack of ["attacking1", "attacking2"]) expect(anims.exists(creatureAnimationKey("skeleton_necromancer", attack, "down"))).toBe(true)
     })
 
     it("the Slam grows the skeleton with a scale tween, without new animations or another texture", () => {
