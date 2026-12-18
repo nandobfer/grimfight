@@ -5,6 +5,9 @@
 
 import type { DamageType } from "../../ui/DamageNumbers"
 
+/** Only the primary hit opts in; damage type and chart labels do not imply an attack. */
+export type DamageOrigin = "basic-attack"
+
 export interface IncomingDamage {
     damage: number
     type: DamageType

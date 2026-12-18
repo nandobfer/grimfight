@@ -116,7 +116,7 @@ Passive: Your attack speed is locked at [warning.main:${
         projectile.onHit = (target) => {
             const { value: damage, crit: isCrit } = this.calculateDamage(this.attackDamage + this.abilityPower)
 
-            target.takeDamage(damage, this, "cold", isCrit)
+            target.takeDamage(damage, this, "cold", isCrit, true, "Attack", "basic-attack")
             this.onHit(target)
         }
     }

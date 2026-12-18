@@ -170,7 +170,7 @@ Ativa: morde o alvo, injetando um ovo extra antes de chocar a ninhada. Consome t
         if (!target?.active || !this.active) return
 
         const { value, crit } = this.calculateDamage(this.attackDamage)
-        target.takeDamage(value, this, "normal", crit, true, "Attack")
+        target.takeDamage(value, this, "normal", crit, true, "Attack", "basic-attack")
         this.onHit(target)
 
         this.addEggs(target, calculateAntonioEggsPerHit(crit, this.critDamageMultiplier))
