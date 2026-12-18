@@ -19,6 +19,15 @@ export function calculateRobiltonCastDuration(attackSpeed: number): number {
     return clamp(ROBILTON_BASE_CAST_MS / safeAttackSpeed, ROBILTON_MIN_CAST_MS, ROBILTON_MAX_CAST_MS)
 }
 
+/**
+ * Playback rate of the channel loop: one full loop of the casting animation (its own frame count, with
+ * the rig atlas or the legacy SVG) lasts the whole channel.
+ */
+export function robiltonCastingFrameRate(frameCount: number, castDurationMs: number): number {
+    const seconds = Math.max(0.1, safeNonNegative(castDurationMs) / 1000)
+    return Math.max(1, Math.floor(safeNonNegative(frameCount))) / seconds
+}
+
 export function calculateRobiltonStarRadius(abilityPower: number): number {
     return 14 + safeNonNegative(abilityPower) * 0.06
 }

@@ -4,12 +4,12 @@
  * by the guard and the second hand (`handR`) holds it toward the pommel in every action and
  * direction. Every pose is built by `frostmourne`: the main hand reaches its grip point, the blade
  * turns to its world angle whatever the arm does, and the second hand reaches the grip
- * (`rig/reach.ts`, the two-bone reach shared with Reno). Grip points and angles are given over the
+ * (`rig/bowHold.ts`, the two-bone reach shared with the archers). Grip points and angles are given over the
  * torso's rest frame, so the hold follows the breath, the walk and the lean of the body.
  */
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, DEFAULT_WALK_STYLE, layerPoses, loopPulse, plantFeet, WALK_FRAMES, walkPose } from "../rig/poses.ts"
-import { aimWeapon, matrixAngle, reach } from "../rig/reach.ts"
+import { aimWeapon, matrixAngle, reachArm } from "../rig/bowHold.ts"
 import { apply, partMatrix, solveSkeleton } from "../../../scripts/creature-rig/skeleton.ts"
 import type { BonePoseMap, ClipDef, PartDef, Point, Pose, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
 
@@ -90,9 +90,9 @@ function frostmourne(body: Pose, holds: Readonly<Record<RigView, FrostmourneHold
         const hold = holds[view]
         const torso = partMatrix(ARTHAS_RIG, solveSkeleton(ARTHAS_RIG, pose, view), view, "torso")
         const lean = matrixAngle(torso)
-        pose = reach(ARTHAS_RIG, pose, view, "L", apply(torso, hold.grip))
-        pose = aimWeapon(ARTHAS_RIG, pose, view, hold.angle + lean)
-        pose = reach(ARTHAS_RIG, pose, view, "R", arthasSwordPoint(pose, view, ARTHAS_SWORD.offHand))
+        pose = reachArm(ARTHAS_RIG, pose, view, "L", apply(torso, hold.grip))
+        pose = aimWeapon(ARTHAS_RIG, pose, view, "weapon", "handL", hold.angle + lean)
+        pose = reachArm(ARTHAS_RIG, pose, view, "R", arthasSwordPoint(pose, view, ARTHAS_SWORD.offHand))
     }
     return layerPoses(pose, { effects: { sweep: 0, cleave: 0, runes: 0, glint: 0, ...effects } })
 }

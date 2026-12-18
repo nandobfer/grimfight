@@ -23,7 +23,7 @@ A identidade nova vale só para o visual do atlas. A folha LPC legada (`arthas.p
   2. a lâmina gira até o ângulo de tela;
   3. a segunda mão (`handR`) vai até o punho, do lado do pomo.
 
-  Ponto e ângulo são dados no referencial do tronco, então a pegada acompanha a respiração, a caminhada e a inclinação do corpo. O IK de dois ossos é o do Reno, extraído para `assets-src/creatures/rig/reach.ts` (ver "Verificações").
+  Ponto e ângulo são dados no referencial do tronco, então a pegada acompanha a respiração, a caminhada e a inclinação do corpo. O IK de dois ossos é o módulo compartilhado `assets-src/creatures/rig/bowHold.ts` (`reachArm` e `aimWeapon`), o mesmo dos arqueiros (ver "Verificações").
 - **Poses:**
   - em guarda (idle e walking), a espada fica baixa, atravessada à frente do corpo na vista de frente, e erguida à frente nas vistas de lado e de costas;
   - nos ataques, ela é erguida (`lift`) e armada atrás da cabeça (`coil`) antes do corte baixo (`attacking1`) ou do golpe nivelado (`attacking2`);
@@ -103,7 +103,7 @@ Valores do [inventário gerado](../gri-36/inventory.json), sem contar os portrai
 
 ## Verificações automatizadas
 
-- **Extração do IK:** antes de tocar no Arthas, `reach`, `setRotation` e a mira da arma saíram de `reno.skin.ts` para `rig/reach.ts`, e o Reno passou a usá-las. `pnpm atlas:creatures --check` confirmou que nenhum atlas nem portrait mudou em nenhum pixel.
+- **Extração do IK:** antes de tocar no Arthas, `reach`, `setRotation` e a mira da arma saíram de `reno.skin.ts` para um módulo compartilhado, e o Reno passou a usá-las. `pnpm atlas:creatures --check` confirmou que nenhum atlas nem portrait mudou em nenhum pixel. Ao integrar a `origin/main`, a base já trazia a mesma extração (`rig/bowHold.ts`, GRI-54 e GRI-75); o módulo próprio da GRI-90 foi descartado e o Arthas passou a usar o da base. Depois da integração, `pnpm atlas:creatures --check` voltou a confirmar que nada mudou nas outras criaturas.
 - **Atlas regenerado:** depois, `pnpm atlas:creatures` regenerou só `arthas-rig.{png,json}`, `arthas-rig.webp` e o inventário. Nenhuma outra criatura mudou, e `pnpm atlas:creatures --check` termina com "committed creature atlases and portraits match the generator".
 - **`__tests__/creature-rig/ArthasRig.test.ts`:**
   - a lâmina é mais longa que o dobro do braço e o punho comporta as duas mãos;
@@ -113,10 +113,10 @@ Valores do [inventário gerado](../gri-36/inventory.json), sem contar os portrai
   - margem nos ataques e na conjuração, e a lâmina sai do quadro ao conjurar;
   - cada rastro começa onde a ponta estava no quadro anterior ao impacto, alcança a ponta no impacto e não passa do alcance do golpe (prova por mutação: com o rastro de `attacking2` partindo de `coil`, o teste fica vermelho);
   - de frente, a lâmina é desenhada atrás da cabeça e as mãos por cima.
-- **`__tests__/creature-rig/RigReach.test.ts`:**
-  - o `reach` leva a mão ao alvo com o corpo inclinado e estica sem quebrar fora do alcance;
+- **`__tests__/creature-rig/RigArmReach.test.ts`:**
+  - o `reachArm` leva a mão ao alvo com o corpo inclinado e estica sem quebrar fora do alcance;
   - `aimWeapon` crava o ângulo de tela;
-  - o Reno usa o módulo compartilhado.
+  - Reno, Robilton e Arthas usam o módulo compartilhado, sem outra cópia da conta.
 - **Testes ajustados:**
   - `LegacyAttackSheets.test.ts` aceita a margem de conjuração só para o Arthas (Lalatina e Freud continuam com 0);
   - `RigOverflow.test.ts` confere o espelhamento da conjuração do Arthas.

@@ -1,27 +1,24 @@
 /**
- * Arm and weapon placement shared by rigged humanoids: a two-bone reach that lands a hand on a frame
- * point, and a weapon turned to a world angle whatever the arm does. Extracted from Reno's bow
- * handling (GRI-61) for Arthas's two-handed Frostmourne (GRI-90); the math and the order of the
- * operations are unchanged, so Reno's atlas is identical pixel for pixel (`pnpm atlas:creatures --check`).
+ * Arm and weapon handling shared by the archers (GRI-61 Reno, GRI-75 Robilton): a two-bone reach that
+ * puts a hand on a frame point, and a turn that gives a weapon bone a world angle whatever the arm
+ * does. Extracted from `reno.skin.ts` without changing the order of the operations, so Reno's atlas and
+ * portrait stay identical (`pnpm atlas:creatures --check`).
  */
-import { layerPoses } from "./poses.ts"
 import { apply, resolveBonePoses, solveSkeleton, type Matrix } from "../../../scripts/creature-rig/skeleton.ts"
 import type { Point, Pose, RigDef, RigView } from "../../../scripts/creature-rig/types.ts"
+import { layerPoses } from "./poses.ts"
 
 const degrees = (radians: number) => (radians * 180) / Math.PI
+export const matrixAngle = (matrix: Matrix) => degrees(Math.atan2(matrix[1], matrix[0]))
 const origin = (matrix: Matrix | undefined): Point => apply(matrix!, { x: 0, y: 0 })
 const sub = (a: Point, b: Point): Point => ({ x: a.x - b.x, y: a.y - b.y })
 const length = (point: Point) => Math.hypot(point.x, point.y)
 
-/** World angle (degrees) of a bone matrix's x axis. */
-export const matrixAngle = (matrix: Matrix) => degrees(Math.atan2(matrix[1], matrix[0]))
-
-/** Bones of each arm, from the shoulder to the hand: `L` is screen-left (the near limb in `side`). */
-export const ARMS = { L: ["upperArmL", "lowerArmL", "handL"], R: ["upperArmR", "lowerArmR", "handR"] } as const
-export type ArmSide = keyof typeof ARMS
+export const ARM_CHAINS = { L: ["upperArmL", "lowerArmL", "handL"], R: ["upperArmR", "lowerArmR", "handR"] } as const
+export type ArmSide = keyof typeof ARM_CHAINS
 
 /** Absolute rotation of one bone in one view: adds what the pose is missing to reach `rot`. */
-export function setRotation(pose: Pose, view: RigView, bone: string, rot: number): Pose {
+export function setBoneRotation(pose: Pose, view: RigView, bone: string, rot: number): Pose {
     const current = resolveBonePoses(pose, view)[bone]?.rot ?? 0
     return layerPoses(pose, { views: { [view]: { [bone]: { rot: rot - current } } } })
 }
@@ -30,8 +27,8 @@ export function setRotation(pose: Pose, view: RigView, bone: string, rot: number
  * Two-bone reach: turns the upper and lower arm so the hand joint lands on `target` (or as close as
  * the arm allows), elbow bent downward. Rotations are set absolutely, whatever the pose had.
  */
-export function reach(rig: RigDef, pose: Pose, view: RigView, side: ArmSide, target: Point): Pose {
-    const [upper, lower, hand] = ARMS[side]
+export function reachArm(rig: RigDef, pose: Pose, view: RigView, side: ArmSide, target: Point): Pose {
+    const [upper, lower, hand] = ARM_CHAINS[side]
     const joints = rig.joints[view]
     const world = solveSkeleton(rig, pose, view)
     const parentAngle = matrixAngle(world.get("torso")!)
@@ -52,14 +49,11 @@ export function reach(rig: RigDef, pose: Pose, view: RigView, side: ArmSide, tar
     const restLower = Math.atan2(lowerRest.y, lowerRest.x)
     const upperRot = degrees(upperAngle - restUpper) - parentAngle
     const lowerRot = degrees(lowerAngle - restLower) - degrees(upperAngle - restUpper)
-    return setRotation(setRotation(pose, view, upper, upperRot), view, lower, lowerRot)
+    return setBoneRotation(setBoneRotation(pose, view, upper, upperRot), view, lower, lowerRot)
 }
 
-/**
- * Turns the `weapon` bone (of `armedRig`) to a world angle: the angle the weapon's rest art is
- * turned by on screen, 0 keeping it as authored; positive is clockwise.
- */
-export function aimWeapon(rig: RigDef, pose: Pose, view: RigView, angle: number, hand: "handL" | "handR" = "handL"): Pose {
-    const handAngle = matrixAngle(solveSkeleton(rig, setRotation(pose, view, "weapon", 0), view).get(hand)!)
-    return setRotation(pose, view, "weapon", angle - handAngle)
+/** Turns a weapon bone held by `hand` to a world angle (positive is clockwise), whatever the arm does. */
+export function aimWeapon(rig: RigDef, pose: Pose, view: RigView, weapon: string, hand: string, angle: number): Pose {
+    const handAngle = matrixAngle(solveSkeleton(rig, setBoneRotation(pose, view, weapon, 0), view).get(hand)!)
+    return setBoneRotation(pose, view, weapon, angle - handAngle)
 }

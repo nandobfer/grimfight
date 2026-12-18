@@ -88,6 +88,50 @@
         "png": "4c8834c1d75c3c6cf86871944a408954ce7f05cece52d4d5f8e4764953dff819",
         "json": "1eb0f66e6dff02aef2cc31225f137b564a8ec56f5b5fc1c7df754c49e026f4d5"
       }
+    },
+    "statikk": {
+      "legacyMedianMs": 161,
+      "atlasMedianMs": 102,
+      "runs": 5,
+      "evidence": "docs/evidence/gri-55/statikk-check.json#load",
+      "measuredAt": "2026-12-17T19:18:35.214Z",
+      "atlasSha256": {
+        "png": "123f867d2385f56d500d5b8614ec884a2e8d4633e80105054230a76992ac4d6b",
+        "json": "830e812d3e4beded37e9b246017e7638cf88946f934cf1f1a5cd3feb29869e0e"
+      }
+    },
+    "robilton": {
+      "legacyMedianMs": 228.9,
+      "atlasMedianMs": 292,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-75/robilton-check.json#load",
+      "measuredAt": "2026-12-17T19:02:40.985Z",
+      "atlasSha256": {
+        "png": "0cb2e0f67397c3e8e7b700cc953c08d58941c451ecab3d062f8e5d0a4533ec75",
+        "json": "ffb0ceea04a2cd7bd2031d65e8c820236519bbb9f95543dcaf7aec20bc7c4e7b"
+      }
+    },
+    "melisandre": {
+      "legacyMedianMs": 275.9,
+      "atlasMedianMs": 276.7,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-74/melisandre-check.json#load",
+      "measuredAt": "2026-12-17T21:59:09.678Z",
+      "atlasSha256": {
+        "png": "cfd83528c5ba2d24ec00a090143a2ee0b3a024e9a3fb799214faa46ebcc4f928",
+        "json": "1ec19986be39bf49cee70e72de95943650c07a7bf7efbe2883831e4f971371c8"
+      }
+    },
+    "grok": {
+      "legacyMedianMs": 310,
+      "atlasMedianMs": 294,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-54/grok-check.json#load",
+      "measuredAt": "2026-12-17T21:39:39.887Z",
+      "atlasSha256": {
+        "png": "fa5b831a0dcfbcc670c4175b93e741e953d83c6983cf07851e3dd6f109dc1ff7",
+        "json": "fbe475a9b540499db0541b5d5b725a41c440fa701950b155ee33f6a20fee8b28"
+      }
     }
   }
 }

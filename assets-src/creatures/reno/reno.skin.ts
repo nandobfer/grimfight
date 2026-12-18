@@ -19,7 +19,7 @@
  */
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, DEFAULT_WALK_STYLE, idlePose, layerPoses, loopPulse, plantFeet, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
-import { aimWeapon, reach as reachArm, type ArmSide } from "../rig/reach.ts"
+import { aimWeapon, reachArm, type ArmSide } from "../rig/bowHold.ts"
 import { apply, mirrorPoint, partMatrix, solveSkeleton, viewForDirection } from "../../../scripts/creature-rig/skeleton.ts"
 import type { ClipDef, PartDef, Point, Pose, PoseLibrary, RigDirection, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
 
@@ -152,13 +152,16 @@ const drawOrder: SkinDef["drawOrder"] = {
     ],
 }
 
-// --- Bow handling ------------------------------------------------------------------------------
+// --- Bow handling (shared with the other archers: ../rig/bowHold.ts) --------------------------
 
-/** Two-bone reach of the shared module, on Reno's rig. */
-const reach = (pose: Pose, view: RigView, side: ArmSide, target: Point): Pose => reachArm(RENO_RIG, pose, view, side, target)
+function reach(pose: Pose, view: RigView, side: ArmSide, target: Point): Pose {
+    return reachArm(RENO_RIG, pose, view, side, target)
+}
 
 /** Turns the bow (the `weapon` bone) to a world angle: 0 is upright with the belly toward -x; positive is clockwise. */
-const aimBow = (pose: Pose, view: RigView, angle: number): Pose => aimWeapon(RENO_RIG, pose, view, angle)
+function aimBow(pose: Pose, view: RigView, angle: number): Pose {
+    return aimWeapon(RENO_RIG, pose, view, "weapon", "handL", angle)
+}
 
 /** Where the nock of a string state is, in frame pixels, for the bow of a pose. */
 function nockPoint(pose: Pose, view: RigView, draw: BowDraw): Point {

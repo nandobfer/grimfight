@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Grok (identity of grok.png: pale bare skin, shaved head with a swept golden lock, blue eyes, baggy brown shorts with a dark rope belt, bare feet, short steel knife). Light from the upper left. -->
+  <linearGradient id="gk-skin" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#fbe2cc" />
+    <stop offset="0.4" stop-color="#f4c8a6" />
+    <stop offset="1" stop-color="#cc8665" />
+  </linearGradient>
+  <linearGradient id="gk-skin-limb" x1="0" y1="0" x2="1" y2="0.4">
+    <stop offset="0" stop-color="#f9d5ba" />
+    <stop offset="0.6" stop-color="#e4a47c" />
+    <stop offset="1" stop-color="#cc8665" />
+  </linearGradient>
+  <linearGradient id="gk-skin-far" x1="0" y1="0" x2="1" y2="0.4">
+    <stop offset="0" stop-color="#e4a47c" />
+    <stop offset="1" stop-color="#b06e52" />
+  </linearGradient>
+  <linearGradient id="gk-skin-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#f6cfb2" />
+    <stop offset="0.55" stop-color="#e2a27c" />
+    <stop offset="1" stop-color="#bf7a5c" />
+  </linearGradient>
+  <radialGradient id="gk-head" cx="36%" cy="28%" r="78%">
+    <stop offset="0" stop-color="#fff1e4" />
+    <stop offset="0.35" stop-color="#f9d5ba" />
+    <stop offset="0.8" stop-color="#e4a47c" />
+    <stop offset="1" stop-color="#c47e5e" />
+  </radialGradient>
+  <radialGradient id="gk-head-back" cx="42%" cy="30%" r="80%">
+    <stop offset="0" stop-color="#fbe2cc" />
+    <stop offset="0.55" stop-color="#eab08a" />
+    <stop offset="1" stop-color="#c47e5e" />
+  </radialGradient>
+  <linearGradient id="gk-hair" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffe67d" />
+    <stop offset="0.45" stop-color="#fccf56" />
+    <stop offset="0.8" stop-color="#e09e2b" />
+    <stop offset="1" stop-color="#ac5d1f" />
+  </linearGradient>
+  <linearGradient id="gk-shorts" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#9a6f37" />
+    <stop offset="0.55" stop-color="#75502d" />
+    <stop offset="1" stop-color="#4b2b13" />
+  </linearGradient>
+  <linearGradient id="gk-shorts-far" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#704325" />
+    <stop offset="1" stop-color="#3e2210" />
+  </linearGradient>
+  <linearGradient id="gk-rope" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#704325" />
+    <stop offset="1" stop-color="#331313" />
+  </linearGradient>
+  <linearGradient id="gk-blade" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#f2f7f8" />
+    <stop offset="0.55" stop-color="#c4c8d4" />
+    <stop offset="1" stop-color="#726b7e" />
+  </linearGradient>
+  <linearGradient id="gk-handle" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#9a6f37" />
+    <stop offset="1" stop-color="#552b15" />
+  </linearGradient>
+  <linearGradient id="gk-slash" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#f4f1e2" stop-opacity="0" />
+    <stop offset="0.45" stop-color="#fbf9ee" stop-opacity="0.85" />
+    <stop offset="1" stop-color="#ffffff" />
+  </linearGradient>
+  <radialGradient id="gk-rage" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ff5a3c" stop-opacity="0.05" />
+    <stop offset="0.6" stop-color="#ff4a2c" stop-opacity="0.22" />
+    <stop offset="0.85" stop-color="#ff7a50" stop-opacity="0.4" />
+    <stop offset="1" stop-color="#ff7a50" stop-opacity="0" />
+  </radialGradient>
+
+  <linearGradient id="gk-axe" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f2f7f8" />
+    <stop offset="0.45" stop-color="#b8bcc9" />
+    <stop offset="1" stop-color="#5e5868" />
+  </linearGradient>
+  <linearGradient id="gk-wrap" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#704325" />
+    <stop offset="1" stop-color="#331313" />
+  </linearGradient>
+
+  <!-- Hatchet held at the grip (the hand joint): short wooden haft with a leather wrap under the fist,
+       the steel head at the far end with a bearded blade facing +x. Authored at the origin; each view
+       places it on its hand, mirrored so the blade faces out. -->
+  <g id="gk-hatchet">
+    <rect x="-0.8" y="-1.8" width="1.6" height="11.6" rx="0.6" fill="url(#gk-handle)" />
+    <rect x="-0.95" y="-0.8" width="1.9" height="3.4" rx="0.5" fill="url(#gk-wrap)" />
+    <path d="M-0.4 3.4 L-0.4 8.4" stroke="#c49a62" stroke-width="0.35" opacity="0.8" />
+    <path d="M-1 6 L1.2 6 L4.4 4.6 Q6.6 7.6 5.6 11.8 L3.8 10.2 L1.2 9.6 L-1 9.6 Z" fill="url(#gk-axe)" stroke="#3a3442" stroke-width="0.4" stroke-linejoin="round" />
+    <path d="M4.7 5.2 Q6.3 7.8 5.5 11" fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.9" />
+    <path d="M-1 6.3 L-2 6.7 L-2 8.9 L-1 9.3 Z" fill="#5e5868" />
+  </g>
+  <g id="gk-hatchet-mirror"><use href="#gk-hatchet" transform="scale(-1 1)" /></g>
+  <g id="gk-spark">
+    <path d="M0 -3 L0.8 -0.8 L3 0 L0.8 0.8 L0 3 L-0.8 0.8 L-3 0 L-0.8 -0.8 Z" fill="#ffffff" />
+  </g>
+</svg>

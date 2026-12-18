@@ -35,6 +35,8 @@ Barbarian é um personagem jogável registrado como `grok`. Ele não usa mana pa
 
 `refreshStats` guarda os valores base usados pela passiva e `update` recalcula os atributos enquanto o personagem está ativo. O efeito visual de tint indica o estado de vida conforme a regra atual da classe.
 
+Visual: Grok usa o atlas exportado do rig (`characters/grok-rig.{png,json}`, portrait `grok-rig.webp`), registrado por `rigAtlasVisualOrDefault("grok")`; a folha LPC `characters/grok.png` e o retrato `portraits/grok.webp` continuam para a reversão pelo menu de debug ou pela remoção da entrada em `RIG_ATLAS_MIGRATIONS`. A classe não muda com o visual: a escolha entre as duas variantes de ataque continua a herdada (o mesmo sorteio com os dois visuais) e o tint do Berserker é aplicado ao sprite do atlas como era ao da folha LPC.
+
 ### Chichi
 Chichi é um personagem jogável registrado como `chichi`. Sua habilidade cria um clone temporário que herda estado de combate do mestre, é adicionado aos minions do time e muda o comportamento de ataque conforme a posição inicial do personagem.
 
@@ -190,7 +192,9 @@ O FX visual da constelação acompanha Rokmora em `update`, interpola a cor entr
 As fórmulas puras da passiva ficam em `src/game/creature/classes/RokmoraConstellations.ts` para manter a regra testável sem instanciar Phaser. O ciclo avança em tempo de combate por `stepRokmoraConstellations`, que divide o quadro nas fronteiras das constelações: cada uma recebe só a parte do quadro que lhe pertence, então trocas e pulsos da Taça não dependem do tamanho do quadro nem da velocidade. Um pulso da Taça que coincide com o fim dela não é entregue (a troca vence), de modo que a Taça pulsa a cada período completo estritamente dentro da sua duração.
 
 ### Robilton
-Robilton é um personagem jogável registrado como `robilton`, ligado às identidades de arqueiro arcano e atacante veloz. Ele usa ataque básico à distância com projétil desenhado em `Graphics`, participa das traits `Arcanist` e `Swift`, e usa os assets próprios de spritesheet SVG e portrait WebP.
+Robilton é um personagem jogável registrado como `robilton`, ligado às identidades de arqueiro arcano e atacante veloz. Ele usa ataque básico à distância com projétil desenhado em `Graphics`, participa das traits `Arcanist` e `Swift`.
+
+O visual de Robilton vem do atlas do rig de criaturas (`characters/robilton.{png,json}`), escrito ao lado do SVG legado, que continua em `public/` com o portrait antigo para a reversão. O menu de debug volta o sprite e o portrait ao SVG; remover a entrada de `RIG_ATLAS_MIGRATIONS` reverte de vez, porque o registro (`rigAtlasVisualOrSvg`) cai no SVG sem lançar erro. A troca de visual não altera saves. Ele alterna os dois ataques padrão por unidade (`attackVariantAt`) com qualquer visual, sem consumir o gerador de gameplay; a flecha de gravidade sai da posição dele no quadro de impacto do ataque escolhido. A canalização da Estrela de Nêutrons toca explicitamente o clipe `casting` na direção atual, em laço, com a taxa calculada pela quantidade de quadros do clipe que está tocando (`robiltonCastingFrameRate`), de modo que um laço dure a canalização inteira com o atlas ou com o SVG.
 
 Cada ataque aplica um Orbe de Gravidade ao alvo atingido. Os orbes não possuem limite máximo de stacks e são renderizados por um `Graphics` persistente como esferas roxas orbitando cada inimigo afetado. O estado dos orbes é limpo quando o alvo morre ou é destruído, quando Robilton reseta, quando a rodada sai de combate ou quando Robilton é destruído.
 
@@ -249,6 +253,8 @@ Sorcerer é uma personagem jogável registrada como `jadis`. Ela usa `IceShard` 
 Statikk é um personagem jogável registrado como `statikk`. Ele não usa mana para conjurar e conta ataques para periodicamente disparar uma corrente elétrica.
 
 Quando o ataque configurado da sequência é alcançado, cria `LightningBolt`, dispara no alvo atual e reseta o contador. `refreshStats` também reseta o contador para não carregar progresso entre rounds.
+
+Visual: Statikk usa o atlas do rig de criaturas (`characters/statikk-rig`, portrait `statikk-rig.webp`). O visual LPC anterior continua disponível pelo menu de debug e pela remoção da entrada em `RIG_ATLAS_MIGRATIONS`: a classe só sobrescreve o getter `legacyAttackSheet` (`STATIKK_ATTACK_SHEET`, com uma linha por ataque em `rows`), e `Character` extrai as duas variantes de ataque das linhas próprias da folha de ataque grande, com o impacto de cada linha e a troca de origem e corpo Arcade. A folha de ataque não é mais carregada pelo `Preloader`; só o visual legado a baixa. Nos dois visuais a variante de ataque alterna por unidade, sem consumir o gerador de gameplay, e o `LightningBolt` nasce na posição de Statikk no quadro de impacto do ataque que completa a sequência. No atlas, Statikk carrega a espada dourada em todos os clipes, e os dois ataques deixam arcos de corte dourados que passam do quadro, dentro das margens de desenho.
 
 ### Vania
 Vania é uma personagem jogável registrada como `vania`. Ela não usa mana para conjurar e conta ataques para periodicamente transformar seu projétil em `Silver Bolt`.

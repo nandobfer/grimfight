@@ -29,6 +29,7 @@ import { QUADRUPED_CAST_FRAMES, QUADRUPED_WALK_FRAMES, plantPaws, quadrupedActio
 import { proportionedQuadrupedRig } from "../rig/quadruped.ts"
 import { quadrupedSkin } from "../rig/quadrupedSkin.ts"
 import { layerPoses } from "../rig/poses.ts"
+import { flamePhaseIndex } from "../rig/flamePhases.ts"
 import { SVG_SPRITESHEET_ANIMATIONS, svgSpritesheetCycleSeconds, svgSpritesheetFrameRate, type SvgSpritesheetAnimationKey } from "../../../src/game/creature/visual/SvgSpritesheetLayout.ts"
 
 /** Size of the drawing in its 64px frame, from the feet up (in-game scale and hitbox unchanged), as the jaguar's. */
@@ -110,12 +111,8 @@ export const FLAME_PHASES = [
     { suffix: "c", effect: "flameC" },
 ] as const
 
-/** Phase of frame `index` in a clip of `count` frames: a different one from the frame before, the loop's wrap included. */
-export function flamePhaseIndex(index: number, count: number): number {
-    // 0, 1, 2, 0, 1, 2...; a loop of 3n + 1 frames ends on 1 instead of 0, which differs from both neighbours.
-    if (count > 1 && count % 3 === 1 && index === count - 1) return 1
-    return index % 3
-}
+/** Shared with Melisandre (GRI-74): one phase choice for every flickering flame of the rig. */
+export { flamePhaseIndex }
 
 /**
  * Lights one flame phase per frame (GRI-69, plan v3): every frame of every clip plays its own

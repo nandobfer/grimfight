@@ -2,23 +2,23 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { armedRig, HUMANOID_RIG } from "../../assets-src/creatures/rig/humanoid"
-import { aimWeapon, matrixAngle, reach } from "../../assets-src/creatures/rig/reach"
+import { aimWeapon, matrixAngle, reachArm } from "../../assets-src/creatures/rig/bowHold"
 import { apply, solveSkeleton } from "../../scripts/creature-rig/skeleton"
 import type { Point, Pose, RigView } from "../../scripts/creature-rig/types"
 
-// The two-bone reach and the weapon aim shared by Reno's bow (GRI-61) and Arthas's Frostmourne (GRI-90).
-// Extracting them did not change Reno's atlas: `pnpm atlas:creatures --check` compares it pixel by pixel.
+// The two-bone reach and the weapon aim shared by the archers (GRI-61, GRI-75) and by the two-handed
+// sword of Arthas (GRI-90): `rig/bowHold.ts` is the one copy of that math.
 
 const rig = armedRig(HUMANOID_RIG)
 const views: RigView[] = ["front", "back", "side"]
 const jointAt = (pose: Pose, view: RigView, bone: string) => apply(solveSkeleton(rig, pose, view).get(bone)!, { x: 0, y: 0 })
 const lean: Pose = { bones: { torso: { rot: -8, y: 0.5 } }, views: { side: { pelvis: { x: 1.5 } } } }
 
-describe("shared arm reach (rig/reach.ts)", () => {
+describe("shared arm reach (rig/bowHold.ts)", () => {
     it("lands either hand on a target within the arm's length, whatever the body does", () => {
         for (const view of views) {
             for (const [side, hand, target] of [["L", "handL", { x: 26, y: 36 }], ["R", "handR", { x: 37, y: 33 }]] as const) {
-                const pose = reach(rig, lean, view, side, target as Point)
+                const pose = reachArm(rig, lean, view, side, target as Point)
                 const at = jointAt(pose, view, hand)
                 expect(at.x, `${view} ${hand}`).toBeCloseTo(target.x, 6)
                 expect(at.y, `${view} ${hand}`).toBeCloseTo(target.y, 6)
@@ -29,7 +29,7 @@ describe("shared arm reach (rig/reach.ts)", () => {
     it("stretches toward a target out of reach without breaking the arm", () => {
         const view: RigView = "front"
         const far = { x: 60, y: 10 }
-        const pose = reach(rig, {}, view, "L", far)
+        const pose = reachArm(rig, {}, view, "L", far)
         const shoulder = jointAt(pose, view, "upperArmL")
         const hand = jointAt(pose, view, "handL")
         const toHand = Math.hypot(hand.x - shoulder.x, hand.y - shoulder.y)
@@ -43,17 +43,20 @@ describe("shared arm reach (rig/reach.ts)", () => {
     it("turns the weapon to a world angle whatever the arm does", () => {
         for (const view of views) {
             for (const angle of [-40, 0, 90, 150, 200]) {
-                const pose = aimWeapon(rig, reach(rig, lean, view, "L", { x: 25, y: 34 }), view, angle)
+                const pose = aimWeapon(rig, reachArm(rig, lean, view, "L", { x: 25, y: 34 }), view, "weapon", "handL", angle)
                 const world = matrixAngle(solveSkeleton(rig, pose, view).get("weapon")!)
-                const delta = (((world - angle) % 360) + 540) % 360 - 180
+                const delta = ((((world - angle) % 360) + 540) % 360) - 180
                 expect(Math.abs(delta), `${view} ${angle}`).toBeLessThan(1e-6)
             }
         }
     })
 
-    it("is the module Reno's bow poses are built with", () => {
-        const source = readFileSync(join(process.cwd(), "assets-src/creatures/reno/reno.skin.ts"), "utf8")
-        expect(source).toContain('from "../rig/reach.ts"')
-        expect(source).not.toMatch(/function reach\(|function setRotation\(/)
+    it("is the module the archers and Arthas build their poses with, with no second copy of the math", () => {
+        for (const skin of ["reno/reno", "robilton/robilton", "arthas/arthas"]) {
+            const source = readFileSync(join(process.cwd(), `assets-src/creatures/${skin}.skin.ts`), "utf8")
+            expect(source, skin).toContain('from "../rig/bowHold.ts"')
+            // A thin local wrapper over the shared reach is fine; the two-bone math itself is not.
+            expect(source, skin).not.toMatch(/Math\.acos|function setRotation\(|function setBoneRotation\(/)
+        }
     })
 })

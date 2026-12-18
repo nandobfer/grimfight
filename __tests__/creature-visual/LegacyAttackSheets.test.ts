@@ -7,6 +7,7 @@ import {
     FREUD_ATTACK_SHEET,
     LALATINA_ATTACK_SHEET,
     LEGACY_ATTACK_ACTIONS,
+    STATIKK_ATTACK_SHEET,
     LEGACY_ATTACK_SHEETS,
     legacyAttackFrames,
     legacyAttackImpactFraction,
@@ -89,8 +90,7 @@ describe("legacy attack rows (GRI-68)", () => {
         }
     })
 
-    it("resolves each Freud attack to the row, frames and impact his class plays", () => {
-        const sheet: LegacyAttackSheet = FREUD_ATTACK_SHEET
+    it.each([FREUD_ATTACK_SHEET, STATIKK_ATTACK_SHEET].map((sheet) => [sheet.creature, sheet] as const))("resolves each %s attack to the row, frames and impact his class plays", (_creature, sheet: LegacyAttackSheet) => {
         const rows = sheet.rows!
         for (const action of LEGACY_ATTACK_ACTIONS) {
             expect(legacyAttackRow(sheet, action)).toBe(rows[action])
@@ -123,10 +123,12 @@ describe("legacy attack rows (GRI-68)", () => {
     })
 
     it("gives the exporter and the preview the same rows: the atlas JSON declares them under meta.legacy.attack", () => {
-        const entry = CREATURE_RIGS.find((rig) => rig.name === "freud")!
-        expect(entry.legacy.attack).toMatchObject({ path: FREUD_ATTACK_SHEET.path, frameSize: FREUD_ATTACK_SHEET.frameSize, rows: FREUD_ATTACK_SHEET.rows })
-        const json = JSON.parse(readFileSync(join(publicAssets, "spritesheets/characters/freud-rig.json"), "utf8"))
-        expect(json.meta.legacy.attack.rows).toEqual(FREUD_ATTACK_SHEET.rows)
+        for (const sheet of [FREUD_ATTACK_SHEET, STATIKK_ATTACK_SHEET]) {
+            const entry = CREATURE_RIGS.find((rig) => rig.name === sheet.creature)!
+            expect(entry.legacy.attack).toMatchObject({ path: sheet.path, frameSize: sheet.frameSize, rows: sheet.rows })
+            const json = JSON.parse(readFileSync(join(publicAssets, `spritesheets/characters/${sheet.creature}-rig.json`), "utf8"))
+            expect(json.meta.legacy.attack.rows).toEqual(sheet.rows)
+        }
         // Single-row atlases never gain the field.
         for (const name of ["arthas", "lalatina"]) {
             const single = JSON.parse(readFileSync(join(publicAssets, `spritesheets/characters/${name}-rig.json`), "utf8"))
