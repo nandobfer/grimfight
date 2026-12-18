@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="moss" x2=".8" y2="1"><stop stop-color="#aacf51"/><stop offset=".43" stop-color="#508e36"/><stop offset="1" stop-color="#154739"/></linearGradient>
+    <linearGradient id="brass" x2=".3" y2="1"><stop stop-color="#fff59a"/><stop offset=".56" stop-color="#edb84e"/><stop offset="1" stop-color="#a85418"/></linearGradient>
+  </defs>
+  <g id="front-locks">
+    <path d="M26 17C24 23 26 29 21 36Q26 34 27 31L26 38Q32 34 32 28Q34 35 40 37L38 31Q40 34 43 34C38 28 41 13 33 13Z" fill="url(#moss)"/>
+  </g>
+  <g id="front-head">
+    <path d="M27 16Q32 11 37 16L36.7 21.7Q36.4 24 32.4 25.8Q31 26.1 27.8 22.8Z" fill="url(#skin)"/>
+    <path d="M27.4 18Q28 24 25 27C28 25 29.3 22 28.8 18L32 16Q36 19 36 23L35 28C40 26 40 14 35 12.6Q27 9.7 25.5 17L25 22Z" fill="url(#moss)"/>
+    <path d="M27 15Q29 11.7 33.2 12.7Q30.4 12.8 28 16M36.5 19Q38 22 36.6 25" fill="#bbdd62"/>
+    <path d="M28.9 19.6L31.2 20M32.8 20L35.2 19.5" fill="none" stroke="#482828" stroke-width=".53"/>
+    <path d="M28.9 20.5L31.2 20.8Q30 22.3 28.9 20.5M32.9 20.8L35.3 20.4Q34 22.4 32.9 20.8" fill="#21202a"/>
+    <path d="M32 21.4L31.6 22.6L32.4 22.6" fill="#a65b3d"/><path d="M31 23.7L33.1 23.7" stroke="#833c36" stroke-width=".46"/>
+  </g>
+  <g id="lens"><circle r="2.18" fill="url(#brass)" stroke="#38242a" stroke-width=".9"/><path d="M-1.5 0Q-1.4 -1.6 .6 -1.4L-1.1 .5Z" fill="#fffad2"/></g>
+  <g id="front-goggles"><path d="M25.6 17Q31 15 38.5 16.5" fill="none" stroke="#422435" stroke-width="2"/><use href="#lens" x="29" y="16.4"/><use href="#lens" x="34.9" y="16"/></g>
+  <g id="back-head"><path d="M26 20Q24 11 32 12Q40 12 38 20Z" fill="url(#moss)"/></g>
+  <g id="back-locks"><use href="#front-locks"/><path d="M26 16Q30 10 37 15C41 21 34 27 39 34L35 31L36 37Q27 35 26 28Q24 20 26 16" fill="url(#moss)"/><path d="M28 19Q26 27 32 32Q28 27 28 19M35 18Q33 25 36 28" fill="#86b445"/></g>
+  <g id="back-goggles"><path d="M25.4 16Q32 18.5 38.7 16" fill="none" stroke="#422435" stroke-width="2"/><path d="M31 16V18H33V16Z" fill="url(#brass)"/></g>
+  <g id="side-locks"><path d="M33 13C42 13 37 28 44 33L39 32L41 37Q33 35 33 25Z" fill="url(#moss)"/></g>
+  <g id="side-head">
+    <path d="M27 16L26.8 20L25.6 22L27 22.5Q27.2 26 29 25.5L35 23L36 16Z" fill="url(#skin)"/>
+    <path d="M26 16Q27 10 34 12C41 14 36 24 40 29L35 26L34 22Q34.4 27 31 28Q33 22 30 17Z" fill="url(#moss)"/>
+    <path d="M27.4 19.9L30 19.4M27.2 23.6L28.6 23.6" stroke="#723825" stroke-width=".46"/><path d="M27.6 20.5L29.7 20Q28.3 22.1 27.6 20.5" fill="#21202a"/>
+  </g>
+  <g id="side-goggles"><path d="M27 16L38 17" stroke="#422435" stroke-width="2"/><use href="#lens" x="27" y="16"/></g>
+</svg>
