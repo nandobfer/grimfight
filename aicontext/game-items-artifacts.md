@@ -15,7 +15,7 @@ Artefatos que reagem diretamente sempre que o portador usa uma habilidade.
 ### On-Hit / Ativos no Ataque (`afterAttack`)
 Modificam substancialmente o fluxo após o impacto do ataque.
 *   **FlickerBlade:** Cada ataque executado reduz severamente o tempo de recarga ou acelera a recuperação do limite necessário para o próximo uso da habilidade.
-*   **TitanicHydra:** Deriva uma parcela da barra de vida do usuário em forma de dano de dispersão para as posições adjacentes do alvo primário, transformando tanks em dano de área.
+*   **TitanicHydra:** Aumenta vida e ataque. No impacto, causa dano físico adicional baseado na vida máxima do portador à vítima e aos inimigos no cone atrás dela, incluindo invocações, uma vez por alvo e por cópia. `TitanicHydraCone` fixa a área antes do dano. `TitanicHydraFx` nasce após a resolução do bônus no mesmo quadro, para que o abate final apareça mesmo quando o dano já emitiu `idle`. O efeito se dissipa no local do impacto e libera seus recursos ao terminar ou se a rodada for interrompida. O escopo do item renova o gatilho ao recalcular atributos.
 *   **WitsEnd:** Ao atingir o oponente, soma dano mágico puro, e simultaneamente rouba / incrementa a taxa de defesa mágica em cada golpe.
 
 ### Gatilhos de Abate ou Limiares Letais (`kill` / `dealt-damage`)
