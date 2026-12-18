@@ -6,6 +6,9 @@
  * write, so each test can count writes per key and compare what a reload would see.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { deepNoop } from "../support/phaserRuntimeStub"
+import { RNG } from "../../src/game/tools/RNG"
+import type { Item } from "../../src/game/systems/Items/Item"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import type { CharacterDto } from "../../src/game/creature/character/Character"
@@ -383,6 +386,35 @@ afterEach(() => {
 })
 
 describe("loading a save written by version 1.13.2", () => {
+    it("restores Adaptive Helm by key and shows the same name in the anvil offer", async () => {
+        // Use the real catalog for this flow; only bias the draw among eligible items.
+        const { ItemRegistry } = await import("../../src/game/systems/Items/ItemRegistry")
+        const { ItemRegistry: catalog } = await vi.importActual<typeof import("../../src/game/systems/Items/ItemRegistry")>("../../src/game/systems/Items/ItemRegistry")
+        vi.spyOn(ItemRegistry, "has").mockImplementation(catalog.has.bind(catalog))
+        vi.spyOn(ItemRegistry, "create").mockImplementation(catalog.create.bind(catalog))
+        vi.spyOn(ItemRegistry, "randomCompleted").mockImplementation(catalog.randomCompleted.bind(catalog))
+        vi.spyOn(RNG, "pick").mockImplementation((keys) => keys.find((key) => key === "adaptivehelm") ?? keys[0])
+
+        loadFixtureSave()
+        const progress = { ...JSON.parse(fixture("progress")), floor: 10, availableItems: ["adaptivehelm"] }
+        localData.set("progress", JSON.stringify(progress))
+        const { game } = createScene()
+        Object.assign(game, { sys: { game: { device: { os: {} } } } })
+        Object.assign(game.add, { image: deepNoop, rectangle: deepNoop })
+        Object.assign(game.events, { once: vi.fn() })
+        game.loadRun()
+
+        const metadata = catalog.describe("adaptivehelm")
+        expect(metadata.name).toBe("Adaptive Helm")
+        expect([...game.inventory]).toMatchObject([{ ...metadata, name: "Adaptive Helm" }])
+        expect(game.inventory.serialize()).toEqual(["adaptivehelm"])
+
+        const offered: Item[] = []
+        EventBus.once("choose-item-anvil", (choices: Item[]) => offered.push(...choices))
+        game.handleArtifactsFloor()
+        expect(offered.find((item) => item.key === "adaptivehelm")).toMatchObject({ ...metadata, name: "Adaptive Helm" })
+    })
+
     it("restores board, bench, store, backpack, augments and progress", () => {
         loadFixtureSave()
         const savedBoard = JSON.parse(fixture("characters")) as CharacterDto[]

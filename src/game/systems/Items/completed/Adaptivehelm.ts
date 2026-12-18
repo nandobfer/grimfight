@@ -6,7 +6,7 @@ import type { ItemMetadata } from "../ItemMetadata"
 export class Adaptivehelm extends Item {
     static override readonly metadata: ItemMetadata = {
         key: "adaptivehelm",
-        name: "Adaptive Elm",
+        name: "Adaptive Helm",
         descriptionLines: [
             "+3 mana/s",
             "Passive: Gains a bonus based on the starting position:",
