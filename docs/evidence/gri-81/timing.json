@@ -1,0 +1,171 @@
+{
+  "browser": "Chromium 160.0.8195.19",
+  "renderer": "headless WebGL / SwiftShader",
+  "problems": [],
+  "atlas": {
+    "setup": {
+      "resources": [
+        1,
+        20
+      ],
+      "frame": "idle_down_0",
+      "texture": {
+        "width": 417,
+        "height": 497
+      }
+    },
+    "uninterrupted": {
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "tick": 30,
+      "duration": 500
+    },
+    "attacks": {
+      "before": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "depth": 4,
+      "results": [
+        {
+          "variant": "attacking1",
+          "hits": [
+            5
+          ],
+          "expected": 5,
+          "durationMs": 1000,
+          "expectedMs": 1000
+        },
+        {
+          "variant": "attacking2",
+          "hits": [
+            4
+          ],
+          "expected": 4,
+          "durationMs": 1000,
+          "expectedMs": 1000
+        }
+      ]
+    },
+    "fight": {
+      "cast": {
+        "key": "antonio-casting-up",
+        "facing": "up",
+        "frames": 7,
+        "rate": 14,
+        "repeat": 0,
+        "eggs": 1,
+        "consumed": true,
+        "healed": true,
+        "ants": [
+          {
+            "dx": 5.8052578575095595,
+            "dy": -0.12968441569074685,
+            "depth": 10,
+            "aimed": true
+          },
+          {
+            "dx": -8.651832870610122,
+            "dy": 1.2278777427321188,
+            "depth": 10,
+            "aimed": true
+          }
+        ]
+      },
+      "ticks": 1,
+      "next": "antonio-attacking1-up"
+    }
+  },
+  "legacy": {
+    "setup": {
+      "resources": [
+        1,
+        20
+      ],
+      "frame": 18,
+      "texture": {
+        "width": 576,
+        "height": 1280
+      }
+    },
+    "uninterrupted": {
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "tick": 30,
+      "duration": 500
+    },
+    "attacks": {
+      "before": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "depth": 4,
+      "results": [
+        {
+          "variant": "attacking1",
+          "hits": [
+            5
+          ],
+          "expected": 5,
+          "durationMs": 1000,
+          "expectedMs": 1000
+        },
+        {
+          "variant": "attacking2",
+          "hits": [
+            4
+          ],
+          "expected": 4,
+          "durationMs": 1000,
+          "expectedMs": 1000
+        }
+      ]
+    },
+    "fight": {
+      "cast": {
+        "key": "antonio-casting-up",
+        "facing": "up",
+        "frames": 7,
+        "rate": 14,
+        "repeat": 0,
+        "eggs": 1,
+        "consumed": true,
+        "healed": true,
+        "ants": [
+          {
+            "dx": -6.882958777630961,
+            "dy": 4.372218478535274,
+            "depth": 10,
+            "aimed": true
+          },
+          {
+            "dx": 2.3907616341786024,
+            "dy": 5.969380304365188,
+            "depth": 10,
+            "aimed": true
+          }
+        ]
+      },
+      "ticks": 1,
+      "next": "antonio-attacking1-up"
+    }
+  }
+}

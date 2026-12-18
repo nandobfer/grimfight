@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <linearGradient id="shell" x2=".35" y2="1">
+    <stop stop-color="#80937b"/><stop offset=".18" stop-color="#405645"/><stop offset=".57" stop-color="#1b2921"/><stop offset="1" stop-color="#080e0b"/>
+  </linearGradient>
+  <linearGradient id="edge" x2="1" y2=".35">
+    <stop stop-color="#101a17"/><stop offset=".38" stop-color="#526957"/><stop offset=".64" stop-color="#25362a"/><stop offset="1" stop-color="#080b09"/>
+  </linearGradient>
+  <ellipse id="front-shadow" cx="32" cy="56" rx="14" ry="3.5" opacity=".32"/>
+  <use id="back-shadow" href="#front-shadow"/><use id="side-shadow" href="#front-shadow"/>
+  <path id="front-footL" fill="url(#shell)" d="M25 52Q30 51 29 55L23 55L25 53L22 55Q22 53 25 52"/>
+  <path id="front-shinL" fill="url(#edge)" d="M23 47Q29 45 29 49L28 54H25L25 50Z"/>
+  <path id="front-thighL" fill="url(#shell)" d="M30 41Q23 40 24 48Q25 51 28 49L31 45Z"/>
+  <use id="front-footR" href="#front-footL" transform="translate(64) scale(-1 1)"/>
+  <use id="front-shinR" href="#front-shinL" transform="translate(64) scale(-1 1)"/>
+  <use id="front-thighR" href="#front-thighL" transform="translate(64) scale(-1 1)"/>
+  <use id="back-footL" href="#front-footL"/><use id="back-footR" href="#front-footR"/>
+  <use id="back-shinL" href="#front-shinL"/><use id="back-shinR" href="#front-shinR"/>
+  <use id="back-thighL" href="#front-thighL"/><use id="back-thighR" href="#front-thighR"/>
+  <use id="side-footL" href="#front-footL" x="2"/><use id="side-footR" href="#front-footL" x="7"/>
+  <use id="side-shinL" href="#front-shinL" x="2"/><use id="side-shinR" href="#front-shinL" x="7"/>
+  <use id="side-thighL" href="#front-thighL" x="3"/><use id="side-thighR" href="#front-thighL" x="7"/>
+  <g id="front-pelvis">
+    <path fill="url(#edge)" d="M26 39Q32 37 38 39L37 44Q32 49 27 44Z"/>
+    <path d="M26 42Q32 46 38 42" fill="none" stroke="#08140e"/>
+  </g>
+  <g id="front-torso">
+    <path fill="url(#edge)" d="M29 24H35L36 32H28Z"/>
+    <path fill="#080e0b" d="M21 32Q32 23 43 32L37 43Q32 47 27 43Z"/>
+    <path fill="url(#shell)" d="M21 32Q27 26 32 31Q37 26 43 32Q40 37 32 37Q24 37 21 32M25 36Q32 39 39 36L37 39Q32 42 27 39ZM27 40Q32 42 37 40Q36 45 32 44Q28 45 27 40"/>
+    <path fill="#84d044" d="M26 35L32 36L38 35L32 37ZM28 39L32 40L36 39L32 40.5Z"/>
+  </g>
+  <g id="back-pelvis">
+    <path fill="url(#shell)" d="M32 37C20 38 23 49 32 51C41 49 44 38 32 37"/>
+    <path d="M24 42Q32 46 40 42M26 46Q32 49 38 46" fill="none" stroke="#090f0b" stroke-width="1.5"/>
+  </g>
+  <g id="back-torso">
+    <path fill="url(#edge)" d="M29 24H35L37 32H27Z"/>
+    <path fill="url(#shell)" d="M22 32Q26 26 32 30Q38 26 42 32L37 39L32 42L27 39Z"/>
+    <path fill="#0b120d" d="M32 29L33 35L39 33L33 37L32 42L31 37L25 33L31 35Z"/>
+    <path fill="#80d741" d="M32 31L33 34L32 36L31 34Z"/>
+  </g>
+  <g id="side-pelvis">
+    <path fill="url(#shell)" d="M29 40C38 42 41 31 48 38Q55 45 46 50Q36 51 34 45L29 45Z"/>
+    <path d="M40 37Q44 42 40 49M45 36Q50 42 46 50" fill="none" stroke="#080e0b" stroke-width="1.5"/>
+    <path fill="#88cf45" d="M48 40L50 42L49 45Z"/>
+  </g>
+  <path id="side-torso" fill="url(#shell)" d="M25 24H31L33 29Q44 30 35 41L29 44Q20 34 27 30Z"/>
+  <g id="front-upperArmL">
+    <path fill="url(#edge)" d="M19 31L24 32L21 39L17 38Z"/>
+    <path fill="url(#shell)" d="M16 34Q17 26 24 28Q27 32 22 35L18 33L16 35Z"/>
+  </g>
+  <path id="front-lowerArmL" fill="url(#shell)" d="M15 35Q18 38 21 36Q24 39 20 44L16 45L14 40L17 41Z"/>
+  <g id="front-handL">
+    <path fill="url(#edge)" d="M16 42Q22 41 22 46L21 49L20 46Q19 49 18 50L17 46L15 49Q13 45 16 42"/>
+    <path fill="#9bee54" d="M14 46L15 49L16 46ZM17 47L18 50L19 47ZM20 46L21 49L22 46Z"/>
+  </g>
+  <use id="front-upperArmR" href="#front-upperArmL" transform="translate(64) scale(-1 1)"/>
+  <use id="front-lowerArmR" href="#front-lowerArmL" transform="translate(64) scale(-1 1)"/>
+  <use id="front-handR" href="#front-handL" transform="translate(64) scale(-1 1)"/>
+  <use id="back-upperArmL" href="#front-upperArmL"/><use id="back-upperArmR" href="#front-upperArmR"/>
+  <use id="back-lowerArmL" href="#front-lowerArmL"/><use id="back-lowerArmR" href="#front-lowerArmR"/>
+  <use id="back-handL" href="#front-handL"/><use id="back-handR" href="#front-handR"/>
+  <use id="side-upperArmL" href="#front-upperArmL" x="9"/><use id="side-upperArmR" href="#front-upperArmL" x="14"/>
+  <use id="side-lowerArmL" href="#front-lowerArmL" x="10"/><use id="side-lowerArmR" href="#front-lowerArmL" x="16"/>
+  <use id="side-handL" href="#front-handL" x="11"/><use id="side-handR" href="#front-handL" x="17"/>
+</svg>
