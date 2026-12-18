@@ -1,0 +1,629 @@
+{
+  "frames": {
+    "explosion-0": {
+      "frame": {
+        "x": 831,
+        "y": 437,
+        "w": 72,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 96,
+        "y": 120,
+        "w": 72,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-1": {
+      "frame": {
+        "x": 241,
+        "y": 437,
+        "w": 112,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 49,
+        "y": 75,
+        "w": 112,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-2": {
+      "frame": {
+        "x": 2,
+        "y": 305,
+        "w": 129,
+        "h": 130
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 52,
+        "w": 129,
+        "h": 130
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-3": {
+      "frame": {
+        "x": 157,
+        "y": 2,
+        "w": 149,
+        "h": 150
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 42,
+        "w": 149,
+        "h": 150
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-4": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 153,
+        "h": 154
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 40,
+        "w": 153,
+        "h": 154
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-5": {
+      "frame": {
+        "x": 720,
+        "y": 2,
+        "w": 147,
+        "h": 146
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 44,
+        "w": 147,
+        "h": 146
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-6": {
+      "frame": {
+        "x": 565,
+        "y": 158,
+        "w": 136,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 49,
+        "w": 136,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-7": {
+      "frame": {
+        "x": 270,
+        "y": 305,
+        "w": 125,
+        "h": 126
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 54,
+        "w": 125,
+        "h": 126
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-8": {
+      "frame": {
+        "x": 2,
+        "y": 437,
+        "w": 115,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 33,
+        "y": 60,
+        "w": 115,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-9": {
+      "frame": {
+        "x": 355,
+        "y": 437,
+        "w": 116,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 33,
+        "y": 63,
+        "w": 116,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-10": {
+      "frame": {
+        "x": 650,
+        "y": 305,
+        "w": 127,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 57,
+        "w": 127,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-11": {
+      "frame": {
+        "x": 473,
+        "y": 437,
+        "w": 114,
+        "h": 105
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 64,
+        "w": 114,
+        "h": 105
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-12": {
+      "frame": {
+        "x": 119,
+        "y": 437,
+        "w": 120,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 61,
+        "w": 120,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-13": {
+      "frame": {
+        "x": 779,
+        "y": 305,
+        "w": 126,
+        "h": 115
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 59,
+        "w": 126,
+        "h": 115
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-14": {
+      "frame": {
+        "x": 517,
+        "y": 305,
+        "w": 131,
+        "h": 122
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 56,
+        "w": 131,
+        "h": 122
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-15": {
+      "frame": {
+        "x": 133,
+        "y": 305,
+        "w": 135,
+        "h": 127
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 54,
+        "w": 135,
+        "h": 127
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-16": {
+      "frame": {
+        "x": 703,
+        "y": 158,
+        "w": 139,
+        "h": 133
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 51,
+        "w": 139,
+        "h": 133
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-17": {
+      "frame": {
+        "x": 422,
+        "y": 158,
+        "w": 141,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 49,
+        "w": 141,
+        "h": 138
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-18": {
+      "frame": {
+        "x": 148,
+        "y": 158,
+        "w": 143,
+        "h": 142
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 47,
+        "w": 143,
+        "h": 142
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-19": {
+      "frame": {
+        "x": 2,
+        "y": 158,
+        "w": 144,
+        "h": 145
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 46,
+        "w": 144,
+        "h": 145
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-20": {
+      "frame": {
+        "x": 580,
+        "y": 2,
+        "w": 138,
+        "h": 148
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 44,
+        "w": 138,
+        "h": 148
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-21": {
+      "frame": {
+        "x": 308,
+        "y": 2,
+        "w": 139,
+        "h": 150
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 43,
+        "w": 139,
+        "h": 150
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-22": {
+      "frame": {
+        "x": 449,
+        "y": 2,
+        "w": 129,
+        "h": 150
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 44,
+        "w": 129,
+        "h": 150
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-23": {
+      "frame": {
+        "x": 293,
+        "y": 158,
+        "w": 127,
+        "h": 139
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 47,
+        "w": 127,
+        "h": 139
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-24": {
+      "frame": {
+        "x": 397,
+        "y": 305,
+        "w": 118,
+        "h": 125
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 61,
+        "w": 118,
+        "h": 125
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-25": {
+      "frame": {
+        "x": 710,
+        "y": 437,
+        "w": 119,
+        "h": 91
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 61,
+        "w": 119,
+        "h": 91
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosion-26": {
+      "frame": {
+        "x": 589,
+        "y": 437,
+        "w": 119,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 33,
+        "y": 60,
+        "w": 119,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "explosion-0",
+      "explosion-1",
+      "explosion-2",
+      "explosion-3",
+      "explosion-4",
+      "explosion-5",
+      "explosion-6",
+      "explosion-7",
+      "explosion-8",
+      "explosion-9",
+      "explosion-10",
+      "explosion-11",
+      "explosion-12",
+      "explosion-13",
+      "explosion-14",
+      "explosion-15",
+      "explosion-16",
+      "explosion-17",
+      "explosion-18",
+      "explosion-19",
+      "explosion-20",
+      "explosion-21",
+      "explosion-22",
+      "explosion-23",
+      "explosion-24",
+      "explosion-25",
+      "explosion-26"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 30,
+      "count": 27,
+      "loop": false,
+      "phases": [
+        [
+          "ignite",
+          0
+        ],
+        [
+          "rupture",
+          0.055
+        ],
+        [
+          "peak",
+          0.18
+        ],
+        [
+          "split",
+          0.3
+        ],
+        [
+          "cool",
+          0.48
+        ],
+        [
+          "smoke",
+          0.67
+        ]
+      ],
+      "duration": 900
+    }
+  },
+  "meta": {
+    "id": "explosion",
+    "version": 1,
+    "seed": 133,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.6875,
+      "y": 0.75
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 907,
+      "h": 553
+    },
+    "logical": {
+      "w": 192,
+      "h": 208
+    },
+    "uniqueFrames": 27
+  }
+}

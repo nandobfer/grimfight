@@ -1,0 +1,546 @@
+{
+  "frames": {
+    "fireball-0": {
+      "frame": {
+        "x": 229,
+        "y": 2,
+        "w": 109,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 7,
+        "w": 109,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-1": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 114,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 7,
+        "w": 114,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-2": {
+      "frame": {
+        "x": 992,
+        "y": 2,
+        "w": 116,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 8,
+        "w": 116,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-3": {
+      "frame": {
+        "x": 2,
+        "y": 53,
+        "w": 114,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 8,
+        "w": 114,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-4": {
+      "frame": {
+        "x": 338,
+        "y": 53,
+        "w": 108,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 8,
+        "w": 108,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-5": {
+      "frame": {
+        "x": 985,
+        "y": 53,
+        "w": 101,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 8,
+        "w": 101,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-6": {
+      "frame": {
+        "x": 449,
+        "y": 2,
+        "w": 106,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 7,
+        "w": 106,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-7": {
+      "frame": {
+        "x": 558,
+        "y": 53,
+        "w": 107,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 8,
+        "w": 107,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-8": {
+      "frame": {
+        "x": 1088,
+        "y": 53,
+        "w": 101,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 8,
+        "w": 101,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-9": {
+      "frame": {
+        "x": 557,
+        "y": 2,
+        "w": 105,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 7,
+        "w": 105,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-10": {
+      "frame": {
+        "x": 667,
+        "y": 53,
+        "w": 107,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 8,
+        "w": 107,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-11": {
+      "frame": {
+        "x": 228,
+        "y": 53,
+        "w": 108,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 8,
+        "w": 108,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-12": {
+      "frame": {
+        "x": 118,
+        "y": 2,
+        "w": 109,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 7,
+        "w": 109,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-13": {
+      "frame": {
+        "x": 1226,
+        "y": 2,
+        "w": 114,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 8,
+        "w": 114,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-14": {
+      "frame": {
+        "x": 874,
+        "y": 2,
+        "w": 116,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 8,
+        "w": 116,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-15": {
+      "frame": {
+        "x": 1110,
+        "y": 2,
+        "w": 114,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 8,
+        "w": 114,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-16": {
+      "frame": {
+        "x": 448,
+        "y": 53,
+        "w": 108,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 8,
+        "w": 108,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-17": {
+      "frame": {
+        "x": 771,
+        "y": 2,
+        "w": 101,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 7,
+        "w": 101,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-18": {
+      "frame": {
+        "x": 340,
+        "y": 2,
+        "w": 107,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 7,
+        "w": 107,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-19": {
+      "frame": {
+        "x": 118,
+        "y": 53,
+        "w": 108,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 8,
+        "w": 108,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-20": {
+      "frame": {
+        "x": 776,
+        "y": 53,
+        "w": 103,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 8,
+        "w": 103,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-21": {
+      "frame": {
+        "x": 664,
+        "y": 2,
+        "w": 105,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 7,
+        "w": 105,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-22": {
+      "frame": {
+        "x": 1191,
+        "y": 53,
+        "w": 96,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 30,
+        "y": 8,
+        "w": 96,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fireball-23": {
+      "frame": {
+        "x": 881,
+        "y": 53,
+        "w": 102,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 8,
+        "w": 102,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "fireball-0",
+      "fireball-1",
+      "fireball-2",
+      "fireball-3",
+      "fireball-4",
+      "fireball-5",
+      "fireball-6",
+      "fireball-7",
+      "fireball-8",
+      "fireball-9",
+      "fireball-10",
+      "fireball-11",
+      "fireball-12",
+      "fireball-13",
+      "fireball-14",
+      "fireball-15",
+      "fireball-16",
+      "fireball-17",
+      "fireball-18",
+      "fireball-19",
+      "fireball-20",
+      "fireball-21",
+      "fireball-22",
+      "fireball-23"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 30,
+      "count": 24,
+      "loop": true,
+      "phases": [
+        [
+          "flight",
+          0
+        ]
+      ],
+      "duration": 800
+    }
+  },
+  "meta": {
+    "id": "fireball",
+    "version": 1,
+    "seed": 37,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.75,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 1342,
+      "h": 103
+    },
+    "logical": {
+      "w": 128,
+      "h": 64
+    },
+    "uniqueFrames": 24
+  }
+}

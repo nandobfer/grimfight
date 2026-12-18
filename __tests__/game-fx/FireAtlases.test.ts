@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { fireballBounds } from "../../src/game/fx/FireCombatGeometry"
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { FIRE_SEQUENCE_LIST, FIRE_SEQUENCES, fireFrameNames, fireGeneratedSize, fireSpriteScale, type FireSequence } from "../../src/game/fx/FireTextures"
@@ -125,14 +126,15 @@ describe("fire atlases integrity", () => {
 
     it("the Fireball hitbox in the world is the same as with the original frames", () => {
         const fireball = FIRE_SEQUENCES.fireball
-        const hitboxRatio = Number(read("src/game/objects/Projectile/Fireball.ts").match(/setSize\(this\.width \* ([\d.]+), this\.height \* \1\)/)?.[1])
-        expect(hitboxRatio).toBeGreaterThan(0)
+        const hitboxRatio = 0.07 // pre-rig physical contract
 
         const generated = fireGeneratedSize(fireball)
         const scale = fireSpriteScale(fireball)
         const before = { width: fireball.sourceSize.width * hitboxRatio * fireball.displayScale, height: fireball.sourceSize.height * hitboxRatio * fireball.displayScale }
         expect(generated.width * hitboxRatio * scale.x).toBeCloseTo(before.width, 6)
         expect(generated.height * hitboxRatio * scale.y).toBeCloseTo(before.height, 6)
+        expect(fireballBounds.width).toBeCloseTo(before.width, 6)
+        expect(fireballBounds.height).toBeCloseTo(before.height, 6)
     })
 })
 
@@ -213,7 +215,7 @@ describe("fire textures source contracts", () => {
         expect(preloader).not.toContain("particles/fx1")
         expect(preloader).not.toMatch(/`fire(ball|hit)?\$\{i\}`/)
         expect(preloader).toMatch(/load\.atlas\(sequence\.key, sequence\.texturePath, sequence\.atlasPath\)/)
-        expect(preloader).toContain("FIRE_SEQUENCE_LIST")
+        expect(preloader).not.toContain("particles/explosion.png")
     })
 
     it("nothing in src loads the original frames (only the generator manifest points at assets-src)", () => {
@@ -226,8 +228,6 @@ describe("fire textures source contracts", () => {
     })
 
     it("fire classes use the atlas manifest and Banguela keeps the orb apparent scale", () => {
-        expect(read("src/game/objects/Projectile/Fireball.ts")).toContain("FIRE_SEQUENCES.fireball")
-        expect(read("src/game/fx/FireHit.ts")).toContain("FIRE_SEQUENCES.fireHit")
         expect(read("src/game/fx/FireEffect.ts")).toContain("FIRE_SEQUENCES.torch")
         const banguela = read("src/game/creature/classes/Banguela.ts")
         expect(banguela).toContain("orb.setApparentScale(")

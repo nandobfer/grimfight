@@ -149,6 +149,8 @@ Antes de implementar, leia nesta ordem:
 
 ### Spritesheets SVG de FX e Projéteis gerados por IA
 
+- Para efeitos em atlas PNG + JSON do FX Rig, siga `docs/fx-rig.md`: edite `assets-src/fx/`, gere com `pnpm atlas:fx`, confira com `pnpm atlas:fx --check` e mantenha colisão e janela de dano independentes da arte. O padrão linear abaixo vale para spritesheets SVG.
+
 - Se o usuário solicitar criação, alteração ou integração de spritesheet para projéteis (classes estendendo `Projectile`) ou efeitos visuais (classes estendendo `FxSprite`), leia obrigatoriamente `docs/svg-fx.md`.
 - Para FX e projéteis, use o padrão linear documentado: uma única linha com 10 frames de `64x64`, totalizando `640x64` (`viewBox="0 0 640 64"`).
 - Projéteis e efeitos com direção devem SEMPRE ser desenhados apontando para a direita (0 graus no Phaser).

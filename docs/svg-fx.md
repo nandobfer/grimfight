@@ -1,6 +1,6 @@
 # Spritesheets SVG para Partículas e Efeitos (FX)
 
-Para efeitos visuais (classes estendendo `FxSprite` como `LeavesFx.ts`) e projéteis (classes estendendo `Projectile` como `Fireball.ts`), o formato da spritesheet é simplificado e linear.
+Este padrão linear vale para spritesheets SVG tradicionais de FX e projéteis. Para atlas PNG + JSON como Fireball, FireHit e Explosion, siga [FX Rig](fx-rig.md).
 
 ### Regras para FX e Projéteis
 

@@ -28,6 +28,7 @@
         "build-nolog": "vite build --config vite/config.prod.mjs",
         "test": "vitest run",
         "atlas:fire": "node scripts/build-fire-atlases.ts",
+        "atlas:fx": "node scripts/build-fx-atlases.ts",
         "atlas:creatures": "node scripts/build-creature-atlases.ts"
     },
     "dependencies": {

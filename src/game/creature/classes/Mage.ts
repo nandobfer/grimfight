@@ -40,8 +40,10 @@ export class Mage extends AlternatingAttackCharacter {
         const { value: damage, crit } = this.calculateDamage(this.abilityPower * 3 * multiplier)
 
         try {
-            this.target.takeDamage(damage, this, "fire", crit, true, this.abilityName)
-            new Explosion(this, this.target, this.abilityPower, 2.5)
+            const target = this.target
+            const { x, y } = target
+            target.takeDamage(damage, this, "fire", crit, true, this.abilityName)
+            new Explosion(this, target, this.abilityPower, x, y)
         } catch (error) {
             console.log(error)
         }

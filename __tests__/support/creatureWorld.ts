@@ -4,6 +4,7 @@ import { Game } from "../../src/game/scenes/Game"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { CREATURE_RIG_CATALOG } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { FakeAnimationManager } from "./fakeAnimationManager"
+import { fxTextures } from "./fxTextures"
 import { permissive } from "./phaserRuntimeStub"
 
 /**
@@ -46,6 +47,7 @@ export function createCreatureScene(overrides: Record<string, unknown> = {}) {
     const scene = permissive(Object.create(Game.prototype) as Game & Record<string, unknown>)
     Object.assign(scene, {
         anims,
+        textures: permissive(fxTextures),
         cache: permissive({ json: permissive({ get: committedAtlasCache() }) }),
         state: "idle",
         grid: permissive({ worldToCell: () => null, getBandForRow: () => null, updateCharacterCount() {} }),

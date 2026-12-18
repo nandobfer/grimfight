@@ -32,6 +32,35 @@ afterEach(() => {
 })
 
 describe("Megumin's rig combat visual", () => {
+    it("keeps the original point and victim when lethal damage immediately changes the caster's target", () => {
+        const arena = createCombatArena()
+        const mage = arena.addPlayer(CharacterRegistry.create("megumin", arena.scene, "caster"))
+        const primary = arena.addEnemy(MonsterRegistry.create("skeleton", arena.scene), 160, 90)
+        const next = arena.addEnemy(MonsterRegistry.create("skeleton", arena.scene), 110, 50)
+        mage.target = primary
+        const { x, y } = primary
+        const direct = vi.spyOn(primary, "takeDamage").mockImplementation(() => {
+            primary.health = 0
+            primary.setActive(false).setPosition(-1, -1)
+            mage.target = next
+            return 1
+        })
+        const secondary = vi.spyOn(next, "takeDamage")
+        mage.castAbility()
+        const overlaps = arena.overlaps.filter(({ projectile }) => projectile instanceof Explosion)
+        expect(overlaps).toHaveLength(2)
+        const explosion = overlaps[0].projectile as Explosion
+        expect(explosion).toMatchObject({ x, y, target: primary })
+        for (const contact of overlaps) {
+            contact.callback(explosion, primary)
+            contact.callback(explosion, next)
+        }
+        expect(direct).toHaveBeenCalledTimes(1)
+        expect(secondary).toHaveBeenCalledTimes(1)
+        explosion.destroy()
+        expect(overlaps.every((entry) => entry.destroyed)).toBe(true)
+    })
+
     it.each([
         { actions: ["attacking1", "attacking2", "attacking1"] },
     ])("plays $actions, one Fireball at each impact, without drawing gameplay random numbers", ({ actions }) => {

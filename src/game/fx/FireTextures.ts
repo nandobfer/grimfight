@@ -1,6 +1,6 @@
 /**
- * Single source of truth for the fire sequences packed into texture atlases
- * (Fireball projectile, FireHit impact and the torch/orb FireEffect).
+ * Historical CraftPix export manifest. Only the torch/orb FireEffect is still loaded.
+ * The flight and impact clips now come from the FX rig via EffectVisualRegistry.
  *
  * Phaser-free: used by the Preloader, the FX classes, the offline generator
  * (`pnpm atlas:fire`) and the tests. The original frames live in `assets-src/`

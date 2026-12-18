@@ -1,19 +1,78 @@
-import { describe, expect, it } from "vitest"
+import { it, expect, vi } from "vitest"
 import { readFileSync } from "node:fs"
-import { join } from "node:path"
+import { FakeAnimationManager } from "../support/fakeAnimationManager"
+import { EffectVisualRegistry, fireVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { ExplosionDamageWindow, EXPLOSION_WINDOW_MS } from "../../src/game/fx/ExplosionDamageWindow"
+import { applyFireBounds, explosionBounds, fireballBounds } from "../../src/game/fx/FireCombatGeometry"
 
-const root = process.cwd()
-const fxDir = join(root, "src/game/fx")
+it("matches the nine legacy frames at 15 FPS regardless of the new smoke duration", () => {
+    const legacy = JSON.parse(readFileSync("docs/evidence/gri-107/combat-before.json", "utf8")).bounds.explosion
+    expect(EXPLOSION_WINDOW_MS).toBe((1000 * legacy.frames) / legacy.rate)
+})
 
-function readSource(path: string) {
-    return readFileSync(path, "utf8")
-}
+it.each([[20, 31], [25, 25], [1000 / 60, 36], [1000 / 30, 18]])("keeps the last legacy physics step at %d ms", (delta, close) => {
+    const window = new ExplosionDamageWindow<object>()
+    for (let i = 1; i < close; i++) window.advance(delta)
+    expect(window.accept({}, {})).toBe(true)
+    window.advance(delta)
+    expect(window.accept({}, {})).toBe(false)
+})
 
-describe("FX combat contracts", () => {
-    it("Explosion excludes the primary target from secondary area damage", () => {
-        const source = readSource(join(fxDir, "Explosion.ts"))
+it("isolates secondary hits per cast, including reentry and overlap through both groups", () => {
+    const a = {},
+        b = {},
+        c = {},
+        one = new ExplosionDamageWindow<object>(),
+        two = new ExplosionDamageWindow<object>()
+    expect(one.accept(a, a)).toBe(false)
+    expect(one.accept(b, a)).toBe(true)
+    expect(one.accept(b, a)).toBe(false)
+    expect(two.accept(b, a)).toBe(true)
+    one.advance(0)
+    one.advance(EXPLOSION_WINDOW_MS - 1)
+    expect(one.accept(b, a)).toBe(false)
+    expect(one.accept(c, a)).toBe(true)
+    one.advance(1)
+    // After a 599 ms catch-up the legacy accumulator is just short of its final tick.
+    expect(one.active).toBe(true)
+    one.advance(1)
+    expect(one.accept({}, a)).toBe(false)
+    expect(two.accept(c, a)).toBe(true)
+})
 
-        expect(source.match(/if \(enemy === this\.target\) return/g)).toHaveLength(2)
-        expect(source).toContain("enemy.takeDamage")
-    })
+it.each([
+    [explosionBounds, -69.125, -65, 55.3, 52],
+    [fireballBounds, -4.37325, -2.80875, 8.7465, 5.6175],
+] as const)("preserves measured Arcade bounds at arbitrary resolution: %j", (bounds, x, y, w, h) => {
+    for (const scale of [0.25, 1, 2.5]) {
+        const sprite = { displayOriginX: 92, displayOriginY: 51, scaleX: scale, scaleY: scale, setSize: vi.fn(), setOffset: vi.fn() }
+        applyFireBounds(sprite as unknown as Phaser.Physics.Arcade.Sprite, bounds)
+        const [dx, dy] = sprite.setOffset.mock.calls[0],
+            [width, height] = sprite.setSize.mock.calls[0]
+        expect((dx - 92) * scale).toBeCloseTo(x, 8)
+        expect((dy - 51) * scale).toBeCloseTo(y, 8)
+        expect(width * scale).toBeCloseTo(w, 8)
+        expect(height * scale).toBeCloseTo(h, 8)
+    }
+})
+
+it.each(Object.values(fireVisuals))("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
+    const customData = JSON.parse(readFileSync(`public/assets/particles/rig/${visual.id}.json`, "utf8"))
+    const anims = new FakeAnimationManager(),
+        texture = { customData, has: (name: string) => name in customData.frames }
+    const sprite = {
+        scene: { anims, textures: { get: () => texture } },
+        setOrigin: vi.fn().mockReturnThis(),
+        setScale: vi.fn(),
+    } as unknown as Phaser.GameObjects.Sprite
+    expect(EffectVisualRegistry.get(visual.textureKey)).toBe(visual)
+    const key = visual.createAnimation(sprite)
+    expect(visual.createAnimation(sprite)).toBe(key)
+    expect(anims.createCalls).toBe(1)
+    expect(anims.get(key).repeat).toBe(visual === fireVisuals.fireball ? -1 : 0)
+    expect(anims.get(key).frameRate).toBe(customData.clips.play.fps)
+    expect(anims.get(key).frames.map((f) => f.textureFrame)).toEqual(customData.animations.play)
+    expect(() => visual.createAnimation(sprite, { yoyo: true })).toThrow(/Conflicting/)
+    delete customData.frames[visual.firstFrame]
+    expect(() => visual.createAnimation(sprite)).toThrow(/Invalid/)
 })
