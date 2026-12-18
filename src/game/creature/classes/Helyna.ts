@@ -4,7 +4,7 @@ import { Arrow } from "../../objects/Projectile/Arrow"
 import { Dot } from "../../objects/StatusEffect/Dot"
 import { Hot } from "../../objects/StatusEffect/Hot"
 import { Game } from "../../scenes/Game"
-import type { Direction } from "../Creature"
+import type { AttributeStatus, Direction } from "../Creature"
 import { Creature } from "../Creature"
 import { Character } from "../character/Character"
 import {
@@ -563,6 +563,18 @@ ${human}`
     /** The form textures (`HELYNA_FORM_TEXTURES`) and their animations come from her registered visual. */
     override getAnimationTextureName(): string {
         return this.druidForm === "human" ? this.name : `druid_${this.druidForm}`
+    }
+
+    override applyCombatGrowth(bonuses: readonly { stat: AttributeStatus; extra: number }[], scaleMultiplier: number) {
+        super.applyCombatGrowth(bonuses, scaleMultiplier)
+        // The human snapshot predates shapeshifting. Only carry over the new deltas, not form bonuses.
+        for (const { stat, extra } of bonuses) {
+            if (stat === "maxHealth") this.baseFormMaxHealth += extra
+            if (stat === "attackDamage") this.baseFormAD += extra
+            if (stat === "attackSpeed") this.baseFormAttackSpeed += extra
+            if (stat === "critChance") this.baseFormCriticalChance += extra
+        }
+        this.baseFormScale *= scaleMultiplier
     }
 
     override refreshStats(): void {

@@ -28,7 +28,7 @@ Artefatos que modificam a letalidade.
 *   **UnendingDespair:** Assina os eventos exclusivos de escudo e quebra de escudo. Na quebra, emite um estopim em área (AoE) que inflige dano aos próximos e drena parte desse acerto curando diretamente o usuário.
 
 ### Stats Complexos e Evolução Temporal
-*   **TalismanOfAscension:** Quanto mais tempo o usuário sobrevive ao round, mais atributos ocultos se empilham até cruzar a linha da "ascensão", curando todos em volta e elevando seu status passivamente em níveis extremos.
+*   **TalismanOfAscension:** Concede vida, dano de ataque, poder de habilidade, velocidade de ataque e chance de crítico relativa. Se estiver vivo e ativo ao atingir o prazo de combate, mesmo após ressuscitar, o portador cresce e amplifica apenas a contribuição do artefato, preservando a proporção de vida. O crescimento e os bônus persistem nas trocas de forma de Helyna. Cada cópia ascende uma vez por portador e batalha. O recálculo conserva o prazo ou restaura o complemento em `stats-rebuilt`, depois das demais camadas, sem repetir o círculo mágico. O fim da luta cancela a espera.
 *   **RapidFireCannon:** Concede ganho colossal no atributo de raio de alcance do disparo (Attack Range) impedindo com que ataques fiquem fora de distância, frequentemente combinado com bônus fixos pesados.
 *   **Hullcrusher:** Identifica via posicionamento solitário no layout do board a ausência de aliados em casas adjacentes. Se for o caso, escala drasticamente blindagem e força contusiva.
 *   **TrinityForce:** Eleva exponencialmente em formato distribuído todas as sub-estatísticas essenciais, criando a figura do combatente híbrido universal.
