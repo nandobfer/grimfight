@@ -213,16 +213,6 @@
         ]
       }
     ],
-    "recoil": [
-      "attacking1_up_0",
-      "attacking1_left_0",
-      "attacking1_down_0",
-      "attacking1_right_0",
-      "attacking2_up_0",
-      "attacking2_left_0",
-      "attacking2_down_0",
-      "attacking2_right_0"
-    ],
     "pilotos": 20
   },
   "load": [
@@ -230,15 +220,15 @@
       "creature": "skeleton_necromancer",
       "visual": "legacy",
       "samples": [
-        1680.8,
-        505.8,
-        1292.1,
-        3974.9,
-        1631.2,
-        1349.8,
-        692.3
+        1396.1,
+        417.2,
+        1909,
+        596.9,
+        909.5,
+        201.6,
+        1309.8
       ],
-      "medianMs": 1349.8,
+      "medianMs": 909.5,
       "files": {
         "spritesheets/monsters/skeleton_necromancer.png": "98b681106272e2af6a4de5b476828a9655738b5d42be6ccfddeaf00c55a32d23"
       }
@@ -247,29 +237,29 @@
       "creature": "skeleton_necromancer",
       "visual": "atlas",
       "samples": [
-        1508.5,
-        1700.4,
-        1894.3,
-        897.1,
-        2049.1,
-        1625.6,
-        2701.6
+        3192.4,
+        1891.3,
+        384.4,
+        1597,
+        99.9,
+        302.9,
+        277.9
       ],
-      "medianMs": 1700.4,
+      "medianMs": 384.4,
       "files": {
-        "spritesheets/monsters/skeleton_necromancer-rig.png": "fb2863b384a15b5634e4a853a3fe4f133bdfbf959a033abba8662d05f0cadccd",
+        "spritesheets/monsters/skeleton_necromancer-rig.png": "7929a868216de52c6d035bd4d4411c5ecf3c6763566d408289daa2ba2f9078b3",
         "spritesheets/monsters/skeleton_necromancer-rig.json": "e5badd3416293950f2b97898494393f3cb986e0969dd80d5b9f3036f96cbf4f9"
       }
     }
   ],
   "inventory": {
-    "legacyMedianMs": 1349.8,
-    "atlasMedianMs": 1700.4,
+    "legacyMedianMs": 909.5,
+    "atlasMedianMs": 384.4,
     "runs": 7,
     "evidence": "docs/evidence/gri-42/skeleton-necromancer-check.json#load",
-    "measuredAt": "2026-12-18T15:54:15.673Z",
+    "measuredAt": "2026-12-18T16:15:35.158Z",
     "atlasSha256": {
-      "png": "fb2863b384a15b5634e4a853a3fe4f133bdfbf959a033abba8662d05f0cadccd",
+      "png": "7929a868216de52c6d035bd4d4411c5ecf3c6763566d408289daa2ba2f9078b3",
       "json": "e5badd3416293950f2b97898494393f3cb986e0969dd80d5b9f3036f96cbf4f9"
     }
   },
@@ -280,18 +270,18 @@
     "inventory": [],
     "team": [
       [
-        "43dfcfd3-34b5-4934-9be9-59db6117c196",
+        "1471b97c-f551-4165-8450-0f3e20826607",
         1,
         383,
         535.96
       ]
     ],
     "store": [
-      "b12a33ea-6c15-40c0-95e2-7ee8fd7d7b1c",
-      "7081f038-75e7-4ea6-af5e-02862f1fcb4d",
-      "eb1dfdb7-23b8-4142-984c-5193e13ddaf8",
-      "2a66843d-d5bc-42a6-859b-41de2f512196",
-      "67680a25-e45a-4642-9edd-797f11a4ad85"
+      "95fb489a-a632-4c9a-a92d-196fd4757b1c",
+      "e0be7ecd-fd6f-472a-9496-386c044f96b5",
+      "75db47e6-ab91-4f4f-85ed-9c737123c62d",
+      "276eff0d-5aab-4a9a-a452-96a0c37ba436",
+      "c7ad60a2-4296-46e9-886b-29b85ac43592"
     ]
   },
   "legacy": {
@@ -377,19 +367,28 @@
     "steps": [
       0.016666666666666666
     ],
+    "opening": "attacking1_right_0",
+    "release": "attacking1_right_5",
+    "recoil": {
+      "clip": "skeleton_necromancer-attacking1-right",
+      "index": 6,
+      "displayed": "attacking1_right_0",
+      "fraction": 0.5499999999999998
+    },
+    "idle": "skeleton_necromancer-idle-right",
     "hit": {
       "fromCaster": true,
       "health": 260,
-      "remaining": 225.84800470893438,
-      "damage": 34.151995291065624,
+      "remaining": 235.90584936121147,
+      "damage": 24.094150638788523,
       "target": [
         530,
         390
       ],
       "text": {
-        "value": "34",
+        "value": "24",
         "position": [
-          528,
+          532,
           372
         ]
       }
@@ -571,18 +570,18 @@
         "master": true,
         "target": true,
         "position": [
-          387.1969911252014,
-          289.78715255705464
+          437.09905241437133,
+          275.861037786294
         ],
         "depth": 0,
         "scale": 0.4,
         "masterScale": 1,
-        "frame": 35,
+        "frame": 39,
         "circle": {
-          "frame": 35,
+          "frame": 39,
           "position": [
-            387.1969911252014,
-            289.78715255705464
+            437.09905241437133,
+            275.861037786294
           ],
           "visible": true
         }
@@ -592,18 +591,18 @@
         "master": true,
         "target": true,
         "position": [
-          502.96426001956615,
-          267.1868488247687
+          418.0430194527785,
+          263.40628959728497
         ],
         "depth": 0,
         "scale": 0.4,
         "masterScale": 1.6804820237218405,
-        "frame": 35,
+        "frame": 39,
         "circle": {
-          "frame": 35,
+          "frame": 39,
           "position": [
-            502.96426001956615,
-            267.1868488247687
+            418.0430194527785,
+            263.40628959728497
           ],
           "visible": true
         }

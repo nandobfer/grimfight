@@ -45,15 +45,13 @@ for (const [key, pose] of Object.entries(poses)) {
     }
 }
 
-// The next attack opens in recoil, before the arms lift again. Both variants
-// share the fading discharge and the initial draw, including when alternating.
+// Neutral brace: also reused by the sprite as the arms settle within the release tick.
 const recoil = { ...frontArms(-8, -12), torso: { y: .7 }, head: { rot: 2 } }
-poses.recoil = plantFeet(skeleton({
+poses.brace = plantFeet(skeleton({
     views: {
         front: recoil, back: recoil,
         side: { ...sideArms(-14, -8, 9, 6), torso: { rot: -7 }, head: { rot: -2 } },
     },
-    effects: { burst: .35 },
 }))
 
 // First gather the bolt in one palm; the second gesture sweeps both arms up, as in the LPC.
@@ -90,7 +88,7 @@ function attack(action: keyof typeof LPC_SPELLCASTER_ATTACK_ROWS): ClipDef {
         poses[key] = pose
         return { pose: key, impact: pose.effects?.burst === 1 }
     })
-    return { action, frameRate: lpcSpritesheetFrameRate(row.usedFramesPerRow), frames: [{ pose: "recoil" }, ...frames] }
+    return { action, frameRate: lpcSpritesheetFrameRate(row.usedFramesPerRow), frames: [{ pose: "brace" }, ...frames] }
 }
 
 const [idle, walk, cast] = skeletonLoopClips()

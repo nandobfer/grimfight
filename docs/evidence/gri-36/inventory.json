@@ -1515,21 +1515,21 @@
         "page": "1056x221x4",
         "rgbaBytes": 933504,
         "rgbaKiB": 911.6,
-        "fileBytes": 293528,
-        "pngBytes": 244501,
+        "fileBytes": 291603,
+        "pngBytes": 242576,
         "playedFrames": 128,
         "namedFrames": 120,
         "uniqueFrames": 108
       },
       "rgbaRatio": 0.081,
       "loadTime": {
-        "legacyMedianMs": 1349.8,
-        "atlasMedianMs": 1700.4,
+        "legacyMedianMs": 909.5,
+        "atlasMedianMs": 384.4,
         "runs": 7,
         "evidence": "docs/evidence/gri-42/skeleton-necromancer-check.json#load",
-        "measuredAt": "2026-12-18T15:54:15.673Z",
+        "measuredAt": "2026-12-18T16:15:35.158Z",
         "atlasSha256": {
-          "png": "fb2863b384a15b5634e4a853a3fe4f133bdfbf959a033abba8662d05f0cadccd",
+          "png": "7929a868216de52c6d035bd4d4411c5ecf3c6763566d408289daa2ba2f9078b3",
           "json": "e5badd3416293950f2b97898494393f3cb986e0969dd80d5b9f3036f96cbf4f9"
         }
       }

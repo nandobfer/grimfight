@@ -90,12 +90,6 @@ async function preview() {
         }
         result.preview.hits = hits
         await capture('preview-skeleton-necromancer-impact')
-        await button('Próximo quadro')
-        const recoil = (await frames()).filter(s => s.key.includes('atlas-') && s.key.includes('attacking'))
-        assert.equal(recoil.length, 8)
-        assert.ok(recoil.every(s => s.paused && s.index === 1))
-        result.preview.recoil = recoil.map(s => s.frames[0])
-        await capture('preview-skeleton-necromancer-recoil')
     }
 }
 
@@ -285,6 +279,7 @@ async function isolated() {
         }
         s.physics.world.on('worldstep',recordStep)
         caster.startAttack()
+        const opening = caster.frame.name
         for (let tick = 0; tick < 300; tick++) {
             await frame()
             const bolt = s.projectiles.getChildren().find(p => p.owner === caster && p.active)
@@ -294,8 +289,22 @@ async function isolated() {
                 image: window.game42.canvas.toDataURL(), frame: caster.anims.currentFrame.index,
                 clip: caster.anims.currentAnim.key, origin: [caster.x,caster.y],
                 launch: [bolt.startX,bolt.startY], rendered: [bolt.x,bolt.y],
-                speed: bolt.speed, steps,
+                speed: bolt.speed, steps, opening, release: caster.frame.name,
             }
+            // Do not start another attack. Observe the rendered sprite independently of Phaser's playhead.
+            for (let i = 0; i < 180 && caster.attacking; i++) {
+                if (caster.frame.name === opening && !shot.recoil) {
+                    shot.recoil = { clip: caster.anims.currentAnim.key, index: caster.anims.currentFrame.index,
+                        displayed: caster.frame.name, fraction: caster.anims.accumulator / caster.anims.nextTick }
+                    shot.recoilImage = window.game42.canvas.toDataURL()
+                }
+                await frame()
+            }
+            if (caster.attacking || !shot.recoil) throw Error('No recoil during the isolated release')
+            caster.idle()
+            await frame()
+            shot.idle = caster.anims.currentAnim.key
+            shot.idleImage = window.game42.canvas.toDataURL()
             for (let i = 0; i < 180 && !hit && bolt.active; i++) await frame()
             if (!hit || bolt.active) throw Error('Deathbolt did not resolve against Dranho')
             return { ...shot, hit, hitImage: window.game42.canvas.toDataURL() }
@@ -304,6 +313,16 @@ async function isolated() {
     })
     writeFileSync(out('battle-skeleton-necromancer-impact.webp'), await sharp(Buffer.from(basic.image.split(',')[1], 'base64')).webp({lossless:true}).toBuffer())
     delete basic.image
+    for (const phase of ['recoil','idle']) {
+        const key = `${phase}Image`
+        writeFileSync(out(`battle-${phase}.webp`), await sharp(Buffer.from(basic[key].split(',')[1], 'base64')).webp({lossless:true}).toBuffer())
+        delete basic[key]
+    }
+    assert.notEqual(basic.opening, basic.release)
+    assert.equal(basic.recoil.clip, basic.clip)
+    assert.equal(basic.recoil.index, basic.frame)
+    assert.ok(basic.recoil.fraction >= .5 && basic.recoil.fraction < 1)
+    assert.match(basic.idle, /-idle-right$/)
     writeFileSync(out('battle-deathbolt-hit.webp'), await sharp(Buffer.from(basic.hitImage.split(',')[1], 'base64')).webp({lossless:true}).toBuffer())
     delete basic.hitImage
     const { hit } = basic

@@ -83,7 +83,23 @@ describe.each(["atlas", "legacy"])("Skeleton Necromancer: %s", mode => {
                 caster.emit("animationupdate", { key }, { index })
                 expect(fire).toHaveBeenCalledTimes(index < row.impactFrame ? 0 : 1)
             }
+            // A single play must settle before completion even when no next attack is queued.
+            const currentAnim = anims.get(key)
+            const release = currentAnim.frames[row.impactFrame - 1]
+            const setFrame = vi.fn()
+            const nextTick = 1000 / (speed * currentAnim.frames.length)
+            Object.assign(caster, { setFrame, frame: { name: release.textureFrame } })
+            Object.assign(caster.anims, { currentAnim, currentFrame: { ...release, isLast: true }, nextTick, accumulator: nextTick / 4 })
+            caster.preUpdate(0, 0)
+            expect(setFrame).not.toHaveBeenCalled()
+            caster.anims.accumulator = nextTick * .75
+            caster.preUpdate(0, 0)
+            if (mode === "atlas" && rigAtlasMigration(name)) {
+                expect(setFrame).toHaveBeenCalledWith(currentAnim.frames[0].textureFrame)
+            } else expect(setFrame).not.toHaveBeenCalled()
+            expect(caster.attacking).toBe(true)
             caster.emit("animationcomplete", { key })
+            expect(caster.attacking).toBe(false)
             caster.emit("animationupdate", { key }, { index: row.impactFrame })
             expect(fire).toHaveBeenCalledOnce()
             expect(fire).toHaveBeenCalledWith(target)

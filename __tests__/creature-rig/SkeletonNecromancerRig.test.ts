@@ -26,7 +26,7 @@ it("keeps the LPC kit on each bone, including incomplete legacy idle views", () 
                 const pose = NECROMANCER_POSES[frame.pose]
                 const ids = visibleParts(SKELETON_RIG, NECROMANCER_SKIN, pose, view).map(({ part }) => part.id)
                 expect(ids, `${view}/${frame.pose}`).toEqual(expect.arrayContaining(kit.map(slot => `${VIEW_PREFIX[view]}-${slot}`)))
-                expect(ids.includes(`${VIEW_PREFIX[view]}-burst`)).toBe(Boolean(frame.impact) || frame.pose === "recoil")
+                expect(ids.includes(`${VIEW_PREFIX[view]}-burst`)).toBe(Boolean(frame.impact))
             }
         }
     }
@@ -63,9 +63,7 @@ it("centers the white discharge on the Deathbolt spawn pixel only at impact, in 
                 return Math.min(...data.subarray(offset, offset + 4))
             })
             expect(intensity.map((value, i) => value >= 245 ? i + 1 : 0).filter(Boolean), clip).toEqual([LPC_SPELLCASTER_ATTACK_ROWS[action].impactFrame])
-            // Last → first → second: a dimmer afterglow, then the robe is visible again.
-            expect(intensity[0], clip).toBeGreaterThan(intensity[1])
-            expect(intensity[0], clip).toBeLessThan(intensity.at(-1)!)
+            expect(atlas.animations[clip][0]).not.toBe(atlas.animations[`idle_${direction}`][0])
         }
     }
 })

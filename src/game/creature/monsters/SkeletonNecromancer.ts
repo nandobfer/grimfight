@@ -29,6 +29,18 @@ export class SkeletonNecromancer extends Skeleton {
         this.extractSkeletonSpellcast("variants")
     }
 
+    override preUpdate(time: number, delta: number) {
+        super.preUpdate(time, delta)
+        if (!this.attacking) return
+
+        // Settle back into the unlit brace halfway through the release tick.
+        // Change only the displayed atlas frame, never the playhead or the LPC sheet.
+        const { currentAnim, currentFrame, accumulator, nextTick } = this.anims
+        if (!currentAnim || !currentFrame?.isLast || accumulator < nextTick / 2) return
+        const brace = currentAnim.frames[0].textureFrame
+        if (typeof brace === "string" && this.frame.name !== brace) this.setFrame(brace)
+    }
+
     override landAttack(target = this.target) {
         if (!target || !this.active) return
 
