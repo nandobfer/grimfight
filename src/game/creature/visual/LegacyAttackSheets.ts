@@ -108,7 +108,30 @@ export const FREUD_ATTACK_SHEET: LegacyAttackSheet = {
     },
 }
 
-export const LEGACY_ATTACK_SHEETS: readonly LegacyAttackSheet[] = [ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, FREUD_ATTACK_SHEET]
+/**
+ * Statikk (GRI-55): his class attacks with two rows of the 128x128 `statikk_attacking.png` sheet, the
+ * short hooked crescent as `attacking2` and the long sweeping cut as `attacking1`. The single row
+ * above `rows` is the sheet's first row (the `attacking2` one), read only where no action is named.
+ */
+export const STATIKK_ATTACK_SHEET: LegacyAttackSheet = {
+    creature: "statikk",
+    textureKey: "statikk_attacking",
+    path: "spritesheets/characters/statikk_attacking.png",
+    frameSize: 128,
+    action: "attacking2",
+    startingFrame: 1,
+    usedFramesPerRow: 5,
+    totalFramesPerRow: 13,
+    impactFrame: 3,
+    origin: { x: 0.5, y: 0.6 },
+    bodyOffset: { x: 64, y: 64 },
+    rows: {
+        attacking1: { startingFrame: 52, usedFramesPerRow: 6, impactFrame: 3 },
+        attacking2: { startingFrame: 1, usedFramesPerRow: 5, impactFrame: 3 },
+    },
+}
+
+export const LEGACY_ATTACK_SHEETS: readonly LegacyAttackSheet[] = [ARTHAS_ATTACK_SHEET, LALATINA_ATTACK_SHEET, FREUD_ATTACK_SHEET, STATIKK_ATTACK_SHEET]
 
 export function legacyAttackSheet(creature: string): LegacyAttackSheet | undefined {
     return LEGACY_ATTACK_SHEETS.find((sheet) => sheet.creature === creature)

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow of robilton.svg (robilton-shadow); the channel widens it like robilton-cast-shadow through the
+       shadow bone. The bow, arrows, charges and sparks live in bow.svg. -->
+  <g id="rb-shadow"><ellipse cx="32" cy="56" rx="13" ry="4" fill="#000000" opacity="0.25" /></g>
+  <g id="f-shadow"><use href="#rb-shadow" /></g>
+  <g id="b-shadow"><use href="#rb-shadow" /></g>
+  <g id="s-shadow"><use href="#rb-shadow" /></g>
+</svg>

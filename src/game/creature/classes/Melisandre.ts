@@ -1,6 +1,7 @@
 import { Fireball } from "../../objects/Projectile/Fireball"
 import { FireEmpowerment } from "../../objects/StatusEffect/FireEmpowerment"
 import { Game } from "../../scenes/Game"
+import { attackVariantAt } from "../AttackVariant"
 import { Character } from "../character/Character"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
@@ -20,6 +21,9 @@ export class Melisandre extends Character {
         abilityName: "Fire Empowerment",
     }
 
+    /** Attacks Melisandre played (`getAttackingAnimation`); visual only, never reset by stats. */
+    private attacksPlayed = 0
+
     constructor(scene: Game, id: string) {
         super(scene, "melisandre", id)
     }
@@ -28,6 +32,15 @@ export class Melisandre extends Character {
         return `Empowers the [info.main:${fireEmpowermentTargets}] allies with the lowest health for [info.main:3 seconds], granting [warning.main:50% attack speed] and causing attacks to deal [error.main:${Math.round(
             sheet.abilityPower * fireEmpowermentDamageApRatio
         )} (20% AP)] bonus fire damage.`
+    }
+
+    /**
+     * Alternates the two standard attacks (`AttackVariant`) instead of drawing them, with the rig atlas
+     * and the legacy SVG alike: the choice is visual, and the gameplay RNG (`Phaser.Math.RND`) also rolls
+     * the loot.
+     */
+    override getAttackingAnimation(): string {
+        return attackVariantAt(this.attacksPlayed++)
     }
 
     override landAttack() {

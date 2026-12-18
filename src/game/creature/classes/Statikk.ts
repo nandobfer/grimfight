@@ -3,6 +3,7 @@ import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
+import { STATIKK_ATTACK_SHEET, type LegacyAttackSheet } from "../visual/LegacyAttackSheets"
 
 export class Statikk extends Character {
     static override readonly profile: CreatureProfileOverrides = {
@@ -27,24 +28,9 @@ export class Statikk extends Character {
         )} (75% AP)] damage and propagates 5 times, dealing reduced damage with each propagation`
     }
 
-    override extractAttackingAnimation() {
-        this.attackAnimationImpactFrame = 3
-        const attacking = this.extractAnimationsFromSpritesheet("attacking2", 1, 5, 13, "statikk_attacking")
-        const specialAttacking = this.extractAnimationsFromSpritesheet("attacking1", 52, 6, 13, "statikk_attacking")
-
-        console.log(this.width / 2, this.height / 2)
-        const onUpdate = (animation: Phaser.Animations.Animation) => {
-            if ([...attacking, ...specialAttacking].find((anim) => anim.key === animation.key)) {
-                this.setOrigin(0.5, 0.6)
-                this.body.setOffset(64, 64) 
-            } else {
-                this.setOrigin(0.5, 0.75)
-                this.body.setOffset(0, 0) 
-            }
-        }
-
-        this.on("animationstart", onUpdate)
-        this.once("destroy", () => this.off("animationstart", onUpdate))
+    /** Legacy visual: two rows of the large `statikk_attacking` sheet (the rig atlas plays `attacking1`/`attacking2`). */
+    protected override get legacyAttackSheet(): LegacyAttackSheet {
+        return STATIKK_ATTACK_SHEET
     }
 
     override landAttack(): void {

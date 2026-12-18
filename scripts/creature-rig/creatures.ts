@@ -33,11 +33,16 @@ import { YUE_POSES, YUE_RIG, YUE_SKIN } from "../../assets-src/creatures/yue/yue
 import type { FlyingLocomotion } from "./airborne.ts"
 import { RUKIA_POSES, RUKIA_RIG, RUKIA_SKIN } from "../../assets-src/creatures/rukia/rukia.skin.ts"
 import { YMIR_POSES, YMIR_RIG, YMIR_SKIN } from "../../assets-src/creatures/ymir/ymir.skin.ts"
+import { FANDRAL_POSES, FANDRAL_RIG, FANDRAL_SKIN } from "../../assets-src/creatures/fandral/fandral.skin.ts"
 import { MELO_POSES, MELO_RIG, MELO_SKIN } from "../../assets-src/creatures/melo/melo.skin.ts"
 import { RAGNAROS_POSES, RAGNAROS_RIG, RAGNAROS_SKIN } from "../../assets-src/creatures/ragnaros/ragnaros.skin.ts"
+import { STATIKK_POSES, STATIKK_RIG, STATIKK_SKIN } from "../../assets-src/creatures/statikk/statikk.skin.ts"
+import { ROBILTON_POSES, ROBILTON_RIG, ROBILTON_SKIN } from "../../assets-src/creatures/robilton/robilton.skin.ts"
+import { MELISANDRE_POSES, MELISANDRE_RIG, MELISANDRE_SKIN } from "../../assets-src/creatures/melisandre/melisandre.skin.ts"
+import { GROK_POSES, GROK_RIG, GROK_SKIN } from "../../assets-src/creatures/grok/grok.skin.ts"
 import { SILVIA_POSES, SILVIA_RIG, SILVIA_SKIN } from "../../assets-src/creatures/silvia/silvia.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
-import { ARTHAS_ATTACK_SHEET, FREUD_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
+import { ARTHAS_ATTACK_SHEET, FREUD_ATTACK_SHEET, LALATINA_ATTACK_SHEET, STATIKK_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import { RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
 import type { AtlasLegacyVisual } from "./atlasJson.ts"
 import type { ClipTimingReference } from "./clips.ts"
@@ -564,6 +569,73 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         initialFrame: INITIAL_FRAME,
         // Margins of the GRI-57 standard for large legacy attack sheets; the dagger throw fits inside the frame.
         drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW },
+    },
+    {
+        // GRI-69: the fire cat of the Druid of the Flame, on the quadruped rig (SVG legacy sheet kept for the reversal).
+        name: "fandral",
+        kind: "character",
+        rig: FANDRAL_RIG,
+        skin: FANDRAL_SKIN,
+        poses: FANDRAL_POSES,
+        skinDir: "assets-src/creatures/fandral",
+        feet: QUADRUPED_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("fandral"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "statikk",
+        kind: "character",
+        rig: STATIKK_RIG,
+        skin: STATIKK_SKIN,
+        poses: STATIKK_POSES,
+        skinDir: "assets-src/creatures/statikk",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Two rows of the 128x128 legacy sheet, each attack with its own row and impact (GRI-55).
+        ...lpcCharacterPaths("statikk", STATIKK_ATTACK_SHEET),
+        initialFrame: INITIAL_FRAME,
+        // The golden slash arcs reach past the frame (GRI-57 standard for large legacy attack sheets).
+        drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW },
+    },
+    {
+        name: "robilton",
+        kind: "character",
+        rig: ROBILTON_RIG,
+        skin: ROBILTON_SKIN,
+        poses: ROBILTON_POSES,
+        skinDir: "assets-src/creatures/robilton",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Standard SVG sheet: the atlas is `characters/robilton.{png,json}` next to robilton.svg (GRI-75).
+        ...characterPaths("robilton"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "melisandre",
+        kind: "character",
+        rig: MELISANDRE_RIG,
+        skin: MELISANDRE_SKIN,
+        poses: MELISANDRE_POSES,
+        skinDir: "assets-src/creatures/melisandre",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Replaces the standard SVG: `characters/melisandre.{png,json}` next to `melisandre.svg` (GRI-74).
+        ...characterPaths("melisandre"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "grok",
+        kind: "character",
+        rig: GROK_RIG,
+        skin: GROK_SKIN,
+        poses: GROK_POSES,
+        skinDir: "assets-src/creatures/grok",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Standard LPC rows: the atlas is `characters/grok-rig.*`; the LPC `characters/grok.png` stays for the reversal (GRI-54).
+        ...characterPaths("grok", "lpc"),
+        initialFrame: INITIAL_FRAME,
     },
     {
         name: "silvia",

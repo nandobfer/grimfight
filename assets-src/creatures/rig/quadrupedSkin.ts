@@ -14,8 +14,17 @@ const CLIPS: readonly ClipDef[] = [
     { action: "casting", frameRate: 8, frames: Array.from({ length: QUADRUPED_CAST_FRAMES }, (_, index) => ({ pose: `cast_${index}` })) },
 ]
 
+/** Options of a quadruped skin. */
+export interface QuadrupedSkinOptions {
+    /**
+     * Source of the shadow and effect parts (`<view>-shadow`, `-roar`, `-swipe`, `-bite`), relative to
+     * the skin directory. Defaults to the shared `../rig/quadrupedFx.svg`.
+     */
+    fxSource?: string
+}
+
 /** Shared rig part names and painter's order; the skins supply their own silhouettes and paint. */
-export function quadrupedSkin(name: string, outline: string, longTail: boolean): SkinDef {
+export function quadrupedSkin(name: string, outline: string, longTail: boolean, { fxSource = "../rig/quadrupedFx.svg" }: QuadrupedSkinOptions = {}): SkinDef {
     const parts: PartDef[] = []
     function order(view: RigView, prefix: string): string[] {
         const part = (suffix: string, bone: string, layer: PartDef["layer"] = "body", effect?: string) => {
@@ -40,7 +49,7 @@ export function quadrupedSkin(name: string, outline: string, longTail: boolean):
     const drawOrder = { front: order("front", "f"), back: order("back", "b"), side: order("side", "s") }
     return {
         name,
-        sources: ["parts/defs.svg", "parts/front.svg", "parts/back.svg", "parts/side.svg", "../rig/quadrupedFx.svg"],
+        sources: ["parts/defs.svg", "parts/front.svg", "parts/back.svg", "parts/side.svg", fxSource],
         parts,
         drawOrder,
         outline: { color: outline, alphaThreshold: 150 },

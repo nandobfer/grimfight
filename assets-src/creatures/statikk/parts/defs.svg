@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint of Statikk's parts (palette of statikk.png and statikk_attacking.png: huge spiky golden hair, dark brown skin, cyan eyes, golden breastplate banded in bronze, grey chainmail sleeves and skirt, golden gauntlets and boots, golden longsword with golden slash arcs). Light from the upper left. -->
+  <linearGradient id="st-gold" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#ffe27a" />
+    <stop offset="0.45" stop-color="#f0a92a" />
+    <stop offset="1" stop-color="#9a5410" />
+  </linearGradient>
+  <linearGradient id="st-gold-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#e8b443" />
+    <stop offset="1" stop-color="#7a400c" />
+  </linearGradient>
+  <linearGradient id="st-band" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#d9772a" />
+    <stop offset="1" stop-color="#8a3a10" />
+  </linearGradient>
+  <linearGradient id="st-mail" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#9c9ca6" />
+    <stop offset="0.5" stop-color="#6c6c76" />
+    <stop offset="1" stop-color="#3e3e46" />
+  </linearGradient>
+  <linearGradient id="st-boot" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffd25a" />
+    <stop offset="0.55" stop-color="#d98a1c" />
+    <stop offset="1" stop-color="#7a3e0c" />
+  </linearGradient>
+  <linearGradient id="st-hair" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#fff0a0" />
+    <stop offset="0.4" stop-color="#ffc83c" />
+    <stop offset="0.85" stop-color="#e0901c" />
+    <stop offset="1" stop-color="#8a4a12" />
+  </linearGradient>
+  <radialGradient id="st-skin" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#6a3a24" />
+    <stop offset="1" stop-color="#3a1c12" />
+  </radialGradient>
+  <linearGradient id="st-blade" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff6c4" />
+    <stop offset="0.45" stop-color="#ffcc3a" />
+    <stop offset="1" stop-color="#c47a12" />
+  </linearGradient>
+  <linearGradient id="st-slash" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#ffd23a" stop-opacity="0" />
+    <stop offset="0.5" stop-color="#ffcc2a" stop-opacity="0.8" />
+    <stop offset="1" stop-color="#fff6b8" />
+  </linearGradient>
+  <radialGradient id="st-glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.45" stop-color="#fff0a0" stop-opacity="0.85" />
+    <stop offset="1" stop-color="#ffc83c" stop-opacity="0" />
+  </radialGradient>
+
+  <!-- Golden longsword held at the grip (the hand joint), blade hanging below the hand. Authored at the origin; each view places it on its hand. -->
+  <g id="st-sword">
+    <rect x="-1" y="-4.4" width="2" height="4.6" rx="0.5" fill="#5a2c0e" />
+    <circle cx="0" cy="-4.9" r="1.2" fill="url(#st-gold)" />
+    <path d="M-4 0.8 L4 0.8 L3.2 2.5 L-3.2 2.5 Z" fill="url(#st-gold)" stroke="#7a400c" stroke-width="0.3" />
+    <path d="M-1.4 2.5 L1.4 2.5 L1.3 20.2 L0 23 L-1.3 20.2 Z" fill="url(#st-blade)" stroke="#8a4a10" stroke-width="0.35" />
+    <path d="M0 3.4 L0 20.6" stroke="#fffbe0" stroke-width="0.45" opacity="0.9" />
+  </g>
+  <!-- A static spark: a small zigzag bolt in gold and cyan. -->
+  <g id="st-spark">
+    <path d="M-2.4 -2.6 L0.6 -0.6 L-0.6 0.4 L2.4 2.6 L-0.2 1.2 L0.8 0.2 Z" fill="#fff6b8" stroke="#3ad6ff" stroke-width="0.35" stroke-linejoin="round" />
+  </g>
+</svg>
