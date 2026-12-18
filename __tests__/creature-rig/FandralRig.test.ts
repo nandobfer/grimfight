@@ -1,3 +1,5 @@
+import { standardImpacts, standardClips } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
@@ -17,20 +19,10 @@ import {
 import { QUADRUPED_BONES, QUADRUPED_FEET } from "../../assets-src/creatures/rig/quadruped"
 import { clipProblems, expandClip } from "../../scripts/creature-rig/clips"
 import { visibleParts } from "../../scripts/creature-rig/compose"
-import { SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
 import { apply, rootContact, solveSkeleton } from "../../scripts/creature-rig/skeleton"
 import { PORTRAIT_HEAD_BONE } from "../../scripts/creature-rig/portrait"
 import type { ClipDef, RigView } from "../../scripts/creature-rig/types"
-import {
-    SVG_SPRITESHEET_ANIMATIONS,
-    SVG_SPRITESHEET_IMPACT_FRAMES,
-    svgSpritesheetCycleSeconds,
-    svgSpritesheetFrameRate,
-} from "../../src/game/creature/visual/SvgSpritesheetLayout"
 
-// GRI-69: Fandral is the black cat of fandral.svg as the Druid of the Flame, on the shared quadruped
-// rig of Helyna's forms. His poses come from the shared library; his clips keep the timing of
-// fandral.svg, and his flames flicker in every frame (plan v3). These checks run on the pure rig engine.
 const views: readonly RigView[] = ["front", "back", "side"]
 const PAWS = ["frontPawL", "frontPawR", "hindPawL", "hindPawR"] as const
 const LOOPS = ["idle", "walking", "casting"] as const
@@ -67,23 +59,23 @@ describe("Fandral on the quadruped rig (GRI-69)", () => {
     })
 
     it("keeps the frame count and impact frame of fandral.svg in both attacks, the walk and the cast", () => {
-        expect(clipProblems(FANDRAL_CLIPS, FANDRAL_POSES, SVG_TIMING_REFERENCE)).toEqual([])
-        for (const legacy of SVG_SPRITESHEET_ANIMATIONS) {
-            const expanded = expandClip(FANDRAL_CLIPS.find((entry) => entry.action === legacy.key)!)
-            if (legacy.key === "attacking1" || legacy.key === "attacking2") expect(expanded.impactFrame, legacy.key).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[legacy.key])
-            else expect(expanded.impactFrame, legacy.key).toBeUndefined()
+        expect(clipProblems(FANDRAL_CLIPS, FANDRAL_POSES, RIG_TIMING.standard)).toEqual([])
+        for (const reference of standardClips) {
+            const expanded = expandClip(FANDRAL_CLIPS.find((entry) => entry.action === reference.key)!)
+            if (reference.key === "attacking1" || reference.key === "attacking2") expect(expanded.impactFrame, reference.key).toBe(standardImpacts[reference.key])
+            else expect(expanded.impactFrame, reference.key).toBeUndefined()
             // The idle loop is the one exception (plan v3, D4): more frames in the same loop length.
-            if (legacy.key !== "idle") expect(expanded.sequence, legacy.key).toHaveLength(legacy.usedFramesPerRow)
+            if (reference.key !== "idle") expect(expanded.sequence, reference.key).toHaveLength(reference.frameCount)
         }
-        expect(expandClip(FANDRAL_CLIPS.find((clip) => clip.action === "idle")!).sequence.length).toBeGreaterThan(SVG_SPRITESHEET_ANIMATIONS.find((row) => row.key === "idle")!.usedFramesPerRow)
+        expect(expandClip(FANDRAL_CLIPS.find((clip) => clip.action === "idle")!).sequence.length).toBeGreaterThan(standardClips.find((row) => row.key === "idle")!.frameCount)
     })
 
     it("plays every loop for exactly as long as its fandral.svg row, at the row rate except the finer idle", () => {
         // No tolerance: a clip regenerated at another rate (idle at 4 fps instead of the row rate) fails here.
-        for (const legacy of SVG_SPRITESHEET_ANIMATIONS) {
-            const clip = FANDRAL_CLIPS.find((entry) => entry.action === legacy.key)!
-            if (legacy.key !== "idle") expect(clip.frameRate, legacy.key).toBe(svgSpritesheetFrameRate(legacy.usedFramesPerRow))
-            expect(expandClip(clip).sequence.length / clip.frameRate, legacy.key).toBeCloseTo(svgSpritesheetCycleSeconds(legacy.key), 12)
+        for (const reference of standardClips) {
+            const clip = FANDRAL_CLIPS.find((entry) => entry.action === reference.key)!
+            if (reference.key !== "idle") expect(clip.frameRate, reference.key).toBe((reference.frameCount + 1))
+            expect(expandClip(clip).sequence.length / clip.frameRate, reference.key).toBeCloseTo(reference.key === "idle" ? 2 / 3 : reference.frameCount / (reference.frameCount + 1), 12)
         }
     })
 

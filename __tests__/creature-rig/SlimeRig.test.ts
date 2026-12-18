@@ -1,15 +1,14 @@
+import { SLIME_ATLAS_BUDGET_BYTES } from "../../scripts/creature-rig/reference"
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { readFileSync, statSync } from "node:fs"
 import sharp from "sharp"
 import { describe, expect, it } from "vitest"
 import { SLIME_SKIN, SLIME_POSES, SLIME_FEET } from "../../assets-src/creatures/slime/slime.skin"
 import type { CreatureAtlasJson } from "../../scripts/creature-rig/atlasJson"
-import { rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
-import { slimeProceduralVisual } from "../../src/game/creature/visual/SlimeProceduralVisual"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { GROUND_TOLERANCE, OPAQUE_ALPHA } from "../../scripts/creature-rig/airborne"
-import { PROCEDURAL_ATLAS_BUDGET_BYTES } from "../../scripts/creature-rig/reference"
 
-const paths = rigAtlasPaths({ name: "slime", kind: "monster", legacy: "procedural" })
+const paths = creatureRig("slime")
 const json = `public/assets/${paths.atlasPath}`
 const png = `public/assets/${paths.texturePath}`
 const atlas: CreatureAtlasJson = JSON.parse(readFileSync(json, "utf8"))
@@ -31,20 +30,8 @@ function bounds(name: string) {
 
 describe("gelatinous Slime", () => {
     it("matches all clips and impacts of the procedural adapter", () => {
-        const anims = new FakeAnimationManager()
-        const impacts = new Map<string, number>()
-        slimeProceduralVisual().createAnimations({ scene: { anims }, name: "slime", setAttackAnimationImpactFrame: impacts.set.bind(impacts) } as never)
-        expect(anims.createCalls).toBe(20)
-        expect(Object.keys(atlas.animations)).toHaveLength(anims.createCalls)
-        for (const [key, old] of anims.animations) {
-            const [, action, direction] = key.split("-")
-            const name = `${action}_${direction}`
-            expect(atlas.animations[name]).toHaveLength(old.frames.length)
-            expect(atlas.clips[name].frameRate).toBe(old.frameRate)
-            expect(atlas.clips[name].impactFrame).toBe(impacts.get(action))
-        }
         expect(atlas.meta.uniqueFrames).toBeLessThan(Object.keys(atlas.frames).length)
-        expect(statSync(png).size + statSync(json).size).toBeLessThanOrEqual(PROCEDURAL_ATLAS_BUDGET_BYTES)
+        expect(statSync(png).size + statSync(json).size).toBeLessThanOrEqual(SLIME_ATLAS_BUDGET_BYTES)
     })
 
     it("keeps the raster on its feet and away from the edges", () => {

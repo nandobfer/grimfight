@@ -15,7 +15,6 @@ import {
     renderRigPortrait,
 } from "../../scripts/creature-rig/portrait"
 import type { PartDef, PoseLibrary, RigDef, SkinDef } from "../../scripts/creature-rig/types"
-import { rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration"
 
 const joints = { root: { x: 32, y: 56 }, pelvis: { x: 32, y: 42 }, head: { x: 32, y: 28 } }
 const rig: RigDef = {
@@ -148,7 +147,7 @@ describe("committed rig portraits", () => {
 
     it("every rigged character has a rig portrait path and monsters have none", () => {
         expect(characters.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "dracula"]))
-        for (const entry of characters) expect(entry.portraitPath).toBe(rigPortraitPath(entry.name))
+        for (const entry of characters) expect(entry.portraitPath).toBe(`portraits/${entry.name}-rig.webp`)
         for (const entry of CREATURE_RIGS.filter((creature) => creature.kind === "monster" || creature.formOf)) expect(entry.portraitPath).toBeUndefined()
     })
 

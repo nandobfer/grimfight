@@ -3,7 +3,6 @@ import type { Creature } from "../../src/game/creature/Creature"
 import { creatureAnimationKey, ensureCreatureAnimation, type CreatureAnimationManager } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import type { JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
-import { ProceduralCreatureVisualDefinition } from "../../src/game/creature/visual/ProceduralCreatureVisualDefinition"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 
 function asManager(manager: FakeAnimationManager): CreatureAnimationManager {
@@ -122,24 +121,6 @@ describe("shared creature animations", () => {
 })
 
 describe("visual definitions register in the game-wide manager", () => {
-    it("procedural textures: one definition per action and direction, shared by copies", () => {
-        const manager = new FakeAnimationManager()
-        const visual = new ProceduralCreatureVisualDefinition({ textureKey: "test-slime", drawFrame: () => undefined })
-
-        visual.createAnimations(visualHost("test-slime", manager))
-        const afterFirst = manager.createCalls
-        visual.createAnimations(visualHost("test-slime", manager))
-        visual.createAnimations(visualHost("test-slime", manager))
-
-        expect(afterFirst).toBeGreaterThan(0)
-        expect(manager.createCalls).toBe(afterFirst)
-        for (const action of ["idle", "walking", "attacking1", "attacking2", "casting"]) {
-            for (const direction of ["up", "left", "down", "right"]) {
-                expect(manager.exists(creatureAnimationKey("test-slime", action, direction))).toBe(true)
-            }
-        }
-    })
-
     it("JSON atlas: one definition per atlas animation, shared by copies", () => {
         const manager = new FakeAnimationManager()
         const atlas: JsonAtlasData = {
@@ -151,7 +132,7 @@ describe("visual definitions register in the game-wide manager", () => {
             animations: { idle_down: ["idle_down_0", "idle_down_1"], walking_left: ["walking_left_0"] },
             meta: { framerate: 12 },
         }
-        const visual = JsonAtlasCreatureVisualDefinition.character("atlas-hero")
+        const visual = new JsonAtlasCreatureVisualDefinition({ textureKey: "atlas-hero", texturePath: "atlas-hero.png", atlasPath: "atlas-hero.json" })
 
         visual.createAnimations(visualHost("atlas-hero", manager, atlas))
         visual.createAnimations(visualHost("atlas-hero", manager, atlas))

@@ -1,10 +1,8 @@
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-// GRI-61: Reno, the first character migrated from an LPC sheet, built for real on the Phaser runtime
-// stub. With the atlas he alternates the standard attacks like the other creatures; with the legacy
-// visual he plays the single punch his class always played, from the same contract module.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
@@ -74,16 +72,11 @@ import { Game } from "../../src/game/scenes/Game"
 import type { Character } from "../../src/game/creature/character/Character"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { characterPortraitPath, legacyPortraitPath, rigAtlasMigration, rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { LEGACY_CLASS_ATTACK_ACTION, RENO_LEGACY_ATTACK } from "../../src/game/creature/visual/LegacyClassAttacks"
 import { RENO_SHOT_RELEASE, type RenoShot } from "../../src/game/creature/visual/RenoBowShot"
 import type { Reno } from "../../src/game/creature/classes/Reno"
-import { LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from "../../src/game/creature/visual/LpcSpritesheetLayout"
-import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCreatureScene } from "../support/creatureWorld"
 
 void Game
@@ -92,7 +85,7 @@ const directions = ["up", "left", "down", "right"] as const
 const registered = CreatureVisualRegistry.get("reno")!
 
 function renoAtlas(): JsonAtlasData {
-    return JSON.parse(readFileSync(join(process.cwd(), "public/assets", rigAtlasPaths(rigAtlasMigration("reno")!).atlasPath), "utf8")) as JsonAtlasData
+    return JSON.parse(readFileSync(join(process.cwd(), "public/assets", creatureRig("reno").atlasPath), "utf8")) as JsonAtlasData
 }
 
 function attacksPicked(reno: Character, draws = 200): Set<string> {
@@ -107,13 +100,6 @@ afterEach(() => {
 })
 
 describe("Reno on the rig atlas (GRI-61)", () => {
-    it("is registered with the atlas written next to his legacy LPC sheet, which stays for the reversal", () => {
-        expect(registered).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
-        const paths = rigAtlasPaths(rigAtlasMigration("reno")!)
-        expect(paths.texturePath).toBe("spritesheets/characters/reno-rig.png")
-        expect(paths.legacyPath).toBe("spritesheets/characters/reno.png")
-    })
-
     it("alternates the two bow shots of his atlas without drawing from the gameplay RNG, both landing on the impact frame the atlas declares", () => {
         const { scene, anims } = createCreatureScene()
         const reno = CharacterRegistry.create("reno", scene, "reno-atlas") as Character
@@ -128,8 +114,7 @@ describe("Reno on the rig atlas (GRI-61)", () => {
             expect(reno.getAttackAnimationImpactFrame(action)).toBe(impacts.get(action))
             for (const direction of directions) expect(anims.exists(creatureAnimationKey("reno", action, direction))).toBe(true)
         }
-        // The legacy single attack is never created with the atlas.
-        expect(anims.exists(creatureAnimationKey("reno", LEGACY_CLASS_ATTACK_ACTION, "down"))).toBe(false)
+        expect(anims.exists(creatureAnimationKey("reno", "attacking", "down"))).toBe(false)
     })
 
     it("repeated units add no animation or texture", () => {
@@ -193,53 +178,5 @@ describe("Reno on the rig atlas (GRI-61)", () => {
         expect(shards[4].scale).toBeGreaterThan(shards[0].scale)
         expect(shards.slice(0, 4).every((shard) => !shard.bigHit)).toBe(true)
         expect(shards[4].bigHit).toBe(true)
-    })
-})
-
-describe("Reno back on his legacy visual (GRI-61)", () => {
-    it("plays the single punch of his class again: the thrust row and impact of the contract, under the same keys", () => {
-        const legacy = migratedCreatureVisual("reno", new Set(["reno"]))
-        expect(legacy).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
-        expect(legacy).not.toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
-        CreatureVisualRegistry.register("reno", legacy)
-
-        const { scene, anims } = createCreatureScene()
-        const reno = CharacterRegistry.create("reno", scene, "reno-legacy") as Character
-
-        const rng = vi.spyOn(phaser.runtime.Math.RND, "weightedPick")
-        expect(attacksPicked(reno)).toEqual(new Set([LEGACY_CLASS_ATTACK_ACTION]))
-        expect(rng).not.toHaveBeenCalled()
-        // No bow on the legacy sheet: the shard leaves from the sprite origin, as before the migration.
-        shards.length = 0
-        Object.assign(reno, { target: { active: true }, x: 120, y: 80, active: true, facing: "left" })
-        ;(reno as Reno).landAttack()
-        expect(shards[0]).toMatchObject({ x: 120, y: 80 })
-        expect(reno.getAttackAnimationImpactFrame(LEGACY_CLASS_ATTACK_ACTION)).toBe(RENO_LEGACY_ATTACK.impactFrame)
-        for (const [column, direction] of directions.entries()) {
-            const animation = anims.get(creatureAnimationKey("reno", LEGACY_CLASS_ATTACK_ACTION, direction))
-            const start = RENO_LEGACY_ATTACK.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-            expect(animation.frames.map((frame) => Number(frame.textureFrame))).toEqual(Array.from({ length: RENO_LEGACY_ATTACK.usedFramesPerRow }, (_, index) => start + index))
-            expect(anims.exists(creatureAnimationKey("reno", "attacking1", direction))).toBe(false)
-            expect(anims.exists(creatureAnimationKey("reno", "casting", direction))).toBe(false)
-        }
-    })
-
-    it("shows the legacy portrait with the legacy visual and the rig portrait with the atlas", () => {
-        expect(characterPortraitPath("reno", new Set())).toBe(rigPortraitPath("reno"))
-        expect(characterPortraitPath("reno", new Set(["reno"]))).toBe(legacyPortraitPath("reno"))
-    })
-
-    it("a saved Reno comes back identical with either visual: saves never store the visual", () => {
-        const { scene } = createCreatureScene()
-        const withAtlas = CharacterRegistry.create("reno", scene, "reno-save") as Character
-        withAtlas.levelUpTo(2)
-        const dto = withAtlas.getDto()
-
-        CreatureVisualRegistry.register("reno", migratedCreatureVisual("reno", new Set(["reno"])))
-        const { scene: reloaded } = createCreatureScene()
-        const withLegacy = CharacterRegistry.create("reno", reloaded, dto.id) as Character
-        withLegacy.loadFromDto(dto)
-
-        expect(withLegacy.getDto()).toEqual(dto)
     })
 })

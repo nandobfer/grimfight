@@ -2682,22 +2682,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/skeleton_drainer",
     "uniqueFrames": 100,
-    "creature": "skeleton_drainer",
-    "legacy": {
-      "path": "spritesheets/monsters/skeleton_drainer.png",
-      "layout": "lpc",
-      "attacks": {
-        "attacking1": {
-          "startingFrame": 1,
-          "usedFramesPerRow": 6,
-          "impactFrame": 6
-        },
-        "attacking2": {
-          "startingFrame": 1,
-          "usedFramesPerRow": 6,
-          "impactFrame": 6
-        }
-      }
-    }
+    "creature": "skeleton_drainer"
   }
 }

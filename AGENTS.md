@@ -19,7 +19,7 @@ Antes de implementar, leia nesta ordem:
 5. O contexto específico da tarefa:
    - Personagens jogáveis: `src/game/creature/Creature.ts`, `src/game/creature/components/`, `src/game/creature/character/Character.ts`, `src/game/creature/character/PlayerTeam.ts`, `src/game/creature/CharacterRegistry.ts` e `src/game/creature/classes/`
    - Monstros e encontros: `src/game/creature/Creature.ts`, `src/game/creature/components/`, `src/game/creature/monsters/Monster.ts`, `src/game/creature/monsters/EnemyTeam.ts`, `src/game/creature/monsters/MonsterRegistry.ts` e `src/game/tools/Encounter.ts`
-   - Assets visuais de criaturas gerados por IA: `docs/svg-spritesheets.md`, `docs/procedural-creature-visuals.md`, `src/game/creature/visual/SpritesheetCreatureVisualDefinition.ts`, `src/game/creature/visual/ProceduralCreatureVisualDefinition.ts`, `src/game/creature/visual/CreatureVisualDefinition.ts` e `src/game/creature/Creature.ts`
+   - Assets de criaturas: `docs/creature-rig.md`, `src/game/creature/visual/CreatureRigCatalog.ts`, `scripts/creature-rig/` e `assets-src/creatures/`.
    - Itens e receitas: `src/game/systems/Items/Item.ts`, `src/game/systems/Items/ItemRegistry.ts` e `src/game/systems/Items/`
    - Augments: `src/game/systems/Augment/Augment.ts`, `src/game/systems/Augment/AugmentsRegistry.ts` e `src/game/systems/Augment/`
    - Traits e auras: `src/game/systems/Traits/` e `src/game/systems/Aura/`
@@ -138,43 +138,20 @@ Antes de implementar, leia nesta ordem:
 - Não use `npm install`, `npm run`, `yarn` ou `yarn.lock` como fonte de verdade.
 - Arquivos `package-lock.json` e `yarn.lock`, se presentes, devem ser tratados como legado até a migração completa para `pnpm-lock.yaml`.
 
-### Spritesheets SVG geradas por IA
-
-- Se o usuário solicitar criação, alteração ou integração de spritesheet, asset visual de criatura, personagem ou monstro usando IA, leia obrigatoriamente `docs/svg-spritesheets.md` antes de escrever qualquer SVG ou código relacionado.
-- Para spritesheets SVG de criaturas, use exclusivamente o padrão documentado em `docs/svg-spritesheets.md`: frames `64x64`, grid `9x20`, `viewBox="0 0 576 1280"`, fundo transparente e estilo geométrico minimalista.
-- Toda spritesheet SVG padrão deve conter `idle`, `walking`, `attacking1`, `attacking2` e `casting`, sempre nas quatro direções `up`, `left`, `down`, `right`.
-- Não gere pixel art literal com milhares de retângulos `1x1`; use partes modulares em `<defs>` e instâncias por frame com `<use>` e `transform`.
-- Preserve a compatibilidade futura com `SpritesheetCreatureVisualDefinition`: o SVG deve permitir extração por frame indexado, com `frameWidth: 64`, `frameHeight: 64` e `totalFramesPerRow: 9`.
-
 ### Rig 2D e atlas de criaturas
 
 - Se o usuário solicitar criação, alteração ou exportação de criatura animada por rig, pose ou atlas PNG + JSON de criatura, leia obrigatoriamente `docs/creature-rig.md`.
 - As fontes ficam em `assets-src/creatures/` e o motor em `scripts/creature-rig/`; gere o atlas com `pnpm atlas:creatures` (confira com `--check`) e nunca edite o PNG/JSON gerado à mão.
-- O atlas deve manter quadros 64x64, o pivô dos pés, a duração dos loops e o momento de impacto do visual substituído; o jogo só reproduz quadros pré-renderizados.
+- O atlas deve manter quadros 64x64, o pivô dos pés, a duração dos loops e o momento de impacto do contrato do rig; o jogo só reproduz quadros pré-renderizados.
 - Para ataques que extrapolam o quadro lógico de 64x64, use a margem de desenho por ação descrita em `docs/creature-rig.md`; o recorte pode transbordar, mas origem, pivô e corpo Arcade continuam no quadro lógico.
-- Criatura cujo visual legado ataca a partir de uma folha própria maior que 64x64 (Arthas, Lalatina, e depois Statikk, Freud etc.) migra obrigatoriamente pelo padrão da GRI-57: folha descrita em `LegacyAttackSheets.ts`, classe só sobrescreve o getter `legacyAttackSheet`, folha fora do `Preloader`, entrada com `lpcCharacterPaths(nome, folha)` e `drawMargins` nos dois ataques (`docs/creature-rig.md`, "Standard for legacy attack sheets larger than the frame").
-- O portrait de personagem com rig é exportado do mesmo rig (`docs/creature-rig.md`, seção "Portraits"). Migrar um personagem para o atlas inclui renovar o portrait.
-
-### Creature visuals procedurais com Phaser Graphics
-
-- Se o usuário solicitar criação, alteração ou integração de criatura, personagem ou monstro usando Phaser Graphics, textura procedural ou visual procedural, leia obrigatoriamente `docs/procedural-creature-visuals.md`.
-- Use `Phaser.Graphics` para gerar texturas runtime em `preload`, não como objeto persistente da criatura, salvo autorização explícita.
-- Preserve o contrato de animações de `Creature`: `idle`, `walking`, `attacking1`, `attacking2` e `casting`, sempre nas quatro direções `up`, `left`, `down`, `right`.
-- Não desenhe frames em `update`; gere e reutilize texturas compartilhadas.
+- Toda criatura e transformação tem uma entrada obrigatória em `CreatureRigCatalog.ts` e em `CREATURE_RIGS`. Use somente o atlas do rig e os contratos independentes de `scripts/creature-rig/reference.ts`. Preserve a escolha de variante e o consumo de RNG por classe.
+- O portrait de personagem com rig é exportado do mesmo rig (`docs/creature-rig.md`, seção "Portraits"). Exporte-o junto com o atlas.
 
 ### Spritesheets SVG de FX e Projéteis gerados por IA
 
 - Se o usuário solicitar criação, alteração ou integração de spritesheet para projéteis (classes estendendo `Projectile`) ou efeitos visuais (classes estendendo `FxSprite`), leia obrigatoriamente `docs/svg-fx.md`.
 - Para FX e projéteis, use o padrão linear documentado: uma única linha com 10 frames de `64x64`, totalizando `640x64` (`viewBox="0 0 640 64"`).
 - Projéteis e efeitos com direção devem SEMPRE ser desenhados apontando para a direita (0 graus no Phaser).
-
-### Portraits SVG gerados por IA
-
-- Se o usuário solicitar a criação de um portrait, leia obrigatoriamente `docs/svg-portraits.md` antes de gerar o retrato.
-- Exceção: personagem com rig 2D não recebe portrait SVG desenhado nem gerado por modelo de imagem (Codex CLI ou outro). O portrait sai do rig (`docs/creature-rig.md`, seção "Portraits").
-- Portraits devem seguir o padrão geométrico de `docs/svg-portraits.md`, focando do torso para cima e ocupando bem o quadro com o mínimo possível de espaço vazio.
-- A dimensão do retrato SVG deve ser estritamente `64x64` (`viewBox="0 0 64 64"`).
-- É responsabilidade da IA gerar o SVG, convertê-lo automaticamente para o formato `.webp` (via `ffmpeg`, utilitário Node, etc.) e colocar o arquivo final em `public/assets/portraits/`, garantindo que o SVG temporário seja removido após o processo.
 
 ## 11. Padrão de testes e verificação
 

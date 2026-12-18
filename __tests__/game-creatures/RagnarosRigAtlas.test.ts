@@ -1,3 +1,5 @@
+import { standardImpacts, shortIdleClips } from "../support/rigClips"
+import { creatureRig, characterPortraitPath } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { existsSync } from "node:fs"
 import { join } from "node:path"
@@ -26,19 +28,13 @@ import { Ragnaros } from "../../src/game/creature/classes/Ragnaros"
 import { RAGNAROS_LAVA_RETALIATION_FX_DURATION_MS, RAGNAROS_LAVA_RETALIATION_RANGE } from "../../src/game/creature/classes/RagnarosLavaRetaliation"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { CombatClock } from "../../src/game/systems/CombatClock"
-import { characterPortraitPath, legacyPortraitPath, rigAtlasMigration, rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
-import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { createCombatArena } from "../support/combatArena"
 import { committedAtlasJson } from "../support/creatureWorld"
 import { permissive } from "../support/phaserRuntimeStub"
 import type { FakeAnimationManager } from "../support/fakeAnimationManager"
-
-// GRI-71: Ragnaros in combat with his rig atlas and with ragnaros.svg (the debug menu's legacy visual).
 
 const attacks = ["attacking1", "attacking2"] as const
 const registered = CreatureVisualRegistry.get("ragnaros")!
@@ -47,10 +43,6 @@ afterEach(() => {
     CreatureVisualRegistry.register("ragnaros", registered)
     vi.restoreAllMocks()
 })
-
-function useVisual(legacy: boolean) {
-    CreatureVisualRegistry.register("ragnaros", migratedCreatureVisual("ragnaros", new Set(legacy ? ["ragnaros"] : [])))
-}
 
 /** Every function of the gameplay RNG, spied: none may run for the visual choice. */
 function spyGameplayRng() {
@@ -61,23 +53,7 @@ function spyGameplayRng() {
 }
 
 describe("Ragnaros on the rig atlas (GRI-71)", () => {
-    it("is registered with the atlas written next to ragnaros.svg, which stays for the reversal", () => {
-        const visual = CreatureVisualRegistry.get("ragnaros")
-        expect(visual).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
-        expect(visual?.textureKey).toBe("ragnaros")
-        const paths = rigAtlasPaths(rigAtlasMigration("ragnaros")!)
-        expect(paths).toEqual({
-            texturePath: "spritesheets/characters/ragnaros.png",
-            atlasPath: "spritesheets/characters/ragnaros.json",
-            legacyPath: "spritesheets/characters/ragnaros.svg",
-        })
-        for (const path of [paths.texturePath, paths.atlasPath, paths.legacyPath, rigPortraitPath("ragnaros"), legacyPortraitPath("ragnaros")]) {
-            expect(existsSync(join(process.cwd(), "public/assets", path)), path).toBe(true)
-        }
-    })
-
-    it.each([false, true])("legacy %s: alternates the two strikes per unit without drawing from the gameplay RNG", (legacy) => {
-        useVisual(legacy)
+    it("alternates the two strikes per unit without drawing from the gameplay RNG", () => {
         const arena = createCombatArena()
         const ragnaros = arena.addPlayer(CharacterRegistry.create("ragnaros", arena.scene, "ragnaros-a")) as Ragnaros
         const other = arena.addPlayer(CharacterRegistry.create("ragnaros", arena.scene, "ragnaros-b")) as Ragnaros
@@ -90,8 +66,7 @@ describe("Ragnaros on the rig atlas (GRI-71)", () => {
         for (const draw of draws) expect(draw).not.toHaveBeenCalled()
     })
 
-    it.each([false, true])("legacy %s: each strike lands once, on the impact frame of its visual; repeated units add no animation", (legacy) => {
-        useVisual(legacy)
+    it("each strike lands once, on the impact frame of its visual; repeated units add no animation", () => {
         const arena = createCombatArena()
         const { scene } = arena
         const ragnaros = arena.addPlayer(CharacterRegistry.create("ragnaros", scene, "ragnaros"), 0, 0) as Ragnaros
@@ -102,7 +77,7 @@ describe("Ragnaros on the rig atlas (GRI-71)", () => {
 
         const target = arena.addEnemy(MonsterRegistry.create("skeleton", scene), 40, 0)
         ragnaros.target = target
-        const impacts = legacy ? new Map(Object.entries(SVG_SPRITESHEET_IMPACT_FRAMES)) : getJsonAtlasImpactFrames(committedAtlasJson("ragnaros-atlas-data") as JsonAtlasData)
+        const impacts = getJsonAtlasImpactFrames(committedAtlasJson("ragnaros-atlas-data") as JsonAtlasData)
         let frame = 0
         const landed: number[] = []
         const landAttack = ragnaros.landAttack.bind(ragnaros)
@@ -120,15 +95,13 @@ describe("Ragnaros on the rig atlas (GRI-71)", () => {
             const impact = impacts.get(action)!
             expect(ragnaros.getAttackAnimationImpactFrame(action)).toBe(impact)
             const frames = anims.get(key).frames.length
-            if (legacy) expect(frames).toBe(SVG_SPRITESHEET_ANIMATIONS.find((animation) => animation.key === action)!.usedFramesPerRow)
             for (frame = 1; frame <= frames; frame++) ragnaros.emit("animationupdate", { key }, { index: frame })
             ragnaros.emit("animationcomplete", { key })
             expect(landed, `attack ${attack} lands once on its impact`).toEqual([impact])
         }
     })
 
-    it.each([false, true])("legacy %s: Lava Retaliation erupts at the attacker and burns the enemies in front of him, never those behind", (legacy) => {
-        useVisual(legacy)
+    it("Lava Retaliation erupts at the attacker and burns the enemies in front of him, never those behind", () => {
         const arena = createCombatArena()
         const { scene } = arena
         // The retaliation cooldown runs on combat time, as in the game.
@@ -147,8 +120,7 @@ describe("Ragnaros on the rig atlas (GRI-71)", () => {
         expect(behind.health).toBe(before.behind)
     })
 
-    it.each([false, true])("legacy %s: the lava cone is drawn from his chest toward the attacker, as the tween draws it", (legacy) => {
-        useVisual(legacy)
+    it("the lava cone is drawn from his chest toward the attacker, as the tween draws it", () => {
         const arena = createCombatArena()
         const { scene } = arena
         Object.assign(scene, { combatClock: new CombatClock() })
@@ -210,29 +182,7 @@ describe("Ragnaros on the rig atlas (GRI-71)", () => {
         }
     })
 
-    it("shows the rig portrait with the atlas and the old portrait with the legacy visual", () => {
-        expect(characterPortraitPath("ragnaros", new Set())).toBe("portraits/ragnaros-rig.webp")
-        expect(characterPortraitPath("ragnaros", new Set(["ragnaros"]))).toBe("portraits/ragnaros.webp")
-    })
-})
-
-describe("Ragnaros back on ragnaros.svg (GRI-71)", () => {
-    it("plays the legacy SVG rows under the same keys", () => {
-        const legacy = migratedCreatureVisual("ragnaros", new Set(["ragnaros"]))
-        expect(legacy).toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
-        expect(legacy.textureKey).toBe("ragnaros")
-    })
-
-    it("a saved Ragnaros comes back identical with either visual: saves never store the visual", () => {
-        const arena = createCombatArena({ state: "idle" })
-        const withAtlas = CharacterRegistry.create("ragnaros", arena.scene, "ragnaros-saved")
-        withAtlas.levelUpTo(2)
-        const dto = withAtlas.getDto()
-
-        useVisual(true)
-        const reloaded = createCombatArena({ state: "idle" })
-        const withLegacy = CharacterRegistry.create("ragnaros", reloaded.scene, dto.id)
-        withLegacy.loadFromDto(dto)
-        expect(withLegacy.getDto()).toEqual(dto)
+    it("shows the rig portrait with the atlas ", () => {
+        expect(characterPortraitPath("ragnaros")).toBe("portraits/ragnaros-rig.webp")
     })
 })

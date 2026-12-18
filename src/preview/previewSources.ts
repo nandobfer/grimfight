@@ -1,9 +1,4 @@
-/**
- * What the /preview comparison draws in each cell (GRI-36). Pure: a creature with a rig atlas
- * shows its legacy visual and its atlas; the pilots view shows every rig atlas side by side.
- */
 import type { PreviewAsset } from "./previewAssets"
-import { legacyLayoutLabel, type PreviewLegacyVisual } from "./previewCompare"
 
 /** Name (route `/preview/creature-pilotos`) of the view that puts every rig atlas side by side. */
 export const PILOTS_PREVIEW_NAME = "pilotos"
@@ -21,30 +16,17 @@ export function pilotsPreviewAsset(creatures: readonly PreviewAsset[]): PreviewA
     }
 }
 
-/** One column of sprites in every cell: a legacy spritesheet or a rig atlas. */
 export type CompareSource =
-    | ({ kind: "legacy"; key: string; label: string } & PreviewLegacyVisual)
-    | { kind: "atlas"; key: string; label: string; texture: string; json: string }
+    { kind: "atlas"; key: string; label: string; texture: string; json: string }
 
-/** Sprites per cell: legacy + atlas for a comparison, one atlas per pilot for the pilots view. */
 export function compareSources(asset: PreviewAsset): CompareSource[] {
-    if (asset.pilots?.length) {
-        return asset.pilots.flatMap((pilot): CompareSource[] =>
-            pilot.atlas ? [{ kind: "atlas", key: `preview-compare-atlas-${pilot.name}`, label: pilot.name, texture: pilot.atlas.texture, json: pilot.atlas.json }] : []
-        )
-    }
-    const sources: CompareSource[] = []
-    if (asset.legacy) {
-        sources.push({ kind: "legacy", key: `preview-compare-legacy-${asset.name}`, label: "atual", ...asset.legacy })
-    }
-    if (asset.atlas) {
-        sources.push({ kind: "atlas", key: `preview-compare-atlas-${asset.name}`, label: "novo", texture: asset.atlas.texture, json: asset.atlas.json })
-    }
-    return sources
+    return (asset.pilots ?? [asset]).flatMap((rig): CompareSource[] => rig.atlas ? [{
+        kind: "atlas", key: `preview-compare-atlas-${rig.name}`, label: asset.pilots ? rig.name : "rig",
+        texture: rig.atlas.texture, json: rig.atlas.json,
+    }] : [])
 }
 
 export function compareTitle(asset: PreviewAsset, zoom: number): string {
     if (asset.pilots?.length) return `pilotos do rig: ${asset.pilots.map((pilot) => pilot.name).join(" | ")}  ·  ${zoom}x`
-    const legacy = asset.legacy ? legacyLayoutLabel(asset.legacy.layout) : "legado"
-    return `${asset.name}: atual (${legacy}) | novo (atlas)  ·  ${zoom}x`
+    return `${asset.name} (atlas)  ·  ${zoom}x`
 }

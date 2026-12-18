@@ -1,6 +1,7 @@
+import { impactFraction } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
 import { describe, expect, it } from "vitest"
 import { clipCycleSeconds, clipImpactFraction, clipProblems, expandClip, RIG_ACTIONS } from "../../scripts/creature-rig/clips"
-import { SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
 import type { ClipDef, PoseLibrary } from "../../scripts/creature-rig/types"
 
 const poses: PoseLibrary = { a: {}, b: {}, c: {}, d: {} }
@@ -15,12 +16,12 @@ function clip(action: ClipDef["action"], frameRate: number, ticks: number, impac
 function matchingClips(): ClipDef[] {
     return RIG_ACTIONS.map((action) => {
         if (action === "attacking1" || action === "attacking2") {
-            const fraction = SVG_TIMING_REFERENCE.impactFractions[action]
+            const fraction = RIG_TIMING.standard.impactFractions[action]
             const ticks = 12
             return clip(action, 12, ticks, Math.round(fraction * ticks))
         }
         const frameRate = 10
-        return clip(action, frameRate, Math.round(SVG_TIMING_REFERENCE.cycles[action] * frameRate))
+        return clip(action, frameRate, Math.round(RIG_TIMING.standard.cycles[action] * frameRate))
     })
 }
 
@@ -55,30 +56,30 @@ describe("rig clips", () => {
     })
 
     it("accepts clips that keep the reference cycles and impact moments", () => {
-        expect(clipProblems(matchingClips(), poses, SVG_TIMING_REFERENCE)).toEqual([])
+        expect(clipProblems(matchingClips(), poses, RIG_TIMING.standard)).toEqual([])
     })
 
     it("fails when an attack has no impact or more than one", () => {
         const none = matchingClips().map((entry) => (entry.action === "attacking1" ? { ...entry, frames: entry.frames.map((frame) => ({ ...frame, impact: false })) } : entry))
         const twice = matchingClips().map((entry) => (entry.action === "attacking2" ? { ...entry, frames: entry.frames.map((frame) => ({ ...frame, impact: true })) } : entry))
 
-        expect(clipProblems(none, poses, SVG_TIMING_REFERENCE).join()).toMatch(/attacking1: expected exactly one impact/)
-        expect(clipProblems(twice, poses, SVG_TIMING_REFERENCE).join()).toMatch(/attacking2: expected exactly one impact/)
+        expect(clipProblems(none, poses, RIG_TIMING.standard).join()).toMatch(/attacking1: expected exactly one impact/)
+        expect(clipProblems(twice, poses, RIG_TIMING.standard).join()).toMatch(/attacking2: expected exactly one impact/)
     })
 
     it("fails when an attack lands at another moment than the reference", () => {
         const shifted = matchingClips().map((entry) =>
             entry.action === "attacking1" ? { ...entry, frames: [{ pose: "b", hold: 2 }, ...entry.frames.slice(1)] } : entry
         )
-        expect(clipProblems(shifted, poses, SVG_TIMING_REFERENCE).join()).toMatch(/attacking1: impact lands at/)
+        expect(clipProblems(shifted, poses, RIG_TIMING.standard).join()).toMatch(/attacking1: impact lands at/)
     })
 
     it("fails when a loop lasts more than one tick longer or shorter than the reference", () => {
         const longer = matchingClips().map((entry) => (entry.action === "walking" ? { ...entry, frames: [...entry.frames, { pose: "a", hold: 2 }] } : entry))
         const oneTick = matchingClips().map((entry) => (entry.action === "walking" ? { ...entry, frames: [...entry.frames, { pose: "a" }] } : entry))
 
-        expect(clipProblems(longer, poses, SVG_TIMING_REFERENCE).join()).toMatch(/walking: loop lasts/)
-        expect(clipProblems(oneTick, poses, SVG_TIMING_REFERENCE)).toEqual([])
+        expect(clipProblems(longer, poses, RIG_TIMING.standard).join()).toMatch(/walking: loop lasts/)
+        expect(clipProblems(oneTick, poses, RIG_TIMING.standard)).toEqual([])
     })
 
     it("fails on missing actions, unknown poses, invalid holds and impacts outside attacks", () => {
@@ -86,7 +87,7 @@ describe("rig clips", () => {
         clips[0] = { ...clips[0], frames: [{ pose: "missing", impact: true }] }
         clips[1] = { ...clips[1], frames: [{ pose: "a", hold: 0 }] }
 
-        const problems = clipProblems(clips, poses, SVG_TIMING_REFERENCE).join("\n")
+        const problems = clipProblems(clips, poses, RIG_TIMING.standard).join("\n")
         expect(problems).toMatch(/casting: expected one clip, found 0/)
         expect(problems).toMatch(/unknown pose "missing"/)
         expect(problems).toMatch(/hold of "a" must be a positive integer/)
@@ -97,7 +98,7 @@ describe("rig clips", () => {
         for (const hold of [Number.POSITIVE_INFINITY, Number.NaN, 1.5]) {
             const clips = matchingClips().map((entry) => (entry.action === "walking" ? { ...entry, frames: [{ pose: "a", hold }, ...entry.frames] } : entry))
 
-            expect(clipProblems(clips, poses, SVG_TIMING_REFERENCE).join()).toMatch(/walking: hold of "a" must be a positive integer/)
+            expect(clipProblems(clips, poses, RIG_TIMING.standard).join()).toMatch(/walking: hold of "a" must be a positive integer/)
             expect(() => expandClip(clips.find((entry) => entry.action === "walking")!)).toThrow(/positive integer/)
         }
     })

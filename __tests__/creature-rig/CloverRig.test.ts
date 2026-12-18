@@ -1,3 +1,5 @@
+import { standardImpacts, shortIdleClips } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
 import { describe, expect, it } from "vitest"
 import {
     CLOVER_CLIPS,
@@ -16,9 +18,7 @@ import { CAST_FRAMES } from "../../assets-src/creatures/rig/poses"
 import { expandClip } from "../../scripts/creature-rig/clips"
 import { visibleParts } from "../../scripts/creature-rig/compose"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
-import { SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
 import type { RigView } from "../../scripts/creature-rig/types"
-import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 
 // GRI-77: Clover on the rig, measured with the exporter's own skeleton and part selection.
 const VIEWS: readonly RigView[] = ["front", "back", "side"]
@@ -38,11 +38,11 @@ const ticks = (action: string) => {
 const effect = (pose: string, name: string) => CLOVER_POSES[pose].effects?.[name] ?? 0
 
 describe("Clover rig clips keep clover.svg frame by frame", () => {
-    it.each(SVG_SPRITESHEET_ANIMATIONS.map((animation) => [animation.key, animation] as const))("%s: same ticks as the legacy row", (key, animation) => {
-        expect(clip(key).sequence).toHaveLength(animation.usedFramesPerRow)
+    it.each(shortIdleClips.map((animation) => [animation.key, animation] as const))("%s: same ticks as the reference clip", (key, animation) => {
+        expect(clip(key).sequence).toHaveLength(animation.frameCount)
     })
 
-    it.each(Object.entries(SVG_SPRITESHEET_IMPACT_FRAMES))("%s lands on the legacy impact frame", (key, impact) => {
+    it.each(Object.entries(standardImpacts))("%s lands on the expected impact frame", (key, impact) => {
         const expanded = clip(key)
         expect(expanded.impactFrame).toBe(impact)
         // At least two ticks of anticipation before the impact, and a follow-through after it.
@@ -50,16 +50,15 @@ describe("Clover rig clips keep clover.svg frame by frame", () => {
         expect(expanded.sequence.length).toBeGreaterThan(impact)
     })
 
-    it("the casting clip keeps the legacy channel length: Clover plays it at his own rate, so its ticks are its time on screen", () => {
-        const casting = SVG_SPRITESHEET_ANIMATIONS.find((animation) => animation.key === "casting")!
-        expect(clip("casting").sequence).toHaveLength(casting.usedFramesPerRow)
+    it("the casting clip keeps the expected channel length: Clover plays it at his own rate, so its ticks are its time on screen", () => {
+        const casting = shortIdleClips.find((animation) => animation.key === "casting")!
+        expect(clip("casting").sequence).toHaveLength(casting.frameCount)
         expect(clip("casting").sequence).toHaveLength(CAST_FRAMES)
     })
 
     it("exports with the SVG timing reference next to clover.svg, without overflow or flight", () => {
         const entry = CREATURE_RIGS.find((rig) => rig.name === "clover")!
-        expect(entry.timing).toEqual(SVG_TIMING_REFERENCE)
-        expect(entry.legacy).toMatchObject({ path: "spritesheets/characters/clover.svg", layout: "svg" })
+        expect(entry.timing).toEqual(RIG_TIMING.standard)
         expect(entry.texturePath).toBe("spritesheets/characters/clover.png")
         expect(entry.portraitPath).toBe("portraits/clover-rig.webp")
         expect(entry.drawMargins).toBeUndefined()
@@ -97,7 +96,6 @@ describe("Clover's pose effects follow clover.svg", () => {
     it("the ground crack opens only while the blade is planted in the channel, never outside it", () => {
         const sequence = ticks("casting")
         const cracked = sequence.map((pose) => effect(pose, CLOVER_CRACK_EFFECT) > 0)
-        // clover.svg: raised twice, driven down, the crack on two ticks, pulled out, rest.
         expect(cracked).toEqual([false, false, false, true, true, false, false])
         for (const pose of sequence) expect(effect(pose, CLOVER_SLASH_EFFECT)).toBe(0)
         for (const action of ["idle", "walking"]) {

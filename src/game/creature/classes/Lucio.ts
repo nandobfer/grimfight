@@ -28,10 +28,7 @@ export class Lucio extends Character {
         super(scene, "lucio", id)
     }
 
-    /**
-     * Alternates his two attacks per unit, with the atlas and with the legacy SVG alike, without
-     * drawing from the shared gameplay generator (GRI-79).
-     */
+    /** Alternate per unit without advancing the gameplay RNG. */
     override getAttackingAnimation(): string {
         return attackVariantAt(this.attacksPlayed++)
     }

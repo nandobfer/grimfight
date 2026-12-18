@@ -1,3 +1,5 @@
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { readFileSync, statSync } from "node:fs"
 import sharp from "sharp"
 import { expect, it } from "vitest"
@@ -7,11 +9,8 @@ import { visibleParts } from "../../scripts/creature-rig/compose"
 import { solveSkeleton } from "../../scripts/creature-rig/skeleton"
 import { matrixAngle } from "../../assets-src/creatures/rig/bowHold"
 import { clipCycleSeconds, expandClip } from "../../scripts/creature-rig/clips"
-import { LPC_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
 import { OPAQUE_ALPHA } from "../../scripts/creature-rig/airborne"
 import type { CreatureAtlasJson } from "../../scripts/creature-rig/atlasJson"
-import { LPC_SPRITESHEET_IMPACT_FRAMES, lpcSpritesheetAnimation } from "../../src/game/creature/visual/LpcSpritesheetLayout"
-import { rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 
 it("keeps the walking kit on every pose, and strikes only at impact", () => {
     for (const view of ["front", "back", "side"] as const) {
@@ -33,8 +32,8 @@ it("keeps the family cycles, anticipation, LPC impacts and follow-through", () =
         const expanded = expandClip(clip)
         const action = clip.action
         if (action === "attacking1" || action === "attacking2") {
-            const impact = LPC_SPRITESHEET_IMPACT_FRAMES[action]
-            expect(expanded.sequence).toHaveLength(lpcSpritesheetAnimation(action).usedFramesPerRow)
+            const impact = 5
+            expect(expanded.sequence).toHaveLength((action === "attacking1" ? 8 : 6))
             expect(expanded.impactFrame).toBe(impact)
             const poses = expanded.sequence.map(i => ARMORED_POSES[expanded.poses[i]])
             expect(poses.slice(1, impact - 1).filter(pose => pose !== poses[0]).length).toBeGreaterThanOrEqual(2)
@@ -50,12 +49,12 @@ it("keeps the family cycles, anticipation, LPC impacts and follow-through", () =
                     }
                 }
             }
-        } else expect(clipCycleSeconds(expanded)).toBe(LPC_TIMING_REFERENCE.cycles[action])
+        } else expect(clipCycleSeconds(expanded)).toBe(RIG_TIMING.melee.cycles[action])
     }
 })
 
 it("keeps the complete figure inside the logical frame, above the feet and under budget", async () => {
-    const paths = rigAtlasPaths({ name: ARMORED_SKIN.name, kind: "monster", legacy: "lpc" })
+    const paths = creatureRig(ARMORED_SKIN.name)
     const png = `public/assets/${paths.texturePath}`
     const json = `public/assets/${paths.atlasPath}`
     expect(statSync(png).size + statSync(json).size).toBeLessThanOrEqual(300_000)

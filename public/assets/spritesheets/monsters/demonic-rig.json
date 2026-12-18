@@ -2822,22 +2822,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/demonic",
     "uniqueFrames": 100,
-    "creature": "demonic",
-    "legacy": {
-      "path": "spritesheets/monsters/demonic.png",
-      "layout": "lpc",
-      "attacks": {
-        "attacking1": {
-          "startingFrame": 208,
-          "usedFramesPerRow": 13,
-          "impactFrame": 9
-        },
-        "attacking2": {
-          "startingFrame": 208,
-          "usedFramesPerRow": 13,
-          "impactFrame": 9
-        }
-      }
-    }
+    "creature": "demonic"
   }
 }

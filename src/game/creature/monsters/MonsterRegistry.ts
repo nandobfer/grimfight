@@ -14,11 +14,7 @@ import { SkeletonDrainer } from "./SkeletonDrainer"
 import { SkeletonPyromancer } from "./SkeletonPyromancer"
 import { SkeletonCryomancer } from "./SkeletonCryomancer"
 import { Slime } from "./Slime"
-import type { CreatureVisualDefinition } from "../visual/CreatureVisualDefinition"
 import { CreatureVisualRegistry } from "../visual/CreatureVisualRegistry"
-import { SpritesheetCreatureVisualDefinition } from "../visual/SpritesheetCreatureVisualDefinition"
-import { migratedCreatureVisual, rigAtlasVisualOrDefault } from "../visual/migratedCreatureVisual"
-// import { Ifrit } from "./Ifrit"
 
 const CR_1_MONSTER: Record<string, StatsLike> = {
     skeleton: {
@@ -40,11 +36,11 @@ export class MonsterRegistry {
     private static normalRegistry: Map<string, Ctor> = new Map()
     private static definitionRegistry: Map<string, MonsterDefinition> = new Map()
 
-    static register(name: string, cls: Ctor, normal = true, visual?: CreatureVisualDefinition) {
+    static register(name: string, cls: Ctor, normal = true) {
+        CreatureVisualRegistry.registerRig(name, "monster")
         this.registry.set(name, cls)
         if (normal) this.normalRegistry.set(name, cls)
         this.definitionRegistry.set(name, new MonsterDefinition(name, cls, normal))
-        CreatureVisualRegistry.register(name, visual ?? SpritesheetCreatureVisualDefinition.monster(name))
     }
 
     /** Lightweight data (base stats, CR) for every registered monster, in registration order. */
@@ -93,21 +89,15 @@ export class MonsterRegistry {
     }
 }
 
-// Rig atlas (GRI-38): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice; without
-// its entry it falls back to the default LPC sheet. Summoned skeletons (Zairon, Skeleton Necromancer) use the
-// same visual; the variants keep their own sheets.
-MonsterRegistry.register("skeleton", Skeleton, true, rigAtlasVisualOrDefault("skeleton"))
-MonsterRegistry.register("slime", Slime, true, migratedCreatureVisual("slime"))
-// Rig atlases (GRI-36, GRI-46): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice.
-MonsterRegistry.register("zombie", Zombie, true, migratedCreatureVisual("zombie"))
-MonsterRegistry.register("demonic", Demonic, true, rigAtlasVisualOrDefault("demonic"))
-// MonsterRegistry.register("ice_demonic", IceDemonic)
-MonsterRegistry.register("armored_skeleton", ArmoredSkeleton, true, rigAtlasVisualOrDefault("armored_skeleton"))
-MonsterRegistry.register("skeleton_archer", SkeletonArcher, true, rigAtlasVisualOrDefault("skeleton_archer"))
-MonsterRegistry.register("skeleton_assassin", SkeletonAssassin, true, rigAtlasVisualOrDefault("skeleton_assassin"))
-MonsterRegistry.register("skeleton_necromancer", SkeletonNecromancer, true, rigAtlasVisualOrDefault("skeleton_necromancer"))
-MonsterRegistry.register("skeleton_drainer", SkeletonDrainer, true, rigAtlasVisualOrDefault("skeleton_drainer"))
-MonsterRegistry.register("skeleton_pyromancer", SkeletonPyromancer, true, rigAtlasVisualOrDefault("skeleton_pyromancer"))
-MonsterRegistry.register("skeleton_cryomancer", SkeletonCryomancer, true, rigAtlasVisualOrDefault("skeleton_cryomancer"))
-// MonsterRegistry.register("evil_fanatic", EvilFanatic, false)
-// MonsterRegistry.register("mantis", Mantis, false)
+
+MonsterRegistry.register("skeleton", Skeleton)
+MonsterRegistry.register("slime", Slime)
+MonsterRegistry.register("zombie", Zombie)
+MonsterRegistry.register("demonic", Demonic)
+MonsterRegistry.register("armored_skeleton", ArmoredSkeleton)
+MonsterRegistry.register("skeleton_archer", SkeletonArcher)
+MonsterRegistry.register("skeleton_assassin", SkeletonAssassin)
+MonsterRegistry.register("skeleton_necromancer", SkeletonNecromancer)
+MonsterRegistry.register("skeleton_drainer", SkeletonDrainer)
+MonsterRegistry.register("skeleton_pyromancer", SkeletonPyromancer)
+MonsterRegistry.register("skeleton_cryomancer", SkeletonCryomancer)

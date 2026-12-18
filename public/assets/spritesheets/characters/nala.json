@@ -3018,10 +3018,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/nala",
     "uniqueFrames": 76,
-    "creature": "nala",
-    "legacy": {
-      "path": "spritesheets/characters/nala.svg",
-      "layout": "svg"
-    }
+    "creature": "nala"
   }
 }

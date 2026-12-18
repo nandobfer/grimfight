@@ -1,9 +1,11 @@
+import { standardImpacts, shortIdleClips, impactFraction } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
+import { creatureRig, characterPortraitPath, CREATURE_RIG_CATALOG } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import sharp from "sharp"
 
-// GRI-84: Sorita on her rig atlas and back on her legacy SVG sheet, built for real on the Phaser runtime stub.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
@@ -27,20 +29,9 @@ import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { Sorita } from "../../src/game/creature/classes/Sorita"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { characterPortraitPath, RIG_ATLAS_MIGRATIONS, rigAtlasMigration, rigAtlasPaths, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
-import {
-    SVG_SPRITESHEET_ANIMATIONS,
-    SVG_SPRITESHEET_IMPACT_FRAMES,
-    SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
-    impactFraction,
-    svgSpritesheetCycleSeconds,
-    svgSpritesheetImpactFraction,
-} from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { SORITA_POSES, SORITA_RIG, SORITA_SKIN } from "../../assets-src/creatures/sorita/sorita.skin"
 import { composeFrameSvg, extractSvgContent, visibleParts } from "../../scripts/creature-rig/compose"
 import { rasterize } from "../../scripts/creature-rig/render"
@@ -55,23 +46,22 @@ const attacks = ["attacking1", "attacking2"] as const
 const loops = ["idle", "walking", "casting"] as const
 const views = ["front", "back", "side"] as const
 const registered = CreatureVisualRegistry.get("sorita")!
-const fixture = { name: "sorita", kind: "character", legacy: "svg" } as const
-
+const fixture = creatureRig("sorita")
 
 function publicFile(path: string): string {
     return join(process.cwd(), "public/assets", path)
 }
 
 function soritaAtlas(): JsonAtlasData {
-    return JSON.parse(readFileSync(publicFile(rigAtlasPaths(fixture).atlasPath), "utf8")) as JsonAtlasData
+    return JSON.parse(readFileSync(publicFile(fixture.atlasPath), "utf8")) as JsonAtlasData
 }
 
 function buildSorita(scene: Game, id = `sorita-${Math.random()}`): Sorita {
     return CharacterRegistry.create("sorita", scene, id) as Sorita
 }
 
-function svgRow(key: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
-    return SVG_SPRITESHEET_ANIMATIONS.find((animation) => animation.key === key)!
+function referenceClip(key: (typeof shortIdleClips)[number]["key"]) {
+    return shortIdleClips.find((animation) => animation.key === key)!
 }
 
 /** Ticks of a clip, holds expanded, as the game plays them. */
@@ -86,42 +76,17 @@ afterEach(() => {
 })
 
 it("registers the sprite and portrait selected by the installed catalog", () => {
-    const migration = rigAtlasMigration("sorita")
-    if (migration) expect(migration).toEqual(fixture)
-    expect(registered).toBeInstanceOf(migration ? JsonAtlasCreatureVisualDefinition : SvgSpritesheetCreatureVisualDefinition)
     expect(registered.textureKey).toBe("sorita")
-    expect(characterPortraitPath("sorita", new Set())).toBe(migration ? "portraits/sorita-rig.webp" : "portraits/sorita.webp")
+    expect(characterPortraitPath("sorita")).toBe("portraits/sorita-rig.webp")
 })
 
 // The scene's preload and the real visual/portrait resolvers share this isolated Vitest module.
-function installAtlasFixture() {
-    const catalog = RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
-    const original = catalog.slice()
-    catalog.splice(0, catalog.length, ...original.filter(({ name }) => name !== fixture.name), fixture)
-    CreatureVisualRegistry.register("sorita", migratedCreatureVisual("sorita", new Set()))
-    return () => {
-        catalog.splice(0, catalog.length, ...original)
-    }
-}
 
 describe("Sorita on the rig atlas (GRI-84)", () => {
-    beforeEach(installAtlasFixture)
-
-    it("writes the atlas next to her legacy SVG sheet, which stays for the reversal", () => {
-        const paths = rigAtlasPaths(fixture)
-        expect(paths).toEqual({
-            texturePath: "spritesheets/characters/sorita.png",
-            atlasPath: "spritesheets/characters/sorita.json",
-            legacyPath: "spritesheets/characters/sorita.svg",
-        })
-        for (const path of Object.values(paths)) expect(existsSync(publicFile(path)), path).toBe(true)
-    })
-
     it("names her creature and the SVG it replaced, with 64x64 source frames for every action and direction", () => {
         const atlas = soritaAtlas()
-        const meta = atlas.meta as { creature?: string; legacy?: { path?: string; layout?: string } }
+        const meta = atlas.meta as { creature?: string }
         expect(meta.creature).toBe("sorita")
-        expect(meta.legacy).toMatchObject({ path: "spritesheets/characters/sorita.svg", layout: "svg" })
         for (const action of [...loops, ...attacks]) {
             for (const direction of directions) {
                 const frames = atlas.animations?.[`${action}_${direction}`]
@@ -137,20 +102,20 @@ describe("Sorita on the rig atlas (GRI-84)", () => {
         for (const action of attacks) {
             for (const direction of directions) {
                 const frames = atlas.animations![`${action}_${direction}`]
-                expect(frames, `${action}_${direction}`).toHaveLength(svgRow(action).usedFramesPerRow)
+                expect(frames, `${action}_${direction}`).toHaveLength(referenceClip(action).frameCount)
             }
-            expect(impacts.get(action), action).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-            expect(impactFraction(impacts.get(action)!, svgRow(action).usedFramesPerRow)).toBeCloseTo(svgSpritesheetImpactFraction(action))
+            expect(impacts.get(action), action).toBe(standardImpacts[action])
+            expect(impactFraction(impacts.get(action)!, referenceClip(action).frameCount)).toBeCloseTo(RIG_TIMING.standard.impactFractions[action])
         }
         for (const action of loops) {
             for (const direction of directions) {
                 const key = `${action}_${direction}`
                 const frames = atlas.animations![key]
                 const rate = atlas.clips![key]?.frameRate ?? 0
-                expect(Math.abs(frames.length / rate - svgSpritesheetCycleSeconds(action)), key).toBeLessThanOrEqual(1 / rate + 1e-9)
+                expect(Math.abs(frames.length / rate - RIG_TIMING.standard.cycles[action]), key).toBeLessThanOrEqual(1 / rate + 1e-9)
             }
         }
-        for (const direction of directions) expect(atlas.animations![`casting_${direction}`], direction).toHaveLength(svgRow("casting").usedFramesPerRow)
+        for (const direction of directions) expect(atlas.animations![`casting_${direction}`], direction).toHaveLength(referenceClip("casting").frameCount)
     })
 
     it("plays every action from the atlas, with the impact frames the atlas declares", () => {
@@ -167,7 +132,7 @@ describe("Sorita on the rig atlas (GRI-84)", () => {
         for (const action of attacks) expect(sorita.getAttackAnimationImpactFrame(action)).toBe(impacts.get(action))
     })
 
-    it("resolves a walking animation for every direction in the atlas and in the legacy SVG", () => {
+    it("resolves a walking animation for every direction in the atlas", () => {
         const atlas = soritaAtlas()
         const { scene: atlasScene, anims: atlasAnims } = createCreatureScene()
         buildSorita(atlasScene)
@@ -175,13 +140,12 @@ describe("Sorita on the rig atlas (GRI-84)", () => {
             expect(atlasAnims.exists(creatureAnimationKey("sorita", "walking", direction)), direction).toBe(true)
             expect(atlasAnims.get(creatureAnimationKey("sorita", "walking", direction)).frames.length).toBe(atlas.animations![`walking_${direction}`].length)
         }
-        CreatureVisualRegistry.register("sorita", migratedCreatureVisual("sorita", new Set(["sorita"])))
         const { scene: legacyScene, anims: legacyAnims } = createCreatureScene()
         buildSorita(legacyScene)
         for (const direction of directions) {
             const key = creatureAnimationKey("sorita", "walking", direction)
             expect(legacyAnims.exists(key), direction).toBe(true)
-            expect(legacyAnims.get(key).frames.length).toBe(svgRow("walking").usedFramesPerRow)
+            expect(legacyAnims.get(key).frames.length).toBe(referenceClip("walking").frameCount)
         }
     })
 
@@ -194,20 +158,19 @@ describe("Sorita on the rig atlas (GRI-84)", () => {
         expect(CreatureVisualRegistry.get("sorita")?.textureKey).toBe("sorita")
     })
 
-
     it.each(attacks)("marks the SVG impact in the source clip of %s", action => {
         const clip = SORITA_SKIN.clips.find(entry => entry.action === action)!
-        expect(clip.frames.flatMap((frame, i) => frame.impact ? [i + 1] : [])).toEqual([SVG_SPRITESHEET_IMPACT_FRAMES[action]])
+        expect(clip.frames.flatMap((frame, i) => frame.impact ? [i + 1] : [])).toEqual([standardImpacts[action]])
     })
 
     it.each(loops)("preserves the SVG tick count in the source clip of %s", action => {
-        expect(clipTicks(action)).toHaveLength(svgRow(action).usedFramesPerRow)
+        expect(clipTicks(action)).toHaveLength(referenceClip(action).frameCount)
     })
 
     it("keeps the dagger in hand and shows the dice and impact effects on the intended ticks", () => {
         for (const view of views) for (const clip of SORITA_SKIN.clips) {
             const ticks = clipTicks(clip.action)
-            expect(ticks).toHaveLength(svgRow(clip.action).usedFramesPerRow)
+            expect(ticks).toHaveLength(referenceClip(clip.action).frameCount)
             for (const [index, name] of ticks.entries()) {
                 const parts = visibleParts(SORITA_RIG, SORITA_SKIN, SORITA_POSES[name], view).map(({ part }) => part)
                 const kit = new Map(parts.map(part => [part.id.slice(2), part.bone]))
@@ -218,7 +181,7 @@ describe("Sorita on the rig atlas (GRI-84)", () => {
                     expect(kit.has("rune")).toBe(true)
                     if (index === 3) expect([...kit.keys()]).toEqual(expect.arrayContaining(["six", "sparks"]))
                 }
-                const hit = (clip.action === "attacking1" || clip.action === "attacking2") && index + 1 === SVG_SPRITESHEET_IMPACT_FRAMES[clip.action]
+                const hit = (clip.action === "attacking1" || clip.action === "attacking2") && index + 1 === standardImpacts[clip.action]
                 expect(kit.has("slash")).toBe(hit)
                 expect(kit.has("burst")).toBe(hit)
             }
@@ -244,8 +207,7 @@ describe("Sorita on the rig atlas (GRI-84)", () => {
         }
     }, 30000)
 
-    it.each([false, true])("lands each basic attack exactly once on its SVG impact tick (legacy=%s)", legacy => {
-        CreatureVisualRegistry.register("sorita", migratedCreatureVisual("sorita", new Set(legacy ? ["sorita"] : [])))
+    it("lands each basic attack exactly once on its SVG impact tick", () => {
         const arena = createCombatArena()
         const unit = arena.addPlayer(buildSorita(arena.scene), 0, 0)
         const enemy = arena.addEnemy(MonsterRegistry.create("skeleton", arena.scene), 40, 0)
@@ -260,11 +222,11 @@ describe("Sorita on the rig atlas (GRI-84)", () => {
             expect(enemy.active).toBe(true)
             const before = enemy.health
             let after = before
-            const impact = SVG_SPRITESHEET_IMPACT_FRAMES[action]
+            const impact = standardImpacts[action]
             unit.startAttack()
             const key = arena.lastPlay(unit)!
             expect(key).toBe(`sorita-${action}-${unit.facing}`)
-            for (let frame = 1; frame <= svgRow(action).usedFramesPerRow; frame++) {
+            for (let frame = 1; frame <= referenceClip(action).frameCount; frame++) {
                 unit.emit("animationupdate", { key }, { index: frame })
                 expect(land).toHaveBeenCalledTimes(frame < impact ? 0 : 1)
                 if (frame === impact) {
@@ -279,8 +241,7 @@ describe("Sorita on the rig atlas (GRI-84)", () => {
         }
     })
 
-    it.each([false, true])("plays Loaded Dice once at 14 fps and hits immediately (legacy=%s)", legacy => {
-        CreatureVisualRegistry.register("sorita", migratedCreatureVisual("sorita", new Set(legacy ? ["sorita"] : [])))
+    it("plays Loaded Dice once at 14 fps and hits immediately", () => {
         const arena = createCombatArena()
         const unit = arena.addPlayer(buildSorita(arena.scene), 100, 100)
         const enemy = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 150, 100)
@@ -297,8 +258,7 @@ describe("Sorita on the rig atlas (GRI-84)", () => {
         expect(unit.casting).toBe(false)
     })
 
-    it.each([false, true])("preserves the seeded variant and subsequent destiny and loot rolls (legacy=%s)", legacy => {
-        CreatureVisualRegistry.register("sorita", migratedCreatureVisual("sorita", new Set(legacy ? ["sorita"] : [])))
+    it("preserves the seeded variant and subsequent destiny and loot rolls", () => {
         const unit = buildSorita(createCreatureScene().scene)
         function stream() {
             let seed = 84
@@ -323,10 +283,8 @@ describe("Sorita on the rig atlas (GRI-84)", () => {
     it("exports her portrait from the first idle pose in the front view, 64x64 transparent WebP", async () => {
         const firstIdle = SORITA_SKIN.clips.find((clip) => clip.action === "idle")!.frames[0].pose
         expect(SORITA_SKIN.portrait?.pose ?? firstIdle).toBe(firstIdle)
-        expect(characterPortraitPath("sorita", new Set())).toBe("portraits/sorita-rig.webp")
-        expect(characterPortraitPath("sorita", new Set(["sorita"]))).toBe("portraits/sorita.webp")
+        expect(characterPortraitPath("sorita")).toBe("portraits/sorita-rig.webp")
         expect(existsSync(publicFile("portraits/sorita-rig.webp"))).toBe(true)
-        expect(existsSync(publicFile("portraits/sorita.webp"))).toBe(true)
         const file = publicFile("portraits/sorita-rig.webp")
         const meta = await sharp(file).metadata()
         expect(meta.format).toBe("webp")
@@ -337,40 +295,5 @@ describe("Sorita on the rig atlas (GRI-84)", () => {
         for (let index = 3; index < data.length; index += info.channels) if (data[index] === 0) transparent++
         expect(transparent).toBeGreaterThan(0)
         for (const pixel of [0, 63, 63 * 64, 4095]) expect(data[pixel * 4 + 3]).toBe(0)
-    })
-})
-
-describe("Sorita back on her legacy SVG sheet (debug menu)", () => {
-    beforeEach(installAtlasFixture)
-
-    it("plays the SVG rows with their impact frames, under the same keys", () => {
-        const legacy = migratedCreatureVisual("sorita", new Set(["sorita"]))
-        expect(legacy).toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
-        expect(legacy.textureKey).toBe("sorita")
-        CreatureVisualRegistry.register("sorita", legacy)
-        const { scene, anims } = createCreatureScene()
-        const sorita = buildSorita(scene)
-        for (const action of attacks) expect(sorita.getAttackAnimationImpactFrame(action)).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-        for (const action of [...loops, ...attacks]) {
-            const row = svgRow(action)
-            for (const [column, direction] of directions.entries()) {
-                const frames = anims.get(creatureAnimationKey("sorita", action, direction)).frames
-                const start = row.startingFrame + column * SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-                expect(frames.map((frame) => frame.textureFrame), `${action}_${direction}`).toEqual(Array.from({ length: row.usedFramesPerRow }, (_, index) => start + index))
-            }
-        }
-    })
-
-    it("a saved Sorita comes back identical with either visual: saves never store the visual", () => {
-        const { scene } = createCreatureScene()
-        const withAtlas = buildSorita(scene)
-        withAtlas.levelUpTo(2)
-        const dto = withAtlas.getDto()
-
-        CreatureVisualRegistry.register("sorita", migratedCreatureVisual("sorita", new Set(["sorita"])))
-        const { scene: reloaded } = createCreatureScene()
-        const withLegacy = CharacterRegistry.create("sorita", reloaded, dto.id) as Sorita
-        withLegacy.loadFromDto(dto)
-        expect(withLegacy.getDto()).toEqual(dto)
     })
 })

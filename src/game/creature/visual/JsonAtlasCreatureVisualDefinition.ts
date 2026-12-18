@@ -1,3 +1,4 @@
+import { creatureRig } from "./CreatureRigCatalog"
 import type { Creature } from "../Creature"
 import { creatureAnimationKey, ensureCreatureAnimation } from "./CreatureAnimationLibrary"
 import { CreatureVisualDefinition } from "./CreatureVisualDefinition"
@@ -9,7 +10,6 @@ import {
 } from "./JsonAtlasAnimation"
 import type { JsonAtlasData } from "./JsonAtlasAnimation"
 import { versionRuntimeAsset } from "./runtimeAssetUrl"
-import { rigAtlasPaths, type RigAtlasMigration } from "./CreatureVisualMigration"
 
 export interface JsonAtlasCreatureVisualConfig {
     textureKey: string
@@ -42,35 +42,9 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
         this.repeat = config.repeat ?? -1
     }
 
-    /**
-     * `initialFrame` must name a full-size source frame (the exporter writes `idle_down_0`):
-     * the Arcade body is sized from the frame the sprite is created with.
-     */
-    static character(name: string, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
-        return this.fromMigration({ name, kind: "character", legacy: "svg" }, initialFrame)
-    }
-
-    /**
-     * Monster rig atlas. Legacy monster sheets are `monsters/<name>.png`, so the atlas is
-     * `monsters/<name>-rig.{png,json}` and the old sheet stays loadable for the reversal.
-     */
-    static monster(name: string, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
-        return this.fromMigration({ name, kind: "monster", legacy: "lpc" }, initialFrame)
-    }
-
-    /**
-     * Rig atlas of a creature in `RIG_ATLAS_MIGRATIONS` (or of one of its forms, as an entry from
-     * `rigAtlasTextures`), at the paths the exporter wrote (`rigAtlasPaths`), keyed by its name like
-     * its legacy visual.
-     */
-    static fromMigration(migration: RigAtlasMigration, initialFrame?: string): JsonAtlasCreatureVisualDefinition {
-        const paths = rigAtlasPaths(migration)
-        return new JsonAtlasCreatureVisualDefinition({
-            textureKey: migration.name,
-            texturePath: paths.texturePath,
-            atlasPath: paths.atlasPath,
-            initialFrame,
-        })
+    static fromRig(name: string): JsonAtlasCreatureVisualDefinition {
+        const { texturePath, atlasPath } = creatureRig(name)
+        return new JsonAtlasCreatureVisualDefinition({ textureKey: name, texturePath, atlasPath, initialFrame: "idle_down_0" })
     }
 
     override preload(scene: Phaser.Scene): void {
@@ -89,8 +63,12 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
             throw new Error(`Atlas animation metadata not found for "${this.textureKey}"`)
         }
 
+        if (this.initialFrame && !data.frames?.[this.initialFrame]) {
+            throw new Error(`Atlas "${this.textureKey}" missing initial frame "${this.initialFrame}"`)
+        }
+
         for (const [atlasAnimationName, frameNames] of Object.entries(data.animations)) {
-            if (!frameNames?.length) continue
+            if (!frameNames?.length) throw new Error(`Empty atlas animation: ${this.textureKey}/${atlasAnimationName}`)
 
             const { action, direction } = parseJsonAtlasAnimationName(atlasAnimationName)
             assertJsonAtlasAnimationFrames(data, atlasAnimationName, frameNames)

@@ -34,11 +34,7 @@ export class Melisandre extends Character {
         )} (20% AP)] bonus fire damage.`
     }
 
-    /**
-     * Alternates the two standard attacks (`AttackVariant`) instead of drawing them, with the rig atlas
-     * and the legacy SVG alike: the choice is visual, and the gameplay RNG (`Phaser.Math.RND`) also rolls
-     * the loot.
-     */
+    /** Alternate per unit without advancing the gameplay RNG. */
     override getAttackingAnimation(): string {
         return attackVariantAt(this.attacksPlayed++)
     }

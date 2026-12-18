@@ -1,3 +1,4 @@
+import { registerFixtureVisual } from "../support/fixtureVisual"
 import { describe, expect, it, vi } from "vitest"
 
 // Real Dranho, Creature/Character/Monster, Slime, Night Edge, Bramble Vest and the
@@ -46,6 +47,7 @@ type FakeGraphic = { destroyed: boolean; draws: number }
 
 class TestMonster extends Monster {
     constructor(scene: Game, baseMaxHealth: number) {
+        registerFixtureVisual("test-monster")
         super(scene, "test-monster")
         this.baseMaxHealth = baseMaxHealth
     }

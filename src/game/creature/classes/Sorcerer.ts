@@ -4,7 +4,6 @@ import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
-import { LPC_SPELLCASTER_ANIMATIONS } from "../visual/LpcSpellcasterLayout"
 
 export class Sorcerer extends Character {
     static override readonly profile: CreatureProfileOverrides = {
@@ -32,19 +31,6 @@ export class Sorcerer extends Character {
         )} (375% AP)] damage over 2 seconds and are [primary.main:frozen].`
     }
 
-    /**
-     * Legacy LPC sheet only (the rig atlas brings its own rows and impact frames): both attacks play
-     * the spellcast row and the channel plays the shoot row.
-     */
-    override extractAttackingAnimation() {
-        const { attacking, casting } = LPC_SPELLCASTER_ANIMATIONS
-        for (const key of ["attacking1", "attacking2"] as const) {
-            this.extractAnimationsFromSpritesheet(key, attacking.startingFrame, attacking.usedFramesPerRow)
-            this.setAttackAnimationImpactFrame(key, attacking.impactFrame)
-        }
-        this.extractAnimationsFromSpritesheet("casting", casting.startingFrame, casting.usedFramesPerRow)
-    }
-
     override landAttack() {
         if (!this.target || !this?.active) return
 
@@ -66,8 +52,7 @@ export class Sorcerer extends Character {
     }
 
     /**
-     * While her storms last Jadis holds her channel pose (the atlas casting clip or the LPC shoot
-     * row). Each storm opens its own channel, so overlapping casts (the Sorcerer trait) keep it.
+     * While her storms last Jadis holds her channel pose (the casting clip). Each storm opens its own channel, so overlapping casts (the Sorcerer trait) keep it.
      */
     override startChanneling(): void {
         super.startChanneling()

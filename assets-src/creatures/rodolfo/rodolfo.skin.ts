@@ -1,7 +1,6 @@
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, DEFAULT_WALK_STYLE, HUMANOID_CLIPS, idlePose, layerPoses, loopPulse, plantFeet, WALK_FRAMES, walkPose } from "../rig/poses.ts"
 import { staffAt } from "../rig/staff.ts"
-import { svgSpritesheetFrameRate } from "../../../src/game/creature/visual/SvgSpritesheetLayout.ts"
 import type { PartDef, Pose, PoseLibrary, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
 
 // A long neck, narrow shoulders and a steady right-handed grip. The free palm casts the water bolt.
@@ -104,6 +103,6 @@ export const RODOLFO_SKIN: SkinDef = {
     palette: { outline: "#10142a", robe: "#2b3a67", hair: "#e6e4de", gold: "#e6b755", water: "#66eaff" },
     // One tick per breath as in the SVG, including when stepping the preview manually.
     clips: HUMANOID_CLIPS.map(clip => clip.action === "idle"
-        ? { ...clip, frameRate: svgSpritesheetFrameRate(clip.frames.length), frames: clip.frames.map(({ pose }) => ({ pose })) }
+        ? { ...clip, frameRate: clip.frames.length + 1, frames: clip.frames.map(({ pose }) => ({ pose })) }
         : clip),
 }

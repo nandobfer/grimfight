@@ -2774,10 +2774,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/zombie",
     "uniqueFrames": 112,
-    "creature": "zombie",
-    "legacy": {
-      "path": "spritesheets/monsters/zombie.png",
-      "layout": "lpc"
-    }
+    "creature": "zombie"
   }
 }

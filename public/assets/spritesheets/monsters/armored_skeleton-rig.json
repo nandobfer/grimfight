@@ -2774,10 +2774,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/armored_skeleton",
     "uniqueFrames": 100,
-    "creature": "armored_skeleton",
-    "legacy": {
-      "path": "spritesheets/monsters/armored_skeleton.png",
-      "layout": "lpc"
-    }
+    "creature": "armored_skeleton"
   }
 }

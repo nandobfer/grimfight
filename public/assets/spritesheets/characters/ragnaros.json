@@ -2850,10 +2850,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/ragnaros",
     "uniqueFrames": 76,
-    "creature": "ragnaros",
-    "legacy": {
-      "path": "spritesheets/characters/ragnaros.svg",
-      "layout": "svg"
-    }
+    "creature": "ragnaros"
   }
 }

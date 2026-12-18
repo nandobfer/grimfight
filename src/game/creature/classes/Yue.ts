@@ -26,10 +26,7 @@ export class Yue extends Character {
         super(scene, "yue", id)
     }
 
-    /**
-     * Alternates her two attacks (staff blow, staff thrust) per unit, with the atlas and with the legacy
-     * SVG alike, without drawing from the shared gameplay generator (GRI-72).
-     */
+    /** Alternate per unit without advancing the gameplay RNG. */
     override getAttackingAnimation(): string {
         return attackVariantAt(this.attacksPlayed++)
     }

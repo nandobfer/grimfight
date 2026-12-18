@@ -1,3 +1,4 @@
+import { RIG_ACTION_ORDER, RIG_PLAYBACK, RIG_FRAME_SIZE, SLIME_ATLAS_BUDGET_BYTES } from "./creature-rig/reference.ts"
 /**
  * Offline exporter of rigged creatures (GRI-35) to a PNG + JSON atlas.
  *
@@ -16,7 +17,6 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import sharp from "sharp"
-import { SVG_SPRITESHEET_FRAME_SIZE } from "../src/game/creature/visual/SvgSpritesheetLayout.ts"
 import { packAtlas, packingProblems, type PackItem } from "./fire-atlas/pack.ts"
 import { blitRgba, cropRgba, frameDedupeKey, trimRect, type Rect } from "./fire-atlas/trim.ts"
 import { createPartBoundsCache, renderRigFrame, type RenderedRigFrame } from "./creature-rig/render.ts"
@@ -27,9 +27,6 @@ import { CREATURE_RIGS, RIG_SUPERSAMPLE, type CreatureRigEntry } from "./creatur
 import { borderContact, flipHorizontal, parseHexColor } from "./creature-rig/outline.ts"
 import { colors } from "../src/style/colors.ts"
 import { decodePortrait, decodeRgba, encodePortraitWebp, PORTRAIT_SIZE, renderRigPortrait, type RenderedPortrait } from "./creature-rig/portrait.ts"
-import { legacyPage, PROCEDURAL_ATLAS_BUDGET_BYTES } from "./creature-rig/reference.ts"
-import { inventoryLoadTime, readLoadTimes } from "./creature-rig/loadTimes.ts"
-import { legacyAttackPlayedFrames } from "../src/game/creature/visual/LegacyAttackSheets.ts"
 import { airborneProblems, groundProblems } from "./creature-rig/airborne.ts"
 import { mirrorPoint, rootContact, viewForDirection } from "./creature-rig/skeleton.ts"
 import type { RigDirection } from "./creature-rig/types.ts"
@@ -39,8 +36,6 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const REDIRECTED = Boolean(process.env.CREATURE_ATLAS_PUBLIC_DIR)
 const PUBLIC_ASSETS = REDIRECTED ? resolve(process.env.CREATURE_ATLAS_PUBLIC_DIR!) : join(ROOT, "public/assets")
 const INVENTORY_PATH = join(ROOT, "docs/evidence/gri-36/inventory.json")
-/** Load times measured in the browser by each migration's evidence; the inventory carries them on every regeneration. */
-const LOAD_TIMES_PATH = join(ROOT, "docs/evidence/gri-36/load-times.json")
 const PADDING = 2
 const MAX_PAGE_SIZE = 2048
 
@@ -77,7 +72,7 @@ function loadDefs(entry: CreatureRigEntry): string {
 
 async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatureAtlas> {
     const { rig, skin } = entry
-    if (rig.frameSize !== SVG_SPRITESHEET_FRAME_SIZE) throw new Error(`${entry.name}: frames must be ${SVG_SPRITESHEET_FRAME_SIZE}px like the creature body`)
+    if (rig.frameSize !== RIG_FRAME_SIZE) throw new Error(`${entry.name}: frames must be ${RIG_FRAME_SIZE}px like the creature body`)
 
     const problems = clipProblems(skin.clips, entry.poses, entry.timing)
     if (problems.length) throw new Error(`${entry.name}: invalid clips:\n- ${problems.join("\n- ")}`)
@@ -123,7 +118,7 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
                     // Feet pivot in drawing-area pixels (the area is the frame plus the margin on every side).
                     const feet = mirrored ? mirrorPoint(entry.feet, rig.frameSize) : entry.feet
                     flightIssues.push(...airborneProblems(name, pixels, render.size, { x: feet.x + drawMargin, y: feet.y + drawMargin }, entry.locomotion))
-                } else if (entry.legacy.layout === "procedural") {
+                } else if (entry.name === "slime") {
                     const problems = groundProblems(name, pixels, render.size, entry.feet)
                     if (problems.length) throw new Error(`${entry.name}: ${problems.join("; ")}`)
                 }
@@ -175,13 +170,22 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
         uniqueFrames: unique.size,
         creature: entry.name,
         formOf: entry.formOf,
-        legacy: entry.legacy,
         initialFrame: entry.initialFrame,
         frames: placed,
         clips: atlasClips,
     })
-    if (entry.legacyAttack && entry.legacy.attack?.path !== entry.legacyAttack.path) {
-        throw new Error(`${entry.name}: the atlas legacy visual must name the legacy attack sheet (meta.legacy.attack)`)
+
+    const expected = RIG_PLAYBACK.get(entry.name)
+    if (!expected) throw new Error(`Missing playback contract: ${entry.name}`)
+    for (const [index, action] of RIG_ACTION_ORDER.entries()) {
+        const [count, rate, impact] = expected[index]
+        for (const direction of ["up", "down", "left", "right"] as const) {
+            const key = `${action}_${direction}` as const
+            const clip = json.clips[key]
+            if (json.animations[key]?.length !== count || clip?.frameRate !== rate || (clip.impactFrame ?? null) !== impact) {
+                throw new Error(`${entry.name}/${key}: expected ${count} frames at ${rate} fps with impact ${impact}`)
+            }
+        }
     }
 
     let portrait: BuiltCreatureAtlas["portrait"]
@@ -200,64 +204,18 @@ function rgbaBytes(width: number, height: number): number {
 
 const toKiB = (bytes: number) => Math.round((bytes / 1024) * 10) / 10
 
-async function measuredLegacyPage(entry: CreatureRigEntry, file?: string) {
-    if (entry.legacy.layout === "procedural") return legacyPage("procedural")
-    if (entry.legacy.layout === "svg") return legacyPage("svg", undefined, undefined, entry.legacyAttack)
-    if (!file || !existsSync(file)) throw new Error(`${entry.name}: legacy sheet ${entry.legacy.path} is missing (it is kept for the reversal)`)
-    const metadata = await sharp(file).metadata()
-    return legacyPage("lpc", { width: metadata.width ?? 0, height: metadata.height ?? 0 }, entry.legacy.attacks, entry.legacyAttack)
-}
-
-/** The legacy class's own attack sheet: a second texture the legacy visual loads (kept for the reversal). */
-async function measuredLegacyAttackSheet(entry: CreatureRigEntry) {
-    const sheet = entry.legacyAttack
-    if (!sheet) return undefined
-    const file = join(PUBLIC_ASSETS, sheet.path)
-    if (!existsSync(file)) throw new Error(`${entry.name}: legacy attack sheet ${sheet.path} is missing (it is kept for the reversal)`)
-    const metadata = await sharp(file).metadata()
-    const width = metadata.width ?? 0
-    const height = metadata.height ?? 0
-    const bytes = rgbaBytes(width, height)
-    return {
-        visual: sheet.path,
-        page: `${width}x${height}x4`,
-        rgbaBytes: bytes,
-        rgbaKiB: toKiB(bytes),
-        fileBytes: statSync(file).size,
-        frames: legacyAttackPlayedFrames(sheet),
-    }
-}
-
 async function inventory(atlases: BuiltCreatureAtlas[], pngSizes: Map<string, number>) {
-    const loadTimes = readLoadTimes(LOAD_TIMES_PATH)
     const creatures = []
     for (const { entry, json, width, height } of atlases) {
-        const legacyFile = entry.legacy.path && join(PUBLIC_ASSETS, entry.legacy.path)
-        const legacyBytes = !legacyFile ? 0 : existsSync(legacyFile) ? statSync(legacyFile).size : null
-        const page = await measuredLegacyPage(entry, legacyFile)
-        const attackSheet = await measuredLegacyAttackSheet(entry)
         const playedFrames = Object.values(json.animations).reduce((sum, frames) => sum + frames.length, 0)
-        // Every texture the legacy visual loads: its page plus the class's own attack sheet.
-        const before = rgbaBytes(page.width, page.height) * (page.textures ?? 1) + (attackSheet?.rgbaBytes ?? 0)
         const after = rgbaBytes(width, height)
         const fileBytes = (pngSizes.get(entry.name) ?? 0) + Buffer.byteLength(`${JSON.stringify(json, null, 2)}\n`)
-        if (entry.legacy.layout === "procedural" && fileBytes > PROCEDURAL_ATLAS_BUDGET_BYTES) {
-            throw new Error(`${entry.texturePath} + ${entry.atlasPath}: ${fileBytes} bytes exceeds ${PROCEDURAL_ATLAS_BUDGET_BYTES}`)
+        if (entry.name === "slime" && fileBytes > SLIME_ATLAS_BUDGET_BYTES) {
+            throw new Error(`${entry.texturePath} + ${entry.atlasPath}: ${fileBytes} bytes exceeds ${SLIME_ATLAS_BUDGET_BYTES}`)
         }
         creatures.push({
             creature: entry.name,
             kind: entry.kind,
-            before: {
-                visual: entry.legacy.path ?? "procedural",
-                ...(page.textures ? { textures: page.textures } : {}),
-                layout: entry.legacy.layout,
-                page: `${page.width}x${page.height}x4`,
-                rgbaBytes: before,
-                rgbaKiB: toKiB(before),
-                fileBytes: legacyBytes === null ? null : legacyBytes + (attackSheet?.fileBytes ?? 0),
-                frames: page.playedFrames + (attackSheet?.frames ?? 0),
-                ...(attackSheet ? { attackSheet } : {}),
-            },
             after: {
                 visual: entry.texturePath,
                 page: `${width}x${height}x4`,
@@ -269,13 +227,11 @@ async function inventory(atlases: BuiltCreatureAtlas[], pngSizes: Map<string, nu
                 namedFrames: Object.keys(json.frames).length,
                 uniqueFrames: json.meta.uniqueFrames,
             },
-            rgbaRatio: Math.round((after / before) * 1000) / 1000,
-            ...inventoryLoadTime(loadTimes, entry.name),
         })
     }
 
     return {
-        method: "width x height x 4 per loaded texture page (RGBA, empty space included); an SVG spritesheet is rasterized by Phaser at its full 576x1280 size and an LPC PNG is loaded whole. A legacy class attack sheet (before.attackSheet) is a second legacy texture, summed into before.rgbaBytes, fileBytes and frames. fileBytes = bytes downloaded (SVG or PNG, or atlas PNG + JSON). loadTime (when measured) = median browser load of the legacy visual and of the atlas through the game's own definition, copied from load-times.json.",
+        method: "Atlas page RGBA bytes = width × height × 4. Download = PNG + JSON bytes.",
         creatures,
     }
 }
@@ -356,7 +312,7 @@ async function avatarTile(portrait: Buffer, size: number, round: boolean): Promi
 
 /**
  * Portrait sheets: `<name>-portrait-4x.png` (the rig portrait, nearest, over a checkerboard) and
- * `<name>-portrait-sizes.png` (legacy portrait on the first row, rig portrait on the second, at every
+ * `<name>-portrait-sizes.png` (rig portrait, at every
  * avatar size and in the round avatar of the record history).
  */
 async function writePortraitSheets(atlas: BuiltCreatureAtlas, directory: string) {
@@ -368,14 +324,12 @@ async function writePortraitSheets(atlas: BuiltCreatureAtlas, directory: string)
         .png()
         .toFile(join(directory, `${entry.name}-portrait-4x.png`))
 
-    const legacyFile = join(PUBLIC_ASSETS, `portraits/${entry.name}.webp`)
-    const rows = [existsSync(legacyFile) ? readFileSync(legacyFile) : undefined, portrait.webp]
+    const rows = [portrait.webp]
     const tiles = [...AVATAR_SIZES.map((size) => ({ size, round: false })), { size: ROUND_AVATAR_SIZE, round: true }]
     const width = tiles.reduce((sum, tile) => sum + tile.size + SIZES_GAP, SIZES_GAP)
     const rowHeight = PORTRAIT_SIZE + SIZES_GAP
     const composites: sharp.OverlayOptions[] = []
     for (const [row, source] of rows.entries()) {
-        if (!source) continue
         let left = SIZES_GAP
         for (const tile of tiles) {
             const top = SIZES_GAP + row * rowHeight + Math.round((PORTRAIT_SIZE - tile.size) / 2)
@@ -455,7 +409,7 @@ async function main() {
     const report = await inventory(atlases, new Map([...pngs].map(([name, png]) => [name, png.length])))
     for (const row of report.creatures) {
         console.log(
-            `${row.creature.padEnd(10)} ${row.before.layout.toUpperCase()} ${row.before.page} (${row.before.rgbaKiB} KiB RGBA)  ->  atlas ${row.after.page} (${row.after.rgbaKiB} KiB RGBA, ${row.after.uniqueFrames} unique of ${row.after.playedFrames} played frames)`
+            `${row.creature.padEnd(10)} atlas ${row.after.page} (${row.after.rgbaKiB} KiB RGBA, ${row.after.uniqueFrames} unique of ${row.after.playedFrames} played frames)`
         )
     }
 
@@ -468,6 +422,9 @@ async function main() {
     if (checkOnly) {
         const problems = await check(atlases)
         if (problems.length) throw new Error(`Committed creature atlases or portraits are out of date (run pnpm atlas:creatures):\n- ${problems.join("\n- ")}`)
+        if (!REDIRECTED && !only && readFileSync(INVENTORY_PATH, "utf8") !== `${JSON.stringify(report, null, 2)}\n`) {
+            throw new Error(`Creature inventory is stale: ${INVENTORY_PATH}`)
+        }
         console.log("committed creature atlases and portraits match the generator")
         return
     }
@@ -485,6 +442,11 @@ async function main() {
     }
     for (const atlas of atlases) {
         writeFileSync(join(PUBLIC_ASSETS, atlas.entry.atlasPath), `${JSON.stringify(atlas.json, null, 2)}\n`)
+    }
+    for (const row of report.creatures) {
+        const png = join(PUBLIC_ASSETS, row.after.visual)
+        const bytes = statSync(png).size + statSync(png.replace(/\.png$/, ".json")).size
+        if (row.after.fileBytes !== bytes) throw new Error(`${png}: expected ${row.after.fileBytes} bytes with JSON, wrote ${bytes}`)
     }
     // The committed inventory measures the committed assets; a redirected export never writes it.
     if (REDIRECTED) {

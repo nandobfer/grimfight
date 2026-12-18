@@ -27,7 +27,7 @@ describe("attack atlas drawing margin", () => {
         const json = buildCreatureAtlasJson({
             app: "test", image: "test.png", pageSize: { width: trim.width, height: trim.height }, frameSize: margin,
             origin: { x: 0.5, y: 0.75 }, feet: { x: 32, y: 56 }, supersample: 2, source: "test", uniqueFrames: 1,
-            creature: "test", legacy: { path: "test.png", layout: "lpc" }, initialFrame: "test",
+            creature: "test", initialFrame: "test",
             frames: [{ name: "test", at: { x: 0, y: 0 }, trim: { ...trim, x: trim.x - margin, y: trim.y - margin } }], clips: [],
         })
         expect(json.frames.test.sourceSize).toEqual({ w: 64, h: 64 })

@@ -95,8 +95,7 @@ Emits a freezing wave that expands around you. For each enemy hit and frozen, ga
     }
 
     /**
-     * The rig atlas has a channel clip for the nova (arms out inside a ring of frost). The LPC sheet
-     * has no casting row: without the animation he keeps playing what he was playing, as before.
+     * The rig atlas has a channel clip for the nova (arms out inside a ring of frost).
      *
      * A full mana bar can start the nova in the middle of a basic attack. Replacing that animation
      * would stop it before its impact frame and drop the hit, so the clip is left pending until the
@@ -104,7 +103,6 @@ Emits a freezing wave that expands around you. For each enemy hit and frozen, ga
      * his frame update, after any animation swap of that frame (a new target plays idle) is done.
      */
     private playCastingAnimation(): void {
-        if (!this.scene.anims.exists(this.castingAnimationKey())) return
         if (this.attacking) {
             this.castingClipPending = true
             return
@@ -124,7 +122,7 @@ Emits a freezing wave that expands around you. For each enemy hit and frozen, ga
 
         this.castingClipPending = false
         // Only while he is still alive and the wave is still expanding.
-        if (this.active && this.casting && this.scene.anims.exists(this.castingAnimationKey())) this.play({ key: this.castingAnimationKey(), repeat: 0 }, true)
+        if (this.active && this.casting) this.play({ key: this.castingAnimationKey(), repeat: 0 }, true)
     }
 
     tryFreezeAttacker(damage: number, attacker: Creature) {
