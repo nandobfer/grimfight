@@ -2,6 +2,7 @@ import { Creature } from "../Creature"
 import { feetLineOffset } from "../visual/FeetAnchor"
 import { ItemRegistry } from "../../systems/Items/ItemRegistry"
 import { Game } from "../../scenes/Game"
+import {resolveSpawn} from '../../systems/Movement/Spawn'
 import { Monster } from "./Monster"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import { SlimeSplitDecision, evaluateSlimeSplit } from "./SlimeSplitPolicy"
@@ -205,11 +206,13 @@ export class Slime extends Monster {
         this.copyItemsTo(clone)
         // same stat pipeline the parent went through at round start: base, items, augments, auras
         clone.refreshStats()
-        this.splitGeneration = nextGeneration
         clone.splitGeneration = nextGeneration
-        this.applySplitStats(splitHealth, splitScale)
         clone.applySplitStats(splitHealth, splitScale)
-        clone.teleportTo(position.x, position.y)
+        const spawn=resolveSpawn(clone,position)
+        if(!spawn) return
+        this.splitGeneration = nextGeneration
+        this.applySplitStats(splitHealth, splitScale)
+        clone.teleportTo(spawn.x,spawn.y)
         clone.boardX = this.boardX
         clone.boardY = this.boardY
         clone.target = this.target?.active ? this.target : undefined

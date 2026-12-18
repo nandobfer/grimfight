@@ -48,6 +48,8 @@ import {
 } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { MARICURI_SKIN } from "../../assets-src/creatures/maricuri/maricuri.skin"
 import { createCombatArena } from "../support/combatArena"
+import { ArenaGeometry } from "../../src/game/systems/Arena/ArenaGeometry"
+import { arenas, classic } from "../../src/game/systems/Arena/ArenaPresets"
 import { createCreatureScene } from "../support/creatureWorld"
 
 void Game
@@ -101,15 +103,29 @@ function installAtlasFixture() {
 describe("Maricuri on the rig atlas (GRI-82)", () => {
     beforeEach(installAtlasFixture)
 
-    function setup(legacy: boolean) {
+    function setup(legacy: boolean, definition = classic) {
         CreatureVisualRegistry.register("maricuri", migratedCreatureVisual("maricuri", new Set(legacy ? ["maricuri"] : [])))
         const arena = createCombatArena()
+        const geometry = new ArenaGeometry(definition)
+        Object.assign(arena.scene, { arenaDebug: { geometry }, arenaBounds: geometry.bounds })
         const unit = arena.addPlayer(buildMaricuri(arena.scene), 0, 0) as Maricuri
         unit.target = arena.addEnemy(MonsterRegistry.create("skeleton", arena.scene), 40, 0)
         // Observe the boundary to Graphics, leaving target selection, play and hit dispatch live.
         const launch = vi.spyOn(unit as unknown as { throwFlask: () => void }, "throwFlask").mockImplementation(() => {})
         return { arena, unit, launch }
     }
+
+    it.each(arenas)("$name: both flasks stop at the first cell, not the wall beyond it", definition => {
+        const { arena, unit, launch } = setup(false, definition)
+        const { left, top, cellW, cellH } = arena.scene.arena.grid
+        const target = unit.target!
+        target.setPosition(left + cellW / 2, top + cellH / 2)
+        vi.spyOn(target, "randomPointAround").mockReturnValue({ x: left - 5, y: top - 5 })
+        unit.landAttack()
+        unit.castAbility()
+        expect(launch).toHaveBeenCalledTimes(2)
+        for (const [point] of launch.mock.calls as unknown[][]) expect(point).toEqual({ x: left, y: top })
+    })
 
     it.each([false, true])("legacy %s: plays the seven-tick cast once and launches synchronously", legacy => {
         const { arena, unit, launch } = setup(legacy)

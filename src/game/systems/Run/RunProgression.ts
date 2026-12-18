@@ -211,9 +211,16 @@ export class RunProgression {
         return !chosenOn(this.floor, playerAugments)
     }
 
+    /** A reroll replaces the array, so an earlier view retains its original slots. */
+    get pendingAugments() {
+        const offer = this.augmentOffer
+        if (!offer || offer.floor !== this.floor) return undefined
+        return { offers: offer.offers, rerolled: [...offer.rerolled] }
+    }
+
     /** Augments shown to the player for the current floor; a new offer replaces the previous one. */
-    offerAugments<T>(offers: readonly T[]): void {
-        this.augmentOffer = { floor: this.floor, offers, rerolled: new Set() }
+    offerAugments<T>(offers: readonly T[], rerolled: readonly number[] = []): void {
+        this.augmentOffer = { floor: this.floor, offers, rerolled: new Set(rerolled) }
     }
 
     /** Draw only after validating the displayed slot, so stale requests consume no randomness. */

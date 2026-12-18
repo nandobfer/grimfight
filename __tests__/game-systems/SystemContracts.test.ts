@@ -122,7 +122,7 @@ function chainableSprite() {
 
 function makeScene() {
     return {
-        background: { x: 100, y: 100, width: 300, height: 300 },
+        arena: { x: 100, y: 100, width: 300, height: 300 },
         add: {
             existing: vi.fn(),
             text: vi.fn(() => chainableText()),

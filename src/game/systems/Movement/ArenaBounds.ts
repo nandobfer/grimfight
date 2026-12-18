@@ -68,3 +68,26 @@ export function clampInsideArena(x: number, y: number, radius: number, bounds: A
 export function isInsideArena(x: number, y: number, bounds: ArenaBounds): boolean {
     return x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom
 }
+
+/** Expand obstacles by the asymmetrical body footprint. A nearest free point is
+ * either the original projection, an edge projection, or an edge intersection. */
+export function spawnPoint(x: number, y: number, e: BodyExtents, b: ArenaBounds, obstacles: readonly ArenaBounds[] = []) {
+    if (b.right - b.left < e.left + e.right || b.bottom - b.top < e.top + e.bottom) return null
+    const origin = clampBodyInsideArena(x, y, e, b)
+    if (!obstacles.length) return origin
+    const blocked = obstacles.map((o) => ({ left: o.left - e.right, right: o.right + e.left, top: o.top - e.bottom, bottom: o.bottom + e.top }))
+    let best: typeof origin | null = null,
+        distance = Infinity
+    for (const px of [origin.x, ...blocked.flatMap((o) => [o.left, o.right])]) {
+        for (const py of [origin.y, ...blocked.flatMap((o) => [o.top, o.bottom])]) {
+            const p = clampBodyInsideArena(px, py, e, b)
+            if (blocked.some((o) => p.x > o.left && p.x < o.right && p.y > o.top && p.y < o.bottom)) continue
+            const d = Math.hypot(p.x - x, p.y - y)
+            if (d < distance) {
+                distance = d
+                best = p
+            }
+        }
+    }
+    return best
+}

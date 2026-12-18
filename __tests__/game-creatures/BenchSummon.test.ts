@@ -93,7 +93,7 @@ describe("Bench.summon transaction", () => {
         expect(bench.getCharacter("a")).toBeDefined()
     })
 
-    it("does nothing without a free slot unless forced", () => {
+    it("does nothing without a free slot even for a legacy force request", () => {
         const team = makeTeam({ boardCount: 3, maxBoard: 3 })
         const bench = benchWith(team, [dto("a")])
 
@@ -101,14 +101,14 @@ describe("Bench.summon transaction", () => {
         expect(registry.load).not.toHaveBeenCalled()
         expect(bench.characters).toHaveLength(1)
 
-        expect(bench.summon("a", true)).toBe(true)
+        expect(Reflect.apply(bench.summon, bench, ["a", true])).toBe(false)
     })
 
     it("never summons outside idle", () => {
         const team = makeTeam({ state: "fighting" })
         const bench = benchWith(team, [dto("a")])
 
-        expect(bench.summon("a", true)).toBe(false)
+        expect(bench.summon("a")).toBe(false)
         expect(registry.load).not.toHaveBeenCalled()
         expect(bench.characters).toHaveLength(1)
     })

@@ -16,16 +16,15 @@ export const DebugCharacter: React.FC<DebugFloorProps> = (props) => {
     const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault()
         const validLevel = Number(level.replace(/\D/g, ""))
-        if (validLevel < 1) return
+        if (validLevel < 1 || !props.game.canPrepare() || props.game.playerTeam.isBoardFull()) return
 
         try {
             const character = CharacterRegistry.create(characterName, props.game, RNG.uuid())
             character.levelUpTo(validLevel)
 
-        props.game.playerTeam.add(character)
+            props.game.playerTeam.add(character)
         } catch (error) {
             console.log(error)
-            console.log('trouxa')
         }
     }
 

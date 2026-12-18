@@ -193,7 +193,7 @@ function createWorld() {
         combatClock: new CombatClock(),
         game: withChains({ loop: { get frame() { return world.frame } } }),
         // board cells along the top of the arena, away from the points the tests query
-        grid: withChains({ worldToCell: () => undefined, cols: 15, cellToCenter: (col: number, row: number) => ({ x: 32 + col * 64, y: 32 + Math.max(0, row) * 16 }) }),
+        grid: withChains({ geometry:()=>({cols:15,allowedRowStart:2}),worldToCell: () => undefined, cols: 15, cellToCenter: (col: number, row: number) => ({ x: 32 + col * 64, y: 32 + Math.max(0, row) * 16 }) }),
         inventory: [],
         anims: createAnimationManager(),
     }

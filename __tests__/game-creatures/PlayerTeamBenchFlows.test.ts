@@ -347,6 +347,21 @@ describe("entering from the bench onto an occupied cell", () => {
         expect(team.maxBoardWith({ adding: incoming as never, removing: top as never })).toBe(calculateMaxCharactersInBoard(1))
         expect(team.maxBoardWith({ adding: incoming as never })).toBe(calculateMaxCharactersInBoard(3))
     })
+
+    it('refuses selling, storing or replacing the only unit supporting the formation',()=>{
+        const {scene,team}=setup()
+        const top=addToBoard(team,makeUnit(scene,{id:'top',level:3,cell:0,items:[item('bow')]}))
+        const limit=team.getMaxBoardCharacters()
+        for(let i=1;i<limit;i++) addToBoard(team,makeUnit(scene,{id:`low${i}`,cell:i}))
+        team.bench.add(dtoFor('incoming'))
+        const before=persisted(scene)
+        expect(team.store.sell(top as never)).toBe(false)
+        expect(team.benchCharacter(top as never)).toBe(false)
+        expect(team.enterFromBench(makeUnit(scene,{id:'incoming'}) as never,{x:top.boardX,y:top.boardY},top as never)).toBe(false)
+        expect(persisted(scene)).toEqual(before)
+        expect(scene.changePlayerGold).not.toHaveBeenCalled()
+        expect(scene.bag).toEqual([])
+    })
 })
 
 describe("ending a drag that started in the bench", () => {
@@ -429,6 +444,26 @@ describe("cancelling drags when combat starts", () => {
 })
 
 describe("sell, rebuy and automatic merge", () => {
+    it('merges with a full board, rolling back the first donor if the second one fails to load',()=>{
+        const {scene,team}=setup()
+        const keeper=addToBoard(team,makeUnit(scene,{id:'keeper',name:'dracula',cell:0}))
+        const limit=team.getMaxBoardCharacters()
+        for(let i=1;i<limit;i++) addToBoard(team,makeUnit(scene,{id:`other${i}`,cell:i}))
+        const load=(dto:CharacterDto)=>makeUnit(scene,{id:dto.id,name:dto.name,level:dto.level})
+        registry.load.mockImplementationOnce(load).mockImplementationOnce(()=>{throw Error('failed donor')})
+        team.bench.add(dtoFor('a','dracula'))
+        team.bench.add(dtoFor('b','dracula'))
+        expect(team.getChildren()).toHaveLength(limit)
+        expect(team.bench.characters.map(c=>c.id)).toEqual(['a','b'])
+        team.bench.remove('b')
+        registry.load.mockImplementation(load)
+        team.bench.add(dtoFor('b','dracula'))
+        flushTweens(scene)
+        expect(keeper.level).toBe(2)
+        expect(team.getChildren()).toHaveLength(limit)
+        expect(team.bench.characters).toEqual([])
+    })
+
     it("ends with one leveled unit on a unique allowed cell, donors gone and the result persisted", () => {
         const offers: StoreItem[] = [
             { character: dtoFor("copy-a", "dracula"), cost: 1, sold: false },

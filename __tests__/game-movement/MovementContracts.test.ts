@@ -58,8 +58,10 @@ describe("movement contracts", () => {
 
     it("keeps summons spawned inside the arena walls they collide with", () => {
         const summon = read("src/game/systems/Summon.ts")
-        expect(summon).toContain("clampBodyInsideArena(around.x, around.y, Summon.bodyExtents(summon), master.scene.arenaBounds)")
-        expect(methodBody(game, "createBackground() {")).toContain("this.arenaBounds = {")
+        expect(summon).toContain("resolveSpawn(summon,")
+        expect(read('src/game/creature/classes/Chichi.ts')).toContain('resolveSpawn(clone,')
+        expect(read('src/game/creature/monsters/Slime.ts')).toContain('resolveSpawn(clone,')
+        expect(methodBody(game, "createBackground() {")).toContain("this.arenaBounds = this.arena.bounds")
     })
 
     it("uses squared distances for range checks and target choice", () => {

@@ -1,5 +1,7 @@
 # Game Monsters
 
+`EncounterPlan` recebe o teto de comuns da [arena](game-arena.md). `EnemyPlacement` distribui preferências e excedentes na zona inimiga sem sortear vagas. Chefes e invocações têm regras próprias.
+
 ## Features
 
 ### Monster

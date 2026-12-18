@@ -200,7 +200,7 @@ export class InventoryBag {
     }
     private readonly onWheel = (pointer: Phaser.Input.Pointer, _objects: unknown, _deltaX: number, deltaY: number) => {
         if (!this.opened) return
-        if (!this.containsContentWindow(pointer.x, pointer.y)) return
+        if (!this.containsContentWindow(pointer.worldX, pointer.worldY)) return
 
         this.scrollBy(deltaY > 0 ? WHEEL_STEP : -WHEEL_STEP)
     }
@@ -315,7 +315,10 @@ export class InventoryBag {
     }
 
     private viewport(): Rect {
-        return { x: 0, y: 0, width: this.scene.cameras.main.width, height: this.scene.cameras.main.height }
+        const cam=this.scene.cameras.main
+        const zoom=cam.zoom || 1
+        const width=cam.width/zoom,height=cam.height/zoom
+        return {x:(cam.scrollX || 0)+(cam.width-width)/2,y:(cam.scrollY || 0)+(cam.height-height)/2,width,height}
     }
 
     private contentWidth(): number {
@@ -372,18 +375,18 @@ export class InventoryBag {
         // Dragging the panel surface (never an item drawn on top of it) scrolls.
         this.scene.input.setDraggable(this.blocker)
         this.blocker.on("dragstart", (pointer: Phaser.Input.Pointer) => {
-            this.lastDragY = pointer.y
+            this.lastDragY = pointer.worldY
         })
         this.blocker.on("drag", (pointer: Phaser.Input.Pointer) => {
-            this.scrollBy(this.lastDragY - pointer.y)
-            this.lastDragY = pointer.y
+            this.scrollBy(this.lastDragY - pointer.worldY)
+            this.lastDragY = pointer.worldY
         })
         this.blocker.disableInteractive()
 
         this.scene.input.setDraggable(this.scrollThumb)
         this.scrollThumb.on("pointerover", () => this.scrollThumb.setFillStyle(SCROLLBAR_THUMB_HOVER, 1))
         this.scrollThumb.on("pointerout", () => this.scrollThumb.setFillStyle(SCROLLBAR_THUMB, 1))
-        this.scrollThumb.on("drag", (pointer: Phaser.Input.Pointer) => this.scrollToThumb(pointer.y))
+        this.scrollThumb.on("drag", (pointer: Phaser.Input.Pointer) => this.scrollToThumb(pointer.worldY))
 
         this.scene.input.on("pointerup", this.onScenePointerUp)
         this.scene.input.on("dragstart", this.onSceneDragStart)
@@ -659,6 +662,8 @@ export class InventoryBag {
     }
 
     /** Places the icon, the panel, the scroll surface and the scrollbar. */
+    reframe(){ if(this.layout) this.layoutPanel() }
+
     private reposition() {
         const anchor = topRightAnchor(this.region(), this.bagSize(), ARENA_MARGIN)
 
@@ -873,7 +878,7 @@ export class InventoryBag {
             item.sprite.clearMask()
         }
 
-        this.content.setMask(undefined)
+        this.content.clearMask()
         this.contentMask.destroy()
         this.maskShape.destroy()
 

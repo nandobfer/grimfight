@@ -1,0 +1,21 @@
+# Arenas — GRI-108
+
+Em preparação, abra `</>` → **Arena**, selecione o tamanho e use **Aplicar arena**. **Mostrar zonas** marca as linhas inimigas em vermelho e as aliadas em azul. O limite mostrado é o efetivo; o teto aparece entre parênteses.
+
+| Preset | Linhas inimigas / aliadas | Limite aliado | Inimigos comuns |
+|---|---|---|---|
+| Clássico 5×5 | 2 / 3 | maior nível + 3, até 10 (1 sem unidades) | 7 |
+| Ampliado 7×7 | 3 / 4 | 12 | 9 |
+| Retangular 9×8 | 4 / 4 | 15 | 12 |
+
+O clássico mantém a origem (206,8; 236,8) e casas de 70,48 × 66,48 px. As demais arenas usam casas de 64 × 64 px. A unidade de alcance permanece 64 px. `boardX` e `boardY` continuam posições de mundo; só a preparação clássica é persistida. Os limites de inimigos são de formação inicial, sem contar invocações.
+
+## Roteiro de aceite
+
+1. Continue um save e anote composição, itens, banco, loja, ouro, vidas e andar. Mova unidades entre as três linhas, lute e volte à preparação.
+2. Aplique 7×7 e confira as zonas. Arraste uma unidade até a taverna, abra o grupo e arraste **⠿ Lv** para uma casa livre ou ocupada. Confira a bolsa após a troca. Experimente vender, comprar e equipar nas bordas.
+3. Selecione 9×8 e clique em **Montar confronto ampliado**. O mesmo botão funciona em 7×7 e substitui a preparação temporária. São quatro trios de nível 1: Arthas, Grok, Lalatina; Mordred, Fandral, Helyna; Vania, Reno, Statikk; Megumin, Ymir, Zairon. Arthas leva `vest`, Megumin `tear`; Jadis e Frank ficam no banco. Há 50 de ouro e quatro componentes na bolsa.
+4. O planejador usa o registro comum, andar 11 e semente 1. A correção de CR reduz o rascunho de dez para nove antes de criar os monstros. Aplique o clássico: a redução deve ser recusada. Inicie com **fight** ou Espaço e observe projéteis, invocações e o retorno à preparação. Repita a demonstração para reiniciar o confronto.
+5. **Sair do teste e restaurar partida** volta diretamente ao save real mesmo com excesso de unidades. Aplicar o clássico mantém o teste. Recarregar abandona o teste. Jogue outra rodada normal e recarregue para conferir a persistência.
+
+Para medir, aplique o preset e abra o cenário de multidão no painel de desempenho. [Resultados de referência](evidence/gri-108/README.md).

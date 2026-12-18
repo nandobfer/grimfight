@@ -66,11 +66,13 @@ export const TavernDrawer: React.FC<TavernDrawerProps> = (props) => {
         EventBus.on("characters-change", summonedCharsLengthHandler)
         EventBus.on("toggle-bench", handleOpen)
         EventBus.on("character-bench", handleBenchUpdate)
+        EventBus.on("ui-drag-start",handleClose)
 
         return () => {
             EventBus.off("characters-change", summonedCharsLengthHandler)
             EventBus.off("toggle-bench", handleOpen)
             EventBus.off("character-bench", handleBenchUpdate)
+            EventBus.off("ui-drag-start",handleClose)
         }
     }, [])
 
@@ -94,7 +96,7 @@ export const TavernDrawer: React.FC<TavernDrawerProps> = (props) => {
                                 padding: 2,
                                 gap: 1,
                                 flexDirection: "column",
-                                width: isMobile ? 150 : 200,
+                                width: 220,
                                 borderTopRightRadius: 10,
                                 borderBottomRightRadius: 10,
                             },

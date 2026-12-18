@@ -11,7 +11,7 @@ const panel = read("src/ui/DebugMenu/DebugCreatureVisuals.tsx")
 describe("debug menu: legacy visual of the rig atlas pilots", () => {
     it("is part of the debug menu and knows when a soak or crowd session owns the run", () => {
         const menu = read("src/ui/DebugMenu/DebugMenu.tsx")
-        expect(menu).toContain("<DebugCreatureVisuals game={game} debugSessionRunning={soakRunning} />")
+        expect(menu).toContain("debugSessionRunning={soakRunning || game.arenaDebug.active}")
     })
 
     it("lists the migrated creatures from the migration list, not a hard-coded set", () => {
@@ -40,6 +40,6 @@ describe("debug menu: legacy visual of the rig atlas pilots", () => {
         expect(panel).not.toContain("localStorage")
 
         const game = read("src/game/scenes/Game.ts")
-        expect(game).toMatch(/saveRunBeforeReload\(\): boolean \{\s*if \(!this\.canPrepare\(\)\) return false\s*return this\.runPersistence\.persist\(\(\) => \{\s*this\.playerTeam\.saveCurrentCharacters\(\)\s*this\.saveProgress\(\)/)
+        expect(game).toMatch(/saveRunBeforeReload\(\): boolean \{\s*if \(!this\.canPrepare\(\) \|\| this\.arenaDebug\?\.active\) return false\s*return this\.runPersistence\.persist\(\(\) => \{[^}]*this\.playerTeam\.saveCurrentCharacters\(\)\s*this\.saveProgress\(\)/)
     })
 })

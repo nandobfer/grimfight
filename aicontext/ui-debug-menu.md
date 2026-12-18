@@ -1,5 +1,7 @@
 # UI Debug Menu
 
+`DebugArena` envia intenções para `Game.applyArena` e mostra limites, ocupação, zonas e erros da transição. [Roteiro de experimentação](../docs/arenas.md).
+
 ## Features
 
 ### Version Display

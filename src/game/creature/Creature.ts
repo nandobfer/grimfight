@@ -506,6 +506,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     // ---- movement ----
 
     teleportTo(x: number, y: number) {
+        if(Number.isFinite(this.scene.arenaBounds?.left) && this.scene.state==='fighting') ({x,y}=clampBodyInsideArena(x,y,bodyExtentsOf(this),this.scene.arenaBounds))
         this.setPosition(x, y)
         this.body.reset(x, y) // hard-sync body to sprite
         // Draw order follows the new row at once, not on the next update (no frame behind/over the wrong units).
@@ -515,6 +516,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     dashTo(x: number, y: number, onComplete?: Function, speed = 200) {
+        if(Number.isFinite(this.scene.arenaBounds?.left)) ({x,y}=clampBodyInsideArena(x,y,bodyExtentsOf(this),this.scene.arenaBounds))
         this.markMovedOutsidePhysics()
         this.scene.tweens.add({
             targets: this,
@@ -538,7 +540,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         const followTarget = followRange !== undefined
         const position = target.randomPointAround()
         // A transformation can resize the holder between launch and impact.
-        const bounds = followTarget && this.scene.arenaBounds
+        const bounds = Number.isFinite(this.scene.arenaBounds?.left) && this.scene.arenaBounds
+        if(bounds && !followTarget) Object.assign(position,clampBodyInsideArena(position.x,position.y,bodyExtentsOf(this),bounds))
         let extents = bounds && bodyExtentsOf(this)
         let min = bounds && extents && clampBodyInsideArena(bounds.left, bounds.top, extents, bounds)
         let max = bounds && extents && clampBodyInsideArena(bounds.right, bounds.bottom, extents, bounds)
