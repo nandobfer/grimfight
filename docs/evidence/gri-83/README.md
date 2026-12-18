@@ -37,8 +37,8 @@ quadro 64×64, pés (32,56), origem (0,5; 0,75), offset zero e corpo Arcade 64×
   [pilotos](preview-pilotos-rodolfo.webp). A câmera procura a textura de Rodolfo, entre Robilton e Rokmora.
 - [Combate misto](battle-rodolfo.webp): dois Rodolfos, Iago e Edno contra Zombie, Skeleton e Slime.
   A segunda instância reutiliza uma textura e 20 animações. Relógio de 60 Hz com vida reposta durante
-  a observação. O ensaio isolado força cada faixa de destino e acompanha a animação real, sem a IA
-  da rodada interrompê-la. [Fate Sorcery](battle-fate-sorcery.webp) resolve o feitiço imediatamente;
+  a observação. O ensaio de animação em `idle` mede apenas o clipe, sem interrupção pela IA.
+  [Fate Sorcery](battle-fate-sorcery.webp) inicia o feitiço imediatamente;
   o fim da animação não condiciona a liberação de `casting`. Water Orb, Earth Drill, Chain Lightning
   e Nuclear Fireball exibiram os sete quadros em 500 ms cada, tanto no atlas quanto no SVG.
 - `RodolfoRigAtlas.test.ts` verifica o instante e alvo de Water Orb e Earth Drill, a ordem dos alvos
@@ -52,6 +52,27 @@ quadro 64×64, pés (32,56), origem (0,5; 0,75), offset zero e corpo Arcade 64×
   continuando a run. O [relatório](rodolfo-check.json) compara DTOs, andar, ouro, vidas, banco e loja;
   inclui o `src`, estado, tamanho e SHA-256 do avatar no histórico [novo](history-atlas.webp) e
   [anterior](history-legacy.webp). O sprite e o retrato legados continuam nos caminhos originais.
+
+### Primeiro impacto em combate ativo (F1)
+
+[Relatório dos oito casos](rodolfo-impacts.json). Em cada visual, a rodada entra em `fighting`
+com Rodolfo em (300,384) e um único Zombie em (468,384). A IA fica suspensa, o sorteio é forçado
+e a vida é reposta antes de cada lançamento. O Phaser avança a 60 Hz com física, projéteis, tweens,
+FX e dano reais. No evento `dealt-damage`, o ensaio exige o alvo e a origem corretos, perda de vida
+igual ao dano e texto visível com o valor arredondado sobre o alvo (x ± 2, y − 18).
+
+| Feitiço | Primeiro dano no atlas e SVG | Efeito observado |
+| --- | ---: | --- |
+| Water Orb | tick 19 · 317 ms | Orbe lançado no tick 0 para a direita; partículas no alvo |
+| Earth Drill | tick 8 · 133 ms | Broca lançada no tick 0 para a direita; partículas no alvo |
+| Chain Lightning | tick 0 · imediato | Sprite no alvo; traço de (300,364) a (468,370) no tick 2 |
+| Nuclear Fireball | tick 27 · 450 ms | Carga no tick 2, anel e sprite de fogo centrados no alvo ao detonar |
+
+Os tempos são relativos ao lançamento nesta distância. As coordenadas do raio, da carga e do anel
+vêm das chamadas de desenho de `Graphics` transformadas para o mundo. Para reproduzir só estes casos,
+adicione `-e IMPACTS_ONLY=1` ao `docker run` do cabeçalho de `run-in-docker.sh` e copie
+`/out/rodolfo-impacts.json` para esta pasta. Na execução completa, os mesmos dados ficam em
+`rodolfo-check.json#impacts`.
 
 ## Custo
 

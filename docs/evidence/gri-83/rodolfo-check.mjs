@@ -365,6 +365,166 @@ async function spells(capture = false) {
     return results
 }
 
+// Separate from the idle clip measurement. Only the combatants' AI and the outcome roll
+// are controlled; Arcade, projectiles, Graphics, damage resolution and UI run normally.
+async function activeImpacts(legacy) {
+    // Fresh run in this Playwright context, after the save/reversal assertions.
+    if (page.url() === "about:blank") await page.goto(base, { waitUntil: "domcontentloaded" })
+    await page.evaluate((legacy) => {
+        localStorage.clear()
+        if (legacy) localStorage.setItem("legacy-creature-visuals", '["rodolfo"]')
+    }, legacy)
+    await page.reload()
+    await button("Nova Masmorra").click()
+    await waitGame()
+    const { texture } = await prepareBattle()
+    assert.equal(texture.width === 576, legacy)
+    return page.evaluate(async () => {
+        const { RODOLFO_OUTCOME_BANDS, RODOLFO_OUTCOME_NAME } = await import("/src/game/creature/classes/RodolfoDestiny.ts")
+        const game = window.gri83Game
+        const caster = window.gri83Rodolfo
+        const scene = caster.scene
+        const target = scene.enemyTeam.getChildren()[0]
+        const dt = 1000 / 60
+        let now = performance.now()
+        const step = () => game.headlessStep((now += dt), dt)
+        const results = {}
+        const undo = []
+        function replace(obj, key, value) {
+            const descriptor = Object.getOwnPropertyDescriptor(obj, key)
+            undo.push(() => (descriptor ? Object.defineProperty(obj, key, descriptor) : delete obj[key]))
+            obj[key] = value
+        }
+        game.loop.sleep()
+        try {
+            for (const team of [scene.playerTeam, scene.enemyTeam]) {
+                for (const unit of [...team.getChildren()]) if (unit !== caster && unit !== target) team.remove(unit, true, true)
+            }
+            scene.requestStartRound()
+            for (const [unit, x] of [
+                [caster, 300],
+                [target, 468],
+            ]) {
+                replace(unit, "update", () => {})
+                unit.body.reset(x, 384)
+            }
+            // Phaser tweens otherwise sample wall time instead of the simulated frame delta.
+            replace(scene.tweens, "getDelta", () => dt)
+            step()
+            const point = (obj) => [obj.x, obj.y]
+            const same = (a, b) => a?.[0] === b[0] && a?.[1] === b[1]
+            for (const [spell, { min }] of Object.entries(RODOLFO_OUTCOME_BANDS)) {
+                const check = (ok, message) => {
+                    if (!ok) throw new Error(`${spell}: ${message}`)
+                }
+                check(scene.state === "fighting" && scene.enemyTeam.getChildren().length === 1, "expected one isolated enemy in combat")
+                const source = point(caster),
+                    destination = point(target)
+                target.health = 10000 // survive even a critical hit, without a shield
+                const before = target.health
+                caster.target = target
+                const mark = undo.length
+                replace(caster, "rollDestiny", () => min)
+                let tick = 0,
+                    hit,
+                    effect,
+                    bolt,
+                    charge,
+                    ring
+                const record = (victim, damage, type, label) => {
+                    check(!hit && victim === target && label === RODOLFO_OUTCOME_NAME[spell], `unexpected damage: ${label}`)
+                    const text = scene.children.list.find((o) => o.visible && o.front?.text === String(Math.round(damage)) && o.back?.text === o.front.text)
+                    check(text && Math.abs(text.x - target.x) <= 2 && text.y === target.y - 18, "missing or misplaced damage text")
+                    hit = {
+                        tick,
+                        ms: Math.round(tick * dt),
+                        label,
+                        type,
+                        damage,
+                        healthLoss: before - victim.health,
+                        text: text.front.text,
+                        textAt: point(text),
+                    }
+                }
+                caster.on("dealt-damage", record)
+                try {
+                    const burst = scene.particleBursts.burst
+                    replace(scene.particleBursts, "burst", function (style, x, y, count) {
+                        const emitted = burst.call(this, style, x, y, count)
+                        if (style === "blood" && emitted > 0) effect = { tick, style, at: [x, y] }
+                        return emitted
+                    })
+                    const graphics = scene.add.graphics
+                    replace(scene.add, "graphics", function (...args) {
+                        const g = graphics.apply(this, args)
+                        let start, end
+                        for (const method of ["moveTo", "lineTo", "strokePath", "fillCircle", "strokeCircle"]) {
+                            const original = g[method]
+                            replace(g, method, function (...params) {
+                                const result = original.apply(this, params)
+                                if (!scene.perRoundFx.contains(g) || !g.visible) return result
+                                const [x, y, radius] = params
+                                const at = params.length ? point(g.getWorldTransformMatrix().transformPoint(x, y, {})) : null
+                                if (method === "moveTo") start = at
+                                if (method === "lineTo") end = at
+                                if (method === "strokePath" && start && end) bolt ??= { tick, start, end }
+                                if (method === "fillCircle" && radius > 0) charge ??= { tick, at }
+                                if (method === "strokeCircle" && radius > 0) ring ??= { tick, at }
+                                return result
+                            })
+                        }
+                        return g
+                    })
+                    const existing = new Set(scene.children.list)
+                    check(caster.castAbility() !== false, "cast rejected")
+                    const projectile = scene.projectiles.getChildren().find((p) => p.owner === caster && p.active)
+                    const launch = projectile && { tick, key: projectile.texture.key, at: point(projectile), velocity: point(projectile.body.velocity) }
+                    if (spell === "water" || spell === "drill") {
+                        check(launch?.key === (spell === "water" ? "rodolfo-water-orb" : "rodolfo-earth-drill"), "missing projectile")
+                        check(projectile.visible && same(launch.at, source) && launch.velocity[0] > 0 && launch.velocity[1] === 0, "incorrect launch")
+                    }
+                    while (tick < 120 && (!hit || (spell === "chain" && !bolt) || (spell === "nuke" && !ring))) {
+                        tick++
+                        step()
+                    }
+                    check(scene.state === "fighting" && hit?.healthLoss > 0 && Math.abs(hit.healthLoss - hit.damage) < 1e-6, "no matching health loss")
+                    if (spell === "chain" || spell === "nuke") {
+                        const key = spell === "chain" ? "lightning" : "fx-firehit"
+                        const sprite = scene.children.list.find((o) => !existing.has(o) && o.visible && o.texture?.key === key)
+                        check(sprite, `missing ${key}`)
+                        effect = { style: key, at: point(sprite) }
+                        if (spell === "chain") {
+                            check(
+                                hit.tick === 0 && bolt?.tick <= 2 && same(bolt.start, [caster.x, caster.y - 20]) && same(bolt.end, [target.x, target.y - 14]),
+                                "incorrect lightning path"
+                            )
+                        } else {
+                            check(
+                                charge?.tick <= 2 &&
+                                    charge.tick < hit.tick &&
+                                    ring?.tick === hit.tick &&
+                                    same(charge.at, destination) &&
+                                    same(ring.at, destination),
+                                "incorrect detonation"
+                            )
+                        }
+                    } else check(hit.tick > 0 && effect?.tick === hit.tick, "missing projectile impact")
+                    check(same(effect.at, destination), "misplaced hit FX")
+                    results[spell] = { source, destination, launch, hit, effect, bolt, ...(spell === "nuke" ? { charge, ring } : {}) }
+                } finally {
+                    caster.off("dealt-damage", record)
+                    while (undo.length > mark) undo.pop()()
+                }
+                for (let i = 0; i < 130; i++) step() // clear floating numbers and piercing shots
+            }
+            return results
+        } finally {
+            while (undo.length) undo.pop()()
+            game.loop.wake()
+        }
+    })
+}
+
 async function mixedFight() {
     const result = await page.evaluate(() => {
         const game = window.gri83Game
@@ -460,7 +620,7 @@ const snapshot = () =>
         }
     })
 
-try {
+async function checkRun() {
     if (!process.env.SKIP_PREVIEW) evidence.preview = await checkPreview()
     console.log("Load and combat")
     await page.goto(base, { waitUntil: "domcontentloaded" })
@@ -524,13 +684,21 @@ try {
         sameFloorGoldLives: [before.floor, before.gold, before.lives],
         sameBenchAndStore: true,
     }
+}
+
+try {
+    if (!process.env.IMPACTS_ONLY) await checkRun()
+    evidence.impacts = { atlas: await activeImpacts(false), legacy: await activeImpacts(true) }
+    for (const spell of ["water", "drill", "chain", "nuke"]) {
+        assert.equal(evidence.impacts.atlas[spell].hit.tick, evidence.impacts.legacy[spell].hit.tick, spell)
+    }
     assert.deepEqual(evidence.problems, [])
 } catch (error) {
     evidence.problems.push(error.stack ?? String(error))
     await shot("failure").catch(() => undefined)
     console.error(error)
 } finally {
-    writeFileSync(join(out, "rodolfo-check.json"), `${JSON.stringify(evidence, null, 2)}\n`)
+    writeFileSync(join(out, process.env.IMPACTS_ONLY ? "rodolfo-impacts.json" : "rodolfo-check.json"), `${JSON.stringify(evidence, null, 2)}\n`)
     await browser.close()
 }
 process.exitCode = evidence.problems.length ? 1 : 0
