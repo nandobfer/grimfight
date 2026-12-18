@@ -45,7 +45,9 @@ const MARK_TOLERANCE = 0.5
 
 /**
  * Problems of the marks of one damage row: exactly one damage text with the health it took (rounded) on
- * the creature that took it, and exactly one hit FX on that same creature, at its position.
+ * the creature that took it, at its position. Dark Cleave has no separate hit FX on the target (its
+ * damage type has no branch in `Game.onHitFx`): what the player sees at the impact is the blade itself,
+ * checked apart (`bladeProblems`).
  */
 function damageMarkProblems(label, row) {
     const problems = []
@@ -55,9 +57,25 @@ function damageMarkProblems(label, row) {
         if (!(Math.abs(Number(text.text) - lost) <= 1)) problems.push(`${label}: damage text "${text.text}", ${row.target} lost ${lost}`)
         if (Math.abs(text.x - row.victimAt.x) > DAMAGE_TEXT_JITTER + MARK_TOLERANCE || Math.abs(text.y - (row.victimAt.y - DAMAGE_TEXT_LIFT)) > MARK_TOLERANCE) problems.push(`${label}: damage text at ${JSON.stringify(text)}, ${row.target} at ${JSON.stringify(row.victimAt)}`)
     }
-    const fx = row.fx.filter((entry) => entry.onVictim)
-    if (fx.length !== 1 || row.fx.length !== 1) problems.push(`${label}: hit FX ${JSON.stringify(row.fx)}, expected one on ${row.target}`)
-    for (const entry of fx) if (Math.abs(entry.x - row.victimAt.x) > MARK_TOLERANCE || Math.abs(entry.y - row.victimAt.y) > MARK_TOLERANCE) problems.push(`${label}: hit FX at ${JSON.stringify(entry)}, ${row.target} at ${JSON.stringify(row.victimAt)}`)
+    return problems
+}
+
+/** Pixels the blade travels in one 60 FPS step (`CLOVER_DARK_CLEAVE_SPEED`, 620 px/s), rounded up. */
+const BLADE_STEP = 11
+/** `CLOVER_DARK_CLEAVE_HIT_RADIUS`: how far from the target's hit point (14 px above it) the blade cuts. */
+const BLADE_HIT_RADIUS = 26
+
+/**
+ * Problems of the blade at the hit: the Dark Cleave sprite itself, drawn on the scene (active, visible,
+ * opaque, its own texture, full size) and on the target, within its hit radius of the target's hit point
+ * plus the step it moved during the hit.
+ */
+function bladeProblems(label, blade) {
+    const problems = []
+    if (!blade) return [`${label}: no blade sprite at the hit`]
+    if (!blade.active || !blade.visible || !blade.onScene || !(blade.alpha > 0)) problems.push(`${label}: blade not drawn ${JSON.stringify(blade)}`)
+    if (blade.texture !== "clover-dark-cleave" || !(blade.scaleX > 0 && blade.scaleY > 0)) problems.push(`${label}: blade texture or scale ${JSON.stringify(blade)}`)
+    if (!(blade.distanceToHitPoint <= BLADE_HIT_RADIUS + BLADE_STEP)) problems.push(`${label}: blade ${blade.distanceToHitPoint} px from the target's hit point ${JSON.stringify(blade)}`)
     return problems
 }
 
@@ -479,7 +497,7 @@ async function checkCast() {
  * Dark Cleave in a real round against one isolated target straight above him (facing up): Clover starts
  * with full mana and is never damaged, the target has a large health pool. The frame the blade leaves on
  * is captured paused (`cleave-exit`), then the round runs to the blade's first hit, whose health loss,
- * damage text and hit FX are recorded on the target (`cleave-hit`). Nothing on Clover is stubbed.
+ * damage text are recorded on the target, and the blade sprite at that moment (`cleave-hit`). Nothing on Clover is stubbed.
  */
 async function checkCleaveHit() {
     const exit = await page.evaluate(async () => {
@@ -504,8 +522,8 @@ async function checkCleaveHit() {
         const tick = 1000 / 60
         const state = { unit, target, tick, step: 0, exit: undefined, hit: undefined, capturing: undefined, pending: [] }
         window.gri77CleaveHit = state
-        // Damage text (pooled containers placed with `setPosition` by `showDamageText`) and hit FX
-        // (`scene.onHitFx`), recorded while the target's damage row runs.
+        // Damage text (pooled containers placed with `setPosition` by `showDamageText`), recorded while
+        // the target's damage row runs, and the blade sprite as the hit lands.
         const probe = scene.add.container(0, 0)
         const containerProto = Object.getPrototypeOf(probe)
         probe.destroy()
@@ -518,17 +536,11 @@ async function checkCleaveHit() {
             return result
         }
         state.restore.push(() => (containerProto.setPosition = realSetPosition))
-        const realOnHitFx = scene.onHitFx
-        scene.onHitFx = function (type, x, y, owner, ...rest) {
-            if (state.capturing) state.capturing.fx.push({ type, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, owner: owner?.name ?? null, onVictim: owner === state.capturing.victim })
-            return realOnHitFx.call(this, type, x, y, owner, ...rest)
-        }
-        state.restore.push(() => (scene.onHitFx = realOnHitFx))
         const realTakeDamage = target.takeDamage
         target.takeDamage = function (damage, source, type, crit, emit, label, ...rest) {
             const before = this.health
             const at = { x: Math.round(this.x * 10) / 10, y: Math.round(this.y * 10) / 10 }
-            const seen = (state.capturing = { victim: this, texts: [], fx: [] })
+            const seen = (state.capturing = { victim: this, texts: [] })
             let result
             try {
                 result = realTakeDamage.call(this, damage, source, type, crit, emit, label, ...rest)
@@ -536,7 +548,23 @@ async function checkCleaveHit() {
                 state.capturing = undefined
             }
             if (source === unit && label === "Dark Cleave" && !state.hit) {
-                state.hit = { step: state.step, target: this.name, victimAt: at, label, type, damage: Math.round(damage), healthBefore: Math.round(before), healthAfter: Math.round(this.health), texts: seen.texts, fx: seen.fx }
+                state.hit = { step: state.step, target: this.name, victimAt: at, label, type, damage: Math.round(damage), healthBefore: Math.round(before), healthAfter: Math.round(this.health), texts: seen.texts }
+                const blade = state.cleave
+                if (blade) {
+                    const hitPoint = { x: this.x, y: this.y - 14 }
+                    state.hit.blade = {
+                        texture: blade.texture?.key,
+                        active: blade.active,
+                        visible: blade.visible,
+                        alpha: blade.alpha,
+                        scaleX: blade.scaleX,
+                        scaleY: blade.scaleY,
+                        onScene: scene.children.list.includes(blade),
+                        x: Math.round(blade.x),
+                        y: Math.round(blade.y),
+                        distanceToHitPoint: Math.round(Math.hypot(blade.x - hitPoint.x, blade.y - hitPoint.y)),
+                    }
+                }
             }
             return result
         }
@@ -693,11 +721,12 @@ try {
     assert.equal(cleaveHit.exit.animation, "clover-casting-up", JSON.stringify(cleaveHit.exit))
     assert.equal(cleaveHit.exit.frameIndex, 1, JSON.stringify(cleaveHit.exit))
     assert.deepEqual([cleaveHit.exit.dx, cleaveHit.exit.dy], [0, -18], JSON.stringify(cleaveHit.exit))
-    // Its first hit: the isolated target loses health, with one damage text and one hit FX on it.
+    // Its first hit: the isolated target loses health, with one damage text on it, and the blade sprite is
+    // drawn there (Dark Cleave has no separate hit FX on the target).
     assert(cleaveHit.hit, "the Dark Cleave never hit the isolated target")
     assert(cleaveHit.hit.healthAfter < cleaveHit.hit.healthBefore, JSON.stringify(cleaveHit.hit))
     assert.equal(cleaveHit.hit.label, "Dark Cleave")
-    for (const problem of damageMarkProblems("Dark Cleave hit", cleaveHit.hit)) evidence.problems.push(problem)
+    for (const problem of [...damageMarkProblems("Dark Cleave hit", cleaveHit.hit), ...bladeProblems("Dark Cleave hit", cleaveHit.hit.blade)]) evidence.problems.push(problem)
 
     console.log("Reversal")
     await page.reload()

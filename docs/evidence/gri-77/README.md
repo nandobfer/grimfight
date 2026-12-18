@@ -111,8 +111,12 @@ skeleton (atlases) and a slime (legacy).
   above him, nothing on Clover stubbed. `cleave-exit.webp` is the paused frame the blade leaves on:
   `casting_up_0` (frame 1 of `clover-casting-up`), the blade at (0, -18) from his sprite, where the
   greatsword is held. The round then runs to the first hit (`cleave-hit.webp`, 25 steps later): the
-  skeleton loses health, with exactly one damage text with the health it lost, at its position, and
-  exactly one hit FX on it, at its coordinates.
+  skeleton loses health, with exactly one damage text with the health it lost, at its position.
+  Dark Cleave has no separate hit FX on the target (its `dark` damage type has no branch in
+  `Game.onHitFx`, so that call draws nothing; review round 2): what the player sees at the impact is
+  the blade itself. As the hit lands, the `clover-dark-cleave` sprite is active, visible, opaque, at full
+  scale, on the scene's display list and 17 px from the target's hit point (within the cleave's hit
+  radius plus one step of travel).
 - **Depth (review round 1):** every step of the mixed fight on the grid is drawn at the depth of
   Clover's grid row (310 of 310 samples, the crossing step accepting the row he left). He crosses from
   row 4 to row 3, and five whole steps after the crossing are drawn at the new row's depth.
@@ -124,7 +128,7 @@ skeleton (atlases) and a slime (legacy).
 | Texture (RGBA) | 576x1280 = 2,880 KiB | 928x221 = 801 KiB (0.28x) |
 | Frames | 128 played | 128 played, 128 named, 84 unique |
 | Download | 45 KB (SVG) | 228 KB (PNG 176 KB + JSON 52 KB) |
-| Load (median of 7, probe scene) | 210 ms | 104 ms |
+| Load (median of 7, probe scene) | 160 ms | 80 ms |
 
 The download is within the ~300 KB budget. The load time is measured on a software renderer against
 the dev server, so only the comparison between the two visuals is meaningful.
