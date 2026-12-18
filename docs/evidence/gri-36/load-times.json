@@ -132,6 +132,17 @@
         "png": "fa5b831a0dcfbcc670c4175b93e741e953d83c6983cf07851e3dd6f109dc1ff7",
         "json": "fbe475a9b540499db0541b5d5b725a41c440fa701950b155ee33f6a20fee8b28"
       }
+    },
+    "nala": {
+      "legacyMedianMs": 869,
+      "atlasMedianMs": 593,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-80/nala-check.json#load",
+      "measuredAt": "2026-12-18T02:01:26.000Z",
+      "atlasSha256": {
+        "png": "55c7b7374154d0863efb19b1f528797ced19278afe98113b2397ac02ca2e51b2",
+        "json": "574acebdad1285d88d3f0d0de51ec9697daa1017d865c7ecf0c480035cee5e95"
+      }
     }
   }
 }
