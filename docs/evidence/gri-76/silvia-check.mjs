@@ -310,7 +310,13 @@ async function checkMixedFight() {
                 ...current,
                 status,
                 durationMs: Math.round(elapsed - current.start),
-                ...(status === "interrupted" ? { legitimate: !current.target?.active || scene.state !== "fighting" || unit.casting || unit.frozen } : {}),
+                ...(status === "interrupted"
+                    ? {
+                          // A new target (taunt, retarget) restarts the strike on it: the old one never lands.
+                          legitimate: !current.target?.active || unit.target !== current.target || scene.state !== "fighting" || unit.casting || unit.frozen,
+                          why: { targetActive: Boolean(current.target?.active), targetHealth: Math.round(current.target?.health ?? -1), targetNow: unit.target === current.target, state: scene.state, casting: unit.casting, frozen: unit.frozen, attacking: unit.attacking, unitHealth: Math.round(unit.health), anim: unit.anims.currentAnim?.key },
+                      }
+                    : {}),
                 ...extra,
             })
             current = undefined
@@ -422,7 +428,7 @@ async function checkChainsIsolated() {
     const result = await page.evaluate(async () => {
         const { CharacterRegistry } = await import("/src/game/creature/CharacterRegistry.ts")
         const { MonsterRegistry } = await import("/src/game/creature/monsters/MonsterRegistry.ts")
-        const { SILVIA_HAND_OFFSETS } = await import("/src/game/creature/classes/SilviaChains.ts")
+        const { SILVIA_HAND_OFFSETS, getSilviaPullDestination } = await import("/src/game/creature/classes/SilviaChains.ts")
         const game = window.gri76Game
         const scene = game.scene.getScene("Game")
         const players = scene.playerTeam
@@ -501,6 +507,20 @@ async function checkChainsIsolated() {
             }
             return graphic
         }
+        // The pull tween on the target (the only thing allowed to move it once it is held in place).
+        const tweens = scene.tweens
+        const addTween = tweens.add
+        const pullTweens = []
+        tweens.add = function (config, ...rest) {
+            const tween = addTween.call(this, config, ...rest)
+            if (config?.targets === target && typeof config.x === "number" && typeof config.y === "number") {
+                const entry = { step, to: { x: round(config.x), y: round(config.y) }, duration: config.duration, ended: null }
+                pullTweens.push(entry)
+                tween.on("stop", () => (entry.ended ??= "stop"))
+                tween.on("complete", () => (entry.ended ??= "complete"))
+            }
+            return tween
+        }
         const zone = add.zone
         const starts = []
         add.zone = function (x, y, ...rest) {
@@ -521,17 +541,37 @@ async function checkChainsIsolated() {
             scene.requestStartRound()
             for (let wait = 0; wait < 120 && scene.state !== "fighting"; wait++) advance()
             const state = scene.state
+            // Neither creature may walk on its own while the pull is measured: the round start cleared
+            // `moveLocked`, so it is set now. Only the pull tween can move the target from here on.
+            for (const creature of [unit, target]) {
+                creature.stopMoving()
+                creature.moveLocked = true
+            }
             const before = { x: round(target.x), y: round(target.y) }
             const castAt = step
             const cast = unit.castAbility()
             const facing = unit.facing
             const castFrom = { x: round(unit.x), y: round(unit.y) }
             let hitStep
-            for (let wait = 0; wait < 180; wait++) {
+            let beforeHit = before
+            let drift = 0
+            let destination = null
+            for (let wait = 0; wait < 400; wait++) {
+                const held = { x: round(target.x), y: round(target.y) }
+                // The tween manager runs on the wall clock (not on the stepped game time), so once the
+                // pull starts every step also lets a real frame pass, until the tween ends.
+                if (pullTweens.length) await new Promise((resolve) => setTimeout(resolve, tick))
                 advance()
-                if (hitStep === undefined && hits.some((hit) => hit.label === unit.abilityName)) hitStep = step
-                // The pull lasts a few hundred ms after the hit: then the check stops.
-                if (hitStep !== undefined && step - hitStep > 30) break
+                if (hitStep === undefined && hits.some((hit) => hit.label === unit.abilityName)) {
+                    hitStep = step
+                    beforeHit = held
+                    destination = getSilviaPullDestination({ x: unit.x, y: unit.y }, held, unit.facing)
+                    destination = { x: round(destination.x), y: round(destination.y) }
+                }
+                if (hitStep === undefined) drift = Math.max(drift, Math.hypot(target.x - before.x, target.y - before.y))
+                if (hitStep !== undefined && pullTweens.length && pullTweens.every((entry) => entry.ended)) break
+                // No pull started within half a second of the hit: nothing else will move the held target.
+                if (hitStep !== undefined && !pullTweens.length && step - hitStep > 30) break
             }
             return {
                 state,
@@ -546,12 +586,17 @@ async function checkChainsIsolated() {
                 hits,
                 strokes,
                 targetBefore: before,
+                targetBeforeHit: beforeHit,
+                driftBeforeHit: round(drift),
+                pullDestination: destination,
+                pullTweens,
                 targetAfter: { x: round(target.x), y: round(target.y) },
                 silviaAt: { x: round(unit.x), y: round(unit.y) },
             }
         } finally {
             containerProto.setPosition = realSetPosition
             target.takeDamage = takeDamage
+            tweens.add = addTween
             add.graphics = graphics
             add.zone = zone
             game.loop.wake()
@@ -602,9 +647,15 @@ function summarizeChains(chains) {
     assert.equal(hit.texts.length, 1, label("no single damage text on the hit"))
     assert(Math.abs(Number(hit.texts[0].text) - lost) <= 1, label("the damage text does not match the health lost"))
     assert(Math.abs(hit.texts[0].x - hit.at.x) <= 4 && hit.texts[0].y < hit.at.y, label("the damage text is not over the target"))
-    // The pull: the target ends closer to Silvia than it started.
+    // The pull: the target is held in place (no walking), so until the hit it never moves; the pull
+    // tween then takes it from where it stood to the destination in front of Silvia, and only it does.
     const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
-    assert(distance(chains.targetAfter, chains.silviaAt) < distance(chains.targetBefore, chains.castFrom), label("the target was not pulled"))
+    assert(chains.driftBeforeHit <= 0.5, label("the held target moved before the hit"))
+    assert.equal(chains.pullTweens.length, 1, label("no single pull tween on the target"))
+    assert.deepEqual(chains.pullTweens[0].to, chains.pullDestination, label("the pull tween does not go to the expected destination"))
+    assert.equal(chains.pullTweens[0].ended, "complete", label("the pull tween did not complete"))
+    assert(distance(chains.targetAfter, chains.pullDestination) <= 1, label("the target did not end on the pull destination"))
+    assert(distance(chains.targetBeforeHit, chains.pullDestination) > 20, label("the destination is where the target already stood"))
     return {
         state: chains.state,
         facing: chains.facing,
@@ -614,8 +665,143 @@ function summarizeChains(chains) {
         reach,
         hitAfterSteps: chains.hitStep - chains.castAt,
         hit: { ...hit, lost },
-        pull: { before: Math.round(distance(chains.targetBefore, chains.castFrom)), after: Math.round(distance(chains.targetAfter, chains.silviaAt)) },
+        pull: {
+            before: Math.round(distance(chains.targetBefore, chains.castFrom)),
+            after: Math.round(distance(chains.targetAfter, chains.silviaAt)),
+            driftBeforeHit: chains.driftBeforeHit,
+            from: chains.targetBeforeHit,
+            destination: chains.pullDestination,
+            end: chains.targetAfter,
+        },
     }
+}
+
+/**
+ * Both basic attacks against one isolated, held enemy in an active round on a fixed 60 FPS clock,
+ * through the real attack path (animation frame -> landAttack -> takeDamage). Every step records the
+ * target's health and Silvia's animation frame, every hit the frame it landed on and the damage text
+ * placed over the target. The target's health is only restored between the two attacks.
+ */
+async function checkBasicAttacksIsolated() {
+    const result = await page.evaluate(async () => {
+        const { CharacterRegistry } = await import("/src/game/creature/CharacterRegistry.ts")
+        const { MonsterRegistry } = await import("/src/game/creature/monsters/MonsterRegistry.ts")
+        const game = window.gri76Game
+        const scene = game.scene.getScene("Game")
+        const players = scene.playerTeam
+        const enemies = scene.enemyTeam
+        for (const team of [players, enemies]) for (const unit of [...team.getChildren()]) team.remove(unit, true, true)
+        const { width, height } = scene.scale
+        const unit = CharacterRegistry.create("silvia", scene, "gri76-basic")
+        players.add(unit)
+        unit.refreshStats()
+        unit.body.reset(width * 0.4, height * 0.6)
+        const target = MonsterRegistry.create("skeleton", scene)
+        enemies.add(target)
+        target.refreshStats()
+        target.body.reset(width * 0.4 + 30, height * 0.6)
+        const round = (value) => Math.round(value * 10) / 10
+        const probe = scene.add.container(0, 0)
+        const containerProto = Object.getPrototypeOf(probe)
+        probe.destroy()
+        const realSetPosition = containerProto.setPosition
+        let capturing = null
+        containerProto.setPosition = function (x, y, ...rest) {
+            const value = realSetPosition.call(this, x, y, ...rest)
+            const front = this.list?.at?.(-1)
+            if (capturing && front && typeof front.text === "string") capturing.texts.push({ text: front.text, x: round(x), y: round(y) })
+            return value
+        }
+        const attacks = []
+        let current = null
+        const takeDamage = target.takeDamage
+        target.takeDamage = function (damage, source, type, crit, emit, label, ...rest) {
+            const before = this.health
+            const at = { x: round(this.x), y: round(this.y) }
+            capturing = { texts: [] }
+            const seen = capturing
+            try {
+                return takeDamage.call(this, damage, source, type, crit, emit, label, ...rest)
+            } finally {
+                capturing = null
+                if (source === unit && current) current.hits.push({ frame: unit.anims.currentFrame?.index ?? null, healthBefore: Math.round(before), healthAfter: Math.round(this.health), at, texts: seen.texts })
+            }
+        }
+        const tick = 1000 / 60
+        game.loop.sleep()
+        let time = scene.time.now
+        const advance = () => {
+            time += tick
+            game.headlessStep(time, tick)
+        }
+        try {
+            scene.requestStartRound()
+            for (let wait = 0; wait < 120 && scene.state !== "fighting"; wait++) advance()
+            const state = scene.state
+            // The round start places both on the board: the target is put right in front of her, in
+            // reach of her strikes, and both are held there.
+            target.body.reset(unit.x, unit.y - 30)
+            for (const creature of [unit, target]) {
+                creature.stopMoving()
+                creature.moveLocked = true
+            }
+            // The skeleton may strike back; it must not take Silvia out, and she never casts here.
+            target.attackLocked = true
+            for (let wait = 0; wait < 900 && attacks.filter((attack) => attack.done).length < 2; wait++) {
+                unit.health = unit.maxHealth
+                unit.mana = 0
+                if (unit.attacking && !current) {
+                    target.health = target.maxHealth
+                    const key = unit.anims.currentAnim?.key ?? ""
+                    const variant = key.includes("attacking2") ? "attacking2" : "attacking1"
+                    current = { key, variant, impact: unit.getAttackAnimationImpactFrame(variant), hits: [], healthByFrame: [], done: false }
+                    attacks.push(current)
+                }
+                if (current) current.healthByFrame.push({ frame: unit.anims.currentFrame?.index ?? null, health: Math.round(target.health) })
+                advance()
+                if (current && !unit.attacking) {
+                    current.healthByFrame.push({ frame: null, health: Math.round(target.health) })
+                    current.done = true
+                    current = null
+                }
+            }
+            return { state, attacks }
+        } finally {
+            containerProto.setPosition = realSetPosition
+            target.takeDamage = takeDamage
+            game.loop.wake()
+        }
+    })
+    await shot("attacks-isolated")
+    return result
+}
+
+/**
+ * Asserts both isolated basic attacks: each one lands exactly once, on its configured impact frame;
+ * the target's health is unchanged on every frame before it, drops on that frame and stays there
+ * until the attack ends; a single damage text with the health lost appears over the target.
+ */
+function summarizeBasicAttacks(result) {
+    const label = (text) => `${text}: ${JSON.stringify(result)}`
+    assert.equal(result.state, "fighting", label("not in an active round"))
+    const done = result.attacks.filter((attack) => attack.done)
+    assert.deepEqual([...new Set(done.map((attack) => attack.variant))].sort(), ["attacking1", "attacking2"], label("both attacks did not complete"))
+    return done.map((attack) => {
+        assert.equal(attack.hits.length, 1, label(`${attack.key}: not exactly one hit`))
+        const [hit] = attack.hits
+        assert.equal(hit.frame, attack.impact, label(`${attack.key}: hit on frame ${hit.frame}, impact is ${attack.impact}`))
+        const lost = hit.healthBefore - hit.healthAfter
+        assert(lost > 0, label(`${attack.key}: the target lost no health`))
+        const start = attack.healthByFrame[0].health
+        const before = attack.healthByFrame.filter((entry) => entry.frame !== null && entry.frame < attack.impact)
+        const after = attack.healthByFrame.slice(attack.healthByFrame.findIndex((entry) => entry.frame !== null && entry.frame > attack.impact))
+        assert(before.length > 0 && before.every((entry) => entry.health === start), label(`${attack.key}: health changed before the impact frame`))
+        assert(after.length > 0 && after.every((entry) => entry.health === hit.healthAfter), label(`${attack.key}: health changed after the impact`))
+        assert.equal(hit.texts.length, 1, label(`${attack.key}: no single damage text`))
+        assert(Math.abs(Number(hit.texts[0].text) - lost) <= 1, label(`${attack.key}: the damage text does not match the health lost`))
+        assert(Math.abs(hit.texts[0].x - hit.at.x) <= 4 && hit.texts[0].y < hit.at.y, label(`${attack.key}: the damage text is not over the target`))
+        return { key: attack.key, impact: attack.impact, hitFrame: hit.frame, stepsBeforeImpact: before.length, healthBefore: start, healthAfter: hit.healthAfter, lost, text: hit.texts[0].text }
+    })
 }
 
 async function captureHistory(mode) {
@@ -690,7 +876,7 @@ try {
             assert.deepEqual(attack.impacts, [attack.configuredImpact], `${attack.key}: impacts ${attack.impacts}`)
         } else if (attack.status === "interrupted") {
             assert(attack.impacts.length <= 1, `${attack.key}: impacts ${attack.impacts}`)
-            if (attack.impacts.length === 0) assert(attack.legitimate, `${attack.key} interrupted before its impact by ${attack.by}`)
+            if (attack.impacts.length === 0) assert(attack.legitimate, `${attack.key} interrupted before its impact by ${attack.by}: ${JSON.stringify(attack)}`)
         }
     }
     fight.summary = Object.fromEntries(
@@ -721,6 +907,12 @@ try {
     await button("Continuar").click()
     await waitGame()
     evidence.chains = summarizeChains(await checkChainsIsolated())
+
+    console.log("Basic attacks against an isolated target")
+    await page.reload()
+    await button("Continuar").click()
+    await waitGame()
+    evidence.basicAttacks = summarizeBasicAttacks(await checkBasicAttacksIsolated())
 
     console.log("Reversal")
     await page.reload()

@@ -131,13 +131,32 @@ skeleton (atlases) and a slime (legacy).
   one skeleton in an active round (`fighting`), the ability cast through the class. Both chains
   start on the class points for her facing. The check records the strokes the chain Graphics really
   emits (review round 2): the path built with `moveTo`/`lineTo` counts only once `strokePath` runs on
-  it. There are 144 such strokes before the hit. Each starts on a launch point and is continuous, with
-  no gap over 16 px between its points. The head of each chain closes from 190 px to 47 px from the
-  target before the hit. The chains hit once with the ability's dark damage, and the target loses 84
-  health. A single damage text with that value appears over the target. The pull then brings the
-  target from 200 px to 111 px from Silvia. The check fails if the damage, the damage text, the
-  emitted strokes or the pull are missing. Without the `strokePath()` call in
-  `Silvia.strokeChainPath`, it stops at "too few strokes drawn" (checked by mutation, then restored).
+  it. There are 150 such strokes before the hit. Each starts on a launch point and is continuous,
+  with no gap over 16 px between its points. The head of each chain closes from 190 px to 44 px from
+  the target before the hit. The chains hit once with the ability's dark damage, and the target
+  loses 89 health. A single damage text with that value appears over the target.
+- **The pull, held target (plan v2, review round 1):** once the round is active, both creatures are
+  held in place (`moveLocked`), so only the pull can move the target. Until the hit, the target does
+  not move at all (0 px). The class starts exactly one pull tween on it, toward the destination
+  `getSilviaPullDestination` gives for where the target stood and Silvia's facing, (383, 492). The
+  tween completes, and the target ends on that point, having started 156 px away from it. The tween
+  manager runs on the wall clock, so once the pull starts every step also lets a real frame pass.
+  The check fails if the pull tween is not created ("no single pull tween on the target", checked
+  by mutation in `Silvia.pullTargetToFront`, then restored), goes elsewhere, or does not complete.
+- **Basic attacks against an isolated target (plan v2, review round 1):** `attacks-isolated.webp`.
+  One Silvia and one held skeleton in front of her, in an active round, mana kept empty so she
+  never casts. Both strikes run through the real path (animation frame, `landAttack`,
+  `takeDamage`). Every step records the target's health and her animation frame.
+  - `attacking1` lands once, on frame 5 (its impact), for 22 damage.
+  - `attacking2` lands once, on frame 4 (its impact), for 22 damage.
+  - In both, the health is unchanged on every step before the impact frame (41 steps). It drops on
+    that frame and stays there until the strike ends.
+  - One damage text with the health lost appears over the target.
+  - The check fails if the damage stops reaching the target ("not exactly one hit", checked by
+    mutation in `CreatureCombat.landAttack`, then restored).
+- **Interrupted strikes in the mixed fight:** a strike restarted on a new target (taunt or
+  retarget) never lands on the old one. The check now counts that as a legitimate interruption,
+  and every interruption records why it happened.
 
 ## 3. Memory, frames, download and load time
 
@@ -146,7 +165,7 @@ skeleton (atlases) and a slime (legacy).
 | Texture (RGBA) | 576x1280 = 2,880 KiB | 1081x214 = 904 KiB (0.31x) |
 | Frames | 128 played | 128 played, 128 named, 100 unique |
 | Download | 39 KB (SVG) | 271 KB (PNG 219 KB + JSON 52 KB), within the ~300 KB budget |
-| Load (median of 7, probe scene) | 703 ms | 409 ms |
+| Load (median of 7, probe scene) | 492 ms | 413 ms |
 
 The load time is measured on a software renderer against the dev server, so only the comparison
 between the two visuals is meaningful (the plan v2 run was on a busier machine than the earlier
