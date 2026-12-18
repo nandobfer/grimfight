@@ -166,6 +166,17 @@
         "json": "0d2e817aa2bf20f2b8c3044e3c0f0b92911cea2977c5d8006032696acb7b8c58"
       }
     },
+    "nala": {
+      "legacyMedianMs": 317,
+      "atlasMedianMs": 122,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-80/nala-check.json#loadRows",
+      "measuredAt": "2026-12-18T02:46:33.000Z",
+      "atlasSha256": {
+        "png": "55c7b7374154d0863efb19b1f528797ced19278afe98113b2397ac02ca2e51b2",
+        "json": "574acebdad1285d88d3f0d0de51ec9697daa1017d865c7ecf0c480035cee5e95"
+      }
+    },
     "rodolfo": {
       "legacyMedianMs": 2015,
       "atlasMedianMs": 1685,
