@@ -3,11 +3,23 @@ import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
+const MANA_PER_SECOND = 5
+const INITIAL_REDUCTION = 15
+const CAST_REDUCTION = 5
+const MINIMUM_MANA = 15
+
 export class Dawncore extends Item {
+    override readonly applyAfterOtherItems = true
+
     static override readonly metadata: ItemMetadata = {
         key: "dawncore",
         name: "Dawncore",
-        descriptionLines: ["+5 mana/s", "Passive: Maximum mana reduced by 15", "Passive: When cast, reduces maximum by 5. Minimum of 15."],
+        descriptionLines: [
+            `+${MANA_PER_SECOND} mana/s`,
+            `Passive: Reduces maximum mana by ${INITIAL_REDUCTION}.`,
+            `Passive: Each cast reduces maximum mana by ${CAST_REDUCTION}.`,
+            `Neither effect reduces maximum mana below ${MINIMUM_MANA}.`,
+        ],
     }
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
@@ -16,18 +28,14 @@ export class Dawncore extends Item {
     }
 
     override applyModifier(creature: Creature): void {
-        creature.addStatValue("manaPerSecond", 5)
-        creature.addStatValue("maxMana", -15)
-
         const scope = this.modifierScope(creature)
+        creature.addStatValue("manaPerSecond", MANA_PER_SECOND)
+        this.reduceMaxMana(creature, INITIAL_REDUCTION)
+        scope.on(creature, "cast", () => this.reduceMaxMana(creature, CAST_REDUCTION))
+    }
 
-        const onCast = () => {
-            if (creature.maxMana > 15) {
-                creature.addStatValue("maxMana", -5)
-            }
-        }
-
-
-        scope.on(creature, "cast", onCast)
+    private reduceMaxMana(creature: Creature, requestedReduction: number): void {
+        const reduction = Math.min(requestedReduction, Math.max(0, creature.maxMana - MINIMUM_MANA))
+        if (reduction > 0) creature.addStatValue("maxMana", -reduction)
     }
 }
