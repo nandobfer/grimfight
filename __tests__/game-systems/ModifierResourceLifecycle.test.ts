@@ -29,7 +29,7 @@ type CreatureInstance = InstanceType<typeof Creature>
 type ItemLike = InstanceType<typeof Crownguard> | InstanceType<typeof Titanresolve>
 type TraitLike = InstanceType<typeof ClericTrait> | InstanceType<typeof DeathEaterTrait> | InstanceType<typeof FeralTrait>
 
-const COMBAT_EVENTS = ["damage-taken", "dealt-damage", "dealt-damage-crit", "healed", "cast", "kill", "died", "gain-shield", "shield-broken", "destroy"]
+const COMBAT_EVENTS = ["damage-taken", "basic-attack-taken", "dealt-damage", "dealt-damage-crit", "healed", "cast", "kill", "died", "gain-shield", "shield-broken", "destroy"]
 
 /** Graphics stand-in for the Feral threatened visual. */
 class FakeGraphics {

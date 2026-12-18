@@ -296,6 +296,23 @@ describe("attack range", () => {
 })
 
 describe("single impact per attack", () => {
+    it("distinguishes the primary elemental hit from bonuses, chart labels and silent hits", () => {
+        const arena = createCombatArena()
+        const attacker = melee(arena)
+        const target = ranged(arena)
+        const hits = vi.fn()
+        const damage = vi.fn()
+        target.on("basic-attack-taken", hits)
+        target.on("damage-taken", damage)
+        attacker.pendingAttackBonuses.set("bonus", victim => victim.takeDamage(1, attacker, "normal"))
+        target.takeDamage(1, attacker, "fire", false, false, "Attack", "basic-attack")
+        attacker.onAttackLand("cold", target, 5)
+        expect(damage).toHaveBeenCalledTimes(2)
+        expect(hits).toHaveBeenCalledTimes(1)
+        expect(hits.mock.calls[0]).toEqual(damage.mock.calls[1])
+        expect(hits.mock.calls[0][1]).toBe(attacker)
+    })
+
     it("melee: one animation cycle lands exactly one hit, replayed frames after it land none", () => {
         const arena = createCombatArena()
         const skeleton = melee(arena)

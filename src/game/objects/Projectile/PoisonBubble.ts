@@ -122,6 +122,10 @@ export class PoisonBubble extends Projectile {
         }).start()
 
         if (this.triggerOnHit) {
+            // The collision is the basic hit; only the later poison ticks deal damage.
+            target.emit("basic-attack-taken", 0, this.owner)
+            // Lethal retaliation can end the round and destroy this bubble synchronously.
+            if (this.lifecycle.disposed) return
             this.owner.onHit(target)
         }
 

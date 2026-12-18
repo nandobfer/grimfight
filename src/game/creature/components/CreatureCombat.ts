@@ -3,7 +3,7 @@ import { DamageType, showDamageText } from "../../ui/DamageNumbers"
 import { RNG } from "../../tools/RNG"
 import { calculateRageFromDamageTaken } from "../CreatureResources"
 import type { Creature } from "../Creature"
-import { grantedShield, healedHealth, resolveIncomingDamage } from "./CreatureDamage"
+import { type DamageOrigin, grantedShield, healedHealth, resolveIncomingDamage } from "./CreatureDamage"
 
 export interface HealingPlot {
     healer: Creature
@@ -73,7 +73,7 @@ export class CreatureCombat {
 
         const { value: damage, crit: isCrit } = owner.calculateDamage(attackDamage || owner.attackDamage)
 
-        victim.takeDamage(damage, owner, damagetype, isCrit)
+        victim.takeDamage(damage, owner, damagetype, isCrit, true, "Attack", "basic-attack")
         owner.onHit(victim)
         return damage + bonusDamage
     }
@@ -104,7 +104,7 @@ export class CreatureCombat {
         owner.emit("afterAttack", target)
     }
 
-    takeDamage(damage: number, attacker: Creature, incomingType: DamageType, crit = false, emit = true, source = "Attack") {
+    takeDamage(damage: number, attacker: Creature, incomingType: DamageType, crit = false, emit = true, source = "Attack", origin?: DamageOrigin) {
         if (this.isOutOfBattle()) return 0
 
         const owner = this.owner
@@ -152,6 +152,7 @@ export class CreatureCombat {
         if (emit) {
             attacker.emit("dealt-damage", owner, finalDamage, type, source, hit)
             owner.emit("damage-taken", finalDamage, attacker)
+            if (origin === "basic-attack") owner.emit("basic-attack-taken", finalDamage, attacker)
 
             if (crit) {
                 attacker.emit("dealt-damage-crit", owner, finalDamage)

@@ -27,6 +27,7 @@ import { CreatureEquipment } from "./components/CreatureEquipment"
 import { CreatureStatus } from "./components/CreatureStatus"
 import { CreatureTargeting } from "./components/CreatureTargeting"
 import { CreatureCombat, type HealingPlot } from "./components/CreatureCombat"
+import type { DamageOrigin } from "./components/CreatureDamage"
 import { CreatureAnimator } from "./components/CreatureAnimator"
 import { CreatureHud } from "./components/CreatureHud"
 import { CreatureGlow } from "./components/CreatureGlow"
@@ -972,8 +973,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         return false
     }
 
-    takeDamage(damage: number, attacker: Creature, type: DamageType, crit = false, emit = true, source = "Attack") {
-        return this.combat.takeDamage(damage, attacker, type, crit, emit, source)
+    takeDamage(damage: number, attacker: Creature, type: DamageType, crit = false, emit = true, source = "Attack", origin?: DamageOrigin) {
+        return this.combat.takeDamage(damage, attacker, type, crit, emit, source, origin)
     }
 
     onNormalHit() {
@@ -992,6 +993,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     revive() {
         this.health = 1
         this.active = true
+        this.emit("revived")
         this.markMovedOutsidePhysics()
         this.heal(1)
         this.updateDepth()
