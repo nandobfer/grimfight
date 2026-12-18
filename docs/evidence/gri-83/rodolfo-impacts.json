@@ -30,11 +30,11 @@
           "ms": 317,
           "label": "Water Orb",
           "type": "normal",
-          "damage": 66.15880693690106,
-          "healthLoss": 66.15880693690087,
-          "text": "66",
+          "damage": 67.91989898298554,
+          "healthLoss": 67.91989898298561,
+          "text": "68",
           "textAt": [
-            466,
+            470,
             366
           ]
         },
@@ -44,7 +44,10 @@
           "at": [
             468,
             384
-          ]
+          ],
+          "aliveBefore": 0,
+          "aliveAfter": 6,
+          "bornAtTarget": 6
         }
       },
       "drill": {
@@ -73,11 +76,11 @@
           "ms": 133,
           "label": "Earth Drill",
           "type": "normal",
-          "damage": 109.21985064520312,
-          "healthLoss": 109.21985064520231,
-          "text": "109",
+          "damage": 130.9298195079895,
+          "healthLoss": 130.92981950799003,
+          "text": "131",
           "textAt": [
-            466,
+            467,
             366
           ]
         },
@@ -87,7 +90,10 @@
           "at": [
             468,
             384
-          ]
+          ],
+          "aliveBefore": 0,
+          "aliveAfter": 6,
+          "bornAtTarget": 6
         }
       },
       "chain": {
@@ -104,11 +110,11 @@
           "ms": 0,
           "label": "Chain Lightning",
           "type": "lightning",
-          "damage": 171.75849094500774,
-          "healthLoss": 171.758490945007,
-          "text": "172",
+          "damage": 144.4856379022029,
+          "healthLoss": 144.48563790220214,
+          "text": "144",
           "textAt": [
-            467,
+            468,
             366
           ]
         },
@@ -145,11 +151,11 @@
           "ms": 450,
           "label": "Nuclear Fireball",
           "type": "fire",
-          "damage": 305.4506591202056,
-          "healthLoss": 305.4506591202062,
-          "text": "305",
+          "damage": 245.4045519610056,
+          "healthLoss": 245.4045519610063,
+          "text": "245",
           "textAt": [
-            466,
+            468,
             366
           ]
         },
@@ -203,11 +209,11 @@
           "ms": 317,
           "label": "Water Orb",
           "type": "normal",
-          "damage": 60.115857284145505,
-          "healthLoss": 60.11585728414502,
-          "text": "60",
+          "damage": 59.01765836040155,
+          "healthLoss": 59.017658360400674,
+          "text": "59",
           "textAt": [
-            469,
+            466,
             366
           ]
         },
@@ -217,7 +223,10 @@
           "at": [
             468,
             384
-          ]
+          ],
+          "aliveBefore": 0,
+          "aliveAfter": 6,
+          "bornAtTarget": 6
         }
       },
       "drill": {
@@ -246,11 +255,11 @@
           "ms": 133,
           "label": "Earth Drill",
           "type": "normal",
-          "damage": 114.46328259804075,
-          "healthLoss": 114.46328259804068,
-          "text": "114",
+          "damage": 115.97396621625114,
+          "healthLoss": 115.97396621625194,
+          "text": "116",
           "textAt": [
-            470,
+            469,
             366
           ]
         },
@@ -260,7 +269,10 @@
           "at": [
             468,
             384
-          ]
+          ],
+          "aliveBefore": 0,
+          "aliveAfter": 6,
+          "bornAtTarget": 6
         }
       },
       "chain": {
@@ -277,11 +289,11 @@
           "ms": 0,
           "label": "Chain Lightning",
           "type": "lightning",
-          "damage": 136.05251079778702,
-          "healthLoss": 136.05251079778645,
-          "text": "136",
+          "damage": 164.92983126859858,
+          "healthLoss": 164.92983126859872,
+          "text": "165",
           "textAt": [
-            468,
+            470,
             366
           ]
         },
@@ -318,11 +330,11 @@
           "ms": 450,
           "label": "Nuclear Fireball",
           "type": "fire",
-          "damage": 349.18786514607814,
-          "healthLoss": 349.18786514607746,
-          "text": "349",
+          "damage": 339.17811807925864,
+          "healthLoss": 339.17811807925864,
+          "text": "339",
           "textAt": [
-            467,
+            469,
             366
           ]
         },

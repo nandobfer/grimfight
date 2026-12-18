@@ -450,9 +450,23 @@ async function activeImpacts(legacy) {
                 try {
                     const burst = scene.particleBursts.burst
                     replace(scene.particleBursts, "burst", function (style, x, y, count) {
-                        const emitted = burst.call(this, style, x, y, count)
-                        if (style === "blood" && emitted > 0) effect = { tick, style, at: [x, y] }
-                        return emitted
+                        if (style !== "blood") return burst.call(this, style, x, y, count)
+                        // The pool creates the emitter lazily and returns the requested count, even at capacity.
+                        const existing = new Set()
+                        this.emitters.get(style)?.forEachAlive((particle) => existing.add(particle))
+                        const requested = burst.call(this, style, x, y, count)
+                        const emitter = this.emitters.get(style)
+                        const aliveAfter = emitter?.getAliveParticleCount() ?? 0
+                        check(aliveAfter > existing.size, "no new live blood particles")
+                        const matrix = emitter.getWorldTransformMatrix()
+                        const births = []
+                        emitter.forEachAlive((particle) => {
+                            if (!existing.has(particle)) births.push(point(matrix.transformPoint(particle.x, particle.y, {})))
+                        })
+                        check(births.length === aliveAfter - existing.size, "inconsistent live particle count")
+                        check(births.every((at) => same(at, destination)), "blood particles spawned off target")
+                        effect = { tick, style, at: births[0], aliveBefore: existing.size, aliveAfter, bornAtTarget: births.length }
+                        return requested
                     })
                     const graphics = scene.add.graphics
                     replace(scene.add, "graphics", function (...args) {

@@ -68,6 +68,13 @@ igual ao dano e texto visível com o valor arredondado sobre o alvo (x ± 2, y �
 | Chain Lightning | tick 0 · imediato | Sprite no alvo; traço de (300,364) a (468,370) no tick 2 |
 | Nuclear Fireball | tick 27 · 450 ms | Carga no tick 2, anel e sprite de fogo centrados no alvo ao detonar |
 
+No primeiro impacto de Water Orb e Earth Drill, o ensaio compara por identidade as partículas
+vivas do emissor `blood` antes e depois do disparo do efeito, ainda no mesmo tick. Em ambos os
+visuais, a contagem passou de 0 para 6 por impacto. Todas nasceram em (468,384), após transformar
+as posições locais para o mundo. Em cópias temporárias do pool, remover `emitter.explode` ou
+deslocar a emissão em 1 px fez o ensaio falhar, respectivamente, por ausência de novas partículas
+ou por nascimento fora do alvo.
+
 Os tempos são relativos ao lançamento nesta distância. As coordenadas do raio, da carga e do anel
 vêm das chamadas de desenho de `Graphics` transformadas para o mundo. Para reproduzir só estes casos,
 adicione `-e IMPACTS_ONLY=1` ao `docker run` do cabeçalho de `run-in-docker.sh` e copie
