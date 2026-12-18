@@ -1,3 +1,4 @@
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import "../support/skeletonRuntime"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import "../../src/game/scenes/Game"
@@ -5,10 +6,7 @@ import { Necromancer } from "../../src/game/creature/classes/Necromancer"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { SkeletonNecromancer } from "../../src/game/creature/monsters/SkeletonNecromancer"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { rigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { LPC_SPELLCASTER_ATTACK } from "../../src/game/creature/visual/LpcSpellcasterLayout"
-import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { IceShard } from "../../src/game/objects/Projectile/IceShard"
 import { Summon } from "../../src/game/systems/Summon"
 import { RNG } from "../../src/game/tools/RNG"
@@ -26,7 +24,7 @@ afterEach(() => {
     CreatureVisualRegistry.register(name, registered)
 })
 
-describe.skipIf(!rigAtlasMigration(name))("loaded Cryomancer atlas", () => {
+describe("loaded Cryomancer atlas", () => {
     it.each(["missing JSON", "missing animations"])("rejects %s at boot", failure => {
         expect(registered).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         const { scene } = createCreatureScene()
@@ -52,9 +50,8 @@ describe.skipIf(!rigAtlasMigration(name))("loaded Cryomancer atlas", () => {
     })
 })
 
-describe.each(["atlas", "legacy"])("Cryomancer: %s", mode => {
+describe("Cryomancer: atlas", () => {
     const arenaForMode = () => {
-        if (mode === "legacy") CreatureVisualRegistry.register(name, SpritesheetCreatureVisualDefinition.monster(name))
         const arena = createCombatArena()
         const caster = arena.addEnemy(MonsterRegistry.create(name, arena.scene), 200, 140)
         const target = arena.addPlayer(new Necromancer(arena.scene, "zairon-test"), 300, 160)
@@ -79,7 +76,7 @@ describe.each(["atlas", "legacy"])("Cryomancer: %s", mode => {
     it("fires once at the spellcast impact for each attack speed", () => {
         const { caster, target, lastPlay, scene } = arenaForMode()
         const fire = vi.spyOn(IceShard.prototype, "fire").mockImplementation(function (this: IceShard) { return this })
-        const row = LPC_SPELLCASTER_ATTACK
+        const row = { frameCount: 6, impactFrame: 6 }
         // No sprite-local animations: let CreatureAnimator resolve the shared manager.
         Object.assign(caster, { anims: { get: () => undefined, stop: vi.fn() } })
         const play = vi.spyOn(caster, "play")
@@ -87,9 +84,9 @@ describe.each(["atlas", "legacy"])("Cryomancer: %s", mode => {
             caster.attackSpeed = speed
             caster.startAttack()
             const key = lastPlay(caster)!
-            expect(play).toHaveBeenLastCalledWith({ key, frameRate: row.usedFramesPerRow * speed, repeat: 0 }, expect.any(Boolean))
-            expect((scene.anims as unknown as FakeAnimationManager).get(key).frames).toHaveLength(row.usedFramesPerRow)
-            for (let index = 1; index <= row.usedFramesPerRow; index++) {
+            expect(play).toHaveBeenLastCalledWith({ key, frameRate: row.frameCount * speed, repeat: 0 }, expect.any(Boolean))
+            expect((scene.anims as unknown as FakeAnimationManager).get(key).frames).toHaveLength(row.frameCount)
+            for (let index = 1; index <= row.frameCount; index++) {
                 caster.emit("animationupdate", { key }, { index })
                 expect(fire).toHaveBeenCalledTimes(index < row.impactFrame ? 0 : 1)
             }

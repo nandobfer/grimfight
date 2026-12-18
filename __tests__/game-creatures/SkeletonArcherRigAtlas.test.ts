@@ -1,3 +1,4 @@
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import "../support/skeletonRuntime"
 import { EventEmitter } from "node:events"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -6,12 +7,8 @@ import { Necromancer } from "../../src/game/creature/classes/Necromancer"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { SkeletonArcher } from "../../src/game/creature/monsters/SkeletonArcher"
 import { SkeletonNecromancer } from "../../src/game/creature/monsters/SkeletonNecromancer"
-import * as migrations from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { LPC_SPRITESHEET_SHOOT_ANIMATION as shot } from "../../src/game/creature/visual/LpcSpritesheetLayout"
-import { rigAtlasVisualOrDefault } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
 import { Summon } from "../../src/game/systems/Summon"
 import { EventBus } from "../../src/game/tools/EventBus"
@@ -22,41 +19,22 @@ import type { FakeAnimationManager } from "../support/fakeAnimationManager"
 
 const name = "skeleton_archer"
 const registered = CreatureVisualRegistry.get(name)!
-const active = migrations.rigAtlasMigration(name)
+const active = creatureRig(name)
 afterEach(() => {
     EventBus.emit("gamestate", "idle")
     vi.restoreAllMocks()
     CreatureVisualRegistry.register(name, registered)
 })
 
-it("boots with only the LPC sheet when the migration is removed", () => {
-    const fixture = migrations.RIG_ATLAS_MIGRATIONS.filter(entry => entry.name !== name)
-    vi.spyOn(migrations, "rigAtlasMigration").mockImplementation(key => fixture.find(entry => entry.name === key))
-    MonsterRegistry.register(name, SkeletonArcher, true, rigAtlasVisualOrDefault(name))
-    const spritesheet = vi.fn()
-    CreatureVisualRegistry.preload([name], { load: { spritesheet } } as unknown as Phaser.Scene)
-    expect(spritesheet).toHaveBeenCalledWith(name, expect.stringContaining("monsters/skeleton_archer.png"), expect.anything())
-    expect(rigAtlasVisualOrDefault("zombie")).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
-    const { scene, anims } = createCreatureScene()
-    MonsterRegistry.create(name, scene)
-    expect(anims.exists(`${name}-casting-down`)).toBe(false)
-    expect(anims.get(`${name}-attacking1-up`).frames[0].textureFrame).toBe(shot.startingFrame)
-})
-
-it.skipIf(!active).each([undefined, { animations: undefined }])("rejects absent or malformed animation metadata", data => {
+it.each([undefined, { animations: undefined }])("rejects absent or malformed animation metadata", data => {
     expect(registered).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
     const { scene } = createCreatureScene()
     vi.spyOn(scene.cache.json, "get").mockReturnValue(data)
     expect(() => MonsterRegistry.create(name, scene)).toThrow(/animation metadata not found/)
 })
 
-describe.each(active ? ["atlas", "legacy"] : ["legacy"])("Skeleton Archer: %s", mode => {
+describe("Skeleton Archer: atlas", () => {
     function setup() {
-        if (mode === "legacy") {
-            const legacy = rigAtlasVisualOrDefault(name, new Set([name])) ?? SpritesheetCreatureVisualDefinition.monster(name)
-            expect(legacy).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
-            CreatureVisualRegistry.register(name, legacy)
-        }
         const arena = createCombatArena()
         const archer = arena.addEnemy(MonsterRegistry.create(name, arena.scene), 200, 140)
         const target = arena.addPlayer(new Necromancer(arena.scene, "zairon-test"), 300, 160)
@@ -87,7 +65,7 @@ describe.each(active ? ["atlas", "legacy"] : ["legacy"])("Skeleton Archer: %s", 
         expect(pick).toHaveBeenCalledTimes(units.length)
     })
 
-    it("fires once at the same LPC tick for each attack and speed", () => {
+    it("fires once at the same release tick for each attack and speed", () => {
         const { archer, target, lastPlay, anims } = setup()
         Object.assign(archer, { anims: { get: () => undefined, stop: vi.fn() } })
         const play = vi.spyOn(archer, "play")
@@ -96,11 +74,11 @@ describe.each(active ? ["atlas", "legacy"] : ["legacy"])("Skeleton Archer: %s", 
             archer.attackSpeed = speed
             archer.startAttack()
             const key = lastPlay(archer)!
-            expect(play).toHaveBeenLastCalledWith({ key, frameRate: shot.usedFramesPerRow * speed, repeat: 0 }, expect.any(Boolean))
-            expect(anims.get(key).frames).toHaveLength(shot.usedFramesPerRow)
-            for (let index = 1; index <= shot.usedFramesPerRow; index++) {
+            expect(play).toHaveBeenLastCalledWith({ key, frameRate: 13 * speed, repeat: 0 }, expect.any(Boolean))
+            expect(anims.get(key).frames).toHaveLength(13)
+            for (let index = 1; index <= 13; index++) {
                 archer.emit("animationupdate", { key }, { index })
-                expect(fire).toHaveBeenCalledTimes(index < shot.impactFrame ? 0 : 1)
+                expect(fire).toHaveBeenCalledTimes(index < 9 ? 0 : 1)
             }
             archer.emit("animationcomplete", { key })
             expect(fire).toHaveBeenCalledWith(target)
@@ -120,7 +98,7 @@ describe.each(active ? ["atlas", "legacy"] : ["legacy"])("Skeleton Archer: %s", 
             target.setPosition(archer.x + dx * 150, archer.y + dy * 150)
             for (const action of ["attacking1", "attacking2"]) {
                 const frame = `${action}_${direction}_4`
-                Object.assign(archer, { frame: { name: mode === "atlas" ? frame : shot.startingFrame } })
+                Object.assign(archer, { frame: { name: frame } })
                 for (const piercing of [false, true]) {
                     target.health = 10000
                     image.mockClear()
@@ -146,7 +124,7 @@ describe.each(active ? ["atlas", "legacy"] : ["legacy"])("Skeleton Archer: %s", 
         const { archer, scene } = setup()
         const events = new EventEmitter()
         Object.assign(scene, { events })
-        Object.assign(archer, { frame: { name: mode === "atlas" ? "attacking1_right_4" : shot.startingFrame } })
+        Object.assign(archer, { frame: { name: "attacking1_right_4" } })
         const fire = vi.spyOn(Arrow.prototype, "fire")
         archer.landAttack()
         const arrow = fire.mock.contexts[0] as Arrow
@@ -194,7 +172,7 @@ describe.each(active ? ["atlas", "legacy"] : ["legacy"])("Skeleton Archer: %s", 
         necro.castAbility()
         expect(calls.mock.calls.map(([key]) => key)).toEqual([name, name])
         expect(tint).toHaveBeenCalledWith(0x6645aa)
-        expect(before).toHaveLength(mode === "atlas" ? 20 : 16)
+        expect(before).toHaveLength(20)
         expect(animations()).toEqual(before)
     })
 })

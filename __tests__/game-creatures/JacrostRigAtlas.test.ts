@@ -1,8 +1,10 @@
+import { standardImpacts, standardClips, impactFraction } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
+import { creatureRig, characterPortraitPath } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
-// GRI-73: Jacrost on his rig atlas and back on his legacy SVG sheet, built for real on the Phaser runtime stub.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
@@ -26,20 +28,9 @@ import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { Jacrost } from "../../src/game/creature/classes/Jacrost"
 import { attackVariantAt } from "../../src/game/creature/AttackVariant"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { characterPortraitPath, rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasClipFrameRate, getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
-import {
-    SVG_SPRITESHEET_ANIMATIONS,
-    SVG_SPRITESHEET_IMPACT_FRAMES,
-    SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
-    impactFraction,
-    svgSpritesheetCycleSeconds,
-    svgSpritesheetImpactFraction,
-} from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { JACROST_POSES, JACROST_SKIN } from "../../assets-src/creatures/jacrost/jacrost.skin"
 import { createCreatureScene } from "../support/creatureWorld"
 
@@ -55,15 +46,15 @@ function publicFile(path: string): string {
 }
 
 function jacrostAtlas(): JsonAtlasData {
-    return JSON.parse(readFileSync(publicFile(rigAtlasPaths(rigAtlasMigration("jacrost")!).atlasPath), "utf8")) as JsonAtlasData
+    return JSON.parse(readFileSync(publicFile(creatureRig("jacrost").atlasPath), "utf8")) as JsonAtlasData
 }
 
 function buildJacrost(scene: Game, id = `jacrost-${Math.random()}`): Jacrost {
     return CharacterRegistry.create("jacrost", scene, id) as Jacrost
 }
 
-function svgRow(key: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
-    return SVG_SPRITESHEET_ANIMATIONS.find((animation) => animation.key === key)!
+function referenceClip(key: (typeof standardClips)[number]["key"]) {
+    return standardClips.find((animation) => animation.key === key)!
 }
 
 afterEach(() => {
@@ -72,24 +63,10 @@ afterEach(() => {
 })
 
 describe("Jacrost on the rig atlas (GRI-73)", () => {
-    it("is registered with the atlas written next to his legacy SVG sheet, which stays for the reversal", () => {
-        expect(rigAtlasMigration("jacrost")).toEqual({ name: "jacrost", kind: "character", legacy: "svg" })
-        expect(registered).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
-        expect(registered.textureKey).toBe("jacrost")
-        const paths = rigAtlasPaths(rigAtlasMigration("jacrost")!)
-        expect(paths).toEqual({
-            texturePath: "spritesheets/characters/jacrost.png",
-            atlasPath: "spritesheets/characters/jacrost.json",
-            legacyPath: "spritesheets/characters/jacrost.svg",
-        })
-        for (const path of Object.values(paths)) expect(existsSync(publicFile(path)), path).toBe(true)
-    })
-
     it("names his creature and the SVG it replaced, with 64x64 source frames for every action and direction", () => {
         const atlas = jacrostAtlas()
-        const meta = atlas.meta as { creature?: string; legacy?: { path?: string; layout?: string } }
+        const meta = atlas.meta as { creature?: string }
         expect(meta.creature).toBe("jacrost")
-        expect(meta.legacy).toMatchObject({ path: "spritesheets/characters/jacrost.svg", layout: "svg" })
         for (const action of [...loops, ...attacks]) {
             for (const direction of directions) {
                 const frames = atlas.animations?.[`${action}_${direction}`]
@@ -99,19 +76,19 @@ describe("Jacrost on the rig atlas (GRI-73)", () => {
         }
     })
 
-    it("keeps the SVG timing: each attack has the legacy frame count and impact frame, each loop its length within one tick", () => {
+    it("keeps the SVG timing: each attack has the expected frame count and impact frame, each loop its length within one tick", () => {
         const atlas = jacrostAtlas()
         const impacts = getJsonAtlasImpactFrames(atlas)
         for (const action of attacks) {
             const frames = atlas.animations![`${action}_down`]
-            expect(frames, action).toHaveLength(svgRow(action).usedFramesPerRow)
-            expect(impacts.get(action), action).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-            expect(impactFraction(impacts.get(action)!, frames.length)).toBeCloseTo(svgSpritesheetImpactFraction(action))
+            expect(frames, action).toHaveLength(referenceClip(action).frameCount)
+            expect(impacts.get(action), action).toBe(standardImpacts[action])
+            expect(impactFraction(impacts.get(action)!, frames.length)).toBeCloseTo(RIG_TIMING.standard.impactFractions[action])
         }
         for (const action of loops) {
             const frames = atlas.animations![`${action}_down`]
             const rate = getJsonAtlasClipFrameRate(atlas, `${action}_down`, 0)
-            expect(Math.abs(frames.length / rate - svgSpritesheetCycleSeconds(action)), action).toBeLessThanOrEqual(1 / rate + 1e-9)
+            expect(Math.abs(frames.length / rate - RIG_TIMING.standard.cycles[action]), action).toBeLessThanOrEqual(1 / rate + 1e-9)
         }
     })
 
@@ -181,18 +158,16 @@ describe("Jacrost on the rig atlas (GRI-73)", () => {
             jacrost.startAttack()
             const action = attackVariantAt(attack)
             expect(played.key).toContain(action)
-            expect(played.impact).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-            for (frame = 1; frame <= svgRow(action).usedFramesPerRow; frame++) jacrost.emit("animationupdate", { key: played.key }, { index: frame })
+            expect(played.impact).toBe(standardImpacts[action])
+            for (frame = 1; frame <= referenceClip(action).frameCount; frame++) jacrost.emit("animationupdate", { key: played.key }, { index: frame })
             jacrost.emit("animationcomplete")
             expect(landedOn, `attack ${attack}`).toEqual([played.impact])
         }
     })
 
-    it("shows the rig portrait while he plays his atlas, and the legacy portrait with the legacy visual", () => {
-        expect(characterPortraitPath("jacrost", new Set())).toBe("portraits/jacrost-rig.webp")
-        expect(characterPortraitPath("jacrost", new Set(["jacrost"]))).toBe("portraits/jacrost.webp")
+    it("shows the rig portrait while he plays his atlas", () => {
+        expect(characterPortraitPath("jacrost")).toBe("portraits/jacrost-rig.webp")
         expect(existsSync(publicFile("portraits/jacrost-rig.webp"))).toBe(true)
-        expect(existsSync(publicFile("portraits/jacrost.webp"))).toBe(true)
     })
 })
 
@@ -216,8 +191,8 @@ describe("Jacrost's rig skin", () => {
         }
         // Holds expanded into ticks, as the game plays them: the beam is on the impact tick only.
         const ticks = clip.frames.flatMap((frame) => Array.from({ length: frame.hold ?? 1 }, () => frame.pose))
-        expect(ticks).toHaveLength(svgRow("attacking1").usedFramesPerRow)
-        const impactTick = SVG_SPRITESHEET_IMPACT_FRAMES.attacking1 - 1
+        expect(ticks).toHaveLength(referenceClip("attacking1").frameCount)
+        const impactTick = standardImpacts.attacking1 - 1
         for (const [tick, pose] of ticks.entries()) {
             const beam = JACROST_POSES[pose].effects?.beam ?? 0
             if (tick === impactTick) expect(beam, `tick ${tick + 1} (${pose})`).toBeGreaterThan(0)
@@ -234,39 +209,5 @@ describe("Jacrost's rig skin", () => {
     it("exports his portrait from the first idle pose in the front view", () => {
         const firstIdle = JACROST_SKIN.clips.find((clip) => clip.action === "idle")!.frames[0].pose
         expect(JACROST_SKIN.portrait?.pose ?? firstIdle).toBe(firstIdle)
-    })
-})
-
-describe("Jacrost back on his legacy SVG sheet (debug menu)", () => {
-    it("plays the SVG rows with their impact frames, under the same keys", () => {
-        const legacy = migratedCreatureVisual("jacrost", new Set(["jacrost"]))
-        expect(legacy).toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
-        expect(legacy.textureKey).toBe("jacrost")
-        CreatureVisualRegistry.register("jacrost", legacy)
-
-        const { scene, anims } = createCreatureScene()
-        const jacrost = buildJacrost(scene)
-        for (const action of attacks) expect(jacrost.getAttackAnimationImpactFrame(action)).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-        for (const action of [...loops, ...attacks]) {
-            const row = svgRow(action)
-            for (const [column, direction] of directions.entries()) {
-                const frames = anims.get(creatureAnimationKey("jacrost", action, direction)).frames
-                const start = row.startingFrame + column * SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-                expect(frames.map((frame) => frame.textureFrame), `${action}_${direction}`).toEqual(Array.from({ length: row.usedFramesPerRow }, (_, index) => start + index))
-            }
-        }
-    })
-
-    it("a saved Jacrost comes back identical with either visual: saves never store the visual", () => {
-        const { scene } = createCreatureScene()
-        const withAtlas = buildJacrost(scene)
-        withAtlas.levelUpTo(2)
-        const dto = withAtlas.getDto()
-
-        CreatureVisualRegistry.register("jacrost", migratedCreatureVisual("jacrost", new Set(["jacrost"])))
-        const { scene: reloaded } = createCreatureScene()
-        const withLegacy = CharacterRegistry.create("jacrost", reloaded, dto.id) as Jacrost
-        withLegacy.loadFromDto(dto)
-        expect(withLegacy.getDto()).toEqual(dto)
     })
 })

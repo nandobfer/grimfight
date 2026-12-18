@@ -96,9 +96,8 @@ function createCreature(scene: FakeScene, name = "unit") {
         health: 100,
         maxHealth: 100,
         baseMaxHealth: 100,
-        attackDamage: 10,
+        unamplifiedAttackDamage: 10,
         baseAttackDamage: 10,
-        abilityPower: 10,
         baseAbilityPower: 10,
         attackSpeed: 1,
         baseAttackSpeed: 1,
@@ -108,13 +107,11 @@ function createCreature(scene: FakeScene, name = "unit") {
         shield: 0,
         isRefreshing: false,
         gainShield: (value: number) => shields.push(value),
-        addStatPercent(this: Record<string, number>, stat: string, percent: number) {
-            this[stat] += (this[stat] * percent) / 100
-        },
         revive: vi.fn(),
         removeFromEnemyTarget: vi.fn(),
         teleportTo: vi.fn(),
     })
+    creature.attributes.power.reset(creature.baseAbilityPower)
     return { creature, team, shields }
 }
 
@@ -219,8 +216,10 @@ describe("each source triggers once and stops when removed", () => {
         expect(scene.events.listenerCount("gamestate")).toBe(1)
     })
 
-    it("an item that stops listening by itself is listening again after the next application", () => {
+    it("a capped Titan stays disarmed until the next battle", () => {
         const { scene } = createScene()
+        const roundFlow = { startedRounds: 1 }
+        Object.assign(scene, { roundFlow })
         const { creature } = createCreature(scene)
         const titan = createItem(Titanresolve, scene, "titan")
         equip(creature, titan)
@@ -229,7 +228,12 @@ describe("each source triggers once and stops when removed", () => {
         expect(creature.listenerCount("damage-taken")).toBe(0)
 
         creature.applyItems()
+        expect(creature.listenerCount("damage-taken")).toBe(0)
+        expect(creature.scale).toBe(1.5)
+        roundFlow.startedRounds++
+        creature.applyItems()
         expect(creature.listenerCount("damage-taken")).toBe(1)
+        expect(creature.scale).toBe(1)
     })
 
     it("an aura keeps a single listener when reapplied and none after it is removed", () => {

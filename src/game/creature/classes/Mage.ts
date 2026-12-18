@@ -1,12 +1,12 @@
 import { Explosion } from "../../fx/Explosion"
 import { Fireball } from "../../objects/Projectile/Fireball"
 import { Game } from "../../scenes/Game"
-import { LpcSpellcasterCharacter } from "../character/LpcSpellcasterCharacter"
+import { AlternatingAttackCharacter } from "../character/AlternatingAttackCharacter"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
-/** Attack contract of the LPC spellcasters (`LpcSpellcasterCharacter`). */
-export class Mage extends LpcSpellcasterCharacter {
+/** Attack contract of the spellcasters (`AlternatingAttackCharacter`). */
+export class Mage extends AlternatingAttackCharacter {
     static override readonly profile: CreatureProfileOverrides = {
         baseAttackSpeed: 0.5,
         baseAttackRange: 3,

@@ -138,14 +138,14 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
 
         this.maxHealth += maxHealthDelta
         this.health = Phaser.Math.Clamp(this.health + maxHealthDelta, 0, this.maxHealth)
-        this.abilityPower += abilityPowerDelta
+        this.addStatValue("abilityPower", abilityPowerDelta)
         this.passiveMaxHealthBonus = bonuses.maxHealthBonus
         this.passiveAbilityPowerBonus = bonuses.abilityPowerBonus
         this.updateHealthUi()
     }
 
     private getExternalAbilityPower(): number {
-        return this.abilityPower - this.passiveAbilityPowerBonus
+        return this.attributes.power.excluding(this.passiveAbilityPowerBonus)
     }
 
     private getExternalMaxHealth(): number {

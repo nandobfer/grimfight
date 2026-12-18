@@ -1,3 +1,4 @@
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import "../support/skeletonRuntime"
 import { createRequire } from "node:module"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -8,10 +9,6 @@ import { scaledMonsterBaseScale } from "../../src/game/creature/CreatureProfile"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { SkeletonNecromancer } from "../../src/game/creature/monsters/SkeletonNecromancer"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { rigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
-import { rigAtlasVisualOrDefault } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { LPC_SPRITESHEET_IMPACT_FRAMES, lpcSpritesheetAnimation } from "../../src/game/creature/visual/LpcSpritesheetLayout"
-import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { MagicShieldFx } from "../../src/game/fx/MagicShieldFx"
 import { Summon } from "../../src/game/systems/Summon"
 import { RNG } from "../../src/game/tools/RNG"
@@ -30,10 +27,8 @@ afterEach(() => {
     CreatureVisualRegistry.register(name, registered)
 })
 
-describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Armored Skeleton: %s", mode => {
+describe("Armored Skeleton: atlas", () => {
     function setup() {
-        const legacy = new Set(mode === "legacy" ? [name] : [])
-        CreatureVisualRegistry.register(name, rigAtlasVisualOrDefault(name, legacy) ?? SpritesheetCreatureVisualDefinition.monster(name))
         const arena = createCombatArena()
         const caster = arena.addEnemy(MonsterRegistry.create(name, arena.scene), 200, 140)
         const target = arena.addPlayer(new Necromancer(arena.scene, "zairon-test"), 240, 140)
@@ -81,7 +76,7 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Armor
         Object.assign(scene, { add: permissive({ text: layer, container }) })
         const text = vi.spyOn(damageNumbers, "showDamageText")
         const before = target.health
-        const impact = LPC_SPRITESHEET_IMPACT_FRAMES[action]
+        const impact = 5
         Object.assign(caster, { anims: { get: () => undefined, stop: vi.fn() } })
         caster.startAttack()
         const key = lastPlay(caster)!
@@ -136,12 +131,12 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Armor
             const loot = ["gold", "component", "artifact"]
             expect(RNG.pick(loot)).toBe(expected.pick(loot))
             expect(actual.state()).toBe(expected.state())
-            const count = lpcSpritesheetAnimation(action).usedFramesPerRow
+            const count = (action === "attacking1" ? 8 : 6)
             expect(anims.get(key).frames).toHaveLength(count)
             expect(play).toHaveBeenLastCalledWith({ key, frameRate: count * caster.attackSpeed, repeat: 0 }, expect.any(Boolean))
             for (let index = 1; index <= count; index++) {
                 caster.emit("animationupdate", { key }, { index })
-                expect(land).toHaveBeenCalledTimes(index < LPC_SPRITESHEET_IMPACT_FRAMES[action] ? 0 : 1)
+                expect(land).toHaveBeenCalledTimes(index < 5 ? 0 : 1)
             }
             caster.emit("animationcomplete", { key })
             land.mockClear()
@@ -154,7 +149,7 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Armor
         expect(Skeleton.weightedList).toContain(name)
         const animations = () => [...anims.animations.values()].filter(anim => anim.key.startsWith(`${name}-`))
         const before = animations()
-        expect(before).toHaveLength(mode === "atlas" ? 20 : 16)
+        expect(before).toHaveLength(20)
         const boss = addEnemy(MonsterRegistry.create(name, scene))
         const mult = 4
         boss.makeBoss(boss.calculateCR() * mult)

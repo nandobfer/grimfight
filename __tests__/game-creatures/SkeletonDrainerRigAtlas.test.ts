@@ -1,3 +1,4 @@
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import "../support/skeletonRuntime"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import "../../src/game/scenes/Game"
@@ -5,9 +6,6 @@ import { Necromancer } from "../../src/game/creature/classes/Necromancer"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { SkeletonDrainer } from "../../src/game/creature/monsters/SkeletonDrainer"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { rigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
-import { LPC_SPELLCASTER_ATTACK } from "../../src/game/creature/visual/LpcSpellcasterLayout"
-import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { Deathbolt } from "../../src/game/objects/Projectile/Deathbolt"
 import { Dot } from "../../src/game/objects/StatusEffect/Dot"
 import { VitalDrainChannel } from "../../src/game/fx/VitalDrainChannel"
@@ -25,13 +23,11 @@ afterEach(() => {
     CreatureVisualRegistry.register(name, registered)
 })
 
-describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Life Drain (%s)", mode => {
-    const legacy = mode === "legacy"
-    const loop = `${name}-${legacy ? "idle" : "casting"}-right`
+describe("Life Drain (atlas)", () => {
+    const loop = `${name}-casting-right`
     function setup() {
         // The headless Phaser stub has no Graphics.destroy implementation.
         vi.spyOn(VitalDrainChannel.prototype, "destroy").mockImplementation(() => {})
-        if (legacy) CreatureVisualRegistry.register(name, SpritesheetCreatureVisualDefinition.monster(name))
         const arena = createCombatArena()
         const caster = arena.addEnemy(MonsterRegistry.create(name, arena.scene), 200, 140)
         const target = arena.addPlayer(new Necromancer(arena.scene, "zairon-test"), 300, 140)
@@ -52,7 +48,7 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Life 
         vi.spyOn(Phaser.Math.RND, "pick").mockImplementation(items => rng.pick(items))
         const sequence = [caster, caster, boss, caster, boss].map(unit => [unit.getAttackingAnimation(), RNG.pick(pool)])
         expect(pick).not.toHaveBeenCalled()
-        expect(sequence).toEqual([1, 2, 1, 1, 2].map(n => [legacy ? "attacking" : `attacking${n}`, control.pick(pool)]))
+        expect(sequence).toEqual([1, 2, 1, 1, 2].map(n => [`attacking${n}`, control.pick(pool)]))
     })
 
     it.each([[0, 0.875], [0.75, 0.125], [0.75, 0.30]])("shows release before recovery and fires once at %s + %s ticks", (elapsed, step) => {
@@ -60,13 +56,13 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Life 
         const fire = vi.spyOn(Deathbolt.prototype, "fire").mockImplementation(function (this: Deathbolt) { return this })
         Object.assign(caster, { anims: { get: () => undefined, stop: vi.fn() } })
         const play = vi.spyOn(caster, "play")
-        const row = LPC_SPELLCASTER_ATTACK
+        const row = { frameCount: 6, impactFrame: 6 }
         for (const speed of [0.75, 1.5]) {
             caster.attackSpeed = speed
             caster.startAttack()
             const key = lastPlay(caster)!
-            expect(play).toHaveBeenLastCalledWith({ key, frameRate: row.usedFramesPerRow * speed, repeat: 0 }, expect.any(Boolean))
-            expect(anims.get(key).frames).toHaveLength(row.usedFramesPerRow)
+            expect(play).toHaveBeenLastCalledWith({ key, frameRate: row.frameCount * speed, repeat: 0 }, expect.any(Boolean))
+            expect(anims.get(key).frames).toHaveLength(row.frameCount)
             caster.startCastingAbility()
             expect(lastPlay(caster)).toBe(key)
             for (let index = 1; index < row.impactFrame; index++) {
@@ -74,7 +70,7 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Life 
                 expect(fire).not.toHaveBeenCalled()
             }
             const clip = anims.get(key)
-            const tick = 1000 / (row.usedFramesPerRow * speed)
+            const tick = 1000 / (row.frameCount * speed)
             const release = { name: clip.frames[row.impactFrame - 1].textureFrame }
             const previous = { name: clip.frames[row.impactFrame - 2].textureFrame }
             Object.assign(caster.anims, {
@@ -110,8 +106,7 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Life 
             sprite.preUpdate(0, tick * step)
             expect(lastPlay(caster)).toBe(crosses ? loop : key)
             expect(caster.attacking).toBe(!crosses)
-            if (legacy) expect(sprite.setFrame).not.toHaveBeenCalled()
-            else expect(sprite.frame.name).toBe(clip.frames[0].textureFrame)
+            expect(sprite.frame.name).toBe(clip.frames[0].textureFrame)
             if (!crosses) vi.spyOn(parent, "preUpdate").mockImplementationOnce(complete)
             sprite.preUpdate(0, tick * 0.2)
             expect(sprite.frame.name).toBe(channel.name)
@@ -193,7 +188,6 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Life 
         expect(destroy).toHaveBeenCalledTimes(2)
         expect(caster).toMatchObject({ casting: false, moveLocked: false, attackLocked: false, manaLocked: false })
         expect(lastPlay(caster)).toBe(`${name}-idle-right`)
-        if (legacy) expect(JSON.stringify(play.mock.calls)).not.toContain("-casting-")
     })
 
     it("releases the pose at the configured duration and detaches a cancelled pending pose", () => {

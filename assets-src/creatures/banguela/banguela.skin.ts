@@ -8,7 +8,7 @@
  * shrinks its shadow.
  *
  * Both attacks are a fireball spat from the mouth (a quick spit and a heavier one after a wing beat), and
- * both land at the moment his legacy attack lands (`LPC_SPELLCASTER_TIMING_REFERENCE`: the spellcast row
+ * both land at the moment his legacy attack lands (`RIG_TIMING.spellcaster`: the spellcast row
  * of the LPC sheet); the channel keeps the loop of its shooting row.
  */
 import type { FlyingLocomotion } from "../../../scripts/creature-rig/airborne.ts"
@@ -201,7 +201,7 @@ for (let index = 0; index < CHANNEL_POSES; index++) poses[`cast_${index}`] = cha
 export const BANGUELA_POSES: PoseLibrary = poses
 
 /**
- * Timing of banguela.png as the class plays it (`LPC_SPELLCASTER_TIMING_REFERENCE`): idle and walk on
+ * Timing of banguela.png as the class plays it (`RIG_TIMING.spellcaster`): idle and walk on
  * the LPC rows; both attacks last as long as the spellcast attack and land when it lands (its last
  * frame, so the impact comes after a long anticipation); the channel keeps the shooting row loop.
  */

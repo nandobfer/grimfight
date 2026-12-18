@@ -2774,10 +2774,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/ymir",
     "uniqueFrames": 112,
-    "creature": "ymir",
-    "legacy": {
-      "path": "spritesheets/characters/ymir.png",
-      "layout": "lpc"
-    }
+    "creature": "ymir"
   }
 }

@@ -473,8 +473,7 @@ function createBanguelaScenario(options: { abilityPower?: number } = {}) {
         y: 0,
         active: true,
         facing: "right",
-        abilityPower: options.abilityPower ?? 100,
-        attackDamage: 50,
+        unamplifiedAttackDamage: 50,
         abilityName: "Flaming Orbs",
         casting: false,
         target,
@@ -482,6 +481,7 @@ function createBanguelaScenario(options: { abilityPower?: number } = {}) {
         getEnemyTeam: () => enemies,
     })
 
+    banguela.attributes.power.reset(options.abilityPower ?? 100)
     const baseline = scene.snapshot()
     const gameStateListeners = EventBus.listenerCount("gamestate")
     banguela.castAbility()

@@ -446,7 +446,7 @@ export class Maricuri extends Character {
     }
 
     private flaskOrigin(): MaricuriPoint {
-        // Named atlas frames use the hand; numeric SVG frames retain the original offset.
+        // Release poses have hand anchors; other poses use the default origin.
         const hand = MARICURI_RELEASE_POINTS[this.frame.name]
         if (!hand) return { x: this.x, y: this.y - 14 }
         return this.getWorldTransformMatrix().transformPoint(hand.x - this.displayOriginX, hand.y - this.displayOriginY)

@@ -142,7 +142,6 @@ export class Slime extends Monster {
     }
 
     private groundY(): number {
-        // The procedural shadow is centred on the same row as the rig's feet.
         return this.y + feetLineOffset(this.visualFeetRow ?? 56, this.originY, this.height, this.scaleY)
     }
 
@@ -239,6 +238,7 @@ export class Slime extends Monster {
         this.body.enable = true
         this.body.stop()
         this.setScale(splitScale)
+        this.emit("scale-rebuilt")
         this.updateHealthUi()
         this.items.forEach((item) => item.syncPosition(this))
     }

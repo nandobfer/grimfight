@@ -16,7 +16,7 @@ export class Nashor extends Item {
 
     override applyModifier(creature: Creature): void {
         creature.attackSpeed += creature.baseAttackSpeed * 0.15
-        creature.abilityPower += creature.baseAbilityPower * 0.2
+        creature.addStatValue("abilityPower", creature.baseAbilityPower * 0.2)
 
         const scope = this.modifierScope(creature)
 

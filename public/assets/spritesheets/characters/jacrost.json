@@ -2858,10 +2858,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/jacrost",
     "uniqueFrames": 116,
-    "creature": "jacrost",
-    "legacy": {
-      "path": "spritesheets/characters/jacrost.svg",
-      "layout": "svg"
-    }
+    "creature": "jacrost"
   }
 }

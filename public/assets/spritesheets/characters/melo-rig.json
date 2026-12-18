@@ -2898,26 +2898,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/melo",
     "uniqueFrames": 116,
-    "creature": "melo",
-    "legacy": {
-      "path": "spritesheets/characters/melo.png",
-      "layout": "lpc",
-      "attacks": {
-        "attacking1": {
-          "startingFrame": 1,
-          "usedFramesPerRow": 6,
-          "impactFrame": 6
-        },
-        "attacking2": {
-          "startingFrame": 1,
-          "usedFramesPerRow": 6,
-          "impactFrame": 6
-        }
-      },
-      "casting": {
-        "startingFrame": 208,
-        "usedFramesPerRow": 13
-      }
-    }
+    "creature": "melo"
   }
 }

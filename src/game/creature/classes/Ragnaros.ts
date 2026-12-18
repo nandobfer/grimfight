@@ -104,7 +104,7 @@ Cada erupção conta como uma conjuração contra o atacante, ativando Incendiar
         const previousTarget = this.target
 
         this.target = attacker
-        this.emit("cast")
+        this.publishCast()
         this.target = previousTarget
     }
 

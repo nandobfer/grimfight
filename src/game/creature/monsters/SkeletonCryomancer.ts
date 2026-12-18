@@ -1,7 +1,6 @@
 import { IceShard } from "../../objects/Projectile/IceShard"
 import { Game } from "../../scenes/Game"
 import { attackVariantAt } from "../AttackVariant"
-import { creatureAnimationKey } from "../visual/CreatureAnimationLibrary"
 import { Skeleton } from "./Skeleton"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 
@@ -22,12 +21,7 @@ export class SkeletonCryomancer extends Skeleton {
     private attacksPlayed = 0
 
     override getAttackingAnimation(): string {
-        if (this.scene.anims.exists(creatureAnimationKey(this.getAnimationTextureName(), "attacking", this.facing))) return "attacking"
         return attackVariantAt(this.attacksPlayed++)
-    }
-
-    override extractAttackingAnimation() {
-        this.extractSkeletonSpellcast()
     }
 
     override landAttack(target = this.target) {

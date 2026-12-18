@@ -27,25 +27,16 @@ vi.mock("../../src/game/fx/Blizzard", () => ({
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
-import type { RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
-import { LPC_SPELLCASTER_ANIMATIONS } from "../../src/game/creature/visual/LpcSpellcasterLayout"
-import { LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { createCreatureScene } from "../support/creatureWorld"
 import { SorcererTrait } from "../../src/game/systems/Traits/SorcererTrait"
 
 afterEach(() => {
-    CreatureVisualRegistry.register("jadis", migratedCreatureVisual("jadis", new Set()))
     vi.restoreAllMocks()
     fire.mockClear()
     storms.length = 0
 })
 
-it.each([
-    ["atlas", new Set<string>()],
-    ["legacy LPC", new Set(["jadis"])],
-])("holds the %s casting loop while the Blizzard channel lasts", (_visual, legacy) => {
-    CreatureVisualRegistry.register("jadis", migratedCreatureVisual("jadis", legacy))
+it("holds the atlas casting loop while the Blizzard channel lasts", () => {
     const { scene, anims } = createCreatureScene({ state: "fighting" })
     const jadis = CharacterRegistry.create("jadis", scene, "channel-jadis")
     jadis.refreshStats()
@@ -102,11 +93,7 @@ function fakePlayback(jadis: ReturnType<typeof CharacterRegistry.create>) {
     return { state, play, complete }
 }
 
-it.each([
-    ["atlas", new Set<string>()],
-    ["legacy LPC", new Set(["jadis"])],
-])("lets the %s attack in progress land its IceShard when the mana fills before the impact", (_visual, legacy) => {
-    CreatureVisualRegistry.register("jadis", migratedCreatureVisual("jadis", legacy))
+it("lets the atlas attack in progress land its IceShard when the mana fills before the impact", () => {
     const { scene, anims } = createCreatureScene({ state: "fighting" })
     const jadis = CharacterRegistry.create("jadis", scene, "busy-jadis")
     jadis.refreshStats()
@@ -141,11 +128,7 @@ it.each([
     expect(fire).toHaveBeenCalledTimes(1)
 })
 
-it.each([
-    ["atlas", new Set<string>()],
-    ["legacy LPC", new Set(["jadis"])],
-])("dies frozen in idle, not casting, when killed between the Blizzard cast and the end of her %s attack", (_visual, legacy) => {
-    CreatureVisualRegistry.register("jadis", migratedCreatureVisual("jadis", legacy))
+it("dies frozen in idle, not casting, when killed between the Blizzard cast and the end of her atlas attack", () => {
     const { scene } = createCreatureScene({ state: "fighting" })
     const jadis = CharacterRegistry.create("jadis", scene, "doomed-jadis")
     jadis.refreshStats()
@@ -176,11 +159,7 @@ it.each([
     expect(fire).not.toHaveBeenCalled()
 })
 
-it.each([
-    ["atlas", new Set<string>()],
-    ["legacy LPC", new Set(["jadis"])],
-])("cancels the %s attack waiting for its impact when its target falls during a storm, without hitting the next one", (_visual, legacy) => {
-    CreatureVisualRegistry.register("jadis", migratedCreatureVisual("jadis", legacy))
+it("cancels the atlas attack waiting for its impact when its target falls during a storm, without hitting the next one", () => {
     const { scene } = createCreatureScene({ state: "fighting" })
     const jadis = CharacterRegistry.create("jadis", scene, "retarget-jadis")
     jadis.refreshStats()
@@ -275,33 +254,6 @@ it("keeps the channel pose until the last of two overlapping storms ends (Sorcer
     expect(locks()).toEqual([false, false, false])
 })
 
-it("falls back to the LPC sheet and the legacy portrait once her migration entry is removed", async () => {
-    vi.resetModules()
-    const migration = await import("../../src/game/creature/visual/CreatureVisualMigration")
-    const entries = migration.RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
-    const index = entries.findIndex((entry) => entry.name === "jadis")
-    expect(index).toBeGreaterThanOrEqual(0)
-    entries.splice(index, 1)
-
-    const { CharacterRegistry: Registry } = await import("../../src/game/creature/CharacterRegistry")
-    const { CreatureVisualRegistry: Visuals } = await import("../../src/game/creature/visual/CreatureVisualRegistry")
-    const { JsonAtlasCreatureVisualDefinition } = await import("../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition")
-    const { SpritesheetCreatureVisualDefinition } = await import("../../src/game/creature/visual/SpritesheetCreatureVisualDefinition")
-    const { createCreatureScene: freshScene } = await import("../support/creatureWorld")
-
-    const visual = Visuals.get("jadis")
-    expect(visual).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
-    expect(visual).not.toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
-    const { scene, anims } = freshScene()
-    const jadis = Registry.create("jadis", scene, "unmigrated-jadis")
-    expect(jadis.name).toBe("jadis")
-    const shoot = LPC_SPELLCASTER_ANIMATIONS.casting
-    expect(anims.get(creatureAnimationKey("jadis", "casting", "up")).frames.map((frame) => frame.textureFrame)[0]).toBe(shoot.startingFrame)
-    expect(migration.characterPortraitPath("jadis", new Set())).toBe(migration.legacyPortraitPath("jadis"))
-    expect(migration.characterPortraitPath("jadis", new Set(["jadis"]))).toBe(migration.legacyPortraitPath("jadis"))
-    vi.resetModules()
-})
-
 it.each([1, 2])("fires a single IceShard at the atlas impact of attack %i", (variant) => {
     const { scene, anims } = createCreatureScene({ state: "fighting" })
     const jadis = CharacterRegistry.create("jadis", scene, "jadis-test")
@@ -330,20 +282,4 @@ it.each([1, 2])("fires a single IceShard at the atlas impact of attack %i", (var
     CharacterRegistry.create("jadis", scene, "jadis-copy")
     expect(anims.createCalls).toBe(createCalls)
     expect([...anims.animations.keys()].filter((name) => name.startsWith("jadis-"))).toHaveLength(20)
-})
-
-it("uses Jadis's spellcast and shoot rows on the LPC sheet after reversal", () => {
-    CreatureVisualRegistry.register("jadis", migratedCreatureVisual("jadis", new Set(["jadis"])))
-    const { scene, anims } = createCreatureScene()
-    const jadis = CharacterRegistry.create("jadis", scene, "legacy-jadis")
-    const { attacking, casting } = LPC_SPELLCASTER_ANIMATIONS
-    const rows = [{ key: "attacking1", ...attacking }, { key: "attacking2", ...attacking }, { key: "casting", ...casting }] as const
-    for (const row of rows) {
-        for (const [column, direction] of (["up", "left", "down", "right"] as const).entries()) {
-            const start = row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-            const animation = anims.get(creatureAnimationKey("jadis", row.key, direction))
-            expect(animation.frames.map((frame) => frame.textureFrame)).toEqual(Array.from({ length: row.usedFramesPerRow }, (_, index) => start + index))
-        }
-        if ("impactFrame" in row) expect(jadis.getAttackAnimationImpactFrame(row.key)).toBe(row.impactFrame)
-    }
 })

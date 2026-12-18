@@ -44,21 +44,17 @@ import { Rodolfo } from "./classes/Rodolfo"
 import { Sorita } from "./classes/Sorita"
 import { Iago } from "./classes/Iago"
 import { Edno } from "./classes/Edno"
-import type { CreatureVisualDefinition } from "./visual/CreatureVisualDefinition"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
-import { SpritesheetCreatureVisualDefinition } from "./visual/SpritesheetCreatureVisualDefinition"
-import { migratedCreatureVisual, rigAtlasVisualOrDefault, rigAtlasVisualOrSvg, shapeshiftCharacterVisual } from "./visual/migratedCreatureVisual"
-import { HELYNA_FORM_TEXTURES } from "./classes/HelynaForms"
 
 // Create a character registry
 export class CharacterRegistry {
     private static registry: Map<string, CharacterClass> = new Map()
     private static definitions: Map<string, CharacterDefinition> = new Map()
 
-    static register(name: string, characterClass: CharacterClass, visual?: CreatureVisualDefinition) {
+    static register(name: string, characterClass: CharacterClass) {
+        CreatureVisualRegistry.registerRig(name, "character")
         this.registry.set(name, characterClass)
         this.definitions.set(name, new CharacterDefinition(name, characterClass))
-        CreatureVisualRegistry.register(name, visual ?? SpritesheetCreatureVisualDefinition.character(name))
     }
 
     /** Whether a character name is registered (saved names of removed characters are not). */
@@ -113,83 +109,45 @@ export class CharacterRegistry {
     }
 }
 
-// Rig atlas (GRI-47, GRI-48), replacing the LPC sheet: atlas or legacy visual per `RIG_ATLAS_MIGRATIONS` and the
-// debug menu choice. Without its RIG_ATLAS_MIGRATIONS entry, each falls back to the default LPC character sheet.
-CharacterRegistry.register("mordred", Rogue, rigAtlasVisualOrDefault("mordred"))
-CharacterRegistry.register("maximus", Knight, rigAtlasVisualOrDefault("maximus"))
-CharacterRegistry.register("laherce", Archer, rigAtlasVisualOrDefault("laherce"))
-// Rig atlas (GRI-50): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu
-// choice; without its entry, the default LPC sheet.
-CharacterRegistry.register("megumin", Mage, rigAtlasVisualOrDefault("megumin"))
-// Without her RIG_ATLAS_MIGRATIONS entry she falls back to the default LPC sheet.
-CharacterRegistry.register("jadis", Sorcerer, rigAtlasVisualOrDefault("jadis"))
-CharacterRegistry.register("lizwan", Lizwan, rigAtlasVisualOrDefault("lizwan"))
-CharacterRegistry.register("zairon", Necromancer, rigAtlasVisualOrDefault("zairon"))
-CharacterRegistry.register("grok", Barbarian, rigAtlasVisualOrDefault("grok"))
-CharacterRegistry.register("statikk", Statikk, migratedCreatureVisual("statikk"))
-// Rig atlas (GRI-56): Helyna and her two forms from one choice; without the entry, the full LPC visual.
-CharacterRegistry.register("helyna", Helyna, shapeshiftCharacterVisual("helyna", HELYNA_FORM_TEXTURES))
-CharacterRegistry.register("arthas", Arthas, migratedCreatureVisual("arthas"))
-// Rig atlas (GRI-58), or the legacy LPC sheet per the debug menu choice; without its entry in
-// `RIG_ATLAS_MIGRATIONS` Vania is back on the LPC sheet for good.
-CharacterRegistry.register("vania", Vania, rigAtlasVisualOrDefault("vania"))
-// Rig atlas (GRI-59), or the legacy LPC sheet; without its entry Banguela is back on it for good.
-CharacterRegistry.register("banguela", Banguela, rigAtlasVisualOrDefault("banguela"))
-// Rig atlas (GRI-60): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice; without
-// its entry it falls back to the default LPC sheet.
-CharacterRegistry.register("frank", Frank, rigAtlasVisualOrDefault("frank"))
-// Rig atlas (GRI-61), same fallback as Dracula: without the entry the default LPC sheet is registered.
-CharacterRegistry.register("reno", Reno, rigAtlasVisualOrDefault("reno"))
-// Rig atlas (GRI-62): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice; without
-// the entry, `rigAtlasVisualOrDefault` returns undefined and the default LPC sheet is registered.
-CharacterRegistry.register("dracula", Dracula, rigAtlasVisualOrDefault("dracula"))
-// Rig atlas (GRI-63): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice; without
-// the entry the registry installs the default LPC sheet again, so removing it reverts Rukia for good.
-CharacterRegistry.register("rukia", Rukia, rigAtlasVisualOrDefault("rukia"))
-// Rig atlas (GRI-64); removing its `RIG_ATLAS_MIGRATIONS` entry falls back to the default LPC sheet.
-CharacterRegistry.register("ymir", Ymir, rigAtlasVisualOrDefault("ymir"))
-// Rig atlas (GRI-65); removing its `RIG_ATLAS_MIGRATIONS` entry falls back to the default LPC sheet.
-CharacterRegistry.register("chichi", Chichi, rigAtlasVisualOrDefault("chichi"))
-CharacterRegistry.register("lalatina", Lalatina, migratedCreatureVisual("lalatina"))
-// Rig atlas (GRI-67); removing its `RIG_ATLAS_MIGRATIONS` entry falls back to the default LPC sheet.
-CharacterRegistry.register("melo", Melo, rigAtlasVisualOrDefault("melo"))
-CharacterRegistry.register("freud", Freud, migratedCreatureVisual("freud"))
-// Rig atlas (GRI-69), or its SVG sheet per the debug menu choice; without its `RIG_ATLAS_MIGRATIONS`
-// entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
-CharacterRegistry.register("fandral", Fandral, rigAtlasVisualOrSvg("fandral"))
-// Rig atlas (GRI-70), or its SVG sheet per the debug menu choice; without its `RIG_ATLAS_MIGRATIONS`
-// entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
-CharacterRegistry.register("rokmora", Rokmora, rigAtlasVisualOrSvg("rokmora"))
-// Same for Ragnaros (GRI-71).
-CharacterRegistry.register("ragnaros", Ragnaros, rigAtlasVisualOrSvg("ragnaros"))
-// Rig atlas (GRI-72), or her SVG sheet per the debug menu choice; without her `RIG_ATLAS_MIGRATIONS`
-// entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
-CharacterRegistry.register("yue", Yue, rigAtlasVisualOrSvg("yue"))
-// Rig atlas (GRI-73), or its SVG sheet per the debug menu choice; without its `RIG_ATLAS_MIGRATIONS`
-// entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
-CharacterRegistry.register("jacrost", Jacrost, rigAtlasVisualOrSvg("jacrost"))
-CharacterRegistry.register("melisandre", Melisandre, rigAtlasVisualOrSvg("melisandre"))
-// Rig atlas pilots (GRI-35/GRI-36): atlas or legacy visual per `RIG_ATLAS_MIGRATIONS` and the debug menu choice.
-CharacterRegistry.register("dranho", Dranho, migratedCreatureVisual("dranho"))
-// Rig atlas (GRI-75), or his SVG sheet per the debug menu choice; without his `RIG_ATLAS_MIGRATIONS`
-// entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
-CharacterRegistry.register("robilton", Robilton, rigAtlasVisualOrSvg("robilton"))
-// Rig atlas (GRI-76), or her SVG sheet per the debug menu choice; without her `RIG_ATLAS_MIGRATIONS`
-// entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
-CharacterRegistry.register("silvia", Silvia, rigAtlasVisualOrSvg("silvia"))
-// Rig atlas (GRI-77), or his SVG sheet per the debug menu choice; without his `RIG_ATLAS_MIGRATIONS`
-// entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
-CharacterRegistry.register("clover", Clover, rigAtlasVisualOrSvg("clover"))
-CharacterRegistry.register("saulo", Saulo, rigAtlasVisualOrSvg("saulo"))
-// Rig atlas (GRI-79), or his SVG sheet per the debug menu choice; without his `RIG_ATLAS_MIGRATIONS`
-// entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
-CharacterRegistry.register("lucio", Lucio, rigAtlasVisualOrSvg("lucio"))
-// Rig atlas (GRI-80), or her SVG sheet per the debug menu choice; without her `RIG_ATLAS_MIGRATIONS`
-// entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
-CharacterRegistry.register("nala", Nala, rigAtlasVisualOrSvg("nala"))
-CharacterRegistry.register("antonio", Antonio, rigAtlasVisualOrSvg("antonio"))
-CharacterRegistry.register("maricuri", Maricuri, rigAtlasVisualOrSvg("maricuri"))
-CharacterRegistry.register("rodolfo", Rodolfo, rigAtlasVisualOrSvg("rodolfo"))
-CharacterRegistry.register("sorita", Sorita, rigAtlasVisualOrSvg("sorita"))
-CharacterRegistry.register("iago", Iago, migratedCreatureVisual("iago"))
-CharacterRegistry.register("edno", Edno, rigAtlasVisualOrSvg("edno"))
+
+CharacterRegistry.register("mordred", Rogue)
+CharacterRegistry.register("maximus", Knight)
+CharacterRegistry.register("laherce", Archer)
+CharacterRegistry.register("megumin", Mage)
+CharacterRegistry.register("jadis", Sorcerer)
+CharacterRegistry.register("lizwan", Lizwan)
+CharacterRegistry.register("zairon", Necromancer)
+CharacterRegistry.register("grok", Barbarian)
+CharacterRegistry.register("statikk", Statikk)
+CharacterRegistry.register("helyna", Helyna)
+CharacterRegistry.register("arthas", Arthas)
+CharacterRegistry.register("vania", Vania)
+CharacterRegistry.register("banguela", Banguela)
+CharacterRegistry.register("frank", Frank)
+CharacterRegistry.register("reno", Reno)
+CharacterRegistry.register("dracula", Dracula)
+CharacterRegistry.register("rukia", Rukia)
+CharacterRegistry.register("ymir", Ymir)
+CharacterRegistry.register("chichi", Chichi)
+CharacterRegistry.register("lalatina", Lalatina)
+CharacterRegistry.register("melo", Melo)
+CharacterRegistry.register("freud", Freud)
+CharacterRegistry.register("fandral", Fandral)
+CharacterRegistry.register("rokmora", Rokmora)
+CharacterRegistry.register("ragnaros", Ragnaros)
+CharacterRegistry.register("yue", Yue)
+CharacterRegistry.register("jacrost", Jacrost)
+CharacterRegistry.register("melisandre", Melisandre)
+CharacterRegistry.register("dranho", Dranho)
+CharacterRegistry.register("robilton", Robilton)
+CharacterRegistry.register("silvia", Silvia)
+CharacterRegistry.register("clover", Clover)
+CharacterRegistry.register("saulo", Saulo)
+CharacterRegistry.register("lucio", Lucio)
+CharacterRegistry.register("nala", Nala)
+CharacterRegistry.register("antonio", Antonio)
+CharacterRegistry.register("maricuri", Maricuri)
+CharacterRegistry.register("rodolfo", Rodolfo)
+CharacterRegistry.register("sorita", Sorita)
+CharacterRegistry.register("iago", Iago)
+CharacterRegistry.register("edno", Edno)

@@ -1,3 +1,4 @@
+import { CREATURE_RIG_CATALOG } from "../../src/game/creature/visual/CreatureRigCatalog"
 /**
  * Round cycle, progression and local saves through the real Game scene methods (`loadRun`,
  * `startRound`, `update`, `endRoundSoon`, `onFloorDefeated`, `onPlayerDefeated`, `gameOver`,
@@ -491,35 +492,11 @@ describe("reloading after each preparation action keeps the run", () => {
         return scene
     }
 
-    it("the visual switch commits the same unsaved level to the board and progress record", () => {
-        const { game, team } = loaded()
-        const unit = team.getById("unit-nala")!
-        const saved = localData.get("characters")
-        unit.level += 1
-        const expected = team.getChildren().map(c => c.getDto())
-        expect(localData.get("characters")).toBe(saved)
-        expect(game.saveRunBeforeReload()).toBe(true)
-        expect(JSON.parse(localData.get("characters")!)).toEqual(expected)
-        expect(JSON.parse(localData.get("progress")!).record.comp).toEqual(expected)
-        expect(reload().team.getById(unit.id)?.level).toBe(unit.level)
-    })
-
-    it("retries a failed visual switch with the board from the next placement", () => {
-        const { game, team } = loaded()
-        const unit = team.getById("unit-nala")!
-        const stored = storedRun()
-        failingKeys.add(RUN_JOURNAL_KEY)
-        expect(game.saveRunBeforeReload()).toBe(false)
-        expect(storedRun()).toEqual(stored)
-
-        failingKeys.clear()
-        unit.boardX += 64
-        team.saveCurrentCharacters()
-
-        const expected = team.getChildren().map(c => c.getDto())
-        expect(JSON.parse(localData.get("characters")!)).toEqual(expected)
-        expect(JSON.parse(localData.get("progress")!).record.comp).toEqual(expected)
-        expect(localData.has(RUN_JOURNAL_KEY)).toBe(false)
+    it.each([undefined, "not-json", JSON.stringify([...CREATURE_RIG_CATALOG.map(({ name }) => name), "unknown"])])("hydrates the complete run independently of the retired preference (%s)", preference => {
+        const baseline = runState(loaded().game)
+        if (preference !== undefined) localData.set("legacy-creature-visuals", preference)
+        expect(runState(reload().game)).toEqual(baseline)
+        expect(localData.get("legacy-creature-visuals")).toBe(preference)
     })
 
     it("after a purchase", () => {
@@ -1170,7 +1147,10 @@ describe("saved augments with unusable data", () => {
 
         game.loadRun()
         const [attacker] = Array.from(game.enemyTeam.augments) as Array<InstanceType<typeof AugmentsRegistry> & { values: { boost: number }; applyModifier(creature: object): void }>
-        const monster = { attackDamage: 10, baseAttackDamage: 10 }
+        const monster = {
+            attackDamage: 10, baseAttackDamage: 10,
+            addStatValue(stat: "attackDamage", value: number) { this[stat] += value },
+        }
         attacker.applyModifier(monster)
 
         expect(Number.isFinite(monster.attackDamage)).toBe(true)

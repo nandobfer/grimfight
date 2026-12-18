@@ -1,92 +1,9 @@
-/**
- * Side-by-side comparison of a creature's legacy visual (SVG or LPC spritesheet) and its rig atlas
- * in /preview (GRI-35, GRI-36), and of several rig atlases next to each other (the pilots view).
- * Pure: layout, legacy frame ranges, frame stepping, impact marks, overlay geometry and the small
- * playback controller shared by the React controls and the preview Phaser scenes.
- */
-import {
-    LPC_SPRITESHEET_ANIMATIONS,
-    LPC_SPRITESHEET_IMPACT_FRAMES,
-    LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
-    lpcSpritesheetFrameRate,
-    type LpcAttackRows,
-    type LpcLoopRow,
-} from "../game/creature/visual/LpcSpritesheetLayout"
-import {
-    SVG_SPRITESHEET_ANIMATIONS,
-    SVG_SPRITESHEET_IMPACT_FRAMES,
-    SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
-    svgSpritesheetFrameRate,
-} from "../game/creature/visual/SvgSpritesheetLayout"
-import { isLegacyAttackAction, legacyAttackFrames, type LegacyAttackPreview } from "../game/creature/visual/LegacyAttackSheets"
-import { proceduralCreatureAttacking1ImpactFrame, proceduralCreatureAttacking2ImpactFrame } from "../game/creature/visual/ProceduralCreatureLayout"
-
 export const PREVIEW_ZOOM_LEVELS = [1, 2, 4] as const
 export type PreviewZoom = (typeof PREVIEW_ZOOM_LEVELS)[number]
 
 export const PREVIEW_FRAME_SIZE = 64
 /** Sprite origin used by `Creature`, so the preview places both visuals like the game does. */
 export const PREVIEW_CREATURE_ORIGIN = { x: 0.5, y: 0.75 } as const
-
-/** Layout of the visual a rig atlas replaced. */
-export type PreviewLegacyLayout = "svg" | "lpc" | "procedural"
-export type PreviewLegacyVisual = ({ layout: "procedural"; path?: never } | { layout: "svg" | "lpc"; path: string }) & {
-    /** Larger attack sheet of its own the legacy class plays (Arthas, Lalatina: `LegacyAttackSheets`). */
-    attack?: LegacyAttackPreview
-    /** LPC rows the class plays as its attacks when they are not the default ones (Demonic: the shooting row). */
-    attacks?: LpcAttackRows
-    /** LPC row the class extracts as its casting loop (the spellcasters: the shoot row); LPC sheets have none by default. */
-    casting?: LpcLoopRow
-}
-
-/** Frame range of one legacy animation in one direction (rows go up > left > down > right). */
-export interface LegacyAnimationFrames {
-    /** First and last spritesheet frame index (inclusive). */
-    start: number
-    end: number
-    frameCount: number
-    /** Loop rate the game gives that row. */
-    frameRate: number
-    impactFrame?: number
-    attack?: LegacyAttackPreview
-}
-
-/**
- * Frames a legacy visual plays for an action and direction column, or `undefined` when the legacy
- * layout has no such animation (LPC sheets have no casting row). `attack` is a larger attack sheet
- * of the class's own; `attacks` are the LPC rows the class plays as its attacks when they are not
- * the default ones (e.g. the shooting row); `casting` is the LPC row the class extracts as its casting
- * loop (the spellcasters), which LPC sheets otherwise do not have.
- */
-export function legacyAnimationFrames(
-    layout: PreviewLegacyLayout,
-    action: string,
-    column: number,
-    attack?: LegacyAttackPreview,
-    attacks?: LpcAttackRows,
-    casting?: LpcLoopRow
-): LegacyAnimationFrames | undefined {
-    if (layout === "procedural") return undefined // separate textures, no sheet row
-    if (attack && isLegacyAttackAction(action)) {
-        // A sheet with a row per attack (`rows`) shows each attack's own row.
-        const frames = legacyAttackFrames(attack, column, action)
-        return { ...frames, frameRate: lpcSpritesheetFrameRate(frames.frameCount), attack }
-    }
-    const perRow = layout === "svg" ? SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW : LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-    const attackRow = layout === "lpc" && attacks && (action === "attacking1" || action === "attacking2") ? attacks[action] : undefined
-    const row = attackRow ?? (layout === "lpc" && action === "casting" ? casting : undefined)
-    const animations = layout === "svg" ? SVG_SPRITESHEET_ANIMATIONS : LPC_SPRITESHEET_ANIMATIONS
-    const animation = row ?? animations.find((entry) => entry.key === action)
-    if (!animation) return undefined
-    const start = animation.startingFrame + column * perRow
-    return {
-        start,
-        end: start + animation.usedFramesPerRow - 1,
-        frameCount: animation.usedFramesPerRow,
-        frameRate: layout === "svg" ? svgSpritesheetFrameRate(animation.usedFramesPerRow) : lpcSpritesheetFrameRate(animation.usedFramesPerRow),
-        impactFrame: legacyImpactFrame(action, layout, attacks),
-    }
-}
 
 /** Longest text line that fits one 64 px column at 1x in the 11 px monospace font of the preview. */
 export const PREVIEW_COLUMN_CHARACTERS = 9
@@ -97,11 +14,6 @@ export const PREVIEW_COLUMN_CHARACTERS = 9
  */
 export function missingAnimationNotice(label: string): { box: string; counter: string } {
     return { box: "sem\nanimação", counter: `${label}: —` }
-}
-
-export function legacyLayoutLabel(layout: PreviewLegacyLayout): string {
-    if (layout === "procedural") return layout
-    return layout === "svg" ? "SVG" : "LPC"
 }
 
 const LABEL_ROW = 22
@@ -120,7 +32,7 @@ export interface CompareLayout {
     zoom: number
     spriteSize: number
     inset: number
-    /** Sprites shown in each cell (2 for legacy vs atlas, one per pilot in the pilots view). */
+    /** Sprites shown in each cell (one per selected atlas). */
     sprites: number
     cellWidth: number
     cellHeight: number
@@ -168,7 +80,7 @@ export interface CompareCell {
     labelY: number
     /** Top-left corner of the 64x64 (scaled) frame box of each sprite, left to right. */
     boxes: { x: number; y: number }[]
-    /** First and second boxes: the legacy visual and the atlas in the comparison view. */
+    /** First and second boxes: first two rigs in the comparison view. */
     current: { x: number; y: number }
     atlas: { x: number; y: number }
     counterY: number
@@ -229,14 +141,6 @@ export function overlayGeometry(
 export function stepFrameIndex(index: number, count: number, delta: number): number {
     if (count <= 0) return 0
     return (((index + delta) % count) + count) % count
-}
-
-/** Impact frame (1-based) of the legacy visual for an action, if it lands an attack. */
-export function legacyImpactFrame(action: string, layout: PreviewLegacyLayout = "svg", attacks?: LpcAttackRows): number | undefined {
-    if (action !== "attacking1" && action !== "attacking2") return undefined
-    if (layout === "procedural") return action === "attacking1" ? proceduralCreatureAttacking1ImpactFrame : proceduralCreatureAttacking2ImpactFrame
-    if (layout === "lpc" && attacks) return attacks[action].impactFrame
-    return layout === "svg" ? SVG_SPRITESHEET_IMPACT_FRAMES[action] : LPC_SPRITESHEET_IMPACT_FRAMES[action]
 }
 
 /**

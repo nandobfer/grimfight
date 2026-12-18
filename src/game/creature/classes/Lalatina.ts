@@ -1,3 +1,4 @@
+import { AlternatingAttackCharacter } from "../character/AlternatingAttackCharacter"
 import { HolyHeal } from "../../fx/HolyHeal"
 import { MagicShieldFx } from "../../fx/MagicShieldFx"
 import { HolyShield } from "../../objects/Projectile/HolyShield"
@@ -8,13 +9,11 @@ import { PaladinAuraController, PaladinAuraTeam } from "../../systems/Aura/Palad
 import { confirmedPlacement, PaladinPlacement } from "../../systems/Aura/PaladinAuraSync"
 import { ProtectionAura } from "../../systems/Aura/ProtectionAura"
 import { SmiteAura } from "../../systems/Aura/SmiteAura"
-import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
-import { LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../visual/LegacyAttackSheets"
 
-export class Lalatina extends Character {
+export class Lalatina extends AlternatingAttackCharacter {
     static override readonly profile: CreatureProfileOverrides = {
         baseAttackSpeed: 0.75,
         baseAttackDamage: 30,
@@ -66,11 +65,6 @@ Middle - Smite Aura: When an ally deals critical damage, they smite, dealing [in
 Back - Guardian Aura: When an ally is healed, they gain a shield equal to part of the amount healed [info.main: (30% AP * healing value)]. Vow: Heal the lowest health ally for [info.main:${Math.round(
             sheet.abilityPower * 1.75
         )} (175% AP)].`
-    }
-
-    /** Legacy visual: the large `lalatina_attacking` sheet (the rig atlas plays `attacking1`/`attacking2`). */
-    protected override get legacyAttackSheet(): LegacyAttackSheet {
-        return LALATINA_ATTACK_SHEET
     }
 
     override castAbility(): void {

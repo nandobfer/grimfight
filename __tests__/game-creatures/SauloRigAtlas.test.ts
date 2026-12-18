@@ -1,9 +1,11 @@
+import { standardImpacts, shortIdleClips, impactFraction } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
+import { creatureRig, characterPortraitPath, CREATURE_RIG_CATALOG } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import sharp from "sharp"
 
-// GRI-78: Saulo on his rig atlas and back on his legacy SVG sheet, built for real on the Phaser runtime stub.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
@@ -27,20 +29,9 @@ import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { Saulo } from "../../src/game/creature/classes/Saulo"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { characterPortraitPath, RIG_ATLAS_MIGRATIONS, rigAtlasMigration, rigAtlasPaths, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
-import {
-    SVG_SPRITESHEET_ANIMATIONS,
-    SVG_SPRITESHEET_IMPACT_FRAMES,
-    SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
-    impactFraction,
-    svgSpritesheetCycleSeconds,
-    svgSpritesheetImpactFraction,
-} from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { SAULO_POSES, SAULO_SKIN } from "../../assets-src/creatures/saulo/saulo.skin"
 import { createCombatArena } from "../support/combatArena"
 import { createCreatureScene } from "../support/creatureWorld"
@@ -52,7 +43,7 @@ const attacks = ["attacking1", "attacking2"] as const
 const loops = ["idle", "walking", "casting"] as const
 const views = ["front", "back", "side"] as const
 const registered = CreatureVisualRegistry.get("saulo")!
-const fixture = { name: "saulo", kind: "character", legacy: "svg" } as const
+const fixture = creatureRig("saulo")
 const KIT = ["tank", "torso", "head", "hose"]
 
 function publicFile(path: string): string {
@@ -60,15 +51,15 @@ function publicFile(path: string): string {
 }
 
 function sauloAtlas(): JsonAtlasData {
-    return JSON.parse(readFileSync(publicFile(rigAtlasPaths(fixture).atlasPath), "utf8")) as JsonAtlasData
+    return JSON.parse(readFileSync(publicFile(fixture.atlasPath), "utf8")) as JsonAtlasData
 }
 
 function buildSaulo(scene: Game, id = `saulo-${Math.random()}`): Saulo {
     return CharacterRegistry.create("saulo", scene, id) as Saulo
 }
 
-function svgRow(key: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
-    return SVG_SPRITESHEET_ANIMATIONS.find((animation) => animation.key === key)!
+function referenceClip(key: (typeof shortIdleClips)[number]["key"]) {
+    return shortIdleClips.find((animation) => animation.key === key)!
 }
 
 /** Ticks of a clip, holds expanded, as the game plays them. */
@@ -83,42 +74,17 @@ afterEach(() => {
 })
 
 it("registers the sprite and portrait selected by the installed catalog", () => {
-    const migration = rigAtlasMigration("saulo")
-    if (migration) expect(migration).toEqual(fixture)
-    expect(registered).toBeInstanceOf(migration ? JsonAtlasCreatureVisualDefinition : SvgSpritesheetCreatureVisualDefinition)
     expect(registered.textureKey).toBe("saulo")
-    expect(characterPortraitPath("saulo", new Set())).toBe(migration ? "portraits/saulo-rig.webp" : "portraits/saulo.webp")
+    expect(characterPortraitPath("saulo")).toBe("portraits/saulo-rig.webp")
 })
 
 // The scene's preload and the real visual/portrait resolvers share this isolated Vitest module.
-function installAtlasFixture() {
-    const catalog = RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
-    const original = catalog.slice()
-    catalog.splice(0, catalog.length, ...original.filter(({ name }) => name !== fixture.name), fixture)
-    CreatureVisualRegistry.register("saulo", migratedCreatureVisual("saulo", new Set()))
-    return () => {
-        catalog.splice(0, catalog.length, ...original)
-    }
-}
 
 describe("Saulo on the rig atlas (GRI-78)", () => {
-    beforeEach(installAtlasFixture)
-
-    it("writes the atlas next to his legacy SVG sheet, which stays for the reversal", () => {
-        const paths = rigAtlasPaths(fixture)
-        expect(paths).toEqual({
-            texturePath: "spritesheets/characters/saulo.png",
-            atlasPath: "spritesheets/characters/saulo.json",
-            legacyPath: "spritesheets/characters/saulo.svg",
-        })
-        for (const path of Object.values(paths)) expect(existsSync(publicFile(path)), path).toBe(true)
-    })
-
     it("names his creature and the SVG it replaced, with 64x64 source frames for every action and direction", () => {
         const atlas = sauloAtlas()
-        const meta = atlas.meta as { creature?: string; legacy?: { path?: string; layout?: string } }
+        const meta = atlas.meta as { creature?: string }
         expect(meta.creature).toBe("saulo")
-        expect(meta.legacy).toMatchObject({ path: "spritesheets/characters/saulo.svg", layout: "svg" })
         for (const action of [...loops, ...attacks]) {
             for (const direction of directions) {
                 const frames = atlas.animations?.[`${action}_${direction}`]
@@ -134,20 +100,20 @@ describe("Saulo on the rig atlas (GRI-78)", () => {
         for (const action of attacks) {
             for (const direction of directions) {
                 const frames = atlas.animations![`${action}_${direction}`]
-                expect(frames, `${action}_${direction}`).toHaveLength(svgRow(action).usedFramesPerRow)
+                expect(frames, `${action}_${direction}`).toHaveLength(referenceClip(action).frameCount)
             }
-            expect(impacts.get(action), action).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-            expect(impactFraction(impacts.get(action)!, svgRow(action).usedFramesPerRow)).toBeCloseTo(svgSpritesheetImpactFraction(action))
+            expect(impacts.get(action), action).toBe(standardImpacts[action])
+            expect(impactFraction(impacts.get(action)!, referenceClip(action).frameCount)).toBeCloseTo(RIG_TIMING.standard.impactFractions[action])
         }
         for (const action of loops) {
             for (const direction of directions) {
                 const key = `${action}_${direction}`
                 const frames = atlas.animations![key]
                 const rate = atlas.clips![key]?.frameRate ?? 0
-                expect(Math.abs(frames.length / rate - svgSpritesheetCycleSeconds(action)), key).toBeLessThanOrEqual(1 / rate + 1e-9)
+                expect(Math.abs(frames.length / rate - RIG_TIMING.standard.cycles[action]), key).toBeLessThanOrEqual(1 / rate + 1e-9)
             }
         }
-        for (const direction of directions) expect(atlas.animations![`casting_${direction}`], direction).toHaveLength(svgRow("casting").usedFramesPerRow)
+        for (const direction of directions) expect(atlas.animations![`casting_${direction}`], direction).toHaveLength(referenceClip("casting").frameCount)
     })
 
     it("plays every action from the atlas, with the impact frames the atlas declares", () => {
@@ -164,7 +130,7 @@ describe("Saulo on the rig atlas (GRI-78)", () => {
         for (const action of attacks) expect(saulo.getAttackAnimationImpactFrame(action)).toBe(impacts.get(action))
     })
 
-    it("resolves a walking animation for every direction in the atlas and in the legacy SVG", () => {
+    it("resolves a walking animation for every direction in the atlas", () => {
         const atlas = sauloAtlas()
         const { scene: atlasScene, anims: atlasAnims } = createCreatureScene()
         buildSaulo(atlasScene)
@@ -172,13 +138,12 @@ describe("Saulo on the rig atlas (GRI-78)", () => {
             expect(atlasAnims.exists(creatureAnimationKey("saulo", "walking", direction)), direction).toBe(true)
             expect(atlasAnims.get(creatureAnimationKey("saulo", "walking", direction)).frames.length).toBe(atlas.animations![`walking_${direction}`].length)
         }
-        CreatureVisualRegistry.register("saulo", migratedCreatureVisual("saulo", new Set(["saulo"])))
         const { scene: legacyScene, anims: legacyAnims } = createCreatureScene()
         buildSaulo(legacyScene)
         for (const direction of directions) {
             const key = creatureAnimationKey("saulo", "walking", direction)
             expect(legacyAnims.exists(key), direction).toBe(true)
-            expect(legacyAnims.get(key).frames.length).toBe(svgRow("walking").usedFramesPerRow)
+            expect(legacyAnims.get(key).frames.length).toBe(referenceClip("walking").frameCount)
         }
     })
 
@@ -263,8 +228,8 @@ describe("Saulo on the rig atlas (GRI-78)", () => {
     it("releases the impact after at least two anticipation ticks on each attack", () => {
         for (const action of attacks) {
             const ticks = clipTicks(action)
-            const impactTick = SVG_SPRITESHEET_IMPACT_FRAMES[action] - 1
-            expect(ticks, action).toHaveLength(svgRow(action).usedFramesPerRow)
+            const impactTick = standardImpacts[action] - 1
+            expect(ticks, action).toHaveLength(referenceClip(action).frameCount)
             const anticipation = action === "attacking1" ? ["windup", "charge"] : ["gather", "prep"]
             expect(ticks[impactTick], action).toContain(action === "attacking1" ? "strike" : "release")
             expect(impactTick, action).toBeGreaterThanOrEqual(2)
@@ -279,10 +244,8 @@ describe("Saulo on the rig atlas (GRI-78)", () => {
     it("exports his portrait from the first idle pose in the front view, 64x64 transparent WebP", async () => {
         const firstIdle = SAULO_SKIN.clips.find((clip) => clip.action === "idle")!.frames[0].pose
         expect(SAULO_SKIN.portrait?.pose ?? firstIdle).toBe(firstIdle)
-        expect(characterPortraitPath("saulo", new Set())).toBe("portraits/saulo-rig.webp")
-        expect(characterPortraitPath("saulo", new Set(["saulo"]))).toBe("portraits/saulo.webp")
+        expect(characterPortraitPath("saulo")).toBe("portraits/saulo-rig.webp")
         expect(existsSync(publicFile("portraits/saulo-rig.webp"))).toBe(true)
-        expect(existsSync(publicFile("portraits/saulo.webp"))).toBe(true)
         const file = publicFile("portraits/saulo-rig.webp")
         const meta = await sharp(file).metadata()
         expect(meta.format).toBe("webp")
@@ -292,40 +255,5 @@ describe("Saulo on the rig atlas (GRI-78)", () => {
         let transparent = 0
         for (let index = 3; index < data.length; index += info.channels) if (data[index] === 0) transparent++
         expect(transparent).toBeGreaterThan(0)
-    })
-})
-
-describe("Saulo back on his legacy SVG sheet (debug menu)", () => {
-    beforeEach(installAtlasFixture)
-
-    it("plays the SVG rows with their impact frames, under the same keys", () => {
-        const legacy = migratedCreatureVisual("saulo", new Set(["saulo"]))
-        expect(legacy).toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
-        expect(legacy.textureKey).toBe("saulo")
-        CreatureVisualRegistry.register("saulo", legacy)
-        const { scene, anims } = createCreatureScene()
-        const saulo = buildSaulo(scene)
-        for (const action of attacks) expect(saulo.getAttackAnimationImpactFrame(action)).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-        for (const action of [...loops, ...attacks]) {
-            const row = svgRow(action)
-            for (const [column, direction] of directions.entries()) {
-                const frames = anims.get(creatureAnimationKey("saulo", action, direction)).frames
-                const start = row.startingFrame + column * SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-                expect(frames.map((frame) => frame.textureFrame), `${action}_${direction}`).toEqual(Array.from({ length: row.usedFramesPerRow }, (_, index) => start + index))
-            }
-        }
-    })
-
-    it("a saved Saulo comes back identical with either visual: saves never store the visual", () => {
-        const { scene } = createCreatureScene()
-        const withAtlas = buildSaulo(scene)
-        withAtlas.levelUpTo(2)
-        const dto = withAtlas.getDto()
-
-        CreatureVisualRegistry.register("saulo", migratedCreatureVisual("saulo", new Set(["saulo"])))
-        const { scene: reloaded } = createCreatureScene()
-        const withLegacy = CharacterRegistry.create("saulo", reloaded, dto.id) as Saulo
-        withLegacy.loadFromDto(dto)
-        expect(withLegacy.getDto()).toEqual(dto)
     })
 })

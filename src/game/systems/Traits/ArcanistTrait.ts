@@ -29,7 +29,7 @@ export class ArcanistTrait extends Trait {
 
         const buff = () => {
             if (character.scene.state === "fighting") {
-                character.abilityPower += character.baseAbilityPower * values.apMultiplier
+                character.addStatValue("abilityPower", character.baseAbilityPower * values.apMultiplier)
             }
         }
 

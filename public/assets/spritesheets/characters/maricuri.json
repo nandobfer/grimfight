@@ -2766,10 +2766,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/maricuri",
     "uniqueFrames": 80,
-    "creature": "maricuri",
-    "legacy": {
-      "path": "spritesheets/characters/maricuri.svg",
-      "layout": "svg"
-    }
+    "creature": "maricuri"
   }
 }

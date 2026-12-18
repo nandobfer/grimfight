@@ -1,3 +1,5 @@
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { readFileSync, statSync } from "node:fs"
 import sharp from "sharp"
 import { expect, it } from "vitest"
@@ -7,10 +9,7 @@ import { OPAQUE_ALPHA } from "../../scripts/creature-rig/airborne"
 import type { CreatureAtlasJson } from "../../scripts/creature-rig/atlasJson"
 import { clipCycleSeconds, expandClip } from "../../scripts/creature-rig/clips"
 import { visibleParts } from "../../scripts/creature-rig/compose"
-import { lpcTimingReference } from "../../scripts/creature-rig/reference"
 import { apply, solveSkeleton } from "../../scripts/creature-rig/skeleton"
-import { rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
-import { LPC_SHOOT_ATTACK_ROWS, lpcSpritesheetFrameRate } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 
 it("keeps the bow in hand and pulls the string to the fingers in every view", () => {
     for (const view of ["front", "back", "side"] as const) {
@@ -48,15 +47,15 @@ it("marks release on the bow itself, with no remaining drawn arrow", () => {
     }
 })
 
-it("holds full tension for the last two ticks then releases on the LPC impact", () => {
-    const timing = lpcTimingReference(LPC_SHOOT_ATTACK_ROWS)
+it("holds full tension for the last two ticks then releases on the expected impact", () => {
+    const timing = RIG_TIMING.shot
     for (const clip of ARCHER_SKIN.clips) {
         const expanded = expandClip(clip)
         if (clip.action === "attacking1" || clip.action === "attacking2") {
-            const row = LPC_SHOOT_ATTACK_ROWS[clip.action]
+            const row = { frameCount: 13, impactFrame: 9 }
             const ticks = expanded.sequence.map(i => ARCHER_POSES[expanded.poses[i]].effects)
-            expect(ticks).toHaveLength(row.usedFramesPerRow)
-            expect(clip.frameRate).toBe(lpcSpritesheetFrameRate(row.usedFramesPerRow))
+            expect(ticks).toHaveLength(row.frameCount)
+            expect(clip.frameRate).toBe((row.frameCount + 1))
             expect(expanded.impactFrame).toBe(row.impactFrame)
             expect(ticks.slice(row.impactFrame - 3, row.impactFrame - 1).map(fx => fx?.full)).toEqual([1, 1])
             expect(ticks.flatMap((fx, i) => fx?.snap ? [i + 1] : [])).toEqual([row.impactFrame])
@@ -66,7 +65,7 @@ it("holds full tension for the last two ticks then releases on the LPC impact", 
 })
 
 it("keeps every opaque pixel within the original frame and above the feet, under budget", async () => {
-    const paths = rigAtlasPaths({ name: ARCHER_SKIN.name, kind: "monster", legacy: "lpc" })
+    const paths = creatureRig(ARCHER_SKIN.name)
     const png = `public/assets/${paths.texturePath}`
     const json = `public/assets/${paths.atlasPath}`
     expect(statSync(png).size + statSync(json).size).toBeLessThanOrEqual(300_000)

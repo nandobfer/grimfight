@@ -19,17 +19,10 @@ export class SkeletonPyromancer extends Skeleton {
         this.preferredPosition = "middle"
     }
 
-    // The base constructor extracts the LPC row before subclass fields initialize.
-    private declare usesLegacyAttack?: boolean
     private attacksPlayed = 0
 
     override getAttackingAnimation(): string {
-        return this.usesLegacyAttack === true ? "attacking" : attackVariantAt(this.attacksPlayed++)
-    }
-
-    override extractAttackingAnimation() {
-        this.usesLegacyAttack = true
-        this.extractSkeletonSpellcast()
+        return attackVariantAt(this.attacksPlayed++)
     }
 
     override landAttack(target = this.target) {

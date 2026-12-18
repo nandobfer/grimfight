@@ -16,7 +16,7 @@ export class Nightedge extends Item {
     }
 
     override applyModifier(creature: Creature): void {
-        creature.attackDamage += creature.baseAttackDamage * 0.15
+        creature.addStatValue("attackDamage", creature.baseAttackDamage * 0.15)
         creature.armor += 5
 
         applyThresholdUntargetable(creature, {

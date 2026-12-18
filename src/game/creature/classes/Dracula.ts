@@ -87,7 +87,7 @@ Active: Targets the enemy with the lowest health percentage and dashes to them, 
         const onTargetDie = () => {
             this.heal(this.maxHealth * 0.2, { healer: this, source: this.abilityName })
             // todo: vampire fx
-            this.attackDamage += this.baseAttackDamage * 0.2
+            this.addStatValue("attackDamage", this.baseAttackDamage * 0.2)
             creature.off("died", onTargetDie, this)
             this.targetObserver.delete(creature)
         }
