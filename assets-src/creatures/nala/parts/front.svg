@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down), over the rest pose of NALA_RIG (lithe: narrow shoulders, long neck and
+       arms). Every part is drawn in frame pixels. -->
+  <g id="f-shadow"><use href="#nl-shadow" /></g>
+  <g id="f-orb"><use href="#nl-orb" transform="translate(29 38)" /></g>
+
+  <g id="f-tail-a"><use href="#nl-coil-a" /></g>
+  <g id="f-tail-b"><use href="#nl-coil-b" /></g>
+  <g id="f-tail-c"><use href="#nl-coil-c" /></g>
+
+  <!-- The serpent body below the waist: it widens from the hips and pours into the coil, pale belly
+       scutes down the front, a leather sash at the waist. -->
+  <g id="f-hips">
+    <path d="M28 40.8 Q32 40.2 36 40.8 Q37.4 43.6 36.6 46.4 Q35.8 49.4 38 51.8 Q31 53.8 23.2 51.6 Q25.6 49.4 26.6 46.8 Q27.8 43.8 28 40.8 Z" fill="url(#nl-scales)" />
+    <path d="M30.4 41.2 Q32 41 33.6 41.2 Q34.4 44 33.6 47 Q32.8 49.6 34 51.8 Q31 52.4 28.2 51.6 Q30 49.2 30.2 46.4 Q30.4 44 30.4 41.2 Z" fill="url(#nl-belly)" />
+    <path d="M30.3 44 Q32 44.6 33.8 44 M30.1 46.8 Q31.8 47.4 33.6 46.8 M29.4 49.6 Q31.4 50.2 33.4 49.6" fill="none" stroke="#71843d" stroke-width="0.4" opacity="0.9" />
+    <path d="M26.4 46 Q27 45.4 27.6 46 M36.4 46 Q37 45.4 37.6 46" fill="none" stroke="#24461f" stroke-width="0.4" opacity="0.8" />
+    <path d="M27.8 40.8 Q32 42.2 36.2 40.8 Q36.4 42 36 42.8 Q32 44 28 42.8 Q27.6 42 27.8 40.8 Z" fill="url(#nl-leather)" />
+    <path d="M31 43.4 Q32 43.9 33 43.4 Q33 45.4 32 46.6 Q31 45.4 31 43.4 Z" fill="#16402a" />
+  </g>
+
+  <!-- High ponytail tied at the crown, falling behind her right shoulder. -->
+  <g id="f-ponytail">
+    <path d="M33.2 12 Q38.4 10.6 39.6 14.6 Q40.6 19 39.4 24 Q38.6 28 39.8 31.6 Q37.4 30.8 36.8 27.2 Q36.2 23.2 37.2 18.8 Q37.6 15 33 13.4 Z" fill="url(#nl-hair)" />
+    <path d="M38.2 15 Q39.2 19.4 38.2 24.2 Q37.6 27.6 38.6 30.4" fill="none" stroke="#4a4f50" stroke-width="0.4" opacity="0.8" />
+  </g>
+
+  <g id="f-torso">
+    <!-- Long neck, shaded under the jaw. -->
+    <path d="M30.8 23.6 Q32 24.2 33.2 23.6 Q33.2 26.4 33.6 28.6 Q32 29.2 30.4 28.6 Q30.8 26.4 30.8 23.6 Z" fill="url(#nl-skin)" />
+    <path d="M30.9 24.6 Q32 25.6 33.1 24.6" fill="none" stroke="#2a4c22" stroke-width="0.5" opacity="0.7" />
+    <!-- Lean scaled torso narrowing to the waist. -->
+    <path d="M26.4 29.4 Q32 27.8 37.6 29.4 Q38.6 31 37.4 33 Q35.6 35.6 35.4 38 Q35.4 40 36.4 41.6 L27.6 41.6 Q28.6 40 28.6 38 Q28.4 35.6 26.6 33 Q25.4 31 26.4 29.4 Z" fill="url(#nl-skin)" />
+    <path d="M30.8 35.8 Q32 35.6 33.2 35.8 Q33.6 38.6 33.6 41.4 L30.4 41.4 Q30.4 38.6 30.8 35.8 Z" fill="url(#nl-belly)" />
+    <path d="M30.7 37.8 Q32 38.2 33.3 37.8 M30.5 39.8 Q32 40.2 33.5 39.8" fill="none" stroke="#71843d" stroke-width="0.4" />
+    <!-- Dark leather top wrapped over the chest, shoulder straps and the band of nala.svg. -->
+    <path d="M27 30.8 Q32 29.8 37 30.8 Q37.4 33.4 36.4 35.2 Q32 36.4 27.6 35.2 Q26.6 33.4 27 30.8 Z" fill="url(#nl-leather)" />
+    <path d="M28.2 31 Q29.2 29.4 30.6 28.8 M35.8 31 Q34.8 29.4 33.4 28.8" fill="none" stroke="#102f22" stroke-width="0.8" stroke-linecap="round" />
+    <path d="M27.4 34.2 Q32 35.2 36.6 34.2" fill="none" stroke="#2f7a49" stroke-width="0.7" />
+    <path d="M32 33.3 Q32.8 34.2 32 35.1 Q31.2 34.2 32 33.3 Z" fill="#b6c76c" />
+  </g>
+
+  <!-- Narrow face with a pointed chin; a hunter's stare: dark brows slanting to the center, yellow
+       almond eyes with slit pupils (no highlights), a straight mouth. -->
+  <g id="f-head">
+    <path d="M27.6 18.2 Q27.6 12.8 32 12.6 Q36.4 12.8 36.4 18.2 Q36.3 21.8 34.6 23.6 Q33.4 24.8 32 24.9 Q30.6 24.8 29.4 23.6 Q27.7 21.8 27.6 18.2 Z" fill="url(#nl-skin)" />
+    <path d="M35.7 19.6 Q35.4 22.4 33.6 24.1" fill="none" stroke="#2a4c22" stroke-width="0.5" opacity="0.7" />
+    <path d="M28.8 18.1 L31.1 18.8 M35.2 18.1 L32.9 18.8" stroke="#0e1a08" stroke-width="0.6" stroke-linecap="round" />
+    <path d="M28.9 20 Q30 19.2 31.2 19.9 Q30 20.6 28.9 20 Z" fill="#f4d34d" />
+    <path d="M32.8 19.9 Q34 19.2 35.1 20 Q34 20.6 32.8 19.9 Z" fill="#f4d34d" />
+    <path d="M30.05 19.45 L30.05 20.35 M33.95 19.45 L33.95 20.35" stroke="#1c1404" stroke-width="0.4" />
+    <path d="M32.3 20.6 L32.5 22.1 L31.8 22.3" fill="none" stroke="#2a4c22" stroke-width="0.35" />
+    <path d="M31 23.4 Q32 23.2 33 23.4" fill="none" stroke="#1c2e10" stroke-width="0.6" stroke-linecap="round" />
+    <path d="M28.6 21.4 Q29 21 29.4 21.4 M34.6 21.4 Q35 21 35.4 21.4" fill="none" stroke="#2a4c22" stroke-width="0.35" opacity="0.7" />
+    <!-- Black hair swept back from the brow, locks framing the face. -->
+    <path d="M27.2 19.6 Q26.6 13.4 30 12 Q32 11.3 34 12 Q37.4 13.4 36.8 19.6 Q36.4 16.8 35.2 15.6 Q33.4 16.4 31.6 15.4 Q29.4 15.6 28.4 16.4 Q27.6 17.6 27.2 19.6 Z" fill="url(#nl-hair)" />
+    <path d="M27.2 18.4 Q26.8 21.6 27.8 23.8 L28.4 23 Q28 20.8 28.2 18.6 Z M36.8 18.4 Q37.2 21.6 36.2 23.8 L35.6 23 Q36 20.8 35.8 18.6 Z" fill="#0a0b0b" />
+    <path d="M30 12.6 Q31.6 12.2 33.4 12.8" fill="none" stroke="#4a4f50" stroke-width="0.4" opacity="0.8" />
+    <ellipse cx="34.4" cy="12.2" rx="1.1" ry="0.7" fill="#16402a" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#nl-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#nl-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#nl-f-hand" /></g>
+  <g id="f-upperarm-r"><use href="#nl-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#nl-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#nl-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="f-bow"><use href="#nl-bow" transform="translate(43 43)" /></g>
+  <g id="f-string-rest"><use href="#nl-string-rest" transform="translate(43 43)" /></g>
+  <g id="f-string-half"><use href="#nl-string-half" transform="translate(43 43)" /></g>
+  <g id="f-string-full"><use href="#nl-string-full" transform="translate(43 43)" /></g>
+  <g id="f-arrow-rest"><use href="#nl-arrow" transform="translate(43.8 43)" /></g>
+  <g id="f-arrow-half"><use href="#nl-arrow" transform="translate(47.5 43)" /></g>
+  <g id="f-arrow-full"><use href="#nl-arrow" transform="translate(51 43)" /></g>
+  <g id="f-burst"><use href="#nl-burst" transform="translate(37 43) scale(0.7)" /></g>
+</svg>

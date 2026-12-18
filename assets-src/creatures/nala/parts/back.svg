@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up): same skeleton seen from behind; the bow and the shots are beyond her, so
+       behind her on screen. Her hair and the ponytail down her back are closest to the camera. -->
+  <g id="b-shadow"><use href="#nl-shadow" /></g>
+  <g id="b-orb"><use href="#nl-orb" transform="translate(32 29)" /></g>
+
+  <!-- The coil, with the tail tip rising behind her as in the up rows of nala.svg. -->
+  <g id="b-tail-a">
+    <use href="#nl-coil-a" />
+    <path d="M21.4 47.6 Q16.6 42 18.4 35.6 Q19.4 32.4 22.6 31.4" fill="none" stroke="#2c5424" stroke-width="2.6" stroke-linecap="round" />
+    <path d="M20.6 45.6 Q17.8 41 19.2 36.2" fill="none" stroke="#7a9a42" stroke-width="0.6" stroke-linecap="round" opacity="0.8" />
+  </g>
+  <g id="b-tail-b">
+    <use href="#nl-coil-b" />
+    <path d="M20.6 47.6 Q15 41.6 16.8 35 Q18 31.6 21.8 30.4" fill="none" stroke="#2c5424" stroke-width="2.6" stroke-linecap="round" />
+    <path d="M19.6 45.4 Q16.4 40.6 17.8 35.6" fill="none" stroke="#7a9a42" stroke-width="0.6" stroke-linecap="round" opacity="0.8" />
+  </g>
+  <g id="b-tail-c">
+    <use href="#nl-coil-c" />
+    <path d="M42.6 47.6 Q47.4 42 45.6 35.6 Q44.6 32.4 41.4 31.4" fill="none" stroke="#2c5424" stroke-width="2.6" stroke-linecap="round" />
+    <path d="M43.4 45.6 Q46.2 41 44.8 36.2" fill="none" stroke="#7a9a42" stroke-width="0.6" stroke-linecap="round" opacity="0.8" />
+  </g>
+
+  <g id="b-hips">
+    <path d="M28 40.8 Q32 40.2 36 40.8 Q36.2 43.8 37.4 46.8 Q38.4 49.4 40.8 51.6 Q33 53.8 26 51.8 Q28.2 49.4 27.4 46.4 Q26.6 43.6 28 40.8 Z" fill="url(#nl-scales)" />
+    <path d="M29 44 Q29.6 43.4 30.2 44 M33.8 44 Q34.4 43.4 35 44 M27.4 47.2 Q28 46.6 28.6 47.2 M31.4 47.2 Q32 46.6 32.6 47.2 M35.4 47.2 Q36 46.6 36.6 47.2" fill="none" stroke="#24461f" stroke-width="0.4" opacity="0.85" />
+    <path d="M27.8 40.8 Q32 42.2 36.2 40.8 Q36.4 42 36 42.8 Q32 44 28 42.8 Q27.6 42 27.8 40.8 Z" fill="url(#nl-leather)" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M30.8 23.6 Q32 24.2 33.2 23.6 Q33.2 26.4 33.6 28.6 Q32 29.2 30.4 28.6 Q30.8 26.4 30.8 23.6 Z" fill="url(#nl-skin-far)" />
+    <path d="M26.4 29.4 Q32 27.8 37.6 29.4 Q38.6 31 37.4 33 Q35.6 35.6 35.4 38 Q35.4 40 36.4 41.6 L27.6 41.6 Q28.6 40 28.6 38 Q28.4 35.6 26.6 33 Q25.4 31 26.4 29.4 Z" fill="url(#nl-skin-far)" />
+    <!-- Spine ridge of darker scales. -->
+    <path d="M32 29.4 Q31.8 35 32 41" fill="none" stroke="#24461f" stroke-width="0.6" />
+    <path d="M31.4 37.4 Q32 36.8 32.6 37.4 M31.4 39.4 Q32 38.8 32.6 39.4" fill="none" stroke="#24461f" stroke-width="0.4" />
+    <!-- The leather top seen from behind: straps crossing to the band. -->
+    <path d="M27 31.4 Q32 32.4 37 31.4 Q37.2 33.2 36.6 34.8 Q32 35.8 27.4 34.8 Q26.8 33.2 27 31.4 Z" fill="url(#nl-leather)" />
+    <path d="M28.6 31 Q30 29.6 30.8 29 M35.4 31 Q34 29.6 33.2 29" fill="none" stroke="#102f22" stroke-width="0.8" stroke-linecap="round" />
+    <path d="M27.4 34 Q32 35 36.6 34" fill="none" stroke="#2f7a49" stroke-width="0.7" />
+  </g>
+
+  <!-- Back of the head: black hair over the crown and down to the nape. -->
+  <g id="b-head">
+    <path d="M27.4 18.4 Q27.2 12.8 32 12.4 Q36.8 12.8 36.6 18.4 Q36.6 22.2 34.6 24 Q32 25 29.4 24 Q27.4 22.2 27.4 18.4 Z" fill="url(#nl-hair)" />
+    <path d="M29.6 14.4 Q28.6 18.4 29.4 22.6 M34.4 14.4 Q35.4 18.4 34.6 22.6" fill="none" stroke="#4a4f50" stroke-width="0.4" opacity="0.8" />
+  </g>
+  <!-- The ponytail falls from the crown down her back, swept to her left as in nala.svg. -->
+  <g id="b-ponytail">
+    <ellipse cx="31" cy="12.6" rx="1.2" ry="0.8" fill="#16402a" />
+    <path d="M31.6 12.8 Q27.6 12.8 26.8 16.6 Q25.6 21 26.6 26 Q27.2 30.2 26 33.6 Q28.8 32.8 29.4 29 Q30 24.6 29.2 20.4 Q28.8 16 31.6 14 Z" fill="url(#nl-hair)" />
+    <path d="M27.8 16.6 Q26.8 21 27.6 26 Q28 29 27.2 31.8" fill="none" stroke="#4a4f50" stroke-width="0.4" opacity="0.8" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#nl-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#nl-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#nl-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#nl-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#nl-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#nl-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="b-bow"><use href="#nl-bow" transform="translate(43 43)" /></g>
+  <g id="b-string-rest"><use href="#nl-string-rest" transform="translate(43 43)" /></g>
+  <g id="b-string-half"><use href="#nl-string-half" transform="translate(43 43)" /></g>
+  <g id="b-string-full"><use href="#nl-string-full" transform="translate(43 43)" /></g>
+  <g id="b-arrow-rest"><use href="#nl-arrow" transform="translate(43.8 43)" /></g>
+  <g id="b-arrow-half"><use href="#nl-arrow" transform="translate(47.5 43)" /></g>
+  <g id="b-arrow-full"><use href="#nl-arrow" transform="translate(51 43)" /></g>
+  <g id="b-burst"><use href="#nl-burst" transform="translate(37 43) scale(0.7)" /></g>
+</svg>

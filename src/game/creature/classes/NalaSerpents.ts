@@ -1,4 +1,6 @@
 export const NALA_SERPENT_COUNT = 5
+/** Pixels above Nala's position (her chest, inside her frame) where every serpent of a volley leaves from. */
+export const NALA_SERPENT_SPAWN_RISE = 12
 export const NALA_SERPENT_DURATION_MS = 2200
 export const NALA_SERPENT_HOMING_DELAY_MS = 140
 export const NALA_SERPENT_DOT_DURATION_MS = 4000
