@@ -1,0 +1,620 @@
+{
+  "browser": "159.0.8154.6",
+  "errors": [],
+  "preview": {
+    "skeleton_necromancer": 36,
+    "hits": [
+      {
+        "key": "preview-compare-legacy-skeleton_necromancer-attacking1-up",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_necromancer-attacking1-up",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          "attacking1_up_0",
+          "attacking1_up_1",
+          "attacking1_up_2",
+          "attacking1_up_3",
+          "attacking1_up_4",
+          "attacking1_up_5"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_necromancer-attacking1-left",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_necromancer-attacking1-left",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          "attacking1_left_0",
+          "attacking1_left_1",
+          "attacking1_left_2",
+          "attacking1_left_3",
+          "attacking1_left_4",
+          "attacking1_left_5"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_necromancer-attacking1-down",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_necromancer-attacking1-down",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          "attacking1_down_0",
+          "attacking1_down_1",
+          "attacking1_down_2",
+          "attacking1_down_3",
+          "attacking1_down_4",
+          "attacking1_down_5"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_necromancer-attacking1-right",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_necromancer-attacking1-right",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          "attacking1_right_0",
+          "attacking1_right_1",
+          "attacking1_right_2",
+          "attacking1_right_3",
+          "attacking1_right_4",
+          "attacking1_right_5"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_necromancer-attacking2-up",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_necromancer-attacking2-up",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          "attacking2_up_0",
+          "attacking2_up_1",
+          "attacking2_up_2",
+          "attacking2_up_3",
+          "attacking2_up_4",
+          "attacking2_up_5"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_necromancer-attacking2-left",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_necromancer-attacking2-left",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          "attacking2_left_0",
+          "attacking2_left_1",
+          "attacking2_left_2",
+          "attacking2_left_3",
+          "attacking2_left_4",
+          "attacking2_left_5"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_necromancer-attacking2-down",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_necromancer-attacking2-down",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          "attacking2_down_0",
+          "attacking2_down_1",
+          "attacking2_down_2",
+          "attacking2_down_3",
+          "attacking2_down_4",
+          "attacking2_down_5"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_necromancer-attacking2-right",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_necromancer-attacking2-right",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          "attacking2_right_0",
+          "attacking2_right_1",
+          "attacking2_right_2",
+          "attacking2_right_3",
+          "attacking2_right_4",
+          "attacking2_right_5"
+        ]
+      }
+    ],
+    "pilotos": 20
+  },
+  "load": [
+    {
+      "creature": "skeleton_necromancer",
+      "visual": "legacy",
+      "samples": [
+        1396.1,
+        417.2,
+        1909,
+        596.9,
+        909.5,
+        201.6,
+        1309.8
+      ],
+      "medianMs": 909.5,
+      "files": {
+        "spritesheets/monsters/skeleton_necromancer.png": "98b681106272e2af6a4de5b476828a9655738b5d42be6ccfddeaf00c55a32d23"
+      }
+    },
+    {
+      "creature": "skeleton_necromancer",
+      "visual": "atlas",
+      "samples": [
+        3192.4,
+        1891.3,
+        384.4,
+        1597,
+        99.9,
+        302.9,
+        277.9
+      ],
+      "medianMs": 384.4,
+      "files": {
+        "spritesheets/monsters/skeleton_necromancer-rig.png": "7929a868216de52c6d035bd4d4411c5ecf3c6763566d408289daa2ba2f9078b3",
+        "spritesheets/monsters/skeleton_necromancer-rig.json": "e5badd3416293950f2b97898494393f3cb986e0969dd80d5b9f3036f96cbf4f9"
+      }
+    }
+  ],
+  "inventory": {
+    "legacyMedianMs": 909.5,
+    "atlasMedianMs": 384.4,
+    "runs": 7,
+    "evidence": "docs/evidence/gri-42/skeleton-necromancer-check.json#load",
+    "measuredAt": "2026-12-18T16:15:35.158Z",
+    "atlasSha256": {
+      "png": "7929a868216de52c6d035bd4d4411c5ecf3c6763566d408289daa2ba2f9078b3",
+      "json": "e5badd3416293950f2b97898494393f3cb986e0969dd80d5b9f3036f96cbf4f9"
+    }
+  },
+  "before": {
+    "floor": 1,
+    "gold": 1,
+    "lives": 10,
+    "inventory": [],
+    "team": [
+      [
+        "1471b97c-f551-4165-8450-0f3e20826607",
+        1,
+        383,
+        535.96
+      ]
+    ],
+    "store": [
+      "95fb489a-a632-4c9a-a92d-196fd4757b1c",
+      "e0be7ecd-fd6f-472a-9496-386c044f96b5",
+      "75db47e6-ab91-4f4f-85ed-9c737123c62d",
+      "276eff0d-5aab-4a9a-a452-96a0c37ba436",
+      "c7ad60a2-4296-46e9-886b-29b85ac43592"
+    ]
+  },
+  "legacy": {
+    "page": 832,
+    "variants": [
+      "attacking1",
+      "attacking2",
+      "attacking1",
+      "attacking2",
+      "attacking1",
+      "attacking2"
+    ],
+    "expected": [
+      1716097549,
+      1902980459,
+      2998976158,
+      2069203586,
+      88451924,
+      1527065485,
+      1261600636,
+      3778595933
+    ],
+    "rolls": [
+      1716097549,
+      1902980459,
+      2998976158,
+      2069203586,
+      88451924,
+      1527065485,
+      1261600636,
+      3778595933
+    ],
+    "skeleton": 1229
+  },
+  "atlas": {
+    "page": 1056,
+    "variants": [
+      "attacking1",
+      "attacking2",
+      "attacking1",
+      "attacking2",
+      "attacking1",
+      "attacking2"
+    ],
+    "expected": [
+      1716097549,
+      1902980459,
+      2998976158,
+      2069203586,
+      88451924,
+      1527065485,
+      1261600636,
+      3778595933
+    ],
+    "rolls": [
+      1716097549,
+      1902980459,
+      2998976158,
+      2069203586,
+      88451924,
+      1527065485,
+      1261600636,
+      3778595933
+    ],
+    "skeleton": 1229
+  },
+  "basic": {
+    "frame": 6,
+    "clip": "skeleton_necromancer-attacking1-right",
+    "origin": [
+      350,
+      390
+    ],
+    "launch": [
+      350,
+      390
+    ],
+    "rendered": [
+      356.6666666666667,
+      390
+    ],
+    "speed": 400,
+    "steps": [
+      0.016666666666666666
+    ],
+    "opening": "attacking1_right_0",
+    "release": "attacking1_right_5",
+    "recoil": {
+      "clip": "skeleton_necromancer-attacking1-right",
+      "index": 6,
+      "displayed": "attacking1_right_0",
+      "fraction": 0.5499999999999998
+    },
+    "idle": "skeleton_necromancer-idle-right",
+    "hit": {
+      "fromCaster": true,
+      "health": 260,
+      "remaining": 235.90584936121147,
+      "damage": 24.094150638788523,
+      "target": [
+        530,
+        390
+      ],
+      "text": {
+        "value": "24",
+        "position": [
+          532,
+          372
+        ]
+      }
+    }
+  },
+  "battle": {
+    "units": [
+      {
+        "name": "zairon",
+        "texture": "zairon",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "skeleton_drainer",
+        "texture": "skeleton_drainer",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "skeleton_necromancer",
+        "texture": "skeleton_necromancer",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "skeleton_necromancer",
+        "texture": "skeleton_necromancer",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          107.5508495181978,
+          107.5508495181978
+        ],
+        "scale": 1.6804820237218405
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "slime",
+        "texture": "slime",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      }
+    ],
+    "before": {
+      "textures": [
+        "skeleton_necromancer"
+      ],
+      "animations": 20
+    },
+    "after": {
+      "textures": [
+        "skeleton_necromancer"
+      ],
+      "animations": 20
+    }
+  },
+  "summons": {
+    "children": [
+      {
+        "name": "skeleton",
+        "master": true,
+        "target": true,
+        "position": [
+          437.09905241437133,
+          275.861037786294
+        ],
+        "depth": 0,
+        "scale": 0.4,
+        "masterScale": 1,
+        "frame": 39,
+        "circle": {
+          "frame": 39,
+          "position": [
+            437.09905241437133,
+            275.861037786294
+          ],
+          "visible": true
+        }
+      },
+      {
+        "name": "skeleton",
+        "master": true,
+        "target": true,
+        "position": [
+          418.0430194527785,
+          263.40628959728497
+        ],
+        "depth": 0,
+        "scale": 0.4,
+        "masterScale": 1.6804820237218405,
+        "frame": 39,
+        "circle": {
+          "frame": 39,
+          "position": [
+            418.0430194527785,
+            263.40628959728497
+          ],
+          "visible": true
+        }
+      }
+    ],
+    "before": {
+      "textures": 174,
+      "animations": 155
+    },
+    "after": {
+      "textures": 174,
+      "animations": 155
+    }
+  }
+}
