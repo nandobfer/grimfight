@@ -17,6 +17,7 @@ import { SLIME_POSES, SLIME_RIG, SLIME_SKIN, SLIME_FEET } from "../../assets-src
 import { ARMORED_POSES, ARMORED_RIG, ARMORED_SKIN } from "../../assets-src/creatures/armored_skeleton/armored_skeleton.skin.ts"
 import { CRYOMANCER_POSES, CRYOMANCER_SKIN } from "../../assets-src/creatures/skeleton_cryomancer/skeleton_cryomancer.skin.ts"
 import { PYROMANCER_POSES, PYROMANCER_SKIN } from "../../assets-src/creatures/skeleton_pyromancer/skeleton_pyromancer.skin.ts"
+import { DRAINER_POSES, DRAINER_SKIN } from "../../assets-src/creatures/skeleton_drainer/skeleton_drainer.skin.ts"
 import { NECROMANCER_POSES, NECROMANCER_SKIN } from "../../assets-src/creatures/skeleton_necromancer/skeleton_necromancer.skin.ts"
 import { MEGUMIN_POSES, MEGUMIN_RIG, MEGUMIN_SKIN } from "../../assets-src/creatures/megumin/megumin.skin.ts"
 import { SKELETON_POSES, SKELETON_RIG, SKELETON_SKIN } from "../../assets-src/creatures/skeleton/skeleton.skin.ts"
@@ -837,6 +838,18 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...monsterPaths("armored_skeleton"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "skeleton_drainer",
+        kind: "monster",
+        rig: SKELETON_RIG,
+        skin: DRAINER_SKIN,
+        poses: DRAINER_POSES,
+        skinDir: "assets-src/creatures/skeleton_drainer",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...monsterPaths("skeleton_drainer", { attacks: LPC_SPELLCASTER_ATTACK_ROWS }),
         initialFrame: INITIAL_FRAME,
     },
     {

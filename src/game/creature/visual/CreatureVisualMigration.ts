@@ -79,6 +79,7 @@ export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "skeleton_assassin", kind: "monster", legacy: "lpc" },
     { name: "skeleton_pyromancer", kind: "monster", legacy: "lpc" },
     { name: "armored_skeleton", kind: "monster", legacy: "lpc" },
+    { name: "skeleton_drainer", kind: "monster", legacy: "lpc" },
     { name: "skeleton_necromancer", kind: "monster", legacy: "lpc" },
 ]
 

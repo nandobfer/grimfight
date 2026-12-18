@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="dr-cloth" x2=".85" y2=".5">
+      <stop stop-color="#101017"/><stop offset=".32" stop-color="#343943"/><stop offset=".7" stop-color="#1c2029"/><stop offset="1" stop-color="#101117"/>
+    </linearGradient>
+    <linearGradient id="dr-plum" x2=".14" y2="1">
+      <stop stop-color="#2b0d48"/><stop offset=".5" stop-color="#771992"/><stop offset=".78" stop-color="#4d135e"/><stop offset="1" stop-color="#1d092d"/>
+    </linearGradient>
+  </defs>
+  <g id="f-hood">
+    <path fill="url(#dr-cloth)" d="M19 30Q21 26 21 20Q21 12 32 8Q44 12 43 22L45 31L39 33L37 29Q41 25 39 20Q36 17 32 16Q22 18 25 27L28 30L25 33Z"/>
+    <path fill="#090a11" d="M22 25Q22 16 32 13Q41 17 42 25Q38 19 32 18Q25 19 22 25M22 26Q31 33 42 26Q40 32 32 35Q24 33 22 26"/>
+    <path fill="#505563" d="M22 20Q23 13 32 10L28 13L29 13ZM34 11Q43 15 42 22Q39 15 34 11M22 27L25 30L22 29"/>
+    <path fill="#dbbaff" d="M27 22L30 23L29 24L27 23ZM37 22L34 23L35 24L37 23Z"/>
+  </g>
+  <g id="b-hood">
+    <path fill="url(#dr-cloth)" d="M19 30Q21 26 21 20Q21 12 32 8Q44 12 43 22L45 31Q39 30 32 36Q26 31 19 30"/>
+    <path fill="#11121a" d="M22 22L29 27L26 16L32 24L40 16L36 27L42 24L32 34Z"/>
+    <path fill="#494d59" d="M22 20Q23 13 32 10L27 15ZM34 11L40 16L39 19ZM24 28L32 31L39 28L32 33Z"/>
+  </g>
+  <g id="s-hood">
+    <path fill="url(#dr-cloth)" d="M20 19Q21 11 33 8Q45 13 43 24L45 32L38 30L34 35L24 31L25 28L32 29Q35 17 20 19"/>
+    <path fill="#101118" d="M20 19Q30 12 35 21L34 28L42 20L38 30L32 32Q35 18 20 19"/>
+    <path fill="#505563" d="M21 17Q24 11 33 10L28 12ZM29 15Q36 15 36 22Q34 17 29 15"/>
+    <path fill="#dbbaff" d="M25 22L28 23L26 24Z"/>
+  </g>
+  <g id="f-mantle">
+    <path fill="url(#dr-cloth)" d="M20 32Q32 25 44 32L41 44H23Z"/>
+    <path fill="url(#dr-plum)" d="M21 30Q32 35 43 30L40 42Q32 47 24 42Z"/>
+    <path fill="#360f50" d="M23 32Q32 38 41 32Q34 43 23 32M25 37Q32 42 39 37L34 43Z"/>
+    <path fill="#b650c3" d="M22 31Q32 38 42 31Q33 40 22 31M24 40Q31 45 40 40L32 44Z"/>
+  </g>
+  <g id="b-mantle"><use href="#f-mantle"/></g>
+  <g id="s-mantle"><use href="#f-mantle" transform="translate(11 0) scale(.65 1)"/></g>
+  <g id="f-hem">
+    <path fill="url(#dr-cloth)" d="M24 40H40L43 52Q35 55 21 52Z"/>
+    <path fill="#101118" d="M24 51L27 44L27 50L34 45L31 52L38 45L40 51Q30 54 24 51"/>
+    <path fill="url(#dr-plum)" d="M24 40L40 41L37 46L33 50L26 46Z"/>
+  </g>
+  <g id="b-hem"><use href="#f-hem"/></g><g id="s-hem"><use href="#f-hem" transform="translate(6 0) scale(.82 1)"/></g>
+  <g id="f-cloth-foot-l"><path fill="#16151e" d="M23 56Q23 53 26 52V50H30L31 56Z"/><path fill="#41414b" d="M24 54L26 52L29 53Z"/></g>
+  <g id="f-cloth-upperarm-l"><path fill="url(#dr-cloth)" d="M17 37Q18 29 25 30L24 38Z"/></g>
+  <g id="f-cloth-forearm-l"><path fill="url(#dr-cloth)" d="M18 36L23 37L23 44L15 42Z"/><path stroke="#6f417e" d="M16 41L22 42"/></g>
+  <g id="f-cloth-foot-r"><use href="#f-cloth-foot-l" transform="translate(64 0) scale(-1 1)"/></g>
+  <g id="f-cloth-upperarm-r"><use href="#f-cloth-upperarm-l" transform="translate(64 0) scale(-1 1)"/></g>
+  <g id="f-cloth-forearm-r"><use href="#f-cloth-forearm-l" transform="translate(64 0) scale(-1 1)"/></g>
+  <g id="b-cloth-foot-l"><use href="#f-cloth-foot-l"/></g><g id="b-cloth-foot-r"><use href="#f-cloth-foot-r"/></g>
+  <g id="b-cloth-upperarm-l"><use href="#f-cloth-upperarm-l"/></g><g id="b-cloth-upperarm-r"><use href="#f-cloth-upperarm-r"/></g>
+  <g id="b-cloth-forearm-l"><use href="#f-cloth-forearm-l"/></g><g id="b-cloth-forearm-r"><use href="#f-cloth-forearm-r"/></g>
+  <g id="s-cloth-foot-l"><use href="#f-cloth-foot-l" x="1"/></g><g id="s-cloth-foot-r"><use href="#f-cloth-foot-l" x="6"/></g>
+  <g id="s-cloth-upperarm-l"><use href="#f-cloth-upperarm-l" x="9"/></g><g id="s-cloth-upperarm-r"><use href="#f-cloth-upperarm-l" x="14"/></g>
+  <g id="s-cloth-forearm-l"><use href="#f-cloth-forearm-l" x="10"/></g><g id="s-cloth-forearm-r"><use href="#f-cloth-forearm-l" x="16"/></g>
+</svg>
