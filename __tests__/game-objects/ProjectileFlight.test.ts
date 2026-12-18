@@ -1,6 +1,8 @@
 import { EventEmitter } from "node:events"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { fxTextures } from "../support/fxTextures"
+import { permissive } from "../support/phaserRuntimeStub"
+import { EdnoSpectralShield } from "../../src/game/fx/EdnoSpectralShield"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("phaser", async () => {
@@ -18,7 +20,11 @@ vi.mock("phaser", async () => {
         width = 64
         height = 64
         body?: { velocity: { x: number; y: number }; enable: boolean; allowGravity: boolean }
-        anims = { generateFrameNumbers: () => [], stop: vi.fn() }
+        anims = {
+            generateFrameNumbers: () => [],
+            isPlaying: false,
+            stop: vi.fn(() => { this.anims.isPlaying = false }),
+        }
         setFrame = vi.fn()
         get scaleX() { return this.scale }
         preUpdate() {}
@@ -96,9 +102,11 @@ vi.mock("phaser", async () => {
             return this
         }
         play() {
+            this.anims.isPlaying = true
             return this
         }
         destroy() {
+            this.anims.isPlaying = false
             this.emit("destroy")
             this.active = false
             this.scene = undefined
@@ -107,6 +115,7 @@ vi.mock("phaser", async () => {
     }
 
     const Phaser = {
+        BlendModes: { ADD: 1 },
         Physics: { Arcade: { Sprite } },
         Events: { EventEmitter: NodeEmitter },
         Math: {
@@ -492,6 +501,36 @@ describe("Projectile walls", () => {
 })
 
 describe("Projectile hits and trajectory", () => {
+    it("Edno intercepts an animated Arrow and releases its flight resources while the shield is still up", () => {
+        const { scene, live, recordsOf } = makeScene()
+        const zone = Object.assign(new EventEmitter(), { destroy: vi.fn() })
+        Object.assign(scene.add, {
+            graphics: () => permissive(Object.assign(new EventEmitter(), { destroy: vi.fn() })),
+            zone: () => zone,
+        })
+        const edno = Object.assign(makeEnemy(100), { scene, team: {}, facing: "left", depth: 0 })
+        const owner = Object.assign(makeOwner(scene, [edno]), { team: {} })
+        const shield = new EdnoSpectralShield(edno as unknown as Creature, 1, () => {})
+        const shieldOnly = live()
+        const arrow = new Arrow(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
+        expect(arrow.anims.isPlaying).toBe(true)
+        expect(scene.projectiles.entries).toContain(arrow)
+        expect(live().timers).toBeGreaterThan(shieldOnly.timers)
+        expect(live().colliders).toBeGreaterThan(shieldOnly.colliders)
+        expect(live().gamestateListeners).toBeGreaterThan(shieldOnly.gamestateListeners)
+
+        recordsOf(zone, "overlap")[0].callback(zone, arrow)
+
+        expect(scene.state).toBe("fighting")
+        expect(scene.projectiles.entries).not.toContain(arrow)
+        expect(arrow.scene).toBeUndefined()
+        expect(edno.takeDamage).not.toHaveBeenCalled()
+        expect(owner.onAttackLand).not.toHaveBeenCalled()
+        expect(live()).toEqual(shieldOnly)
+        shield.cleanup()
+        expect(live()).toEqual(clean)
+    })
+
     it("keeps flying after the clip stops and turns with a deflection without changing velocity", () => {
         const { scene, hit, live } = makeScene()
         const enemy = makeEnemy(100)

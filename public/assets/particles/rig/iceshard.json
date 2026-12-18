@@ -1,0 +1,105 @@
+{
+  "frames": {
+    "iceshard-0": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 204,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 8,
+        "w": 204,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "iceshard-1": {
+      "frame": {
+        "x": 2,
+        "y": 166,
+        "w": 204,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 8,
+        "w": 204,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "iceshard-2": {
+      "frame": {
+        "x": 2,
+        "y": 84,
+        "w": 204,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 8,
+        "w": 204,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "iceshard-0",
+      "iceshard-1",
+      "iceshard-2"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 3,
+      "fps": 5,
+      "loop": true,
+      "phases": [
+        [
+          "flight",
+          0
+        ]
+      ],
+      "duration": 600
+    }
+  },
+  "meta": {
+    "id": "iceshard",
+    "version": 1,
+    "seed": 112,
+    "resolution": 4,
+    "anchor": {
+      "x": 0.68,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 208,
+      "h": 248
+    },
+    "logical": {
+      "w": 56,
+      "h": 24
+    },
+    "uniqueFrames": 3
+  }
+}

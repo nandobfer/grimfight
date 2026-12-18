@@ -7,6 +7,8 @@
  */
 
 import { CombatClock } from "../../src/game/systems/CombatClock"
+import { FakeAnimationManager } from "./fakeAnimationManager"
+import { fxTextures } from "./fxTextures"
 
 type Listener = { fn: (...args: any[]) => unknown; context?: unknown; once: boolean }
 
@@ -345,7 +347,7 @@ export class FakeScene {
     readonly projectiles = new FakeGroup()
     readonly walls = new FakeGroup()
     readonly displayList = new Set<unknown>()
-    private readonly animations = new Set<string>()
+    readonly textures = fxTextures
 
     readonly add = {
         existing: (object: unknown) => {
@@ -354,13 +356,7 @@ export class FakeScene {
         },
     }
 
-    readonly anims = {
-        exists: (key: string) => this.animations.has(key),
-        create: (config: { key: string }) => {
-            this.animations.add(config.key)
-            return config
-        },
-    }
+    readonly anims = new FakeAnimationManager()
 
     readonly grid = { worldToCell: () => undefined }
 
