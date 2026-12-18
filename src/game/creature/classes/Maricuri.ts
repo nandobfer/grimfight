@@ -23,6 +23,7 @@ import {
     MARICURI_FLASK_AP_RATIO_PER_TICK,
     MARICURI_FLASK_DOT_DURATION_MS,
     MARICURI_FLASK_DOT_TICK_RATE_MS,
+    MARICURI_RELEASE_POINTS,
     MARICURI_SMALL_FLASK_RADIUS,
     MARICURI_SMALL_FLASK_SCALE,
     type MaricuriBounds,
@@ -377,11 +378,12 @@ export class Maricuri extends Character {
         const target = this.target
         if (!target?.active || !this.active) return
 
-        // Credit the attack (mana per attack, afterAttack) — the damage comes from the cloud.
+        // Mana from this hit can synchronously replace the attack frame with casting.
+        const origin = this.flaskOrigin()
         this.onHit(target)
 
         const point = clampMaricuriPointToBounds(this.getArenaBounds(), target.randomPointAround())
-        this.throwFlask(point, Maricuri.attackFlaskConfig, this.buildAttackCloudConfig())
+        this.throwFlask(point, Maricuri.attackFlaskConfig, this.buildAttackCloudConfig(), origin)
     }
 
     override castAbility(multiplier = 1): boolean | void {
@@ -397,7 +399,7 @@ export class Maricuri extends Character {
         const enemy = RNG.pick(enemies)
         const point = clampMaricuriPointToBounds(this.getArenaBounds(), enemy.randomPointAround())
 
-        this.throwFlask(point, Maricuri.castFlaskConfig, this.buildCastCloudConfig(multiplier))
+        this.throwFlask(point, Maricuri.castFlaskConfig, this.buildCastCloudConfig(multiplier), this.flaskOrigin())
 
         this.casting = false
     }
@@ -443,13 +445,20 @@ export class Maricuri extends Character {
         }
     }
 
-    private throwFlask(point: MaricuriPoint, flaskConfig: MaricuriFlaskConfig, cloudConfig: MaricuriCloudConfig): void {
+    private flaskOrigin(): MaricuriPoint {
+        // Named atlas frames use the hand; numeric SVG frames retain the original offset.
+        const hand = MARICURI_RELEASE_POINTS[this.frame.name]
+        if (!hand) return { x: this.x, y: this.y - 14 }
+        return this.getWorldTransformMatrix().transformPoint(hand.x - this.displayOriginX, hand.y - this.displayOriginY)
+    }
+
+    private throwFlask(point: MaricuriPoint, flaskConfig: MaricuriFlaskConfig, cloudConfig: MaricuriCloudConfig, origin: MaricuriPoint): void {
         let cleanup = () => {}
         const flask = new MaricuriFlaskThrow(
             this.scene,
             this,
-            this.x,
-            this.y - 14,
+            origin.x,
+            origin.y,
             point,
             flaskConfig,
             (detonationX, detonationY) => this.spawnGasCloud(detonationX, detonationY, cloudConfig),
