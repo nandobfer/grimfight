@@ -165,6 +165,17 @@
         "png": "3bd6f7c77178156a5c9a0495bd45cbaca9bf2ffa88a810a8f0d2f6e8d5e0ec31",
         "json": "0d2e817aa2bf20f2b8c3044e3c0f0b92911cea2977c5d8006032696acb7b8c58"
       }
+    },
+    "edno": {
+      "legacyMedianMs": 1887,
+      "atlasMedianMs": 1701,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-85/edno-check.json#loadRows",
+      "measuredAt": "2026-12-18T03:19:46.650Z",
+      "atlasSha256": {
+        "png": "bcb77c70a8c10a754782005626db457fcda2a5156bd0d2b038930686e470a11d",
+        "json": "8925469e6f54f8d2ade4b42d0963918aa0afbebda9f5a66347a0c9b3903aa36b"
+      }
     }
   }
 }

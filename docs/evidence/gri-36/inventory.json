@@ -1172,6 +1172,42 @@
           "json": "0d2e817aa2bf20f2b8c3044e3c0f0b92911cea2977c5d8006032696acb7b8c58"
         }
       }
+    },
+    {
+      "creature": "edno",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/edno.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 41161,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/edno.png",
+        "page": "576x324x4",
+        "rgbaBytes": 746496,
+        "rgbaKiB": 729,
+        "fileBytes": 294867,
+        "pngBytes": 243333,
+        "playedFrames": 128,
+        "namedFrames": 128,
+        "uniqueFrames": 84
+      },
+      "rgbaRatio": 0.253,
+      "loadTime": {
+        "legacyMedianMs": 1887,
+        "atlasMedianMs": 1701,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-85/edno-check.json#loadRows",
+        "measuredAt": "2026-12-18T03:19:46.650Z",
+        "atlasSha256": {
+          "png": "bcb77c70a8c10a754782005626db457fcda2a5156bd0d2b038930686e470a11d",
+          "json": "8925469e6f54f8d2ade4b42d0963918aa0afbebda9f5a66347a0c9b3903aa36b"
+        }
+      }
     }
   ]
 }

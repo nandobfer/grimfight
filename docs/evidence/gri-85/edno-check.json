@@ -1,0 +1,635 @@
+{
+  "browser": "159.0.8154.6",
+  "errors": [],
+  "impacts": [
+    {
+      "texture": "preview-compare-legacy-edno",
+      "key": "preview-compare-legacy-edno-attacking1-up",
+      "frame": 5,
+      "paused": true,
+      "loaded": true
+    },
+    {
+      "texture": "preview-compare-atlas-edno",
+      "key": "preview-compare-atlas-edno-attacking1-up",
+      "frame": 5,
+      "paused": true,
+      "loaded": true
+    },
+    {
+      "texture": "preview-compare-legacy-edno",
+      "key": "preview-compare-legacy-edno-attacking1-left",
+      "frame": 5,
+      "paused": true,
+      "loaded": true
+    },
+    {
+      "texture": "preview-compare-atlas-edno",
+      "key": "preview-compare-atlas-edno-attacking1-left",
+      "frame": 5,
+      "paused": true,
+      "loaded": true
+    },
+    {
+      "texture": "preview-compare-legacy-edno",
+      "key": "preview-compare-legacy-edno-attacking1-down",
+      "frame": 5,
+      "paused": true,
+      "loaded": true
+    },
+    {
+      "texture": "preview-compare-atlas-edno",
+      "key": "preview-compare-atlas-edno-attacking1-down",
+      "frame": 5,
+      "paused": true,
+      "loaded": true
+    },
+    {
+      "texture": "preview-compare-legacy-edno",
+      "key": "preview-compare-legacy-edno-attacking1-right",
+      "frame": 5,
+      "paused": true,
+      "loaded": true
+    },
+    {
+      "texture": "preview-compare-atlas-edno",
+      "key": "preview-compare-atlas-edno-attacking1-right",
+      "frame": 5,
+      "paused": true,
+      "loaded": true
+    },
+    {
+      "texture": "preview-compare-legacy-edno",
+      "key": "preview-compare-legacy-edno-attacking2-up",
+      "frame": 4,
+      "paused": true,
+      "loaded": true
+    },
+    {
+      "texture": "preview-compare-atlas-edno",
+      "key": "preview-compare-atlas-edno-attacking2-up",
+      "frame": 4,
+      "paused": true,
+      "loaded": true
+    },
+    {
+      "texture": "preview-compare-legacy-edno",
+      "key": "preview-compare-legacy-edno-attacking2-left",
+      "frame": 4,
+      "paused": true,
+      "loaded": true
+    },
+    {
+      "texture": "preview-compare-atlas-edno",
+      "key": "preview-compare-atlas-edno-attacking2-left",
+      "frame": 4,
+      "paused": true,
+      "loaded": true
+    },
+    {
+      "texture": "preview-compare-legacy-edno",
+      "key": "preview-compare-legacy-edno-attacking2-down",
+      "frame": 4,
+      "paused": true,
+      "loaded": true
+    },
+    {
+      "texture": "preview-compare-atlas-edno",
+      "key": "preview-compare-atlas-edno-attacking2-down",
+      "frame": 4,
+      "paused": true,
+      "loaded": true
+    },
+    {
+      "texture": "preview-compare-legacy-edno",
+      "key": "preview-compare-legacy-edno-attacking2-right",
+      "frame": 4,
+      "paused": true,
+      "loaded": true
+    },
+    {
+      "texture": "preview-compare-atlas-edno",
+      "key": "preview-compare-atlas-edno-attacking2-right",
+      "frame": 4,
+      "paused": true,
+      "loaded": true
+    }
+  ],
+  "pilots": {
+    "count": 800,
+    "textures": [
+      "preview-compare-atlas-arthas",
+      "preview-compare-atlas-banguela",
+      "preview-compare-atlas-chichi",
+      "preview-compare-atlas-clover",
+      "preview-compare-atlas-demonic",
+      "preview-compare-atlas-dracula",
+      "preview-compare-atlas-dranho",
+      "preview-compare-atlas-druid_bear",
+      "preview-compare-atlas-druid_cat",
+      "preview-compare-atlas-edno",
+      "preview-compare-atlas-fandral",
+      "preview-compare-atlas-frank",
+      "preview-compare-atlas-freud",
+      "preview-compare-atlas-grok",
+      "preview-compare-atlas-helyna",
+      "preview-compare-atlas-iago",
+      "preview-compare-atlas-jacrost",
+      "preview-compare-atlas-jadis",
+      "preview-compare-atlas-laherce",
+      "preview-compare-atlas-lalatina",
+      "preview-compare-atlas-lizwan",
+      "preview-compare-atlas-maximus",
+      "preview-compare-atlas-megumin",
+      "preview-compare-atlas-melisandre",
+      "preview-compare-atlas-melo",
+      "preview-compare-atlas-mordred",
+      "preview-compare-atlas-ragnaros",
+      "preview-compare-atlas-reno",
+      "preview-compare-atlas-robilton",
+      "preview-compare-atlas-rokmora",
+      "preview-compare-atlas-rukia",
+      "preview-compare-atlas-saulo",
+      "preview-compare-atlas-silvia",
+      "preview-compare-atlas-skeleton",
+      "preview-compare-atlas-statikk",
+      "preview-compare-atlas-vania",
+      "preview-compare-atlas-ymir",
+      "preview-compare-atlas-yue",
+      "preview-compare-atlas-zairon",
+      "preview-compare-atlas-zombie"
+    ]
+  },
+  "load": {
+    "legacy": {
+      "samples": [
+        1887,
+        1799,
+        1612,
+        1539,
+        2296,
+        2280,
+        2202
+      ],
+      "medianMs": 1887
+    },
+    "atlas": {
+      "samples": [
+        1799,
+        2827,
+        1616,
+        1592,
+        1179,
+        2522,
+        1701
+      ],
+      "medianMs": 1701
+    },
+    "measuredAt": "2026-12-18T03:19:46.650Z",
+    "atlasSha256": {
+      "png": "bcb77c70a8c10a754782005626db457fcda2a5156bd0d2b038930686e470a11d",
+      "json": "8925469e6f54f8d2ade4b42d0963918aa0afbebda9f5a66347a0c9b3903aa36b"
+    }
+  },
+  "resources": [
+    [
+      1,
+      20
+    ],
+    [
+      1,
+      20
+    ]
+  ],
+  "atlas": {
+    "texture": [
+      576,
+      324
+    ],
+    "choice": null,
+    "run": {
+      "team": [
+        {
+          "level": 1,
+          "boardX": 383,
+          "boardY": 535.96,
+          "id": "gri85-0",
+          "name": "edno",
+          "abilityDescription": "Rolls a [primary.main:d4] of fate and raises a [primary.main:Spectral Aegis]. Each pip conjures a wide spectral shield in front of him that intercepts enemy projectiles, stacked one before the other, and grants him a shield for [success.main:64] health at the lowest face up to [success.main:255] at the highest, built from [success.main:15% max health] per pip. The shield fades with the aegis. While it holds, his mana stays sealed.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        },
+        {
+          "level": 1,
+          "boardX": 453.47999999999996,
+          "boardY": 535.96,
+          "id": "gri85-1",
+          "name": "edno",
+          "abilityDescription": "Rolls a [primary.main:d4] of fate and raises a [primary.main:Spectral Aegis]. Each pip conjures a wide spectral shield in front of him that intercepts enemy projectiles, stacked one before the other, and grants him a shield for [success.main:64] health at the lowest face up to [success.main:255] at the highest, built from [success.main:15% max health] per pip. The shield fades with the aegis. While it holds, his mana stays sealed.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        },
+        {
+          "level": 1,
+          "boardX": 312.52,
+          "boardY": 535.96,
+          "id": "gri85-2",
+          "name": "iago",
+          "abilityDescription": "Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:19%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:10%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        },
+        {
+          "level": 1,
+          "boardX": 523.96,
+          "boardY": 535.96,
+          "id": "gri85-3",
+          "name": "nala",
+          "abilityDescription": "Fires [primary.main:5 homing venom snakes] in random directions. Each snake deals [info.main:15 poison damage] on impact ([error.main:35% AD] + [info.main:20% AP]) and applies [info.main:19 poison damage] over time ([error.main:24% AD] + [info.main:32% AP]).",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        }
+      ],
+      "floor": 1,
+      "lives": 10,
+      "gold": 1,
+      "bench": null,
+      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"7a15b73c-c10d-4ae6-91ce-66964567e389\",\"name\":\"zairon\",\"abilityDescription\":\"Summons a little skeleton to fight by your side: \\nSkeleton: Max health: [success.main:450] (400 + [info.main:100% AP]). Attack damage: [error.main:23] (15 + [info.main:15% AP]).\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"3cedd56c-f57e-4f66-9595-2dc207070206\",\"name\":\"chichi\",\"abilityDescription\":\"Summons a ki clone to fight by your side. The clone has 50% of your health, but cannot use abilities. Lasts for 5 seconds.\\n\\nFront: The clone taunts your target and your attacks heals it for [success.main:5 (10% AP) (Enveloping Mist)].\\n\\nMiddle: The clone dashes towards the fartest enemy, targeting it. Your attacks makes it launch a Ki Orb at your target, dealing [error.main:55 (100% AD)] [info.main:(50% AP)] damage.\\n\\nBack: The clone channels [success.main:Renewing Mist] at the ally with the lowest health, healing them for [success.main:88] [info.main:(175% AP)] over 5 seconds. Your attacks triggers [success.main:Vivify] on that ally, instantly healing them for [success.main:13] [info.main:(25% AP)].\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"7a3ab759-7211-442d-b32c-ed03de03b08b\",\"name\":\"vania\",\"abilityDescription\":\"Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:50][error.main: (100% AD)][info.main: (70% AP)] true damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"19e9bd00-492f-449d-89e7-02c65618f889\",\"name\":\"banguela\",\"abilityDescription\":\"Launches [info.main:2 (5% AP)] fireballs at the target, each dealing [error.main:25 (100% AD)] damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"70324346-4d2c-4c95-98c7-334f6b682845\",\"name\":\"lizwan\",\"abilityDescription\":\"Attacks apply a stack of deadly poison. The poison deals [info.main:3 (5% AP)] damage per second. Lasts 10 seconds and [primary.main:stacks indefinitely]. On cast, catalyzes poison on the target, dealing [info.main:30%] of the remaining poison damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]"
+    },
+    "avatar": {
+      "src": "assets/portraits/edno-rig.webp",
+      "complete": true,
+      "natural": [
+        64,
+        64
+      ],
+      "rendered": [
+        48,
+        48
+      ],
+      "sha256": "a91760753654dd3b5358117caec23ff5c1265299ebea3e9b6e511ae15ea19237"
+    }
+  },
+  "legacy": {
+    "texture": [
+      576,
+      1280
+    ],
+    "choice": "[\"edno\"]",
+    "run": {
+      "team": [
+        {
+          "level": 1,
+          "boardX": 383,
+          "boardY": 535.96,
+          "id": "gri85-0",
+          "name": "edno",
+          "abilityDescription": "Rolls a [primary.main:d4] of fate and raises a [primary.main:Spectral Aegis]. Each pip conjures a wide spectral shield in front of him that intercepts enemy projectiles, stacked one before the other, and grants him a shield for [success.main:64] health at the lowest face up to [success.main:255] at the highest, built from [success.main:15% max health] per pip. The shield fades with the aegis. While it holds, his mana stays sealed.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        },
+        {
+          "level": 1,
+          "boardX": 453.47999999999996,
+          "boardY": 535.96,
+          "id": "gri85-1",
+          "name": "edno",
+          "abilityDescription": "Rolls a [primary.main:d4] of fate and raises a [primary.main:Spectral Aegis]. Each pip conjures a wide spectral shield in front of him that intercepts enemy projectiles, stacked one before the other, and grants him a shield for [success.main:64] health at the lowest face up to [success.main:255] at the highest, built from [success.main:15% max health] per pip. The shield fades with the aegis. While it holds, his mana stays sealed.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        },
+        {
+          "level": 1,
+          "boardX": 312.52,
+          "boardY": 535.96,
+          "id": "gri85-2",
+          "name": "iago",
+          "abilityDescription": "Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:19%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:10%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        },
+        {
+          "level": 1,
+          "boardX": 523.96,
+          "boardY": 535.96,
+          "id": "gri85-3",
+          "name": "nala",
+          "abilityDescription": "Fires [primary.main:5 homing venom snakes] in random directions. Each snake deals [info.main:15 poison damage] on impact ([error.main:35% AD] + [info.main:20% AP]) and applies [info.main:19 poison damage] over time ([error.main:24% AD] + [info.main:32% AP]).",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        }
+      ],
+      "floor": 1,
+      "lives": 10,
+      "gold": 1,
+      "bench": null,
+      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"7a15b73c-c10d-4ae6-91ce-66964567e389\",\"name\":\"zairon\",\"abilityDescription\":\"Summons a little skeleton to fight by your side: \\nSkeleton: Max health: [success.main:450] (400 + [info.main:100% AP]). Attack damage: [error.main:23] (15 + [info.main:15% AP]).\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"3cedd56c-f57e-4f66-9595-2dc207070206\",\"name\":\"chichi\",\"abilityDescription\":\"Summons a ki clone to fight by your side. The clone has 50% of your health, but cannot use abilities. Lasts for 5 seconds.\\n\\nFront: The clone taunts your target and your attacks heals it for [success.main:5 (10% AP) (Enveloping Mist)].\\n\\nMiddle: The clone dashes towards the fartest enemy, targeting it. Your attacks makes it launch a Ki Orb at your target, dealing [error.main:55 (100% AD)] [info.main:(50% AP)] damage.\\n\\nBack: The clone channels [success.main:Renewing Mist] at the ally with the lowest health, healing them for [success.main:88] [info.main:(175% AP)] over 5 seconds. Your attacks triggers [success.main:Vivify] on that ally, instantly healing them for [success.main:13] [info.main:(25% AP)].\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"7a3ab759-7211-442d-b32c-ed03de03b08b\",\"name\":\"vania\",\"abilityDescription\":\"Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:50][error.main: (100% AD)][info.main: (70% AP)] true damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"19e9bd00-492f-449d-89e7-02c65618f889\",\"name\":\"banguela\",\"abilityDescription\":\"Launches [info.main:2 (5% AP)] fireballs at the target, each dealing [error.main:25 (100% AD)] damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"70324346-4d2c-4c95-98c7-334f6b682845\",\"name\":\"lizwan\",\"abilityDescription\":\"Attacks apply a stack of deadly poison. The poison deals [info.main:3 (5% AP)] damage per second. Lasts 10 seconds and [primary.main:stacks indefinitely]. On cast, catalyzes poison on the target, dealing [info.main:30%] of the remaining poison damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]"
+    },
+    "avatar": {
+      "src": "assets/portraits/edno.webp",
+      "complete": true,
+      "natural": [
+        64,
+        64
+      ],
+      "rendered": [
+        48,
+        48
+      ],
+      "sha256": "89959d89b3452862069ee08593872c1a3b2706191407087075be466eb508dada"
+    }
+  },
+  "restored": {
+    "texture": [
+      576,
+      324
+    ],
+    "choice": null,
+    "run": {
+      "team": [
+        {
+          "level": 1,
+          "boardX": 383,
+          "boardY": 535.96,
+          "id": "gri85-0",
+          "name": "edno",
+          "abilityDescription": "Rolls a [primary.main:d4] of fate and raises a [primary.main:Spectral Aegis]. Each pip conjures a wide spectral shield in front of him that intercepts enemy projectiles, stacked one before the other, and grants him a shield for [success.main:64] health at the lowest face up to [success.main:255] at the highest, built from [success.main:15% max health] per pip. The shield fades with the aegis. While it holds, his mana stays sealed.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        },
+        {
+          "level": 1,
+          "boardX": 453.47999999999996,
+          "boardY": 535.96,
+          "id": "gri85-1",
+          "name": "edno",
+          "abilityDescription": "Rolls a [primary.main:d4] of fate and raises a [primary.main:Spectral Aegis]. Each pip conjures a wide spectral shield in front of him that intercepts enemy projectiles, stacked one before the other, and grants him a shield for [success.main:64] health at the lowest face up to [success.main:255] at the highest, built from [success.main:15% max health] per pip. The shield fades with the aegis. While it holds, his mana stays sealed.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        },
+        {
+          "level": 1,
+          "boardX": 312.52,
+          "boardY": 535.96,
+          "id": "gri85-2",
+          "name": "iago",
+          "abilityDescription": "Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:19%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:10%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        },
+        {
+          "level": 1,
+          "boardX": 523.96,
+          "boardY": 535.96,
+          "id": "gri85-3",
+          "name": "nala",
+          "abilityDescription": "Fires [primary.main:5 homing venom snakes] in random directions. Each snake deals [info.main:15 poison damage] on impact ([error.main:35% AD] + [info.main:20% AP]) and applies [info.main:19 poison damage] over time ([error.main:24% AD] + [info.main:32% AP]).",
+          "baseCritDamageMultiplier": 2,
+          "items": []
+        }
+      ],
+      "floor": 1,
+      "lives": 10,
+      "gold": 1,
+      "bench": null,
+      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"7a15b73c-c10d-4ae6-91ce-66964567e389\",\"name\":\"zairon\",\"abilityDescription\":\"Summons a little skeleton to fight by your side: \\nSkeleton: Max health: [success.main:450] (400 + [info.main:100% AP]). Attack damage: [error.main:23] (15 + [info.main:15% AP]).\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"3cedd56c-f57e-4f66-9595-2dc207070206\",\"name\":\"chichi\",\"abilityDescription\":\"Summons a ki clone to fight by your side. The clone has 50% of your health, but cannot use abilities. Lasts for 5 seconds.\\n\\nFront: The clone taunts your target and your attacks heals it for [success.main:5 (10% AP) (Enveloping Mist)].\\n\\nMiddle: The clone dashes towards the fartest enemy, targeting it. Your attacks makes it launch a Ki Orb at your target, dealing [error.main:55 (100% AD)] [info.main:(50% AP)] damage.\\n\\nBack: The clone channels [success.main:Renewing Mist] at the ally with the lowest health, healing them for [success.main:88] [info.main:(175% AP)] over 5 seconds. Your attacks triggers [success.main:Vivify] on that ally, instantly healing them for [success.main:13] [info.main:(25% AP)].\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"7a3ab759-7211-442d-b32c-ed03de03b08b\",\"name\":\"vania\",\"abilityDescription\":\"Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:50][error.main: (100% AD)][info.main: (70% AP)] true damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"19e9bd00-492f-449d-89e7-02c65618f889\",\"name\":\"banguela\",\"abilityDescription\":\"Launches [info.main:2 (5% AP)] fireballs at the target, each dealing [error.main:25 (100% AD)] damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"70324346-4d2c-4c95-98c7-334f6b682845\",\"name\":\"lizwan\",\"abilityDescription\":\"Attacks apply a stack of deadly poison. The poison deals [info.main:3 (5% AP)] damage per second. Lasts 10 seconds and [primary.main:stacks indefinitely]. On cast, catalyzes poison on the target, dealing [info.main:30%] of the remaining poison damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]"
+    },
+    "avatar": {
+      "src": "assets/portraits/edno-rig.webp",
+      "complete": true,
+      "natural": [
+        64,
+        64
+      ],
+      "rendered": [
+        48,
+        48
+      ],
+      "sha256": "a91760753654dd3b5358117caec23ff5c1265299ebea3e9b6e511ae15ea19237"
+    }
+  },
+  "atlasFight": {
+    "attacks": [
+      [
+        "attacking1",
+        5
+      ],
+      [
+        "attacking2",
+        4
+      ]
+    ],
+    "casts": [
+      {
+        "direction": "up",
+        "key": "edno-casting-up",
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "ticks": 30,
+        "count": 4,
+        "blocked": true
+      },
+      {
+        "direction": "left",
+        "key": "edno-casting-left",
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "ticks": 30,
+        "count": 1,
+        "blocked": true
+      },
+      {
+        "direction": "right",
+        "key": "edno-casting-right",
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "ticks": 30,
+        "count": 1,
+        "blocked": true
+      },
+      {
+        "direction": "down",
+        "key": "edno-casting-down",
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "ticks": 30,
+        "count": 4,
+        "blocked": true
+      }
+    ],
+    "freeCast": {
+      "frames": [
+        1
+      ],
+      "ticks": 1,
+      "next": "walking",
+      "shieldActive": true
+    },
+    "expired": true,
+    "geometry": [
+      0.5,
+      0.75,
+      64,
+      64,
+      0,
+      0
+    ]
+  },
+  "legacyFight": {
+    "attacks": [
+      [
+        "attacking1",
+        5
+      ],
+      [
+        "attacking2",
+        4
+      ]
+    ],
+    "casts": [
+      {
+        "direction": "up",
+        "key": "edno-casting-up",
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "ticks": 30,
+        "count": 4,
+        "blocked": true
+      },
+      {
+        "direction": "left",
+        "key": "edno-casting-left",
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "ticks": 30,
+        "count": 1,
+        "blocked": true
+      },
+      {
+        "direction": "right",
+        "key": "edno-casting-right",
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "ticks": 30,
+        "count": 1,
+        "blocked": true
+      },
+      {
+        "direction": "down",
+        "key": "edno-casting-down",
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "ticks": 30,
+        "count": 4,
+        "blocked": true
+      }
+    ],
+    "freeCast": {
+      "frames": [
+        1
+      ],
+      "ticks": 1,
+      "next": "walking",
+      "shieldActive": true
+    },
+    "expired": true,
+    "geometry": [
+      0.5,
+      0.75,
+      64,
+      64,
+      0,
+      0
+    ]
+  },
+  "loadRows": [
+    {
+      "creature": "edno",
+      "visual": "legacy",
+      "samples": [
+        1887,
+        1799,
+        1612,
+        1539,
+        2296,
+        2280,
+        2202
+      ],
+      "medianMs": 1887
+    },
+    {
+      "creature": "edno",
+      "visual": "atlas",
+      "samples": [
+        1799,
+        2827,
+        1616,
+        1592,
+        1179,
+        2522,
+        1701
+      ],
+      "medianMs": 1701,
+      "files": {
+        "spritesheets/characters/edno.png": "bcb77c70a8c10a754782005626db457fcda2a5156bd0d2b038930686e470a11d",
+        "spritesheets/characters/edno.json": "8925469e6f54f8d2ade4b42d0963918aa0afbebda9f5a66347a0c9b3903aa36b"
+      }
+    }
+  ]
+}
