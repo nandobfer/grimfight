@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="b-hood">
+    <path fill="url(#cr-wool)" d="M22 29Q14 10 32 9Q47 9 43 26Q42 31 36 33Q33 38 26 39L28 32Z"/>
+    <path fill="#101b29" d="M21 21Q25 28 30 28L26 14Q31 24 33 24L36 13L36 25L42 20Q40 30 32 30Z"/>
+    <path fill="#526478" d="M22 19Q25 10 34 11Q25 14 22 19M32 23L29 14L32 13ZM36 12Q43 15 42 22Z"/>
+    <path fill="#384655" d="M24 30L38 29L27 33Z"/>
+  </g>
+  <g id="b-sash"><use href="#cr-wrap"/></g>
+  <g id="b-skirt"><use href="#cr-skirt"/></g>
+  <g id="b-boot-l"><use href="#f-boot-l"/></g><g id="b-boot-r"><use href="#f-boot-r"/></g>
+  <g id="b-sleeve-l"><use href="#f-sleeve-l"/></g><g id="b-sleeve-r"><use href="#f-sleeve-r"/></g>
+  <g id="b-cuff-l"><use href="#f-cuff-l"/></g><g id="b-cuff-r"><use href="#f-cuff-r"/></g>
+</svg>

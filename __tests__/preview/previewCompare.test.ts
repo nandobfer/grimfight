@@ -402,6 +402,26 @@ describe("preview manifest creature grouping", () => {
         expect(dranho).toMatchObject({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
     })
 
+    it("compares both Cryomancer attacks to spellcast without inventing an LPC casting loop", () => {
+        const plugin = assetPreviewManifest()
+        const manifest = JSON.parse(plugin.load(plugin.resolveId("virtual:asset-preview-manifest")).replace(/^export default /, ""))
+        const creatures: PreviewAsset[] = manifest.creatures.map((asset: Omit<PreviewAsset, "type">) => ({ ...asset, type: "creature" }))
+        const name = "skeleton_cryomancer"
+        expect(pilotsPreviewAsset(creatures)?.pilots?.filter(asset => asset.name.startsWith(name))).toHaveLength(1)
+        const [legacy] = compareSources(creatures.find(asset => asset.name === name)!)
+        if (legacy.kind !== "legacy") throw new Error("Missing Cryomancer LPC")
+        expect(legacy.attacks).toEqual(LPC_SPELLCASTER_ATTACK_ROWS)
+        for (let column = 0; column < 4; column++) {
+            const frames = (action: string) => legacyAnimationFrames(legacy.layout, action, column, legacy.attack, legacy.attacks, legacy.casting)
+            expect(frames("casting")).toBeUndefined()
+            for (const key of ["attacking1", "attacking2"] as const) {
+                const row = LPC_SPELLCASTER_ATTACK_ROWS[key]
+                const start = row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
+                expect(frames(key)).toMatchObject({ start, end: start + row.usedFramesPerRow - 1, frameCount: row.usedFramesPerRow, impactFrame: row.impactFrame })
+            }
+        }
+    })
+
     it("publishes Jadis under her creature name and compares the spellcast attack rows her class plays", () => {
         const plugin = assetPreviewManifest()
         const manifest = JSON.parse(plugin.load(plugin.resolveId("virtual:asset-preview-manifest")).replace(/^export default /, ""))

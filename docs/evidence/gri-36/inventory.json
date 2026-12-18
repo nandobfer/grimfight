@@ -1463,6 +1463,42 @@
       }
     },
     {
+      "creature": "skeleton_cryomancer",
+      "kind": "monster",
+      "before": {
+        "visual": "spritesheets/monsters/skeleton_cryomancer.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 207409,
+        "frames": 68
+      },
+      "after": {
+        "visual": "spritesheets/monsters/skeleton_cryomancer-rig.png",
+        "page": "2032x111x4",
+        "rgbaBytes": 902208,
+        "rgbaKiB": 881.1,
+        "fileBytes": 270906,
+        "pngBytes": 224712,
+        "playedFrames": 128,
+        "namedFrames": 112,
+        "uniqueFrames": 104
+      },
+      "rgbaRatio": 0.078,
+      "loadTime": {
+        "legacyMedianMs": 222.7,
+        "atlasMedianMs": 194.4,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-45/skeleton-cryomancer-check.json#load",
+        "measuredAt": "2026-12-18T13:07:14.041Z",
+        "atlasSha256": {
+          "png": "1648096670e06585d5f87fbe6df6a9399707076d115a3005d3ae58d4baada3cd",
+          "json": "21152e9aa426e26a45c85fb74de05bc053503b250a85a162d3640bfb2b280f5b"
+        }
+      }
+    },
+    {
       "creature": "skeleton_assassin",
       "kind": "monster",
       "before": {

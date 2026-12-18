@@ -77,6 +77,8 @@ A cada tick do status, a habilidade cura o aliado de menor vida do time do caste
 Quando o pumpkin explode, a habilidade busca inimigos dentro da área visual de explosão, aplica dano fire pelo cálculo padrão e usa o nome da habilidade como fonte.
 
 ### SkeletonCryomancer
+O atlas do Cryomancer reutiliza a família Skeleton. As variantes de ataque alternam por instância, sem sorteio, e disparam pelo impacto declarado no atlas. No LPC, `Skeleton.extractSkeletonSpellcast` registra a mesma linha de ataque para Cryomancer, Drainer, Pyromancer e Necromancer. O clipe de conjuração só existe no atlas e não condiciona os disparos de Frost Barrage. As invocações usam o visual registrado pelo `MonsterRegistry`.
+
 `SkeletonCryomancer` é uma variante de gelo da família de esqueletos. Seu ataque básico usa `IceShard`, e sua habilidade cria shards ao redor do caster que são disparados contra o alvo atual.
 
 Cada shard configura `onHit`, aplica dano cold pelo cálculo padrão e destrói o projétil. Se o alvo deixa de existir antes do disparo, o shard é destruído.

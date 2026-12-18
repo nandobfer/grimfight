@@ -504,7 +504,25 @@ A variant skin lives in `assets-src/creatures/<variant>/`. It composes the base 
 The Skeleton (`skeleton.skin.ts`) is the unarmed member: a jab (LPC thrust row) and an overhead
 claw swipe (LPC slash row), both landing on frame 5.
 
-The Skeleton Assassin (GRI-41) equips the same bones with a graphite hood, a belted coat,
+### Skeleton Cryomancer (GRI-45)
+
+| Source | Path |
+|---|---|
+| Skin, poses and fitted clothing | `assets-src/creatures/skeleton_cryomancer/skeleton_cryomancer.skin.ts`, `parts/*.svg` |
+| Atlas | `public/assets/spritesheets/monsters/skeleton_cryomancer-rig.{png,json}` |
+| Comparison and browser checks | [GRI-45](evidence/gri-45/README.md) |
+
+The hood, blue wrap, sleeves and boots come from the walk and spellcast rows, even in idle.
+Both empty hands carry separate ice effects. The two gestures share the opening idle pose and
+hold the charge before releasing on the last tick. `monsterPaths` receives `LPC_SPELLCASTER_ATTACK_ROWS`:
+both `meta.legacy.attacks` point to the same row; there is no `meta.legacy.casting`.
+Only the atlas has the family's channel loop. Frost Barrage does not wait for it.
+`Skeleton.extractSkeletonSpellcast` applies the single LPC attack for the four skeleton casters.
+Remove only the Cryomancer migration to restore its sheet through `rigAtlasVisualOrDefault`.
+
+### Skeleton Assassin (GRI-41)
+
+The Skeleton Assassin equips the same bones with a graphite hood, a belted coat,
 boots and a dagger on `handR`. Its thrust and slash use the Skeleton clip timeline with
 Assassin poses; their trails follow the weapon. The walk adjusts the pelvis from the lowest
 sole corner in each view. Shadow Strike still hits on dash completion, independently of the

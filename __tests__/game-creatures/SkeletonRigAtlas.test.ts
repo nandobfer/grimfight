@@ -74,7 +74,7 @@ describe("the skeleton plays its rig atlas (GRI-38)", () => {
         expect(visual?.initialFrame).toBe(RIG_ATLAS_INITIAL_FRAME)
     })
 
-    it("each sibling plays its own atlas or LPC sheet, never the skeleton texture", () => {
+    it("each variant uses its own registered visual and texture, never the skeleton atlas", () => {
         expect(variants.length).toBeGreaterThan(0)
         const { scene, anims } = createCreatureScene()
         MonsterRegistry.create("skeleton", scene)

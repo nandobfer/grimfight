@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="f-hood">
+    <path fill="url(#cr-wool)" d="M22 31Q17 21 23 13Q26 9 34 9Q44 10 44 22L41 33L36 34L39 24Q37 20 32 17Q24 20 25 26L29 32Z"/>
+    <path fill="#0a1220" d="M22 26Q21 19 32 14Q41 18 41 26Q37 21 32 18Q26 20 22 26"/>
+    <path fill="#617688" d="M22 21Q23 11 33 11Q26 13 22 21M33 12Q42 13 42 22Q39 15 33 12"/>
+    <path fill="#344358" d="M25 19Q28 14 34 13L32 15Z"/>
+    <path fill="#b9a996" d="M25 20L31 22L30 23ZM39 20L33 22L34 23Z"/>
+    <path stroke="#90eaff" stroke-width="1.2" d="M28 23L30 23.5M34 23.5L36 23"/>
+    <path fill="#111b29" d="M22 29Q33 33 41 28Q35 35 25 39L27 34Z"/>
+    <path fill="#455668" d="M23 30Q31 33 39 30L29 34Z"/>
+  </g>
+  <g id="f-sash"><use href="#cr-wrap"/></g>
+  <g id="f-skirt"><use href="#cr-skirt"/></g>
+  <g id="f-boot-l"><use href="#cr-boot"/></g>
+  <g id="f-boot-r"><use href="#cr-boot" transform="translate(64 0) scale(-1 1)"/></g>
+  <g id="f-sleeve-l"><path fill="url(#cr-wool)" d="M18 38Q19 29 24 30Q27 31 23 39Z"/></g>
+  <g id="f-sleeve-r"><use href="#f-sleeve-l" transform="translate(64 0) scale(-1 1)"/></g>
+  <g id="f-cuff-l"><path fill="url(#cr-wool)" d="M18 36L23 37L22 43L16 42Z"/><path stroke="#678396" d="M17 41L22 42"/></g>
+  <g id="f-cuff-r"><use href="#f-cuff-l" transform="translate(64 0) scale(-1 1)"/></g>
+</svg>

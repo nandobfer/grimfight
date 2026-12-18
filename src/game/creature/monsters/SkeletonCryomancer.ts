@@ -1,7 +1,7 @@
-// src/game/characters/monsters/Skeleton.ts
-
 import { IceShard } from "../../objects/Projectile/IceShard"
 import { Game } from "../../scenes/Game"
+import { attackVariantAt } from "../AttackVariant"
+import { creatureAnimationKey } from "../visual/CreatureAnimationLibrary"
 import { Skeleton } from "./Skeleton"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 
@@ -19,19 +19,21 @@ export class SkeletonCryomancer extends Skeleton {
         this.preferredPosition = "middle"
     }
 
+    private attacksPlayed = 0
+
     override getAttackingAnimation(): string {
-        return "attacking"
+        if (this.scene.anims.exists(creatureAnimationKey(this.getAnimationTextureName(), "attacking", this.facing))) return "attacking"
+        return attackVariantAt(this.attacksPlayed++)
     }
 
     override extractAttackingAnimation() {
-        this.attackAnimationImpactFrame = 6
-        this.extractAnimationsFromSpritesheet("attacking", 1, 6)
+        this.extractSkeletonSpellcast()
     }
 
     override landAttack(target = this.target) {
         if (!target || !this.active) return
 
-        const projectile = new IceShard(this.scene, this.x, this.y, this).fire(target)
+        new IceShard(this.scene, this.x, this.y, this).fire(target)
     }
 
     override castAbility(): void {
