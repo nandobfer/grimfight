@@ -459,6 +459,19 @@ describe("reloading after each preparation action keeps the run", () => {
         return scene
     }
 
+    it("the visual switch commits the same unsaved level to the board and progress record", () => {
+        const { game, team } = loaded()
+        const unit = team.getById("unit-nala")!
+        const saved = localData.get("characters")
+        unit.level += 1
+        const expected = team.getChildren().map(c => c.getDto())
+        expect(localData.get("characters")).toBe(saved)
+        expect(game.saveRunBeforeReload()).toBe(true)
+        expect(JSON.parse(localData.get("characters")!)).toEqual(expected)
+        expect(JSON.parse(localData.get("progress")!).record.comp).toEqual(expected)
+        expect(reload().team.getById(unit.id)?.level).toBe(unit.level)
+    })
+
     it("after a purchase", () => {
         const { game } = loaded()
         const offer = game.playerTeam.store.items.find((item) => !item.sold)!

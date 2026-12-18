@@ -52,9 +52,13 @@ passada curta e duas trajetórias: estocada com brilho na ponta e corte com arco
   O preload pede sua folha LPC e mantém o atlas do Skeleton. Para reverter em definitivo, remova
   a linha de `skeleton_assassin` em `RIG_ATLAS_MIGRATIONS`. O catálogo de exportação é independente.
 - No navegador, a troca [atlas](reversal-atlas.webp) ↔ [LPC](reversal-legacy.webp) pelo debug compara
-  `progress`, `characters`, `bench`, `store` e `runjournal` byte a byte antes e depois de cada recarga.
-  Em ambas as direções a equipe volta com os mesmos IDs, níveis, itens (incluindo uma espada),
-  posições confirmadas e coordenadas em cena. A segunda inclui o time montado pela sonda.
+  o save inicial de nível 1 com o armazenamento imediatamente antes de aplicar a troca. A sonda
+  suspende a gravação automática só para evoluir a unidade ao nível 2, mudar de linha e equipar a
+  espada em memória. Após a recarga, compara `characters` e `progress.record.comp` com a equipe
+  esperada, o restante de `progress`, `bench`, `store` e `runjournal` com o save inicial, além dos
+  IDs, níveis, itens e posições em cena. A segunda troca inclui o time montado pela sonda.
+  Em testes negativos separados, simular sucesso sem gravar no interruptor fez a comparação falhar
+  em cada direção: voltou a unidade de nível 1 na linha anterior e sem espada.
   A seleção de [Zairon](summons-zairon.webp) e do [Necromancer](summons-necromancer.webp) foi forçada
   somente durante as invocações. A textura é única nas duas versões, inclusive para o [chefe](boss.webp).
   Comparação com o [chefe LPC](boss-legacy.webp) no mesmo enquadramento a 2×: escala, origem e corpo

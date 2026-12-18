@@ -28,6 +28,8 @@ Três controladores sem Phaser em `src/game/systems/Run/` guardam as regras da r
 ### RunPersistence
 `RunPersistence` é o único escritor das chaves da run (`progress`, `characters`, `bench`, `store`), sempre por `writeRunStorage`, que respeita a suspensão das sessões de debug.
 
+Na troca de visual pelo debug, `saveRunBeforeReload` usa os mesmos DTOs da equipe para `characters` e `progress.record.comp`: durante a gravação em lote, o armazenamento ainda contém a composição anterior.
+
 - `request(chave, produtor)`: fora de lote grava na hora; dentro de `batch` guarda o último produtor de cada chave e grava cada chave uma vez no fim do lote mais externo, já com o estado final (o board antes do progresso, porque o registro da run lê o board).
 - Se o lote lança erro, nada do que ele pediu é gravado e o erro segue adiante: o armazenamento fica no último estado completo.
 - Um commit de várias chaves é atômico. O conjunto é gravado primeiro como um único registro de journal (uma escrita só), depois copiado para as chaves e por fim o journal é removido. Se o journal não pode ser gravado (armazenamento cheio), nenhuma chave muda; se a cópia falha no meio, o journal fica e toda leitura vê o commit completo, até `recover` (chamado no início de `loadRun`) terminar a cópia. Um commit seguinte incorpora as chaves que o journal pendente ainda não copiou. Saves antigos, sem journal, são lidos direto das chaves. O journal faz parte das chaves da run e é apagado junto com elas numa run nova.

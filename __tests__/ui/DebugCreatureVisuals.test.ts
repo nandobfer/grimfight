@@ -40,6 +40,6 @@ describe("debug menu: legacy visual of the rig atlas pilots", () => {
         expect(panel).not.toContain("localStorage")
 
         const game = read("src/game/scenes/Game.ts")
-        expect(game).toMatch(/saveRunBeforeReload\(\): boolean \{\s*if \(!this\.canPrepare\(\)\) return false\s*return this\.runPersistence\.persist\(\(\) => \{\s*this\.playerTeam\.saveCurrentCharacters\(\)\s*this\.saveProgress\(\)/)
+        expect(game).toMatch(/saveRunBeforeReload\(\): boolean \{\s*if \(!this\.canPrepare\(\)\) return false\s*return this\.runPersistence\.persist\(\(\) => \{\s*(?:\/\/[^\n]*\s*)?const characters = this\.playerTeam\.saveCurrentCharacters\(\)\s*this\.saveProgress\(characters\)/)
     })
 })

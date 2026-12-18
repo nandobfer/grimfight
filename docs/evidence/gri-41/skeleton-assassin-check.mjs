@@ -119,29 +119,48 @@ async function reversal() {
         return { stored, floor:s.floor, gold:s.playerGold, lives:s.playerLives, team }
     })
     for (const mode of ['legacy','atlas']) {
-        await page.evaluate(async () => {
-            const { ItemRegistry } = await import('/src/game/systems/Items/ItemRegistry.ts')
+        await page.evaluate(() => {
             const s = window.scene41
             const team = s.playerTeam.getChildren()
             team.forEach((c,i) => {
-                const {x,y} = s.grid.cellToCenter(1+i,4)
+                const {x,y} = s.grid.cellToCenter(1+i,3)
                 c.boardX=x; c.boardY=y; c.teleportTo(x,y)
             })
-            team[0].equipItem(ItemRegistry.create('sword',s))
-            if (!s.saveRunBeforeReload()) throw Error('Failed to persist equipped roster')
+            s.playerTeam.saveCurrentCharacters()
+            s.saveProgress()
         })
-        report[mode+'Before'] = await snapshot()
-        const {stored,team} = report[mode+'Before']
+        const {stored} = await snapshot()
         assert.ok(stored.characters && stored.progress && stored.store)
-        assert.ok(team[0].items.includes('sword') && team[0].boardX>0 && team[0].boardY>0)
+        const characters = await page.evaluate(async () => {
+            const { ItemRegistry } = await import('/src/game/systems/Items/ItemRegistry.ts')
+            const s = window.scene41, team = s.playerTeam.getChildren()
+            // Suppress equipItem's automatic writes only while staging the unsaved changes.
+            s.runPersistence.hydrate(() => {
+                const c = team[0], {x,y} = s.grid.cellToCenter(1,4)
+                c.levelUp()
+                c.boardX=x; c.boardY=y; c.teleportTo(x,y)
+                c.equipItem(ItemRegistry.create('sword',s))
+            })
+            return team.map(c=>c.getDto())
+        })
         await button('Open debug menu')
         await page.getByLabel('skeleton_assassin (LPC)', {exact:true}).click()
+        const before = report[mode+'Before'] = await snapshot()
+        assert.deepEqual(before.stored,stored)
+        const pending = before.team[0]
+        const saved = JSON.parse(stored.characters).find(c=>c.id===pending.id)
+        assert.equal(saved.level,1)
+        assert.equal(pending.level,2)
+        assert.notEqual(saved.boardY,pending.boardY)
+        assert.ok(!saved.items.includes('sword') && pending.items.includes('sword'))
+        const progress = JSON.parse(stored.progress)
+        progress.record.comp = characters
+        const expected = {...stored,characters:JSON.stringify(characters),progress:JSON.stringify(progress)}
         await Promise.all([page.waitForEvent('load'), button('aplicar e recarregar')])
         await ready('Continuar')
         report[mode] = await snapshot()
-        assert.deepEqual(report[mode].team,team)
-        for (const key of Object.keys(stored)) assert.equal(report[mode].stored[key],stored[key],`${mode}: ${key} changed`)
-        assert.deepEqual(report[mode], report[mode+'Before'])
+        assert.deepEqual(report[mode].team,before.team)
+        assert.deepEqual(report[mode], {...before,stored:expected})
         assert.deepEqual(await page.evaluate(name => [name,'skeleton'].map(n => window.game41.textures.get(n).has('idle_down_0')),name), [mode==='atlas',true])
         if (mode === 'legacy') await combat(mode)
     }
