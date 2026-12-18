@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Side view (facing left; the exporter mirrors it for the right direction). L = near limb, R = far
+       limb. torso-left, head-left and ponytail-left of silvia.svg; the arms of arms-left (the near one in
+       the lit skin, the far one in #955f45), split at the elbow and wrist of the rig. -->
+  <g id="sv-s-thigh"><path d="M27.8 42 L32.4 42 L32 49.4 L28 49.4 Z" fill="url(#sv-pants)" stroke="#09090c" stroke-width="1" /></g>
+  <g id="sv-s-shin"><path d="M27.8 48.6 L31.8 48.6 L31.4 54 L27.6 54 Z" fill="url(#sv-pants)" stroke="#09090c" stroke-width="1" /></g>
+  <g id="sv-s-foot"><ellipse cx="28.2" cy="54.6" rx="3.6" ry="1.4" fill="#b67855" stroke="#5f3428" stroke-width="0.6" /></g>
+
+  <g id="s-thigh-r"><use href="#sv-s-thigh" transform="translate(4 0)" /></g>
+  <g id="s-shin-r"><use href="#sv-s-shin" transform="translate(4.5 0)" /></g>
+  <g id="s-foot-r"><use href="#sv-s-foot" transform="translate(5 0)" /></g>
+  <g id="s-thigh-l"><use href="#sv-s-thigh" /></g>
+  <g id="s-shin-l"><use href="#sv-s-shin" /></g>
+  <g id="s-foot-l"><use href="#sv-s-foot" /></g>
+
+  <g id="s-upperarm-r"><path d="M32.2 29.6 Q35.8 28.2 37.4 31.2 L37.6 38.2 L33 37.6 Z" fill="#955f45" stroke="#5f3428" stroke-width="1" /></g>
+  <g id="s-forearm-r"><path d="M33 37.2 L37.6 37.8 L36.8 43 L32.6 42.6 Z" fill="#955f45" stroke="#5f3428" stroke-width="1" /></g>
+  <g id="s-hand-r">
+    <circle cx="34.8" cy="44.3" r="2" fill="#7d4c37" stroke="#5f3428" stroke-width="0.8" />
+    <path d="M32.4 41.6 L37.2 42.4" stroke="#1a1520" stroke-width="2.4" stroke-linecap="round" />
+  </g>
+  <g id="s-chain-r"><use href="#sv-chain-drop" transform="translate(34.8 45.8)" /></g>
+  <g id="s-glow-r"><circle cx="34.8" cy="44.3" r="3.8" fill="url(#sv-glow)" /></g>
+
+  <g id="s-torso">
+    <path d="M21 27 Q31 20 43 27 L42 46 Q31 51 21 46 Z" fill="url(#sv-shirt)" stroke="#110719" stroke-width="1.4" />
+    <path d="M24 31 Q32 34 41 31" fill="none" stroke="#8b5cf6" stroke-width="1.6" opacity="0.5" />
+  </g>
+
+  <g id="s-ponytail"><path d="M36 13 Q47 17 44 29 Q40 38 33 28 Q40 23 36 13 Z" fill="#2b0f3d" stroke="#12051c" stroke-width="0.8" /></g>
+  <g id="s-head">
+    <path d="M25 20 Q26 12 33 10 Q40 13 39 21 Q36 28 29 30 Q24 27 25 20 Z" fill="url(#sv-skin)" stroke="#5f3428" stroke-width="1" />
+    <circle cx="28" cy="21" r="1" fill="#15090d" />
+    <path d="M26 24 Q29 26 33 24" fill="none" stroke="#3f2018" stroke-width="1.1" stroke-linecap="round" />
+  </g>
+  <g id="s-hair"><path d="M24 19 Q27 10 34 9 Q41 13 40 21 Q35 17 31 16 Q28 16 24 19 Z" fill="#2b0f3d" /></g>
+
+  <g id="s-upperarm-l"><path d="M28.2 29.6 Q31.8 28.2 33.4 31.2 L32 38.2 L27.4 37.6 Z" fill="url(#sv-skin)" stroke="#5f3428" stroke-width="1" /></g>
+  <g id="s-forearm-l"><path d="M27.4 37.2 L32 37.8 L31.2 43 L27 42.6 Z" fill="url(#sv-skin)" stroke="#5f3428" stroke-width="1" /></g>
+  <g id="s-hand-l">
+    <circle cx="28.8" cy="44.3" r="2" fill="#a96f4d" stroke="#5f3428" stroke-width="0.8" />
+    <path d="M26.4 41.6 L31.2 42.4" stroke="#1a1520" stroke-width="2.4" stroke-linecap="round" />
+  </g>
+  <g id="s-chain-l"><use href="#sv-chain-drop" transform="translate(28.8 45.8)" /></g>
+  <g id="s-glow-l"><circle cx="28.8" cy="44.3" r="3.8" fill="url(#sv-glow)" /></g>
+</svg>

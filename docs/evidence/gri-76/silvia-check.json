@@ -1,0 +1,286 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "renderer": "headless WebGL / SwiftShader",
+  "problems": [],
+  "preview": {
+    "silvia": {
+      "legacy": 20,
+      "atlas": 20,
+      "legacyOnImpact": 8,
+      "atlasOnImpact": 8,
+      "atlasImpact": {
+        "attacking1_up": 5,
+        "attacking1_left": 5,
+        "attacking1_down": 5,
+        "attacking1_right": 5,
+        "attacking2_up": 4,
+        "attacking2_left": 4,
+        "attacking2_down": 4,
+        "attacking2_right": 4
+      }
+    },
+    "pilots": {
+      "sprites": 640,
+      "silvia": 20,
+      "textures": [
+        "preview-compare-atlas-arthas",
+        "preview-compare-atlas-banguela",
+        "preview-compare-atlas-chichi",
+        "preview-compare-atlas-demonic",
+        "preview-compare-atlas-dracula",
+        "preview-compare-atlas-dranho",
+        "preview-compare-atlas-druid_bear",
+        "preview-compare-atlas-druid_cat",
+        "preview-compare-atlas-frank",
+        "preview-compare-atlas-freud",
+        "preview-compare-atlas-helyna",
+        "preview-compare-atlas-iago",
+        "preview-compare-atlas-jacrost",
+        "preview-compare-atlas-jadis",
+        "preview-compare-atlas-laherce",
+        "preview-compare-atlas-lalatina",
+        "preview-compare-atlas-lizwan",
+        "preview-compare-atlas-maximus",
+        "preview-compare-atlas-megumin",
+        "preview-compare-atlas-melo",
+        "preview-compare-atlas-mordred",
+        "preview-compare-atlas-ragnaros",
+        "preview-compare-atlas-reno",
+        "preview-compare-atlas-rokmora",
+        "preview-compare-atlas-rukia",
+        "preview-compare-atlas-silvia",
+        "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-vania",
+        "preview-compare-atlas-ymir",
+        "preview-compare-atlas-yue",
+        "preview-compare-atlas-zairon",
+        "preview-compare-atlas-zombie"
+      ]
+    }
+  },
+  "load": {
+    "atlas": {
+      "samples": [
+        102,
+        130,
+        71,
+        100,
+        99,
+        98,
+        95
+      ],
+      "medianMs": 99,
+      "pages": [
+        {
+          "width": 881,
+          "height": 281
+        }
+      ]
+    },
+    "legacy": {
+      "samples": [
+        130,
+        274,
+        212,
+        324,
+        288,
+        193,
+        315
+      ],
+      "medianMs": 274,
+      "pages": [
+        {
+          "width": 576,
+          "height": 1280
+        }
+      ]
+    }
+  },
+  "loadRows": [
+    {
+      "creature": "silvia",
+      "visual": "legacy",
+      "medianMs": 274,
+      "samples": [
+        130,
+        274,
+        212,
+        324,
+        288,
+        193,
+        315
+      ],
+      "files": {
+        "spritesheets/characters/silvia.svg": "8db8fb6e1d97e713c900187ccb75907667b06a419be32c504fdcdeff460142c6"
+      }
+    },
+    {
+      "creature": "silvia",
+      "visual": "atlas",
+      "medianMs": 99,
+      "samples": [
+        102,
+        130,
+        71,
+        100,
+        99,
+        98,
+        95
+      ],
+      "files": {
+        "spritesheets/characters/silvia.png": "12ec07b746830368d4260471a14e13ca8304ed1ab84737ab8aef5fbfbd06a017",
+        "spritesheets/characters/silvia.json": "71929a325a2b3d51708a3037e2febe0b86686a4a32a4c7165c8b9c2a3c0c5804"
+      }
+    }
+  ],
+  "battle": {
+    "resources": [
+      1,
+      20
+    ],
+    "frame": "idle_down_0",
+    "texture": {
+      "width": 881,
+      "height": 281
+    }
+  },
+  "attacks": {
+    "before": {
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "depth": 4,
+    "results": [
+      {
+        "variant": "attacking1",
+        "hits": [
+          5
+        ],
+        "expected": 5,
+        "durationMs": 1400,
+        "expectedMs": 1389
+      },
+      {
+        "variant": "attacking2",
+        "hits": [
+          4
+        ],
+        "expected": 4,
+        "durationMs": 1400,
+        "expectedMs": 1389
+      }
+    ]
+  },
+  "fight": {
+    "state": "fighting",
+    "elapsedMs": 8017,
+    "casts": [
+      {
+        "at": 3700,
+        "facing": "right",
+        "animation": "silvia-casting-right",
+        "frameRate": 12,
+        "frames": 7,
+        "repeat": -1,
+        "frame": "casting_right_0",
+        "starts": [
+          {
+            "dx": 17,
+            "dy": -14
+          },
+          {
+            "dx": 17,
+            "dy": -24
+          }
+        ],
+        "expected": [
+          {
+            "dx": 17,
+            "dy": -14
+          },
+          {
+            "dx": 17,
+            "dy": -24
+          }
+        ],
+        "pulled": 1
+      },
+      {
+        "at": 8000,
+        "facing": "right",
+        "animation": "silvia-casting-right",
+        "frameRate": 12,
+        "frames": 7,
+        "repeat": -1,
+        "frame": "casting_right_0",
+        "starts": [
+          {
+            "dx": 17,
+            "dy": -14
+          },
+          {
+            "dx": 17,
+            "dy": -24
+          }
+        ],
+        "expected": [
+          {
+            "dx": 17,
+            "dy": -14
+          },
+          {
+            "dx": 17,
+            "dy": -24
+          }
+        ],
+        "pulled": 0
+      }
+    ],
+    "bodyRelative": [
+      "0.00,0.00,0.5,0.75"
+    ],
+    "bodySizes": [
+      "64x64"
+    ],
+    "summary": {
+      "attacking1": {
+        "completed": 2,
+        "interrupted": 1
+      },
+      "attacking2": {
+        "completed": 1,
+        "interrupted": 1
+      }
+    }
+  },
+  "portrait": {
+    "atlas": {
+      "src": "assets/portraits/silvia-rig.webp",
+      "width": 48
+    },
+    "legacy": {
+      "src": "assets/portraits/silvia.webp",
+      "width": 48
+    }
+  },
+  "reversal": {
+    "textures": {
+      "before": "881x281",
+      "legacy": "576x1280",
+      "back": "881x281"
+    },
+    "legacyChoice": {
+      "legacy": "[\"silvia\"]",
+      "back": null
+    },
+    "sameTeam": true,
+    "sameFloorGoldLives": [
+      1,
+      1,
+      10
+    ],
+    "sameBenchAndStore": true
+  }
+}

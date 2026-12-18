@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down). Every part is drawn over the rest pose of SILVIA_RIG in frame pixels,
+       from the shapes of silvia.svg (torso-down, head-down, ponytail-down, legs-neutral, arms-down). -->
+  <g id="sv-f-thigh"><path d="M24.2 42 L29.8 42 L29.6 49.4 L24.4 49.4 Z" fill="url(#sv-pants)" stroke="#09090c" stroke-width="1" /></g>
+  <g id="sv-f-shin"><path d="M24.4 48.6 L29.6 48.6 L29.2 54 L23.6 54 Z" fill="url(#sv-pants)" stroke="#09090c" stroke-width="1" /></g>
+  <g id="sv-f-foot"><ellipse cx="26.4" cy="54.6" rx="3.9" ry="1.5" fill="#b67855" stroke="#5f3428" stroke-width="0.6" /></g>
+
+  <g id="sv-f-upperarm"><path d="M19.2 29.4 Q23.4 27.8 25.6 31 L22 38.2 L17.2 37.2 Z" fill="url(#sv-skin)" stroke="#5f3428" stroke-width="1" /></g>
+  <g id="sv-f-forearm"><path d="M17 36.8 L22 37.8 L20.8 43 L16.4 42.4 Z" fill="url(#sv-skin)" stroke="#5f3428" stroke-width="1" /></g>
+  <!-- Dark cuff on the wrist and the fist under it (arms-down of silvia.svg). -->
+  <g id="sv-f-hand">
+    <circle cx="18.3" cy="44.3" r="2" fill="#a96f4d" stroke="#5f3428" stroke-width="0.8" />
+    <path d="M15.8 41.6 L21 42.6" stroke="#1a1520" stroke-width="2.4" stroke-linecap="round" />
+  </g>
+  <g id="sv-f-chain"><use href="#sv-chain-drop" transform="translate(18.3 45.8)" /></g>
+  <g id="sv-f-glow"><circle cx="18.3" cy="44.3" r="3.8" fill="url(#sv-glow)" /></g>
+
+  <g id="f-thigh-l"><use href="#sv-f-thigh" /></g>
+  <g id="f-shin-l"><use href="#sv-f-shin" /></g>
+  <g id="f-foot-l"><use href="#sv-f-foot" /></g>
+  <g id="f-thigh-r"><use href="#sv-f-thigh" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-shin-r"><use href="#sv-f-shin" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-foot-r"><use href="#sv-f-foot" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="f-torso">
+    <path d="M19 27 Q32 18 45 27 L42 45 Q32 50 22 45 Z" fill="url(#sv-shirt)" stroke="#110719" stroke-width="1.4" />
+    <path d="M23 29 Q32 33 41 29" fill="none" stroke="#8b5cf6" stroke-width="1.8" opacity="0.55" />
+    <path d="M30 24 L34 24 L33 45 L31 45 Z" fill="#14091f" opacity="0.35" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#sv-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#sv-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#sv-f-hand" /></g>
+  <g id="f-chain-l"><use href="#sv-f-chain" /></g>
+  <g id="f-glow-l"><use href="#sv-f-glow" /></g>
+  <g id="f-upperarm-r"><use href="#sv-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#sv-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#sv-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-chain-r"><use href="#sv-f-chain" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-glow-r"><use href="#sv-f-glow" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="f-ponytail"><path d="M36 13 Q48 15 46 28 Q43 37 35 29 Q42 24 36 13 Z" fill="#2b0f3d" stroke="#12051c" stroke-width="0.8" /></g>
+  <g id="f-head">
+    <path d="M24 20 Q24 11 32 10 Q40 11 40 20 Q39 28 32 30 Q25 28 24 20 Z" fill="url(#sv-skin)" stroke="#5f3428" stroke-width="1" />
+    <circle cx="29" cy="21" r="1" fill="#15090d" />
+    <circle cx="35" cy="21" r="1" fill="#15090d" />
+    <path d="M28 25 Q32 27 36 25" fill="none" stroke="#3f2018" stroke-width="1.1" stroke-linecap="round" />
+  </g>
+  <g id="f-hair"><path d="M23 18 Q27 10 32 9 Q38 10 41 18 Q35 16 32 16 Q28 16 23 18 Z" fill="#2b0f3d" /></g>
+</svg>
