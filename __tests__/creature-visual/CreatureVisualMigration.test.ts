@@ -146,10 +146,6 @@ describe("creature visual migration list", () => {
                 expect(characterPortraitPath(other.name, legacy)).toBe(rigPortraitPath(other.name))
             }
         }
-        // Never migrated (or reverted for good): always the legacy portrait.
-        for (const name of ["chichi", "rodolfo"].filter((candidate) => !RIG_ATLAS_MIGRATIONS.some((migration) => migration.name === candidate))) {
-            expect(characterPortraitPath(name, new Set())).toBe(legacyPortraitPath(name))
-        }
     })
 
     it("uses the same choice for Megumin's visual and portrait", () => {
@@ -361,7 +357,7 @@ describe("character portrait choice", () => {
     })
 
     it("keeps the usual portrait for characters without a rig, for monsters and for an empty name", () => {
-        expect(characterPortraitPath("rodolfo", none)).toBe("portraits/rodolfo.webp")
+        expect(characterPortraitPath("unlisted-character", none)).toBe("portraits/unlisted-character.webp")
         expect(characterPortraitPath("zombie", none)).toBe("portraits/zombie.webp")
         expect(() => characterPortraitPath("", none)).not.toThrow()
         expect(characterPortraitPath("", none)).toBe(legacyPortraitPath(""))

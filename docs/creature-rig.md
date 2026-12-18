@@ -74,6 +74,10 @@ keeps the short silver bob, rose and wine leather, gold trim, dagger and hoverin
 follows the near hand in profile and the screen-right hand in front and back views. The gold sigil,
 six and sparks are pose art; `SoritaDiceFx` still shows the actual roll. Loaded Dice plays all seven
 casting ticks at its own rate when uninterrupted. See [the comparison](evidence/gri-84/README.md).
+Rodolfo (GRI-83) uses the shared humanoid SVG clips and a right-handed `staffAt` grip. The crystal
+stays attached to the wooden staff throughout; the other palm releases water. Fate Sorcery plays all
+seven casting frames once at 14 fps while resolving its spell immediately. The golden dial and stars
+belong to the pose, not the spell. `rigAtlasVisualOrSvg` restores his sheet if the migration is removed.
 
 Slime (GRI-86) has no legacy file. `meta.legacy` contains only `layout: "procedural"`.
 The exporter counts each generated RGBA texture and zero legacy download bytes. The runtime and
@@ -100,6 +104,7 @@ independent eye lag, striking lobe and spray. See [measurements and comparison](
 | Saulo evidence | `docs/evidence/gri-78/` |
 | Edno evidence | `docs/evidence/gri-85/` |
 | Sorita evidence | `docs/evidence/gri-84/` |
+| Rodolfo skin, atlas, portrait and evidence | `assets-src/creatures/rodolfo/rodolfo.skin.ts`, `public/assets/spritesheets/characters/rodolfo.{png,json}`, `public/assets/portraits/rodolfo-rig.webp`, `docs/evidence/gri-83/` |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 

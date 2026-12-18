@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="front-shadow"><ellipse cx="32" cy="56" rx="12" ry="3" opacity=".32"/></g>
+  <g id="back-shadow"><use href="#front-shadow"/></g>
+  <g id="side-shadow"><ellipse cx="32" cy="56" rx="10" ry="2.7" opacity=".32"/></g>
+  <g id="front-bootL"><use href="#sole" x="28" y="54"/></g>
+  <g id="front-bootR"><use href="#sole" transform="translate(36 54) scale(-1 1)"/></g>
+  <g id="back-bootL"><use href="#front-bootL"/></g>
+  <g id="back-bootR"><use href="#front-bootR"/></g>
+  <g id="side-bootL"><use href="#sole" x="29" y="54"/></g>
+  <g id="side-bootR"><use href="#sole" x="34" y="54"/></g>
+  <g id="front-hem"><use href="#mantle"/></g>
+  <g id="back-hem"><use href="#mantle"/></g>
+  <g id="side-hem"><use href="#mantle" transform="translate(7 0) scale(.8 1)"/></g>
+  <g id="front-coat"><use href="#torso"/><use href="#medal" x="32" y="33"/><path d="M32 35V39" stroke="#e6b755"/></g>
+  <g id="back-coat"><use href="#torso"/><path d="M24 30Q32 25 40 30L38 34L32 38L26 34Z" fill="url(#indigo)"/><path d="M26 33L32 37L38 33" fill="none" stroke="#8aa4de"/></g>
+  <g id="side-coat"><use href="#torso" transform="translate(8 0) scale(.75 1)"/><use href="#medal" transform="translate(26.5 33) scale(.5 1)"/></g>
+  <g id="front-sleeveL"><use href="#sleeve" transform="translate(25 31) rotate(21)"/></g>
+  <g id="front-sleeveR"><use href="#sleeve" transform="translate(39 31) rotate(-21)"/></g>
+  <g id="front-cuffL"><use href="#cuff" transform="translate(22.5 37.5) rotate(11)"/></g>
+  <g id="front-cuffR"><use href="#cuff" transform="translate(41.5 37.5) rotate(-11)"/></g>
+  <g id="front-palm"><use href="#hand" x="21.5" y="42.5"/></g>
+  <g id="front-grip"><use href="#hand" x="42.5" y="42.5"/></g>
+  <g id="back-sleeveL"><use href="#front-sleeveL"/></g>
+  <g id="back-sleeveR"><use href="#front-sleeveR"/></g>
+  <g id="back-cuffL"><use href="#front-cuffL"/></g>
+  <g id="back-cuffR"><use href="#front-cuffR"/></g>
+  <g id="back-palm"><use href="#front-palm"/></g>
+  <g id="back-grip"><use href="#front-grip"/></g>
+  <g id="side-sleeveL"><use href="#sleeve" x="30" y="31"/></g>
+  <g id="side-sleeveR"><use href="#sleeve" x="35" y="31"/></g>
+  <g id="side-cuffL"><use href="#cuff" x="29.5" y="37.5"/></g>
+  <g id="side-cuffR"><use href="#cuff" x="35" y="37.5"/></g>
+  <g id="side-palm"><use href="#hand" x="29" y="42.5"/></g>
+  <g id="side-grip"><use href="#hand" x="35" y="42.5"/></g>
+  <g id="front-head">
+    <path d="M26.8 18Q27 12 32 13Q38 13 37.2 19L38 18Q39 22 36 22L35 24L33 25.5H31L28.5 23.8L28 22Q25 22 26 18Z" fill="url(#skin)"/>
+    <path d="M26.6 21Q24 16 27 12L26 11Q29 8 35 10L34 8.8Q40 11 37.5 20L36 22L35.8 16Q34 16 31 14Q29 16 28 16L27.7 22Z" fill="url(#silver)"/>
+    <path d="M26.4 16Q27 12 32 11Q28 13 26.4 16M30 13Q34 9 37 14Q34 12 30 13" fill="#fffffa"/>
+    <path d="M28 17.4Q29 16.6 31.2 17.8M32.8 17.8Q35 16.6 36 17.4" stroke="#715344" stroke-width=".8" fill="none"/>
+    <path d="M28.5 18.6L31 18.8Q30 20.8 28.5 18.6M33 18.8L35.5 18.6Q34 20.8 33 18.8" fill="#251e2b"/>
+    <path d="M32 19L31.3 21L32.7 21.2M28 20L29.4 20.5M36 20L34.6 20.5" stroke="#bb7952" stroke-width=".45" fill="none"/>
+    <path d="M30.5 22.8H33.5" stroke="#854934" stroke-width=".65"/>
+  </g>
+  <g id="back-head">
+    <path d="M26 19Q24 8 34 10L33 8.7Q40 11 38 19L39 23L37 22L37 25L34 24L32 26L29 24L27 25L27 22L25 23Z" fill="url(#silver)"/>
+    <path d="M26.5 17Q28 10 34 11Q29 12 26.5 17M29 21Q28 15 33 13Q30 16 29 21" fill="#fffef5"/>
+    <path d="M31 24Q34 21 33 16Q36 21 31 24M35 22Q37 18 36 16L37 20Z" fill="#878ca1"/>
+  </g>
+  <g id="side-head">
+    <path d="M25.5 16Q30 10 35 17L34 23L30 25H26L25.7 22L24 21L25.5 19Z" fill="url(#skin)"/>
+    <path d="M24 16Q23 10 32 10L31 8.7Q39 11 36 19L37 24L33 23L33 19Q30 17 30 22L29 21L28.5 15L26 14Z" fill="url(#silver)"/>
+    <path d="M25 13Q29 9 34 13Q29 11 25 13" fill="#fffef5"/>
+    <path d="M25.4 18L28 17" stroke="#725241" stroke-width=".8"/><path d="M25.6 18.7H28Q26 21 25.6 18.7" fill="#251e2b"/>
+    <path d="M25.6 22.7H27.5" stroke="#854934" stroke-width=".65"/>
+  </g>
+</svg>

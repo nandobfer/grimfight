@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <linearGradient id="indigo" x2=".85" y2=".55">
+    <stop stop-color="#94b5ed"/><stop offset=".24" stop-color="#506cad"/><stop offset=".65" stop-color="#2b3a67"/><stop offset="1" stop-color="#141d40"/>
+  </linearGradient>
+  <linearGradient id="silver" x2=".36" y2="1">
+    <stop stop-color="#fffdf2"/><stop offset=".52" stop-color="#e6e4de"/><stop offset="1" stop-color="#8b91aa"/>
+  </linearGradient>
+  <linearGradient id="gold" x2="1" y2=".4">
+    <stop stop-color="#fff2af"/><stop offset=".45" stop-color="#e6b755"/><stop offset="1" stop-color="#905326"/>
+  </linearGradient>
+  <radialGradient id="skin" cx=".35" cy=".34" r=".7">
+    <stop stop-color="#ffdfb5"/><stop offset=".68" stop-color="#ecb47e"/><stop offset="1" stop-color="#af6446"/>
+  </radialGradient>
+  <radialGradient id="tide" cx=".32" cy=".24" r=".8">
+    <stop stop-color="#ffffff"/><stop offset=".32" stop-color="#66eaff"/><stop offset=".7" stop-color="#308eed"/><stop offset="1" stop-color="#192e87"/>
+  </radialGradient>
+  <radialGradient id="haze"><stop stop-color="#fff"/><stop offset=".44" stop-color="#40ddff" stop-opacity=".6"/><stop offset="1" stop-color="#459cff" stop-opacity="0"/></radialGradient>
+  <g id="sole"><path d="M-2 -6H2L2.4 .8H-3.6Q-4 -1 -2 -2Z" fill="#372639"/><path d="M-3 0Q-2 -2 1 -1" stroke="#946043" fill="none"/></g>
+  <g id="mantle">
+    <path d="M26 39Q25 44 21 50Q30 53 43 50Q39 45 38 39Z" fill="url(#indigo)"/>
+    <path d="M30 40L26 51L29 51L31 43L32 51.6L39 51L35 40" fill="#151f47" opacity=".65"/>
+    <path d="M22 49Q32 52 42 49" fill="none" stroke="url(#gold)" stroke-width="1.1"/>
+  </g>
+  <g id="torso">
+    <path d="M29.6 23H34.4L35 30H29Z" fill="#c78762"/>
+    <path d="M24 31Q27 28 29 28L32 30L35 28Q40 29 40 31L38 41Q32 43 26 41Z" fill="url(#indigo)"/>
+    <path d="M26 39Q32 40 38 39L38.5 41Q32 42 25.5 41Z" fill="url(#gold)"/>
+    <path d="M25 30L27 26Q32 32 37 26L39 30L32 35Z" fill="#172552"/>
+    <path d="M26.5 27L32 33L37.5 27" fill="none" stroke="url(#gold)"/>
+  </g>
+  <g id="medal"><circle r="2.2" fill="url(#gold)" stroke="#42293b" stroke-width=".6"/><path d="M0 -1.6L1 0L0 1.6L-1 0Z" fill="#215798"/></g>
+  <g id="sleeve"><path d="M-2 1Q0 -5 3 0L2.5 7H-3Z" fill="url(#indigo)"/></g>
+  <g id="cuff"><path d="M-2.5 -1Q0 -3 2.4 -1L3.6 5Q1 7 -3.7 5Z" fill="url(#indigo)"/><path d="M-3.5 4Q0 5.5 3.4 4" fill="none" stroke="url(#gold)" stroke-width="1.2"/></g>
+  <g id="hand"><path d="M-1.9 -1Q-1 -2 1.7 -1L2 1Q.3 3 -1.6 1.6Z" fill="url(#skin)"/></g>
+  <g id="ash"><path d="M-.6 9L-1.1 -18L-3 -21L0 -20L3 -21L1.2 -18L.7 9Z" fill="#704122"/><path d="M-.3 8L-.5 -18" stroke="#d49651" stroke-width=".65"/><path d="M-1 -17H1M-1 7H1" stroke="#f8cd66" stroke-width="1.5"/></g>
+  <g id="gem"><circle cy="-22" r="3.5" fill="url(#tide)" stroke="#172d65" stroke-width=".6"/><path d="M-3 -21Q0 -17 3 -21Q1 -16 0 -17Q-2 -17 -3 -21" fill="url(#gold)"/></g>
+</svg>

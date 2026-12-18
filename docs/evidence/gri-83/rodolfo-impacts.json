@@ -1,0 +1,365 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "renderer": "headless WebGL / SwiftShader",
+  "problems": [],
+  "impacts": {
+    "atlas": {
+      "water": {
+        "source": [
+          300,
+          384
+        ],
+        "destination": [
+          468,
+          384
+        ],
+        "launch": {
+          "tick": 0,
+          "key": "rodolfo-water-orb",
+          "at": [
+            300,
+            384
+          ],
+          "velocity": [
+            420,
+            0
+          ]
+        },
+        "hit": {
+          "tick": 19,
+          "ms": 317,
+          "label": "Water Orb",
+          "type": "normal",
+          "damage": 67.91989898298554,
+          "healthLoss": 67.91989898298561,
+          "text": "68",
+          "textAt": [
+            470,
+            366
+          ]
+        },
+        "effect": {
+          "tick": 19,
+          "style": "blood",
+          "at": [
+            468,
+            384
+          ],
+          "aliveBefore": 0,
+          "aliveAfter": 6,
+          "bornAtTarget": 6
+        }
+      },
+      "drill": {
+        "source": [
+          300,
+          384
+        ],
+        "destination": [
+          468,
+          384
+        ],
+        "launch": {
+          "tick": 0,
+          "key": "rodolfo-earth-drill",
+          "at": [
+            300,
+            384
+          ],
+          "velocity": [
+            720,
+            0
+          ]
+        },
+        "hit": {
+          "tick": 8,
+          "ms": 133,
+          "label": "Earth Drill",
+          "type": "normal",
+          "damage": 130.9298195079895,
+          "healthLoss": 130.92981950799003,
+          "text": "131",
+          "textAt": [
+            467,
+            366
+          ]
+        },
+        "effect": {
+          "tick": 8,
+          "style": "blood",
+          "at": [
+            468,
+            384
+          ],
+          "aliveBefore": 0,
+          "aliveAfter": 6,
+          "bornAtTarget": 6
+        }
+      },
+      "chain": {
+        "source": [
+          300,
+          384
+        ],
+        "destination": [
+          468,
+          384
+        ],
+        "hit": {
+          "tick": 0,
+          "ms": 0,
+          "label": "Chain Lightning",
+          "type": "lightning",
+          "damage": 144.4856379022029,
+          "healthLoss": 144.48563790220214,
+          "text": "144",
+          "textAt": [
+            468,
+            366
+          ]
+        },
+        "effect": {
+          "style": "lightning",
+          "at": [
+            468,
+            384
+          ]
+        },
+        "bolt": {
+          "tick": 2,
+          "start": [
+            300,
+            364
+          ],
+          "end": [
+            468,
+            370
+          ]
+        }
+      },
+      "nuke": {
+        "source": [
+          300,
+          384
+        ],
+        "destination": [
+          468,
+          384
+        ],
+        "hit": {
+          "tick": 27,
+          "ms": 450,
+          "label": "Nuclear Fireball",
+          "type": "fire",
+          "damage": 245.4045519610056,
+          "healthLoss": 245.4045519610063,
+          "text": "245",
+          "textAt": [
+            468,
+            366
+          ]
+        },
+        "effect": {
+          "style": "fx-firehit",
+          "at": [
+            468,
+            384
+          ]
+        },
+        "charge": {
+          "tick": 2,
+          "at": [
+            468,
+            384
+          ]
+        },
+        "ring": {
+          "tick": 27,
+          "at": [
+            468,
+            384
+          ]
+        }
+      }
+    },
+    "legacy": {
+      "water": {
+        "source": [
+          300,
+          384
+        ],
+        "destination": [
+          468,
+          384
+        ],
+        "launch": {
+          "tick": 0,
+          "key": "rodolfo-water-orb",
+          "at": [
+            300,
+            384
+          ],
+          "velocity": [
+            420,
+            0
+          ]
+        },
+        "hit": {
+          "tick": 19,
+          "ms": 317,
+          "label": "Water Orb",
+          "type": "normal",
+          "damage": 59.01765836040155,
+          "healthLoss": 59.017658360400674,
+          "text": "59",
+          "textAt": [
+            466,
+            366
+          ]
+        },
+        "effect": {
+          "tick": 19,
+          "style": "blood",
+          "at": [
+            468,
+            384
+          ],
+          "aliveBefore": 0,
+          "aliveAfter": 6,
+          "bornAtTarget": 6
+        }
+      },
+      "drill": {
+        "source": [
+          300,
+          384
+        ],
+        "destination": [
+          468,
+          384
+        ],
+        "launch": {
+          "tick": 0,
+          "key": "rodolfo-earth-drill",
+          "at": [
+            300,
+            384
+          ],
+          "velocity": [
+            720,
+            0
+          ]
+        },
+        "hit": {
+          "tick": 8,
+          "ms": 133,
+          "label": "Earth Drill",
+          "type": "normal",
+          "damage": 115.97396621625114,
+          "healthLoss": 115.97396621625194,
+          "text": "116",
+          "textAt": [
+            469,
+            366
+          ]
+        },
+        "effect": {
+          "tick": 8,
+          "style": "blood",
+          "at": [
+            468,
+            384
+          ],
+          "aliveBefore": 0,
+          "aliveAfter": 6,
+          "bornAtTarget": 6
+        }
+      },
+      "chain": {
+        "source": [
+          300,
+          384
+        ],
+        "destination": [
+          468,
+          384
+        ],
+        "hit": {
+          "tick": 0,
+          "ms": 0,
+          "label": "Chain Lightning",
+          "type": "lightning",
+          "damage": 164.92983126859858,
+          "healthLoss": 164.92983126859872,
+          "text": "165",
+          "textAt": [
+            470,
+            366
+          ]
+        },
+        "effect": {
+          "style": "lightning",
+          "at": [
+            468,
+            384
+          ]
+        },
+        "bolt": {
+          "tick": 2,
+          "start": [
+            300,
+            364
+          ],
+          "end": [
+            468,
+            370
+          ]
+        }
+      },
+      "nuke": {
+        "source": [
+          300,
+          384
+        ],
+        "destination": [
+          468,
+          384
+        ],
+        "hit": {
+          "tick": 27,
+          "ms": 450,
+          "label": "Nuclear Fireball",
+          "type": "fire",
+          "damage": 339.17811807925864,
+          "healthLoss": 339.17811807925864,
+          "text": "339",
+          "textAt": [
+            469,
+            366
+          ]
+        },
+        "effect": {
+          "style": "fx-firehit",
+          "at": [
+            468,
+            384
+          ]
+        },
+        "charge": {
+          "tick": 2,
+          "at": [
+            468,
+            384
+          ]
+        },
+        "ring": {
+          "tick": 27,
+          "at": [
+            468,
+            384
+          ]
+        }
+      }
+    }
+  }
+}
