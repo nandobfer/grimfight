@@ -41,10 +41,12 @@ export class SkeletonDrainer extends Skeleton {
     }
 
     override preUpdate(time: number, delta: number) {
+        const previousFrame = this.anims.currentFrame
         super.preUpdate(time, delta)
         if (!this.attacking || this.visualFeetRow === undefined) return
 
-        // Split the final tick visually: release, then the atlas's opening recovery pose.
+        // Always draw release on entry, even if a long update consumed most of the final tick.
+        if (this.anims.currentFrame !== previousFrame) return
         // Keep Phaser on the impact index so neither the shot nor completion is rescheduled.
         const state = this.anims
         if (state.isPlaying && state.currentFrame?.isLast && this.frame === state.currentFrame.frame &&

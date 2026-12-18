@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import "../../src/game/scenes/Game"
 import { Necromancer } from "../../src/game/creature/classes/Necromancer"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
-import type { SkeletonDrainer } from "../../src/game/creature/monsters/SkeletonDrainer"
+import { SkeletonDrainer } from "../../src/game/creature/monsters/SkeletonDrainer"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { rigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { LPC_SPELLCASTER_ATTACK } from "../../src/game/creature/visual/LpcSpellcasterLayout"
@@ -55,7 +55,7 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Life 
         expect(sequence).toEqual([1, 2, 1, 1, 2].map(n => [legacy ? "attacking" : `attacking${n}`, control.pick(pool)]))
     })
 
-    it("fires once on the same tick at different speeds even when a drain starts mid-attack", () => {
+    it.each([0, 0.75])("shows release before recovery and fires once when entering impact at %s of the tick", elapsed => {
         const { caster, target, lastPlay, anims } = setup()
         const fire = vi.spyOn(Deathbolt.prototype, "fire").mockImplementation(function (this: Deathbolt) { return this })
         Object.assign(caster, { anims: { get: () => undefined, stop: vi.fn() } })
@@ -69,24 +69,33 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Life 
             expect(anims.get(key).frames).toHaveLength(row.usedFramesPerRow)
             caster.startCastingAbility()
             expect(lastPlay(caster)).toBe(key)
-            for (let index = 1; index <= row.usedFramesPerRow; index++) {
+            for (let index = 1; index < row.impactFrame; index++) {
                 caster.emit("animationupdate", { key }, { index })
-                expect(fire).toHaveBeenCalledTimes(index < row.impactFrame ? 0 : 1)
+                expect(fire).not.toHaveBeenCalled()
             }
             const clip = anims.get(key)
             const tick = 1000 / (row.usedFramesPerRow * speed)
             const release = { name: clip.frames[row.impactFrame - 1].textureFrame }
-            const state = Object.assign(caster.anims, {
-                currentAnim: clip, currentFrame: { frame: release, index: row.impactFrame, isLast: true },
+            const previous = { name: clip.frames[row.impactFrame - 2].textureFrame }
+            Object.assign(caster.anims, {
+                currentAnim: clip, currentFrame: { frame: previous, index: row.impactFrame - 1, isLast: false },
                 accumulator: 0, nextTick: tick, isPlaying: true,
             })
-            const sprite = Object.assign(caster as SkeletonDrainer, { frame: release, setFrame: vi.fn() })
-            // Transport only: the Phaser stub's preUpdate does not advance its animation clock.
-            const advance = () => sprite.preUpdate(0, 0)
-            advance()
+            const sprite = Object.assign(caster as SkeletonDrainer, { frame: previous, setFrame: vi.fn() })
+            // Advance from the preceding pose inside super.preUpdate, before the Drainer decides what to draw.
+            const parent: Pick<SkeletonDrainer, "preUpdate"> = Object.getPrototypeOf(SkeletonDrainer.prototype)
+            vi.spyOn(parent, "preUpdate").mockImplementationOnce(() => {
+                Object.assign(caster.anims, {
+                    currentFrame: { frame: release, index: row.impactFrame, isLast: true }, accumulator: tick * elapsed,
+                })
+                Object.assign(sprite, { frame: release })
+                caster.emit("animationupdate", { key }, { index: row.impactFrame })
+            })
+            sprite.preUpdate(0, tick * (1 + elapsed))
+            expect(fire).toHaveBeenCalledOnce()
             expect(sprite.setFrame).not.toHaveBeenCalled()
-            state.accumulator = tick * 0.75
-            advance()
+            caster.anims.accumulator = tick * 0.875
+            sprite.preUpdate(0, tick * (0.875 - elapsed))
             if (legacy) expect(sprite.setFrame).not.toHaveBeenCalled()
             else expect(sprite.setFrame).toHaveBeenCalledWith(clip.frames[0].textureFrame, false, false)
             expect(lastPlay(caster)).toBe(key)
