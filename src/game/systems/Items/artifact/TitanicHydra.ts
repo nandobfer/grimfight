@@ -1,5 +1,6 @@
 import { Creature } from "../../../creature/Creature"
-import { DarkSlashFx } from "../../../fx/DarkSlashFx"
+import { TitanicHydraFx } from "../../../fx/TitanicHydraFx"
+import { TitanicHydraCone } from "../TitanicHydraCone"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
@@ -8,7 +9,11 @@ export class TitanicHydra extends Item {
     static override readonly metadata: ItemMetadata = {
         key: "titanichydra",
         name: "Titanic Hydra",
-        descriptionLines: ["+35% max health", "+35% AD", "Passive: Deals 3% of max health as bonus physical damage on hit to nearby enemies."],
+        descriptionLines: [
+            "+35% max health",
+            "+35% AD",
+            "Passive: Each attack deals bonus physical damage equal to 3% of the holder's max health to the target and all enemies in a cone extending behind it.",
+        ],
     }
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
@@ -23,18 +28,26 @@ export class TitanicHydra extends Item {
 
         const scope = this.modifierScope(creature)
 
-        const afterAttack = (victim: Creature) => {
-            const targets = victim.getAlliesInRange(64)
-            targets.push(victim)
+        scope.on(creature, "afterAttack", (victim?: Creature) => {
+            if (!victim || creature.scene.state !== "fighting") return
+            const enemies = creature.getEnemyTeam()
+            if (victim.team !== enemies && victim.team !== enemies.minions) return
 
-            for (const target of targets) {
-                const { value, crit } = creature.calculateDamage(creature.maxHealth * 0.03)
-                target.takeDamage(value, creature, "normal", crit, false, this.name)
-                new DarkSlashFx(target)
+            // The basic hit may already have killed the victim; its position still anchors the cleave.
+            const cone = new TitanicHydraCone(creature, victim)
+            const targets = new Set<Creature>()
+            for (const enemy of enemies.getChildren(true, true)) {
+                if (enemy === victim || cone.contains(enemy)) targets.add(enemy)
             }
-        }
 
-
-        scope.on(creature, "afterAttack", afterAttack)
+            const damage = creature.maxHealth * 0.03
+            for (const target of targets) {
+                if (!target.active || target.health <= 0) continue
+                const { value, crit } = creature.calculateDamage(damage)
+                target.takeDamage(value, creature, "normal", crit, false, this.name)
+            }
+            // A killing bonus emits idle synchronously. Draw after it so the final hit can render.
+            new TitanicHydraFx(creature.scene, cone)
+        })
     }
 }
