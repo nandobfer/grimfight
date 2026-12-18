@@ -3034,22 +3034,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/vania",
     "uniqueFrames": 112,
-    "creature": "vania",
-    "legacy": {
-      "path": "spritesheets/characters/vania.png",
-      "layout": "lpc",
-      "attacks": {
-        "attacking1": {
-          "startingFrame": 52,
-          "usedFramesPerRow": 8,
-          "impactFrame": 6
-        },
-        "attacking2": {
-          "startingFrame": 52,
-          "usedFramesPerRow": 8,
-          "impactFrame": 6
-        }
-      }
-    }
+    "creature": "vania"
   }
 }

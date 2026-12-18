@@ -14,7 +14,6 @@ import { Aura } from "../systems/Aura/Aura"
 import { calculateResourceRegen } from "./CreatureResources"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { feetAnchor } from "./visual/FeetAnchor"
-import { LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW, lpcSpritesheetAnimation } from "./visual/LpcSpritesheetLayout"
 import { Lifetime } from "../tools/Lifetime"
 import { AvoidanceController, headingOf, obstacleRadius, SteeringResult } from "./CreatureSteering"
 import { legacyAvoidance } from "./LegacyAvoidance"
@@ -35,6 +34,8 @@ import { deathPose, facingFromAngle, oppositeDirection, type Direction } from ".
 
 export type { Direction } from "./components/CreatureFacing"
 export type CreatureResourceType = "mana" | "rage" | "energy"
+export type DamageEvents = boolean | "received-only"
+export type CastPositions = Map<Creature, { x: number; y: number }>
 
 export type AttributeStatus =
     | "health"
@@ -82,7 +83,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     id: string
     team: CreatureGroup
     attackAnimationImpactFrame = 5
-    /** Ground row of the current visual's frames (rig atlas `meta.feet.y`); unknown for legacy sheets. */
+    /** Ground row of the current visual's frames (rig atlas `meta.feet.y`). */
     visualFeetRow?: number
     minDamageMultiplier = 0.8
     maxDamageMultiplier = 1.2
@@ -145,9 +146,22 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     maxHealth = 0
     attackSpeed = 0
-    attackDamage = 0
+    get attackDamage() {
+        return this.attributes.damage.effective
+    }
+
+    /** For conversions and form snapshots only. Combat and presentation read attackDamage. */
+    get unamplifiedAttackDamage() {
+        return this.attributes.damage.subtotal
+    }
+
+    set unamplifiedAttackDamage(value: number) {
+        this.attributes.damage.subtotal = value
+    }
     attackRange = 0
-    abilityPower = 0
+    get abilityPower(): number {
+        return this.attributes.power.effective
+    }
     maxMana = 0
     manaPerSecond = 0
     manaPerAttack = 0
@@ -253,7 +267,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     constructor(scene: Game, name: string, id: string) {
         const visual = CreatureVisualRegistry.get(name)
-        super(scene, -1000, -1000, visual?.textureKey ?? name, visual?.initialFrame)
+        if (!visual) throw new Error(`Missing creature visual: ${name}`)
+        super(scene, -1000, -1000, visual.textureKey, visual.initialFrame)
 
         Object.assign(this, resolveCreatureProfile(new.target))
         this.id = id
@@ -485,13 +500,27 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     startCastingAbility() {
+        const positions = this.captureCastPositions()
         this.mana = 0
         this.hud?.showResource(this.mana, this.maxMana)
 
         const didCast = this.castAbility()
         if (didCast === false) return
 
+        this.publishCast(positions)
+    }
+
+    // Only registered observers need a snapshot. Keep it local to this attempt, even for nested casts.
+    private captureCastPositions(): CastPositions | null {
+        if (!this.scene.events.listenerCount("capture-cast-positions")) return null
+        const positions: CastPositions = new Map([[this, { x: this.x, y: this.y }]])
+        this.scene.events.emit("capture-cast-positions", positions)
+        return positions
+    }
+
+    protected publishCast(positions = this.captureCastPositions()): void {
         this.emit("cast")
+        this.scene.events.emit("creature-cast", this, positions)
     }
 
     castAbility(rawMultiplier = 1): boolean | void {
@@ -842,28 +871,6 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.animator.createAnimations()
     }
 
-    // always 4 animations, top > left > down > right
-    // 7) 0 - 52: spellcasting
-    // 8) 53 - 103: thrusting
-    // 9) 286 - 158: walking
-    extractAnimationsFromSpritesheet(
-        key: string,
-        startingFrame: number,
-        usedFramesPerRow: number,
-        totalFramesPerRow = LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
-        texture = this.name,
-        identifier = this.name
-    ) {
-        return this.animator.extractFromSpritesheet(key, startingFrame, usedFramesPerRow, totalFramesPerRow, texture, identifier)
-    }
-
-    extractAttackingAnimation() {
-        for (const key of ["attacking1", "attacking2"] as const) {
-            const animation = lpcSpritesheetAnimation(key)
-            this.extractAnimationsFromSpritesheet(key, animation.startingFrame, animation.usedFramesPerRow)
-        }
-    }
-
     idle() {
         this.animator.idle()
     }
@@ -976,7 +983,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         return false
     }
 
-    takeDamage(damage: number, attacker: Creature, type: DamageType, crit = false, emit = true, source = "Attack", origin?: DamageOrigin) {
+    takeDamage(damage: number, attacker: Creature, type: DamageType, crit = false, emit: DamageEvents = true, source = "Attack", origin?: DamageOrigin) {
         return this.combat.takeDamage(damage, attacker, type, crit, emit, source, origin)
     }
 

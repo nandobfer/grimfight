@@ -1,15 +1,14 @@
+import { AlternatingAttackCharacter } from "../character/AlternatingAttackCharacter"
 import { FrostStrike } from "../../fx/FrostStrike"
 import { FollowingLight } from "../../fx/FollowingLight"
 import type { GraphicsProfile } from "../../systems/Graphics/GraphicsQuality"
 import { IceSpike } from "../../fx/IceSpike"
 import { Game } from "../../scenes/Game"
 import { RNG } from "../../tools/RNG"
-import { Character } from "../character/Character"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
-import { ARTHAS_ATTACK_SHEET, type LegacyAttackSheet } from "../visual/LegacyAttackSheets"
 
-export class Arthas extends Character {
+export class Arthas extends AlternatingAttackCharacter {
     static override readonly profile: CreatureProfileOverrides = {
         baseAttackSpeed: 0.75,
         baseAttackDamage: 40,
@@ -53,11 +52,6 @@ export class Arthas extends Character {
         )} (75% AD)] [info.main: (30% AP)] damage to each one.`
     }
 
-
-    /** Legacy visual: the large `arthas_attacking` sheet (the rig atlas plays `attacking1`/`attacking2`). */
-    protected override get legacyAttackSheet(): LegacyAttackSheet {
-        return ARTHAS_ATTACK_SHEET
-    }
 
     override castAbility(): void {
         if (!this.target) {

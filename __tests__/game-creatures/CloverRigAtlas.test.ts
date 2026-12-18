@@ -1,3 +1,5 @@
+import { standardImpacts, shortIdleClips } from "../support/rigClips"
+import { creatureRig, characterPortraitPath } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { existsSync } from "node:fs"
 import { join } from "node:path"
@@ -35,18 +37,12 @@ import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { attackVariantAt } from "../../src/game/creature/AttackVariant"
 import { Clover } from "../../src/game/creature/classes/Clover"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
-import { characterPortraitPath, legacyPortraitPath, rigAtlasMigration, rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
-import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { createCombatArena } from "../support/combatArena"
 import { committedAtlasJson } from "../support/creatureWorld"
 import type { FakeAnimationManager } from "../support/fakeAnimationManager"
-
-// GRI-77: Clover in combat with his rig atlas and with clover.svg (the debug menu's legacy visual).
 
 const attacks = ["attacking1", "attacking2"] as const
 const registered = CreatureVisualRegistry.get("clover")!
@@ -56,10 +52,6 @@ afterEach(() => {
     cleaves.length = 0
     vi.restoreAllMocks()
 })
-
-function useVisual(legacy: boolean) {
-    CreatureVisualRegistry.register("clover", migratedCreatureVisual("clover", new Set(legacy ? ["clover"] : [])))
-}
 
 /** Every function of the gameplay RNG, spied: none may run for the visual choice. */
 function spyGameplayRng() {
@@ -72,8 +64,7 @@ function spyGameplayRng() {
 type PlayConfig = { key: string; frameRate?: number; repeat?: number }
 
 /** Casts Dark Cleave through the class and returns what it played: key, frames and the play config. */
-function castDarkCleave(legacy: boolean) {
-    useVisual(legacy)
+function castDarkCleave() {
     const arena = createCombatArena()
     const { scene } = arena
     const clover = arena.addPlayer(CharacterRegistry.create("clover", scene, "clover"), 100, 100) as Clover
@@ -93,23 +84,7 @@ function castDarkCleave(legacy: boolean) {
 }
 
 describe("Clover on the rig atlas (GRI-77)", () => {
-    it("is registered with the atlas written next to clover.svg, which stays for the reversal", () => {
-        const visual = CreatureVisualRegistry.get("clover")
-        expect(visual).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
-        expect(visual?.textureKey).toBe("clover")
-        const paths = rigAtlasPaths(rigAtlasMigration("clover")!)
-        expect(paths).toEqual({
-            texturePath: "spritesheets/characters/clover.png",
-            atlasPath: "spritesheets/characters/clover.json",
-            legacyPath: "spritesheets/characters/clover.svg",
-        })
-        for (const path of [paths.texturePath, paths.atlasPath, paths.legacyPath, rigPortraitPath("clover"), legacyPortraitPath("clover")]) {
-            expect(existsSync(join(process.cwd(), "public/assets", path)), path).toBe(true)
-        }
-    })
-
-    it.each([false, true])("legacy %s: alternates the two strikes per unit without drawing from the gameplay RNG", (legacy) => {
-        useVisual(legacy)
+    it("alternates the two strikes per unit without drawing from the gameplay RNG", () => {
         const arena = createCombatArena()
         const clover = arena.addPlayer(CharacterRegistry.create("clover", arena.scene, "clover-a")) as Clover
         const other = arena.addPlayer(CharacterRegistry.create("clover", arena.scene, "clover-b")) as Clover
@@ -122,8 +97,7 @@ describe("Clover on the rig atlas (GRI-77)", () => {
         for (const draw of draws) expect(draw).not.toHaveBeenCalled()
     })
 
-    it.each([false, true])("legacy %s: each strike lands once, on the impact frame of its visual; repeated units add no animation", (legacy) => {
-        useVisual(legacy)
+    it("each strike lands once, on the impact frame of its visual; repeated units add no animation", () => {
         const arena = createCombatArena()
         const { scene } = arena
         const clover = arena.addPlayer(CharacterRegistry.create("clover", scene, "clover"), 0, 0) as Clover
@@ -134,7 +108,7 @@ describe("Clover on the rig atlas (GRI-77)", () => {
 
         const target = arena.addEnemy(MonsterRegistry.create("skeleton", scene), 40, 0)
         clover.target = target
-        const impacts = legacy ? new Map(Object.entries(SVG_SPRITESHEET_IMPACT_FRAMES)) : getJsonAtlasImpactFrames(committedAtlasJson("clover-atlas-data") as JsonAtlasData)
+        const impacts = getJsonAtlasImpactFrames(committedAtlasJson("clover-atlas-data") as JsonAtlasData)
         let frame = 0
         const landed: number[] = []
         const landAttack = clover.landAttack.bind(clover)
@@ -150,35 +124,31 @@ describe("Clover on the rig atlas (GRI-77)", () => {
             const key = arena.lastPlay(clover)!
             expect(key, `attack ${attack}`).toBe(`clover-${action}-${clover.facing}`)
             const impact = impacts.get(action)!
-            // Both visuals land on the frame of clover.svg.
-            expect(impact).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action as (typeof attacks)[number]])
+            expect(impact).toBe(standardImpacts[action as (typeof attacks)[number]])
             expect(clover.getAttackAnimationImpactFrame(action)).toBe(impact)
             const frames = anims.get(key).frames.length
-            expect(frames).toBe(SVG_SPRITESHEET_ANIMATIONS.find((animation) => animation.key === action)!.usedFramesPerRow)
+            expect(frames).toBe(shortIdleClips.find((animation) => animation.key === action)!.frameCount)
             for (frame = 1; frame <= frames; frame++) clover.emit("animationupdate", { key }, { index: frame })
             clover.emit("animationcomplete", { key })
             expect(landed, `attack ${attack} lands once on its impact`).toEqual([impact])
         }
     })
 
-    it("Dark Cleave plays the casting clip by name and lasts as long on screen with either visual", () => {
-        const atlas = castDarkCleave(false)
-        const legacy = castDarkCleave(true)
-        const legacyRow = SVG_SPRITESHEET_ANIMATIONS.find((animation) => animation.key === "casting")!
-        for (const { clover, cast, frames } of [atlas, legacy]) {
+    it("Dark Cleave plays the casting clip by name and lasts as long on screen across runs", () => {
+        const atlas = castDarkCleave()
+        const castingClip = shortIdleClips.find((animation) => animation.key === "casting")!
+        for (const { clover, cast, frames } of [atlas]) {
             expect(cast.key).toBe(`clover-casting-${clover.facing}`)
             expect(cast.repeat).toBe(0)
-            expect(frames).toBe(legacyRow.usedFramesPerRow)
+            expect(frames).toBe(castingClip.frameCount)
         }
         // The class sets its own rate: the time on screen is the frame count over that rate.
-        expect(atlas.cast.frameRate).toBe(legacy.cast.frameRate)
-        expect(atlas.frames / atlas.cast.frameRate!).toBe(legacy.frames / legacy.cast.frameRate!)
     })
 
-    it("Dark Cleave leaves from the same point of his sprite with either visual", () => {
-        const origins = [false, true].map((legacy) => {
+    it("Dark Cleave leaves from the same point of his sprite across runs", () => {
+        const origins = [0, 1].map(() => {
             cleaves.length = 0
-            const { clover } = castDarkCleave(legacy)
+            const { clover } = castDarkCleave()
             expect(cleaves).toHaveLength(1)
             expect(cleaves[0].owner).toBe(clover)
             return { dx: cleaves[0].origin.x - clover.x, dy: cleaves[0].origin.y - clover.y }
@@ -190,29 +160,7 @@ describe("Clover on the rig atlas (GRI-77)", () => {
         expect(origins[0].dy).toBeGreaterThanOrEqual(-48)
     })
 
-    it("shows the rig portrait with the atlas and the old portrait with the legacy visual", () => {
-        expect(characterPortraitPath("clover", new Set())).toBe("portraits/clover-rig.webp")
-        expect(characterPortraitPath("clover", new Set(["clover"]))).toBe("portraits/clover.webp")
-    })
-})
-
-describe("Clover back on clover.svg (GRI-77)", () => {
-    it("plays the legacy SVG rows under the same keys", () => {
-        const legacy = migratedCreatureVisual("clover", new Set(["clover"]))
-        expect(legacy).toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
-        expect(legacy.textureKey).toBe("clover")
-    })
-
-    it("a saved Clover comes back identical with either visual: saves never store the visual", () => {
-        const arena = createCombatArena({ state: "idle" })
-        const withAtlas = CharacterRegistry.create("clover", arena.scene, "clover-saved")
-        withAtlas.levelUpTo(2)
-        const dto = withAtlas.getDto()
-
-        useVisual(true)
-        const reloaded = createCombatArena({ state: "idle" })
-        const withLegacy = CharacterRegistry.create("clover", reloaded.scene, dto.id)
-        withLegacy.loadFromDto(dto)
-        expect(withLegacy.getDto()).toEqual(dto)
+    it("shows the rig portrait with the atlas ", () => {
+        expect(characterPortraitPath("clover")).toBe("portraits/clover-rig.webp")
     })
 })

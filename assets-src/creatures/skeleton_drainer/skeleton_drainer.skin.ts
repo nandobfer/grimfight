@@ -1,6 +1,4 @@
 import type { ClipDef, PartDef, Pose, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
-import { LPC_SPELLCASTER_ATTACK } from "../../../src/game/creature/visual/LpcSpellcasterLayout.ts"
-import { lpcSpritesheetFrameRate } from "../../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import { frontArms, layerPoses, plantFeet, sideArms } from "../rig/poses.ts"
 import {
     skeleton, skeletonBoneParts, skeletonDrawOrder, skeletonFamilySources, skeletonLoopClips,
@@ -76,7 +74,7 @@ function attack(action: "attacking1" | "attacking2"): ClipDef {
         return { pose, hold, impact }
     }
     return {
-        action, frameRate: lpcSpritesheetFrameRate(LPC_SPELLCASTER_ATTACK.usedFramesPerRow),
+        action, frameRate: 7,
         frames: [
             { pose: "recover" }, { pose: "idle_0" },
             stage("charge", sweep ? 137 : 94, 26, 10, 1, 2),

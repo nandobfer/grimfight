@@ -39,6 +39,32 @@ export function effectiveArmor(armor: number, armorPenetration = 0): number {
     return armor * (1 - armorPenetration)
 }
 
+export type DamageHit = IncomingDamage & { healthBefore: number }
+
+/** Compare the original decimal inputs without rounding either side of a close hit. */
+export function hitReachesHealthRatio(hit: DamageHit, maxHealth: number, ratio: number): boolean {
+    const values = [
+        hit.healthBefore, maxHealth, ratio, Math.max(0, hit.shield), Math.max(0, hit.damage),
+        hit.type === "true" ? 0 : hit.armor, hit.armorPenetration ?? 0,
+    ]
+    if (!values.every(Number.isFinite)) return false
+
+    // Use a common decimal unit, including for inputs written in scientific notation.
+    const parts = values.map(value => {
+        const [mantissa, exponent] = value.toExponential().split("e")
+        const fraction = mantissa.split(".")[1] ?? ""
+        return { digits: BigInt(mantissa.replace(".", "")), places: fraction.length - Number(exponent) }
+    })
+    const places = Math.max(0, ...parts.map(part => part.places))
+    const unit = 10n ** BigInt(places)
+    const [before, maximum, threshold, shield, damage, armor, penetration] = parts.map(part => part.digits * 10n ** BigInt(places - part.places))
+
+    // Apply penetration only after conversion. Both defense and needed are scaled by unit².
+    const defense = armor * (unit - penetration)
+    const needed = before * unit - maximum * threshold
+    return needed <= 0n || damage * (100n * unit * unit - defense) >= 100n * unit * (needed + shield * unit)
+}
+
 export function resolveIncomingDamage({ damage, type, armor, armorPenetration, shield }: IncomingDamage): ResolvedDamage {
     const finalDamage = mitigatedDamage(damage, type, effectiveArmor(armor, armorPenetration))
     let healthDamage = Math.max(0, finalDamage)

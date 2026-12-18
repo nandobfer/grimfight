@@ -1,3 +1,5 @@
+import { impactFraction } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
 import { describe, expect, it } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -7,10 +9,8 @@ import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses"
 import { clipCycleSeconds, clipImpactFraction, clipProblems, expandClip, LOOP_ACTIONS, RIG_ACTIONS, RIG_DIRECTIONS } from "../../scripts/creature-rig/clips"
 import { composeFrameSvg, declaredIds, extractSvgContent } from "../../scripts/creature-rig/compose"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
-import { SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
 import { rootContact } from "../../scripts/creature-rig/skeleton"
 import type { RigView } from "../../scripts/creature-rig/types"
-import { svgSpritesheetCycleSeconds, svgSpritesheetImpactFraction } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 
 const entry = CREATURE_RIGS.find((creature) => creature.name === "dranho")!
 const views: RigView[] = ["front", "back", "side"]
@@ -26,20 +26,20 @@ describe("Dranho rig sources", () => {
     it("has exactly one clip per standard action, played in every direction", () => {
         expect(DRANHO_SKIN.clips.map((clip) => clip.action).sort()).toEqual([...RIG_ACTIONS].sort())
         expect(RIG_DIRECTIONS).toEqual(expect.arrayContaining(["up", "left", "down", "right"]))
-        expect(clipProblems(DRANHO_SKIN.clips, HUMANOID_POSES, SVG_TIMING_REFERENCE)).toEqual([])
+        expect(clipProblems(DRANHO_SKIN.clips, HUMANOID_POSES, RIG_TIMING.standard)).toEqual([])
     })
 
     it("lands both attacks at the same moment as the current SVG visual", () => {
         for (const action of ["attacking1", "attacking2"] as const) {
             const clip = expandClip(DRANHO_SKIN.clips.find((entry) => entry.action === action)!)
-            expect(clipImpactFraction(clip)).toBeCloseTo(svgSpritesheetImpactFraction(action), 9)
+            expect(clipImpactFraction(clip)).toBeCloseTo(RIG_TIMING.standard.impactFractions[action], 9)
         }
     })
 
     it("keeps the loop length of the current SVG visual within one tick", () => {
         for (const action of LOOP_ACTIONS) {
             const clip = expandClip(DRANHO_SKIN.clips.find((entry) => entry.action === action)!)
-            expect(Math.abs(clipCycleSeconds(clip) - svgSpritesheetCycleSeconds(action))).toBeLessThanOrEqual(1 / clip.frameRate + 1e-9)
+            expect(Math.abs(clipCycleSeconds(clip) - RIG_TIMING.standard.cycles[action])).toBeLessThanOrEqual(1 / clip.frameRate + 1e-9)
         }
     })
 

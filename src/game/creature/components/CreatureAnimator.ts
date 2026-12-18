@@ -1,38 +1,9 @@
 import { CreatureVisualRegistry } from "../visual/CreatureVisualRegistry"
-import { creatureAnimationKey, ensureCreatureAnimation } from "../visual/CreatureAnimationLibrary"
 import type { Creature } from "../Creature"
-import type { Direction } from "./CreatureFacing"
-import { LPC_SHOOT_ATTACK_ROWS, lpcSpritesheetAnimation } from "../visual/LpcSpritesheetLayout"
-import { spritesheetDirectionFrames } from "../visual/LegacyAttackSheets"
-
-const DIRECTIONS: Direction[] = ["up", "left", "down", "right"]
-
 function scopedImpactKey(texture: string, animation: string): string {
     return `${texture}:${animation}`
 }
 
-/** One LPC shot, exposed under both attack keys used by the rig. */
-export function extractLpcShootAnimations(owner: Creature): void {
-    for (const [key, row] of Object.entries(LPC_SHOOT_ATTACK_ROWS)) {
-        owner.extractAnimationsFromSpritesheet(key, row.startingFrame, row.usedFramesPerRow)
-        owner.setAttackAnimationImpactFrame(key, row.impactFrame)
-    }
-}
-
-/** Walking and idle rows of the legacy LPC layout (attacks come from `Creature.extractAttackingAnimation`). */
-export function extractLpcLoopAnimations(owner: Creature): void {
-    for (const key of ["walking", "idle"] as const) {
-        const animation = lpcSpritesheetAnimation(key)
-        owner.extractAnimationsFromSpritesheet(key, animation.startingFrame, animation.usedFramesPerRow)
-    }
-}
-
-/**
- * Sprite animations of a creature: shared definitions (one per visual, action and direction),
- * the looping idle/walk plays, one-shot plays with an impact frame (attacks, casts) and the
- * impact frame configured per attack animation. Overridable choices (texture name, attack
- * variant, attack speed) are always read from the creature.
- */
 /** The one-shot play in progress: what `faceCurrentDirection` needs to carry it to another direction. */
 interface OneShotPlay {
     key: string
@@ -50,35 +21,10 @@ export class CreatureAnimator {
 
     constructor(private readonly owner: Creature) {}
 
-    /** Registered visual definition when there is one, otherwise the default spritesheet layout. */
     createAnimations() {
-        const owner = this.owner
-        const visual = CreatureVisualRegistry.get(owner.name)
-        if (visual) {
-            visual.createAnimations(owner)
-            return
-        }
-
-        extractLpcLoopAnimations(owner)
-        owner.extractAttackingAnimation()
-    }
-
-    /** Four directions of one action (up > left > down > right), shared by every copy of the visual. */
-    extractFromSpritesheet(key: string, startingFrame: number, usedFramesPerRow: number, totalFramesPerRow: number, texture: string, identifier: string) {
-        const animations: Phaser.Animations.Animation[] = []
-        const manager = this.owner.scene.anims
-
-        for (const [column, direction] of DIRECTIONS.entries()) {
-            const animation = ensureCreatureAnimation(manager, {
-                key: creatureAnimationKey(identifier, key, direction),
-                frames: manager.generateFrameNumbers(texture, spritesheetDirectionFrames(startingFrame, usedFramesPerRow, totalFramesPerRow, column)),
-                frameRate: usedFramesPerRow + 1,
-                repeat: -1,
-            })
-            animations.push(animation)
-        }
-
-        return animations
+        const visual = CreatureVisualRegistry.get(this.owner.name)
+        if (!visual) throw new Error(`Missing creature visual: ${this.owner.name}`)
+        visual.createAnimations(this.owner)
     }
 
     /** Local animation of the sprite, or the shared one registered for its visual. */

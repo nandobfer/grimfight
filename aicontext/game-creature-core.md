@@ -3,9 +3,17 @@
 ## Features
 
 ### Creature
+`Creature.abilityPower` expõe o AP efetivo para habilidades e interface. Ganhos e perdas usam `addStatValue` ou `addStatPercent` sobre o subtotal de `CreatureAttributes.power`. O cálculo de atributos reinicia o subtotal e as fontes de amplificação antes de reaplicar as camadas. Um clone que herda o AP efetivo como valor absoluto não herda o registro de amplificadores.
+
 `Creature` é a base de toda unidade combatente do jogo. Personagens jogáveis, monstros e minions reutilizam essa classe para stats, combate automático, movimento, alvo, itens, status effects, auras, augments, UI interna e efeitos visuais.
 
 Cada unidade pode ser uma criatura de encontro, uma invocação vinculada a um master ou uma cópia temporária de clone. O flag `isClone` marca clones de combate, como as cópias de divisão de slime, e `master` marca invocações e minions. Regras que contam apenas criaturas de encontro devem ignorar unidades com master ou com `isClone` ativo.
+
+### Composição de AD
+
+`Creature.attackDamage` é o AD efetivo, somente leitura, usado por combate, habilidades e ficha. `CreatureAttributes` aplica `addStatValue` e `addStatPercent` ao subtotal antes da amplificação. Conversões e trocas de forma usam `unamplifiedAttackDamage` para guardar e substituir esse subtotal. O clone de Chichi copia o valor efetivo sem herdar os amplificadores.
+
+`CreatureAttackDamage` registra por fonte a parcela fixa e a amplificação final, limpa o registro ao reconstruir os atributos e mantém a soma das amplificações pronta para leitura. Com um amplificador equipado, `CreatureEquipment` adia apenas os percentuais de AD até concluir as parcelas fixas dos itens. Fontes que precisam lembrar sua contribuição, como o Talismã, registram o ganho após os percentuais comuns e antes da amplificação final. Em combate, ganhos e perdas atualizam o AD efetivo imediatamente.
 
 ### Components
 A hierarquia continua `Creature` → `Character`/`Monster` → classes concretas, e os métodos públicos e protegidos de `Creature` continuam sendo a porta de entrada usada por subclasses, itens, traits, auras, projéteis e FX. Cada um desses métodos é uma fachada fina para um componente em `src/game/creature/components/`:
@@ -47,6 +55,8 @@ As fórmulas puras do mesmo módulo são a fonte única usada pela instância vi
 
 `refreshStats` roda um passe único pelo `CreatureAttributes`: um pedido de refresh durante outro passe é ignorado (`isRefreshing`) e o flag é limpo mesmo se uma camada falhar. O passe executa reset e reaplica itens, augments e auras; `Character` usa o mesmo passe e acrescenta as traits.
 
+Após um passe bem-sucedido, com `isRefreshing` já desativado, a criatura emite `stats-rebuilt`. Modificadores que preservam progresso de combate usam `scope.once` nesse evento para restaurar os bônus depois de todas as camadas. Fora do refresh a aplicação é imediata.
+
 ### Modifiers
 Itens são reaplicados por `item.reapply`, que remove a aplicação anterior (cleanup e escopo) antes de aplicar de novo.
 
@@ -73,7 +83,7 @@ Os locks também são respeitados por movimento, ataque, regeneração de mana e
 ### Facing And Animation
 `updateFacingDirection` calcula a direção visual a partir do ângulo até o alvo (`CreatureFacing`), e olha para baixo sem alvo. `getOppositeDirection` fornece a direção inversa para posicionamentos ao redor de alvos.
 
-`createAnimations` usa uma definição visual registrada quando existir; caso contrário, extrai animações do spritesheet padrão. As animações de criatura são definições compartilhadas por visual: `extractAnimationsFromSpritesheet` (e as definições Atlas, procedural e `RagnarokMonster`) registram cada ação e direção uma única vez no gerenciador global da cena (`scene.anims`) por `CreatureAnimationLibrary`, com chave `<identificador>-<ação>-<direção>`. Cópias do mesmo visual reutilizam a definição; variantes (formas da Helyna, texturas de ataque especiais) usam identificadores próprios, e uma chave repetida com outra configuração lança erro.
+`createAnimations` exige o atlas registrado da criatura. `JsonAtlasCreatureVisualDefinition` registra cada ação e direção uma única vez no gerenciador global da cena (`scene.anims`) por `ensureCreatureAnimation`, com chave `<identificador>-<ação>-<direção>`. Cópias reutilizam a definição; as formas da Helyna usam identificadores próprios. Uma chave repetida com outra configuração lança erro.
 
 `onAnimationFrame` (toque único do `CreatureAnimator`) resolve a animação no sprite ou no gerenciador global e a toca com configuração própria da instância (frameRate pela velocidade de ataque, sem repetição); progresso, velocidade e eventos ficam no `AnimationState` de cada sprite. O callback roda no quadro de impacto, e ao completar ou parar a animação os ouvintes do toque são removidos e a limpeza roda uma única vez. Nenhum código altera o objeto de animação compartilhado. Se a animação não existir, o callback e a limpeza rodam na hora para a unidade não ficar presa atacando.
 
@@ -96,7 +106,7 @@ Entre batalhas (estado `idle`), `takeDamage`, `heal` e `gainShield` ignoram a ch
 ### Mana And Casting
 `gainMana` respeita `manaLocked`, atualiza UI e inicia conjuração quando a mana chega ao máximo e a criatura pode castar. `regenMana` converte delta de update em ganho de mana (helper puro `calculateResourceRegen`) e não roda durante casting.
 
-`startCastingAbility` zera mana, atualiza UI, chama `castAbility` e só emite o evento de cast quando a habilidade não aborta explicitamente. Subclasses implementam a habilidade concreta sobrescrevendo `castAbility` e podem sinalizar abortos sem publicar gatilhos de traits.
+`startCastingAbility` captura as posições do conjurador e dos observadores de `capture-cast-positions` antes de gastar mana e executar `castAbility`. A captura é local à tentativa e descartada se a habilidade retorna `false`. `publishCast` emite primeiro `cast` na criatura e depois `creature-cast` na cena, passando o conjurador e as posições iniciais. A retaliação de Ragnaros usa o mesmo método. Cada conjuração confirmada é publicada uma vez; impactos, projéteis e repetições que chamam diretamente `castAbility` não publicam outra conjuração. Itens observam os eventos pelo escopo do modificador, renovado ao reaplicar e liberado ao desequipar ou destruir o portador.
 
 ### Resource Modes
 Mana é o recurso padrão de toda criatura. Criaturas específicas podem trocar temporariamente para modos alternativos de recurso, como rage ou energy, substituindo a cor e o preenchimento da barra interna sem alterar o contrato padrão das demais unidades.

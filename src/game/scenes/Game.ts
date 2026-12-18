@@ -961,11 +961,8 @@ export class Game extends Scene {
         return this.roundFlow.canPrepare()
     }
 
-    /**
-     * Saves the team and the progress in one transition before the page reloads (debug visual
-     * switch). Returns whether the whole run reached the storage; only then may the page reload.
-     */
-    saveRunBeforeReload(): boolean {
+    /** Commits the real run before an arena experiment suspends writes. */
+    saveRunBeforeArenaTest(): boolean {
         if (!this.canPrepare() || this.arenaDebug?.active) return false
         return this.runPersistence.persist(() => {
             this.playerTeam.bench?.save?.()

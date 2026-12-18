@@ -1,9 +1,9 @@
 // Reconstruct the logical frame before enlarging: trimming must not align the eyes or the feet.
 import sharp from "sharp"
 import { readFileSync } from "node:fs"
-import { rigAtlasPaths } from "../../../src/game/creature/visual/CreatureVisualMigration.ts"
+import { creatureRig } from "../../../src/game/creature/visual/CreatureRigCatalog.ts"
 
-const paths = rigAtlasPaths({ name: "slime", kind: "monster", legacy: "procedural" })
+const paths = creatureRig("slime")
 const atlas = JSON.parse(readFileSync(`public/assets/${paths.atlasPath}`, "utf8"))
 const png = readFileSync(`public/assets/${paths.texturePath}`)
 const directions = ["up", "left", "down", "right"]

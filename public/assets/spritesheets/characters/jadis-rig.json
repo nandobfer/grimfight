@@ -3054,26 +3054,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/jadis",
     "uniqueFrames": 120,
-    "creature": "jadis",
-    "legacy": {
-      "path": "spritesheets/characters/jadis.png",
-      "layout": "lpc",
-      "attacks": {
-        "attacking1": {
-          "startingFrame": 1,
-          "usedFramesPerRow": 6,
-          "impactFrame": 6
-        },
-        "attacking2": {
-          "startingFrame": 1,
-          "usedFramesPerRow": 6,
-          "impactFrame": 6
-        }
-      },
-      "casting": {
-        "startingFrame": 208,
-        "usedFramesPerRow": 13
-      }
-    }
+    "creature": "jadis"
   }
 }

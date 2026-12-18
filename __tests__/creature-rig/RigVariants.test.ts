@@ -1,3 +1,5 @@
+import { impactFraction } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
 import { describe, expect, it } from "vitest"
 import { HUMANOID_FEET, HUMANOID_JOINTS, HUMANOID_RIG, HUMANOID_WING_ROOTS, armedRig, proportionedHumanoidRig, wingedRig } from "../../assets-src/creatures/rig/humanoid"
 import { DEFAULT_WALK_STYLE, HUMANOID_POSES, WALK_FRAMES, layerPoses, plantFeet, walkPose } from "../../assets-src/creatures/rig/poses"
@@ -6,14 +8,9 @@ import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creature
 import { DRACULA_POSES, DRACULA_RIG, DRACULA_SKIN } from "../../assets-src/creatures/dracula/dracula.skin"
 import { solveSkeleton } from "../../scripts/creature-rig/skeleton"
 import { clipProblems, RIG_DIRECTIONS } from "../../scripts/creature-rig/clips"
-import { LPC_SPELLCASTER_TIMING_REFERENCE, LPC_TIMING_REFERENCE, lpcTimingReference, SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
-import { LPC_SPELLCASTER_ATTACK_ROWS, LPC_SPELLCASTER_CASTING, lpcRowCycleSeconds } from "../../src/game/creature/visual/LpcSpellcasterLayout"
-import { lpcAttackRowImpactFraction } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { JADIS_SKIN, JADIS_POSES } from "../../assets-src/creatures/jadis/jadis.skin"
 import { resolveBonePoses, rootContact } from "../../scripts/creature-rig/skeleton"
 import type { RigView } from "../../scripts/creature-rig/types"
-import { lpcSpritesheetCycleSeconds, lpcSpritesheetImpactFraction } from "../../src/game/creature/visual/LpcSpritesheetLayout"
-import { svgSpritesheetCycleSeconds, svgSpritesheetImpactFraction } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 
 // GRI-36: the humanoid rig is reused with variations (proportions, a weapon bone, movement styles)
 // without changing the skeleton or the poses Dranho was exported with.
@@ -125,42 +122,27 @@ describe.each([
     })
 })
 
-describe("timing references per legacy layout", () => {
+describe("timing references per profile", () => {
     it("preserves the default timing and requires the spellcaster's own impact and channel cadence", () => {
-        expect(lpcTimingReference()).toEqual(LPC_TIMING_REFERENCE)
-        const timing = LPC_SPELLCASTER_TIMING_REFERENCE
-        expect(timing.cycles.casting).toBe(lpcRowCycleSeconds(LPC_SPELLCASTER_CASTING))
-        for (const key of ["attacking1", "attacking2"] as const) {
-            expect(timing.impactFractions[key]).toBe(lpcAttackRowImpactFraction(LPC_SPELLCASTER_ATTACK_ROWS[key]))
-        }
+        const timing = RIG_TIMING.spellcaster
         expect(clipProblems(JADIS_SKIN.clips, JADIS_POSES, timing)).toEqual([])
         const earlyImpact = JADIS_SKIN.clips.map((clip) => clip.action !== "attacking1" ? clip : {
             ...clip, frames: clip.frames.map((frame, index) => ({ ...frame, impact: index === 1 })),
         })
         expect(clipProblems(earlyImpact, JADIS_POSES, timing).join("\n")).toMatch(/attacking1: impact lands at/)
     })
-    it("derives the LPC reference from the LPC layout the game plays", () => {
-        expect(LPC_TIMING_REFERENCE.cycles.idle).toBe(lpcSpritesheetCycleSeconds("idle"))
-        expect(LPC_TIMING_REFERENCE.cycles.walking).toBe(lpcSpritesheetCycleSeconds("walking"))
-        expect(LPC_TIMING_REFERENCE.impactFractions.attacking1).toBe(lpcSpritesheetImpactFraction("attacking1"))
-        expect(LPC_TIMING_REFERENCE.impactFractions.attacking2).toBe(lpcSpritesheetImpactFraction("attacking2"))
-        // No casting row in LPC sheets: the new casting loop keeps the standard SVG cycle.
-        expect(LPC_TIMING_REFERENCE.cycles.casting).toBe(svgSpritesheetCycleSeconds("casting"))
-        expect(SVG_TIMING_REFERENCE.impactFractions.attacking2).toBe(svgSpritesheetImpactFraction("attacking2"))
-    })
-
     it("validates Iago against his SVG timing and the zombie against its LPC timing", () => {
-        expect(clipProblems(IAGO_SKIN.clips, IAGO_POSES, SVG_TIMING_REFERENCE)).toEqual([])
-        expect(clipProblems(ZOMBIE_SKIN.clips, ZOMBIE_POSES, LPC_TIMING_REFERENCE)).toEqual([])
+        expect(clipProblems(IAGO_SKIN.clips, IAGO_POSES, RIG_TIMING.standard)).toEqual([])
+        expect(clipProblems(ZOMBIE_SKIN.clips, ZOMBIE_POSES, RIG_TIMING.melee)).toEqual([])
     })
 
     it("validates Dracula against the LPC timing of dracula.png, and rejects his clips against the SVG timing (GRI-62)", () => {
-        expect(clipProblems(DRACULA_SKIN.clips, DRACULA_POSES, LPC_TIMING_REFERENCE)).toEqual([])
-        expect(clipProblems(DRACULA_SKIN.clips, DRACULA_POSES, SVG_TIMING_REFERENCE).join("\n")).toMatch(/attacking2: impact lands at/)
+        expect(clipProblems(DRACULA_SKIN.clips, DRACULA_POSES, RIG_TIMING.melee)).toEqual([])
+        expect(clipProblems(DRACULA_SKIN.clips, DRACULA_POSES, RIG_TIMING.standard).join("\n")).toMatch(/attacking2: impact lands at/)
     })
 
     it("rejects the zombie clips against the SVG timing: its second attack lands at the LPC moment", () => {
-        expect(lpcSpritesheetImpactFraction("attacking2")).not.toBeCloseTo(svgSpritesheetImpactFraction("attacking2"), 6)
-        expect(clipProblems(ZOMBIE_SKIN.clips, ZOMBIE_POSES, SVG_TIMING_REFERENCE).join("\n")).toMatch(/attacking2: impact lands at/)
+        expect(RIG_TIMING.melee.impactFractions["attacking2"]).not.toBeCloseTo(RIG_TIMING.standard.impactFractions["attacking2"], 6)
+        expect(clipProblems(ZOMBIE_SKIN.clips, ZOMBIE_POSES, RIG_TIMING.standard).join("\n")).toMatch(/attacking2: impact lands at/)
     })
 })

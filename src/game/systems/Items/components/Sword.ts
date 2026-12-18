@@ -15,6 +15,6 @@ export class Sword extends Item {
     }
 
     override applyModifier(creature: Creature): void {
-        creature.attackDamage += creature.baseAttackDamage * 0.1
+        creature.addStatValue("attackDamage", creature.baseAttackDamage * 0.1)
     }
 }

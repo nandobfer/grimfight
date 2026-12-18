@@ -2691,10 +2691,6 @@
     "source": "assets-src/creatures/druid_bear",
     "uniqueFrames": 92,
     "creature": "druid_bear",
-    "formOf": "helyna",
-    "legacy": {
-      "path": "spritesheets/characters/druid_bear.png",
-      "layout": "lpc"
-    }
+    "formOf": "helyna"
   }
 }

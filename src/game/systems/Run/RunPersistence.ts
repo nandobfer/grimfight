@@ -57,7 +57,7 @@ export class RunPersistence {
     private readonly queued = new Map<RunDataKey, RunValueProducer>()
     /** Keys of transitions whose write failed: written together with the next commit. */
     private unsaved = new Map<RunDataKey, RunValueProducer>()
-    /** Whether the last commit reached the storage (written, or journaled for recovery). */
+    /** Whether the last commit reached storage (written or journaled for recovery). */
     private lastCommitWritten = true
 
     constructor(private readonly storage: () => StorageLike = () => localStorage) {}
@@ -104,14 +104,9 @@ export class RunPersistence {
         return result
     }
 
-    /**
-     * Runs `transition` as one batch and confirms that the whole run is in the storage afterwards:
-     * false when the commit could not be built or written, when writes are suspended, or when an
-     * earlier failed transition is still kept only in memory. Callers that are about to drop the
-     * in-memory run (a page reload) must not continue on false.
-     */
+    /** Batches a save and confirms it reached storage before the caller discards live state. */
     persist(transition: () => void): boolean {
-        if (this.depth > 0 || this.hydrating) return false
+        if (this.depth > 0 || this.hydrating || areRunStorageWritesSuspended()) return false
         this.lastCommitWritten = true
         this.batch(transition)
         return this.lastCommitWritten && !this.hasUnsavedChanges && !areRunStorageWritesSuspended()
@@ -285,7 +280,6 @@ export class RunPersistence {
                 return
             }
             this.unsaved = new Map()
-            this.lastCommitWritten = true
             return
         }
 
@@ -300,7 +294,6 @@ export class RunPersistence {
         }
         // journaled: from here every read sees the whole commit
         this.unsaved = new Map()
-        this.lastCommitWritten = true
         this.applyJournal(journal)
     }
 

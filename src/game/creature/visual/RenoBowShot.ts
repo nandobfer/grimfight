@@ -5,7 +5,6 @@
  * the release point the skin draws (`renoReleasePoint` in assets-src/creatures/reno/reno.skin.ts), so
  * a change of the bow poses that moves the flash fails until this table follows it.
  *
- * The legacy LPC visual has no bow: there the shard keeps leaving from the sprite origin.
  */
 import type { Direction } from "../components/CreatureFacing"
 

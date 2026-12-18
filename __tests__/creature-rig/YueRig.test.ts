@@ -1,3 +1,7 @@
+import { impactFraction } from "../support/rigClips"
+import { standardImpacts, standardClips } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { describe, expect, it } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -7,13 +11,9 @@ import { chainRotation, STAFF_CHAINS, staffAt } from "../../assets-src/creatures
 import { clipCycleSeconds, clipImpactFraction, clipProblems, expandClip, LOOP_ACTIONS, RIG_ACTIONS, RIG_DIRECTIONS } from "../../scripts/creature-rig/clips"
 import { declaredIds, extractSvgContent, visibleParts } from "../../scripts/creature-rig/compose"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
-import { SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
 import { rootContact } from "../../scripts/creature-rig/skeleton"
 import type { Pose, RigView } from "../../scripts/creature-rig/types"
-import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration"
-import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES, svgSpritesheetCycleSeconds, svgSpritesheetImpactFraction } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 
-// GRI-72: Yue's rig sources, exported over yue.svg (standard SVG layout and timing).
 
 const entry = CREATURE_RIGS.find((creature) => creature.name === "yue")!
 const views: RigView[] = ["front", "back", "side"]
@@ -25,15 +25,13 @@ describe("Yue rig sources", () => {
         expect(entry.rig).toBe(YUE_RIG)
         expect(entry.poses).toBe(YUE_POSES)
         expect(entry.feet).toEqual(HUMANOID_FEET)
-        expect(entry.timing).toBe(SVG_TIMING_REFERENCE)
-        const paths = rigAtlasPaths({ name: "yue", kind: "character", legacy: "svg" })
-        expect({ texturePath: entry.texturePath, atlasPath: entry.atlasPath, legacy: entry.legacy.path }).toEqual({
+        expect(entry.timing).toBe(RIG_TIMING.standard)
+        const paths = creatureRig("yue")
+        expect({ texturePath: entry.texturePath, atlasPath: entry.atlasPath }).toEqual({
             texturePath: paths.texturePath,
             atlasPath: paths.atlasPath,
-            legacy: paths.legacyPath,
         })
-        expect(entry.legacy.layout).toBe("svg")
-        expect(entry.portraitPath).toBe(rigPortraitPath("yue"))
+        expect(entry.portraitPath).toBe(`portraits/${"yue"}-rig.webp`)
         // The portrait is the first idle pose (no portrait pose of her own).
         expect(YUE_SKIN.portrait?.pose).toBeUndefined()
         expect(YUE_SKIN.clips.find((clip) => clip.action === "idle")!.frames[0].pose).toBe("idle_0")
@@ -41,16 +39,16 @@ describe("Yue rig sources", () => {
 
     it("has exactly one clip per standard action, accepted against the SVG timing", () => {
         expect(YUE_SKIN.clips.map((clip) => clip.action).sort()).toEqual([...RIG_ACTIONS].sort())
-        expect(clipProblems(YUE_SKIN.clips, YUE_POSES, SVG_TIMING_REFERENCE)).toEqual([])
+        expect(clipProblems(YUE_SKIN.clips, YUE_POSES, RIG_TIMING.standard)).toEqual([])
     })
 
     it("plays each attack over as many ticks as yue.svg has frames, landing on the same frame", () => {
         for (const action of ["attacking1", "attacking2"] as const) {
             const clip = expandClip(YUE_SKIN.clips.find((candidate) => candidate.action === action)!)
-            const svg = SVG_SPRITESHEET_ANIMATIONS.find(({ key }) => key === action)!
-            expect(clip.sequence, action).toHaveLength(svg.usedFramesPerRow)
-            expect(clip.impactFrame, action).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-            expect(clipImpactFraction(clip)).toBeCloseTo(svgSpritesheetImpactFraction(action), 9)
+            const svg = standardClips.find(({ key }) => key === action)!
+            expect(clip.sequence, action).toHaveLength(svg.frameCount)
+            expect(clip.impactFrame, action).toBe(standardImpacts[action])
+            expect(clipImpactFraction(clip)).toBeCloseTo(RIG_TIMING.standard.impactFractions[action], 9)
             // At least two ticks of anticipation before the impact.
             expect(clip.impactFrame! - 1).toBeGreaterThanOrEqual(2)
             // At least one tick of follow-through after the impact pose.
@@ -61,7 +59,7 @@ describe("Yue rig sources", () => {
     it("keeps the loop length of yue.svg within one tick", () => {
         for (const action of LOOP_ACTIONS) {
             const clip = expandClip(YUE_SKIN.clips.find((candidate) => candidate.action === action)!)
-            expect(Math.abs(clipCycleSeconds(clip) - svgSpritesheetCycleSeconds(action))).toBeLessThanOrEqual(1 / clip.frameRate + 1e-9)
+            expect(Math.abs(clipCycleSeconds(clip) - RIG_TIMING.standard.cycles[action])).toBeLessThanOrEqual(1 / clip.frameRate + 1e-9)
         }
     })
 

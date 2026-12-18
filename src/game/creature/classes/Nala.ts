@@ -285,10 +285,7 @@ export class Nala extends Character {
         )}% AP]) and applies [info.main:${dotDamage} poison damage] over time ([error.main:${dotAdRatio}% AD] + [info.main:${dotApRatio}% AP]).`
     }
 
-    /**
-     * Alternates her two shots (charged, canted) per unit, with the atlas and with the legacy SVG alike,
-     * without drawing from the shared gameplay generator (GRI-80).
-     */
+    /** Alternate per unit without advancing the gameplay RNG. */
     override getAttackingAnimation(): string {
         return attackVariantAt(this.attacksPlayed++)
     }

@@ -1,3 +1,4 @@
+import { standardImpacts, shortIdleClips } from "../support/rigClips"
 import { readFileSync, statSync } from "node:fs"
 import sharp from "sharp"
 import { expect, it } from "vitest"
@@ -7,7 +8,6 @@ import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
 import { apply, partMatrix, solveSkeleton } from "../../scripts/creature-rig/skeleton"
 import { MARICURI_RELEASE_POINTS } from "../../src/game/creature/classes/MaricuriAlchemy"
 import type { JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
-import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 
 const entry = CREATURE_RIGS.find(rig => rig.name === "maricuri")!
 const png = `public/assets/${entry.texturePath}`
@@ -38,10 +38,10 @@ it("keeps her goggles, hair, coat and belted vials in every played pose, with th
         const parts = MARICURI_SKIN.parts.filter(part => part.view === view && MARICURI_SKIN.drawOrder[view].includes(part.id))
         for (const clip of MARICURI_SKIN.clips) {
             const ticks = clip.frames.flatMap(frame => Array.from({ length: frame.hold ?? 1 }, () => frame))
-            expect(ticks).toHaveLength(SVG_SPRITESHEET_ANIMATIONS.find(row => row.key === clip.action)!.usedFramesPerRow)
+            expect(ticks).toHaveLength(shortIdleClips.find(row => row.key === clip.action)!.frameCount)
             const impact = ticks.findIndex(frame => frame.impact)
             if (clip.action === "attacking1" || clip.action === "attacking2") {
-                expect(impact + 1).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[clip.action])
+                expect(impact + 1).toBe(standardImpacts[clip.action])
                 expect(ticks.slice(impact - 2, impact).map(frame => MARICURI_POSES[frame.pose].effects?.vial)).toEqual([1, 1])
                 expect(MARICURI_POSES[ticks[impact].pose].effects?.splash).toBe(1)
                 expect(ticks[ticks.length - 1].pose).not.toBe(ticks[impact].pose)

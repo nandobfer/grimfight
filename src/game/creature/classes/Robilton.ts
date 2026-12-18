@@ -77,10 +77,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         )} (12% AP)] de dano sombrio por stack, e cria um buraco negro por [primary.main:1 segundo] que puxa inimigos para o centro.`
     }
 
-    /**
-     * Alternates his two shots per unit, with the rig atlas and with the legacy SVG alike, without drawing
-     * from the shared gameplay generator (GRI-75).
-     */
+    /** Alternate per unit without advancing the gameplay RNG. */
     override getAttackingAnimation(): string {
         return attackVariantAt(this.attacksPlayed++)
     }
@@ -300,7 +297,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
 
     private playCastingAnimation(): void {
         const key = `${this.getAnimationTextureName()}-casting-${this.facing}`
-        // One loop per channel, whatever the frame count of the visual playing (rig atlas or legacy SVG).
+        // One loop per channel, whatever the frame count of the visual playing.
         const frameCount = this.scene.anims.get(key)?.frames.length ?? 0
         this.play({ key, frameRate: robiltonCastingFrameRate(frameCount, calculateRobiltonCastDuration(this.getAttackingSpeed())), repeat: -1 }, true)
     }

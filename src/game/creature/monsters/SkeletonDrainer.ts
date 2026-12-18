@@ -32,12 +32,7 @@ export class SkeletonDrainer extends Skeleton {
     }
 
     override getAttackingAnimation(): string {
-        if (this.scene.anims.exists(creatureAnimationKey(this.getAnimationTextureName(), "attacking", this.facing))) return "attacking"
         return attackVariantAt(this.attacksPlayed++)
-    }
-
-    override extractAttackingAnimation() {
-        this.extractSkeletonSpellcast()
     }
 
     private coveredCastingFrame?: Phaser.Animations.AnimationFrame
@@ -86,11 +81,7 @@ export class SkeletonDrainer extends Skeleton {
         this.detachDrainPose()
         if (!this.active || !this.drains) return
         const key = creatureAnimationKey(this.getAnimationTextureName(), "casting", this.facing)
-        if (this.scene.anims.exists(key)) this.play(key, true)
-        else {
-            if (import.meta.env.DEV) console.debug("Skeleton Drainer: LPC has no casting loop; using idle")
-            this.idle()
-        }
+        this.play(key, true)
     }
 
     override castAbility(): void {

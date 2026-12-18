@@ -1,3 +1,7 @@
+import { registerFixtureVisual } from "../support/fixtureVisual"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
+import { impactFraction } from "../support/rigClips"
+import { CREATURE_RIG_CATALOG } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { describe, expect, it, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -28,12 +32,9 @@ import { CreatureGroup } from "../../src/game/creature/CreatureGroup"
 import { Monster } from "../../src/game/creature/monsters/Monster"
 import { facingFromAngle } from "../../src/game/creature/components/CreatureFacing"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { RIG_ATLAS_MIGRATIONS, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { LPC_SPRITESHEET_IMPACT_FRAMES, lpcSpritesheetImpactFraction } from "../../src/game/creature/visual/LpcSpritesheetLayout"
-import { impactFraction } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import type { Creature } from "../../src/game/creature/Creature"
 import { createCreatureScene } from "../support/creatureWorld"
 import { installAnimationClock } from "../support/phaserAnimationClock"
@@ -44,8 +45,8 @@ void Game
 const CELL = 64
 /** Board rows start at 0, as in the game's grid; above the board there is no row. */
 const rowOf = (y: number) => Math.floor(y / CELL)
-const migration = RIG_ATLAS_MIGRATIONS.find((entry) => entry.name === "mordred")!
-const atlas = JSON.parse(readFileSync(join(process.cwd(), "public/assets", rigAtlasPaths(migration).atlasPath), "utf8")) as JsonAtlasData
+const migration = CREATURE_RIG_CATALOG.find((entry) => entry.name === "mordred")!
+const atlas = JSON.parse(readFileSync(join(process.cwd(), "public/assets", migration.atlasPath), "utf8")) as JsonAtlasData
 
 /**
  * The sprite's animation state, as Phaser keeps it: `play` replaces the animation (stopping the one
@@ -96,6 +97,7 @@ function observeAnimation(creature: Creature) {
 
 class Dummy extends Monster {
     constructor(scene: Game) {
+        registerFixtureVisual("test-monster")
         super(scene, "test-monster")
         this.baseMaxHealth = 10_000
     }
@@ -142,7 +144,7 @@ describe("Mordred on his rig atlas (GRI-47)", () => {
         expect(visual).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         const loaded: string[] = []
         visual!.preload({ load: { atlas: (_key: string, texture: string) => loaded.push(texture), json: () => undefined } } as unknown as Phaser.Scene)
-        expect(loaded[0].split("?")[0]).toBe(rigAtlasPaths(migration).texturePath)
+        expect(loaded[0].split("?")[0]).toBe(migration.texturePath)
         expect(loaded[0]).not.toContain("characters/mordred.png")
     })
 
@@ -152,10 +154,9 @@ describe("Mordred on his rig atlas (GRI-47)", () => {
         for (const action of ["attacking1", "attacking2"] as const) {
             expect(mordred.getAttackAnimationImpactFrame(action)).toBe(impacts.get(action))
             const frames = atlas.animations![`${action}_down`]!.length
-            expect(impactFraction(impacts.get(action)!, frames)).toBeCloseTo(lpcSpritesheetImpactFraction(action), 9)
+            expect(impactFraction(impacts.get(action)!, frames)).toBeCloseTo(RIG_TIMING.melee.impactFractions[action], 9)
         }
-        // The legacy sheet landed both strikes on the same frame; the atlas keeps each one's fraction instead.
-        expect(LPC_SPRITESHEET_IMPACT_FRAMES.attacking1).toBe(LPC_SPRITESHEET_IMPACT_FRAMES.attacking2)
+        expect(impacts.get("attacking1")).toBe(impacts.get("attacking2"))
     })
 
     it.each([

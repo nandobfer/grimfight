@@ -1,3 +1,5 @@
+import { standardImpacts, shortIdleClips } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
 import { describe, expect, it } from "vitest"
 import {
     NALA_ARROW_EFFECTS,
@@ -13,10 +15,8 @@ import {
 import { clipProblems, expandClip } from "../../scripts/creature-rig/clips"
 import { visibleParts } from "../../scripts/creature-rig/compose"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
-import { SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
 import type { RigView } from "../../scripts/creature-rig/types"
 import { NALA_SERPENT_SPAWN_RISE } from "../../src/game/creature/classes/NalaSerpents"
-import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 
 // GRI-80: Nala on the rig, measured with the exporter's own skeleton and part selection.
 const VIEWS: readonly RigView[] = ["front", "back", "side"]
@@ -30,12 +30,12 @@ function drawn(pose: string, view: RigView): string[] {
 const played = [...new Set(NALA_CLIPS.flatMap((clip) => clip.frames.map((frame) => frame.pose)))]
 
 describe("Nala rig clips keep nala.svg frame by frame", () => {
-    it.each(SVG_SPRITESHEET_ANIMATIONS.map((animation) => [animation.key, animation] as const))("%s: same ticks as the legacy row", (key, animation) => {
+    it.each(shortIdleClips.map((animation) => [animation.key, animation] as const))("%s: same ticks as the reference clip", (key, animation) => {
         const clip = expandClip(NALA_CLIPS.find((entry) => entry.action === key)!)
-        expect(clip.sequence).toHaveLength(animation.usedFramesPerRow)
+        expect(clip.sequence).toHaveLength(animation.frameCount)
     })
 
-    it.each(Object.entries(SVG_SPRITESHEET_IMPACT_FRAMES))("%s lands on the legacy impact frame, after two ticks of anticipation at least", (key, impact) => {
+    it.each(Object.entries(standardImpacts))("%s lands on the expected impact frame, after two ticks of anticipation at least", (key, impact) => {
         const clip = expandClip(NALA_CLIPS.find((entry) => entry.action === key)!)
         expect(clip.impactFrame).toBe(impact)
         expect(impact - 1).toBeGreaterThanOrEqual(2)
@@ -44,7 +44,7 @@ describe("Nala rig clips keep nala.svg frame by frame", () => {
     })
 
     it("keeps the SVG loop lengths and impact moments (the exporter's own check)", () => {
-        expect(clipProblems(NALA_CLIPS, NALA_POSES, SVG_TIMING_REFERENCE)).toEqual([])
+        expect(clipProblems(NALA_CLIPS, NALA_POSES, RIG_TIMING.standard)).toEqual([])
     })
 
     it("Serpent Volley leaves from her chest on the rig: between the shoulders and the waist, in every view", () => {
@@ -62,8 +62,7 @@ describe("Nala rig clips keep nala.svg frame by frame", () => {
 
     it("exports with the SVG timing reference next to nala.svg, without overflow or flight", () => {
         const entry = CREATURE_RIGS.find((rig) => rig.name === "nala")!
-        expect(entry.timing).toEqual(SVG_TIMING_REFERENCE)
-        expect(entry.legacy).toMatchObject({ path: "spritesheets/characters/nala.svg", layout: "svg" })
+        expect(entry.timing).toEqual(RIG_TIMING.standard)
         expect(entry.texturePath).toBe("spritesheets/characters/nala.png")
         expect(entry.portraitPath).toBe("portraits/nala-rig.webp")
         expect(entry.drawMargins).toBeUndefined()
@@ -117,7 +116,7 @@ describe("Nala's shots read on the rig", () => {
 
     it.each(["attacking1", "attacking2"] as const)("%s: an arrow is nocked and drawn before the impact, and the venom burst flies on the impact", (action) => {
         const ticks = attack(action)
-        const impact = SVG_SPRITESHEET_IMPACT_FRAMES[action] - 1
+        const impact = standardImpacts[action] - 1
         const before = ticks.slice(0, impact)
         expect(before.some((pose) => effect(pose, NALA_STRING_EFFECTS.full) > 0)).toBe(true)
         expect(before.some((pose) => Object.values(NALA_ARROW_EFFECTS).some((name) => effect(pose, name) > 0))).toBe(true)
@@ -129,7 +128,7 @@ describe("Nala's shots read on the rig", () => {
 
     it("the two shots are different (a charged shot and a canted shot)", () => {
         const [first, second] = [attack("attacking1"), attack("attacking2")]
-        const impact = (ticks: string[], action: "attacking1" | "attacking2") => ticks[SVG_SPRITESHEET_IMPACT_FRAMES[action] - 1]
+        const impact = (ticks: string[], action: "attacking1" | "attacking2") => ticks[standardImpacts[action] - 1]
         expect(impact(first, "attacking1")).not.toBe(impact(second, "attacking2"))
     })
 

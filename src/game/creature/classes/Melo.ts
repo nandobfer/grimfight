@@ -1,12 +1,11 @@
 import { HolyHeal } from "../../fx/HolyHeal"
 import { Holybolt } from "../../objects/Projectile/Holybolt"
 import { Game } from "../../scenes/Game"
-import { LpcSpellcasterCharacter } from "../character/LpcSpellcasterCharacter"
+import { AlternatingAttackCharacter } from "../character/AlternatingAttackCharacter"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
-/** Attack contract of the LPC spellcasters (`LpcSpellcasterCharacter`): legacy sheet and rig atlas (GRI-67). */
-export class Melo extends LpcSpellcasterCharacter {
+export class Melo extends AlternatingAttackCharacter {
     static override readonly profile: CreatureProfileOverrides = {
         baseAttackSpeed: 0.5,
         baseAttackRange: 3,

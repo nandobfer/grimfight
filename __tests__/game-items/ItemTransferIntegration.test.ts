@@ -1,3 +1,4 @@
+import { registerFixtureVisual } from "../support/fixtureVisual"
 // Exercises the real equipment and persistence adapters (Item drag handlers,
 // Creature/Character equip code, Character DTOs and the Game phase transition)
 // with Phaser replaced by inert doubles. Expectations are derived from fresh
@@ -140,6 +141,9 @@ const doubles = vi.hoisted(() => {
     root.Events.EventEmitter = Emitter
     root.Math.Clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
     root.Math.Between = (min: number) => min
+    // Item modifier scopes must distinguish the merged item from the other equipped copies.
+    let nextId = 0
+    root.Utils.String = { UUID: () => `test-${++nextId}` }
 
     // Several modules read the global `Phaser` while they are imported.
     ;(globalThis as { Phaser?: unknown }).Phaser = root
@@ -235,6 +239,7 @@ function createWorld() {
 
     let nextCell = 1
     const spawn = (name: string, ...itemKeys: string[]) => {
+        registerFixtureVisual(name)
         const character = new Character(scene, name, name)
         ;(character as unknown as { team: typeof team }).team = team
         character.refreshStats()
@@ -247,6 +252,7 @@ function createWorld() {
 
     /** A character that never takes part in the scenario, used to derive expected stats. */
     const reference = (...itemKeys: string[]) => {
+        registerFixtureVisual("reference")
         const character = new Character(scene, "reference", `reference-${Math.random()}`)
         ;(character as unknown as { team: typeof team }).team = { ...team, saveCurrentCharacters: () => undefined }
         character.refreshStats()
@@ -257,6 +263,7 @@ function createWorld() {
     /** Rebuilds the characters from the last saved DTOs, like a page reload. */
     const reload = () =>
         savedCharacters.map((dto) => {
+            registerFixtureVisual(dto.name)
             const character = new Character(scene, dto.name, dto.id)
             ;(character as unknown as { team: typeof team }).team = { ...team, saveCurrentCharacters: () => undefined }
             character.loadFromDto(dto)
@@ -284,6 +291,26 @@ function itemOf(character: Character, key: string) {
 
 describe("item transfers through the real equipment adapters", () => {
     beforeEach(() => vi.clearAllMocks())
+
+    it("moves only the selected Death Blade contribution and rebuilds it from saved equipment", () => {
+        const world = createWorld()
+        const a = world.spawn("a", "deathblade", "deathblade")
+        const b = world.spawn("b")
+        const blade = itemOf(a, "deathblade")
+        expect(a.attackDamage).toBeCloseTo(a.baseAttackDamage * 3.2)
+        world.drag(blade)
+        world.drop(blade, world.pointerAt(b))
+        for (const unit of [a, b, ...world.reload()]) {
+            expect(keys(unit)).toEqual(["deathblade"])
+            expect(unit.attackDamage).toBeCloseTo(unit.baseAttackDamage * 1.95)
+        }
+        for (let i = 0; i < 3; i++) {
+            b.unequipItem(blade)
+            expect(b.attackDamage).toBe(b.baseAttackDamage)
+            b.equipItem(blade)
+            expect(b.attackDamage).toBeCloseTo(b.baseAttackDamage * 1.95)
+        }
+    })
 
     it("combines from A to B once, recalculates both and keeps the result after a reload", () => {
         const world = createWorld()

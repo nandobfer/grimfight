@@ -40,11 +40,7 @@ export class Jacrost extends Character {
         )} (45% AP)] that can critically shield, and enemies are frozen for [info.main:2 seconds].`
     }
 
-    /**
-     * Alternates the two standard strikes (`AttackVariant`) instead of drawing them, with the rig
-     * atlas and the legacy SVG alike: the choice is visual, and the gameplay RNG (`Phaser.Math.RND`)
-     * also rolls the loot.
-     */
+    /** Alternate per unit without advancing the gameplay RNG. */
     override getAttackingAnimation(): string {
         return attackVariantAt(this.strikesPlayed++)
     }

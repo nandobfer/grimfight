@@ -11,8 +11,6 @@ import { OnDemandGlow } from "../../fx/OnDemandGlow"
 import type { GraphicsProfile } from "../../systems/Graphics/GraphicsQuality"
 import { graphicsProfileOf } from "../../systems/Graphics/SceneGraphics"
 import { Creature } from "../Creature"
-import { LEGACY_ATTACK_ACTIONS, legacyAttackRow, type LegacyAttackAction, type LegacyAttackSheet } from "../visual/LegacyAttackSheets"
-import { LPC_SPELLCASTER_ANIMATIONS } from "../visual/LpcSpellcasterLayout"
 import { applyCharacterLevelUp, type CreatureProfileOverrides } from "../CreatureProfile"
 import { characterSheetFrom, DEFAULT_DESTINY_ROLLS, type CharacterSheet } from "./CharacterSheet"
 import { DragEndPayload, isCancelEventType, isCancelledDragEvent } from "./DragEnd"
@@ -453,90 +451,6 @@ export class Character extends Creature {
 
     override calculateAttackRange() {
         return super.calculateAttackRange() * Math.max(1, this.scale * 0.75)
-    }
-
-    /**
-     * Separate attack sheet, larger than the 64x64 frame, that the legacy visual of this character
-     * plays instead of the LPC attack rows (`LegacyAttackSheets`, GRI-57/GRI-66/GRI-68). Classes
-     * migrated to a rig atlas with such a sheet (Arthas, Lalatina, Freud) return it; every other
-     * character has none.
-     */
-    protected get legacyAttackSheet(): LegacyAttackSheet | undefined {
-        return undefined
-    }
-
-    /**
-     * Set while the legacy visual plays the legacy attack sheet. With the rig atlas the character
-     * plays `attacking1` and `attacking2`, and the atlas sets their impact frames. Declared without
-     * an initializer: it is set inside the base constructor (`createAnimations`), before field
-     * initializers would run.
-     */
-    private declare usesLegacyAttackSheet?: boolean
-    /** Attack variant played last (atlas, or a legacy sheet with a row per attack). */
-    private declare lastRigAttackVariant?: LegacyAttackAction
-
-    /**
-     * A character with a legacy attack sheet picks its attack without the gameplay generator
-     * (`Phaser.Math.RND`): a single-row legacy sheet needs no draw, and the atlas (or a legacy sheet
-     * with a row per attack, like Freud's) alternates its two variants per unit instead of drawing
-     * one. Switching visuals then never shifts loot or any other roll.
-     */
-    override getAttackingAnimation(): string {
-        const sheet = this.legacyAttackSheet
-        if (!sheet) return super.getAttackingAnimation()
-        if (this.usesLegacyAttackSheet === true && !sheet.rows) return sheet.action
-        this.lastRigAttackVariant = this.lastRigAttackVariant === "attacking1" ? "attacking2" : "attacking1"
-        return this.lastRigAttackVariant
-    }
-
-    /**
-     * Legacy visual only (`JsonAtlasCreatureVisualDefinition` never calls it): a character with a
-     * legacy attack sheet plays it with the sheet's impact frame, origin and body offset, and goes
-     * back to the creature origin and body for every other animation. A sheet with a row per attack
-     * extracts `attacking1` and `attacking2` from their own rows, each with its own impact frame.
-     */
-    override extractAttackingAnimation() {
-        const sheet = this.legacyAttackSheet
-        if (!sheet) {
-            super.extractAttackingAnimation()
-            return
-        }
-
-        this.usesLegacyAttackSheet = true
-        this.attackAnimationImpactFrame = sheet.impactFrame
-        const attacking = sheet.rows
-            ? LEGACY_ATTACK_ACTIONS.flatMap((action) => {
-                  const row = legacyAttackRow(sheet, action)
-                  this.setAttackAnimationImpactFrame(action, row.impactFrame)
-                  return this.extractAnimationsFromSpritesheet(action, row.startingFrame, row.usedFramesPerRow, sheet.totalFramesPerRow, sheet.textureKey)
-              })
-            : this.extractAnimationsFromSpritesheet(sheet.action, sheet.startingFrame, sheet.usedFramesPerRow, sheet.totalFramesPerRow, sheet.textureKey)
-
-        const onAnimationStart = (animation: Phaser.Animations.Animation) => {
-            if (attacking.some((anim) => anim.key === animation.key)) {
-                this.setOrigin(sheet.origin.x, sheet.origin.y)
-                this.body.setOffset(sheet.bodyOffset.x, sheet.bodyOffset.y)
-            } else {
-                this.setOrigin(0.5, 0.75)
-                this.body.setOffset(0, 0)
-            }
-        }
-
-        this.on("animationstart", onAnimationStart)
-        this.once("destroy", () => this.off("animationstart", onAnimationStart))
-    }
-
-    /**
-     * Legacy LPC visual of the spellcasters that play one spellcast `attacking` and the shoot row as
-     * `casting` (Megumin and Banguela, `LPC_SPELLCASTER_ANIMATIONS`): the one place that applies those
-     * rows and their impact frame, so every class plays the legacy sheet the way the exporter and the
-     * preview read it.
-     */
-    protected extractLpcSpellcasterAnimations(): void {
-        const { attacking, casting } = LPC_SPELLCASTER_ANIMATIONS
-        this.attackAnimationImpactFrame = attacking.impactFrame
-        this.extractAnimationsFromSpritesheet("attacking", attacking.startingFrame, attacking.usedFramesPerRow)
-        this.extractAnimationsFromSpritesheet("casting", casting.startingFrame, casting.usedFramesPerRow)
     }
 
     override equipItem(item: Item, fromThiefsGloves = false): Item | undefined {

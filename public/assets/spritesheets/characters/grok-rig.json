@@ -2774,10 +2774,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/grok",
     "uniqueFrames": 96,
-    "creature": "grok",
-    "legacy": {
-      "path": "spritesheets/characters/grok.png",
-      "layout": "lpc"
-    }
+    "creature": "grok"
   }
 }

@@ -2766,10 +2766,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/antonio",
     "uniqueFrames": 84,
-    "creature": "antonio",
-    "legacy": {
-      "path": "spritesheets/characters/antonio.svg",
-      "layout": "svg"
-    }
+    "creature": "antonio"
   }
 }

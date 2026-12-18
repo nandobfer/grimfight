@@ -85,7 +85,7 @@ export class ArenaDebugSession {
             const scenario = demo ? arenaDemo(arena) : undefined
             const snapshot = this.encode(scenario ?? this.capture(game, arena))
             if (!this.original) {
-                if (!game.saveRunBeforeReload()) throw new Error("Não foi possível salvar a partida.")
+                if (!game.saveRunBeforeArenaTest()) throw new Error("Não foi possível salvar a partida.")
                 this.original = { random: Phaser.Math.RND.state(), speed, replay: game.encounterReplay, progress: localStorage.getItem("progress"), choices: captureChoices(game) }
             }
             this.choices = scenario ? undefined : captureChoices(game)

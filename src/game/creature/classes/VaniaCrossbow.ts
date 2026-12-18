@@ -6,7 +6,7 @@
  * held out in front. `VANIA_ATLAS_MUZZLE` is the crossbow's prod (where the string snaps and the
  * bolt sits) on the impact frame of each attack and direction, in frame pixels from the sprite
  * origin (0.5, 0.75 of the 64x64 frame). It is measured from the rig (`VaniaRig.test.ts` fails when
- * the art and this table drift apart). The legacy LPC sheet keeps the old launch point: the origin.
+ * the art and this table drift apart).
  */
 import type { Direction } from "../components/CreatureFacing"
 
@@ -44,15 +44,14 @@ export function vaniaShotFrame(animationKey: string | undefined): { attack: Vani
 
 /**
  * World point of the shot flash: the crossbow on the impact frame of the attack being drawn with the
- * rig atlas; the sprite origin otherwise (legacy sheet, or no attack animation playing). Presentation
+ * rig atlas; the sprite origin otherwise (no attack animation playing). Presentation
  * only: the arrow itself (and the Silver Bolt light) always flies from the origin.
  */
 export function vaniaMuzzle(
     origin: { x: number; y: number; scaleX: number; scaleY: number },
     shot: { attack: VaniaAttack; direction: Direction } | undefined,
-    atlas: boolean
 ): { x: number; y: number } {
-    if (!atlas || !shot) return { x: origin.x, y: origin.y }
+    if (!shot) return { x: origin.x, y: origin.y }
     const offset = VANIA_ATLAS_MUZZLE[shot.attack][shot.direction]
     return { x: origin.x + offset.x * origin.scaleX, y: origin.y + offset.y * origin.scaleY }
 }

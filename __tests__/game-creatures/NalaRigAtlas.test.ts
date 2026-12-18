@@ -1,3 +1,5 @@
+import { standardImpacts, shortIdleClips } from "../support/rigClips"
+import { creatureRig, characterPortraitPath, CREATURE_RIG_CATALOG } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { existsSync } from "node:fs"
 import { join } from "node:path"
@@ -26,18 +28,12 @@ import { Nala } from "../../src/game/creature/classes/Nala"
 import { NALA_SERPENT_COUNT, NALA_SERPENT_SPAWN_RISE } from "../../src/game/creature/classes/NalaSerpents"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
-import { characterPortraitPath, legacyPortraitPath, RIG_ATLAS_MIGRATIONS, rigAtlasMigration, rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
-import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { createCombatArena } from "../support/combatArena"
 import { committedAtlasJson } from "../support/creatureWorld"
 import type { FakeAnimationManager } from "../support/fakeAnimationManager"
-
-// GRI-80: Nala in combat with her rig atlas and with nala.svg (the debug menu's legacy visual).
 
 const attacks = ["attacking1", "attacking2"] as const
 const directions = ["up", "left", "down", "right"] as const
@@ -47,10 +43,6 @@ afterEach(() => {
     CreatureVisualRegistry.register("nala", registered)
     vi.restoreAllMocks()
 })
-
-function useVisual(legacy: boolean) {
-    CreatureVisualRegistry.register("nala", migratedCreatureVisual("nala", new Set(legacy ? ["nala"] : [])))
-}
 
 /** Every function of the gameplay RNG, spied: none may run for the visual choice. */
 function spyGameplayRng() {
@@ -74,29 +66,12 @@ function recordPlays(creature: Nala) {
 }
 
 describe("Nala on the rig atlas (GRI-80)", () => {
-    it("is listed for migration and registered with the atlas written next to nala.svg, which stays for the reversal", () => {
-        expect(RIG_ATLAS_MIGRATIONS).toContainEqual({ name: "nala", kind: "character", legacy: "svg" })
-        const visual = CreatureVisualRegistry.get("nala")
-        expect(visual).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
-        expect(visual?.textureKey).toBe("nala")
-        const paths = rigAtlasPaths(rigAtlasMigration("nala")!)
-        expect(paths).toEqual({
-            texturePath: "spritesheets/characters/nala.png",
-            atlasPath: "spritesheets/characters/nala.json",
-            legacyPath: "spritesheets/characters/nala.svg",
-        })
-        for (const path of [paths.texturePath, paths.atlasPath, paths.legacyPath, rigPortraitPath("nala"), legacyPortraitPath("nala")]) {
-            expect(existsSync(join(process.cwd(), "public/assets", path)), path).toBe(true)
-        }
-    })
-
     it("the atlas lands each attack on the impact frame of nala.svg", () => {
         const impacts = getJsonAtlasImpactFrames(committedAtlasJson("nala-atlas-data") as JsonAtlasData)
-        for (const action of attacks) expect(impacts.get(action), action).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
+        for (const action of attacks) expect(impacts.get(action), action).toBe(standardImpacts[action])
     })
 
-    it.each([false, true])("legacy %s: alternates the two shots per unit without drawing from the gameplay RNG", (legacy) => {
-        useVisual(legacy)
+    it("alternates the two shots per unit without drawing from the gameplay RNG", () => {
         const arena = createCombatArena()
         const nala = arena.addPlayer(CharacterRegistry.create("nala", arena.scene, "nala-a")) as Nala
         const other = arena.addPlayer(CharacterRegistry.create("nala", arena.scene, "nala-b")) as Nala
@@ -109,8 +84,7 @@ describe("Nala on the rig atlas (GRI-80)", () => {
         for (const draw of draws) expect(draw).not.toHaveBeenCalled()
     })
 
-    it.each([false, true])("legacy %s: each shot fires exactly one arrow, on the impact frame of its visual, which hits the target; repeated units add no animation", (legacy) => {
-        useVisual(legacy)
+    it("each shot fires exactly one arrow, on the impact frame of its visual, which hits the target; repeated units add no animation", () => {
         const arena = createCombatArena()
         const { scene } = arena
         const nala = arena.addPlayer(CharacterRegistry.create("nala", scene, "nala"), 0, 0) as Nala
@@ -131,10 +105,10 @@ describe("Nala on the rig atlas (GRI-80)", () => {
             nala.startAttack()
             const key = arena.lastPlay(nala)!
             expect(key, `attack ${attack}`).toBe(`nala-${action}-${nala.facing}`)
-            const impact = SVG_SPRITESHEET_IMPACT_FRAMES[action as (typeof attacks)[number]]
+            const impact = standardImpacts[action as (typeof attacks)[number]]
             expect(nala.getAttackAnimationImpactFrame(action)).toBe(impact)
             const frames = anims.get(key).frames.length
-            expect(frames).toBe(SVG_SPRITESHEET_ANIMATIONS.find((animation) => animation.key === action)!.usedFramesPerRow)
+            expect(frames).toBe(shortIdleClips.find((animation) => animation.key === action)!.frameCount)
             for (let frame = 1; frame <= frames; frame++) {
                 const count = arrows().size
                 nala.emit("animationupdate", { key }, { index: frame })
@@ -153,15 +127,14 @@ describe("Nala on the rig atlas (GRI-80)", () => {
         }
     })
 
-    it.each([false, true])("legacy %s: the cast plays as many frames as the legacy casting row, at the class's own rate, in every direction", (legacy) => {
-        useVisual(legacy)
+    it("the cast plays as many frames as the casting contract, at the class's own rate, in every direction", () => {
         const arena = createCombatArena()
         const { scene } = arena
         const nala = arena.addPlayer(CharacterRegistry.create("nala", scene, "nala"), 0, 0) as Nala
         const anims = scene.anims as unknown as FakeAnimationManager
-        const casting = SVG_SPRITESHEET_ANIMATIONS.find((animation) => animation.key === "casting")!
+        const casting = shortIdleClips.find((animation) => animation.key === "casting")!
         for (const direction of directions) {
-            expect(anims.get(`nala-casting-${direction}`).frames, direction).toHaveLength(casting.usedFramesPerRow)
+            expect(anims.get(`nala-casting-${direction}`).frames, direction).toHaveLength(casting.frameCount)
         }
 
         nala.target = arena.addEnemy(MonsterRegistry.create("skeleton", scene), 120, 0)
@@ -169,14 +142,13 @@ describe("Nala on the rig atlas (GRI-80)", () => {
         nala.castAbility()
         const cast = configs.find((config) => config.key === `nala-casting-${nala.facing}`)
         expect(cast).toBeDefined()
-        // One shot at the class's rate: on screen it lasts frames / rate, the same with either visual.
+        // One shot at the class's rate: on screen it lasts frames / rate, the same across runs.
         expect(cast!.repeat).toBe(0)
         expect(cast!.frameRate).toBeGreaterThan(0)
-        expect(anims.get(cast!.key).frames.length / cast!.frameRate!).toBe(casting.usedFramesPerRow / cast!.frameRate!)
+        expect(anims.get(cast!.key).frames.length / cast!.frameRate!).toBe(casting.frameCount / cast!.frameRate!)
     })
 
-    it.each([false, true])("legacy %s: Serpent Volley releases every serpent from Nala's own position", (legacy) => {
-        useVisual(legacy)
+    it("Serpent Volley releases every serpent from Nala's own position", () => {
         const arena = createCombatArena()
         const { scene } = arena
         const nala = arena.addPlayer(CharacterRegistry.create("nala", scene, "nala"), 80, 60) as Nala
@@ -199,29 +171,7 @@ describe("Nala on the rig atlas (GRI-80)", () => {
         expect(NALA_SERPENT_SPAWN_RISE).toBeLessThan(nala.height * nala.originY)
     })
 
-    it("shows the rig portrait with the atlas and the old portrait with the legacy visual", () => {
-        expect(characterPortraitPath("nala", new Set())).toBe("portraits/nala-rig.webp")
-        expect(characterPortraitPath("nala", new Set(["nala"]))).toBe("portraits/nala.webp")
-    })
-})
-
-describe("Nala back on nala.svg (GRI-80)", () => {
-    it("plays the legacy SVG rows under the same keys", () => {
-        const legacy = migratedCreatureVisual("nala", new Set(["nala"]))
-        expect(legacy).toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
-        expect(legacy.textureKey).toBe("nala")
-    })
-
-    it("a saved Nala comes back identical with either visual: saves never store the visual", () => {
-        const arena = createCombatArena({ state: "idle" })
-        const withAtlas = CharacterRegistry.create("nala", arena.scene, "nala-saved")
-        withAtlas.levelUpTo(2)
-        const dto = withAtlas.getDto()
-
-        useVisual(true)
-        const reloaded = createCombatArena({ state: "idle" })
-        const withLegacy = CharacterRegistry.create("nala", reloaded.scene, dto.id)
-        withLegacy.loadFromDto(dto)
-        expect(withLegacy.getDto()).toEqual(dto)
+    it("shows the rig portrait with the atlas ", () => {
+        expect(characterPortraitPath("nala")).toBe("portraits/nala-rig.webp")
     })
 })

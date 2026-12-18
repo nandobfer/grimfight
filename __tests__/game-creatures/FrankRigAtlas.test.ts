@@ -1,8 +1,8 @@
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { describe, expect, it, vi, afterEach } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-// GRI-60: Frank on his rig atlas and on his legacy LPC sheet, built for real on the Phaser runtime stub.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
@@ -87,16 +87,11 @@ class FloatingTextContainer {
 import { Game } from "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { Frank } from "../../src/game/creature/classes/Frank"
-import { FRANK_ATTACK_ROW } from "../../src/game/creature/classes/FrankAttack"
 import type { Creature } from "../../src/game/creature/Creature"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { LPC_SPRITESHEET_DEFAULT_IMPACT_FRAME, LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW, lpcSpritesheetAnimation } from "../../src/game/creature/visual/LpcSpritesheetLayout"
-import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCreatureScene } from "../support/creatureWorld"
 import { permissive } from "../support/phaserRuntimeStub"
 import { FRANK_POSES, FRANK_SKIN } from "../../assets-src/creatures/frank/frank.skin"
@@ -107,7 +102,7 @@ void Game
 
 const directions = ["up", "left", "down", "right"] as const
 const attacks = ["attacking1", "attacking2"] as const
-const atlas = JSON.parse(readFileSync(join(process.cwd(), "public/assets", rigAtlasPaths({ name: "frank", kind: "character", legacy: "lpc" }).atlasPath), "utf8")) as JsonAtlasData
+const atlas = JSON.parse(readFileSync(join(process.cwd(), "public/assets", creatureRig("frank").atlasPath), "utf8")) as JsonAtlasData
 
 function buildFrank(scene: Game): Frank {
     return CharacterRegistry.create("frank", scene, `frank-${Math.random()}`) as Frank
@@ -120,13 +115,6 @@ afterEach(() => {
 })
 
 describe("Frank's attack contract (GRI-60)", () => {
-    it("reuses the LPC thrust row, landing later than the LPC default", () => {
-        expect(FRANK_ATTACK_ROW.startingFrame).toBe(lpcSpritesheetAnimation("attacking1").startingFrame)
-        expect(FRANK_ATTACK_ROW.usedFramesPerRow).toBe(lpcSpritesheetAnimation("attacking1").usedFramesPerRow)
-        expect(FRANK_ATTACK_ROW.impactFrame).toBeGreaterThan(LPC_SPRITESHEET_DEFAULT_IMPACT_FRAME)
-        expect(FRANK_ATTACK_ROW.impactFrame).toBeLessThanOrEqual(FRANK_ATTACK_ROW.usedFramesPerRow)
-    })
-
     it("leaves the base strike choice of the other creatures as it was", () => {
         const rnd = (phaser.runtime as unknown as { Math: { RND: { weightedPick: (items: unknown[]) => unknown } } }).Math.RND
         const { scene } = createCreatureScene()
@@ -228,12 +216,6 @@ describe("Frank's rig skin", () => {
 })
 
 describe("Frank on his rig atlas", () => {
-    it("is registered with the atlas written next to his LPC sheet", () => {
-        const visual = CreatureVisualRegistry.get("frank")
-        expect(visual).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
-        expect(visual?.textureKey).toBe("frank")
-    })
-
     it("plays both strikes from the atlas, each landing once on the impact frame the atlas declares", () => {
         const { scene, anims } = createCreatureScene()
         const frank = buildFrank(scene)
@@ -303,7 +285,7 @@ describe("Frank on his rig atlas", () => {
             landedOn = []
             const before = { target: target.health, frank: frank.health, fx: fx.length, numbers: numbers.length }
             frank.startAttack()
-            for (frame = 1; frame <= FRANK_ATTACK_ROW.usedFramesPerRow; frame++) frank.emit("animationupdate", { key: played.key }, { index: frame })
+            for (frame = 1; frame <= 8; frame++) frank.emit("animationupdate", { key: played.key }, { index: frame })
             frank.emit("animationcomplete")
 
             const drains = attack % 3 === 0
@@ -337,41 +319,5 @@ describe("Frank on his rig atlas", () => {
             if (drains) expect(frank.health, `attack ${attack} heals Frank`).toBeGreaterThan(before.frank)
             else expect(frank.health, `attack ${attack} does not heal Frank`).toBe(before.frank)
         }
-    })
-})
-
-describe("Frank back on his legacy LPC sheet (debug menu)", () => {
-    it("plays the thrust row in both attacks, with the class's impact frame, under the same keys", () => {
-        const legacy = migratedCreatureVisual("frank", new Set(["frank"]))
-        expect(legacy).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
-        expect(legacy.textureKey).toBe("frank")
-        CreatureVisualRegistry.register("frank", legacy)
-
-        const { scene, anims } = createCreatureScene()
-        const frank = buildFrank(scene)
-
-        for (const action of attacks) {
-            expect(frank.getAttackAnimationImpactFrame(action)).toBe(FRANK_ATTACK_ROW.impactFrame)
-            for (const [column, direction] of directions.entries()) {
-                const frames = anims.get(creatureAnimationKey("frank", action, direction)).frames
-                const start = FRANK_ATTACK_ROW.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-                expect(frames.map((frame) => frame.textureFrame)).toEqual(Array.from({ length: FRANK_ATTACK_ROW.usedFramesPerRow }, (_, index) => start + index))
-            }
-        }
-        expect(anims.exists(creatureAnimationKey("frank", "casting", "down"))).toBe(false)
-    })
-
-    it("a saved Frank comes back identical with either visual: saves never store the visual", () => {
-        const { scene } = createCreatureScene()
-        const withAtlas = buildFrank(scene)
-        withAtlas.levelUpTo(2)
-        const dto = withAtlas.getDto()
-
-        CreatureVisualRegistry.register("frank", migratedCreatureVisual("frank", new Set(["frank"])))
-        const { scene: reloaded } = createCreatureScene()
-        const withLegacy = CharacterRegistry.create("frank", reloaded, dto.id) as Frank
-        withLegacy.loadFromDto(dto)
-
-        expect(withLegacy.getDto()).toEqual(dto)
     })
 })

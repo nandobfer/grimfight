@@ -1,3 +1,5 @@
+import { standardImpacts } from "../support/rigClips"
+import { characterPortraitPath } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 const runtime = await vi.hoisted(async () => {
@@ -37,9 +39,6 @@ import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { RODOLFO_OUTCOMES, RODOLFO_OUTCOME_BANDS } from "../../src/game/creature/classes/RodolfoDestiny"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { characterPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration"
-import { rigAtlasVisualOrSvg } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SVG_SPRITESHEET_IMPACT_FRAMES } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { createCombatArena } from "../support/combatArena"
 import type { FakeAnimationManager } from "../support/fakeAnimationManager"
 
@@ -50,10 +49,8 @@ afterEach(() => {
     vi.clearAllMocks()
 })
 
-function setup(legacy: boolean) {
-    const choice = new Set(legacy ? ["rodolfo"] : [])
-    CreatureVisualRegistry.register("rodolfo", rigAtlasVisualOrSvg("rodolfo", choice))
-    expect(characterPortraitPath("rodolfo", choice)).toBe(`portraits/rodolfo${legacy ? "" : "-rig"}.webp`)
+function setup() {
+    expect(characterPortraitPath("rodolfo")).toBe("portraits/rodolfo-rig.webp")
     const arena = createCombatArena()
     const { scene } = arena
     const unit = arena.addPlayer(CharacterRegistry.create("rodolfo", scene, "caster"), 12, 48)
@@ -66,9 +63,9 @@ function setup(legacy: boolean) {
     return { arena, unit, target, scene, anims }
 }
 
-describe.each([false, true])("Rodolfo (legacy: %s)", (legacy) => {
+describe("Rodolfo", () => {
     it("preserves each weighted draw, subsequent loot and one Water Orb per SVG impact", () => {
-        const { unit, target, anims, arena } = setup(legacy)
+        const { unit, target, anims, arena } = setup()
         // Independent reference stream: one weighted choice, then one loot draw per strike.
         function stream() {
             let seed = 83
@@ -86,7 +83,7 @@ describe.each([false, true])("Rodolfo (legacy: %s)", (legacy) => {
             expect(pick).toHaveBeenNthCalledWith(i + 1, [1, 2])
             const key = arena.lastPlay(unit)!
             expect(key).toBe(`rodolfo-${action}-${unit.facing}`)
-            const impact = SVG_SPRITESHEET_IMPACT_FRAMES[action]
+            const impact = standardImpacts[action]
             for (let index = 1; index <= anims.get(key).frames.length; index++) {
                 unit.emit("animationupdate", { key }, { index })
                 expect(fx.fire).toHaveBeenCalledTimes(i + Number(index >= impact))
@@ -100,7 +97,7 @@ describe.each([false, true])("Rodolfo (legacy: %s)", (legacy) => {
     })
 
     it.each(RODOLFO_OUTCOMES)("starts the seven-frame cast and immediately executes %s", (outcome) => {
-        const { unit, target, anims, scene, arena } = setup(legacy)
+        const { unit, target, anims, scene, arena } = setup()
         const next = arena.addEnemy(MonsterRegistry.create("skeleton", scene), 76, 48)
         const play = vi.spyOn(unit, "play")
         const roll = vi.spyOn(unit, "rollDestiny").mockReturnValue(RODOLFO_OUTCOME_BANDS[outcome].min)
@@ -109,7 +106,7 @@ describe.each([false, true])("Rodolfo (legacy: %s)", (legacy) => {
         expect(play).toHaveBeenCalledWith({ key, frameRate: 14, repeat: 0 }, true)
         const frames = anims.get(key).frames
         expect(frames).toHaveLength(7)
-        expect(typeof frames[0].textureFrame).toBe(legacy ? "number" : "string")
+        expect(typeof frames[0].textureFrame).toBe("string")
         expect(play.mock.invocationCallOrder[0]).toBeLessThan(roll.mock.invocationCallOrder[0])
         expect(unit.casting).toBe(false)
         expect(fx[outcome]).toHaveBeenCalledTimes(1)
@@ -129,7 +126,7 @@ describe.each([false, true])("Rodolfo (legacy: %s)", (legacy) => {
         }
     })
     it("does not start a spell without a valid target", () => {
-        const { unit, target } = setup(legacy)
+        const { unit, target } = setup()
         target.active = false
         const roll = vi.spyOn(unit, "rollDestiny")
         expect(unit.castAbility()).toBe(false)

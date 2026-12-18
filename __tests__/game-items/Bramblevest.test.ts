@@ -42,7 +42,7 @@ function prepare(attacker: Creature, holder: Creature) {
     attacker.manaLocked = true
     attacker.armor = 0
     attacker.maxHealth = attacker.health = 1_000
-    attacker.attackDamage = 10
+    attacker.unamplifiedAttackDamage = 10
     attacker.lifesteal = 0
     return vi.spyOn(attacker, "takeDamage")
 }
@@ -219,7 +219,7 @@ describe("Bramble Vest", () => {
         const holder = arena.addPlayer(new Archer(arena.scene, "holder"))
         const attacker = arena.addEnemy(new Demonic(arena.scene))
         const reply = prepare(attacker, holder)
-        attacker.abilityPower = 10
+        attacker.attributes.power.reset(10)
         attacker.landAttack()
         arena.resolveProjectiles()
         expect(attacker.health).toBe(980)
@@ -243,7 +243,7 @@ describe("Bramble Vest", () => {
         const holder = arena.addEnemy(new Skeleton(arena.scene))
         const reply = prepare(attacker, holder)
         vi.spyOn(attacker, "tryCrit").mockReturnValue(true)
-        attacker.abilityPower = 10
+        attacker.attributes.power.reset(10)
         const hits = vi.spyOn(holder, "takeDamage")
         attacker.landAttack()
         arena.resolveProjectiles()

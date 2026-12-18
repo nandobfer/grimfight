@@ -4,12 +4,11 @@ import { CreatureVisualDefinition } from "./CreatureVisualDefinition"
 /**
  * Visual of a creature that switches textures while it plays (GRI-56: Helyna's bear and jaguar
  * forms). It owns every texture of the creature: the main visual under the creature name and one
- * visual per form under the form key (`druid_bear-idle-down`). The forms always come from the same
- * choice as the main visual (rig atlas or legacy sheet), so the reversal switches them together.
+ * visual per form under the form key (`druid_bear-idle-down`).
  */
 export class ShapeshiftCreatureVisualDefinition extends CreatureVisualDefinition {
     readonly textureKey: string
-    override readonly initialFrame?: string | number
+    override readonly initialFrame?: string
     readonly main: CreatureVisualDefinition
     readonly forms: readonly CreatureVisualDefinition[]
 

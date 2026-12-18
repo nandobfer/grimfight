@@ -2682,22 +2682,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/skeleton_cryomancer",
     "uniqueFrames": 104,
-    "creature": "skeleton_cryomancer",
-    "legacy": {
-      "path": "spritesheets/monsters/skeleton_cryomancer.png",
-      "layout": "lpc",
-      "attacks": {
-        "attacking1": {
-          "startingFrame": 1,
-          "usedFramesPerRow": 6,
-          "impactFrame": 6
-        },
-        "attacking2": {
-          "startingFrame": 1,
-          "usedFramesPerRow": 6,
-          "impactFrame": 6
-        }
-      }
-    }
+    "creature": "skeleton_cryomancer"
   }
 }

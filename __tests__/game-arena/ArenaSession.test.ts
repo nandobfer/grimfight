@@ -24,7 +24,7 @@ function setup() {
         runProgression: new RunProgression(),
         canPrepare: () => true,
         isDebugSessionActive: () => false,
-        saveRunBeforeReload: vi.fn(() => true),
+        saveRunBeforeArenaTest: vi.fn(() => true),
         encounterReplay: { seed: 51, limit: 7, random: "before floor" },
         grid: { geometry: () => session.geometry.grid },
         playerTeam: { getChildren: () => [{ getDto: () => unit, merging: false }], bench: { characters: [] }, store: { items: [] } },
@@ -43,9 +43,9 @@ it("does not suspend, cancel gestures or restart on a failed commit or pending r
     const { game, apply, session } = setup()
     game.canPrepare = () => false
     expect(() => apply(1)).toThrow()
-    expect(game.saveRunBeforeReload).not.toHaveBeenCalled()
+    expect(game.saveRunBeforeArenaTest).not.toHaveBeenCalled()
     game.canPrepare = () => true
-    game.saveRunBeforeReload.mockReturnValue(false)
+    game.saveRunBeforeArenaTest.mockReturnValue(false)
     expect(() => apply(2)).toThrow()
     expect(game.scene.restart).not.toHaveBeenCalled()
     expect(game.cancelPendingDrags).not.toHaveBeenCalled()

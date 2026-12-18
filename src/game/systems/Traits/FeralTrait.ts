@@ -83,7 +83,7 @@ export class FeralTrait extends Trait {
     }
 
     private applyBonus(character: Character, values: FeralStage, threatened: boolean): void {
-        character.attackDamage += calculateFeralStatBonus(character.baseAttackDamage, values.attackDamageMultiplier, threatened)
+        character.addStatValue("attackDamage", calculateFeralStatBonus(character.baseAttackDamage, values.attackDamageMultiplier, threatened))
         character.attackSpeed += calculateFeralStatBonus(character.baseAttackSpeed, values.attackSpeedMultiplier, threatened)
 
         const healthBonus = calculateFeralStatBonus(character.baseMaxHealth, values.healthMultiplier, threatened)
@@ -92,7 +92,7 @@ export class FeralTrait extends Trait {
     }
 
     private removeThreatenedBonus(character: Character, values: FeralStage): void {
-        character.attackDamage -= character.baseAttackDamage * values.attackDamageMultiplier
+        character.addStatValue("attackDamage", -character.baseAttackDamage * values.attackDamageMultiplier)
         character.attackSpeed -= character.baseAttackSpeed * values.attackSpeedMultiplier
 
         const healthBonus = character.baseMaxHealth * values.healthMultiplier
