@@ -16,9 +16,11 @@ O SVG de Edno usa a guarda frontal com gema verde, a borda estreita de perfil e 
 | attacking2 | 6 → 6 | Mesma preparação, golpe ascendente no 4 e recuo curto |
 | casting | 7 → 7 | Acende a gema, sustenta o anel e dissipa |
 
-Os dois impactos começam a 50% do ataque. Em `parts/shield.svg`, os centros locais da energia são (21,38) de frente, (20,32) atrás e (24,5;42) de perfil; os clarões ficam respectivamente em (26,45), (20,21) e (23,42). As peças seguem a mesma matriz de `weapon`. Direita espelha esquerda. O clarão lateral usa escala 0,86 e o anel lateral, 0,67 no eixo X. Escudo em escala nativa, sem margem extra. O ajuste de punho traseiro mantém a borda no quadro durante o avanço.
+Os dois impactos começam a 50% do ataque. Em `parts/shield.svg`, os centros locais da energia são (21;38) de frente, (23,5;42,5) atrás e (24,5;42) de perfil; os clarões ficam respectivamente em (26;45), (23,5;31,5) e (23;42). As peças seguem a mesma matriz de `weapon`. Direita espelha esquerda. O clarão lateral usa escala 0,86 e o anel lateral, 0,67 no eixo X. Escudo em escala nativa, sem margem extra.
 
-[Limites por quadro](bounds.json): `[esquerda, topo, direita, base]` inclusivos, somando o deslocamento `spriteSourceSize` ao recorte do PNG para pixels com alfa ≥ `OPAQUE_ALPHA`. Extremos globais (3,6)–(57,56), sem corte, sombra translúcida fora da medição. Quadro lógico 64×64, pés (32,56), origem (0,5;0,75).
+De costas, a alça esquerda passa pelo punho em (18,5;42,5). Ombro e cotovelo conduzem a investida; a arma só gira no punho. `EdnoRigAtlas.test.ts` transforma separadamente a alça e a mão para coordenadas do quadro e verifica a coincidência em todas as poses, inclusive preparação, impacto e retorno.
+
+[Limites por quadro](bounds.json): `[esquerda, topo, direita, base]` inclusivos, somando o deslocamento `spriteSourceSize` ao recorte do PNG para pixels com alfa ≥ `OPAQUE_ALPHA`. Extremos globais (3,7)–(57,56), sem corte, sombra translúcida fora da medição. Quadro lógico 64×64, pés (32,56), origem (0,5;0,75).
 
 ## Retrato e reversão
 
@@ -38,15 +40,15 @@ O menu de debug recarregou a run nas duas trocas. O teste compara os DTOs por ID
 
 | Medida | Legado SVG | Rig |
 | --- | ---: | ---: |
-| Textura | 576×1280 | 576×324 |
-| RGBA | 2.880 KiB | 729 KiB |
-| Bytes em disco, sem portrait | 41.161 | 294.867 (243.333 PNG + 51.534 JSON) |
+| Textura | 576×1280 | 1669×109 |
+| RGBA | 2.880 KiB | 710,6 KiB |
+| Bytes em disco, sem portrait | 41.161 | 275.712 (224.233 PNG + 51.479 JSON) |
 | Quadros reproduzidos | 128 | 128 |
 | Quadros distintos | 109 | 84 |
-| Mediana em 7 cargas | 1.887 ms | 1.701 ms |
+| Mediana em 7 cargas | 717 ms | 517 ms |
 | Portrait | 1.416 B | 4.590 B |
 
-O SVG foi rasterizado com Sharp e comparado por hash RGBA dos quadros usados, ignorando células vazias. A primeira versão do par ocupava 326.936 B. Reutilizar a preparação e o retorno e sustentar o pico da magia permitiu deduplicar quadros sem mudar a resolução, os ticks ou o contato. O inventário da GRI-36 registra 25,3% do custo RGBA original. O download é maior que o SVG.
+O SVG foi rasterizado com Sharp e comparado por hash RGBA dos quadros usados, ignorando células vazias. A primeira versão do par ocupava 326.936 B. Reutilizar a preparação e o retorno e sustentar o pico da magia permitiu deduplicar quadros sem mudar a resolução, os ticks ou o contato. O atlas usa 24,7% do custo RGBA original. O download é maior que o SVG.
 
 `loadRows` registra sete carregamentos por definição Phaser, cada um com cena, chave e URL exclusivas, até o evento `complete`, com textura e metadados conferidos. Chromium headless com SwiftShader no servidor compartilhado, sob carga concorrente. As medianas descrevem essa execução; o critério 7 da GRI-36 (desktop com GPU real) continua aberto.
 
@@ -57,12 +59,15 @@ O SVG foi rasterizado com Sharp e comparado por hash RGBA dos quadros usados, ig
 Dois Ednos, Iago e Nala enfrentam Zombie, Skeleton e Slime. O segundo Edno reutiliza uma textura e 20 animações. O corpo Arcade continua 64×64 sem deslocamento. O teste avança o relógio do Phaser em passos de 1/60 s e usa `step` para capturar a cena. Em ambos os visuais:
 
 - **Decisão automática livre (`freeCast`):** ao completar a mana no início da aproximação, o Edno cria a barreira no mesmo passo. O próximo passo já exibe `walking`: o primeiro quadro dura um passo (~16,7 ms), e a barreira permanece ativa. `castAbility()` libera `casting` imediatamente e `withTargetUpdate()` pode retomar a caminhada. Não foi acrescentada uma trava.
-- **Reprodução isolada (`casts`):** com movimento e ataques concorrentes suspensos na sonda, as quatro direções exibem os sete quadros em 30 passos (500 ms), uma vez. O primeiro centro é conferido contra `EDNO_SHIELD_FRONT_DISTANCE` no próprio disparo. As rolagens mínima e máxima produzem uma e quatro barreiras. Projéteis reais de dono inimigo lançados na área de colisão são interceptados. O gráfico e a zona expiram. Os ataques são liberados um por vez e `landAttack` registra os impactos 5 e 4.
+- **Ataques (`attacks`):** a sonda deixa `landAttack` executar e observa `afterAttack`. O Zombie perdeu vida nos quadros 5 e 4. Em cada impacto, o texto novo na posição do alvo correspondeu à perda arredondada e o emissor de sangue ganhou partículas naquela posição.
+- **Reprodução isolada (`casts`):** com movimento e ataques concorrentes suspensos, as quatro direções exibem os sete quadros em 30 passos (500 ms), uma vez. O primeiro centro é conferido contra `EDNO_SHIELD_FRONT_DISTANCE` no próprio disparo. As rolagens mínima e máxima produzem uma e quatro barreiras.
+- **Interceptação (`protectedShot`, `control`):** a prova inicial detectou que o callback tratava a zona como projétil e o aliado sofria dano. Corrigida a leitura do segundo argumento do `overlap`. Nas quatro direções, um tiro inimigo atravessa a faixa lateral em direção ao segundo Edno, fora do corpo do conjurador. Com proteção, o projétil é destruído em interseção com a barreira, sem `onHit`, perda de vida ou consumo de escudo. Após a expiração do gráfico e da zona, o mesmo disparo atinge `gri85-1` e reduz sua vida. Os valores de dano podem variar com a rolagem.
+- **Geometria (`tracking`):** 1.199 passos por Edno em cada visual. A sonda compara origem, tamanho, offset e posição real do corpo a cada passo ativo. Registra a geometria comum, contagens por animação e mudanças de linha/profundidade. Os dois cruzam linhas antes do reposicionamento da prova isolada. Como na GRI-36, a linha anterior só é aceita no próprio passo da travessia; no seguinte a profundidade precisa estar atualizada.
 
 Para reproduzir, sirva este worktree com `pnpm dev-nolog --port 7185`. Copie `edno-check.mjs` para um diretório temporário com Playwright 1.65.1 e Chromium instalados. Rode `GF_URL=http://127.0.0.1:7185/ GF_OUT=/caminho/existente pnpm exec node edno-check.mjs` nesse diretório. `--fight-only` repete os combates em outra sessão, mantendo prévias, reversão e amostras de carga do relatório existente. As capturas originais são PNG; as cópias desta pasta são WebP. A prévia coletiva tem viewport limitado: a lista completa de texturas está em `pilots`, não só na área capturada.
 
 ## Regressões
 
-`pnpm test --maxWorkers=2 --testTimeout=60000`: 3.740 testes passaram, 42 ignorados, zero falhas. Inclui as verificações de inventário e hashes. A skin passou na checagem TypeScript isolada. `pnpm exec tsc --noEmit` global continua com os mesmos diagnósticos do snapshot `fffc2c39` (saída idêntica byte a byte).
+Na revisão, `pnpm test EdnoRigAtlas EdnoMigrationRemoval EdnoAegis GameSceneContracts ProjectileFlight PilotAtlases RigLoadTimes --maxWorkers=2 --testTimeout=60000`: 578 testes passaram, 41 ignorados, zero falhas. Inclui as verificações de inventário e hashes. `pnpm exec tsc --noEmit` global continua com os mesmos diagnósticos do snapshot `fffc2c39` (saída idêntica byte a byte).
 
 `EdnoRigAtlas.test.ts` compara a reprodução nos dois visuais com o relógio nativo de animação e o gerador Phaser com semente `GRI-85`. `EdnoMigrationRemoval.test.ts` cobre o retorno permanente ao SVG. Mutações temporárias no transform do Vitest produziram falha ao retirar o escudo frontal, fixar a variante em 1, antecipar o impacto, remover um quadro do atlas, omitir `playCastingAnimation()` ou substituir o resolvedor por um que exige a entrada no catálogo. O transform foi removido. `PilotAtlases.test.ts` cobre a geometria, espelhamento e timing compartilhados. `pnpm atlas:creatures --check` confirmou a regeneração dos atlas e portraits. O diff da exportação não altera imagens das demais criaturas.

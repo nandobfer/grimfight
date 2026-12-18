@@ -161,14 +161,35 @@ async function fight(mode) {
     await setup()
     const result = await page.evaluate(async () => {
         const { Projectile } = await import('/src/game/objects/Projectile/Projectile.ts')
-        const { EDNO_SHIELD_FRONT_DISTANCE, EDNO_AEGIS_DURATION_MS, EDNO_DIE_FACES } = await import('/src/game/creature/classes/EdnoAegis.ts')
+        const { EDNO_SHIELD_FRONT_DISTANCE, EDNO_SHIELD_WIDTH, EDNO_AEGIS_DURATION_MS, EDNO_DIE_FACES } = await import('/src/game/creature/classes/EdnoAegis.ts')
         const s = gf.scene.getScene('Game')
         const u = s.playerTeam.getChildren()[0]
         const enemy = s.enemyTeam.getChildren()[0]
         const dt = 1000 / 60
         gf.loop.sleep()
         let time = s.time.now
-        const step = () => gf.headlessStep(time += dt, dt)
+        const guards = s.playerTeam.getChildren().filter(c => c.constructor === u.constructor)
+        const geometry = c => [c.originX,c.originY,c.body.sourceWidth,c.body.sourceHeight,c.body.offset.x,c.body.offset.y]
+        const tracking = guards.map(c => ({id:c.id, geometry:geometry(c), samples:0, rows:[], actions:{}}))
+        const row = c => s.grid.worldToCell(c.x,c.y)?.row
+        const step = () => {
+            const before = guards.map(row)
+            gf.headlessStep(time += dt, dt)
+            guards.forEach((c,i) => {
+                if (!c.active) return
+                const log = tracking[i], current = row(c), body = c.body
+                if (geometry(c).join() !== '0.5,0.75,64,64,0,0' ||
+                    Math.abs(body.x - (c.x - c.displayOriginX * c.scaleX)) > .01 ||
+                    Math.abs(body.y - (c.y - c.displayOriginY * c.scaleY)) > .01) throw Error(`body drift ${c.id} ${c.anims.currentAnim.key} ${body.x},${body.y} vs ${c.x},${c.y}`)
+                const action = c.anims.currentAnim.key.split('-')[1]
+                log.actions[action] = (log.actions[action] ?? 0) + 1
+                log.samples++
+                // Arcade may finish crossing a cell after updateDepth; only that step admits the previous row.
+                if (current === undefined || (c.depth !== current && c.depth !== before[i])) throw Error(`depth ${c.id}: ${before[i]} -> ${current}, got ${c.depth}`)
+                if (log.rows.at(-1)?.row !== current || log.rows.at(-1)?.depth !== c.depth)
+                    log.rows.push({step:log.samples,row:current,depth:c.depth})
+            })
+        }
         const capture = () => { gf.step(time, 0); return gf.canvas.toDataURL() }
         const casts = []
         const attacks = []
@@ -192,27 +213,63 @@ async function fight(mode) {
             freeCast.shieldActive = !!free.aegis
             for (let i=0; i<90; i++) step()
             mixed = capture()
+            for (const log of tracking) if (new Set(log.rows.map(r=>r.row)).size < 2 || !log.actions.walking) throw Error(`no traversal: ${JSON.stringify(log)}`)
             if (s.state !== 'fighting') throw Error('no fight')
             for (const unit of [...s.playerTeam.getChildren(), ...s.enemyTeam.getChildren()]) {
                 unit.attackLocked = unit.moveLocked = true
                 unit.stopMoving()
                 unit.mana = 0
             }
-            for (let i=0; i<180 && u.attacking; i++) step()
+            // Drain any previous attacks, projectiles and the second guard's free cast.
+            for (let i=0; i<Math.ceil(EDNO_AEGIS_DURATION_MS/dt)+2; i++) step()
             u.target = enemy
-            const land = u.landAttack, variant = u.getAttackingAnimation
+            const variant = u.getAttackingAnimation
+            const numbers = () => s.children.list.filter(c => c.visible && c.front && c.back)
             for (const action of ['attacking1','attacking2']) {
                 u.getAttackingAnimation = () => action
-                u.landAttack = () => attacks.push([action,u.anims.currentFrame.index])
+                const hp = enemy.health, visible = new Set(numbers())
+                const burst = s.particleBursts.burst
+                let blood = false
+                s.particleBursts.burst = function(style,x,y,count) {
+                    const before = this.aliveParticles
+                    const result = burst.call(this,style,x,y,count)
+                    if (style === 'blood' && x === enemy.x && y === enemy.y && this.aliveParticles > before) blood = true
+                    return result
+                }
+                const onHit = target => {
+                    const damage = hp - enemy.health
+                    const text = numbers().find(c => !visible.has(c) && Math.abs(c.x-enemy.x)<=2 && c.y===enemy.y-18 && c.front.text===String(Math.round(damage)))
+                    if (target !== enemy || !(damage > 0) || !text || !blood) throw Error(`missing impact ${action}: ${damage}, text=${!!text}, blood=${blood}`)
+                    attacks.push({action,frame:u.anims.currentFrame.index,target:target.name,damage,text:text.front.text,blood})
+                }
+                u.on('afterAttack',onHit)
                 u.attackLocked = false
                 u.startAttack()
                 u.attackLocked = true
                 for (let i=0; i<180 && u.attacking; i++) step()
+                u.off('afterAttack',onHit)
+                s.particleBursts.burst = burst
             }
             u.getAttackingAnimation = variant
-            u.landAttack = land
+            // Clear the four firing lanes around the stationary guard.
+            u.body.reset(s.scale.width/2,s.scale.height/2)
+            u.updateDepth()
+            s.playerTeam.getChildren().slice(1).forEach((ally,i) => {
+                const cell = s.grid.cellToCenter(s.grid.cols-1,i)
+                ally.body.reset(cell.x,cell.y)
+                ally.updateDepth()
+            })
+            step()
             const roll = u.rollDestiny
+            let expired = true
             for (const [direction,dx,dy] of [['up',0,-1],['left',-1,0],['right',1,0],['down',0,1]]) {
+                // Aim through the outer third of the barrier at a teammate behind it.
+                // Neither the caster's body nor his temporary HP can absorb this shot.
+                const lane = EDNO_SHIELD_WIDTH / 3
+                free.body.reset(u.x - dy*lane - dx*64, u.y + dx*lane - dy*64)
+                free.updateDepth()
+                free.mana = 0
+                step()
                 u.facing = direction
                 u.rollDestiny = () => dx ? 1 : EDNO_DIE_FACES
                 u.castAbility()
@@ -221,11 +278,23 @@ async function fight(mode) {
                 if (first.x !== u.x + dx*EDNO_SHIELD_FRONT_DISTANCE || first.y !== u.y + dy*EDNO_SHIELD_FRONT_DISTANCE) throw Error('displaced shield')
                 const key = u.anims.currentAnim.key
                 const frames = new Set()
-                const {x,y} = barrier.hitbox.body.center
-                const probe = new Projectile(s, x, y, enemy, '__WHITE', 'physical')
-                probe.fireAtAngle(Math.atan2(-dy,-dx),x,y)
-                probe.body.reset(x,y)
-                probe.body.setVelocity(-dx*60,-dy*60)
+                const x = u.x - dy*lane + dx*120, y = u.y + dx*lane + dy*120
+                function fire() {
+                    const probe = new Projectile(s,x,y,enemy,'__WHITE','normal')
+                    const result = {hit:null,atBarrier:false,destroyed:false}
+                    const hit = probe.onHit
+                    probe.onHit = target => {
+                        result.hit = target.id
+                        return hit.call(probe,target)
+                    }
+                    probe.once('destroy', () => {
+                        result.destroyed = true
+                        if (barrier.hitbox.active) result.atBarrier = s.physics.world.intersects(probe.body,barrier.hitbox.body)
+                    })
+                    probe.fireAtAngle(Math.atan2(-dy,-dx),x,y)
+                    return result
+                }
+                const hp = free.health, shield = free.shield, protectedShot = fire()
                 let ticks = 0
                 while (ticks < 60 && u.anims.isPlaying && u.anims.currentAnim.key === key) {
                     frames.add(u.anims.currentFrame.index)
@@ -234,12 +303,19 @@ async function fight(mode) {
                     step()
                     ticks++
                 }
-                casts.push({ direction, key, frames:[...frames], ticks, count:barrier.shieldCenters.length, blocked:!probe.active })
+                protectedShot.damage = hp-free.health
+                protectedShot.absorbed = shield-free.shield
+                const blocked = protectedShot.destroyed && protectedShot.atBarrier && protectedShot.hit === null && protectedShot.damage === 0 && protectedShot.absorbed === 0
+                if (!blocked) throw Error(`${direction}: ${JSON.stringify(protectedShot)}`)
+                for (let i=0; i<Math.ceil(EDNO_AEGIS_DURATION_MS/dt)+2 && barrier.hitbox.active; i++) step()
+                expired &&= !barrier.graphic.active && !barrier.hitbox.active
+                const before = free.health, control = fire()
+                for (let i=0;i<60 && !control.destroyed;i++) step()
+                if (!control.destroyed || control.hit !== free.id || !(before > free.health)) throw Error(`${direction} control: ${JSON.stringify(control)}`)
+                casts.push({ direction, key, frames:[...frames], ticks, count:barrier.shieldCenters.length, blocked, protectedShot, control, controlDamage:before-free.health })
             }
             u.rollDestiny = roll
-            const last = u.aegis
-            for (let i=0; i<Math.ceil(EDNO_AEGIS_DURATION_MS/dt)+2; i++) step()
-            return { mixed, casting, aegis, attacks, casts, freeCast, expired: !last.graphic.active && !last.hitbox.active, geometry:[u.originX,u.originY,u.body.sourceWidth,u.body.sourceHeight,u.body.offset.x,u.body.offset.y] }
+            return { mixed, casting, aegis, attacks, casts, freeCast, expired, tracking }
         } finally { gf.loop.wake() }
     })
     const { mixed, casting, aegis, ...data } = result
@@ -289,15 +365,16 @@ try {
     await ready('Continuar')
     await switchVisual()
     await fight('legacy')
-    assert.deepEqual(report.atlasFight, report.legacyFight)
-    assert.deepEqual(report.atlasFight.attacks, [['attacking1',5],['attacking2',4]])
-    assert.deepEqual(report.atlasFight.geometry,[.5,.75,64,64,0,0])
-    assert(report.atlasFight.expired)
-    assert(report.atlasFight.freeCast.shieldActive)
-    for (const cast of report.atlasFight.casts) {
+    assert.deepEqual(report.atlasFight.freeCast, report.legacyFight.freeCast)
+    for (const battle of [report.atlasFight,report.legacyFight]) {
+      assert.deepEqual(battle.attacks.map(a=>[a.action,a.frame]), [['attacking1',5],['attacking2',4]])
+      assert.equal(battle.tracking.length,2)
+      assert(battle.expired && battle.freeCast.shieldActive)
+      for (const cast of battle.casts) {
         assert(cast.blocked && cast.key === `edno-casting-${cast.direction}`)
         assert.deepEqual(cast.frames,[1,2,3,4,5,6,7])
         assert(Math.abs(cast.ticks - 30) <= 1)
+      }
     }
     assert.deepEqual(report.errors, [])
 } catch (e) {

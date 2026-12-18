@@ -5,6 +5,7 @@ import sharp from "sharp"
 import { EDNO_POSES, EDNO_RIG, EDNO_SKIN } from "../../assets-src/creatures/edno/edno.skin"
 import { visibleParts, extractSvgContent } from "../../scripts/creature-rig/compose"
 import { OPAQUE_ALPHA } from "../../scripts/creature-rig/airborne"
+import { apply } from "../../scripts/creature-rig/skeleton"
 import { decodePortrait, renderRigPortrait } from "../../scripts/creature-rig/portrait"
 
 const runtime = await vi.hoisted(async () => {
@@ -21,6 +22,7 @@ vi.mock("phaser", () => new Proxy({ __esModule: true }, {
 import "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { EDNO_DIE_FACES, ednoShieldGrant } from "../../src/game/creature/classes/EdnoAegis"
+import { EdnoSpectralShield } from "../../src/game/fx/EdnoSpectralShield"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { characterPortraitPath, rigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
@@ -57,6 +59,12 @@ it("keeps the full shield kit and attaches every spell and contact flash to its 
                 expect(slots.has("impact")).toBe(impact >= 0 && (i === impact || i === impact + 1))
                 expect(slots.has("rune")).toBe(clip.action === "casting")
                 for (const fx of ["impact", "rune", "spark"]) if (slots.has(fx)) expect(slots.get(fx)).toEqual(slots.get("shield"))
+                if (view === "back") {
+                    const wrist = apply(slots.get("fistL")!, EDNO_RIG.joints.back.handL)
+                    // Midpoint of the left leather strap in parts/shield.svg.
+                    const grip = apply(slots.get("shield")!, { x: 23.5 - 5, y: 42.5 })
+                    expect(Math.hypot(wrist.x - grip.x, wrist.y - grip.y), frame.pose).toBeLessThan(0.01)
+                }
             }
         }
     }
@@ -89,6 +97,26 @@ it("exports the idle front portrait losslessly and follows the debug choice", as
         expect(migration).toEqual({ name: "edno", kind: "character", legacy: "svg" })
         expect(original).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         expect(characterPortraitPath("edno", new Set())).toBe("portraits/edno-rig.webp")
+    }
+})
+
+it("intercepts the hostile member of the projectile group, not the shield zone or friendly fire", () => {
+    const overlap = vi.fn().mockReturnValue({ destroy: vi.fn() })
+    const { scene } = createCreatureScene({ state: "fighting", playerTeam: {}, enemyTeam: {}, projectiles: {}, physics: { add: { existing() {}, overlap } } })
+    const unit = CharacterRegistry.create("edno", scene, "guard")
+    unit.team = scene.playerTeam
+    const barrier = new EdnoSpectralShield(unit, 1, () => {})
+    try {
+        const [zone, , collide] = overlap.mock.calls.find(([, other]) => other === scene.projectiles)!
+        const shot = { active: true, owner: { team: scene.playerTeam }, destroy: vi.fn() }
+        const hit = () => collide(zone, shot)
+        hit()
+        expect(shot.destroy).not.toHaveBeenCalled()
+        Object.assign(shot.owner, { team: scene.enemyTeam })
+        hit()
+        expect(shot.destroy).toHaveBeenCalledOnce()
+    } finally {
+        barrier.cleanup()
     }
 })
 

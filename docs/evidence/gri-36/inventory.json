@@ -1187,25 +1187,25 @@
       },
       "after": {
         "visual": "spritesheets/characters/edno.png",
-        "page": "576x324x4",
-        "rgbaBytes": 746496,
-        "rgbaKiB": 729,
-        "fileBytes": 294867,
-        "pngBytes": 243333,
+        "page": "1669x109x4",
+        "rgbaBytes": 727684,
+        "rgbaKiB": 710.6,
+        "fileBytes": 275712,
+        "pngBytes": 224233,
         "playedFrames": 128,
         "namedFrames": 128,
         "uniqueFrames": 84
       },
-      "rgbaRatio": 0.253,
+      "rgbaRatio": 0.247,
       "loadTime": {
-        "legacyMedianMs": 1887,
-        "atlasMedianMs": 1701,
+        "legacyMedianMs": 717,
+        "atlasMedianMs": 517,
         "runs": 7,
         "evidence": "docs/evidence/gri-85/edno-check.json#loadRows",
-        "measuredAt": "2026-12-18T03:19:46.650Z",
+        "measuredAt": "2026-12-18T03:58:03.840Z",
         "atlasSha256": {
-          "png": "bcb77c70a8c10a754782005626db457fcda2a5156bd0d2b038930686e470a11d",
-          "json": "8925469e6f54f8d2ade4b42d0963918aa0afbebda9f5a66347a0c9b3903aa36b"
+          "png": "9430db1371de4d22533d09e65e31537d9da1d2a4192c070f38fe5de25b880f72",
+          "json": "186e7e04086f1fdbd408d87a2fcdd43eeff0d69ddf284c9a45b0f94ad5ac4776"
         }
       }
     }

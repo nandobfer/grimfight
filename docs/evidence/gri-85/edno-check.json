@@ -163,32 +163,32 @@
   "load": {
     "legacy": {
       "samples": [
-        1887,
-        1799,
-        1612,
-        1539,
-        2296,
-        2280,
-        2202
+        643,
+        1045,
+        998,
+        982,
+        717,
+        704,
+        668
       ],
-      "medianMs": 1887
+      "medianMs": 717
     },
     "atlas": {
       "samples": [
-        1799,
-        2827,
-        1616,
-        1592,
-        1179,
-        2522,
-        1701
+        288,
+        819,
+        1316,
+        693,
+        472,
+        517,
+        185
       ],
-      "medianMs": 1701
+      "medianMs": 517
     },
-    "measuredAt": "2026-12-18T03:19:46.650Z",
+    "measuredAt": "2026-12-18T03:58:03.840Z",
     "atlasSha256": {
-      "png": "bcb77c70a8c10a754782005626db457fcda2a5156bd0d2b038930686e470a11d",
-      "json": "8925469e6f54f8d2ade4b42d0963918aa0afbebda9f5a66347a0c9b3903aa36b"
+      "png": "9430db1371de4d22533d09e65e31537d9da1d2a4192c070f38fe5de25b880f72",
+      "json": "186e7e04086f1fdbd408d87a2fcdd43eeff0d69ddf284c9a45b0f94ad5ac4776"
     }
   },
   "resources": [
@@ -203,8 +203,8 @@
   ],
   "atlas": {
     "texture": [
-      576,
-      324
+      1669,
+      109
     ],
     "choice": null,
     "run": {
@@ -254,7 +254,7 @@
       "lives": 10,
       "gold": 1,
       "bench": null,
-      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"7a15b73c-c10d-4ae6-91ce-66964567e389\",\"name\":\"zairon\",\"abilityDescription\":\"Summons a little skeleton to fight by your side: \\nSkeleton: Max health: [success.main:450] (400 + [info.main:100% AP]). Attack damage: [error.main:23] (15 + [info.main:15% AP]).\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"3cedd56c-f57e-4f66-9595-2dc207070206\",\"name\":\"chichi\",\"abilityDescription\":\"Summons a ki clone to fight by your side. The clone has 50% of your health, but cannot use abilities. Lasts for 5 seconds.\\n\\nFront: The clone taunts your target and your attacks heals it for [success.main:5 (10% AP) (Enveloping Mist)].\\n\\nMiddle: The clone dashes towards the fartest enemy, targeting it. Your attacks makes it launch a Ki Orb at your target, dealing [error.main:55 (100% AD)] [info.main:(50% AP)] damage.\\n\\nBack: The clone channels [success.main:Renewing Mist] at the ally with the lowest health, healing them for [success.main:88] [info.main:(175% AP)] over 5 seconds. Your attacks triggers [success.main:Vivify] on that ally, instantly healing them for [success.main:13] [info.main:(25% AP)].\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"7a3ab759-7211-442d-b32c-ed03de03b08b\",\"name\":\"vania\",\"abilityDescription\":\"Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:50][error.main: (100% AD)][info.main: (70% AP)] true damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"19e9bd00-492f-449d-89e7-02c65618f889\",\"name\":\"banguela\",\"abilityDescription\":\"Launches [info.main:2 (5% AP)] fireballs at the target, each dealing [error.main:25 (100% AD)] damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"70324346-4d2c-4c95-98c7-334f6b682845\",\"name\":\"lizwan\",\"abilityDescription\":\"Attacks apply a stack of deadly poison. The poison deals [info.main:3 (5% AP)] damage per second. Lasts 10 seconds and [primary.main:stacks indefinitely]. On cast, catalyzes poison on the target, dealing [info.main:30%] of the remaining poison damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]"
+      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"9301bf9c-30aa-4339-b263-a87a836b991e\",\"name\":\"rodolfo\",\"abilityDescription\":\"Rolls the threads of fate to cast one of four spells:\\n\\n[primary.main:Chance] | [primary.main:Spell] | [primary.main:Damage]\\n[info.main:59%] | [primary.main:Water Orb] | [info.main:60 (120% AP)]\\n[info.main:30%] | [primary.main:Earth Drill] | [info.main:110 (220% AP)]\\n[info.main:10%] | [primary.main:Chain Lightning] | [info.main:150 (300% AP)]\\n[info.main:1%] | [primary.main:Nuclear Fireball] | [info.main:300 (600% AP)]\\n\\n[primary.main:Chain Lightning] links up to [info.main:5] enemies, hitting softer with each jump. The [primary.main:Water Orb] splashes foes around its mark.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"5c8a2d65-3111-401f-95ba-59e4125a23e4\",\"name\":\"reno\",\"abilityDescription\":\"Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\\n\\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"8d25ad74-1ff8-414b-8b21-236b99f6ff51\",\"name\":\"maricuri\",\"abilityDescription\":\"Attacks lob a small alchemy flask that detonates after a moment into a [primary.main:poison cloud], dealing no direct damage but applying [info.main:20 poison damage] over time ([info.main:40% AP]) to enemies inside. When casting [primary.main:Alchemical Detonation], Maricuri lobs a large flask into the surroundings of a random enemy. It primes, then detonates into a much larger [primary.main:poison cloud] that lingers for [primary.main:3 seconds], applying [info.main:50 poison damage] over time ([info.main:100% AP]) to enemies inside.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"3fa0a269-d46b-4ec5-a883-63a4aa0234f7\",\"name\":\"edno\",\"abilityDescription\":\"Rolls a [primary.main:d4] of fate and raises a [primary.main:Spectral Aegis]. Each pip conjures a wide spectral shield in front of him that intercepts enemy projectiles, stacked one before the other, and grants him a shield for [success.main:64] health at the lowest face up to [success.main:255] at the highest, built from [success.main:15% max health] per pip. The shield fades with the aegis. While it holds, his mana stays sealed.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"a7a11c6b-8032-4d87-a29c-9a7595da8b58\",\"name\":\"rodolfo\",\"abilityDescription\":\"Rolls the threads of fate to cast one of four spells:\\n\\n[primary.main:Chance] | [primary.main:Spell] | [primary.main:Damage]\\n[info.main:59%] | [primary.main:Water Orb] | [info.main:60 (120% AP)]\\n[info.main:30%] | [primary.main:Earth Drill] | [info.main:110 (220% AP)]\\n[info.main:10%] | [primary.main:Chain Lightning] | [info.main:150 (300% AP)]\\n[info.main:1%] | [primary.main:Nuclear Fireball] | [info.main:300 (600% AP)]\\n\\n[primary.main:Chain Lightning] links up to [info.main:5] enemies, hitting softer with each jump. The [primary.main:Water Orb] splashes foes around its mark.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]"
     },
     "avatar": {
       "src": "assets/portraits/edno-rig.webp",
@@ -323,7 +323,7 @@
       "lives": 10,
       "gold": 1,
       "bench": null,
-      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"7a15b73c-c10d-4ae6-91ce-66964567e389\",\"name\":\"zairon\",\"abilityDescription\":\"Summons a little skeleton to fight by your side: \\nSkeleton: Max health: [success.main:450] (400 + [info.main:100% AP]). Attack damage: [error.main:23] (15 + [info.main:15% AP]).\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"3cedd56c-f57e-4f66-9595-2dc207070206\",\"name\":\"chichi\",\"abilityDescription\":\"Summons a ki clone to fight by your side. The clone has 50% of your health, but cannot use abilities. Lasts for 5 seconds.\\n\\nFront: The clone taunts your target and your attacks heals it for [success.main:5 (10% AP) (Enveloping Mist)].\\n\\nMiddle: The clone dashes towards the fartest enemy, targeting it. Your attacks makes it launch a Ki Orb at your target, dealing [error.main:55 (100% AD)] [info.main:(50% AP)] damage.\\n\\nBack: The clone channels [success.main:Renewing Mist] at the ally with the lowest health, healing them for [success.main:88] [info.main:(175% AP)] over 5 seconds. Your attacks triggers [success.main:Vivify] on that ally, instantly healing them for [success.main:13] [info.main:(25% AP)].\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"7a3ab759-7211-442d-b32c-ed03de03b08b\",\"name\":\"vania\",\"abilityDescription\":\"Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:50][error.main: (100% AD)][info.main: (70% AP)] true damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"19e9bd00-492f-449d-89e7-02c65618f889\",\"name\":\"banguela\",\"abilityDescription\":\"Launches [info.main:2 (5% AP)] fireballs at the target, each dealing [error.main:25 (100% AD)] damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"70324346-4d2c-4c95-98c7-334f6b682845\",\"name\":\"lizwan\",\"abilityDescription\":\"Attacks apply a stack of deadly poison. The poison deals [info.main:3 (5% AP)] damage per second. Lasts 10 seconds and [primary.main:stacks indefinitely]. On cast, catalyzes poison on the target, dealing [info.main:30%] of the remaining poison damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]"
+      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"9301bf9c-30aa-4339-b263-a87a836b991e\",\"name\":\"rodolfo\",\"abilityDescription\":\"Rolls the threads of fate to cast one of four spells:\\n\\n[primary.main:Chance] | [primary.main:Spell] | [primary.main:Damage]\\n[info.main:59%] | [primary.main:Water Orb] | [info.main:60 (120% AP)]\\n[info.main:30%] | [primary.main:Earth Drill] | [info.main:110 (220% AP)]\\n[info.main:10%] | [primary.main:Chain Lightning] | [info.main:150 (300% AP)]\\n[info.main:1%] | [primary.main:Nuclear Fireball] | [info.main:300 (600% AP)]\\n\\n[primary.main:Chain Lightning] links up to [info.main:5] enemies, hitting softer with each jump. The [primary.main:Water Orb] splashes foes around its mark.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"5c8a2d65-3111-401f-95ba-59e4125a23e4\",\"name\":\"reno\",\"abilityDescription\":\"Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\\n\\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"8d25ad74-1ff8-414b-8b21-236b99f6ff51\",\"name\":\"maricuri\",\"abilityDescription\":\"Attacks lob a small alchemy flask that detonates after a moment into a [primary.main:poison cloud], dealing no direct damage but applying [info.main:20 poison damage] over time ([info.main:40% AP]) to enemies inside. When casting [primary.main:Alchemical Detonation], Maricuri lobs a large flask into the surroundings of a random enemy. It primes, then detonates into a much larger [primary.main:poison cloud] that lingers for [primary.main:3 seconds], applying [info.main:50 poison damage] over time ([info.main:100% AP]) to enemies inside.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"3fa0a269-d46b-4ec5-a883-63a4aa0234f7\",\"name\":\"edno\",\"abilityDescription\":\"Rolls a [primary.main:d4] of fate and raises a [primary.main:Spectral Aegis]. Each pip conjures a wide spectral shield in front of him that intercepts enemy projectiles, stacked one before the other, and grants him a shield for [success.main:64] health at the lowest face up to [success.main:255] at the highest, built from [success.main:15% max health] per pip. The shield fades with the aegis. While it holds, his mana stays sealed.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"a7a11c6b-8032-4d87-a29c-9a7595da8b58\",\"name\":\"rodolfo\",\"abilityDescription\":\"Rolls the threads of fate to cast one of four spells:\\n\\n[primary.main:Chance] | [primary.main:Spell] | [primary.main:Damage]\\n[info.main:59%] | [primary.main:Water Orb] | [info.main:60 (120% AP)]\\n[info.main:30%] | [primary.main:Earth Drill] | [info.main:110 (220% AP)]\\n[info.main:10%] | [primary.main:Chain Lightning] | [info.main:150 (300% AP)]\\n[info.main:1%] | [primary.main:Nuclear Fireball] | [info.main:300 (600% AP)]\\n\\n[primary.main:Chain Lightning] links up to [info.main:5] enemies, hitting softer with each jump. The [primary.main:Water Orb] splashes foes around its mark.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]"
     },
     "avatar": {
       "src": "assets/portraits/edno.webp",
@@ -341,8 +341,8 @@
   },
   "restored": {
     "texture": [
-      576,
-      324
+      1669,
+      109
     ],
     "choice": null,
     "run": {
@@ -392,7 +392,7 @@
       "lives": 10,
       "gold": 1,
       "bench": null,
-      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"7a15b73c-c10d-4ae6-91ce-66964567e389\",\"name\":\"zairon\",\"abilityDescription\":\"Summons a little skeleton to fight by your side: \\nSkeleton: Max health: [success.main:450] (400 + [info.main:100% AP]). Attack damage: [error.main:23] (15 + [info.main:15% AP]).\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"3cedd56c-f57e-4f66-9595-2dc207070206\",\"name\":\"chichi\",\"abilityDescription\":\"Summons a ki clone to fight by your side. The clone has 50% of your health, but cannot use abilities. Lasts for 5 seconds.\\n\\nFront: The clone taunts your target and your attacks heals it for [success.main:5 (10% AP) (Enveloping Mist)].\\n\\nMiddle: The clone dashes towards the fartest enemy, targeting it. Your attacks makes it launch a Ki Orb at your target, dealing [error.main:55 (100% AD)] [info.main:(50% AP)] damage.\\n\\nBack: The clone channels [success.main:Renewing Mist] at the ally with the lowest health, healing them for [success.main:88] [info.main:(175% AP)] over 5 seconds. Your attacks triggers [success.main:Vivify] on that ally, instantly healing them for [success.main:13] [info.main:(25% AP)].\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"7a3ab759-7211-442d-b32c-ed03de03b08b\",\"name\":\"vania\",\"abilityDescription\":\"Every [primary.main:3rd attack] shoots a silver arrow at the enemy, dealing [secondary.main:50][error.main: (100% AD)][info.main: (70% AP)] true damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"19e9bd00-492f-449d-89e7-02c65618f889\",\"name\":\"banguela\",\"abilityDescription\":\"Launches [info.main:2 (5% AP)] fireballs at the target, each dealing [error.main:25 (100% AD)] damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"70324346-4d2c-4c95-98c7-334f6b682845\",\"name\":\"lizwan\",\"abilityDescription\":\"Attacks apply a stack of deadly poison. The poison deals [info.main:3 (5% AP)] damage per second. Lasts 10 seconds and [primary.main:stacks indefinitely]. On cast, catalyzes poison on the target, dealing [info.main:30%] of the remaining poison damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]"
+      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"9301bf9c-30aa-4339-b263-a87a836b991e\",\"name\":\"rodolfo\",\"abilityDescription\":\"Rolls the threads of fate to cast one of four spells:\\n\\n[primary.main:Chance] | [primary.main:Spell] | [primary.main:Damage]\\n[info.main:59%] | [primary.main:Water Orb] | [info.main:60 (120% AP)]\\n[info.main:30%] | [primary.main:Earth Drill] | [info.main:110 (220% AP)]\\n[info.main:10%] | [primary.main:Chain Lightning] | [info.main:150 (300% AP)]\\n[info.main:1%] | [primary.main:Nuclear Fireball] | [info.main:300 (600% AP)]\\n\\n[primary.main:Chain Lightning] links up to [info.main:5] enemies, hitting softer with each jump. The [primary.main:Water Orb] splashes foes around its mark.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"5c8a2d65-3111-401f-95ba-59e4125a23e4\",\"name\":\"reno\",\"abilityDescription\":\"Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\\n\\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"8d25ad74-1ff8-414b-8b21-236b99f6ff51\",\"name\":\"maricuri\",\"abilityDescription\":\"Attacks lob a small alchemy flask that detonates after a moment into a [primary.main:poison cloud], dealing no direct damage but applying [info.main:20 poison damage] over time ([info.main:40% AP]) to enemies inside. When casting [primary.main:Alchemical Detonation], Maricuri lobs a large flask into the surroundings of a random enemy. It primes, then detonates into a much larger [primary.main:poison cloud] that lingers for [primary.main:3 seconds], applying [info.main:50 poison damage] over time ([info.main:100% AP]) to enemies inside.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"3fa0a269-d46b-4ec5-a883-63a4aa0234f7\",\"name\":\"edno\",\"abilityDescription\":\"Rolls a [primary.main:d4] of fate and raises a [primary.main:Spectral Aegis]. Each pip conjures a wide spectral shield in front of him that intercepts enemy projectiles, stacked one before the other, and grants him a shield for [success.main:64] health at the lowest face up to [success.main:255] at the highest, built from [success.main:15% max health] per pip. The shield fades with the aegis. While it holds, his mana stays sealed.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"a7a11c6b-8032-4d87-a29c-9a7595da8b58\",\"name\":\"rodolfo\",\"abilityDescription\":\"Rolls the threads of fate to cast one of four spells:\\n\\n[primary.main:Chance] | [primary.main:Spell] | [primary.main:Damage]\\n[info.main:59%] | [primary.main:Water Orb] | [info.main:60 (120% AP)]\\n[info.main:30%] | [primary.main:Earth Drill] | [info.main:110 (220% AP)]\\n[info.main:10%] | [primary.main:Chain Lightning] | [info.main:150 (300% AP)]\\n[info.main:1%] | [primary.main:Nuclear Fireball] | [info.main:300 (600% AP)]\\n\\n[primary.main:Chain Lightning] links up to [info.main:5] enemies, hitting softer with each jump. The [primary.main:Water Orb] splashes foes around its mark.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]"
     },
     "avatar": {
       "src": "assets/portraits/edno-rig.webp",
@@ -408,228 +408,536 @@
       "sha256": "a91760753654dd3b5358117caec23ff5c1265299ebea3e9b6e511ae15ea19237"
     }
   },
-  "atlasFight": {
-    "attacks": [
-      [
-        "attacking1",
-        5
-      ],
-      [
-        "attacking2",
-        4
-      ]
-    ],
-    "casts": [
-      {
-        "direction": "up",
-        "key": "edno-casting-up",
-        "frames": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7
-        ],
-        "ticks": 30,
-        "count": 4,
-        "blocked": true
-      },
-      {
-        "direction": "left",
-        "key": "edno-casting-left",
-        "frames": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7
-        ],
-        "ticks": 30,
-        "count": 1,
-        "blocked": true
-      },
-      {
-        "direction": "right",
-        "key": "edno-casting-right",
-        "frames": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7
-        ],
-        "ticks": 30,
-        "count": 1,
-        "blocked": true
-      },
-      {
-        "direction": "down",
-        "key": "edno-casting-down",
-        "frames": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7
-        ],
-        "ticks": 30,
-        "count": 4,
-        "blocked": true
-      }
-    ],
-    "freeCast": {
-      "frames": [
-        1
-      ],
-      "ticks": 1,
-      "next": "walking",
-      "shieldActive": true
-    },
-    "expired": true,
-    "geometry": [
-      0.5,
-      0.75,
-      64,
-      64,
-      0,
-      0
-    ]
-  },
-  "legacyFight": {
-    "attacks": [
-      [
-        "attacking1",
-        5
-      ],
-      [
-        "attacking2",
-        4
-      ]
-    ],
-    "casts": [
-      {
-        "direction": "up",
-        "key": "edno-casting-up",
-        "frames": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7
-        ],
-        "ticks": 30,
-        "count": 4,
-        "blocked": true
-      },
-      {
-        "direction": "left",
-        "key": "edno-casting-left",
-        "frames": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7
-        ],
-        "ticks": 30,
-        "count": 1,
-        "blocked": true
-      },
-      {
-        "direction": "right",
-        "key": "edno-casting-right",
-        "frames": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7
-        ],
-        "ticks": 30,
-        "count": 1,
-        "blocked": true
-      },
-      {
-        "direction": "down",
-        "key": "edno-casting-down",
-        "frames": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7
-        ],
-        "ticks": 30,
-        "count": 4,
-        "blocked": true
-      }
-    ],
-    "freeCast": {
-      "frames": [
-        1
-      ],
-      "ticks": 1,
-      "next": "walking",
-      "shieldActive": true
-    },
-    "expired": true,
-    "geometry": [
-      0.5,
-      0.75,
-      64,
-      64,
-      0,
-      0
-    ]
-  },
   "loadRows": [
     {
       "creature": "edno",
       "visual": "legacy",
       "samples": [
-        1887,
-        1799,
-        1612,
-        1539,
-        2296,
-        2280,
-        2202
+        643,
+        1045,
+        998,
+        982,
+        717,
+        704,
+        668
       ],
-      "medianMs": 1887
+      "medianMs": 717
     },
     {
       "creature": "edno",
       "visual": "atlas",
       "samples": [
-        1799,
-        2827,
-        1616,
-        1592,
-        1179,
-        2522,
-        1701
+        288,
+        819,
+        1316,
+        693,
+        472,
+        517,
+        185
       ],
-      "medianMs": 1701,
+      "medianMs": 517,
       "files": {
-        "spritesheets/characters/edno.png": "bcb77c70a8c10a754782005626db457fcda2a5156bd0d2b038930686e470a11d",
-        "spritesheets/characters/edno.json": "8925469e6f54f8d2ade4b42d0963918aa0afbebda9f5a66347a0c9b3903aa36b"
+        "spritesheets/characters/edno.png": "9430db1371de4d22533d09e65e31537d9da1d2a4192c070f38fe5de25b880f72",
+        "spritesheets/characters/edno.json": "186e7e04086f1fdbd408d87a2fcdd43eeff0d69ddf284c9a45b0f94ad5ac4776"
       }
     }
-  ]
+  ],
+  "atlasFight": {
+    "attacks": [
+      {
+        "action": "attacking1",
+        "frame": 5,
+        "target": "zombie",
+        "damage": 14.09811176704045,
+        "text": "14",
+        "blood": true
+      },
+      {
+        "action": "attacking2",
+        "frame": 4,
+        "target": "zombie",
+        "damage": 13.67634236024162,
+        "text": "14",
+        "blood": true
+      }
+    ],
+    "casts": [
+      {
+        "direction": "up",
+        "key": "edno-casting-up",
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "ticks": 30,
+        "count": 4,
+        "blocked": true,
+        "protectedShot": {
+          "hit": null,
+          "atBarrier": true,
+          "destroyed": true,
+          "damage": 0,
+          "absorbed": 0
+        },
+        "control": {
+          "hit": "gri85-1",
+          "atBarrier": false,
+          "destroyed": true
+        },
+        "controlDamage": 23.855583142085834
+      },
+      {
+        "direction": "left",
+        "key": "edno-casting-left",
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "ticks": 30,
+        "count": 1,
+        "blocked": true,
+        "protectedShot": {
+          "hit": null,
+          "atBarrier": true,
+          "destroyed": true,
+          "damage": 0,
+          "absorbed": 0
+        },
+        "control": {
+          "hit": "gri85-1",
+          "atBarrier": false,
+          "destroyed": true
+        },
+        "controlDamage": 26.304801945593567
+      },
+      {
+        "direction": "right",
+        "key": "edno-casting-right",
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "ticks": 30,
+        "count": 1,
+        "blocked": true,
+        "protectedShot": {
+          "hit": null,
+          "atBarrier": true,
+          "destroyed": true,
+          "damage": 0,
+          "absorbed": 0
+        },
+        "control": {
+          "hit": "gri85-1",
+          "atBarrier": false,
+          "destroyed": true
+        },
+        "controlDamage": 40.15020130740322
+      },
+      {
+        "direction": "down",
+        "key": "edno-casting-down",
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "ticks": 30,
+        "count": 4,
+        "blocked": true,
+        "protectedShot": {
+          "hit": null,
+          "atBarrier": true,
+          "destroyed": true,
+          "damage": 0,
+          "absorbed": 0
+        },
+        "control": {
+          "hit": "gri85-1",
+          "atBarrier": false,
+          "destroyed": true
+        },
+        "controlDamage": 25.133242026912228
+      }
+    ],
+    "freeCast": {
+      "frames": [
+        1
+      ],
+      "ticks": 1,
+      "next": "walking",
+      "shieldActive": true
+    },
+    "expired": true,
+    "tracking": [
+      {
+        "id": "gri85-0",
+        "geometry": [
+          0.5,
+          0.75,
+          64,
+          64,
+          0,
+          0
+        ],
+        "samples": 1199,
+        "rows": [
+          {
+            "step": 1,
+            "row": 4,
+            "depth": 4
+          },
+          {
+            "step": 21,
+            "row": 3,
+            "depth": 4
+          },
+          {
+            "step": 22,
+            "row": 3,
+            "depth": 3
+          },
+          {
+            "step": 395,
+            "row": 2,
+            "depth": 2
+          }
+        ],
+        "actions": {
+          "idle": 1,
+          "walking": 60,
+          "attacking1": 273,
+          "attacking2": 62,
+          "casting": 803
+        }
+      },
+      {
+        "id": "gri85-1",
+        "geometry": [
+          0.5,
+          0.75,
+          64,
+          64,
+          0,
+          0
+        ],
+        "samples": 1199,
+        "rows": [
+          {
+            "step": 1,
+            "row": 4,
+            "depth": 4
+          },
+          {
+            "step": 21,
+            "row": 3,
+            "depth": 4
+          },
+          {
+            "step": 22,
+            "row": 3,
+            "depth": 3
+          },
+          {
+            "step": 395,
+            "row": 0,
+            "depth": 0
+          },
+          {
+            "step": 396,
+            "row": 3,
+            "depth": 3
+          },
+          {
+            "step": 595,
+            "row": 1,
+            "depth": 1
+          },
+          {
+            "step": 796,
+            "row": 3,
+            "depth": 3
+          },
+          {
+            "step": 997,
+            "row": 1,
+            "depth": 1
+          }
+        ],
+        "actions": {
+          "idle": 401,
+          "walking": 60,
+          "attacking1": 738
+        }
+      }
+    ]
+  },
+  "legacyFight": {
+    "attacks": [
+      {
+        "action": "attacking1",
+        "frame": 5,
+        "target": "zombie",
+        "damage": 25.364577543765563,
+        "text": "25",
+        "blood": true
+      },
+      {
+        "action": "attacking2",
+        "frame": 4,
+        "target": "zombie",
+        "damage": 12.521277370178495,
+        "text": "13",
+        "blood": true
+      }
+    ],
+    "casts": [
+      {
+        "direction": "up",
+        "key": "edno-casting-up",
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "ticks": 30,
+        "count": 4,
+        "blocked": true,
+        "protectedShot": {
+          "hit": null,
+          "atBarrier": true,
+          "destroyed": true,
+          "damage": 0,
+          "absorbed": 0
+        },
+        "control": {
+          "hit": "gri85-1",
+          "atBarrier": false,
+          "destroyed": true
+        },
+        "controlDamage": 56.619424500123785
+      },
+      {
+        "direction": "left",
+        "key": "edno-casting-left",
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "ticks": 30,
+        "count": 1,
+        "blocked": true,
+        "protectedShot": {
+          "hit": null,
+          "atBarrier": true,
+          "destroyed": true,
+          "damage": 0,
+          "absorbed": 0
+        },
+        "control": {
+          "hit": "gri85-1",
+          "atBarrier": false,
+          "destroyed": true
+        },
+        "controlDamage": 26.71602339641504
+      },
+      {
+        "direction": "right",
+        "key": "edno-casting-right",
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "ticks": 30,
+        "count": 1,
+        "blocked": true,
+        "protectedShot": {
+          "hit": null,
+          "atBarrier": true,
+          "destroyed": true,
+          "damage": 0,
+          "absorbed": 0
+        },
+        "control": {
+          "hit": "gri85-1",
+          "atBarrier": false,
+          "destroyed": true
+        },
+        "controlDamage": 51.640672735170654
+      },
+      {
+        "direction": "down",
+        "key": "edno-casting-down",
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "ticks": 30,
+        "count": 4,
+        "blocked": true,
+        "protectedShot": {
+          "hit": null,
+          "atBarrier": true,
+          "destroyed": true,
+          "damage": 0,
+          "absorbed": 0
+        },
+        "control": {
+          "hit": "gri85-1",
+          "atBarrier": false,
+          "destroyed": true
+        },
+        "controlDamage": 29.026933346482934
+      }
+    ],
+    "freeCast": {
+      "frames": [
+        1
+      ],
+      "ticks": 1,
+      "next": "walking",
+      "shieldActive": true
+    },
+    "expired": true,
+    "tracking": [
+      {
+        "id": "gri85-0",
+        "geometry": [
+          0.5,
+          0.75,
+          64,
+          64,
+          0,
+          0
+        ],
+        "samples": 1199,
+        "rows": [
+          {
+            "step": 1,
+            "row": 4,
+            "depth": 4
+          },
+          {
+            "step": 21,
+            "row": 3,
+            "depth": 4
+          },
+          {
+            "step": 22,
+            "row": 3,
+            "depth": 3
+          },
+          {
+            "step": 395,
+            "row": 2,
+            "depth": 2
+          }
+        ],
+        "actions": {
+          "idle": 1,
+          "walking": 60,
+          "attacking1": 273,
+          "attacking2": 62,
+          "casting": 803
+        }
+      },
+      {
+        "id": "gri85-1",
+        "geometry": [
+          0.5,
+          0.75,
+          64,
+          64,
+          0,
+          0
+        ],
+        "samples": 1199,
+        "rows": [
+          {
+            "step": 1,
+            "row": 4,
+            "depth": 4
+          },
+          {
+            "step": 21,
+            "row": 3,
+            "depth": 4
+          },
+          {
+            "step": 22,
+            "row": 3,
+            "depth": 3
+          },
+          {
+            "step": 395,
+            "row": 0,
+            "depth": 0
+          },
+          {
+            "step": 396,
+            "row": 3,
+            "depth": 3
+          },
+          {
+            "step": 595,
+            "row": 1,
+            "depth": 1
+          },
+          {
+            "step": 796,
+            "row": 3,
+            "depth": 3
+          },
+          {
+            "step": 997,
+            "row": 1,
+            "depth": 1
+          }
+        ],
+        "actions": {
+          "idle": 401,
+          "walking": 60,
+          "attacking2": 738
+        }
+      }
+    ]
+  }
 }

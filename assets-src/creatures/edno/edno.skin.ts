@@ -32,6 +32,9 @@ function order(view: RigView, slots: Slot[]) {
 function brace(reach: number, lift = 0, impact = 0): Pose {
     const elbow = 33 + 18 * reach + 15 * lift
     const forearm = 29 + 12 * lift
+    // Rear view: fold the elbow to drive the grip up, keeping the shield upright.
+    const rearArm = -20 + 34 * Math.max(0, reach)
+    const rearForearm = 105 + 45 * reach + 12 * lift
     return plantFeet({
         bones: { torso: { y: -lift }, head: { y: -1.2, rot: -3 * reach } },
         views: {
@@ -41,8 +44,8 @@ function brace(reach: number, lift = 0, impact = 0): Pose {
                 upperArmR: { rot: -12 * reach }, thighL: { x: -reach },
             },
             back: {
-                torso: { rot: -5 * reach }, upperArmL: { rot: 12 + 25 * reach }, lowerArmL: { rot: 24 + 18 * reach },
-                weapon: { rot: -38 - 46 * reach, x: 3 - 5 * reach, y: -2 * lift - 8 * reach }, upperArmR: { rot: 14 * reach },
+                torso: { rot: -5 * reach }, upperArmL: { rot: rearArm }, lowerArmL: { rot: rearForearm },
+                weapon: { rot: -rearArm - rearForearm - 2 - 3 * reach }, upperArmR: { rot: 14 * reach },
             },
             side: {
                 torso: { x: -3 * reach, rot: -7 * reach }, upperArmL: { rot: elbow }, lowerArmL: { rot: forearm },
