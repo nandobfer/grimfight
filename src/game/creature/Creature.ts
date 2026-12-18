@@ -9,6 +9,7 @@ import { StatusEffect } from "../objects/StatusEffect/StatusEffect"
 import { ConditionLedger } from "../objects/StatusEffect/ConditionLedger"
 import { Item } from "../systems/Items/Item"
 import type { ItemDeposit } from "../systems/Items/ItemDeposit"
+import { bodyExtentsOf, clampBodyInsideArena } from "../systems/Movement/ArenaBounds"
 import { Aura } from "../systems/Aura/Aura"
 import { calculateResourceRegen } from "./CreatureResources"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
@@ -528,6 +529,11 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         const position = target.randomPointAround()
         const startX = target.x
         const startY = target.y
+        // Project the arena corners once so tracking does not allocate per tween update.
+        const bounds = followTarget && this.scene.arenaBounds
+        const extents = bounds && bodyExtentsOf(this)
+        const min = bounds && extents && clampBodyInsideArena(bounds.left, bounds.top, extents, bounds)
+        const max = bounds && extents && clampBodyInsideArena(bounds.right, bounds.bottom, extents, bounds)
         const distance = Phaser.Math.Distance.Between(this.x, this.y, position.x, position.y)
         const duration = Phaser.Math.Clamp((distance / 1500) * 1000, 90, 220)
         let cleaned = false
@@ -564,14 +570,18 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             // Keep the sampled offset in the target's moving frame of reference.
             onUpdate: (_tween, _unit, key, current) => {
                 if (!followTarget || cleaned) return
-                if (key === "x") this.x = current + (target.x - startX)
-                if (key === "y") this.y = current + (target.y - startY)
+                if (key !== "x" && key !== "y") return
+                const value = current + (target[key] - (key === "x" ? startX : startY))
+                this[key] = min && max ? Phaser.Math.Clamp(value, min[key], max[key]) : value
             },
             onComplete: () => {
                 if (cleaned) return
                 cleanup()
-                const x = position.x + (followTarget ? target.x - startX : 0)
-                const y = position.y + (followTarget ? target.y - startY : 0)
+                const trackedX = position.x + (followTarget ? target.x - startX : 0)
+                const trackedY = position.y + (followTarget ? target.y - startY : 0)
+                const { x, y } = bounds
+                    ? clampBodyInsideArena(trackedX, trackedY, bodyExtentsOf(this), bounds)
+                    : { x: trackedX, y: trackedY }
                 this.body?.reset(x, y)
                 this.markMovedOutsidePhysics()
                 this.emit("move", this, x, y)

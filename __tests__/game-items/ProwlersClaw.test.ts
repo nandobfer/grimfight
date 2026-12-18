@@ -96,8 +96,11 @@ describe("Prowler's Claw", () => {
         expect(lowHP.takeDamage).not.toHaveBeenCalled()
     })
 
-    it("tracks a walking target with a single pounce even when the sampled point trails by 85", () => {
+    it.each([-85, 85])("tracks a walking target with offset %i and keeps the holder inside the right wall", offset => {
         const { wounded, holder, scene, kill } = fight()
+        // The scaled, offset body extends 20px to the right: x=900 is the last legal landing.
+        const arenaBounds = { left: 0, top: -100, right: 920, bottom: 100 }
+        Object.assign(scene, { arenaBounds })
         const tweens: { x: number; onUpdate?: (t: unknown, unit: unknown, key: string, value: number) => void; onComplete: () => void }[] = []
         Object.assign(scene, { tweens: {
             add(config: typeof tweens[number]) {
@@ -109,21 +112,30 @@ describe("Prowler's Claw", () => {
         Object.assign(holder, {
             pounceToTarget: Creature.prototype.pounceToTarget,
             markMovedOutsidePhysics: vi.fn(),
-            body: { reset: (x: number, y: number) => Object.assign(holder, { x, y }) },
+            width: 64, height: 64, originX: 0.5, originY: 0.75, scaleX: 2, scaleY: 2,
+            body: {
+                sourceWidth: 30, sourceHeight: 30, offset: { x: 12, y: 20 },
+                reset: (x: number, y: number) => Object.assign(holder, { x, y }),
+            },
         })
-        wounded.randomPointAround = () => ({ x: wounded.x - 85, y: wounded.y })
+        const move = vi.fn()
+        holder.on("move", move)
+        wounded.randomPointAround = () => ({ x: wounded.x + offset, y: wounded.y })
         kill()
         const tween = tweens[0]
-        for (let frame = 1; frame <= 10; frame++) {
+        expect(tween.x).toBeLessThan(900)
+        for (let frame = 1; frame <= 12; frame++) {
             wounded.x += 2
-            holder.x = tween.x * frame / 10
+            holder.x = tween.x * frame / 12
             tween.onUpdate?.(tween, holder, "x", holder.x)
-            expect(holder.x).toBeGreaterThan(tween.x * frame / 10)
+            expect(holder.x).toBeGreaterThan(tween.x * frame / 12)
+            expect(holder.x).toBeLessThanOrEqual(900)
             expect(wounded.health).toBe(200)
         }
         tween.onComplete()
         expect(tweens).toHaveLength(1)
-        expect(holder.x).toBe(wounded.x - 85)
+        expect(holder.x).toBe(offset > 0 ? 900 : wounded.x + offset)
+        expect(move).toHaveBeenCalledExactlyOnceWith(holder, holder.x, holder.y)
         expect(wounded.takeDamage).toHaveBeenCalledOnce()
         expect(holder.onHit).toHaveBeenCalledExactlyOnceWith(wounded)
     })

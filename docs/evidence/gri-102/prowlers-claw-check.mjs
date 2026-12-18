@@ -6,7 +6,7 @@ import { createRequire } from 'node:module'
 const { chromium } = createRequire(import.meta.url)('playwright-core')
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
 try {
-    for (const scenario of ['walking target', 'moving target', 'double kill']) {
+    for (const scenario of ['right wall', 'walking target', 'moving target', 'double kill']) {
         const page = await browser.newPage({ baseURL: process.env.GF_URL, viewport: { width: 1280, height: 800 } })
         await page.addInitScript(() => {
             Object.defineProperty(Object.prototype, 'removeCanvas', {
@@ -67,7 +67,7 @@ try {
             const initial = target.health
             let before, seen, visual
             holder.on('move', () => {
-                moves.push({ at: now(), distance: distance(), hp: target.health })
+                moves.push({ at: now(), distance: distance(), hp: target.health, wallGap: s.arenaBounds.right - holder.body.right })
                 before = new Set(text())
                 seen = new Set(particles().flatMap(o => o.alive))
             })
@@ -84,7 +84,11 @@ try {
                 })
             })
             const jump = () => s.tweens.getTweensOf(holder).find(t => t.data.some(d => d.key === 'x'))
-            if (walking) {
+            if (scenario === 'right wall') {
+                const { bodyExtentsOf } = await import('/src/game/systems/Movement/ArenaBounds.ts')
+                distant.body.reset(s.arenaBounds.right - bodyExtentsOf(holder).right - 100, y)
+                distant.randomPointAround = () => ({ x: distant.x + 85, y: distant.y })
+            } else if (walking) {
                 distant.body.reset(530, y)
                 distant.randomPointAround = () => ({ x: distant.x - 85, y: distant.y })
             }
@@ -93,10 +97,12 @@ try {
             const first = jump().data[0].duration
             if (moving) {
                 holder.target = near
-                if (walking) {
-                    // Use the same tween clock for steady walking even at low headless frame rates.
-                    const walk = s.tweens.add({ targets: distant, x: startX + 32, duration: first, ease: 'Linear' })
-                    holder.once('move', () => walk.stop())
+                if (walking || scenario === 'right wall') {
+                    // Advance the walker before landing even when a slow frame completes the tween.
+                    const travel = walking ? 32 : 24
+                    jump().on('update', (tween, key) => {
+                        if (key === 'x') distant.body.reset(startX + travel * tween.data[0].progress, y)
+                    })
                 } else jump().once('update', () => distant.body.reset(340, y + 180))
             }
             else distant.takeDamage(10000, holder, 'true')
@@ -108,6 +114,10 @@ try {
         const { moves, hits, initial, visual } = result
         assert.equal(moves.length, 1)
         if (scenario === 'double kill') assert.ok(result.first > result.second)
+        if (scenario === 'right wall') {
+            assert.equal(result.dx, 24)
+            assert.ok(Math.abs(moves[0].wallGap) < 0.001 && Math.abs(moves[0].distance - 76) < 0.001)
+        }
         if (scenario === 'walking target') assert.ok(result.dx > 5 && Math.abs(moves[0].distance - 85) < 0.001)
         if (scenario === 'moving target') assert.ok(result.dx < -250)
         assert.equal(hits.length, 1)
