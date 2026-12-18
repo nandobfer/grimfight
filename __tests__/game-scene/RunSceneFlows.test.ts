@@ -822,6 +822,31 @@ describe("round transitions through the scene", () => {
     })
 })
 
+describe("augment rerolls", () => {
+    it("applies exactly the replacement once, even when it has the original name", () => {
+        loadFixtureSave()
+        const { game, team } = createScene()
+        game.loadRun()
+        const original = AugmentsRegistry.create("colossus")
+        const replacement = AugmentsRegistry.create("colossus")
+        game.runProgression.offerAugments([original])
+        const add = vi.spyOn(team, "addAugment")
+        const draw = vi.spyOn(AugmentsRegistry, "random").mockReturnValueOnce(replacement)
+        try {
+            const result = game.rerollAugment(0, original)
+            expect(result).toBe(replacement)
+            expect(game.chooseAugment(original)).toBe(false)
+            expect(game.chooseAugment(result!)).toBe(true)
+            expect(game.chooseAugment(result!)).toBe(false)
+            expect(add).toHaveBeenCalledTimes(1)
+            expect(add.mock.calls[0][0]).toBe(replacement)
+        } finally {
+            draw.mockRestore()
+            add.mockRestore()
+        }
+    })
+})
+
 describe("preparation stays locked during combat", () => {
     it("refuses buying, rerolling, selling, benching, summoning, items and augments while fighting", () => {
         loadFixtureSave()
@@ -843,6 +868,7 @@ describe("preparation stays locked during combat", () => {
         expect(team.bench.summon("bench-grok")).toBe(false)
         expect(team.canBench(unit as never)).toBe(false)
         expect(game.canRearrangeItems()).toBe(false)
+        expect(game.rerollAugment(0, augment)).toBeUndefined()
         expect(game.chooseAugment(augment)).toBe(false)
         expect(game.roundFlow.canPrepare()).toBe(false)
 

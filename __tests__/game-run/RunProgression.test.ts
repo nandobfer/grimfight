@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import {
     grantVictoryLoot,
     isAugmentOfferFloor,
@@ -174,6 +174,36 @@ describe("RunProgression transitions", () => {
         expect(progression.augmentOfferDue([{ chosenFloor: floor }])).toBe(false)
     })
 
+    it("replaces only the rerolled slot and accepts the displayed instance once", () => {
+        const { progression } = createRun()
+        const first = {}, second = {}, replacement = {}
+        progression.offerAugments([first, second])
+        expect(progression.rerollAugment(0, first, () => replacement)).toBe(replacement)
+        expect(progression.takeAugmentOffer(first)).toBe(false)
+        expect(progression.takeAugmentOffer(replacement)).toBe(true)
+        expect(progression.takeAugmentOffer(second)).toBe(false)
+
+        progression.offerAugments([first, second])
+        expect(progression.rerollAugment(0, first, () => replacement)).toBe(replacement)
+        expect(progression.takeAugmentOffer(second)).toBe(true)
+    })
+
+    it("draws only for a matching slot, once per slot and offer", () => {
+        const { progression } = createRun()
+        const first = {}, second = {}
+        const draw = vi.fn(() => ({}))
+        progression.offerAugments([first, second])
+        expect(progression.rerollAugment(1, first, draw)).toBeUndefined()
+        expect(progression.rerollAugment(-1, first, draw)).toBeUndefined()
+        const replacement = progression.rerollAugment(0, first, draw)!
+        expect(replacement).toBeDefined()
+        expect(progression.rerollAugment(0, replacement, draw)).toBeUndefined()
+        expect(progression.rerollAugment(1, second, draw)).toBeDefined()
+        expect(progression.takeAugmentOffer(replacement)).toBe(true)
+        expect(progression.rerollAugment(0, replacement, draw)).toBeUndefined()
+        expect(draw).toHaveBeenCalledTimes(2)
+    })
+
     it("refuses an augment offered on a floor that was already left", () => {
         const { progression } = createRun({ rolls: [100, 100, 100] })
         const floor = Array.from({ length: 20 }, (_, index) => index + 1).find(isAugmentOfferFloor)!
@@ -183,6 +213,9 @@ describe("RunProgression transitions", () => {
 
         progression.completeFloor(false)
 
+        const draw = vi.fn(() => ({ chosenFloor: 0 }))
+        expect(progression.rerollAugment(0, offers[0], draw)).toBeUndefined()
+        expect(draw).not.toHaveBeenCalled()
         expect(progression.takeAugmentOffer(offers[0])).toBe(false)
     })
 

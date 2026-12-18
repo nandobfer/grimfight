@@ -14,8 +14,7 @@ export const AugmentModal: React.FC<AugmentModalProps> = (props) => {
     const isMobile = useMediaQuery("(orientation: portrait)")
 
     const [open, setOpen] = useState(false)
-    const [augments, setAugments] = useState<Augment[]>([])
-    const [augmentAvailable, setAugmentAvailable] = useState(false)
+    const [slots, setSlots] = useState<{ augment: Augment; canReroll: boolean }[]>([])
     // an augment resets the team: it can only be chosen during preparation
     const fighting = useGameState(props.team.scene.state) === "fighting"
 
@@ -25,8 +24,13 @@ export const AugmentModal: React.FC<AugmentModalProps> = (props) => {
 
     const dropOffer = () => {
         setOpen(false)
-        setAugmentAvailable(false)
-        setAugments([])
+        setSlots([])
+    }
+
+    const onReroll = (index: number, current: Augment) => {
+        const replacement = props.team.scene.rerollAugment(index, current)
+        if (!replacement) return
+        setSlots(previous => previous.map((slot, i) => i === index ? { augment: replacement, canReroll: false } : slot))
     }
 
     const onChoose = (augment: Augment) => {
@@ -42,8 +46,7 @@ export const AugmentModal: React.FC<AugmentModalProps> = (props) => {
     useEffect(() => {
         const handler = (augments: Augment[]) => {
             setOpen(true)
-            setAugmentAvailable(true)
-            setAugments(augments)
+            setSlots(augments.map(augment => ({ augment, canReroll: true })))
         }
 
         EventBus.on("choose-augment", handler)
@@ -58,7 +61,7 @@ export const AugmentModal: React.FC<AugmentModalProps> = (props) => {
 
     return (
         <>
-            {augmentAvailable && (
+            {slots.length > 0 && (
                 <Button
                     variant="outlined"
                     sx={{
@@ -98,8 +101,14 @@ export const AugmentModal: React.FC<AugmentModalProps> = (props) => {
                         flexDirection: isMobile ? "column" : "row",
                     }}
                 >
-                    {augments.map((augment, index) => (
-                        <AugmentCard augment={augment} key={augment.name + index.toString()} onChoose={onChoose} />
+                    {slots.map(({ augment, canReroll }, index) => (
+                        <AugmentCard
+                            key={index}
+                            augment={augment}
+                            canReroll={canReroll}
+                            onReroll={() => onReroll(index, augment)}
+                            onChoose={onChoose}
+                        />
                     ))}
                 </Box>
             </Dialog>

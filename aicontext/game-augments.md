@@ -10,6 +10,8 @@ Augments podem aplicar modificadores em criaturas por `applyModifier` ou executa
 ### AugmentsRegistry
 `AugmentsRegistry` centraliza augments disponíveis. Ele registra classes, cria instâncias por chave, restaura dados serializados, lista entradas e sorteia augments respeitando exclusões.
 
+O `AugmentModal` pede o reroll à cena com a posição e a instância exibida. `Game.rerollAugment` verifica a preparação e fornece o sorteio de `AugmentsRegistry.random()` ao `RunProgression`. O card apresenta e envia para seleção a própria instância devolvida pela cena. Fechar e reabrir o diálogo mantém o resultado e o botão de reroll desabilitado naquela posição.
+
 ### Stat Augments
 Augments de stats modificam atributos de criaturas quando o time reaplica augments. Eles devem manter a lógica em `src/game`, usar valores tokenizados para descrição e não criar estado persistente sem cleanup.
 

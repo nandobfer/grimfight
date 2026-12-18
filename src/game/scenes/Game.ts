@@ -1116,6 +1116,11 @@ export class Game extends Scene {
         EventBus.emit("choose-augment", augments)
     }
 
+    rerollAugment(index: number, current: Augment): Augment | undefined {
+        if (!this.canPrepare()) return undefined
+        return this.runProgression.rerollAugment(index, current, () => AugmentsRegistry.random())
+    }
+
     /**
      * The player's pick among the offered augments. Accepted once, only for the current offer and
      * only during preparation (an augment resets the team). Returns whether it was applied.
