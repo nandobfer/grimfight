@@ -46,15 +46,8 @@ vi.mock("../../src/game/objects/Projectile/IceShard", () => ({
             this.record = { x, y, scale: 0.15, bigHit: false, fire: vi.fn() }
             shards.push(this.record)
         }
-        get scale() {
-            return this.record.scale
-        }
-        setScale(scale: number) {
-            this.record.scale = scale
-            return this
-        }
-        setSize() {
-            return this
+        enlarge() {
+            this.record.scale *= 5
         }
         set onHit(_handler: unknown) {
             this.record.bigHit = true

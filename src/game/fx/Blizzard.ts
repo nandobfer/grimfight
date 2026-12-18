@@ -2,6 +2,9 @@ import { Creature } from "../creature/Creature"
 import { Dot } from "../objects/StatusEffect/Dot"
 import { Freeze } from "../objects/StatusEffect/Freeze"
 import { FxSprite } from "./FxSprite"
+import { applyCombatBounds } from "./CombatGeometry"
+import { stormBounds } from "./IceCombatGeometry"
+import { iceVisuals } from "./visual/EffectVisualRegistry"
 import { combatDelta } from "../systems/CombatClock"
 
 /** Interval between the cold damage ticks applied to each enemy caught by the storm. */
@@ -20,14 +23,14 @@ export class Blizzard extends FxSprite {
     private casterReleased = false
 
     constructor(caster: Creature, target: Creature, tickDamage: number, scaleFactor: number, damageDuration = 2500, freezeDuration = 1000) {
-        super(target.scene, target.x, target.y, "blizzard", scaleFactor)
+        super(target.scene, target.x, target.y, iceVisuals.blizzard.textureKey, 1)
+        this.setScale(this.scaleX * scaleFactor)
+        applyCombatBounds(this, stormBounds(scaleFactor))
         this.target = target
         this.caster = caster
         this.tickDamage = tickDamage
         this.damageDuration = damageDuration
         this.freezeDuration = freezeDuration
-        // this.setSize(this.width * 0.2, this.height * 0.2) // Adjust size as needed
-        // this.setOffset(this.width * 0.25, this.height * 0.25) // Center the hitbox
 
         this.addLightEffect({
             color: 0x66ddff,
@@ -76,19 +79,6 @@ export class Blizzard extends FxSprite {
         this.scene?.events.off("update", this.onSceneUpdate, this)
         this.releaseCaster()
         super.destroy(fromScene)
-    }
-
-    override initAnimation() {
-        if (!this.scene.anims.exists(this.sprite)) {
-            this.scene.anims.create({
-                key: this.sprite,
-                frames: this.anims.generateFrameNumbers(this.sprite),
-                frameRate: this.frameRate,
-                repeat: -1,
-            })
-        }
-
-        this.play(this.texture)
     }
 
     override onAnimationComplete(): void {}

@@ -1,0 +1,138 @@
+{
+  "frames": {
+    "coldhit-0": {
+      "frame": {
+        "x": 204,
+        "y": 2,
+        "w": 32,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 28,
+        "w": 32,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "coldhit-1": {
+      "frame": {
+        "x": 142,
+        "y": 2,
+        "w": 60,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 18,
+        "w": 60,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "coldhit-2": {
+      "frame": {
+        "x": 74,
+        "y": 2,
+        "w": 66,
+        "h": 74
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 12,
+        "w": 66,
+        "h": 74
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "coldhit-3": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 70,
+        "h": 77
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 10,
+        "w": 70,
+        "h": 77
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "coldhit-0",
+      "coldhit-1",
+      "coldhit-2",
+      "coldhit-3"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 4,
+      "fps": 15,
+      "loop": false,
+      "phases": [
+        [
+          "contact",
+          0
+        ],
+        [
+          "split",
+          0.25
+        ],
+        [
+          "scatter",
+          0.5
+        ],
+        [
+          "fade",
+          0.75
+        ]
+      ],
+      "duration": 266.6666666666667
+    }
+  },
+  "meta": {
+    "id": "coldhit",
+    "version": 1,
+    "seed": 214,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 238,
+      "h": 81
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 4
+  }
+}

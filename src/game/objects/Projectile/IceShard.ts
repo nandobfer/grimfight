@@ -1,4 +1,6 @@
-// src/objects/Arrow.ts
+import { applyCombatBounds } from "../../fx/CombatGeometry"
+import { largeShardBounds, shardBounds } from "../../fx/IceCombatGeometry"
+import { iceVisuals } from "../../fx/visual/EffectVisualRegistry"
 import { Creature } from "../../creature/Creature"
 import { Game } from "../../scenes/Game"
 import { Projectile } from "./Projectile"
@@ -8,27 +10,21 @@ export class IceShard extends Projectile {
     override destroyOnWallHit = true
 
     constructor(scene: Game, x: number, y: number, owner: Creature, speed = 300) {
-        super(scene, x, y, owner, "ice1", "cold")
+        super(scene, x, y, owner, iceVisuals.iceshard.textureKey, "cold", { flipX: false, autoPlayVisual: true })
         this.speed = speed
-        this.setScale(0.15, 0.15)
-        // this.toggleFlipY()
-        this.toggleFlipX()
-        // this.setCircle(this.width / 9)
-        this.setSize(this.width * 0.05, this.height * 0.05) // Adjust size as needed
-        this.setOffset(this.width * 0.25, this.height * 0.25) // Center the hitbox
-
-        if (!this.scene.anims.exists("ice-shard")) {
-            this.scene.anims.create({
-                key: `ice-shard`,
-                frames: this.anims.generateFrameNumbers("ice1", { start: 5, end: 7 }),
-                frameRate: 5,
-                repeat: -1,
-            })
-        }
-
+        applyCombatBounds(this, shardBounds)
         this.addLightEffect({ color: 0x66ddff, intensity: 10, radius: 45 })
+    }
 
-        this.play("ice-shard")
+    enlarge() {
+        this.setScale(this.scaleX * 5)
+        applyCombatBounds(this, largeShardBounds)
+    }
+
+    override preUpdate(time: number, delta: number) {
+        super.preUpdate(time, delta)
+        const velocity = this.body?.velocity
+        if (velocity && (velocity.x || velocity.y)) this.setRotation(Math.atan2(velocity.y, velocity.x))
     }
 
     override onHit(target: Creature) {
