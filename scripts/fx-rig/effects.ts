@@ -7,4 +7,5 @@ import { blizzard } from "../../assets-src/fx/blizzard/blizzard.fx.ts"
 import { frozen } from "../../assets-src/fx/frozen/frozen.fx.ts"
 import { poisonAttack } from "../../assets-src/fx/poison-attack/poison-attack.fx.ts"
 import { poisonHit } from "../../assets-src/fx/poison-hit/poison-hit.fx.ts"
-export const effects = [fireball, firehit, explosion, iceshard, coldhit, blizzard, frozen, poisonAttack, poisonHit]
+import { magicShield } from "../../assets-src/fx/magic-shield/magic-shield.fx.ts"
+export const effects = [fireball, firehit, explosion, iceshard, coldhit, blizzard, frozen, poisonAttack, poisonHit, magicShield]

@@ -12,6 +12,10 @@
 6. Configure o corpo após a escala visual. `applyCombatBounds` em `CombatGeometry` converte limites do mundo para medidas locais incluindo a origem do sprite. A Explosion usa `ExplosionDamageWindow` em `preUpdate` com tempo de combate; libera overlaps antes de terminar a fumaça, ou oculta o sprite se a arte terminar primeiro. Interrupção e fim da rodada liberam ambos. Para efeitos com dois pontos móveis mantenha o posicionamento no jogo e pré-renderize apenas as partes independentes da trajetória.
 7. Rode `pnpm atlas:fx --check`, os testes de `__tests__/fx-rig` e `__tests__/game-fx` e confira em movimento, na arena e sem luzes. Veja [evidências dos pilotos](evidence/gri-107/README.md).
 
+## Proteção mágica
+
+`magic-shield` reúne membrana, reflexos, arcos de fechamento e centelhas de `parts/shield.ts`. O clipe marca a ativação, inclusive quando o escudo quebra antes da dissipação. A borda é luminosa na própria textura. Mantenha o centro translúcido também na sobreposição de ativações. `MagicShieldFx` multiplica a escala já corrigida pela resolução pelo fator recebido da habilidade; a âncora fica no ponto do evento, mesmo com recortes diferentes. [Comparação na arena e reprodução](evidence/gri-116/README.md).
+
 ## Gelo
 
 `parts/ice.ts` fornece cristais facetados, reflexos, gradientes e fragmentos. O estilhaço aponta para a direita e gira com a velocidade. O impacto de frio se dissipa; a prisão mantém o último quadro até a última condição expirar. A tempestade usa um perímetro quadrado, com folga transparente fora da área física. `IceCombatGeometry` distingue o estilhaço comum deslocado, o ampliado centralizado e a área proporcional da tempestade. Confira as [comparações em movimento](evidence/gri-112/README.md).

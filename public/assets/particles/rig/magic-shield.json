@@ -1,0 +1,436 @@
+{
+  "frames": {
+    "magic-shield-0": {
+      "frame": {
+        "x": 146,
+        "y": 1440,
+        "w": 116,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 38,
+        "w": 116,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "magic-shield-1": {
+      "frame": {
+        "x": 2,
+        "y": 1440,
+        "w": 142,
+        "h": 142
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 25,
+        "w": 142,
+        "h": 142
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "magic-shield-2": {
+      "frame": {
+        "x": 172,
+        "y": 1270,
+        "w": 158,
+        "h": 158
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 17,
+        "w": 158,
+        "h": 158
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "magic-shield-3": {
+      "frame": {
+        "x": 2,
+        "y": 1270,
+        "w": 168,
+        "h": 168
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 12,
+        "w": 168,
+        "h": 168
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "magic-shield-4": {
+      "frame": {
+        "x": 180,
+        "y": 1092,
+        "w": 174,
+        "h": 174
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 174,
+        "h": 174
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "magic-shield-5": {
+      "frame": {
+        "x": 2,
+        "y": 552,
+        "w": 178,
+        "h": 178
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 178,
+        "h": 178
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "magic-shield-6": {
+      "frame": {
+        "x": 2,
+        "y": 732,
+        "w": 178,
+        "h": 178
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 178,
+        "h": 178
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "magic-shield-7": {
+      "frame": {
+        "x": 2,
+        "y": 188,
+        "w": 180,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 180,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "magic-shield-8": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 184,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 184,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "magic-shield-9": {
+      "frame": {
+        "x": 188,
+        "y": 2,
+        "w": 182,
+        "h": 182
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 182,
+        "h": 182
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "magic-shield-10": {
+      "frame": {
+        "x": 182,
+        "y": 732,
+        "w": 178,
+        "h": 178
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 178,
+        "h": 178
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "magic-shield-11": {
+      "frame": {
+        "x": 182,
+        "y": 552,
+        "w": 178,
+        "h": 178
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 178,
+        "h": 178
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "magic-shield-12": {
+      "frame": {
+        "x": 182,
+        "y": 912,
+        "w": 178,
+        "h": 178
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 178,
+        "h": 178
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "magic-shield-13": {
+      "frame": {
+        "x": 2,
+        "y": 912,
+        "w": 178,
+        "h": 178
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 178,
+        "h": 178
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "magic-shield-14": {
+      "frame": {
+        "x": 2,
+        "y": 370,
+        "w": 180,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 180,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "magic-shield-15": {
+      "frame": {
+        "x": 184,
+        "y": 188,
+        "w": 180,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 180,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "magic-shield-16": {
+      "frame": {
+        "x": 184,
+        "y": 370,
+        "w": 180,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 180,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "magic-shield-17": {
+      "frame": {
+        "x": 2,
+        "y": 1092,
+        "w": 176,
+        "h": 176
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 176,
+        "h": 176
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "magic-shield-0",
+      "magic-shield-1",
+      "magic-shield-2",
+      "magic-shield-3",
+      "magic-shield-4",
+      "magic-shield-5",
+      "magic-shield-6",
+      "magic-shield-7",
+      "magic-shield-8",
+      "magic-shield-9",
+      "magic-shield-10",
+      "magic-shield-11",
+      "magic-shield-12",
+      "magic-shield-13",
+      "magic-shield-14",
+      "magic-shield-15",
+      "magic-shield-16",
+      "magic-shield-17"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 18,
+      "fps": 30,
+      "loop": false,
+      "phases": [
+        [
+          "manifest",
+          0
+        ],
+        [
+          "form",
+          0.15
+        ],
+        [
+          "pulse",
+          0.35
+        ],
+        [
+          "hold",
+          0.5
+        ],
+        [
+          "dissolve",
+          0.7
+        ]
+      ],
+      "duration": 600
+    }
+  },
+  "meta": {
+    "id": "magic-shield",
+    "version": 1,
+    "seed": 116,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 372,
+      "h": 1584
+    },
+    "logical": {
+      "w": 192,
+      "h": 192
+    },
+    "uniqueFrames": 18
+  }
+}

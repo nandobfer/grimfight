@@ -72,7 +72,6 @@ export class Preloader extends Scene {
         this.load.spritesheet("magic_circle2", "particles/magic_circle2.png", { frameWidth: 192, endFrame: 16 })
         this.load.spritesheet("fog", "particles/fog.png", { frameWidth: 192 })
         this.load.spritesheet("thunder", "particles/thunder.png", { frameWidth: 192 })
-        this.load.spritesheet("magic_shield", "particles/magic_shield.png", { frameWidth: 192 })
         this.load.spritesheet("ice_slash", "particles/ice_slash.png", { frameWidth: 192 })
         this.load.spritesheet("death_particles", "particles/death_particles.png", { frameWidth: 192 })
         this.load.spritesheet("levelup_fx", "particles/levelup_fx.png", { frameWidth: 192 })

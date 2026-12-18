@@ -34,4 +34,7 @@ export const poisonVisuals = {
     attack: new JsonAtlasEffectVisualDefinition("poison-attack", "poison_attack", "application"),
     hit: new JsonAtlasEffectVisualDefinition("poison-hit", "poison", "contact"),
 }
-for (const visual of [...Object.values(fireVisuals), ...Object.values(iceVisuals), ...Object.values(poisonVisuals)]) EffectVisualRegistry.register(visual.textureKey, visual)
+export const magicShieldVisual = new JsonAtlasEffectVisualDefinition("magic-shield", "magic_shield", "activation")
+for (const visual of [...Object.values(fireVisuals), ...Object.values(iceVisuals), ...Object.values(poisonVisuals), magicShieldVisual]) {
+    EffectVisualRegistry.register(visual.textureKey, visual)
+}
