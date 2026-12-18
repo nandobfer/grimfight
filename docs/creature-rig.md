@@ -502,6 +502,24 @@ A variant skin lives in `assets-src/creatures/<variant>/`. It composes the base 
 The Skeleton (`skeleton.skin.ts`) is the unarmed member: a jab (LPC thrust row) and an overhead
 claw swipe (LPC slash row), both landing on frame 5.
 
+### Skeleton Archer (GRI-40)
+
+| Source | Path |
+|---|---|
+| Skin, armed family rig and bow | `assets-src/creatures/skeleton_archer/skeleton_archer.skin.ts`, `parts/*.svg` |
+| Atlas | `public/assets/spritesheets/monsters/skeleton_archer-rig.{png,json}` |
+| Comparison and browser checks | [GRI-40](evidence/gri-40/README.md) |
+
+The bow from the shoot row stays equipped even in idle and walk. The left hand carries it;
+the right follows the string until release. Both shots share pickup, nocking and recovery.
+The second cants the bow and leans into the release. Both use `LPC_SHOOT_ATTACK_ROWS`:
+`extractLpcShootAnimations` applies that row to Skeleton Archer, Demonic and Laherce.
+Skeleton Archer alternates per unit in both visuals. Only the atlas has the family casting
+loop; Piercing Shot still launches immediately. Remove the migration entry to restore LPC.
+The rig's bow flash marks the release. From launch the only visible projectile is
+the original `Arrow` at its physical position in both visuals, even when a shield
+intercepts it on the first Arcade step.
+
 ### Skeleton Cryomancer (GRI-45)
 
 | Source | Path |

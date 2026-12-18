@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="f-bow" transform="translate(19.5 42.5) scale(.7 1)"><use href="#sa-bow"/></g>
+  <g id="f-rest" transform="translate(19.5 42.5) scale(.7 1)"><use href="#sa-rest"/></g>
+  <g id="f-half" transform="translate(19.5 42.5) scale(.7 1)"><use href="#sa-half"/></g>
+  <g id="f-full" transform="translate(19.5 42.5) scale(.7 1)"><use href="#sa-full"/></g>
+  <g id="f-snap" transform="translate(19.5 42.5)"><use href="#sa-snap" transform="rotate(-90)"/></g>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="sa-shaft">
+    <path d="M0 0H-16" stroke="#553925" stroke-width="1.7"/><path d="M0-.3H-16" stroke="#e8c687" stroke-width=".75"/>
+    <path d="M-19 0L-14-2L-15 0L-14 2Z" fill="#e9eef3" stroke="#433b51" stroke-width=".65"/>
+    <path d="M-4 0L-1-1.8H1L0 0L1 1.8H-1Z" fill="#fff1cd"/>
+  </g>
+  <g id="sa-rest"><path d="M4.3-18V18" stroke="#f8eac9" stroke-width=".8"/></g>
+  <g id="sa-half">
+    <path d="M4.3-18L8 0L4.3 18" fill="none" stroke="#f8eac9" stroke-width=".8"/>
+    <use href="#sa-shaft" x="8"/>
+  </g>
+  <g id="sa-full">
+    <path d="M4.3-18L15 0L4.3 18" fill="none" stroke="#fff7dc" stroke-width=".85"/>
+    <use href="#sa-shaft" x="15"/>
+  </g>
+  <g id="sa-snap" fill="#fff6d2">
+    <path d="M-14 0L-5-.9L-6-5L-3-1L2-3L0 0L2 3L-3 1L-6 5L-5 1Z"/>
+    <path d="M-12-6L-7-3L-8-5ZM-11 7L-7 3L-8 6Z" fill="#edb965"/>
+  </g>
+</svg>

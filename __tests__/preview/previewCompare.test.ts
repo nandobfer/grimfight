@@ -83,16 +83,17 @@ import {
     VANIA_ATTACK_ROWS,
 } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 
-it("compares both Demonic attacks to the real legacy shooting row in all directions", () => {
+it.each(["demonic", "skeleton_archer"])("compares both %s attacks to the real legacy shooting row in all directions", name => {
     const directory = join(process.cwd(), "public/assets/spritesheets/monsters")
     const groups = groupRigAtlasFiles(readdirSync(directory), (file: string) => JSON.parse(readFileSync(join(directory, file), "utf8")))
-    const demonic = groups.find((group: { name: string }) => group.name === "demonic")!
-    expect(demonic.legacy.attacks).toEqual(LPC_SHOOT_ATTACK_ROWS)
+    const { legacy } = groups.find((group: { name: string }) => group.name === name)!
+    expect(legacy.attacks).toEqual(LPC_SHOOT_ATTACK_ROWS)
+    expect(legacy.casting).toBeUndefined()
     const row = LPC_SPRITESHEET_SHOOT_ANIMATION
     for (const action of ["attacking1", "attacking2"]) {
         for (let column = 0; column < 4; column++) {
             const start = row.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-            expect(legacyAnimationFrames("lpc", action, column, undefined, demonic.legacy.attacks)).toMatchObject({
+            expect(legacyAnimationFrames("lpc", action, column, undefined, legacy.attacks)).toMatchObject({
                 start,
                 end: start + row.usedFramesPerRow - 1,
                 frameCount: row.usedFramesPerRow,
@@ -100,8 +101,8 @@ it("compares both Demonic attacks to the real legacy shooting row in all directi
             })
         }
     }
-    expect(legacyAnimationFrames("lpc", "casting", 0, undefined, demonic.legacy.attacks)).toBeUndefined()
-    const invalid = { ...demonic.legacy, attacks: { ...LPC_SHOOT_ATTACK_ROWS, attacking2: { ...row, impactFrame: row.usedFramesPerRow + 1 } } }
+    expect(legacyAnimationFrames("lpc", "casting", 0, undefined, legacy.attacks)).toBeUndefined()
+    const invalid = { ...legacy, attacks: { ...LPC_SHOOT_ATTACK_ROWS, attacking2: { ...row, impactFrame: row.usedFramesPerRow + 1 } } }
     expect(atlasLegacyVisual({ meta: { legacy: invalid } })).not.toHaveProperty("attacks")
 })
 

@@ -264,6 +264,17 @@
         "png": "1648096670e06585d5f87fbe6df6a9399707076d115a3005d3ae58d4baada3cd",
         "json": "21152e9aa426e26a45c85fb74de05bc053503b250a85a162d3640bfb2b280f5b"
       }
+    },
+    "skeleton_archer": {
+      "legacyMedianMs": 1226.6,
+      "atlasMedianMs": 1091.6,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-40/skeleton-archer-check.json#load",
+      "measuredAt": "2026-12-18T15:17:39.960Z",
+      "atlasSha256": {
+        "png": "55b4e14bccdb1aeae0137de13007b4314a405f9534c6b453c7047b27e47eae08",
+        "json": "5d1ed09b0a85eb2cc6c509077bae6bba3a3a29e9b40aaccff4ae3929e7abed27"
+      }
     }
   }
 }
