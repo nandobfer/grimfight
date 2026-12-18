@@ -1,0 +1,389 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "renderer": "headless WebGL / SwiftShader",
+  "problems": [],
+  "preview": {
+    "silvia": {
+      "legacy": 20,
+      "atlas": 20,
+      "legacyOnImpact": 8,
+      "atlasOnImpact": 8,
+      "atlasImpact": {
+        "attacking1_up": 5,
+        "attacking1_left": 5,
+        "attacking1_down": 5,
+        "attacking1_right": 5,
+        "attacking2_up": 4,
+        "attacking2_left": 4,
+        "attacking2_down": 4,
+        "attacking2_right": 4
+      }
+    },
+    "pilots": {
+      "sprites": 760,
+      "silvia": 20,
+      "textures": [
+        "preview-compare-atlas-arthas",
+        "preview-compare-atlas-banguela",
+        "preview-compare-atlas-chichi",
+        "preview-compare-atlas-clover",
+        "preview-compare-atlas-demonic",
+        "preview-compare-atlas-dracula",
+        "preview-compare-atlas-dranho",
+        "preview-compare-atlas-druid_bear",
+        "preview-compare-atlas-druid_cat",
+        "preview-compare-atlas-fandral",
+        "preview-compare-atlas-frank",
+        "preview-compare-atlas-freud",
+        "preview-compare-atlas-grok",
+        "preview-compare-atlas-helyna",
+        "preview-compare-atlas-iago",
+        "preview-compare-atlas-jacrost",
+        "preview-compare-atlas-jadis",
+        "preview-compare-atlas-laherce",
+        "preview-compare-atlas-lalatina",
+        "preview-compare-atlas-lizwan",
+        "preview-compare-atlas-maximus",
+        "preview-compare-atlas-megumin",
+        "preview-compare-atlas-melisandre",
+        "preview-compare-atlas-melo",
+        "preview-compare-atlas-mordred",
+        "preview-compare-atlas-ragnaros",
+        "preview-compare-atlas-reno",
+        "preview-compare-atlas-robilton",
+        "preview-compare-atlas-rokmora",
+        "preview-compare-atlas-rukia",
+        "preview-compare-atlas-silvia",
+        "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-statikk",
+        "preview-compare-atlas-vania",
+        "preview-compare-atlas-ymir",
+        "preview-compare-atlas-yue",
+        "preview-compare-atlas-zairon",
+        "preview-compare-atlas-zombie"
+      ]
+    }
+  },
+  "load": {
+    "atlas": {
+      "samples": [
+        633,
+        485,
+        365,
+        413,
+        237,
+        349,
+        504
+      ],
+      "medianMs": 413,
+      "pages": [
+        {
+          "width": 1081,
+          "height": 214
+        }
+      ]
+    },
+    "legacy": {
+      "samples": [
+        666,
+        597,
+        490,
+        537,
+        488,
+        492,
+        489
+      ],
+      "medianMs": 492,
+      "pages": [
+        {
+          "width": 576,
+          "height": 1280
+        }
+      ]
+    }
+  },
+  "loadRows": [
+    {
+      "creature": "silvia",
+      "visual": "legacy",
+      "medianMs": 492,
+      "samples": [
+        666,
+        597,
+        490,
+        537,
+        488,
+        492,
+        489
+      ],
+      "files": {
+        "spritesheets/characters/silvia.svg": "8db8fb6e1d97e713c900187ccb75907667b06a419be32c504fdcdeff460142c6"
+      }
+    },
+    {
+      "creature": "silvia",
+      "visual": "atlas",
+      "medianMs": 413,
+      "samples": [
+        633,
+        485,
+        365,
+        413,
+        237,
+        349,
+        504
+      ],
+      "files": {
+        "spritesheets/characters/silvia.png": "3bd6f7c77178156a5c9a0495bd45cbaca9bf2ffa88a810a8f0d2f6e8d5e0ec31",
+        "spritesheets/characters/silvia.json": "0d2e817aa2bf20f2b8c3044e3c0f0b92911cea2977c5d8006032696acb7b8c58"
+      }
+    }
+  ],
+  "battle": {
+    "resources": [
+      1,
+      20
+    ],
+    "frame": "idle_down_0",
+    "texture": {
+      "width": 1081,
+      "height": 214
+    }
+  },
+  "attacks": {
+    "before": {
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "depth": 4,
+    "results": [
+      {
+        "variant": "attacking1",
+        "hits": [
+          5
+        ],
+        "expected": 5,
+        "durationMs": 1400,
+        "expectedMs": 1389
+      },
+      {
+        "variant": "attacking2",
+        "hits": [
+          4
+        ],
+        "expected": 4,
+        "durationMs": 1400,
+        "expectedMs": 1389
+      }
+    ]
+  },
+  "fight": {
+    "state": "fighting",
+    "elapsedMs": 8017,
+    "casts": [
+      {
+        "at": 3700,
+        "facing": "right",
+        "animation": "silvia-casting-right",
+        "frameRate": 12,
+        "frames": 7,
+        "repeat": -1,
+        "frame": "casting_right_0",
+        "starts": [
+          {
+            "dx": 17,
+            "dy": -14
+          },
+          {
+            "dx": 17,
+            "dy": -24
+          }
+        ],
+        "expected": [
+          {
+            "dx": 17,
+            "dy": -14
+          },
+          {
+            "dx": 17,
+            "dy": -24
+          }
+        ],
+        "pulled": 1
+      },
+      {
+        "at": 8000,
+        "facing": "right",
+        "animation": "silvia-casting-right",
+        "frameRate": 12,
+        "frames": 7,
+        "repeat": -1,
+        "frame": "casting_right_0",
+        "starts": [
+          {
+            "dx": 17,
+            "dy": -14
+          },
+          {
+            "dx": 17,
+            "dy": -24
+          }
+        ],
+        "expected": [
+          {
+            "dx": 17,
+            "dy": -14
+          },
+          {
+            "dx": 17,
+            "dy": -24
+          }
+        ],
+        "pulled": 0
+      }
+    ],
+    "bodyRelative": [
+      "0.00,0.00,0.5,0.75"
+    ],
+    "bodySizes": [
+      "64x64"
+    ],
+    "summary": {
+      "attacking1": {
+        "completed": 2,
+        "interrupted": 1
+      },
+      "attacking2": {
+        "completed": 1,
+        "interrupted": 1
+      }
+    }
+  },
+  "chains": {
+    "state": "fighting",
+    "facing": "up",
+    "starts": [
+      {
+        "x": 398,
+        "y": 514
+      },
+      {
+        "x": 368,
+        "y": 514
+      }
+    ],
+    "expectedStarts": [
+      {
+        "x": 398,
+        "y": 514
+      },
+      {
+        "x": 368,
+        "y": 514
+      }
+    ],
+    "strokes": 150,
+    "reach": [
+      {
+        "start": "398,514",
+        "first": 190,
+        "last": 44,
+        "strokes": 75
+      },
+      {
+        "start": "368,514",
+        "first": 190,
+        "last": 44,
+        "strokes": 75
+      }
+    ],
+    "hitAfterSteps": 26,
+    "hit": {
+      "label": "Correntes da Matriarca",
+      "type": "dark",
+      "healthBefore": 150,
+      "healthAfter": 61,
+      "at": {
+        "x": 383,
+        "y": 336.5
+      },
+      "texts": [
+        {
+          "text": "89",
+          "x": 382,
+          "y": 318.5
+        }
+      ],
+      "lost": 89
+    },
+    "pull": {
+      "before": 200,
+      "after": 36,
+      "driftBeforeHit": 0,
+      "from": {
+        "x": 383,
+        "y": 336.5
+      },
+      "destination": {
+        "x": 383,
+        "y": 492
+      },
+      "end": {
+        "x": 383,
+        "y": 492
+      }
+    }
+  },
+  "basicAttacks": [
+    {
+      "key": "silvia-attacking1-up",
+      "impact": 5,
+      "hitFrame": 5,
+      "stepsBeforeImpact": 41,
+      "healthBefore": 150,
+      "healthAfter": 128,
+      "lost": 22,
+      "text": "22"
+    },
+    {
+      "key": "silvia-attacking2-up",
+      "impact": 4,
+      "hitFrame": 4,
+      "stepsBeforeImpact": 41,
+      "healthBefore": 150,
+      "healthAfter": 128,
+      "lost": 22,
+      "text": "22"
+    }
+  ],
+  "portrait": {
+    "atlas": {
+      "src": "assets/portraits/silvia-rig.webp",
+      "width": 48
+    },
+    "legacy": {
+      "src": "assets/portraits/silvia.webp",
+      "width": 48
+    }
+  },
+  "reversal": {
+    "textures": {
+      "before": "1081x214",
+      "legacy": "576x1280",
+      "back": "1081x214"
+    },
+    "legacyChoice": {
+      "legacy": "[\"silvia\"]",
+      "back": null
+    },
+    "sameTeam": true,
+    "sameFloorGoldLives": [
+      1,
+      1,
+      10
+    ],
+    "sameBenchAndStore": true
+  }
+}
