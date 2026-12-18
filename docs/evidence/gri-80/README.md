@@ -118,7 +118,10 @@ visuals.
   the isolated volley. In the isolated volley (one skeleton left on the board, her arrows held back) the
   first bite wounds it (750 to 705 health, a poison bite of 14), its damage number shows over it, the
   venom Dot of the ability is on it and the venom splash is drawn where the serpent overlapped its
-  body (within the serpent's hitbox radius plus one step of travel). The cast plays
+  body (within the serpent's hitbox radius plus one step of travel). The rise is checked against
+  references independent of the constant (review round 2): the script pins the legacy 12 px of the
+  plan, and `NalaRig.test.ts` checks that the spawn point falls on her chest in the rig (between the
+  shoulder joints and the waist joint, in every view); with the constant at 40 px both fail. The cast plays
   `nala-casting-<direction>` with 7 frames, once, at the class rate. In combat the class releases the
   cast at once, so her next attack can cut the casting animation (the first volley's was cut after one
   frame by an attack); this is the existing behavior of the class and the same with `nala.svg`.

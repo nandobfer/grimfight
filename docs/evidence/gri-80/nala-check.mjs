@@ -768,7 +768,11 @@ try {
     // The isolated volley: every serpent from her chest, the first bite wounds the skeleton, shows its
     // number over it, leaves the venom Dot of the ability and splashes venom where it hit.
     const SERPENT_COUNT = bite.expectedSerpents
-    const SERPENT_RISE = bite.expectedRise
+    // The legacy visual contract of the migration (plan, step 8: Serpent Volley leaves from (x, y - 12),
+    // Nala's chest), pinned here on purpose instead of read from the class: moving the spawn point off
+    // her chest must fail this check, even if the class constant moves with it.
+    const SERPENT_RISE = 12
+    assert.equal(bite.expectedRise, SERPENT_RISE, `NALA_SERPENT_SPAWN_RISE moved off the legacy chest: ${bite.expectedRise}`)
     assert.equal(bite.serpents.length, SERPENT_COUNT, JSON.stringify(bite))
     for (const serpent of bite.serpents) assert.deepEqual(serpent, { dx: 0, dy: -SERPENT_RISE }, JSON.stringify(bite))
     assert(bite.healthAfter < bite.healthBefore && bite.dealt > 0, JSON.stringify(bite))

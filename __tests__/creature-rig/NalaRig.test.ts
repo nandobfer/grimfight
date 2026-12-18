@@ -15,6 +15,7 @@ import { visibleParts } from "../../scripts/creature-rig/compose"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
 import { SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
 import type { RigView } from "../../scripts/creature-rig/types"
+import { NALA_SERPENT_SPAWN_RISE } from "../../src/game/creature/classes/NalaSerpents"
 import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 
 // GRI-80: Nala on the rig, measured with the exporter's own skeleton and part selection.
@@ -44,6 +45,19 @@ describe("Nala rig clips keep nala.svg frame by frame", () => {
 
     it("keeps the SVG loop lengths and impact moments (the exporter's own check)", () => {
         expect(clipProblems(NALA_CLIPS, NALA_POSES, SVG_TIMING_REFERENCE)).toEqual([])
+    })
+
+    it("Serpent Volley leaves from her chest on the rig: between the shoulders and the waist, in every view", () => {
+        // An independent reference: the rig's own joints, against the sprite origin of the exported frame.
+        const entry = CREATURE_RIGS.find((rig) => rig.name === "nala")!
+        const originY = entry.origin.y * NALA_RIG.frameSize
+        const spawnY = originY - NALA_SERPENT_SPAWN_RISE
+        for (const view of VIEWS) {
+            const joints = NALA_RIG.joints[view]
+            const shoulders = Math.min(joints.upperArmL.y, joints.upperArmR.y)
+            expect(spawnY, view).toBeGreaterThanOrEqual(shoulders)
+            expect(spawnY, view).toBeLessThanOrEqual(joints.torso.y)
+        }
     })
 
     it("exports with the SVG timing reference next to nala.svg, without overflow or flight", () => {
