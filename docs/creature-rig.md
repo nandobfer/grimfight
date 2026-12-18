@@ -96,6 +96,7 @@ independent eye lag, striking lobe and spray. See [measurements and comparison](
 | Quadruped rig and pose library | `assets-src/creatures/rig/quadruped.ts`, `assets-src/creatures/rig/quadrupedPoses.ts` |
 | Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, jacrost, melo, freud, fandral, statikk, robilton, melisandre, grok, clover, saulo, silvia, nala, maricuri, edno, lucio, antonio, sorita) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
+| Armored Skeleton skin, atlas and evidence | `assets-src/creatures/armored_skeleton/armored_skeleton.skin.ts`, `public/assets/spritesheets/monsters/armored_skeleton-rig.{png,json}`, [GRI-39](evidence/gri-39/README.md) |
 | Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
 | Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig,jacrost,melo-rig,freud-rig,fandral,statikk-rig,robilton,melisandre,grok-rig,clover,saulo,silvia,nala,maricuri,edno,lucio,antonio,sorita}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
 | Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna,jacrost,melo,freud,fandral,statikk,robilton,melisandre,grok,clover,saulo,silvia,nala,maricuri,edno,lucio,antonio,sorita}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56, GRI-73, GRI-67, GRI-68, GRI-69, GRI-55, GRI-75, GRI-74, GRI-54, GRI-77, GRI-78, GRI-76, GRI-80, GRI-82, GRI-85, GRI-79, GRI-81, GRI-84) |
@@ -501,6 +502,17 @@ A variant skin lives in `assets-src/creatures/<variant>/`. It composes the base 
 
 The Skeleton (`skeleton.skin.ts`) is the unarmed member: a jab (LPC thrust row) and an overhead
 claw swipe (LPC slash row), both landing on frame 5.
+
+### Armored Skeleton (GRI-39)
+
+The armored variant uses `armedRig(SKELETON_RIG, "handR")` and the Skeleton's clip sequence.
+It supplies its own guard, thrust and cut poses. `aimWeapon` keeps the wooden shield upright and
+turns the sword and its strike effects together. The plate, pauldron, greaves, shield and short
+sword come from the walking and attack rows; even the incomplete LPC idle gets the full kit.
+The atlas channel loop is for comparison. The instant Magic Shield still grants the shield and
+locks mana until it breaks. Summons and bosses use the same texture and animations as normal
+copies. Removing `armored_skeleton` from `RIG_ATLAS_MIGRATIONS` restores its original LPC sheet
+through `rigAtlasVisualOrDefault`.
 
 ### Skeleton Cryomancer (GRI-45)
 

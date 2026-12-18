@@ -1,0 +1,429 @@
+{
+  "browser": "159.0.8154.6",
+  "errors": [],
+  "preview": {
+    "armored_skeleton": {
+      "count": 36,
+      "hits": [
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking1-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking1-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking1-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking1-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking1-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking1-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking1-right",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking1-right",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking2-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking2-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking2-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-armored_skeleton-attacking2-right",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-right",
+          "index": 5,
+          "paused": true
+        }
+      ]
+    },
+    "pilotos": {
+      "count": 20,
+      "hits": [
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking1-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking1-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking1-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking1-right",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-armored_skeleton-attacking2-right",
+          "index": 5,
+          "paused": true
+        }
+      ]
+    }
+  },
+  "load": [
+    {
+      "creature": "armored_skeleton",
+      "visual": "legacy",
+      "samples": [
+        1753.7,
+        719.6,
+        2397.6,
+        1184.3,
+        895,
+        2611.2,
+        2111.7
+      ],
+      "medianMs": 1753.7,
+      "files": {
+        "spritesheets/monsters/armored_skeleton.png": "3224f4502558ea568f2bb46724dde56898322d8fce976e2a737c980d18ef723f"
+      }
+    },
+    {
+      "creature": "armored_skeleton",
+      "visual": "atlas",
+      "samples": [
+        1314.6,
+        2763.5,
+        1635.8,
+        3489.5,
+        3397.1,
+        1313.4,
+        2986.8
+      ],
+      "medianMs": 2763.5,
+      "files": {
+        "spritesheets/monsters/armored_skeleton-rig.png": "878ef2f709e400d52756424ba221fdd1390a713dc153ae814278ba5db6d28911",
+        "spritesheets/monsters/armored_skeleton-rig.json": "a8a011862118b9ef11fe90bf090f4fd2a19ebaf7442a8e87473e12c7d29afc18"
+      }
+    }
+  ],
+  "inventory": {
+    "legacyMedianMs": 1753.7,
+    "atlasMedianMs": 2763.5,
+    "runs": 7,
+    "evidence": "docs/evidence/gri-39/armored-skeleton-check.json#load",
+    "measuredAt": "2026-12-18T15:11:49.775Z",
+    "atlasSha256": {
+      "png": "878ef2f709e400d52756424ba221fdd1390a713dc153ae814278ba5db6d28911",
+      "json": "a8a011862118b9ef11fe90bf090f4fd2a19ebaf7442a8e87473e12c7d29afc18"
+    }
+  },
+  "before": {
+    "floor": 1,
+    "gold": 1,
+    "lives": 10,
+    "team": [
+      [
+        "c683c899-b215-4ea9-a0e7-1af92e144385",
+        1,
+        383,
+        535.96
+      ]
+    ],
+    "store": [
+      "089fa31e-4dd3-42bc-8e20-a912ecc4676d",
+      "d416b989-4dc3-46c1-9690-56ead6bc8f52",
+      "847eb322-4833-4be2-83c2-ea2c9ff42c51",
+      "2a0f9be7-a5f6-4f6c-acb4-265df4002093",
+      "b384db63-8bbf-4ae5-a5b2-13b0e11928ab"
+    ]
+  },
+  "atlas": {
+    "page": 464,
+    "casting": true,
+    "skeleton": 1229
+  },
+  "legacy": {
+    "page": 832,
+    "casting": false,
+    "skeleton": 1229
+  },
+  "restored": {
+    "page": 464,
+    "casting": true,
+    "skeleton": 1229
+  },
+  "battle": {
+    "units": [
+      {
+        "name": "zairon",
+        "texture": "zairon",
+        "page": 832,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "page": 842,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "page": 1004,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "skeleton_necromancer",
+        "texture": "skeleton_necromancer",
+        "page": 832,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "page": 464,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "page": 830,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "page": 464,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          107.5508495181978,
+          107.5508495181978
+        ],
+        "scale": 1.6804820237218405
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "page": 1229,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "page": 464,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      }
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "before": {
+      "textures": [
+        "armored_skeleton"
+      ],
+      "animations": 20
+    },
+    "after": {
+      "textures": [
+        "armored_skeleton"
+      ],
+      "animations": 20
+    },
+    "zairon": {
+      "texture": "armored_skeleton",
+      "tint": 6702506,
+      "textures": [
+        "armored_skeleton"
+      ],
+      "animations": 20
+    },
+    "skeleton_necromancer": {
+      "texture": "armored_skeleton",
+      "tint": 16777215,
+      "textures": [
+        "armored_skeleton"
+      ],
+      "animations": 20
+    }
+  },
+  "shield": {
+    "unit": [
+      383,
+      340.6866666666666
+    ],
+    "effect": [
+      383,
+      340.6866666666666
+    ],
+    "scale": 1.6804820237218405,
+    "fxScale": 0.6721928094887363,
+    "depth": 1,
+    "shield": 650,
+    "locked": true
+  }
+}

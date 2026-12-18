@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="s-plate">
+    <path d="M27 30Q33 28 37 31L36 43L29 44Q22 38 27 30Z" fill="url(#iron)" stroke="#292234"/>
+    <path d="M26 33L30 34L27 35" stroke="#ecddc0" fill="none"/>
+  </g>
+  <g id="s-shoulder"><use href="#pauldron" x="34.5" y="32"/></g>
+  <g id="s-guard-l"><use href="#greave" x="29.5" y="50"/></g>
+  <g id="s-guard-r"><use href="#greave" x="34" y="50"/></g>
+  <g id="s-shield"><use href="#buckler" transform="translate(29 42.5) scale(.9 1)"/></g>
+  <g id="s-sword"><use href="#shortsword" x="35" y="42.5"/></g>
+</svg>

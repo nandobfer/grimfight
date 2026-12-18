@@ -264,6 +264,17 @@
         "png": "1648096670e06585d5f87fbe6df6a9399707076d115a3005d3ae58d4baada3cd",
         "json": "21152e9aa426e26a45c85fb74de05bc053503b250a85a162d3640bfb2b280f5b"
       }
+    },
+    "armored_skeleton": {
+      "legacyMedianMs": 1753.7,
+      "atlasMedianMs": 2763.5,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-39/armored-skeleton-check.json#load",
+      "measuredAt": "2026-12-18T15:11:49.775Z",
+      "atlasSha256": {
+        "png": "878ef2f709e400d52756424ba221fdd1390a713dc153ae814278ba5db6d28911",
+        "json": "a8a011862118b9ef11fe90bf090f4fd2a19ebaf7442a8e87473e12c7d29afc18"
+      }
     }
   }
 }

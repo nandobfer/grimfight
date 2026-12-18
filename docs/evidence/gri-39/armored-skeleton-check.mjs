@@ -1,0 +1,208 @@
+import { createRequire } from 'node:module'
+import { writeFileSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import assert from 'node:assert/strict'
+import sharp from 'sharp'
+
+const name = 'armored_skeleton'
+const out = file => new URL(file, import.meta.url)
+const { chromium } = createRequire(import.meta.url)('playwright')
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
+const page = await browser.newPage({ baseURL: process.env.GF_URL, viewport: { width: 1600, height: 1050 } })
+page.setDefaultTimeout(180000)
+const result = { browser: browser.version(), errors: [], preview: {} }
+page.on('pageerror', e => { console.error(e); result.errors.push(String(e)) })
+page.on('console', m => {
+    if (['warning','error'].includes(m.type()) && /missing|texture|atlas|failed to process/i.test(m.text())) result.errors.push(m.text())
+})
+// Page-local Phaser hook from GRI-45. No instrumentation in the game.
+await page.addInitScript(() => {
+    const games = []
+    Object.defineProperty(Object.prototype, 'removeCanvas', { configurable: true, set(value) {
+        Object.defineProperty(this, 'removeCanvas', { value, writable: true, configurable: true })
+        if (this.scene && this.textures && this.anims) games.push(this)
+    } })
+    Object.defineProperty(window, 'game39', { get: () => games.findLast(g => g.canvas?.isConnected) })
+    Object.defineProperty(window, 'scene39', { get: () => window.game39?.scene.getScenes(true)[0] })
+})
+const button = text => page.getByRole('button', { name: text, exact: true }).click()
+async function capture(file, crop) {
+    const url = await page.evaluate(() => new Promise(resolve => window.game39.events.once('postrender', () => resolve(window.game39.canvas.toDataURL()))))
+    const image = sharp(Buffer.from(url.split(',')[1], 'base64'))
+    if (crop) image.extract(crop)
+    writeFileSync(out(`${file}.webp`), await image.webp({ lossless: true }).toBuffer())
+    console.log(file)
+}
+const ready = () => page.waitForFunction(() => window.scene39?.sys.settings.key === 'Game' && window.scene39.canPrepare())
+
+async function preview(view) {
+    const group = view === 'pilotos'
+    const prefix = group ? 'preview-pilotos' : 'preview-armored-skeleton'
+    await page.goto(`/preview/creature-${view}`)
+    const wait = zoom => page.waitForFunction(z => window.scene39?.children.list.some(s => s.type === 'Sprite' && s.scaleX === z && s.anims.currentAnim?.key.includes('atlas-armored_skeleton-')), zoom)
+    const frames = () => page.evaluate(() => window.scene39.children.list.filter(s => s.type === 'Sprite' && s.anims.currentAnim?.key.includes('-armored_skeleton-')).map(s => ({ key: s.anims.currentAnim.key, index: s.anims.currentFrame.index, paused: s.anims.isPaused })))
+    await button('1x (escala real)'); await wait(1)
+    const crop = group ? { left:0, top:0, width:960, height:1040 } : undefined
+    if (group) await page.evaluate(() => {
+        const scene = window.scene39
+        const target = scene.children.list.find(s => s.type === 'Sprite' && s.texture.key.endsWith('atlas-armored_skeleton'))
+        scene.cameras.main.setScroll(target.x - 480, 0)
+    })
+    await button('Alinhar no início')
+    const initial = await frames()
+    assert.equal(initial.length, group ? 20 : 36)
+    assert.ok(initial.every(s => s.index === 1))
+    assert.equal(initial.filter(s => s.key.includes('casting')).length,4)
+    await capture(`${prefix}-1x`,crop)
+    if (!group) {
+        await button('2x'); await wait(2); await button('Alinhar no início')
+        await capture(`${prefix}-2x`)
+    }
+    for (let i = 0; i < (group ? 1 : 4); i++) await button('Próximo quadro')
+    if (!group) await button('Quadro anterior')
+    assert.ok((await frames()).filter(s => s.key.includes('attacking')).every(s => s.index === (group ? 2 : 4) && s.paused))
+    if (!group) await capture(`${prefix}-stepped`)
+    await button('Ir ao impacto')
+    const hits = (await frames()).filter(s => s.key.includes('attacking'))
+    assert.equal(hits.length, group ? 8 : 16)
+    assert.ok(hits.every(s => s.index === 5))
+    result.preview[view] = { count: initial.length, hits }
+    await capture(`${prefix}-impact`,crop)
+}
+
+async function loads() {
+    const { samples, paths } = await page.evaluate(async name => {
+        const { migratedCreatureVisual } = await import('/src/game/creature/visual/migratedCreatureVisual.ts')
+        const { rigAtlasPaths, rigAtlasMigration } = await import('/src/game/creature/visual/CreatureVisualMigration.ts')
+        const game = window.game39
+        const samples = { legacy: [], atlas: [] }
+        for (let i = 0; i < 7; i++) for (const mode of ['legacy','atlas']) {
+            const id = `probe-${i}-${mode}`
+            const scene = game.scene.add(id, {}, true)
+            scene.load.setPath('assets')
+            const visual = migratedCreatureVisual(name, new Set(mode === 'legacy' ? [name] : []))
+            const fresh = url => `${url}${url.includes('?') ? '&' : '?'}probe=${i}-${Date.now()}`
+            const started = performance.now()
+            visual.preload({ load: {
+                spritesheet: (_, png, config) => scene.load.spritesheet(id, fresh(png), config),
+                atlas: (_, png, json) => scene.load.atlas(id, fresh(png), fresh(json)),
+                json: (_, json) => scene.load.json(`${id}-data`, fresh(json)),
+            } })
+            await new Promise(resolve => { scene.load.once('complete', resolve); scene.load.start() })
+            if (!game.textures.exists(id) || (mode === 'atlas' && !scene.cache.json.get(`${id}-data`)?.animations)) throw Error(`Probe ${id} incomplete`)
+            samples[mode].push(+(performance.now()-started).toFixed(2))
+            game.textures.remove(id); scene.cache.json.remove(`${id}-data`); game.scene.remove(id)
+        }
+        return { samples, paths: rigAtlasPaths(rigAtlasMigration(name)) }
+    }, name)
+    const hash = path => createHash('sha256').update(readFileSync(`public/assets/${path}`)).digest('hex')
+    const png = hash(paths.texturePath), json = hash(paths.atlasPath)
+    result.load = ['legacy','atlas'].map(visual => ({
+        creature: name, visual, samples: samples[visual], medianMs: [...samples[visual]].sort((a,b) => a-b)[3],
+        files: visual === 'legacy' ? { [paths.legacyPath]: hash(paths.legacyPath) } : { [paths.texturePath]: png, [paths.atlasPath]: json },
+    }))
+    result.inventory = { legacyMedianMs: result.load[0].medianMs, atlasMedianMs: result.load[1].medianMs, runs: 7,
+        evidence: 'docs/evidence/gri-39/armored-skeleton-check.json#load', measuredAt: new Date().toISOString(), atlasSha256: { png, json } }
+    console.log(result.inventory)
+}
+
+async function reversal() {
+    const snapshot = () => page.evaluate(() => {
+        const s = window.scene39
+        return { floor: s.floor, gold: s.playerGold, lives: s.playerLives, team: s.playerTeam.getChildren().map(c => [c.id,c.level,c.boardX,c.boardY]), store: JSON.parse(localStorage.store).map(slot => slot?.character?.id), bench: localStorage.bench }
+    })
+    result.before = await snapshot()
+    for (const mode of ['atlas','legacy','restored']) {
+        if (mode !== 'atlas') {
+            await button('Open debug menu'); await page.getByLabel(`${name} (LPC)`, { exact: true }).click()
+            await Promise.all([page.waitForEvent('load'), button('aplicar e recarregar')])
+            await button('Continuar'); await ready()
+            assert.deepEqual(await snapshot(), result.before)
+        }
+        result[mode] = await page.evaluate(async name => {
+            const { MonsterRegistry } = await import('/src/game/creature/monsters/MonsterRegistry.ts')
+            const s = window.scene39, m = MonsterRegistry.create(name, s)
+            s.enemyTeam.add(m); m.refreshStats(); m.body.reset(s.scale.width * .5, s.scale.height * .4)
+            return { page: m.texture.source[0].width, casting: s.anims.exists(`${name}-casting-down`), skeleton: s.textures.get('skeleton').source[0].width }
+        }, name)
+        assert.equal(result[mode].casting,mode !== 'legacy')
+        await capture(`reversal-${mode}`)
+    }
+    assert.equal(result.legacy.page, 832)
+    assert.equal(result.legacy.skeleton, result.atlas.skeleton)
+    assert.deepEqual(result.atlas, result.restored)
+}
+
+async function battle() {
+    // All playable characters on this branch have a rig. Select one legacy LPC ally explicitly.
+    await page.evaluate(() => localStorage.setItem('legacy-creature-visuals', JSON.stringify(['zairon'])))
+    await page.reload(); await button('Continuar'); await ready()
+    result.battle = await page.evaluate(async name => {
+        const { CharacterRegistry } = await import('/src/game/creature/CharacterRegistry.ts')
+        const { MonsterRegistry } = await import('/src/game/creature/monsters/MonsterRegistry.ts')
+        const s = window.scene39
+        const gl = window.game39.renderer.gl
+        const renderer = gl?.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL) ?? 'canvas'
+        for (const team of [s.playerTeam, s.enemyTeam]) for (const unit of [...team.getChildren()]) team.remove(unit, true, true)
+        const resources = () => ({ textures: s.textures.getTextureKeys().filter(k => k.startsWith(name)), animations: s.anims.anims.keys().filter(k => k.startsWith(`${name}-`)).length })
+        const units = []
+        const add = (unit, team, x, y) => {
+            team.add(unit); unit.refreshStats(); unit.body.reset(s.scale.width*x,s.scale.height*y)
+            unit.takeDamage = () => 0; unit.gainMana = () => {}
+            units.push({ name: unit.name, texture: unit.texture.key, page: unit.texture.source[0].width, origin: [unit.originX,unit.originY], size: [unit.width,unit.height], body: [unit.body.width,unit.body.height], scale: unit.baseScale })
+        }
+        for (const [i,key] of ['zairon','iago','dranho'].entries()) add(CharacterRegistry.create(key,s,`g39-${key}`),s.playerTeam,.28+i*.22,.72)
+        let before
+        for (const [i,key] of ['skeleton_necromancer',name,'zombie',name,'skeleton',name].entries()) {
+            const m = MonsterRegistry.create(key,s)
+            if (i === 3) m.makeBoss(m.challengeRating * 4)
+            add(m,s.enemyTeam,.2+i*.12,.26)
+            if (i === 1) before = resources()
+        }
+        s.requestStartRound()
+        return { units, renderer, before, after: resources() }
+    }, name)
+    assert.deepEqual(result.battle.before, result.battle.after)
+    assert.equal(result.battle.before.animations,20)
+    await page.waitForFunction(() => window.scene39.state === 'fighting')
+    await capture('combat-mixed')
+    result.shield = await page.evaluate(name => {
+        const s = window.scene39
+        const m = s.enemyTeam.getChildren().filter(u => u.name === name).sort((a,b) => b.scale-a.scale)[0]
+        m.castAbility()
+        const fx = s.children.list.findLast(c => c.texture?.key === 'magic_shield')
+        return { unit:[m.x,m.y], effect:[fx.x,fx.y], scale:m.scale, fxScale:fx.scale, depth:m.depth, shield:m.shield, locked:m.manaLocked }
+    },name)
+    assert.deepEqual(result.shield.unit,result.shield.effect)
+    assert.ok(result.shield.shield > 0 && result.shield.locked)
+    await capture('combat-magic-shield')
+    for (const key of ['zairon','skeleton_necromancer']) {
+        result.battle[key] = await page.evaluate(async ({ key, name }) => {
+            const { RNG } = await import('/src/game/tools/RNG.ts')
+            const s = window.scene39
+            const master = [...s.playerTeam.getChildren(), ...s.enemyTeam.getChildren()].find(c => c.name === key)
+            master.target = (key === 'zairon' ? s.enemyTeam : s.playerTeam).getChildren()[0]
+            const pick = RNG.weightedPick
+            RNG.weightedPick = () => name
+            try { master.castAbility() } finally { RNG.weightedPick = pick }
+            const m = master.team.minions.getChildren().at(-1)
+            return { texture: m.texture.key, tint: m.tintTopLeft, textures:s.textures.getTextureKeys().filter(k => k.startsWith(name)), animations: s.anims.anims.keys().filter(k => k.startsWith(`${name}-`)).length }
+        }, {key, name})
+        const {texture,tint,...resources} = result.battle[key]
+        assert.equal(texture,name); assert.deepEqual(resources,result.battle.before)
+        assert.equal(tint,key === 'zairon' ? 0x6645aa : 0xffffff)
+        await page.waitForFunction(() => !window.scene39.children.list.some(c => c.active && c.texture?.key === 'magic_circle2'))
+        await capture(key === 'zairon' ? 'summon-zairon' : 'summon-skeleton-necromancer')
+    }
+    await capture('combat-boss')
+}
+
+try {
+    await preview(name); await preview('pilotos')
+    await page.goto('/'); await button('Nova Masmorra'); await ready()
+    await loads(); await reversal(); await battle()
+    assert.deepEqual(result.errors, [])
+    writeFileSync(out('armored-skeleton-check.json'), JSON.stringify(result,null,2) + '\n')
+} finally {
+    await browser.close()
+}
