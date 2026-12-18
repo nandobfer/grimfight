@@ -6,7 +6,7 @@ Este documento detalha o comportamento dos itens completos no jogo, focando em s
 
 ### Stats Puros (Sem Eventos Especiais)
 Itens desta categoria apenas aumentam atributos vitais de forma direta.
-*   **Adaptivehelm:** Aumenta resistência mágica.
+*   **Adaptive Helm:** Regenera mana e concede bônus conforme a posição inicial. Na frente, aumenta a armadura e concede mana ao receber ataques. Na retaguarda, aumenta AD e AP e concede mana ao atacar. No meio, combina os dois tipos de bônus.
 *   **Bluebuff:** Reduz limite máximo de mana e concede mana inicial e regen.
 *   **Deathblade:** Concede attack damage massivo.
 *   **Evenshroud:** Reduz a armadura dos inimigos próximos via aura.

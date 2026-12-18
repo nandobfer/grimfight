@@ -6,7 +6,7 @@ Este documento detalha o comportamento dos Artefatos do jogo, equipamentos extre
 
 ### Gatilhos de Cast (`cast`)
 Artefatos que reagem diretamente sempre que o portador usa uma habilidade.
-*   **Dawncore:** Irradia mana ou cura para aliados ao redor após a conjuração de uma habilidade, suportando formações de equipe próximas.
+*   **Dawncore:** Aumenta a regeneração de mana do portador e reduz sua mana máxima ao equipar e a cada conjuração bem-sucedida. As duas reduções respeitam o mesmo piso e preservam valores já inferiores a ele. Ao desequipar, o escopo do item libera o ouvinte de `cast` e o recálculo dos atributos remove os efeitos do artefato.
 *   **InnervatingLocket:** Após cada uso de habilidade, o portador recupera pequenas parcelas vitais e energéticas.
 *   **LichBane:** Ao conjurar, arma um bônus de dano mágico baseado no poder de habilidade para o próximo ataque base, registrado em `Creature.pendingAttackBonuses` com a chave da própria cópia. O `onAttackLand` base consome todos os bônus armados uma vez. Cada cópia arma e desarma só a própria entrada, e o escopo do item desarma o bônus ao reaplicar, desequipar ou destruir o portador; nenhuma cópia substitui ou restaura o callback de ataque de outra.
 *   **LudensTempest:** A conjuração lança um feixe de dano encadeado ou projéteis explodindo, atingindo o alvo e dividindo o impacto entre os adversários circundantes.
@@ -28,7 +28,7 @@ Artefatos que modificam a letalidade.
 *   **UnendingDespair:** Assina os eventos exclusivos de escudo e quebra de escudo. Na quebra, emite um estopim em área (AoE) que inflige dano aos próximos e drena parte desse acerto curando diretamente o usuário.
 
 ### Stats Complexos e Evolução Temporal
-*   **TalismanOfAscension:** Quanto mais tempo o usuário sobrevive ao round, mais atributos ocultos se empilham até cruzar a linha da "ascensão", curando todos em volta e elevando seu status passivamente em níveis extremos.
+*   **TalismanOfAscension:** Concede vida, dano de ataque, poder de habilidade, velocidade de ataque e chance de crítico relativa. Se estiver vivo e ativo ao atingir o prazo de combate, mesmo após ressuscitar, o portador cresce e amplifica apenas a contribuição do artefato, preservando a proporção de vida. O crescimento e os bônus persistem nas trocas de forma de Helyna. Cada cópia ascende uma vez por portador e batalha. O recálculo conserva o prazo ou restaura o complemento em `stats-rebuilt`, depois das demais camadas, sem repetir o círculo mágico. O fim da luta cancela a espera.
 *   **RapidFireCannon:** Concede ganho colossal no atributo de raio de alcance do disparo (Attack Range) impedindo com que ataques fiquem fora de distância, frequentemente combinado com bônus fixos pesados.
 *   **Hullcrusher:** Identifica via posicionamento solitário no layout do board a ausência de aliados em casas adjacentes. Se for o caso, escala drasticamente blindagem e força contusiva.
 *   **TrinityForce:** Eleva exponencialmente em formato distribuído todas as sub-estatísticas essenciais, criando a figura do combatente híbrido universal.
