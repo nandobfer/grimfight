@@ -1,0 +1,89 @@
+{
+  "preview-robilton-1x": {
+    "canvas": "672x746",
+    "parts": 1,
+    "files": [
+      "preview-robilton-1x.webp",
+      "preview-robilton-1x-robilton.webp"
+    ],
+    "contentRightPx": 671,
+    "robiltonCellsDrawn": "20/20"
+  },
+  "preview-robilton-2x": {
+    "canvas": "1184x1016",
+    "parts": 1,
+    "files": [
+      "preview-robilton-2x.webp",
+      "preview-robilton-2x-robilton.webp"
+    ],
+    "contentRightPx": 1183,
+    "robiltonCellsDrawn": "20/20"
+  },
+  "preview-robilton-4x": {
+    "canvas": "2208x1656",
+    "parts": 1,
+    "files": [
+      "preview-robilton-4x.webp",
+      "preview-robilton-4x-robilton.webp"
+    ],
+    "contentRightPx": 2207,
+    "robiltonCellsDrawn": "20/20"
+  },
+  "preview-robilton-stepped": {
+    "canvas": "1184x1016",
+    "parts": 1,
+    "files": [
+      "preview-robilton-stepped.webp",
+      "preview-robilton-stepped-robilton.webp"
+    ],
+    "contentRightPx": 1183,
+    "robiltonCellsDrawn": "20/20"
+  },
+  "preview-robilton-impact": {
+    "canvas": "1184x1016",
+    "parts": 1,
+    "files": [
+      "preview-robilton-impact.webp",
+      "preview-robilton-impact-robilton.webp"
+    ],
+    "contentRightPx": 1183,
+    "robiltonCellsDrawn": "20/20"
+  },
+  "preview-pilotos-1x": {
+    "canvas": "27488x1386",
+    "parts": 7,
+    "files": [
+      "preview-pilotos-1x-1.webp",
+      "preview-pilotos-1x-2.webp",
+      "preview-pilotos-1x-robilton.webp"
+    ],
+    "contentRightPx": 27487,
+    "robiltonCellsDrawn": "20/20"
+  },
+  "preview-pilotos-2x": {
+    "canvas": "52832x2296",
+    "parts": 52,
+    "files": [
+      "preview-pilotos-2x-1.webp",
+      "preview-pilotos-2x-2.webp",
+      "preview-pilotos-2x-3.webp",
+      "preview-pilotos-2x-4.webp",
+      "preview-pilotos-2x-robilton.webp"
+    ],
+    "contentRightPx": 52831,
+    "robiltonCellsDrawn": "20/20"
+  },
+  "preview-pilotos-impact": {
+    "canvas": "52832x2296",
+    "parts": 52,
+    "files": [
+      "preview-pilotos-impact-1.webp",
+      "preview-pilotos-impact-2.webp",
+      "preview-pilotos-impact-3.webp",
+      "preview-pilotos-impact-4.webp",
+      "preview-pilotos-impact-robilton.webp"
+    ],
+    "contentRightPx": 52831,
+    "robiltonCellsDrawn": "20/20"
+  }
+}

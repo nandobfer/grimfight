@@ -7,6 +7,7 @@ import { isPreparing } from "../../systems/Run/Preparation"
 import { CharacterRegistry } from "../CharacterRegistry"
 import { Character, CharacterDto } from "./Character"
 import { PlayerTeam } from "./PlayerTeam"
+import { PAID_REROLL_COST } from "./StoreReroll"
 
 const MAX_ITEMS_IN_STORE = 5
 
@@ -53,7 +54,7 @@ export class CharacterStore {
         }
 
         if (!free) {
-            this.scene.changePlayerGold(this.scene.playerGold - 2)
+            this.scene.changePlayerGold(this.scene.playerGold - PAID_REROLL_COST)
         }
 
         EventBus.emit("character-store", this.items)
