@@ -1,0 +1,782 @@
+{
+  "canvas": {
+    "isolated": {
+      "base": [
+        [
+          10,
+          "Guinsoo's Rage",
+          0,
+          50,
+          50
+        ]
+      ],
+      "final": [
+        [
+          0,
+          "Guinsoo's Rage",
+          0,
+          50,
+          50
+        ]
+      ]
+    },
+    "statikk": {
+      "base": [
+        [
+          10,
+          "Guinsoo's Rage",
+          0,
+          50,
+          50
+        ],
+        [
+          17,
+          "Guinsoo's Rage",
+          4,
+          25,
+          25
+        ],
+        [
+          27,
+          "Guinsoo's Rage",
+          1,
+          12.5,
+          12.5
+        ],
+        [
+          33,
+          "Guinsoo's Rage",
+          2,
+          6.25,
+          6.25
+        ],
+        [
+          38,
+          "Guinsoo's Rage",
+          3,
+          3.125,
+          3.125
+        ]
+      ],
+      "final": [
+        [
+          0,
+          "Guinsoo's Rage",
+          0,
+          50,
+          50
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          1,
+          25,
+          25
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          2,
+          12.5,
+          12.5
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          3,
+          6.25,
+          6.25
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          4,
+          3.125,
+          3.125
+        ]
+      ]
+    },
+    "combat": {
+      "base": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375,
+          9.375
+        ],
+        [
+          10,
+          "Guinsoo's Rage",
+          0,
+          50,
+          50
+        ],
+        [
+          17,
+          "Guinsoo's Rage",
+          4,
+          25,
+          25
+        ],
+        [
+          27,
+          "Guinsoo's Rage",
+          1,
+          12.5,
+          12.5
+        ],
+        [
+          33,
+          "Guinsoo's Rage",
+          2,
+          6.25,
+          6.25
+        ],
+        [
+          38,
+          "Guinsoo's Rage",
+          3,
+          3.125,
+          3.125
+        ]
+      ],
+      "final": [
+        [
+          0,
+          "Guinsoo's Rage",
+          0,
+          50,
+          50
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          1,
+          25,
+          25
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          2,
+          12.5,
+          12.5
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          3,
+          6.25,
+          6.25
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          4,
+          3.125,
+          3.125
+        ],
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375,
+          9.375
+        ]
+      ]
+    },
+    "unlit": {
+      "base": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375,
+          9.375
+        ],
+        [
+          10,
+          "Guinsoo's Rage",
+          0,
+          50,
+          50
+        ],
+        [
+          17,
+          "Guinsoo's Rage",
+          4,
+          25,
+          25
+        ],
+        [
+          27,
+          "Guinsoo's Rage",
+          1,
+          12.5,
+          12.5
+        ],
+        [
+          33,
+          "Guinsoo's Rage",
+          2,
+          6.25,
+          6.25
+        ],
+        [
+          38,
+          "Guinsoo's Rage",
+          3,
+          3.125,
+          3.125
+        ]
+      ],
+      "final": [
+        [
+          0,
+          "Guinsoo's Rage",
+          0,
+          50,
+          50
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          1,
+          25,
+          25
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          2,
+          12.5,
+          12.5
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          3,
+          6.25,
+          6.25
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          4,
+          3.125,
+          3.125
+        ],
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375,
+          9.375
+        ]
+      ]
+    }
+  },
+  "webgl": {
+    "isolated": {
+      "base": [
+        [
+          10,
+          "Guinsoo's Rage",
+          0,
+          50,
+          50
+        ]
+      ],
+      "final": [
+        [
+          0,
+          "Guinsoo's Rage",
+          0,
+          50,
+          50
+        ]
+      ]
+    },
+    "statikk": {
+      "base": [
+        [
+          10,
+          "Guinsoo's Rage",
+          0,
+          50,
+          50
+        ],
+        [
+          17,
+          "Guinsoo's Rage",
+          4,
+          25,
+          25
+        ],
+        [
+          27,
+          "Guinsoo's Rage",
+          1,
+          12.5,
+          12.5
+        ],
+        [
+          33,
+          "Guinsoo's Rage",
+          2,
+          6.25,
+          6.25
+        ],
+        [
+          38,
+          "Guinsoo's Rage",
+          3,
+          3.125,
+          3.125
+        ]
+      ],
+      "final": [
+        [
+          0,
+          "Guinsoo's Rage",
+          0,
+          50,
+          50
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          1,
+          25,
+          25
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          2,
+          12.5,
+          12.5
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          3,
+          6.25,
+          6.25
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          4,
+          3.125,
+          3.125
+        ]
+      ]
+    },
+    "combat": {
+      "base": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375,
+          9.375
+        ],
+        [
+          10,
+          "Guinsoo's Rage",
+          0,
+          50,
+          50
+        ],
+        [
+          17,
+          "Guinsoo's Rage",
+          4,
+          25,
+          25
+        ],
+        [
+          27,
+          "Guinsoo's Rage",
+          1,
+          12.5,
+          12.5
+        ],
+        [
+          33,
+          "Guinsoo's Rage",
+          2,
+          6.25,
+          6.25
+        ],
+        [
+          38,
+          "Guinsoo's Rage",
+          3,
+          3.125,
+          3.125
+        ]
+      ],
+      "final": [
+        [
+          0,
+          "Guinsoo's Rage",
+          0,
+          50,
+          50
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          1,
+          25,
+          25
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          2,
+          12.5,
+          12.5
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          3,
+          6.25,
+          6.25
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          4,
+          3.125,
+          3.125
+        ],
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375,
+          9.375
+        ]
+      ]
+    },
+    "unlit": {
+      "base": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375,
+          9.375
+        ],
+        [
+          10,
+          "Guinsoo's Rage",
+          0,
+          50,
+          50
+        ],
+        [
+          17,
+          "Guinsoo's Rage",
+          4,
+          25,
+          25
+        ],
+        [
+          27,
+          "Guinsoo's Rage",
+          1,
+          12.5,
+          12.5
+        ],
+        [
+          33,
+          "Guinsoo's Rage",
+          2,
+          6.25,
+          6.25
+        ],
+        [
+          38,
+          "Guinsoo's Rage",
+          3,
+          3.125,
+          3.125
+        ]
+      ],
+      "final": [
+        [
+          0,
+          "Guinsoo's Rage",
+          0,
+          50,
+          50
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          1,
+          25,
+          25
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          2,
+          12.5,
+          12.5
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          3,
+          6.25,
+          6.25
+        ],
+        [
+          0,
+          "Guinsoo's Rage",
+          4,
+          3.125,
+          3.125
+        ],
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375,
+          9.375
+        ]
+      ]
+    }
+  }
+}

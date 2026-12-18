@@ -1,6 +1,8 @@
 import Phaser from "phaser"
-import { Creature } from "../creature/Creature"
-import { Game } from "../scenes/Game"
+import type { Game } from "../scenes/Game"
+import { lightningVisuals } from "./visual/EffectVisualRegistry"
+import { FxLifecycle } from "./FxLifecycle"
+import { EventBus } from "../tools/EventBus"
 import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../systems/Graphics/SceneGraphics"
 
 const chainColorDark = 0x1e3a8a
@@ -13,22 +15,15 @@ interface ChainPoint {
     y: number
 }
 
-/**
- * Chain lightning drawn entirely with Phaser Graphics. Every target is linked
- * at once (no projectile travelling between enemies): the caster and the
- * ordered targets are connected by jagged bolts that flicker for a moment.
- */
-export class RodolfoChainLightningFx {
-    private readonly scene: Game
-    private readonly caster: Creature
-    private readonly source: string
-    private readonly anchors: ChainPoint[]
+/** Only the paths between frozen anchors depend on the board. */
+export class ChainLightningFx {
+    private readonly paths: ChainPoint[][]
+    private readonly lifecycle = new FxLifecycle(EventBus, () => this.cleanup())
 
     private readonly graphic: Phaser.GameObjects.Graphics
     private light?: Phaser.GameObjects.Light
     private tween?: Phaser.Tweens.Tween
     private lightTween?: Phaser.Tweens.Tween
-    private cleaned = false
 
     private readonly stop = () => this.cleanup()
 
@@ -42,23 +37,42 @@ export class RodolfoChainLightningFx {
         this.light = undefined
     }
 
-    constructor(caster: Creature, targets: Creature[], source: string, damageForJump: (jumpIndex: number) => number) {
-        this.caster = caster
-        this.scene = caster.scene
-        this.source = source
+    constructor(
+        private readonly scene: Game,
+        caster: ChainPoint,
+        targets: ChainPoint[],
+    ) {
+        const anchors = [{ x: caster.x, y: caster.y - 20 }, ...targets.map((target) => ({ x: target.x, y: target.y - 14 }))]
 
-        this.anchors = [
-            { x: caster.x, y: caster.y - 20 },
-            ...targets.map((target) => ({ x: target.x, y: target.y - 14 })),
-        ]
-
-        this.applyDamage(targets, damageForJump)
+        this.paths = anchors.slice(1).map((to, index) => {
+            const from = anchors[index]
+            const segments = Math.max(3, Math.floor(Math.hypot(to.x - from.x, to.y - from.y) / 18))
+            return [from, ...Array.from({ length: segments - 1 }, () => ({ x: 0, y: 0 })), to]
+        })
 
         const depth = (this.scene.grid.worldToCell(caster.x, caster.y)?.row ?? 0) + 3
         this.graphic = this.scene.add.graphics().setDepth(depth).setBlendMode(Phaser.BlendModes.ADD)
         this.scene.perRoundFx.add(this.graphic)
 
-        const first = this.anchors[1] ?? this.anchors[0]
+        this.lifecycle.start()
+        this.graphic.once("destroy", () => this.cleanup(false))
+        scene.events.once("shutdown", this.stop)
+        this.lifecycle.addDisposer(() => scene.events.off("shutdown", this.stop))
+        const visual = lightningVisuals.chainlightning
+        for (const point of anchors) {
+            const pulse = scene.add.sprite(point.x, point.y, visual.textureKey, visual.firstFrame)
+            pulse.setDepth(depth).setBlendMode(Phaser.BlendModes.ADD)
+            pulse.play(visual.createAnimation(pulse))
+            let destroyed = false
+            pulse.once("destroy", () => {
+                destroyed = true
+                this.cleanup()
+            })
+            this.lifecycle.addDisposer(() => {
+                if (!destroyed) pulse.destroy()
+            })
+        }
+        const first = anchors[1] ?? anchors[0]
         this.light = acquireDynamicLight(this.scene, first.x, first.y, 90, chainColorMid, 5, this.onLightRevoked)
         if (this.light && shouldAnimateDynamicLights(this.scene)) {
             this.lightTween = this.scene.tweens.add({
@@ -70,8 +84,7 @@ export class RodolfoChainLightningFx {
             })
         }
 
-        this.scene.events.once("gamestate", this.stop)
-        this.graphic.once("destroy", () => this.cleanup(false))
+        this.draw(0)
 
         this.tween = this.scene.tweens.addCounter({
             from: 0,
@@ -84,18 +97,8 @@ export class RodolfoChainLightningFx {
         })
     }
 
-    private applyDamage(targets: Creature[], damageForJump: (jumpIndex: number) => number): void {
-        for (let i = 0; i < targets.length; i++) {
-            const target = targets[i]
-            if (!target.active) continue
-
-            const { value, crit } = this.caster.calculateDamage(damageForJump(i))
-            target.takeDamage(value, this.caster, "lightning", crit, true, this.source)
-        }
-    }
-
     private draw(progress: number): void {
-        if (this.cleaned) return
+        if (this.lifecycle.isReleased) return
 
         this.graphic.clear()
 
@@ -103,8 +106,9 @@ export class RodolfoChainLightningFx {
         const fade = progress < 0.66 ? 1 : 1 - (progress - 0.66) / 0.34
         const jitter = 14 * (1 - progress * 0.6)
 
-        for (let i = 1; i < this.anchors.length; i++) {
-            const points = this.buildBolt(this.anchors[i - 1], this.anchors[i], jitter)
+        for (let i = 0; i < this.paths.length; i++) {
+            const points = this.paths[i]
+            this.buildBolt(points, jitter, i + 1 + Math.floor(progress * 24) * 101)
 
             this.graphic.lineStyle(7, chainColorDark, 0.3 * fade)
             this.strokePoints(points)
@@ -113,24 +117,12 @@ export class RodolfoChainLightningFx {
             this.graphic.lineStyle(1.2, chainColorBright, 0.95 * fade)
             this.strokePoints(points)
         }
-
-        this.graphic.fillStyle(chainColorMid, 0.5 * fade)
-        this.graphic.fillCircle(this.anchors[0].x, this.anchors[0].y, 7)
-
-        for (let i = 1; i < this.anchors.length; i++) {
-            const anchor = this.anchors[i]
-            const pulse = 4 + Math.sin(progress * Math.PI * 6 + i) * 1.5
-            this.graphic.fillStyle(chainColorBright, 0.85 * fade)
-            this.graphic.fillCircle(anchor.x, anchor.y, pulse)
-            this.graphic.lineStyle(2, chainColorMid, 0.7 * fade)
-            this.graphic.strokeCircle(anchor.x, anchor.y, pulse + 3)
-        }
     }
 
-    private buildBolt(from: ChainPoint, to: ChainPoint, jitter: number): ChainPoint[] {
-        const points: ChainPoint[] = [from]
-        const distance = Math.hypot(to.x - from.x, to.y - from.y)
-        const segments = Math.max(3, Math.floor(distance / 18))
+    private buildBolt(points: ChainPoint[], jitter: number, seed: number): void {
+        const segments = points.length - 1
+        const from = points[0],
+            to = points[segments]
         const nx = -(to.y - from.y)
         const ny = to.x - from.x
         const length = Math.hypot(nx, ny) || 1
@@ -139,13 +131,11 @@ export class RodolfoChainLightningFx {
             const t = i / segments
             const baseX = from.x + (to.x - from.x) * t
             const baseY = from.y + (to.y - from.y) * t
-            const offset = Phaser.Math.FloatBetween(-jitter, jitter)
-
-            points.push({ x: baseX + (nx / length) * offset, y: baseY + (ny / length) * offset })
+            seed = (Math.imul(seed, 22695477) + 1) >>> 0
+            const offset = (seed / 2147483648 - 1) * Math.min(jitter, length / 3)
+            points[i].x = baseX + (nx / length) * offset
+            points[i].y = baseY + (ny / length) * offset
         }
-
-        points.push(to)
-        return points
     }
 
     private strokePoints(points: ChainPoint[]): void {
@@ -158,10 +148,9 @@ export class RodolfoChainLightningFx {
     }
 
     private cleanup(destroyGraphic = true): void {
-        if (this.cleaned) return
-
-        this.cleaned = true
-        this.scene.events.off("gamestate", this.stop)
+        if (this.lifecycle.isReleased) return
+        this.lifecycle.release()
+        this.paths.length = 0
 
         if (this.tween) {
             this.tween.stop()

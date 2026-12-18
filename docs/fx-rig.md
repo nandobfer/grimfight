@@ -18,6 +18,12 @@ O atlas fornece a cor do material. Em WebGL, mantenha o `Light2D` herdado de `Pr
 
 `arrow` usa a mesma página nas duas escalas e na parede. O primeiro quadro mantém a silhueta e apaga as camadas de ar pela curva `wake`. A haste aponta para a direita; a rotação segue o vetor físico. `configureArrow` recebe o sprite já ancorado pelo atlas, aplica o multiplicador da variante uma vez e converte diâmetro e posição de mundo para `setCircle`. A origem do Arcade não gira com a arte. Compare sempre com o primeiro passo real de física, incluindo o arredondamento do raio. Veja a [comparação no tabuleiro](evidence/gri-115/README.md).
 
+## Eletricidade: cadeia e contato
+
+`ChainLightningFx` recebe as posições congeladas de `ChainLightning`. O canal aditivo do Rodolfo liga todos os pontos no primeiro desenho. Só a geometria de dois pontos é dinâmica: traço em três camadas, subdivisões por distância e oscilação perpendicular determinística. O mesmo buffer de pontos serve a todas as camadas e quadros. O contador de progresso acompanha a velocidade dos tweens da cena.
+
+O atlas `chainlightning` reproduz pulso e filamentos nas âncoras. `FxLifecycle` vincula os sprites ao Graphics em `perRoundFx`, inclusive na interrupção. O atlas `lightninghit` é o contato independente emitido por `Game.onHitFx`. Ambos usam `assets-src/fx/parts/lightning.ts`. Compare os dois personagens na [referência da GRI-113 v2](evidence/gri-113/v2/README.md).
+
 ## Gelo
 
 `parts/ice.ts` fornece cristais facetados, reflexos, gradientes e fragmentos. O estilhaço aponta para a direita e gira com a velocidade. O impacto de frio se dissipa; a prisão mantém o último quadro até a última condição expirar. A tempestade usa um perímetro quadrado, com folga transparente fora da área física. `IceCombatGeometry` distingue o estilhaço comum deslocado, o ampliado centralizado e a área proporcional da tempestade. Confira as [comparações em movimento](evidence/gri-112/README.md).

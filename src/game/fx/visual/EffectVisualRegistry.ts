@@ -34,7 +34,13 @@ export const poisonVisuals = {
     attack: new JsonAtlasEffectVisualDefinition("poison-attack", "poison_attack", "application"),
     hit: new JsonAtlasEffectVisualDefinition("poison-hit", "poison", "contact"),
 }
-for (const visual of [...Object.values(fireVisuals), ...Object.values(iceVisuals), ...Object.values(poisonVisuals)]) EffectVisualRegistry.register(visual.textureKey, visual)
+export const lightningVisuals = {
+    chainlightning: new JsonAtlasEffectVisualDefinition("chainlightning", "fx-chainlightning", "connection"),
+    lightninghit: new JsonAtlasEffectVisualDefinition("lightninghit", "fx-lightninghit", "contact"),
+}
+for (const family of [fireVisuals, iceVisuals, poisonVisuals, lightningVisuals]) {
+    for (const visual of Object.values(family)) EffectVisualRegistry.register(visual.textureKey, visual)
+}
 
 export const arrowVisual = new JsonAtlasEffectVisualDefinition("arrow", "fx-arrow", "flight")
 EffectVisualRegistry.register(arrowVisual.textureKey, arrowVisual)

@@ -31,7 +31,7 @@ import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAni
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { LightningBolt } from "../../src/game/objects/Projectile/Lightningbolt"
+vi.mock("../../src/game/fx/ChainLightningFx", () => ({ ChainLightningFx: vi.fn() }))
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
 import { clipImpactFraction, expandClip } from "../../scripts/creature-rig/clips"
 import { createCreatureScene } from "../support/creatureWorld"
@@ -49,7 +49,9 @@ function atlas(): JsonAtlasData {
 }
 
 function definitions(manager: FakeAnimationManager) {
-    return [...manager.animations.entries()].filter(([key]) => String(key).startsWith(`${name}-`)).map(([key, animation]) => `${String(key)} ${JSON.stringify(animation)}`)
+    return [...manager.animations.entries()]
+        .filter(([key]) => String(key).startsWith(`${name}-`))
+        .map(([key, animation]) => `${String(key)} ${JSON.stringify(animation)}`)
 }
 
 /** Lets a test see what each sprite asks `play` for (the stub sprite has no local animations). */
@@ -97,12 +99,15 @@ describe("Statikk plays his rig atlas (GRI-55)", () => {
                 expect(new Set(animation.frames.map((frame) => frame.textureKey))).toEqual(new Set([name]))
             }
         }
-        for (const action of (["attacking1", "attacking2"] as const)) {
-            const row = ({ frameCount: action === "attacking1" ? 6 : 5, impactFrame: 3 })
+        for (const action of ["attacking1", "attacking2"] as const) {
+            const row = { frameCount: action === "attacking1" ? 6 : 5, impactFrame: 3 }
             for (const direction of directions) expect(anims.get(creatureAnimationKey(name, action, direction)).frames).toHaveLength(row.frameCount)
             expect(impacts.get(action)).toBe(row.impactFrame)
             expect(statikk.getAttackAnimationImpactFrame(action)).toBe(row.impactFrame)
-            expect(clipImpactFraction(expandClip(entry.skin.clips.find((clip) => clip.action === action)!))).toBeCloseTo(RIG_TIMING.doubleSlash.impactFractions[action], 9)
+            expect(clipImpactFraction(expandClip(entry.skin.clips.find((clip) => clip.action === action)!))).toBeCloseTo(
+                RIG_TIMING.doubleSlash.impactFractions[action],
+                9
+            )
         }
     })
 
@@ -164,6 +169,26 @@ describe("Statikk plays his rig atlas (GRI-55)", () => {
 })
 
 describe("Guinsoo's Rage from the atlas  (GRI-55)", () => {
+    it("counts an armed attack even when the target disappears before impact", () => {
+        const { scene } = createCreatureScene({ state: "fighting" })
+        const statikk = CharacterRegistry.create(name, scene, "statikk-lost-target")
+        statikk.refreshStats()
+        const target = MonsterRegistry.create("zombie", scene)
+        vi.spyOn(statikk, "updateFacingDirection").mockImplementation(() => undefined)
+        vi.spyOn(statikk, "getEnemyTeam").mockReturnValue({ getChildren: () => [target] } as never)
+        const hits = vi.spyOn(target, "takeDamage").mockReturnValue(0)
+        const plays = observePlays(statikk)
+        for (const action of ["attacking1", "attacking2", "attacking1"] as const) {
+            statikk.target = target
+            statikk.startAttack()
+            const { key } = plays.at(-1)!
+            if (plays.length === 1) statikk.target = undefined
+            statikk.emit("animationupdate", { key }, { index: statikk.getAttackAnimationImpactFrame(action) })
+            statikk.emit("animationcomplete")
+        }
+        expect(hits.mock.calls.map((args) => args[2])).toEqual(["normal", "normal", "lightning"])
+    })
+
     it.each(["atlas"] as const)("%s: every third attack launches the chain lightning from Statikk, on the impact frame", (visual) => {
         const { scene, anims } = createCreatureScene({ state: "fighting" })
         const statikk = CharacterRegistry.create(name, scene, "statikk-rage")
@@ -174,17 +199,17 @@ describe("Guinsoo's Rage from the atlas  (GRI-55)", () => {
         // The target soaks the basic attacks (the test watches the lightning, not the kill); the
         // lightning's own hit goes through the real damage path.
         const realTakeDamage = target.takeDamage.bind(target)
-        const takeDamage = vi.spyOn(target, "takeDamage").mockImplementation(((...args: Parameters<typeof target.takeDamage>) =>
-            args[5] === statikk.abilityName ? realTakeDamage(...args) : 0) as never)
+        const takeDamage = vi
+            .spyOn(target, "takeDamage")
+            .mockImplementation(((...args: Parameters<typeof target.takeDamage>) =>
+                args[5] === statikk.abilityName ? realTakeDamage(...args) : 0) as never)
         statikk.setPosition(140, 200)
         vi.spyOn(statikk, "updateFacingDirection").mockImplementation(() => undefined)
-        const bolts: { bolt: LightningBolt; attack: number; frame: number }[] = []
         let attack = 0
         let frame = 0
-        vi.spyOn(LightningBolt.prototype, "fire").mockImplementation(function (this: LightningBolt) {
-            bolts.push({ bolt: this, attack, frame })
-            return this
-        } as never)
+        target.health = 1e9
+        const hitFx = vi.spyOn(scene, "onHitFx")
+        vi.spyOn(statikk, "getEnemyTeam").mockReturnValue({ getChildren: () => [target] } as never)
         const weightedPick = vi.spyOn(Phaser.Math.RND, "weightedPick")
         const plays = observePlays(statikk)
 
@@ -195,35 +220,67 @@ describe("Guinsoo's Rage from the atlas  (GRI-55)", () => {
             const action = (["attacking1", "attacking2"] as const).find((candidate) => key === creatureAnimationKey(name, candidate, statikk.facing))!
             expect(action, key).toBeDefined()
             played.push(action)
-            const impact = ({ frameCount: action === "attacking1" ? 6 : 5, impactFrame: 3 }).impactFrame
+            const impact = { frameCount: action === "attacking1" ? 6 : 5, impactFrame: 3 }.impactFrame
             expect(statikk.getAttackAnimationImpactFrame(action)).toBe(impact)
             const frames = anims.get(key).frames.length
-            for (frame = 1; frame <= frames; frame++) statikk.emit("animationupdate", { key }, { index: frame })
+            for (frame = 1; frame <= frames; frame++) {
+                statikk.emit("animationupdate", { key }, { index: frame })
+                expect(takeDamage.mock.calls.filter((args) => args[2] === "lightning")).toHaveLength(
+                    Math.floor((attack - Number(frame < impact)) / 3)
+                )
+            }
             statikk.emit("animationcomplete")
         }
-        // The lightning leaves on the third and the sixth attack, on that attack's impact frame, from Statikk.
-        expect(bolts.map(({ attack }) => attack)).toEqual([3, 6])
-        const hitFx = vi.spyOn(scene, "onHitFx")
-        // The chain looks for its next link among Statikk's enemies: the target is the only one.
-        vi.spyOn(statikk, "getEnemyTeam").mockReturnValue({ getChildren: () => [target] } as never)
-        for (const { bolt, attack, frame } of bolts) {
-            expect(frame, `attack ${attack}`).toBe(3)
-            expect(bolt).toMatchObject({ x: statikk.x, y: statikk.y })
-            // The lightning reaches the target: it loses health to Guinsoo's Rage, with the hit effect on it.
-            // A deep pool of health keeps the target alive through the hit (the kill is not the point here).
-            target.health = 1e9
-            const health = target.health
-            const fx = hitFx.mock.calls.length
-            bolt.onHit(target)
-            const hit = takeDamage.mock.calls.at(-1)!
-            expect(hit[1], `attack ${attack}`).toBe(statikk)
-            expect(hit[5], `attack ${attack}`).toBe(statikk.abilityName)
-            expect(hit[0], `attack ${attack}`).toBeGreaterThan(0)
-            expect(target.health, `attack ${attack}`).toBeLessThan(health)
-            expect(hitFx.mock.calls.slice(fx).some(([, x, y, owner]) => owner === target && x === target.x && y === target.y), `attack ${attack}`).toBe(true)
+        expect(takeDamage.mock.calls.filter((args) => args[2] === "normal")).toHaveLength(6)
+        expect(takeDamage.mock.calls.map((args) => args[2])).toEqual([
+            "normal",
+            "normal",
+            "normal",
+            "lightning",
+            "normal",
+            "normal",
+            "normal",
+            "lightning",
+        ])
+        for (const hit of takeDamage.mock.calls.filter((args) => args[2] === "lightning")) {
+            expect(hit[1]).toBe(statikk)
+            expect(hit[5]).toBe(statikk.abilityName)
+            expect(hit[0]).toBeGreaterThan(0)
         }
+        expect(target.health).toBeLessThan(1e9)
+        expect(
+            hitFx.mock.calls.filter(([type, x, y, owner]) => type === "lightning" && owner === target && x === target.x && y === target.y)
+        ).toHaveLength(2)
         // Both attacks play, alternated per unit without the gameplay generator, in either visual.
         expect(played).toEqual(["attacking1", "attacking2", "attacking1", "attacking2", "attacking1", "attacking2"])
         expect(weightedPick).not.toHaveBeenCalled()
+        statikk.landAttack()
+        statikk.refreshStats()
+        statikk.target = target
+        statikk.landAttack()
+        statikk.landAttack()
+        expect(takeDamage.mock.calls.filter((args) => args[2] === "lightning")).toHaveLength(2)
+        statikk.landAttack()
+        expect(takeDamage.mock.calls.filter((args) => args[2] === "lightning")).toHaveLength(3)
+        const near = MonsterRegistry.create("zombie", scene)
+        const far = MonsterRegistry.create("zombie", scene)
+        near.setPosition(501, 200)
+        far.setPosition(140, 200)
+        target.setPosition(500, 200)
+        statikk.target = target
+        statikk.landAttack()
+        statikk.landAttack()
+        takeDamage.mockImplementationOnce(() => {
+            target.active = false
+            target.setPosition(140, 200)
+            statikk.target = undefined
+            return 1
+        })
+        vi.mocked(statikk.getEnemyTeam).mockReturnValue({ getChildren: () => [far, target, near] } as never)
+        const first = vi.spyOn(near, "takeDamage").mockReturnValue(1)
+        const last = vi.spyOn(far, "takeDamage").mockReturnValue(1)
+        statikk.landAttack()
+        expect(first).toHaveBeenCalledOnce()
+        expect(first.mock.invocationCallOrder[0]).toBeLessThan(last.mock.invocationCallOrder[0])
     })
 })

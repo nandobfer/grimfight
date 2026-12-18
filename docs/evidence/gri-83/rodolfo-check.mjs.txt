@@ -381,6 +381,7 @@ async function activeImpacts(legacy) {
     assert.equal(texture.width === 576, legacy)
     return page.evaluate(async () => {
         const { RODOLFO_OUTCOME_BANDS, RODOLFO_OUTCOME_NAME } = await import("/src/game/creature/classes/RodolfoDestiny.ts")
+        const { lightningVisuals } = await import("/src/game/fx/visual/EffectVisualRegistry.ts")
         const game = window.gri83Game
         const caster = window.gri83Rodolfo
         const scene = caster.scene
@@ -503,11 +504,13 @@ async function activeImpacts(legacy) {
                     }
                     check(scene.state === "fighting" && hit?.healthLoss > 0 && Math.abs(hit.healthLoss - hit.damage) < 1e-6, "no matching health loss")
                     if (spell === "chain" || spell === "nuke") {
-                        const key = spell === "chain" ? "lightning" : "fx-firehit"
+                        const key = spell === "chain" ? lightningVisuals.lightninghit.textureKey : "fx-firehit"
                         const sprite = scene.children.list.find((o) => !existing.has(o) && o.visible && o.texture?.key === key)
                         check(sprite, `missing ${key}`)
                         effect = { style: key, at: point(sprite) }
                         if (spell === "chain") {
+                            const nodes = scene.children.list.filter(o => !existing.has(o) && o.visible && o.texture?.key === lightningVisuals.chainlightning.textureKey)
+                            check(!launch && nodes.some(o => same(point(o), bolt.start)) && nodes.some(o => same(point(o), bolt.end)), "missing chain nodes")
                             check(
                                 hit.tick === 0 && bolt?.tick <= 2 && same(bolt.start, [caster.x, caster.y - 20]) && same(bolt.end, [target.x, target.y - 14]),
                                 "incorrect lightning path"

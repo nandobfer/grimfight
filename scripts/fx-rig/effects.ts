@@ -7,5 +7,8 @@ import { blizzard } from "../../assets-src/fx/blizzard/blizzard.fx.ts"
 import { frozen } from "../../assets-src/fx/frozen/frozen.fx.ts"
 import { poisonAttack } from "../../assets-src/fx/poison-attack/poison-attack.fx.ts"
 import { poisonHit } from "../../assets-src/fx/poison-hit/poison-hit.fx.ts"
+import { chainlightning } from "../../assets-src/fx/chainlightning/chainlightning.fx.ts"
+import { lightninghit } from "../../assets-src/fx/lightninghit/lightninghit.fx.ts"
 import { arrow } from "../../assets-src/fx/arrow/arrow.fx.ts"
-export const effects = [fireball, firehit, explosion, iceshard, coldhit, blizzard, frozen, poisonAttack, poisonHit, arrow]
+
+export const effects = [fireball, firehit, explosion, iceshard, coldhit, blizzard, frozen, poisonAttack, poisonHit, chainlightning, lightninghit, arrow]
