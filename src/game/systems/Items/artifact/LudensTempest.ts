@@ -1,15 +1,22 @@
 import { Creature } from "../../../creature/Creature"
-import { DarkSlashFx } from "../../../fx/DarkSlashFx"
-import { Deathbolt } from "../../../objects/Projectile/Deathbolt"
+import { isWithinRange } from "../../../creature/TargetDistance"
+import { LudensTempestFx } from "../../../fx/LudensTempestFx"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
+
+const EXPLOSION_RADIUS = 128
+const AP_RATIO = 2
 
 export class LudensTempest extends Item {
     static override readonly metadata: ItemMetadata = {
         key: "ludenstempest",
         name: "Ludens Tempest",
-        descriptionLines: ["+30% AP", "+3 mana per second", "Passive: When cast, deal 200% AP as damage splitted your target and nearby enemies."],
+        descriptionLines: [
+            "+30% AP",
+            "+3 mana per second",
+            `Passive: On cast, unleash a burst of mana at your target, dealing ${AP_RATIO * 100}% AP as Dark damage split evenly among the target and nearby enemies within ${EXPLOSION_RADIUS} px.`,
+        ],
     }
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
@@ -23,26 +30,24 @@ export class LudensTempest extends Item {
 
         const scope = this.modifierScope(creature)
 
-        const onCast = () => {
+        scope.on(creature, "cast", () => {
             const primaryTarget = creature.target
-            if (!primaryTarget?.active) return
+            if (!primaryTarget?.active || !primaryTarget.canBeTargeted || primaryTarget.isInvulnerable) return
 
-            const targets = [primaryTarget, ...primaryTarget.getAlliesInRange(128)]
-            for (const target of targets) {
-                const projectile = new Deathbolt(this.scene, creature.x, creature.y, creature)
-                projectile.onHit = () => {
-                    projectile.destroy()
-                    if (!target.active) return
-
-                    const { value, crit } = creature.calculateDamage((creature.abilityPower * 2) / targets.length)
-                    target.takeDamage(value, creature, "dark", crit, false, this.name)
-                    new DarkSlashFx(target)
+            // A summon belongs to a subgroup, so query the caster's entire opposing side.
+            const targets = [primaryTarget]
+            for (const enemy of creature.getEnemyTeam().getChildren(true, true)) {
+                if (enemy === primaryTarget || enemy.isInvulnerable) continue
+                if (isWithinRange(primaryTarget.x, primaryTarget.y, enemy.x, enemy.y, EXPLOSION_RADIUS)) {
+                    targets.push(enemy)
                 }
-                projectile.fire(target)
             }
-        }
-
-
-        scope.on(creature, "cast", onCast)
+            const baseDamage = (creature.abilityPower * AP_RATIO) / targets.length
+            new LudensTempestFx(this.scene, primaryTarget.x, primaryTarget.y, EXPLOSION_RADIUS)
+            for (const target of targets) {
+                const { value, crit } = creature.calculateDamage(baseDamage)
+                target.takeDamage(value, creature, "dark", crit, false, this.name)
+            }
+        })
     }
 }

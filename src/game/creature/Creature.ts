@@ -908,6 +908,11 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         return this.combat.isOutOfBattle()
     }
 
+    /** Untargetable creatures can still take area damage unless they are invulnerable. */
+    get isInvulnerable(): boolean {
+        return false
+    }
+
     takeDamage(damage: number, attacker: Creature, type: DamageType, crit = false, emit = true, source = "Attack") {
         return this.combat.takeDamage(damage, attacker, type, crit, emit, source)
     }

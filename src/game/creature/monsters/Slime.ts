@@ -59,8 +59,12 @@ export class Slime extends Monster {
         this.preferredPosition = "front"
     }
 
+    override get isInvulnerable(): boolean {
+        return this.isSplitting
+    }
+
     override takeDamage(damage: number, attacker: Creature, type: DamageType, crit = false, emit = true, source = "Attack") {
-        if (this.isSplitting) return 0
+        if (this.isInvulnerable) return 0
 
         const wasAboveSplitThreshold = this.health > this.maxHealth * slimeSplitHealthThreshold
         const result = super.takeDamage(damage, attacker, type, crit, emit, source)
