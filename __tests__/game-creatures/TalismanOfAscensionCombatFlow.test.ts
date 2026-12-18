@@ -19,6 +19,8 @@ vi.mock("../../src/game/fx/MagicCircleFx", () => ({ MagicCircleFx: vi.fn() }))
 import { Game } from "../../src/game/scenes/Game"
 import { MagicCircleFx } from "../../src/game/fx/MagicCircleFx"
 import { Barbarian } from "../../src/game/creature/classes/Barbarian"
+import { Helyna } from "../../src/game/creature/classes/Helyna"
+import { HELYNA_TRANSFORMATION_DURATION_MS } from "../../src/game/creature/classes/HelynaForms"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { CombatClock } from "../../src/game/systems/CombatClock"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
@@ -29,12 +31,12 @@ void Game
 const key = "talismanofascension"
 beforeEach(() => vi.clearAllMocks())
 
-function setup(copies = 1) {
+function setup(copies = 1, Hero: typeof Barbarian | typeof Helyna = Barbarian) {
     const arena = createCombatArena({ state: "idle" })
     const { scene } = arena
     const events = new EventEmitter()
     Object.assign(scene, { events, combatClock: new CombatClock() })
-    const holder = arena.addPlayer(new Barbarian(scene, "talisman-barbarian"), 0, 0)
+    const holder = arena.addPlayer(new Hero(scene, "talisman-holder"), 0, 0)
     const enemy = arena.addEnemy(new Skeleton(scene), 260, 0)
     Object.assign(holder, { baseMaxHealth: 100, baseAttackDamage: 100, baseAbilityPower: 100, baseAttackSpeed: 0.75, baseCritChance: 0.25 })
     const items = Array.from({ length: copies }, () => ItemRegistry.create(key, scene))
@@ -45,12 +47,11 @@ function setup(copies = 1) {
         events.emit("update", scene.combatClock.nowMs, ms)
     }
     const start = () => expect(scene.startRound()).toBe(true)
-    const end = () => {
-        scene.roundFlow.requestEnd()
+    const reset = () => {
         scene.roundFlow.reset()
         holder.team.reset()
     }
-    return { scene, holder, enemy, items, events, advance, start, end }
+    return { arena, scene, holder, enemy, items, events, advance, start, reset }
 }
 
 describe("Talisman Of Ascension in combat", () => {
@@ -84,7 +85,7 @@ describe("Talisman Of Ascension in combat", () => {
     })
 
     it.each([1, 2])("preserves deadlines and spent charges across refreshes with %i copies", (copies) => {
-        const { holder, start, advance, end, events } = setup(copies)
+        const { holder, start, advance, scene, reset, events } = setup(copies)
         start()
         const initial = holder.attackDamage
         const scale = holder.scale
@@ -102,7 +103,8 @@ describe("Talisman Of Ascension in combat", () => {
         expect(holder.attackDamage).toBeCloseTo(ascended)
         expect(holder.scale).toBeCloseTo(scale * ASCENSION_SCALE ** copies)
         expect(MagicCircleFx).toHaveBeenCalledTimes(copies)
-        end()
+        scene.roundFlow.requestEnd()
+        reset()
         expect(holder.scale).toBe(scale)
         expect(holder.attackDamage).toBe(initial)
         start()
@@ -111,10 +113,15 @@ describe("Talisman Of Ascension in combat", () => {
     })
 
     it("cancels an early end and respects the next battle's clock, including speed and paused frames", () => {
-        const { start, advance, end, scene, holder } = setup()
+        const { start, advance, reset, scene, holder, events } = setup()
+        const idleListeners = events.listenerCount("update")
         start()
         advance(18_000)
-        end()
+        expect(events.listenerCount("update")).toBe(idleListeners + 1)
+        scene.roundFlow.requestEnd()
+        expect(scene.state).toBe("idle")
+        expect(events.listenerCount("update")).toBe(idleListeners)
+        reset()
         advance(25_000)
         start()
         scene.combatClock.setSpeed(2)
@@ -126,13 +133,48 @@ describe("Talisman Of Ascension in combat", () => {
         expect(MagicCircleFx).toHaveBeenCalledTimes(1)
     })
 
-    it("disarms on death", () => {
-        const { holder, enemy, start, advance } = setup()
+    it.each([true, false])("checks survival at the original deadline (revived: %s)", (revived) => {
+        const { holder, enemy, start, advance, arena, scene } = setup()
+        arena.addPlayer(new Barbarian(scene, "survivor"), 100, 0)
         start()
+        advance(15_000)
         holder.takeDamage(holder.health + holder.shield + 1, enemy, "true")
-        advance(20_000)
-        expect(holder.health).toBeLessThanOrEqual(0)
+        expect(holder.active).toBe(false)
+        expect(scene.state).toBe("fighting")
+        advance(1_000)
+        if (revived) holder.revive()
+        advance(3_999)
         expect(MagicCircleFx).not.toHaveBeenCalled()
+        advance(1)
+        expect(holder.attackDamage).toBe(revived ? 160 : 120)
+        expect(holder.active).toBe(revived)
+        expect(MagicCircleFx).toHaveBeenCalledTimes(revived ? 1 : 0)
+    })
+
+    it.each([true, false])("keeps Helyna's ascension on returning to human (ascended as bear: %s)", (asBear) => {
+        const { holder, start, advance, scene } = setup(1, Helyna)
+        if (!(holder instanceof Helyna)) throw new Error("Expected Helyna")
+        vi.spyOn(holder, "getPlacement").mockReturnValue("front")
+        start()
+        const scale = holder.scale
+        advance(asBear ? 19_999 : 20_000)
+        const timers = vi.spyOn(scene.time, "delayedCall")
+        holder.castAbility()
+        expect(holder.druidForm).toBe("bear")
+        holder.health = holder.maxHealth / 2
+        advance(1)
+        expect(holder.health / holder.maxHealth).toBeCloseTo(0.5)
+        expect(MagicCircleFx).toHaveBeenCalledTimes(1)
+        // Fire only the form timer, isolating the return from healing ticks and enemy attacks.
+        const timer = timers.mock.calls.find(([delay]) => delay === HELYNA_TRANSFORMATION_DURATION_MS)
+        if (!timer) throw new Error("Missing transformation timer")
+        timer[1]()
+        expect(holder.druidForm).toBe("human")
+        expect(holder).toMatchObject({ maxHealth: 160, health: 80, attackDamage: 160, abilityPower: 160 })
+        expect(holder.attackSpeed).toBeCloseTo(1.2)
+        expect(holder.critChance).toBeCloseTo(0.4)
+        expect(holder.scale).toBeCloseTo(scale * ASCENSION_SCALE)
+        expect(MagicCircleFx).toHaveBeenCalledTimes(1)
     })
 
     it("removes only the discarded copy's listeners", () => {

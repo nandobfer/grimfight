@@ -41,9 +41,8 @@ export class TalismanOfAscension extends Item {
 
         const grow = () => {
             const previousMax = creature.maxHealth
-            for (const { stat, extra } of contributions) creature.addStatValue(stat, extra)
+            creature.applyCombatGrowth(contributions, ASCENSION_SCALE)
             creature.health = proportionalHealth(creature.health, previousMax, creature.maxHealth)
-            creature.setScale(creature.scale * ASCENSION_SCALE)
         }
 
         if (this.scene.state === "fighting" && !charge.available()) {
@@ -68,7 +67,7 @@ export class TalismanOfAscension extends Item {
                 new MagicCircleFx(this.scene, creature.x, creature.y)
             })
         }
-        scope.once(creature, "died", () => scope.dispose())
+        // A revive does not reapply items. Check survival at the deadline, not at first death.
         scope.on(this.scene.events, "gamestate", (state: Game["state"]) => {
             if (state === "fighting") start()
             else scope.dispose()
