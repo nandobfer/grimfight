@@ -30,8 +30,10 @@ export class SkeletonNecromancer extends Skeleton {
     }
 
     override preUpdate(time: number, delta: number) {
+        const previousFrame = this.anims.currentFrame
         super.preUpdate(time, delta)
-        if (!this.attacking) return
+        // Even a late entry into the last tick must render the release before recoil.
+        if (!this.attacking || this.anims.currentFrame !== previousFrame) return
 
         // Settle back into the unlit brace halfway through the release tick.
         // Change only the displayed atlas frame, never the playhead or the LPC sheet.

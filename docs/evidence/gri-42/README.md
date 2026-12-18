@@ -12,6 +12,8 @@ Na prévia individual: 20 células do rig e 16 do LPC. As quatro células restan
 
 Revisão 2 — [disparo](battle-skeleton-necromancer-impact.webp) → [recuo](battle-recoil.webp) → [repouso](battle-idle.webp) em combate, sem segundo ataque. Na segunda metade do sexto quadro, `SkeletonNecromancer.preUpdate` mostra a postura de abertura sem clarão. Só a imagem do sprite muda: a captura registrou `attacking1-right` ainda no quadro 6, a 55% desse último intervalo, com o projétil em voo. O ensaio espera o fim natural do ataque antes de chamar `idle()`. O teste cobre as duas variantes em velocidades distintas e verifica que o LPC não recebe essa troca. A prévia mostra os seis quadros do atlas; a recuperação dentro do último intervalo é verificada no jogo.
 
+Revisão 3 — o teste `fast update` simula a entrada no quadro de impacto com 70% do intervalo já transcorrido. Antes da correção, o atlas substituía o clarão nessa mesma atualização. Agora o recuo só pode acontecer em uma atualização posterior que permaneça nesse quadro. Se o ataque terminar antes, ele encerra na cadência original, sem prolongar o clipe para exibir o recuo.
+
 ## Execução em Chromium 159.0.8154.6 (SwiftShader)
 
 - [Disparo isolado](battle-skeleton-necromancer-impact.webp): `attacking1-right`, quadro 6 de 6, lançamento em (350, 390), na origem. O primeiro passo Arcade levou o projétil a (356,67; 390). No ensaio isolado a formação fica fixa e o Phaser controla animação, física e timers.

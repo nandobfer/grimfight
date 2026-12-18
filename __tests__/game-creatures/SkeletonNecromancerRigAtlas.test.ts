@@ -108,6 +108,37 @@ describe.each(["atlas", "legacy"])("Skeleton Necromancer: %s", mode => {
         }
     })
 
+    it("shows the release before recoil when a fast update lands late in the impact tick", () => {
+        const { caster, anims, lastPlay } = encounter()
+        const fire = vi.spyOn(Deathbolt.prototype, "fire").mockReturnThis()
+        const setFrame = vi.fn()
+        Object.assign(caster, { setFrame, anims: { get: () => undefined, stop: vi.fn() } })
+        caster.startAttack()
+        const clip = anims.get(lastPlay(caster)!)
+        const index = LPC_SPELLCASTER_ATTACK.impactFrame
+        const release = { ...clip.frames[index - 1], index, isLast: true }
+        const nextTick = 1000 / (clip.frames.length * caster.getAttackingSpeed())
+        Object.assign(caster.anims, { currentAnim: clip, currentFrame: clip.frames[index - 2], nextTick })
+        // The stub normally does nothing. Phaser advances and emits the impact inside super.preUpdate.
+        const parent = Skeleton.prototype as unknown as { preUpdate(time: number, delta: number): void }
+        vi.spyOn(parent, "preUpdate").mockImplementationOnce(() => {
+            Object.assign(caster.anims, { currentFrame: release, accumulator: nextTick * .7 })
+            Object.assign(caster, { frame: { name: release.textureFrame } })
+            caster.emit("animationupdate", clip, release)
+        })
+        caster.preUpdate(0, 1000 / 60)
+        expect(fire).toHaveBeenCalledOnce()
+        expect(setFrame).not.toHaveBeenCalled()
+        caster.anims.accumulator = nextTick * .9
+        caster.preUpdate(1, 1)
+        if (mode === "atlas" && rigAtlasMigration(name)) {
+            expect(setFrame).toHaveBeenCalledWith(clip.frames[0].textureFrame)
+        } else expect(setFrame).not.toHaveBeenCalled()
+        caster.emit("animationcomplete", clip)
+        expect(caster.attacking).toBe(false)
+        expect(fire).toHaveBeenCalledOnce()
+    })
+
     it("summons immediately inside the arena and reuses the first minion's animations", () => {
         const { scene, caster, target, anims } = encounter()
         const roll = vi.spyOn(RNG, "weightedPick").mockReturnValue("skeleton")
