@@ -88,6 +88,7 @@ export class Slime extends Monster {
     }
 
     override reset(): void {
+        this.glow.stopFlash()
         this.clearSplash()
         this.bloom?.destroy()
         this.bloom = undefined

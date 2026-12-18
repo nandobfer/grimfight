@@ -32,6 +32,7 @@ import {
     maxSplitClonesPerLineage,
 } from "../../src/game/creature/monsters/SlimeSplitPolicy"
 import { BattleTimer } from "../../src/game/systems/BattleTimer"
+import { RunProgression, type RunProgressionHost } from "../../src/game/systems/Run/RunProgression"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { Bramblevest } from "../../src/game/systems/Items/completed/Bramblevest"
 import { Nightedge } from "../../src/game/systems/Items/completed/Nightedge"
@@ -207,6 +208,39 @@ describe.each(["atlas", "procedural"])("Slime split limit (%s)", mode => {
         const before = arena.striker.health
         root.emit("animationupdate", { key }, { index: root.getAttackAnimationImpactFrame(key.split("-")[1]) })
         expect(arena.striker.health).toBeLessThan(before)
+    })
+
+    it.each(["ring", "glow"])("ends the healing %s before the surviving Slime returns to preparation", effect => {
+        const { scene, addSlime, slimes } = createArena()
+        const root = addSlime()
+        const progression = new RunProgression(permissive({
+            changeLives: (lives: number) => { progression.lives = lives },
+            resetFloor: () => scene.resetFloor(),
+        }) as RunProgressionHost)
+        progression.lives = 2
+        const fx = permissive({ destroy: vi.fn() })
+        const tween = { stop: vi.fn() }
+        const tweens = { add: vi.fn(() => tween), remove: vi.fn() }
+        const postFX = { addGlow: vi.fn(() => fx), remove: vi.fn() }
+        const setPipeline = vi.fn()
+        Object.assign(scene, { add: permissive({ graphics: () => fx }), tweens })
+        Object.assign(root, { postFX: effect === "glow" ? postFX : null, getPipelineName: () => "Light2D", setPipeline })
+        root.splitGeneration = SLIME_MAX_SPLIT_GENERATIONS
+        root.startCastingAbility()
+        expect(tweens.add).toHaveBeenCalledOnce()
+        expect(fx.destroy).not.toHaveBeenCalled()
+
+        expect(progression.loseRound()).toBe("continue")
+        expect(scene.state).toBe("idle")
+        expect(slimes()[0]).toBe(root)
+        expect(root.active).toBe(true)
+        expect(tween.stop).toHaveBeenCalledOnce()
+        expect(tweens.remove).toHaveBeenCalledWith(tween)
+        expect(fx.destroy).toHaveBeenCalledOnce()
+        if (effect === "glow") {
+            expect(postFX.remove).toHaveBeenCalledWith(fx)
+            expect(setPipeline).toHaveBeenCalledWith("Light2D")
+        }
     })
 
     it.each(["completion", "round end"])("anchors the grown boss and both splashes and removes them on %s", ending => {
