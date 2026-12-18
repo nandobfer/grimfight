@@ -560,6 +560,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             duration,
             ease: "Expo.easeOut",
             onComplete: () => {
+                if (cleaned) return
                 cleanup()
                 this.body?.reset(position.x, position.y)
                 this.markMovedOutsidePhysics()
@@ -568,6 +569,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             },
             onStop: () => cleanup(),
         })
+        return stopPounce
     }
 
     getPlacement(): "front" | "middle" | "back" | null {

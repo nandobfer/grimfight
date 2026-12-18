@@ -5,6 +5,10 @@ import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
 export class ProwlersClaw extends Item {
+    private static readonly queues = new WeakMap<Creature, Array<() => void>>()
+    // Outer radius of Creature.randomPointAround, allowing for floating-point error.
+    private static readonly contactRange = 90 + 1e-6
+
     static override readonly metadata: ItemMetadata = {
         key: "prowlersclaw",
         name: "Prowler's Claw",
@@ -44,17 +48,42 @@ export class ProwlersClaw extends Item {
             strike.bindTo(target, ["died", "destroy"])
             strike.bindTo(creature, ["died", "destroy"])
             strike.bindTo(creature.scene.events, ["gamestate"])
-            creature.pounceToTarget(target, () => {
-                if (strike.disposed) return
-                strike.dispose()
-                if (!canStrike() || !validEnemy(target)) return
-                const team = creature.getEnemyTeam()
-                if (!team.contains(target) && !team.minions?.contains(target)) return
 
-                const damage = creature.calculateDamage(creature.attackDamage)
-                target.takeDamage(damage.value, creature, "normal", damage.crit, true, this.name)
-                creature.onHit(target)
+            const stillValid = () => {
+                if (scope.disposed || !canStrike() || !validEnemy(target)) return false
+                const team = creature.getEnemyTeam()
+                return team.contains(target) || team.minions?.contains(target)
+            }
+
+            const advance = (canCorrect = true) => {
+                if (!stillValid()) return cancel()
+                const stop = creature.pounceToTarget(target, () => {
+                    if (strike.disposed) return
+                    if (!stillValid()) return cancel()
+                    // The destination is fixed at launch. Chase a displaced target once,
+                    // but never hit across the arena or pursue indefinitely.
+                    if (Math.hypot(target.x - creature.x, target.y - creature.y) > ProwlersClaw.contactRange) {
+                        return canCorrect ? advance(false) : cancel()
+                    }
+                    strike.dispose()
+                    const damage = creature.calculateDamage(creature.attackDamage)
+                    target.takeDamage(damage.value, creature, "normal", damage.crit, true, this.name)
+                    creature.onHit(target)
+                })
+                strike.add(stop)
+            }
+
+            // All copies on this holder share one movement lane. Lifetime disposes
+            // in reverse order, stopping the active tween before starting the next.
+            const queue = ProwlersClaw.queues.get(creature) ?? []
+            ProwlersClaw.queues.set(creature, queue)
+            queue.push(advance)
+            strike.add(() => {
+                const index = queue.indexOf(advance)
+                queue.splice(index, 1)
+                if (index === 0) queue[0]?.()
             })
+            if (queue.length === 1) advance()
         })
     }
 }

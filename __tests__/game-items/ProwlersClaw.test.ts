@@ -17,7 +17,7 @@ import type { Game } from "../../src/game/scenes/Game"
 
 function enemy(health: number, maxHealth: number, x: number) {
     return Object.assign(new EventEmitter(), {
-        health, maxHealth, x, active: true, canBeTargeted: true,
+        health, maxHealth, x, y: 0, active: true, canBeTargeted: true,
         randomPointAround: () => ({ x, y: 0 }),
         takeDamage: vi.fn(function (this: { health: number }, damage: number) { this.health -= damage }),
     })
@@ -38,12 +38,19 @@ function fight(baseAD = 80) {
         contains: (unit: typeof victim) => units.includes(unit),
         minions: { contains: (unit: typeof victim) => summons.includes(unit) },
     }
-    const jumps: { x: number; land: () => void }[] = []
+    const jumps: { x: number; land: () => void; stopped: boolean }[] = []
     const holder = Object.assign(new EventEmitter(), {
         scene, active: true, health: 500, target: current, attackDamage: baseAD, critDamageMultiplier: 1.5,
         resourceScopes: new ResourceScopes(), getEnemyTeam: () => team,
-        dashTo: (x: number, _y: number, land: () => void) => jumps.push({ x, land }),
-        pounceToTarget: (target: typeof victim, land: () => void) => jumps.push({ x: target.x, land }),
+        x: 0, y: 0,
+        pounceToTarget(target: typeof victim, complete: () => void) {
+            const jump = { x: target.x, stopped: false, land: () => {
+                if (!jump.stopped) this.x = jump.x
+                complete()
+            } }
+            jumps.push(jump)
+            return () => { jump.stopped = true }
+        },
         calculateDamage: vi.fn((ad: number) => ({ value: ad * 1.5, crit: true })), onHit: vi.fn(),
     })
     const creature = holder as unknown as Creature
@@ -87,6 +94,38 @@ describe("Prowler's Claw", () => {
         expect(holder.onHit).toHaveBeenCalledExactlyOnceWith(wounded)
         expect(current.takeDamage).not.toHaveBeenCalled()
         expect(lowHP.takeDamage).not.toHaveBeenCalled()
+    })
+
+    it("corrects a stale landing once and never hits a target that escapes again", () => {
+        const { wounded, holder, jumps, kill } = fight()
+        kill()
+        wounded.x = 100
+        jumps[0].land()
+        expect(holder.x).toBe(800)
+        expect(wounded.health).toBe(200)
+        expect(jumps[1].x).toBe(100)
+        wounded.x = 700
+        jumps[1].land()
+        expect(jumps).toHaveLength(2)
+        expect(holder.onHit).not.toHaveBeenCalled()
+        expect(wounded.health).toBe(200)
+    })
+
+    it("serializes overlapping kills and removes a cancelled jump before starting the next", () => {
+        const { wounded, holder, jumps, kill, lowHP, current } = fight()
+        kill()
+        current.health = 0
+        holder.emit("kill", current)
+        expect(jumps).toHaveLength(1)
+        wounded.health = 0
+        wounded.emit("died")
+        holder.emit("kill", wounded)
+        expect(jumps[0].stopped).toBe(true)
+        expect(jumps).toHaveLength(2)
+        jumps[1].land()
+        jumps[0].land()
+        expect(holder.x).toBe(lowHP.x)
+        expect(holder.onHit).toHaveBeenCalledExactlyOnceWith(lowHP)
     })
 
     it("includes summons, skips invalid enemies and resolves ties in group order", () => {
