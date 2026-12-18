@@ -37,9 +37,11 @@ export class BattleChargeLedger {
 }
 
 /** True when `health` is at or below `ratio` of `maxHealth`; a holder without max health never qualifies. */
-export function isAtOrBelowHealthRatio(health: number, maxHealth: number, ratio: number, tolerance = 0): boolean {
+export function isAtOrBelowHealthRatio(health: number, maxHealth: number, ratio: number, ratioScale?: number): boolean {
     if (!(maxHealth > 0)) return false
-    return health / maxHealth <= ratio + tolerance
+    const remaining = health / maxHealth
+    if (ratioScale === undefined) return remaining <= ratio
+    return Math.round(remaining * ratioScale) <= Math.round(ratio * ratioScale)
 }
 
 /**

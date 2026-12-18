@@ -10,11 +10,32 @@ vi.mock("phaser", async () => {
     })
 })
 
-import "../../src/game/scenes/Game"
+import { Game } from "../../src/game/scenes/Game"
 import { Archer } from "../../src/game/creature/classes/Archer"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { createCombatArena } from "../support/combatArena"
+import { permissive } from "../support/phaserRuntimeStub"
+
+// Supply only the drawing primitives. DamageNumbers creates and styles the actual entries.
+function recordFeedback(scene: Game) {
+    function layer() {
+        return Object.assign(new Phaser.Physics.Arcade.Sprite(scene, 0, 0, ""), {
+            text: "", tint: 0,
+            setOrigin() { return this },
+            setShadow() { return this },
+            setBlendMode() { return this },
+            setText(text: string) { this.text = text; return this },
+            setTint(tint: number) { this.tint = tint; return this },
+        })
+    }
+    const container = vi.fn((x: number, y: number, list: ReturnType<typeof layer>[]) =>
+        Object.assign(new Phaser.Physics.Arcade.Sprite(scene, x, y, ""), { list })
+    )
+    const onHitFx = vi.fn(Game.prototype.onHitFx.bind(scene))
+    Object.assign(scene, { add: permissive({ text: layer, container }), onHitFx })
+    return { container, onHitFx }
+}
 
 function setup(baseAttackDamage = 80) {
     const arena = createCombatArena({ state: "idle" })
@@ -29,9 +50,9 @@ function setup(baseAttackDamage = 80) {
     scene.availableItems.add(item)
     holder.requestEquip(item)
 
-    function hit(damage: number, armor = 0, shield = 0) {
+    function hit(damage: number, armor = 0, shield = 0, x = 120) {
         scene.state = "fighting"
-        const victim = arena.addEnemy(new Skeleton(scene))
+        const victim = arena.addEnemy(new Skeleton(scene), x, 90)
         victim.maxHealth = victim.health = 1000
         victim.armor = armor
         victim.shield = shield
@@ -39,7 +60,7 @@ function setup(baseAttackDamage = 80) {
         victim.takeDamage(damage, holder, "normal")
         return { victim, hits }
     }
-    return { holder, item, hit }
+    return { holder, item, hit, scene }
 }
 
 describe("Gold Collector", () => {
@@ -53,24 +74,50 @@ describe("Gold Collector", () => {
     })
 
     it("executes successive enemies at and below the threshold once each", () => {
-        const { holder, hit } = setup()
+        const { holder, hit, scene } = setup()
+        const { container, onHitFx } = recordFeedback(scene)
         for (const remaining of [100, 50]) {
-            const { victim, hits } = hit(1000 - remaining)
+            const x = 120 + remaining
+            const before = container.mock.results.length
+            onHitFx.mockClear()
+            const { victim, hits } = hit(1000 - remaining, 0, 0, x)
             expect(hits).toHaveBeenCalledTimes(2)
             expect(hits).toHaveBeenLastCalledWith(remaining, holder, "true", false, false, "Gold Collector")
             expect(victim.health).toBe(0)
+            expect(onHitFx).toHaveBeenCalledTimes(2)
+            expect(onHitFx).toHaveBeenLastCalledWith("true", x, 90, victim)
+            const entries = container.mock.results.slice(before).map(result => result.value)
+            expect(entries).toHaveLength(2)
+            const execution = entries[1]
+            expect(execution).not.toBe(entries[0])
+            expect(execution).toMatchObject({ visible: true, alpha: 1, x, y: 90 - 18 })
+            expect(execution.scale).toBeGreaterThan(0)
+            expect(execution.list).toHaveLength(2)
+            for (const layer of execution.list) {
+                expect(layer).toMatchObject({ visible: true, text: String(remaining), x: 0, y: 0 })
+                expect(layer.alpha).toBeGreaterThan(0)
+                expect(layer.scale).toBeGreaterThan(0)
+            }
+            expect(execution.list[1].tint).toBe(0xce93d8)
         }
     })
 
-    it("executes at the mathematical threshold despite armor and shield roundoff", () => {
+    it.each([[1156, 11, 128.84], [9000, 80, 900]])("executes at the threshold after %i damage with armor and shield", (damage, armor, shield) => {
         const { hit } = setup()
-        // 1156 × 0.89 − 128.84 = 900, leaving just over 100 HP in floating point.
-        const { victim, hits } = hit(1156, 11, 128.84)
+        const { victim, hits } = hit(damage, armor, shield)
         expect(victim.shield).toBe(0)
         expect(hits).toHaveBeenCalledTimes(2)
         expect(hits.mock.calls[1][0]).toBeCloseTo(100)
         expect(hits.mock.calls[1][2]).toBe("true")
         expect(victim.health).toBe(0)
+    })
+
+    it("retains a real excess above the threshold, including an unmitigated one-ulp shortfall", () => {
+        for (const [damage, armor, shield] of [[899.9999999999999, 0, 0], [8999.99999999999, 80, 900]]) {
+            const { victim, hits } = setup().hit(damage, armor, shield)
+            expect(hits).toHaveBeenCalledTimes(1)
+            expect(victim.health).toBeGreaterThan(100)
+        }
     })
 
     it.each([[899, 0, 101], [1000, 20, 200], [1000, 0, 0]])(
