@@ -1,0 +1,436 @@
+{
+  "frames": {
+    "poison-attack-0": {
+      "frame": {
+        "x": 262,
+        "y": 188,
+        "w": 37,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 39,
+        "w": 37,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-attack-1": {
+      "frame": {
+        "x": 217,
+        "y": 188,
+        "w": 43,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 33,
+        "y": 38,
+        "w": 43,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-attack-2": {
+      "frame": {
+        "x": 301,
+        "y": 188,
+        "w": 45,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 39,
+        "w": 45,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-attack-3": {
+      "frame": {
+        "x": 167,
+        "y": 188,
+        "w": 48,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 39,
+        "w": 48,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-attack-4": {
+      "frame": {
+        "x": 115,
+        "y": 188,
+        "w": 50,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 30,
+        "y": 35,
+        "w": 50,
+        "h": 47
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-attack-5": {
+      "frame": {
+        "x": 61,
+        "y": 188,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 34,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-attack-6": {
+      "frame": {
+        "x": 2,
+        "y": 188,
+        "w": 57,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 32,
+        "w": 57,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-attack-7": {
+      "frame": {
+        "x": 272,
+        "y": 104,
+        "w": 62,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 26,
+        "w": 62,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-attack-8": {
+      "frame": {
+        "x": 206,
+        "y": 104,
+        "w": 64,
+        "h": 75
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 22,
+        "w": 64,
+        "h": 75
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-attack-9": {
+      "frame": {
+        "x": 138,
+        "y": 104,
+        "w": 66,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 20,
+        "w": 66,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-attack-10": {
+      "frame": {
+        "x": 70,
+        "y": 104,
+        "w": 66,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 20,
+        "w": 66,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-attack-11": {
+      "frame": {
+        "x": 2,
+        "y": 104,
+        "w": 66,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 22,
+        "w": 66,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-attack-12": {
+      "frame": {
+        "x": 276,
+        "y": 2,
+        "w": 66,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 21,
+        "w": 66,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-attack-13": {
+      "frame": {
+        "x": 207,
+        "y": 2,
+        "w": 67,
+        "h": 90
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 18,
+        "w": 67,
+        "h": 90
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-attack-14": {
+      "frame": {
+        "x": 148,
+        "y": 2,
+        "w": 57,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 16,
+        "w": 57,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-attack-15": {
+      "frame": {
+        "x": 56,
+        "y": 2,
+        "w": 55,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 13,
+        "w": 55,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-attack-16": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 11,
+        "w": 52,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-attack-17": {
+      "frame": {
+        "x": 113,
+        "y": 2,
+        "w": 33,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 14,
+        "w": 33,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "poison-attack-0",
+      "poison-attack-1",
+      "poison-attack-2",
+      "poison-attack-3",
+      "poison-attack-4",
+      "poison-attack-5",
+      "poison-attack-6",
+      "poison-attack-7",
+      "poison-attack-8",
+      "poison-attack-9",
+      "poison-attack-10",
+      "poison-attack-11",
+      "poison-attack-12",
+      "poison-attack-13",
+      "poison-attack-14",
+      "poison-attack-15",
+      "poison-attack-16",
+      "poison-attack-17"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 36,
+      "count": 18,
+      "loop": false,
+      "phases": [
+        [
+          "contact",
+          0
+        ],
+        [
+          "squash",
+          0.12
+        ],
+        [
+          "split",
+          0.3
+        ],
+        [
+          "drip",
+          0.5
+        ],
+        [
+          "fade",
+          0.78
+        ]
+      ],
+      "duration": 500
+    }
+  },
+  "meta": {
+    "id": "poison-attack",
+    "version": 1,
+    "seed": 114,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 348,
+      "h": 248
+    },
+    "logical": {
+      "w": 56,
+      "h": 64
+    },
+    "uniqueFrames": 18
+  }
+}
