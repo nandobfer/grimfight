@@ -6,7 +6,7 @@ import { createRequire } from 'node:module'
 const { chromium } = createRequire(import.meta.url)('playwright-core')
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
 try {
-    for (const scenario of ['moving target', 'double kill']) {
+    for (const scenario of ['walking target', 'moving target', 'double kill']) {
         const page = await browser.newPage({ baseURL: process.env.GF_URL, viewport: { width: 1280, height: 800 } })
         await page.addInitScript(() => {
             Object.defineProperty(Object.prototype, 'removeCanvas', {
@@ -42,7 +42,9 @@ try {
             s.requestStartRound()
         })
         await page.waitForFunction(() => window.scene102.state === 'fighting')
-        const result = await page.evaluate(async moving => {
+        const result = await page.evaluate(async scenario => {
+            const moving = scenario !== 'double kill'
+            const walking = scenario === 'walking target'
             const s = window.scene102
             const [holder] = s.playerTeam.getChildren()
             const [victim, current, distant, near] = s.enemyTeam.getChildren()
@@ -82,26 +84,32 @@ try {
                 })
             })
             const jump = () => s.tweens.getTweensOf(holder).find(t => t.data.some(d => d.key === 'x'))
+            if (walking) {
+                distant.body.reset(530, y)
+                distant.randomPointAround = () => ({ x: distant.x - 85, y: distant.y })
+            }
+            const startX = distant.x
             victim.takeDamage(10000, holder, 'true')
             const first = jump().data[0].duration
             if (moving) {
                 holder.target = near
-                jump().once('update', () => distant.body.reset(340, y + 180))
+                if (walking) {
+                    // Use the same tween clock for steady walking even at low headless frame rates.
+                    const walk = s.tweens.add({ targets: distant, x: startX + 32, duration: first, ease: 'Linear' })
+                    holder.once('move', () => walk.stop())
+                } else jump().once('update', () => distant.body.reset(340, y + 180))
             }
             else distant.takeDamage(10000, holder, 'true')
             const second = jump().data[0].duration
             await new Promise(resolve => s.time.delayedCall(first + second + 500, resolve))
-            return { first, second, initial, moves, hits, visual, finalDistance: distance(), currentHP: current.health }
-        }, scenario === 'moving target')
+            return { first, second, initial, moves, hits, visual, finalDistance: distance(), currentHP: current.health, dx: distant.x - startX }
+        }, scenario)
         console.log(scenario, JSON.stringify(result))
         const { moves, hits, initial, visual } = result
-        if (scenario === 'double kill') {
-            assert.ok(result.first > result.second)
-            assert.equal(moves.length, 1)
-        } else {
-            assert.equal(moves.length, 2)
-            assert.ok(moves[0].distance > 90)
-        }
+        assert.equal(moves.length, 1)
+        if (scenario === 'double kill') assert.ok(result.first > result.second)
+        if (scenario === 'walking target') assert.ok(result.dx > 5 && Math.abs(moves[0].distance - 85) < 0.001)
+        if (scenario === 'moving target') assert.ok(result.dx < -250)
         assert.equal(hits.length, 1)
         assert.ok(hits[0].correct && hits[0].distance <= 90.001 && result.finalDistance <= 90.001)
         assert.equal(result.currentHP, 100)

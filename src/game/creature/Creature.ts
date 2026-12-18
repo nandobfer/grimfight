@@ -524,8 +524,10 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         })
     }
 
-    pounceToTarget(target: Creature, onComplete?: () => void) {
+    pounceToTarget(target: Creature, onComplete?: () => void, followTarget = false) {
         const position = target.randomPointAround()
+        const startX = target.x
+        const startY = target.y
         const distance = Phaser.Math.Distance.Between(this.x, this.y, position.x, position.y)
         const duration = Phaser.Math.Clamp((distance / 1500) * 1000, 90, 220)
         let cleaned = false
@@ -559,12 +561,20 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             y: position.y,
             duration,
             ease: "Expo.easeOut",
+            // Keep the sampled offset in the target's moving frame of reference.
+            onUpdate: (_tween, _unit, key, current) => {
+                if (!followTarget || cleaned) return
+                if (key === "x") this.x = current + (target.x - startX)
+                if (key === "y") this.y = current + (target.y - startY)
+            },
             onComplete: () => {
                 if (cleaned) return
                 cleanup()
-                this.body?.reset(position.x, position.y)
+                const x = position.x + (followTarget ? target.x - startX : 0)
+                const y = position.y + (followTarget ? target.y - startY : 0)
+                this.body?.reset(x, y)
                 this.markMovedOutsidePhysics()
-                this.emit("move", this, position.x, position.y)
+                this.emit("move", this, x, y)
                 onComplete?.()
             },
             onStop: () => cleanup(),

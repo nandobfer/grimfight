@@ -55,21 +55,17 @@ export class ProwlersClaw extends Item {
                 return team.contains(target) || team.minions?.contains(target)
             }
 
-            const advance = (canCorrect = true) => {
+            const advance = () => {
                 if (!stillValid()) return cancel()
                 const stop = creature.pounceToTarget(target, () => {
                     if (strike.disposed) return
                     if (!stillValid()) return cancel()
-                    // The destination is fixed at launch. Chase a displaced target once,
-                    // but never hit across the arena or pursue indefinitely.
-                    if (Math.hypot(target.x - creature.x, target.y - creature.y) > ProwlersClaw.contactRange) {
-                        return canCorrect ? advance(false) : cancel()
-                    }
+                    if (Math.hypot(target.x - creature.x, target.y - creature.y) > ProwlersClaw.contactRange) return cancel()
                     strike.dispose()
                     const damage = creature.calculateDamage(creature.attackDamage)
                     target.takeDamage(damage.value, creature, "normal", damage.crit, true, this.name)
                     creature.onHit(target)
-                })
+                }, true)
                 strike.add(stop)
             }
 

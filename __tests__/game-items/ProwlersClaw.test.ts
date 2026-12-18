@@ -12,7 +12,7 @@ import { ProwlersClaw } from "../../src/game/systems/Items/artifact/ProwlersClaw
 import { ResourceScopes } from "../../src/game/tools/ResourceScopes"
 import { CreatureGroup } from "../../src/game/creature/CreatureGroup"
 import { CreatureAttributes } from "../../src/game/creature/components/CreatureAttributes"
-import type { Creature } from "../../src/game/creature/Creature"
+import { Creature } from "../../src/game/creature/Creature"
 import type { Game } from "../../src/game/scenes/Game"
 
 function enemy(health: number, maxHealth: number, x: number) {
@@ -96,19 +96,36 @@ describe("Prowler's Claw", () => {
         expect(lowHP.takeDamage).not.toHaveBeenCalled()
     })
 
-    it("corrects a stale landing once and never hits a target that escapes again", () => {
-        const { wounded, holder, jumps, kill } = fight()
+    it("tracks a walking target with a single pounce even when the sampled point trails by 85", () => {
+        const { wounded, holder, scene, kill } = fight()
+        const tweens: { x: number; onUpdate?: (t: unknown, unit: unknown, key: string, value: number) => void; onComplete: () => void }[] = []
+        Object.assign(scene, { tweens: {
+            add(config: typeof tweens[number]) {
+                tweens.push(config)
+                return { stop: vi.fn() }
+            },
+            remove: vi.fn(),
+        } })
+        Object.assign(holder, {
+            pounceToTarget: Creature.prototype.pounceToTarget,
+            markMovedOutsidePhysics: vi.fn(),
+            body: { reset: (x: number, y: number) => Object.assign(holder, { x, y }) },
+        })
+        wounded.randomPointAround = () => ({ x: wounded.x - 85, y: wounded.y })
         kill()
-        wounded.x = 100
-        jumps[0].land()
-        expect(holder.x).toBe(800)
-        expect(wounded.health).toBe(200)
-        expect(jumps[1].x).toBe(100)
-        wounded.x = 700
-        jumps[1].land()
-        expect(jumps).toHaveLength(2)
-        expect(holder.onHit).not.toHaveBeenCalled()
-        expect(wounded.health).toBe(200)
+        const tween = tweens[0]
+        for (let frame = 1; frame <= 10; frame++) {
+            wounded.x += 2
+            holder.x = tween.x * frame / 10
+            tween.onUpdate?.(tween, holder, "x", holder.x)
+            expect(holder.x).toBeGreaterThan(tween.x * frame / 10)
+            expect(wounded.health).toBe(200)
+        }
+        tween.onComplete()
+        expect(tweens).toHaveLength(1)
+        expect(holder.x).toBe(wounded.x - 85)
+        expect(wounded.takeDamage).toHaveBeenCalledOnce()
+        expect(holder.onHit).toHaveBeenCalledExactlyOnceWith(wounded)
     })
 
     it("serializes overlapping kills and removes a cancelled jump before starting the next", () => {

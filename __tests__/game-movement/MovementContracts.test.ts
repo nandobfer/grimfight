@@ -71,7 +71,7 @@ describe("movement contracts", () => {
     })
 
     it("re-indexes whenever a unit moves, appears or disappears outside physics", () => {
-        for (const signature of ["teleportTo(x: number, y: number) {", "dashTo(x: number, y: number, onComplete?: Function, speed = 200) {", "pounceToTarget(target: Creature, onComplete?: () => void) {", "die() {", "revive() {", "reset() {"]) {
+        for (const signature of ["teleportTo(x: number, y: number) {", "dashTo(x: number, y: number, onComplete?: Function, speed = 200) {", "pounceToTarget(target: Creature, onComplete?: () => void, followTarget = false) {", "die() {", "revive() {", "reset() {"]) {
             expect(methodBody(creature, signature)).toContain("this.markMovedOutsidePhysics()")
         }
         expect(methodBody(creature, "markMovedOutsidePhysics() {")).toContain("combatProximity?.invalidate()")
