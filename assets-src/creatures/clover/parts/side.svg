@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Side view (facing left; the exporter mirrors it for the right direction). L = near limb, R = far limb holding the greatsword, which comes forward in front of the body as in clover.svg's profile. -->
+  <g id="s-foot-l"><use href="#cl-s-foot" /></g>
+  <g id="s-foot-r"><use href="#cl-s-foot" transform="translate(5 0)" /></g>
+  <g id="s-shin-l"><use href="#cl-s-shin" /></g>
+  <g id="s-shin-r"><use href="#cl-s-shin" transform="translate(4.5 0)" /></g>
+  <g id="s-thigh-l"><use href="#cl-s-thigh" /></g>
+  <g id="s-thigh-r"><use href="#cl-s-thigh" transform="translate(4 0)" /></g>
+
+  <g id="s-pelvis">
+    <path d="M24.4 39.4 L39.6 39.4 L40.2 46 L23.8 46 Z" fill="url(#cl-pants)" />
+    <path d="M24.2 39.2 Q32 41.2 39.8 39.2 L39.8 40.8 Q32 42.8 24.2 40.8 Z" fill="#14141c" />
+    <path d="M27 44 L30.4 42.8" stroke="#4b4b5d" stroke-width="0.8" stroke-linecap="round" opacity="0.7" />
+  </g>
+
+  <g id="s-torso">
+    <path d="M24.8 28 Q31 23.6 38.8 27.4 Q40.4 32 39.6 37.6 Q38.6 41.8 32 42 Q25 41.8 24 37 Q23.4 32 24.8 28 Z" fill="url(#cl-skin)" />
+    <path d="M26.4 28.8 Q29.6 31.6 31.4 34.4 M25 35.6 Q29 38 33.6 36.6" fill="none" stroke="#f0bc86" stroke-width="1" stroke-linecap="round" opacity="0.7" />
+    <path d="M38 30 Q39.4 34 38.4 38.4" fill="none" stroke="#5b281f" stroke-width="1" stroke-linecap="round" opacity="0.7" />
+  </g>
+
+  <g id="s-upperarm-r"><use href="#cl-s-upperarm" transform="translate(4 0)" /></g>
+  <g id="s-forearm-r"><use href="#cl-s-forearm" transform="translate(5.5 0)" /></g>
+  <g id="s-hand-r"><use href="#cl-s-hand" transform="translate(6 0)" /></g>
+  <g id="s-sword"><use href="#cl-greatsword" transform="translate(35 42)" /></g>
+
+  <g id="s-head">
+    <circle cx="31.2" cy="20.2" r="7.6" fill="url(#cl-head)" />
+    <path d="M23.8 20.4 Q22.8 21.6 23.8 22.6" fill="#b9784c" stroke="#4a211b" stroke-width="0.5" />
+    <circle cx="26.8" cy="20.6" r="1" fill="#130b09" />
+    <path d="M25.4 18.6 L28 19.2" stroke="#3a1410" stroke-width="0.8" stroke-linecap="round" />
+    <path d="M25.2 24.2 Q27.6 25.4 30 24.2" fill="none" stroke="#4a211b" stroke-width="1" stroke-linecap="round" />
+  </g>
+  <g id="s-hair">
+    <path d="M24 18.4 Q25.4 11.8 32 11.8 Q39.4 12.2 38.8 21.6 Q37.4 24.6 35.4 25 Q35.6 20.6 32.4 17.4 Q28.6 16.4 24 18.4 Z" fill="url(#cl-hair)" />
+    <path d="M27 14.2 Q32.6 11.6 37 15.4" fill="none" stroke="#8b1e1e" stroke-width="1.1" stroke-linecap="round" />
+  </g>
+
+  <g id="s-upperarm-l"><use href="#cl-s-upperarm" /></g>
+  <g id="s-forearm-l"><use href="#cl-s-forearm" /></g>
+  <g id="s-hand-l"><use href="#cl-s-hand" /></g>
+</svg>

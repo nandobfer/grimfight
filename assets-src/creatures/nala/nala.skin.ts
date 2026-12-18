@@ -12,7 +12,7 @@
  * legacy coil went about two pixels below it, the rig keeps it above.
  *
  * The bow is the `weapon` bone in the `R` hand, as in the legacy front rows (bow on screen right). Every
- * pose is built by `archer`, after Reno (GRI-61): the bow hand reaches its grip point (two-bone reach),
+ * pose is built by `archer`, after Reno (GRI-61): the bow hand reaches its grip point (two-bone reach, `rig/bowHold.ts`),
  * the bow turns to its world angle, and the draw hand reaches the nock of the string state the pose
  * shows. The two attacks are two distinct shots: a standing charged shot and a quick canted shot.
  *
@@ -31,7 +31,8 @@
  */
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { layerPoses } from "../rig/poses.ts"
-import { apply, partMatrix, resolveBonePoses, solveSkeleton, type Matrix } from "../../../scripts/creature-rig/skeleton.ts"
+import { aimWeapon, reachArm, type ArmSide } from "../rig/bowHold.ts"
+import { apply, partMatrix, solveSkeleton } from "../../../scripts/creature-rig/skeleton.ts"
 import type { ClipDef, PartDef, Point, Pose, PoseLibrary, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
 
 /**
@@ -114,53 +115,12 @@ const drawOrder: SkinDef["drawOrder"] = {
     side: ["s-shadow", "s-ponytail", ...armR("s"), ...tails("s"), "s-hips", "s-torso", "s-head", ...bow("s"), "s-hand-r", ...armL("s"), ...arrows("s"), "s-burst", "s-orb"],
 }
 
-// --- Bow handling (after reno.skin.ts) ------------------------------------------------------------
+// --- Bow handling (the archers' shared helpers, `rig/bowHold.ts`) ---------------------------------
 
-const degrees = (radians: number) => (radians * 180) / Math.PI
-const matrixAngle = (matrix: Matrix) => degrees(Math.atan2(matrix[1], matrix[0]))
-const origin = (matrix: Matrix | undefined): Point => apply(matrix!, { x: 0, y: 0 })
-const sub = (a: Point, b: Point): Point => ({ x: a.x - b.x, y: a.y - b.y })
-const length = (point: Point) => Math.hypot(point.x, point.y)
-
-const ARMS = { L: ["upperArmL", "lowerArmL", "handL"], R: ["upperArmR", "lowerArmR", "handR"] } as const
-
-/** Absolute rotation of one bone in one view: adds what the pose is missing to reach `rot`. */
-function setRotation(pose: Pose, view: RigView, bone: string, rot: number): Pose {
-    const current = resolveBonePoses(pose, view)[bone]?.rot ?? 0
-    return layerPoses(pose, { views: { [view]: { [bone]: { rot: rot - current } } } })
-}
-
-/** Two-bone reach: the hand joint lands on `target` (or as close as the arm allows), elbow bent downward. */
-function reach(pose: Pose, view: RigView, side: keyof typeof ARMS, target: Point): Pose {
-    const [upper, lower, hand] = ARMS[side]
-    const joints = NALA_RIG.joints[view]
-    const world = solveSkeleton(NALA_RIG, pose, view)
-    const parentAngle = matrixAngle(world.get("torso")!)
-    const shoulder = origin(world.get(upper))
-    const upperRest = sub(joints[lower], joints[upper])
-    const lowerRest = sub(joints[hand], joints[lower])
-    const l1 = length(upperRest)
-    const l2 = length(lowerRest)
-    const toTarget = sub(target, shoulder)
-    const distance = Math.min(l1 + l2 - 0.01, Math.max(Math.abs(l1 - l2) + 0.01, length(toTarget)))
-    const towards = Math.atan2(toTarget.y, toTarget.x)
-    const bend = Math.acos((l1 * l1 + distance * distance - l2 * l2) / (2 * l1 * distance))
-    const elbows = [towards + bend, towards - bend].map((angle) => ({ angle, elbow: { x: shoulder.x + l1 * Math.cos(angle), y: shoulder.y + l1 * Math.sin(angle) } }))
-    const { angle: upperAngle, elbow } = elbows[0].elbow.y >= elbows[1].elbow.y ? elbows[0] : elbows[1]
-    const handPoint = { x: shoulder.x + distance * Math.cos(towards), y: shoulder.y + distance * Math.sin(towards) }
-    const lowerAngle = Math.atan2(handPoint.y - elbow.y, handPoint.x - elbow.x)
-    const restUpper = Math.atan2(upperRest.y, upperRest.x)
-    const restLower = Math.atan2(lowerRest.y, lowerRest.x)
-    const upperRot = degrees(upperAngle - restUpper) - parentAngle
-    const lowerRot = degrees(lowerAngle - restLower) - degrees(upperAngle - restUpper)
-    return setRotation(setRotation(pose, view, upper, upperRot), view, lower, lowerRot)
-}
+const reach = (pose: Pose, view: RigView, side: ArmSide, target: Point): Pose => reachArm(NALA_RIG, pose, view, side, target)
 
 /** Turns the bow to a world angle: 0 is upright with the belly toward -x (where the arrow flies); positive is clockwise. */
-function aimBow(pose: Pose, view: RigView, angle: number): Pose {
-    const handAngle = matrixAngle(solveSkeleton(NALA_RIG, setRotation(pose, view, "weapon", 0), view).get("handR")!)
-    return setRotation(pose, view, "weapon", angle - handAngle)
-}
+const aimBow = (pose: Pose, view: RigView, angle: number): Pose => aimWeapon(NALA_RIG, pose, view, "weapon", "handR", angle)
 
 /** Where the nock of a string state is, in frame pixels, for the bow of a pose. */
 function nockPoint(pose: Pose, view: RigView, draw: BowDraw): Point {
