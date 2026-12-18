@@ -132,10 +132,14 @@ These rules are set for reading the creature at the real 64x64 scale of the game
   parted in the middle, a crimson gown with a narrow deep neckline, bell sleeves and a long flowing
   skirt, a ruby choker and a wine-dark cloak; her fire keeps the poses of the legacy rows (casting
   shadow, fireball, ruby flare, flames).
-  Silvia (GRI-76) keeps the tan skin, dark violet shirt with a purple trim, black pants, bare feet,
-  very dark purple hair with a ponytail and the dark cuffs with hanging chains of `silvia.svg`; her
-  pose magic is violet (the chain whip and its impact flash, the growing orb and sparks while
-  channeling).
+  Silvia (GRI-76) does not copy the shapes of `silvia.svg`: she follows her inspiration, the chain
+  matriarch, a veteran jailer (owner decision, plan v2). She has an adult, robust build
+  (`SILVIA_RIG`: broad shoulders, a visible neck, longer arms) and a stern face. Her very dark purple
+  hair is pulled back into a thick ponytail. She wears a dark violet tunic and laced corset with a
+  purple trim, a leather belt, black pants and dark leather boots. Each forearm has an iron bracer
+  with a chain coiled over it, and a chain hangs from each fist. From `silvia.svg` she keeps the
+  palette, the kit and the violet pose magic: the chain whip and its impact flash, and the growing
+  orb and sparks while channeling.
 - **Face and maturity (owner feedback, GRI-74):** do not default to a cute face. A big round head,
   big eyes with white highlights, a smiling mouth or blushed cheeks make every character look like a
   child. Before drawing, name the character's inspiration (when it has one) and match its age, build
@@ -143,6 +147,11 @@ These rules are set for reading the creature at the real 64x64 scale of the game
   `proportionedHumanoidRig` when the generic one reads childish) and an expression that fits the
   personality (a stern priestess has level brows slanting to the center, narrow eyes and a straight
   mouth). Review the face at 4x in every view and the portrait at the UI sizes before exporting.
+- **Drawing from an SVG sheet (owner feedback, GRI-76):** the legacy SVG is a reference for
+  identity (palette, kit, overall silhouette and effects), never for shapes. Do not copy its
+  polygons, its ovals or its big head into the parts: they read as flat geometric blocks next to the
+  rest of the cast. Draw the parts in the rig's finish (curves, gradients, one shade per volume, as
+  in Melisandre and Lalatina) and compare them at 4x with those creatures before exporting.
 - **Effects:** they belong to the creature only when they are part of the pose (hand glow,
   channel halo, gathered bolt). Gameplay FX stay in the game (`src/game/fx`, `Projectile`).
 

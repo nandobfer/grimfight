@@ -66,33 +66,33 @@
   "load": {
     "atlas": {
       "samples": [
-        178,
-        9,
-        187,
-        91,
-        221,
-        93,
-        100
+        409,
+        680,
+        493,
+        220,
+        589,
+        387,
+        207
       ],
-      "medianMs": 100,
+      "medianMs": 409,
       "pages": [
         {
-          "width": 881,
-          "height": 281
+          "width": 1081,
+          "height": 214
         }
       ]
     },
     "legacy": {
       "samples": [
-        149,
-        228,
-        144,
-        156,
-        233,
-        159,
-        207
+        387,
+        627,
+        703,
+        1198,
+        1092,
+        1215,
+        670
       ],
-      "medianMs": 159,
+      "medianMs": 703,
       "pages": [
         {
           "width": 576,
@@ -105,15 +105,15 @@
     {
       "creature": "silvia",
       "visual": "legacy",
-      "medianMs": 159,
+      "medianMs": 703,
       "samples": [
-        149,
-        228,
-        144,
-        156,
-        233,
-        159,
-        207
+        387,
+        627,
+        703,
+        1198,
+        1092,
+        1215,
+        670
       ],
       "files": {
         "spritesheets/characters/silvia.svg": "8db8fb6e1d97e713c900187ccb75907667b06a419be32c504fdcdeff460142c6"
@@ -122,19 +122,19 @@
     {
       "creature": "silvia",
       "visual": "atlas",
-      "medianMs": 100,
+      "medianMs": 409,
       "samples": [
-        178,
-        9,
-        187,
-        91,
-        221,
-        93,
-        100
+        409,
+        680,
+        493,
+        220,
+        589,
+        387,
+        207
       ],
       "files": {
-        "spritesheets/characters/silvia.png": "dea27b6125971c724091d352c6be41de87a109f1971b17cd767cb064148013b9",
-        "spritesheets/characters/silvia.json": "8f723ae2605e4acb295925009d44455b4e49a4fbe03032b435642db2c14ff59f"
+        "spritesheets/characters/silvia.png": "3bd6f7c77178156a5c9a0495bd45cbaca9bf2ffa88a810a8f0d2f6e8d5e0ec31",
+        "spritesheets/characters/silvia.json": "0d2e817aa2bf20f2b8c3044e3c0f0b92911cea2977c5d8006032696acb7b8c58"
       }
     }
   ],
@@ -145,8 +145,8 @@
     ],
     "frame": "idle_down_0",
     "texture": {
-      "width": 881,
-      "height": 281
+      "width": 1081,
+      "height": 214
     }
   },
   "attacks": {
@@ -180,7 +180,7 @@
   },
   "fight": {
     "state": "fighting",
-    "elapsedMs": 8017,
+    "elapsedMs": 8233,
     "casts": [
       {
         "at": 3700,
@@ -210,37 +210,37 @@
             "dy": -24
           }
         ],
-        "pulled": 1
+        "pulled": 0
       },
       {
         "at": 8000,
-        "facing": "up",
-        "animation": "silvia-casting-up",
+        "facing": "left",
+        "animation": "silvia-casting-left",
         "frameRate": 12,
         "frames": 7,
         "repeat": -1,
-        "frame": "casting_up_0",
+        "frame": "casting_left_0",
         "starts": [
           {
-            "dx": 15,
-            "dy": -22
+            "dx": -17,
+            "dy": -24
           },
           {
-            "dx": -15,
-            "dy": -22
+            "dx": -17,
+            "dy": -14
           }
         ],
         "expected": [
           {
-            "dx": 15,
-            "dy": -22
+            "dx": -17,
+            "dy": -24
           },
           {
-            "dx": -15,
-            "dy": -22
+            "dx": -17,
+            "dy": -14
           }
         ],
-        "pulled": 0
+        "pulled": 1
       }
     ],
     "bodyRelative": [
@@ -303,23 +303,23 @@
       "label": "Correntes da Matriarca",
       "type": "dark",
       "healthBefore": 150,
-      "healthAfter": 51,
+      "healthAfter": 66,
       "at": {
         "x": 383,
         "y": 355.7
       },
       "texts": [
         {
-          "text": "99",
-          "x": 381,
+          "text": "84",
+          "x": 384,
           "y": 337.7
         }
       ],
-      "lost": 99
+      "lost": 84
     },
     "pull": {
       "before": 200,
-      "after": 125
+      "after": 111
     }
   },
   "portrait": {
@@ -334,9 +334,9 @@
   },
   "reversal": {
     "textures": {
-      "before": "881x281",
+      "before": "1081x214",
       "legacy": "576x1280",
-      "back": "881x281"
+      "back": "1081x214"
     },
     "legacyChoice": {
       "legacy": "[\"silvia\"]",

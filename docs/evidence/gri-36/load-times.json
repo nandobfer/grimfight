@@ -134,14 +134,14 @@
       }
     },
     "silvia": {
-      "legacyMedianMs": 159,
-      "atlasMedianMs": 100,
+      "legacyMedianMs": 703,
+      "atlasMedianMs": 409,
       "runs": 7,
       "evidence": "docs/evidence/gri-76/silvia-check.json#loadRows",
-      "measuredAt": "2026-12-18T01:00:03.867Z",
+      "measuredAt": "2026-12-18T01:35:08.044Z",
       "atlasSha256": {
-        "png": "dea27b6125971c724091d352c6be41de87a109f1971b17cd767cb064148013b9",
-        "json": "8f723ae2605e4acb295925009d44455b4e49a4fbe03032b435642db2c14ff59f"
+        "png": "3bd6f7c77178156a5c9a0495bd45cbaca9bf2ffa88a810a8f0d2f6e8d5e0ec31",
+        "json": "0d2e817aa2bf20f2b8c3044e3c0f0b92911cea2977c5d8006032696acb7b8c58"
       }
     }
   }

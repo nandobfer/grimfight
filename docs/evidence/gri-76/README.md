@@ -27,22 +27,45 @@ The raw data comes from:
   visual never shifts the run's draws. Compared with the code before this change, one draw per
   attack is no longer consumed, so a run's loot sequence differs from older builds (not between the
   two visuals). `Character.ts` is unchanged.
-- **Identity:** kept from `silvia.svg`. The torso, head, hair band, ponytail, eyes, mouth, pants and
-  bare feet are the legacy shapes (`assets-src/creatures/silvia/parts/`), split by bone over the rest
-  pose of the rig. Palette: tan skin (`#d9a47c` to `#6f3d2d`), dark violet shirt (`#4c1d72` to
-  `#15091f`) with the `#8b5cf6` trim, black pants, hair `#2b0f3d`, dark cuffs `#1a1520`, steel chain
-  gradient and the violet impact gradient. The back view keeps the legacy back of the head (shaded
-  skin under the hair cap); the ponytail hangs over her back there.
-- **Kit (memory on equipment per clip):** every legacy row carries the ponytail and both cuffs
-  with a hanging chain, so they are the kit of every clip: ponytail, head, hair, shirt, both legs and
-  feet, both arms, both cuffs and both chains. They are body parts with no effect, so no pose can
-  hide them (`SilviaRig.test.ts`, by part name).
+- **Art direction (owner, plan v2):** the first version copied the shapes of `silvia.svg` (a huge
+  oval head with no neck, flat polygons, a smiling dot face) and read as a child, out of the rig's
+  standard. The art was redrawn from scratch. The inspiration is the **chain matriarch**: a veteran
+  jailer and guardian, a mature adult woman (around forty), robust, firm and stern.
+  `silvia.svg` is now only the identity reference (palette, kit, effects), never the shapes:
+  - **Build:** adult proportions, about 3.6 heads tall, with a visible neck and broad tank shoulders.
+    The head is about as wide as Melisandre's and Lalatina's.
+  - **Face:** level brows lowering to the center, dark eyes without highlights, a shadowed nose and
+    a thin straight mouth, with no smile.
+  - **Hair:** very dark purple (`#2b0f3d`), parted and pulled back into a thick ponytail. In the
+    back view the back of the head is a darker shade, so it never merges with the tunic.
+  - **Clothes:** a dark violet tunic and laced corset (`#4c1d72` to `#15091f`) with the `#8b5cf6`
+    trim, a leather belt with an iron buckle, black pants and dark leather boots. The boots replace
+    the bare feet of `silvia.svg`, as the owner's art direction asked.
+  - **Finish:** curves, gradients and one shade per volume, lit from the upper left, like the parts
+    of Melisandre and Lalatina.
+  - **Comparison:** `standard-comparison-4x.webp` shows Silvia, Melisandre, Lalatina and Maximus in
+    `idle`, facing down, left and up.
+- **Face review (Face and maturity):** the face was reviewed at 4x in the three views and in the
+  portrait at 64, 48, 35, 30 and 20 px. A first pass had brows and eyes blurred into one dark band.
+  Brows, eyes and mouth were then put on whole pixels, with a row of skin between brows and eyes.
+  `SilviaRig.test.ts` checks that the face and hair parts of every view have no white or near-white
+  colour, and that the head with its hair is narrower than her shoulders, measured with the
+  exporter's own part bounds. The test also checks that she stands more than three heads tall.
+- **Kit (memory on equipment per clip):** every legacy row carries the ponytail and the cuffs with a
+  hanging chain. In the rig they become the kit of every frame: ponytail, head, hair, tunic, belt
+  and tails, both legs and boots, both arms, an iron bracer on each forearm (with a chain coiled over
+  it) and the chain hanging from each fist. They are body parts with no effect, so no pose can hide
+  them. `SilviaRig.test.ts` checks them by part name, and the case fails if a bracer is taken off a
+  frame (checked by mutation).
 - **Chains on the cuffs:** `silvia.svg` hangs five links from each wrist, down to about row 60,
   below the feet line. The rig hangs four smaller links so the chain ends above the line in every
   frame (`PilotAtlases.test.ts`).
-- **Rig:** the humanoid rig with one more pixel of shoulder and hip half-width (her shirt is wider
-  than the base humanoid's) and 1 px longer arms (`proportionedHumanoidRig`). The feet pivot,
-  origin and Arcade body are the shared ones; no `drawMargins`.
+- **Rig:** `SILVIA_RIG = proportionedHumanoidRig("humanoid-silvia", SILVIA_PROPORTIONS)`, with
+  `SILVIA_PROPORTIONS = { shoulder: 1, headDrop: -1.5, arm: 1 }`. That gives one more pixel of
+  shoulder half-width (a tank's shoulders), the head 1.5 px higher over a visible neck, and 1 px
+  longer arms. The hips stay those of the base rig. The feet pivot, origin and Arcade body are the
+  shared ones, with no `drawMargins`. The test fails if the head goes back to the base height
+  (checked by mutation).
 - **Chains of the Matriarch:** the class still draws both chains from the same points
   (`SILVIA_HAND_OFFSETS`, moved unchanged to `SilviaChains.ts`). The casting poses put both fists
   on those points in every direction: beside the shoulders in the front and back views, thrust
@@ -110,9 +133,9 @@ skeleton (atlases) and a slime (legacy).
   emits (review round 2): the path built with `moveTo`/`lineTo` counts only once `strokePath` runs on
   it. There are 144 such strokes before the hit. Each starts on a launch point and is continuous, with
   no gap over 16 px between its points. The head of each chain closes from 190 px to 47 px from the
-  target before the hit. The chains hit once with the ability's dark damage, and the target loses 99
+  target before the hit. The chains hit once with the ability's dark damage, and the target loses 84
   health. A single damage text with that value appears over the target. The pull then brings the
-  target from 200 px to 125 px from Silvia. The check fails if the damage, the damage text, the
+  target from 200 px to 111 px from Silvia. The check fails if the damage, the damage text, the
   emitted strokes or the pull are missing. Without the `strokePath()` call in
   `Silvia.strokeChainPath`, it stops at "too few strokes drawn" (checked by mutation, then restored).
 
@@ -120,20 +143,21 @@ skeleton (atlases) and a slime (legacy).
 
 | | silvia.svg | Atlas |
 | --- | --- | --- |
-| Texture (RGBA) | 576x1280 = 2,880 KiB | 881x281 = 967 KiB (0.34x) |
+| Texture (RGBA) | 576x1280 = 2,880 KiB | 1081x214 = 904 KiB (0.31x) |
 | Frames | 128 played | 128 played, 128 named, 100 unique |
-| Download | 39 KB (SVG) | 289 KB (PNG 238 KB + JSON 51 KB), within the ~300 KB budget |
-| Load (median of 7, probe scene) | 159 ms | 100 ms |
+| Download | 39 KB (SVG) | 271 KB (PNG 219 KB + JSON 52 KB), within the ~300 KB budget |
+| Load (median of 7, probe scene) | 703 ms | 409 ms |
 
 The load time is measured on a software renderer against the dev server, so only the comparison
-between the two visuals is meaningful. The download is larger than the SVG's, but the texture
+between the two visuals is meaningful (the plan v2 run was on a busier machine than the earlier
+ones, which raised both numbers). The download is larger than the SVG's, but the texture
 memory is much smaller: the SVG is rasterized at full size.
 
 ## 4. Returning to the old visual and portrait without touching saves
 
 `reversal-atlas.webp`, `reversal-legacy.webp`. The debug menu switch "silvia (SVG)" reloads with
 `silvia.svg` (texture 576x1280), and the run continues: same team DTOs, floor, gold, lives, bench and
-store. Switching back restores the atlas (881x281) and clears the choice. Removing the entry from
+store. Switching back restores the atlas (1081x214) and clears the choice. Removing the entry from
 `RIG_ATLAS_MIGRATIONS` reverts for good with no other edit, and every other migrated character
 keeps its atlas (`SilviaMigrationRemoval.test.ts`).
 
@@ -145,22 +169,25 @@ and in the round 48 px avatar), `history-atlas.webp` and `history-legacy.webp` (
 
 The portrait is the first `idle` pose in the front view, the frame the atlas shows (review round 1:
 no dedicated pose). The default crop put the arms of her broad shoulders in the bottom corners,
-which the round avatar cuts. The skin therefore sets only the crop (`skin.portrait.crop`, 32 px at
-16, 2). It starts a little above the hair and ends at the shoulders and the top of the chest, above
-the arms.
+which the round avatar cuts. The skin therefore sets only the crop. With the plan v2 proportions it
+is `skin.portrait.crop`, 34 px at 15, 8, the same framing as Lalatina's. It shows the head, the neck,
+the shoulders and the chest with the belt, and no corner is painted.
 
 ## Pending
 
 - The art review on a desktop browser with a GPU (GRI-36 criterion 7 is still open). This covers
   readability at 1x, how the strike syncs with the flash, the idle↔walk transition and how the
   chains leave her fists in the four directions. Every capture here comes from SwiftShader.
-- The chains on her cuffs are shorter than in `silvia.svg` (they ended below the feet line there).
+- The chains on her fists are shorter than in `silvia.svg` (they ended below the feet line there).
   The owner should judge whether they still read as her signature at 1x.
+- The owner should review the plan v2 art in the preview (`/preview/creature-silvia`). The other
+  migrations that came from an SVG (Jacrost, Yue, Rokmora, Robilton, Ragnaros, Dranho and Iago) are
+  out of this task, by owner decision.
 
 ## How to reproduce
 
 ```sh
-pnpm atlas:creatures --only silvia --sheet /tmp/opencode/silvia   # sheets and portrait sheets
+pnpm atlas:creatures --only silvia --sheet /tmp/opencode/silvia-v2   # sheets and portrait sheets
 pnpm atlas:creatures && pnpm atlas:creatures --check
 docker run --rm --ipc=host -v "$PWD":/work -v <dir with node_modules/playwright 1.65.1>:/pw -v <out>:/out \
   mcr.microsoft.com/playwright:v1.65.1-noble sh /work/docs/evidence/gri-76/run-in-docker.sh

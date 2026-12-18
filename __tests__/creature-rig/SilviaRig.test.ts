@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import sharp from "sharp"
-import { SILVIA_CLIPS, SILVIA_FIST_OFFSET, SILVIA_KIT, SILVIA_POSES, SILVIA_RIG, SILVIA_SKIN } from "../../assets-src/creatures/silvia/silvia.skin"
+import { HUMANOID_JOINTS, proportionedHumanoidRig } from "../../assets-src/creatures/rig/humanoid"
+import { SILVIA_CLIPS, SILVIA_FIST_OFFSET, SILVIA_KIT, SILVIA_POSES, SILVIA_PROPORTIONS, SILVIA_RIG, SILVIA_SKIN } from "../../assets-src/creatures/silvia/silvia.skin"
 import { expandClip, RIG_DIRECTIONS } from "../../scripts/creature-rig/clips"
-import { visibleParts } from "../../scripts/creature-rig/compose"
+import { extractSvgContent, visibleParts } from "../../scripts/creature-rig/compose"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
 import { SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
+import { createPartBoundsCache, partRestBounds } from "../../scripts/creature-rig/render"
 import { apply, mirrorPoint, partMatrix, solveSkeleton, viewForDirection } from "../../scripts/creature-rig/skeleton"
 import type { Point, RigDirection, RigView } from "../../scripts/creature-rig/types"
 import { SILVIA_HAND_OFFSETS } from "../../src/game/creature/classes/SilviaChains"
@@ -72,7 +74,7 @@ describe("Silvia rig clips keep silvia.svg frame by frame", () => {
 describe("Silvia wears her whole kit in every frame", () => {
     const played = [...new Set(SILVIA_CLIPS.flatMap((entry) => entry.frames.map((frame) => frame.pose)))]
 
-    it.each(played)("%s: hair, ponytail, shirt, pants, both cuffs and both chains in every view", (pose) => {
+    it.each(played)("%s: hair, ponytail, tunic, pants, boots, both bracers and both chains in every view", (pose) => {
         for (const view of VIEWS) expect(drawn(pose, view), `${pose} ${view}`).toEqual(expect.arrayContaining([...SILVIA_KIT]))
     })
 
@@ -91,6 +93,65 @@ describe("Silvia wears her whole kit in every frame", () => {
             expect(SILVIA_SKIN.parts.find((part) => part.id === `${PREFIX[view]}-chain-l`)?.bone).toBe("handL")
             expect(SILVIA_SKIN.parts.find((part) => part.id === `${PREFIX[view]}-chain-r`)?.bone).toBe("handR")
         }
+    })
+
+    it("the jailer's kit: an iron bracer on each forearm, a hanging chain from each fist and a boot on each foot", () => {
+        const bone = (id: string) => SILVIA_SKIN.parts.find((part) => part.id === id)?.bone
+        for (const view of VIEWS) {
+            const p = PREFIX[view]
+            expect([bone(`${p}-bracer-l`), bone(`${p}-bracer-r`)], view).toEqual(["lowerArmL", "lowerArmR"])
+            expect([bone(`${p}-boot-l`), bone(`${p}-boot-r`)], view).toEqual(["footL", "footR"])
+        }
+        expect(SILVIA_KIT).toEqual(expect.arrayContaining(["bracer-l", "bracer-r", "chain-l", "chain-r", "boot-l", "boot-r"]))
+    })
+})
+
+// Plan v2 (owner feedback): an adult jailer drawn in the rig's finish, not the cute shapes of silvia.svg.
+describe("Silvia has an adult build and a stern face", () => {
+    const partsDir = join(process.cwd(), "assets-src/creatures/silvia")
+    const sources = Object.fromEntries(SILVIA_SKIN.sources.map((source) => [source, readFileSync(join(partsDir, source), "utf8")]))
+    const defs = Object.values(sources).map(extractSvgContent).join("\n")
+
+    /** Markup of a `<g id>` part (its own group, with every nested element). */
+    function partMarkup(id: string): string {
+        for (const svg of Object.values(sources)) {
+            const start = svg.indexOf(`<g id="${id}">`)
+            // Parts are top-level groups: the markup runs up to the next top-level element.
+            if (start >= 0) return svg.slice(start, svg.slice(start + 1).search(/\n {2}<(g id|!--)|\n<\/svg>/) + start + 1)
+        }
+        throw new Error(`no part ${id}`)
+    }
+
+    it("is the humanoid rig with her own proportions, the head raised over a visible neck in every view", () => {
+        expect(SILVIA_RIG).toEqual(proportionedHumanoidRig("humanoid-silvia", SILVIA_PROPORTIONS))
+        for (const view of VIEWS) expect(SILVIA_RIG.joints[view].head.y, view).toBeLessThan(HUMANOID_JOINTS[view].head.y)
+    })
+
+    it("no white highlight in the face or hair of any view (no cute eyes)", () => {
+        const nearWhite = (hex: string) => {
+            const value = hex.length === 4 ? hex.slice(1).split("").map((digit) => digit + digit) : [hex.slice(1, 3), hex.slice(3, 5), hex.slice(5, 7)]
+            return value.every((channel) => parseInt(channel, 16) >= 0xe8)
+        }
+        for (const view of VIEWS) {
+            for (const part of ["head", "hair"]) {
+                const markup = partMarkup(`${PREFIX[view]}-${part}`)
+                expect(markup, `${view} ${part}`).not.toMatch(/\b(fill|stroke)="(white|#fff\b|#ffffff)/i)
+                const colors = markup.match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi) ?? []
+                expect(colors.filter(nearWhite), `${view} ${part}`).toEqual([])
+            }
+        }
+    })
+
+    it("the head (with its hair) is narrower than her shoulders, as the exporter measures the parts", async () => {
+        const cache = createPartBoundsCache()
+        const box = (id: string) => partRestBounds(SILVIA_RIG, defs, id, 2, cache)
+        const [head, hair, torso] = await Promise.all([box("f-head"), box("f-hair"), box("f-torso")])
+        const headWidth = Math.max(head.maxX, hair.maxX) - Math.min(head.minX, hair.minX)
+        const shoulders = torso.maxX - torso.minX
+        expect(headWidth).toBeLessThan(shoulders * 0.8)
+        // An adult reads at more than three heads tall: from the top of the hair to the feet pivot.
+        const headHeight = head.maxY - Math.min(head.minY, hair.minY)
+        expect((SILVIA_RIG.joints.front.root.y - Math.min(head.minY, hair.minY)) / headHeight).toBeGreaterThan(3)
     })
 })
 

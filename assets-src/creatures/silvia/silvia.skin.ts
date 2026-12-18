@@ -1,9 +1,12 @@
 /**
- * Silvia skin, rig and clips (GRI-76): the chain matriarch, a front-line tank on the humanoid rig.
- * Keeps the identity of silvia.svg: tan skin, dark violet shirt with a purple trim, black pants, bare
- * feet, very dark purple hair with a ponytail, a dark cuff on each wrist with a hanging chain, and
- * violet magic (chain whip with an impact flash, a growing orb and sparks while channeling). Art lives
- * in ./parts/*.svg, drawn from the shapes of silvia.svg over the rest pose of this rig.
+ * Silvia skin, rig and clips (GRI-76, plan v2): the chain matriarch, a front-line tank on the humanoid
+ * rig. Inspiration (owner decision): a veteran jailer and guardian, a mature adult woman, robust,
+ * firm and stern. silvia.svg is the identity reference only (never its shapes): tan skin, a dark
+ * violet tunic and corset with a purple trim, black pants, very dark purple hair pulled back into a
+ * thick ponytail, an iron bracer on each forearm with a chain coiled over it and one hanging from the
+ * fist, and violet magic (chain whip with an impact flash, a growing orb and sparks while channeling).
+ * Her bare feet become dark leather boots (owner art direction). Art lives in ./parts/*.svg, drawn in
+ * the rig's finish (curves, gradients, one shade per volume) over the rest pose of this rig.
  *
  * Timing (SVG_TIMING_REFERENCE): every clip keeps the frames of its silvia.svg row tick by tick (2, 9,
  * 8, 6 and 7 ticks) and each strike lands on the legacy impact frame (5th and 4th).
@@ -16,8 +19,12 @@ import { proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { frontArms, layerPoses, plantFeet, sideArms, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
 import type { BonePoseMap, ClipDef, PartDef, Point, Pose, PoseLibrary, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
 
-/** Broad shoulders and hips of silvia.svg (its torso is wider than the base humanoid's), and longer arms. */
-export const SILVIA_RIG = proportionedHumanoidRig("humanoid-silvia", { shoulder: 1, hip: 1, arm: 1 })
+/**
+ * Adult, robust build: broad tank shoulders, a visible neck (the head 1.5 px higher) and longer arms.
+ * Ground contact, pelvis and torso stay those of the humanoid rig (feet pivot `HUMANOID_FEET`).
+ */
+export const SILVIA_PROPORTIONS = { shoulder: 1, headDrop: -1.5, arm: 1 } as const
+export const SILVIA_RIG = proportionedHumanoidRig("humanoid-silvia", SILVIA_PROPORTIONS)
 
 const VIEWS: readonly RigView[] = ["front", "back", "side"]
 const VIEW_PREFIX: Record<RigView, string> = { front: "f", back: "b", side: "s" }
@@ -35,14 +42,17 @@ export const SILVIA_KIT = [
     "thigh-r",
     "shin-l",
     "shin-r",
-    "foot-l",
-    "foot-r",
+    "boot-l",
+    "boot-r",
+    "skirt",
     "upperarm-l",
     "forearm-l",
+    "bracer-l",
     "hand-l",
     "chain-l",
     "upperarm-r",
     "forearm-r",
+    "bracer-r",
     "hand-r",
     "chain-r",
 ] as const
@@ -59,18 +69,21 @@ function viewParts(view: RigView): PartDef[] {
         { id: `${p}-sparkle`, bone: "fxAura", view, layer: "fx", effect: "sparkle" },
         { id: `${p}-thigh-l`, bone: "thighL", view, layer: "body" },
         { id: `${p}-shin-l`, bone: "shinL", view, layer: "body" },
-        { id: `${p}-foot-l`, bone: "footL", view, layer: "body" },
+        { id: `${p}-boot-l`, bone: "footL", view, layer: "body" },
         { id: `${p}-thigh-r`, bone: "thighR", view, layer: "body" },
         { id: `${p}-shin-r`, bone: "shinR", view, layer: "body" },
-        { id: `${p}-foot-r`, bone: "footR", view, layer: "body" },
+        { id: `${p}-boot-r`, bone: "footR", view, layer: "body" },
+        { id: `${p}-skirt`, bone: "pelvis", view, layer: "body" },
         { id: `${p}-torso`, bone: "torso", view, layer: "body" },
         { id: `${p}-upperarm-l`, bone: "upperArmL", view, layer: "body" },
         { id: `${p}-forearm-l`, bone: "lowerArmL", view, layer: "body" },
+        { id: `${p}-bracer-l`, bone: "lowerArmL", view, layer: "body" },
         { id: `${p}-hand-l`, bone: "handL", view, layer: "body" },
         { id: `${p}-chain-l`, bone: "handL", view, layer: "body" },
         { id: `${p}-glow-l`, bone: "handL", view, layer: "fx", effect: "glow" },
         { id: `${p}-upperarm-r`, bone: "upperArmR", view, layer: "body" },
         { id: `${p}-forearm-r`, bone: "lowerArmR", view, layer: "body" },
+        { id: `${p}-bracer-r`, bone: "lowerArmR", view, layer: "body" },
         { id: `${p}-hand-r`, bone: "handR", view, layer: "body" },
         { id: `${p}-chain-r`, bone: "handR", view, layer: "body" },
         { id: `${p}-glow-r`, bone: "handR", view, layer: "fx", effect: "glow" },
@@ -82,9 +95,9 @@ function viewParts(view: RigView): PartDef[] {
 
 const parts: PartDef[] = VIEWS.flatMap(viewParts)
 
-const legs = (p: string) => [`${p}-thigh-l`, `${p}-shin-l`, `${p}-foot-l`, `${p}-thigh-r`, `${p}-shin-r`, `${p}-foot-r`]
-const armL = (p: string) => [`${p}-upperarm-l`, `${p}-forearm-l`, `${p}-hand-l`, `${p}-chain-l`, `${p}-glow-l`]
-const armR = (p: string) => [`${p}-upperarm-r`, `${p}-forearm-r`, `${p}-hand-r`, `${p}-chain-r`, `${p}-glow-r`]
+const legs = (p: string) => [`${p}-thigh-l`, `${p}-shin-l`, `${p}-boot-l`, `${p}-thigh-r`, `${p}-shin-r`, `${p}-boot-r`, `${p}-skirt`]
+const armL = (p: string) => [`${p}-upperarm-l`, `${p}-forearm-l`, `${p}-bracer-l`, `${p}-hand-l`, `${p}-chain-l`, `${p}-glow-l`]
+const armR = (p: string) => [`${p}-upperarm-r`, `${p}-forearm-r`, `${p}-bracer-r`, `${p}-hand-r`, `${p}-chain-r`, `${p}-glow-r`]
 
 /** Resting arms: slightly out from the body in front and back; in profile the near arm holds its chain forward (arms-left). */
 const restArms: Record<RigView, BonePoseMap> = {
@@ -270,7 +283,7 @@ export const SILVIA_SKIN: SkinDef = {
     sources: ["parts/defs.svg", "parts/fx.svg", "parts/front.svg", "parts/back.svg", "parts/side.svg"],
     parts,
     drawOrder: {
-        // Ponytail behind the head, the whip over the legs and under the body, arms over the shirt.
+        // Ponytail behind the neck, the whip over the legs and under the body, arms over the tunic.
         front: ["f-shadow", "f-cast", "f-ponytail", ...legs("f"), "f-arc", "f-torso", ...armL("f"), ...armR("f"), "f-head", "f-hair", "f-orb", "f-flash", "f-twin", "f-sparkle"],
         // Facing away: the ponytail hangs over her back, and the whip is raised over her head (her arms
         // reach up past it), so the whip, its flash and the sparks of the double strike are drawn over her.
@@ -283,10 +296,11 @@ export const SILVIA_SKIN: SkinDef = {
             ...armR("s"),
             "s-thigh-r",
             "s-shin-r",
-            "s-foot-r",
+            "s-boot-r",
             "s-thigh-l",
             "s-shin-l",
-            "s-foot-l",
+            "s-boot-l",
+            "s-skirt",
             "s-torso",
             "s-head",
             "s-hair",
@@ -301,14 +315,15 @@ export const SILVIA_SKIN: SkinDef = {
     outline: { color: "#110719", alphaThreshold: 150 },
     palette: {
         outline: "#110719",
-        shirt: "#4c1d72",
-        shirtDark: "#15091f",
+        tunic: "#4c1d72",
+        tunicDark: "#15091f",
         trim: "#8b5cf6",
         pants: "#202028",
         skin: "#d9a47c",
         skinShade: "#6f3d2d",
         hair: "#2b0f3d",
-        cuff: "#1a1520",
+        boot: "#36232e",
+        iron: "#4e4a5a",
         chain: "#74707d",
         violet: "#9f5cff",
         violetLight: "#f0c8ff",
@@ -317,5 +332,5 @@ export const SILVIA_SKIN: SkinDef = {
     // The portrait is the first idle pose (front), as the atlas shows it. Her broad shoulders put the
     // arms in the bottom corners of the default crop (which the round avatar cuts): the square ends
     // above them, at the shoulders and the top of the chest, and starts a little above the hair.
-    portrait: { crop: { x: 16, y: 2, size: 32 } },
+    portrait: { crop: { x: 15, y: 8, size: 34 } },
 }
