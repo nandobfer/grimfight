@@ -95,6 +95,8 @@ const round = (value, digits = 2) => (value == null ? null : Math.round(value * 
 const browser = await chromium.launch({ executablePath: process.env.GF_CHROME || undefined, args: ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] })
 const context = await browser.newContext({ viewport: { width: 1600, height: 1000 } })
 const problems = []
+/** Recorded, not blocking: measurements the headless renderer cannot settle (the battle cost). */
+const openProblems = []
 const evidence = {
     url: URL,
     checkedAt: new Date().toISOString(),
@@ -553,6 +555,177 @@ async function startFight(page) {
     await page.waitForFunction(() => window.__gri79Game.scene.getScene("Game").state === "fighting", null, { timeout: 60000 })
 }
 
+/** Bubbles of one Poison Nova (the class launches them evenly around Lucio, in every direction). */
+const NOVA_BUBBLES = 12
+/** Tolerance (degrees) between the launch angle and the direction of the bubble's body velocity. */
+const ANGLE_TOLERANCE_DEG = 1
+const angleGap = (a, b) => Math.abs(((((a - b) % 360) + 540) % 360) - 180)
+
+/**
+ * Problems of one launched bubble, read after the real `fireAtAngle`: it is in flight, starts and stands
+ * at (x, y - 16) of Lucio, and its body moves in the direction it was launched toward, at a real speed.
+ */
+function launchProblems(label, bubble, lucioAt, offsetY) {
+    const problems = []
+    const expected = { x: lucioAt.x, y: lucioAt.y + offsetY }
+    if (!bubble.active) problems.push(`${label}: bubble not in flight after its launch`)
+    for (const [name, point] of [["start", bubble.from], ["position", bubble.at]]) {
+        if (Math.abs(point.x - expected.x) > 0.5 || Math.abs(point.y - expected.y) > 0.5) problems.push(`${label}: bubble ${name} ${JSON.stringify(point)}, expected ${JSON.stringify(expected)} (Lucio at ${JSON.stringify(lucioAt)})`)
+    }
+    if (!(bubble.speed > 0)) problems.push(`${label}: bubble launched without speed (${bubble.speed})`)
+    else if (angleGap(bubble.velocityDeg, bubble.aimDeg) > ANGLE_TOLERANCE_DEG) problems.push(`${label}: bubble flies at ${bubble.velocityDeg}°, launched toward ${bubble.aimDeg}°`)
+    return problems
+}
+
+/** The nova bubbles fly in every direction: distinct directions, evenly spaced around the full circle. */
+function spreadProblems(label, bubbles) {
+    const directions = bubbles.map((bubble) => bubble.velocityDeg).filter((deg) => deg !== null).map((deg) => (deg + 360) % 360).sort((a, b) => a - b)
+    if (directions.length < 2) return [`${label}: ${directions.length} bubble directions`]
+    const step = 360 / directions.length
+    const gaps = directions.map((deg, index) => (index ? deg - directions[index - 1] : deg + 360 - directions.at(-1)))
+    return gaps.some((gap) => Math.abs(gap - step) > ANGLE_TOLERANCE_DEG) ? [`${label}: bubble directions not evenly spread around the circle ${JSON.stringify(directions)}`] : []
+}
+
+/**
+ * One Poison Nova bubble from launch to poison, in a stepped fight in `fighting`: Lucio alone, with full
+ * mana and his attacks switched off (so every poison comes from the nova), and one skeleton straight
+ * above him, on the line of a nova bubble. The cast and the bubbles are the game's own; the script
+ * watches the real launch, the hit (`onHit`, with the splash it spawns
+ * at the point of impact) and the first poison pulses of the Poison Nova on that skeleton (health lost,
+ * damage text and hit FX, read where the game draws them).
+ */
+async function novaHitCheck(page) {
+    log("battle", "nova hit")
+    await installRoster(page)
+    await page.evaluate(() => window.__gri79Roster(["lucio"], ["skeleton"]))
+    await page.evaluate(() => {
+        const scene = window.__gri79Game.scene.getScene("Game")
+        const [lucio] = scene.playerTeam.getChildren()
+        const [target] = scene.enemyTeam.getChildren()
+        lucio.body.reset(scene.scale.width * 0.5, scene.scale.height * 0.7)
+        // Straight above Lucio's bubble start point: the line of the nova bubble launched at -90°.
+        target.body.reset(lucio.x, lucio.y - 16 - 200)
+    })
+    await startFight(page)
+    const result = await page.evaluate(async () => {
+        const { PoisonBubble } = await import("/src/game/objects/Projectile/PoisonBubble.ts")
+        const game = window.__gri79Game
+        const scene = game.scene.getScene("Game")
+        const lucio = scene.playerTeam.getChildren().find((creature) => creature.name === "lucio")
+        const target = scene.enemyTeam.getChildren()[0]
+        lucio.takeDamage = () => 0
+        target.maxHealth = 1e7
+        target.health = 1e7
+        // Lucio casts and does not attack: every poison on the skeleton comes from the nova.
+        lucio.landAttack = () => undefined
+        lucio.mana = lucio.maxMana
+        const round = (point) => (point ? { x: Math.round(point.x * 10) / 10, y: Math.round(point.y * 10) / 10 } : point)
+        let step = 0
+        const realFireAtAngle = PoisonBubble.prototype.fireAtAngle
+        const realOnHit = PoisonBubble.prototype.onHit
+        const bubbles = []
+        const hits = []
+        PoisonBubble.prototype.fireAtAngle = function (angle, ...rest) {
+            const result = realFireAtAngle.call(this, angle, ...rest)
+            if (this.owner === lucio) bubbles.push({ object: this, step, aimDeg: Math.round((angle * 180) / Math.PI * 10) / 10, from: round({ x: this.startX, y: this.startY }), lucioAt: round(lucio) })
+            return result
+        }
+        PoisonBubble.prototype.onHit = function (victim, ...rest) {
+            if (this.owner !== lucio) return realOnHit.call(this, victim, ...rest)
+            const at = round(this)
+            const graphicsBefore = new Set(scene.children.list.filter((child) => child.type === "Graphics"))
+            const result = realOnHit.call(this, victim, ...rest)
+            const splash = scene.children.list.filter((child) => child.type === "Graphics" && !graphicsBefore.has(child) && child.active)
+            const bubble = bubbles.find((entry) => entry.object === this)
+            hits.push({ step, state: scene.state, victim: victim?.name ?? null, onTarget: victim === target, bubbleAt: at, victimAt: round(victim), aimDeg: bubble?.aimDeg ?? null, from: bubble?.from ?? null, splashGraphics: splash.length, splashDepth: splash[0]?.depth ?? null, destroyedAfter: !this.active })
+            return result
+        }
+        // Damage text and hit FX of each damage row on the skeleton (pooled containers placed with
+        // `setPosition` by `showDamageText`; `scene.onHitFx`).
+        const probe = scene.add.container(0, 0)
+        const containerProto = Object.getPrototypeOf(probe)
+        probe.destroy()
+        const realSetPosition = containerProto.setPosition
+        const realOnHitFx = scene.onHitFx
+        let capturing = null
+        containerProto.setPosition = function (x, y, ...rest) {
+            const result = realSetPosition.call(this, x, y, ...rest)
+            const front = this.list?.at?.(-1)
+            if (capturing && front && typeof front.text === "string") capturing.texts.push({ text: front.text, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 })
+            return result
+        }
+        scene.onHitFx = function (type, x, y, owner, ...rest) {
+            if (capturing) capturing.fx.push({ type, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, owner: owner?.name ?? null, onVictim: owner === capturing.victim })
+            return realOnHitFx.call(this, type, x, y, owner, ...rest)
+        }
+        const pulses = []
+        const realTakeDamage = target.takeDamage
+        target.takeDamage = function (damage, source, type, crit, emit, label, ...rest) {
+            const before = this.health
+            const outer = capturing
+            capturing = { victim: this, texts: [], fx: [] }
+            const seen = capturing
+            const victimAt = round(this)
+            let result
+            try {
+                result = realTakeDamage.call(this, damage, source, type, crit, emit, label, ...rest)
+            } finally {
+                capturing = outer
+            }
+            if (source === lucio) pulses.push({ step, target: this.name, victimAt, type, label: label ?? null, damage: Math.round(damage), healthBefore: Math.round(before), healthAfter: Math.round(this.health), texts: seen.texts, fx: seen.fx })
+            return result
+        }
+        const realDateNow = Date.now
+        let clock = realDateNow()
+        Date.now = () => clock
+        game.loop.sleep()
+        let time = performance.now()
+        try {
+            while (step < 60 * 20 && scene.state === "fighting" && (!hits.some((hit) => hit.onTarget) || pulses.length < 2)) {
+                time += 1000 / 60
+                clock += 1000 / 60
+                step += 1
+                game.headlessStep(time, 1000 / 60)
+            }
+        } finally {
+            Date.now = realDateNow
+            game.loop.wake()
+            PoisonBubble.prototype.fireAtAngle = realFireAtAngle
+            PoisonBubble.prototype.onHit = realOnHit
+            containerProto.setPosition = realSetPosition
+            scene.onHitFx = realOnHitFx
+            target.takeDamage = realTakeDamage
+        }
+        const out = { steps: step, abilityName: lucio.abilityName, launched: bubbles.map(({ object, ...entry }) => entry), hits, pulses }
+        scene.resetFloor?.()
+        return out
+    })
+    await page.waitForFunction(() => window.__gri79Game.scene.getScene("Game").state === "idle", null, { timeout: 300000 }).catch(() => problems.push("nova hit: the round did not go back to idle"))
+    await sleep(1500)
+    const hit = result.hits.find((entry) => entry.onTarget)
+    if (result.launched.length !== NOVA_BUBBLES) problems.push(`nova hit: ${result.launched.length} bubbles launched, expected ${NOVA_BUBBLES}`)
+    if (!hit) problems.push(`nova hit: no nova bubble hit the skeleton in ${result.steps} steps ${JSON.stringify(result.hits)}`)
+    else {
+        if (hit.state !== "fighting") problems.push(`nova hit: hit in state ${hit.state}`)
+        // The bubble that hit is the one launched straight up, toward the skeleton.
+        if (hit.aimDeg === null || angleGap(hit.aimDeg, -90) > ANGLE_TOLERANCE_DEG) problems.push(`nova hit: the hitting bubble was launched at ${hit.aimDeg}°, the skeleton is at -90°`)
+        // Impact point: the bubble stands on the skeleton (its hitbox and the bubble's overlap there).
+        if (Math.hypot(hit.bubbleAt.x - hit.victimAt.x, hit.bubbleAt.y - hit.victimAt.y) > 64) problems.push(`nova hit: bubble at ${JSON.stringify(hit.bubbleAt)}, skeleton at ${JSON.stringify(hit.victimAt)}`)
+        if (hit.splashGraphics < 1) problems.push("nova hit: no splash drawn at the point of impact")
+        if (!hit.destroyedAfter) problems.push("nova hit: the bubble kept flying after the hit")
+    }
+    const poison = result.pulses.filter((pulse) => pulse.label === result.abilityName && pulse.type === "poison")
+    if (poison.length !== result.pulses.length) problems.push(`nova hit: damage from Lucio that is not Poison Nova poison ${JSON.stringify(result.pulses.filter((pulse) => !poison.includes(pulse)))}`)
+    if (!poison.length) problems.push("nova hit: no poison pulse on the skeleton")
+    for (const [index, pulse] of poison.entries()) {
+        const label = `nova poison ${index + 1}`
+        if (hit && pulse.step < hit.step) problems.push(`${label}: before the bubble hit`)
+        if (!(pulse.healthAfter < pulse.healthBefore)) problems.push(`${label}: no health lost (${pulse.healthBefore} -> ${pulse.healthAfter})`)
+        problems.push(...damageMarkProblems(label, pulse))
+    }
+    return result
+}
+
 /**
  * The Poison Nova casting on screen, in a stepped fight (60 steps per game second): Lucio alone with full
  * mana against one skeleton. Records the casting clip the class plays (frames and rate), the step it
@@ -688,27 +861,41 @@ async function battleChecks() {
         const realCast = lucio.castAbility
         const realPlay = lucio.play
         let current = null
-        // Every bubble Lucio fires, where it starts and what he was doing (landAttack or castAbility).
-        // `fire` aims through `fireAtAngle`: a bubble is counted once, by the call that launched it.
+        // Every bubble Lucio fires, read after the real launch: the start point and position the projectile
+        // took (`Projectile.fireAtAngle` sets them), the direction of its body velocity, and what he was doing
+        // (landAttack or castAbility). `fire` aims through `fireAtAngle`: a bubble is counted once, by the
+        // call that launched it.
         let launching = false
-        PoisonBubble.prototype.fire = function (...args) {
-            if (this.owner === lucio && !launching) fired.push({ step, kind: "attack", during: current?.kind ?? null, from: round(this), lucioAt: round(lucio) })
+        const launched = (bubble, kind, aimAngle) => ({
+            step,
+            kind,
+            during: current?.kind ?? null,
+            from: round({ x: bubble.startX, y: bubble.startY }),
+            at: round(bubble),
+            lucioAt: round(lucio),
+            active: bubble.active,
+            aimDeg: Math.round((aimAngle * 180) / Math.PI * 10) / 10,
+            velocityDeg: bubble.body ? Math.round((Math.atan2(bubble.body.velocity.y, bubble.body.velocity.x) * 180) / Math.PI * 10) / 10 : null,
+            speed: bubble.body ? Math.round(Math.hypot(bubble.body.velocity.x, bubble.body.velocity.y) * 10) / 10 : null,
+        })
+        PoisonBubble.prototype.fire = function (target, ...rest) {
             const outer = launching
             launching = true
             try {
-                return realFire.apply(this, args)
+                return realFire.call(this, target, ...rest)
             } finally {
                 launching = outer
+                if (this.owner === lucio && !outer) fired.push(launched(this, "attack", Math.atan2(target.y - this.startY, target.x - this.startX)))
             }
         }
-        PoisonBubble.prototype.fireAtAngle = function (...args) {
-            if (this.owner === lucio && !launching) fired.push({ step, kind: "nova", during: current?.kind ?? null, from: round(this), lucioAt: round(lucio) })
+        PoisonBubble.prototype.fireAtAngle = function (angle, ...rest) {
             const outer = launching
             launching = true
             try {
-                return realFireAtAngle.apply(this, args)
+                return realFireAtAngle.call(this, angle, ...rest)
             } finally {
                 launching = outer
+                if (this.owner === lucio && !outer) fired.push(launched(this, "nova", angle))
             }
         }
         lucio.landAttack = function (...args) {
@@ -779,7 +966,7 @@ async function battleChecks() {
         if (shot.bubbles.length !== 1) problems.push(`${label}: fired ${shot.bubbles.length} poison bubbles, expected 1`)
         for (const bubble of shot.bubbles) {
             if (bubble.kind !== "attack") problems.push(`${label}: bubble fired as ${bubble.kind}`)
-            if (Math.abs(bubble.from.x - shot.lucioAt.x) > 0.5 || Math.abs(bubble.from.y - (shot.lucioAt.y + attacks.bubbleOffsetY)) > 0.5) problems.push(`${label}: bubble leaves ${JSON.stringify(bubble.from)}, Lucio at ${JSON.stringify(shot.lucioAt)}`)
+            problems.push(...launchProblems(label, bubble, shot.lucioAt, attacks.bubbleOffsetY))
         }
     }
     const nova = attacks.casts[0]
@@ -787,11 +974,12 @@ async function battleChecks() {
     else {
         if (nova.state !== "fighting") problems.push(`nova: cast in state ${nova.state}`)
         const novaBubbles = nova.bubbles.filter((bubble) => bubble.kind === "nova")
-        if (novaBubbles.length < 2 || novaBubbles.length !== nova.bubbles.length) problems.push(`nova: ${novaBubbles.length} bubbles in every direction of ${nova.bubbles.length} fired`)
+        if (novaBubbles.length !== NOVA_BUBBLES || novaBubbles.length !== nova.bubbles.length) problems.push(`nova: ${novaBubbles.length} bubbles in every direction of ${nova.bubbles.length} fired, expected ${NOVA_BUBBLES}`)
         for (const bubble of novaBubbles) {
             if (bubble.step !== nova.step) problems.push(`nova: a bubble left on step ${bubble.step}, the cast on ${nova.step}`)
-            if (Math.abs(bubble.from.x - nova.lucioAt.x) > 0.5 || Math.abs(bubble.from.y - (nova.lucioAt.y + attacks.bubbleOffsetY)) > 0.5) problems.push(`nova: bubble leaves ${JSON.stringify(bubble.from)}, Lucio at ${JSON.stringify(nova.lucioAt)}`)
+            problems.push(...launchProblems("nova", bubble, nova.lucioAt, attacks.bubbleOffsetY))
         }
+        problems.push(...spreadProblems("nova", novaBubbles))
         const casting = nova.plays.find((play) => play.key === `lucio-casting-${nova.facing}`)
         if (!casting) problems.push(`nova: the casting of his facing (${nova.facing}) was not played by name ${JSON.stringify(nova.plays)}`)
         else if (casting.repeat !== 0) problems.push(`nova: casting played with repeat ${casting.repeat}`)
@@ -799,6 +987,8 @@ async function battleChecks() {
     // How long the casting stays on screen is compared with the legacy visual in the reversal section
     // (`castingOnScreen`, same fight with each visual).
     attacks.castingOnScreen = await castingOnScreen(page, "atlas")
+    // A Poison Nova bubble followed from its real launch to an isolated target: hit, splash and poison.
+    attacks.novaHit = await novaHitCheck(page)
     await page.evaluate(({ players, enemies }) => window.__gri79Roster(players, enemies), { players, enemies })
     // The fight itself, stepped deterministically.
     log("battle", "fight")
@@ -1015,8 +1205,11 @@ async function measureCost(page, pilot, label) {
     // A long sample can leave the round still resolving: the debug menu only works back in idle.
     await page.waitForFunction(() => window.__gri79Game.scene.getScene("Game").state === "idle", null, { timeout: 300000 }).catch(() => problems.push(`cost ${pilot.name} (${label}): the round did not go back to idle`))
     await sleep(1500)
+    // The headless software renderer (and the load of the host) decides how many frames a sample gets:
+    // too short a sample is recorded as an open problem, as in GRI-72; criterion 7 of GRI-36 (a desktop
+    // browser with a GPU) stays open either way.
     if (sample.measuredFrames < MIN_COST_FRAMES) {
-        problems.push(`cost ${pilot.name} (${label}): the longest contiguous reference segment has ${sample.measuredFrames} frames, at least ${MIN_COST_FRAMES} needed (${sample.segments} segments, ${sample.totalFrames} frames)`)
+        openProblems.push(`cost ${pilot.name} (${label}): the longest contiguous reference segment has ${sample.measuredFrames} frames, at least ${MIN_COST_FRAMES} needed (${sample.segments} segments, ${sample.totalFrames} frames)`)
     }
     return {
         condition: `state === "fighting" and the whole roster (${players.join(", ")} vs ${enemies.join(", ")}) alive, Lucio's poison bubbles not fired; metrics over the longest contiguous segment`,
@@ -1113,6 +1306,7 @@ try {
 }
 
 evidence.problems = problems
+evidence.openProblems = openProblems
 evidence.ok = problems.length === 0
 writeFileSync(join(OUT, "lucio-check.json"), `${JSON.stringify(evidence, null, 2)}\n`)
 log("ok", evidence.ok, "problems", problems.length)

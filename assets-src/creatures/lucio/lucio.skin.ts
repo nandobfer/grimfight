@@ -357,6 +357,7 @@ export const LUCIO_SKIN: SkinDef = {
         spark: "#b78cff",
     },
     clips: LUCIO_CLIPS,
-    // Hood, skull and the purple collar edge, centered on the face; the staff passes along the right edge.
-    portrait: { crop: { x: 17, y: 5, size: 27 } },
+    // Head, shoulders and chest down to the purple sash, centered on the face (crop of idle_0, front view);
+    // the staff passes along the right edge and the four corners stay clear for the round avatar.
+    portrait: { crop: { x: 16, y: 6, size: 32 } },
 }

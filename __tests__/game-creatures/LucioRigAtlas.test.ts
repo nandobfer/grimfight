@@ -36,6 +36,11 @@ const registered = CreatureVisualRegistry.get("lucio")!
 const ATTACKS = ["attacking1", "attacking2"] as const
 const DIRECTIONS = ["up", "left", "down", "right"] as const
 const svgFrames = (action: string) => SVG_SPRITESHEET_ANIMATIONS.find(({ key }) => key === action)!.usedFramesPerRow
+/**
+ * Rate at which the class played the casting of lucio.svg before the migration (`playCastingAnimation`):
+ * the independent reference the on-screen casting time of both visuals is checked against.
+ */
+const LEGACY_CASTING_FRAME_RATE = 14
 
 afterEach(() => {
     CreatureVisualRegistry.register("lucio", registered)
@@ -138,12 +143,20 @@ describe("Lucio's rig and legacy combat visuals", () => {
             const casting = configs.find(({ key }) => key === `lucio-casting-${lucio.facing}`)
             expect(casting, `legacy: ${legacy}`).toBeDefined()
             expect(casting!.repeat).toBe(0)
-            // Every bubble of the nova leaves at once, when the casting starts.
-            expect(bubbles.mock.calls.length).toBeGreaterThan(0)
+            expect(casting!.frameRate).toBe(LEGACY_CASTING_FRAME_RATE)
+            // Every bubble of the nova leaves at once, when the casting starts, from the point the attack
+            // bubble also leaves (above Lucio), toward evenly spaced directions around the full circle.
+            expect(bubbles.mock.calls.length).toBeGreaterThan(1)
+            const step = (Math.PI * 2) / bubbles.mock.calls.length
+            const angles = bubbles.mock.calls.map(([angle]) => ((angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)).sort((a, b) => a - b)
+            angles.forEach((angle, index) => expect(angle).toBeCloseTo(angles[0] + index * step, 9))
+            for (const [, x, y] of bubbles.mock.calls) expect({ x, y }).toEqual({ x: lucio.x, y: lucio.y - 16 })
             bubbles.mockRestore()
             return anims.get(casting!.key).frames.length / casting!.frameRate!
         })
-        expect(durations[0]).toBeCloseTo(durations[1], 9)
-        expect(durations[0]).toBeCloseTo(svgFrames("casting") / (svgFrames("casting") / durations[1]), 9)
+        // lucio.svg's casting row played at the legacy rate: the time both visuals must keep on screen.
+        const legacyCastingSeconds = svgFrames("casting") / LEGACY_CASTING_FRAME_RATE
+        expect(durations[0]).toBeCloseTo(legacyCastingSeconds, 9)
+        expect(durations[1]).toBeCloseTo(legacyCastingSeconds, 9)
     })
 })

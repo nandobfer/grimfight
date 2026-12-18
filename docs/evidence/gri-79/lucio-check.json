@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7179/",
-  "checkedAt": "2026-12-18T02:14:12.830Z",
+  "checkedAt": "2026-12-18T04:06:17.151Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -63,7 +63,7 @@
       "lucioCells": [
         {
           "file": "preview-pilotos-lucio-1x.png",
-          "grid": "30816x1386",
+          "grid": "31648x1386",
           "tile": "88x120",
           "layout": "rows idle, walking, attacking1, attacking2, casting; columns up, left, down, right",
           "cellsDrawn": "20/20",
@@ -73,7 +73,7 @@
               "direction": "up",
               "frame": 3,
               "grid": {
-                "x": 4016,
+                "x": 4224,
                 "y": 142
               },
               "drawn": true
@@ -83,7 +83,7 @@
               "direction": "left",
               "frame": 3,
               "grid": {
-                "x": 11720,
+                "x": 12136,
                 "y": 142
               },
               "drawn": true
@@ -93,7 +93,7 @@
               "direction": "down",
               "frame": 3,
               "grid": {
-                "x": 19424,
+                "x": 20048,
                 "y": 142
               },
               "drawn": true
@@ -103,7 +103,7 @@
               "direction": "right",
               "frame": 3,
               "grid": {
-                "x": 27128,
+                "x": 27960,
                 "y": 142
               },
               "drawn": true
@@ -113,7 +113,7 @@
               "direction": "up",
               "frame": 5,
               "grid": {
-                "x": 4016,
+                "x": 4224,
                 "y": 408
               },
               "drawn": true
@@ -123,7 +123,7 @@
               "direction": "left",
               "frame": 5,
               "grid": {
-                "x": 11720,
+                "x": 12136,
                 "y": 408
               },
               "drawn": true
@@ -133,7 +133,7 @@
               "direction": "down",
               "frame": 5,
               "grid": {
-                "x": 19424,
+                "x": 20048,
                 "y": 408
               },
               "drawn": true
@@ -143,7 +143,7 @@
               "direction": "right",
               "frame": 5,
               "grid": {
-                "x": 27128,
+                "x": 27960,
                 "y": 408
               },
               "drawn": true
@@ -153,7 +153,7 @@
               "direction": "up",
               "frame": 4,
               "grid": {
-                "x": 4016,
+                "x": 4224,
                 "y": 674
               },
               "drawn": true
@@ -163,7 +163,7 @@
               "direction": "left",
               "frame": 4,
               "grid": {
-                "x": 11720,
+                "x": 12136,
                 "y": 674
               },
               "drawn": true
@@ -173,7 +173,7 @@
               "direction": "down",
               "frame": 4,
               "grid": {
-                "x": 19424,
+                "x": 20048,
                 "y": 674
               },
               "drawn": true
@@ -183,7 +183,7 @@
               "direction": "right",
               "frame": 4,
               "grid": {
-                "x": 27128,
+                "x": 27960,
                 "y": 674
               },
               "drawn": true
@@ -193,7 +193,7 @@
               "direction": "up",
               "frame": 3,
               "grid": {
-                "x": 4016,
+                "x": 4224,
                 "y": 940
               },
               "drawn": true
@@ -203,7 +203,7 @@
               "direction": "left",
               "frame": 3,
               "grid": {
-                "x": 11720,
+                "x": 12136,
                 "y": 940
               },
               "drawn": true
@@ -213,7 +213,7 @@
               "direction": "down",
               "frame": 3,
               "grid": {
-                "x": 19424,
+                "x": 20048,
                 "y": 940
               },
               "drawn": true
@@ -223,7 +223,7 @@
               "direction": "right",
               "frame": 3,
               "grid": {
-                "x": 27128,
+                "x": 27960,
                 "y": 940
               },
               "drawn": true
@@ -233,7 +233,7 @@
               "direction": "up",
               "frame": 4,
               "grid": {
-                "x": 4016,
+                "x": 4224,
                 "y": 1206
               },
               "drawn": true
@@ -243,7 +243,7 @@
               "direction": "left",
               "frame": 4,
               "grid": {
-                "x": 11720,
+                "x": 12136,
                 "y": 1206
               },
               "drawn": true
@@ -253,7 +253,7 @@
               "direction": "down",
               "frame": 4,
               "grid": {
-                "x": 19424,
+                "x": 20048,
                 "y": 1206
               },
               "drawn": true
@@ -263,7 +263,7 @@
               "direction": "right",
               "frame": 4,
               "grid": {
-                "x": 27128,
+                "x": 27960,
                 "y": 1206
               },
               "drawn": true
@@ -272,7 +272,7 @@
         },
         {
           "file": "preview-pilotos-lucio-2x.png",
-          "grid": "59232x2296",
+          "grid": "60832x2296",
           "tile": "152x184",
           "layout": "rows idle, walking, attacking1, attacking2, casting; columns up, left, down, right",
           "cellsDrawn": "20/20",
@@ -280,9 +280,9 @@
             {
               "action": "idle",
               "direction": "up",
-              "frame": 3,
+              "frame": 4,
               "grid": {
-                "x": 7728,
+                "x": 8128,
                 "y": 206
               },
               "drawn": true
@@ -290,9 +290,9 @@
             {
               "action": "idle",
               "direction": "left",
-              "frame": 3,
+              "frame": 4,
               "grid": {
-                "x": 22536,
+                "x": 23336,
                 "y": 206
               },
               "drawn": true
@@ -300,9 +300,9 @@
             {
               "action": "idle",
               "direction": "down",
-              "frame": 3,
+              "frame": 4,
               "grid": {
-                "x": 37344,
+                "x": 38544,
                 "y": 206
               },
               "drawn": true
@@ -310,9 +310,9 @@
             {
               "action": "idle",
               "direction": "right",
-              "frame": 3,
+              "frame": 4,
               "grid": {
-                "x": 52152,
+                "x": 53752,
                 "y": 206
               },
               "drawn": true
@@ -320,9 +320,9 @@
             {
               "action": "walking",
               "direction": "up",
-              "frame": 5,
+              "frame": 6,
               "grid": {
-                "x": 7728,
+                "x": 8128,
                 "y": 654
               },
               "drawn": true
@@ -330,9 +330,9 @@
             {
               "action": "walking",
               "direction": "left",
-              "frame": 5,
+              "frame": 6,
               "grid": {
-                "x": 22536,
+                "x": 23336,
                 "y": 654
               },
               "drawn": true
@@ -340,9 +340,9 @@
             {
               "action": "walking",
               "direction": "down",
-              "frame": 5,
+              "frame": 6,
               "grid": {
-                "x": 37344,
+                "x": 38544,
                 "y": 654
               },
               "drawn": true
@@ -350,9 +350,9 @@
             {
               "action": "walking",
               "direction": "right",
-              "frame": 5,
+              "frame": 6,
               "grid": {
-                "x": 52152,
+                "x": 53752,
                 "y": 654
               },
               "drawn": true
@@ -360,9 +360,9 @@
             {
               "action": "attacking1",
               "direction": "up",
-              "frame": 4,
+              "frame": 5,
               "grid": {
-                "x": 7728,
+                "x": 8128,
                 "y": 1102
               },
               "drawn": true
@@ -370,9 +370,9 @@
             {
               "action": "attacking1",
               "direction": "left",
-              "frame": 4,
+              "frame": 5,
               "grid": {
-                "x": 22536,
+                "x": 23336,
                 "y": 1102
               },
               "drawn": true
@@ -380,9 +380,9 @@
             {
               "action": "attacking1",
               "direction": "down",
-              "frame": 4,
+              "frame": 5,
               "grid": {
-                "x": 37344,
+                "x": 38544,
                 "y": 1102
               },
               "drawn": true
@@ -390,9 +390,9 @@
             {
               "action": "attacking1",
               "direction": "right",
-              "frame": 4,
+              "frame": 5,
               "grid": {
-                "x": 52152,
+                "x": 53752,
                 "y": 1102
               },
               "drawn": true
@@ -400,9 +400,9 @@
             {
               "action": "attacking2",
               "direction": "up",
-              "frame": 3,
+              "frame": 4,
               "grid": {
-                "x": 7728,
+                "x": 8128,
                 "y": 1550
               },
               "drawn": true
@@ -410,9 +410,9 @@
             {
               "action": "attacking2",
               "direction": "left",
-              "frame": 3,
+              "frame": 4,
               "grid": {
-                "x": 22536,
+                "x": 23336,
                 "y": 1550
               },
               "drawn": true
@@ -420,9 +420,9 @@
             {
               "action": "attacking2",
               "direction": "down",
-              "frame": 3,
+              "frame": 4,
               "grid": {
-                "x": 37344,
+                "x": 38544,
                 "y": 1550
               },
               "drawn": true
@@ -430,9 +430,9 @@
             {
               "action": "attacking2",
               "direction": "right",
-              "frame": 3,
+              "frame": 4,
               "grid": {
-                "x": 52152,
+                "x": 53752,
                 "y": 1550
               },
               "drawn": true
@@ -440,9 +440,9 @@
             {
               "action": "casting",
               "direction": "up",
-              "frame": 4,
+              "frame": 5,
               "grid": {
-                "x": 7728,
+                "x": 8128,
                 "y": 1998
               },
               "drawn": true
@@ -450,9 +450,9 @@
             {
               "action": "casting",
               "direction": "left",
-              "frame": 4,
+              "frame": 5,
               "grid": {
-                "x": 22536,
+                "x": 23336,
                 "y": 1998
               },
               "drawn": true
@@ -460,9 +460,9 @@
             {
               "action": "casting",
               "direction": "down",
-              "frame": 4,
+              "frame": 5,
               "grid": {
-                "x": 37344,
+                "x": 38544,
                 "y": 1998
               },
               "drawn": true
@@ -470,9 +470,9 @@
             {
               "action": "casting",
               "direction": "right",
-              "frame": 4,
+              "frame": 5,
               "grid": {
-                "x": 52152,
+                "x": 53752,
                 "y": 1998
               },
               "drawn": true
@@ -481,7 +481,7 @@
         },
         {
           "file": "preview-pilotos-lucio-impact.png",
-          "grid": "59232x2296",
+          "grid": "60832x2296",
           "tile": "152x184",
           "layout": "rows idle, walking, attacking1, attacking2, casting; columns up, left, down, right",
           "cellsDrawn": "20/20",
@@ -491,7 +491,7 @@
               "direction": "up",
               "frame": 1,
               "grid": {
-                "x": 7728,
+                "x": 8128,
                 "y": 206
               },
               "drawn": true
@@ -501,7 +501,7 @@
               "direction": "left",
               "frame": 1,
               "grid": {
-                "x": 22536,
+                "x": 23336,
                 "y": 206
               },
               "drawn": true
@@ -511,7 +511,7 @@
               "direction": "down",
               "frame": 1,
               "grid": {
-                "x": 37344,
+                "x": 38544,
                 "y": 206
               },
               "drawn": true
@@ -521,7 +521,7 @@
               "direction": "right",
               "frame": 1,
               "grid": {
-                "x": 52152,
+                "x": 53752,
                 "y": 206
               },
               "drawn": true
@@ -531,7 +531,7 @@
               "direction": "up",
               "frame": 1,
               "grid": {
-                "x": 7728,
+                "x": 8128,
                 "y": 654
               },
               "drawn": true
@@ -541,7 +541,7 @@
               "direction": "left",
               "frame": 1,
               "grid": {
-                "x": 22536,
+                "x": 23336,
                 "y": 654
               },
               "drawn": true
@@ -551,7 +551,7 @@
               "direction": "down",
               "frame": 1,
               "grid": {
-                "x": 37344,
+                "x": 38544,
                 "y": 654
               },
               "drawn": true
@@ -561,7 +561,7 @@
               "direction": "right",
               "frame": 1,
               "grid": {
-                "x": 52152,
+                "x": 53752,
                 "y": 654
               },
               "drawn": true
@@ -571,7 +571,7 @@
               "direction": "up",
               "frame": 5,
               "grid": {
-                "x": 7728,
+                "x": 8128,
                 "y": 1102
               },
               "drawn": true
@@ -581,7 +581,7 @@
               "direction": "left",
               "frame": 5,
               "grid": {
-                "x": 22536,
+                "x": 23336,
                 "y": 1102
               },
               "drawn": true
@@ -591,7 +591,7 @@
               "direction": "down",
               "frame": 5,
               "grid": {
-                "x": 37344,
+                "x": 38544,
                 "y": 1102
               },
               "drawn": true
@@ -601,7 +601,7 @@
               "direction": "right",
               "frame": 5,
               "grid": {
-                "x": 52152,
+                "x": 53752,
                 "y": 1102
               },
               "drawn": true
@@ -611,7 +611,7 @@
               "direction": "up",
               "frame": 4,
               "grid": {
-                "x": 7728,
+                "x": 8128,
                 "y": 1550
               },
               "drawn": true
@@ -621,7 +621,7 @@
               "direction": "left",
               "frame": 4,
               "grid": {
-                "x": 22536,
+                "x": 23336,
                 "y": 1550
               },
               "drawn": true
@@ -631,7 +631,7 @@
               "direction": "down",
               "frame": 4,
               "grid": {
-                "x": 37344,
+                "x": 38544,
                 "y": 1550
               },
               "drawn": true
@@ -641,7 +641,7 @@
               "direction": "right",
               "frame": 4,
               "grid": {
-                "x": 52152,
+                "x": 53752,
                 "y": 1550
               },
               "drawn": true
@@ -651,7 +651,7 @@
               "direction": "up",
               "frame": 1,
               "grid": {
-                "x": 7728,
+                "x": 8128,
                 "y": 1998
               },
               "drawn": true
@@ -661,7 +661,7 @@
               "direction": "left",
               "frame": 1,
               "grid": {
-                "x": 22536,
+                "x": 23336,
                 "y": 1998
               },
               "drawn": true
@@ -671,7 +671,7 @@
               "direction": "down",
               "frame": 1,
               "grid": {
-                "x": 37344,
+                "x": 38544,
                 "y": 1998
               },
               "drawn": true
@@ -681,7 +681,7 @@
               "direction": "right",
               "frame": 1,
               "grid": {
-                "x": 52152,
+                "x": 53752,
                 "y": 1998
               },
               "drawn": true
@@ -691,12 +691,13 @@
       ],
       "animations": {
         "legacy": 0,
-        "atlas": 740
+        "atlas": 760
       },
       "sources": [
         "preview-compare-atlas-arthas",
         "preview-compare-atlas-banguela",
         "preview-compare-atlas-chichi",
+        "preview-compare-atlas-clover",
         "preview-compare-atlas-demonic",
         "preview-compare-atlas-dracula",
         "preview-compare-atlas-dranho",
@@ -733,7 +734,7 @@
         "preview-compare-atlas-zombie"
       ],
       "stepped": [],
-      "attackSpritesOnImpact": "296/296"
+      "attackSpritesOnImpact": "304/304"
     }
   },
   "load": [
@@ -745,13 +746,13 @@
         "spritesheet"
       ],
       "samples": [
-        1389.5,
-        1180.2,
-        540.3,
-        1089.7,
-        959.9,
-        1028.4,
-        802.7
+        315.7,
+        251,
+        254.5,
+        350,
+        299.9,
+        242.6,
+        382.1
       ],
       "notReady": 0,
       "page": {
@@ -761,7 +762,7 @@
       "files": {
         "spritesheets/characters/lucio.svg": "5e07fdd27110bde34c609585c42011bcae4de3c4adc97c28f73716ef61ac38b3"
       },
-      "medianMs": 1028.4,
+      "medianMs": 299.9,
       "rgbaBytes": 2949120
     },
     {
@@ -773,13 +774,13 @@
         "json"
       ],
       "samples": [
-        305.2,
-        666.6,
-        429.8,
-        600.4,
-        550.8,
-        405.8,
-        1034.1
+        277,
+        211,
+        104,
+        90.8,
+        7,
+        204.6,
+        94.9
       ],
       "notReady": 0,
       "page": {
@@ -790,7 +791,7 @@
         "spritesheets/characters/lucio.png": "cc4c8b76883d8b1b9f511ed0a24aba902f9f5d6f0bf16437b411ce141aa53388",
         "spritesheets/characters/lucio.json": "8ef6536e31b0511c03a6ec9f31f5031098d4b55639a8042a82bc700ad63802ce"
       },
-      "medianMs": 550.8,
+      "medianMs": 104,
       "rgbaBytes": 844376
     }
   ],
@@ -958,10 +959,18 @@
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": -97.2,
+              "velocityDeg": -97.2,
+              "speed": 150
             }
           ]
         },
@@ -987,10 +996,18 @@
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": -121.2,
+              "velocityDeg": -121.2,
+              "speed": 150
             }
           ]
         },
@@ -1016,16 +1033,24 @@
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": -121.2,
+              "velocityDeg": -121.2,
+              "speed": 150
             }
           ]
         },
         {
           "index": 3,
-          "step": 607,
+          "step": 609,
           "state": "fighting",
           "key": "lucio-attacking1-up",
           "action": "attacking1",
@@ -1038,17 +1063,25 @@
           },
           "bubbles": [
             {
-              "step": 607,
+              "step": 609,
               "kind": "attack",
               "during": "attack",
               "from": {
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": -121.2,
+              "velocityDeg": -121.2,
+              "speed": 150
             }
           ]
         }
@@ -1071,10 +1104,18 @@
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 0,
+              "velocityDeg": 0,
+              "speed": 150
             },
             {
               "step": 1,
@@ -1084,10 +1125,18 @@
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 30,
+              "velocityDeg": 30,
+              "speed": 150
             },
             {
               "step": 1,
@@ -1097,10 +1146,18 @@
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 60,
+              "velocityDeg": 60,
+              "speed": 150
             },
             {
               "step": 1,
@@ -1110,10 +1167,18 @@
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 90,
+              "velocityDeg": 90,
+              "speed": 150
             },
             {
               "step": 1,
@@ -1123,10 +1188,18 @@
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 120,
+              "velocityDeg": 120,
+              "speed": 150
             },
             {
               "step": 1,
@@ -1136,10 +1209,18 @@
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 150,
+              "velocityDeg": 150,
+              "speed": 150
             },
             {
               "step": 1,
@@ -1149,10 +1230,18 @@
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 180,
+              "velocityDeg": 180,
+              "speed": 150
             },
             {
               "step": 1,
@@ -1162,10 +1251,18 @@
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 210,
+              "velocityDeg": -150,
+              "speed": 150
             },
             {
               "step": 1,
@@ -1175,10 +1272,18 @@
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 240,
+              "velocityDeg": -120,
+              "speed": 150
             },
             {
               "step": 1,
@@ -1188,10 +1293,18 @@
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 270,
+              "velocityDeg": -90,
+              "speed": 150
             },
             {
               "step": 1,
@@ -1201,10 +1314,18 @@
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 300,
+              "velocityDeg": -60,
+              "speed": 150
             },
             {
               "step": 1,
@@ -1214,10 +1335,18 @@
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 330,
+              "velocityDeg": -30,
+              "speed": 150
             }
           ],
           "plays": [
@@ -1230,7 +1359,7 @@
           ]
         },
         {
-          "step": 507,
+          "step": 509,
           "state": "fighting",
           "facing": "up",
           "lucioAt": {
@@ -1239,165 +1368,261 @@
           },
           "bubbles": [
             {
-              "step": 507,
+              "step": 509,
               "kind": "nova",
               "during": "nova",
               "from": {
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 0,
+              "velocityDeg": 0,
+              "speed": 150
             },
             {
-              "step": 507,
+              "step": 509,
               "kind": "nova",
               "during": "nova",
               "from": {
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 30,
+              "velocityDeg": 30,
+              "speed": 150
             },
             {
-              "step": 507,
+              "step": 509,
               "kind": "nova",
               "during": "nova",
               "from": {
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 60,
+              "velocityDeg": 60,
+              "speed": 150
             },
             {
-              "step": 507,
+              "step": 509,
               "kind": "nova",
               "during": "nova",
               "from": {
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 90,
+              "velocityDeg": 90,
+              "speed": 150
             },
             {
-              "step": 507,
+              "step": 509,
               "kind": "nova",
               "during": "nova",
               "from": {
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 120,
+              "velocityDeg": 120,
+              "speed": 150
             },
             {
-              "step": 507,
+              "step": 509,
               "kind": "nova",
               "during": "nova",
               "from": {
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 150,
+              "velocityDeg": 150,
+              "speed": 150
             },
             {
-              "step": 507,
+              "step": 509,
               "kind": "nova",
               "during": "nova",
               "from": {
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 180,
+              "velocityDeg": 180,
+              "speed": 150
             },
             {
-              "step": 507,
+              "step": 509,
               "kind": "nova",
               "during": "nova",
               "from": {
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 210,
+              "velocityDeg": -150,
+              "speed": 150
             },
             {
-              "step": 507,
+              "step": 509,
               "kind": "nova",
               "during": "nova",
               "from": {
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 240,
+              "velocityDeg": -120,
+              "speed": 150
             },
             {
-              "step": 507,
+              "step": 509,
               "kind": "nova",
               "during": "nova",
               "from": {
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 270,
+              "velocityDeg": -90,
+              "speed": 150
             },
             {
-              "step": 507,
+              "step": 509,
               "kind": "nova",
               "during": "nova",
               "from": {
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 300,
+              "velocityDeg": -60,
+              "speed": 150
             },
             {
-              "step": 507,
+              "step": 509,
               "kind": "nova",
               "during": "nova",
               "from": {
                 "x": 383,
                 "y": 520
               },
+              "at": {
+                "x": 383,
+                "y": 520
+              },
               "lucioAt": {
                 "x": 383,
                 "y": 536
-              }
+              },
+              "active": true,
+              "aimDeg": 330,
+              "velocityDeg": -30,
+              "speed": 150
             }
           ],
           "plays": [
             {
-              "step": 507,
+              "step": 509,
               "key": "lucio-casting-up",
               "frameRate": 14,
               "repeat": 0
@@ -1405,7 +1630,7 @@
           ]
         }
       ],
-      "steps": 607,
+      "steps": 609,
       "bubbleOffsetY": -16,
       "castingOnScreen": {
         "runs": [
@@ -1433,6 +1658,240 @@
           }
         ],
         "steps": 4
+      },
+      "novaHit": {
+        "steps": 108,
+        "abilityName": "Poison Nova",
+        "launched": [
+          {
+            "step": 1,
+            "aimDeg": 0,
+            "from": {
+              "x": 383,
+              "y": 520
+            },
+            "lucioAt": {
+              "x": 383,
+              "y": 536
+            }
+          },
+          {
+            "step": 1,
+            "aimDeg": 30,
+            "from": {
+              "x": 383,
+              "y": 520
+            },
+            "lucioAt": {
+              "x": 383,
+              "y": 536
+            }
+          },
+          {
+            "step": 1,
+            "aimDeg": 60,
+            "from": {
+              "x": 383,
+              "y": 520
+            },
+            "lucioAt": {
+              "x": 383,
+              "y": 536
+            }
+          },
+          {
+            "step": 1,
+            "aimDeg": 90,
+            "from": {
+              "x": 383,
+              "y": 520
+            },
+            "lucioAt": {
+              "x": 383,
+              "y": 536
+            }
+          },
+          {
+            "step": 1,
+            "aimDeg": 120,
+            "from": {
+              "x": 383,
+              "y": 520
+            },
+            "lucioAt": {
+              "x": 383,
+              "y": 536
+            }
+          },
+          {
+            "step": 1,
+            "aimDeg": 150,
+            "from": {
+              "x": 383,
+              "y": 520
+            },
+            "lucioAt": {
+              "x": 383,
+              "y": 536
+            }
+          },
+          {
+            "step": 1,
+            "aimDeg": 180,
+            "from": {
+              "x": 383,
+              "y": 520
+            },
+            "lucioAt": {
+              "x": 383,
+              "y": 536
+            }
+          },
+          {
+            "step": 1,
+            "aimDeg": 210,
+            "from": {
+              "x": 383,
+              "y": 520
+            },
+            "lucioAt": {
+              "x": 383,
+              "y": 536
+            }
+          },
+          {
+            "step": 1,
+            "aimDeg": 240,
+            "from": {
+              "x": 383,
+              "y": 520
+            },
+            "lucioAt": {
+              "x": 383,
+              "y": 536
+            }
+          },
+          {
+            "step": 1,
+            "aimDeg": 270,
+            "from": {
+              "x": 383,
+              "y": 520
+            },
+            "lucioAt": {
+              "x": 383,
+              "y": 536
+            }
+          },
+          {
+            "step": 1,
+            "aimDeg": 300,
+            "from": {
+              "x": 383,
+              "y": 520
+            },
+            "lucioAt": {
+              "x": 383,
+              "y": 536
+            }
+          },
+          {
+            "step": 1,
+            "aimDeg": 330,
+            "from": {
+              "x": 383,
+              "y": 520
+            },
+            "lucioAt": {
+              "x": 383,
+              "y": 536
+            }
+          }
+        ],
+        "hits": [
+          {
+            "step": 48,
+            "state": "fighting",
+            "victim": "skeleton",
+            "onTarget": true,
+            "bubbleAt": {
+              "x": 383,
+              "y": 402.5
+            },
+            "victimAt": {
+              "x": 383,
+              "y": 376.5
+            },
+            "aimDeg": 270,
+            "from": {
+              "x": 383,
+              "y": 520
+            },
+            "splashGraphics": 1,
+            "splashDepth": 10000,
+            "destroyedAfter": true
+          }
+        ],
+        "pulses": [
+          {
+            "step": 49,
+            "target": "skeleton",
+            "victimAt": {
+              "x": 383,
+              "y": 377.4
+            },
+            "type": "poison",
+            "label": "Poison Nova",
+            "damage": 18,
+            "healthBefore": 10000000,
+            "healthAfter": 9999982,
+            "texts": [
+              {
+                "text": "18",
+                "x": 381,
+                "y": 359.4
+              }
+            ],
+            "fx": [
+              {
+                "type": "poison",
+                "x": 383,
+                "y": 377.4,
+                "owner": "skeleton",
+                "onVictim": true
+              }
+            ]
+          },
+          {
+            "step": 108,
+            "target": "skeleton",
+            "victimAt": {
+              "x": 383,
+              "y": 426.5
+            },
+            "type": "poison",
+            "label": "Poison Nova",
+            "damage": 35,
+            "healthBefore": 9999982,
+            "healthAfter": 9999948,
+            "texts": [
+              {
+                "text": "35",
+                "x": 383,
+                "y": 408.5
+              }
+            ],
+            "fx": [
+              {
+                "type": "poison",
+                "x": 383,
+                "y": 426.5,
+                "owner": "skeleton",
+                "onVictim": true
+              }
+            ]
+          }
+        ]
       }
     },
     "capture": {
@@ -1441,61 +1900,61 @@
         {
           "name": "lucio",
           "visual": "atlas",
-          "frame": "attacking1_up_0",
+          "frame": "attacking1_up_1",
           "consistent": true
         },
         {
           "name": "lucio",
           "visual": "atlas",
-          "frame": "attacking1_up_0",
+          "frame": "attacking1_up_1",
           "consistent": true
         },
         {
           "name": "dranho",
           "visual": "atlas",
-          "frame": "casting_up_1",
+          "frame": "casting_up_4",
           "consistent": true
         },
         {
           "name": "iago",
           "visual": "atlas",
-          "frame": "walking_up_1",
+          "frame": "walking_up_5",
           "consistent": true
         },
         {
           "name": "arthas",
           "visual": "atlas",
-          "frame": "walking_up_1",
+          "frame": "walking_up_5",
           "consistent": true
         },
         {
           "name": "silvia",
           "visual": "legacy",
-          "frame": 37,
+          "frame": 41,
           "consistent": true
         },
         {
           "name": "skeleton",
           "visual": "atlas",
-          "frame": "walking_right_1",
+          "frame": "walking_right_5",
           "consistent": true
         },
         {
           "name": "skeleton",
           "visual": "atlas",
-          "frame": "walking_down_1",
+          "frame": "walking_down_5",
           "consistent": true
         },
         {
           "name": "zombie",
           "visual": "atlas",
-          "frame": "walking_down_1",
+          "frame": "walking_down_5",
           "consistent": true
         },
         {
           "name": "armored_skeleton",
           "visual": "legacy",
-          "frame": 131,
+          "frame": 135,
           "consistent": true
         },
         {
@@ -1508,66 +1967,48 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 924,
-      "gameSeconds": 15.4,
+      "steps": 613,
+      "gameSeconds": 10.2,
       "state": "idle",
       "played": {
-        "lucio-attacking1-up": 915,
-        "dranho-casting-up": 882,
-        "iago-walking-up": 36,
-        "arthas-walking-up": 33,
-        "silvia-walking-up": 4,
-        "skeleton-walking-right": 173,
-        "skeleton-walking-down": 10,
-        "zombie-walking-down": 4,
-        "armored_skeleton-walking-down": 9,
-        "slime-walking-left": 201,
-        "silvia-attacking1-up": 224,
-        "zombie-attacking1-down": 363,
-        "armored_skeleton-walking-left": 34,
-        "iago-attacking2-up": 51,
-        "arthas-attacking1-up": 80,
-        "skeleton-attacking1-right": 110,
-        "armored_skeleton-attacking2-left": 224,
+        "lucio-attacking1-up": 602,
+        "dranho-casting-up": 611,
         "iago-attacking2-left": 281,
-        "skeleton-attacking2-right": 120,
-        "arthas-walking-right": 124,
-        "arthas-attacking2-right": 400,
-        "iago-walking-left": 49,
-        "slime-attacking2-left": 105,
-        "armored_skeleton-attacking1-left": 180,
-        "silvia-casting-left": 1,
-        "dranho-idle-up": 3,
-        "silvia-idle-left": 2,
-        "silvia-attacking2-left": 77,
-        "lucio-attacking2-up": 928,
-        "slime-idle-down": 188,
-        "iago-idle-left": 1,
-        "arthas-attacking1-right": 285,
-        "slime-idle-left": 3,
-        "arthas-idle-right": 2,
-        "slime-attacking1-left": 125,
-        "dranho-casting-right": 38,
-        "silvia-attacking2-right": 79,
-        "slime-walking-down": 44,
-        "slime-attacking1-down": 194,
-        "iago-attacking1-left": 506,
-        "dranho-idle-right": 1,
+        "arthas-walking-right": 78,
+        "silvia-attacking1-up": 86,
+        "skeleton-walking-right": 11,
+        "skeleton-attacking2-right": 28,
+        "zombie-attacking1-down": 192,
+        "armored_skeleton-attacking1-left": 279,
+        "slime-walking-left": 131,
+        "slime-idle-down": 68,
+        "zombie-attacking2-down": 120,
+        "slime-idle-left": 1,
+        "skeleton-attacking1-right": 180,
+        "arthas-attacking2-right": 320,
+        "silvia-casting-right": 23,
+        "lucio-attacking2-up": 621,
+        "iago-attacking1-left": 291,
         "silvia-idle-right": 1,
-        "silvia-attacking2-up": 44,
-        "slime-attacking2-down": 223,
-        "silvia-idle-up": 1,
-        "lucio-casting-up": 4,
-        "slime-walking-up": 10,
-        "zombie-attacking2-down": 80,
-        "silvia-casting-up": 13,
-        "zombie-idle-down": 1,
+        "silvia-attacking2-up": 168,
+        "slime-walking-up": 57,
+        "dranho-idle-up": 2,
+        "slime-attacking1-up": 90,
+        "arthas-attacking1-right": 214,
+        "arthas-idle-right": 1,
+        "slime-idle-up": 1,
+        "lucio-casting-up": 2,
+        "silvia-attacking1-right": 33,
+        "armored_skeleton-attacking2-left": 32,
         "armored_skeleton-idle-left": 1,
-        "zombie-attacking1-left": 305,
-        "armored_skeleton-attacking1-right": 295,
-        "slime-walking-right": 24,
-        "armored_skeleton-attacking2-right": 180,
-        "lucio-idle-up": 1
+        "zombie-idle-down": 1,
+        "armored_skeleton-attacking2-right": 96,
+        "zombie-attacking1-left": 242,
+        "iago-walking-left": 40,
+        "armored_skeleton-attacking1-right": 91,
+        "lucio-idle-up": 1,
+        "iago-idle-left": 1,
+        "zombie-attacking2-left": 57
       },
       "bodies": {
         "lucio": [
@@ -1595,63 +2036,62 @@
           "64x64@0,0"
         ],
         "slime": [
-          "64x64@0,0",
           "32x32@0,0",
           "16x16@0,0"
         ]
       },
       "depthChecks": {
         "lucio": {
-          "samples": 60,
-          "gridRow": 60,
+          "samples": 40,
+          "gridRow": 40,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "dranho": {
-          "samples": 30,
-          "gridRow": 30,
+          "samples": 20,
+          "gridRow": 20,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "iago": {
-          "samples": 30,
-          "gridRow": 30,
+          "samples": 20,
+          "gridRow": 20,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "arthas": {
-          "samples": 30,
-          "gridRow": 30,
+          "samples": 20,
+          "gridRow": 20,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "silvia": {
-          "samples": 14,
-          "gridRow": 14,
+          "samples": 10,
+          "gridRow": 10,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton": {
-          "samples": 13,
-          "gridRow": 13,
+          "samples": 6,
+          "gridRow": 6,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zombie": {
-          "samples": 25,
-          "gridRow": 25,
+          "samples": 20,
+          "gridRow": 20,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 30,
-          "gridRow": 30,
+          "samples": 16,
+          "gridRow": 16,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "slime": {
-          "samples": 36,
-          "gridRow": 36,
+          "samples": 11,
+          "gridRow": 11,
           "notUpdatedByGame": 0,
           "mismatches": []
         }
@@ -1662,27 +2102,27 @@
     "lucio": {
       "atlas": {
         "condition": "state === \"fighting\" and the whole roster (lucio, lucio, lucio, lucio, lucio, lucio vs skeleton, skeleton, skeleton) alive, Lucio's poison bubbles not fired; metrics over the longest contiguous segment",
-        "totalFrames": 98,
-        "referenceFrames": 98,
+        "totalFrames": 246,
+        "referenceFrames": 246,
         "segments": 1,
         "discardedSegments": 0,
-        "measuredFrames": 98,
-        "stepMedianMs": 1.4,
-        "stepP95Ms": 8.6,
-        "frameIntervalMedianMs": 291.3,
-        "frameIntervalP95Ms": 500.7
+        "measuredFrames": 246,
+        "stepMedianMs": 1.2,
+        "stepP95Ms": 3.6,
+        "frameIntervalMedianMs": 182.5,
+        "frameIntervalP95Ms": 256
       },
       "legacy": {
         "condition": "state === \"fighting\" and the whole roster (lucio, lucio, lucio, lucio, lucio, lucio vs skeleton, skeleton, skeleton) alive, Lucio's poison bubbles not fired; metrics over the longest contiguous segment",
-        "totalFrames": 82,
-        "referenceFrames": 82,
+        "totalFrames": 220,
+        "referenceFrames": 220,
         "segments": 1,
         "discardedSegments": 0,
-        "measuredFrames": 82,
-        "stepMedianMs": 1.4,
-        "stepP95Ms": 45,
-        "frameIntervalMedianMs": 386.9,
-        "frameIntervalP95Ms": 505.7
+        "measuredFrames": 220,
+        "stepMedianMs": 1.1,
+        "stepP95Ms": 3.9,
+        "frameIntervalMedianMs": 200.8,
+        "frameIntervalP95Ms": 284.4
       }
     }
   },
@@ -1826,5 +2266,6 @@
     }
   },
   "problems": [],
+  "openProblems": [],
   "ok": true
 }

@@ -40,6 +40,16 @@ describe("Lucio rig sources", () => {
         expect(entry.drawMargins).toBeUndefined()
     })
 
+    it("frames head, shoulders and chest in the portrait, centered on the head of the first idle pose", () => {
+        expect(LUCIO_SKIN.portrait?.pose).toBeUndefined()
+        const crop = LUCIO_SKIN.portrait!.crop!
+        const joints = LUCIO_RIG.joints.front
+        // Below the shoulders, past the middle of the chest (halfway from the shoulders to the pelvis).
+        expect(crop.y + crop.size).toBeGreaterThanOrEqual((joints.upperArmL.y + joints.pelvis.y) / 2)
+        expect(crop.y).toBeLessThan(joints.head.y)
+        expect(crop.x + crop.size / 2).toBeCloseTo(joints.head.x, 0)
+    })
+
     it("builds his gaunt figure through proportionedHumanoidRig, with the staff in the right hand", () => {
         expect(LUCIO_RIG).toEqual(armedRig(proportionedHumanoidRig("humanoid-lucio", LUCIO_PROPORTIONS), "handR"))
         expect(LUCIO_STAFF_HAND).toBe("handR")
