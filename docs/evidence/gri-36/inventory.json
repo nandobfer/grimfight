@@ -1497,6 +1497,42 @@
           "json": "21152e9aa426e26a45c85fb74de05bc053503b250a85a162d3640bfb2b280f5b"
         }
       }
+    },
+    {
+      "creature": "skeleton_drainer",
+      "kind": "monster",
+      "before": {
+        "visual": "spritesheets/monsters/skeleton_drainer.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 191230,
+        "frames": 68
+      },
+      "after": {
+        "visual": "spritesheets/monsters/skeleton_drainer-rig.png",
+        "page": "616x387x4",
+        "rgbaBytes": 953568,
+        "rgbaKiB": 931.2,
+        "fileBytes": 268480,
+        "pngBytes": 222258,
+        "playedFrames": 128,
+        "namedFrames": 112,
+        "uniqueFrames": 104
+      },
+      "rgbaRatio": 0.083,
+      "loadTime": {
+        "legacyMedianMs": 1894.5,
+        "atlasMedianMs": 3331.8,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-43/check.json#load",
+        "measuredAt": "2026-12-18T15:10:29.950Z",
+        "atlasSha256": {
+          "png": "56bc8fc0a9cc24adca9e1d5988f83058c9a357a1239c022a88886607ee2eacdc",
+          "json": "96bbf61f91c0df1ee7c38b687b7e8d8a56b8e98ac4fdfed638b161d77cbe9259"
+        }
+      }
     }
   ]
 }

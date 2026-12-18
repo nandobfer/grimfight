@@ -1,0 +1,147 @@
+import "../support/skeletonRuntime"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import "../../src/game/scenes/Game"
+import { Necromancer } from "../../src/game/creature/classes/Necromancer"
+import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
+import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
+import { rigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { LPC_SPELLCASTER_ATTACK } from "../../src/game/creature/visual/LpcSpellcasterLayout"
+import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
+import { Deathbolt } from "../../src/game/objects/Projectile/Deathbolt"
+import { Dot } from "../../src/game/objects/StatusEffect/Dot"
+import { VitalDrainChannel } from "../../src/game/fx/VitalDrainChannel"
+import { Summon } from "../../src/game/systems/Summon"
+import { RNG } from "../../src/game/tools/RNG"
+import { EventBus } from "../../src/game/tools/EventBus"
+import { createCombatArena } from "../support/combatArena"
+import type { FakeAnimationManager } from "../support/fakeAnimationManager"
+
+const name = "skeleton_drainer"
+const registered = CreatureVisualRegistry.get(name)!
+afterEach(() => {
+    EventBus.emit("gamestate", "idle")
+    vi.restoreAllMocks()
+    CreatureVisualRegistry.register(name, registered)
+})
+
+describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Life Drain (%s)", mode => {
+    const legacy = mode === "legacy"
+    const loop = `${name}-${legacy ? "idle" : "casting"}-right`
+    function setup() {
+        // The headless Phaser stub has no Graphics.destroy implementation.
+        vi.spyOn(VitalDrainChannel.prototype, "destroy").mockImplementation(() => {})
+        if (legacy) CreatureVisualRegistry.register(name, SpritesheetCreatureVisualDefinition.monster(name))
+        const arena = createCombatArena()
+        const caster = arena.addEnemy(MonsterRegistry.create(name, arena.scene), 200, 140)
+        const target = arena.addPlayer(new Necromancer(arena.scene, "zairon-test"), 300, 140)
+        caster.target = target
+        return { ...arena, caster, target, anims: arena.scene.anims as unknown as FakeAnimationManager }
+    }
+
+    it("keeps per-unit gestures independent from seeded loot rolls and boss scale", () => {
+        const { caster, scene, anims } = setup()
+        const initial = anims.createCalls
+        const boss = MonsterRegistry.create(name, scene)
+        boss.makeBoss(caster.challengeRating * 4)
+        expect(boss.baseScale).toBeGreaterThan(caster.baseScale)
+        expect(anims.createCalls).toBe(initial)
+        const rng = new RNG(43), control = new RNG(43)
+        const pool = ["sword", "rod", "tear", "gloves"]
+        const pick = vi.spyOn(Phaser.Math.RND, "weightedPick").mockImplementation(items => rng.pick(items))
+        vi.spyOn(Phaser.Math.RND, "pick").mockImplementation(items => rng.pick(items))
+        const sequence = [caster, caster, boss, caster, boss].map(unit => [unit.getAttackingAnimation(), RNG.pick(pool)])
+        expect(pick).not.toHaveBeenCalled()
+        expect(sequence).toEqual([1, 2, 1, 1, 2].map(n => [legacy ? "attacking" : `attacking${n}`, control.pick(pool)]))
+    })
+
+    it("fires once on the same tick at different speeds even when a drain starts mid-attack", () => {
+        const { caster, target, lastPlay, anims } = setup()
+        const fire = vi.spyOn(Deathbolt.prototype, "fire").mockImplementation(function (this: Deathbolt) { return this })
+        Object.assign(caster, { anims: { get: () => undefined, stop: vi.fn() } })
+        const play = vi.spyOn(caster, "play")
+        const row = LPC_SPELLCASTER_ATTACK
+        for (const speed of [0.75, 1.5]) {
+            caster.attackSpeed = speed
+            caster.startAttack()
+            const key = lastPlay(caster)!
+            expect(play).toHaveBeenLastCalledWith({ key, frameRate: row.usedFramesPerRow * speed, repeat: 0 }, expect.any(Boolean))
+            expect(anims.get(key).frames).toHaveLength(row.usedFramesPerRow)
+            caster.startCastingAbility()
+            expect(lastPlay(caster)).toBe(key)
+            for (let index = 1; index <= row.usedFramesPerRow; index++) {
+                caster.emit("animationupdate", { key }, { index })
+                expect(fire).toHaveBeenCalledTimes(index < row.impactFrame ? 0 : 1)
+            }
+            caster.emit("animationcomplete", { key })
+            expect(lastPlay(caster)).toBe(loop)
+            expect(fire).toHaveBeenCalledWith(target)
+            expect(fire.mock.contexts[0]).toMatchObject({ x: caster.x, y: caster.y })
+            fire.mockClear()
+            for (const effect of target.statusEffects) effect.expire()
+        }
+    })
+
+    it("plays the directional loop until the last drain expires and heals the weakest ally", () => {
+        const { caster, target, lastPlay, addEnemy, scene } = setup()
+        const ally = addEnemy(MonsterRegistry.create("skeleton", scene))
+        ally.health = 1
+        const heal = vi.spyOn(ally, "heal")
+        const damage = vi.spyOn(target, "takeDamage")
+        const destroy = VitalDrainChannel.prototype.destroy
+        const play = vi.spyOn(caster, "play")
+        caster.startCastingAbility()
+        expect(lastPlay(caster)).toBe(loop)
+        expect(caster).toMatchObject({ moving: false, casting: true, moveLocked: true, attackLocked: true, manaLocked: true })
+        caster.castAbility()
+        const effects = [...target.statusEffects].filter(effect => effect instanceof Dot)
+        expect(effects).toHaveLength(2)
+        effects[0].update(1)
+        expect(damage).toHaveBeenCalledOnce()
+        expect(heal).toHaveBeenCalledWith(damage.mock.calls[0][0])
+        effects[0].expire()
+        expect(caster.casting).toBe(true)
+        expect(lastPlay(caster)).toBe(loop)
+        target.expireStatusEffects()
+        expect(destroy).toHaveBeenCalledTimes(2)
+        expect(caster).toMatchObject({ casting: false, moveLocked: false, attackLocked: false, manaLocked: false })
+        expect(lastPlay(caster)).toBe(`${name}-idle-right`)
+        if (legacy) expect(JSON.stringify(play.mock.calls)).not.toContain("-casting-")
+    })
+
+    it("releases the pose at the configured duration and detaches a cancelled pending pose", () => {
+        const { caster, target, lastPlay } = setup()
+        caster.startCastingAbility()
+        const drain = [...target.statusEffects].find(effect => effect instanceof Dot)!
+        vi.spyOn(target, "takeDamage").mockReturnValue(0)
+        drain.update(drain.duration)
+        expect(caster.casting).toBe(false)
+        expect(lastPlay(caster)).toBe(`${name}-idle-right`)
+
+        caster.attacking = true
+        const events = ["animationcomplete", "animationstop", "destroy"]
+        const listeners = () => events.map(event => caster.listenerCount(event))
+        const before = listeners()
+        caster.startCastingAbility()
+        expect(listeners()).toEqual(before.map(count => count + 1))
+        target.expireStatusEffects()
+        expect(listeners()).toEqual(before)
+        expect(caster.attackLocked).toBe(false)
+    })
+
+    it("shares the animations with both summoners and tints only Zairon's minion", () => {
+        const { target, scene, addEnemy, anims } = setup()
+        const necro = addEnemy(MonsterRegistry.create("skeleton_necromancer", scene))
+        necro.target = target
+        const animations = () => [...anims.animations.keys()].filter(key => key.startsWith(`${name}-`))
+        const before = animations()
+        vi.spyOn(RNG, "weightedPick").mockReturnValue(name)
+        const summon = Summon.summon.bind(Summon)
+        const calls = vi.spyOn(Summon, "summon").mockImplementation((...args) => Object.assign(summon(...args), { setTint: vi.fn() }))
+        target.castAbility()
+        necro.castAbility()
+        expect(calls.mock.calls.map(([key]) => key)).toEqual([name, name])
+        expect(calls.mock.results[0].value.setTint).toHaveBeenCalledWith(0x6645aa)
+        expect(calls.mock.results[1].value.setTint).not.toHaveBeenCalled()
+        expect(animations()).toEqual(before)
+    })
+})

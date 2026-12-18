@@ -1,0 +1,503 @@
+{
+  "browser": "159.0.8154.6",
+  "errors": [],
+  "load": [
+    {
+      "creature": "skeleton_drainer",
+      "visual": "legacy",
+      "samples": [
+        1689.2,
+        3376.2,
+        2867.6,
+        513.1,
+        1894.5,
+        889.8,
+        2750.4
+      ],
+      "medianMs": 1894.5,
+      "files": {
+        "spritesheets/monsters/skeleton_drainer.png": "10fafdcd8192ac7069f9872e9517cf43e96ca5f4a5017c070cd79795a48e1e86"
+      }
+    },
+    {
+      "creature": "skeleton_drainer",
+      "visual": "atlas",
+      "samples": [
+        3369.5,
+        915.1,
+        3793.7,
+        1120.7,
+        3881.5,
+        3331.8,
+        947
+      ],
+      "medianMs": 3331.8,
+      "files": {
+        "spritesheets/monsters/skeleton_drainer-rig.png": "56bc8fc0a9cc24adca9e1d5988f83058c9a357a1239c022a88886607ee2eacdc",
+        "spritesheets/monsters/skeleton_drainer-rig.json": "96bbf61f91c0df1ee7c38b687b7e8d8a56b8e98ac4fdfed638b161d77cbe9259"
+      }
+    }
+  ],
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "inventory": {
+    "legacyMedianMs": 1894.5,
+    "atlasMedianMs": 3331.8,
+    "runs": 7,
+    "evidence": "docs/evidence/gri-43/check.json#load",
+    "measuredAt": "2026-12-18T15:10:29.950Z",
+    "atlasSha256": {
+      "png": "56bc8fc0a9cc24adca9e1d5988f83058c9a357a1239c022a88886607ee2eacdc",
+      "json": "96bbf61f91c0df1ee7c38b687b7e8d8a56b8e98ac4fdfed638b161d77cbe9259"
+    }
+  },
+  "before": {
+    "floor": 1,
+    "gold": 1,
+    "lives": 10,
+    "team": [
+      [
+        "4aa43a7f-63fa-4cf3-b139-608fdab4f15f",
+        1,
+        383,
+        535.96
+      ]
+    ],
+    "store": [
+      "42e2c499-6e76-411b-b779-3fd301b0c706",
+      "47a8ca64-bf00-4d8e-9be1-7ba39195e2ca",
+      "5448b651-7c2e-4bf8-9f41-44d853c56f5c",
+      "241fe23d-9a64-4015-b0bb-d573ff4b8fc4",
+      "9f4b71bb-cf34-45ba-b392-a77622d21398"
+    ],
+    "items": []
+  },
+  "legacy": {
+    "page": 832,
+    "attack": "attacking",
+    "skeleton": 1229
+  },
+  "atlas": {
+    "page": 616,
+    "attack": "attacking1",
+    "skeleton": 1229
+  },
+  "battle": {
+    "units": [
+      {
+        "name": "zairon",
+        "texture": "zairon",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "skeleton_necromancer",
+        "texture": "skeleton_necromancer",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "skeleton_drainer",
+        "texture": "skeleton_drainer",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "skeleton_drainer",
+        "texture": "skeleton_drainer",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          107.5508495181978,
+          107.5508495181978
+        ],
+        "scale": 1.6804820237218405
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      }
+    ],
+    "before": {
+      "textures": [
+        "skeleton_drainer"
+      ],
+      "animations": 20
+    },
+    "after": {
+      "textures": [
+        "skeleton_drainer"
+      ],
+      "animations": 20
+    },
+    "zairon": {
+      "texture": "skeleton_drainer",
+      "tint": 6702506,
+      "animations": 20
+    },
+    "skeleton_necromancer": {
+      "texture": "skeleton_drainer",
+      "tint": 16777215,
+      "animations": 20
+    }
+  },
+  "channels": [
+    {
+      "key": "skeleton_drainer-casting-down",
+      "frame": 1,
+      "locked": true,
+      "velocity": [
+        0,
+        0
+      ],
+      "depth": 0,
+      "scale": 1
+    },
+    {
+      "key": "skeleton_drainer-casting-down",
+      "frame": 1,
+      "locked": true,
+      "velocity": [
+        0,
+        0
+      ],
+      "depth": 0,
+      "scale": 1.6804820237218405
+    }
+  ],
+  "released": [
+    true,
+    true
+  ],
+  "skeleton_drainer": 36,
+  "hits": [
+    {
+      "key": "preview-compare-legacy-skeleton_drainer-attacking1-up",
+      "index": 6,
+      "paused": true,
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "key": "preview-compare-atlas-skeleton_drainer-attacking1-up",
+      "index": 6,
+      "paused": true,
+      "frames": [
+        "attacking1_up_0",
+        "attacking1_up_1",
+        "attacking1_up_2",
+        "attacking1_up_2",
+        "attacking1_up_3",
+        "attacking1_up_4"
+      ]
+    },
+    {
+      "key": "preview-compare-legacy-skeleton_drainer-attacking1-left",
+      "index": 6,
+      "paused": true,
+      "frames": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    {
+      "key": "preview-compare-atlas-skeleton_drainer-attacking1-left",
+      "index": 6,
+      "paused": true,
+      "frames": [
+        "attacking1_left_0",
+        "attacking1_left_1",
+        "attacking1_left_2",
+        "attacking1_left_2",
+        "attacking1_left_3",
+        "attacking1_left_4"
+      ]
+    },
+    {
+      "key": "preview-compare-legacy-skeleton_drainer-attacking1-down",
+      "index": 6,
+      "paused": true,
+      "frames": [
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ]
+    },
+    {
+      "key": "preview-compare-atlas-skeleton_drainer-attacking1-down",
+      "index": 6,
+      "paused": true,
+      "frames": [
+        "attacking1_down_0",
+        "attacking1_down_1",
+        "attacking1_down_2",
+        "attacking1_down_2",
+        "attacking1_down_3",
+        "attacking1_down_4"
+      ]
+    },
+    {
+      "key": "preview-compare-legacy-skeleton_drainer-attacking1-right",
+      "index": 6,
+      "paused": true,
+      "frames": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45
+      ]
+    },
+    {
+      "key": "preview-compare-atlas-skeleton_drainer-attacking1-right",
+      "index": 6,
+      "paused": true,
+      "frames": [
+        "attacking1_right_0",
+        "attacking1_right_1",
+        "attacking1_right_2",
+        "attacking1_right_2",
+        "attacking1_right_3",
+        "attacking1_right_4"
+      ]
+    },
+    {
+      "key": "preview-compare-legacy-skeleton_drainer-attacking2-up",
+      "index": 6,
+      "paused": true,
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "key": "preview-compare-atlas-skeleton_drainer-attacking2-up",
+      "index": 6,
+      "paused": true,
+      "frames": [
+        "attacking2_up_0",
+        "attacking2_up_1",
+        "attacking2_up_2",
+        "attacking2_up_2",
+        "attacking2_up_3",
+        "attacking2_up_4"
+      ]
+    },
+    {
+      "key": "preview-compare-legacy-skeleton_drainer-attacking2-left",
+      "index": 6,
+      "paused": true,
+      "frames": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    {
+      "key": "preview-compare-atlas-skeleton_drainer-attacking2-left",
+      "index": 6,
+      "paused": true,
+      "frames": [
+        "attacking2_left_0",
+        "attacking2_left_1",
+        "attacking2_left_2",
+        "attacking2_left_2",
+        "attacking2_left_3",
+        "attacking2_left_4"
+      ]
+    },
+    {
+      "key": "preview-compare-legacy-skeleton_drainer-attacking2-down",
+      "index": 6,
+      "paused": true,
+      "frames": [
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ]
+    },
+    {
+      "key": "preview-compare-atlas-skeleton_drainer-attacking2-down",
+      "index": 6,
+      "paused": true,
+      "frames": [
+        "attacking2_down_0",
+        "attacking2_down_1",
+        "attacking2_down_2",
+        "attacking2_down_2",
+        "attacking2_down_3",
+        "attacking2_down_4"
+      ]
+    },
+    {
+      "key": "preview-compare-legacy-skeleton_drainer-attacking2-right",
+      "index": 6,
+      "paused": true,
+      "frames": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45
+      ]
+    },
+    {
+      "key": "preview-compare-atlas-skeleton_drainer-attacking2-right",
+      "index": 6,
+      "paused": true,
+      "frames": [
+        "attacking2_right_0",
+        "attacking2_right_1",
+        "attacking2_right_2",
+        "attacking2_right_2",
+        "attacking2_right_3",
+        "attacking2_right_4"
+      ]
+    }
+  ],
+  "pilotos": 20
+}

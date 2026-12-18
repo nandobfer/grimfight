@@ -518,6 +518,21 @@ Only the atlas has the family's channel loop. Frost Barrage does not wait for it
 `Skeleton.extractSkeletonSpellcast` applies the single LPC attack for the four skeleton casters.
 Remove only the Cryomancer migration to restore its sheet through `rigAtlasVisualOrDefault`.
 
+### Skeleton Drainer (GRI-43)
+
+| Source | Path |
+|---|---|
+| Skin, poses, black hood, violet mantle and soul effects | `assets-src/creatures/skeleton_drainer/skeleton_drainer.skin.ts`, `parts/{robes,souls}.svg` |
+| Atlas | `public/assets/spritesheets/monsters/skeleton_drainer-rig.{png,json}` |
+| Comparison, timings and combat | [GRI-43](evidence/gri-43/README.md) |
+
+The Drainer wears the full spellcast outfit even in the incomplete LPC idle views. It shares
+`Skeleton.extractSkeletonSpellcast` and `LPC_SPELLCASTER_ATTACK_ROWS` with the Cryomancer.
+The two-handed release and one-handed sweep alternate per unit. Both launch Deathbolt from
+the sprite origin on the last tick. Life Drain starts immediately; only the pose waits for a
+pending shot. The atlas loops `casting` while draining; the LPC falls back to idle. Removing
+the Drainer migration alone restores the original sheet via `rigAtlasVisualOrDefault`.
+
 ## Ymir, the frost giant (GRI-64)
 
 `assets-src/creatures/ymir/` draws Ymir as the primordial frost giant. The identity diverges on
