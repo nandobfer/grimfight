@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="cr-wool" x2=".9" y2=".35">
+      <stop stop-color="#101520"/><stop offset=".35" stop-color="#384958"/><stop offset=".67" stop-color="#243443"/><stop offset="1" stop-color="#111624"/>
+    </linearGradient>
+    <linearGradient id="cr-silk" x2=".25" y2="1">
+      <stop stop-color="#f9ffff"/><stop offset=".45" stop-color="#bdeafa"/><stop offset=".75" stop-color="#89b1d7"/><stop offset="1" stop-color="#535e89"/>
+    </linearGradient>
+    <radialGradient id="cr-halo">
+      <stop stop-color="#fff"/><stop offset=".38" stop-color="#90eaff" stop-opacity=".87"/><stop offset="1" stop-color="#178aff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g id="cr-boot">
+    <path fill="#131923" d="M24 56Q23 53 26 52L26 50H30L31 56Z"/>
+    <path fill="#45515f" d="M24 54L26 52L29 53Z"/>
+  </g>
+  <g id="cr-skirt">
+    <path fill="url(#cr-wool)" d="M24 39L40 39L42 51Q35 54 31 51L29 53L22 51Z"/>
+    <path fill="#101822" d="M24 44L26 51L29 46L29 52L34 46L33 52L38 49L37 43Q31 48 24 44"/>
+    <path fill="#485463" d="M25 44L30 48L37 45L30 50Z"/>
+  </g>
+  <g id="cr-wrap">
+    <path fill="url(#cr-wool)" d="M21 31Q32 26 43 31L40 43Q33 46 24 43Z"/>
+    <path fill="url(#cr-silk)" d="M21 32L24 30Q31 39 40 39L40 43Q31 46 24 43L24 40Q33 38 39 30L42 32L40 39Q34 44 26 42L30 40Z"/>
+    <path fill="#ecffff" d="M25 41Q35 38 41 31Q37 39 25 41"/>
+    <path fill="#57709a" d="M32 43L40 40L38 43Z"/>
+  </g>
+</svg>

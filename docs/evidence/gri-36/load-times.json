@@ -253,6 +253,17 @@
         "png": "b02992e51da35c419347fa3274e0b39aa5734b2886ebc4220f42d8523f37456b",
         "json": "02c5c2af1fc02b970896e135515c0572952a17adeb159a2aa7f5a9c0f36b1d74"
       }
+    },
+    "skeleton_cryomancer": {
+      "legacyMedianMs": 222.7,
+      "atlasMedianMs": 194.4,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-45/skeleton-cryomancer-check.json#load",
+      "measuredAt": "2026-12-18T13:07:14.041Z",
+      "atlasSha256": {
+        "png": "1648096670e06585d5f87fbe6df6a9399707076d115a3005d3ae58d4baada3cd",
+        "json": "21152e9aa426e26a45c85fb74de05bc053503b250a85a162d3640bfb2b280f5b"
+      }
     }
   }
 }

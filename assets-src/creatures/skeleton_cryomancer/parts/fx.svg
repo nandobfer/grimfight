@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="cr-frost">
+    <circle r="7" fill="url(#cr-halo)"/>
+    <path fill="#88e9ff" d="M-5 1L-4 -3L-3 1L-4 3ZM2 -4L4 -6L3 -2Z"/>
+    <path fill="white" d="M0 -4L1 -1L4 0L1 1L0 4L-1 1L-3 0L-1 -1Z"/>
+  </g>
+  <g id="cr-burst">
+    <circle r="7" fill="url(#cr-halo)"/>
+    <path fill="#49b6f4" d="M0 0L-2 5L0 10L2 4ZM2 1L7 7L6 3ZM-2 0L-8 5L-4 4Z"/>
+    <path fill="#e9ffff" d="M0 0L-2 5L0 9ZM2 1L7 7L4 2ZM-2 0L-8 5L-3 2Z"/>
+    <circle r="2.3" fill="white"/>
+  </g>
+  <g id="f-ice-l"><use href="#cr-frost" x="19" y="45"/></g><g id="f-ice-r"><use href="#cr-frost" x="45" y="45"/></g>
+  <g id="b-ice-l"><use href="#f-ice-l"/></g><g id="b-ice-r"><use href="#f-ice-r"/></g>
+  <g id="s-ice-l"><use href="#cr-frost" x="29" y="45"/></g><g id="s-ice-r"><use href="#cr-frost" x="35" y="45"/></g>
+  <g id="f-burst"><use href="#cr-burst" transform="translate(32 48) scale(1 .85)"/></g>
+  <g id="b-burst"><use href="#cr-burst" transform="translate(32 48) rotate(180)"/></g>
+  <g id="s-burst"><use href="#cr-burst" transform="translate(32 48) rotate(90)"/></g>
+</svg>
