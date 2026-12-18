@@ -33,7 +33,7 @@ export function sideArms(near: number, far: number, nearLower = 0, farLower = 0)
     }
 }
 
-export const restArms: Pose["views"] = {
+export const restArms: NonNullable<Pose["views"]> = {
     front: frontArms(4, -6),
     back: frontArms(4, -6),
     side: sideArms(6, -4, 8, 6),

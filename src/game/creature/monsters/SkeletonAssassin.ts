@@ -19,6 +19,12 @@ export class SkeletonAssassin extends Skeleton {
         this.preferredPosition = "middle"
     }
 
+    override makeBoss(targetCR: number) {
+        super.makeBoss(targetCR)
+        // The atlas hood reaches above the original bars after boss scaling.
+        if (this.visualFeetRow !== undefined) this.hud?.placeAbove(this.displayOriginY * this.baseScale)
+    }
+
     override castAbility(): void {
         this.casting = true
 

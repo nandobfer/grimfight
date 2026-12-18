@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="s-coat"><use href="#sa-coat" transform="translate(7 0) scale(.8 1)"/><use href="#sa-buckle" x="-5"/></g>
+  <g id="s-hood">
+    <path fill="url(#sa-cloth)" d="M26 27Q21 32 22 35Q32 33 42 36L39 26Z"/>
+    <path fill="url(#sa-cloth)" stroke="#111119" d="M21 22Q22 11 32 10Q43 10 44 23L43 36L33 31L28 30L34 27L32 18Q25 17 21 22Z"/>
+    <path fill="#101118" d="M22 21Q27 14 36 17L35 25L41 19L39 26L43 33L32 30L34 27L32 18Z"/>
+    <path stroke="#5e5d65" fill="none" d="M23 18Q29 11 36 14M35 28L40 24"/>
+  </g>
+  <g id="s-blade"><use href="#sa-knife" x="35" y="43"/></g>
+  <g id="s-boot-l"><use href="#sa-boot" x="28" y="55"/></g><g id="s-boot-r"><use href="#sa-boot" x="33" y="55"/></g>
+</svg>
