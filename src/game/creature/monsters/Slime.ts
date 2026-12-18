@@ -1,4 +1,4 @@
-import { Creature } from "../Creature"
+import { Creature, type DamageEvents } from "../Creature"
 import { feetLineOffset } from "../visual/FeetAnchor"
 import { ItemRegistry } from "../../systems/Items/ItemRegistry"
 import { DamageType } from "../../ui/DamageNumbers"
@@ -63,7 +63,7 @@ export class Slime extends Monster {
         return this.isSplitting
     }
 
-    override takeDamage(damage: number, attacker: Creature, type: DamageType, crit = false, emit = true, source = "Attack") {
+    override takeDamage(damage: number, attacker: Creature, type: DamageType, crit = false, emit: DamageEvents = true, source = "Attack") {
         if (this.isInvulnerable) return 0
 
         const wasAboveSplitThreshold = this.health > this.maxHealth * slimeSplitHealthThreshold

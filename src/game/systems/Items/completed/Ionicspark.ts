@@ -1,10 +1,12 @@
-import { Creature } from "../../../creature/Creature"
+import type { CastPositions, Creature } from "../../../creature/Creature"
 import { isWithinRange } from "../../../creature/TargetDistance"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
 const RANGE_IN_CELLS = 2
+// Fractional cell centers can normalize to slightly more than two cells.
+const RANGE_EPSILON = 1e-12
 const MAX_HEALTH_RATIO = 0.1
 
 export class Ionicspark extends Item {
@@ -27,18 +29,24 @@ export class Ionicspark extends Item {
         creature.abilityPower += creature.baseAbilityPower * 0.25
         creature.armor += 10
 
-        scope.on(creature.scene.events, "creature-cast", (caster: Creature) => {
+        scope.on(creature.scene.events, "capture-cast-positions", (positions: CastPositions) => {
+            if (!positions.has(creature)) positions.set(creature, { x: creature.x, y: creature.y })
+        })
+        scope.on(creature.scene.events, "creature-cast", (caster: Creature, positions: CastPositions | null) => {
             if (creature.scene.state !== "fighting" || !creature.active || creature.health <= 0) return
             if (!caster.active || caster.health <= 0) return
             const enemies = creature.getEnemyTeam()
             if (!enemies.contains(caster) && !enemies.minions?.contains(caster)) return
 
+            const origin = positions?.get(caster)
+            const holder = positions?.get(creature)
+            if (!origin || !holder) return
             const { cellW, cellH } = creature.scene.grid
-            const dx = (caster.x - creature.x) / cellW
-            const dy = (caster.y - creature.y) / cellH
-            if (!isWithinRange(0, 0, dx, dy, RANGE_IN_CELLS)) return
+            const dx = (origin.x - holder.x) / cellW
+            const dy = (origin.y - holder.y) / cellH
+            if (!isWithinRange(0, 0, dx, dy, RANGE_IN_CELLS + RANGE_EPSILON)) return
 
-            caster.takeDamage(caster.maxHealth * MAX_HEALTH_RATIO, creature, "lightning", false, false, this.name)
+            caster.takeDamage(caster.maxHealth * MAX_HEALTH_RATIO, creature, "lightning", false, "received-only", this.name)
         })
     }
 }

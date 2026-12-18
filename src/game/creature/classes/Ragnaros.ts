@@ -1,7 +1,7 @@
 import { Game } from "../../scenes/Game"
 import { combatNow } from "../../systems/CombatClock"
 import { Character } from "../character/Character"
-import { Creature } from "../Creature"
+import { Creature, type DamageEvents } from "../Creature"
 import { attackVariantAt } from "../AttackVariant"
 import {
     calculateRagnarosLavaRetaliationDamage,
@@ -56,7 +56,7 @@ Passiva: ao receber dano em combate, Ragnaros cospe lava em um cone na direção
 Cada erupção conta como uma conjuração contra o atacante, ativando Incendiary e outros efeitos que disparam quando Ragnaros conjura.`
     }
 
-    override takeDamage(damage: number, attacker: Creature, type: Parameters<Creature["takeDamage"]>[2], crit = false, emit = true, source = "Attack") {
+    override takeDamage(damage: number, attacker: Creature, type: Parameters<Creature["takeDamage"]>[2], crit = false, emit: DamageEvents = true, source = "Attack") {
         const damageTaken = super.takeDamage(damage, attacker, type, crit, emit, source)
 
         if (damageTaken > 0) {

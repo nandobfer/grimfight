@@ -16,6 +16,7 @@ import type { Creature } from "../../src/game/creature/Creature"
 import { Archer } from "../../src/game/creature/classes/Archer"
 import { LAHERCE_VOLLEY_ARROWS } from "../../src/game/creature/classes/LaherceVolley"
 import { Lizwan } from "../../src/game/creature/classes/Lizwan"
+import { Rogue } from "../../src/game/creature/classes/Mordred"
 import { Ragnaros } from "../../src/game/creature/classes/Ragnaros"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { LightningHit } from "../../src/game/fx/LightningHit"
@@ -23,6 +24,7 @@ import { Arrow } from "../../src/game/objects/Projectile/Arrow"
 import { CombatClock } from "../../src/game/systems/CombatClock"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { Ionicspark } from "../../src/game/systems/Items/completed/Ionicspark"
+import { Bloodthirster, BLOODTHIRSTER_SHIELD_RATIO, BLOODTHIRSTER_THRESHOLD } from "../../src/game/systems/Items/completed/Bloodthirster"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { createCombatArena } from "../support/combatArena"
 import { permissive } from "../support/phaserRuntimeStub"
@@ -36,7 +38,7 @@ function setup() {
     const plotDamage = vi.fn()
     Object.assign(scene, { events: new Phaser.Events.EventEmitter(), saveProgress() {} })
     Object.assign(scene.grid, { cellW, cellH })
-    Object.assign(arena.playerTeam, { saveCurrentCharacters() {}, damageChart: { plotDamage } })
+    Object.assign(arena.playerTeam, { saveCurrentCharacters() {}, damageChart: { plotDamage, plotHealing: vi.fn() } })
     // Exercise real character abilities on the opposing side of the arena.
     Object.assign(arena.enemyTeam, { activeTraits: [] })
     Object.assign(arena.enemyTeam.minions, { activeTraits: [] })
@@ -94,6 +96,38 @@ describe("Ionic Spark", () => {
         caster.setPosition(holder.x + x * cellW, holder.y + y * cellH)
         cast()
         expect(caster.health).toBe(1000 - loss)
+    })
+
+    it("includes fractional arena row centers two cells apart but excludes a point just beyond", () => {
+        const { scene, holder, caster, cast } = setup()
+        scene.grid.cellH = 66.48
+        holder.setPosition(300, 403)
+        caster.setPosition(300, 535.96)
+        cast()
+        expect(caster.health).toBe(900)
+        caster.setPosition(300, 535.96 + 1e-7)
+        cast()
+        expect(caster.health).toBe(900)
+    })
+
+    it.each([true, false])("checks Shadow Step before teleport (starts in range: %s)", (near) => {
+        const { scene, addEnemy, addPlayer, holder, cast } = setup()
+        const rogue = addEnemy(new Rogue(scene, "rogue"), holder.x + (near ? 1 : 4) * cellW, holder.y)
+        rogue.target = holder
+        rogue.armor = 0
+        const destination = near ? addPlayer(new Archer(scene, "far"), holder.x + 6 * cellW, holder.y) : holder
+        const hp = rogue.health
+        cast(rogue)
+        expect(rogue.target === destination).toBe(true)
+        expect(Math.abs(rogue.x - destination.x)).toBeLessThan(cellW)
+        expect(rogue.health).toBe(hp - (near ? rogue.maxHealth * 0.1 : 0))
+    })
+
+    it("uses the holder's position before local cast reactions move it", () => {
+        const { holder, caster, cast } = setup()
+        caster.once("cast", () => holder.setPosition(caster.x + 3 * cellW, caster.y))
+        cast()
+        expect(caster.health).toBe(900)
     })
 
     it("tracks both moving units, not their starting cells or later projectile positions", () => {
@@ -195,6 +229,25 @@ describe("Ionic Spark", () => {
         expect(caster.health).toBe(325)
     })
 
+    it("triggers Bloodthirster on the crossing hit without offensive procs", () => {
+        const { scene, cast, addEnemy, addPlayer } = setup()
+        scene.state = "idle"
+        const holder = addEnemy(new Skeleton(scene, "skeleton"), 300, 300)
+        const caster = addPlayer(new Archer(scene, "shielded"), holder.x + cellW, holder.y)
+        expect(holder.equipItem(new Ionicspark(scene))).toBeDefined()
+        expect(caster.requestEquip(new Bloodthirster(scene))).toBeDefined()
+        caster.target = holder
+        caster.health = caster.maxHealth * (BLOODTHIRSTER_THRESHOLD + 0.05)
+        const dealt = vi.fn()
+        holder.on("dealt-damage", dealt)
+        scene.state = "fighting"
+        expect(caster.shield).toBe(0)
+        cast(caster)
+        expect(caster.health).toBeLessThan(caster.maxHealth * BLOODTHIRSTER_THRESHOLD)
+        expect(caster.shield).toBe(caster.maxHealth * BLOODTHIRSTER_SHIELD_RATIO)
+        expect(dealt).not.toHaveBeenCalled()
+    })
+
     it("ignores the holder, allies, aborted casts, basic attacks and preparation", () => {
         const { caster, holder, cast, scene, addPlayer, addEnemy, resolveProjectiles, plotDamage } = setup()
         const ally = addPlayer(new Archer(scene, "ally"), holder.x, holder.y)
@@ -240,7 +293,7 @@ describe("Ionic Spark", () => {
         const damage = vi.spyOn(holder, "takeDamage")
         cast(holder)
         expect(damage).toHaveBeenCalledTimes(2)
-        expect(damage).toHaveBeenCalledWith(holder.maxHealth * 0.1, monster, "lightning", false, false, "Ionic Spark")
+        expect(damage).toHaveBeenCalledWith(holder.maxHealth * 0.1, monster, "lightning", false, "received-only", "Ionic Spark")
     })
 
     it("publishes Ragnaros's retaliation once without chaining another retaliation", () => {
@@ -252,7 +305,7 @@ describe("Ionic Spark", () => {
         rag.takeDamage(1, holder, "true")
         expect(local).toHaveBeenCalledTimes(1)
         expect(damage).toHaveBeenCalledTimes(2)
-        expect(damage).toHaveBeenLastCalledWith(rag.maxHealth * 0.1, holder, "lightning", false, false, "Ionic Spark")
+        expect(damage).toHaveBeenLastCalledWith(rag.maxHealth * 0.1, holder, "lightning", false, "received-only", "Ionic Spark")
     })
 
     it("skips remaining copies when the first hit kills the caster", () => {
@@ -291,6 +344,7 @@ describe("Ionic Spark", () => {
         }
         next.destroy()
         expect(scene.events.listenerCount("creature-cast")).toBe(0)
+        expect(scene.events.listenerCount("capture-cast-positions")).toBe(0)
     })
 
     it("stops on death and returns exactly once next round", () => {

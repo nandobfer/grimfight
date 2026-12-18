@@ -2,7 +2,7 @@ import Phaser from "phaser"
 import { DamageType, showDamageText } from "../../ui/DamageNumbers"
 import { RNG } from "../../tools/RNG"
 import { calculateRageFromDamageTaken } from "../CreatureResources"
-import type { Creature } from "../Creature"
+import type { Creature, DamageEvents } from "../Creature"
 import { grantedShield, healedHealth, resolveIncomingDamage } from "./CreatureDamage"
 
 export interface HealingPlot {
@@ -104,7 +104,7 @@ export class CreatureCombat {
         owner.emit("afterAttack", target)
     }
 
-    takeDamage(damage: number, attacker: Creature, incomingType: DamageType, crit = false, emit = true, source = "Attack") {
+    takeDamage(damage: number, attacker: Creature, incomingType: DamageType, crit = false, emit: DamageEvents = true, source = "Attack") {
         if (this.isOutOfBattle()) return 0
 
         const owner = this.owner
@@ -148,10 +148,10 @@ export class CreatureCombat {
         }
 
         if (emit) {
-            attacker.emit("dealt-damage", owner, finalDamage, type, source)
+            if (emit === true) attacker.emit("dealt-damage", owner, finalDamage, type, source)
             owner.emit("damage-taken", finalDamage, attacker)
 
-            if (crit) {
+            if (emit === true && crit) {
                 attacker.emit("dealt-damage-crit", owner, finalDamage)
             }
         }

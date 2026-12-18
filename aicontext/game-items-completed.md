@@ -14,7 +14,7 @@ Itens desta categoria apenas aumentam atributos vitais de forma direta.
 *   **Giantslayer:** Formado por Arco e Capa, concede armadura e velocidade de ataque. O dano do portador ignora parte da armadura atual do alvo, sem beneficiar aliados. Cópias acumulam os atributos básicos, mas não a penetração.
 *   **Handofjustice:** Fornece um misto de dano, poder de habilidade e roubo de vida.
 *   **Infinityedge:** Aumenta dano e chance de acerto crítico.
-*   **Ionicspark:** Concede poder de habilidade e armadura fixa. Cada cópia equipada escuta `creature-cast` pelo `modifierScope` e, em combate com o portador vivo, causa dano mágico elétrico ao próprio conjurador inimigo com base na vida máxima dele. O alcance inclusivo usa as posições atuais em unidades do tabuleiro. A ativação ocorre por conjuração, independentemente dos alvos ou projéteis, e passa por `takeDamage` com o portador como atacante.
+*   **Ionicspark:** Concede poder de habilidade e armadura fixa. Cada cópia equipada escuta `creature-cast` pelo `modifierScope` e, em combate com o portador vivo, causa dano mágico elétrico ao próprio conjurador inimigo com base na vida máxima dele. O alcance inclusivo usa as posições de ambos no início da conjuração, antes de deslocamentos da habilidade, em unidades do tabuleiro. A ativação ocorre por conjuração, independentemente dos alvos ou projéteis. `takeDamage` atribui o dano ao portador no modo `received-only`, que permite reações a `damage-taken` sem disparar gatilhos de dano causado.
 *   **Jeweledgauntlet:** Permite que habilidades causem acerto crítico e aumenta poder mágico.
 *   **Lastwhisper:** Reduz armadura de inimigos ao aplicar dano físico.
 *   **Quicksilver:** Fornece imunidade a controles de grupo no começo do combate.
