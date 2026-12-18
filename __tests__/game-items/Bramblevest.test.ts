@@ -42,7 +42,7 @@ function prepare(attacker: Creature, holder: Creature) {
     attacker.manaLocked = true
     attacker.armor = 0
     attacker.maxHealth = attacker.health = 1_000
-    attacker.attackDamage = 10
+    attacker.unamplifiedAttackDamage = 10
     attacker.lifesteal = 0
     return vi.spyOn(attacker, "takeDamage")
 }

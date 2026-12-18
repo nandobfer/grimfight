@@ -9,6 +9,12 @@
 
 Cada unidade pode ser uma criatura de encontro, uma invocação vinculada a um master ou uma cópia temporária de clone. O flag `isClone` marca clones de combate, como as cópias de divisão de slime, e `master` marca invocações e minions. Regras que contam apenas criaturas de encontro devem ignorar unidades com master ou com `isClone` ativo.
 
+### Composição de AD
+
+`Creature.attackDamage` é o AD efetivo, somente leitura, usado por combate, habilidades e ficha. `CreatureAttributes` aplica `addStatValue` e `addStatPercent` ao subtotal antes da amplificação. Conversões e trocas de forma usam `unamplifiedAttackDamage` para guardar e substituir esse subtotal. O clone de Chichi copia o valor efetivo sem herdar os amplificadores.
+
+`CreatureAttackDamage` registra por fonte a parcela fixa e a amplificação final, limpa o registro ao reconstruir os atributos e mantém a soma das amplificações pronta para leitura. Com um amplificador equipado, `CreatureEquipment` adia apenas os percentuais de AD até concluir as parcelas fixas dos itens. Fontes que precisam lembrar sua contribuição, como o Talismã, registram o ganho após os percentuais comuns e antes da amplificação final. Em combate, ganhos e perdas atualizam o AD efetivo imediatamente.
+
 ### Components
 A hierarquia continua `Creature` → `Character`/`Monster` → classes concretas, e os métodos públicos e protegidos de `Creature` continuam sendo a porta de entrada usada por subclasses, itens, traits, auras, projéteis e FX. Cada um desses métodos é uma fachada fina para um componente em `src/game/creature/components/`:
 

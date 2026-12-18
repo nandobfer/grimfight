@@ -1,6 +1,7 @@
 import type { Aura } from "../../systems/Aura/Aura"
 import { computeCreatureSpeeds, computeCreatureStats } from "../CreatureProfile"
 import type { AttributeStatus, Creature } from "../Creature"
+import { CreatureAttackDamage } from "./CreatureAttackDamage"
 import { FinalStatMultiplier } from "./FinalStatMultiplier"
 
 /**
@@ -10,6 +11,8 @@ import { FinalStatMultiplier } from "./FinalStatMultiplier"
  * the aura set (`auras`) stay on the creature, where items and traits read them.
  */
 export class CreatureAttributes {
+    readonly damage = new CreatureAttackDamage()
+    private relativeDamage?: { percent: number; onApplied?: (bonus: number) => void }[]
     readonly power = new FinalStatMultiplier()
     private relativePower?: { percent: number; onApplied?: (bonus: number) => void }[]
 
@@ -30,7 +33,8 @@ export class CreatureAttributes {
     }
 
     calculateStats() {
-        const { abilityPower, ...stats } = computeCreatureStats(this.owner)
+        const { attackDamage, abilityPower, ...stats } = computeCreatureStats(this.owner)
+        this.damage.reset(attackDamage)
         this.power.reset(abilityPower)
         Object.assign(this.owner, stats)
         this.owner.armorPenetration = 0
@@ -38,6 +42,31 @@ export class CreatureAttributes {
 
     calculateSpeeds() {
         Object.assign(this.owner, computeCreatureSpeeds(this.owner))
+    }
+
+    /** With a final amplifier, all flat equipment AD must precede relative AD bonuses.
+     * Leave the order of other stats, hooks and listener registration untouched. */
+    withFlatDamageFirst(apply: () => void) {
+        const pending: NonNullable<typeof this.relativeDamage> = []
+        this.relativeDamage = pending
+        try {
+            apply()
+        } finally {
+            this.relativeDamage = undefined
+        }
+        // Snapshot the Talisman's contribution on top of the other equipment percentages.
+        for (const { percent, onApplied } of pending) if (!onApplied) this.addDamagePercent(percent)
+        for (const { percent, onApplied } of pending) if (onApplied) this.addDamagePercent(percent, onApplied)
+    }
+
+    addDamagePercent(percent: number, onApplied?: (bonus: number) => void) {
+        if (this.relativeDamage) {
+            this.relativeDamage.push({ percent, onApplied })
+            return
+        }
+        const bonus = (this.damage.subtotal * percent) / 100
+        this.damage.subtotal += bonus
+        onApplied?.(bonus)
     }
 
     /** Defer only relative equipment AP, preserving the order of all other item effects. */
@@ -65,12 +94,17 @@ export class CreatureAttributes {
     }
 
     addPercent(stat: AttributeStatus, percent: number) {
+        if (stat === "attackDamage") return this.addDamagePercent(percent)
         if (stat === "abilityPower") return this.addPowerPercent(percent)
         const baseValue = this.owner[stat]
         this.owner[stat] += (baseValue * percent) / 100
     }
 
     addValue(stat: AttributeStatus, value: number) {
+        if (stat === "attackDamage") {
+            this.damage.subtotal += value
+            return
+        }
         if (stat === "abilityPower") {
             this.power.subtotal += value
             return

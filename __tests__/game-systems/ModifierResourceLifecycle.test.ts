@@ -96,7 +96,7 @@ function createCreature(scene: FakeScene, name = "unit") {
         health: 100,
         maxHealth: 100,
         baseMaxHealth: 100,
-        attackDamage: 10,
+        unamplifiedAttackDamage: 10,
         baseAttackDamage: 10,
         baseAbilityPower: 10,
         attackSpeed: 1,

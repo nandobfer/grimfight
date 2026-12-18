@@ -15,7 +15,7 @@ export class Hextechgunblade extends Item {
     }
 
     override applyModifier(creature: Creature): void {
-        creature.attackDamage += creature.baseAttackDamage * 0.2
+        creature.addStatValue("attackDamage", creature.baseAttackDamage * 0.2)
         creature.addStatValue("abilityPower", creature.baseAbilityPower * 0.2)
 
         const scope = this.modifierScope(creature)

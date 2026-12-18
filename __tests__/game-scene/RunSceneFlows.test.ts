@@ -1147,7 +1147,10 @@ describe("saved augments with unusable data", () => {
 
         game.loadRun()
         const [attacker] = Array.from(game.enemyTeam.augments) as Array<InstanceType<typeof AugmentsRegistry> & { values: { boost: number }; applyModifier(creature: object): void }>
-        const monster = { attackDamage: 10, baseAttackDamage: 10 }
+        const monster = {
+            attackDamage: 10, baseAttackDamage: 10,
+            addStatValue(stat: "attackDamage", value: number) { this[stat] += value },
+        }
         attacker.applyModifier(monster)
 
         expect(Number.isFinite(monster.attackDamage)).toBe(true)

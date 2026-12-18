@@ -101,9 +101,9 @@ Passive: Your attack speed is locked at [warning.main:${
 
     scaleAdFromAs() {
         const multiplier = this.getAsMultiplier()
-        const attackDamageBeforeConversion = this.attackDamage - this.convertedAttackDamage
+        const attackDamageBeforeConversion = this.unamplifiedAttackDamage - this.convertedAttackDamage
         this.convertedAttackDamage = attackDamageBeforeConversion * multiplier
-        this.attackDamage = attackDamageBeforeConversion + this.convertedAttackDamage
+        this.unamplifiedAttackDamage = attackDamageBeforeConversion + this.convertedAttackDamage
         this.lastAttackSpeed = this.attackSpeed
     }
 

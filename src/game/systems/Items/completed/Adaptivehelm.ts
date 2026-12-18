@@ -32,7 +32,7 @@ export class Adaptivehelm extends Item {
                 break
             }
             case "middle": {
-                creature.attackDamage += 0.05 * creature.baseAttackDamage
+                creature.addStatValue("attackDamage", 0.05 * creature.baseAttackDamage)
                 creature.addStatValue("abilityPower", 0.05 * creature.baseAbilityPower)
                 creature.armor += 5
                 creature.manaOnHit += 1
@@ -40,7 +40,7 @@ export class Adaptivehelm extends Item {
                 break
             }
             case "back": {
-                creature.attackDamage += 0.1 * creature.baseAttackDamage
+                creature.addStatValue("attackDamage", 0.1 * creature.baseAttackDamage)
                 creature.addStatValue("abilityPower", 0.1 * creature.baseAbilityPower)
                 creature.manaPerAttack += 2
                 break

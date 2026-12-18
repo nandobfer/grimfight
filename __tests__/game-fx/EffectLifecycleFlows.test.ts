@@ -470,7 +470,7 @@ function createBanguelaScenario(options: { abilityPower?: number } = {}) {
         y: 0,
         active: true,
         facing: "right",
-        attackDamage: 50,
+        unamplifiedAttackDamage: 50,
         abilityName: "Flaming Orbs",
         casting: false,
         target,
