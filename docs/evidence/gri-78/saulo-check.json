@@ -1296,6 +1296,7 @@
     }
   ],
   "battle": {
+    "checkedAt": "2026-12-18T02:25:13.349Z",
     "units": [
       {
         "name": "saulo",
@@ -1453,8 +1454,11 @@
       }
     },
     "overdrive": {
+      "texture": 874,
       "casts": [
         {
+          "frame": 24,
+          "ms": 400,
           "before": "saulo-walking-up",
           "after": "saulo-walking-up",
           "hot": true,
@@ -1463,14 +1467,292 @@
       ],
       "clouds": [
         {
-          "x": 393,
-          "y": 523,
-          "aligned": true
+          "frame": 11,
+          "ms": 183.333,
+          "x": 392.5453760607119,
+          "y": 522.5013405232503,
+          "draw": {
+            "frame": 11,
+            "ms": 183.333,
+            "clock": 2283.333333333335,
+            "primitives": [
+              {
+                "method": "fillEllipse",
+                "x": 392.5453760607119,
+                "y": 528.5013405232503
+              },
+              {
+                "method": "fillCircle",
+                "x": 384.658003765626,
+                "y": 518.5013405232503
+              },
+              {
+                "method": "fillCircle",
+                "x": 401.40459142956917,
+                "y": 522.5013405232503
+              },
+              {
+                "method": "fillCircle",
+                "x": 386.3607409492832,
+                "y": 512.5013405232503
+              }
+            ]
+          },
+          "seed": 5.632473958400206
         },
         {
-          "x": 406,
-          "y": 503,
-          "aligned": true
+          "frame": 24,
+          "ms": 400,
+          "x": 406.3914695782276,
+          "y": 503.10254430400704,
+          "draw": {
+            "frame": 24,
+            "ms": 400,
+            "clock": 2499.9999999999995,
+            "primitives": [
+              {
+                "method": "fillEllipse",
+                "x": 406.3914695782276,
+                "y": 509.10254430400704
+              },
+              {
+                "method": "fillCircle",
+                "x": 400.04734129545733,
+                "y": 499.10254430400704
+              },
+              {
+                "method": "fillCircle",
+                "x": 413.32162993169044,
+                "y": 503.10254430400704
+              },
+              {
+                "method": "fillCircle",
+                "x": 396.55493040580296,
+                "y": 493.10254430400704
+              }
+            ]
+          },
+          "seed": 2.164073255070651
+        },
+        {
+          "frame": 33,
+          "ms": 550,
+          "x": 420.6890602310769,
+          "y": 483.125150453975,
+          "draw": {
+            "frame": 33,
+            "ms": 550,
+            "clock": 2649.999999999998,
+            "primitives": [
+              {
+                "method": "fillEllipse",
+                "x": 420.6890602310769,
+                "y": 489.125150453975
+              },
+              {
+                "method": "fillCircle",
+                "x": 412.99316047973116,
+                "y": 479.125150453975
+              },
+              {
+                "method": "fillCircle",
+                "x": 429.30893492025905,
+                "y": 483.125150453975
+              },
+              {
+                "method": "fillCircle",
+                "x": 416.22564967817044,
+                "y": 473.125150453975
+              }
+            ]
+          },
+          "seed": 1.8032542188637377
+        },
+        {
+          "frame": 44,
+          "ms": 733.333,
+          "x": 439.6575685588027,
+          "y": 458.2838044667522,
+          "draw": {
+            "frame": 44,
+            "ms": 733.333,
+            "clock": 2833.33333333333,
+            "primitives": [
+              {
+                "method": "fillEllipse",
+                "x": 439.6575685588027,
+                "y": 464.2838044667522
+              },
+              {
+                "method": "fillCircle",
+                "x": 434.1283551996522,
+                "y": 454.2838044667522
+              },
+              {
+                "method": "fillCircle",
+                "x": 445.5690852577409,
+                "y": 458.2838044667522
+              },
+              {
+                "method": "fillCircle",
+                "x": 430.4799749649179,
+                "y": 448.2838044667522
+              }
+            ]
+          },
+          "seed": 5.370043975169762
+        }
+      ],
+      "taunts": 1
+    },
+    "legacy": {
+      "texture": 576,
+      "casts": [
+        {
+          "frame": 24,
+          "ms": 400,
+          "before": "saulo-walking-up",
+          "after": "saulo-walking-up",
+          "hot": true,
+          "speed": true
+        }
+      ],
+      "clouds": [
+        {
+          "frame": 11,
+          "ms": 183.333,
+          "x": 392.5453760607119,
+          "y": 522.5013405232503,
+          "draw": {
+            "frame": 11,
+            "ms": 183.333,
+            "clock": 333.3333333333333,
+            "primitives": [
+              {
+                "method": "fillEllipse",
+                "x": 392.5453760607119,
+                "y": 528.5013405232503
+              },
+              {
+                "method": "fillCircle",
+                "x": 384.7523517089873,
+                "y": 518.5013405232503
+              },
+              {
+                "method": "fillCircle",
+                "x": 401.2866565003676,
+                "y": 522.5013405232503
+              },
+              {
+                "method": "fillCircle",
+                "x": 383.97362296059345,
+                "y": 512.5013405232503
+              }
+            ]
+          },
+          "seed": 1.5867588307269964
+        },
+        {
+          "frame": 24,
+          "ms": 400,
+          "x": 406.3925942175635,
+          "y": 503.10334791977397,
+          "draw": {
+            "frame": 24,
+            "ms": 400,
+            "clock": 550.0000000000001,
+            "primitives": [
+              {
+                "method": "fillEllipse",
+                "x": 406.3925942175635,
+                "y": 509.10334791977397
+              },
+              {
+                "method": "fillCircle",
+                "x": 400.81508153459436,
+                "y": 499.10334791977397
+              },
+              {
+                "method": "fillCircle",
+                "x": 412.36448507127494,
+                "y": 503.10334791977397
+              },
+              {
+                "method": "fillCircle",
+                "x": 415.9691484314247,
+                "y": 493.10334791977397
+              }
+            ]
+          },
+          "seed": 2.0960324639600123
+        },
+        {
+          "frame": 33,
+          "ms": 550,
+          "x": 420.69138627161476,
+          "y": 483.1267418902174,
+          "draw": {
+            "frame": 33,
+            "ms": 550,
+            "clock": 699.9999999999998,
+            "primitives": [
+              {
+                "method": "fillEllipse",
+                "x": 420.69138627161476,
+                "y": 489.1267418902174
+              },
+              {
+                "method": "fillCircle",
+                "x": 413.48553900357996,
+                "y": 479.1267418902174
+              },
+              {
+                "method": "fillCircle",
+                "x": 428.6986953566582,
+                "y": 483.1267418902174
+              },
+              {
+                "method": "fillCircle",
+                "x": 430.62189761974287,
+                "y": 473.1267418902174
+              }
+            ]
+          },
+          "seed": 0.036024625524143435
+        },
+        {
+          "frame": 44,
+          "ms": 733.333,
+          "x": 439.5930858243549,
+          "y": 458.2345373632163,
+          "draw": {
+            "frame": 44,
+            "ms": 733.333,
+            "clock": 883.3333333333327,
+            "primitives": [
+              {
+                "method": "fillEllipse",
+                "x": 439.5930858243549,
+                "y": 464.2345373632163
+              },
+              {
+                "method": "fillCircle",
+                "x": 432.0060397945431,
+                "y": 454.2345373632163
+              },
+              {
+                "method": "fillCircle",
+                "x": 448.0768933616196,
+                "y": 458.2345373632163
+              },
+              {
+                "method": "fillCircle",
+                "x": 443.71614765079727,
+                "y": 448.2345373632163
+              }
+            ]
+          },
+          "seed": 3.2746879230760846
         }
       ],
       "taunts": 1
@@ -1486,52 +1768,55 @@
       "fandral": 0
     },
     "combat": {
-      "steps": 472,
-      "gameSeconds": 7.9,
+      "steps": 510,
+      "gameSeconds": 8.5,
       "state": "idle",
       "played": {
-        "saulo-walking-up": 270,
-        "saulo-walking-left": 241,
-        "dranho-casting-up": 469,
-        "iago-walking-up": 19,
-        "jacrost-attacking1-up": 172,
-        "nala-attacking1-up": 411,
-        "clover-attacking1-up": 163,
-        "skeleton-walking-right": 175,
-        "skeleton-walking-down": 67,
-        "zombie-walking-down": 52,
-        "armored_skeleton-attacking1-down": 286,
-        "slime-walking-down": 112,
-        "saulo-walking-right": 225,
-        "nala-attacking2-up": 58,
-        "slime-attacking1-down": 213,
-        "iago-attacking1-up": 50,
-        "armored_skeleton-attacking2-down": 185,
-        "zombie-attacking1-down": 242,
-        "clover-attacking2-up": 246,
-        "iago-attacking2-up": 26,
-        "slime-attacking1-left": 84,
-        "dranho-idle-up": 3,
-        "slime-idle-down": 125,
+        "saulo-walking-right": 419,
+        "saulo-walking-left": 405,
+        "dranho-casting-up": 498,
+        "iago-walking-up": 2,
+        "jacrost-attacking1-up": 156,
+        "nala-attacking1-up": 368,
+        "clover-attacking1-up": 287,
+        "skeleton-walking-right": 162,
+        "skeleton-walking-down": 55,
+        "zombie-walking-down": 34,
+        "armored_skeleton-attacking1-down": 319,
+        "slime-attacking2-down": 53,
+        "iago-attacking2-up": 123,
+        "zombie-attacking1-down": 121,
+        "slime-attacking1-left": 208,
+        "skeleton-attacking1-right": 29,
+        "armored_skeleton-attacking2-down": 181,
+        "dranho-idle-up": 4,
+        "saulo-walking-down": 61,
+        "nala-attacking2-up": 130,
+        "clover-attacking2-up": 177,
+        "slime-walking-left": 251,
+        "slime-idle-down": 214,
+        "saulo-idle-right": 4,
         "iago-idle-up": 1,
-        "iago-walking-left": 70,
-        "saulo-walking-down": 206,
-        "slime-idle-left": 1,
-        "slime-walking-left": 51,
+        "saulo-walking-up": 130,
+        "iago-walking-left": 54,
         "nala-casting-up": 2,
-        "skeleton-attacking1-right": 11,
+        "zombie-attacking2-down": 180,
+        "jacrost-idle-up": 180,
+        "iago-attacking2-left": 221,
+        "slime-idle-left": 61,
+        "slime-walking-up": 10,
+        "slime-attacking2-up": 119,
+        "clover-casting-up": 36,
+        "slime-attacking2-left": 105,
+        "saulo-idle-left": 1,
+        "jacrost-idle-right": 174,
+        "nala-idle-up": 2,
         "iago-attacking1-left": 100,
-        "jacrost-idle-up": 156,
-        "slime-walking-up": 14,
-        "iago-attacking2-left": 206,
-        "slime-attacking2-left": 17,
-        "clover-casting-up": 63,
-        "zombie-attacking2-down": 34,
-        "slime-attacking2-down": 47,
-        "jacrost-idle-right": 144,
-        "nala-idle-up": 1,
-        "saulo-idle-down": 1,
-        "saulo-idle-up": 1
+        "clover-casting-right": 10,
+        "iago-idle-left": 1,
+        "dranho-walking-right": 8,
+        "iago-attacking1-right": 8,
+        "nala-attacking2-right": 8
       },
       "bodies": {
         "saulo": [
@@ -1569,63 +1854,63 @@
       },
       "depthChecks": {
         "saulo": {
-          "samples": 28,
-          "gridRow": 28,
-          "notUpdatedByGame": 2,
+          "samples": 34,
+          "gridRow": 34,
+          "notUpdatedByGame": 0,
           "mismatches": []
         },
         "dranho": {
-          "samples": 15,
-          "gridRow": 15,
+          "samples": 17,
+          "gridRow": 17,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "iago": {
-          "samples": 15,
-          "gridRow": 15,
+          "samples": 17,
+          "gridRow": 17,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "jacrost": {
-          "samples": 15,
-          "gridRow": 15,
+          "samples": 17,
+          "gridRow": 17,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "nala": {
-          "samples": 15,
-          "gridRow": 15,
+          "samples": 17,
+          "gridRow": 17,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "clover": {
-          "samples": 15,
-          "gridRow": 15,
+          "samples": 17,
+          "gridRow": 17,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton": {
-          "samples": 7,
-          "gridRow": 7,
+          "samples": 8,
+          "gridRow": 8,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zombie": {
-          "samples": 10,
-          "gridRow": 10,
+          "samples": 11,
+          "gridRow": 11,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 15,
-          "gridRow": 15,
+          "samples": 16,
+          "gridRow": 16,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "slime": {
-          "samples": 7,
-          "gridRow": 7,
-          "notUpdatedByGame": 13,
+          "samples": 33,
+          "gridRow": 33,
+          "notUpdatedByGame": 0,
           "mismatches": []
         }
       }

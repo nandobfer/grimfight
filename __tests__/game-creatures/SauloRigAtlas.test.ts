@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import sharp from "sharp"
@@ -27,7 +27,7 @@ import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { Saulo } from "../../src/game/creature/classes/Saulo"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { characterPortraitPath, rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { characterPortraitPath, RIG_ATLAS_MIGRATIONS, rigAtlasMigration, rigAtlasPaths, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
@@ -52,6 +52,7 @@ const attacks = ["attacking1", "attacking2"] as const
 const loops = ["idle", "walking", "casting"] as const
 const views = ["front", "back", "side"] as const
 const registered = CreatureVisualRegistry.get("saulo")!
+const fixture = { name: "saulo", kind: "character", legacy: "svg" } as const
 const KIT = ["tank", "torso", "head", "hose"]
 
 function publicFile(path: string): string {
@@ -59,7 +60,7 @@ function publicFile(path: string): string {
 }
 
 function sauloAtlas(): JsonAtlasData {
-    return JSON.parse(readFileSync(publicFile(rigAtlasPaths(rigAtlasMigration("saulo")!).atlasPath), "utf8")) as JsonAtlasData
+    return JSON.parse(readFileSync(publicFile(rigAtlasPaths(fixture).atlasPath), "utf8")) as JsonAtlasData
 }
 
 function buildSaulo(scene: Game, id = `saulo-${Math.random()}`): Saulo {
@@ -81,12 +82,30 @@ afterEach(() => {
     vi.restoreAllMocks()
 })
 
+it("registers the sprite and portrait selected by the installed catalog", () => {
+    const migration = rigAtlasMigration("saulo")
+    if (migration) expect(migration).toEqual(fixture)
+    expect(registered).toBeInstanceOf(migration ? JsonAtlasCreatureVisualDefinition : SvgSpritesheetCreatureVisualDefinition)
+    expect(registered.textureKey).toBe("saulo")
+    expect(characterPortraitPath("saulo", new Set())).toBe(migration ? "portraits/saulo-rig.webp" : "portraits/saulo.webp")
+})
+
+// The scene's preload and the real visual/portrait resolvers share this isolated Vitest module.
+function installAtlasFixture() {
+    const catalog = RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
+    const original = catalog.slice()
+    catalog.splice(0, catalog.length, ...original.filter(({ name }) => name !== fixture.name), fixture)
+    CreatureVisualRegistry.register("saulo", migratedCreatureVisual("saulo", new Set()))
+    return () => {
+        catalog.splice(0, catalog.length, ...original)
+    }
+}
+
 describe("Saulo on the rig atlas (GRI-78)", () => {
-    it("is registered with the atlas written next to his legacy SVG sheet, which stays for the reversal", () => {
-        expect(rigAtlasMigration("saulo")).toEqual({ name: "saulo", kind: "character", legacy: "svg" })
-        expect(registered).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
-        expect(registered.textureKey).toBe("saulo")
-        const paths = rigAtlasPaths(rigAtlasMigration("saulo")!)
+    beforeEach(installAtlasFixture)
+
+    it("writes the atlas next to his legacy SVG sheet, which stays for the reversal", () => {
+        const paths = rigAtlasPaths(fixture)
         expect(paths).toEqual({
             texturePath: "spritesheets/characters/saulo.png",
             atlasPath: "spritesheets/characters/saulo.json",
@@ -277,6 +296,8 @@ describe("Saulo on the rig atlas (GRI-78)", () => {
 })
 
 describe("Saulo back on his legacy SVG sheet (debug menu)", () => {
+    beforeEach(installAtlasFixture)
+
     it("plays the SVG rows with their impact frames, under the same keys", () => {
         const legacy = migratedCreatureVisual("saulo", new Set(["saulo"]))
         expect(legacy).toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)

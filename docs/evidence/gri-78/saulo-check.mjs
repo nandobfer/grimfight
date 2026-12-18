@@ -559,6 +559,78 @@ async function startFight(page) {
     await page.waitForFunction(() => window.__gri78Game.scene.getScene("Game").state === "fighting", null, { timeout: 60000 })
 }
 
+// Drive the real renderer at a fixed cadence so both visual choices see identical frame boundaries.
+async function traceGas(page, players, enemies) {
+    return page.evaluate(({ players, enemies }) => {
+        const game = window.__gri78Game
+        const scene = game.scene.getScene("Game")
+        window.__gri78Roster(players, enemies)
+        const runner = scene.playerTeam.getChildren().find(c => c.name === "saulo")
+        const events = { texture: runner.texture.source[0].width, casts: [], clouds: [], taunts: 0 }
+        const gas = runner.createGasCloud, cast = runner.castAbility, taunt = runner.taunt
+        let frame = 0
+        const start = scene.combatClock.nowMs
+        const stamp = () => ({ frame, ms: Math.round((scene.combatClock.nowMs - start) * 1000) / 1000 })
+        runner.taunt = function (...args) {
+            events.taunts++
+            return taunt.apply(this, args)
+        }
+        runner.castAbility = function () {
+            const before = this.anims.currentAnim?.key
+            const result = cast.call(this)
+            events.casts.push({ ...stamp(), before, after: this.anims.currentAnim?.key, hot: this.statusEffects.has(this.overdriveHot), speed: !!this.speedBoostTimer })
+            return result
+        }
+        runner.createGasCloud = function (x, y) {
+            const emission = { ...stamp(), x: this.x, y: this.y, draw: null }
+            events.clouds.push(emission)
+            gas.call(this, x, y)
+            const { graphic, seed } = this.gasClouds.at(-1)
+            emission.seed = seed
+            const primitives = []
+            const originals = new Map()
+            for (const method of ["clear", "fillEllipse", "fillCircle", "renderWebGL"]) {
+                const original = graphic[method]
+                originals.set(method, original)
+                graphic[method] = function (...args) {
+                    const result = original.apply(this, args)
+                    if (method === "clear") primitives.length = 0
+                    else if (method === "renderWebGL") {
+                        if (primitives.length) {
+                            emission.draw = { ...stamp(), clock: scene.combatClock.nowMs, primitives }
+                            for (const [key, fn] of originals) graphic[key] = fn
+                        }
+                    } else {
+                        const point = this.getWorldTransformMatrix().transformPoint(args[0], args[1])
+                        primitives.push({ method, x: point.x, y: point.y })
+                    }
+                    return result
+                }
+            }
+        }
+        game.loop.sleep()
+        try {
+            scene.requestStartRound()
+            const dt = 1000 / 60, now = performance.now()
+            let charged = false
+            while (frame < 180 && scene.state === "fighting") {
+                frame++
+                game.step(now + frame * dt, dt)
+                if (!charged && events.clouds.length >= 2) {
+                    charged = true
+                    runner.gainMana(runner.maxMana)
+                }
+                if (events.clouds.filter(c => c.frame > events.casts[0]?.frame && c.draw).length >= 2) break
+            }
+            if (scene.state !== "fighting") throw new Error("gas trace outside active combat")
+            return events
+        } finally {
+            Object.assign(runner, { createGasCloud: gas, castAbility: cast, taunt })
+            game.loop.wake()
+        }
+    }, { players, enemies })
+}
+
 async function battleChecks() {
     log("battle")
     const page = await openPage()
@@ -594,39 +666,40 @@ async function battleChecks() {
         if (JSON.stringify(resourcesAfterRepeats[pilot.name]) !== JSON.stringify({ textures: resources[pilot.name].textures, animations: resources[pilot.name].animations })) problems.push(`battle: repeating ${pilot.name} added resources`)
     }
 
-    await page.evaluate(({ players, enemies }) => {
-        window.__gri78Roster(players, enemies)
-        const scene = window.__gri78Game.scene.getScene("Game")
-        const runner = scene.playerTeam.getChildren().find(c => c.name === "saulo")
-        const events = window.__gas = { casts: [], clouds: [], taunts: 0 }
-        const gas = runner.createGasCloud, cast = runner.castAbility, taunt = runner.taunt
-        runner.taunt = function (...args) {
-            events.taunts++
-            return taunt.apply(this, args)
+    const legacyContext = await browser.newContext({ viewport: { width: 1600, height: 1000 } })
+    const reference = await openPage(legacyContext)
+    await reference.addInitScript(() => localStorage.setItem("legacy-creature-visuals", '["saulo"]'))
+    await startNewRun(reference)
+    await installRoster(reference)
+    const legacy = await traceGas(reference, players, enemies)
+    await legacyContext.close()
+    const overdrive = await traceGas(page, players, enemies)
+    if (legacy.texture !== 576 || overdrive.texture === legacy.texture) problems.push("missing distinct SVG/atlas textures")
+    for (const trace of [legacy, overdrive]) {
+        const cast = trace.casts[0]
+        if (!trace.taunts || !cast?.hot || !cast.speed || !cast.before?.includes("-walking-") || cast.after !== cast.before) problems.push("Toxic Overdrive failed during walking")
+        if (trace.clouds.filter(c => c.frame > cast?.frame && c.draw).length < 2) problems.push("missing post-cast gas")
+        for (const { frame, ms, x, y, seed, draw } of trace.clouds) {
+            // The SVG reference reaches WebGL in the emission frame, including the cast frame.
+            if (!draw || draw.frame !== frame || draw.ms !== ms) {
+                problems.push(`gas timing at frame ${frame}: ${draw?.frame}`)
+                continue
+            }
+            const pulse = (Math.sin(draw.clock * .008 + seed) + 1) / 2
+            const centers = [[x, y + 6], [x - 8 + pulse * 4, y - 4], [x + 9 - pulse * 5, y], [x + Math.sin(draw.clock * .011 + seed) * 10, y - 10]]
+            const aligned = centers.every(([cx, cy], i) => {
+                const p = draw.primitives[i]
+                return p?.method === (i ? "fillCircle" : "fillEllipse") && Math.hypot(p.x - cx, p.y - cy) < .01
+            })
+            if (!aligned || draw.primitives.length !== centers.length) problems.push(`gas off position at frame ${frame}`)
         }
-        runner.createGasCloud = function (x, y) {
-            const result = gas.call(this, x, y)
-            const cloud = this.gasClouds.at(-1)
-            events.clouds.push({ x: Math.round(x), y: Math.round(y), aligned: cloud?.x === this.x && cloud?.y === this.y && cloud.graphic.active })
-            return result
-        }
-        runner.castAbility = function () {
-            const before = this.anims.currentAnim?.key
-            const result = cast.call(this)
-            events.casts.push({ before, after: this.anims.currentAnim?.key, hot: this.statusEffects.has(this.overdriveHot), speed: !!this.speedBoostTimer })
-            return result
-        }
-    }, { players, enemies })
-    await startFight(page)
-    await page.waitForFunction(() => window.__gas.clouds.length >= 2)
-    await page.evaluate(() => {
-        const runner = window.__gri78Game.scene.getScene("Game").playerTeam.getChildren().find(c => c.name === "saulo")
-        runner.gainMana(runner.maxMana)
-    })
-    await page.waitForFunction(() => window.__gas.casts.length > 0)
-    const overdrive = await page.evaluate(() => window.__gas)
-    if (!overdrive.taunts || !overdrive.casts.some(c => c.hot && c.speed && c.before?.includes("-walking-") && c.after === c.before)) problems.push("Toxic Overdrive failed during walking")
-    if (!overdrive.clouds.every(c => c.aligned)) problems.push("gas emitted off position")
+    }
+    const timeline = t => [t.casts.map(c => [c.frame, c.ms]), t.clouds.map(c => [c.frame, c.ms, c.draw?.frame, c.draw?.ms])]
+    if (JSON.stringify(timeline(legacy)) !== JSON.stringify(timeline(overdrive))) problems.push("gas timeline differs from SVG")
+    if (legacy.clouds.some(({ x, y }, i) => {
+        const cloud = overdrive.clouds[i]
+        return !cloud || Math.hypot(x - cloud.x, y - cloud.y) > 1
+    })) problems.push("gas trail differs from SVG by more than one pixel")
     const captureState = await page.evaluate(() => {
         const scene = window.__gri78Game.scene.getScene("Game")
         const alive = (name) => [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()].filter((creature) => creature.active && creature.name === name).length
@@ -704,7 +777,7 @@ async function battleChecks() {
         if (MIGRATED.some((pilot) => pilot.name === unit.name) && unit.frame !== "idle_down_0") problems.push(`battle: ${unit.name} created with frame ${unit.frame}`)
     }
     await page.close()
-    return { units, resources, resourcesAfterRepeats, overdrive, captureState, combat }
+    return { units, resources, resourcesAfterRepeats, overdrive, legacy, captureState, combat }
 }
 
 // ---------------------------------------------------------------------------------------------

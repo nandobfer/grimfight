@@ -28,17 +28,17 @@ vi.mock("phaser", () => {
  */
 vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async (importOriginal) => {
     const actual = await importOriginal<typeof import("../../src/game/creature/visual/CreatureVisualMigration")>()
-    const list = actual.RIG_ATLAS_MIGRATIONS as unknown as { name: string }[]
-    const index = list.findIndex((migration) => migration.name === "saulo")
-    if (index < 0) throw new Error("saulo is not in RIG_ATLAS_MIGRATIONS")
-    list.splice(index, 1)
+    // Vitest isolates this module per file. Keep the real resolvers' closed-over list in sync.
+    const list = actual.RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
+    const withoutSaulo = list.filter(({ name }) => name !== "saulo")
+    list.splice(0, list.length, ...withoutSaulo)
     return { ...actual, loadLegacyCreatureVisuals: () => new Set<string>(), pageLegacyCreatureVisuals: () => new Set<string>() }
 })
 
 import { Game } from "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { characterPortraitPath, RIG_ATLAS_MIGRATIONS } from "../../src/game/creature/visual/CreatureVisualMigration"
+import { characterPortraitPath, RIG_ATLAS_MIGRATIONS, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"

@@ -96,13 +96,22 @@ Armored Skeleton e Slime, com `Game.headlessStep`.
 | Textura / quadro inicial | Saulo na chave `saulo`, quadro `idle_down_0`, página 874x242 |
 | Tamanho e origem | 64x64, origem 0.5, 0.75 para todas as unidades |
 | Corpo Arcade | 64x64 @0,0 ao criar e em todos os quadros do combate para Saulo e demais migrados |
-| Profundidade | Saulo desenhado na profundidade da linha da grade em 28/28 amostras |
+| Profundidade | Saulo desenhado na profundidade da linha da grade em 34/34 amostras |
 | Unidades repetidas | 1 textura e 20 definições de animação por migrado; acrescentar cópias de Saulo, Iago, Dranho, Jacrost, Skeleton e Zombie não criou recurso |
 | Animações de Saulo | apenas walking/idle (`saulo-walking-{up,left,right,down}` e idle); nenhum ataque básico |
-| Toxic Overdrive | conjurado durante `saulo-walking-up`, manteve a animação de caminhada, ganhou Hot e velocidade, provocou 1 alvo; 2 nuvens emitidas na posição de Saulo (`aligned: true`) |
+| Toxic Overdrive | conjurado no quadro 24 (400 ms) durante `saulo-walking-up`, manteve a caminhada, ganhou Hot e velocidade e provocou 1 alvo |
 | Erros | sem erro de textura, quadro ausente, HTTP ou console grave |
 
-Captura: `battle-saulo.webp`, feita durante a luta logo após a conjuração de Toxic Overdrive.
+Antes dos passos sem renderização, `traceGas` executou a luta com `Game.step` a 60 Hz, primeiro
+com SVG e depois com atlas. Em `saulo-check.json#battle`, `legacy` e `overdrive` registram a
+posição de Saulo na emissão, o tempo de combate e o primeiro `renderWebGL` com a elipse e os
+três círculos após o último `clear`. Os centros em coordenadas de mundo foram conferidos contra
+a posição de emissão e a oscilação de cada nuvem (tolerância de 0,01 px).
+
+Nos dois visuais, emissão e desenho coincidiram nos quadros 11, 24, 33 e 44 (183,333; 400;
+550 e 733,333 ms). Duas nuvens foram desenhadas após o quadro da conjuração. A diferença máxima
+entre posições de emissão do SVG e do atlas foi de 0,082 px arredondada para cima (limite: 1 px).
+Captura: `battle-saulo.webp`, feita durante a luta após as duas emissões posteriores à conjuração.
 
 ## 3. Memória, quadros, download, carga e custo
 
@@ -205,7 +214,9 @@ inclinada), contorno de 1 px, fundo transparente, WebP sem perdas de 64x64 e 3.8
   Saulo (`-t saulo`: 13/13).
 - `__tests__/game-creatures/SauloMovement.test.ts`, `SauloPoisonGas.test.ts` e
   `__tests__/creature-rig/RigLoadTimes.test.ts`: movimento, gás, overdrive e carga já existentes.
-- Resultado completo da suíte: `pnpm test` com 248 arquivos passando e 1 pulado (3560 testes passando, 39 pulados); `pnpm atlas:creatures --check` confirmou que os 37 atlas e portraits commitados batem com o gerador.
+- `pnpm test`: 3561 testes passando com migração ativa e 3559 em cópia com apenas a entrada de
+  Saulo removida. Em ambos os casos, 248 arquivos passaram, 1 foi pulado e 39 testes foram pulados.
+  `pnpm atlas:creatures --check` confirmou os 37 atlas e portraits.
 
 ## Pendências e critérios
 
