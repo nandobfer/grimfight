@@ -1,9 +1,11 @@
+import { standardImpacts, shortIdleClips, impactFraction } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
+import { creatureRig, characterPortraitPath, CREATURE_RIG_CATALOG } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import sharp from "sharp"
 
-// GRI-82: Maricuri on her rig atlas and back on her legacy SVG sheet, built for real on the Phaser runtime stub.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
@@ -32,20 +34,9 @@ import { Maricuri } from "../../src/game/creature/classes/Maricuri"
 import { MARICURI_RELEASE_POINTS } from "../../src/game/creature/classes/MaricuriAlchemy"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { characterPortraitPath, RIG_ATLAS_MIGRATIONS, rigAtlasMigration, rigAtlasPaths, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
-import {
-    SVG_SPRITESHEET_ANIMATIONS,
-    SVG_SPRITESHEET_IMPACT_FRAMES,
-    SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
-    impactFraction,
-    svgSpritesheetCycleSeconds,
-    svgSpritesheetImpactFraction,
-} from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { MARICURI_SKIN } from "../../assets-src/creatures/maricuri/maricuri.skin"
 import { createCombatArena } from "../support/combatArena"
 import { createCreatureScene } from "../support/creatureWorld"
@@ -56,22 +47,22 @@ const directions = ["up", "left", "down", "right"] as const
 const attacks = ["attacking1", "attacking2"] as const
 const loops = ["idle", "walking", "casting"] as const
 const registered = CreatureVisualRegistry.get("maricuri")!
-const fixture = { name: "maricuri", kind: "character", legacy: "svg" } as const
+const fixture = creatureRig("maricuri")
 
 function publicFile(path: string): string {
     return join(process.cwd(), "public/assets", path)
 }
 
 function maricuriAtlas(): JsonAtlasData {
-    return JSON.parse(readFileSync(publicFile(rigAtlasPaths(fixture).atlasPath), "utf8")) as JsonAtlasData
+    return JSON.parse(readFileSync(publicFile(fixture.atlasPath), "utf8")) as JsonAtlasData
 }
 
 function buildMaricuri(scene: Game, id = `maricuri-${Math.random()}`): Maricuri {
     return CharacterRegistry.create("maricuri", scene, id) as Maricuri
 }
 
-function svgRow(key: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
-    return SVG_SPRITESHEET_ANIMATIONS.find((animation) => animation.key === key)!
+function referenceClip(key: (typeof shortIdleClips)[number]["key"]) {
+    return shortIdleClips.find((animation) => animation.key === key)!
 }
 
 afterEach(() => {
@@ -80,29 +71,15 @@ afterEach(() => {
 })
 
 it("registers the sprite and portrait selected by the installed catalog", () => {
-    const migration = rigAtlasMigration("maricuri")
-    if (migration) expect(migration).toEqual(fixture)
-    expect(registered).toBeInstanceOf(migration ? JsonAtlasCreatureVisualDefinition : SvgSpritesheetCreatureVisualDefinition)
     expect(registered.textureKey).toBe("maricuri")
-    expect(characterPortraitPath("maricuri", new Set())).toBe(migration ? "portraits/maricuri-rig.webp" : "portraits/maricuri.webp")
+    expect(characterPortraitPath("maricuri")).toBe("portraits/maricuri-rig.webp")
 })
 
 // The scene's preload and the real visual/portrait resolvers share this isolated Vitest module.
-function installAtlasFixture() {
-    const catalog = RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
-    const original = catalog.slice()
-    catalog.splice(0, catalog.length, ...original.filter(({ name }) => name !== fixture.name), fixture)
-    CreatureVisualRegistry.register("maricuri", migratedCreatureVisual("maricuri", new Set()))
-    return () => {
-        catalog.splice(0, catalog.length, ...original)
-    }
-}
 
 describe("Maricuri on the rig atlas (GRI-82)", () => {
-    beforeEach(installAtlasFixture)
 
-    function setup(legacy: boolean) {
-        CreatureVisualRegistry.register("maricuri", migratedCreatureVisual("maricuri", new Set(legacy ? ["maricuri"] : [])))
+    function setup() {
         const arena = createCombatArena()
         const unit = arena.addPlayer(buildMaricuri(arena.scene), 0, 0) as Maricuri
         unit.target = arena.addEnemy(MonsterRegistry.create("skeleton", arena.scene), 40, 0)
@@ -111,8 +88,8 @@ describe("Maricuri on the rig atlas (GRI-82)", () => {
         return { arena, unit, launch }
     }
 
-    it.each([false, true])("legacy %s: plays the seven-tick cast once and launches synchronously", legacy => {
-        const { arena, unit, launch } = setup(legacy)
+    it("plays the seven-tick cast once and launches synchronously", () => {
+        const { arena, unit, launch } = setup()
         const play = vi.spyOn(unit, "play")
         for (const direction of directions) {
             vi.spyOn(unit, "updateFacingDirection").mockImplementation(() => { unit.facing = direction })
@@ -121,7 +98,7 @@ describe("Maricuri on the rig atlas (GRI-82)", () => {
             const rate = animation.frameRate
             unit.castAbility()
             expect(play).toHaveBeenLastCalledWith({ key, frameRate: 14, repeat: 0 }, true)
-            expect(animation.frames).toHaveLength(svgRow("casting").usedFramesPerRow)
+            expect(animation.frames).toHaveLength(referenceClip("casting").frameCount)
             expect(animation.frameRate).toBe(rate)
             expect(launch).toHaveBeenCalledTimes(1)
             expect(play.mock.invocationCallOrder[play.mock.calls.length - 1]).toBeLessThan(launch.mock.invocationCallOrder[0])
@@ -130,7 +107,7 @@ describe("Maricuri on the rig atlas (GRI-82)", () => {
     })
 
     it("keeps the lateral impact origin when mana from attacking2 synchronously starts casting", () => {
-        const { unit, launch } = setup(false)
+        const { unit, launch } = setup()
         // The Phaser stub records play but does not update the sprite frame.
         const frame = { name: "attacking2_left_3" }
         Object.assign(unit, {
@@ -149,8 +126,8 @@ describe("Maricuri on the rig atlas (GRI-82)", () => {
         expect(launch).toHaveBeenNthCalledWith(2, expect.anything(), expect.anything(), expect.objectContaining({ abilityName: "Acid Flask" }), MARICURI_RELEASE_POINTS.attacking2_left_3)
     })
 
-    it.each([false, true])("legacy %s: ending the round releases a flask still in flight", legacy => {
-        const { arena: { scene }, unit, launch } = setup(legacy)
+    it("ending the round releases a flask still in flight", () => {
+        const { arena: { scene }, unit, launch } = setup()
         launch.mockRestore()
         const destroy = vi.fn()
         const graphic = permissive({ scene, active: true, destroy, setDepth() { return this }, setBlendMode() { return this } })
@@ -172,11 +149,10 @@ describe("Maricuri on the rig atlas (GRI-82)", () => {
         const reference = new RNG(82)
         const expected = Array.from({ length: 12 }, () => {
             const action = attacks[Math.floor(reference.next() ** 2 * attacks.length)]
-            return { action, hits: [SVG_SPRITESHEET_IMPACT_FRAMES[action]], loot: reference.pick(loot) }
+            return { action, hits: [standardImpacts[action]], loot: reference.pick(loot) }
         })
         expect(new Set(expected.map(row => row.action)).size).toBe(2)
-        for (const legacy of [false, true]) {
-            const { arena, unit, launch } = setup(legacy)
+            const { arena, unit, launch } = setup()
             const random = new RNG(82)
             const rng = Phaser.Math.RND
             const draw = vi.spyOn(rng, "weightedPick").mockImplementation(values => values[Math.floor(random.next() ** 2 * values.length)])
@@ -198,24 +174,12 @@ describe("Maricuri on the rig atlas (GRI-82)", () => {
             expect(actual).toEqual(expected)
             draw.mockRestore()
             pick.mockRestore()
-        }
-    })
-
-    it("writes the atlas next to her legacy SVG sheet, which stays for the reversal", () => {
-        const paths = rigAtlasPaths(fixture)
-        expect(paths).toEqual({
-            texturePath: "spritesheets/characters/maricuri.png",
-            atlasPath: "spritesheets/characters/maricuri.json",
-            legacyPath: "spritesheets/characters/maricuri.svg",
-        })
-        for (const path of Object.values(paths)) expect(existsSync(publicFile(path)), path).toBe(true)
     })
 
     it("names her creature and the SVG it replaced, with 64x64 source frames for every action and direction", () => {
         const atlas = maricuriAtlas()
-        const meta = atlas.meta as { creature?: string; legacy?: { path?: string; layout?: string } }
+        const meta = atlas.meta as { creature?: string }
         expect(meta.creature).toBe("maricuri")
-        expect(meta.legacy).toMatchObject({ path: "spritesheets/characters/maricuri.svg", layout: "svg" })
         for (const action of [...loops, ...attacks]) {
             for (const direction of directions) {
                 const frames = atlas.animations?.[`${action}_${direction}`]
@@ -231,21 +195,21 @@ describe("Maricuri on the rig atlas (GRI-82)", () => {
         for (const action of attacks) {
             for (const direction of directions) {
                 const frames = atlas.animations![`${action}_${direction}`]
-                expect(frames, `${action}_${direction}`).toHaveLength(svgRow(action).usedFramesPerRow)
+                expect(frames, `${action}_${direction}`).toHaveLength(referenceClip(action).frameCount)
             }
-            expect(impacts.get(action), action).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-            expect(impactFraction(impacts.get(action)!, svgRow(action).usedFramesPerRow)).toBeCloseTo(svgSpritesheetImpactFraction(action))
+            expect(impacts.get(action), action).toBe(standardImpacts[action])
+            expect(impactFraction(impacts.get(action)!, referenceClip(action).frameCount)).toBeCloseTo(RIG_TIMING.standard.impactFractions[action])
         }
         for (const action of loops) {
             for (const direction of directions) {
                 const key = `${action}_${direction}`
                 const frames = atlas.animations![key]
                 const rate = atlas.clips![key]?.frameRate ?? 0
-                expect(frames).toHaveLength(svgRow(action).usedFramesPerRow)
-                expect(frames.length / rate, key).toBeCloseTo(svgSpritesheetCycleSeconds(action))
+                expect(frames).toHaveLength(referenceClip(action).frameCount)
+                expect(frames.length / rate, key).toBeCloseTo(RIG_TIMING.standard.cycles[action])
             }
         }
-        for (const direction of directions) expect(atlas.animations![`casting_${direction}`], direction).toHaveLength(svgRow("casting").usedFramesPerRow)
+        for (const direction of directions) expect(atlas.animations![`casting_${direction}`], direction).toHaveLength(referenceClip("casting").frameCount)
     })
 
     it("plays every action from the atlas, with the impact frames the atlas declares", () => {
@@ -274,10 +238,8 @@ describe("Maricuri on the rig atlas (GRI-82)", () => {
     it("exports her portrait from the first idle pose in the front view, 64x64 transparent WebP", async () => {
         const firstIdle = MARICURI_SKIN.clips.find((clip) => clip.action === "idle")!.frames[0].pose
         expect(MARICURI_SKIN.portrait?.pose ?? firstIdle).toBe(firstIdle)
-        expect(characterPortraitPath("maricuri", new Set())).toBe("portraits/maricuri-rig.webp")
-        expect(characterPortraitPath("maricuri", new Set(["maricuri"]))).toBe("portraits/maricuri.webp")
+        expect(characterPortraitPath("maricuri")).toBe("portraits/maricuri-rig.webp")
         expect(existsSync(publicFile("portraits/maricuri-rig.webp"))).toBe(true)
-        expect(existsSync(publicFile("portraits/maricuri.webp"))).toBe(true)
         const file = publicFile("portraits/maricuri-rig.webp")
         const meta = await sharp(file).metadata()
         expect(meta.format).toBe("webp")
@@ -285,40 +247,5 @@ describe("Maricuri on the rig atlas (GRI-82)", () => {
         expect(meta.hasAlpha).toBe(true)
         const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
         for (const x of [0, info.width - 1]) for (const y of [0, info.height - 1]) expect(data[(y * info.width + x) * info.channels + 3]).toBe(0)
-    })
-})
-
-describe("Maricuri back on her legacy SVG sheet (debug menu)", () => {
-    beforeEach(installAtlasFixture)
-
-    it("plays the SVG rows with their impact frames, under the same keys", () => {
-        const legacy = migratedCreatureVisual("maricuri", new Set(["maricuri"]))
-        expect(legacy).toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
-        expect(legacy.textureKey).toBe("maricuri")
-        CreatureVisualRegistry.register("maricuri", legacy)
-        const { scene, anims } = createCreatureScene()
-        const maricuri = buildMaricuri(scene)
-        for (const action of attacks) expect(maricuri.getAttackAnimationImpactFrame(action)).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-        for (const action of [...loops, ...attacks]) {
-            const row = svgRow(action)
-            for (const [column, direction] of directions.entries()) {
-                const frames = anims.get(creatureAnimationKey("maricuri", action, direction)).frames
-                const start = row.startingFrame + column * SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-                expect(frames.map((frame) => frame.textureFrame), `${action}_${direction}`).toEqual(Array.from({ length: row.usedFramesPerRow }, (_, index) => start + index))
-            }
-        }
-    })
-
-    it("a saved Maricuri comes back identical with either visual: saves never store the visual", () => {
-        const { scene } = createCreatureScene()
-        const withAtlas = buildMaricuri(scene)
-        withAtlas.levelUpTo(2)
-        const dto = withAtlas.getDto()
-
-        CreatureVisualRegistry.register("maricuri", migratedCreatureVisual("maricuri", new Set(["maricuri"])))
-        const { scene: reloaded } = createCreatureScene()
-        const withLegacy = CharacterRegistry.create("maricuri", reloaded, dto.id) as Maricuri
-        withLegacy.loadFromDto(dto)
-        expect(withLegacy.getDto()).toEqual(dto)
     })
 })

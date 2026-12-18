@@ -1,3 +1,7 @@
+import { impactFraction } from "../support/rigClips"
+import { standardImpacts, standardClips } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { describe, expect, it } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -8,18 +12,14 @@ import { clipCycleSeconds, clipImpactFraction, clipProblems, expandClip, LOOP_AC
 import { declaredIds, extractSvgContent, visibleParts } from "../../scripts/creature-rig/compose"
 import { CREATURE_RIGS, RIG_SUPERSAMPLE } from "../../scripts/creature-rig/creatures"
 import { opaqueCorners, PORTRAIT_SIZE, renderRigPortrait, silhouetteTop } from "../../scripts/creature-rig/portrait"
-import { SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
 import { rootContact } from "../../scripts/creature-rig/skeleton"
 import type { RigView } from "../../scripts/creature-rig/types"
-import { rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration"
-import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES, svgSpritesheetCycleSeconds, svgSpritesheetImpactFraction } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 
-// GRI-79: Lucio's rig sources, exported over lucio.svg (standard SVG layout and timing).
 
 const entry = CREATURE_RIGS.find((creature) => creature.name === "lucio")!
 const views: RigView[] = ["front", "back", "side"]
 const defs = LUCIO_SKIN.sources.map((source) => extractSvgContent(readFileSync(join(process.cwd(), entry.skinDir, source), "utf8"))).join("\n")
-const svgFrames = (action: string) => SVG_SPRITESHEET_ANIMATIONS.find(({ key }) => key === action)!.usedFramesPerRow
+const referenceFrames = (action: string) => standardClips.find(({ key }) => key === action)!.frameCount
 const clipOf = (action: string) => LUCIO_SKIN.clips.find((clip) => clip.action === action)!
 const litMagic = (pose: string) => LUCIO_MAGIC_EFFECTS.filter((effect) => (LUCIO_POSES[pose].effects?.[effect] ?? 0) > 0)
 
@@ -29,15 +29,13 @@ describe("Lucio rig sources", () => {
         expect(entry.rig).toBe(LUCIO_RIG)
         expect(entry.poses).toBe(LUCIO_POSES)
         expect(entry.feet).toEqual(HUMANOID_FEET)
-        expect(entry.timing).toBe(SVG_TIMING_REFERENCE)
-        const paths = rigAtlasPaths({ name: "lucio", kind: "character", legacy: "svg" })
-        expect({ texturePath: entry.texturePath, atlasPath: entry.atlasPath, legacy: entry.legacy.path }).toEqual({
+        expect(entry.timing).toBe(RIG_TIMING.standard)
+        const paths = creatureRig("lucio")
+        expect({ texturePath: entry.texturePath, atlasPath: entry.atlasPath }).toEqual({
             texturePath: paths.texturePath,
             atlasPath: paths.atlasPath,
-            legacy: paths.legacyPath,
         })
-        expect(entry.legacy.layout).toBe("svg")
-        expect(entry.portraitPath).toBe(rigPortraitPath("lucio"))
+        expect(entry.portraitPath).toBe(`portraits/${"lucio"}-rig.webp`)
         expect(entry.drawMargins).toBeUndefined()
     })
 
@@ -62,15 +60,15 @@ describe("Lucio rig sources", () => {
 
     it("has exactly one clip per standard action, accepted against the SVG timing", () => {
         expect(LUCIO_SKIN.clips.map((clip) => clip.action).sort()).toEqual([...RIG_ACTIONS].sort())
-        expect(clipProblems(LUCIO_SKIN.clips, LUCIO_POSES, SVG_TIMING_REFERENCE)).toEqual([])
+        expect(clipProblems(LUCIO_SKIN.clips, LUCIO_POSES, RIG_TIMING.standard)).toEqual([])
     })
 
     it("plays each attack over as many ticks as lucio.svg has frames, landing on the same frame", () => {
         for (const action of ["attacking1", "attacking2"] as const) {
             const clip = expandClip(clipOf(action))
-            expect(clip.sequence, action).toHaveLength(svgFrames(action))
-            expect(clip.impactFrame, action).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-            expect(clipImpactFraction(clip)).toBeCloseTo(svgSpritesheetImpactFraction(action), 9)
+            expect(clip.sequence, action).toHaveLength(referenceFrames(action))
+            expect(clip.impactFrame, action).toBe(standardImpacts[action])
+            expect(clipImpactFraction(clip)).toBeCloseTo(RIG_TIMING.standard.impactFractions[action], 9)
             // At least two ticks of anticipation before the impact, and a follow-through after it.
             expect(clip.impactFrame! - 1).toBeGreaterThanOrEqual(2)
             expect(clip.sequence.length).toBeGreaterThan(clip.impactFrame! + 1)
@@ -80,13 +78,13 @@ describe("Lucio rig sources", () => {
     it("has the frame count of lucio.svg's casting, one pose per frame: the class plays it at its own rate", () => {
         const casting = clipOf("casting")
         expect(casting.frames.every((frame) => (frame.hold ?? 1) === 1)).toBe(true)
-        expect(expandClip(casting).sequence).toHaveLength(svgFrames("casting"))
+        expect(expandClip(casting).sequence).toHaveLength(referenceFrames("casting"))
     })
 
     it("keeps the loop length of lucio.svg within one tick", () => {
         for (const action of LOOP_ACTIONS) {
             const clip = expandClip(clipOf(action))
-            expect(Math.abs(clipCycleSeconds(clip) - svgSpritesheetCycleSeconds(action))).toBeLessThanOrEqual(1 / clip.frameRate + 1e-9)
+            expect(Math.abs(clipCycleSeconds(clip) - RIG_TIMING.standard.cycles[action])).toBeLessThanOrEqual(1 / clip.frameRate + 1e-9)
         }
     })
 
@@ -130,7 +128,6 @@ describe("Lucio rig sources", () => {
             const impact = clipOf(action).frames.find((frame) => frame.impact)!
             expect(litMagic(impact.pose)).toEqual([LUCIO_MAGIC_EFFECTS[LUCIO_MAGIC_EFFECTS.length - 1]])
         }
-        // The channel grows to the largest step and fades back, as lucio.svg's casting row does.
         const peak = LUCIO_MAGIC_EFFECTS.length
         const steps = clipOf("casting").frames.map((frame) => LUCIO_MAGIC_EFFECTS.indexOf(litMagic(frame.pose)[0] ?? ("" as never)) + 1)
         const top = steps.indexOf(peak)

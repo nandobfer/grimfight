@@ -32,7 +32,6 @@ export class Preloader extends Scene {
         CharacterRegistry.preloadVisuals(this)
         MonsterRegistry.preloadVisuals(this)
         this.loadExtraSprites()
-        this.loadRagnarokSprites()
         EffectVisualRegistry.preload(this)
         DarkCleave.preload(this)
         this.loadParticles()
@@ -43,26 +42,9 @@ export class Preloader extends Scene {
         this.scene.start("Game")
     }
 
-    loadSpritesheets(sheets: string[], dir: string) {
-        for (const sheet of sheets) {
-            this.load.spritesheet(sheet, `spritesheets/${dir}/${sheet}.png`, {
-                frameWidth: 64,
-            })
-        }
-    }
-
     loadExtraSprites() {
         this.load.spritesheet("goldcoin", `gold.png`, { frameWidth: 60, frameHeight: 64 })
         this.load.image("shopkeeper", "shopkeeper.webp")
-    }
-
-    loadRagnarokSprites() {
-        const path = (name: string) => "spritesheets/ragnarok/" + name + ".png"
-        // this.load.spritesheet("aqua_elemental.idle", path("aqua_elemental")), { frameWidth: 69, frameHeight: 100, startFrame: 1, endFrame: 12 }
-        // this.load.spritesheet("dracula.idle", path("dracula")), { frameWidth: 80, frameHeight: 155, startFrame: 1, endFrame: 11 }
-        this.load.spritesheet("evil_fanatic", path("evil_fanatic"), { frameWidth: 248, frameHeight: 218 })
-        // this.load.spritesheet("ifrit", path("ifrit"), { frameWidth: 106, frameHeight: 194 })
-        this.load.spritesheet("mantis", path("mantis"), { frameWidth: 80, frameHeight: 98 })
     }
 
     loadHealFx() {

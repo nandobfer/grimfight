@@ -2802,35 +2802,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/statikk",
     "uniqueFrames": 100,
-    "creature": "statikk",
-    "legacy": {
-      "path": "spritesheets/characters/statikk.png",
-      "layout": "lpc",
-      "attack": {
-        "path": "spritesheets/characters/statikk_attacking.png",
-        "frameSize": 128,
-        "action": "attacking2",
-        "startingFrame": 1,
-        "usedFramesPerRow": 5,
-        "totalFramesPerRow": 13,
-        "impactFrame": 3,
-        "origin": {
-          "x": 0.5,
-          "y": 0.6
-        },
-        "rows": {
-          "attacking1": {
-            "startingFrame": 52,
-            "usedFramesPerRow": 6,
-            "impactFrame": 3
-          },
-          "attacking2": {
-            "startingFrame": 1,
-            "usedFramesPerRow": 5,
-            "impactFrame": 3
-          }
-        }
-      }
-    }
+    "creature": "statikk"
   }
 }

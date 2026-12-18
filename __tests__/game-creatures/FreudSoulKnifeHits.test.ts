@@ -1,9 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-// GRI-68: with the atlas and with the legacy sheet, every Psychic Blades attack throws a Soul Knife
-// that flies the real launch path and lands on the target: health drops and the damage number shows
-// on it. Real creatures, projectiles and damage numbers on the Phaser runtime stub; only the arcade
-// overlap is delivered by the combat arena.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
@@ -35,9 +31,6 @@ import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistr
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { FREUD_ATTACK_SHEET, LEGACY_ATTACK_ACTIONS } from "../../src/game/creature/visual/LegacyAttackSheets"
-import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { SoulKnife } from "../../src/game/objects/Projectile/SoulKnife"
 import { showDamageText } from "../../src/game/ui/DamageNumbers"
 import { createCombatArena } from "../support/combatArena"
@@ -54,9 +47,8 @@ afterEach(() => {
 })
 
 describe("Psychic Blades land on the target (GRI-68)", () => {
-    it.each(["atlas", "legacy"] as const)("%s: each attack's Soul Knife flies to the target, takes health and shows its damage number there", (visual) => {
-        CreatureVisualRegistry.register(name, migratedCreatureVisual(name, new Set(visual === "legacy" ? [name] : [])))
-        expect(CreatureVisualRegistry.get(name)).toBeInstanceOf(visual === "legacy" ? SpritesheetCreatureVisualDefinition : JsonAtlasCreatureVisualDefinition)
+    it.each(["atlas"] as const)("%s: each attack's Soul Knife flies to the target, takes health and shows its damage number there", (visual) => {
+        expect(CreatureVisualRegistry.get(name)).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
 
         const arena = createCombatArena()
         const freud = arena.addPlayer(CharacterRegistry.create(name, arena.scene, `freud-${visual}`), 0, 0)
@@ -83,12 +75,12 @@ describe("Psychic Blades land on the target (GRI-68)", () => {
         }
 
         const played = new Set<string>()
-        for (let attack = 0; attack < LEGACY_ATTACK_ACTIONS.length * 2; attack++) {
+        for (let attack = 0; attack < (["attacking1", "attacking2"] as const).length * 2; attack++) {
             target.health = target.maxHealth
             const hitsBefore = hits.length
             freud.startAttack()
             const key = arena.lastPlay(freud)!
-            const action = LEGACY_ATTACK_ACTIONS.find((candidate) => key === creatureAnimationKey(name, candidate, freud.facing))!
+            const action = (["attacking1", "attacking2"] as const).find((candidate) => key === creatureAnimationKey(name, candidate, freud.facing))!
             expect(action, key).toBeDefined()
             played.add(action)
             arena.playAnimation(freud)
@@ -132,7 +124,6 @@ describe("Psychic Blades land on the target (GRI-68)", () => {
             arena.resolveProjectiles()
             expect(hits.length).toBe(hitsBefore + landed.length)
         }
-        expect(played).toEqual(new Set(LEGACY_ATTACK_ACTIONS))
-        if (visual === "legacy") expect(arena.scene.anims.get(creatureAnimationKey(name, "attacking1", "down")).frames[0].textureKey).toBe(FREUD_ATTACK_SHEET.textureKey)
+        expect(played).toEqual(new Set((["attacking1", "attacking2"] as const)))
     })
 })

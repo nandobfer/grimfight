@@ -9,6 +9,12 @@ describe("preview route helpers", () => {
         expect(isPreviewRoute("/game/preview")).toBe(false)
     })
 
+    it("restores the FX tab even when there is no asset to select", () => {
+        const url = buildPreviewRoute({ type: "fx" })
+        expect(url).toBe("/preview/fx")
+        expect(parsePreviewRoute(url)).toEqual({ type: "fx" })
+    })
+
     it("parses compact type-name routes", () => {
         expect(parsePreviewRoute("/preview/creature-rokmora")).toEqual({ type: "creature", name: "rokmora" })
         expect(parsePreviewRoute("/preview/fx-flame_cleave")).toEqual({ type: "fx", name: "flame_cleave" })

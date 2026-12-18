@@ -1,3 +1,4 @@
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import "../support/skeletonRuntime"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import "../../src/game/scenes/Game"
@@ -5,11 +6,7 @@ import { Necromancer } from "../../src/game/creature/classes/Necromancer"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { rigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { LPC_SPELLCASTER_ATTACK } from "../../src/game/creature/visual/LpcSpellcasterLayout"
-import { slimeProceduralVisual } from "../../src/game/creature/visual/SlimeProceduralVisual"
-import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { Deathbolt } from "../../src/game/objects/Projectile/Deathbolt"
 import { Summon } from "../../src/game/systems/Summon"
 import { RNG } from "../../src/game/tools/RNG"
@@ -25,9 +22,8 @@ afterEach(() => {
     CreatureVisualRegistry.register(name, registered)
 })
 
-describe.each(["atlas", "legacy"])("Skeleton Necromancer: %s", mode => {
+describe("Skeleton Necromancer: atlas", () => {
     function encounter() {
-        if (mode === "legacy") CreatureVisualRegistry.register(name, SpritesheetCreatureVisualDefinition.monster(name))
         const arena = createCombatArena()
         const caster = arena.addEnemy(MonsterRegistry.create(name, arena.scene), 200, 140)
         const target = arena.addPlayer(new Necromancer(arena.scene, "zairon-test"), 300, 160)
@@ -37,9 +33,8 @@ describe.each(["atlas", "legacy"])("Skeleton Necromancer: %s", mode => {
 
     it("shares the boss animations but not the variant counter or gameplay rolls", () => {
         const { scene, caster, addEnemy, anims } = encounter()
-        const atlas = mode === "atlas" && rigAtlasMigration(name)
-        expect(CreatureVisualRegistry.get(name)).toBeInstanceOf(atlas ? JsonAtlasCreatureVisualDefinition : SpritesheetCreatureVisualDefinition)
-        expect(anims.exists(`${name}-casting-down`)).toBe(Boolean(atlas))
+        expect(CreatureVisualRegistry.get(name)).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+        expect(anims.exists(`${name}-casting-down`)).toBe(true)
         const created = anims.createCalls
         const boss = addEnemy(MonsterRegistry.create(name, scene), caster.x, caster.y)
         boss.makeBoss(caster.challengeRating * 4)
@@ -50,13 +45,10 @@ describe.each(["atlas", "legacy"])("Skeleton Necromancer: %s", mode => {
         expect(rolls).not.toHaveBeenCalled()
     })
 
-    it("keeps attack frames separate from procedural and LPC allies and releases listeners on teardown", () => {
+    it("keeps attack frames separate from other species and releases listeners on teardown", () => {
         const { caster, scene, addEnemy, anims } = encounter()
-        const lookup = CreatureVisualRegistry.get.bind(CreatureVisualRegistry)
-        const slime = slimeProceduralVisual()
-        vi.spyOn(CreatureVisualRegistry, "get").mockImplementation(key => key === "slime" ? slime : key === "skeleton_drainer" ? SpritesheetCreatureVisualDefinition.monster(key) : lookup(key))
         for (const key of ["slime", "skeleton_drainer"]) addEnemy(MonsterRegistry.create(key, scene), 140, 220)
-        expect(anims.get("slime-idle-down").frames[0].textureKey).toBe(slime.textureKey)
+        expect(anims.get("slime-idle-down").frames[0].textureKey).toBe("slime")
         expect(anims.get("skeleton_drainer-idle-down").frames[0].textureKey).toBe("skeleton_drainer")
         expect(anims.get(`${name}-attacking1-down`).frames.every(frame => frame.textureKey === name)).toBe(true)
         Object.assign(caster, { anims: { get: () => undefined, stop: vi.fn() } })
@@ -70,16 +62,16 @@ describe.each(["atlas", "legacy"])("Skeleton Necromancer: %s", mode => {
     it("fires a single Deathbolt from the caster on the original tick at either speed", () => {
         const { caster, target, lastPlay, anims } = encounter()
         const fire = vi.spyOn(Deathbolt.prototype, "fire").mockImplementation(function (this: Deathbolt) { return this })
-        const row = LPC_SPELLCASTER_ATTACK
+        const row = { frameCount: 6, impactFrame: 6 }
         Object.assign(caster, { anims: { get: () => undefined, stop: vi.fn() } })
         const play = vi.spyOn(caster, "play")
         for (const speed of [0.75, 1.5]) {
             caster.attackSpeed = speed
             caster.startAttack()
             const key = lastPlay(caster)!
-            expect(play).toHaveBeenLastCalledWith({ key, frameRate: row.usedFramesPerRow * speed, repeat: 0 }, expect.any(Boolean))
-            expect(anims.get(key).frames).toHaveLength(row.usedFramesPerRow)
-            for (let index = 1; index <= row.usedFramesPerRow; index++) {
+            expect(play).toHaveBeenLastCalledWith({ key, frameRate: row.frameCount * speed, repeat: 0 }, expect.any(Boolean))
+            expect(anims.get(key).frames).toHaveLength(row.frameCount)
+            for (let index = 1; index <= row.frameCount; index++) {
                 caster.emit("animationupdate", { key }, { index })
                 expect(fire).toHaveBeenCalledTimes(index < row.impactFrame ? 0 : 1)
             }
@@ -94,9 +86,7 @@ describe.each(["atlas", "legacy"])("Skeleton Necromancer: %s", mode => {
             expect(setFrame).not.toHaveBeenCalled()
             caster.anims.accumulator = nextTick * .75
             caster.preUpdate(0, 0)
-            if (mode === "atlas" && rigAtlasMigration(name)) {
-                expect(setFrame).toHaveBeenCalledWith(currentAnim.frames[0].textureFrame)
-            } else expect(setFrame).not.toHaveBeenCalled()
+            expect(setFrame).toHaveBeenCalledWith(currentAnim.frames[0].textureFrame)
             expect(caster.attacking).toBe(true)
             caster.emit("animationcomplete", { key })
             expect(caster.attacking).toBe(false)
@@ -115,7 +105,7 @@ describe.each(["atlas", "legacy"])("Skeleton Necromancer: %s", mode => {
         Object.assign(caster, { setFrame, anims: { get: () => undefined, stop: vi.fn() } })
         caster.startAttack()
         const clip = anims.get(lastPlay(caster)!)
-        const index = LPC_SPELLCASTER_ATTACK.impactFrame
+        const index = 6
         const release = { ...clip.frames[index - 1], index, isLast: true }
         const nextTick = 1000 / (clip.frames.length * caster.getAttackingSpeed())
         Object.assign(caster.anims, { currentAnim: clip, currentFrame: clip.frames[index - 2], nextTick })
@@ -131,9 +121,7 @@ describe.each(["atlas", "legacy"])("Skeleton Necromancer: %s", mode => {
         expect(setFrame).not.toHaveBeenCalled()
         caster.anims.accumulator = nextTick * .9
         caster.preUpdate(1, 1)
-        if (mode === "atlas" && rigAtlasMigration(name)) {
-            expect(setFrame).toHaveBeenCalledWith(clip.frames[0].textureFrame)
-        } else expect(setFrame).not.toHaveBeenCalled()
+        expect(setFrame).toHaveBeenCalledWith(clip.frames[0].textureFrame)
         caster.emit("animationcomplete", clip)
         expect(caster.attacking).toBe(false)
         expect(fire).toHaveBeenCalledOnce()

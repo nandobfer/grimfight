@@ -1,3 +1,5 @@
+import { standardClips } from "../support/rigClips"
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { describe, expect, it } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -7,9 +9,7 @@ import { expandClip } from "../../scripts/creature-rig/clips"
 import { visibleParts } from "../../scripts/creature-rig/compose"
 import { lowestOpaqueRow, OPAQUE_ALPHA } from "../../scripts/creature-rig/airborne"
 import { apply, partMatrix, solveSkeleton } from "../../scripts/creature-rig/skeleton"
-import { rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import type { RigView } from "../../scripts/creature-rig/types"
-import { LPC_SPRITESHEET_ANIMATIONS, LPC_SPRITESHEET_DEFAULT_IMPACT_FRAME } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 
 // GRI-54 (plan v2, owner decision): Grok fights with a hatchet in each hand and wears a mohawk. The
 // two weapons ride a local `weaponL` bone next to the shared `weapon` bone; every frame of every clip
@@ -90,9 +90,9 @@ describe("Grok's rig holds a hatchet in each hand (GRI-54)", () => {
         const definition = GROK_CLIPS.find((entry) => entry.action === action)!
         const clip = expandClip(definition)
         const sequence = ticks(definition)
-        const row = LPC_SPRITESHEET_ANIMATIONS.find((animation) => animation.key === action)!
-        expect(sequence).toHaveLength(row.usedFramesPerRow)
-        expect(clip.impactFrame).toBe(LPC_SPRITESHEET_DEFAULT_IMPACT_FRAME)
+        const row = standardClips.find((animation) => animation.key === action)!
+        expect(sequence).toHaveLength(row.frameCount)
+        expect(clip.impactFrame).toBe(5)
         const impactPose = sequence[clip.impactFrame! - 1]
         for (const view of VIEWS) expect(drawn(impactPose, view), `${impactPose} ${view}`).toContain(effect)
         // The wind-up before the impact does not show it yet.
@@ -101,7 +101,7 @@ describe("Grok's rig holds a hatchet in each hand (GRI-54)", () => {
 })
 
 // The committed atlas, measured frame by frame on its 64x64 logical frame (review round 1 of plan v2).
-const paths = rigAtlasPaths({ name: "grok", kind: "character", legacy: "lpc" })
+const paths = creatureRig("grok")
 const atlas = JSON.parse(readFileSync(join(process.cwd(), "public/assets", paths.atlasPath), "utf8")) as {
     frames: Record<string, { frame: { x: number; y: number; w: number; h: number }; spriteSourceSize: { x: number; y: number } }>
     animations: Record<string, string[]>

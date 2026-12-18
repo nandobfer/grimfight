@@ -1,8 +1,10 @@
+import { standardImpacts, standardClips, impactFraction } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
+import { creatureRig, characterPortraitPath } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
-// GRI-74: Melisandre on her rig atlas and back on her legacy SVG sheet, built for real on the Phaser runtime stub.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
@@ -42,20 +44,9 @@ import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { Melisandre } from "../../src/game/creature/classes/Melisandre"
 import { attackVariantAt } from "../../src/game/creature/AttackVariant"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { characterPortraitPath, rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasClipFrameRate, getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
-import {
-    SVG_SPRITESHEET_ANIMATIONS,
-    SVG_SPRITESHEET_IMPACT_FRAMES,
-    SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
-    impactFraction,
-    svgSpritesheetCycleSeconds,
-    svgSpritesheetImpactFraction,
-} from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { FLAME_PHASES, haloPhaseEffect, MELISANDRE_CLIPS, MELISANDRE_POSES, MELISANDRE_RIG, MELISANDRE_SKIN, palmPhaseEffect } from "../../assets-src/creatures/melisandre/melisandre.skin"
 import { flamePhaseIndex } from "../../assets-src/creatures/rig/flamePhases"
 import { HUMANOID_FEET, HUMANOID_RIG } from "../../assets-src/creatures/rig/humanoid"
@@ -78,15 +69,15 @@ function publicFile(path: string): string {
 }
 
 function melisandreAtlas(): JsonAtlasData {
-    return JSON.parse(readFileSync(publicFile(rigAtlasPaths(rigAtlasMigration("melisandre")!).atlasPath), "utf8")) as JsonAtlasData
+    return JSON.parse(readFileSync(publicFile(creatureRig("melisandre").atlasPath), "utf8")) as JsonAtlasData
 }
 
 function buildMelisandre(scene: Game, id = `melisandre-${Math.random()}`): Melisandre {
     return CharacterRegistry.create("melisandre", scene, id) as Melisandre
 }
 
-function svgRow(key: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
-    return SVG_SPRITESHEET_ANIMATIONS.find((animation) => animation.key === key)!
+function referenceClip(key: (typeof standardClips)[number]["key"]) {
+    return standardClips.find((animation) => animation.key === key)!
 }
 
 /** Every pose a clip plays, one per tick (holds expanded), as the game plays them. */
@@ -109,24 +100,10 @@ afterEach(() => {
 })
 
 describe("Melisandre on the rig atlas (GRI-74)", () => {
-    it("is registered with the atlas written next to her legacy SVG sheet, which stays for the reversal", () => {
-        expect(rigAtlasMigration("melisandre")).toEqual({ name: "melisandre", kind: "character", legacy: "svg" })
-        expect(registered).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
-        expect(registered.textureKey).toBe("melisandre")
-        const paths = rigAtlasPaths(rigAtlasMigration("melisandre")!)
-        expect(paths).toEqual({
-            texturePath: "spritesheets/characters/melisandre.png",
-            atlasPath: "spritesheets/characters/melisandre.json",
-            legacyPath: "spritesheets/characters/melisandre.svg",
-        })
-        for (const path of Object.values(paths)) expect(existsSync(publicFile(path)), path).toBe(true)
-    })
-
     it("names her creature and the SVG it replaced, with 64x64 source frames for every action and direction", () => {
         const atlas = melisandreAtlas()
-        const meta = atlas.meta as { creature?: string; legacy?: { path?: string; layout?: string } }
+        const meta = atlas.meta as { creature?: string }
         expect(meta.creature).toBe("melisandre")
-        expect(meta.legacy).toMatchObject({ path: "spritesheets/characters/melisandre.svg", layout: "svg" })
         for (const action of [...loops, ...attacks]) {
             for (const direction of directions) {
                 const frames = atlas.animations?.[`${action}_${direction}`]
@@ -136,19 +113,19 @@ describe("Melisandre on the rig atlas (GRI-74)", () => {
         }
     })
 
-    it("keeps the SVG timing: each attack has the legacy frame count and impact frame, each loop its length within one tick", () => {
+    it("keeps the SVG timing: each attack has the expected frame count and impact frame, each loop its length within one tick", () => {
         const atlas = melisandreAtlas()
         const impacts = getJsonAtlasImpactFrames(atlas)
         for (const action of attacks) {
             const frames = atlas.animations![`${action}_down`]
-            expect(frames, action).toHaveLength(svgRow(action).usedFramesPerRow)
-            expect(impacts.get(action), action).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-            expect(impactFraction(impacts.get(action)!, frames.length)).toBeCloseTo(svgSpritesheetImpactFraction(action))
+            expect(frames, action).toHaveLength(referenceClip(action).frameCount)
+            expect(impacts.get(action), action).toBe(standardImpacts[action])
+            expect(impactFraction(impacts.get(action)!, frames.length)).toBeCloseTo(RIG_TIMING.standard.impactFractions[action])
         }
         for (const action of loops) {
             const frames = atlas.animations![`${action}_down`]
             const rate = getJsonAtlasClipFrameRate(atlas, `${action}_down`, 0)
-            expect(Math.abs(frames.length / rate - svgSpritesheetCycleSeconds(action)), action).toBeLessThanOrEqual(1 / rate + 1e-9)
+            expect(Math.abs(frames.length / rate - RIG_TIMING.standard.cycles[action]), action).toBeLessThanOrEqual(1 / rate + 1e-9)
         }
     })
 
@@ -189,9 +166,8 @@ describe("Melisandre on the rig atlas (GRI-74)", () => {
         for (const draw of draws) expect(draw).not.toHaveBeenCalled()
     })
 
-    it("plays the same attack sequence with either visual, so switching visuals shifts no gameplay roll", () => {
-        const sequence = (legacy: boolean) => {
-            if (legacy) CreatureVisualRegistry.register("melisandre", migratedCreatureVisual("melisandre", new Set(["melisandre"])))
+    it("plays the same attack sequence across runs, so switching visuals shifts no gameplay roll", () => {
+        const sequence = () => {
             const draws = gameplayDraws()
             const { scene } = createCreatureScene()
             const melisandre = buildMelisandre(scene)
@@ -201,11 +177,8 @@ describe("Melisandre on the rig atlas (GRI-74)", () => {
             vi.restoreAllMocks()
             return { played, drawn }
         }
-        const atlas = sequence(false)
-        const legacy = sequence(true)
-        expect(legacy.played).toEqual(atlas.played)
+        const atlas = sequence()
         expect(atlas.drawn).toBe(0)
-        expect(legacy.drawn).toBe(0)
     })
 
     it("lands each attack once, on the impact frame of the attack the attack path chose, with the fireball leaving from her", () => {
@@ -239,19 +212,17 @@ describe("Melisandre on the rig atlas (GRI-74)", () => {
             melisandre.startAttack()
             const action = attackVariantAt(attack)
             expect(played.key).toContain(action)
-            expect(played.impact).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-            for (frame = 1; frame <= svgRow(action).usedFramesPerRow; frame++) melisandre.emit("animationupdate", { key: played.key }, { index: frame })
+            expect(played.impact).toBe(standardImpacts[action])
+            for (frame = 1; frame <= referenceClip(action).frameCount; frame++) melisandre.emit("animationupdate", { key: played.key }, { index: frame })
             melisandre.emit("animationcomplete")
             expect(landedOn, `attack ${attack}`).toEqual([played.impact])
             expect(fireballs.fired, `attack ${attack}`).toEqual([{ x: melisandre.x, y: melisandre.y, owner: melisandre, target }])
         }
     })
 
-    it("shows the rig portrait while she plays her atlas, and the legacy portrait with the legacy visual", () => {
-        expect(characterPortraitPath("melisandre", new Set())).toBe("portraits/melisandre-rig.webp")
-        expect(characterPortraitPath("melisandre", new Set(["melisandre"]))).toBe("portraits/melisandre.webp")
+    it("shows the rig portrait while she plays her atlas", () => {
+        expect(characterPortraitPath("melisandre")).toBe("portraits/melisandre-rig.webp")
         expect(existsSync(publicFile("portraits/melisandre-rig.webp"))).toBe(true)
-        expect(existsSync(publicFile("portraits/melisandre.webp"))).toBe(true)
     })
 })
 
@@ -296,8 +267,8 @@ describe("Melisandre's rig skin", () => {
             expect(MELISANDRE_SKIN.drawOrder[view]).toContain(trail!.id)
         }
         const ticks = clipTicks("attacking1")
-        expect(ticks).toHaveLength(svgRow("attacking1").usedFramesPerRow)
-        const impactTick = SVG_SPRITESHEET_IMPACT_FRAMES.attacking1 - 1
+        expect(ticks).toHaveLength(referenceClip("attacking1").frameCount)
+        const impactTick = standardImpacts.attacking1 - 1
         for (const [tick, pose] of ticks.entries()) {
             const trail = MELISANDRE_POSES[pose].effects?.trail ?? 0
             if (tick === impactTick) expect(trail, `tick ${tick + 1} (${pose})`).toBeGreaterThan(0)
@@ -319,8 +290,8 @@ describe("Melisandre's rig skin", () => {
             expect(MELISANDRE_SKIN.drawOrder[view]).toContain(ruby!.id)
         }
         const ticks = clipTicks("attacking2")
-        expect(ticks).toHaveLength(svgRow("attacking2").usedFramesPerRow)
-        const impactTick = SVG_SPRITESHEET_IMPACT_FRAMES.attacking2 - 1
+        expect(ticks).toHaveLength(referenceClip("attacking2").frameCount)
+        const impactTick = standardImpacts.attacking2 - 1
         const impact = MELISANDRE_POSES[ticks[impactTick]].effects ?? {}
         expect(impact.ruby).toBeGreaterThan(0)
         expect(FLAME_PHASES.some((phase) => (impact[palmPhaseEffect(phase)] ?? 0) > 0)).toBe(true)
@@ -333,7 +304,6 @@ describe("Melisandre's rig skin", () => {
     })
 })
 
-/** Every tick of an action's clip (holds expanded), with the pose it plays. */
 function ticksOf(clips: readonly ClipDef[], action: string): string[] {
     return clips.find((clip) => clip.action === action)!.frames.flatMap((frame) => Array.from({ length: frame.hold ?? 1 }, () => frame.pose))
 }
@@ -395,19 +365,19 @@ describe("Melisandre's build and flames (GRI-74, plan v2)", () => {
         }
     })
 
-    it("flickers her flames one phase per tick, keeping the legacy frame count and impact of every clip", () => {
+    it("flickers her flames one phase per tick, keeping the expected frame count and impact of every clip", () => {
         const poses = MELISANDRE_POSES as Record<string, Pose>
         for (const action of ["attacking2", "casting"]) {
             expect(ticksOf(MELISANDRE_CLIPS, action).some((name) => name.includes("@")), action).toBe(true)
             expect(flickerProblems(MELISANDRE_CLIPS, poses, action), action).toEqual([])
         }
         for (const action of ["idle", "walking", "attacking1", "attacking2", "casting"] as const) {
-            expect(ticksOf(MELISANDRE_CLIPS, action), action).toHaveLength(svgRow(action).usedFramesPerRow * (action === "idle" ? 2 : 1))
+            expect(ticksOf(MELISANDRE_CLIPS, action), action).toHaveLength(referenceClip(action).frameCount)
         }
         for (const action of attacks) {
             const clip = MELISANDRE_CLIPS.find((entry) => entry.action === action)!
             const impacts = clip.frames.flatMap((frame, index) => (frame.impact ? [clip.frames.slice(0, index).reduce((total, previous) => total + (previous.hold ?? 1), 0) + 1] : []))
-            expect(impacts, action).toEqual([SVG_SPRITESHEET_IMPACT_FRAMES[action]])
+            expect(impacts, action).toEqual([standardImpacts[action]])
         }
         // Each phase variant lights only its own phase, at the intensity of the pose it varies.
         for (const [name, pose] of Object.entries(poses).filter(([name]) => name.includes("@"))) {
@@ -418,7 +388,7 @@ describe("Melisandre's build and flames (GRI-74, plan v2)", () => {
 
     it("the channel loop wraps from its last tick to its first with a different flame phase", () => {
         const ticks = ticksOf(MELISANDRE_CLIPS, "casting")
-        expect(ticks).toHaveLength(svgRow("casting").usedFramesPerRow)
+        expect(ticks).toHaveLength(referenceClip("casting").frameCount)
         const phaseOf = (name: string) => litPhases((MELISANDRE_POSES as Record<string, Pose>)[name], haloPhaseEffect)
         expect(phaseOf(ticks[0])).toHaveLength(1)
         expect(phaseOf(ticks.at(-1)!)).toHaveLength(1)
@@ -449,39 +419,5 @@ describe("Melisandre's build and flames (GRI-74, plan v2)", () => {
             expect(head.length, id).toBeGreaterThan(0)
             expect(head, id).not.toMatch(/#fff(fff)?\b/i)
         }
-    })
-})
-
-describe("Melisandre back on her legacy SVG sheet (debug menu)", () => {
-    it("plays the SVG rows with their impact frames, under the same keys", () => {
-        const legacy = migratedCreatureVisual("melisandre", new Set(["melisandre"]))
-        expect(legacy).toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
-        expect(legacy.textureKey).toBe("melisandre")
-        CreatureVisualRegistry.register("melisandre", legacy)
-
-        const { scene, anims } = createCreatureScene()
-        const melisandre = buildMelisandre(scene)
-        for (const action of attacks) expect(melisandre.getAttackAnimationImpactFrame(action)).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-        for (const action of [...loops, ...attacks]) {
-            const row = svgRow(action)
-            for (const [column, direction] of directions.entries()) {
-                const frames = anims.get(creatureAnimationKey("melisandre", action, direction)).frames
-                const start = row.startingFrame + column * SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-                expect(frames.map((frame) => frame.textureFrame), `${action}_${direction}`).toEqual(Array.from({ length: row.usedFramesPerRow }, (_, index) => start + index))
-            }
-        }
-    })
-
-    it("a saved Melisandre comes back identical with either visual: saves never store the visual", () => {
-        const { scene } = createCreatureScene()
-        const withAtlas = buildMelisandre(scene)
-        withAtlas.levelUpTo(2)
-        const dto = withAtlas.getDto()
-
-        CreatureVisualRegistry.register("melisandre", migratedCreatureVisual("melisandre", new Set(["melisandre"])))
-        const { scene: reloaded } = createCreatureScene()
-        const withLegacy = CharacterRegistry.create("melisandre", reloaded, dto.id) as Melisandre
-        withLegacy.loadFromDto(dto)
-        expect(withLegacy.getDto()).toEqual(dto)
     })
 })

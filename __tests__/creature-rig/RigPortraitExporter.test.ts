@@ -6,7 +6,6 @@ import { dirname, join } from "node:path"
 import sharp from "sharp"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
 import { decodePortrait, encodePortraitWebp, PORTRAIT_SIZE } from "../../scripts/creature-rig/portrait"
-import { legacyPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration"
 
 // The real exporter (`pnpm atlas:creatures`) writing into a temporary public directory
 // (CREATURE_ATLAS_PUBLIC_DIR): it writes the portraits and their sheets, leaves the inventory
@@ -37,29 +36,19 @@ function exporter(publicDir: string, ...args: string[]) {
     return { status: result.status, output: `${result.stdout}\n${result.stderr}` }
 }
 
-function copyFromPublic(publicDir: string, path: string) {
-    mkdirSync(dirname(join(publicDir, path)), { recursive: true })
-    copyFileSync(join(PUBLIC_ASSETS, path), join(publicDir, path))
-}
-
 afterEach(() => {
     if (root) rmSync(root, { recursive: true, force: true })
     root = undefined
 })
 
 describe("creature atlas exporter: portraits", () => {
-    it("writes the portraits and their sheets without touching the inventory, and --check rejects a missing or stale portrait", { timeout: 600000 }, async () => {
+    // Full offline rasterization plus contact sheets took up to 12 minutes on a shared runner.
+    it("writes the portraits and their sheets without touching the inventory, and --check rejects a missing or stale portrait", { timeout: 20 * 60_000 }, async () => {
         root = mkdtempSync(join(tmpdir(), "gri87-exporter-"))
         createFixtureRoot(root)
         const publicDir = join(root, "public")
         const sheets = join(root, "sheets")
         const inventory = join(root, INVENTORY_PATH)
-        // Only what the export reads: the legacy portrait (old x new sheet) and the zombie LPC sheet (inventory size).
-        copyFromPublic(publicDir, legacyPortraitPath(entry.name))
-        for (const creature of CREATURE_RIGS.filter((rig) => rig.legacy.layout === "lpc")) {
-            copyFromPublic(publicDir, creature.legacy.path)
-            if (creature.legacyAttack) copyFromPublic(publicDir, creature.legacyAttack.path)
-        }
         const inventoryBefore = readFileSync(inventory, "utf8")
 
         // 1. Full export, redirected.
@@ -81,8 +70,7 @@ describe("creature atlas exporter: portraits", () => {
         const zoomed = await sharp(join(sheets, `${entry.name}-portrait-4x.png`)).metadata()
         expect([zoomed.width, zoomed.height]).toEqual([PORTRAIT_SIZE * 4, PORTRAIT_SIZE * 4])
         const sizes = await sharp(join(sheets, `${entry.name}-portrait-sizes.png`)).metadata()
-        // Two rows (legacy and rig), each at least one full-size portrait tall.
-        expect(sizes.height).toBeGreaterThan(PORTRAIT_SIZE * 2)
+        expect(sizes.height).toBeGreaterThan(PORTRAIT_SIZE)
 
         // 2. --check accepts what was written.
         const checked = exporter(publicDir, "--only", entry.name, "--check")

@@ -1,6 +1,4 @@
 import type { ClipDef, PartDef, Pose, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
-import { LPC_SPELLCASTER_ATTACK } from "../../../src/game/creature/visual/LpcSpellcasterLayout.ts"
-import { lpcSpritesheetFrameRate } from "../../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import { frontArms, layerPoses, plantFeet, sideArms } from "../rig/poses.ts"
 import {
     skeleton, skeletonBoneParts, skeletonDrawOrder, skeletonFamilySources, skeletonLoopClips,
@@ -95,7 +93,7 @@ function attack(action: "attacking1" | "attacking2"): ClipDef {
     base.release = gesture(38, 28, -12, 0, 1)
     base.follow = gesture(24, 8, -6, 0)
     return {
-        action, frameRate: 2 * lpcSpritesheetFrameRate(LPC_SPELLCASTER_ATTACK.usedFramesPerRow),
+        action, frameRate: 2 * 7,
         frames: [
             { pose: "idle_0", hold: 2 }, { pose: "gather", hold: 2 },
             { pose: `${action}_charge`, hold: 4 }, { pose: `${action}_swing`, hold: 2 },

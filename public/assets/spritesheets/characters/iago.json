@@ -2774,10 +2774,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/iago",
     "uniqueFrames": 108,
-    "creature": "iago",
-    "legacy": {
-      "path": "spritesheets/characters/iago.svg",
-      "layout": "svg"
-    }
+    "creature": "iago"
   }
 }

@@ -1,10 +1,10 @@
+import { impactFraction } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
+import { creatureRig, characterPortraitPath } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-// GRI-58: Vania plays her rig atlas or, when chosen in the debug menu, her legacy LPC sheet. Both
-// visuals give the class the same attack contract: `attacking1`/`attacking2` on the crossbow row,
-// landing at that row's impact moment.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
@@ -28,12 +28,8 @@ import type { Creature } from "../../src/game/creature/Creature"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { characterPortraitPath, rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW, lpcAttackRowImpactFraction, VANIA_ATTACK_ROW, VANIA_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
-import { migratedCreatureVisual, rigAtlasVisualOrDefault } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCreatureScene } from "../support/creatureWorld"
 import { permissive } from "../support/phaserRuntimeStub"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
@@ -45,8 +41,8 @@ void Game
 const directions = ["up", "left", "down", "right"] as const
 const attacks = ["attacking1", "attacking2"] as const
 
-function atlas(): JsonAtlasData & { animations: Record<string, string[]>; meta: { legacy: unknown } } {
-    const { atlasPath } = rigAtlasPaths({ name: "vania", kind: "character", legacy: "lpc" })
+function atlas(): JsonAtlasData & { animations: Record<string, string[]> } {
+    const { atlasPath } = creatureRig("vania")
     return JSON.parse(readFileSync(join(process.cwd(), "public/assets", atlasPath), "utf8"))
 }
 
@@ -156,19 +152,6 @@ afterEach(() => {
 })
 
 describe("Vania on her rig atlas (GRI-58)", () => {
-    it("is a migrated LPC character whose atlas sits next to, not over, the legacy sheet and portrait", () => {
-        expect(rigAtlasMigration("vania")).toEqual({ name: "vania", kind: "character", legacy: "lpc" })
-        expect(rigAtlasPaths({ name: "vania", kind: "character", legacy: "lpc" })).toEqual({
-            texturePath: "spritesheets/characters/vania-rig.png",
-            atlasPath: "spritesheets/characters/vania-rig.json",
-            legacyPath: "spritesheets/characters/vania.png",
-        })
-        expect(atlas().meta.legacy).toEqual({ path: "spritesheets/characters/vania.png", layout: "lpc", attacks: VANIA_ATTACK_ROWS })
-        expect(registered).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
-        expect(characterPortraitPath("vania", new Set())).toBe("portraits/vania-rig.webp")
-        expect(characterPortraitPath("vania", new Set(["vania"]))).toBe("portraits/vania.webp")
-    })
-
     it("picks one of the two attacks like the other creatures, both landing at the crossbow row's moment", () => {
         const { scene } = createCreatureScene()
         const vania = CharacterRegistry.create("vania", scene, "vania-atlas")
@@ -178,7 +161,7 @@ describe("Vania on her rig atlas (GRI-58)", () => {
         for (const action of attacks) {
             const frames = scene.anims.get(creatureAnimationKey("vania", action, "down")).frames.length
             expect(vania.getAttackAnimationImpactFrame(action)).toBe(impacts.get(action))
-            expect((impacts.get(action)! - 1) / frames).toBeCloseTo(lpcAttackRowImpactFraction(VANIA_ATTACK_ROW), 9)
+            expect((impacts.get(action)! - 1) / frames).toBeCloseTo(RIG_TIMING.strike.impactFractions.attacking1, 9)
             expect(hitsDuring(vania, action, frames)).toBe(1)
         }
         expect(scene.anims.exists(creatureAnimationKey("vania", "attacking", "down"))).toBe(false)
@@ -237,26 +220,10 @@ describe("Vania on her rig atlas (GRI-58)", () => {
         expect(flashes.filter((shot) => shot.silver)).toHaveLength(silver.mock.calls.length)
     })
 
-    it("has no crossbow flash with the LPC sheet, whose arrow already leaves her origin", () => {
-        CreatureVisualRegistry.register("vania", migratedCreatureVisual("vania", new Set(["vania"])))
-        const { scene } = createCreatureScene()
-        const vania = CharacterRegistry.create("vania", scene, "vania-legacy-flash") as Vania
-        const target = CharacterRegistry.create("vania", scene, "vania-legacy-flash-target")
-        target.setPosition(300, 200)
-        const flash = vi.spyOn(vania, "flashCrossbow")
-        const arrow = shoot(scene, vania, target, "attacking1", "right")
-        expect({ x: arrow.x, y: arrow.y, visible: arrow.visible, alpha: arrow.alpha }).toEqual({ x: 100, y: 200, visible: true, alpha: 1 })
-        expect(flash).toHaveBeenCalledTimes(1)
-        expect(flash.mock.results[0].value).toBeUndefined()
-    })
-
     it.each([
         ["atlas", "arrow"],
-        ["legacy", "arrow"],
         ["atlas", "Silver Bolt"],
-        ["legacy", "Silver Bolt"],
     ] as const)("with the %s visual, an enemy right in front of her takes the %s, seen on every frame up to the contact", (visual, shot) => {
-        if (visual === "legacy") CreatureVisualRegistry.register("vania", migratedCreatureVisual("vania", new Set(["vania"])))
         // The arrow's real overlap callbacks, as Arcade would run them on contact.
         const overlaps: { group: unknown; hit: (projectile: unknown, enemy: unknown) => void }[] = []
         const physics = permissive({
@@ -323,51 +290,5 @@ describe("Vania on her rig atlas (GRI-58)", () => {
         for (let copy = 0; copy < 4; copy++) CharacterRegistry.create("vania", scene, `vania-copy-${copy}`)
         expect(anims.createCalls).toBe(created)
         expect(CreatureVisualRegistry.get("vania")?.textureKey).toBe("vania")
-    })
-})
-
-describe("Vania back on her legacy LPC sheet", () => {
-    it("the debug menu choice plays the LPC sheet (not an SVG) under the same texture key", () => {
-        const legacy = migratedCreatureVisual("vania", new Set(["vania"]))
-        expect(legacy).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
-        expect(legacy).not.toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
-        expect(legacy.textureKey).toBe("vania")
-    })
-
-    it("keeps the old launch point, the sprite origin, on the legacy sheet", () => {
-        CreatureVisualRegistry.register("vania", migratedCreatureVisual("vania", new Set(["vania"])))
-        const { scene } = createCreatureScene()
-        const vania = CharacterRegistry.create("vania", scene, "vania-legacy-muzzle") as Vania
-        vania.setPosition(100, 200)
-        Object.assign(vania, { anims: { ...vania.anims, currentAnim: { key: creatureAnimationKey("vania", "attacking1", "left") } } })
-        expect(vania.muzzle()).toEqual({ x: 100, y: 200 })
-    })
-
-    it("plays both attacks on the crossbow row of each direction, landing on the row's impact frame once", () => {
-        CreatureVisualRegistry.register("vania", migratedCreatureVisual("vania", new Set(["vania"])))
-        const { scene, anims } = createCreatureScene()
-        const vania = CharacterRegistry.create("vania", scene, "vania-legacy")
-
-        for (const action of attacks) {
-            directions.forEach((direction, column) => {
-                const animation = anims.get(creatureAnimationKey("vania", action, direction))
-                const start = VANIA_ATTACK_ROW.startingFrame + column * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-                expect(animation.frames.map((frame) => frame.textureFrame)).toEqual(
-                    Array.from({ length: VANIA_ATTACK_ROW.usedFramesPerRow }, (_, index) => start + index)
-                )
-            })
-            expect(vania.getAttackAnimationImpactFrame(action)).toBe(VANIA_ATTACK_ROW.impactFrame)
-            expect(hitsDuring(vania, action, VANIA_ATTACK_ROW.usedFramesPerRow)).toBe(1)
-        }
-        expect(anims.exists(creatureAnimationKey("vania", "casting", "down"))).toBe(false)
-    })
-
-    it("without its migration entry, the registry falls back to the LPC sheet for good", () => {
-        const registry = readFileSync(join(process.cwd(), "src/game/creature/CharacterRegistry.ts"), "utf8")
-        expect(registry).toContain('CharacterRegistry.register("vania", Vania, rigAtlasVisualOrDefault("vania"))')
-        expect(registry).toContain("visual ?? SpritesheetCreatureVisualDefinition.character(name)")
-        expect(rigAtlasVisualOrDefault("vania")).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
-        // A creature without an entry gets no visual from it: the registry installs its default LPC sheet.
-        expect(rigAtlasVisualOrDefault("unlisted-character")).toBeUndefined()
     })
 })

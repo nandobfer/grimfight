@@ -18,7 +18,7 @@ import {
     Typography,
 } from "@mui/material"
 import { useMuiTheme } from "../ui/hooks/useMuiTheme"
-import { buildPreviewRoute, parsePreviewRoute, type PreviewAssetType } from "./previewRoute"
+import { buildPreviewRoute, parsePreviewRoute, type PreviewAssetType, type PreviewRouteSelection } from "./previewRoute"
 import {
     findPreviewAsset,
     getFirstAvailablePreviewAsset,
@@ -32,39 +32,30 @@ import {
 import { PreviewPhaserCanvas } from "./PreviewPhaserCanvas"
 import { PREVIEW_ZOOM_LEVELS, PreviewPlaybackController, type PreviewZoom } from "./previewCompare"
 
-function getAssetFromLocation(): PreviewAsset | undefined {
-    const parsed = parsePreviewRoute(window.location.pathname)
-    if (!parsed) return getFirstAvailablePreviewAsset()
-
-    return findPreviewAsset(parsed.type, parsed.name) ?? getFirstPreviewAsset(parsed.type) ?? getFirstAvailablePreviewAsset()
+function selectionFromLocation(): PreviewRouteSelection {
+    return parsePreviewRoute(window.location.pathname) ?? getFirstAvailablePreviewAsset() ?? { type: "creature" }
 }
 
 export function PreviewPage() {
     const theme = useMuiTheme()
-    const [selectedAsset, setSelectedAsset] = useState<PreviewAsset | undefined>(() => getAssetFromLocation())
-    const [activeType, setActiveType] = useState<PreviewAssetType>(() => selectedAsset?.type ?? "creature")
+    const [selection, setSelection] = useState(selectionFromLocation)
+    const { type: activeType, name } = selection
+    const selectedAsset = (name ? findPreviewAsset(activeType, name) : undefined) ?? getFirstPreviewAsset(activeType)
 
     useEffect(() => {
-        const updateFromLocation = () => {
-            const asset = getAssetFromLocation()
-            setSelectedAsset(asset)
-            if (asset) setActiveType(asset.type)
-        }
+        const updateFromLocation = () => setSelection(selectionFromLocation())
 
         window.addEventListener("popstate", updateFromLocation)
         return () => window.removeEventListener("popstate", updateFromLocation)
     }, [])
 
-    const selectAsset = (asset: PreviewAsset) => {
-        setSelectedAsset(asset)
-        setActiveType(asset.type)
-        window.history.pushState(null, "", buildPreviewRoute(asset))
+    const navigate = (next: PreviewRouteSelection) => {
+        setSelection(next)
+        window.history.pushState(null, "", buildPreviewRoute(next))
     }
 
     const selectType = (type: PreviewAssetType) => {
-        setActiveType(type)
-        const firstAsset = getFirstPreviewAsset(type)
-        if (firstAsset) selectAsset(firstAsset)
+        navigate(getFirstPreviewAsset(type) ?? { type })
     }
 
     return (
@@ -108,7 +99,7 @@ export function PreviewPage() {
                             <ListItemButton
                                 key={`${asset.type}-${asset.name}`}
                                 selected={selectedAsset?.type === asset.type && selectedAsset.name === asset.name}
-                                onClick={() => selectAsset(asset)}
+                                onClick={() => navigate(asset)}
                             >
                                 <ListItemText primary={asset.label} secondary={asset.path} secondaryTypographyProps={{ noWrap: true }} />
                             </ListItemButton>
@@ -170,7 +161,7 @@ function SelectedAssetPreview({ asset }: { asset: PreviewAsset }) {
     )
 }
 
-/** Legacy visual and rig atlas (or every pilot atlas) side by side, with real scale, zoom and frame stepping. */
+/** Inspect one or more rigs, with real scale, zoom and frame stepping. */
 function CreatureComparePreview({ asset }: { asset: PreviewAsset }) {
     const controller = useMemo(() => new PreviewPlaybackController(), [])
     const [zoom, setZoom] = useState<PreviewZoom>(2)
@@ -250,8 +241,9 @@ function PortraitPreview({ asset }: { asset: PreviewAsset }) {
 
 function EmptyPreview() {
     return (
-        <Box sx={{ flex: 1, display: "grid", placeItems: "center", p: 4 }}>
-            <Typography color="text.secondary">Nenhum asset disponivel para preview.</Typography>
-        </Box>
+        <Stack spacing={2} sx={{ flex: 1, alignItems: "center", justifyContent: "center", p: 4 }}>
+            <Typography color="text.secondary">Nenhum asset disponível para preview.</Typography>
+            <Button variant="outlined" href="/">Voltar ao jogo</Button>
+        </Stack>
     )
 }

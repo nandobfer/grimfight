@@ -4,14 +4,14 @@
  * charms and a bent tip, long red hair, blue eyes, brown tunic and rust-red skirt, bare legs, brown
  * boots, a wooden staff with a cyan gem and fire magic. Art lives in ./parts/*.svg.
  *
- * Timing (LPC_SPELLCASTER_TIMING_REFERENCE): both attacks land where the class's one spellcast
+ * Timing (RIG_TIMING.spellcaster): both attacks land where the class's one spellcast
  * attack lands (late in the animation), casting keeps the shoot-row loop, idle and walking keep the
  * LPC rows. The staff stays upright through idle, walk and casting (`staffAt`, shared in ../rig/staff.ts).
  */
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { DEFAULT_WALK_STYLE, idlePose, layerPoses, loopPulse, plantFeet, walkPose, type WalkStyle } from "../rig/poses.ts"
 import type { BonePoseMap, ClipDef, PartDef, Pose, PoseLibrary, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
-import { LPC_SPELLCASTER_TIMING_REFERENCE } from "../../../scripts/creature-rig/reference.ts"
+import { RIG_TIMING } from "../../../scripts/creature-rig/reference.ts"
 import { staffAt } from "../rig/staff.ts"
 
 /** Slimmer shoulders and hips than the base humanoid; the staff is held in the near (`L`) hand. */
@@ -256,7 +256,7 @@ const poses: Record<string, Pose> = {
 const WALK_FRAMES = 9
 /** Number of unique poses in the channel loop. */
 const CHANNEL_FRAMES = 7
-const { cycles } = LPC_SPELLCASTER_TIMING_REFERENCE
+const { cycles } = RIG_TIMING.spellcaster
 
 for (let index = 0; index < WALK_FRAMES; index++) poses[`walk_${index}`] = walk(index, WALK_FRAMES)
 for (let index = 0; index < CHANNEL_FRAMES; index++) poses[`cast_${index}`] = channel(index, CHANNEL_FRAMES)

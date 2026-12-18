@@ -1,3 +1,4 @@
+import { shortIdleClips } from "../support/rigClips"
 import { readFileSync, statSync } from "node:fs"
 import { expect, it } from "vitest"
 import { RODOLFO_POSES as poses, RODOLFO_RIG as rig, RODOLFO_SKIN as skin } from "../../assets-src/creatures/rodolfo/rodolfo.skin"
@@ -5,14 +6,13 @@ import { extractSvgContent, visibleParts } from "../../scripts/creature-rig/comp
 import { RIG_SUPERSAMPLE } from "../../scripts/creature-rig/creatures"
 import { decodePortrait, renderRigPortrait } from "../../scripts/creature-rig/portrait"
 import { apply } from "../../scripts/creature-rig/skeleton"
-import { SVG_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import type { CreatureAtlasJson } from "../../scripts/creature-rig/atlasJson"
 
 it("matches the SVG playback counts even for held poses, in every direction", () => {
     const atlas: CreatureAtlasJson = JSON.parse(readFileSync("public/assets/spritesheets/characters/rodolfo.json", "utf8"))
-    for (const { key, usedFramesPerRow } of SVG_SPRITESHEET_ANIMATIONS) {
+    for (const { key, frameCount } of shortIdleClips) {
         for (const direction of ["up", "down", "left", "right"]) {
-            expect(atlas.animations[`${key}_${direction}`]).toHaveLength(usedFramesPerRow)
+            expect(atlas.animations[`${key}_${direction}`]).toHaveLength(frameCount)
         }
     }
 })
@@ -59,7 +59,7 @@ it("exports the first frontal idle portrait losslessly with clear corners", asyn
     for (const corner of [0, 63, 64 * 63, 64 * 64 - 1]) expect(data[corner * 4 + 3]).toBe(0)
 })
 
-it("keeps the combined atlas download within the migration budget", () => {
+it("keeps the combined atlas download within the download budget", () => {
     const bytes = (ext: string) => statSync(`public/assets/spritesheets/characters/rodolfo.${ext}`).size
     expect(bytes("png") + bytes("json")).toBeLessThanOrEqual(300_000)
 })

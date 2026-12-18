@@ -2858,10 +2858,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/robilton",
     "uniqueFrames": 108,
-    "creature": "robilton",
-    "legacy": {
-      "path": "spritesheets/characters/robilton.svg",
-      "layout": "svg"
-    }
+    "creature": "robilton"
   }
 }

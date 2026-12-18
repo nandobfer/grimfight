@@ -3018,9 +3018,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/slime",
     "uniqueFrames": 108,
-    "creature": "slime",
-    "legacy": {
-      "layout": "procedural"
-    }
+    "creature": "slime"
   }
 }

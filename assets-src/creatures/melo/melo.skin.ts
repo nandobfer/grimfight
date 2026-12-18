@@ -7,14 +7,14 @@
  * Equipment kit: cassock, mantle, sandals. He carries no weapon or accessory, so every clip shows
  * the same slots; the light in his hands and the prayer halo are effects (`fx` layer), not kit.
  *
- * Timing (LPC_SPELLCASTER_TIMING_REFERENCE, as Megumin): both attacks land where the class's one
+ * Timing (RIG_TIMING.spellcaster, as Megumin): both attacks land where the class's one
  * spellcast attack lands (late in the animation), casting keeps the shoot-row loop, idle and walking
  * keep the LPC rows. Legs stay planted in every attack and in the prayer (no support-leg change).
  */
 import { proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { DEFAULT_WALK_STYLE, frontArms, idlePose, layerPoses, loopPulse, plantFeet, sideArms, walkPose, type WalkStyle } from "../rig/poses.ts"
 import type { BonePoseMap, ClipDef, PartDef, Pose, PoseLibrary, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
-import { LPC_SPELLCASTER_TIMING_REFERENCE } from "../../../scripts/creature-rig/reference.ts"
+import { RIG_TIMING } from "../../../scripts/creature-rig/reference.ts"
 
 /** Broad shoulders under the mantle and slightly wider hips: a short, sturdy monk. No weapon bone. */
 export const MELO_RIG = proportionedHumanoidRig("humanoid-melo", { shoulder: 1.5, hip: 0.5 })
@@ -232,7 +232,7 @@ const poses: Record<string, Pose> = {
 const WALK_FRAMES = 9
 /** Number of unique poses in the prayer loop. */
 const PRAYER_FRAMES = 7
-const { cycles } = LPC_SPELLCASTER_TIMING_REFERENCE
+const { cycles } = RIG_TIMING.spellcaster
 
 for (let index = 0; index < WALK_FRAMES; index++) poses[`walk_${index}`] = walk(index, WALK_FRAMES)
 for (let index = 0; index < PRAYER_FRAMES; index++) poses[`cast_${index}`] = prayer(index, PRAYER_FRAMES)

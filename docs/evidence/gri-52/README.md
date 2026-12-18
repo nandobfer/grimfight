@@ -30,4 +30,4 @@ O atlas fica abaixo da meta de 300 KB e usa 93,4% menos memória RGBA estimada. 
 
 ## Reprodução
 
-Com `pnpm install --frozen-lockfile` executado no checkout e Playwright 1.65.1 instalado em `PW_DIR`, rode o comando Docker no cabeçalho de [`run-in-docker.sh`](run-in-docker.sh). `OUT` deve apontar para um diretório gravável. O script sobe a prévia local, roda a checagem de navegador e grava as capturas e o JSON. Para as folhas exportadas, use `pnpm atlas:creatures --only lizwan --sheet /tmp/opencode/lizwan`.
+Com `pnpm install --frozen-lockfile` executado no checkout e Playwright 1.65.1 instalado em `PW_DIR`, rode o comando Docker no cabeçalho de [`run-in-docker.sh`](run-in-docker.sh.txt). `OUT` deve apontar para um diretório gravável. O script sobe a prévia local, roda a checagem de navegador e grava as capturas e o JSON. Para as folhas exportadas, use `pnpm atlas:creatures --only lizwan --sheet /tmp/opencode/lizwan`.

@@ -3242,22 +3242,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/skeleton_archer",
     "uniqueFrames": 108,
-    "creature": "skeleton_archer",
-    "legacy": {
-      "path": "spritesheets/monsters/skeleton_archer.png",
-      "layout": "lpc",
-      "attacks": {
-        "attacking1": {
-          "startingFrame": 208,
-          "usedFramesPerRow": 13,
-          "impactFrame": 9
-        },
-        "attacking2": {
-          "startingFrame": 208,
-          "usedFramesPerRow": 13,
-          "impactFrame": 9
-        }
-      }
-    }
+    "creature": "skeleton_archer"
   }
 }

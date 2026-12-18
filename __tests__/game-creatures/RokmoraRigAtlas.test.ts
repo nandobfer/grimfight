@@ -1,11 +1,9 @@
+import { standardImpacts, standardClips } from "../support/rigClips"
+import { creatureRig, characterPortraitPath, CREATURE_RIG_CATALOG } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
-// GRI-70: Rokmora, a character migrated from a standard SVG sheet, plays its rig atlas in combat.
-// The atlas keeps the SVG timing and the whole kit (staff, beard, trousers) in every frame, the
-// Archer stars still leave from Rokmora's constellation after the atlas impact and hurt the target,
-// and the legacy choice plays the SVG sheet and portrait again. Real creatures on the Phaser runtime stub.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
@@ -24,33 +22,15 @@ vi.mock("phaser", () => {
     )
 })
 
-/**
- * Atlas fixture with the real migration functions: Rokmora's entry is put in the real
- * `RIG_ATLAS_MIGRATIONS` when it is missing (reverted for good), before any registry reads it, so every
- * lookup (`rigAtlasMigration`, `creatureVisualChoice`, `characterPortraitPath`) stays the real one and
- * this suite keeps testing the atlas whatever the catalog says. Only the saved legacy choice varies,
- * passed explicitly. The reversal itself is `RokmoraRigAtlasReverted.test.ts`.
- */
-vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async (importOriginal) => {
-    const actual = await importOriginal<typeof import("../../src/game/creature/visual/CreatureVisualMigration")>()
-    const list = actual.RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
-    if (!list.some((migration) => migration.name === "rokmora")) list.push({ name: "rokmora", kind: "character", legacy: "svg" })
-    return actual
-})
-
 import { Game } from "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import type { Rokmora } from "../../src/game/creature/classes/Rokmora"
 import { ROKMORA_ARCHER_STAR_DELAY_MS } from "../../src/game/creature/classes/RokmoraConstellations"
 import type { Creature } from "../../src/game/creature/Creature"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
-import { characterPortraitPath, rigAtlasMigration, rigAtlasPaths, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { migratedCreatureVisual, RIG_ATLAS_INITIAL_FRAME } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
-import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { ROKMORA_CLIPS, ROKMORA_KIT_PARTS, ROKMORA_POSES, ROKMORA_RIG, ROKMORA_SKIN } from "../../assets-src/creatures/rokmora/rokmora.skin"
 import { visibleParts } from "../../scripts/creature-rig/compose"
 import { expandClip } from "../../scripts/creature-rig/clips"
@@ -60,10 +40,10 @@ import { createCreatureScene } from "../support/creatureWorld"
 void Game
 
 const publicFile = (path: string) => join(process.cwd(), "public/assets", path)
-const migration = () => rigAtlasMigration("rokmora")!
+const paths = creatureRig("rokmora")
 
 function atlas(): JsonAtlasData {
-    return JSON.parse(readFileSync(publicFile(rigAtlasPaths(migration()).atlasPath), "utf8")) as JsonAtlasData
+    return JSON.parse(readFileSync(publicFile(paths.atlasPath), "utf8")) as JsonAtlasData
 }
 
 /** Every file a visual asks the loader for (atlas, spritesheet, JSON...), without cache-busting queries. */
@@ -84,49 +64,23 @@ type StarAccess = {
 afterEach(() => vi.restoreAllMocks())
 
 describe("Rokmora plays its rig atlas (GRI-70)", () => {
-    it("is registered with the character atlas next to rokmora.svg, under its own texture key", () => {
-        const visual = CreatureVisualRegistry.get("rokmora")
-        expect(visual).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
-        expect(visual?.textureKey).toBe("rokmora")
-        expect(visual?.initialFrame).toBe(RIG_ATLAS_INITIAL_FRAME)
-
-        const paths = rigAtlasPaths(migration())
-        expect(paths).toEqual({
-            texturePath: "spritesheets/characters/rokmora.png",
-            atlasPath: "spritesheets/characters/rokmora.json",
-            legacyPath: "spritesheets/characters/rokmora.svg",
-        })
-        expect(new Set(preloadedPaths(visual!))).toEqual(new Set([paths.texturePath, paths.atlasPath]))
-        // The SVG sheet stays in public/ for the reversal.
-        expect(existsSync(publicFile(paths.legacyPath))).toBe(true)
-    })
-
-    it("the legacy choice plays the SVG sheet again under the same key", () => {
-        const legacy = migratedCreatureVisual("rokmora", new Set(["rokmora"]))
-        expect(legacy).toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
-        expect(legacy.textureKey).toBe("rokmora")
-        expect(new Set(preloadedPaths(legacy))).toEqual(new Set([rigAtlasPaths(migration()).legacyPath]))
-    })
-
-    it("the avatar follows the same choice: rig portrait with the atlas, the old portrait with the SVG sheet", () => {
-        expect(characterPortraitPath("rokmora", new Set())).toBe("portraits/rokmora-rig.webp")
-        expect(characterPortraitPath("rokmora", new Set(["rokmora"]))).toBe("portraits/rokmora.webp")
+    it("the avatar uses the rig portrait", () => {
+        expect(characterPortraitPath("rokmora")).toBe("portraits/rokmora-rig.webp")
         expect(existsSync(publicFile("portraits/rokmora-rig.webp"))).toBe(true)
-        expect(existsSync(publicFile("portraits/rokmora.webp"))).toBe(true)
     })
 })
 
-describe("Rokmora atlas keeps the SVG sheet's timing (GRI-70)", () => {
+describe("Rokmora atlas keeps the standard timing (GRI-70)", () => {
     it.each(["attacking1", "attacking2"] as const)("%s has the frame count and impact frame of rokmora.svg", (action) => {
-        const legacy = SVG_SPRITESHEET_ANIMATIONS.find((animation) => animation.key === action)!
+        const expected = standardClips.find((animation) => animation.key === action)!
         const expanded = expandClip(ROKMORA_CLIPS.find((clip) => clip.action === action)!)
-        expect(expanded.sequence).toHaveLength(legacy.usedFramesPerRow)
-        expect(expanded.impactFrame).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
+        expect(expanded.sequence).toHaveLength(expected.frameCount)
+        expect(expanded.impactFrame).toBe(standardImpacts[action])
 
         // The committed atlas plays the same thing in every direction.
         const data = atlas()
-        expect(getJsonAtlasImpactFrames(data).get(action)).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-        for (const direction of ["up", "left", "down", "right"]) expect(data.animations[`${action}_${direction}`]).toHaveLength(legacy.usedFramesPerRow)
+        expect(getJsonAtlasImpactFrames(data).get(action)).toBe(standardImpacts[action])
+        for (const direction of ["up", "left", "down", "right"]) expect(data.animations[`${action}_${direction}`]).toHaveLength(expected.frameCount)
     })
 })
 
@@ -160,14 +114,13 @@ describe("Rokmora in combat on the atlas (GRI-70)", () => {
         }
     })
 
-    it("draws one gameplay roll per attack and plays the drawn variant, the same with either visual (switching visuals never shifts loot)", () => {
+    it("draws one gameplay roll per attack and plays the drawn variant, the same across runs (switching visuals never shifts loot)", () => {
         const math = (globalThis as unknown as { Phaser: { Math: Record<string, unknown> } }).Phaser.Math
         const generator = math.RND
         // A known sequence from the shared generator (not alternating, so a fixed or alternating choice fails).
         const rolls = [2, 2, 1, 2, 1, 1]
-        const drawsWith = (legacy: ReadonlySet<string>) => {
+        const drawsWith = () => {
             const registered = CreatureVisualRegistry.get("rokmora")!
-            CreatureVisualRegistry.register("rokmora", migratedCreatureVisual("rokmora", legacy))
             const used: { method: string; choices: unknown }[] = []
             let next = 0
             const draw = (method: string, choices: unknown) => {
@@ -189,13 +142,10 @@ describe("Rokmora in combat on the atlas (GRI-70)", () => {
             }
         }
 
-        for (const legacy of [new Set<string>(), new Set(["rokmora"])]) {
-            const { used, variants } = drawsWith(legacy)
+            const { used, variants } = drawsWith()
             // One weighted draw between the two strikes per attack, and the variant follows each roll.
             expect(used).toEqual(rolls.map(() => ({ method: "weightedPick", choices: [1, 2] })))
             expect(variants).toEqual(rolls.map((roll) => `attacking${roll}`))
-        }
-        expect(drawsWith(new Set(["rokmora"]))).toEqual(drawsWith(new Set()))
     })
 
     it.each(["attacking1", "attacking2"] as const)("on the atlas impact frame of %s, an Archer star joins the constellation, leaves from it and hurts the target", (action) => {

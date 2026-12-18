@@ -1,3 +1,4 @@
+import { registerFixtureVisual } from "../support/fixtureVisual"
 import { EventEmitter } from "node:events"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -36,6 +37,7 @@ import { ArcadeWorldMirror, PHASER_EASES, TweenManagerMirror } from "../support/
 
 class TestMonster extends Monster {
     constructor(scene: Game, baseMaxHealth: number) {
+        registerFixtureVisual("test-monster")
         super(scene, "test-monster")
         this.baseMaxHealth = baseMaxHealth
     }

@@ -2774,10 +2774,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/skeleton_assassin",
     "uniqueFrames": 108,
-    "creature": "skeleton_assassin",
-    "legacy": {
-      "path": "spritesheets/monsters/skeleton_assassin.png",
-      "layout": "lpc"
-    }
+    "creature": "skeleton_assassin"
   }
 }

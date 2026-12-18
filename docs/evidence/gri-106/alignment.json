@@ -1,0 +1,30 @@
+{
+  "chichi": {
+    "n": 136,
+    "row": 4,
+    "mutation": true,
+    "bodyBottom": 551.96,
+    "feet": 543.96
+  },
+  "arthas": {
+    "n": 152,
+    "row": 4,
+    "mutation": true,
+    "bodyBottom": 551.96,
+    "feet": 543.96
+  },
+  "zairon": {
+    "n": 136,
+    "row": 4,
+    "mutation": true,
+    "bodyBottom": 551.96,
+    "feet": 543.96
+  },
+  "helyna": {
+    "n": 136,
+    "row": 4,
+    "mutation": true,
+    "bodyBottom": 551.96,
+    "feet": 543.96
+  }
+}

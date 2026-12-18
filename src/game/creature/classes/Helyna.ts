@@ -562,11 +562,11 @@ ${human}`
 
     private setFormTexture(textureKey: string) {
         const visual = CreatureVisualRegistry.get(this.name)
-        if (visual instanceof ShapeshiftCreatureVisualDefinition) visual.setFormTexture(this, textureKey)
-        else this.setTexture(textureKey, visual?.initialFrame)
+        if (!(visual instanceof ShapeshiftCreatureVisualDefinition)) throw new Error("Missing Helyna forms")
+        visual.setFormTexture(this, textureKey)
     }
 
-    /** The form textures (`HELYNA_FORM_TEXTURES`) and their animations come from her registered visual. */
+    /** The form textures and their animations come from her registered visual. */
     override getAnimationTextureName(): string {
         return this.druidForm === "human" ? this.name : `druid_${this.druidForm}`
     }

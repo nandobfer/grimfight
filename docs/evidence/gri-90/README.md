@@ -61,7 +61,7 @@ A identidade nova vale só para o visual do atlas. A folha LPC legada (`arthas.p
 
 ## Prévia e jogo
 
-Capturas do [script de verificação](arthas-check.mjs), no Chromium (WebGL por software), pelo loader e pelo menu de debug do jogo:
+Capturas do [script de verificação](arthas-check.mjs.txt), no Chromium (WebGL por software), pelo loader e pelo menu de debug do jogo:
 
 - **Prévia:**
   - [`/preview/creature-arthas` a 1×](preview-arthas-1x.webp) e [a 2×, alinhada no impacto](preview-arthas-impact-2x.webp): 16 células do legado e 20 do atlas, impacto no quadro 4 do legado e no 7 do atlas;

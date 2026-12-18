@@ -1,3 +1,6 @@
+import { impactFraction } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { readFileSync, statSync } from "node:fs"
 import sharp from "sharp"
 import { expect, it } from "vitest"
@@ -6,20 +9,16 @@ import { SKELETON_RIG, VIEW_PREFIX } from "../../assets-src/creatures/skeleton/s
 import { visibleParts } from "../../scripts/creature-rig/compose"
 import { clipCycleSeconds, clipImpactFraction, expandClip } from "../../scripts/creature-rig/clips"
 import { partMatrix, solveSkeleton } from "../../scripts/creature-rig/skeleton"
-import { lpcTimingReference } from "../../scripts/creature-rig/reference"
 import { OPAQUE_ALPHA } from "../../scripts/creature-rig/airborne"
 import type { CreatureAtlasJson } from "../../scripts/creature-rig/atlasJson"
-import { LPC_SPELLCASTER_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout"
-import { lpcSpritesheetFrameRate } from "../../src/game/creature/visual/LpcSpritesheetLayout"
-import { rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 
-const paths = rigAtlasPaths({ name: skin.name, kind: "monster", legacy: "lpc" })
+const paths = creatureRig(skin.name)
 const png = `public/assets/${paths.texturePath}`
 const json = `public/assets/${paths.atlasPath}`
 const atlas: CreatureAtlasJson = JSON.parse(readFileSync(json, "utf8"))
-const timing = lpcTimingReference(LPC_SPELLCASTER_ATTACK_ROWS)
+const timing = RIG_TIMING.skeletonCast
 
-it("keeps the LPC kit on each bone, including incomplete legacy idle views", () => {
+it("keeps the complete kit on each bone in every view", () => {
     for (const view of ["front", "back", "side"] as const) {
         const kit = ["head", "horns", "mantle", "robe", "boot-l", "boot-r", "sleeve-l", "sleeve-r", "cuff-l", "cuff-r"]
         for (const clip of skin.clips) {
@@ -39,14 +38,12 @@ it("keeps the LPC kit on each bone, including incomplete legacy idle views", () 
 })
 
 it("keeps the spellcast duration and release with room for follow-through", () => {
-    expect(atlas.meta.legacy.attacks).toEqual(LPC_SPELLCASTER_ATTACK_ROWS)
-    expect(atlas.meta.legacy.casting).toBeUndefined()
     for (const clip of skin.clips) {
         const expanded = expandClip(clip)
         const action = clip.action
         if (action === "attacking1" || action === "attacking2") {
-            const row = LPC_SPELLCASTER_ATTACK_ROWS[action]
-            expect(clipCycleSeconds(expanded)).toBe(row.usedFramesPerRow / lpcSpritesheetFrameRate(row.usedFramesPerRow))
+            const row = ({ frameCount: 6, impactFrame: 6 })
+            expect(clipCycleSeconds(expanded)).toBe(row.frameCount / (row.frameCount + 1))
             expect(clipImpactFraction(expanded)).toBe(timing.impactFractions[action])
             expect(expanded.impactFrame).toBeLessThan(expanded.sequence.length)
             const charged = expanded.sequence.slice(0, expanded.impactFrame! - 1).filter(i => poses[expanded.poses[i]].effects?.fire === 1)

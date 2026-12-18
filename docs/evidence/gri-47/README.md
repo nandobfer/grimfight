@@ -86,6 +86,6 @@ pnpm atlas:creatures --check
 pnpm test
 ```
 
-Para repetir a verificação em Chromium, execute [`run-in-docker.sh`](run-in-docker.sh) conforme
+Para repetir a verificação em Chromium, execute [`run-in-docker.sh`](run-in-docker.sh.txt) conforme
 o comando no cabeçalho. A medição em desktop com GPU física, critério 7 da GRI-36, continua em aberto;
 Chromium headless usa SwiftShader. O teste de custo por quadro é opcional (`GF_MEASURE_COST=1`).
