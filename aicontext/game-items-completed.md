@@ -38,7 +38,7 @@ Escutam o recebimento de dano para engatilhar sobrevivência ou retaliação. Re
 *   **Steadfastheart:** Bloqueia acertos críticos inimigos ou concede redução maciça de dano quando o agressor atende aos critérios do item.
 *   **Sterak:** Concede dano de ataque e vida máxima; quando a vida cai até um limiar pela primeira vez no combate, recebe um escudo proporcional à vida máxima.
 *   **Sunfire:** Aplica uma penalidade de debuff de queimadura (Dot) aos inimigos que estão atacando ou em volta do portador.
-*   **Titanresolve:** Cada vez que recebe dano ou ataca, acumula bônus defensivos e ofensivos até um limite, que ao ser alcançado expande a resistência.
+*   **Titanresolve:** Concede velocidade de ataque e armadura fixas. Cada evento de dano recebido acumula armadura fracionária e bônus sobre AD e AP base. O impacto que completa os acúmulos aumenta o tamanho do portador e encerra a escuta de dano. Cada cópia preserva seu progresso em recálculos do mesmo combate e o reinicia na troca de portador ou batalha.
 
 ### Reativos a Causar Dano (`dealt-damage`)
 Itens ativados pelo evento de dano finalizado do portador.

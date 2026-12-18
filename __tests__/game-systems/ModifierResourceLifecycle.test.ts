@@ -219,8 +219,10 @@ describe("each source triggers once and stops when removed", () => {
         expect(scene.events.listenerCount("gamestate")).toBe(1)
     })
 
-    it("an item that stops listening by itself is listening again after the next application", () => {
+    it("a capped Titan stays disarmed until the next battle", () => {
         const { scene } = createScene()
+        const roundFlow = { startedRounds: 1 }
+        Object.assign(scene, { roundFlow })
         const { creature } = createCreature(scene)
         const titan = createItem(Titanresolve, scene, "titan")
         equip(creature, titan)
@@ -229,7 +231,12 @@ describe("each source triggers once and stops when removed", () => {
         expect(creature.listenerCount("damage-taken")).toBe(0)
 
         creature.applyItems()
+        expect(creature.listenerCount("damage-taken")).toBe(0)
+        expect(creature.scale).toBe(1.5)
+        roundFlow.startedRounds++
+        creature.applyItems()
         expect(creature.listenerCount("damage-taken")).toBe(1)
+        expect(creature.scale).toBe(1)
     })
 
     it("an aura keeps a single listener when reapplied and none after it is removed", () => {

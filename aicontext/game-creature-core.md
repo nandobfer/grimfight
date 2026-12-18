@@ -47,6 +47,8 @@ As fórmulas puras do mesmo módulo são a fonte única usada pela instância vi
 
 `refreshStats` roda um passe único pelo `CreatureAttributes`: um pedido de refresh durante outro passe é ignorado (`isRefreshing`) e o flag é limpo mesmo se uma camada falhar. O passe executa reset e reaplica itens, augments e auras; `Character` usa o mesmo passe e acrescenta as traits.
 
+Após um passe bem-sucedido, com `isRefreshing` já desativado, a criatura emite `stats-rebuilt`. Modificadores que preservam progresso de combate usam `scope.once` nesse evento para restaurar os bônus depois de todas as camadas. Fora do refresh a aplicação é imediata.
+
 ### Modifiers
 Itens são reaplicados por `item.reapply`, que remove a aplicação anterior (cleanup e escopo) antes de aplicar de novo.
 
