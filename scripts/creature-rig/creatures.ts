@@ -43,6 +43,7 @@ import { GROK_POSES, GROK_RIG, GROK_SKIN } from "../../assets-src/creatures/grok
 import { CLOVER_POSES, CLOVER_RIG, CLOVER_SKIN } from "../../assets-src/creatures/clover/clover.skin.ts"
 import { SAULO_POSES, SAULO_RIG, SAULO_SKIN } from "../../assets-src/creatures/saulo/saulo.skin.ts"
 import { SILVIA_POSES, SILVIA_RIG, SILVIA_SKIN } from "../../assets-src/creatures/silvia/silvia.skin.ts"
+import { NALA_POSES, NALA_RIG, NALA_SKIN } from "../../assets-src/creatures/nala/nala.skin.ts"
 import { EDNO_POSES, EDNO_RIG, EDNO_SKIN } from "../../assets-src/creatures/edno/edno.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, FREUD_ATTACK_SHEET, LALATINA_ATTACK_SHEET, STATIKK_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
@@ -678,6 +679,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         // Replaces silvia.svg: the atlas is `characters/silvia.*` next to it (GRI-76).
         ...characterPaths("silvia"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "nala",
+        kind: "character",
+        rig: NALA_RIG,
+        skin: NALA_SKIN,
+        poses: NALA_POSES,
+        skinDir: "assets-src/creatures/nala",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // A legless naga archer replacing nala.svg: the atlas is `characters/nala.*` next to it (GRI-80).
+        ...characterPaths("nala"),
         initialFrame: INITIAL_FRAME,
     },
     {

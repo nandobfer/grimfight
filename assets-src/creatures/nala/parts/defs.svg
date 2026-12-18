@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shared paint and pieces of Nala, the naga huntress of nala.svg: green scaled skin with a pale
+       belly, long black hair, dark green leather, a wooden bow and venom. An adult, lithe hunter: small
+       head, long neck, slim waist flowing into the serpent body. Light comes from the upper left. -->
+  <radialGradient id="nl-skin" cx="38%" cy="30%" r="78%">
+    <stop offset="0" stop-color="#93b158" />
+    <stop offset="0.55" stop-color="#6a8f3c" />
+    <stop offset="1" stop-color="#365e28" />
+  </radialGradient>
+  <linearGradient id="nl-skin-far" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#5a7f34" />
+    <stop offset="1" stop-color="#2c4d22" />
+  </linearGradient>
+  <linearGradient id="nl-scales" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#7a9a42" />
+    <stop offset="0.5" stop-color="#4a7530" />
+    <stop offset="1" stop-color="#1d3d1d" />
+  </linearGradient>
+  <linearGradient id="nl-coil" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#6f8f3a" />
+    <stop offset="0.55" stop-color="#3f6b2b" />
+    <stop offset="1" stop-color="#1d3d1d" />
+  </linearGradient>
+  <linearGradient id="nl-belly" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#c7d47a" />
+    <stop offset="1" stop-color="#8a9c48" />
+  </linearGradient>
+  <linearGradient id="nl-leather" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#2a6040" />
+    <stop offset="0.5" stop-color="#16402a" />
+    <stop offset="1" stop-color="#071713" />
+  </linearGradient>
+  <linearGradient id="nl-hair" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#35393a" />
+    <stop offset="0.45" stop-color="#121414" />
+    <stop offset="1" stop-color="#030303" />
+  </linearGradient>
+  <linearGradient id="nl-wood" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#a06a33" />
+    <stop offset="1" stop-color="#4a2c14" />
+  </linearGradient>
+  <radialGradient id="nl-venom" cx="45%" cy="40%" r="70%">
+    <stop offset="0" stop-color="#d9ff70" />
+    <stop offset="0.5" stop-color="#72d63c" />
+    <stop offset="1" stop-color="#15451c" stop-opacity="0" />
+  </radialGradient>
+
+  <!-- Ground shadow of nala.svg (shadow layer). -->
+  <g id="nl-shadow"><ellipse cx="32" cy="56" rx="16" ry="4.5" fill="#000000" opacity="0.3" /></g>
+
+  <!-- Venom spark of nala.svg, centered on the origin. -->
+  <path id="nl-spark" d="M0 -4 Q0.5 -0.5 4 0 Q0.5 0.5 0 4 Q-0.5 0.5 -4 0 Q-0.5 -0.5 0 -4 Z" fill="#b8ff5a" opacity="0.9" />
+
+  <!-- Serpent coil on the ground (front and back views), in the three steps of nala.svg: the body loops
+       around under her and the tail tip flicks out. Rests on the feet line (y 56). -->
+  <g id="nl-coil-a">
+    <path d="M19.2 50.4 Q19.6 46.4 25 45.6 Q32 44.8 39 45.6 Q44.4 46.4 44.8 50.2 Q45.4 52.6 48.2 52 Q50.2 51.4 50 49.4 Q51.6 51.6 50 53.6 Q47.6 55.6 43.4 54.8 Q39 55.6 32 55.8 Q25 55.6 22 54.8 Q19.2 53.4 19.2 50.4 Z" fill="url(#nl-coil)" />
+    <path d="M21.4 51.8 Q26 54 32 54.2 Q38 54 42.6 51.8" fill="none" stroke="#b6c76c" stroke-width="1.4" stroke-linecap="round" opacity="0.75" />
+    <path d="M21.6 49.4 Q26 47.4 32 47.2 Q38.4 47.2 43 49.2" fill="none" stroke="#1d3d1d" stroke-width="0.6" stroke-linecap="round" opacity="0.85" />
+    <path d="M23.4 48.4 Q24.4 47.6 25.4 48.4 M28.4 47.6 Q29.4 46.8 30.4 47.6 M38.6 48.4 Q39.6 47.6 40.6 48.4" fill="none" stroke="#2a4c22" stroke-width="0.45" stroke-linecap="round" opacity="0.8" />
+  </g>
+  <g id="nl-coil-b">
+    <path d="M17.4 50.6 Q17.8 45.6 24.4 45 Q32 44.2 39.6 45.2 Q45.8 46.2 46.4 50.4 Q46.4 53.8 42 54.8 Q37.4 55.8 31.6 55.8 Q25.6 55.6 20.4 54.6 Q17 54.2 15 53.4 Q13.2 52.8 13.6 50.8 Q14.8 52.2 16.6 52.2 Q17.6 51.8 17.4 50.6 Z" fill="url(#nl-coil)" />
+    <path d="M20.6 52 Q26 54.2 32 54.2 Q38.6 54 43.4 51.6" fill="none" stroke="#b6c76c" stroke-width="1.4" stroke-linecap="round" opacity="0.75" />
+    <path d="M19.8 49.4 Q25 47 32 46.8 Q39.6 46.8 44.6 49.2" fill="none" stroke="#1d3d1d" stroke-width="0.6" stroke-linecap="round" opacity="0.85" />
+    <path d="M22.4 48 Q23.4 47.2 24.4 48 M34.4 47.2 Q35.4 46.4 36.4 47.2 M40.4 48 Q41.4 47.2 42.4 48" fill="none" stroke="#2a4c22" stroke-width="0.45" stroke-linecap="round" opacity="0.8" />
+  </g>
+  <g id="nl-coil-c">
+    <path d="M20.4 50.6 Q20.8 46.6 26 45.8 Q32.6 44.8 38.6 45.4 Q43.6 46 44.4 49.4 Q46 50 47.6 48.2 Q48.8 46.4 48 44.6 Q50.6 46 50 48.8 Q49 52 45.4 53.4 Q42 55.4 32.4 55.8 Q25 55.6 22.6 54.6 Q20.4 53.4 20.4 50.6 Z" fill="url(#nl-coil)" />
+    <path d="M22.6 52 Q27 54 32.4 54.2 Q38.4 54 42.4 52" fill="none" stroke="#b6c76c" stroke-width="1.4" stroke-linecap="round" opacity="0.75" />
+    <path d="M22.6 49.6 Q27 47.4 32.4 47.2 Q38.4 47 42.6 48.8" fill="none" stroke="#1d3d1d" stroke-width="0.6" stroke-linecap="round" opacity="0.85" />
+    <path d="M24.4 48.4 Q25.4 47.6 26.4 48.4 M30.4 47.4 Q31.4 46.6 32.4 47.4 M36.6 47.6 Q37.6 46.8 38.6 47.6" fill="none" stroke="#2a4c22" stroke-width="0.45" stroke-linecap="round" opacity="0.8" />
+  </g>
+  <!-- Side view coils (facing left): the body trails behind her along the ground to the tail tip. -->
+  <g id="nl-side-coil-a">
+    <path d="M23.4 51.4 Q23.6 47.6 28.6 46.8 Q36 46 42.4 47.4 Q47.6 48.6 50.6 50.8 Q52.8 50.8 53.6 49 Q54.8 51.4 52.8 53.2 Q49.6 55.2 43 55.4 Q35 56 28.4 55.6 Q23.4 55 23.4 51.4 Z" fill="url(#nl-coil)" />
+    <path d="M37 49 Q39.6 43.4 43.2 44 Q46.6 44.8 47.4 49.2 Z" fill="url(#nl-coil)" />
+    <path d="M38.6 47.4 Q40.4 45 43.2 45.2" fill="none" stroke="#9ab55a" stroke-width="0.5" stroke-linecap="round" opacity="0.8" />
+    <path d="M25 53.2 Q32 54.6 40 54.4 Q46.6 54 50.6 52.2" fill="none" stroke="#b6c76c" stroke-width="1.3" stroke-linecap="round" opacity="0.75" />
+    <path d="M31.4 48.6 Q32.4 47.8 33.4 48.6 M38.4 48.6 Q39.4 47.8 40.4 48.6 M44.6 49.6 Q45.6 48.8 46.6 49.6" fill="none" stroke="#2a4c22" stroke-width="0.45" stroke-linecap="round" opacity="0.8" />
+  </g>
+  <g id="nl-side-coil-b">
+    <path d="M21 51.4 Q21.4 47 27 46.2 Q35 45.4 43 46.8 Q49.4 48.2 53.4 51.2 Q55.8 51.6 57 50.2 Q57.6 52.6 55 54 Q51 55.6 43 55.6 Q34 56 27 55.6 Q21 55.2 21 51.4 Z" fill="url(#nl-coil)" />
+    <path d="M40 49 Q42.6 43.4 46.2 44 Q49.6 44.8 50.4 49.2 Z" fill="url(#nl-coil)" />
+    <path d="M41.6 47.4 Q43.4 45 46.2 45.2" fill="none" stroke="#9ab55a" stroke-width="0.5" stroke-linecap="round" opacity="0.8" />
+    <path d="M22.8 53.2 Q30 54.8 39 54.6 Q47.6 54.4 53.2 52.6" fill="none" stroke="#b6c76c" stroke-width="1.3" stroke-linecap="round" opacity="0.75" />
+    <path d="M29.4 48 Q30.4 47.2 31.4 48 M37.4 47.8 Q38.4 47 39.4 47.8 M46.4 49.2 Q47.4 48.4 48.4 49.2" fill="none" stroke="#2a4c22" stroke-width="0.45" stroke-linecap="round" opacity="0.8" />
+  </g>
+  <g id="nl-side-coil-c">
+    <path d="M24 51.4 Q24.2 47.6 29 46.6 Q35.6 45.4 41.6 46.6 Q46.6 47.8 48.4 49.6 Q50.4 49.4 51.2 47.2 Q51.6 45.4 50.6 43.8 Q53.4 45 53.4 48 Q53 51.6 49.4 53.4 Q45.6 55.4 38 55.6 Q31 56 27.6 55.4 Q24 54.6 24 51.4 Z" fill="url(#nl-coil)" />
+    <path d="M34.5 49 Q37.1 43.4 40.7 44 Q44.1 44.8 44.9 49.2 Z" fill="url(#nl-coil)" />
+    <path d="M36.1 47.4 Q37.9 45 40.7 45.2" fill="none" stroke="#9ab55a" stroke-width="0.5" stroke-linecap="round" opacity="0.8" />
+    <path d="M25.6 53.2 Q32 54.6 39.4 54.4 Q45.4 54 48.6 52.4" fill="none" stroke="#b6c76c" stroke-width="1.3" stroke-linecap="round" opacity="0.75" />
+    <path d="M31.4 48.2 Q32.4 47.4 33.4 48.2 M38 47.8 Q39 47 40 47.8 M44 48.8 Q45 48 46 48.8" fill="none" stroke="#2a4c22" stroke-width="0.45" stroke-linecap="round" opacity="0.8" />
+  </g>
+
+  <!-- Bow, in bow space: grip at the origin, upright, the wooden belly toward -x (where the arrow
+       flies); a recurve with small curled tips and a leather grip. -->
+  <g id="nl-bow">
+    <path d="M1.2 -13.2 Q-0.4 -12.6 -1.4 -10.8 Q-4.6 -5.6 -4.6 0 Q-4.6 5.6 -1.4 10.8 Q-0.4 12.6 1.2 13.2" fill="none" stroke="url(#nl-wood)" stroke-width="1.7" stroke-linecap="round" />
+    <path d="M-1.8 -9.6 Q-4 -5 -4 -1.4" fill="none" stroke="#d29a5a" stroke-width="0.5" stroke-linecap="round" opacity="0.8" />
+    <path d="M-4.4 -1.8 Q-5 0 -4.4 1.8" fill="none" stroke="#1e4a31" stroke-width="2.2" stroke-linecap="round" />
+  </g>
+  <!-- String states: at rest, half drawn and fully drawn (nock at x 0.8, 4.5 and 8). -->
+  <g id="nl-string-rest"><path d="M1 -12.8 L0.8 0 L1 12.8" fill="none" stroke="#e6d9a6" stroke-width="0.5" /></g>
+  <g id="nl-string-half"><path d="M1 -12.8 L4.5 0 L1 12.8" fill="none" stroke="#e6d9a6" stroke-width="0.5" stroke-linejoin="round" /></g>
+  <g id="nl-string-full"><path d="M1 -12.8 L8 0 L1 12.8" fill="none" stroke="#e6d9a6" stroke-width="0.5" stroke-linejoin="round" /></g>
+  <!-- Arrow nocked on the string, pointing to -x (the tip leaves past the belly); green fletching. -->
+  <g id="nl-arrow">
+    <path d="M0 0 L-12.6 0" stroke="#d7c184" stroke-width="0.9" stroke-linecap="round" />
+    <path d="M-15 0 Q-13.4 -1 -12.2 -1.6 Q-12.8 0 -12.2 1.6 Q-13.4 1 -15 0 Z" fill="#d7e5a0" />
+    <path d="M0.4 0 Q1.4 -0.6 2.6 -1.6 M0.4 0 Q1.4 0.6 2.6 1.6" fill="none" stroke="#72d63c" stroke-width="0.8" stroke-linecap="round" />
+  </g>
+  <!-- Venom burst of nala.svg where the arrow leaves, centered on the origin. -->
+  <g id="nl-burst">
+    <circle cx="0" cy="0" r="7" fill="url(#nl-venom)" opacity="0.85" />
+    <use href="#nl-spark" transform="translate(-5.6 -2.6) scale(0.7)" />
+    <use href="#nl-spark" transform="translate(5.4 2.4) scale(0.55)" />
+    <use href="#nl-spark" transform="translate(-1.6 4.6) scale(0.45)" />
+  </g>
+  <!-- Venom orb of the cast, centered on the origin. -->
+  <g id="nl-orb">
+    <circle cx="0" cy="0" r="7.5" fill="url(#nl-venom)" opacity="0.8" />
+    <circle cx="0" cy="0" r="2.6" fill="#d9ff70" opacity="0.65" />
+    <use href="#nl-spark" transform="translate(-7.4 -4.6) scale(0.8)" />
+    <use href="#nl-spark" transform="translate(7.2 4.2) scale(0.65)" />
+    <use href="#nl-spark" transform="translate(5.4 -6.4) scale(0.45)" />
+  </g>
+
+  <!-- Arms: slender scaled upper arm and forearm, drawn over the rest pose of the front view's left arm
+       (shoulder 24.5 31, elbow 22 37.75, hand 21 43); the right arm mirrors them. -->
+  <g id="nl-f-upperarm">
+    <path d="M25.8 29.8 Q24 29.2 23.3 30.6 L21.2 37.2 Q22 38.4 23.2 37.9 L25.4 32.6 Q26.4 31 25.8 29.8 Z" fill="url(#nl-skin)" />
+    <path d="M23.8 32.4 Q24.4 32.2 24.6 32.8 M22.8 35 Q23.4 34.8 23.6 35.4" fill="none" stroke="#2a4c22" stroke-width="0.4" opacity="0.7" />
+  </g>
+  <g id="nl-f-forearm">
+    <path d="M21.2 37.4 Q22.4 37.2 23.2 37.8 L22.6 42.4 Q21.6 43.2 20.6 42.4 L20.8 39.8 Q20.8 38.4 21.2 37.4 Z" fill="url(#nl-skin)" />
+    <ellipse cx="22.1" cy="37.7" rx="1.15" ry="1" fill="#5f8538" />
+    <path d="M20.8 40.6 Q21.9 41.1 22.9 40.6 L22.7 42 Q21.7 42.5 20.7 42 Z" fill="#16402a" />
+  </g>
+  <g id="nl-f-hand"><ellipse cx="21.4" cy="43.6" rx="1" ry="1.3" fill="url(#nl-skin)" /></g>
+</svg>
