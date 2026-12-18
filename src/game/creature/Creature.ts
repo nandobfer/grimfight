@@ -528,15 +528,23 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     pounceToTarget(target: Creature, onComplete?: () => void, followRange?: number) {
         const followTarget = followRange !== undefined
         const position = target.randomPointAround()
-        // Project the arena corners once so tracking does not allocate per tween update.
+        // A transformation can resize the holder between launch and impact.
         const bounds = followTarget && this.scene.arenaBounds
-        const extents = bounds && bodyExtentsOf(this)
-        const min = bounds && extents && clampBodyInsideArena(bounds.left, bounds.top, extents, bounds)
-        const max = bounds && extents && clampBodyInsideArena(bounds.right, bounds.bottom, extents, bounds)
+        let extents = bounds && bodyExtentsOf(this)
+        let min = bounds && extents && clampBodyInsideArena(bounds.left, bounds.top, extents, bounds)
+        let max = bounds && extents && clampBodyInsideArena(bounds.right, bounds.bottom, extents, bounds)
+        const refreshLimits = () => {
+            if (!bounds || !extents) return
+            const next = bodyExtentsOf(this)
+            if (next.left === extents.left && next.right === extents.right && next.top === extents.top && next.bottom === extents.bottom) return
+            extents = next
+            min = clampBodyInsideArena(bounds.left, bounds.top, extents, bounds)
+            max = clampBodyInsideArena(bounds.right, bounds.bottom, extents, bounds)
+        }
         // Aim at the reachable contact point from the first frame, not just on reset.
         if (bounds && extents && followRange !== undefined) {
             const point = clampBodyInsideArena(position.x, position.y, extents, bounds)
-            const contact = Math.hypot(point.x - target.x, point.y - target.y) > followRange
+            const contact = Math.hypot(point.x - target.x, point.y - target.y) > followRange + 1e-6
                 ? clampBodyInsideArena(target.x, target.y, extents, bounds)
                 : point
             position.x = contact.x
@@ -593,12 +601,14 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             onUpdate: (_tween, _unit, key, current) => {
                 if (!followTarget || cleaned) return
                 if (key !== "x" && key !== "y") return
+                refreshLimits()
                 const value = current + (contactAxis(key) - position[key])
                 this[key] = min && max ? Phaser.Math.Clamp(value, min[key], max[key]) : value
             },
             onComplete: () => {
                 if (cleaned) return
                 cleanup()
+                refreshLimits()
                 const x = followTarget ? contactAxis("x") : position.x
                 const y = followTarget ? contactAxis("y") : position.y
                 this.body?.reset(x, y)

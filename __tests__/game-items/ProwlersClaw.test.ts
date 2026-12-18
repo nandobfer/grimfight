@@ -140,7 +140,7 @@ describe("Prowler's Claw", () => {
         expect(holder.onHit).toHaveBeenCalledExactlyOnceWith(wounded)
     })
 
-    it("lands in contact when a smaller target walks parallel to the right wall", () => {
+    it.each(["parallel walk", "approaching wall", "growth in flight", "growth just before reset"])("lands in contact at the right wall: %s", scenario => {
         const { wounded, holder, scene, kill } = fight()
         const arenaBounds = { left: 0, top: 0, right: 900, bottom: 600 }
         type Jump = {
@@ -156,35 +156,48 @@ describe("Prowler's Claw", () => {
             },
             remove: vi.fn(),
         } })
-        Object.assign(holder, {
+        const growing = scenario.startsWith("growth")
+        const initialScale = growing ? 1 : 1.5
+        const unit = Object.assign(holder, {
             pounceToTarget: Creature.prototype.pounceToTarget,
             markMovedOutsidePhysics: vi.fn(),
-            width: 64, height: 64, originX: 0.5, originY: 0.5, scaleX: 1.5, scaleY: 1.5,
+            width: 64, height: 64, originX: 0.5, originY: 0.5, scaleX: initialScale, scaleY: initialScale,
             body: { reset: (x: number, y: number) => Object.assign(holder, { x, y }) },
         })
-        wounded.x = arenaBounds.right - 32
+        const edges: number[] = []
+        holder.on("move", () => edges.push(holder.x + 32 * unit.scaleX))
+        wounded.x = growing ? 800 : scenario === "approaching wall" ? 836 : arenaBounds.right - 32
         wounded.y = 300
-        wounded.randomPointAround = () => ({ x: wounded.x, y: wounded.y - 90 })
+        wounded.randomPointAround = () => growing ? { x: wounded.x + 68, y: wounded.y } : { x: wounded.x, y: wounded.y - 90 }
         holder.x = 100
         holder.y = 200
         kill()
         const jump = jumps[0]
         const start = { x: holder.x, y: holder.y }
         for (const progress of [0.25, 0.5, 0.75, 0.99, 1]) {
-            wounded.y = 300 + 24 * progress
+            if (scenario === "parallel walk") wounded.y = 300 + 24 * progress
+            if (scenario === "approaching wall") wounded.x = 836 + 24 * progress
+            if (scenario === "growth in flight" && progress === 0.5) unit.scaleX = unit.scaleY = 1.5
             for (const key of ["x", "y"] as const) {
                 holder[key] = start[key] + (jump[key] - start[key]) * progress
                 jump.onUpdate(jump, holder, key, holder[key])
             }
             expect(wounded.takeDamage).not.toHaveBeenCalled()
-            if (progress === 0.99) expect(Math.hypot(holder.x - 852, holder.y - wounded.y)).toBeLessThan(10)
+            if (scenario === "parallel walk" && progress === 0.99) expect(Math.hypot(holder.x - 852, holder.y - wounded.y)).toBeLessThan(10)
+            if (scenario === "growth in flight") expect(holder.x + 32 * unit.scaleX).toBeLessThanOrEqual(arenaBounds.right)
+            if (scenario === "approaching wall") {
+                expect(jump.y).toBe(wounded.y - 90)
+                if (progress === 0.99) expect(wounded.y - holder.y).toBeLessThan(90)
+            }
         }
         const last = { x: holder.x, y: holder.y }
+        if (scenario === "growth just before reset") unit.scaleX = unit.scaleY = 1.5
         jump.onComplete()
-        expect(holder.x).toBeCloseTo(last.x)
+        expect(edges).toEqual([arenaBounds.right])
+        if (scenario !== "growth just before reset") expect(holder.x).toBeCloseTo(last.x)
         expect(holder.y).toBeCloseTo(last.y)
-        expect(holder.x + 48).toBe(arenaBounds.right)
-        expect(holder.y).toBe(wounded.y)
+        if (scenario !== "approaching wall") expect(holder.y).toBe(wounded.y)
+        expect(wounded.health).toBeLessThan(200)
         expect(wounded.takeDamage).toHaveBeenCalledOnce()
         expect(holder.onHit).toHaveBeenCalledExactlyOnceWith(wounded)
     })

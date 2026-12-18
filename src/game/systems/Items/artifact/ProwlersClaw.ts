@@ -6,8 +6,8 @@ import type { ItemMetadata } from "../ItemMetadata"
 
 export class ProwlersClaw extends Item {
     private static readonly queues = new WeakMap<Creature, Array<() => void>>()
-    // Outer radius of Creature.randomPointAround, allowing for floating-point error.
-    private static readonly contactRange = 90 + 1e-6
+    // Use the actual radius for projection; reserve rounding tolerance for the hit check.
+    private static readonly contactRange = 90
 
     static override readonly metadata: ItemMetadata = {
         key: "prowlersclaw",
@@ -60,7 +60,7 @@ export class ProwlersClaw extends Item {
                 const stop = creature.pounceToTarget(target, () => {
                     if (strike.disposed) return
                     if (!stillValid()) return cancel()
-                    if (Math.hypot(target.x - creature.x, target.y - creature.y) > ProwlersClaw.contactRange) return cancel()
+                    if (Math.hypot(target.x - creature.x, target.y - creature.y) > ProwlersClaw.contactRange + 1e-6) return cancel()
                     strike.dispose()
                     const damage = creature.calculateDamage(creature.attackDamage)
                     target.takeDamage(damage.value, creature, "normal", damage.crit, true, this.name)

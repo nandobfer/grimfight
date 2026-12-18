@@ -6,7 +6,7 @@ import { createRequire } from 'node:module'
 const { chromium } = createRequire(import.meta.url)('playwright-core')
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
 try {
-    for (const scenario of ['smaller target', 'right wall', 'walking target', 'moving target', 'double kill']) {
+    for (const scenario of ['growth', 'approaching wall', 'smaller target', 'right wall', 'walking target', 'moving target', 'double kill']) {
         const page = await browser.newPage({ baseURL: process.env.GF_URL, viewport: { width: 1280, height: 800 } })
         await page.addInitScript(() => {
             Object.defineProperty(Object.prototype, 'removeCanvas', {
@@ -50,7 +50,8 @@ try {
             const [victim, current, distant, near] = s.enemyTeam.getChildren()
             const target = moving ? distant : near
             // Leave enough headroom for the full vertical offset of the larger body.
-            const y = scenario === 'smaller target' ? s.arenaBounds.top + 170 : s.scale.height * 0.4
+            const verticalOffset = scenario === 'smaller target' || scenario === 'approaching wall'
+            const y = verticalOffset || scenario === 'growth' ? s.arenaBounds.top + 170 : s.scale.height * 0.4
             for (const [unit, x, hp, max] of [[victim, 220, 1, 500], [current, 400, 100, 200], [distant, 650, 200, 1000], [near, 140, 160, 400]]) {
                 unit.body.reset(x, y)
                 unit.health = hp
@@ -85,12 +86,18 @@ try {
                 })
             })
             const jump = () => s.tweens.getTweensOf(holder).find(t => t.data.some(d => d.key === 'x'))
-            if (scenario === 'smaller target') {
+            if (scenario === 'growth') {
+                holder.setScale(1)
+                holder.body.updateFromGameObject()
+                distant.body.reset(s.arenaBounds.right - holder.body.width / 2 - 68, y)
+                distant.randomPointAround = () => ({ x: distant.x + 68, y: distant.y })
+            } else if (verticalOffset) {
                 holder.setScale(1.5)
                 distant.setScale(1)
                 holder.body.updateFromGameObject()
                 distant.body.updateFromGameObject()
-                distant.body.reset(s.arenaBounds.right - distant.body.width / 2, y)
+                const inset = scenario === 'approaching wall' ? 32 : 0
+                distant.body.reset(s.arenaBounds.right - distant.body.width / 2 - inset, y)
                 distant.randomPointAround = () => ({ x: distant.x, y: distant.y - 90 })
             } else if (scenario === 'right wall') {
                 const { bodyExtentsOf } = await import('/src/game/systems/Movement/ArenaBounds.ts')
@@ -102,7 +109,7 @@ try {
             }
             const startX = distant.x
             let landingShift
-            if (scenario === 'smaller target') {
+            if (verticalOffset || scenario === 'growth') {
                 const reset = holder.body.reset.bind(holder.body)
                 holder.body.reset = (x, y) => {
                     landingShift ??= Math.hypot(holder.x - x, holder.y - y)
@@ -113,11 +120,13 @@ try {
             const first = jump().data[0].duration
             if (moving) {
                 holder.target = near
-                if (scenario === 'smaller target') {
+                if (scenario === 'growth') {
+                    jump().once('update', () => holder.setScale(holder.scale * 1.5))
+                } else if (scenario === 'smaller target') {
                     jump().on('update', (tween, key) => {
                         if (key === 'y') distant.body.reset(startX, y + 24 * tween.data[1].progress)
                     })
-                } else if (walking || scenario === 'right wall') {
+                } else if (walking || scenario === 'right wall' || scenario === 'approaching wall') {
                     // Advance the walker before landing even when a slow frame completes the tween.
                     const travel = walking ? 32 : 24
                     jump().on('update', (tween, key) => {
@@ -134,6 +143,10 @@ try {
         const { moves, hits, initial, visual } = result
         assert.equal(moves.length, 1)
         if (scenario === 'double kill') assert.ok(result.first > result.second)
+        if (scenario === 'growth' || scenario === 'approaching wall') {
+            assert.ok(Math.abs(moves[0].wallGap) < 0.001 && result.landingShift < 0.001)
+            assert.ok(Math.abs(moves[0].distance - (scenario === 'growth' ? 52 : 90)) < 0.001)
+        }
         if (scenario === 'smaller target') {
             assert.equal(result.dy, 24)
             assert.ok(result.landingShift < 0.001)
