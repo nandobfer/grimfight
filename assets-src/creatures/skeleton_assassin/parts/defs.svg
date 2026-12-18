@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <radialGradient id="sa-cloth" cx="32%" cy="14%" r="90%">
+    <stop stop-color="#50515c"/><stop offset=".48" stop-color="#292931"/><stop offset="1" stop-color="#101017"/>
+  </radialGradient>
+  <linearGradient id="sa-leather">
+    <stop stop-color="#14131a"/><stop offset=".32" stop-color="#393841"/><stop offset="1" stop-color="#16151c"/>
+  </linearGradient>
+  <g id="sa-coat">
+    <path fill="url(#sa-leather)" d="M22 30Q32 27 42 30L39 39L41 46Q32 49 23 46L25 39Z"/>
+    <path fill="#13141a" d="M23 33L38 39L25 38L24 36L32 37Z"/>
+    <path fill="#37444b" stroke="#12121a" d="M23 39Q32 41 41 39V43Q32 45 23 43Z"/>
+  </g>
+  <g id="sa-buckle"><rect width="4" height="2.6" rx=".45" x="30" y="40.6" fill="#263035" stroke="#abb8ae"/></g>
+  <g id="sa-mantle">
+    <path fill="url(#sa-cloth)" stroke="#111018" d="M23 26Q20 28 17 35Q26 34 32 37Q38 34 47 35Q44 28 41 26Z"/>
+    <path fill="#101019" d="M19 34L26 30L32 33L40 29L45 34L39 32L32 36L25 33Z"/>
+  </g>
+  <g id="sa-boot">
+    <path fill="url(#sa-leather)" d="M-3 -9L3 -9L2.6 -1L3 1H-4Q-4 -1 -2 -2Z"/>
+    <path fill="none" stroke="#59515a" d="M-3 -5L2 -4M-3 0H0"/>
+  </g>
+  <g id="sa-knife">
+    <path stroke="#311b1e" stroke-width="1.8" d="M0 -2V4M-3 3H3"/>
+    <path fill="#d6c5b8" stroke="#483840" stroke-width=".6" d="M-1.45 4H1.45L1 10L0 13L-1 10Z"/>
+    <path fill="#fffde7" d="M0 4H1.3L0 12Z"/><path stroke="#b9764a" d="M-2.5 3H2.5"/>
+  </g>
+</svg>
