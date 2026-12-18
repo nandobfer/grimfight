@@ -285,6 +285,26 @@ function itemOf(character: Character, key: string) {
 describe("item transfers through the real equipment adapters", () => {
     beforeEach(() => vi.clearAllMocks())
 
+    it("moves only the selected Death Blade contribution and rebuilds it from saved equipment", () => {
+        const world = createWorld()
+        const a = world.spawn("a", "deathblade", "deathblade")
+        const b = world.spawn("b")
+        const blade = itemOf(a, "deathblade")
+        expect(a.attackDamage).toBeCloseTo(a.baseAttackDamage * 3.2)
+        world.drag(blade)
+        world.drop(blade, world.pointerAt(b))
+        for (const unit of [a, b, ...world.reload()]) {
+            expect(keys(unit)).toEqual(["deathblade"])
+            expect(unit.attackDamage).toBeCloseTo(unit.baseAttackDamage * 1.95)
+        }
+        for (let i = 0; i < 3; i++) {
+            b.unequipItem(blade)
+            expect(b.attackDamage).toBe(b.baseAttackDamage)
+            b.equipItem(blade)
+            expect(b.attackDamage).toBeCloseTo(b.baseAttackDamage * 1.95)
+        }
+    })
+
     it("combines from A to B once, recalculates both and keeps the result after a reload", () => {
         const world = createWorld()
         const a = world.spawn("a", "sword", "warmog")

@@ -196,6 +196,8 @@ export class Item {
         this.border.setVisible(false)
     }
 
+    readonly amplifiesAttackDamage: boolean = false
+
     /** Modifiers with a floor need the stats resulting from the other items first. */
     readonly applyAfterOtherItems: boolean = false
 

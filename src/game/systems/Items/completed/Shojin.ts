@@ -15,7 +15,7 @@ export class Shojin extends Item {
     }
 
     override applyModifier(creature: Creature): void {
-        creature.attackDamage += creature.baseAttackDamage * 0.15
+        creature.addStatValue("attackDamage", creature.baseAttackDamage * 0.15)
         creature.manaPerAttack += 5
     }
 }

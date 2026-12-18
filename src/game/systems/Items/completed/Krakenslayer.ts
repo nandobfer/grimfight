@@ -16,13 +16,13 @@ export class Krakenslayer extends Item {
     }
 
     override applyModifier(creature: Creature): void {
-        creature.attackDamage += creature.baseAttackDamage * 0.1
+        creature.addStatValue("attackDamage", creature.baseAttackDamage * 0.1)
         creature.attackSpeed += creature.baseAttackSpeed * 0.15
 
         const scope = this.modifierScope(creature)
 
         const onHit = (victim: Creature) => {
-            creature.attackDamage += creature.baseAttackDamage * 0.02
+            creature.addStatValue("attackDamage", creature.baseAttackDamage * 0.02)
         }
 
 

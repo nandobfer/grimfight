@@ -8,7 +8,7 @@ Este documento detalha o comportamento dos itens completos no jogo, focando em s
 Itens desta categoria apenas aumentam atributos vitais de forma direta.
 *   **Adaptive Helm:** Regenera mana e concede bônus conforme a posição inicial. Na frente, aumenta a armadura e concede mana ao receber ataques. Na retaguarda, aumenta AD e AP e concede mana ao atacar. No meio, combina os dois tipos de bônus.
 *   **Bluebuff:** Reduz limite máximo de mana e concede mana inicial e regen.
-*   **Deathblade:** Concede attack damage massivo.
+*   **Deathblade:** Cada cópia concede AD baseado no AD base e amplifica o AD total, incluindo o próprio bônus, outros equipamentos e ganhos temporários. As amplificações se somam antes de multiplicar o subtotal. O registro por instância é reconstruído no recálculo e removido ao desequipar ou transferir a lâmina.
 *   **Evenshroud:** Reduz a armadura dos inimigos próximos via aura.
 *   **Gargoylestoneplate:** Aumenta resistências com base na quantidade de inimigos focando o portador.
 *   **Giantslayer:** Formado por Arco e Capa, concede armadura e velocidade de ataque. O dano do portador ignora parte da armadura atual do alvo, sem beneficiar aliados. Cópias acumulam os atributos básicos, mas não a penetração.

@@ -51,7 +51,7 @@ export class DeathEaterTrait extends Trait {
                     creature.gainShield(creature.maxHealth * values.hpMultiplier, { healer: creature, source: "Death Eater Trait" })
                     creature.revive()
                     creature.removeFromEnemyTarget(1000)
-                    creature.attackDamage += creature.baseAttackDamage * values.statsMultiplier
+                    creature.addStatValue("attackDamage", creature.baseAttackDamage * values.statsMultiplier)
                     creature.abilityPower += creature.baseAbilityPower * values.statsMultiplier
                     creature.teleportTo(deadX, deadY)
                 }

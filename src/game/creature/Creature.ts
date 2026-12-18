@@ -147,7 +147,18 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     maxHealth = 0
     attackSpeed = 0
-    attackDamage = 0
+    get attackDamage() {
+        return this.attributes.damage.effective
+    }
+
+    /** For conversions and form snapshots only. Combat and presentation read attackDamage. */
+    get unamplifiedAttackDamage() {
+        return this.attributes.damage.subtotal
+    }
+
+    set unamplifiedAttackDamage(value: number) {
+        this.attributes.damage.subtotal = value
+    }
     attackRange = 0
     abilityPower = 0
     maxMana = 0

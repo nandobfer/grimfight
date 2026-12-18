@@ -33,6 +33,13 @@ export class TalismanOfAscension extends Item {
         const scope = this.modifierScope(creature)
         const charge = this.battleCharge(creature)
         const contributions = stats.map((stat) => {
+            if (stat === "attackDamage") {
+                const contribution = { stat, extra: 0 }
+                creature.attributes.addDamagePercent(TALISMAN_PERCENT, (bonus) => {
+                    contribution.extra = ascensionBonus(bonus)
+                })
+                return contribution
+            }
             const bonus = initialBonus(creature[stat])
             creature.addStatValue(stat, bonus)
             return { stat, extra: ascensionBonus(bonus) }
