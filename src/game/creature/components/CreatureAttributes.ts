@@ -27,6 +27,7 @@ export class CreatureAttributes {
 
     calculateStats() {
         Object.assign(this.owner, computeCreatureStats(this.owner))
+        this.owner.armorPenetration = 0
     }
 
     calculateSpeeds() {

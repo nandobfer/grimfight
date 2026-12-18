@@ -9,6 +9,7 @@ export interface IncomingDamage {
     damage: number
     type: DamageType
     armor: number
+    armorPenetration?: number
     shield: number
 }
 
@@ -30,8 +31,13 @@ export function mitigatedDamage(damage: number, type: DamageType, armor: number)
     return Math.max(0, damage * (1 - armor / 100))
 }
 
-export function resolveIncomingDamage({ damage, type, armor, shield }: IncomingDamage): ResolvedDamage {
-    const finalDamage = mitigatedDamage(damage, type, armor)
+/** Threshold protection and final mitigation must use the same armor for each hit. */
+export function effectiveArmor(armor: number, armorPenetration = 0): number {
+    return armor * (1 - armorPenetration)
+}
+
+export function resolveIncomingDamage({ damage, type, armor, armorPenetration, shield }: IncomingDamage): ResolvedDamage {
+    const finalDamage = mitigatedDamage(damage, type, effectiveArmor(armor, armorPenetration))
     let healthDamage = Math.max(0, finalDamage)
     let absorbed = 0
     let shieldLeft = shield

@@ -11,7 +11,7 @@ Itens desta categoria apenas aumentam atributos vitais de forma direta.
 *   **Deathblade:** Concede attack damage massivo.
 *   **Evenshroud:** Reduz a armadura dos inimigos próximos via aura.
 *   **Gargoylestoneplate:** Aumenta resistências com base na quantidade de inimigos focando o portador.
-*   **Giantslayer:** Aumenta o dano causado contra alvos com saúde total elevada.
+*   **Giantslayer:** Formado por Arco e Capa, concede armadura e velocidade de ataque. O dano do portador ignora parte da armadura atual do alvo, sem beneficiar aliados. Cópias acumulam os atributos básicos, mas não a penetração.
 *   **Handofjustice:** Fornece um misto de dano, poder de habilidade e roubo de vida.
 *   **Infinityedge:** Aumenta dano e chance de acerto crítico.
 *   **Ionicspark:** Reduz a resistência mágica de inimigos próximos via aura e causa dano quando conjuram habilidades.

@@ -3,6 +3,18 @@ import { grantedShield, healedHealth, mitigatedDamage, resolveIncomingDamage } f
 import { deathPose, facingFromAngle, oppositeDirection, type Direction } from "../../src/game/creature/components/CreatureFacing"
 
 describe("damage resolution", () => {
+    it("uses the attacker's penetration before shield absorption, except for true damage", () => {
+        const hit = { damage: 100, armor: 50, armorPenetration: 0.3, shield: 40 }
+        expect(resolveIncomingDamage({ ...hit, type: "fire" })).toMatchObject({
+            finalDamage: 65, absorbed: 40, healthDamage: 25, shieldBroken: true,
+        })
+        expect(resolveIncomingDamage({ ...hit, type: "true" }).finalDamage).toBe(hit.damage)
+        expect(resolveIncomingDamage({ ...hit, type: "normal", armor: 0 }).finalDamage).toBe(hit.damage)
+        expect(resolveIncomingDamage({ ...hit, type: "normal", armor: 150 })).toMatchObject({
+            type: "block", finalDamage: 0, shieldLeft: hit.shield,
+        })
+    })
+
     it("mitigation is finite, never negative and shrinks as armor grows; true damage ignores armor", () => {
         const armors = [0, 10, 40, 80]
         const values = armors.map((armor) => mitigatedDamage(100, "normal", armor))

@@ -151,6 +151,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     manaPerAttack = 0
     /** incremental, base + x + y */
     armor = 0
+    /** Fraction of the victim's armor ignored by this creature's damage. */
+    armorPenetration = 0
     speed = 0
     /** incremental, base + x + y */
     critChance = 0
