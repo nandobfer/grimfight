@@ -102,7 +102,7 @@ describe("Gold Collector", () => {
         }
     })
 
-    it.each([[1156, 11, 128.84], [9000, 80, 900]])("executes at the threshold after %i damage with armor and shield", (damage, armor, shield) => {
+    it.each([[1156, 11, 128.84], [9000, 80, 900], [20000, 93, 500]])("executes at the threshold after %i damage with armor and shield", (damage, armor, shield) => {
         const { hit } = setup()
         const { victim, hits } = hit(damage, armor, shield)
         expect(victim.shield).toBe(0)
@@ -112,12 +112,14 @@ describe("Gold Collector", () => {
         expect(victim.health).toBe(0)
     })
 
-    it("retains a real excess above the threshold, including an unmitigated one-ulp shortfall", () => {
-        for (const [damage, armor, shield] of [[899.9999999999999, 0, 0], [8999.99999999999, 80, 900]]) {
-            const { victim, hits } = setup().hit(damage, armor, shield)
-            expect(hits).toHaveBeenCalledTimes(1)
-            expect(victim.health).toBeGreaterThan(100)
-        }
+    it.each([
+        [899.9999999999999, 0, 0],
+        [8999.99999999999, 80, 900],
+        [1799.9999999999998, 50, 0],
+    ])("does not execute when %f damage falls short against %i armor", (damage, armor, shield) => {
+        const { victim, hits } = setup().hit(damage, armor, shield)
+        expect(hits).toHaveBeenCalledTimes(1)
+        expect(victim.health).toBeGreaterThan(100)
     })
 
     it.each([[899, 0, 101], [1000, 20, 200], [1000, 0, 0]])(

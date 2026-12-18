@@ -18,10 +18,11 @@ function hit(holder: Holder, ratio: number) {
 }
 
 describe("isAtOrBelowHealthRatio", () => {
-    it("rounds both ratios to the same precision only when requested", () => {
-        expect(isAtOrBelowHealthRatio(50, 100, 0.499)).toBe(false)
-        expect(isAtOrBelowHealthRatio(50, 100, 0.499, 100)).toBe(true)
-        expect(isAtOrBelowHealthRatio(50.6, 100, 0.499, 100)).toBe(false)
+    it("distinguishes hits that round to the same health using pre-hit health and effective armor", () => {
+        const hit = { healthBefore: 75, damage: 50, type: "normal" as const, armor: 100, armorPenetration: 0.5, shield: 0 }
+        expect(isAtOrBelowHealthRatio(50, 100, THRESHOLD, hit)).toBe(true)
+        expect(isAtOrBelowHealthRatio(50, 100, THRESHOLD, { ...hit, damage: 49.99999999999999 })).toBe(false)
+        expect(isAtOrBelowHealthRatio(50, 100, THRESHOLD, { ...hit, type: "true", damage: 25 })).toBe(true)
     })
 
     it("compares the health ratio inclusively", () => {

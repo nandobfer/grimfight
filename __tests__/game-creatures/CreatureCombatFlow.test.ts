@@ -358,7 +358,9 @@ describe("damage, shield and healing", () => {
         expect(bare.health).toBe(bare.maxHealth - bareDamage)
         expect(armoredDamage).toBeLessThan(bareDamage)
         expect(trueDamage).toBe(100)
-        expect(dealt).toHaveBeenCalledWith(bare, bareDamage, "normal", "Attack")
+        expect(dealt).toHaveBeenCalledWith(bare, bareDamage, "normal", "Attack", expect.objectContaining({
+            healthBefore: bare.maxHealth, damage: 100, armor: bare.armor, shield: 0,
+        }))
         expect(taken).toHaveBeenCalledWith(bareDamage, attacker)
     })
 
