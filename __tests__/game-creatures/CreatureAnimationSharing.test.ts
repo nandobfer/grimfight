@@ -115,7 +115,10 @@ describe("copies of a visual share its animation definitions", () => {
                 }
             }
         }
-        expect(anims.exists(creatureAnimationKey("skeleton_pyromancer", "attacking", "down"))).toBe(true)
+        const pyro = "skeleton_pyromancer"
+        for (const action of rigAtlasMigration(pyro) ? ["attacking1", "attacking2"] : ["attacking"]) {
+            expect(anims.exists(creatureAnimationKey(pyro, action, "down"))).toBe(true)
+        }
     })
 
     // Mantis and EvilFanatic are the RagnarokMonster subclasses; they are built here directly

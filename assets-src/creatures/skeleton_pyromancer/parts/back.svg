@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="b-horns"><use href="#horns"/></g>
+  <g id="b-mantle"><use href="#mantle"/><path fill="url(#red)" d="M24 35Q32 42 40 34L39 46Q33 49 25 46Z"/></g>
+  <g id="b-robe"><use href="#robe"/></g>
+  <g id="b-boot-l"><use href="#f-boot-l"/></g><g id="b-boot-r"><use href="#f-boot-r"/></g>
+  <g id="b-sleeve-l"><use href="#f-sleeve-l"/></g><g id="b-sleeve-r"><use href="#f-sleeve-r"/></g>
+  <g id="b-cuff-l"><use href="#f-cuff-l"/></g><g id="b-cuff-r"><use href="#f-cuff-r"/></g>
+</svg>
