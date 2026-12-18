@@ -490,7 +490,12 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         const didCast = this.castAbility()
         if (didCast === false) return
 
+        this.publishCast()
+    }
+
+    protected publishCast(): void {
         this.emit("cast")
+        this.scene.events.emit("creature-cast", this)
     }
 
     castAbility(rawMultiplier = 1): boolean | void {
