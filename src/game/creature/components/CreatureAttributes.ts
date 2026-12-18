@@ -2,6 +2,7 @@ import type { Aura } from "../../systems/Aura/Aura"
 import { computeCreatureSpeeds, computeCreatureStats } from "../CreatureProfile"
 import type { AttributeStatus, Creature } from "../Creature"
 import { CreatureAttackDamage } from "./CreatureAttackDamage"
+import { FinalStatMultiplier } from "./FinalStatMultiplier"
 
 /**
  * Round attributes of a creature: the stats derived from its base profile, the single
@@ -12,6 +13,8 @@ import { CreatureAttackDamage } from "./CreatureAttackDamage"
 export class CreatureAttributes {
     readonly damage = new CreatureAttackDamage()
     private relativeDamage?: { percent: number; onApplied?: (bonus: number) => void }[]
+    readonly power = new FinalStatMultiplier()
+    private relativePower?: { percent: number; onApplied?: (bonus: number) => void }[]
 
     constructor(private readonly owner: Creature) {}
 
@@ -30,8 +33,9 @@ export class CreatureAttributes {
     }
 
     calculateStats() {
-        const { attackDamage, ...stats } = computeCreatureStats(this.owner)
+        const { attackDamage, abilityPower, ...stats } = computeCreatureStats(this.owner)
         this.damage.reset(attackDamage)
+        this.power.reset(abilityPower)
         Object.assign(this.owner, stats)
         this.owner.armorPenetration = 0
     }
@@ -65,8 +69,33 @@ export class CreatureAttributes {
         onApplied?.(bonus)
     }
 
+    /** Defer only relative equipment AP, preserving the order of all other item effects. */
+    withFlatPowerFirst(apply: () => void) {
+        const pending: NonNullable<typeof this.relativePower> = []
+        this.relativePower = pending
+        try {
+            apply()
+        } finally {
+            this.relativePower = undefined
+        }
+        // Sources that remember their own bonus (Talisman) snapshot before ordinary percentages.
+        for (const { percent, onApplied } of pending) if (onApplied) this.addPowerPercent(percent, onApplied)
+        for (const { percent, onApplied } of pending) if (!onApplied) this.addPowerPercent(percent)
+    }
+
+    addPowerPercent(percent: number, onApplied?: (bonus: number) => void) {
+        if (this.relativePower) {
+            this.relativePower.push({ percent, onApplied })
+            return
+        }
+        const bonus = (this.power.subtotal * percent) / 100
+        this.power.subtotal += bonus
+        onApplied?.(bonus)
+    }
+
     addPercent(stat: AttributeStatus, percent: number) {
         if (stat === "attackDamage") return this.addDamagePercent(percent)
+        if (stat === "abilityPower") return this.addPowerPercent(percent)
         const baseValue = this.owner[stat]
         this.owner[stat] += (baseValue * percent) / 100
     }
@@ -74,6 +103,10 @@ export class CreatureAttributes {
     addValue(stat: AttributeStatus, value: number) {
         if (stat === "attackDamage") {
             this.damage.subtotal += value
+            return
+        }
+        if (stat === "abilityPower") {
+            this.power.subtotal += value
             return
         }
         this.owner[stat] += value

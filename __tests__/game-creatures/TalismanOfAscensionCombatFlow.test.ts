@@ -24,7 +24,7 @@ import { HELYNA_TRANSFORMATION_DURATION_MS } from "../../src/game/creature/class
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { CombatClock } from "../../src/game/systems/CombatClock"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
-import { ASCENSION_SCALE } from "../../src/game/systems/Items/TalismanOfAscensionRules"
+import { ASCENSION_DELAY_MS, ASCENSION_SCALE, ascensionBonus, initialBonus } from "../../src/game/systems/Items/TalismanOfAscensionRules"
 import { createCombatArena } from "../support/combatArena"
 
 void Game
@@ -55,6 +55,42 @@ function setup(copies = 1, Hero: typeof Barbarian | typeof Helyna = Barbarian) {
 }
 
 describe("Talisman Of Ascension in combat", () => {
+    it("keeps Lich Bane out of the ascension gain with Rabadon in either equipment order", () => {
+        const checkOrder = (artifacts: string[]) => {
+            const { holder, scene, advance, start } = setup(0)
+            for (const name of [...artifacts, "rabadon"]) holder.equipItem(ItemRegistry.create(name, scene), true)
+            holder.refreshStats()
+            start()
+            const before = holder.abilityPower
+            const expected = before + ascensionBonus(initialBonus(150)) * 1.3
+            advance(ASCENSION_DELAY_MS)
+            expect(holder.abilityPower).toBeCloseTo(expected)
+            holder.refreshStats()
+            expect(holder.abilityPower).toBeCloseTo(expected)
+            return before
+        }
+        const withoutLichBane = checkOrder([key])
+        const lichBaneFirst = checkOrder(["lichbane", key])
+        const talismanFirst = checkOrder([key, "lichbane"])
+        expect(lichBaneFirst).toBeGreaterThan(withoutLichBane)
+        expect(talismanFirst).toBeGreaterThan(withoutLichBane)
+        expect(lichBaneFirst).toBeCloseTo(talismanFirst)
+    })
+
+    it.each([true, false])("amplifies only the Talisman's own ascension gain once (hat first: %s)", (first) => {
+        const { holder, scene, advance, start } = setup(0)
+        for (const name of first ? ["rabadon", key] : [key, "rabadon"]) holder.equipItem(ItemRegistry.create(name, scene), true)
+        holder.refreshStats()
+        start()
+        const bonus = initialBonus(150)
+        expect(holder.abilityPower).toBeCloseTo((150 + bonus) * 1.3)
+        advance(ASCENSION_DELAY_MS)
+        const ascended = (150 + bonus + ascensionBonus(bonus)) * 1.3
+        expect(holder.abilityPower).toBeCloseTo(ascended)
+        holder.refreshStats()
+        expect(holder.abilityPower).toBeCloseTo(ascended)
+    })
+
     it("describes the registered artifact and its relative crit bonus", () => {
         expect(ItemRegistry.artifacts()).toContain(key)
         const description = ItemRegistry.describe(key).descriptionLines.join(" ")

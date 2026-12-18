@@ -160,7 +160,9 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.attributes.damage.subtotal = value
     }
     attackRange = 0
-    abilityPower = 0
+    get abilityPower(): number {
+        return this.attributes.power.effective
+    }
     maxMana = 0
     manaPerSecond = 0
     manaPerAttack = 0

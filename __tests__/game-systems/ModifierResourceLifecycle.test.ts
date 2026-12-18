@@ -98,7 +98,6 @@ function createCreature(scene: FakeScene, name = "unit") {
         baseMaxHealth: 100,
         unamplifiedAttackDamage: 10,
         baseAttackDamage: 10,
-        abilityPower: 10,
         baseAbilityPower: 10,
         attackSpeed: 1,
         baseAttackSpeed: 1,
@@ -112,6 +111,7 @@ function createCreature(scene: FakeScene, name = "unit") {
         removeFromEnemyTarget: vi.fn(),
         teleportTo: vi.fn(),
     })
+    creature.attributes.power.reset(creature.baseAbilityPower)
     return { creature, team, shields }
 }
 

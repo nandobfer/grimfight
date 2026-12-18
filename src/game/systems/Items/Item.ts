@@ -197,6 +197,7 @@ export class Item {
     }
 
     readonly amplifiesAttackDamage: boolean = false
+    readonly amplifiesAbilityPower: boolean = false
 
     /** Modifiers with a floor need the stats resulting from the other items first. */
     readonly applyAfterOtherItems: boolean = false

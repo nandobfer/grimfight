@@ -15,7 +15,7 @@ export class Handofjustice extends Item {
     }
 
     override applyModifier(creature: Creature): void {
-        creature.abilityPower += creature.baseAbilityPower * 0.15
+        creature.addStatValue("abilityPower", creature.baseAbilityPower * 0.15)
         creature.addStatValue("attackDamage", creature.baseAttackDamage * 0.15)
         creature.critChance += 20
         creature.lifesteal += 10

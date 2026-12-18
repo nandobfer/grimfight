@@ -15,7 +15,7 @@ export class Crownguard extends Item {
     }
 
     override applyModifier(creature: Creature): void {
-        creature.abilityPower += creature.baseAbilityPower * 0.15
+        creature.addStatValue("abilityPower", creature.baseAbilityPower * 0.15)
         creature.armor += 10
 
         const scope = this.modifierScope(creature)

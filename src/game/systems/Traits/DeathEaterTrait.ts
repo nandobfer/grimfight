@@ -52,7 +52,7 @@ export class DeathEaterTrait extends Trait {
                     creature.revive()
                     creature.removeFromEnemyTarget(1000)
                     creature.addStatValue("attackDamage", creature.baseAttackDamage * values.statsMultiplier)
-                    creature.abilityPower += creature.baseAbilityPower * values.statsMultiplier
+                    creature.addStatValue("abilityPower", creature.baseAbilityPower * values.statsMultiplier)
                     creature.teleportTo(deadX, deadY)
                 }
             })

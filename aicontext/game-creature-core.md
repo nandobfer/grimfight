@@ -3,6 +3,8 @@
 ## Features
 
 ### Creature
+`Creature.abilityPower` expõe o AP efetivo para habilidades e interface. Ganhos e perdas usam `addStatValue` ou `addStatPercent` sobre o subtotal de `CreatureAttributes.power`. O cálculo de atributos reinicia o subtotal e as fontes de amplificação antes de reaplicar as camadas. Um clone que herda o AP efetivo como valor absoluto não herda o registro de amplificadores.
+
 `Creature` é a base de toda unidade combatente do jogo. Personagens jogáveis, monstros e minions reutilizam essa classe para stats, combate automático, movimento, alvo, itens, status effects, auras, augments, UI interna e efeitos visuais.
 
 Cada unidade pode ser uma criatura de encontro, uma invocação vinculada a um master ou uma cópia temporária de clone. O flag `isClone` marca clones de combate, como as cópias de divisão de slime, e `master` marca invocações e minions. Regras que contam apenas criaturas de encontro devem ignorar unidades com master ou com `isClone` ativo.

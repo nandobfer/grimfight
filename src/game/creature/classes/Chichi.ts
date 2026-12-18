@@ -222,7 +222,7 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
 
         // The clone inherits the final value, not the equipment that amplified it.
         clone.unamplifiedAttackDamage = this.attackDamage
-        clone.abilityPower = this.abilityPower
+        clone.attributes.power.reset(this.abilityPower)
         clone.armor = this.armor
         clone.attackSpeed = this.attackSpeed
         clone.speed = this.speed

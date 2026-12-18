@@ -21,7 +21,7 @@ export class DruidTrait extends Trait {
 
         character.maxHealth += character.baseMaxHealth * values.healthMultiplier * this.druidsCount
         character.health += character.baseMaxHealth * values.healthMultiplier * this.druidsCount
-        character.abilityPower += character.abilityPower * values.apMultiplier * this.druidsCount
+        character.addStatPercent("abilityPower", values.apMultiplier * this.druidsCount * 100)
     }
 
     override startApplying(characters: Character[]): void {

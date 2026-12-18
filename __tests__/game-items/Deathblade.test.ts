@@ -83,6 +83,21 @@ describe("Death Blade", () => {
         }
     })
 
+    it("composes Death Blade and Rabadon independently before and after a rebuild", () => {
+        const talisman = "talismanofascension"
+        const rabadon = "rabadon"
+        const ad = setup(Archer, blade, talisman).holder.attackDamage
+        const ap = setup(Archer, rabadon, talisman).holder.abilityPower
+        for (const order of [[blade, rabadon, talisman], [talisman, rabadon, blade]]) {
+            const { holder } = setup(Archer, ...order)
+            expect(holder.attackDamage).toBeCloseTo(ad)
+            expect(holder.abilityPower).toBeCloseTo(ap)
+            holder.refreshStats()
+            expect(holder.attackDamage).toBeCloseTo(ad)
+            expect(holder.abilityPower).toBeCloseTo(ap)
+        }
+    })
+
     it("tracks gains and expirations immediately and resets between battles", () => {
         const { scene, holder } = setup(Archer, blade)
         expect(scene.startRound()).toBe(true)

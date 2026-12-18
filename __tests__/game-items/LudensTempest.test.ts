@@ -144,7 +144,7 @@ describe("Ludens Tempest", () => {
         const inside = [summon, target, enemy(100), enemy(168)]
         const outside = enemy(169)
         caster.target = summon
-        caster.abilityPower = 100
+        caster.attributes.power.reset(100)
         cast()
         for (const unit of inside) expect(unit.takeDamage).toHaveBeenCalledExactlyOnceWith(50, caster, "dark", false, false, item.name)
         expect(outside.takeDamage).not.toHaveBeenCalled()
@@ -161,7 +161,7 @@ describe("Ludens Tempest", () => {
         expect(wearer.canBeTargeted).toBe(false)
         const hp = wearer.health
         const hit = vi.spyOn(wearer, "takeDamage")
-        caster.abilityPower = 100
+        caster.attributes.power.reset(100)
         caster.target = wearer
         cast()
         expect(hit).not.toHaveBeenCalled()
@@ -189,7 +189,7 @@ describe("Ludens Tempest", () => {
         // Start the split via secondary damage just before Night Edge restores selection.
         caster.target = target
         slime.armor = 0
-        caster.abilityPower = slime.health - slime.maxHealth * slimeSplitHealthThreshold + 1
+        caster.attributes.power.reset(slime.health - slime.maxHealth * slimeSplitHealthThreshold + 1)
         cast()
         expect(slime.isInvulnerable).toBe(true)
         frame(1)
@@ -226,7 +226,7 @@ describe("Ludens Tempest", () => {
             vi.spyOn(half, "takeDamage")
         }
         caster.target = summon
-        caster.abilityPower = 100
+        caster.attributes.power.reset(100)
         cast()
         expect(summon.takeDamage).toHaveBeenCalledExactlyOnceWith(200, caster, "dark", false, false, item.name)
         for (const half of halves) expect(half.takeDamage).not.toHaveBeenCalled()
@@ -238,7 +238,7 @@ describe("Ludens Tempest", () => {
         const inactive = enemy(1)
         inactive.active = false
         const outside = [inactive, enemy(129), enemy(100, 100), enemy(300, 300)]
-        caster.abilityPower = 100
+        caster.attributes.power.reset(100)
         cast()
         for (const unit of inside) {
             expect(unit.takeDamage).toHaveBeenCalledExactlyOnceWith(50, caster, "dark", false, false, item.name)
@@ -251,7 +251,7 @@ describe("Ludens Tempest", () => {
 
     it("uses the full base against one target and forwards the resolved crit", () => {
         const { caster, target, damage, cast, item } = setup()
-        caster.abilityPower = 100
+        caster.attributes.power.reset(100)
         damage.mockReturnValue({ value: 350, crit: true })
         cast()
         expect(damage).toHaveBeenCalledExactlyOnceWith(200)
@@ -264,10 +264,10 @@ describe("Ludens Tempest", () => {
         const friendlyHit = vi.spyOn(ally, "takeDamage")
         enemy(10)
         enemy(20)
-        caster.abilityPower = 100
+        caster.attributes.power.reset(100)
         vi.mocked(target.takeDamage).mockImplementationOnce(() => {
             target.active = false
-            caster.abilityPower = 300
+            caster.attributes.power.reset(300)
             return 0
         })
         cast()

@@ -112,13 +112,18 @@ export class CreatureEquipment {
 
     /** Re-applies every equipped item; each one removes its previous application first. */
     reapplyAll() {
+        const { attributes } = this.owner
+        let amplifiesAttackDamage = false
+        let amplifiesAbilityPower = false
         for (const item of this.items) {
-            if (item.amplifiesAttackDamage) {
-                this.owner.attributes.withFlatDamageFirst(() => this.applyLayers())
-                return
-            }
+            amplifiesAttackDamage ||= item.amplifiesAttackDamage
+            amplifiesAbilityPower ||= item.amplifiesAbilityPower
         }
-        this.applyLayers()
+        const apply = amplifiesAttackDamage
+            ? () => attributes.withFlatDamageFirst(() => this.applyLayers())
+            : () => this.applyLayers()
+        if (amplifiesAbilityPower) attributes.withFlatPowerFirst(apply)
+        else apply()
     }
 
     private applyLayers() {
