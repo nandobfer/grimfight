@@ -1008,6 +1008,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     revive() {
         this.health = 1
         this.active = true
+        this.emit("revived")
         this.markMovedOutsidePhysics()
         this.heal(1)
         this.updateDepth()
