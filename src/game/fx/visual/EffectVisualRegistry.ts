@@ -1,4 +1,5 @@
 import { EffectVisualDefinition } from "./EffectVisualDefinition"
+import { JsonAtlasEffectVisualDefinition } from "./JsonAtlasEffectVisualDefinition"
 
 export class EffectVisualRegistry {
     private static registry = new Map<string, EffectVisualDefinition>()
@@ -17,3 +18,10 @@ export class EffectVisualRegistry {
         }
     }
 }
+
+export const fireVisuals = {
+    fireball: new JsonAtlasEffectVisualDefinition("fireball", "fx-fireball", "flight"),
+    firehit: new JsonAtlasEffectVisualDefinition("firehit", "fx-firehit", "contact"),
+    explosion: new JsonAtlasEffectVisualDefinition("explosion", "explosion", "burst"),
+}
+for (const visual of Object.values(fireVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)

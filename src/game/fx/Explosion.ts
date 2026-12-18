@@ -1,20 +1,23 @@
-import { Creature } from "../creature/Creature"
+import type { Creature } from "../creature/Creature"
+import { combatDelta } from "../systems/CombatClock"
 import { FxSprite } from "./FxSprite"
+import { fireVisuals } from "./visual/EffectVisualRegistry"
+import { applyFireBounds, explosionBounds } from "./FireCombatGeometry"
+import { ExplosionDamageWindow } from "./ExplosionDamageWindow"
 
 export class Explosion extends FxSprite {
-    target: Creature
-    caster: Creature
-    baseDamage: number
-    damagedEnemies = new Set<Creature>()
-
-    constructor(caster: Creature, target: Creature, baseDamage: number, scaleFactor: number) {
-        super(target.scene, target.x, target.y, "explosion", scaleFactor)
+    private readonly window = new ExplosionDamageWindow<Creature>()
+    private finished = false
+    constructor(
+        private readonly caster: Creature,
+        target: Creature,
+        private readonly baseDamage: number,
+        x = target.x,
+        y = target.y,
+    ) {
+        super(caster.scene, x, y, fireVisuals.explosion.textureKey, 1)
         this.target = target
-        this.caster = caster
-        this.baseDamage = baseDamage
-        this.setSize(this.width * 0.2, this.height * 0.2) // Adjust size as needed
-        this.setOffset(this.width * 0.25, this.height * 0.25) // Center the hitbox
-
+        applyFireBounds(this, explosionBounds)
         this.addLightEffect({
             color: 0xff6600,
             intensity: 3,
@@ -27,32 +30,29 @@ export class Explosion extends FxSprite {
             repeat: 0,
             yoyo: true,
         })
-
-    this.colliders.push(
-        this.scene.physics.add.overlap(this, this.target.team, (_explosion, enemyObj) => {
-            const enemy = enemyObj as Creature
-            if (enemy === this.target) return
-            if (this.damagedEnemies.has(enemy)) return
-
-            const { value: damage, crit } = this.caster.calculateDamage(baseDamage)
-            if (enemy.active) {
-                enemy.takeDamage(damage, this.caster, "fire", crit, true, this.caster.abilityName)
-                this.damagedEnemies.add(enemy)
-            }
-        })
-    )
-    this.colliders.push(
-        this.scene.physics.add.overlap(this, this.target.team.minions, (_explosion, enemyObj) => {
-            const enemy = enemyObj as Creature
-            if (enemy === this.target) return
-            if (this.damagedEnemies.has(enemy)) return
-
-            const { value: damage, crit } = this.caster.calculateDamage(baseDamage)
-            if (enemy.active) {
-                enemy.takeDamage(damage, this.caster, "fire", crit, true, this.caster.abilityName)
-                this.damagedEnemies.add(enemy)
-            }
-        })
-    )
+        const hit: Phaser.Types.Physics.Arcade.ArcadePhysicsCallback = (_, object) => {
+            const enemy = object as Creature
+            if (!enemy.active || !this.window.accept(enemy, target)) return
+            const { value, crit } = this.caster.calculateDamage(this.baseDamage)
+            enemy.takeDamage(value, this.caster, "fire", crit, true, this.caster.abilityName)
+        }
+        this.addOverlap(target.team, hit)
+        // A summon belongs to the minion subgroup itself. Do not expand to its owner's team.
+        if (target.team.minions) this.addOverlap(target.team.minions, hit)
+    }
+    override onAnimationComplete() {
+        if (!this.window.active) return super.onAnimationComplete()
+        this.finished = true
+        this.setVisible(false)
+    }
+    // Same phase of the scene step as the former animationcomplete callback.
+    override preUpdate(time: number, delta: number) {
+        super.preUpdate(time, delta)
+        if (!this.active || !this.window.active) return
+        this.window.advance(combatDelta(this.scene, delta))
+        if (!this.window.active) {
+            this.releaseOverlaps()
+            if (this.finished) this.cleanup()
+        }
     }
 }

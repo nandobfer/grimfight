@@ -1,0 +1,26 @@
+{
+  "inventory": {
+    "fireball": {
+      "rgba": 552904,
+      "png": 90159,
+      "json": 9147,
+      "w": 1342,
+      "h": 103
+    },
+    "firehit": {
+      "rgba": 771040,
+      "png": 140299,
+      "json": 5085,
+      "w": 316,
+      "h": 610
+    },
+    "explosion": {
+      "rgba": 2006284,
+      "png": 432228,
+      "json": 10682,
+      "w": 907,
+      "h": 553
+    }
+  },
+  "includingTorch": 5885044
+}

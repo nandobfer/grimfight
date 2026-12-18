@@ -152,6 +152,10 @@ export class FakeSprite extends FakeEmitter {
     setSize() {
         return this
     }
+    setOffset() {
+        return this
+    }
+    preUpdate() {}
     setRotation(rotation: number) {
         this.rotation = rotation
         return this

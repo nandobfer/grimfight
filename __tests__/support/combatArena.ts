@@ -5,6 +5,7 @@ import { BattleTimer } from "../../src/game/systems/BattleTimer"
 import { ItemInventory } from "../../src/game/systems/Items/ItemInventory"
 import { committedAtlasJson } from "./creatureWorld"
 import { FakeAnimationManager } from "./fakeAnimationManager"
+import { fxTextures } from "./fxTextures"
 import { permissive } from "./phaserRuntimeStub"
 
 /**
@@ -63,6 +64,7 @@ export function createCombatArena(options: ArenaOptions = {}) {
         battleTimerHud: { update() {} },
         inventory: new ItemInventory(),
         anims: new FakeAnimationManager(),
+        textures: permissive(fxTextures),
         // Rig atlas creatures (e.g. the skeleton) read their animation data from the JSON cache, as in the game.
         cache: permissive({ json: permissive({ get: committedAtlasJson }) }),
         grid: permissive({ worldToCell: () => undefined, getBandForRow: () => null, updateCharacterCount() {} }),

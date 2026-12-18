@@ -40,7 +40,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     protected colliders: Phaser.Physics.Arcade.Collider[] = []
 
     constructor(scene: Game, x: number, y: number, owner: Creature, texture: string, damageType: DamageType, visualOptions: ProjectileVisualOptions = {}) {
-        super(scene, x, y, texture, visualOptions.frame)
+        super(scene, x, y, texture, visualOptions.frame ?? EffectVisualRegistry.get(texture)?.firstFrame)
         this.sprite = texture
         this.scene = scene
         this.lifecycle = new ProjectileLifecycle(scene?.time, () => this.destroy())
