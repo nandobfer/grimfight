@@ -23,7 +23,7 @@ await page.addInitScript(() => {
 await page.goto(`http://127.0.0.1:${label === "before" ? 7513 : 7512}/`)
 await page.getByRole("button", { name: "Nova Masmorra" }).evaluate((button) => button.click())
 await page.waitForFunction(() => window.game?.scene.getScene("Game")?.playerTeam, undefined, { polling: 250 })
-const data = await page.evaluate(async (webgl) => {
+const data = await page.evaluate(async ({webgl, contact}) => {
     const { CharacterRegistry } = await import("/src/game/creature/CharacterRegistry.ts")
     const { MonsterRegistry } = await import("/src/game/creature/monsters/MonsterRegistry.ts")
     const { IceShard } = await import("/src/game/objects/Projectile/IceShard.ts")
@@ -131,6 +131,29 @@ const data = await page.evaluate(async (webgl) => {
         ;(frames[name] ??= []).push(c.toDataURL().split(",")[1])
     }
     const measure = (o) => [o.body.width, o.body.height, o.body.center.x - o.x, o.body.center.y - o.y].map((x) => +x.toFixed(5))
+    if (contact) {
+        const reno = CharacterRegistry.create("reno", s, "fifth")
+        s.playerTeam.add(reno)
+        reno.refreshStats()
+        reno.update = () => {}
+        reno.body.reset(200, 320)
+        target.body.reset(470, 320)
+        reno.idle()
+        tick()
+        reno.target = target
+        for (let i = 0; i < 4; i++) {
+            reno.landAttack()
+            s.projectiles.getChildren().find(o => o.owner === reno).destroy()
+        }
+        reno.landAttack()
+        const shot = s.projectiles.getChildren().find(o => o.owner === reno)
+        for (let i = 0; i < 23; i++) {
+            tick()
+            path.push([step, shot.x, shot.body.right, target.body.left, shot.x + (shot.width * .68 + 60 - shot.displayOriginX) * shot.scaleX])
+            if (i >= 10) snap('contact')
+        }
+        return {bounds:measure(shot),hits,path,frames,status:[],speed:shot.speed}
+    }
     tick()
     resources.push(counts())
     mage.target = target
@@ -194,7 +217,7 @@ const data = await page.evaluate(async (webgl) => {
         peak,
         lights,
     }
-}, webgl)
+}, {webgl, contact: label.startsWith('reno-')})
 await browser.close()
 const { frames, ...report } = data
 console.log(report.bounds, report.status, report.hits.length)

@@ -17,7 +17,12 @@ export class IceShard extends Projectile {
     }
 
     enlarge() {
-        this.setScale(this.scaleX * 5)
+        // Move the pivot toward the tip so the extra length trails the collision front.
+        const tip = 15 // logical pixels from the atlas anchor, before enlargement
+        const magnification = 2
+        const shift = tip - largeShardBounds.width / (2 * magnification)
+        this.setOrigin(this.originX + shift / this.displayWidth, this.originY)
+        this.setScale(this.scaleX * magnification)
         applyCombatBounds(this, largeShardBounds)
     }
 
