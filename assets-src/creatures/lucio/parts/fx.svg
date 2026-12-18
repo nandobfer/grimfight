@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow (lucio-shadow) and the green magic of the attacks and the casting. The magic sits on the
+       upper shaft, below the orb (where lucio.svg draws it), on the weapon bone: it follows the staff
+       in every view. -->
+  <g id="lu-shadow"><ellipse cx="32" cy="56" rx="13" ry="4" fill="#000000" opacity="0.28" /></g>
+
+  <g id="f-shadow"><use href="#lu-shadow" /></g>
+  <g id="b-shadow"><use href="#lu-shadow" /></g>
+  <g id="s-shadow"><use href="#lu-shadow" /></g>
+
+  <g id="f-magic-1"><use href="#lu-magic-1" transform="translate(43 20) scale(0.7)" /></g>
+  <g id="f-magic-2"><use href="#lu-magic-2" transform="translate(43 20) scale(0.7)" /></g>
+  <g id="f-magic-3"><use href="#lu-magic-3" transform="translate(43 20) scale(0.7)" /></g>
+  <g id="b-magic-1"><use href="#lu-magic-1" transform="translate(43 20) scale(0.7)" /></g>
+  <g id="b-magic-2"><use href="#lu-magic-2" transform="translate(43 20) scale(0.7)" /></g>
+  <g id="b-magic-3"><use href="#lu-magic-3" transform="translate(43 20) scale(0.7)" /></g>
+  <g id="s-magic-1"><use href="#lu-magic-1" transform="translate(34 20) scale(0.7)" /></g>
+  <g id="s-magic-2"><use href="#lu-magic-2" transform="translate(34 20) scale(0.7)" /></g>
+  <g id="s-magic-3"><use href="#lu-magic-3" transform="translate(34 20) scale(0.7)" /></g>
+</svg>

@@ -1,0 +1,227 @@
+{
+  "url": "http://127.0.0.1:7179/",
+  "checkedAt": "2026-12-18T02:31:41.431Z",
+  "browser": "chromium 159.0.8154.6",
+  "atlas": {
+    "hud": [
+      {
+        "src": "assets/portraits/freud-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/yue-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/zairon-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/dranho-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/robilton-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/silvia.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/lucio-rig.webp",
+        "size": 30,
+        "loaded": true
+      }
+    ],
+    "history": [
+      {
+        "src": "assets/portraits/melisandre-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/dranho-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/lizwan-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/arthas-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/dracula-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/lucio-rig.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/iago-rig.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/rodolfo.webp",
+        "size": 48,
+        "loaded": true
+      }
+    ]
+  },
+  "legacy": {
+    "choice": "[\"lucio\"]",
+    "hud": [
+      {
+        "src": "assets/portraits/freud-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/yue-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/zairon-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/dranho-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/robilton-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/silvia.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/lucio.webp",
+        "size": 30,
+        "loaded": true
+      }
+    ],
+    "history": [
+      {
+        "src": "assets/portraits/melisandre-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/dranho-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/lizwan-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/arthas-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/dracula-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/lucio.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/iago-rig.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/rodolfo.webp",
+        "size": 48,
+        "loaded": true
+      }
+    ]
+  },
+  "restored": [
+    {
+      "src": "assets/portraits/freud-rig.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/yue-rig.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/zairon-rig.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/dranho-rig.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/robilton-rig.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/silvia.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/lucio-rig.webp",
+      "size": 30,
+      "loaded": true
+    }
+  ],
+  "requested": {
+    "portraits/arthas-rig.webp": 304,
+    "portraits/clover.webp": 200,
+    "portraits/dracula-rig.webp": 304,
+    "portraits/dranho-rig.webp": 304,
+    "portraits/freud-rig.webp": 304,
+    "portraits/iago-rig.webp": 200,
+    "portraits/jadis-rig.webp": 200,
+    "portraits/lizwan-rig.webp": 304,
+    "portraits/lucio-rig.webp": 304,
+    "portraits/lucio.webp": 200,
+    "portraits/maricuri.webp": 200,
+    "portraits/megumin-rig.webp": 200,
+    "portraits/melisandre-rig.webp": 304,
+    "portraits/melo-rig.webp": 200,
+    "portraits/robilton-rig.webp": 304,
+    "portraits/rodolfo.webp": 304,
+    "portraits/silvia.webp": 304,
+    "portraits/yue-rig.webp": 304,
+    "portraits/zairon-rig.webp": 304
+  },
+  "problems": []
+}

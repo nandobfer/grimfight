@@ -1,0 +1,1830 @@
+{
+  "url": "http://127.0.0.1:7179/",
+  "checkedAt": "2026-12-18T02:14:12.830Z",
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "preview": {
+    "lucio": {
+      "shots": [
+        "preview-lucio-1x.png",
+        "preview-lucio-2x.png",
+        "preview-lucio-4x.png",
+        "preview-lucio-stepped.png",
+        "preview-lucio-impact.png"
+      ],
+      "animations": {
+        "legacy": 20,
+        "atlas": 20
+      },
+      "sources": [
+        "preview-compare-legacy-lucio",
+        "preview-compare-atlas-lucio"
+      ],
+      "stepped": [
+        [
+          "3/8",
+          "3/8"
+        ],
+        [
+          "4/8",
+          "4/8"
+        ],
+        [
+          "5/8",
+          "5/8"
+        ],
+        [
+          "6/8",
+          "6/8"
+        ],
+        [
+          "7/8",
+          "7/8"
+        ],
+        [
+          "8/8",
+          "8/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "16/16"
+    },
+    "pilotos": {
+      "shots": [
+        "preview-pilotos-1x.png",
+        "preview-pilotos-2x.png",
+        "preview-pilotos-impact.png"
+      ],
+      "lucioCells": [
+        {
+          "file": "preview-pilotos-lucio-1x.png",
+          "grid": "30816x1386",
+          "tile": "88x120",
+          "layout": "rows idle, walking, attacking1, attacking2, casting; columns up, left, down, right",
+          "cellsDrawn": "20/20",
+          "crops": [
+            {
+              "action": "idle",
+              "direction": "up",
+              "frame": 3,
+              "grid": {
+                "x": 4016,
+                "y": 142
+              },
+              "drawn": true
+            },
+            {
+              "action": "idle",
+              "direction": "left",
+              "frame": 3,
+              "grid": {
+                "x": 11720,
+                "y": 142
+              },
+              "drawn": true
+            },
+            {
+              "action": "idle",
+              "direction": "down",
+              "frame": 3,
+              "grid": {
+                "x": 19424,
+                "y": 142
+              },
+              "drawn": true
+            },
+            {
+              "action": "idle",
+              "direction": "right",
+              "frame": 3,
+              "grid": {
+                "x": 27128,
+                "y": 142
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "up",
+              "frame": 5,
+              "grid": {
+                "x": 4016,
+                "y": 408
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "left",
+              "frame": 5,
+              "grid": {
+                "x": 11720,
+                "y": 408
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "down",
+              "frame": 5,
+              "grid": {
+                "x": 19424,
+                "y": 408
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "right",
+              "frame": 5,
+              "grid": {
+                "x": 27128,
+                "y": 408
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "up",
+              "frame": 4,
+              "grid": {
+                "x": 4016,
+                "y": 674
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "left",
+              "frame": 4,
+              "grid": {
+                "x": 11720,
+                "y": 674
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "down",
+              "frame": 4,
+              "grid": {
+                "x": 19424,
+                "y": 674
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "right",
+              "frame": 4,
+              "grid": {
+                "x": 27128,
+                "y": 674
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "up",
+              "frame": 3,
+              "grid": {
+                "x": 4016,
+                "y": 940
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "left",
+              "frame": 3,
+              "grid": {
+                "x": 11720,
+                "y": 940
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "down",
+              "frame": 3,
+              "grid": {
+                "x": 19424,
+                "y": 940
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "right",
+              "frame": 3,
+              "grid": {
+                "x": 27128,
+                "y": 940
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "up",
+              "frame": 4,
+              "grid": {
+                "x": 4016,
+                "y": 1206
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "left",
+              "frame": 4,
+              "grid": {
+                "x": 11720,
+                "y": 1206
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "down",
+              "frame": 4,
+              "grid": {
+                "x": 19424,
+                "y": 1206
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "right",
+              "frame": 4,
+              "grid": {
+                "x": 27128,
+                "y": 1206
+              },
+              "drawn": true
+            }
+          ]
+        },
+        {
+          "file": "preview-pilotos-lucio-2x.png",
+          "grid": "59232x2296",
+          "tile": "152x184",
+          "layout": "rows idle, walking, attacking1, attacking2, casting; columns up, left, down, right",
+          "cellsDrawn": "20/20",
+          "crops": [
+            {
+              "action": "idle",
+              "direction": "up",
+              "frame": 3,
+              "grid": {
+                "x": 7728,
+                "y": 206
+              },
+              "drawn": true
+            },
+            {
+              "action": "idle",
+              "direction": "left",
+              "frame": 3,
+              "grid": {
+                "x": 22536,
+                "y": 206
+              },
+              "drawn": true
+            },
+            {
+              "action": "idle",
+              "direction": "down",
+              "frame": 3,
+              "grid": {
+                "x": 37344,
+                "y": 206
+              },
+              "drawn": true
+            },
+            {
+              "action": "idle",
+              "direction": "right",
+              "frame": 3,
+              "grid": {
+                "x": 52152,
+                "y": 206
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "up",
+              "frame": 5,
+              "grid": {
+                "x": 7728,
+                "y": 654
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "left",
+              "frame": 5,
+              "grid": {
+                "x": 22536,
+                "y": 654
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "down",
+              "frame": 5,
+              "grid": {
+                "x": 37344,
+                "y": 654
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "right",
+              "frame": 5,
+              "grid": {
+                "x": 52152,
+                "y": 654
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "up",
+              "frame": 4,
+              "grid": {
+                "x": 7728,
+                "y": 1102
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "left",
+              "frame": 4,
+              "grid": {
+                "x": 22536,
+                "y": 1102
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "down",
+              "frame": 4,
+              "grid": {
+                "x": 37344,
+                "y": 1102
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "right",
+              "frame": 4,
+              "grid": {
+                "x": 52152,
+                "y": 1102
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "up",
+              "frame": 3,
+              "grid": {
+                "x": 7728,
+                "y": 1550
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "left",
+              "frame": 3,
+              "grid": {
+                "x": 22536,
+                "y": 1550
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "down",
+              "frame": 3,
+              "grid": {
+                "x": 37344,
+                "y": 1550
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "right",
+              "frame": 3,
+              "grid": {
+                "x": 52152,
+                "y": 1550
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "up",
+              "frame": 4,
+              "grid": {
+                "x": 7728,
+                "y": 1998
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "left",
+              "frame": 4,
+              "grid": {
+                "x": 22536,
+                "y": 1998
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "down",
+              "frame": 4,
+              "grid": {
+                "x": 37344,
+                "y": 1998
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "right",
+              "frame": 4,
+              "grid": {
+                "x": 52152,
+                "y": 1998
+              },
+              "drawn": true
+            }
+          ]
+        },
+        {
+          "file": "preview-pilotos-lucio-impact.png",
+          "grid": "59232x2296",
+          "tile": "152x184",
+          "layout": "rows idle, walking, attacking1, attacking2, casting; columns up, left, down, right",
+          "cellsDrawn": "20/20",
+          "crops": [
+            {
+              "action": "idle",
+              "direction": "up",
+              "frame": 1,
+              "grid": {
+                "x": 7728,
+                "y": 206
+              },
+              "drawn": true
+            },
+            {
+              "action": "idle",
+              "direction": "left",
+              "frame": 1,
+              "grid": {
+                "x": 22536,
+                "y": 206
+              },
+              "drawn": true
+            },
+            {
+              "action": "idle",
+              "direction": "down",
+              "frame": 1,
+              "grid": {
+                "x": 37344,
+                "y": 206
+              },
+              "drawn": true
+            },
+            {
+              "action": "idle",
+              "direction": "right",
+              "frame": 1,
+              "grid": {
+                "x": 52152,
+                "y": 206
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "up",
+              "frame": 1,
+              "grid": {
+                "x": 7728,
+                "y": 654
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "left",
+              "frame": 1,
+              "grid": {
+                "x": 22536,
+                "y": 654
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "down",
+              "frame": 1,
+              "grid": {
+                "x": 37344,
+                "y": 654
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "right",
+              "frame": 1,
+              "grid": {
+                "x": 52152,
+                "y": 654
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "up",
+              "frame": 5,
+              "grid": {
+                "x": 7728,
+                "y": 1102
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "left",
+              "frame": 5,
+              "grid": {
+                "x": 22536,
+                "y": 1102
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "down",
+              "frame": 5,
+              "grid": {
+                "x": 37344,
+                "y": 1102
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "right",
+              "frame": 5,
+              "grid": {
+                "x": 52152,
+                "y": 1102
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "up",
+              "frame": 4,
+              "grid": {
+                "x": 7728,
+                "y": 1550
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "left",
+              "frame": 4,
+              "grid": {
+                "x": 22536,
+                "y": 1550
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "down",
+              "frame": 4,
+              "grid": {
+                "x": 37344,
+                "y": 1550
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "right",
+              "frame": 4,
+              "grid": {
+                "x": 52152,
+                "y": 1550
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "up",
+              "frame": 1,
+              "grid": {
+                "x": 7728,
+                "y": 1998
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "left",
+              "frame": 1,
+              "grid": {
+                "x": 22536,
+                "y": 1998
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "down",
+              "frame": 1,
+              "grid": {
+                "x": 37344,
+                "y": 1998
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "right",
+              "frame": 1,
+              "grid": {
+                "x": 52152,
+                "y": 1998
+              },
+              "drawn": true
+            }
+          ]
+        }
+      ],
+      "animations": {
+        "legacy": 0,
+        "atlas": 740
+      },
+      "sources": [
+        "preview-compare-atlas-arthas",
+        "preview-compare-atlas-banguela",
+        "preview-compare-atlas-chichi",
+        "preview-compare-atlas-demonic",
+        "preview-compare-atlas-dracula",
+        "preview-compare-atlas-dranho",
+        "preview-compare-atlas-druid_bear",
+        "preview-compare-atlas-druid_cat",
+        "preview-compare-atlas-fandral",
+        "preview-compare-atlas-frank",
+        "preview-compare-atlas-freud",
+        "preview-compare-atlas-grok",
+        "preview-compare-atlas-helyna",
+        "preview-compare-atlas-iago",
+        "preview-compare-atlas-jacrost",
+        "preview-compare-atlas-jadis",
+        "preview-compare-atlas-laherce",
+        "preview-compare-atlas-lalatina",
+        "preview-compare-atlas-lizwan",
+        "preview-compare-atlas-lucio",
+        "preview-compare-atlas-maximus",
+        "preview-compare-atlas-megumin",
+        "preview-compare-atlas-melisandre",
+        "preview-compare-atlas-melo",
+        "preview-compare-atlas-mordred",
+        "preview-compare-atlas-ragnaros",
+        "preview-compare-atlas-reno",
+        "preview-compare-atlas-robilton",
+        "preview-compare-atlas-rokmora",
+        "preview-compare-atlas-rukia",
+        "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-statikk",
+        "preview-compare-atlas-vania",
+        "preview-compare-atlas-ymir",
+        "preview-compare-atlas-yue",
+        "preview-compare-atlas-zairon",
+        "preview-compare-atlas-zombie"
+      ],
+      "stepped": [],
+      "attackSpritesOnImpact": "296/296"
+    }
+  },
+  "load": [
+    {
+      "creature": "lucio",
+      "visual": "legacy",
+      "layout": "svg",
+      "loaderCalls": [
+        "spritesheet"
+      ],
+      "samples": [
+        1389.5,
+        1180.2,
+        540.3,
+        1089.7,
+        959.9,
+        1028.4,
+        802.7
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 576,
+        "height": 1280
+      },
+      "files": {
+        "spritesheets/characters/lucio.svg": "5e07fdd27110bde34c609585c42011bcae4de3c4adc97c28f73716ef61ac38b3"
+      },
+      "medianMs": 1028.4,
+      "rgbaBytes": 2949120
+    },
+    {
+      "creature": "lucio",
+      "visual": "atlas",
+      "layout": "atlas",
+      "loaderCalls": [
+        "atlas",
+        "json"
+      ],
+      "samples": [
+        305.2,
+        666.6,
+        429.8,
+        600.4,
+        550.8,
+        405.8,
+        1034.1
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 706,
+        "height": 299
+      },
+      "files": {
+        "spritesheets/characters/lucio.png": "cc4c8b76883d8b1b9f511ed0a24aba902f9f5d6f0bf16437b411ce141aa53388",
+        "spritesheets/characters/lucio.json": "8ef6536e31b0511c03a6ec9f31f5031098d4b55639a8042a82bc700ad63802ce"
+      },
+      "medianMs": 550.8,
+      "rgbaBytes": 844376
+    }
+  ],
+  "battle": {
+    "units": [
+      {
+        "name": "lucio",
+        "texture": "lucio",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "lucio",
+        "texture": "lucio",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "arthas",
+        "texture": "arthas",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "silvia",
+        "texture": "silvia",
+        "frame": 18,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "slime",
+        "texture": "slime-idle-down-0",
+        "frame": "__BASE",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      }
+    ],
+    "resources": {
+      "dranho": {
+        "textures": 1,
+        "page": "1004x230",
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "page": "842x273",
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "page": "830x241",
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "page": "1229x152",
+        "animations": 20
+      },
+      "lucio": {
+        "textures": 1,
+        "page": "706x299",
+        "animations": 20
+      }
+    },
+    "resourcesAfterRepeats": {
+      "dranho": {
+        "textures": 1,
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "animations": 20
+      },
+      "lucio": {
+        "textures": 1,
+        "animations": 20
+      }
+    },
+    "attacks": {
+      "shots": [
+        {
+          "index": 0,
+          "step": 101,
+          "state": "fighting",
+          "key": "lucio-attacking2-up",
+          "action": "attacking2",
+          "frame": 4,
+          "configuredImpact": 4,
+          "facing": "up",
+          "lucioAt": {
+            "x": 383,
+            "y": 536
+          },
+          "bubbles": [
+            {
+              "step": 101,
+              "kind": "attack",
+              "during": "attack",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "step": 301,
+          "state": "fighting",
+          "key": "lucio-attacking1-up",
+          "action": "attacking1",
+          "frame": 5,
+          "configuredImpact": 5,
+          "facing": "up",
+          "lucioAt": {
+            "x": 383,
+            "y": 536
+          },
+          "bubbles": [
+            {
+              "step": 301,
+              "kind": "attack",
+              "during": "attack",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "step": 501,
+          "state": "fighting",
+          "key": "lucio-attacking2-up",
+          "action": "attacking2",
+          "frame": 4,
+          "configuredImpact": 4,
+          "facing": "up",
+          "lucioAt": {
+            "x": 383,
+            "y": 536
+          },
+          "bubbles": [
+            {
+              "step": 501,
+              "kind": "attack",
+              "during": "attack",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "step": 607,
+          "state": "fighting",
+          "key": "lucio-attacking1-up",
+          "action": "attacking1",
+          "frame": 5,
+          "configuredImpact": 5,
+          "facing": "up",
+          "lucioAt": {
+            "x": 383,
+            "y": 536
+          },
+          "bubbles": [
+            {
+              "step": 607,
+              "kind": "attack",
+              "during": "attack",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            }
+          ]
+        }
+      ],
+      "casts": [
+        {
+          "step": 1,
+          "state": "fighting",
+          "facing": "up",
+          "lucioAt": {
+            "x": 383,
+            "y": 536
+          },
+          "bubbles": [
+            {
+              "step": 1,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 1,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 1,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 1,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 1,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 1,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 1,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 1,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 1,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 1,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 1,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 1,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            }
+          ],
+          "plays": [
+            {
+              "step": 1,
+              "key": "lucio-casting-up",
+              "frameRate": 14,
+              "repeat": 0
+            }
+          ]
+        },
+        {
+          "step": 507,
+          "state": "fighting",
+          "facing": "up",
+          "lucioAt": {
+            "x": 383,
+            "y": 536
+          },
+          "bubbles": [
+            {
+              "step": 507,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 507,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 507,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 507,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 507,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 507,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 507,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 507,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 507,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 507,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 507,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            },
+            {
+              "step": 507,
+              "kind": "nova",
+              "during": "nova",
+              "from": {
+                "x": 383,
+                "y": 520
+              },
+              "lucioAt": {
+                "x": 383,
+                "y": 536
+              }
+            }
+          ],
+          "plays": [
+            {
+              "step": 507,
+              "key": "lucio-casting-up",
+              "frameRate": 14,
+              "repeat": 0
+            }
+          ]
+        }
+      ],
+      "steps": 607,
+      "bubbleOffsetY": -16,
+      "castingOnScreen": {
+        "runs": [
+          {
+            "key": "lucio-casting-up",
+            "texture": "lucio",
+            "framesInClip": 7,
+            "msPerFrame": 71.43,
+            "startStep": 1,
+            "endStep": 2,
+            "shownMs": 17,
+            "replacedBy": "lucio-attacking2-up",
+            "fullClipMs": 500
+          },
+          {
+            "key": "lucio-casting-up",
+            "texture": "lucio",
+            "framesInClip": 7,
+            "msPerFrame": 71.43,
+            "startStep": 3,
+            "endStep": 4,
+            "shownMs": 17,
+            "replacedBy": "lucio-attacking1-up",
+            "fullClipMs": 500
+          }
+        ],
+        "steps": 4
+      }
+    },
+    "capture": {
+      "state": "fighting",
+      "units": [
+        {
+          "name": "lucio",
+          "visual": "atlas",
+          "frame": "attacking1_up_0",
+          "consistent": true
+        },
+        {
+          "name": "lucio",
+          "visual": "atlas",
+          "frame": "attacking1_up_0",
+          "consistent": true
+        },
+        {
+          "name": "dranho",
+          "visual": "atlas",
+          "frame": "casting_up_1",
+          "consistent": true
+        },
+        {
+          "name": "iago",
+          "visual": "atlas",
+          "frame": "walking_up_1",
+          "consistent": true
+        },
+        {
+          "name": "arthas",
+          "visual": "atlas",
+          "frame": "walking_up_1",
+          "consistent": true
+        },
+        {
+          "name": "silvia",
+          "visual": "legacy",
+          "frame": 37,
+          "consistent": true
+        },
+        {
+          "name": "skeleton",
+          "visual": "atlas",
+          "frame": "walking_right_1",
+          "consistent": true
+        },
+        {
+          "name": "skeleton",
+          "visual": "atlas",
+          "frame": "walking_down_1",
+          "consistent": true
+        },
+        {
+          "name": "zombie",
+          "visual": "atlas",
+          "frame": "walking_down_1",
+          "consistent": true
+        },
+        {
+          "name": "armored_skeleton",
+          "visual": "legacy",
+          "frame": 131,
+          "consistent": true
+        },
+        {
+          "name": "slime",
+          "visual": "legacy",
+          "frame": "__BASE",
+          "consistent": true
+        }
+      ],
+      "stillFightingAfterCapture": true
+    },
+    "combat": {
+      "steps": 924,
+      "gameSeconds": 15.4,
+      "state": "idle",
+      "played": {
+        "lucio-attacking1-up": 915,
+        "dranho-casting-up": 882,
+        "iago-walking-up": 36,
+        "arthas-walking-up": 33,
+        "silvia-walking-up": 4,
+        "skeleton-walking-right": 173,
+        "skeleton-walking-down": 10,
+        "zombie-walking-down": 4,
+        "armored_skeleton-walking-down": 9,
+        "slime-walking-left": 201,
+        "silvia-attacking1-up": 224,
+        "zombie-attacking1-down": 363,
+        "armored_skeleton-walking-left": 34,
+        "iago-attacking2-up": 51,
+        "arthas-attacking1-up": 80,
+        "skeleton-attacking1-right": 110,
+        "armored_skeleton-attacking2-left": 224,
+        "iago-attacking2-left": 281,
+        "skeleton-attacking2-right": 120,
+        "arthas-walking-right": 124,
+        "arthas-attacking2-right": 400,
+        "iago-walking-left": 49,
+        "slime-attacking2-left": 105,
+        "armored_skeleton-attacking1-left": 180,
+        "silvia-casting-left": 1,
+        "dranho-idle-up": 3,
+        "silvia-idle-left": 2,
+        "silvia-attacking2-left": 77,
+        "lucio-attacking2-up": 928,
+        "slime-idle-down": 188,
+        "iago-idle-left": 1,
+        "arthas-attacking1-right": 285,
+        "slime-idle-left": 3,
+        "arthas-idle-right": 2,
+        "slime-attacking1-left": 125,
+        "dranho-casting-right": 38,
+        "silvia-attacking2-right": 79,
+        "slime-walking-down": 44,
+        "slime-attacking1-down": 194,
+        "iago-attacking1-left": 506,
+        "dranho-idle-right": 1,
+        "silvia-idle-right": 1,
+        "silvia-attacking2-up": 44,
+        "slime-attacking2-down": 223,
+        "silvia-idle-up": 1,
+        "lucio-casting-up": 4,
+        "slime-walking-up": 10,
+        "zombie-attacking2-down": 80,
+        "silvia-casting-up": 13,
+        "zombie-idle-down": 1,
+        "armored_skeleton-idle-left": 1,
+        "zombie-attacking1-left": 305,
+        "armored_skeleton-attacking1-right": 295,
+        "slime-walking-right": 24,
+        "armored_skeleton-attacking2-right": 180,
+        "lucio-idle-up": 1
+      },
+      "bodies": {
+        "lucio": [
+          "64x64@0,0"
+        ],
+        "dranho": [
+          "64x64@0,0"
+        ],
+        "iago": [
+          "64x64@0,0"
+        ],
+        "arthas": [
+          "64x64@0,0"
+        ],
+        "silvia": [
+          "64x64@0,0"
+        ],
+        "skeleton": [
+          "64x64@0,0"
+        ],
+        "zombie": [
+          "64x64@0,0"
+        ],
+        "armored_skeleton": [
+          "64x64@0,0"
+        ],
+        "slime": [
+          "64x64@0,0",
+          "32x32@0,0",
+          "16x16@0,0"
+        ]
+      },
+      "depthChecks": {
+        "lucio": {
+          "samples": 60,
+          "gridRow": 60,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "dranho": {
+          "samples": 30,
+          "gridRow": 30,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "iago": {
+          "samples": 30,
+          "gridRow": 30,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "arthas": {
+          "samples": 30,
+          "gridRow": 30,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "silvia": {
+          "samples": 14,
+          "gridRow": 14,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton": {
+          "samples": 13,
+          "gridRow": 13,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "zombie": {
+          "samples": 25,
+          "gridRow": 25,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "armored_skeleton": {
+          "samples": 30,
+          "gridRow": 30,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "slime": {
+          "samples": 36,
+          "gridRow": 36,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        }
+      }
+    }
+  },
+  "cost": {
+    "lucio": {
+      "atlas": {
+        "condition": "state === \"fighting\" and the whole roster (lucio, lucio, lucio, lucio, lucio, lucio vs skeleton, skeleton, skeleton) alive, Lucio's poison bubbles not fired; metrics over the longest contiguous segment",
+        "totalFrames": 98,
+        "referenceFrames": 98,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 98,
+        "stepMedianMs": 1.4,
+        "stepP95Ms": 8.6,
+        "frameIntervalMedianMs": 291.3,
+        "frameIntervalP95Ms": 500.7
+      },
+      "legacy": {
+        "condition": "state === \"fighting\" and the whole roster (lucio, lucio, lucio, lucio, lucio, lucio vs skeleton, skeleton, skeleton) alive, Lucio's poison bubbles not fired; metrics over the longest contiguous segment",
+        "totalFrames": 82,
+        "referenceFrames": 82,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 82,
+        "stepMedianMs": 1.4,
+        "stepP95Ms": 45,
+        "frameIntervalMedianMs": 386.9,
+        "frameIntervalP95Ms": 505.7
+      }
+    }
+  },
+  "castingLegacy": {
+    "runs": [
+      {
+        "key": "lucio-casting-up",
+        "texture": "lucio",
+        "framesInClip": 7,
+        "msPerFrame": 71.43,
+        "startStep": 1,
+        "endStep": 2,
+        "shownMs": 17,
+        "replacedBy": "lucio-attacking2-up",
+        "fullClipMs": 500
+      },
+      {
+        "key": "lucio-casting-up",
+        "texture": "lucio",
+        "framesInClip": 7,
+        "msPerFrame": 71.43,
+        "startStep": 3,
+        "endStep": 4,
+        "shownMs": 17,
+        "replacedBy": "lucio-attacking1-up",
+        "fullClipMs": 500
+      }
+    ],
+    "steps": 4
+  },
+  "reversal": {
+    "start": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri79-dranho-2@1",
+          "iago#gri79-iago-1@1",
+          "lucio#gri79-lucio-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "lucio": "706x299"
+      },
+      "lucioPortrait": "portraits/lucio-rig.webp",
+      "legacyChoice": null
+    },
+    "beforeSwitch": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri79-dranho-2@1",
+          "iago#gri79-iago-1@1",
+          "lucio#gri79-lucio-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "lucio": "706x299"
+      },
+      "lucioPortrait": "portraits/lucio-rig.webp",
+      "legacyChoice": null
+    },
+    "asLegacy": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri79-dranho-2@1",
+          "iago#gri79-iago-1@1",
+          "lucio#gri79-lucio-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "lucio": "576x1280"
+      },
+      "lucioPortrait": "portraits/lucio.webp",
+      "legacyChoice": "[\"lucio\"]"
+    },
+    "beforeBack": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri79-dranho-2@1",
+          "iago#gri79-iago-1@1",
+          "lucio#gri79-lucio-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "lucio": "576x1280"
+      },
+      "lucioPortrait": "portraits/lucio.webp",
+      "legacyChoice": "[\"lucio\"]"
+    },
+    "backToAtlas": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri79-dranho-2@1",
+          "iago#gri79-iago-1@1",
+          "lucio#gri79-lucio-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "lucio": "706x299"
+      },
+      "lucioPortrait": "portraits/lucio-rig.webp",
+      "legacyChoice": null
+    }
+  },
+  "problems": [],
+  "ok": true
+}
