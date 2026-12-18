@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="eyes" fill="#042852" stroke="#66eafa" stroke-width=".45">
+    <path d="M25 39Q29 38 29 42C29 46 24 45 25 39Z"/>
+    <path d="M39 39Q35 38 35 42C35 46 40 45 39 39Z"/>
+  </g>
+  <g id="front-face"><use href="#eyes"/></g>
+  <g id="side-face"><use href="#eyes" transform="translate(1 -1) scale(.77 1)"/></g>
+</svg>

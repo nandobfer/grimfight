@@ -26,7 +26,8 @@ describe("rig atlas paths: one rule for the exporter and the game", () => {
             expect(entry.atlasPath, entry.name).toBe(paths.atlasPath)
             expect(entry.legacy.path, entry.name).toBe(paths.legacyPath)
             expect(paths.texturePath).not.toBe(paths.legacyPath)
-            expect(existsSync(publicFile(paths.legacyPath)), paths.legacyPath).toBe(true)
+            if (entry.legacy.layout === "procedural") expect(paths.legacyPath).toBeUndefined()
+            else expect(existsSync(publicFile(paths.legacyPath!)), paths.legacyPath).toBe(true)
         }
     })
 

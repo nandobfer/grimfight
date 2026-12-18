@@ -22,18 +22,10 @@ Use `ProceduralCreatureVisualDefinition` em `src/game/creature/visual/Procedural
 
 O adapter gera texturas individuais para cada frame e cria animacoes Phaser com as mesmas keys que `Creature` ja espera.
 
-Exemplo de registro de monstro:
+O Slime usa o atlas por padrão. O menu de debug e a remoção da migração restauram o desenho de `SlimeProceduralVisual.ts`. A prévia chama a mesma fábrica com um prefixo próprio. `ProceduralCreatureLayout.ts` define ações, direções, contagens e impactos para o adaptador, o inventário e a comparação.
 
 ```ts
-MonsterRegistry.register(
-    "slime",
-    Slime,
-    true,
-    new ProceduralCreatureVisualDefinition({
-        textureKey: "slime",
-        drawFrame: drawSlimeFrame,
-    })
-)
+MonsterRegistry.register("slime", Slime, true, migratedCreatureVisual("slime"))
 ```
 
 O `textureKey` da config e o prefixo estavel das texturas geradas. Para a criatura `slime`, o adapter gera keys como:

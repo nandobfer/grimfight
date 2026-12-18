@@ -14,7 +14,7 @@
 import type { StorageLike } from "../../tools/RunStorage"
 
 export type RigAtlasKind = "character" | "monster"
-export type LegacyVisualLayout = "svg" | "lpc"
+export type LegacyVisualLayout = "svg" | "lpc" | "procedural"
 
 export interface RigAtlasMigration {
     name: string
@@ -74,6 +74,7 @@ export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "antonio", kind: "character", legacy: "svg" },
     { name: "sorita", kind: "character", legacy: "svg" },
     { name: "rodolfo", kind: "character", legacy: "svg" },
+    { name: "slime", kind: "monster", legacy: "procedural" },
 ]
 
 /** Own key, outside the run keys: a new run never clears it and saves never read it. */
@@ -89,7 +90,7 @@ export function rigAtlasMigration(name: string): RigAtlasMigration | undefined {
 export interface RigAtlasPaths {
     texturePath: string
     atlasPath: string
-    legacyPath: string
+    legacyPath?: string
 }
 
 /**
@@ -103,7 +104,7 @@ export interface RigAtlasPaths {
 export function rigAtlasPaths(migration: RigAtlasMigration): RigAtlasPaths {
     const { name, kind, legacy } = migration
     const directory = kind === "monster" ? "spritesheets/monsters" : "spritesheets/characters"
-    const legacyPath = `${directory}/${name}.${legacy === "svg" ? "svg" : "png"}`
+    const legacyPath = legacy === "procedural" ? undefined : `${directory}/${name}.${legacy === "svg" ? "svg" : "png"}`
     const base = kind === "character" && legacy === "svg" ? `${directory}/${name}` : `${directory}/${name}-rig`
     return { texturePath: `${base}.png`, atlasPath: `${base}.json`, legacyPath }
 }
@@ -147,6 +148,7 @@ export function saveLegacyCreatureVisuals(names: Iterable<string>, storage: Pick
 
 /** Visual a migrated creature plays: its atlas unless the legacy one was chosen. */
 export function creatureVisualChoice(name: string, legacy: ReadonlySet<string> = pageLegacyCreatureVisuals()): CreatureVisualChoice {
+    if (name === "slime" && !rigAtlasMigration(name)) return "legacy"
     if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
     return legacy.has(name) ? "legacy" : "atlas"
 }

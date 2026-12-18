@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="side-lobe">
+    <path fill="url(#gel)" d="M32 43Q24 49 13 46C-2 45 1 29 11 31C17 31 17 39 30 37Z"/>
+    <path fill="#c8f6ff" d="M5 38Q5 32 12 33Q7 34 5 38"/>
+  </g>
+  <g id="back-lobe">
+    <path fill="url(#gel)" d="M23 37Q29 29 25 21C19 5 46 6 40 21Q35 29 41 37Z"/>
+    <path fill="#daffff" d="M26 18Q26 11 34 12Q29 13 26 18"/>
+  </g>
+  <g id="front-lobe">
+    <path fill="url(#gel)" d="M25 39Q32 42 39 39L44 46C47 58 18 58 20 47Z"/>
+    <path fill="#c8f6ff" d="M23 49Q23 43 33 44Q25 46 23 49"/>
+  </g>
+  <g id="foam" fill="#5bdcff" stroke="#c8f6ff" stroke-width=".85">
+    <path d="M15 41C3 38 9 30 12 36ZM46 44C49 36 55 39 52 42Z"/>
+    <circle cx="18" cy="31" r="1.5"/><circle cx="44" cy="33" r="2"/><circle cx="49" cy="30" r=".95"/>
+  </g>
+  <g id="front-spray"><use href="#foam"/></g><g id="side-spray"><use href="#foam"/></g><g id="back-spray"><use href="#foam"/></g>
+</svg>

@@ -21,7 +21,7 @@ export function rigCatalogProblems(rigs: readonly CreatureRigEntry[], migrations
         if (entry.texturePath !== paths.texturePath || entry.atlasPath !== paths.atlasPath || entry.legacy.path !== paths.legacyPath) {
             problems.push(`${entry.name}: written to ${entry.texturePath} / ${entry.atlasPath} (legacy ${entry.legacy.path}), loaded from ${paths.texturePath} / ${paths.atlasPath} (legacy ${paths.legacyPath})`)
         }
-        if ([entry.texturePath, entry.atlasPath].includes(entry.legacy.path)) problems.push(`${entry.name}: the atlas overwrites its legacy visual ${entry.legacy.path}`)
+        if (entry.legacy.path && [entry.texturePath, entry.atlasPath].includes(entry.legacy.path)) problems.push(`${entry.name}: the atlas overwrites its legacy visual ${entry.legacy.path}`)
     }
     return problems
 }

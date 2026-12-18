@@ -22,8 +22,12 @@ import { legacyAttackImpactFraction, type LegacyAttackSheet } from "../../src/ga
 import { LPC_SPELLCASTER_ATTACK_ROWS, LPC_SPELLCASTER_CASTING, lpcRowCycleSeconds } from "../../src/game/creature/visual/LpcSpellcasterLayout.ts"
 import type { ClipTimingReference } from "./clips.ts"
 
-/** Layout of the visual a rig atlas replaces. */
-export type LegacyLayout = "svg" | "lpc"
+import { proceduralCreatureAnimations, proceduralCreatureDirections } from "../../src/game/creature/visual/ProceduralCreatureLayout.ts"
+export type { LegacyVisualLayout as LegacyLayout } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
+import type { LegacyVisualLayout as LegacyLayout } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
+
+/** Combined PNG and JSON budget for monsters replacing a generated texture set. */
+export const PROCEDURAL_ATLAS_BUDGET_BYTES = 300_000
 
 export const SVG_TIMING_REFERENCE: ClipTimingReference = {
     cycles: {
@@ -60,6 +64,7 @@ export const LPC_TIMING_REFERENCE: ClipTimingReference = lpcTimingReference()
 
 export const TIMING_REFERENCES: Readonly<Record<LegacyLayout, ClipTimingReference>> = {
     svg: SVG_TIMING_REFERENCE,
+    procedural: SVG_TIMING_REFERENCE,
     lpc: LPC_TIMING_REFERENCE,
 }
 
@@ -77,6 +82,7 @@ export function legacyAttackTimingReference(base: ClipTimingReference, sheet: Le
 }
 
 export interface LegacyPage {
+    textures?: number
     width: number
     height: number
     /** Frames the legacy visual plays (every used frame of every action, 4 directions). */
@@ -93,6 +99,10 @@ const isAttack = (key: string) => key === "attacking1" || key === "attacking2"
  * page's played frames leave its attacks out (the sheet is a texture of its own, measured apart).
  */
 export function legacyPage(layout: LegacyLayout, measured?: { width: number; height: number }, attacks?: LpcAttackRows, attackSheet?: LegacyAttackSheet): LegacyPage {
+    if (layout === "procedural") {
+        const textures = proceduralCreatureAnimations.reduce((sum, row) => sum + row.frameCount, 0) * proceduralCreatureDirections.length
+        return { width: 64, height: 64, textures, playedFrames: textures }
+    }
     const played = (animations: readonly { key: string; usedFramesPerRow: number }[]) =>
         animations.filter((animation) => !attackSheet || !isAttack(animation.key)).reduce((sum, animation) => sum + animation.usedFramesPerRow, 0) * 4
     if (layout === "svg") {

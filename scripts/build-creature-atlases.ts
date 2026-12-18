@@ -27,10 +27,10 @@ import { CREATURE_RIGS, RIG_SUPERSAMPLE, type CreatureRigEntry } from "./creatur
 import { borderContact, flipHorizontal, parseHexColor } from "./creature-rig/outline.ts"
 import { colors } from "../src/style/colors.ts"
 import { decodePortrait, decodeRgba, encodePortraitWebp, PORTRAIT_SIZE, renderRigPortrait, type RenderedPortrait } from "./creature-rig/portrait.ts"
-import { legacyPage } from "./creature-rig/reference.ts"
+import { legacyPage, PROCEDURAL_ATLAS_BUDGET_BYTES } from "./creature-rig/reference.ts"
 import { inventoryLoadTime, readLoadTimes } from "./creature-rig/loadTimes.ts"
 import { legacyAttackPlayedFrames } from "../src/game/creature/visual/LegacyAttackSheets.ts"
-import { airborneProblems } from "./creature-rig/airborne.ts"
+import { airborneProblems, groundProblems } from "./creature-rig/airborne.ts"
 import { mirrorPoint, rootContact, viewForDirection } from "./creature-rig/skeleton.ts"
 import type { RigDirection } from "./creature-rig/types.ts"
 
@@ -123,6 +123,9 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
                     // Feet pivot in drawing-area pixels (the area is the frame plus the margin on every side).
                     const feet = mirrored ? mirrorPoint(entry.feet, rig.frameSize) : entry.feet
                     flightIssues.push(...airborneProblems(name, pixels, render.size, { x: feet.x + drawMargin, y: feet.y + drawMargin }, entry.locomotion))
+                } else if (entry.legacy.layout === "procedural") {
+                    const problems = groundProblems(name, pixels, render.size, entry.feet)
+                    if (problems.length) throw new Error(`${entry.name}: ${problems.join("; ")}`)
                 }
                 rendered.push({ name, pixels, size: render.size, drawMargin })
             }
@@ -197,9 +200,10 @@ function rgbaBytes(width: number, height: number): number {
 
 const toKiB = (bytes: number) => Math.round((bytes / 1024) * 10) / 10
 
-async function measuredLegacyPage(entry: CreatureRigEntry, file: string) {
+async function measuredLegacyPage(entry: CreatureRigEntry, file?: string) {
+    if (entry.legacy.layout === "procedural") return legacyPage("procedural")
     if (entry.legacy.layout === "svg") return legacyPage("svg", undefined, undefined, entry.legacyAttack)
-    if (!existsSync(file)) throw new Error(`${entry.name}: legacy sheet ${entry.legacy.path} is missing (it is kept for the reversal)`)
+    if (!file || !existsSync(file)) throw new Error(`${entry.name}: legacy sheet ${entry.legacy.path} is missing (it is kept for the reversal)`)
     const metadata = await sharp(file).metadata()
     return legacyPage("lpc", { width: metadata.width ?? 0, height: metadata.height ?? 0 }, entry.legacy.attacks, entry.legacyAttack)
 }
@@ -228,19 +232,24 @@ async function inventory(atlases: BuiltCreatureAtlas[], pngSizes: Map<string, nu
     const loadTimes = readLoadTimes(LOAD_TIMES_PATH)
     const creatures = []
     for (const { entry, json, width, height } of atlases) {
-        const legacyFile = join(PUBLIC_ASSETS, entry.legacy.path)
-        const legacyBytes = existsSync(legacyFile) ? statSync(legacyFile).size : null
+        const legacyFile = entry.legacy.path && join(PUBLIC_ASSETS, entry.legacy.path)
+        const legacyBytes = !legacyFile ? 0 : existsSync(legacyFile) ? statSync(legacyFile).size : null
         const page = await measuredLegacyPage(entry, legacyFile)
         const attackSheet = await measuredLegacyAttackSheet(entry)
         const playedFrames = Object.values(json.animations).reduce((sum, frames) => sum + frames.length, 0)
         // Every texture the legacy visual loads: its page plus the class's own attack sheet.
-        const before = rgbaBytes(page.width, page.height) + (attackSheet?.rgbaBytes ?? 0)
+        const before = rgbaBytes(page.width, page.height) * (page.textures ?? 1) + (attackSheet?.rgbaBytes ?? 0)
         const after = rgbaBytes(width, height)
+        const fileBytes = (pngSizes.get(entry.name) ?? 0) + Buffer.byteLength(`${JSON.stringify(json, null, 2)}\n`)
+        if (entry.legacy.layout === "procedural" && fileBytes > PROCEDURAL_ATLAS_BUDGET_BYTES) {
+            throw new Error(`${entry.texturePath} + ${entry.atlasPath}: ${fileBytes} bytes exceeds ${PROCEDURAL_ATLAS_BUDGET_BYTES}`)
+        }
         creatures.push({
             creature: entry.name,
             kind: entry.kind,
             before: {
-                visual: entry.legacy.path,
+                visual: entry.legacy.path ?? "procedural",
+                ...(page.textures ? { textures: page.textures } : {}),
                 layout: entry.legacy.layout,
                 page: `${page.width}x${page.height}x4`,
                 rgbaBytes: before,
@@ -254,7 +263,7 @@ async function inventory(atlases: BuiltCreatureAtlas[], pngSizes: Map<string, nu
                 page: `${width}x${height}x4`,
                 rgbaBytes: after,
                 rgbaKiB: toKiB(after),
-                fileBytes: (pngSizes.get(entry.name) ?? 0) + Buffer.byteLength(`${JSON.stringify(json, null, 2)}\n`),
+                fileBytes,
                 pngBytes: pngSizes.get(entry.name) ?? 0,
                 playedFrames,
                 namedFrames: Object.keys(json.frames).length,

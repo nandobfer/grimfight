@@ -242,6 +242,17 @@
         "png": "a2c8ba654314a1b7f2ebd834abf13472466f27b660afbd0061dcb165cfb8617a",
         "json": "65c67113f591ef07e601d26b231e4d508dd73f105a573ed9de3881773d6010ba"
       }
+    },
+    "slime": {
+      "legacyMedianMs": 81.7,
+      "atlasMedianMs": 494.9,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-86/slime-check.json#load",
+      "measuredAt": "2026-12-18T11:31:40.345Z",
+      "atlasSha256": {
+        "png": "b02992e51da35c419347fa3274e0b39aa5734b2886ebc4220f42d8523f37456b",
+        "json": "02c5c2af1fc02b970896e135515c0572952a17adeb159a2aa7f5a9c0f36b1d74"
+      }
     }
   }
 }

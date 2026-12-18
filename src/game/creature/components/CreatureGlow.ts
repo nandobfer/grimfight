@@ -116,6 +116,13 @@ export class CreatureGlow {
         this.flashRing.play(color, duration)
     }
 
+    /** Cancel a temporary highlight while preserving the persistent boss aura. */
+    stopFlash() {
+        this.flashRing?.stop()
+        this.flashGlow?.detach()
+        this.restorePipeline()
+    }
+
     private restorePipeline() {
         const pipeline = this.savedPipeline
         this.savedPipeline = undefined

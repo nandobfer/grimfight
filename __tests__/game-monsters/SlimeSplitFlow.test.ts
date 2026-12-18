@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 // Real Slime, Monster, Creature, EnemyTeam, items and augments run here. Only the Phaser
 // engine is replaced by a permissive runtime (see __tests__/support/phaserRuntimeStub.ts).
@@ -32,13 +32,17 @@ import {
     maxSplitClonesPerLineage,
 } from "../../src/game/creature/monsters/SlimeSplitPolicy"
 import { BattleTimer } from "../../src/game/systems/BattleTimer"
+import { RunProgression, type RunProgressionHost } from "../../src/game/systems/Run/RunProgression"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { Bramblevest } from "../../src/game/systems/Items/completed/Bramblevest"
 import { Nightedge } from "../../src/game/systems/Items/completed/Nightedge"
 import { PowerfulAugment } from "../../src/game/systems/Augment/PowerfulAugment"
 import { permissive } from "../support/phaserRuntimeStub"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
-import type { CreatureProfileOverrides } from "../../src/game/creature/CreatureProfile"
+import { committedAtlasJson } from "../support/creatureWorld"
+import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
+import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
+import { scaledMonsterBaseScale, type CreatureProfileOverrides } from "../../src/game/creature/CreatureProfile"
 
 type Timer = { at: number; callback: () => void; removed: boolean }
 
@@ -66,6 +70,7 @@ function createArena() {
         battleTimerHud: { update() {} },
         // Shared creature animations live in the game-wide manager.
         anims: new FakeAnimationManager(),
+        cache: { json: { get: committedAtlasJson } },
         grid: permissive({ cols: 7, worldToCell: () => undefined, cellToCenter: () => ({ x: 0, y: 0 }), updateCharacterCount() {} }),
         time: permissive({
             timeScale: 1,
@@ -132,7 +137,204 @@ afterEach(() => {
     vi.restoreAllMocks()
 })
 
-describe("Slime split limit (real Slime)", () => {
+const original = CreatureVisualRegistry.get("slime")!
+
+// Model Phaser's destroy-driven group removal and drive animation/tween completion independently.
+function trackSplitFx(scene: Game) {
+    const active = new Set<Phaser.GameObjects.Sprite>()
+    const sprite = vi.fn((x: number, y: number, texture: string) => {
+        const fx = new Phaser.GameObjects.Sprite(scene, x, y, texture)
+        return Object.assign(fx, {
+            setOrigin: (originX: number, originY: number) => Object.assign(fx, { originX, originY }),
+            play: vi.fn(),
+        })
+    })
+    const graphics = vi.fn(({ x, y }: { x: number; y: number }) => {
+        const fx = new Phaser.GameObjects.Sprite(scene, x, y, "")
+        return Object.assign(fx, { setBlendMode: () => fx, fillEllipse: vi.fn() })
+    })
+    const tweens = new Map<Phaser.GameObjects.Sprite, { finish: () => void; stop: ReturnType<typeof vi.fn> }>()
+    Object.assign(scene, {
+        add: permissive({ sprite, graphics }),
+        tweens: { add: ({ targets, onComplete }: { targets: Phaser.GameObjects.Sprite; onComplete: () => void }) => {
+            const tween = { finish: onComplete, stop: vi.fn() }
+            tweens.set(targets, tween)
+            return tween
+        } },
+        perRoundFx: {
+            add(fx: Phaser.GameObjects.Sprite) {
+                active.add(fx)
+                fx.once("destroy", () => active.delete(fx))
+            },
+            clear(_remove: boolean, destroy: boolean) {
+                if (destroy) for (const fx of active) fx.destroy()
+            },
+        },
+    })
+    return { active, sprite, graphics, tweens }
+}
+
+describe.each(["atlas", "procedural"])("Slime split limit (%s)", mode => {
+    beforeEach(() => {
+        CreatureVisualRegistry.register("slime", migratedCreatureVisual("slime", new Set(mode === "atlas" ? [] : ["slime"])))
+        return () => CreatureVisualRegistry.register("slime", original)
+    })
+
+    it("heals with a following ring and keeps the pending attack at the generation limit", () => {
+        const arena = createArena()
+        const root = arena.addSlime()
+        const play = vi.fn()
+        const sprite = vi.fn()
+        const ring = permissive({ setPosition: vi.fn(), destroy: vi.fn() })
+        const tween = vi.fn((_config: { onUpdate(): void; onComplete(): void }) => ({ stop: vi.fn() }))
+        Object.assign(arena.scene, { add: permissive({ sprite, graphics: () => ring }), tweens: { add: tween } })
+        Object.assign(root, { play, postFX: null, displayHeight: root.height * root.scale, anims: { get: () => null } })
+        root.splitGeneration = SLIME_MAX_SPLIT_GENERATIONS
+        root.target = arena.striker
+        root.health = root.maxHealth / 2
+        root.startAttack()
+        const { key } = play.mock.calls[0][0]
+        root.startCastingAbility()
+        expect(root.health).toBeGreaterThan(root.maxHealth / 2)
+        expect(arena.clones()).toHaveLength(0)
+        expect(sprite).not.toHaveBeenCalled()
+        expect(play).toHaveBeenCalledTimes(1)
+        root.setPosition(320, 160)
+        const flash = tween.mock.calls[0][0]
+        flash.onUpdate()
+        expect(ring.setPosition).toHaveBeenLastCalledWith(root.x, root.y - root.displayHeight / 4)
+        flash.onComplete()
+        expect(ring.destroy).toHaveBeenCalledOnce()
+        const before = arena.striker.health
+        root.emit("animationupdate", { key }, { index: root.getAttackAnimationImpactFrame(key.split("-")[1]) })
+        expect(arena.striker.health).toBeLessThan(before)
+    })
+
+    it.each(["ring", "glow"])("ends the healing %s before the surviving Slime returns to preparation", effect => {
+        const { scene, addSlime, slimes } = createArena()
+        const root = addSlime()
+        const progression = new RunProgression(permissive({
+            changeLives: (lives: number) => { progression.lives = lives },
+            resetFloor: () => scene.resetFloor(),
+        }) as RunProgressionHost)
+        progression.lives = 2
+        const fx = permissive({ destroy: vi.fn() })
+        const tween = { stop: vi.fn() }
+        const tweens = { add: vi.fn(() => tween), remove: vi.fn() }
+        const postFX = { addGlow: vi.fn(() => fx), remove: vi.fn() }
+        const setPipeline = vi.fn()
+        Object.assign(scene, { add: permissive({ graphics: () => fx }), tweens })
+        Object.assign(root, { postFX: effect === "glow" ? postFX : null, getPipelineName: () => "Light2D", setPipeline })
+        root.splitGeneration = SLIME_MAX_SPLIT_GENERATIONS
+        root.startCastingAbility()
+        expect(tweens.add).toHaveBeenCalledOnce()
+        expect(fx.destroy).not.toHaveBeenCalled()
+
+        expect(progression.loseRound()).toBe("continue")
+        expect(scene.state).toBe("idle")
+        expect(slimes()[0]).toBe(root)
+        expect(root.active).toBe(true)
+        expect(tween.stop).toHaveBeenCalledOnce()
+        expect(tweens.remove).toHaveBeenCalledWith(tween)
+        expect(fx.destroy).toHaveBeenCalledOnce()
+        if (effect === "glow") {
+            expect(postFX.remove).toHaveBeenCalledWith(fx)
+            expect(setPipeline).toHaveBeenCalledWith("Light2D")
+        }
+    })
+
+    it.each(["completion", "round end"])("anchors the grown boss and both splashes and removes them on %s", ending => {
+        const arena = createArena()
+        const root = arena.addSlime()
+        root.makeBoss(root.calculateCR() * 4)
+        root.setPosition(300, 180).setScale(root.baseScale)
+        // StubSprite does not implement Phaser's setOrigin, including the constructor call on clones.
+        Object.assign(root, { originY: 0.75 })
+        const feet = (unit: Slime) => unit.y + (56 - unit.originY * unit.height) * unit.scaleY
+        const floor = feet(root)
+        const initialScale = root.scale
+        const { active, sprite, graphics, tweens } = trackSplitFx(arena.scene)
+        root.startCastingAbility()
+        const halves = [root, ...arena.clones()]
+        expect(halves).toHaveLength(2)
+        expect(active.size).toBe(3)
+        expect(sprite).toHaveBeenCalledOnce()
+        const bloom = sprite.mock.results[0].value
+        expect(active.has(bloom)).toBe(true)
+        expect(bloom.play).toHaveBeenCalledWith({ key: root.animator.keyFor("casting"), repeat: 0 })
+        expect(bloom.x).toBe(root.x)
+        expect(bloom.y).toBeCloseTo(floor)
+        expect(bloom.originY * bloom.height).toBeCloseTo(56)
+        expect(bloom.scale).toBeGreaterThan(initialScale)
+        expect(bloom.scale).toBeCloseTo(root.scale * 2)
+        const splashes = graphics.mock.results.map(result => result.value).filter(fx => active.has(fx))
+        expect(splashes).toHaveLength(2)
+        for (const [i, splash] of splashes.entries()) {
+            const half = halves[i]
+            expect(splash.x).toBeCloseTo(half.x)
+            expect(splash.y).toBeCloseTo(feet(half))
+            expect(splash.fillEllipse).toHaveBeenCalledWith(0, 0, 64 * half.scale, 24 * half.scale)
+        }
+        if (ending === "completion") {
+            bloom.emit("animationcomplete")
+            expect(active.has(bloom)).toBe(false)
+            expect(active.size).toBe(2)
+            for (const splash of splashes) tweens.get(splash)!.finish()
+        } else arena.scene.disposeRoundResources()
+        expect(active.size).toBe(0)
+        for (const splash of splashes) expect(tweens.get(splash)!.stop).toHaveBeenCalledOnce()
+    })
+
+    it("plays Bloom facing the target, with instant split, shared frames and no cast on damage", () => {
+        const arena = createArena()
+        const root = arena.addSlime()
+        root.facing = "left"
+        root.target = arena.striker
+        const play = vi.fn()
+        Object.assign(root, { play })
+        const manager = arena.scene.anims as unknown as FakeAnimationManager
+        const count = manager.createCalls
+        root.startCastingAbility()
+        expect(play).toHaveBeenCalledWith({ key: "slime-casting-left", repeat: 0 })
+        expect(arena.clones()).toHaveLength(1)
+        const clone = arena.clones()[0]
+        expect(clone.target).toBe(root.target)
+        expect(clone.scale).toBe(root.scale)
+        expect(manager.createCalls).toBe(count)
+        expect(root.attackLocked && root.moveLocked && root.manaLocked).toBe(true)
+        arena.settle()
+        expect(play).toHaveBeenLastCalledWith("slime-idle-left", true)
+        play.mockClear()
+        arena.crossThreshold(root)
+        expect(arena.clones()).toHaveLength(2)
+        expect(play).not.toHaveBeenCalledWith(expect.objectContaining({ key: "slime-casting-left" }))
+        root.reset()
+        arena.settle()
+        expect(root.splitGeneration).toBe(0)
+        expect(manager.createCalls).toBe(count)
+    })
+    it("falls back on the boss when casting is missing; the clone restores only that clip", () => {
+        const arena = createArena()
+        const root = arena.addSlime()
+        const manager = arena.scene.anims as unknown as FakeAnimationManager
+        const count = manager.createCalls
+        const scale = root.baseScale
+        root.makeBoss(root.calculateCR() * 4)
+        expect(root.baseScale).toBeCloseTo(scaledMonsterBaseScale(scale, 4))
+        const key = root.animator.keyFor("casting")
+        manager.remove(key)
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+        const play = vi.fn()
+        Object.assign(root, { play })
+        root.startCastingAbility()
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining(key))
+        expect(play).not.toHaveBeenCalledWith(expect.objectContaining({ key }))
+        expect(play).toHaveBeenCalledWith(root.animator.keyFor("idle"), true)
+        expect(arena.clones()).toHaveLength(1)
+        expect(manager.exists(key)).toBe(true)
+        expect(manager.createCalls).toBe(count + 1)
+    })
+
     it("repeated casts of one lineage never exceed the generation limit and the size stops growing", () => {
         const arena = createArena()
         const root = arena.addSlime()

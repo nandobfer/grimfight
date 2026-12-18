@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react"
 import * as Phaser from "phaser"
+import { slimeProceduralVisual } from "../game/creature/visual/SlimeProceduralVisual"
 import type { PreviewAsset } from "./previewAssets"
 import { compareSources, compareTitle, type CompareSource } from "./previewSources"
 import { gameFpsConfig } from "../game/systems/Performance/FramePacing"
@@ -13,6 +14,7 @@ import {
     frameCounterLabel,
     isImpactFrame,
     legacyAnimationFrames,
+    legacyImpactFrame,
     missingAnimationNotice,
     overlayGeometry,
     previewViewportSize,
@@ -84,6 +86,12 @@ class CreatureCompareScene extends Phaser.Scene {
     preload(): void {
         for (const source of this.sources) {
             if (source.kind === "legacy") {
+                if (source.layout === "procedural") {
+                    const visual = slimeProceduralVisual(source.key)
+                    visual.preload(this)
+                    visual.registerAnimations(this, source.key, (action, count) => previewFrameRate(action, count, count + 1))
+                    continue
+                }
                 this.load.spritesheet(source.key, source.path, { frameWidth: 64, frameHeight: 64 })
                 if (source.attack) this.load.spritesheet(`${source.key}-attack`, source.attack.path, { frameWidth: source.attack.frameSize })
             } else {
@@ -119,12 +127,18 @@ class CreatureCompareScene extends Phaser.Scene {
                 for (const [index, source] of this.sources.entries()) {
                     const box = cell.boxes[index]
                     if (source.kind === "legacy") {
+                        const key = `${source.key}-${animation.key}-${direction}`
+                        if (source.layout === "procedural") {
+                            this.track(box, cell.counterY, this.anims.get(key).frames[0].textureKey, key, {
+                                impactFrame: legacyImpactFrame(animation.key, source.layout), label: source.label, atlas: false, feet: pairFeet,
+                            })
+                            continue
+                        }
                         const frames = legacyAnimationFrames(source.layout, animation.key, column, source.attack, source.attacks, source.casting)
                         if (!frames) {
                             this.missing(box, cell.counterY, source.label)
                             continue
                         }
-                        const key = `${source.key}-${animation.key}-${direction}`
                         const texture = frames.attack ? `${source.key}-attack` : source.key
                         if (!this.anims.exists(key)) {
                             this.anims.create({

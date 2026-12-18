@@ -181,7 +181,8 @@ describe("creature visual migration list", () => {
         for (const migration of RIG_ATLAS_MIGRATIONS) {
             const paths = rigAtlasPaths(migration)
             expect([paths.texturePath, paths.atlasPath], migration.name).not.toContain(paths.legacyPath)
-            expect(existsSync(join(process.cwd(), "public/assets", paths.legacyPath)), paths.legacyPath).toBe(true)
+            if (migration.legacy === "procedural") expect(paths.legacyPath).toBeUndefined()
+            else expect(existsSync(join(process.cwd(), "public/assets", paths.legacyPath!)), paths.legacyPath).toBe(true)
             for (const file of [paths.texturePath, paths.atlasPath]) expect(existsSync(join(process.cwd(), "public/assets", file)), file).toBe(true)
         }
     })

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <radialGradient id="gel" cx="40%" cy="24%" r="80%">
+    <stop stop-color="#90faff"/><stop offset=".42" stop-color="#32caff"/>
+    <stop offset=".8" stop-color="#147cde"/><stop offset="1" stop-color="#164295"/>
+  </radialGradient>
+  <linearGradient id="tide" x2="0" y2="1">
+    <stop stop-color="#144bc5" stop-opacity=".15"/><stop offset="1" stop-color="#073682" stop-opacity=".86"/>
+  </linearGradient>
+  <g id="shade"><ellipse cx="32" cy="55" rx="17" ry="3.3" fill="#071323" opacity=".32"/></g>
+  <g id="bell">
+    <path fill="url(#gel)" opacity=".95" d="M15 47C18 41 16 34 24 30C31 26 40 28 44 34C48 39 46 43 50 48Q54 55 44 54C39 54 38 56 32 55Q24 53 19 55C12 55 11 51 15 47Z"/>
+    <path fill="url(#tide)" d="M15 51C20 48 16 39 27 37S45 38 45 44Q46 50 50 51C46 55 41 51 36 54Q26 51 20 53Z"/>
+    <path fill="#26cafa" opacity=".75" d="M14 51Q18 52 22 49Q29 47 34 51Q42 52 45 48L49 51Q46 53 42 52Q36 55 30 52T20 54Q15 55 14 51Z"/>
+    <path fill="#abffff" opacity=".76" d="M39 32Q46 35 45 44L43 42Q44 37 39 32M16 51Q17 47 20 47Q20 50 16 51M33 53Q38 53 41 51Q39 54 33 53"/>
+    <g fill="#92faff" opacity=".6"><circle cx="40" cy="46" r="1.55"/><circle cx="37" cy="48" r=".65"/><circle cx="22" cy="44" r=".87"/></g>
+  </g>
+  <g id="glints" fill="#e0ffff">
+    <path d="M20 38C20 33 29 28 33 31Q34 33 30 33C24 33 25 38 20 38Z"/>
+    <path opacity=".66" d="M23 39Q26 33 34 35Q27 36 26 39Z"/>
+    <circle cx="36" cy="32" r="1.2"/><circle cx="19.5" cy="40.5" r=".8"/>
+  </g>
+  <g id="front-shadow"><use href="#shade"/></g><g id="side-shadow"><use href="#shade"/></g><g id="back-shadow"><use href="#shade"/></g>
+  <g id="front-body"><use href="#bell"/></g><g id="side-body"><use href="#bell"/></g><g id="back-body"><use href="#bell"/></g>
+  <g id="front-sheen"><use href="#glints"/></g><g id="side-sheen"><use href="#glints"/></g><g id="back-sheen"><use href="#glints"/></g>
+</svg>

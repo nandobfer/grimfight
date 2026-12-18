@@ -79,12 +79,20 @@ stays attached to the wooden staff throughout; the other palm releases water. Fa
 seven casting frames once at 14 fps while resolving its spell immediately. The golden dial and stars
 belong to the pose, not the spell. `rigAtlasVisualOrSvg` restores his sheet if the migration is removed.
 
+Slime (GRI-86) has no legacy file. `meta.legacy` contains only `layout: "procedural"`.
+The exporter counts each generated RGBA texture and zero legacy download bytes. The runtime and
+the comparison scene use `slimeProceduralVisual` with separate key prefixes. Removing the migration
+restores that definition at registry boot. The gelatinous rig compresses around the feet, with
+independent eye lag, striking lobe and spray. See [measurements and comparison](evidence/gri-86/README.md).
+
 | Item | Path |
 | --- | --- |
 | Rig engine (pure, Node + Vitest) | `scripts/creature-rig/` (`types`, `skeleton`, `compose`, `outline`, `clips`, `atlasJson`, `reference`, `creatures`, `portrait`, `airborne`) |
 | Exporter | `scripts/build-creature-atlases.ts` |
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts`, `assets-src/creatures/rig/bowHold.ts` (archers: arm reach and bow aim) |
 | Flying dragon rig | `assets-src/creatures/rig/dragon.ts` (see "Flying creatures") |
+| Gelatinous rig and skin | `assets-src/creatures/rig/gelatinous.ts`, `assets-src/creatures/slime/slime.skin.ts`, `assets-src/creatures/slime/parts/*.svg` |
+| Slime atlas | `public/assets/spritesheets/monsters/slime-rig.{png,json}` |
 | Quadruped rig and pose library | `assets-src/creatures/rig/quadruped.ts`, `assets-src/creatures/rig/quadrupedPoses.ts` |
 | Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, jacrost, melo, freud, fandral, statikk, robilton, melisandre, grok, clover, saulo, silvia, nala, maricuri, edno, lucio, antonio, sorita) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
