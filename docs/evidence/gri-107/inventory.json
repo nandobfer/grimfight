@@ -83,7 +83,14 @@
       "json": 6154,
       "w": 359,
       "h": 94
+    },
+    "magic-shield": {
+      "rgba": 2356992,
+      "png": 542512,
+      "json": 7425,
+      "w": 372,
+      "h": 1584
     }
   },
-  "includingTorch": 10291084
+  "includingTorch": 12648076
 }

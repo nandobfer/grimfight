@@ -24,6 +24,10 @@ O atlas fornece a cor do material. Em WebGL, mantenha o `Light2D` herdado de `Pr
 
 O atlas `chainlightning` reproduz pulso e filamentos nas âncoras. `FxLifecycle` vincula os sprites ao Graphics em `perRoundFx`, inclusive na interrupção. O atlas `lightninghit` é o contato independente emitido por `Game.onHitFx`. Ambos usam `assets-src/fx/parts/lightning.ts`. Compare os dois personagens na [referência da GRI-113 v2](evidence/gri-113/v2/README.md).
 
+## Proteção mágica
+
+`magic-shield` reúne membrana, reflexos, arcos de fechamento e centelhas de `parts/shield.ts`. O clipe marca a ativação, inclusive quando o escudo quebra antes da dissipação. A borda é luminosa na própria textura. Mantenha o centro translúcido também na sobreposição de ativações. `MagicShieldFx` multiplica a escala já corrigida pela resolução pelo fator recebido da habilidade; a âncora fica no ponto do evento, mesmo com recortes diferentes. [Comparação na arena e reprodução](evidence/gri-116/README.md).
+
 ## Gelo
 
 `parts/ice.ts` fornece cristais facetados, reflexos, gradientes e fragmentos. O estilhaço aponta para a direita e gira com a velocidade. O impacto de frio se dissipa; a prisão mantém o último quadro até a última condição expirar. A tempestade usa um perímetro quadrado, com folga transparente fora da área física. `IceCombatGeometry` distingue o estilhaço comum deslocado, o ampliado centralizado e a área proporcional da tempestade. Confira as [comparações em movimento](evidence/gri-112/README.md).

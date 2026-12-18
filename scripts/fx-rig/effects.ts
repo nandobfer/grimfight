@@ -10,5 +10,6 @@ import { poisonHit } from "../../assets-src/fx/poison-hit/poison-hit.fx.ts"
 import { chainlightning } from "../../assets-src/fx/chainlightning/chainlightning.fx.ts"
 import { lightninghit } from "../../assets-src/fx/lightninghit/lightninghit.fx.ts"
 import { arrow } from "../../assets-src/fx/arrow/arrow.fx.ts"
+import { magicShield } from "../../assets-src/fx/magic-shield/magic-shield.fx.ts"
 
-export const effects = [fireball, firehit, explosion, iceshard, coldhit, blizzard, frozen, poisonAttack, poisonHit, chainlightning, lightninghit, arrow]
+export const effects = [fireball, firehit, explosion, iceshard, coldhit, blizzard, frozen, poisonAttack, poisonHit, chainlightning, lightninghit, arrow, magicShield]
