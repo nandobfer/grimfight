@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down), over the rest pose of MELISANDRE_RIG (slender: narrower shoulders and
+       hips, longer neck and arms). Every part is drawn in frame pixels. -->
+  <g id="ml-shoe">
+    <ellipse cx="29" cy="54.8" rx="1.8" ry="1.2" fill="#1a0a0c" />
+  </g>
+  <!-- Fitted crimson sleeve from the shoulder to the elbow. -->
+  <g id="ml-f-upperarm">
+    <path d="M26 29.6 Q24 29.2 23.2 30.6 L21 37.4 Q22.2 38.4 23.6 37.8 L25.6 32.4 Z" fill="url(#ml-dress)" />
+  </g>
+  <!-- The sleeve opens in a bell at the wrist, dark lining inside. -->
+  <g id="ml-f-forearm">
+    <path d="M21 37 L23.6 37.4 L24.6 42 Q22.4 43.6 19.6 42.8 L20.2 40 Z" fill="url(#ml-dress)" />
+    <path d="M19.8 42.6 Q22.3 43.4 24.4 42" fill="none" stroke="#3a050a" stroke-width="0.7" />
+  </g>
+  <g id="ml-f-hand"><ellipse cx="21.6" cy="44.2" rx="0.9" ry="1.4" fill="url(#ml-skin)" /></g>
+  <g id="ml-f-glow"><circle cx="21.6" cy="44.4" r="3.8" fill="url(#ml-fire)" opacity="0.85" /></g>
+  <!-- Flame jet leaving the palm along the arm (second attack), in three phases. -->
+  <g id="ml-f-fire-a"><use href="#ml-flame" transform="translate(21.6 48.6) rotate(180) scale(0.5 0.7)" /></g>
+  <g id="ml-f-fire-b"><use href="#ml-flame-b" transform="translate(21.6 48.6) rotate(180) scale(0.5 0.7)" /></g>
+  <g id="ml-f-fire-c"><use href="#ml-flame-c" transform="translate(21.6 48.6) rotate(180) scale(0.5 0.7)" /></g>
+
+  <!-- The wine-dark cloak hangs from the shoulders behind her, showing at the sides of the gown. -->
+  <g id="f-cloak">
+    <path d="M25.4 27.6 Q32 25.6 38.6 27.6 Q41.6 36 43.4 52.4 Q38 51.2 32 51.8 Q26 51.2 20.6 52.4 Q22.4 36 25.4 27.6 Z" fill="url(#ml-cloak)" />
+    <path d="M23.4 38 Q22.6 45 22 51.4 M40.6 38 Q41.4 45 42 51.4" fill="none" stroke="#6e1820" stroke-width="0.5" opacity="0.8" />
+  </g>
+
+  <g id="f-boot-l"><use href="#ml-shoe" /></g>
+  <g id="f-boot-r"><use href="#ml-shoe" transform="translate(6 0)" /></g>
+
+  <!-- Long flowing crimson skirt, falling straight in folds and widening a little at the hem. -->
+  <g id="f-skirt">
+    <path d="M28.4 40.4 L35.6 40.4 Q37.6 45 40.2 49.6 Q41.4 51.6 41.2 53 Q36.8 53.9 32 53.4 Q27.2 53.9 22.8 53 Q22.6 51.6 23.8 49.6 Q26.4 45 28.4 40.4 Z" fill="url(#ml-dress)" />
+    <path d="M30.6 42 Q29.6 47 28 53.2 M33.4 42 Q34.4 47 36 53.2 M32 44.6 L32 53.2" fill="none" stroke="#4e070d" stroke-width="0.6" opacity="0.75" />
+    <path d="M29.6 43 Q27.8 48 25.8 52.8" fill="none" stroke="#e04048" stroke-width="0.5" opacity="0.6" />
+  </g>
+
+  <g id="f-torso">
+    <!-- Long neck, shaded under the jaw. -->
+    <path d="M30.9 24 L33.1 24 L33.3 29 L30.7 29 Z" fill="url(#ml-skin)" />
+    <path d="M30.9 25 Q32 26 33.1 25" fill="none" stroke="#c9a08e" stroke-width="0.6" opacity="0.7" />
+    <!-- Fitted bodice narrowing to the waist. -->
+    <path d="M26.2 29 Q32 27.6 37.8 29 L37 35 Q35.6 38.6 35.8 41.6 L28.2 41.6 Q28.4 38.6 27 35 Z" fill="url(#ml-dress)" />
+    <!-- Narrow, deep V neckline. -->
+    <path d="M30.2 28.7 L32 34.4 L33.8 28.7 Q32 29.4 30.2 28.7 Z" fill="url(#ml-skin)" />
+    <path d="M35.4 30 L36.6 35 Q35.4 37.6 35.2 41 L34.4 41 Q34.6 36 35.4 30 Z" fill="#4e070d" opacity="0.55" />
+    <path d="M28.4 40.2 Q32 41 35.6 40.2" fill="none" stroke="#8a6420" stroke-width="0.6" />
+    <!-- Ruby choker: dark gold band, oval ruby at the throat. -->
+    <path d="M30.6 26.8 Q32 27.5 33.4 26.8 L33.4 27.8 Q32 28.5 30.6 27.8 Z" fill="#6a4614" />
+    <ellipse cx="32" cy="28.3" rx="0.95" ry="1.15" fill="url(#ml-ruby)" stroke="#b8862f" stroke-width="0.3" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#ml-f-upperarm" /></g>
+  <g id="f-forearm-l"><use href="#ml-f-forearm" /></g>
+  <g id="f-hand-l"><use href="#ml-f-hand" /></g>
+  <g id="f-glow-l"><use href="#ml-f-glow" /></g>
+  <g id="f-fire-l-a"><use href="#ml-f-fire-a" /></g>
+  <g id="f-fire-l-b"><use href="#ml-f-fire-b" /></g>
+  <g id="f-fire-l-c"><use href="#ml-f-fire-c" /></g>
+  <g id="f-upperarm-r"><use href="#ml-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#ml-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#ml-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-glow-r"><use href="#ml-f-glow" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-fire-r-a"><use href="#ml-f-fire-a" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-fire-r-b"><use href="#ml-f-fire-b" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-fire-r-c"><use href="#ml-f-fire-c" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <!-- Narrow oval face with a pointed chin; stern: brows slanting down to the center, almond eyes
+       without highlights, a small straight mouth with the corners down. -->
+  <g id="f-head">
+    <path d="M27.6 18.6 Q27.6 13.8 32 13.8 Q36.4 13.8 36.4 18.6 Q36.4 22.4 34.4 24.4 Q33.2 25.6 32 25.7 Q30.8 25.6 29.6 24.4 Q27.6 22.4 27.6 18.6 Z" fill="url(#ml-skin)" />
+    <path d="M35.7 19.6 Q35.4 22.6 33.6 24.3" fill="none" stroke="#c9a08e" stroke-width="0.6" opacity="0.7" />
+    <path d="M28.8 18.3 L31.2 18.9 M35.2 18.3 L32.8 18.9" stroke="#4a1009" stroke-width="0.6" stroke-linecap="round" />
+    <path d="M28.9 20.1 Q30 19.4 31.2 20 Q30 20.6 28.9 20.1 Z" fill="#2a0b0a" />
+    <path d="M32.8 20 Q34 19.4 35.1 20.1 Q34 20.6 32.8 20 Z" fill="#2a0b0a" />
+    <circle cx="30.1" cy="20" r="0.4" fill="#8a1a14" />
+    <circle cx="33.9" cy="20" r="0.4" fill="#8a1a14" />
+    <path d="M32.3 20.6 L32.5 22.3 L31.8 22.5" fill="none" stroke="#c9a08e" stroke-width="0.35" />
+    <path d="M30.9 23.7 Q32 23.3 33.1 23.7" fill="none" stroke="#7a1018" stroke-width="0.7" stroke-linecap="round" />
+  </g>
+
+  <!-- Long straight auburn hair parted in the middle, framing the face and falling over the shoulders. -->
+  <g id="f-hair">
+    <path d="M27 22 Q26 15.2 29.4 13.2 Q32 12 34.6 13.2 Q38 15.2 37 22 Q37.6 27 38.6 31 Q38.8 34.6 38 37.6 L35.8 36.8 Q36.2 32 35.4 28 Q35 24.6 35.6 21 Q35.4 16.8 32 15.6 Q28.6 16.8 28.4 21 Q29 24.6 28.6 28 Q27.8 32 28.2 36.8 L26 37.6 Q25.2 34.6 25.4 31 Q26.4 27 27 22 Z" fill="url(#ml-hair)" />
+    <path d="M32 12.6 L32 15.6" stroke="#3d0b07" stroke-width="0.5" />
+    <path d="M30.2 13.6 Q28.8 17.6 28.9 23 M33.8 13.6 Q35.2 17.6 35.1 23 M26.4 26 Q26 31 26.6 36 M37.6 26 Q38 31 37.4 36" fill="none" stroke="#c8553a" stroke-width="0.45" opacity="0.8" />
+  </g>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Facing the camera, on the jaguar's front anatomy one pixel taller. The tail is not a part of this
+       view on the quadruped rig: its flame licks up behind the back, inside f-rump. -->
+  <g id="fd-front-leg"><path d="M24.6 44Q26.3 42 29.7 43.6L29 51.2H25Z" fill="url(#fd-body)"/><path d="M25.8 45.8l1.3.3m-.4 2.4 1.5-.3" stroke="#262b3d" stroke-width=".85"/></g>
+  <g id="fd-front-shin"><path d="M25 49.4H29L28.8 54.1H25.4Z" fill="url(#fd-under)"/></g>
+  <g id="fd-front-paw"><path d="M24.6 55.6Q24.6 52.4 27 52.4Q29.5 52.4 29.5 55.6Z" fill="#0b0d14"/><path d="M25.7 55.3v.5m1.3-.5v.5m1.3-.5v.5" stroke="#ffb347" stroke-width=".55" stroke-linecap="round"/></g>
+  <g id="fd-front-far-upper"><use href="#fd-front-leg" transform="translate(-1.5 -3)" opacity=".8"/></g>
+  <g id="fd-front-far-lower"><use href="#fd-front-shin" transform="translate(-1.5 -4)" opacity=".8"/></g>
+  <g id="fd-front-far-paw"><use href="#fd-front-paw" transform="translate(-1.5 -4.5)" opacity=".8"/></g>
+  <g id="f-front-upper-l" transform="translate(0 -1)"><use href="#fd-front-leg"/></g><g id="f-front-upper-r" transform="translate(64 -1) scale(-1 1)"><use href="#fd-front-leg"/></g>
+  <g id="f-front-lower-l" transform="translate(0 -.5)"><use href="#fd-front-shin"/></g><g id="f-front-lower-r" transform="translate(64 -.5) scale(-1 1)"><use href="#fd-front-shin"/></g>
+  <use id="f-front-paw-l" href="#fd-front-paw"/><use id="f-front-paw-r" href="#fd-front-paw" transform="translate(64) scale(-1 1)"/>
+  <g id="f-hind-upper-l" transform="translate(0 -1)"><use href="#fd-front-far-upper"/></g><g id="f-hind-upper-r" transform="translate(64 -1) scale(-1 1)"><use href="#fd-front-far-upper"/></g>
+  <g id="f-hind-lower-l" transform="translate(0 -.5)"><use href="#fd-front-far-lower"/></g><g id="f-hind-lower-r" transform="translate(64 -.5) scale(-1 1)"><use href="#fd-front-far-lower"/></g>
+  <use id="f-hind-paw-l" href="#fd-front-far-paw"/><use id="f-hind-paw-r" href="#fd-front-far-paw" transform="translate(64) scale(-1 1)"/>
+  <g id="f-rump" transform="translate(0 -1)">
+    <ellipse cx="32" cy="37.1" rx="8.6" ry="5.6" fill="url(#fd-body)"/>
+    <ellipse cx="32" cy="34.6" rx="5.4" ry="2" fill="url(#fd-core)"/>
+  </g>
+  <g id="f-chest" transform="translate(0 -1)">
+    <path d="M23.3 42Q22.6 35.8 32 35.5Q41.4 35.8 40.7 42L36 49.6H28Z" fill="url(#fd-body)"/>
+    <path d="M27 44.7Q32 47 37 44.7L35.6 49.1H28.4Z" fill="url(#fd-under)"/>
+  <use href="#fd-rune" transform="translate(26.2 41.4) rotate(-18) scale(.5)"/></g>
+  <g id="f-collar" transform="translate(0 -1)"><path d="M25.6 41.2Q32 45.6 38.4 41.2L37.2 45.4Q32 47.6 26.8 45.4Z" fill="url(#fd-body)"/></g>
+  <g id="f-jaw" transform="translate(0 -1)"><path d="M28 44.2H36L35 47.6Q32 49 29 47.6Z" fill="url(#fd-under)"/><path d="M29 45h6l-1 1.8h-4Z" fill="#05060a"/></g>
+  <g id="f-head" transform="translate(0 -1)">
+    <path d="M25.6 39Q26.6 34.9 32 35Q37.4 34.9 38.4 39L38.8 42.1 36 45.6H28L25.2 42.1Z" fill="url(#fd-body)"/>
+    <path d="M28 37Q32 35.4 36 37Q32 36.8 28.6 38.2Z" fill="url(#fd-core)"/>
+    <path d="M27.1 43Q28.2 41.2 32 42Q35.8 41.2 36.9 43L35.3 45.7H28.7Z" fill="url(#fd-core)"/>
+    <path d="M30.4 42.4Q32 41.7 33.6 42.4L32 43.8Z" fill="#05060a"/>
+    <use href="#fd-eye" transform="translate(28.6 40.2) rotate(8)"/><use href="#fd-eye" transform="translate(35.4 40.2) rotate(-8) scale(-1 1)"/>
+    <path d="M30 37.3l.5.7m1.5-.9v1.2m2-.9-.5.7" stroke="#262b3d" stroke-width=".65" stroke-linecap="round"/>
+  </g>
+</svg>
