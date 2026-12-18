@@ -1,4 +1,4 @@
-# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-56, GRI-57, GRI-62, GRI-63, GRI-65, GRI-66, GRI-61, GRI-67, GRI-73, GRI-68, GRI-69, GRI-75)
+# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-56, GRI-57, GRI-62, GRI-63, GRI-65, GRI-66, GRI-61, GRI-67, GRI-73, GRI-68, GRI-69, GRI-75, GRI-74)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
@@ -41,6 +41,11 @@ extraction left Reno's atlas and portrait pixel-identical (`pnpm atlas:creatures
 channel loop keeps the seven frames of the legacy casting row, and his class sets its rate from the
 frame count of the clip it plays (`robiltonCastingFrameRate`), so one loop lasts the whole channel
 with either visual.
+Melisandre (GRI-74), a fire sorceress, replaces a standard SVG sheet like Jacrost, with the look of
+the red priestess of Game of Thrones (owner decision, plan v2): slender adult build, stern face, auburn
+hair, crimson gown, ruby choker and wine-dark cloak; a fireball gathered and thrown in her first
+attack, the ruby flaring while flames leave her palms in the second, and flames that flicker in three
+phases (`withFlamePhases` in her skin).
 
 | Item | Path |
 | --- | --- |
@@ -49,13 +54,13 @@ with either visual.
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts`, `assets-src/creatures/rig/bowHold.ts` (archers: arm reach and bow aim) |
 | Flying dragon rig | `assets-src/creatures/rig/dragon.ts` (see "Flying creatures") |
 | Quadruped rig and pose library | `assets-src/creatures/rig/quadruped.ts`, `assets-src/creatures/rig/quadrupedPoses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, jacrost, melo, freud, fandral, statikk, robilton) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, jacrost, melo, freud, fandral, statikk, robilton, melisandre) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
 | Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig,jacrost,melo-rig,freud-rig,fandral,statikk-rig,robilton}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna,jacrost,melo,freud,fandral,statikk,robilton}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56, GRI-73, GRI-67, GRI-68, GRI-69, GRI-55, GRI-75) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig,jacrost,melo-rig,freud-rig,fandral,statikk-rig,robilton,melisandre}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna,jacrost,melo,freud,fandral,statikk,robilton,melisandre}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56, GRI-73, GRI-67, GRI-68, GRI-69, GRI-55, GRI-75, GRI-74) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`; Jacrost: `docs/evidence/gri-73/`; Melo: `docs/evidence/gri-67/`; Freud: `docs/evidence/gri-68/`; Fandral: `docs/evidence/gri-69/`; Statikk: `docs/evidence/gri-55/`; Robilton: `docs/evidence/gri-75/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`; Jacrost: `docs/evidence/gri-73/`; Melo: `docs/evidence/gri-67/`; Freud: `docs/evidence/gri-68/`; Fandral: `docs/evidence/gri-69/`; Statikk: `docs/evidence/gri-55/`; Robilton: `docs/evidence/gri-75/`; Melisandre: `docs/evidence/gri-74/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -110,6 +115,19 @@ These rules are set for reading the creature at the real 64x64 scale of the game
   chest plate, violet trim and diamond rune, dark legs, and the dark wood bow with a lavender string
   and violet arrow rest of `robilton.svg`, carried on screen right from the front and on screen left
   from behind and in profile; his arcane arrows and the small, medium and large charges come from it.
+  Melisandre (GRI-74) does not copy `melisandre.svg`: she follows her inspiration, the red priestess
+  of Game of Thrones (owner decision, plan v2). Slender adult build (`MELISANDRE_RIG`: narrower
+  shoulders and hips, longer neck and arms), porcelain skin, a stern face, long straight auburn hair
+  parted in the middle, a crimson gown with a narrow deep neckline, bell sleeves and a long flowing
+  skirt, a ruby choker and a wine-dark cloak; her fire keeps the poses of the legacy rows (casting
+  shadow, fireball, ruby flare, flames).
+- **Face and maturity (owner feedback, GRI-74):** do not default to a cute face. A big round head,
+  big eyes with white highlights, a smiling mouth or blushed cheeks make every character look like a
+  child. Before drawing, name the character's inspiration (when it has one) and match its age, build
+  and expression to it: adults get adult proportions (a variant of the rig through
+  `proportionedHumanoidRig` when the generic one reads childish) and an expression that fits the
+  personality (a stern priestess has level brows slanting to the center, narrow eyes and a straight
+  mouth). Review the face at 4x in every view and the portrait at the UI sizes before exporting.
 - **Effects:** they belong to the creature only when they are part of the pose (hand glow,
   channel halo, gathered bolt). Gameplay FX stay in the game (`src/game/fx`, `Projectile`).
 
@@ -574,7 +592,7 @@ interchangeable. Only one of them is registered per page load.
    `migratedCreatureVisual("<name>")` in `CharacterRegistry` or `MonsterRegistry`, or with
    `rigAtlasVisualOrDefault("<name>")` when the legacy visual is the registry default (an LPC sheet),
    so that removing the entry reverts it for good. A character replacing an SVG sheet registers with
-   `rigAtlasVisualOrSvg("<name>")` (Rokmora, GRI-70, and Jacrost, GRI-73): `migratedCreatureVisual`
+   `rigAtlasVisualOrSvg("<name>")` (Rokmora, GRI-70, Jacrost, GRI-73, and Melisandre, GRI-74): `migratedCreatureVisual`
    throws once the entry is gone, which would stop the whole registry.
 6. Compare it in `/preview/creature-<name>` (legacy | atlas) and in `/preview/creature-pilotos`
    (every atlas side by side). Then run `pnpm test`.
@@ -699,7 +717,7 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
   visual again (`SvgSpritesheetCreatureVisualDefinition.character(name)`, or the default LPC
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
   affected. A character that replaced an SVG sheet and is registered with `rigAtlasVisualOrSvg(name)`
-  (Rokmora, GRI-70, Yue, GRI-72, Jacrost, GRI-73, Fandral, GRI-69, and Robilton, GRI-75) registers its SVG sheet again on its own, so removing the entry is the whole
+  (Rokmora, GRI-70, Yue, GRI-72, Jacrost, GRI-73, Fandral, GRI-69, Robilton, GRI-75, and Melisandre, GRI-74) registers its SVG sheet again on its own, so removing the entry is the whole
   reversal and the registry never throws. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania, Chichi, Reno, Banguela, Frank, Rukia and Melo) falls
   back to the default sheet on its own, so removing the entry is the whole reversal. Dranho and Iago,
   registered with `migratedCreatureVisual`, still need that register call changed. An LPC character with
@@ -708,7 +726,7 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
   so the character register call can stay as is. A shapeshifting character (Helyna) is registered
   through `shapeshiftCharacterVisual(name, forms)`, which plays the full LPC visual (the character
   and every form sheet) when the entry is gone, with the legacy portrait. Characters whose legacy
-  visual is an SVG sheet (Rokmora, Ragnaros) are registered through `rigAtlasVisualOrSvg(name)`:
+  visual is an SVG sheet (Rokmora, Ragnaros, Melisandre) are registered through `rigAtlasVisualOrSvg(name)`:
   removing the entry is the whole reversal.
 
 ## Scale changes on the feet line

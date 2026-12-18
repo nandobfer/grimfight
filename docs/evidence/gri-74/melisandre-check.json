@@ -1,0 +1,1826 @@
+{
+  "url": "http://127.0.0.1:7156/",
+  "checkedAt": "2026-12-17T21:53:20.329Z",
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "runs": {
+    "preview": "2026-12-17T21:53:20.329Z",
+    "load": "2026-12-17T21:59:09.678Z",
+    "battle": "2026-12-17T21:52:56.043Z"
+  },
+  "preview": {
+    "melisandre": {
+      "shots": [
+        "preview-melisandre-1x.png",
+        "preview-melisandre-2x.png",
+        "preview-melisandre-4x.png",
+        "preview-melisandre-stepped.png",
+        "preview-melisandre-impact.png"
+      ],
+      "animations": {
+        "legacy": 20,
+        "atlas": 20
+      },
+      "sources": [
+        "preview-compare-legacy-melisandre",
+        "preview-compare-atlas-melisandre"
+      ],
+      "stepped": [
+        [
+          "4/8",
+          "4/8"
+        ],
+        [
+          "5/8",
+          "5/8"
+        ],
+        [
+          "6/8",
+          "6/8"
+        ],
+        [
+          "7/8",
+          "7/8"
+        ],
+        [
+          "8/8",
+          "8/8"
+        ],
+        [
+          "1/8",
+          "1/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "16/16"
+    },
+    "pilotos": {
+      "shots": [
+        "preview-pilotos-1x.png",
+        "preview-pilotos-2x.png",
+        "preview-pilotos-impact.png"
+      ],
+      "melisandreCells": [
+        {
+          "file": "preview-pilotos-melisandre-1x.png",
+          "grid": "29152x1386",
+          "tile": "88x120",
+          "layout": "rows idle, walking, attacking1, attacking2, casting; columns up, left, down, right",
+          "cellsDrawn": "20/20",
+          "crops": [
+            {
+              "action": "idle",
+              "direction": "up",
+              "frame": 4,
+              "grid": {
+                "x": 4224,
+                "y": 142
+              },
+              "drawn": true
+            },
+            {
+              "action": "idle",
+              "direction": "left",
+              "frame": 4,
+              "grid": {
+                "x": 11512,
+                "y": 142
+              },
+              "drawn": true
+            },
+            {
+              "action": "idle",
+              "direction": "down",
+              "frame": 4,
+              "grid": {
+                "x": 18800,
+                "y": 142
+              },
+              "drawn": true
+            },
+            {
+              "action": "idle",
+              "direction": "right",
+              "frame": 4,
+              "grid": {
+                "x": 26088,
+                "y": 142
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "up",
+              "frame": 6,
+              "grid": {
+                "x": 4224,
+                "y": 408
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "left",
+              "frame": 6,
+              "grid": {
+                "x": 11512,
+                "y": 408
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "down",
+              "frame": 6,
+              "grid": {
+                "x": 18800,
+                "y": 408
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "right",
+              "frame": 6,
+              "grid": {
+                "x": 26088,
+                "y": 408
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "up",
+              "frame": 5,
+              "grid": {
+                "x": 4224,
+                "y": 674
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "left",
+              "frame": 5,
+              "grid": {
+                "x": 11512,
+                "y": 674
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "down",
+              "frame": 5,
+              "grid": {
+                "x": 18800,
+                "y": 674
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "right",
+              "frame": 5,
+              "grid": {
+                "x": 26088,
+                "y": 674
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "up",
+              "frame": 4,
+              "grid": {
+                "x": 4224,
+                "y": 940
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "left",
+              "frame": 4,
+              "grid": {
+                "x": 11512,
+                "y": 940
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "down",
+              "frame": 4,
+              "grid": {
+                "x": 18800,
+                "y": 940
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "right",
+              "frame": 4,
+              "grid": {
+                "x": 26088,
+                "y": 940
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "up",
+              "frame": 5,
+              "grid": {
+                "x": 4224,
+                "y": 1206
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "left",
+              "frame": 5,
+              "grid": {
+                "x": 11512,
+                "y": 1206
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "down",
+              "frame": 5,
+              "grid": {
+                "x": 18800,
+                "y": 1206
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "right",
+              "frame": 5,
+              "grid": {
+                "x": 26088,
+                "y": 1206
+              },
+              "drawn": true
+            }
+          ]
+        },
+        {
+          "file": "preview-pilotos-melisandre-2x.png",
+          "grid": "56032x2296",
+          "tile": "152x184",
+          "layout": "rows idle, walking, attacking1, attacking2, casting; columns up, left, down, right",
+          "cellsDrawn": "20/20",
+          "crops": [
+            {
+              "action": "idle",
+              "direction": "up",
+              "frame": 4,
+              "grid": {
+                "x": 8128,
+                "y": 206
+              },
+              "drawn": true
+            },
+            {
+              "action": "idle",
+              "direction": "left",
+              "frame": 4,
+              "grid": {
+                "x": 22136,
+                "y": 206
+              },
+              "drawn": true
+            },
+            {
+              "action": "idle",
+              "direction": "down",
+              "frame": 4,
+              "grid": {
+                "x": 36144,
+                "y": 206
+              },
+              "drawn": true
+            },
+            {
+              "action": "idle",
+              "direction": "right",
+              "frame": 4,
+              "grid": {
+                "x": 50152,
+                "y": 206
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "up",
+              "frame": 6,
+              "grid": {
+                "x": 8128,
+                "y": 654
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "left",
+              "frame": 6,
+              "grid": {
+                "x": 22136,
+                "y": 654
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "down",
+              "frame": 6,
+              "grid": {
+                "x": 36144,
+                "y": 654
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "right",
+              "frame": 6,
+              "grid": {
+                "x": 50152,
+                "y": 654
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "up",
+              "frame": 5,
+              "grid": {
+                "x": 8128,
+                "y": 1102
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "left",
+              "frame": 5,
+              "grid": {
+                "x": 22136,
+                "y": 1102
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "down",
+              "frame": 5,
+              "grid": {
+                "x": 36144,
+                "y": 1102
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "right",
+              "frame": 5,
+              "grid": {
+                "x": 50152,
+                "y": 1102
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "up",
+              "frame": 4,
+              "grid": {
+                "x": 8128,
+                "y": 1550
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "left",
+              "frame": 4,
+              "grid": {
+                "x": 22136,
+                "y": 1550
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "down",
+              "frame": 4,
+              "grid": {
+                "x": 36144,
+                "y": 1550
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "right",
+              "frame": 4,
+              "grid": {
+                "x": 50152,
+                "y": 1550
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "up",
+              "frame": 5,
+              "grid": {
+                "x": 8128,
+                "y": 1998
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "left",
+              "frame": 5,
+              "grid": {
+                "x": 22136,
+                "y": 1998
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "down",
+              "frame": 5,
+              "grid": {
+                "x": 36144,
+                "y": 1998
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "right",
+              "frame": 5,
+              "grid": {
+                "x": 50152,
+                "y": 1998
+              },
+              "drawn": true
+            }
+          ]
+        },
+        {
+          "file": "preview-pilotos-melisandre-impact.png",
+          "grid": "56032x2296",
+          "tile": "152x184",
+          "layout": "rows idle, walking, attacking1, attacking2, casting; columns up, left, down, right",
+          "cellsDrawn": "20/20",
+          "crops": [
+            {
+              "action": "idle",
+              "direction": "up",
+              "frame": 1,
+              "grid": {
+                "x": 8128,
+                "y": 206
+              },
+              "drawn": true
+            },
+            {
+              "action": "idle",
+              "direction": "left",
+              "frame": 1,
+              "grid": {
+                "x": 22136,
+                "y": 206
+              },
+              "drawn": true
+            },
+            {
+              "action": "idle",
+              "direction": "down",
+              "frame": 1,
+              "grid": {
+                "x": 36144,
+                "y": 206
+              },
+              "drawn": true
+            },
+            {
+              "action": "idle",
+              "direction": "right",
+              "frame": 1,
+              "grid": {
+                "x": 50152,
+                "y": 206
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "up",
+              "frame": 1,
+              "grid": {
+                "x": 8128,
+                "y": 654
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "left",
+              "frame": 1,
+              "grid": {
+                "x": 22136,
+                "y": 654
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "down",
+              "frame": 1,
+              "grid": {
+                "x": 36144,
+                "y": 654
+              },
+              "drawn": true
+            },
+            {
+              "action": "walking",
+              "direction": "right",
+              "frame": 1,
+              "grid": {
+                "x": 50152,
+                "y": 654
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "up",
+              "frame": 5,
+              "grid": {
+                "x": 8128,
+                "y": 1102
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "left",
+              "frame": 5,
+              "grid": {
+                "x": 22136,
+                "y": 1102
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "down",
+              "frame": 5,
+              "grid": {
+                "x": 36144,
+                "y": 1102
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking1",
+              "direction": "right",
+              "frame": 5,
+              "grid": {
+                "x": 50152,
+                "y": 1102
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "up",
+              "frame": 4,
+              "grid": {
+                "x": 8128,
+                "y": 1550
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "left",
+              "frame": 4,
+              "grid": {
+                "x": 22136,
+                "y": 1550
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "down",
+              "frame": 4,
+              "grid": {
+                "x": 36144,
+                "y": 1550
+              },
+              "drawn": true
+            },
+            {
+              "action": "attacking2",
+              "direction": "right",
+              "frame": 4,
+              "grid": {
+                "x": 50152,
+                "y": 1550
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "up",
+              "frame": 1,
+              "grid": {
+                "x": 8128,
+                "y": 1998
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "left",
+              "frame": 1,
+              "grid": {
+                "x": 22136,
+                "y": 1998
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "down",
+              "frame": 1,
+              "grid": {
+                "x": 36144,
+                "y": 1998
+              },
+              "drawn": true
+            },
+            {
+              "action": "casting",
+              "direction": "right",
+              "frame": 1,
+              "grid": {
+                "x": 50152,
+                "y": 1998
+              },
+              "drawn": true
+            }
+          ]
+        }
+      ],
+      "animations": {
+        "legacy": 0,
+        "atlas": 700
+      },
+      "sources": [
+        "preview-compare-atlas-arthas",
+        "preview-compare-atlas-banguela",
+        "preview-compare-atlas-chichi",
+        "preview-compare-atlas-demonic",
+        "preview-compare-atlas-dracula",
+        "preview-compare-atlas-dranho",
+        "preview-compare-atlas-druid_bear",
+        "preview-compare-atlas-druid_cat",
+        "preview-compare-atlas-fandral",
+        "preview-compare-atlas-frank",
+        "preview-compare-atlas-freud",
+        "preview-compare-atlas-helyna",
+        "preview-compare-atlas-iago",
+        "preview-compare-atlas-jacrost",
+        "preview-compare-atlas-jadis",
+        "preview-compare-atlas-laherce",
+        "preview-compare-atlas-lalatina",
+        "preview-compare-atlas-lizwan",
+        "preview-compare-atlas-maximus",
+        "preview-compare-atlas-megumin",
+        "preview-compare-atlas-melisandre",
+        "preview-compare-atlas-melo",
+        "preview-compare-atlas-mordred",
+        "preview-compare-atlas-ragnaros",
+        "preview-compare-atlas-reno",
+        "preview-compare-atlas-robilton",
+        "preview-compare-atlas-rokmora",
+        "preview-compare-atlas-rukia",
+        "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-statikk",
+        "preview-compare-atlas-vania",
+        "preview-compare-atlas-ymir",
+        "preview-compare-atlas-yue",
+        "preview-compare-atlas-zairon",
+        "preview-compare-atlas-zombie"
+      ],
+      "stepped": [],
+      "attackSpritesOnImpact": "280/280"
+    }
+  },
+  "load": [
+    {
+      "creature": "melisandre",
+      "visual": "legacy",
+      "layout": "svg",
+      "loaderCalls": [
+        "spritesheet"
+      ],
+      "samples": [
+        55.3,
+        192,
+        275.9,
+        299.9,
+        291.9,
+        208,
+        281.7
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 576,
+        "height": 1280
+      },
+      "files": {
+        "spritesheets/characters/melisandre.svg": "0d89440d08ee3bd1b6671c92775546cf959896320f0f81009028354abb48c14a"
+      },
+      "medianMs": 275.9,
+      "rgbaBytes": 2949120
+    },
+    {
+      "creature": "melisandre",
+      "visual": "atlas",
+      "layout": "atlas",
+      "loaderCalls": [
+        "atlas",
+        "json"
+      ],
+      "samples": [
+        298.1,
+        327.2,
+        276.7,
+        293.8,
+        241.5,
+        196.7,
+        162.1
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 752,
+        "height": 321
+      },
+      "files": {
+        "spritesheets/characters/melisandre.png": "cfd83528c5ba2d24ec00a090143a2ee0b3a024e9a3fb799214faa46ebcc4f928",
+        "spritesheets/characters/melisandre.json": "1ec19986be39bf49cee70e72de95943650c07a7bf7efbe2883831e4f971371c8"
+      },
+      "medianMs": 276.7,
+      "rgbaBytes": 965568
+    }
+  ],
+  "battle": {
+    "units": [
+      {
+        "name": "melisandre",
+        "texture": "melisandre",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "melisandre",
+        "texture": "melisandre",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "arthas",
+        "texture": "arthas",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "silvia",
+        "texture": "silvia",
+        "frame": 18,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "slime",
+        "texture": "slime-idle-down-0",
+        "frame": "__BASE",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      }
+    ],
+    "resources": {
+      "dranho": {
+        "textures": 1,
+        "page": "1004x230",
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "page": "842x273",
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "page": "830x241",
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "page": "1229x152",
+        "animations": 20
+      },
+      "melisandre": {
+        "textures": 1,
+        "page": "752x321",
+        "animations": 20
+      }
+    },
+    "resourcesAfterRepeats": {
+      "dranho": {
+        "textures": 1,
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "animations": 20
+      },
+      "melisandre": {
+        "textures": 1,
+        "animations": 20
+      }
+    },
+    "attacks": {
+      "shots": [
+        {
+          "index": 0,
+          "step": 60,
+          "state": "fighting",
+          "key": "melisandre-attacking1-up",
+          "action": "attacking1",
+          "frame": 5,
+          "configuredImpact": 5,
+          "facing": "up",
+          "melisandreAt": {
+            "x": 383,
+            "y": 531
+          },
+          "aimedName": "skeleton",
+          "aimedIndex": 0,
+          "empoweredAtShot": false,
+          "balls": [
+            {
+              "type": "Fireball",
+              "from": {
+                "x": 383,
+                "y": 531
+              },
+              "flewPx": 107,
+              "collidedWith": [
+                {
+                  "step": 76,
+                  "target": "skeleton",
+                  "isAimed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "step": 180,
+          "state": "fighting",
+          "key": "melisandre-attacking2-up",
+          "action": "attacking2",
+          "frame": 4,
+          "configuredImpact": 4,
+          "facing": "up",
+          "melisandreAt": {
+            "x": 383,
+            "y": 531
+          },
+          "aimedName": "skeleton",
+          "aimedIndex": 0,
+          "empoweredAtShot": false,
+          "balls": [
+            {
+              "type": "Fireball",
+              "from": {
+                "x": 383,
+                "y": 531
+              },
+              "flewPx": 40,
+              "collidedWith": [
+                {
+                  "step": 186,
+                  "target": "skeleton",
+                  "isAimed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "step": 280,
+          "state": "fighting",
+          "key": "melisandre-attacking1-up",
+          "action": "attacking1",
+          "frame": 5,
+          "configuredImpact": 5,
+          "facing": "up",
+          "melisandreAt": {
+            "x": 383,
+            "y": 531
+          },
+          "aimedName": "skeleton",
+          "aimedIndex": 0,
+          "empoweredAtShot": true,
+          "balls": [
+            {
+              "type": "Fireball",
+              "from": {
+                "x": 383,
+                "y": 531
+              },
+              "flewPx": 40,
+              "collidedWith": [
+                {
+                  "step": 286,
+                  "target": "skeleton",
+                  "isAimed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "step": 361,
+          "state": "fighting",
+          "key": "melisandre-attacking2-up",
+          "action": "attacking2",
+          "frame": 4,
+          "configuredImpact": 4,
+          "facing": "up",
+          "melisandreAt": {
+            "x": 383,
+            "y": 531
+          },
+          "aimedName": "skeleton",
+          "aimedIndex": 0,
+          "empoweredAtShot": true,
+          "balls": [
+            {
+              "type": "Fireball",
+              "from": {
+                "x": 383,
+                "y": 531
+              },
+              "flewPx": 33,
+              "collidedWith": [
+                {
+                  "step": 366,
+                  "target": "skeleton",
+                  "isAimed": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "enemies": [
+        "skeleton"
+      ],
+      "hits": [
+        {
+          "step": 76,
+          "target": "skeleton",
+          "victimIndex": 0,
+          "victimAt": {
+            "x": 373.3,
+            "y": 398.5
+          },
+          "damage": 9,
+          "type": "fire",
+          "label": null,
+          "healthBefore": 10000000,
+          "healthAfter": 9999991,
+          "texts": [
+            {
+              "text": "9",
+              "x": 374.3,
+              "y": 380.5
+            }
+          ],
+          "fx": [
+            {
+              "type": "fire",
+              "x": 373.3,
+              "y": 398.5,
+              "owner": "skeleton",
+              "onVictim": true
+            }
+          ],
+          "empowered": false,
+          "shot": 0,
+          "ball": 0,
+          "ballAt": {
+            "x": 382.6,
+            "y": 424.3
+          },
+          "onAimed": true,
+          "aimedName": "skeleton"
+        },
+        {
+          "step": 186,
+          "target": "skeleton",
+          "victimIndex": 0,
+          "victimAt": {
+            "x": 354.7,
+            "y": 474
+          },
+          "damage": 11,
+          "type": "fire",
+          "label": null,
+          "healthBefore": 9999925,
+          "healthAfter": 9999914,
+          "texts": [
+            {
+              "text": "11",
+              "x": 352.7,
+              "y": 456
+            }
+          ],
+          "fx": [
+            {
+              "type": "fire",
+              "x": 354.7,
+              "y": 474,
+              "owner": "skeleton",
+              "onVictim": true
+            }
+          ],
+          "empowered": false,
+          "shot": 1,
+          "ball": 0,
+          "ballAt": {
+            "x": 365.2,
+            "y": 495.2
+          },
+          "onAimed": true,
+          "aimedName": "skeleton"
+        },
+        {
+          "step": 286,
+          "target": "skeleton",
+          "victimIndex": 0,
+          "victimAt": {
+            "x": 354.7,
+            "y": 474
+          },
+          "damage": 9,
+          "type": "fire",
+          "label": null,
+          "healthBefore": 9999880,
+          "healthAfter": 9999870,
+          "texts": [
+            {
+              "text": "9",
+              "x": 356.7,
+              "y": 456
+            }
+          ],
+          "fx": [
+            {
+              "type": "fire",
+              "x": 354.7,
+              "y": 474,
+              "owner": "skeleton",
+              "onVictim": true
+            }
+          ],
+          "empowered": true,
+          "shot": 2,
+          "ball": 0,
+          "ballAt": {
+            "x": 365.2,
+            "y": 495.2
+          },
+          "onAimed": true,
+          "aimedName": "skeleton"
+        },
+        {
+          "step": 366,
+          "target": "skeleton",
+          "victimIndex": 0,
+          "victimAt": {
+            "x": 354.7,
+            "y": 474
+          },
+          "damage": 10,
+          "type": "fire",
+          "label": null,
+          "healthBefore": 9999776,
+          "healthAfter": 9999766,
+          "texts": [
+            {
+              "text": "10",
+              "x": 356.7,
+              "y": 456
+            }
+          ],
+          "fx": [
+            {
+              "type": "fire",
+              "x": 354.7,
+              "y": 474,
+              "owner": "skeleton",
+              "onVictim": true
+            }
+          ],
+          "empowered": true,
+          "shot": 3,
+          "ball": 0,
+          "ballAt": {
+            "x": 368.1,
+            "y": 501.1
+          },
+          "onAimed": true,
+          "aimedName": "skeleton"
+        }
+      ],
+      "bonuses": [
+        {
+          "step": 286,
+          "target": "skeleton",
+          "victimIndex": 0,
+          "victimAt": {
+            "x": 354.7,
+            "y": 474
+          },
+          "damage": 8,
+          "type": "fire",
+          "label": "Fire Empowerment",
+          "healthBefore": 9999870,
+          "healthAfter": 9999862,
+          "texts": [
+            {
+              "text": "8",
+              "x": 354.7,
+              "y": 456
+            }
+          ],
+          "fx": [
+            {
+              "type": "fire",
+              "x": 354.7,
+              "y": 474,
+              "owner": "skeleton",
+              "onVictim": true
+            }
+          ],
+          "empowered": true,
+          "duringShot": 2,
+          "onAimed": true
+        },
+        {
+          "step": 366,
+          "target": "skeleton",
+          "victimIndex": 0,
+          "victimAt": {
+            "x": 354.7,
+            "y": 474
+          },
+          "damage": 19,
+          "type": "fire",
+          "label": "Fire Empowerment",
+          "healthBefore": 9999766,
+          "healthAfter": 9999747,
+          "texts": [
+            {
+              "text": "19",
+              "x": 352.7,
+              "y": 456
+            }
+          ],
+          "fx": [
+            {
+              "type": "fire",
+              "x": 354.7,
+              "y": 474,
+              "owner": "skeleton",
+              "onVictim": true
+            }
+          ],
+          "empowered": true,
+          "duringShot": 3,
+          "onAimed": true
+        }
+      ],
+      "other": [],
+      "casts": [
+        {
+          "step": 223,
+          "state": "fighting",
+          "melisandreAt": {
+            "x": 383,
+            "y": 531
+          },
+          "allies": [
+            {
+              "name": "melisandre",
+              "empowered": false,
+              "attackSpeed": 0.5,
+              "healthRatio": 1,
+              "empoweredAfter": true,
+              "attackSpeedAfter": 0.75,
+              "at": {
+                "x": 383,
+                "y": 531
+              }
+            },
+            {
+              "name": "iago",
+              "empowered": false,
+              "attackSpeed": 1.2,
+              "healthRatio": 0.4,
+              "empoweredAfter": true,
+              "attackSpeedAfter": 1.8,
+              "at": {
+                "x": 408.8,
+                "y": 440.8
+              }
+            }
+          ],
+          "graphicsBuilt": 2,
+          "aurasOfAllies": [
+            {
+              "ally": "melisandre",
+              "builtByThisCast": true
+            },
+            {
+              "ally": "iago",
+              "builtByThisCast": true
+            }
+          ],
+          "castingAfter": false
+        }
+      ],
+      "auras": [
+        {
+          "ally": "melisandre",
+          "castIndex": 0,
+          "auraTarget": true,
+          "samples": [
+            {
+              "step": 223,
+              "drawn": {
+                "x": 383,
+                "y": 513
+              },
+              "allyBefore": {
+                "x": 383,
+                "y": 531
+              },
+              "allyAfter": {
+                "x": 383,
+                "y": 531
+              },
+              "depth": 6,
+              "allyDepth": 4,
+              "afterMove": false
+            },
+            {
+              "step": 224,
+              "drawn": {
+                "x": 383,
+                "y": 513
+              },
+              "allyBefore": {
+                "x": 383,
+                "y": 531
+              },
+              "allyAfter": {
+                "x": 383,
+                "y": 531
+              },
+              "depth": 6,
+              "allyDepth": 4,
+              "afterMove": false
+            },
+            {
+              "step": 225,
+              "drawn": {
+                "x": 383,
+                "y": 513
+              },
+              "allyBefore": {
+                "x": 383,
+                "y": 531
+              },
+              "allyAfter": {
+                "x": 383,
+                "y": 531
+              },
+              "depth": 6,
+              "allyDepth": 4,
+              "afterMove": false
+            },
+            {
+              "step": 226,
+              "drawn": {
+                "x": 383,
+                "y": 513
+              },
+              "allyBefore": {
+                "x": 383,
+                "y": 531
+              },
+              "allyAfter": {
+                "x": 383,
+                "y": 531
+              },
+              "depth": 6,
+              "allyDepth": 4,
+              "afterMove": false
+            },
+            {
+              "step": 227,
+              "drawn": {
+                "x": 383,
+                "y": 513
+              },
+              "allyBefore": {
+                "x": 383,
+                "y": 531
+              },
+              "allyAfter": {
+                "x": 383,
+                "y": 531
+              },
+              "depth": 6,
+              "allyDepth": 4,
+              "afterMove": false
+            },
+            {
+              "step": 228,
+              "drawn": {
+                "x": 383,
+                "y": 513
+              },
+              "allyBefore": {
+                "x": 383,
+                "y": 531
+              },
+              "allyAfter": {
+                "x": 383,
+                "y": 531
+              },
+              "depth": 6,
+              "allyDepth": 4,
+              "afterMove": false
+            }
+          ],
+          "liftAboveAlly": 18
+        },
+        {
+          "ally": "iago",
+          "castIndex": 0,
+          "auraTarget": true,
+          "samples": [
+            {
+              "step": 223,
+              "drawn": {
+                "x": 408.8,
+                "y": 422.8
+              },
+              "allyBefore": {
+                "x": 408.8,
+                "y": 440.8
+              },
+              "allyAfter": {
+                "x": 408.8,
+                "y": 440.8
+              },
+              "depth": 5,
+              "allyDepth": 3,
+              "afterMove": false
+            },
+            {
+              "step": 224,
+              "drawn": {
+                "x": 408.8,
+                "y": 422.8
+              },
+              "allyBefore": {
+                "x": 408.8,
+                "y": 440.8
+              },
+              "allyAfter": {
+                "x": 408.8,
+                "y": 440.8
+              },
+              "depth": 5,
+              "allyDepth": 3,
+              "afterMove": false
+            },
+            {
+              "step": 225,
+              "drawn": {
+                "x": 408.8,
+                "y": 422.8
+              },
+              "allyBefore": {
+                "x": 408.8,
+                "y": 440.8
+              },
+              "allyAfter": {
+                "x": 408.8,
+                "y": 440.8
+              },
+              "depth": 5,
+              "allyDepth": 3,
+              "afterMove": false
+            },
+            {
+              "step": 226,
+              "drawn": {
+                "x": 312.8,
+                "y": 374.8
+              },
+              "allyBefore": {
+                "x": 312.8,
+                "y": 392.8
+              },
+              "allyAfter": {
+                "x": 312.8,
+                "y": 392.8
+              },
+              "depth": 4,
+              "allyDepth": 2,
+              "afterMove": true
+            },
+            {
+              "step": 227,
+              "drawn": {
+                "x": 312.8,
+                "y": 374.8
+              },
+              "allyBefore": {
+                "x": 312.8,
+                "y": 392.8
+              },
+              "allyAfter": {
+                "x": 312.8,
+                "y": 392.8
+              },
+              "depth": 4,
+              "allyDepth": 2,
+              "afterMove": true
+            },
+            {
+              "step": 228,
+              "drawn": {
+                "x": 312.8,
+                "y": 374.8
+              },
+              "allyBefore": {
+                "x": 312.8,
+                "y": 392.8
+              },
+              "allyAfter": {
+                "x": 312.8,
+                "y": 392.8
+              },
+              "depth": 4,
+              "allyDepth": 2,
+              "afterMove": true
+            }
+          ],
+          "liftAboveAlly": 18
+        }
+      ],
+      "moved": {
+        "ally": "iago",
+        "step": 225,
+        "from": {
+          "x": 408.8,
+          "y": 440.8
+        },
+        "to": {
+          "x": 312.8,
+          "y": 392.8
+        },
+        "sampled": true
+      },
+      "castingKeys": [],
+      "steps": 366
+    },
+    "capture": {
+      "state": "fighting",
+      "units": [
+        {
+          "name": "melisandre",
+          "visual": "atlas",
+          "frame": "attacking1_up_1",
+          "consistent": true
+        },
+        {
+          "name": "melisandre",
+          "visual": "atlas",
+          "frame": "attacking1_up_1",
+          "consistent": true
+        },
+        {
+          "name": "dranho",
+          "visual": "atlas",
+          "frame": "casting_up_2",
+          "consistent": true
+        },
+        {
+          "name": "iago",
+          "visual": "atlas",
+          "frame": "walking_up_3",
+          "consistent": true
+        },
+        {
+          "name": "arthas",
+          "visual": "atlas",
+          "frame": "walking_up_3",
+          "consistent": true
+        },
+        {
+          "name": "silvia",
+          "visual": "legacy",
+          "frame": 39,
+          "consistent": true
+        },
+        {
+          "name": "skeleton",
+          "visual": "atlas",
+          "frame": "walking_right_3",
+          "consistent": true
+        },
+        {
+          "name": "skeleton",
+          "visual": "atlas",
+          "frame": "walking_down_3",
+          "consistent": true
+        },
+        {
+          "name": "zombie",
+          "visual": "atlas",
+          "frame": "walking_down_3",
+          "consistent": true
+        },
+        {
+          "name": "armored_skeleton",
+          "visual": "legacy",
+          "frame": 133,
+          "consistent": true
+        },
+        {
+          "name": "slime",
+          "visual": "legacy",
+          "frame": "__BASE",
+          "consistent": true
+        }
+      ],
+      "stillFightingAfterCapture": true
+    },
+    "combat": {
+      "steps": 852,
+      "gameSeconds": 14.2,
+      "state": "idle",
+      "played": {
+        "melisandre-attacking1-up": 789,
+        "dranho-casting-up": 804,
+        "iago-walking-up": 47,
+        "arthas-walking-up": 17,
+        "silvia-attacking1-up": 382,
+        "skeleton-walking-right": 147,
+        "zombie-attacking1-down": 173,
+        "armored_skeleton-walking-left": 23,
+        "slime-walking-left": 201,
+        "iago-attacking1-up": 463,
+        "arthas-attacking1-up": 80,
+        "armored_skeleton-attacking2-left": 240,
+        "skeleton-attacking2-right": 60,
+        "iago-attacking2-left": 77,
+        "melisandre-attacking2-up": 897,
+        "skeleton-attacking1-right": 135,
+        "arthas-walking-right": 132,
+        "zombie-attacking2-down": 240,
+        "arthas-attacking2-right": 305,
+        "iago-walking-left": 26,
+        "slime-attacking2-left": 289,
+        "iago-attacking1-left": 50,
+        "armored_skeleton-attacking1-left": 150,
+        "silvia-casting-left": 3,
+        "arthas-idle-right": 3,
+        "silvia-idle-left": 1,
+        "arthas-attacking1-right": 315,
+        "dranho-idle-up": 2,
+        "dranho-casting-right": 44,
+        "slime-idle-down": 185,
+        "dranho-idle-right": 2,
+        "iago-idle-left": 1,
+        "iago-attacking2-up": 188,
+        "slime-idle-left": 18,
+        "silvia-casting-right": 25,
+        "silvia-idle-right": 1,
+        "zombie-idle-down": 1,
+        "armored_skeleton-idle-left": 1,
+        "zombie-attacking1-left": 112,
+        "armored_skeleton-attacking1-down": 257,
+        "slime-idle-right": 2,
+        "slime-attacking2-right": 128,
+        "slime-attacking1-left": 113,
+        "slime-attacking1-right": 242,
+        "melisandre-idle-up": 1,
+        "melisandre-attacking1-right": 16,
+        "melisandre-idle-right": 1,
+        "armored_skeleton-attacking2-down": 180,
+        "slime-walking-right": 30
+      },
+      "bodies": {
+        "melisandre": [
+          "64x64@0,0"
+        ],
+        "dranho": [
+          "64x64@0,0"
+        ],
+        "iago": [
+          "64x64@0,0"
+        ],
+        "arthas": [
+          "64x64@0,0"
+        ],
+        "silvia": [
+          "64x64@0,0"
+        ],
+        "skeleton": [
+          "64x64@0,0"
+        ],
+        "zombie": [
+          "64x64@0,0"
+        ],
+        "armored_skeleton": [
+          "64x64@0,0"
+        ],
+        "slime": [
+          "64x64@0,0",
+          "32x32@0,0",
+          "24x24@0,0",
+          "12x12@0,0"
+        ]
+      },
+      "depthChecks": {
+        "melisandre": {
+          "samples": 56,
+          "gridRow": 56,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "dranho": {
+          "samples": 28,
+          "gridRow": 28,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "iago": {
+          "samples": 28,
+          "gridRow": 28,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "arthas": {
+          "samples": 28,
+          "gridRow": 28,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "silvia": {
+          "samples": 13,
+          "gridRow": 13,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton": {
+          "samples": 11,
+          "gridRow": 11,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "zombie": {
+          "samples": 17,
+          "gridRow": 17,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "armored_skeleton": {
+          "samples": 28,
+          "gridRow": 28,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "slime": {
+          "samples": 39,
+          "gridRow": 39,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        }
+      }
+    }
+  },
+  "problems": [],
+  "ok": true
+}

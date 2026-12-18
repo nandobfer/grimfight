@@ -1,0 +1,154 @@
+{
+  "url": "http://127.0.0.1:7156/",
+  "checkedAt": "2026-12-17T21:59:31.775Z",
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "cost": {
+    "melisandre": {
+      "atlas": {
+        "condition": "state === \"fighting\" and the whole roster (melisandre, melisandre, melisandre, melisandre, melisandre, melisandre vs skeleton, skeleton, skeleton) alive, Melisandre's fireballs not fired; metrics over the longest contiguous segment",
+        "totalFrames": 340,
+        "referenceFrames": 340,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 340,
+        "stepMedianMs": 1.5,
+        "stepP95Ms": 10.1,
+        "frameIntervalMedianMs": 251.1,
+        "frameIntervalP95Ms": 547.1
+      },
+      "legacy": {
+        "condition": "state === \"fighting\" and the whole roster (melisandre, melisandre, melisandre, melisandre, melisandre, melisandre vs skeleton, skeleton, skeleton) alive, Melisandre's fireballs not fired; metrics over the longest contiguous segment",
+        "totalFrames": 393,
+        "referenceFrames": 393,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 393,
+        "stepMedianMs": 1.4,
+        "stepP95Ms": 6.2,
+        "frameIntervalMedianMs": 242.2,
+        "frameIntervalP95Ms": 369.9
+      }
+    }
+  },
+  "reversal": {
+    "start": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri74-dranho-2@1",
+          "iago#gri74-iago-1@1",
+          "melisandre#gri74-melisandre-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "melisandre": "752x321"
+      },
+      "melisandrePortrait": "portraits/melisandre-rig.webp",
+      "legacyChoice": null
+    },
+    "beforeSwitch": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri74-dranho-2@1",
+          "iago#gri74-iago-1@1",
+          "melisandre#gri74-melisandre-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "melisandre": "752x321"
+      },
+      "melisandrePortrait": "portraits/melisandre-rig.webp",
+      "legacyChoice": null
+    },
+    "asLegacy": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri74-dranho-2@1",
+          "iago#gri74-iago-1@1",
+          "melisandre#gri74-melisandre-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "melisandre": "576x1280"
+      },
+      "melisandrePortrait": "portraits/melisandre.webp",
+      "legacyChoice": "[\"melisandre\"]"
+    },
+    "beforeBack": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri74-dranho-2@1",
+          "iago#gri74-iago-1@1",
+          "melisandre#gri74-melisandre-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "melisandre": "576x1280"
+      },
+      "melisandrePortrait": "portraits/melisandre.webp",
+      "legacyChoice": "[\"melisandre\"]"
+    },
+    "backToAtlas": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri74-dranho-2@1",
+          "iago#gri74-iago-1@1",
+          "melisandre#gri74-melisandre-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "melisandre": "752x321"
+      },
+      "melisandrePortrait": "portraits/melisandre-rig.webp",
+      "legacyChoice": null
+    }
+  },
+  "problems": [],
+  "ok": true
+}
