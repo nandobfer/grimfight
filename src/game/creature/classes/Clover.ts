@@ -2,7 +2,8 @@ import { Game } from "../../scenes/Game"
 import { DarkCleave } from "../../objects/Projectile/DarkCleave"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
-import { calculateCloverDarkCleaveDamage, CLOVER_DARK_CLEAVE_MAX_ANGLE_OFFSET, pickCloverDarkCleaveAngle } from "./CloverDarkCleave"
+import { attackVariantAt } from "../AttackVariant"
+import { calculateCloverDarkCleaveDamage, CLOVER_DARK_CLEAVE_MAX_ANGLE_OFFSET, CLOVER_DARK_CLEAVE_ORIGIN_LIFT, pickCloverDarkCleaveAngle } from "./CloverDarkCleave"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
@@ -20,6 +21,8 @@ export class Clover extends Character {
     }
 
     private finishCast?: () => void
+    /** Strikes Clover played (`getAttackingAnimation`); visual only, never reset by stats. */
+    private attacksPlayed = 0
 
     constructor(scene: Game, id: string) {
         super(scene, "clover", id)
@@ -41,10 +44,18 @@ export class Clover extends Character {
         this.updateFacingDirection()
         this.setVelocity(0)
         this.playCastingAnimation()
-        const origin = { x: this.x, y: this.y - 18 }
+        const origin = { x: this.x, y: this.y - CLOVER_DARK_CLEAVE_ORIGIN_LIFT }
         const angle = pickCloverDarkCleaveAngle(origin, { x: target.x, y: target.y - 14 },
             Phaser.Math.FloatBetween(-CLOVER_DARK_CLEAVE_MAX_ANGLE_OFFSET, CLOVER_DARK_CLEAVE_MAX_ANGLE_OFFSET))
         new DarkCleave(this.scene, this, origin, angle, multiplier)
+    }
+
+    /**
+     * Alternates the two strikes (`AttackVariant`) instead of drawing them, with the atlas and with
+     * clover.svg alike: the choice is visual, and the gameplay RNG (`Phaser.Math.RND`) also rolls the loot.
+     */
+    override getAttackingAnimation(): string {
+        return attackVariantAt(this.attacksPlayed++)
     }
 
     override withTargetUpdate(): void {

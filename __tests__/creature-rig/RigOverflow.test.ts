@@ -46,7 +46,8 @@ describe("attack atlas drawing margin", () => {
         const stem = `public/assets/spritesheets/characters/${name}-rig`
         const { frames, animations } = JSON.parse(readFileSync(`${stem}.json`, "utf8"))
         const { data, info } = await sharp(`${stem}.png`).raw().toBuffer({ resolveWithObject: true })
-        for (const action of ["attacking1", "attacking2"]) {
+        // Arthas also raises Frostmourne past the frame in his casting loop (GRI-90).
+        for (const action of name === "arthas" ? ["attacking1", "attacking2", "casting"] : ["attacking1", "attacking2"]) {
             for (const [index, name] of animations[`${action}_left`].entries()) {
                 const left = frames[name]
                 const right = frames[animations[`${action}_right`][index]]

@@ -1,0 +1,370 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "renderer": "headless WebGL / SwiftShader",
+  "problems": [
+    "Dark Cleave hit: the blade draws 0 pixels on the hit frame {\"visibleOnFrame\":false,\"bladeRegion\":{\"left\":341,\"top\":230,\"width\":85,\"height\":69},\"targetRegion\":{\"left\":350,\"top\":200,\"width\":68,\"height\":69},\"bladePixels\":0,\"targetPixels\":0}",
+    "Dark Cleave hit: the blade draws nothing over the target on the hit frame {\"visibleOnFrame\":false,\"bladeRegion\":{\"left\":341,\"top\":230,\"width\":85,\"height\":69},\"targetRegion\":{\"left\":350,\"top\":200,\"width\":68,\"height\":69},\"bladePixels\":0,\"targetPixels\":0}",
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'Dark Cleave hit: the blade draws 0 pixels on the hit frame {\"visibleOnFrame\":false,\"bladeRegion\":{\"left\":341,\"top\":230,\"width\":85,\"height\":69},\"targetRegion\":{\"left\":350,\"top\":200,\"width\":68,\"height\":69},\"bladePixels\":0,\"targetPixels\":0}',\n+   'Dark Cleave hit: the blade draws nothing over the target on the hit frame {\"visibleOnFrame\":false,\"bladeRegion\":{\"left\":341,\"top\":230,\"width\":85,\"height\":69},\"targetRegion\":{\"left\":350,\"top\":200,\"width\":68,\"height\":69},\"bladePixels\":0,\"targetPixels\":0}'\n+ ]\n- []\n\n    at file:///pw/gri77-clover-check.mjs:833:12"
+  ],
+  "preview": {
+    "clover": {
+      "legacy": 20,
+      "atlas": 20,
+      "legacyOnImpact": 8,
+      "atlasOnImpact": 8,
+      "atlasImpact": {
+        "attacking1_up": 5,
+        "attacking1_left": 5,
+        "attacking1_down": 5,
+        "attacking1_right": 5,
+        "attacking2_up": 4,
+        "attacking2_left": 4,
+        "attacking2_down": 4,
+        "attacking2_right": 4
+      }
+    },
+    "pilots": {
+      "sprites": 740,
+      "clover": 20,
+      "textures": [
+        "preview-compare-atlas-arthas",
+        "preview-compare-atlas-banguela",
+        "preview-compare-atlas-chichi",
+        "preview-compare-atlas-clover",
+        "preview-compare-atlas-demonic",
+        "preview-compare-atlas-dracula",
+        "preview-compare-atlas-dranho",
+        "preview-compare-atlas-druid_bear",
+        "preview-compare-atlas-druid_cat",
+        "preview-compare-atlas-fandral",
+        "preview-compare-atlas-frank",
+        "preview-compare-atlas-freud",
+        "preview-compare-atlas-grok",
+        "preview-compare-atlas-helyna",
+        "preview-compare-atlas-iago",
+        "preview-compare-atlas-jacrost",
+        "preview-compare-atlas-jadis",
+        "preview-compare-atlas-laherce",
+        "preview-compare-atlas-lalatina",
+        "preview-compare-atlas-lizwan",
+        "preview-compare-atlas-maximus",
+        "preview-compare-atlas-megumin",
+        "preview-compare-atlas-melisandre",
+        "preview-compare-atlas-melo",
+        "preview-compare-atlas-mordred",
+        "preview-compare-atlas-ragnaros",
+        "preview-compare-atlas-reno",
+        "preview-compare-atlas-robilton",
+        "preview-compare-atlas-rokmora",
+        "preview-compare-atlas-rukia",
+        "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-statikk",
+        "preview-compare-atlas-vania",
+        "preview-compare-atlas-ymir",
+        "preview-compare-atlas-yue",
+        "preview-compare-atlas-zairon",
+        "preview-compare-atlas-zombie"
+      ]
+    }
+  },
+  "load": {
+    "atlas": {
+      "samples": [
+        421,
+        384,
+        416,
+        383,
+        297,
+        204,
+        192
+      ],
+      "medianMs": 383,
+      "pages": [
+        {
+          "width": 928,
+          "height": 221
+        }
+      ]
+    },
+    "legacy": {
+      "samples": [
+        117,
+        315,
+        188,
+        298,
+        377,
+        408,
+        314
+      ],
+      "medianMs": 314,
+      "pages": [
+        {
+          "width": 576,
+          "height": 1280
+        }
+      ]
+    }
+  },
+  "loadRows": [
+    {
+      "creature": "clover",
+      "visual": "legacy",
+      "medianMs": 314,
+      "samples": [
+        117,
+        315,
+        188,
+        298,
+        377,
+        408,
+        314
+      ],
+      "files": {
+        "spritesheets/characters/clover.svg": "61ed5cb2ffe6d09d9657064c5b02101ae9a0c16baeac8df8212225d0779fd984"
+      }
+    },
+    {
+      "creature": "clover",
+      "visual": "atlas",
+      "medianMs": 383,
+      "samples": [
+        421,
+        384,
+        416,
+        383,
+        297,
+        204,
+        192
+      ],
+      "files": {
+        "spritesheets/characters/clover.png": "aa02f0187f13f5d5ee997f0b7093512aad0e3a75ec434467a6d0ca134b997685",
+        "spritesheets/characters/clover.json": "098fe7b68f5b74b8af4e3a4e642e42ac1402df7642b9d865c73320daca361640"
+      }
+    }
+  ],
+  "battle": {
+    "resources": [
+      1,
+      20
+    ],
+    "frame": "idle_down_0",
+    "texture": {
+      "width": 928,
+      "height": 221
+    }
+  },
+  "attacks": {
+    "before": {
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "depth": 4,
+    "results": [
+      {
+        "variant": "attacking1",
+        "hits": [
+          5
+        ],
+        "expected": 5,
+        "durationMs": 1183,
+        "expectedMs": 1176
+      },
+      {
+        "variant": "attacking2",
+        "hits": [
+          4
+        ],
+        "expected": 4,
+        "durationMs": 1183,
+        "expectedMs": 1176
+      }
+    ]
+  },
+  "fight": {
+    "state": "fighting",
+    "elapsedMs": 5167,
+    "cleaves": [
+      {
+        "at": 5167,
+        "dx": 0,
+        "dy": -18,
+        "animation": "clover-casting-up"
+      }
+    ],
+    "depth": {
+      "samples": 310,
+      "gridRow": 310,
+      "offGrid": 0,
+      "rows": [
+        3,
+        4
+      ],
+      "rowChanges": 1,
+      "confirmedAfterChange": [
+        {
+          "step": 21,
+          "from": 4,
+          "row": 3,
+          "depth": 3
+        },
+        {
+          "step": 22,
+          "from": 4,
+          "row": 3,
+          "depth": 3
+        },
+        {
+          "step": 23,
+          "from": 4,
+          "row": 3,
+          "depth": 3
+        },
+        {
+          "step": 24,
+          "from": 4,
+          "row": 3,
+          "depth": 3
+        },
+        {
+          "step": 25,
+          "from": 4,
+          "row": 3,
+          "depth": 3
+        }
+      ],
+      "mismatches": []
+    },
+    "bodyRelative": [
+      "0.00,0.00,0.5,0.75"
+    ],
+    "bodySizes": [
+      "64x64"
+    ],
+    "summary": {
+      "attacking1": {
+        "completed": 2,
+        "interrupted": 0
+      },
+      "attacking2": {
+        "completed": 1,
+        "interrupted": 1
+      }
+    }
+  },
+  "cast": {
+    "atlas": {
+      "key": "clover-casting-left",
+      "frames": 7,
+      "durationMs": 500,
+      "steps": 30,
+      "origin": {
+        "dx": 0,
+        "dy": -18
+      }
+    },
+    "legacy": {
+      "key": "clover-casting-up",
+      "frames": 7,
+      "durationMs": 500,
+      "steps": 30,
+      "origin": {
+        "dx": 0,
+        "dy": -18
+      }
+    }
+  },
+  "cleaveHit": {
+    "exit": {
+      "step": 0,
+      "dx": 0,
+      "dy": -18,
+      "animation": "clover-casting-up",
+      "frameIndex": 1,
+      "frame": "casting_up_0",
+      "facing": "up"
+    },
+    "hit": {
+      "step": 24,
+      "target": "skeleton",
+      "victimAt": {
+        "x": 384,
+        "y": 250.4
+      },
+      "label": "Dark Cleave",
+      "type": "dark",
+      "damage": 69,
+      "healthBefore": 10000000,
+      "healthAfter": 9999931,
+      "texts": [
+        {
+          "text": "69",
+          "x": 383,
+          "y": 232.4
+        }
+      ],
+      "blade": {
+        "texture": "clover-dark-cleave",
+        "active": true,
+        "visible": true,
+        "alpha": 1,
+        "scaleX": 1,
+        "scaleY": 1,
+        "onScene": true,
+        "x": 384,
+        "y": 261,
+        "distanceToHitPoint": 25
+      },
+      "cleaveAt": {
+        "x": 384,
+        "y": 261
+      },
+      "rendered": {
+        "visibleOnFrame": false,
+        "bladeRegion": {
+          "left": 341,
+          "top": 230,
+          "width": 85,
+          "height": 69
+        },
+        "targetRegion": {
+          "left": 350,
+          "top": 200,
+          "width": 68,
+          "height": 69
+        },
+        "bladePixels": 0,
+        "targetPixels": 0
+      }
+    }
+  },
+  "portrait": {
+    "atlas": {
+      "src": "assets/portraits/clover-rig.webp",
+      "width": 48
+    },
+    "legacy": {
+      "src": "assets/portraits/clover.webp",
+      "width": 48
+    }
+  },
+  "reversal": {
+    "textures": {
+      "before": "928x221",
+      "legacy": "576x1280",
+      "back": "928x221"
+    },
+    "legacyChoice": {
+      "legacy": "[\"clover\"]",
+      "back": null
+    },
+    "sameTeam": true,
+    "sameFloorGoldLives": [
+      1,
+      1,
+      10
+    ],
+    "sameBenchAndStore": true
+  }
+}
