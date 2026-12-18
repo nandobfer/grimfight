@@ -1352,6 +1352,42 @@
           "json": "ed3f5bb8f42a0cb15fd23995bb2de0bc808c66b39c931e76de9cd048afcefbd6"
         }
       }
+    },
+    {
+      "creature": "sorita",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/sorita.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 40306,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/sorita.png",
+        "page": "765x312x4",
+        "rgbaBytes": 954720,
+        "rgbaKiB": 932.3,
+        "fileBytes": 263772,
+        "pngBytes": 212142,
+        "playedFrames": 128,
+        "namedFrames": 128,
+        "uniqueFrames": 100
+      },
+      "rgbaRatio": 0.324,
+      "loadTime": {
+        "legacyMedianMs": 2399.8,
+        "atlasMedianMs": 1638.1,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-84/sorita-check.json#load",
+        "measuredAt": "2026-12-18T03:20:57.476Z",
+        "atlasSha256": {
+          "png": "5101e2b20f52f49e4c2984b5762d0b3ca22cbf8abb75409a0e91fdb9e76c0aa3",
+          "json": "534758d5de15fdc822d32dfaefb06128ba3bda3875477a1e3f603c3675ce1a48"
+        }
+      }
     }
   ]
 }

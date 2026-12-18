@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="ivory"><rect x="-3.6" y="-3.6" width="7.2" height="7.2" rx="1.5" fill="#fff6d6" stroke="#643141" stroke-width=".8"/><path fill="#ddab64" d="M-3 2Q2 3 3-2V2Q3 3 2 3H-2Z"/></g>
+  <g id="three"><use href="#ivory"/><g fill="#431632"><circle cx="-1.8" cy="-1.8" r=".8"/><circle r=".8"/><circle cx="1.8" cy="1.8" r=".8"/></g></g>
+  <g id="six"><use href="#ivory"/><path d="M-1.7-2V2M1.7-2V2" stroke="#75173e" stroke-width="1.45" stroke-linecap="round" stroke-dasharray=".05 1.94"/></g>
+  <g id="star"><path fill="#ffde70" d="M0-4L1-1L4 0L1 1L0 4L-1 1L-4 0L-1-1Z"/><circle r="1.2" fill="white"/></g>
+  <g id="pair"><use href="#three" transform="rotate(-21)"/><use href="#six" transform="translate(6 -6) rotate(20) scale(.8)"/></g>
+  <g id="f-pair"><use href="#pair" x="10" y="28"/></g><g id="b-pair"><use href="#f-pair"/></g><g id="s-pair"><use href="#pair" x="46" y="27"/></g>
+  <g id="sigil" stroke="#ffd260" fill="none"><circle r="8"/><path d="M0-10L10 0L0 10L-10 0Z"/><circle r="6" stroke="#ff76ad"/></g>
+  <g id="f-rune"><use href="#sigil" x="15" y="22"/></g><g id="b-rune"><use href="#f-rune"/></g><g id="s-rune"><use href="#sigil" x="47" y="22"/></g>
+  <g id="f-six"><use href="#six" transform="translate(15 22) scale(1.3)"/></g><g id="b-six"><use href="#f-six"/></g><g id="s-six"><use href="#f-six" transform="translate(32 0)"/></g>
+  <g id="f-sparks"><use href="#star" x="8" y="15"/><use href="#star" x="23" y="28"/><circle cx="22" cy="15" r="1.6" fill="#ff78ac"/></g><g id="b-sparks"><use href="#f-sparks"/></g><g id="s-sparks"><use href="#f-sparks" transform="translate(32 0)"/></g>
+  <g id="arc"><path fill="#ff599c" d="M13 39Q47 65 57 30Q54 70 13 39Z"/><path fill="#fff6be" d="M15 41Q46 65 57 30Q52 68 15 41"/></g>
+  <g id="f-slash"><use href="#arc"/></g><g id="b-slash"><use href="#arc" transform="translate(0 62) scale(1 -1)"/></g><g id="s-slash"><use href="#arc" transform="translate(0 -2) rotate(90 32 32) translate(0 6)"/></g>
+  <g id="pop"><use href="#star" transform="scale(1.35)"/><use href="#three" transform="translate(5 -4) rotate(33) scale(.72)"/><use href="#star" transform="translate(-5 2) scale(.6)"/></g>
+  <g id="f-burst"><use href="#pop" x="43" y="49"/></g><g id="b-burst"><use href="#pop" x="40" y="9"/></g><g id="s-burst"><use href="#pop" x="10" y="33"/></g>
+</svg>

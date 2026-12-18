@@ -72,6 +72,7 @@ export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "edno", kind: "character", legacy: "svg" },
     { name: "lucio", kind: "character", legacy: "svg" },
     { name: "antonio", kind: "character", legacy: "svg" },
+    { name: "sorita", kind: "character", legacy: "svg" },
 ]
 
 /** Own key, outside the run keys: a new run never clears it and saves never read it. */

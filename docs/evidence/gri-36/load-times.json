@@ -220,6 +220,17 @@
         "png": "648ccafd96663bba4e8cf157e507ce5ce23d457cb7c8076282c3306af1a4c208",
         "json": "ed3f5bb8f42a0cb15fd23995bb2de0bc808c66b39c931e76de9cd048afcefbd6"
       }
+    },
+    "sorita": {
+      "legacyMedianMs": 2399.8,
+      "atlasMedianMs": 1638.1,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-84/sorita-check.json#load",
+      "measuredAt": "2026-12-18T03:20:57.476Z",
+      "atlasSha256": {
+        "png": "5101e2b20f52f49e4c2984b5762d0b3ca22cbf8abb75409a0e91fdb9e76c0aa3",
+        "json": "534758d5de15fdc822d32dfaefb06128ba3bda3875477a1e3f603c3675ce1a48"
+      }
     }
   }
 }

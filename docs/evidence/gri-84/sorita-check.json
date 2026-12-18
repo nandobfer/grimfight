@@ -1,0 +1,3071 @@
+{
+  "runs": {
+    "preview": {
+      "checkedAt": "2026-12-18T03:22:42.838Z",
+      "url": "http://127.0.0.1:7156/",
+      "platform": "Linux 7.0.0-44-generic",
+      "cpus": 8,
+      "cpu": "AMD EPYC 9355P 32-Core Processor",
+      "browser": "chromium 159.0.8154.6",
+      "viewport": "4600x1700",
+      "renderer": "Canvas 2D (headless)"
+    },
+    "load": {
+      "checkedAt": "2026-12-18T03:20:57.476Z",
+      "url": "http://127.0.0.1:7156/",
+      "platform": "Linux 7.0.0-44-generic",
+      "cpus": 8,
+      "cpu": "AMD EPYC 9355P 32-Core Processor",
+      "browser": "chromium 159.0.8154.6",
+      "viewport": "1600x1000",
+      "renderer": "WebGL (SwiftShader, headless)",
+      "retriedBattle": "script: page.screenshot: Timeout 30000ms exceeded.\nCall log:\n  - taking page screenshot\n\n    at traceDice (/pw/gri84-sorita-check.mjs:613:16)\n    at async battleChecks (/pw/gri84-sorita-check.mjs:662:20)\n    at async file:///pw/gri84-sorita-check.mjs:990:43"
+    },
+    "battle": {
+      "checkedAt": "2026-12-18T03:57:55.437Z",
+      "url": "http://127.0.0.1:7156/",
+      "platform": "Linux 7.0.0-44-generic",
+      "cpus": 8,
+      "cpu": "AMD EPYC 9355P 32-Core Processor",
+      "browser": "chromium 159.0.8154.6",
+      "viewport": "1600x1000",
+      "renderer": "Canvas 2D (headless)"
+    },
+    "cost": {
+      "checkedAt": "2026-12-18T03:37:40.259Z",
+      "url": "http://127.0.0.1:7156/",
+      "platform": "Linux 7.0.0-44-generic",
+      "cpus": 8,
+      "cpu": "AMD EPYC 9355P 32-Core Processor",
+      "browser": "chromium 159.0.8154.6",
+      "viewport": "1600x1000",
+      "renderer": "WebGL (SwiftShader, headless)"
+    }
+  },
+  "problems": [],
+  "preview": {
+    "sorita": {
+      "shots": [
+        {
+          "name": "preview-sorita-1x",
+          "canvas": {
+            "width": 672,
+            "height": 746
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 929,
+                "height": 1518
+              },
+              "canvas": {
+                "width": 672,
+                "height": 746
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-sorita-1x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 672,
+              "height": 746
+            }
+          ],
+          "covered": true,
+          "soritaCells": [
+            {
+              "key": "preview-compare-atlas-sorita-idle-up",
+              "x": 92,
+              "y": 90,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-left",
+              "x": 260,
+              "y": 90,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-down",
+              "x": 428,
+              "y": 90,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-right",
+              "x": 596,
+              "y": 90,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-up",
+              "x": 92,
+              "y": 228,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-left",
+              "x": 260,
+              "y": 228,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-down",
+              "x": 428,
+              "y": 228,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-right",
+              "x": 596,
+              "y": 228,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-up",
+              "x": 92,
+              "y": 366,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-left",
+              "x": 260,
+              "y": 366,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-down",
+              "x": 428,
+              "y": 366,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-right",
+              "x": 596,
+              "y": 366,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-up",
+              "x": 92,
+              "y": 504,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-left",
+              "x": 260,
+              "y": 504,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-down",
+              "x": 428,
+              "y": 504,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-right",
+              "x": 596,
+              "y": 504,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-up",
+              "x": 92,
+              "y": 642,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-left",
+              "x": 260,
+              "y": 642,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-down",
+              "x": 428,
+              "y": 642,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-right",
+              "x": 596,
+              "y": 642,
+              "width": 64,
+              "height": 64
+            }
+          ],
+          "output": {
+            "file": "preview-sorita-1x.webp",
+            "columns": [
+              0
+            ],
+            "widthPerColumn": 672,
+            "cellsDrawn": 20
+          }
+        },
+        {
+          "name": "preview-sorita-2x",
+          "canvas": {
+            "width": 1184,
+            "height": 1016
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 1184,
+                "height": 1518
+              },
+              "canvas": {
+                "width": 1184,
+                "height": 1016
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-sorita-2x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1184,
+              "height": 1016
+            }
+          ],
+          "covered": true,
+          "soritaCells": [
+            {
+              "key": "preview-compare-atlas-sorita-idle-up",
+              "x": 156,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-left",
+              "x": 452,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-down",
+              "x": 748,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-right",
+              "x": 1044,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-up",
+              "x": 156,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-left",
+              "x": 452,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-down",
+              "x": 748,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-right",
+              "x": 1044,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-up",
+              "x": 156,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-left",
+              "x": 452,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-down",
+              "x": 748,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-right",
+              "x": 1044,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-up",
+              "x": 156,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-left",
+              "x": 452,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-down",
+              "x": 748,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-right",
+              "x": 1044,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-up",
+              "x": 156,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-left",
+              "x": 452,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-down",
+              "x": 748,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-right",
+              "x": 1044,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            }
+          ],
+          "output": {
+            "file": "preview-sorita-2x.webp",
+            "columns": [
+              0
+            ],
+            "widthPerColumn": 1184,
+            "cellsDrawn": 20
+          }
+        },
+        {
+          "name": "preview-sorita-stepped",
+          "canvas": {
+            "width": 1184,
+            "height": 1016
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 1184,
+                "height": 1518
+              },
+              "canvas": {
+                "width": 1184,
+                "height": 1016
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-sorita-stepped-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1184,
+              "height": 1016
+            }
+          ],
+          "covered": true,
+          "soritaCells": [
+            {
+              "key": "preview-compare-atlas-sorita-idle-up",
+              "x": 156,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-left",
+              "x": 452,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-down",
+              "x": 748,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-right",
+              "x": 1044,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-up",
+              "x": 156,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-left",
+              "x": 452,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-down",
+              "x": 748,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-right",
+              "x": 1044,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-up",
+              "x": 156,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-left",
+              "x": 452,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-down",
+              "x": 748,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-right",
+              "x": 1044,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-up",
+              "x": 156,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-left",
+              "x": 452,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-down",
+              "x": 748,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-right",
+              "x": 1044,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-up",
+              "x": 156,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-left",
+              "x": 452,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-down",
+              "x": 748,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-right",
+              "x": 1044,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            }
+          ],
+          "output": {
+            "file": "preview-sorita-stepped.webp",
+            "columns": [
+              0
+            ],
+            "widthPerColumn": 1184,
+            "cellsDrawn": 20
+          }
+        },
+        {
+          "name": "preview-sorita-impact",
+          "canvas": {
+            "width": 1184,
+            "height": 1016
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 1184,
+                "height": 1518
+              },
+              "canvas": {
+                "width": 1184,
+                "height": 1016
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-sorita-impact-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 1184,
+              "height": 1016
+            }
+          ],
+          "covered": true,
+          "soritaCells": [
+            {
+              "key": "preview-compare-atlas-sorita-idle-up",
+              "x": 156,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-left",
+              "x": 452,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-down",
+              "x": 748,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-right",
+              "x": 1044,
+              "y": 90,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-up",
+              "x": 156,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-left",
+              "x": 452,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-down",
+              "x": 748,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-right",
+              "x": 1044,
+              "y": 282,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-up",
+              "x": 156,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-left",
+              "x": 452,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-down",
+              "x": 748,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-right",
+              "x": 1044,
+              "y": 474,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-up",
+              "x": 156,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-left",
+              "x": 452,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-down",
+              "x": 748,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-right",
+              "x": 1044,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-up",
+              "x": 156,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-left",
+              "x": 452,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-down",
+              "x": 748,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-right",
+              "x": 1044,
+              "y": 858,
+              "width": 128,
+              "height": 128
+            }
+          ],
+          "output": {
+            "file": "preview-sorita-impact.webp",
+            "columns": [
+              0
+            ],
+            "widthPerColumn": 1184,
+            "cellsDrawn": 20
+          }
+        }
+      ],
+      "animations": {
+        "legacy": 20,
+        "atlas": 20
+      },
+      "sources": [
+        "preview-compare-legacy-sorita",
+        "preview-compare-atlas-sorita"
+      ],
+      "stepped": [
+        [
+          "3/8",
+          "3/8"
+        ],
+        [
+          "4/8",
+          "4/8"
+        ],
+        [
+          "5/8",
+          "5/8"
+        ],
+        [
+          "6/8",
+          "6/8"
+        ],
+        [
+          "7/8",
+          "7/8"
+        ],
+        [
+          "8/8",
+          "8/8"
+        ]
+      ],
+      "attackSpritesOnImpact": "16/16"
+    },
+    "pilotos": {
+      "shots": [
+        {
+          "name": "preview-pilotos-1x",
+          "canvas": {
+            "width": 33312,
+            "height": 1386
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 4096,
+                "height": 1518
+              },
+              "canvas": {
+                "width": 4096,
+                "height": 1386
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-pilotos-1x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part2.png",
+              "x": 4096,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part3.png",
+              "x": 8192,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part4.png",
+              "x": 12288,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part5.png",
+              "x": 16384,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part6.png",
+              "x": 20480,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part7.png",
+              "x": 24576,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part8.png",
+              "x": 28672,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            },
+            {
+              "file": "preview-pilotos-1x-part9.png",
+              "x": 29216,
+              "y": 0,
+              "width": 4096,
+              "height": 1386
+            }
+          ],
+          "covered": true,
+          "soritaCells": [
+            {
+              "key": "preview-compare-atlas-sorita-idle-up",
+              "x": 6940,
+              "y": 154,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-left",
+              "x": 15268,
+              "y": 154,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-down",
+              "x": 23596,
+              "y": 154,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-right",
+              "x": 31924,
+              "y": 154,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-up",
+              "x": 6940,
+              "y": 420,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-left",
+              "x": 15268,
+              "y": 420,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-down",
+              "x": 23596,
+              "y": 420,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-right",
+              "x": 31924,
+              "y": 420,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-up",
+              "x": 6940,
+              "y": 686,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-left",
+              "x": 15268,
+              "y": 686,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-down",
+              "x": 23596,
+              "y": 686,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-right",
+              "x": 31924,
+              "y": 686,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-up",
+              "x": 6940,
+              "y": 952,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-left",
+              "x": 15268,
+              "y": 952,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-down",
+              "x": 23596,
+              "y": 952,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-right",
+              "x": 31924,
+              "y": 952,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-up",
+              "x": 6940,
+              "y": 1218,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-left",
+              "x": 15268,
+              "y": 1218,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-down",
+              "x": 23596,
+              "y": 1218,
+              "width": 64,
+              "height": 64
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-right",
+              "x": 31924,
+              "y": 1218,
+              "width": 64,
+              "height": 64
+            }
+          ],
+          "output": {
+            "file": "preview-pilotos-1x.webp",
+            "columns": [
+              6670,
+              14998,
+              23326,
+              31654
+            ],
+            "widthPerColumn": 604,
+            "cellsDrawn": 20
+          }
+        },
+        {
+          "name": "preview-pilotos-2x",
+          "canvas": {
+            "width": 64032,
+            "height": 2296
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 4096,
+                "height": 1700
+              },
+              "canvas": {
+                "width": 4096,
+                "height": 1700
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-pilotos-2x-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part2.png",
+              "x": 4096,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part3.png",
+              "x": 8192,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part4.png",
+              "x": 12288,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part5.png",
+              "x": 16384,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part6.png",
+              "x": 20480,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part7.png",
+              "x": 24576,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part8.png",
+              "x": 28672,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part9.png",
+              "x": 32768,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part10.png",
+              "x": 36864,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part11.png",
+              "x": 40960,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part12.png",
+              "x": 45056,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part13.png",
+              "x": 49152,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part14.png",
+              "x": 53248,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part15.png",
+              "x": 57344,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part16.png",
+              "x": 59936,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part17.png",
+              "x": 0,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part18.png",
+              "x": 4096,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part19.png",
+              "x": 8192,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part20.png",
+              "x": 12288,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part21.png",
+              "x": 16384,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part22.png",
+              "x": 20480,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part23.png",
+              "x": 24576,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part24.png",
+              "x": 28672,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part25.png",
+              "x": 32768,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part26.png",
+              "x": 36864,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part27.png",
+              "x": 40960,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part28.png",
+              "x": 45056,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part29.png",
+              "x": 49152,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part30.png",
+              "x": 53248,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part31.png",
+              "x": 57344,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part32.png",
+              "x": 59936,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part33.png",
+              "x": 0,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part34.png",
+              "x": 4096,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part35.png",
+              "x": 8192,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part36.png",
+              "x": 12288,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part37.png",
+              "x": 16384,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part38.png",
+              "x": 20480,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part39.png",
+              "x": 24576,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part40.png",
+              "x": 28672,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part41.png",
+              "x": 32768,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part42.png",
+              "x": 36864,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part43.png",
+              "x": 40960,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part44.png",
+              "x": 45056,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part45.png",
+              "x": 49152,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part46.png",
+              "x": 53248,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part47.png",
+              "x": 57344,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part48.png",
+              "x": 59936,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-2x-part49.png",
+              "x": 0,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part50.png",
+              "x": 4096,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part51.png",
+              "x": 8192,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part52.png",
+              "x": 12288,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part53.png",
+              "x": 16384,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part54.png",
+              "x": 20480,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part55.png",
+              "x": 24576,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part56.png",
+              "x": 28672,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part57.png",
+              "x": 32768,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part58.png",
+              "x": 36864,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part59.png",
+              "x": 40960,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part60.png",
+              "x": 45056,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part61.png",
+              "x": 49152,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part62.png",
+              "x": 53248,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part63.png",
+              "x": 57344,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-2x-part64.png",
+              "x": 59936,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            }
+          ],
+          "covered": true,
+          "soritaCells": [
+            {
+              "key": "preview-compare-atlas-sorita-idle-up",
+              "x": 13340,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-left",
+              "x": 29348,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-down",
+              "x": 45356,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-right",
+              "x": 61364,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-up",
+              "x": 13340,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-left",
+              "x": 29348,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-down",
+              "x": 45356,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-right",
+              "x": 61364,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-up",
+              "x": 13340,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-left",
+              "x": 29348,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-down",
+              "x": 45356,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-right",
+              "x": 61364,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-up",
+              "x": 13340,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-left",
+              "x": 29348,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-down",
+              "x": 45356,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-right",
+              "x": 61364,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-up",
+              "x": 13340,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-left",
+              "x": 29348,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-down",
+              "x": 45356,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-right",
+              "x": 61364,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            }
+          ],
+          "output": {
+            "file": "preview-pilotos-2x.webp",
+            "columns": [
+              12840,
+              28848,
+              44856,
+              60864
+            ],
+            "widthPerColumn": 1128,
+            "cellsDrawn": 20
+          }
+        },
+        {
+          "name": "preview-pilotos-impact",
+          "canvas": {
+            "width": 64032,
+            "height": 2296
+          },
+          "viewportFit": {
+            "before": {
+              "container": {
+                "width": 4096,
+                "height": 1700
+              },
+              "canvas": {
+                "width": 4096,
+                "height": 1700
+              }
+            }
+          },
+          "parts": [
+            {
+              "file": "preview-pilotos-impact-part1.png",
+              "x": 0,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part2.png",
+              "x": 4096,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part3.png",
+              "x": 8192,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part4.png",
+              "x": 12288,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part5.png",
+              "x": 16384,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part6.png",
+              "x": 20480,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part7.png",
+              "x": 24576,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part8.png",
+              "x": 28672,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part9.png",
+              "x": 32768,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part10.png",
+              "x": 36864,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part11.png",
+              "x": 40960,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part12.png",
+              "x": 45056,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part13.png",
+              "x": 49152,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part14.png",
+              "x": 53248,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part15.png",
+              "x": 57344,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part16.png",
+              "x": 59936,
+              "y": 0,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part17.png",
+              "x": 0,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part18.png",
+              "x": 4096,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part19.png",
+              "x": 8192,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part20.png",
+              "x": 12288,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part21.png",
+              "x": 16384,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part22.png",
+              "x": 20480,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part23.png",
+              "x": 24576,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part24.png",
+              "x": 28672,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part25.png",
+              "x": 32768,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part26.png",
+              "x": 36864,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part27.png",
+              "x": 40960,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part28.png",
+              "x": 45056,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part29.png",
+              "x": 49152,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part30.png",
+              "x": 53248,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part31.png",
+              "x": 57344,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part32.png",
+              "x": 59936,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part33.png",
+              "x": 0,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part34.png",
+              "x": 4096,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part35.png",
+              "x": 8192,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part36.png",
+              "x": 12288,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part37.png",
+              "x": 16384,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part38.png",
+              "x": 20480,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part39.png",
+              "x": 24576,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part40.png",
+              "x": 28672,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part41.png",
+              "x": 32768,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part42.png",
+              "x": 36864,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part43.png",
+              "x": 40960,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part44.png",
+              "x": 45056,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part45.png",
+              "x": 49152,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part46.png",
+              "x": 53248,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part47.png",
+              "x": 57344,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part48.png",
+              "x": 59936,
+              "y": 596,
+              "width": 4096,
+              "height": 1550
+            },
+            {
+              "file": "preview-pilotos-impact-part49.png",
+              "x": 0,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part50.png",
+              "x": 4096,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part51.png",
+              "x": 8192,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part52.png",
+              "x": 12288,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part53.png",
+              "x": 16384,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part54.png",
+              "x": 20480,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part55.png",
+              "x": 24576,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part56.png",
+              "x": 28672,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part57.png",
+              "x": 32768,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part58.png",
+              "x": 36864,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part59.png",
+              "x": 40960,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part60.png",
+              "x": 45056,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part61.png",
+              "x": 49152,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part62.png",
+              "x": 53248,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part63.png",
+              "x": 57344,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            },
+            {
+              "file": "preview-pilotos-impact-part64.png",
+              "x": 59936,
+              "y": 629,
+              "width": 4096,
+              "height": 1667
+            }
+          ],
+          "covered": true,
+          "soritaCells": [
+            {
+              "key": "preview-compare-atlas-sorita-idle-up",
+              "x": 13340,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-left",
+              "x": 29348,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-down",
+              "x": 45356,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-idle-right",
+              "x": 61364,
+              "y": 218,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-up",
+              "x": 13340,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-left",
+              "x": 29348,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-down",
+              "x": 45356,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-walking-right",
+              "x": 61364,
+              "y": 666,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-up",
+              "x": 13340,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-left",
+              "x": 29348,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-down",
+              "x": 45356,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking1-right",
+              "x": 61364,
+              "y": 1114,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-up",
+              "x": 13340,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-left",
+              "x": 29348,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-down",
+              "x": 45356,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-attacking2-right",
+              "x": 61364,
+              "y": 1562,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-up",
+              "x": 13340,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-left",
+              "x": 29348,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-down",
+              "x": 45356,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            },
+            {
+              "key": "preview-compare-atlas-sorita-casting-right",
+              "x": 61364,
+              "y": 2010,
+              "width": 128,
+              "height": 128
+            }
+          ],
+          "output": {
+            "file": "preview-pilotos-impact.webp",
+            "columns": [
+              12840,
+              28848,
+              44856,
+              60864
+            ],
+            "widthPerColumn": 1128,
+            "cellsDrawn": 20
+          }
+        }
+      ],
+      "animations": {
+        "legacy": 0,
+        "atlas": 800
+      },
+      "sources": [
+        "preview-compare-atlas-arthas",
+        "preview-compare-atlas-banguela",
+        "preview-compare-atlas-chichi",
+        "preview-compare-atlas-clover",
+        "preview-compare-atlas-demonic",
+        "preview-compare-atlas-dracula",
+        "preview-compare-atlas-dranho",
+        "preview-compare-atlas-druid_bear",
+        "preview-compare-atlas-druid_cat",
+        "preview-compare-atlas-fandral",
+        "preview-compare-atlas-frank",
+        "preview-compare-atlas-freud",
+        "preview-compare-atlas-grok",
+        "preview-compare-atlas-helyna",
+        "preview-compare-atlas-iago",
+        "preview-compare-atlas-jacrost",
+        "preview-compare-atlas-jadis",
+        "preview-compare-atlas-laherce",
+        "preview-compare-atlas-lalatina",
+        "preview-compare-atlas-lizwan",
+        "preview-compare-atlas-maximus",
+        "preview-compare-atlas-megumin",
+        "preview-compare-atlas-melisandre",
+        "preview-compare-atlas-melo",
+        "preview-compare-atlas-mordred",
+        "preview-compare-atlas-ragnaros",
+        "preview-compare-atlas-reno",
+        "preview-compare-atlas-robilton",
+        "preview-compare-atlas-rokmora",
+        "preview-compare-atlas-rukia",
+        "preview-compare-atlas-saulo",
+        "preview-compare-atlas-silvia",
+        "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-sorita",
+        "preview-compare-atlas-statikk",
+        "preview-compare-atlas-vania",
+        "preview-compare-atlas-ymir",
+        "preview-compare-atlas-yue",
+        "preview-compare-atlas-zairon",
+        "preview-compare-atlas-zombie"
+      ],
+      "stepped": [],
+      "attackSpritesOnImpact": "320/320"
+    }
+  },
+  "load": [
+    {
+      "creature": "sorita",
+      "visual": "legacy",
+      "layout": "svg",
+      "loaderCalls": [
+        "spritesheet"
+      ],
+      "samples": [
+        689.1,
+        2920.5,
+        2402.9,
+        2399.8,
+        1594.9,
+        1889.7,
+        2984.4
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 576,
+        "height": 1280
+      },
+      "files": {
+        "spritesheets/characters/sorita.svg": "654c24c26405f52cf36cfcb45ed0a1f9e523b3c3e73994c554a10c6027efbd04"
+      },
+      "medianMs": 2399.8,
+      "rgbaBytes": 2949120
+    },
+    {
+      "creature": "sorita",
+      "visual": "atlas",
+      "layout": "atlas",
+      "loaderCalls": [
+        "atlas",
+        "json"
+      ],
+      "samples": [
+        1570.2,
+        2122.9,
+        1572,
+        1638.1,
+        865.8,
+        1718,
+        2776.4
+      ],
+      "notReady": 0,
+      "page": {
+        "width": 765,
+        "height": 312
+      },
+      "files": {
+        "spritesheets/characters/sorita.png": "5101e2b20f52f49e4c2984b5762d0b3ca22cbf8abb75409a0e91fdb9e76c0aa3",
+        "spritesheets/characters/sorita.json": "534758d5de15fdc822d32dfaefb06128ba3bda3875477a1e3f603c3675ce1a48"
+      },
+      "medianMs": 1638.1,
+      "rgbaBytes": 954720
+    }
+  ],
+  "battle": {
+    "units": [
+      {
+        "name": "sorita",
+        "texture": "sorita",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "sorita",
+        "texture": "sorita",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "jacrost",
+        "texture": "jacrost",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "nala",
+        "texture": "nala",
+        "frame": 18,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "clover",
+        "texture": "clover",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "frame": "idle_down_0",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "frame": 312,
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      },
+      {
+        "name": "slime",
+        "texture": "slime-idle-down-0",
+        "frame": "__BASE",
+        "size": "64x64",
+        "origin": "0.5,0.75",
+        "body": "64x64@0,0"
+      }
+    ],
+    "resources": {
+      "dranho": {
+        "textures": 1,
+        "page": "1004x230",
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "page": "842x273",
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "page": "830x241",
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "page": "1229x152",
+        "animations": 20
+      },
+      "jacrost": {
+        "textures": 1,
+        "page": "724x336",
+        "animations": 20
+      },
+      "sorita": {
+        "textures": 1,
+        "page": "765x312",
+        "animations": 20
+      }
+    },
+    "resourcesAfterRepeats": {
+      "dranho": {
+        "textures": 1,
+        "animations": 20
+      },
+      "iago": {
+        "textures": 1,
+        "animations": 20
+      },
+      "zombie": {
+        "textures": 1,
+        "animations": 20
+      },
+      "skeleton": {
+        "textures": 1,
+        "animations": 20
+      },
+      "jacrost": {
+        "textures": 1,
+        "animations": 20
+      },
+      "sorita": {
+        "textures": 1,
+        "animations": 20
+      }
+    },
+    "legacy": {
+      "texture": 576,
+      "shots": [
+        {
+          "state": "idle",
+          "before": "sorita-idle-down",
+          "frames": [
+            {
+              "frame": 1,
+              "tick": 0
+            },
+            {
+              "frame": 2,
+              "tick": 5
+            },
+            {
+              "frame": 3,
+              "tick": 9
+            },
+            {
+              "frame": 4,
+              "tick": 13
+            },
+            {
+              "frame": 5,
+              "tick": 18
+            },
+            {
+              "frame": 6,
+              "tick": 22
+            },
+            {
+              "frame": 7,
+              "tick": 26
+            }
+          ],
+          "target": {
+            "name": "skeleton",
+            "x": 153.60000000000002,
+            "y": 192,
+            "healthBefore": 150,
+            "healthAfter": 150
+          },
+          "point": [
+            173.75880151156153,
+            590.9418735927741
+          ],
+          "key": "sorita-casting-up",
+          "durationMs": 500,
+          "next": "sorita-casting-up"
+        },
+        {
+          "state": "fighting",
+          "before": "sorita-walking-up",
+          "frames": [
+            {
+              "frame": 1,
+              "tick": 0
+            }
+          ],
+          "target": {
+            "name": "skeleton",
+            "x": 383,
+            "y": 340.68666666666655,
+            "healthBefore": 150,
+            "healthAfter": 123.30502125848508
+          },
+          "point": [
+            350.6287045576138,
+            502.465203446461
+          ],
+          "damageTick": 0,
+          "damageText": {
+            "value": "27",
+            "x": 383,
+            "y": 322.68666666666655,
+            "pixels": 599
+          },
+          "fx": [
+            350.6287045576138,
+            502.465203446461
+          ],
+          "roll": "1",
+          "fxTick": 0,
+          "key": "sorita-casting-up",
+          "durationMs": 17,
+          "next": "sorita-walking-up",
+          "diePixels": 675
+        }
+      ]
+    },
+    "atlas": {
+      "texture": 765,
+      "shots": [
+        {
+          "state": "idle",
+          "before": "sorita-idle-down",
+          "frames": [
+            {
+              "frame": 1,
+              "tick": 0
+            },
+            {
+              "frame": 2,
+              "tick": 5
+            },
+            {
+              "frame": 3,
+              "tick": 9
+            },
+            {
+              "frame": 4,
+              "tick": 13
+            },
+            {
+              "frame": 5,
+              "tick": 18
+            },
+            {
+              "frame": 6,
+              "tick": 22
+            },
+            {
+              "frame": 7,
+              "tick": 26
+            }
+          ],
+          "target": {
+            "name": "skeleton",
+            "x": 153.60000000000002,
+            "y": 192,
+            "healthBefore": 150,
+            "healthAfter": 150
+          },
+          "point": [
+            203.69662366605857,
+            493.174313608847
+          ],
+          "key": "sorita-casting-up",
+          "durationMs": 500,
+          "next": "sorita-casting-up"
+        },
+        {
+          "state": "fighting",
+          "before": "sorita-walking-up",
+          "frames": [
+            {
+              "frame": 1,
+              "tick": 0
+            }
+          ],
+          "target": {
+            "name": "skeleton",
+            "x": 383,
+            "y": 340.68666666666655,
+            "healthBefore": 150,
+            "healthAfter": 116.34686436140706
+          },
+          "point": [
+            361.338113271545,
+            485.9162043896358
+          ],
+          "damageTick": 0,
+          "damageText": {
+            "value": "34",
+            "x": 383,
+            "y": 322.68666666666655,
+            "pixels": 595
+          },
+          "fx": [
+            361.338113271545,
+            485.9162043896358
+          ],
+          "roll": "2",
+          "fxTick": 0,
+          "key": "sorita-casting-up",
+          "durationMs": 17,
+          "next": "sorita-walking-up",
+          "diePixels": 606
+        }
+      ]
+    },
+    "captureState": {
+      "state": "fighting",
+      "sorita": 2,
+      "skeleton": 2,
+      "zombie": 1,
+      "iago": 1,
+      "armored_skeleton": 1,
+      "arthas": 0,
+      "fandral": 0
+    },
+    "combat": {
+      "steps": 675,
+      "gameSeconds": 11.3,
+      "state": "idle",
+      "played": {
+        "sorita-walking-up": 117,
+        "dranho-casting-up": 673,
+        "iago-walking-up": 27,
+        "jacrost-attacking1-up": 206,
+        "nala-attacking2-up": 141,
+        "clover-attacking1-up": 318,
+        "skeleton-walking-right": 220,
+        "skeleton-walking-down": 75,
+        "zombie-walking-down": 66,
+        "armored_skeleton-attacking1-down": 526,
+        "slime-walking-left": 50,
+        "nala-attacking1-up": 292,
+        "iago-attacking2-up": 51,
+        "sorita-attacking2-up": 514,
+        "slime-attacking1-left": 56,
+        "zombie-attacking2-down": 240,
+        "clover-attacking2-up": 203,
+        "iago-attacking1-up": 29,
+        "skeleton-attacking1-right": 91,
+        "iago-idle-up": 1,
+        "iago-walking-left": 99,
+        "armored_skeleton-attacking2-down": 60,
+        "iago-attacking1-left": 200,
+        "nala-casting-up": 1,
+        "dranho-idle-up": 2,
+        "sorita-attacking1-right": 311,
+        "sorita-casting-right": 3,
+        "sorita-casting-up": 2,
+        "jacrost-idle-up": 469,
+        "sorita-idle-right": 1,
+        "sorita-attacking1-up": 150,
+        "sorita-walking-right": 11,
+        "clover-casting-up": 66,
+        "iago-attacking2-left": 231,
+        "zombie-attacking1-down": 129,
+        "sorita-attacking2-right": 152,
+        "zombie-idle-down": 1,
+        "zombie-attacking2-left": 120,
+        "zombie-attacking1-left": 118,
+        "sorita-casting-left": 1,
+        "sorita-walking-left": 45,
+        "iago-idle-left": 1,
+        "clover-idle-up": 1,
+        "clover-walking-left": 16,
+        "clover-attacking2-left": 71,
+        "sorita-attacking1-left": 43,
+        "iago-walking-down": 25,
+        "iago-attacking2-down": 11
+      },
+      "bodies": {
+        "sorita": [
+          "64x64@0,0"
+        ],
+        "dranho": [
+          "64x64@0,0"
+        ],
+        "iago": [
+          "64x64@0,0"
+        ],
+        "jacrost": [
+          "64x64@0,0"
+        ],
+        "nala": [
+          "64x64@0,0"
+        ],
+        "clover": [
+          "64x64@0,0"
+        ],
+        "skeleton": [
+          "64x64@0,0"
+        ],
+        "zombie": [
+          "64x64@0,0"
+        ],
+        "armored_skeleton": [
+          "64x64@0,0"
+        ],
+        "slime": [
+          "64x64@0,0"
+        ]
+      },
+      "depthChecks": {
+        "sorita": {
+          "samples": 44,
+          "gridRow": 44,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "dranho": {
+          "samples": 22,
+          "gridRow": 22,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "iago": {
+          "samples": 22,
+          "gridRow": 22,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "jacrost": {
+          "samples": 22,
+          "gridRow": 22,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "nala": {
+          "samples": 14,
+          "gridRow": 14,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "clover": {
+          "samples": 22,
+          "gridRow": 22,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "skeleton": {
+          "samples": 12,
+          "gridRow": 12,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "zombie": {
+          "samples": 22,
+          "gridRow": 22,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "armored_skeleton": {
+          "samples": 19,
+          "gridRow": 19,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        },
+        "slime": {
+          "samples": 3,
+          "gridRow": 3,
+          "notUpdatedByGame": 0,
+          "mismatches": []
+        }
+      }
+    }
+  },
+  "cost": {
+    "sorita": {
+      "atlas": {
+        "condition": "state === \"fighting\" and the whole roster (sorita, sorita, sorita, sorita, sorita, sorita vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 176,
+        "referenceFrames": 176,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 176,
+        "stepMedianMs": 4.5,
+        "stepP95Ms": 71,
+        "frameIntervalMedianMs": 1169.7,
+        "frameIntervalP95Ms": 1894.5
+      },
+      "legacy": {
+        "condition": "state === \"fighting\" and the whole roster (sorita, sorita, sorita, sorita, sorita, sorita vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 284,
+        "referenceFrames": 284,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 284,
+        "stepMedianMs": 3.4,
+        "stepP95Ms": 61.1,
+        "frameIntervalMedianMs": 699,
+        "frameIntervalP95Ms": 1385.8
+      }
+    }
+  },
+  "reversal": {
+    "start": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri84-dranho-2@1",
+          "iago#gri84-iago-1@1",
+          "sorita#gri84-sorita-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "jacrost": "724x336",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "sorita": "765x312"
+      },
+      "soritaPortrait": "portraits/sorita-rig.webp",
+      "legacyChoice": null
+    },
+    "beforeSwitch": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri84-dranho-2@1",
+          "iago#gri84-iago-1@1",
+          "sorita#gri84-sorita-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "jacrost": "724x336",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "sorita": "765x312"
+      },
+      "soritaPortrait": "portraits/sorita-rig.webp",
+      "legacyChoice": null
+    },
+    "asLegacy": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri84-dranho-2@1",
+          "iago#gri84-iago-1@1",
+          "sorita#gri84-sorita-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "jacrost": "724x336",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "sorita": "576x1280"
+      },
+      "soritaPortrait": "portraits/sorita.webp",
+      "legacyChoice": "[\"sorita\"]"
+    },
+    "beforeBack": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri84-dranho-2@1",
+          "iago#gri84-iago-1@1",
+          "sorita#gri84-sorita-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "jacrost": "724x336",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "sorita": "576x1280"
+      },
+      "soritaPortrait": "portraits/sorita.webp",
+      "legacyChoice": "[\"sorita\"]"
+    },
+    "backToAtlas": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri84-dranho-2@1",
+          "iago#gri84-iago-1@1",
+          "sorita#gri84-sorita-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "jacrost": "724x336",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "sorita": "765x312"
+      },
+      "soritaPortrait": "portraits/sorita-rig.webp",
+      "legacyChoice": null
+    },
+    "historyAvatar": {
+      "atlasBefore": {
+        "attribute": "assets/portraits/sorita-rig.webp",
+        "src": "/assets/portraits/sorita-rig.webp",
+        "complete": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "rendered": "48x48",
+        "sha256": "4f9fec58af0557a0dfd64d969294a1456a5b3dfe3700ba1458a648bc32a83438"
+      },
+      "legacy": {
+        "attribute": "assets/portraits/sorita.webp",
+        "src": "/assets/portraits/sorita.webp",
+        "complete": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "rendered": "48x48",
+        "sha256": "a46317f3a99b84c7262b8b08ecc5026027be9d8c640906cecdb8a1bbfcf48b00"
+      },
+      "atlas": {
+        "attribute": "assets/portraits/sorita-rig.webp",
+        "src": "/assets/portraits/sorita-rig.webp",
+        "complete": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "rendered": "48x48",
+        "sha256": "4f9fec58af0557a0dfd64d969294a1456a5b3dfe3700ba1458a648bc32a83438"
+      }
+    }
+  },
+  "ok": true
+}
