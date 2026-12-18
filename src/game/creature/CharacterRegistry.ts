@@ -46,7 +46,7 @@ import { Iago } from "./classes/Iago"
 import { Edno } from "./classes/Edno"
 import type { CreatureVisualDefinition } from "./visual/CreatureVisualDefinition"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
-import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "./visual/SpritesheetCreatureVisualDefinition"
+import { SpritesheetCreatureVisualDefinition } from "./visual/SpritesheetCreatureVisualDefinition"
 import { migratedCreatureVisual, rigAtlasVisualOrDefault, rigAtlasVisualOrSvg, shapeshiftCharacterVisual } from "./visual/migratedCreatureVisual"
 import { HELYNA_FORM_TEXTURES } from "./classes/HelynaForms"
 
@@ -189,7 +189,7 @@ CharacterRegistry.register("lucio", Lucio, rigAtlasVisualOrSvg("lucio"))
 CharacterRegistry.register("nala", Nala, rigAtlasVisualOrSvg("nala"))
 CharacterRegistry.register("antonio", Antonio, rigAtlasVisualOrSvg("antonio"))
 CharacterRegistry.register("maricuri", Maricuri, rigAtlasVisualOrSvg("maricuri"))
-CharacterRegistry.register("rodolfo", Rodolfo, SvgSpritesheetCreatureVisualDefinition.character("rodolfo"))
+CharacterRegistry.register("rodolfo", Rodolfo, rigAtlasVisualOrSvg("rodolfo"))
 CharacterRegistry.register("sorita", Sorita, rigAtlasVisualOrSvg("sorita"))
 CharacterRegistry.register("iago", Iago, migratedCreatureVisual("iago"))
 CharacterRegistry.register("edno", Edno, rigAtlasVisualOrSvg("edno"))

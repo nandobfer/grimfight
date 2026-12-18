@@ -1,0 +1,275 @@
+{
+  "rgbaBytes": 754572,
+  "downloadBytes": 234151,
+  "portraitBytes": 4100,
+  "bounds": {
+    "idle_up": {
+      "left": 18,
+      "right": 48,
+      "top": 8,
+      "soles": [
+        55,
+        55
+      ]
+    },
+    "idle_left": {
+      "left": 23,
+      "right": 48,
+      "top": 8,
+      "soles": [
+        55,
+        55
+      ]
+    },
+    "idle_down": {
+      "left": 18,
+      "right": 48,
+      "top": 8,
+      "soles": [
+        55,
+        55
+      ]
+    },
+    "idle_right": {
+      "left": 15,
+      "right": 40,
+      "top": 8,
+      "soles": [
+        55,
+        55
+      ]
+    },
+    "walking_up": {
+      "left": 16,
+      "right": 51,
+      "top": 8,
+      "soles": [
+        54,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ]
+    },
+    "walking_left": {
+      "left": 21,
+      "right": 48,
+      "top": 8,
+      "soles": [
+        54,
+        55,
+        54,
+        54,
+        54,
+        55,
+        55,
+        55,
+        55
+      ]
+    },
+    "walking_down": {
+      "left": 16,
+      "right": 49,
+      "top": 8,
+      "soles": [
+        54,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ]
+    },
+    "walking_right": {
+      "left": 15,
+      "right": 42,
+      "top": 8,
+      "soles": [
+        54,
+        55,
+        54,
+        54,
+        54,
+        55,
+        55,
+        55,
+        55
+      ]
+    },
+    "attacking1_up": {
+      "left": 13,
+      "right": 51,
+      "top": 8,
+      "soles": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ]
+    },
+    "attacking1_left": {
+      "left": 4,
+      "right": 55,
+      "top": 8,
+      "soles": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ]
+    },
+    "attacking1_down": {
+      "left": 18,
+      "right": 51,
+      "top": 8,
+      "soles": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ]
+    },
+    "attacking1_right": {
+      "left": 8,
+      "right": 59,
+      "top": 8,
+      "soles": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ]
+    },
+    "attacking2_up": {
+      "left": 13,
+      "right": 54,
+      "top": 8,
+      "soles": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ]
+    },
+    "attacking2_left": {
+      "left": 4,
+      "right": 52,
+      "top": 8,
+      "soles": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ]
+    },
+    "attacking2_down": {
+      "left": 18,
+      "right": 54,
+      "top": 8,
+      "soles": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ]
+    },
+    "attacking2_right": {
+      "left": 11,
+      "right": 59,
+      "top": 8,
+      "soles": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ]
+    },
+    "casting_up": {
+      "left": 11,
+      "right": 57,
+      "top": 5,
+      "soles": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ]
+    },
+    "casting_left": {
+      "left": 6,
+      "right": 41,
+      "top": 6,
+      "soles": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ]
+    },
+    "casting_down": {
+      "left": 11,
+      "right": 57,
+      "top": 5,
+      "soles": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ]
+    },
+    "casting_right": {
+      "left": 22,
+      "right": 57,
+      "top": 6,
+      "soles": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ]
+    }
+  }
+}

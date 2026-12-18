@@ -49,6 +49,7 @@ import { EDNO_POSES, EDNO_RIG, EDNO_SKIN } from "../../assets-src/creatures/edno
 import { LUCIO_POSES, LUCIO_RIG, LUCIO_SKIN } from "../../assets-src/creatures/lucio/lucio.skin.ts"
 import { ANTONIO_POSES, ANTONIO_RIG, ANTONIO_SKIN } from "../../assets-src/creatures/antonio/antonio.skin.ts"
 import { SORITA_POSES, SORITA_RIG, SORITA_SKIN } from "../../assets-src/creatures/sorita/sorita.skin.ts"
+import { RODOLFO_POSES, RODOLFO_RIG, RODOLFO_SKIN } from "../../assets-src/creatures/rodolfo/rodolfo.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, FREUD_ATTACK_SHEET, LALATINA_ATTACK_SHEET, STATIKK_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import { RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
@@ -757,6 +758,18 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("sorita"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "rodolfo",
+        kind: "character",
+        rig: RODOLFO_RIG,
+        skin: RODOLFO_SKIN,
+        poses: RODOLFO_POSES,
+        skinDir: "assets-src/creatures/rodolfo",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("rodolfo"),
         initialFrame: INITIAL_FRAME,
     },
 ]

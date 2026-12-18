@@ -368,6 +368,6 @@ describe("Vania back on her legacy LPC sheet", () => {
         expect(registry).toContain("visual ?? SpritesheetCreatureVisualDefinition.character(name)")
         expect(rigAtlasVisualOrDefault("vania")).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         // A creature without an entry gets no visual from it: the registry installs its default LPC sheet.
-        expect(rigAtlasVisualOrDefault("rodolfo")).toBeUndefined()
+        expect(rigAtlasVisualOrDefault("unlisted-character")).toBeUndefined()
     })
 })

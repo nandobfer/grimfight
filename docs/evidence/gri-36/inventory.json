@@ -1388,6 +1388,42 @@
           "json": "534758d5de15fdc822d32dfaefb06128ba3bda3875477a1e3f603c3675ce1a48"
         }
       }
+    },
+    {
+      "creature": "rodolfo",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/rodolfo.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 36485,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/rodolfo.png",
+        "page": "691x273x4",
+        "rgbaBytes": 754572,
+        "rgbaKiB": 736.9,
+        "fileBytes": 234151,
+        "pngBytes": 186801,
+        "playedFrames": 128,
+        "namedFrames": 116,
+        "uniqueFrames": 92
+      },
+      "rgbaRatio": 0.256,
+      "loadTime": {
+        "legacyMedianMs": 2015,
+        "atlasMedianMs": 1685,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-83/rodolfo-check.json#loadRows",
+        "measuredAt": "2026-12-18T03:29:36.565Z",
+        "atlasSha256": {
+          "png": "a2c8ba654314a1b7f2ebd834abf13472466f27b660afbd0061dcb165cfb8617a",
+          "json": "65c67113f591ef07e601d26b231e4d508dd73f105a573ed9de3881773d6010ba"
+        }
+      }
     }
   ]
 }
