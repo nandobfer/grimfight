@@ -1,0 +1,733 @@
+{
+  "browser": "159.0.8154.6",
+  "errors": [],
+  "preview": {
+    "skeleton_assassin": {
+      "count": 36,
+      "hits": [
+        {
+          "key": "preview-compare-legacy-skeleton_assassin-attacking1-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking1-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-skeleton_assassin-attacking1-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking1-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-skeleton_assassin-attacking1-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking1-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-skeleton_assassin-attacking1-right",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking1-right",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-skeleton_assassin-attacking2-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking2-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-skeleton_assassin-attacking2-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking2-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-skeleton_assassin-attacking2-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking2-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-skeleton_assassin-attacking2-right",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking2-right",
+          "index": 5,
+          "paused": true
+        }
+      ]
+    },
+    "pilotos": {
+      "count": 20,
+      "hits": [
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking1-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking1-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking1-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking1-right",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking2-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking2-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking2-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking2-right",
+          "index": 5,
+          "paused": true
+        }
+      ]
+    }
+  },
+  "battle": {
+    "legacy": {
+      "before": {
+        "textures": 1,
+        "animations": 16
+      },
+      "initial": {
+        "name": "skeleton_assassin",
+        "texture": "skeleton_assassin",
+        "frame": 312,
+        "scale": 1,
+        "tint": 16777215,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      "summons": [
+        {
+          "by": "zairon",
+          "name": "skeleton_assassin",
+          "texture": "skeleton_assassin",
+          "frame": 312,
+          "scale": 0.7,
+          "tint": 6702506,
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "body": [
+            64,
+            64,
+            0,
+            0
+          ]
+        },
+        {
+          "by": "zairon",
+          "name": "skeleton_assassin",
+          "texture": "skeleton_assassin",
+          "frame": 312,
+          "scale": 0.7,
+          "tint": 6702506,
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "body": [
+            64,
+            64,
+            0,
+            0
+          ]
+        },
+        {
+          "by": "skeleton_necromancer",
+          "name": "skeleton_assassin",
+          "texture": "skeleton_assassin",
+          "frame": 312,
+          "scale": 0.4,
+          "tint": 16777215,
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "body": [
+            64,
+            64,
+            0,
+            0
+          ]
+        },
+        {
+          "by": "skeleton_necromancer",
+          "name": "skeleton_assassin",
+          "texture": "skeleton_assassin",
+          "frame": 312,
+          "scale": 0.4,
+          "tint": 16777215,
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "body": [
+            64,
+            64,
+            0,
+            0
+          ]
+        }
+      ],
+      "boss": {
+        "name": "skeleton_assassin",
+        "texture": "skeleton_assassin",
+        "frame": 312,
+        "scale": 1.6804820237218405,
+        "tint": 16777215,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      "after": {
+        "textures": 1,
+        "animations": 16
+      }
+    },
+    "atlas": {
+      "before": {
+        "textures": 1,
+        "animations": 20
+      },
+      "initial": {
+        "name": "skeleton_assassin",
+        "texture": "skeleton_assassin",
+        "frame": "idle_down_0",
+        "scale": 1,
+        "tint": 16777215,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      "summons": [
+        {
+          "by": "zairon",
+          "name": "skeleton_assassin",
+          "texture": "skeleton_assassin",
+          "frame": "idle_down_0",
+          "scale": 0.7,
+          "tint": 6702506,
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "body": [
+            64,
+            64,
+            0,
+            0
+          ]
+        },
+        {
+          "by": "zairon",
+          "name": "skeleton_assassin",
+          "texture": "skeleton_assassin",
+          "frame": "idle_down_0",
+          "scale": 0.7,
+          "tint": 6702506,
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "body": [
+            64,
+            64,
+            0,
+            0
+          ]
+        },
+        {
+          "by": "skeleton_necromancer",
+          "name": "skeleton_assassin",
+          "texture": "skeleton_assassin",
+          "frame": "idle_down_0",
+          "scale": 0.4,
+          "tint": 16777215,
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "body": [
+            64,
+            64,
+            0,
+            0
+          ]
+        },
+        {
+          "by": "skeleton_necromancer",
+          "name": "skeleton_assassin",
+          "texture": "skeleton_assassin",
+          "frame": "idle_down_0",
+          "scale": 0.4,
+          "tint": 16777215,
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "body": [
+            64,
+            64,
+            0,
+            0
+          ]
+        }
+      ],
+      "boss": {
+        "name": "skeleton_assassin",
+        "texture": "skeleton_assassin",
+        "frame": "idle_down_0",
+        "scale": 1.6804820237218405,
+        "tint": 16777215,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      "after": {
+        "textures": 1,
+        "animations": 20
+      },
+      "dash": {
+        "start": {
+          "x": 537.5999999999999,
+          "y": 245.76
+        },
+        "end": {
+          "x": 367.52,
+          "y": 535.96
+        },
+        "hits": [
+          {
+            "x": 367.68609374999994,
+            "y": 535.6766015625001,
+            "ability": "Shadow Strike"
+          }
+        ],
+        "target": "iago",
+        "middle": {
+          "x": 415.0270491108307,
+          "y": 454.9008181328605,
+          "hits": 0
+        },
+        "errorPx": 0.3284841064137876
+      },
+      "combat": {
+        "frames": [
+          [
+            4,
+            4,
+            "attacking2_left_0"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_0"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_0"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_0"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_0"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_0"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_0"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_2"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_2"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_2"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_2"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_2"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_2"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_2"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_2"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_3"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_3"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_3"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_3"
+          ],
+          [
+            3,
+            4,
+            "attacking2_left_3"
+          ],
+          [
+            3,
+            3,
+            "attacking2_left_3"
+          ],
+          [
+            3,
+            3,
+            "attacking2_left_3"
+          ],
+          [
+            3,
+            3,
+            "attacking2_left_3"
+          ],
+          [
+            3,
+            3,
+            "attacking2_left_4"
+          ],
+          [
+            3,
+            3,
+            "attacking2_left_4"
+          ],
+          [
+            3,
+            3,
+            "attacking2_left_4"
+          ],
+          [
+            3,
+            3,
+            "attacking2_left_4"
+          ],
+          [
+            3,
+            3,
+            "attacking2_left_4"
+          ],
+          [
+            3,
+            3,
+            "attacking2_left_4"
+          ]
+        ],
+        "resources": {
+          "textures": 1,
+          "animations": 20
+        }
+      }
+    }
+  },
+  "load": [
+    {
+      "creature": "skeleton_assassin",
+      "visual": "legacy",
+      "samples": [
+        93.5,
+        26.4,
+        86.8,
+        163.2,
+        202.9,
+        165.8,
+        178
+      ],
+      "medianMs": 163.2,
+      "files": {
+        "spritesheets/monsters/skeleton_assassin.png": "f9f7d3ad94d29357bff5fca2b60bdbafcb4b6b58fbbd967504745bb30dc15c8d"
+      }
+    },
+    {
+      "creature": "skeleton_assassin",
+      "visual": "atlas",
+      "samples": [
+        39.7,
+        234.5,
+        191.8,
+        244.1,
+        226.7,
+        229,
+        53.2
+      ],
+      "medianMs": 226.7,
+      "files": {
+        "spritesheets/monsters/skeleton_assassin-rig.png": "2d29d270de6ef7d37af9dab15767cb96a48eb50378821df27f1a2d5b311432c3",
+        "spritesheets/monsters/skeleton_assassin-rig.json": "748c00968b36df2e9c20cea3eacee118a4bc247b11063a9071e9246d386e9706"
+      }
+    }
+  ],
+  "measuredAt": "2026-12-18T13:53:07.896Z",
+  "legacyBefore": {
+    "floor": 1,
+    "gold": 1,
+    "lives": 10,
+    "team": [
+      "7eee3e43-2b30-4c6b-828c-7f140a0af766"
+    ],
+    "store": [
+      "690be3d3-1cb6-416f-9065-5f21212c7521",
+      "7457613b-7523-47b5-b6c4-ebd4eb408b0b",
+      "673e73cb-ad7e-4dad-8192-7a9f2af639c0",
+      "e1591df2-064a-4290-93dd-c64349e7a0f3",
+      "591ea3b5-d3d9-4eb4-9800-a01c89495e9b"
+    ]
+  },
+  "legacy": {
+    "floor": 1,
+    "gold": 1,
+    "lives": 10,
+    "team": [
+      "7eee3e43-2b30-4c6b-828c-7f140a0af766"
+    ],
+    "store": [
+      "690be3d3-1cb6-416f-9065-5f21212c7521",
+      "7457613b-7523-47b5-b6c4-ebd4eb408b0b",
+      "673e73cb-ad7e-4dad-8192-7a9f2af639c0",
+      "e1591df2-064a-4290-93dd-c64349e7a0f3",
+      "591ea3b5-d3d9-4eb4-9800-a01c89495e9b"
+    ]
+  },
+  "atlasBefore": {
+    "floor": 1,
+    "gold": 1,
+    "lives": 10,
+    "team": [
+      "probe0",
+      "probe1",
+      "probe2"
+    ],
+    "store": [
+      "690be3d3-1cb6-416f-9065-5f21212c7521",
+      "7457613b-7523-47b5-b6c4-ebd4eb408b0b",
+      "673e73cb-ad7e-4dad-8192-7a9f2af639c0",
+      "e1591df2-064a-4290-93dd-c64349e7a0f3",
+      "591ea3b5-d3d9-4eb4-9800-a01c89495e9b"
+    ]
+  },
+  "atlas": {
+    "floor": 1,
+    "gold": 1,
+    "lives": 10,
+    "team": [
+      "probe0",
+      "probe1",
+      "probe2"
+    ],
+    "store": [
+      "690be3d3-1cb6-416f-9065-5f21212c7521",
+      "7457613b-7523-47b5-b6c4-ebd4eb408b0b",
+      "673e73cb-ad7e-4dad-8192-7a9f2af639c0",
+      "e1591df2-064a-4290-93dd-c64349e7a0f3",
+      "591ea3b5-d3d9-4eb4-9800-a01c89495e9b"
+    ]
+  }
+}

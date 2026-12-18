@@ -104,7 +104,7 @@ MonsterRegistry.register("demonic", Demonic, true, rigAtlasVisualOrDefault("demo
 // MonsterRegistry.register("ice_demonic", IceDemonic)
 MonsterRegistry.register("armored_skeleton", ArmoredSkeleton)
 MonsterRegistry.register("skeleton_archer", SkeletonArcher)
-MonsterRegistry.register("skeleton_assassin", SkeletonAssassin)
+MonsterRegistry.register("skeleton_assassin", SkeletonAssassin, true, rigAtlasVisualOrDefault("skeleton_assassin"))
 MonsterRegistry.register("skeleton_necromancer", SkeletonNecromancer)
 MonsterRegistry.register("skeleton_drainer", SkeletonDrainer)
 MonsterRegistry.register("skeleton_pyromancer", SkeletonPyromancer)

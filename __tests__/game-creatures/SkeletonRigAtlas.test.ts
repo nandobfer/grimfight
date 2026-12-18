@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 // GRI-38: the skeleton plays its rig atlas in combat, summoned by Zairon (tinted) and by the
-// Skeleton Necromancer, during its Slam and as a boss, while the rest of its family keeps the LPC
-// sheets. Real creatures on the Phaser runtime stub, in the combat arena.
+// Skeleton Necromancer, during its Slam and as a boss. Each sibling owns its visual independently.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
@@ -31,6 +30,7 @@ import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { SkeletonNecromancer } from "../../src/game/creature/monsters/SkeletonNecromancer"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
+import { rigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { migratedCreatureVisual, RIG_ATLAS_INITIAL_FRAME } from "../../src/game/creature/visual/migratedCreatureVisual"
@@ -74,14 +74,13 @@ describe("the skeleton plays its rig atlas (GRI-38)", () => {
         expect(visual?.initialFrame).toBe(RIG_ATLAS_INITIAL_FRAME)
     })
 
-    it("the rest of the family keeps its own LPC sheet: its own texture, never the skeleton atlas", () => {
+    it("each sibling plays its own atlas or LPC sheet, never the skeleton texture", () => {
         expect(variants.length).toBeGreaterThan(0)
         const { scene, anims } = createCreatureScene()
         MonsterRegistry.create("skeleton", scene)
         for (const name of variants) {
             const visual = CreatureVisualRegistry.get(name)
-            expect(visual, name).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
-            expect(visual, name).not.toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+            expect(visual, name).toBeInstanceOf(rigAtlasMigration(name) ? JsonAtlasCreatureVisualDefinition : SpritesheetCreatureVisualDefinition)
             expect(visual?.textureKey).toBe(name)
 
             MonsterRegistry.create(name, scene)

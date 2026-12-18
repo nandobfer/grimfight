@@ -253,6 +253,17 @@
         "png": "b02992e51da35c419347fa3274e0b39aa5734b2886ebc4220f42d8523f37456b",
         "json": "02c5c2af1fc02b970896e135515c0572952a17adeb159a2aa7f5a9c0f36b1d74"
       }
+    },
+    "skeleton_assassin": {
+      "legacyMedianMs": 163.2,
+      "atlasMedianMs": 226.7,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-41/skeleton-assassin-check.json#load",
+      "measuredAt": "2026-12-18T13:53:07.896Z",
+      "atlasSha256": {
+        "png": "2d29d270de6ef7d37af9dab15767cb96a48eb50378821df27f1a2d5b311432c3",
+        "json": "748c00968b36df2e9c20cea3eacee118a4bc247b11063a9071e9246d386e9706"
+      }
     }
   }
 }
