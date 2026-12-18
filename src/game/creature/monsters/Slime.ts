@@ -117,9 +117,14 @@ export class Slime extends Monster {
 
         const decision = this.evaluateSplit(this.baseScale + slimeGrowthScalePerCast)
 
-        const floor = this.groundY()
-        if (decision?.allowed) this.grow()
-        this.playBloom(floor, Boolean(decision?.allowed))
+        if (decision?.allowed) {
+            const floor = this.groundY()
+            this.grow()
+            this.playBloom(floor)
+        } else {
+            // Follow the moving unit without replacing a pending attack's animation.
+            this.glowTemporarily(0x4dc9ff, 3, 400)
+        }
         this.heal(this.abilityPower * slimeBloomHealApRatio, { healer: this, source: this.abilityName })
         if (decision?.allowed) this.split(decision.nextGeneration)
 
@@ -137,7 +142,7 @@ export class Slime extends Monster {
         return this.y + feetLineOffset(this.visualFeetRow ?? 56, this.originY, this.height, this.scaleY)
     }
 
-    private playBloom(floor: number, splitting: boolean): void {
+    private playBloom(floor: number): void {
         const key = this.animator.keyFor("casting")
         const animation = this.scene.anims.get(key)
         if (!animation) {
@@ -146,7 +151,7 @@ export class Slime extends Monster {
             return
         }
         // Growth and division happen in the same tick. Leave the grown bell melting on the
-        // floor, independent of the halves' Arcade bodies and any pending heal-only attack.
+        // floor, independent of the halves' Arcade bodies.
         this.bloom?.destroy()
         const first = animation.frames[0]
         const bloom = this.scene.add.sprite(this.x, floor, first.textureKey, first.textureFrame)
@@ -155,13 +160,13 @@ export class Slime extends Monster {
         bloom.setOrigin(this.originX, (this.visualFeetRow ?? 56) / this.height)
         bloom.setScale(this.scaleY)
         bloom.setDepth(this.depth + 1)
-        bloom.setAlpha(splitting ? 0.85 : 0.55)
+        bloom.setAlpha(0.85)
         bloom.once("animationcomplete", () => bloom.destroy())
         bloom.once("destroy", () => {
             if (this.bloom === bloom) this.bloom = undefined
         })
         bloom.play({ key, repeat: 0 })
-        if (splitting) this.play({ key, repeat: 0 })
+        this.play({ key, repeat: 0 })
     }
 
     /** Single gate for every split, evaluated before any clone is created; undefined when the Slime cannot split right now. */

@@ -137,10 +137,118 @@ afterEach(() => {
 })
 
 const original = CreatureVisualRegistry.get("slime")!
+
+// Model Phaser's destroy-driven group removal and drive animation/tween completion independently.
+function trackSplitFx(scene: Game) {
+    const active = new Set<Phaser.GameObjects.Sprite>()
+    const sprite = vi.fn((x: number, y: number, texture: string) => {
+        const fx = new Phaser.GameObjects.Sprite(scene, x, y, texture)
+        return Object.assign(fx, {
+            setOrigin: (originX: number, originY: number) => Object.assign(fx, { originX, originY }),
+            play: vi.fn(),
+        })
+    })
+    const graphics = vi.fn(({ x, y }: { x: number; y: number }) => {
+        const fx = new Phaser.GameObjects.Sprite(scene, x, y, "")
+        return Object.assign(fx, { setBlendMode: () => fx, fillEllipse: vi.fn() })
+    })
+    const tweens = new Map<Phaser.GameObjects.Sprite, { finish: () => void; stop: ReturnType<typeof vi.fn> }>()
+    Object.assign(scene, {
+        add: permissive({ sprite, graphics }),
+        tweens: { add: ({ targets, onComplete }: { targets: Phaser.GameObjects.Sprite; onComplete: () => void }) => {
+            const tween = { finish: onComplete, stop: vi.fn() }
+            tweens.set(targets, tween)
+            return tween
+        } },
+        perRoundFx: {
+            add(fx: Phaser.GameObjects.Sprite) {
+                active.add(fx)
+                fx.once("destroy", () => active.delete(fx))
+            },
+            clear(_remove: boolean, destroy: boolean) {
+                if (destroy) for (const fx of active) fx.destroy()
+            },
+        },
+    })
+    return { active, sprite, graphics, tweens }
+}
+
 describe.each(["atlas", "procedural"])("Slime split limit (%s)", mode => {
     beforeEach(() => {
         CreatureVisualRegistry.register("slime", migratedCreatureVisual("slime", new Set(mode === "atlas" ? [] : ["slime"])))
         return () => CreatureVisualRegistry.register("slime", original)
+    })
+
+    it("heals with a following ring and keeps the pending attack at the generation limit", () => {
+        const arena = createArena()
+        const root = arena.addSlime()
+        const play = vi.fn()
+        const sprite = vi.fn()
+        const ring = permissive({ setPosition: vi.fn(), destroy: vi.fn() })
+        const tween = vi.fn((_config: { onUpdate(): void; onComplete(): void }) => ({ stop: vi.fn() }))
+        Object.assign(arena.scene, { add: permissive({ sprite, graphics: () => ring }), tweens: { add: tween } })
+        Object.assign(root, { play, postFX: null, displayHeight: root.height * root.scale, anims: { get: () => null } })
+        root.splitGeneration = SLIME_MAX_SPLIT_GENERATIONS
+        root.target = arena.striker
+        root.health = root.maxHealth / 2
+        root.startAttack()
+        const { key } = play.mock.calls[0][0]
+        root.startCastingAbility()
+        expect(root.health).toBeGreaterThan(root.maxHealth / 2)
+        expect(arena.clones()).toHaveLength(0)
+        expect(sprite).not.toHaveBeenCalled()
+        expect(play).toHaveBeenCalledTimes(1)
+        root.setPosition(320, 160)
+        const flash = tween.mock.calls[0][0]
+        flash.onUpdate()
+        expect(ring.setPosition).toHaveBeenLastCalledWith(root.x, root.y - root.displayHeight / 4)
+        flash.onComplete()
+        expect(ring.destroy).toHaveBeenCalledOnce()
+        const before = arena.striker.health
+        root.emit("animationupdate", { key }, { index: root.getAttackAnimationImpactFrame(key.split("-")[1]) })
+        expect(arena.striker.health).toBeLessThan(before)
+    })
+
+    it.each(["completion", "round end"])("anchors the grown boss and both splashes and removes them on %s", ending => {
+        const arena = createArena()
+        const root = arena.addSlime()
+        root.makeBoss(root.calculateCR() * 4)
+        root.setPosition(300, 180).setScale(root.baseScale)
+        // StubSprite does not implement Phaser's setOrigin, including the constructor call on clones.
+        Object.assign(root, { originY: 0.75 })
+        const feet = (unit: Slime) => unit.y + (56 - unit.originY * unit.height) * unit.scaleY
+        const floor = feet(root)
+        const initialScale = root.scale
+        const { active, sprite, graphics, tweens } = trackSplitFx(arena.scene)
+        root.startCastingAbility()
+        const halves = [root, ...arena.clones()]
+        expect(halves).toHaveLength(2)
+        expect(active.size).toBe(3)
+        expect(sprite).toHaveBeenCalledOnce()
+        const bloom = sprite.mock.results[0].value
+        expect(active.has(bloom)).toBe(true)
+        expect(bloom.play).toHaveBeenCalledWith({ key: root.animator.keyFor("casting"), repeat: 0 })
+        expect(bloom.x).toBe(root.x)
+        expect(bloom.y).toBeCloseTo(floor)
+        expect(bloom.originY * bloom.height).toBeCloseTo(56)
+        expect(bloom.scale).toBeGreaterThan(initialScale)
+        expect(bloom.scale).toBeCloseTo(root.scale * 2)
+        const splashes = graphics.mock.results.map(result => result.value).filter(fx => active.has(fx))
+        expect(splashes).toHaveLength(2)
+        for (const [i, splash] of splashes.entries()) {
+            const half = halves[i]
+            expect(splash.x).toBeCloseTo(half.x)
+            expect(splash.y).toBeCloseTo(feet(half))
+            expect(splash.fillEllipse).toHaveBeenCalledWith(0, 0, 64 * half.scale, 24 * half.scale)
+        }
+        if (ending === "completion") {
+            bloom.emit("animationcomplete")
+            expect(active.has(bloom)).toBe(false)
+            expect(active.size).toBe(2)
+            for (const splash of splashes) tweens.get(splash)!.finish()
+        } else arena.scene.disposeRoundResources()
+        expect(active.size).toBe(0)
+        for (const splash of splashes) expect(tweens.get(splash)!.stop).toHaveBeenCalledOnce()
     })
 
     it("plays Bloom facing the target, with instant split, shared frames and no cast on damage", () => {
@@ -171,7 +279,7 @@ describe.each(["atlas", "procedural"])("Slime split limit (%s)", mode => {
         expect(root.splitGeneration).toBe(0)
         expect(manager.createCalls).toBe(count)
     })
-    it("keeps the boss on its original animation set and falls back without requesting a missing cast", () => {
+    it("falls back on the boss when casting is missing; the clone restores only that clip", () => {
         const arena = createArena()
         const root = arena.addSlime()
         const manager = arena.scene.anims as unknown as FakeAnimationManager
@@ -184,12 +292,13 @@ describe.each(["atlas", "procedural"])("Slime split limit (%s)", mode => {
         const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
         const play = vi.fn()
         Object.assign(root, { play })
-        root.splitGeneration = SLIME_MAX_SPLIT_GENERATIONS
         root.startCastingAbility()
         expect(warn).toHaveBeenCalledWith(expect.stringContaining(key))
+        expect(play).not.toHaveBeenCalledWith(expect.objectContaining({ key }))
         expect(play).toHaveBeenCalledWith(root.animator.keyFor("idle"), true)
-        expect(manager.createCalls).toBe(count)
-        expect(arena.clones()).toHaveLength(0)
+        expect(arena.clones()).toHaveLength(1)
+        expect(manager.exists(key)).toBe(true)
+        expect(manager.createCalls).toBe(count + 1)
     })
 
     it("repeated casts of one lineage never exceed the generation limit and the size stops growing", () => {

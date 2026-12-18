@@ -27,6 +27,7 @@ import { creatureVisualChoice, RIG_ATLAS_MIGRATIONS, type RigAtlasMigration } fr
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { ProceduralCreatureVisualDefinition } from "../../src/game/creature/visual/ProceduralCreatureVisualDefinition"
 import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
+import { proceduralCreatureAttacking1ImpactFrame, proceduralCreatureAttacking2ImpactFrame } from "../../src/game/creature/visual/ProceduralCreatureLayout"
 import { createCreatureScene } from "../support/creatureWorld"
 import { permissive } from "../support/phaserRuntimeStub"
 
@@ -59,16 +60,22 @@ describe.each(["atlas", "procedural"])("%s Slime", mode => {
     it("preserves weighted rolls, subsequent draws and one hit per declared impact", () => {
         list.push(fixture)
         CreatureVisualRegistry.register("slime", migratedCreatureVisual("slime", new Set()))
-        const { scene, anims } = createCreatureScene()
+        const onHitFx = vi.fn()
+        const { scene, anims } = createCreatureScene({ state: "fighting", onHitFx })
         const visual = migratedCreatureVisual("slime", new Set(mode === "atlas" ? [] : ["slime"]))
         expect(visual).toBeInstanceOf(mode === "atlas" ? JsonAtlasCreatureVisualDefinition : ProceduralCreatureVisualDefinition)
         CreatureVisualRegistry.register("slime", visual)
         const slime = MonsterRegistry.create("slime", scene)
         const target = MonsterRegistry.create("zombie", scene)
+        slime.refreshStats()
+        target.refreshStats()
+        target.setPosition(240, 180)
+        const damage = vi.fn()
+        target.on("damage-taken", damage)
         slime.target = target
         const play = vi.fn()
         Object.assign(slime, { anims: { get: () => null }, play })
-        const hit = vi.spyOn(slime, "landAttack").mockImplementation(() => {})
+        const variants = new Set<string>()
         const sequence = () => {
             let seed = 86
             return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32
@@ -77,18 +84,34 @@ describe.each(["atlas", "procedural"])("%s Slime", mode => {
         const pick = vi.spyOn(Phaser.Math.RND, "weightedPick").mockImplementation(values => values[Math.floor(draw() ** 2 * values.length)])
         for (let i = 1; i <= 12; i++) {
             const action = `attacking${1 + Math.floor(reference() ** 2 * 2)}`
+            variants.add(action)
+            slime.mana = target.mana = 0
+            target.health = target.maxHealth
+            const before = target.health
+            let after = before
             slime.startAttack()
             expect(pick).toHaveBeenNthCalledWith(i, [1, 2])
             const key = `slime-${action}-${slime.facing}`
             expect(play.mock.calls.at(-1)?.[0].key).toBe(key)
-            const impact = slime.getAttackAnimationImpactFrame(action)
+            const impact = action === "attacking1" ? proceduralCreatureAttacking1ImpactFrame : proceduralCreatureAttacking2ImpactFrame
             for (let index = 1; index <= anims.get(key).frames.length; index++) {
                 slime.emit("animationupdate", { key }, { index })
-                expect(hit).toHaveBeenCalledTimes(index < impact ? i - 1 : i)
+                const hits = index < impact ? i - 1 : i
+                expect(damage).toHaveBeenCalledTimes(hits)
+                expect(onHitFx).toHaveBeenCalledTimes(hits)
+                if (index === impact) {
+                    after = target.health
+                    expect(after).toBeLessThan(before)
+                    expect(damage).toHaveBeenLastCalledWith(expect.closeTo(before - after), slime)
+                    expect(onHitFx).toHaveBeenLastCalledWith("normal", target.x, target.y, target)
+                }
+                expect(target.health).toBe(after)
             }
             slime.emit("animationcomplete")
+            expect(target.health).toBe(after)
             expect(draw()).toBe(reference())
         }
         expect(pick).toHaveBeenCalledTimes(12)
+        expect(variants).toEqual(new Set(["attacking1", "attacking2"]))
     })
 })
