@@ -32,8 +32,7 @@ export class SkeletonArcher extends Skeleton {
     }
 
     private shoot(target: Creature, piercing = false) {
-        const arrow = new Arrow(this.scene, this.x, this.y, this)
-        if (piercing) arrow.setScale(0.15, 0.15)
+        const arrow = new Arrow(this.scene, this.x, this.y, this, piercing ? "piercing" : "basic")
         arrow.fire(target)
         return arrow
     }

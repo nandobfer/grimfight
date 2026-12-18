@@ -4,6 +4,9 @@ O alcance de segurança do voo considera a diagonal de mundo da [arena](game-are
 
 ## Features
 
+### Flechas em atlas
+`Arrow` compartilha `fx-arrow` entre Laherce (inclusive cada trajetória da saraivada), Nala, Helyna humana, Vania e Skeleton Archer. O clipe segue a velocidade, sem governar o voo. `ArrowCombatGeometry` aplica a variante básica ou ampliada de Piercing Shot depois da escala nativa e reconstrói o círculo Arcade e seu deslocamento no mundo. Na parede, a flecha para no primeiro quadro, sem rastro, antes do fade comum. `SoulKnife` ainda depende da chave estática `arrow` do Preloader.
+
 ### Projectile Lifecycle And Safety
 A classe base `Projectile` estende Arcade Sprite e ignora a gravidade. Ela assegura que um mesmo alvo não receba danos múltiplos no mesmo frame de sobreposição mantendo um conjunto `alreadyOverlaped`.
 

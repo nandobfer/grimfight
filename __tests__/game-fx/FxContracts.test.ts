@@ -1,7 +1,7 @@
 import { it, expect, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
-import { EffectVisualRegistry, fireVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { EffectVisualRegistry, fireVisuals, arrowVisual } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { ExplosionDamageWindow, EXPLOSION_WINDOW_MS } from "../../src/game/fx/ExplosionDamageWindow"
 import { applyFireBounds, explosionBounds, fireballBounds } from "../../src/game/fx/FireCombatGeometry"
 
@@ -56,7 +56,7 @@ it.each([
     }
 })
 
-it.each(Object.values(fireVisuals))("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
+it.each([...Object.values(fireVisuals), arrowVisual])("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
     const customData = JSON.parse(readFileSync(`public/assets/particles/rig/${visual.id}.json`, "utf8"))
     const anims = new FakeAnimationManager(),
         texture = { customData, has: (name: string) => name in customData.frames }
@@ -69,7 +69,7 @@ it.each(Object.values(fireVisuals))("shares compatible $id clips and rejects mis
     const key = visual.createAnimation(sprite)
     expect(visual.createAnimation(sprite)).toBe(key)
     expect(anims.createCalls).toBe(1)
-    expect(anims.get(key).repeat).toBe(visual === fireVisuals.fireball ? -1 : 0)
+    expect(anims.get(key).repeat).toBe(visual === fireVisuals.fireball || visual === arrowVisual ? -1 : 0)
     expect(anims.get(key).frameRate).toBe(customData.clips.play.fps)
     expect(anims.get(key).frames.map((f) => f.textureFrame)).toEqual(customData.animations.play)
     expect(() => visual.createAnimation(sprite, { yoyo: true })).toThrow(/Conflicting/)

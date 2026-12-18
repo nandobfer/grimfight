@@ -79,7 +79,7 @@ it.each(effects)("round trips every $id crop, with deterministic variation and a
         expect([spriteSourceSize.x, spriteSourceSize.y]).toEqual([rect.x, rect.y])
         expect(Buffer.from(cropRgba(rgba, raw.width, { ...rect, x: frame.x, y: frame.y })).equals(cropRgba(pixels, sourceSize.w, rect))).toBe(true)
         const anchor = (Math.round(sourceSize.h * rig.anchor.y) * sourceSize.w + Math.round(sourceSize.w * rig.anchor.x)) * 4
-        if (rig.clip.loop) {
+        if (rig.id === "fireball") {
             expect(pixels[anchor + 3]).toBeGreaterThan(240)
             expect(rect.x).toBeLessThan(sourceSize.w * rig.anchor.x - 45)
             expect(rect.x + rect.width).toBeLessThan(sourceSize.w * rig.anchor.x + 35)

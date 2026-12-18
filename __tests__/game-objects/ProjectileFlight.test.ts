@@ -1,4 +1,6 @@
 import { EventEmitter } from "node:events"
+import { FakeAnimationManager } from "../support/fakeAnimationManager"
+import { fxTextures } from "../support/fxTextures"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("phaser", async () => {
@@ -16,7 +18,10 @@ vi.mock("phaser", async () => {
         width = 64
         height = 64
         body?: { velocity: { x: number; y: number }; enable: boolean; allowGravity: boolean }
-        anims = { generateFrameNumbers: () => [] }
+        anims = { generateFrameNumbers: () => [], stop: vi.fn() }
+        setFrame = vi.fn()
+        get scaleX() { return this.scale }
+        preUpdate() {}
 
         constructor(scene: unknown, x: number, y: number) {
             super()
@@ -115,7 +120,6 @@ vi.mock("../../src/game/scenes/Game", () => ({ Game: class {} }))
 vi.mock("../../src/game/creature/Creature", () => ({ Creature: class {} }))
 vi.mock("../../src/game/ui/DamageNumbers", () => ({}))
 vi.mock("../../src/game/fx/FxSprite", () => ({}))
-vi.mock("../../src/game/fx/visual/EffectVisualRegistry", () => ({ EffectVisualRegistry: { get: () => undefined } }))
 vi.mock("../../src/game/objects/StatusEffect/Dot", () => ({ Dot: class {} }))
 vi.mock("../../src/game/creature/character/Character", async () => {
     const { EventEmitter: NodeEmitter } = await import("node:events")
@@ -256,7 +260,7 @@ function makeScene() {
         },
         projectiles,
         perRoundFx,
-        textures: { exists: () => true },
+        textures: { ...fxTextures, exists: () => true },
         /** Same cleanup as `Game.clearFloor`, used by floor change and game reset. */
         clearFloor() {
             perRoundFx.clear(true, true)
@@ -284,7 +288,7 @@ function makeScene() {
             on: (_event: string, handler: () => void) => updateHandlers.add(handler),
             off: (_event: string, handler: () => void) => updateHandlers.delete(handler),
         },
-        anims: { exists: () => true, create: () => undefined },
+        anims: new FakeAnimationManager(),
         onHitFx: vi.fn(),
     }
 
@@ -347,7 +351,7 @@ afterEach(() => {
 
 describe("Laherce volley lifecycle", () => {
     it("Archer.castAbility leaves nothing behind after repeated volleys hit, lodge and expire", () => {
-        const { scene, advance, live, hit, hitWall } = makeScene()
+        const { scene, advance, live, hit, hitWall, recordsOf } = makeScene()
         const first = makeEnemy(200, 0)
         const second = makeEnemy(200, 40)
         const archer = new Archer(scene as unknown as Game, "laherce-test")
@@ -365,6 +369,7 @@ describe("Laherce volley lifecycle", () => {
             const arrows = [...scene.projectiles.entries] as unknown as Arrow[]
             expect(arrows).toHaveLength(LAHERCE_VOLLEY_ARROWS)
             expect(arrows.every((arrow) => arrow.active)).toBe(true)
+            expect(scene.anims.createCalls).toBe(1)
             expect(live().timers).toBe(LAHERCE_VOLLEY_ARROWS)
             expect(archer.casting).toBe(false)
 
@@ -372,6 +377,8 @@ describe("Laherce volley lifecycle", () => {
             hit(arrows[0], first)
             hit(arrows[0], first)
             hit(arrows[1], first)
+            const minionOverlap = recordsOf(arrows[2], "overlap")[1]
+            minionOverlap.callback(arrows[2], second)
             hit(arrows[2], second)
             hitWall(arrows[3])
 
@@ -406,6 +413,10 @@ describe("Projectile walls", () => {
         hitWall(projectile)
 
         expect(scene.onHitFx).toHaveBeenCalledOnce()
+        if (projectile instanceof Arrow) {
+            expect(projectile.anims.stop).toHaveBeenCalledOnce()
+            expect(projectile.setFrame).toHaveBeenCalledWith("arrow-0")
+        } else expect(projectile.sprite).toBe("arrow")
         expect(projectile.body.velocity).toEqual({ x: 0, y: 0 })
         expect(projectile.active).toBe(false)
         expect(live().lights).toBe(0)
@@ -475,6 +486,20 @@ describe("Projectile walls", () => {
 })
 
 describe("Projectile hits and trajectory", () => {
+    it("keeps flying after the clip stops and turns with a deflection without changing velocity", () => {
+        const { scene, hit, live } = makeScene()
+        const enemy = makeEnemy(100)
+        const owner = makeOwner(scene, [enemy])
+        const arrow = new Arrow(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
+        arrow.anims.stop()
+        Object.assign(arrow.body.velocity, { x: -120, y: 160 })
+        arrow.preUpdate(100, 16)
+        expect(arrow.rotation).toBeCloseTo(Math.atan2(160, -120))
+        expect(arrow.body.velocity).toEqual({ x: -120, y: 160 })
+        hit(arrow, enemy)
+        expect(owner.onAttackLand).toHaveBeenCalledOnce()
+        expect(live()).toEqual(clean)
+    })
     it("flies toward the target and lands a single impact", () => {
         const { scene, hit, live } = makeScene()
         const enemy = makeEnemy(30, 40)

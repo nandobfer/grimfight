@@ -20,7 +20,14 @@
       "json": 10682,
       "w": 907,
       "h": 553
+    },
+    "arrow": {
+      "rgba": 134984,
+      "png": 9949,
+      "json": 6154,
+      "w": 359,
+      "h": 94
     }
   },
-  "includingTorch": 5885044
+  "includingTorch": 6020028
 }

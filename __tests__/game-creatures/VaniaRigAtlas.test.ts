@@ -64,15 +64,15 @@ function hitsDuring(creature: Creature, action: (typeof attacks)[number], frameC
 function installArcadeBody(arrow: Arrow) {
     const body = {
         position: { x: 0, y: 0 },
-        offset: { x: 0, y: 0 },
+        offset: arrow.body.offset,
         velocity: { x: 0, y: 0 },
         setOffset(x: number, y: number) {
             body.offset = { x, y }
             return body
         },
     }
-    // The arrow texture (particles/arrow.webp, 640x320) with the Arrow origin (0, 0.5).
-    Object.assign(arrow, { body, displayOriginX: 0, displayOriginY: 160 })
+    expect(arrow.body.sourceWidth * arrow.scaleX).toBeCloseTo(0.2)
+    Object.assign(arrow, { body })
     syncBody(arrow)
 }
 
@@ -81,17 +81,14 @@ function syncBody(arrow: Arrow) {
     arrow.body.position = bodyAt(arrow, arrow.x, arrow.y, arrow.body.offset)
 }
 
-/** Radius of the arrow's hit circle (`Projectile` calls `setCircle(2)` in texture pixels). */
-const ARROW_HIT_RADIUS = 2
-
-/** Body position for the arrow drawn at (x, y); without `offset`, the one its launch from (x, y) gives it. */
-function bodyAt(arrow: Arrow, x: number, y: number, offset = { x: 0, y: 0 }) {
+function bodyAt(arrow: Arrow, x: number, y: number, offset?: { x: number; y: number }) {
+    if (!offset) return { x, y: y - 8 } // WebP reference in world coordinates
     return { x: x + arrow.scaleX * (offset.x - arrow.displayOriginX), y: y + arrow.scaleY * (offset.y - arrow.displayOriginY) }
 }
 
 function arrowBody(arrow: Arrow) {
     const corner = bodyAt(arrow, arrow.x, arrow.y, arrow.body.offset)
-    const center = { x: corner.x + ARROW_HIT_RADIUS * arrow.scaleX, y: corner.y + ARROW_HIT_RADIUS * arrow.scaleY }
+    const center = corner // Arcade floors the half-width to zero.
     return { start: corner, center, direction: { x: Math.cos(arrow.rotation), y: Math.sin(arrow.rotation) } }
 }
 

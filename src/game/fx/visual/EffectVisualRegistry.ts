@@ -25,3 +25,6 @@ export const fireVisuals = {
     explosion: new JsonAtlasEffectVisualDefinition("explosion", "explosion", "burst"),
 }
 for (const visual of Object.values(fireVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const arrowVisual = new JsonAtlasEffectVisualDefinition("arrow", "fx-arrow", "flight")
+EffectVisualRegistry.register(arrowVisual.textureKey, arrowVisual)

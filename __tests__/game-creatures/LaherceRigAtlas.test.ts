@@ -13,14 +13,29 @@ vi.mock("phaser", () => new Proxy({ __esModule: true }, {
 }))
 
 import { Archer } from "../../src/game/creature/classes/Archer"
+import { Helyna } from "../../src/game/creature/classes/Helyna"
+import { Arrow } from "../../src/game/objects/Projectile/Arrow"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
-import { LAHERCE_VOLLEY_ARROWS } from "../../src/game/creature/classes/LaherceVolley"
+import { LAHERCE_VOLLEY_ARROWS, laherceVolleyAngles } from "../../src/game/creature/classes/LaherceVolley"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { createCombatArena } from "../support/combatArena"
 import { committedAtlasJson, createCreatureScene } from "../support/creatureWorld"
 
 const original = CreatureVisualRegistry.get("laherce")!
+it("shares the flight clip with Helyna and keeps her green tint on human shots only", () => {
+    const arena = createCombatArena()
+    const healer = arena.addPlayer(new Helyna(arena.scene, "healer"), 12, 8)
+    healer.target = arena.addEnemy(MonsterRegistry.create("skeleton", arena.scene), 70, 8)
+    const fire = vi.spyOn(Arrow.prototype, "fire")
+    const tint = vi.spyOn(Arrow.prototype, "setTint")
+    healer.landAttack()
+    expect(tint).toHaveBeenCalledWith(0x00ff00)
+    expect(fire.mock.contexts[0]).toMatchObject({ sprite: "fx-arrow" })
+    healer.druidForm = "bear"
+    healer.landAttack()
+    expect(fire).toHaveBeenCalledOnce()
+})
 afterEach(() => {
     vi.restoreAllMocks()
     CreatureVisualRegistry.register("laherce", original)
@@ -73,7 +88,8 @@ it.each(["atlas"] as const)("Laherce plays both bow attacks and casts Volley wit
     expect(archer.mana).toBe(0)
     const volley = arena.overlaps.slice(before).filter((overlap) => overlap.projectile.owner === archer && overlap.group === arena.enemyTeam)
     expect(volley).toHaveLength(LAHERCE_VOLLEY_ARROWS)
-    volley.forEach(({ projectile }) => expect(projectile).toMatchObject({ x: archer.x, y: archer.y }))
+    const angles = laherceVolleyAngles(Math.atan2(target.y - archer.y, target.x - archer.x))
+    volley.forEach(({ projectile }, i) => expect(projectile).toMatchObject({ x: archer.x, y: archer.y, rotation: angles[i], sprite: "fx-arrow" }))
 
     // Nothing else fills the bar again: no second Volley on later frames.
     arena.frame()
