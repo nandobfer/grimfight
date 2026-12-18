@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="a" fill="#baff70"><path d="M0 0C-6-5 5-5 0-10C8-5-2-3 0 0" opacity=".72"/><circle cx="4" cy="-7" r="1"/></g>
+  <g id="b" fill="#86fb51"><path d="M0 0C6-3-4-6 4-9C0-6 9-3 0 0" opacity=".8"/><circle cx="-2" cy="-5" r="1"/></g>
+  <g id="c" fill="#aaff65"><path d="M0 0C-1-5 7-3 5-7C10-2 2-4 0 0"/><circle cx="1" cy="-8" r=".9"/></g>
+  <use id="front-mistA" href="#a" x="42" y="13"/><use id="front-mistB" href="#b" x="42" y="13"/><use id="front-mistC" href="#c" x="42" y="13"/>
+  <use id="back-mistA" href="#a" x="36" y="14"/><use id="back-mistB" href="#b" x="36" y="14"/><use id="back-mistC" href="#c" x="36" y="14"/>
+  <use id="side-mistA" href="#a" x="43" y="14"/><use id="side-mistB" href="#b" x="43" y="14"/><use id="side-mistC" href="#c" x="43" y="14"/>
+  <radialGradient id="cloud"><stop stop-color="#ebffc7"/><stop offset=".42" stop-color="#abff52" stop-opacity=".85"/><stop offset="1" stop-color="#42ff24" stop-opacity="0"/></radialGradient>
+  <g id="front-aura" transform="translate(6.4 6.4) scale(.8)">
+    <circle cx="32" cy="30" r="24" fill="url(#cloud)"/>
+    <path d="M22 46Q6 38 13 22Q14 35 22 35M43 47Q59 32 52 18Q51 32 44 30" fill="#86fb51" opacity=".68"/>
+    <path d="M10 28l-2-6M53 16l2-5M50 42l6-5" stroke="#caff79" stroke-width="2"/>
+  </g>
+  <use id="side-aura" href="#front-aura"/><use id="back-aura" href="#front-aura"/>
+  <g id="splash"><circle r="8" fill="url(#cloud)"/><path d="M-9-4L-2-2L1-7L2-1L9-3L3 1L5 5L0 2L-5 5L-3 0Z" fill="#ddff82"/></g>
+  <use id="front-orb" href="#splash" x="32" y="45"/><use id="back-orb" href="#splash" x="32" y="17"/><use id="side-orb" href="#splash" x="20" y="35"/>
+  <use id="front-burst" href="#splash" x="25" y="43"/><use id="back-burst" href="#splash" x="22" y="17"/><use id="side-burst" href="#splash" x="18" y="39"/>
+</svg>
