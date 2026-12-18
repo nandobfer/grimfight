@@ -1,6 +1,7 @@
 import type { Aura } from "../../systems/Aura/Aura"
 import { computeCreatureSpeeds, computeCreatureStats } from "../CreatureProfile"
 import type { AttributeStatus, Creature } from "../Creature"
+import { FinalStatMultiplier } from "./FinalStatMultiplier"
 
 /**
  * Round attributes of a creature: the stats derived from its base profile, the single
@@ -9,6 +10,9 @@ import type { AttributeStatus, Creature } from "../Creature"
  * the aura set (`auras`) stay on the creature, where items and traits read them.
  */
 export class CreatureAttributes {
+    readonly power = new FinalStatMultiplier()
+    private relativePower?: { percent: number; onApplied?: (bonus: number) => void }[]
+
     constructor(private readonly owner: Creature) {}
 
     /** Runs one refresh pass. A refresh requested while another one runs is ignored. */
@@ -26,7 +30,9 @@ export class CreatureAttributes {
     }
 
     calculateStats() {
-        Object.assign(this.owner, computeCreatureStats(this.owner))
+        const { abilityPower, ...stats } = computeCreatureStats(this.owner)
+        this.power.reset(abilityPower)
+        Object.assign(this.owner, stats)
         this.owner.armorPenetration = 0
     }
 
@@ -34,12 +40,41 @@ export class CreatureAttributes {
         Object.assign(this.owner, computeCreatureSpeeds(this.owner))
     }
 
+    /** Defer only relative equipment AP, preserving the order of all other item effects. */
+    withFlatPowerFirst(apply: () => void) {
+        const pending: NonNullable<typeof this.relativePower> = []
+        this.relativePower = pending
+        try {
+            apply()
+        } finally {
+            this.relativePower = undefined
+        }
+        // Sources that remember their own bonus (Talisman) snapshot before ordinary percentages.
+        for (const { percent, onApplied } of pending) if (onApplied) this.addPowerPercent(percent, onApplied)
+        for (const { percent, onApplied } of pending) if (!onApplied) this.addPowerPercent(percent)
+    }
+
+    addPowerPercent(percent: number, onApplied?: (bonus: number) => void) {
+        if (this.relativePower) {
+            this.relativePower.push({ percent, onApplied })
+            return
+        }
+        const bonus = (this.power.subtotal * percent) / 100
+        this.power.subtotal += bonus
+        onApplied?.(bonus)
+    }
+
     addPercent(stat: AttributeStatus, percent: number) {
+        if (stat === "abilityPower") return this.addPowerPercent(percent)
         const baseValue = this.owner[stat]
         this.owner[stat] += (baseValue * percent) / 100
     }
 
     addValue(stat: AttributeStatus, value: number) {
+        if (stat === "abilityPower") {
+            this.power.subtotal += value
+            return
+        }
         this.owner[stat] += value
     }
 

@@ -135,12 +135,12 @@ function addEquippedUnit(game: GameInstance, systems: SceneSystems) {
         resourceScopes: new ResourceScopes(),
         pendingAttackBonuses: new Map(),
         inputListeners: new Lifetime(),
-        abilityPower: 10,
         baseAbilityPower: 10,
         armor: 0,
         shields,
         gainShield: (value: number) => shields.push(value),
     })
+    unit.attributes.power.reset(unit.baseAbilityPower)
     const crown = Object.create(Crownguard.prototype) as InstanceType<typeof Crownguard>
     Object.assign(crown, { id: `crown-${systems.displayList.length}`, scene: game, name: "Crown Guard" })
     unit.items.add(crown)

@@ -140,6 +140,9 @@ const doubles = vi.hoisted(() => {
     root.Events.EventEmitter = Emitter
     root.Math.Clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
     root.Math.Between = (min: number) => min
+    // Item modifier scopes must distinguish the merged item from the other equipped copies.
+    let nextId = 0
+    root.Utils.String = { UUID: () => `test-${++nextId}` }
 
     // Several modules read the global `Phaser` while they are imported.
     ;(globalThis as { Phaser?: unknown }).Phaser = root

@@ -21,7 +21,7 @@ export class Morello extends Item {
     }
 
     override applyModifier(creature: Creature): void {
-        creature.abilityPower += creature.baseAbilityPower * 0.2
+        creature.addStatValue("abilityPower", creature.baseAbilityPower * 0.2)
         creature.maxHealth += creature.baseMaxHealth * 0.1
         creature.health += creature.baseMaxHealth * 0.1
 

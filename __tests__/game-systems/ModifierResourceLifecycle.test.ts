@@ -98,7 +98,6 @@ function createCreature(scene: FakeScene, name = "unit") {
         baseMaxHealth: 100,
         attackDamage: 10,
         baseAttackDamage: 10,
-        abilityPower: 10,
         baseAbilityPower: 10,
         attackSpeed: 1,
         baseAttackSpeed: 1,
@@ -108,13 +107,11 @@ function createCreature(scene: FakeScene, name = "unit") {
         shield: 0,
         isRefreshing: false,
         gainShield: (value: number) => shields.push(value),
-        addStatPercent(this: Record<string, number>, stat: string, percent: number) {
-            this[stat] += (this[stat] * percent) / 100
-        },
         revive: vi.fn(),
         removeFromEnemyTarget: vi.fn(),
         teleportTo: vi.fn(),
     })
+    creature.attributes.power.reset(creature.baseAbilityPower)
     return { creature, team, shields }
 }
 
