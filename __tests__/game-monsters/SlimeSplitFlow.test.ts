@@ -446,7 +446,8 @@ describe.each(["atlas", "procedural"])("Slime split limit (%s)", mode => {
         arena.striker.health = 1
         const delayedCall = vi.spyOn(arena.scene.time, "delayedCall")
 
-        arena.crossThreshold(slime)
+        slime.health = slime.maxHealth * slimeSplitHealthThreshold + 1
+        arena.striker.onAttackLand("true", slime, 2)
 
         expect(arena.striker.active).toBe(false)
         expect(arena.scene.state).toBe("idle")
