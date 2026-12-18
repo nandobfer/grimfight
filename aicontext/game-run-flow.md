@@ -22,6 +22,7 @@ Três controladores sem Phaser em `src/game/systems/Run/` guardam as regras da r
 - `loseRound`: uma vida a menos; na última vida a cena encerra a run (`gameOver`), senão concede a consolação, repete o andar e grava.
 - Regras puras de andar: `isAugmentOfferFloor`, `isItemChoiceFloor`, `isEnemyAugmentFloor` e `grantVictoryLoot`, que concede cada componente na ordem das rolagens para manter a sequência aleatória.
 - Ofertas: `offerAugments` e `takeAugmentOffer` aceitam um augment da oferta do andar atual uma vez; `offerItemChoice` e `claimItemChoice` aceitam um item oferecido, uma vez por andar, e marcam o andar como resgatado. Uma oferta nova substitui a anterior; avançar de andar, começar ou recarregar uma run descartam as duas e a cena avisa a interface (`choice-offers-expired`), que fecha a oferta antiga. A escolha do augment e a do item só valem durante a preparação.
+- `RunProgression.rerollAugment` permite um reroll por posição da oferta vigente. Valida andar, posição e identidade antes do sorteio. Só a instância substituída perde a validade; as demais continuam selecionáveis. O controle dos rerolls é descartado junto com a oferta.
 - Cada run tem uma identidade (`runId`), salva no progresso e no recorde.
 - `restore` aplica o progresso salvo; `startNewRun` volta aos valores de run nova.
 

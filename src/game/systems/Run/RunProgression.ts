@@ -119,7 +119,7 @@ export class RunProgression {
     claimedItemChoiceFloors = new Set<number>()
     runId: string
 
-    private augmentOffer?: PendingOffer<unknown>
+    private augmentOffer?: PendingOffer<unknown> & { rerolled: Set<number> }
     private itemChoice?: PendingOffer<string>
 
     constructor(
@@ -213,7 +213,19 @@ export class RunProgression {
 
     /** Augments shown to the player for the current floor; a new offer replaces the previous one. */
     offerAugments<T>(offers: readonly T[]): void {
-        this.augmentOffer = { floor: this.floor, offers }
+        this.augmentOffer = { floor: this.floor, offers, rerolled: new Set() }
+    }
+
+    /** Draw only after validating the displayed slot, so stale requests consume no randomness. */
+    rerollAugment<T>(index: number, current: T, draw: () => T): T | undefined {
+        const pending = this.augmentOffer
+        if (!pending || pending.floor !== this.floor || pending.rerolled.has(index)) return undefined
+        if (!Number.isInteger(index) || index < 0 || index >= pending.offers.length || pending.offers[index] !== current) return undefined
+
+        const replacement = draw()
+        pending.offers = pending.offers.map((offer, i) => i === index ? replacement : offer)
+        pending.rerolled.add(index)
+        return replacement
     }
 
     /** Accepts one augment of the current offer, once. */

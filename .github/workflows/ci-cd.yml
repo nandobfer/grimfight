@@ -40,6 +40,23 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Testar
         run: pnpm test
+      - name: Testar seleção de augments por toque no Chromium
+        env:
+          PLAYWRIGHT_VERSION: 1.65.1
+          PREVIEW_URL: http://127.0.0.1:14991
+        run: |
+          tools="$RUNNER_TEMP/augment-touch"
+          mkdir -p "$tools"
+          pnpm --dir "$tools" add --ignore-scripts "playwright-core@$PLAYWRIGHT_VERSION"
+          pnpm dev-nolog --host 127.0.0.1 --port 14991 --strictPort &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 "$PREVIEW_URL" -o /dev/null
+          docker run --rm --network host -e PREVIEW_URL \
+            -v "$(realpath "$tools/node_modules/playwright-core"):/node_modules/playwright-core:ro" \
+            -v "$PWD/__tests__/game-ui:/tests:ro" \
+            "mcr.microsoft.com/playwright:v$PLAYWRIGHT_VERSION-noble" \
+            node --test /tests/AugmentModal.touch.test.cjs
 
   build:
     name: Build image
