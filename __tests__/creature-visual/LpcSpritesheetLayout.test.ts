@@ -67,8 +67,10 @@ describe("LPC spritesheet layout", () => {
         }
     })
 
-    // Armored Skeleton keeps the default LPC sheet (the skeleton itself moved to a rig atlas in GRI-38).
-    it("drives the rows a default LPC monster plays, direction after direction", () => {
+    it("drives the rows a default LPC monster plays, direction after direction", ({ onTestFinished }) => {
+        const original = CreatureVisualRegistry.get("armored_skeleton")!
+        onTestFinished(() => CreatureVisualRegistry.register("armored_skeleton", original))
+        CreatureVisualRegistry.register("armored_skeleton", Sheet.monster("armored_skeleton"))
         const { scene, anims } = createCreatureScene()
         const skeleton = MonsterRegistry.create("armored_skeleton", scene)
 

@@ -100,7 +100,7 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
         const { scene, anims } = createCreatureScene()
         // Migrated creatures next to legacy ones, including an LPC skeleton variant (same family as the atlas skeleton).
         // The creatures repeated below are in the first pass whether or not they are still migrated.
-        const roster = [...new Set([...pilots, "zombie", "demonic", "iago", "skeleton"]), "helyna", "arthas", "fandral", "armored_skeleton", "slime"]
+        const roster = [...new Set([...pilots, "zombie", "demonic", "iago", "skeleton", "helyna", "arthas", "fandral", "armored_skeleton", "slime", "skeleton_necromancer"])]
 
         for (const name of roster) build(name, scene)
         const afterFirst = anims.createCalls
@@ -112,6 +112,7 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
             build("iago", scene)
             build("mordred", scene)
             build("skeleton", scene)
+            build("armored_skeleton", scene)
             build("maximus", scene)
             build("vania", scene)
             build("ymir", scene)
