@@ -6,7 +6,7 @@ Este documento detalha o comportamento dos Artefatos do jogo, equipamentos extre
 
 ### Gatilhos de Cast (`cast`)
 Artefatos que reagem diretamente sempre que o portador usa uma habilidade.
-*   **Dawncore:** Irradia mana ou cura para aliados ao redor após a conjuração de uma habilidade, suportando formações de equipe próximas.
+*   **Dawncore:** Aumenta a regeneração de mana do portador e reduz sua mana máxima ao equipar e a cada conjuração bem-sucedida. As duas reduções respeitam o mesmo piso e preservam valores já inferiores a ele. Ao desequipar, o escopo do item libera o ouvinte de `cast` e o recálculo dos atributos remove os efeitos do artefato.
 *   **InnervatingLocket:** Após cada uso de habilidade, o portador recupera pequenas parcelas vitais e energéticas.
 *   **LichBane:** Ao conjurar, arma um bônus de dano mágico baseado no poder de habilidade para o próximo ataque base, registrado em `Creature.pendingAttackBonuses` com a chave da própria cópia. O `onAttackLand` base consome todos os bônus armados uma vez. Cada cópia arma e desarma só a própria entrada, e o escopo do item desarma o bônus ao reaplicar, desequipar ou destruir o portador; nenhuma cópia substitui ou restaura o callback de ataque de outra.
 *   **LudensTempest:** A conjuração lança um feixe de dano encadeado ou projéteis explodindo, atingindo o alvo e dividindo o impacto entre os adversários circundantes.

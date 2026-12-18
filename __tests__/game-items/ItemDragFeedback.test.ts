@@ -133,6 +133,19 @@ describe("Item drag over the backpack", () => {
         vi.unstubAllGlobals()
     })
 
+    it.each([
+        ["tear", "cloak"],
+        ["cloak", "tear"],
+    ])("previews Adaptive Helm for %s dragged over %s", (first, second) => {
+        const { scene, bag } = createWorld()
+        const dragged = ItemRegistry.create(first, scene)
+        bag.slot = ItemRegistry.create(second, scene)
+        sprite(dragged).emit("dragstart", pointer())
+        sprite(dragged).emit("drag", pointer(), 10, 10)
+        expect(shown.at(-1)).toMatchObject({ key: "adaptivehelm", name: "Adaptive Helm" })
+        sprite(dragged).emit("dragend", pointer())
+    })
+
     it("keeps the recipe when Phaser delivers the hover of the slot item after the drag", () => {
         const { scene, bag } = createWorld()
         const dragged = ItemRegistry.create("sword", scene)
