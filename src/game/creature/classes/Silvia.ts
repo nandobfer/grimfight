@@ -2,7 +2,7 @@ import { Game } from "../../scenes/Game"
 import { combatDelta, combatNow } from "../../systems/CombatClock"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
-import type { Direction } from "../Creature"
+import { attackVariantAt } from "../AttackVariant"
 import {
     calculateSilviaChainDamage,
     calculateSilviaPassiveBonuses,
@@ -10,7 +10,9 @@ import {
     getSilviaPullDestination,
     SILVIA_CHAIN_HIT_DISTANCE,
     SILVIA_CHAIN_MAX_DURATION_MS,
+    SILVIA_CASTING_FRAME_RATE,
     SILVIA_CHAIN_TRAVEL_MS,
+    SILVIA_HAND_OFFSETS,
     SILVIA_PULL_DURATION_MS,
 } from "./SilviaChains"
 import type { SilviaPoint } from "./SilviaChains"
@@ -49,6 +51,8 @@ export class Silvia extends Character {
     private readonly recentChainTargets = new Set<Creature>()
     private passiveMaxHealthBonus = 0
     private passiveAbilityPowerBonus = 0
+    /** Attacks Silvia played (`getAttackingAnimation`); visual only, never reset by stats. */
+    private attacksPlayed = 0
 
     constructor(scene: Game, id: string) {
         super(scene, "silvia", id)
@@ -76,6 +80,14 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
             externalAbilityPower: this.getExternalAbilityPower(),
             externalMaxHealth: this.getExternalMaxHealth(),
         }
+    }
+
+    /**
+     * Alternates the two strikes (`AttackVariant`) instead of drawing them, with the atlas and with
+     * silvia.svg alike: the choice is visual, and the gameplay RNG (`Phaser.Math.RND`) also rolls the loot.
+     */
+    override getAttackingAnimation(): string {
+        return attackVariantAt(this.attacksPlayed++)
     }
 
     override castAbility(multiplier = 1): boolean | void {
@@ -209,7 +221,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
 
     private playCastingAnimation(): void {
         const key = `${this.getAnimationTextureName()}-casting-${this.facing}`
-        this.play({ key, frameRate: 12, repeat: -1 }, true)
+        this.play({ key, frameRate: SILVIA_CASTING_FRAME_RATE, repeat: -1 }, true)
     }
 
     private launchChains(target: Creature, multiplier: number): void {
@@ -316,13 +328,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
     }
 
     private getHandAnchor(side: -1 | 1): SilviaPoint {
-        const offsets: Record<Direction, SilviaPoint> = {
-            down: { x: side * 15, y: -18 },
-            up: { x: side * -15, y: -22 },
-            left: { x: -17, y: side === -1 ? -24 : -14 },
-            right: { x: 17, y: side === -1 ? -14 : -24 },
-        }
-        const offset = offsets[this.facing]
+        const offset = SILVIA_HAND_OFFSETS[this.facing][side]
 
         return { x: this.x + offset.x, y: this.y + offset.y }
     }

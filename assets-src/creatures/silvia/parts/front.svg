@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Front view (facing down), over the rest pose of SILVIA_RIG (adult build: longer neck, longer arms).
+       Every part is drawn in frame pixels. silvia.svg is the identity reference only (palette and kit),
+       never the shapes. -->
+  <g id="sv-f-thigh">
+    <path d="M25.8 43 L30.2 43 L29.9 50.2 L26.1 50.2 Z" fill="url(#sv-pants)" />
+    <path d="M26.6 44 L26.7 49.4" stroke="#44444f" stroke-width="0.5" />
+  </g>
+  <g id="sv-f-shin"><path d="M26.1 49.4 L29.9 49.4 L29.6 52.4 L26.4 52.4 Z" fill="url(#sv-pants)" /></g>
+  <!-- Dark leather boot with a turned cuff. -->
+  <g id="sv-f-boot">
+    <path d="M25.9 51.3 L30 51.3 L30.2 54 Q30.4 55.1 29.4 55.2 L25.6 55.2 Q24.9 55.1 25.1 54.3 Z" fill="url(#sv-boot)" />
+    <path d="M25.9 51.9 L30 51.9" stroke="#6e4c5e" stroke-width="0.6" />
+    <path d="M26 54.1 Q27 53.6 28.2 53.8" fill="none" stroke="#7a5868" stroke-width="0.4" />
+  </g>
+  <!-- Bare upper arm under a short tunic sleeve with the purple trim. -->
+  <g id="sv-f-upperarm">
+    <path d="M21.2 30.6 Q23.4 29.6 25.2 31 L22.6 38.2 Q21 38.8 19.4 37.8 Z" fill="url(#sv-skin-arm)" />
+    <path d="M20.8 30.4 Q23.6 28.8 26 30.6 L25.2 33.4 Q22.8 34.2 20.4 33 Z" fill="url(#sv-tunic)" />
+    <path d="M20.5 33 Q22.8 34.2 25.2 33.4" fill="none" stroke="#8b5cf6" stroke-width="0.6" />
+  </g>
+  <g id="sv-f-forearm"><path d="M19.2 37.4 L22.6 37.8 L21.8 42.8 L18.6 42.4 Z" fill="url(#sv-skin-arm)" /></g>
+  <g id="sv-f-hand">
+    <ellipse cx="19.3" cy="44.2" rx="1.6" ry="1.7" fill="url(#sv-skin)" />
+    <path d="M18.2 44.6 L20.4 44.6" stroke="#8e563a" stroke-width="0.35" />
+  </g>
+  <g id="sv-f-chain"><use href="#sv-chain-drop" transform="translate(19.3 46.1)" /></g>
+  <g id="sv-f-glow"><circle cx="19.3" cy="44.2" r="3.8" fill="url(#sv-glow)" /></g>
+
+  <!-- The ponytail hangs behind her neck, showing past it on her right. -->
+  <g id="f-ponytail">
+    <path d="M35.4 20.2 Q39.4 22 39.2 27.4 Q39 31 37.2 33 Q37.6 28.6 36.4 25.6 Q35.8 23.6 35 22.4 Z" fill="url(#sv-hair)" />
+    <path d="M37.4 23.6 Q38.4 26.6 37.8 30.4" fill="none" stroke="#5d2c86" stroke-width="0.4" />
+  </g>
+
+  <g id="f-thigh-l"><use href="#sv-f-thigh" /></g>
+  <g id="f-shin-l"><use href="#sv-f-shin" /></g>
+  <g id="f-boot-l"><use href="#sv-f-boot" /></g>
+  <g id="f-thigh-r"><use href="#sv-f-thigh" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-shin-r"><use href="#sv-f-shin" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="f-boot-r"><use href="#sv-f-boot" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <!-- Tails of the tunic below the belt, split at the front, with the purple hem. -->
+  <g id="f-skirt">
+    <path d="M26.4 41.4 L37.6 41.4 Q38.8 44.2 39.6 47.6 Q35.8 48.6 32.6 47.8 L32 45.4 L31.4 47.8 Q28.2 48.6 24.4 47.6 Q25.2 44.2 26.4 41.4 Z" fill="url(#sv-tunic)" />
+    <path d="M24.6 47.4 Q28.2 48.4 31.4 47.6 M32.6 47.6 Q35.8 48.4 39.4 47.4" fill="none" stroke="#8b5cf6" stroke-width="0.7" />
+    <path d="M28 42.6 Q27.2 45 26.4 47.2 M36.6 42.6 Q37.4 45 38.2 47.2" fill="none" stroke="#0e0516" stroke-width="0.5" opacity="0.8" />
+  </g>
+
+  <g id="f-torso">
+    <!-- Neck, shaded under the jaw. -->
+    <path d="M30.7 24.4 L33.3 24.4 L33.5 29.4 L30.5 29.4 Z" fill="url(#sv-skin)" />
+    <path d="M30.8 25.6 Q32 26.6 33.2 25.6" fill="none" stroke="#8e563a" stroke-width="0.6" opacity="0.7" />
+    <!-- Broad shoulders, a laced corset over the tunic and a short V neckline with the purple trim. -->
+    <path d="M24.8 29.4 Q28.4 28 30.4 28.4 L32 31.4 L33.6 28.4 Q35.6 28 39.2 29.4 Q39.8 32.4 38.6 35 Q37.4 38 37.6 41.8 L26.4 41.8 Q26.6 38 25.4 35 Q24.2 32.4 24.8 29.4 Z" fill="url(#sv-tunic)" />
+    <path d="M30.2 28.5 L32 31.8 L33.8 28.5" fill="none" stroke="#8b5cf6" stroke-width="0.7" />
+    <path d="M29.4 33 Q32 32.4 34.6 33 L34.2 39.4 Q32 40 29.8 39.4 Z" fill="#1c0b2c" opacity="0.6" />
+    <path d="M30.6 34 L33.4 35.2 M33.4 34 L30.6 35.2 M30.6 36.4 L33.4 37.6 M33.4 36.4 L30.6 37.6" stroke="#8b5cf6" stroke-width="0.4" opacity="0.85" />
+    <path d="M37.6 30.2 Q38.6 33 37.2 36 Q36.4 38.6 36.6 41.4 L35.6 41.4 Q35.6 37.4 37.6 30.2 Z" fill="#0e0516" opacity="0.5" />
+    <path d="M26 29.7 Q28 29 29.6 29.2" fill="none" stroke="#8a52c8" stroke-width="0.5" opacity="0.7" />
+    <!-- Dark leather belt with an iron buckle. -->
+    <rect x="26.2" y="39.4" width="11.6" height="2.4" rx="0.6" fill="#2a1a24" />
+    <path d="M26.6 39.8 L37.4 39.8" stroke="#4a3240" stroke-width="0.4" />
+    <rect x="30.8" y="39.3" width="2.4" height="2.6" rx="0.4" fill="none" stroke="#a8a4b4" stroke-width="0.6" />
+  </g>
+
+  <g id="f-upperarm-l"><use href="#sv-f-upperarm" transform="translate(-1 0)" /></g>
+  <g id="f-forearm-l"><use href="#sv-f-forearm" transform="translate(-1 0)" /></g>
+  <g id="f-bracer-l"><use href="#sv-bracer" transform="translate(-1 0)" /></g>
+  <g id="f-hand-l"><use href="#sv-f-hand" transform="translate(-1 0)" /></g>
+  <g id="f-chain-l"><use href="#sv-f-chain" transform="translate(-1 0)" /></g>
+  <g id="f-glow-l"><use href="#sv-f-glow" transform="translate(-1 0)" /></g>
+  <g id="f-upperarm-r"><use href="#sv-f-upperarm" transform="translate(65 0) scale(-1 1)" /></g>
+  <g id="f-forearm-r"><use href="#sv-f-forearm" transform="translate(65 0) scale(-1 1)" /></g>
+  <g id="f-bracer-r"><use href="#sv-bracer" transform="translate(65 0) scale(-1 1)" /></g>
+  <g id="f-hand-r"><use href="#sv-f-hand" transform="translate(65 0) scale(-1 1)" /></g>
+  <g id="f-chain-r"><use href="#sv-f-chain" transform="translate(65 0) scale(-1 1)" /></g>
+  <g id="f-glow-r"><use href="#sv-f-glow" transform="translate(65 0) scale(-1 1)" /></g>
+
+  <!-- Mature, stern face: a firm jaw, level brows lowering to the center, dark almond eyes without
+       highlights, a shadowed nose and a thin straight mouth. -->
+  <g id="f-head">
+    <path d="M27.8 18.8 Q27.8 14 32 14 Q36.2 14 36.2 18.8 Q36.2 22.8 34.6 24.6 Q33.4 25.9 32 26 Q30.6 25.9 29.4 24.6 Q27.8 22.8 27.8 18.8 Z" fill="url(#sv-skin)" />
+    <path d="M35.5 20 Q35.3 23 33.4 25" fill="none" stroke="#a06a48" stroke-width="0.6" opacity="0.8" />
+    <path d="M28.4 17.9 L31.3 18.3 L31.3 19.2 L28.4 18.9 Z M35.6 17.9 L32.7 18.3 L32.7 19.2 L35.6 18.9 Z" fill="#1a0820" />
+    <path d="M28.9 20 L31.1 20 L31.1 21 L29.4 21 Z" fill="#12050c" />
+    <path d="M32.9 20 L35.1 20 L34.6 21 L32.9 21 Z" fill="#12050c" />
+    <path d="M32.3 21 L32.7 22.7 L31.7 22.9" fill="none" stroke="#9a6040" stroke-width="0.45" />
+    <rect x="30.5" y="23.1" width="3" height="0.9" fill="#4e1a1a" />
+    <path d="M28.9 22.2 Q29.5 23.6 30.4 24.3" fill="none" stroke="#b87c58" stroke-width="0.4" opacity="0.6" />
+  </g>
+
+  <!-- Very dark purple hair parted in the middle and pulled back, framing the face down to the ears. -->
+  <g id="f-hair">
+    <path d="M27.2 21.6 Q26.4 14.6 30 12.9 Q32 12.2 34 12.9 Q37.6 14.6 36.8 21.6 Q36.6 19 35.6 17.2 Q34 15.4 32.2 16.2 L32 15 L31.8 16.2 Q30 15.4 28.4 17.2 Q27.4 19 27.2 21.6 Z" fill="url(#sv-hair)" />
+    <path d="M29.6 13.6 Q28.4 15.8 28 19 M34.4 13.6 Q35.6 15.8 36 19" fill="none" stroke="#6a35a0" stroke-width="0.45" />
+  </g>
+</svg>

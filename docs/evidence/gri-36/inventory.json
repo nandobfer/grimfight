@@ -1136,6 +1136,42 @@
           "json": "188677a55810f09c2ea5f18fe344e1a015bd3b9ff10e47738b949f9b971c70e8"
         }
       }
+    },
+    {
+      "creature": "silvia",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/silvia.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 39275,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/silvia.png",
+        "page": "1081x214x4",
+        "rgbaBytes": 925336,
+        "rgbaKiB": 903.6,
+        "fileBytes": 271134,
+        "pngBytes": 219469,
+        "playedFrames": 128,
+        "namedFrames": 128,
+        "uniqueFrames": 100
+      },
+      "rgbaRatio": 0.314,
+      "loadTime": {
+        "legacyMedianMs": 492,
+        "atlasMedianMs": 413,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-76/silvia-check.json#loadRows",
+        "measuredAt": "2026-12-18T02:34:48.802Z",
+        "atlasSha256": {
+          "png": "3bd6f7c77178156a5c9a0495bd45cbaca9bf2ffa88a810a8f0d2f6e8d5e0ec31",
+          "json": "0d2e817aa2bf20f2b8c3044e3c0f0b92911cea2977c5d8006032696acb7b8c58"
+        }
+      }
     }
   ]
 }

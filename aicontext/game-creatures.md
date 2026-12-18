@@ -228,6 +228,8 @@ Ao conjurar, Silvia lança duas correntes roxas desenhadas com `Graphics` em tra
 
 As fórmulas puras da passiva, dano e geometria ficam em `src/game/creature/classes/SilviaChains.ts` para manter a regra testável sem instanciar Phaser.
 
+O visual de Silvia é o atlas exportado do rig de criaturas, com reversão pelo menu de debug para `silvia.svg`. Com qualquer um dos dois visuais, ela alterna as duas animações de ataque por unidade (`AttackVariant`), sem sortear pelo gerador de gameplay, que também sorteia o loot. As correntes saem dos pontos de mão declarados em `SilviaChains.ts`, os mesmos nos dois visuais; no atlas, as poses de conjuração põem os punhos sobre esses pontos. A conjuração toca o laço de `casting` na taxa da própria classe, e o clipe do atlas tem o mesmo número de quadros da linha do SVG, mantendo a cadência.
+
 ### Ragnaros
 Ragnaros é um personagem jogável registrado como `ragnaros`, ligado a fogo, arcano e resistência colossal. Ele usa habilidade passiva, mantém mana travada para não conjurar pelo fluxo padrão e preserva mana máxima apenas como integração com efeitos que leem esse atributo.
 
