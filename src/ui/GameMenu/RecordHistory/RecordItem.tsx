@@ -5,6 +5,7 @@ import { GameRecordTraits } from "../../../game/systems/GameRecordTraits"
 import { CharacterAvatar } from "../../CharacterSheet/CharacterAvatar"
 import { AbilityTooltip } from "../../CharacterSheet/AbilityTooltip"
 import { ItemIcon } from "../../components/ItemIcon"
+import { ITEM_SIZE } from "../../../game/systems/Items/ItemIconLayout"
 
 export const RecordItem = ({ record }: { record: GameRecord }) => {
     const traits = useMemo(() => GameRecordTraits.resolve(record), [record])
@@ -22,13 +23,13 @@ export const RecordItem = ({ record }: { record: GameRecord }) => {
             <Typography variant="caption" color="text.secondary">Composição final</Typography>
             <Box sx={{ flexWrap: "wrap", gap: 2, minWidth: 0 }}>
                 {record.comp.length === 0 && <Typography variant="body2" color="text.secondary">Composição não disponível.</Typography>}
-                {record.comp.map((character, index) => <Box key={`${character.id}-${index}`} sx={{ flexDirection: "column", gap: 0.75, alignItems: "center", width: 76 }}>
+                {record.comp.map((character, index) => <Box key={`${character.id}-${index}`} sx={{ flexDirection: "column", gap: 0.75, alignItems: "center", width: ITEM_SIZE * 3 + 8 }}>
                     <AbilityTooltip description={character.abilityDescription} placement="auto">
                         <Badge badgeContent={character.level} color="primary"><CharacterAvatar name={character.name} size={48} variant="circular" /></Badge>
                     </AbilityTooltip>
                     <Typography variant="caption" noWrap sx={{ maxWidth: 1 }} title={character.name}>{character.name}</Typography>
                     <Box sx={{ gap: 0.5, flexWrap: "wrap", justifyContent: "center" }}>
-                        {character.items.map((item, itemIndex) => <Tooltip key={`${item}-${itemIndex}`} title={item}><Box><ItemIcon itemKey={item} size={18} /></Box></Tooltip>)}
+                        {character.items.map((item, itemIndex) => <Tooltip key={`${item}-${itemIndex}`} title={item}><Box><ItemIcon itemKey={item} /></Box></Tooltip>)}
                     </Box>
                 </Box>)}
             </Box>

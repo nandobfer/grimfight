@@ -24,7 +24,6 @@ export class TalismanOfAscension extends Item {
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
         super(scene, "item-talismanofascension", dataOnly)
-        this.smallImage()
     }
 
     private readonly deadlines = new WeakMap<Creature, { battle: number; at: number }>()

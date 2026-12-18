@@ -95,10 +95,15 @@ const doubles = vi.hoisted(() => {
     class FakeImage extends Emitter {
         visible = true
         destroyed = false
-        width = 64
-        height = 64
-        displayWidth = 64
-        displayHeight = 64
+        width = 32
+        height = 32
+        displayWidth = 32
+        displayHeight = 32
+        setScale(value: number) {
+            this.scaleX = value
+            this.displayWidth = this.displayHeight = this.width * value
+            return this
+        }
         originX = 0.5
         originY = 0.5
         scaleX = 1
@@ -203,6 +208,8 @@ function createWorld() {
         isHydratingSavedRun: false,
         inventory: new ItemInventory(),
         inventoryBag: undefined,
+        enemyTeam: { getChildren: () => [] },
+        scale: { width: 768, height: 768 },
         // Shared creature animations live in the game-wide manager.
         anims: new FakeAnimationManager(),
         events: new doubles.Emitter(),
@@ -210,6 +217,7 @@ function createWorld() {
         grid: Object.assign(doubles.chain() as object, {
             worldToCell: (x: number) => (cells.has(x) ? { col: x, row: 0 } : undefined),
             pointerToClient: () => ({ x: 0, y: 0 }),
+            visibleCounterBounds: () => undefined,
         }),
         saveProgress: vi.fn(),
         savePlayerCharacters: vi.fn((dtos: CharacterDto[]) => {
@@ -410,9 +418,12 @@ describe("item transfers through the real equipment adapters", () => {
 
             world.drag(sword)
             world.move(sword, world.pointerAt(d), 0, 0)
+            expect(sword.sprite.displayWidth).toBe(32)
+            expect(allowedKey).toBe("deathblade")
             expect(tooltips).toContain(allowedKey)
             world.drop(sword, world.pointerAt(d))
             expect(keys(d)).toEqual([allowedKey])
+            expect(itemOf(d, "deathblade").sprite.displayWidth).toBe(16)
         } finally {
             EventBus.off("item-tooltip", onTooltip)
         }
@@ -444,6 +455,35 @@ describe("item transfers through the real equipment adapters", () => {
         } finally {
             EventBus.off("item-tooltip", onTooltip)
         }
+    })
+
+    it("keeps a refused artifact under the pointer on a full character", () => {
+        const world = createWorld()
+        const target = world.spawn("target", "sword", "warmog", "deathblade")
+        const artifact = ItemRegistry.create("trinityforce", world.scene)
+        world.scene.inventory.add(artifact)
+        world.drag(artifact)
+        world.move(artifact, world.pointerAt(target), 302, 398)
+        expect(sprite(artifact)).toMatchObject({ x: 302, y: 398, displayWidth: 32 })
+        world.drop(artifact, world.pointerAt(target))
+        expect(world.scene.inventory.has(artifact)).toBe(true)
+        expect(keys(target)).toEqual(["deathblade", "sword", "warmog"])
+    })
+
+    it("snaps a valid merge even when the target has all three slots occupied", () => {
+        const world = createWorld()
+        const target = world.spawn("target", "sword", "warmog", "deathblade")
+        target.boardX = 300
+        target.boardY = 400
+        const sword = ItemRegistry.create("sword", world.scene)
+        world.scene.inventory.add(sword)
+        world.drag(sword)
+        world.move(sword, world.pointerAt(target), 302, 398)
+        expect(sprite(sword).displayWidth).toBe(32)
+        expect(sprite(sword).y).toBeGreaterThan(target.boardY)
+        world.drop(sword, world.pointerAt(target))
+        expect(world.scene.inventory.has(sword)).toBe(false)
+        expect(keys(target)).toEqual(["deathblade", "deathblade", "warmog"])
     })
 
     it("returns an item refused by a full target to its character", () => {

@@ -1,0 +1,25 @@
+import { expect, it, vi } from "vitest"
+import { catalog } from "../../scripts/item-rig/catalog.ts"
+import { itemRigs } from "../../assets-src/items/index.ts"
+import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
+import type { Game } from "../../src/game/scenes/Game"
+
+vi.mock("phaser", async () => (await import("../game-items/phaserDeepMock")).createDeepPhaserMock())
+vi.mock("../../src/game/tools/RNG", () => ({ RNG: { uuid: () => crypto.randomUUID() } }))
+
+it("exports exactly the live registry and keeps anvil data free of sprites", () => {
+    const keys = catalog()
+    expect([...keys.keys()]).toEqual(ItemRegistry.entries())
+    for (const [key, category] of keys) {
+        const item = ItemRegistry.create(key, {} as Game, true)
+        expect(item.sprite).toBeUndefined()
+        expect(ItemRegistry.categoryOf(item)).toBe(category)
+    }
+    for (const [key, rig] of Object.entries(itemRigs)) expect(keys.get(key)).toBe(rig.category)
+    expect(keys.has("table")).toBe(false)
+    expect(keys.has("dragonsclaw")).toBe(false)
+})
+
+it("shares one output for two recipes with the same result", () => {
+    expect(catalog(`ItemRegistry.registerCompleted("a", A, ["b","c"]); ItemRegistry.registerCompleted("a", A, ["d","e"])`).size).toBe(1)
+})

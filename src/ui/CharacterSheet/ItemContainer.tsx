@@ -1,5 +1,5 @@
 import React, { useState } from "react"
-import { Avatar, Button, Tooltip } from "@mui/material"
+import { Button, Tooltip } from "@mui/material"
 import { Item } from "../../game/systems/Items/Item"
 import { ItemTooltipContent } from "../components/ItemTooltipContent"
 import { ItemIcon } from "../components/ItemIcon"
@@ -34,7 +34,7 @@ export const ItemContainer: React.FC<ItemContainerProps> = ({ item }) => {
             onClick={() => openTooltip()}
             onMouseLeave={() => hideTooltip()}
         >
-            <Button sx={{ padding: 0, minWidth: 0 }} variant="outlined" onClick={onClick}>
+            <Button sx={{ padding: 0, minWidth: 44, minHeight: 44 }} variant="outlined" onClick={onClick}>
                 <ItemIcon itemKey={item.key} />
             </Button>
         </Tooltip>

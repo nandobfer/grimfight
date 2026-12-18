@@ -12,7 +12,6 @@ export class Hullcrusher extends Item {
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
         super(scene, "item-hullcrusher", dataOnly)
-        this.smallImage()
     }
 
     override applyModifier(creature: Creature): void {

@@ -12,7 +12,6 @@ export class TrinityForce extends Item {
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
         super(scene, "item-trinityforce", dataOnly)
-        this.smallImage()
     }
 
     override applyModifier(creature: Creature): void {

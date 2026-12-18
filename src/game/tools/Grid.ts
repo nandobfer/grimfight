@@ -113,6 +113,10 @@ export class Grid {
         return { x, y }
     }
 
+    visibleCounterBounds() {
+        return this.characterCountText.visible ? this.characterCountText.getBounds() : undefined
+    }
+
     pointerToClient = (pointer: Phaser.Input.Pointer) => {
         const { game, scale } = this.scene
         return canvasToClient(pointer, game.canvas.getBoundingClientRect(), scale.width, scale.height)

@@ -49,6 +49,10 @@ describe("InventoryBag.slotAt", () => {
         for (const item of items) {
             const point = slotPoint(item)
             expect(bag.slotAt(point.worldX, point.worldY)?.item).toBe(item)
+            for (const sign of [-1, 1]) {
+                expect(bag.slotAt(point.worldX + sign * 22, point.worldY)?.item).toBe(item)
+                expect(bag.slotAt(point.worldX + sign * 24, point.worldY)).toBeUndefined()
+            }
         }
 
         bag.dispose()

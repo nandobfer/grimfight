@@ -11,6 +11,7 @@ import { ItemDragSession } from "./ItemDragSession"
 import { ItemMergePreview } from "./ItemMergePreview"
 import type { ItemMetadata } from "./ItemMetadata"
 import { bindItemSpriteLifecycle } from "./ItemSpriteLifecycle"
+import { ITEM_SIZE, EQUIPPED_SIZE, ITEM_SLOT_SIZE, equippedX, equippedY, previewPosition } from "./ItemIconLayout"
 
 export interface PointerPosition {
     x: number
@@ -51,8 +52,6 @@ export class Item {
     private battleCharges?: BattleChargeLedger
     private readonly mergePreview = new ItemMergePreview((draggedKey, targetKey) => ItemRegistry.combinationResultFor(draggedKey, targetKey))
 
-    private big_scale = 0.34
-    private equiped_scale = 0.17
 
     static resetTooltip() {
         EventBus.emit("item-tooltip", null)
@@ -121,13 +120,7 @@ export class Item {
         this.scene = scene
 
         if (!dataOnly) {
-            const os = scene.sys.game.device.os
-            if (os.android || os.iOS) {
-                this.big_scale *= 1.5
-            }
-
             this.sprite = scene.add.image(10000, 10000, texture) // spawning outside game canvas
-            this.sprite.setScale(this.big_scale)
             this.sprite.setDepth(ITEM_EQUIPPED_DEPTH)
 
             this.border = scene.add
@@ -145,19 +138,11 @@ export class Item {
         }
     }
 
-    smallImage() {
-        this.big_scale = 0.5
-        this.equiped_scale = 0.25
-
-        // Data-only items have no sprite to resize.
-        if (!this.sprite) return
-
-        const os = this.scene.sys.game.device.os
-        if (os.android || os.iOS) {
-            this.big_scale *= 1.5
-        }
-
-        this.sprite.setScale(this.big_scale)
+    private present(size: number, top = 0, bottom = ITEM_SIZE, inset = 0) {
+        this.sprite.setScale(size / ITEM_SIZE)
+        // Phaser hit areas are in texture coordinates, before display scaling.
+        const area: Phaser.Geom.Rectangle | undefined = this.sprite.input?.hitArea
+        area?.setTo(-inset, top, ITEM_SIZE + 2 * inset, bottom - top)
     }
 
     private updateBorder() {
@@ -179,6 +164,8 @@ export class Item {
     }
 
     private showHoverBorder() {
+        if (this.sprite.mask) this.border.setMask(this.sprite.mask)
+        else this.border.clearMask()
         this.updateBorder()
         this.border.setVisible(true)
         // tween to 1 and STAY there
@@ -260,7 +247,29 @@ export class Item {
 
         this.clearMergePreview()
         const character = this.handleCreatureOnPoint(pointer)
-        this.showDragTooltip(pointer, character?.getMergeResult(this)?.result)
+        const plan = character?.equipment.previewTransfer(this)
+        const position = character && plan && plan.kind !== "reject" ? this.previewSpot(character) : undefined
+        if (position) this.sprite.setPosition(position.x, position.y)
+        this.setDragFeedback(position ? "snapped" : "loose")
+        this.showDragTooltip(pointer, character?.equipment.mergePreview(this, plan)?.result)
+    }
+
+    private previewSpot(target: Creature) {
+        const { grid, playerTeam, enemyTeam, inventoryBag, scale } = this.scene
+        const occupied = []
+        const counter = grid.visibleCounterBounds()
+        if (counter) occupied.push(counter)
+        for (const team of [playerTeam, enemyTeam]) {
+            for (const unit of team.getChildren()) {
+                if (!unit.visible) continue
+                const bounds = unit.getBounds()
+                occupied.push({
+                    left: Math.min(bounds.left, unit.x - ITEM_SIZE), right: Math.max(bounds.right, unit.x + ITEM_SIZE),
+                    top: Math.min(bounds.top, equippedY(unit.y) - EQUIPPED_SIZE / 2), bottom: bounds.bottom,
+                })
+            }
+        }
+        return previewPosition(target.boardX, target.boardY, scale, occupied, (x, y) => inventoryBag?.blocksPoint(x, y) ?? false)
     }
 
     /** Shows the recipe result when there is one, otherwise the dragged item itself. */
@@ -279,7 +288,7 @@ export class Item {
         this.dragFeedback = mode
 
         if (mode === "loose") {
-            this.sprite.setScale(this.big_scale)
+            this.present(ITEM_SIZE)
             this.showLooseBorder()
             return
         }
@@ -330,6 +339,8 @@ export class Item {
             if (!this.dragSession.begin(this.scene.state)) return
 
             this.scene.inventoryBag?.beginItemDrag(this, pointer)
+            this.sprite.clearMask()
+            this.present(ITEM_SIZE)
             this.showHoverBorder()
             this.dragFeedback = undefined
 
@@ -456,7 +467,7 @@ export class Item {
         if (creature.items.size === 3 && this.user !== creature) return
 
         this.sprite.setVisible(true)
-        this.sprite.setScale(this.equiped_scale)
+        this.present(EQUIPPED_SIZE)
         this.syncPosition(creature, creature.boardX, creature.boardY)
         this.setDragFeedback("snapped")
         this.hideBorder()
@@ -471,35 +482,27 @@ export class Item {
 
         const cell = this.scene.grid.worldToCell(pointer.worldX, pointer.worldY)
         const character = cell ? this.scene.playerTeam.getCreatureInCell(cell.col, cell.row) : undefined
-        if (character) {
-            this.snapToCreature(character)
-            return character
-        }
-
-        this.setDragFeedback("loose")
-        return undefined
+        if (!this.dragSession.isActive && character && this.user === character) this.snapToCreature(character)
+        return character
     }
 
     /** Puts the item back into the backpack, hiding its in-world sprite. */
     store() {
         this.user = undefined
+        this.border.clearMask()
         this.sprite.clearMask()
         this.sprite.setVisible(false)
         this.sprite.setPosition(10000, 10000)
         this.hideBorder()
     }
 
-    /**
-     * Draws the item inside a backpack slot. The sprite is scaled down to fit
-     * `maxSize` so items of different texture sizes look consistent, and moved to
-     * the backpack layer so the panel never covers it.
-     */
-    showInSlot(x: number, y: number, maxSize: number, depth = ITEM_EQUIPPED_DEPTH) {
-        const largest = Math.max(1, this.sprite.width, this.sprite.height)
-
+    /** Clip the interactive slot too: Phaser's display mask only clips drawing. */
+    showInSlot(x: number, y: number, depth: number, windowTop: number, windowBottom: number) {
+        const inset = (ITEM_SLOT_SIZE - ITEM_SIZE) / 2
+        const origin = y - ITEM_SIZE / 2
         this.user = undefined
         this.sprite.setPosition(x, y)
-        this.sprite.setScale(maxSize / largest)
+        this.present(ITEM_SIZE, Math.max(-inset, windowTop - origin), Math.min(ITEM_SIZE + inset, windowBottom - origin), inset)
         this.sprite.setRotation(0)
         this.sprite.setDepth(depth)
         this.sprite.setVisible(true)
@@ -513,7 +516,7 @@ export class Item {
             offsetX = Array.from(creature.items.values()).indexOf(this)
         }
 
-        this.sprite.setPosition(x - 16 + 16 * offsetX, y - 60)
+        this.sprite.setPosition(equippedX(x, offsetX), equippedY(y))
         this.updateBorder()
     }
 }

@@ -24,7 +24,6 @@ export class GoldCollector extends Item {
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
         super(scene, "item-goldcollector", dataOnly)
-        this.smallImage()
     }
 
     override applyModifier(creature: Creature): void {

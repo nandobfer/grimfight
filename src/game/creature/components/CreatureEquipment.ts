@@ -28,9 +28,12 @@ export class CreatureEquipment {
         }
     }
 
+    previewTransfer(item: Item) {
+        return planItemTransfer<Item>(item, item.user, this.owner, this.transferRules())
+    }
+
     /** Combination preview: uses the same plan as the drop, so it only announces what will happen. */
-    mergePreview(item: Item) {
-        const plan = planItemTransfer<Item>(item, item.user, this.owner, this.transferRules())
+    mergePreview(item: Item, plan = this.previewTransfer(item)) {
         if (plan.kind !== "merge") return
 
         const mergeResult = Item.getMergeResult([item, plan.component])

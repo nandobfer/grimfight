@@ -107,7 +107,6 @@ describe("Item data-only construction", () => {
         const registry = readSource(itemRegistryPath)
 
         expect(item).toContain("if (!dataOnly)")
-        expect(item).toContain("if (!this.sprite) return")
         expect(registry).toContain("static describe(name: string): ItemMetadata")
         expect(registry).toContain("toItemMetadata(ItemClass.metadata)")
         expect(registry).not.toMatch(/describe[\s\S]*new ItemClass\([\s\S]*static entries/)

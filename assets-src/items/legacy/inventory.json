@@ -1,0 +1,302 @@
+{
+  "adaptivehelm.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "72e75d10f4dcb59f0004e9b685656aaa230e9e2c684469a2c98adfeb5d357aaa"
+  },
+  "archangelstaff.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "576db5e9f30fcc0cbdb3f87f99efffacdd31c15b28a4bd4a0aa28a73eb780927"
+  },
+  "belt.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "3b480d12afb54d23b8d497bc940fe0172b6ebad95cd2938cfc10cc4368833dad"
+  },
+  "bloodthirster.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "d7fccba8855fa7bafa7c4eaafb7a237c5a1edb75d4a50e2388f868b523f9cec9"
+  },
+  "bluebuff.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "dcba27206d8bafea6a5dfcc5ed37adb426bbdda80e511df19a53e831f27ba272"
+  },
+  "bow.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "3ddf084ab6e3aee5ea454fbe10aa415013e413633f547e61f8c6c24a0cb2b78b"
+  },
+  "bramblevest.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "600de4a335671c0221dde104cadd298fcdc72dcc0b658fa4abff75443ebbe858"
+  },
+  "cloak.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "cbdaa81f35e0d29ca29b7e43ff704ca0230afe206bf854835d422364da7dc898"
+  },
+  "crownguard.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "1135c462dbf6a177414c5a68fed7bc71311a2728adc270a8b7eafbb70e9c58cf"
+  },
+  "dawncore.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "b0a70248f6f9b90dd74ff277c69ae4b662373d15ad69adc44f349ba98292b831"
+  },
+  "deathblade.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "4d2717042fd89e963511ee0b887a0915768c6e42ecdd08c793a42769f812a7a3"
+  },
+  "dragonclaw.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "a7ba78cf6f74cc45cdbfad2ba58b27bd8e23c100c0fffed5c4e21099e20553ee"
+  },
+  "evenshroud.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "c9d189a25eb0a29d668006e31ae98e52adb168ea3d287b8fc7991b44595d55ef"
+  },
+  "flickerblade.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "132eefdc93cccde50014cf95cfe56a5f06356e81e022a8ba81db750f5cd88194"
+  },
+  "gargoylestoneplate.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "fc0e248d872c00fc992cac5bf2ba14ff38af4fb9fdd2bd6ea3e16f184b63274e"
+  },
+  "giantslayer.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "bb34d567ffbb5b3af023294eec365759346191c46b0fb09a94647f24cc9ee1e1"
+  },
+  "gloves.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "8886c0178820a3092b61db2969940b19278d547df0d04e4fa1ab71d98daba2c2"
+  },
+  "goldcollector.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "fc08ef0b5e3b7f6f5cbde58659ad3211b8398e06c1e09091ac23282649bef0bb"
+  },
+  "guinsoo.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "b882e0b60e86d816eded87ca40973dbd59fc970999bd24fabf52c06b656f3ef3"
+  },
+  "handofjustice.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "5820b11f0a1ac787da4d36d6300cfe7992d9e693f7da87275ded8bfe2f7bba47"
+  },
+  "hextechgunblade.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "bb60e0192f834e1cfa00659efb02647f72a7b2b26aafec2101b15d06b5b599ee"
+  },
+  "hullcrusher.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "d850a8e66baefc8166e1581a2147f8fd2d52e53238990d3d734762f55d6c459c"
+  },
+  "infinityedge.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "14c943caa62fa09a297836c0fc527bd87025a4eda52172653be1a9091532f909"
+  },
+  "innervatinglocket.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "eaf7ee89566dbadfd3b00a87bdc6991a81244512bff2c7b9b3aee14c3d62c453"
+  },
+  "ionicspark.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "75358d4e21b5eae637c5f89a6b88650958f43a09911a78eb3600431d801a4920"
+  },
+  "jeweledgauntlet.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "f0bde34a5ede0017c3606b8dadc2d04ee1331f0f37baf4359f8fd0dd63b8185e"
+  },
+  "krakenslayer.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "bde38b78d7e8309643085898173c6eb1a85b75fdee54b2b9786e0c453b186596"
+  },
+  "lastwhisper.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "4af27c3e7f2a57d80c8fea8f0ad6b71a3b171e48bc42934086ee36b1cd8cfd12"
+  },
+  "lichbane.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "5390d2e74324039c0d7ba35c038ff2dc105713a384c933bcbabf11e049b296ee"
+  },
+  "ludenstempest.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "a5fe1c000bba4caaa407c2df6ccc4573c537c52419744fa33ce94c71bab1c238"
+  },
+  "manazane.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "f2f4674bec76cf130a29e7f37c1fcbb914e4aa9720bcec5685745f442a9393d9"
+  },
+  "morello.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "3bc385cd1d0578ecad35510877cb2fc3bb4d741426b7ee87cfa1d0832b728676"
+  },
+  "nashor.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "a6cccbb7757c85ad5b980909fbbfcb5bb75678f215e33011eba41f06ff3b3ae2"
+  },
+  "nightedge.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "815e4068ac11746fa5313887fe35244d5a691db9b5a060b9ddf6fd98df695d24"
+  },
+  "protectorsvow.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "335ea7f64798cc7aedf9641ec548770c0de0e504f402f702a5ab40054c259574"
+  },
+  "prowlersclaw.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "5f09d6c07030c92b918e360420de208ef36ad1d363fbbfdfdf1edfcb9da19069"
+  },
+  "quicksilver.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "2ac79d0a406cd54f2ed6043f0556b7d13bfafc283b523c300be95471968192a9"
+  },
+  "rabadon.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "e9a7b38ab0b3028d21fb74453848694123bdcd54e3a0a5d6f1e1995850590c68"
+  },
+  "rapidfirecannon.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "95f13c43e9af6b6e7cfe976053c2f48962ee2538c81b16901b57804ee516b937"
+  },
+  "redbuff.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "183741e2a55a1fa04896775699992486aa1d132979510fa1338f040835d28168"
+  },
+  "rod.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "566cb36cc82d9c590f7fdbb46f3e7c13c82217aad3f01fe4e843fc53bbd61948"
+  },
+  "seekersarmguard.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "bc4361f7e36edfadb66f579985006d3181d01aa6c27a072020493f94dc02a400"
+  },
+  "shojin.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "5565cc04a581352316ec37a0de16cac56fbb168751e6733d33d2ef74d68caf9a"
+  },
+  "spiritvisage.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "1d6ecd0e126fa5fde4336794a2d5c5149ee06bd6e07d942cc5612b9a9c61a694"
+  },
+  "steadfastheart.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "ef33f47adee6552934df83a621e1a2a3a1619eb4364bd0c87c6f239a753d5f29"
+  },
+  "sterak.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "43bf3b0c5dd6f644a747e69db77b8d817a1a1ad23dcf248fe387f57f9d987d44"
+  },
+  "strikersflail.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "b97e7742b0a03a8accc64a73b335c21a96147d36b7c9d3774d0269b13cab9a0b"
+  },
+  "sunfire.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "b38e617d14db1b46ddf6d0a93ef83cd7ebff6fbc2a282e3d3d9ae07fdaccdffb"
+  },
+  "sword.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "0342414f887461312a17ad6ddbf476f94110ecfcf9b546659e31abc81869d11d"
+  },
+  "talismanofascension.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "65c407cf38d163437310fb8f216121a33eb72232860cd300d6a316ac05d23657"
+  },
+  "tear.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "91336efa8bd4d329a39e742fd29ec23ae850e1a9a041b5ff6a803496a0cd7e07"
+  },
+  "thiefsgloves.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "1e95da3248a58eb4fc6709d838d85ac47db987eadedc8a8e2475306317097e4f"
+  },
+  "titanichydra.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "4f304b0359f216b61fa61822a9c7eaa7df5c530fe692bb212213852cb1f194ad"
+  },
+  "titanresolve.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "5c3c1b46f45c704769c4828be2d7e9c1870c71525dfdfabd8e15c7c46a2cb01f"
+  },
+  "trinityforce.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "9876c886a7a05db5abf01aa55ad9dfc488e91276375095934c78ba58a31e2a66"
+  },
+  "unendingdespair.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "8b1bedc92a04f6a11808dd2a37df0debe03cf26da9c0e0b47de9975d9584cd71"
+  },
+  "vest.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "dbdf11e90fe01a83443b41a838351db754524ebb75ae63fd9e28f8f8152117c4"
+  },
+  "voidstaff.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "9e0101a221d220508957e49c69008d8c15c30278f06b681a1e2a97066acaad94"
+  },
+  "warmog.png": {
+    "width": 92,
+    "height": 92,
+    "sha256": "c7c51e310300e873db9deb16f5213df93dd52336558b294ea638d2104f104270"
+  },
+  "witsend.png": {
+    "width": 64,
+    "height": 64,
+    "sha256": "9962b3bb2b46d3eae3f3e2236f45b1b23eff38a870d7b3f67da536ca7c6b30c0"
+  }
+}
