@@ -379,22 +379,22 @@ it("keeps every Demonic body frame above the ground line (the shadow is transluc
     for (const [name, frame] of Object.entries(atlas.frames)) expect(lowestOpaqueRow(png, frame), name).toBeLessThan(atlas.meta.feet.y)
 })
 
-it("validates both Demonic throws against the shooting row and counts its legacy frames once", () => {
-    const demonic = CREATURE_RIGS.find(({ name }) => name === "demonic")!
+it.each(["demonic", "skeleton_archer"])("validates both %s shots against the shooting row and counts its legacy frames once", name => {
+    const shooter = CREATURE_RIGS.find(entry => entry.name === name)!
     const zombie = CREATURE_RIGS.find(({ name }) => name === "zombie")!
     const row = LPC_SPRITESHEET_SHOOT_ANIMATION
     const fraction = (row.impactFrame - 1) / row.usedFramesPerRow
-    const atlas = readAtlas(demonic)
+    const atlas = readAtlas(shooter)
     expect(atlas.meta.legacy).toMatchObject({ attacks: LPC_SHOOT_ATTACK_ROWS })
-    expect(demonic.timing.impactFractions).toEqual({ attacking1: fraction, attacking2: fraction })
+    expect(shooter.timing.impactFractions).toEqual({ attacking1: fraction, attacking2: fraction })
     expect(zombie.timing).toEqual(LPC_TIMING_REFERENCE)
-    expect(lpcTimingReference().impactFractions).not.toEqual(demonic.timing.impactFractions)
-    expect(clipProblems(demonic.skin.clips, demonic.poses, demonic.timing)).toEqual([])
-    expect(clipProblems(demonic.skin.clips, demonic.poses, zombie.timing)).toHaveLength(2)
-    expect(clipProblems(zombie.skin.clips, zombie.poses, demonic.timing)).toHaveLength(2)
+    expect(lpcTimingReference().impactFractions).not.toEqual(shooter.timing.impactFractions)
+    expect(clipProblems(shooter.skin.clips, shooter.poses, shooter.timing)).toEqual([])
+    expect(clipProblems(shooter.skin.clips, shooter.poses, zombie.timing)).toHaveLength(2)
+    expect(clipProblems(zombie.skin.clips, zombie.poses, shooter.timing)).toHaveLength(2)
     for (const action of ["attacking1", "attacking2"] as const) {
         for (const direction of directions) expect(atlas.animations[`${action}_${direction}`]).toHaveLength(row.usedFramesPerRow)
     }
     const expectedFrames = directions.length * (lpcSpritesheetAnimation("idle").usedFramesPerRow + lpcSpritesheetAnimation("walking").usedFramesPerRow + row.usedFramesPerRow)
-    expect(inventory.creatures.find(({ creature }) => creature === demonic.name)?.before).toMatchObject({ frames: expectedFrames })
+    expect(inventory.creatures.find(({ creature }) => creature === shooter.name)?.before).toMatchObject({ frames: expectedFrames })
 })

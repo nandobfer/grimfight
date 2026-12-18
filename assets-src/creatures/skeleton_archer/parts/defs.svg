@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Blackthorn limbs, worn pale edges and a leather grip. Origin at the bow hand. -->
+  <linearGradient id="sa-wood" x1="0" y1="0" x2="1" y2="0">
+    <stop stop-color="#96879a"/><stop offset=".35" stop-color="#54475c"/><stop offset="1" stop-color="#231c31"/>
+  </linearGradient>
+  <g id="sa-limb" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-1.3 0Q-3.6-8 1-14Q4-17 3.6-19L5-19Q5-16 2.8-13Q-.9-7 1.3 0Z" fill="url(#sa-wood)" stroke="#25182b" stroke-width=".55"/>
+    <path d="M-1.5-5Q-1.6-11 3-15" fill="none" stroke="#b7a6ad" stroke-width=".6"/>
+    <path d="M-2.1-4l2.8-.4M3.5-17.6l1.3.5" stroke="#d79850" stroke-width="1.2"/>
+  </g>
+  <g id="sa-bow">
+    <use href="#sa-limb"/><use href="#sa-limb" transform="scale(1 -1)"/>
+    <path d="M-1.7-3.3H1.3V3.3H-1.7Z" fill="#703e2e"/>
+    <path d="M-1.5-2L1-3M-1.5 0L1-1M-1.5 2L1 1" stroke="#e2af63" stroke-width=".8"/>
+  </g>
+</svg>

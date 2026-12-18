@@ -1,6 +1,8 @@
-// src/game/characters/monsters/Skeleton.ts
-
+import { attackVariantAt } from "../AttackVariant"
+import { extractLpcShootAnimations } from "../components/CreatureAnimator"
+import { LPC_SPRITESHEET_SHOOT_ANIMATION } from "../visual/LpcSpritesheetLayout"
 import { Arrow } from "../../objects/Projectile/Arrow"
+import type { Creature } from "../Creature"
 import { Game } from "../../scenes/Game"
 import { Skeleton } from "./Skeleton"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
@@ -17,22 +19,30 @@ export class SkeletonArcher extends Skeleton {
     constructor(scene: Game) {
         super(scene, "skeleton_archer")
         this.preferredPosition = "back"
-        this.attackAnimationImpactFrame = 9
+        this.attackAnimationImpactFrame = LPC_SPRITESHEET_SHOOT_ANIMATION.impactFrame
     }
 
+    private attacksPlayed = 0
+
     override getAttackingAnimation(): string {
-        return "attacking"
+        return attackVariantAt(this.attacksPlayed++)
     }
 
     override extractAttackingAnimation() {
-        this.extractAnimationsFromSpritesheet("attacking", 208, 13)
+        extractLpcShootAnimations(this)
     }
 
     override landAttack(target = this.target) {
         if (!target || !this.active) return
 
+        this.shoot(target)
+    }
+
+    private shoot(target: Creature, piercing = false) {
         const arrow = new Arrow(this.scene, this.x, this.y, this)
+        if (piercing) arrow.setScale(0.15, 0.15)
         arrow.fire(target)
+        return arrow
     }
 
     override castAbility(): void {
@@ -40,9 +50,7 @@ export class SkeletonArcher extends Skeleton {
 
         this.casting = true
 
-        const arrow = new Arrow(this.scene, this.x, this.y, this)
-        arrow.setScale(0.15, 0.15)
-        arrow.fire(this.target)
+        const arrow = this.shoot(this.target, true)
 
         arrow.onHit = (target) => {
             const { value, crit } = this.calculateDamage(this.abilityPower * 2.5)

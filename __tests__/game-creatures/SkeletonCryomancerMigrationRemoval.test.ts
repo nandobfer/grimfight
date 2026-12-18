@@ -9,12 +9,11 @@ import { createCreatureScene } from "../support/creatureWorld"
 
 vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async importOriginal => {
     const original = await importOriginal<typeof import("../../src/game/creature/visual/CreatureVisualMigration")>()
-    const list = original.RIG_ATLAS_MIGRATIONS.filter(m => m.name !== "skeleton_cryomancer")
+    const list = original.RIG_ATLAS_MIGRATIONS.filter(m => m.name !== "skeleton_cryomancer" && m.name !== "skeleton_drainer")
     return { ...original, RIG_ATLAS_MIGRATIONS: list, rigAtlasMigration: (name: string) => list.find(m => m.name === name) }
 })
 
-it("boots with just the original Cryomancer sheet after removing its migration", () => {
-    const name = "skeleton_cryomancer"
+it.each(["skeleton_cryomancer", "skeleton_drainer"])("boots with just the original %s sheet after removing its migration", name => {
     expect(CreatureVisualRegistry.get(name)).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
     expect(CreatureVisualRegistry.get("skeleton")).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
     const { scene, anims } = createCreatureScene()

@@ -2,6 +2,12 @@
 
 ## Features
 
+### Skeleton caster variants
+
+`SkeletonNecromancer` uses `rigAtlasVisualOrDefault` and the Skeleton family rig. Its two attacks
+share `LPC_SPELLCASTER_ATTACK_ROWS` with the exporter and the preview, without a legacy casting row.
+`Skeleton.extractSkeletonSpellcast` keeps the single LPC action by default for the other casters.
+
 ### JSON Atlas Character Visuals
 
 Character atlases replacing LPC sheets use the `-rig` suffix through `rigAtlasPaths`, preserving

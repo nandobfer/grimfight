@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="s-hood">
+    <path fill="url(#nc-cowl)" d="M20 19Q22 9 37 9Q46 14 43 25L45 34L34 32L32 22Q30 17 20 19"/>
+    <path fill="#10141a" d="M20 19Q29 13 33 21L35 28L39 16L39 25L43 21L39 30L33 29Q33 17 20 19"/>
+    <path fill="#667279" d="M22 16Q24 11 36 10L29 13ZM34 12Q42 12 42 21L39 16Z"/>
+    <path stroke="#ce8af8" stroke-width="1.2" d="M26 23L28 23.5"/>
+    <path fill="#161c22" d="M24 29L39 28L42 32L27 34Z"/>
+  </g>
+  <g id="s-mantle"><use href="#f-mantle" transform="translate(8 0) scale(.75 1)"/></g>
+  <g id="s-robe"><use href="#nc-robe" transform="translate(7 0) scale(.8 1)"/></g>
+  <g id="s-boot-l"><use href="#nc-boot" x="1"/></g><g id="s-boot-r"><use href="#nc-boot" x="6"/></g>
+  <g id="s-sleeve-l"><use href="#nc-sleeve" x="9"/></g><g id="s-sleeve-r"><use href="#nc-sleeve" x="14"/></g>
+  <g id="s-cuff-l"><use href="#nc-cuff" x="10"/></g><g id="s-cuff-r"><use href="#nc-cuff" x="16"/></g>
+</svg>

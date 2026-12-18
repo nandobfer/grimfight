@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="s-bow" transform="translate(29 42.5)"><use href="#sa-bow"/></g>
+  <g id="s-rest" transform="translate(29 42.5)"><use href="#sa-rest"/></g>
+  <g id="s-half" transform="translate(29 42.5)"><use href="#sa-half"/></g>
+  <g id="s-full" transform="translate(29 42.5)"><use href="#sa-full"/></g>
+  <g id="s-snap" transform="translate(29 42.5)"><use href="#sa-snap"/></g>
+</svg>

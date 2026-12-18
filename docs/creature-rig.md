@@ -516,6 +516,24 @@ locks mana until it breaks. Summons and bosses use the same texture and animatio
 copies. Removing `armored_skeleton` from `RIG_ATLAS_MIGRATIONS` restores its original LPC sheet
 through `rigAtlasVisualOrDefault`.
 
+### Skeleton Archer (GRI-40)
+
+| Source | Path |
+|---|---|
+| Skin, armed family rig and bow | `assets-src/creatures/skeleton_archer/skeleton_archer.skin.ts`, `parts/*.svg` |
+| Atlas | `public/assets/spritesheets/monsters/skeleton_archer-rig.{png,json}` |
+| Comparison and browser checks | [GRI-40](evidence/gri-40/README.md) |
+
+The bow from the shoot row stays equipped even in idle and walk. The left hand carries it;
+the right follows the string until release. Both shots share pickup, nocking and recovery.
+The second cants the bow and leans into the release. Both use `LPC_SHOOT_ATTACK_ROWS`:
+`extractLpcShootAnimations` applies that row to Skeleton Archer, Demonic and Laherce.
+Skeleton Archer alternates per unit in both visuals. Only the atlas has the family casting
+loop; Piercing Shot still launches immediately. Remove the migration entry to restore LPC.
+The rig's bow flash marks the release. From launch the only visible projectile is
+the original `Arrow` at its physical position in both visuals, even when a shield
+intercepts it on the first Arcade step.
+
 ### Skeleton Cryomancer (GRI-45)
 
 | Source | Path |
@@ -529,7 +547,7 @@ Both empty hands carry separate ice effects. The two gestures share the opening 
 hold the charge before releasing on the last tick. `monsterPaths` receives `LPC_SPELLCASTER_ATTACK_ROWS`:
 both `meta.legacy.attacks` point to the same row; there is no `meta.legacy.casting`.
 Only the atlas has the family's channel loop. Frost Barrage does not wait for it.
-`Skeleton.extractSkeletonSpellcast` applies the single LPC attack for the four skeleton casters.
+`Skeleton.extractSkeletonSpellcast` applies the shared LPC row for the four skeleton casters.
 Remove only the Cryomancer migration to restore its sheet through `rigAtlasVisualOrDefault`.
 
 ### Skeleton Assassin (GRI-41)
@@ -555,6 +573,41 @@ and playback rate places release on 11/12 (the start of tick 11, equivalent to t
 and leaves one recovery tick. Only the atlas alternates gestures, per unit. `casting` is previewable
 but does not gate Explosive Pumpkin. Remove just `skeleton_pyromancer` from `RIG_ATLAS_MIGRATIONS`
 to restore the LPC sheet and the family's single `attacking` action.
+
+### Skeleton Drainer (GRI-43)
+
+| Source | Path |
+|---|---|
+| Skin, poses, black hood, violet mantle and soul effects | `assets-src/creatures/skeleton_drainer/skeleton_drainer.skin.ts`, `parts/{robes,souls}.svg` |
+| Atlas | `public/assets/spritesheets/monsters/skeleton_drainer-rig.{png,json}` |
+| Comparison, timings and combat | [GRI-43](evidence/gri-43/README.md) |
+
+The Drainer wears the full spellcast outfit even in the incomplete LPC idle views. It shares
+`Skeleton.extractSkeletonSpellcast` and `LPC_SPELLCASTER_ATTACK_ROWS` with the Cryomancer.
+The two-handed release and one-handed sweep alternate per unit. Both launch Deathbolt from
+the sprite origin on the last tick. `SkeletonDrainer.preUpdate` preserves the release on entry,
+even after a long update. A later update in the second half of that same tick draws the opening
+recovery pose without advancing or extending the animation. If that update crosses directly
+into Life Drain, recovery covers just the first draw of the running casting loop. This also works for a single
+shot followed by casting. Life Drain starts immediately; only the pose
+waits for a pending shot. Reacquiring a target does not interrupt that shot or turn the
+channel away from its original victim. The atlas loops `casting`; the LPC falls back to idle. Removing
+the Drainer migration alone restores the original sheet via `rigAtlasVisualOrDefault`.
+
+### Skeleton Necromancer (GRI-42)
+
+| Source | Path |
+|---|---|
+| Skin, poses and clothing | `assets-src/creatures/skeleton_necromancer/skeleton_necromancer.skin.ts`, `parts/*.svg` |
+| Atlas | `public/assets/spritesheets/monsters/skeleton_necromancer-rig.{png,json}` |
+| Browser evidence | [GRI-42](evidence/gri-42/README.md) |
+
+The hood, mantle, sleeves, robe and boots stay on the family bones throughout the loops.
+`extractSkeletonSpellcast("variants")` maps both standard attack keys to the same spellcast row
+as `monsterPaths` via `LPC_SPELLCASTER_ATTACK_ROWS`. The other skeleton casters keep one LPC key.
+The Necromancer alternates locally on both visuals. Its hand wisps build up to the Deathbolt
+release at the sprite origin. Summoning is immediate; the casting loop is only for atlas preview.
+Removing its migration alone restores the original LPC through `rigAtlasVisualOrDefault`.
 
 ## Ymir, the frost giant (GRI-64)
 
