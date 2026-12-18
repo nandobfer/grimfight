@@ -65,7 +65,7 @@ export class ProwlersClaw extends Item {
                     const damage = creature.calculateDamage(creature.attackDamage)
                     target.takeDamage(damage.value, creature, "normal", damage.crit, true, this.name)
                     creature.onHit(target)
-                }, true)
+                }, ProwlersClaw.contactRange)
                 strike.add(stop)
             }
 

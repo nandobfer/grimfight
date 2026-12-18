@@ -525,7 +525,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         })
     }
 
-    pounceToTarget(target: Creature, onComplete?: () => void, followTarget = false) {
+    pounceToTarget(target: Creature, onComplete?: () => void, followRange?: number) {
+        const followTarget = followRange !== undefined
         const position = target.randomPointAround()
         const startX = target.x
         const startY = target.y
@@ -579,9 +580,16 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
                 cleanup()
                 const trackedX = position.x + (followTarget ? target.x - startX : 0)
                 const trackedY = position.y + (followTarget ? target.y - startY : 0)
-                const { x, y } = bounds
-                    ? clampBodyInsideArena(trackedX, trackedY, bodyExtentsOf(this), bounds)
-                    : { x: trackedX, y: trackedY }
+                let landing = { x: trackedX, y: trackedY }
+                if (bounds && followRange !== undefined) {
+                    const body = bodyExtentsOf(this)
+                    landing = clampBodyInsideArena(trackedX, trackedY, body, bounds)
+                    // A smaller target can stand closer to the wall than the attacker.
+                    if (Math.hypot(landing.x - target.x, landing.y - target.y) > followRange) {
+                        landing = clampBodyInsideArena(target.x, target.y, body, bounds)
+                    }
+                }
+                const { x, y } = landing
                 this.body?.reset(x, y)
                 this.markMovedOutsidePhysics()
                 this.emit("move", this, x, y)

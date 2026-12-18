@@ -6,7 +6,7 @@ import { createRequire } from 'node:module'
 const { chromium } = createRequire(import.meta.url)('playwright-core')
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
 try {
-    for (const scenario of ['right wall', 'walking target', 'moving target', 'double kill']) {
+    for (const scenario of ['smaller target', 'right wall', 'walking target', 'moving target', 'double kill']) {
         const page = await browser.newPage({ baseURL: process.env.GF_URL, viewport: { width: 1280, height: 800 } })
         await page.addInitScript(() => {
             Object.defineProperty(Object.prototype, 'removeCanvas', {
@@ -84,7 +84,14 @@ try {
                 })
             })
             const jump = () => s.tweens.getTweensOf(holder).find(t => t.data.some(d => d.key === 'x'))
-            if (scenario === 'right wall') {
+            if (scenario === 'smaller target') {
+                holder.setScale(1.5)
+                distant.setScale(1)
+                holder.body.updateFromGameObject()
+                distant.body.updateFromGameObject()
+                distant.body.reset(s.arenaBounds.right - distant.body.width / 2, y)
+                distant.randomPointAround = () => ({ x: distant.x, y: distant.y - 90 })
+            } else if (scenario === 'right wall') {
                 const { bodyExtentsOf } = await import('/src/game/systems/Movement/ArenaBounds.ts')
                 distant.body.reset(s.arenaBounds.right - bodyExtentsOf(holder).right - 100, y)
                 distant.randomPointAround = () => ({ x: distant.x + 85, y: distant.y })
@@ -97,7 +104,11 @@ try {
             const first = jump().data[0].duration
             if (moving) {
                 holder.target = near
-                if (walking || scenario === 'right wall') {
+                if (scenario === 'smaller target') {
+                    jump().on('update', (tween, key) => {
+                        if (key === 'y') distant.body.reset(startX, y + 24 * tween.data[1].progress)
+                    })
+                } else if (walking || scenario === 'right wall') {
                     // Advance the walker before landing even when a slow frame completes the tween.
                     const travel = walking ? 32 : 24
                     jump().on('update', (tween, key) => {
@@ -108,12 +119,16 @@ try {
             else distant.takeDamage(10000, holder, 'true')
             const second = jump().data[0].duration
             await new Promise(resolve => s.time.delayedCall(first + second + 500, resolve))
-            return { first, second, initial, moves, hits, visual, finalDistance: distance(), currentHP: current.health, dx: distant.x - startX }
+            return { first, second, initial, moves, hits, visual, finalDistance: distance(), currentHP: current.health, dx: distant.x - startX, dy: distant.y - y }
         }, scenario)
         console.log(scenario, JSON.stringify(result))
         const { moves, hits, initial, visual } = result
         assert.equal(moves.length, 1)
         if (scenario === 'double kill') assert.ok(result.first > result.second)
+        if (scenario === 'smaller target') {
+            assert.equal(result.dy, 24)
+            assert.ok(Math.abs(moves[0].wallGap) < 0.001 && Math.abs(moves[0].distance - 16) < 0.001)
+        }
         if (scenario === 'right wall') {
             assert.equal(result.dx, 24)
             assert.ok(Math.abs(moves[0].wallGap) < 0.001 && Math.abs(moves[0].distance - 76) < 0.001)

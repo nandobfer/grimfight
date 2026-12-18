@@ -140,6 +140,35 @@ describe("Prowler's Claw", () => {
         expect(holder.onHit).toHaveBeenCalledExactlyOnceWith(wounded)
     })
 
+    it("lands in contact when a smaller target walks parallel to the right wall", () => {
+        const { wounded, holder, scene, kill } = fight()
+        const arenaBounds = { left: 0, top: 0, right: 900, bottom: 600 }
+        let land: () => void
+        Object.assign(scene, { arenaBounds, tweens: {
+            add({ onComplete }: { onComplete: () => void }) {
+                land = onComplete
+                return { stop: vi.fn() }
+            },
+            remove: vi.fn(),
+        } })
+        Object.assign(holder, {
+            pounceToTarget: Creature.prototype.pounceToTarget,
+            markMovedOutsidePhysics: vi.fn(),
+            width: 64, height: 64, originX: 0.5, originY: 0.5, scaleX: 1.5, scaleY: 1.5,
+            body: { reset: (x: number, y: number) => Object.assign(holder, { x, y }) },
+        })
+        wounded.x = arenaBounds.right - 32
+        wounded.y = 300
+        wounded.randomPointAround = () => ({ x: wounded.x, y: wounded.y - 90 })
+        kill()
+        wounded.y += 24
+        land!()
+        expect(holder.x + 48).toBe(arenaBounds.right)
+        expect(holder.y).toBe(wounded.y)
+        expect(wounded.takeDamage).toHaveBeenCalledOnce()
+        expect(holder.onHit).toHaveBeenCalledExactlyOnceWith(wounded)
+    })
+
     it("serializes overlapping kills and removes a cancelled jump before starting the next", () => {
         const { wounded, holder, jumps, kill, lowHP, current } = fight()
         kill()
