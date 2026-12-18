@@ -96,7 +96,7 @@ Entre batalhas (estado `idle`), `takeDamage`, `heal` e `gainShield` ignoram a ch
 ### Mana And Casting
 `gainMana` respeita `manaLocked`, atualiza UI e inicia conjuração quando a mana chega ao máximo e a criatura pode castar. `regenMana` converte delta de update em ganho de mana (helper puro `calculateResourceRegen`) e não roda durante casting.
 
-`startCastingAbility` zera mana, atualiza UI, chama `castAbility` e só emite o evento de cast quando a habilidade não aborta explicitamente. Subclasses implementam a habilidade concreta sobrescrevendo `castAbility` e podem sinalizar abortos sem publicar gatilhos de traits.
+`startCastingAbility` captura as posições do conjurador e dos observadores de `capture-cast-positions` antes de gastar mana e executar `castAbility`. A captura é local à tentativa e descartada se a habilidade retorna `false`. `publishCast` emite primeiro `cast` na criatura e depois `creature-cast` na cena, passando o conjurador e as posições iniciais. A retaliação de Ragnaros usa o mesmo método. Cada conjuração confirmada é publicada uma vez; impactos, projéteis e repetições que chamam diretamente `castAbility` não publicam outra conjuração. Itens observam os eventos pelo escopo do modificador, renovado ao reaplicar e liberado ao desequipar ou destruir o portador.
 
 ### Resource Modes
 Mana é o recurso padrão de toda criatura. Criaturas específicas podem trocar temporariamente para modos alternativos de recurso, como rage ou energy, substituindo a cor e o preenchimento da barra interna sem alterar o contrato padrão das demais unidades.
