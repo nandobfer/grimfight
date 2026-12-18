@@ -15,3 +15,7 @@
 ## Gelo
 
 `parts/ice.ts` fornece cristais facetados, reflexos, gradientes e fragmentos. O estilhaço aponta para a direita e gira com a velocidade. O impacto de frio se dissipa; a prisão mantém o último quadro até a última condição expirar. A tempestade usa um perímetro quadrado, com folga transparente fora da área física. `IceCombatGeometry` distingue o estilhaço comum deslocado, o ampliado centralizado e a área proporcional da tempestade. Confira as [comparações em movimento](evidence/gri-112/README.md).
+
+## Veneno: aplicação e contato
+
+`assets-src/fx/parts/poison.ts` reúne os gradientes e as fábricas de gota, filete, bolha, respingo e vapor. `poison-attack` combina filetes verticais e gotas que se desprendem; `poison-hit` rompe uma bolha menor, sem luz própria. As partículas são amostradas pelo `emit` na exportação. Preserve a diferença de silhueta: o primeiro pulso pode coincidir com a aplicação. Ambos são clipes únicos no ponto do evento, sem área de dano. [Comparação na arena](evidence/gri-114/README.md).

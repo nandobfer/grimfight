@@ -1,0 +1,264 @@
+{
+  "frames": {
+    "poison-hit-0": {
+      "frame": {
+        "x": 113,
+        "y": 76,
+        "w": 18,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 35,
+        "w": 18,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-hit-1": {
+      "frame": {
+        "x": 87,
+        "y": 76,
+        "w": 24,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 29,
+        "w": 24,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-hit-2": {
+      "frame": {
+        "x": 55,
+        "y": 76,
+        "w": 30,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 26,
+        "w": 30,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-hit-3": {
+      "frame": {
+        "x": 92,
+        "y": 2,
+        "w": 30,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 22,
+        "w": 30,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-hit-4": {
+      "frame": {
+        "x": 55,
+        "y": 40,
+        "w": 37,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 21,
+        "w": 37,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-hit-5": {
+      "frame": {
+        "x": 94,
+        "y": 40,
+        "w": 47,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 20,
+        "w": 47,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-hit-6": {
+      "frame": {
+        "x": 2,
+        "y": 76,
+        "w": 51,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 19,
+        "w": 51,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-hit-7": {
+      "frame": {
+        "x": 2,
+        "y": 40,
+        "w": 51,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 17,
+        "w": 51,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-hit-8": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 49,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 15,
+        "w": 49,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-hit-9": {
+      "frame": {
+        "x": 53,
+        "y": 2,
+        "w": 37,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 15,
+        "w": 37,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "poison-hit-0",
+      "poison-hit-1",
+      "poison-hit-2",
+      "poison-hit-3",
+      "poison-hit-4",
+      "poison-hit-5",
+      "poison-hit-6",
+      "poison-hit-7",
+      "poison-hit-8",
+      "poison-hit-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 48,
+      "count": 10,
+      "loop": false,
+      "phases": [
+        [
+          "contact",
+          0
+        ],
+        [
+          "pulse",
+          0.15
+        ],
+        [
+          "pop",
+          0.32
+        ],
+        [
+          "fade",
+          0.62
+        ]
+      ],
+      "duration": 208.33333333333334
+    }
+  },
+  "meta": {
+    "id": "poison-hit",
+    "version": 1,
+    "seed": 115,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 143,
+      "h": 110
+    },
+    "logical": {
+      "w": 36,
+      "h": 44
+    },
+    "uniqueFrames": 10
+  }
+}

@@ -48,7 +48,21 @@
       "json": 3929,
       "w": 100,
       "h": 828
+    },
+    "poison-attack": {
+      "rgba": 345216,
+      "png": 75857,
+      "json": 7409,
+      "w": 348,
+      "h": 248
+    },
+    "poison-hit": {
+      "rgba": 62920,
+      "png": 23788,
+      "json": 4319,
+      "w": 143,
+      "h": 110
     }
   },
-  "includingTorch": 9623340
+  "includingTorch": 10031476
 }
