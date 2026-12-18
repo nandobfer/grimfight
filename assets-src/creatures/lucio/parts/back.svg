@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front sleeves and staff; the tall hood hides the head. -->
+  <g id="b-staff"><use href="#lu-staff" transform="translate(-1.4 0)" /></g>
+
+  <g id="b-hem-l"><use href="#lu-hem" transform="translate(27.6 53.6)" /></g>
+  <g id="b-hem-r"><use href="#lu-hem" transform="translate(36.4 53.6)" /></g>
+
+  <g id="b-skirt">
+    <path d="M25 40 L39 40 C40.6 44 42.6 48.5 44.4 52.6 L42.2 51.8 L41 54.6 L38.6 52.8 L36.6 55.2 L34.4 53.4 L32 55.4 L29.6 53.4 L27.4 55.2 L25.4 52.8 L23 54.6 L21.8 51.8 L19.6 52.6 C21.4 48.5 23.4 44 25 40 Z" fill="url(#lu-robe-back)" />
+    <path d="M28.8 44 Q28.2 49 27.4 54 M32 43.6 L32 55 M35.2 44 Q35.8 49 36.6 54" fill="none" stroke="#091a12" stroke-width="0.7" opacity="0.85" />
+    <path d="M24.6 41.8 Q32 44.4 39.4 41.8" fill="none" stroke="#5c368c" stroke-width="1.8" stroke-linecap="round" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M26 28 C28.5 26.8 35.5 26.8 38 28 C39.2 32 39.4 37 39 42.4 L25 42.4 C24.6 37 24.8 32 26 28 Z" fill="url(#lu-robe-back)" />
+    <path d="M32 29.4 L32 42.4" fill="none" stroke="#091a12" stroke-width="0.7" opacity="0.8" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#lu-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#lu-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#lu-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#lu-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#lu-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#lu-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <!-- The pointed hood from behind, with a seam down its back and the purple rim at the shoulders. -->
+  <g id="b-hood">
+    <path d="M32 5.5 C35 6.5 40.5 11 41 19 C41.3 23.5 39.5 27 36.5 28.6 Q32 29.8 27.5 28.6 C24.5 27 22.7 23.5 23 19 C23.5 11 29 6.5 32 5.5 Z" fill="url(#lu-robe-back)" />
+    <path d="M32 7 Q32.8 17 32 28.8" fill="none" stroke="#091a12" stroke-width="0.7" opacity="0.85" />
+    <path d="M30.6 7.4 Q26 10.6 24.4 17" fill="none" stroke="#2f6b45" stroke-width="0.6" opacity="0.7" />
+    <path d="M27.4 28.3 Q32 29.8 36.6 28.3" fill="none" stroke="#5c368c" stroke-width="1" stroke-linecap="round" />
+  </g>
+</svg>
